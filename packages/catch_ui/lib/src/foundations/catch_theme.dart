@@ -8,6 +8,11 @@ abstract final class CatchTheme {
   // Neutral seed — most UI reads CatchTokens directly; the M3 scheme is secondary.
   static const _seedColor = Color(0xFF16140F);
 
+  /// The SDK's dialogs and pickers float, as a sheet and a menu do.
+  static const _floatingShape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(CatchRadius.xl)),
+  );
+
   static final light = _build(
     colorScheme: ColorScheme.fromSeed(seedColor: _seedColor),
     tokens: CatchTokens.light,
@@ -32,6 +37,17 @@ abstract final class CatchTheme {
       CatchBorderRole.control,
     ).side;
     final focusBorder = CatchBorder.resolve(tokens, CatchBorderRole.focus).side;
+    final pressedTint = tokens.ink.withValues(
+      alpha: CatchOpacity.controlOverlayPressed,
+    );
+    final hoverTint = tokens.ink.withValues(
+      alpha: CatchOpacity.controlOverlayHover,
+    );
+    final overlayTint = WidgetStateProperty<Color?>.fromMap({
+      WidgetState.pressed: pressedTint,
+      WidgetState.hovered: hoverTint,
+      WidgetState.focused: hoverTint,
+    });
     final separatorBorder = CatchBorder.resolve(
       tokens,
       CatchBorderRole.separator,
@@ -43,6 +59,18 @@ abstract final class CatchTheme {
       textTheme: textTheme,
 
       scaffoldBackgroundColor: tokens.bg,
+
+      // Every press is a flat tint of the ink at the system's strengths. These
+      // reach the SDK's own controls (date picker, checkbox, icon and text
+      // buttons), which otherwise paint a heavy grey and a ripple.
+      splashFactory: NoSplash.splashFactory,
+      splashColor: Colors.transparent,
+      highlightColor: pressedTint,
+      hoverColor: hoverTint,
+      focusColor: hoverTint,
+      iconButtonTheme: IconButtonThemeData(
+        style: ButtonStyle(overlayColor: overlayTint),
+      ),
 
       // Register the active Catch design tokens as a ThemeExtension so any
       // widget can call CatchTokens.of(context) to read exact design values.
@@ -67,9 +95,20 @@ abstract final class CatchTheme {
         labelStyle: textTheme.labelLarge?.copyWith(color: tokens.ink2),
       ),
 
+      dialogTheme: const DialogThemeData(shape: _floatingShape),
+      bottomSheetTheme: const BottomSheetThemeData(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(CatchRadius.xl),
+          ),
+        ),
+      ),
+      timePickerTheme: const TimePickerThemeData(shape: _floatingShape),
+
       // The picker's header has a fixed height, which only holds a headline of
       // this size once the phone's text is made larger.
       datePickerTheme: DatePickerThemeData(
+        shape: _floatingShape,
         headerHeadlineStyle: textTheme.headlineMedium,
         toggleButtonTextStyle: textTheme.labelMedium,
       ),
@@ -129,7 +168,7 @@ abstract final class CatchTheme {
             fontWeight: FontWeight.w700,
             height: 1.2,
           ),
-        ),
+        ).copyWith(overlayColor: overlayTint),
       ),
 
       menuTheme: MenuThemeData(

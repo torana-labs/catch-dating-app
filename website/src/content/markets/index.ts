@@ -1,6 +1,6 @@
-import {generatedWebsiteCities, generatedWebsiteCountries} from "./generated/catalog";
+import {generatedHostCities, generatedWebsiteCities, generatedWebsiteCountries} from "./generated/catalog";
 import {inMarket} from "./in";
-import type {MarketCity} from "./types";
+import type {HostCity, MarketCity} from "./types";
 import type {CatchPhoneCountryCode} from "@catch/web-ui/phone";
 
 export const activeMarket = inMarket;
@@ -14,6 +14,9 @@ export const activePhoneCountry = activeMarket.countryCode as CatchPhoneCountryC
 
 /** Every city the website lists, in every country, in catalog order. */
 export const websiteCities: readonly MarketCity[] = generatedWebsiteCities;
+
+/** Every city a host can set up in, by name, whether or not guests can find it yet. */
+export const hostCities: readonly HostCity[] = generatedHostCities;
 
 /** The countries in the market catalog, in catalog order. */
 export const websiteCountries = generatedWebsiteCountries;

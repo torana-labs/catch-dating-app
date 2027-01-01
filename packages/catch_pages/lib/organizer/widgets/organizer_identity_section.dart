@@ -114,16 +114,18 @@ class OrganizerPageHeader extends StatelessWidget {
               organizerPageKicker(page),
               variant: CatchTextVariant.labelKicker,
             ),
-            CatchText(
-              page.name,
-              variant: CatchTextVariant.pageTitle,
-              trailing: page.verified
-                  ? CatchIcon(
-                      CatchIcons.verified,
-                      size: CatchIconSize.lg,
-                      label: context.l10n.organizerPageVerified,
-                    )
-                  : null,
+            CatchScreenTitleMarker(
+              child: CatchText(
+                page.name,
+                variant: CatchTextVariant.pageTitle,
+                trailing: page.verified
+                    ? CatchIcon(
+                        CatchIcons.verified,
+                        size: CatchIconSize.lg,
+                        label: context.l10n.organizerPageVerified,
+                      )
+                    : null,
+              ),
             ),
           ],
         ),
@@ -235,9 +237,10 @@ class OrganizerIdentitySection extends StatelessWidget {
           ),
         ],
         if (page.womenLed)
-          CatchBadge(
-            label: l10n.organizerPageWomenLed,
-            tone: CatchBadgeTone.brand,
+          // The badge is as wide as its words, not the page.
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: CatchBadge(label: l10n.organizerPageWomenLed),
           ),
         if (page.headline case final headline? when headline.isNotEmpty)
           CatchText(headline),

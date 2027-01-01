@@ -13,17 +13,19 @@ import {
 // shape and never check which kind of event it is.
 
 export type EventRunSettings =
-  NonNullable<EventSuccessPlanDocument["runSettings"]>;
+  Required<NonNullable<EventSuccessPlanDocument["runSettings"]>>;
 export type EventGroupingRule = EventRunSettings["rules"][number];
 
 type GroupingMode = EventGroupingRule["mode"];
 
 /** The parts of a plan that say how its event runs, as they were saved. */
 export interface EventRunSettingsPlan {
-  runSettings?: EventRunSettings;
+  runSettings?: EventSuccessPlanDocument["runSettings"];
   entry?: EventRunSettings["entry"];
   progression?: EventRunSettings["progression"];
   result?: EventRunSettings["result"];
+  messages?: EventRunSettings["messages"];
+  guestPhotos?: EventRunSettings["guestPhotos"];
   structureConfig?: {
     balanceActivityAttributes?: unknown;
     clusterActivityAttributes?: unknown;
@@ -67,12 +69,24 @@ const FORM_MODES = {
   coverAcrossGroups: "oneOfEach",
 } as const satisfies Record<string, GroupingMode>;
 
+/** How a form rule is saved: the inverse of what rulesFromOlderFields reads. */
+export function formRuleChoice({mode, strength}: EventGroupingRule):
+  {mode: keyof typeof FORM_MODES; weight: number} {
+  const saved = (Object.keys(FORM_MODES) as Array<keyof typeof FORM_MODES>)
+    .find((key) => FORM_MODES[key] === mode)!;
+  return {mode: saved,
+    weight: {light: 1, medium: 2, strong: 3}[strength]};
+}
+
 /** The settings an event runs with, saved or worked out from older fields. */
 export function eventRunSettingsFor(
   plan: EventRunSettingsPlan,
   eventFormat: EventFormatSnapshot | undefined
 ): EventRunSettings {
-  if (plan.runSettings) return plan.runSettings;
+  // Nothing is sent and no guest adds a photo until the host says so.
+  if (plan.runSettings) {
+    return {messages: [], guestPhotos: false, ...plan.runSettings};
+  }
   const {durationShape, unitOutcome} = eventSuccessPrimitivesFor(eventFormat);
   return {
     version: 1,
@@ -81,6 +95,8 @@ export function eventRunSettingsFor(
     rules: rulesFromOlderFields(plan),
     progression: plan.progression ?? {kind: progressionFor(durationShape)},
     result: plan.result ?? {kind: resultFor(unitOutcome)},
+    messages: plan.messages ?? [],
+    guestPhotos: plan.guestPhotos ?? false,
   };
 }
 
@@ -103,7 +119,8 @@ export function contestProgressionFor(
  */
 export function eventRunSettingsProblems(
   settings: EventRunSettings,
-  formRuleIds: ReadonlySet<string> = new Set()
+  formRuleIds: ReadonlySet<string> = new Set(),
+  moduleIds: readonly string[] = []
 ): string[] {
   const {entry, progression, result, rules} = settings;
   const problems: string[] = [];
@@ -147,6 +164,7 @@ export function eventRunSettingsProblems(
       problems.push("The lowest mark must be below the highest.");
     }
   }
+  problems.push(...guestMessageProblems(settings, moduleIds));
   const seen = new Set<string>();
   for (const {fact} of rules) {
     const id = `${fact.source}.${fact.key}`;
@@ -155,6 +173,32 @@ export function eventRunSettingsProblems(
     if (fact.source === "form" && !formRuleIds.has(fact.key)) {
       problems.push(`No form question is mapped for ${fact.key}.`);
     }
+  }
+  return problems;
+}
+
+/**
+ * Why the event can't tell its guests what the host picked. moduleIds are the
+ * plan's tools.
+ */
+export function guestMessageProblems(
+  {messages, progression, result}: EventRunSettings,
+  moduleIds: readonly string[] = []
+): string[] {
+  const problems: string[] = [];
+  if (messages.includes("upNext") && progression.kind === "continuous") {
+    problems.push("Guests can't be told when they're up next, because this " +
+      "event has no rounds, matches or stage turns.");
+  }
+  if (messages.includes("results") &&
+      (result.kind === "none" || result.kind === "completion")) {
+    problems.push("Guests can't be told the results, because this event " +
+      "doesn't record any.");
+  }
+  if (moduleIds.includes("live_reveal") &&
+      messages.some((kind) => kind !== "results")) {
+    problems.push("Groups are a surprise at this event, so guests can't be " +
+      "told theirs by message. Turn off the reveal first.");
   }
   return problems;
 }

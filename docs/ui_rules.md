@@ -26,6 +26,27 @@ How it works:
 - Open breaks are the audit's findings, not a list in this page. Work to do is
   a GitHub Issue.
 
+## A finished screen
+
+A screen is finished when all twelve are true. Go through them on its
+phone-size pictures before you open the pull request, and say there what you
+checked by eye.
+
+| | On a finished screen | Rule | Check |
+|---|---|---|---|
+| 1 | Every role has one look: one heading style, one row style per list. | R4, R6 | Audit `rowLook`; headings by eye |
+| 2 | One filled button is in view, and it is the next thing to do. | R7 | Audit `primary2` and `primaryScreen`; the right action by eye |
+| 3 | At most one switcher (tabs, a segmented control or pick-one chips) sits above the content. | R7 | Audit `switchers` |
+| 4 | Sections are 28 apart. Everything starts on one of two left edges: 20 on the page, 36 inside a box. | R2 | Audit `gap`, `edge` and `boxEdge` |
+| 5 | Each heading lines up with the text of its rows. | R2 | The `catch_section_adds_no_side_margin` lint and the screen sweep |
+| 6 | The control fits the data. Dates, times, time zones and currencies are picked, never typed. On or off is a switch. | R7 | By eye |
+| 7 | What you can tap looks tappable. What you can only read does not. | R6, R7 | By eye |
+| 8 | Values and words are written for people: "1 day", not "1440 min"; "Which event?", not "Scope". | R12 | `copy:plain-words`; the rest by eye |
+| 9 | Nothing is cut off, and no tile or button is left alone on a line. | R10 | Audit fit pass; a lone tile by eye |
+| 10 | The first screenful uses eight text styles or fewer. | R4 | Audit `styles` |
+| 11 | The loading, empty, error and long-name versions exist and look as finished as the main one. | R11 | Capture coverage; the look by eye |
+| 12 | It looks like the same app as that app's best screens: Sales and Settings in Host, the event page in the guest app. | All | By eye |
+
 ## R1. Two registers
 
 | Register | Where | Display type |
@@ -42,8 +63,11 @@ Check: audit `brandFont`.
 
 ## R2. Page
 
-- White page. Content starts 20 from each side.
-- 28 between sections. 12 between things inside a section.
+- White page. Content starts 20 from each side. A row that scrolls sideways
+  starts there too and runs to the screen's edge (`CatchRail`).
+- 28 between sections. 12 between things inside a section. The page sets the
+  28 itself (`CatchPageBody.sections`): a screen lists its sections and passes
+  no gap.
 - In Host on a phone the first thing on a page starts 16 below what is seen
   above it, the title or the view switcher.
 - One thing scrolls the page: the screen frame. `docs/app_architecture.md`
@@ -59,31 +83,56 @@ Check: audit `brandFont`.
   boards may repeat a value on every row.
 
 Check: the screen sweep (a section off its page edge); the
-`catch_section_adds_no_side_margin` lint; audit `edge`, `gap` and `repeat`; the
+`catch_section_adds_no_side_margin` lint; audit `edge`, `gap`, `boxEdge` and `repeat`; the
 scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart`.
 
 ## R3. Top bar
 
-- Every screen has one `CatchTopBar`. Its title is always the bar title role:
-  20 / 600 in the platform font. A screen never sets a title size or style.
+- Every screen has one `CatchTopBar`. Its title is the bar title role, 20 / 600
+  in the platform font, or `title-row` in the floating capsule of a pushed phone
+  page. A screen never sets a title size or style.
+- On a phone the page scrolls under the bar of a tab or a pushed page, and the
+  page's title starts large (28) and shrinks into that bar. There are two
+  layouts, and the screen frame draws both:
+  - **Big title, same line.** The title stands large on the bar's own line and
+    shrinks where it is. Every tab, and any pushed page with nothing to report.
+  - **Title card.** The page's first card holds the title with a status, a
+    number or the main action, and the bar shows only back and its actions. Once
+    the title has scrolled under the bar, the small title appears there with one
+    short fact under it. A pushed page passes `titleCard` for this. Up to two
+    buttons, and never the only copy of something that needs an answer.
+- A page with a heading of its own over a photo or a colour marks it with
+  `CatchScreenTitleMarker`. The bar's title waits for that heading to go.
+- On a phone a tab's small bar is one see-through, blurred strip of the page's
+  ground with a hairline. A pushed page has no strip: back, the title and the
+  actions float, each in its own see-through capsule, and the page fades out
+  behind them. Both are solid with high contrast. The height never changes as
+  the page moves, and with reduced motion the title changes size at once.
+- A chat uses `CatchScreen.thread`, so its messages run under the pieces, and
+  passes `identity`: the avatar and the name are one button that opens the
+  person. No separate profile icon.
+- A `step`, `live` or `moment` bar stays still with the small title, and so does
+  the bar over a body that scrolls itself and the one-row bar of a wide window.
 - The bar has six kinds, chosen by what the screen is: `tabHome` (a tab's
   root), `tool` (a pushed working screen), `subject` (one event, person or
   form), `step` (one step of a flow), `live` (during an event, on ink) and
   `moment` (welcome, done, published).
-- A tab root has nothing at its start. A pushed screen starts with a bare back
-  glyph; a covering one with close. No outlined back or close button.
+- A tab root has nothing at its start. A pushed screen starts with back; a
+  covering one with close. No outlined back or close button.
 - The small context line above the title names the parent record, or the step
   ("Step 2 of 3") with the progress line under the bar. No context line on a
   tab root or a moment.
-- No filled or outlined button in the bar: the title is the heaviest thing in
-  it. A labeled action is ink text in `label-action`, last in the bar, ending
-  on the page's edge. Other bar actions are bare glyphs, before it.
+- On a phone's tab and pushed pages the small actions share one capsule, and the
+  main action (`button`) after it is the bar's one solid control. Everywhere
+  else a labeled action is ink text in `label-action`, last in the bar, ending
+  on the page's edge, with bare glyphs before it. Never an outlined button.
 - The title gives way last. When it and the labels do not both fit on a phone,
   a labeled action with a glyph shows the glyph, then a label takes a second
   line, and only then is the title shortened.
 - `design/components/guidelines/catch.top_bar.md` describes each kind.
 
-Check: audit `header` and `bar20`; the top bar contract check.
+Check: audit `header` and `bar20`; the top bar contract check;
+`packages/catch_ui/test/patterns/catch_screen_title_test.dart`.
 
 ## R4. Text
 
@@ -97,7 +146,7 @@ builds a text style.
 | `display-section` | 30 / 760 | Spotlight headlines |
 | `display-sm` | 24 / 760 | Section titles, numbers in tiles |
 | `display-xs` | 20 / 760 | The smallest brand-font line |
-| bar title | 20 / 600 | The top bar title |
+| bar title | 20 / 600 | The top bar title; drawn at 28 at the top of a phone page (R3) |
 | `title-bar` | 17 / 700 | Sheet and card titles (not the top bar) |
 | `title-row` | 16 / 600 | The first line of a row |
 | `body-input` | 16 / 400 | Typed and picked values in fields |
@@ -135,6 +184,9 @@ headings. A guest app heading keeps the brand font at `display-section`:
 | Section heading (Host) | 17 / 600, quieter ink | 14 / 500, quieter ink |
 | Link beside a heading | 17 / 400 | 14 / 500 |
 
+- One thing stands beside a heading, in one size: a link that opens a screen,
+  a link that acts here, or a fact. What can be tapped is ink, what can only be
+  read is grey, and the chevron alone says that it opens (iPhone).
 - In the guest app a title that stands alone, such as a ticket's or a notice's,
   stays 600 on Android. Only a list's rows go lighter.
 - Weights are 400, 600, 700 and 760 only. 500 is for `label-code` and, on
@@ -142,7 +194,8 @@ headings. A guest app heading keeps the brand font at `display-section`:
 - Nothing is set below 12.
 - A chosen chip or tab does not change weight; the fill shows the choice.
 
-Check: audit `size`, `weight`, `bar20`; the raw text style lints.
+Check: audit `size`, `weight`, `textPair` (a size and weight no role has
+together), `bar20`, `styles`; the raw text style lints.
 
 ## R5. Blocks
 
@@ -153,8 +206,9 @@ Check: audit `size`, `weight`, `bar20`; the raw text style lints.
 | Plain | No box | A page's opening text |
 | Tile | Grey fill, 20 corners (16 on Android), no outline, no shadow | A group of related facts or one task |
 | Nested | A tile inside a tile: 16 corners | One level only |
+| Notice | The pale tint of its tone, 16 corners, its icon first | A message about what is around it: help, a warning, a result, why a save failed |
 | Spotlight | A format color or ink, 24 corners | The one thing that matters most; one per screen |
-| Floating | White with a shadow, 24 corners | Sheet, tab bar, menu, the dock's card on a wide window |
+| Floating | White with a shadow, 24 corners | Sheet, dialog, tab bar, menu, the dock's card on a wide window. A sheet is square where it meets the bottom of the screen |
 
 - **Both apps box everything.** Every group of rows or numbers sits in a grey box,
   and a row on its own is its own box. `CatchSection` and `CatchIndexRow` draw
@@ -168,8 +222,9 @@ Check: audit `size`, `weight`, `bar20`; the raw text style lints.
 - Never a box inside a box of the same grey.
 - A tile is never empty. With no data it shows one line of text or is left
   out.
-- Corners are 0, 4 (only between a list's rows on Android), 10, 16, 20, 24
-  or a pill. Nothing else.
+- Corners are 0, 4 (only between a list's rows on Android), 6 (only on a
+  small piece inside a control or a loading line, 36 tall at most), 10, 16, 20,
+  24 or a pill. Nothing else. A photo or a map has a tile's corners.
 
 Check: audit `corner`, `spot2`, `nest3`, `nestSame` and `looseRow`; an empty
 tile by eye.
@@ -185,8 +240,10 @@ start, its text, and exactly one end:
   No button repeats what the tap does.
 - **Value**: a count, an amount, a time or a status; then a chevron if the row
   also opens.
-- **Action**: one quiet chip for something other than opening the row (check
+- **Action**: one small button for something other than opening the row (check
   in, let in, collect). At most 12 characters, and no chevron.
+  A row has a button only for what the page is for. Undo, remove and revoke
+  come after a tap on the row, or in its menu.
 - **Control**: a switch, checkbox or stepper.
 
 In Flutter the end is `CatchIndexRow.end`. Text never loses room to the end: a
@@ -199,30 +256,44 @@ question, not a new mix.
 | Row | Start | Text | End |
 |---|---|---|---|
 | Link | Optional icon | Title, support | Optional value, chevron |
-| Person | Avatar | Name and one badge, support | Chevron or one action |
+| Person | Avatar | Name and one badge, support | Chevron, after one short value (a time or an amount) if there is one; or one action |
 | Event | Date tile | Title, support, an optional meter as wide as the text | Status word, chevron |
 | Setting | None | Title, support | Switch, stepper or small chips |
-| Task | Status dot | Title, support | Chevron or one action |
-| Fact | None | Label | Value; no tap |
+| Task | Optional status dot | Title, support | Chevron or one action |
+| Fact | None | Label | Value; no tap. With one action (copy, export, open file), the value goes under the label |
 
 - The title is `title-row` and the support line `body-meta`; Host has its own
   sizes (R4). The support line wraps to two
   lines, and is not cut with "…" at 390 wide.
 - Lines appear only between the rows of one list.
+- A row that deletes has its title in the danger ink and no icon, and it is the
+  last row of its group.
+- A settings page is titled groups of link, setting and fact rows, and nothing
+  else: a choice with chips or a text box opens from a link row. Leaving (Sign
+  out, Disconnect) is the one button under the groups. In Flutter that is
+  `CatchSettingsBody`.
 - A fact about a row goes in its support text ("26 booked · 4 waiting"). The end
   holds one short status or count.
 - Several tasks of one kind are one row with a count that opens the list.
+- The dot of a task row says where it stands: neutral a plain fact, success
+  done, warning needs a look, danger failed or stopped, info on its way. In one
+  list every row has a dot or none has.
+- A list that has more ends in one row that brings it, inside the list's box:
+  `CatchSection.more`. It says what comes ("Show 12 more"), and it is where
+  loading and a failure to load show. Never a button under the list.
 - One list, one row kind and one density. A list does not mix a tall,
   featured form of a row with a compact one.
+- The last row of a list may act on the list itself: bring more of it, or add to
+  it. A link that opens the whole list on another page goes beside the heading.
 
 Check: `CatchIndexRow` requires `end:`, so a row without one does not compile;
-audit fit findings on row second lines; the row kinds by eye.
+audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
 
 ## R7. Controls
 
 - **Buttons.** Height follows the place: 48 on the page, in a block and in the
-  dock; 36 in a row, where it is the row's action chip: tile fill, no outline,
-  never primary. A top bar has text actions, not buttons (R3). Corners 10.
+  dock; 36 at the end of a row and in a notice, where it is their action: tile
+  fill, no outline, never primary. A top bar draws its own (R3). Corners 10.
   Kinds: primary (filled), secondary, quiet (text), danger, and light for use
   on color.
 - **The dock** has no surface and no line on a phone. The page scrolls under it
@@ -238,6 +309,8 @@ audit fit findings on row second lines; the row kinds by eye.
   the bar's "…" menu.
 - **Chips.** 38 tall pill, `label-action`, no shadow. Chips filter or pick
   several.
+- **Switches.** The phone's own, in ink: 51 × 31 on iPhone, 52 × 32 on Android
+  and the web. There is no other size.
 - **Fields.** An outlined box with 10 corners. The label sits above in
   `label-action`; the value is `body-input`; hints, errors and counters are
   `body-meta`.
@@ -261,10 +334,11 @@ audit fit findings on row second lines; the row kinds by eye.
 - **Peer views.** On a phone, a screen's peer views swipe sideways as well as
   switch by tap. Wide windows switch at once with no swipe. A drag from the
   leading edge of a pushed page always goes back.
-- Painted size and tap area are different things: a 36 chip still has a 44
+- Painted size and tap area are different things: a 36 button still has a 44
   tap area.
 
-Check: audit `btnH`, `chipH`, `corner`, `primary2`, `primaryScreen`; the
+Check: audit `btnH`, `chipH`, `corner`, `primary2`, `primaryScreen`,
+`switchers` and `controlSize`; the
 hand-built control lints; the type of the frame's `floatingAction` slot; peer
 views by `packages/catch_ui/test/patterns/catch_view_screen_test.dart`; where search and
 Filter go, by eye.
@@ -273,6 +347,13 @@ Filter go, by eye.
 
 - 22 tall pill, `label-badge`, pale tint, no outline. The neutral badge takes
   its fill from what it sits on, so it stays visible on a tile and on color.
+- One meaning per tone. Neutral: a plain fact. Success: done or good. Warning:
+  needs a look. Danger: failed or stopped. Info: on its way, or from elsewhere.
+  Social: new.
+- Solid is for the strongest badge in a block, or a badge on a photo. A dashed
+  edge with no fill means still waiting, such as no reply yet.
+- A badge marks the exception. The normal case has none, and a row has at most
+  one: five green "Yes" pills say less than one "No".
 - Three words at most. Dates, times and sentences are plain text beside the
   title, not a badge.
 
@@ -302,8 +383,21 @@ Check: audit fit pass at 390, 320 and `--text-scale 1.3`.
 
 - Every screen that loads data has a loading, an empty and an error state.
   All three keep the same screen frame and top bar as the loaded screen.
+- Loading has the shape of the page it becomes. `CatchDataBody` draws it from
+  the page's own sections (`CatchAsyncBody` for one read), so a screen never
+  draws a loading layout. Only a page's first empty or failed state centers;
+  under a header it follows the header.
+- An empty and a failed page look like siblings: an icon in a grey circle, a
+  `title-bar` title, a sentence in `body`, one 48 button. Only the failure's
+  icon is red. The title of a failure names what didn't load.
 - Empty is one sentence and one action. A missing value does not change what
   a block looks like.
+- **What went wrong shows where it happened.** A whole page: the failed page. One
+  list or section: its last row, with Try again. A save or a send: a danger
+  notice above the button. One field: the line under it. The whole app, such as
+  being offline: the strip under the top bar.
+- A notice (`CatchNotice.inline`) says one thing, stays as long as it is true
+  and has two buttons at most, which it draws itself.
 - A detail screen whose title loads late is handed the known name when it
   opens, so loading and error never show the parent list's title.
 
@@ -314,6 +408,27 @@ Check: capture coverage under `tool/ui_capture/capture_coverage`.
 American English. Sentence case. No dating language. Fictional names in
 samples and tests. Text a person typed keeps its own case; never uppercase it
 to fit a role.
+
+- **Say it the way a host or guest would.** None of our own words, such as
+  provider, roster, scope or eligible. The full list, with what to say
+  instead, is `tool/copy/plain_words.json`.
+- **One sentence before the action.** The rest goes behind a link, or goes.
+- **A heading says what is in its box**, and each thing is said once.
+- **An error names what failed and what to do**: "Your changes weren't saved.
+  Try again." Only something that is really gone is called unavailable. An
+  empty page says what will be here and offers the one thing that starts it.
+- **A button says what will happen**, and the same act has the same words
+  everywhere.
+- **Values read as a person says them**: ₹12,499, 1 day, 10 to 15 Dec. Never a
+  code, an ID or a list of raw tags.
+- **Confirmed or verified.** A phone or an email is confirmed when somebody typed
+  the code we sent. Verified is only for the badge, where we checked who
+  somebody is.
+- Words about consent, privacy, refunds, payments and IDs can carry a promise.
+  Make them plainer only if the promise stays the same.
+
+Check: `node tool/copy/check_plain_words.mjs`. It counts the messages that
+still use a word on the list and fails when there are more; the rest by eye.
 
 ## R13. Motion
 

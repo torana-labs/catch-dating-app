@@ -70,7 +70,8 @@ function harness(options: {authorize?: () => Promise<void>;
       FirebaseFirestore.Timestamp,
     checkRateLimit: (async () => undefined) as never,
     intake: () => intake,
-    mappingProvider: options.mappingProvider ?? (() => guestMappingProposalProvider()),
+    // Off unless a test gives one: these tests are about the host's own mapping.
+    mappingProvider: options.mappingProvider ?? (() => null),
   };
   return {db, deps, imports};
 }
@@ -308,11 +309,39 @@ test("city, revenue and statuses read as Catch Host's import sheet reads them", 
   assert.equal(zoya.fields.revenueAmountMinor.origin, "hostCorrection");
 });
 
-test("the model fallback is off: unknown columns go to the host", async () => {
-  assert.equal(GUEST_MAPPING_MODEL_POLICY.provider.enabled, false);
-  assert.equal(guestMappingProposalProvider(), null);
-  assert.throws(() => guestMappingProposalProvider({policy: {...GUEST_MAPPING_MODEL_POLICY,
-    provider: {...GUEST_MAPPING_MODEL_POLICY.provider, enabled: true}}}), /guest_mapping_policy_not_ready/u);
+test("the model fallback is on, by the owner's decision", () => {
+  const runner: GuestMappingModelRunner = {run: async () => ({output: {}})};
+  assert.equal(GUEST_MAPPING_MODEL_POLICY.provider.enabled, true);
+  assert.ok(GUEST_MAPPING_MODEL_POLICY.provider.decisionId);
+  assert.ok(guestMappingProposalProvider({runner}));
+});
+
+test("switched off, unknown columns go to the host", () => {
+  const off = {...GUEST_MAPPING_MODEL_POLICY,
+    provider: {...GUEST_MAPPING_MODEL_POLICY.provider, enabled: false}};
+  assert.equal(guestMappingProposalProvider({policy: off}), null);
+});
+
+test("it never runs without the owner's decision, and has a small monthly limit", () => {
+  const runner: GuestMappingModelRunner = {run: async () => ({output: {}})};
+  const on = (decisionId: string | null) => ({...GUEST_MAPPING_MODEL_POLICY,
+    provider: {...GUEST_MAPPING_MODEL_POLICY.provider, enabled: true, decisionId}});
+  assert.throws(() => guestMappingProposalProvider({policy: on(null), runner}), /guest_mapping_policy_not_ready/u);
+  assert.ok(guestMappingProposalProvider({policy: on("fixture-decision"), runner}));
+  assert.ok(GUEST_MAPPING_MODEL_POLICY.budgets.maxCostMicrosPerMonth <= 2_000_000, "a small monthly limit");
+});
+
+test("a list with no header row never sends its first guest to the model", async () => {
+  let asked = 0;
+  const {deps} = harness({mappingProvider: () => ({propose: async () => {
+    asked += 1;
+    return {mapping: {displayName: 0}, confidence: 1};
+  }})});
+  for (const first of ["Asha Sample,9876543210", "Asha Sample,asha@example.com", "Asha Sample,12/03/1994", "Asha Sample,VIP"]) {
+    const response = await importGuestListHandler(call(envelope("preview", `${first}\nKabir Sample,${first.endsWith("VIP") ? "Regular" : "9876543211"}\n`)), deps);
+    assert.equal(response.status, "needs_input");
+  }
+  assert.equal(asked, 0);
 });
 
 test("when switched on, the model sees headers and shapes only, and its columns are stored as modelProposal", async () => {
@@ -447,4 +476,16 @@ test("a named event is used as it is, and the workspace is not touched", async (
   const preview = await importGuestListHandler(call(envelope("preview", LUMA_CSV, {surface: "website"})), deps);
   assert.equal(preview.result.eventId, EVENT);
   assert.deepEqual(db.read(`tryItWorkspaces/${UID}`), before);
+});
+
+test("an agent's previews have their own allowance", async () => {
+  const {deps} = harness();
+  const limits: string[] = [];
+  deps.checkRateLimit = (async (_db: unknown, _uid: string, action: string) => {
+    limits.push(action);
+  }) as never;
+  for (const surface of ["agent", "cli"]) {
+    await importGuestListHandler(call({...envelope("preview", LUMA_CSV), surface}), deps);
+  }
+  assert.deepEqual(limits, ["agent_importGuestList", "importGuestList"]);
 });

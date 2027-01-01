@@ -15,6 +15,7 @@ class AgentApproval {
     required this.askedAt,
     required this.approveBy,
     this.started = false,
+    this.eventId,
   });
 
   final String id;
@@ -37,6 +38,10 @@ class AgentApproval {
 
   /// It was approved already and stopped partway: it can only be finished.
   final bool started;
+
+  /// The event whose whole plan this would approve, on its own web page; null
+  /// for anything else.
+  final String? eventId;
 }
 
 /// What the member answered.
@@ -101,6 +106,7 @@ AgentApproval _approval(Object? data) {
   } when id.isNotEmpty && lines.every((line) => line is String)) {
     return AgentApproval(
       id: id,
+      eventId: data['eventId'] as String?,
       organizerId: organizerId,
       agentName: agentShownName(agentName),
       headline: headline,

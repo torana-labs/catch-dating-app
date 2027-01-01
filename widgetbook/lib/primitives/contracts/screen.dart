@@ -5,7 +5,11 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 // Internal types identify the rendered owner for corpus coverage only.
+import 'package:catch_ui/src/components/catch_top_bar_capsule_surface.dart';
+import 'package:catch_ui/src/components/catch_top_bar_fade_surface.dart';
+import 'package:catch_ui/src/components/catch_top_bar_title_transition.dart';
 import 'package:catch_ui/src/patterns/catch_screen_body_viewport.dart';
+import 'package:catch_ui/src/patterns/catch_sliver_page_body.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/primitives/contracts/shell_preview.dart';
@@ -55,16 +59,26 @@ class _Guests extends StatelessWidget {
   );
 }
 
-/// A screen whose body starts scrolled, as after a restore.
+/// A screen whose page starts scrolled, as after a restore.
 class _ScrolledScreen extends StatefulWidget {
-  const _ScrolledScreen();
+  const _ScrolledScreen({
+    this.titleCard,
+    this.offset = 96,
+    this.body = const _Guests(),
+    this.topBar,
+  });
+
+  final CatchTitleCard? titleCard;
+  final double offset;
+  final Widget body;
+  final CatchTopBar? topBar;
 
   @override
   State<_ScrolledScreen> createState() => _ScrolledScreenState();
 }
 
 class _ScrolledScreenState extends State<_ScrolledScreen> {
-  final _controller = ScrollController(initialScrollOffset: 48);
+  late final _controller = ScrollController(initialScrollOffset: widget.offset);
 
   @override
   void dispose() {
@@ -75,13 +89,10 @@ class _ScrolledScreenState extends State<_ScrolledScreen> {
   @override
   Widget build(BuildContext context) => PrimaryScrollController(
     controller: _controller,
-    child: const CatchScreen(
-      topBar: CatchTopBar(
-        variant: CatchTopBarVariant.tool,
-        kicker: 'Thursday social run',
-        title: 'Guests',
-      ),
-      body: _Guests(),
+    child: CatchScreen(
+      topBar: widget.topBar ?? (widget.titleCard == null ? _tool : _carded),
+      titleCard: widget.titleCard,
+      body: widget.body,
     ),
   );
 }
@@ -90,6 +101,38 @@ const _tool = CatchTopBar(
   variant: CatchTopBarVariant.tool,
   kicker: 'Thursday social run',
   title: 'Guests',
+);
+
+/// A tab's bar: one see-through strip.
+const _tab = CatchTopBar(variant: CatchTopBarVariant.tabHome, title: 'People');
+
+/// A pushed page's bar: pieces that float.
+const _pieces = CatchTopBar(
+  variant: CatchTopBarVariant.tool,
+  title: 'Guests',
+  status: '26 of 40 places taken',
+  back: CatchTopBarBack(),
+);
+
+/// The bar of a page with a title card: its status is what the small bar keeps.
+const _carded = CatchTopBar(
+  variant: CatchTopBarVariant.tool,
+  kicker: 'Thursday social run',
+  title: 'Guests',
+  status: '26 of 40 places taken',
+);
+
+CatchTitleCard _statusCard() => CatchTitleCard(
+  meta: const CatchBadge(label: 'Open'),
+  line: 'Guests can join until Thursday at 5 pm.',
+  actions: [
+    CatchButton(label: 'Share', onPressed: () {}),
+    CatchButton(
+      label: 'Edit',
+      variant: CatchButtonVariant.secondary,
+      onPressed: () {},
+    ),
+  ],
 );
 
 @widgetbook.UseCase(
@@ -101,13 +144,22 @@ Widget catchScreenContractStates(BuildContext context) {
   final states = <(String, String, Widget)>[
     (
       'rest',
-      'The body at its top: no hairline.',
+      'The page at its top: the title is large, on the bar\'s own line.',
       const CatchScreen(topBar: _tool, body: _Guests()),
     ),
     (
       'scrolled',
-      'Past 4 px the top bar shows its hairline.',
+      'The title has shrunk into a see-through bar the page scrolls under.',
       const _ScrolledScreen(),
+    ),
+    (
+      'title-card',
+      'A page with something to report starts with its title card.',
+      CatchScreen(
+        topBar: _carded,
+        titleCard: _statusCard(),
+        body: const _Guests(),
+      ),
     ),
     (
       'subject',
@@ -144,7 +196,14 @@ Widget catchScreenContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchScreen',
     contractId: 'catch.screen',
-    states: const ['rest', 'scrolled', 'subject', 'with-dock', 'in-shell'],
+    states: const [
+      'rest',
+      'scrolled',
+      'title-card',
+      'subject',
+      'with-dock',
+      'in-shell',
+    ],
     children: [
       for (final (label, description, screen) in states)
         WidgetbookContractStateCard(
@@ -306,3 +365,273 @@ Widget catchScreenBodyInsetContractStates(BuildContext context) {
     ],
   );
 }
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchTitleCard,
+  path: '[Core patterns]/Viewport',
+)
+Widget catchTitleCardContractStates(BuildContext context) {
+  final states = <(String, String, CatchWindowSize, Widget)>[
+    (
+      'status',
+      'Where the subject stands, what happens next and the main action.',
+      CatchWindowSize.compact,
+      CatchScreen(
+        topBar: _carded,
+        titleCard: _statusCard(),
+        body: const _Guests(),
+      ),
+    ),
+    (
+      'figure',
+      'The number the page is about.',
+      CatchWindowSize.compact,
+      const CatchScreen(
+        topBar: _carded,
+        titleCard: CatchTitleCard(
+          figure: CatchTitleCardFigure(value: '26', label: 'Coming so far'),
+        ),
+        body: _Guests(),
+      ),
+    ),
+    (
+      'scrolled',
+      'The bar takes the title, with its status under it.',
+      CatchWindowSize.compact,
+      _ScrolledScreen(titleCard: _statusCard()),
+    ),
+    (
+      'wide',
+      'The bar keeps the title; the card shows the rest.',
+      CatchWindowSize.medium,
+      CatchScreen(
+        topBar: _carded,
+        titleCard: _statusCard(),
+        body: const _Guests(),
+      ),
+    ),
+  ];
+  return WidgetbookContractFrame(
+    title: 'CatchTitleCard',
+    contractId: 'catch.screen.title_card',
+    states: const ['status', 'figure', 'scrolled', 'wide'],
+    children: [
+      for (final (label, description, size, screen) in states)
+        WidgetbookContractStateCard(
+          label: label,
+          description: description,
+          child: WidgetbookShellWindow(
+            width: size == CatchWindowSize.compact
+                ? WidgetbookShellLayout.phone
+                : WidgetbookShellLayout.wideBar,
+            height: WidgetbookShellLayout.screenHeight,
+            sizeClass: size,
+            child: screen,
+          ),
+        ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchScreenTitleMarker,
+  path: '[Core patterns]/Viewport',
+)
+Widget catchScreenHeadingContractStates(BuildContext context) {
+  const body = CatchStack(
+    gap: CatchStackGap.g12,
+    children: [
+      Padding(
+        padding: EdgeInsets.symmetric(horizontal: CatchSpacing.s5),
+        child: CatchScreenTitleMarker(
+          child: CatchText('Guests', variant: CatchTextVariant.pageTitle),
+        ),
+      ),
+      _Guests(),
+    ],
+  );
+  return WidgetbookContractFrame(
+    title: 'CatchScreenTitleMarker',
+    contractId: 'catch.screen.title_marker',
+    states: const ['rest', 'scrolled'],
+    children: [
+      for (final (label, description, offset) in const [
+        ('rest', 'The page says its title; the bar does not.', 0.0),
+        ('scrolled', 'The heading has gone, so the bar says it.', 96.0),
+      ])
+        WidgetbookContractStateCard(
+          label: label,
+          description: description,
+          child: WidgetbookShellWindow(
+            width: WidgetbookShellLayout.phone,
+            height: WidgetbookShellLayout.screenHeight,
+            sizeClass: CatchWindowSize.compact,
+            child: _ScrolledScreen(offset: offset, body: body),
+          ),
+        ),
+    ],
+  );
+}
+
+/// One page at its top and once it has scrolled, for the parts of a title that
+/// moves into its bar.
+Widget _titleMotion(
+  String contractId, {
+  required String rest,
+  required String scrolled,
+  CatchTitleCard? titleCard,
+  CatchTopBar? topBar,
+}) => WidgetbookContractFrame(
+  title: contractId,
+  contractId: contractId,
+  states: const ['rest', 'scrolled'],
+  children: [
+    for (final (label, description, offset) in [
+      ('rest', rest, 0.0),
+      ('scrolled', scrolled, 96.0),
+    ])
+      WidgetbookContractStateCard(
+        label: label,
+        description: description,
+        child: WidgetbookShellWindow(
+          width: WidgetbookShellLayout.phone,
+          height: WidgetbookShellLayout.screenHeight,
+          sizeClass: CatchWindowSize.compact,
+          child: _ScrolledScreen(
+            titleCard: titleCard,
+            topBar: topBar,
+            offset: offset,
+          ),
+        ),
+      ),
+  ],
+);
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchTopBarTitleTransition,
+  path: '[Core primitives]/Navigation',
+)
+Widget catchTopBarLargeTitleContractStates(BuildContext context) =>
+    _titleMotion(
+      'catch.top_bar.title_transition',
+      rest: 'Drawn large from its start edge.',
+      scrolled: 'At the bar title\'s own size.',
+    );
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchTopBarLineTransition,
+  path: '[Core primitives]/Navigation',
+)
+Widget catchTopBarTitleNeighborContractStates(BuildContext context) =>
+    _titleMotion(
+      'catch.top_bar.line_transition',
+      rest: 'The context line stands clear of the large title.',
+      scrolled: 'The two lines sit together.',
+    );
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchTopBarRevealTransition,
+  path: '[Core primitives]/Navigation',
+)
+Widget catchTopBarTitleRevealContractStates(BuildContext context) =>
+    _titleMotion(
+      'catch.top_bar.reveal_transition',
+      rest: 'The card says the title, so the bar does not.',
+      scrolled: 'The card has gone, so the bar says it.',
+      titleCard: _statusCard(),
+    );
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchTopBarSurface,
+  path: '[Core primitives]/Navigation',
+)
+Widget catchTopBarGroundContractStates(BuildContext context) => _titleMotion(
+  'catch.top_bar.surface',
+  rest: 'Nothing under the bar.',
+  scrolled: 'A see-through strip of the page\'s ground, with a hairline.',
+  topBar: _tab,
+);
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchTopBarCapsuleSurface,
+  path: '[Core primitives]/Navigation',
+)
+Widget catchTopBarCapsuleContractStates(BuildContext context) => _titleMotion(
+  'catch.top_bar.capsule_surface',
+  rest: 'Back floats alone; the large title stands on the page.',
+  scrolled: 'The small title has a capsule of its own.',
+  topBar: _pieces,
+);
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchTopBarFadeSurface,
+  path: '[Core primitives]/Navigation',
+)
+Widget catchTopBarFadeContractStates(BuildContext context) => _titleMotion(
+  'catch.top_bar.fade_surface',
+  rest: 'The page stands whole under the pieces.',
+  scrolled: 'The page fades out behind them.',
+  topBar: _pieces,
+);
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchScreenTitleScope,
+  path: '[Core patterns]/Viewport',
+)
+Widget catchScreenTitleScopeContractStates(BuildContext context) =>
+    _titleMotion(
+      'catch.screen.title_scope',
+      rest: 'The bar and the card read where the title is.',
+      scrolled: 'The title has moved into the bar.',
+      titleCard: _statusCard(),
+    );
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchSliverPageBody,
+  path: '[Core patterns]/Viewport',
+)
+Widget catchSliverPageBodyContractStates(BuildContext context) =>
+    WidgetbookContractFrame(
+      title: 'CatchSliverPageBody',
+      contractId: 'catch.screen.page_body',
+      states: const ['short-content', 'overflowing-content'],
+      children: [
+        for (final (label, description, body) in const [
+          (
+            'short-content',
+            'Held open under the title card, so an empty state centers.',
+            Center(
+              child: CatchText(
+                'No guests yet',
+                variant: CatchTextVariant.titleRow,
+              ),
+            ),
+          ),
+          ('overflowing-content', 'As tall as it needs.', _Guests()),
+        ])
+          WidgetbookContractStateCard(
+            label: label,
+            description: description,
+            child: WidgetbookShellWindow(
+              width: WidgetbookShellLayout.phone,
+              height: WidgetbookShellLayout.screenHeight,
+              sizeClass: CatchWindowSize.compact,
+              child: CatchScreen(
+                topBar: _carded,
+                titleCard: _statusCard(),
+                body: body,
+              ),
+            ),
+          ),
+      ],
+    );

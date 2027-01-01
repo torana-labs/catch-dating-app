@@ -1,5 +1,6 @@
 import {claimFirebaseConfigured, publicEventRegistrationFirebaseConfigured, publicFormsFirebaseConfigured} from "./firebaseConfig";
 import type {User} from "firebase/auth";
+import {recaptchaSlot} from "@catch/web-data/recaptcha";
 import {getFirebaseRuntime} from "./runtime";
 
 /**
@@ -73,6 +74,32 @@ export async function signOutClaimUser() {
   await signOut(runtime.auth);
 }
 
+type FirebaseRuntime = NonNullable<Awaited<ReturnType<typeof getFirebaseRuntime>>>;
+
+/**
+ * Sends one code, with a reCAPTCHA element of its own: a page may ask for
+ * another code while the last one still works. `clear` is safe to call twice.
+ */
+async function beginPhoneVerification(
+  runtime: FirebaseRuntime, phoneNumber: string, recaptchaContainerId: string
+): Promise<PublicEventPhoneVerification> {
+  const {RecaptchaVerifier} = await import("firebase/auth");
+  const {beginClaimPhoneLink} = await import("./firebaseClaimAccountLinking");
+  const slot = recaptchaSlot(recaptchaContainerId);
+  const verifier = new RecaptchaVerifier(runtime.auth, slot.element, {size: "invisible"});
+  let cleared = false;
+  const clear = () => {
+    if (cleared) return;
+    cleared = true;
+    verifier.clear();
+    slot.remove();
+  };
+  try {
+    const challenge = await beginClaimPhoneLink(runtime.auth, phoneNumber, verifier);
+    return {clear, confirm: async (code) => (await challenge.confirm(code)).user};
+  } catch (error) {clear(); throw error;}
+}
+
 export async function beginWebsiteAccountPhoneVerification(
   phoneNumber: string, recaptchaContainerId: string
 ): Promise<PublicEventPhoneVerification> {
@@ -80,14 +107,7 @@ export async function beginWebsiteAccountPhoneVerification(
   if (!runtime || !claimFirebaseConfigured) {
     throw new Error("Account verification is not configured for this build.");
   }
-  const {RecaptchaVerifier} = await import("firebase/auth");
-  const {beginClaimPhoneLink} = await import("./firebaseClaimAccountLinking");
-  const verifier = new RecaptchaVerifier(runtime.auth, recaptchaContainerId, {size: "invisible"});
-  try {
-    const challenge = await beginClaimPhoneLink(runtime.auth, phoneNumber, verifier);
-    return {clear: () => verifier.clear(),
-      confirm: async (code) => (await challenge.confirm(code)).user};
-  } catch (error) {verifier.clear(); throw error;}
+  return beginPhoneVerification(runtime, phoneNumber, recaptchaContainerId);
 }
 
 export async function beginPublicEventPhoneVerification(
@@ -100,42 +120,24 @@ export async function beginPublicEventPhoneVerification(
   )) {
     throw new Error("Website phone verification is not configured for this build.");
   }
-  const {RecaptchaVerifier} = await import("firebase/auth");
-  const {beginClaimPhoneLink} = await import("./firebaseClaimAccountLinking");
-  const verifier = new RecaptchaVerifier(
-    runtime.auth,
-    recaptchaContainerId,
-    {size: "invisible"}
-  );
-  try {
-    const confirmation = await beginClaimPhoneLink(
-      runtime.auth,
-      phoneNumber,
-      verifier
-    );
-    return {
-      clear: () => verifier.clear(),
-      confirm: async (code) => (await confirmation.confirm(code)).user,
-    };
-  } catch (error) {
-    verifier.clear();
-    throw error;
-  }
+  return beginPhoneVerification(runtime, phoneNumber, recaptchaContainerId);
 }
 
 /** Explicit account switching is shared by public guest surfaces. */
 export const signOutGuestUser: typeof signOutClaimUser = () => signOutClaimUser();
 
 /** Verification adds a contact to the current identity; it never signs in as another account. */
-export async function verifyGuestEmail(uid: string, email: string, eventId: string): Promise<void> {
+export async function verifyGuestEmail(uid: string, email: string, eventId: string,
+  returnPath = `/events/${encodeURIComponent(eventId)}/`): Promise<void> {
   const runtime = await getFirebaseRuntime();
   if (!runtime) throw new Error("Authentication unavailable");
   const {verifyEmailOnCurrentAccount} = await import("./firebaseClaimAccountLinking");
   await verifyEmailOnCurrentAccount(runtime.auth, uid, email,
-    new URL(`/events/${encodeURIComponent(eventId)}/`, window.location.origin).href);
+    new URL(returnPath, window.location.origin).href);
 }
 
-export async function refreshGuestIdentity(uid: string): Promise<void> {
+/** Reads the account again, and answers its email once the guest has confirmed one. */
+export async function refreshGuestIdentity(uid: string): Promise<string | null> {
   const runtime = await getFirebaseRuntime();
   if (!runtime) throw new Error("Authentication unavailable");
   const user = runtime.auth.currentUser;
@@ -143,6 +145,7 @@ export async function refreshGuestIdentity(uid: string): Promise<void> {
   await user.reload();
   if (runtime.auth.currentUser?.uid !== uid) throw new Error("Account changed");
   await user.getIdToken(true);
+  return user.emailVerified ? user.email : null;
 }
 
 export const beginSalesDemoPhoneVerification: typeof beginWebsiteAccountPhoneVerification = (phoneNumber, recaptchaContainerId) =>

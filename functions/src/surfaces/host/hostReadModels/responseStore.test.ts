@@ -121,3 +121,19 @@ test("application contact metadata follows the current merge origin",
       application: {contactId: string}};
     assert.equal(view.application.contactId, "merged-contact");
   });
+
+test("a row carries the team's pile until the person is answered",
+  async () => {
+    const db = store(); importedApplication(db);
+    const key = "hostResponseSummaries/" +
+      responseSummaryId("application", "app");
+    const pile = () => (db.docs[key].row as {
+      application: {pile?: string}}).application.pile;
+    Object.assign(db.docs["organizerApplications/app"], {pile: "maybe"});
+    await reconcileApplicationSummary(db.asFirestore(), "app");
+    assert.equal(pile(), "maybe");
+    Object.assign(db.docs["organizerApplications/app"], {
+      pile: null, reviewStatus: "approved", revision: 2});
+    await reconcileApplicationSummary(db.asFirestore(), "app");
+    assert.equal(pile(), undefined);
+  });

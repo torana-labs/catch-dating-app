@@ -1,3 +1,4 @@
+import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/events/event_close_out_body.dart';
 import 'package:catch_host_app/events/event_close_out_state.dart';
@@ -68,6 +69,7 @@ void main() {
           view: view,
           onOpenEvent: calls.add,
           onOpenDraft: calls.add,
+          onOpenPhoneDraft: calls.add,
           onOpenProgram: calls.add,
           onOpenFunction: calls.add,
           onNewProgram: () => calls.add('new programme'),
@@ -102,6 +104,37 @@ void main() {
       await tester.tap(find.text('New program'));
       expect(calls.whereType<String>(), contains('new programme'));
       expect(calls.first, comingEvents[1]);
+    });
+
+    testWidgets('a draft only on this phone opens from Drafts', (tester) async {
+      final draft = EventDraft(
+        id: 'phone-1',
+        organizerId: 'organizer-1',
+        savedAt: DateTime(2026, 11, 3),
+        name: 'Rooftop Supper',
+        eventLocalDate: '2026-11-21',
+        eventLocalStartTime: '20:00',
+      );
+      final calls = await pumpEvents(
+        tester,
+        HostEventsState(
+          status: HostEventsStatus.ready,
+          phoneDrafts: [
+            draft,
+            EventDraft(
+              id: 'phone-2',
+              organizerId: 'organizer-1',
+              savedAt: DateTime(2026, 11, 2),
+            ),
+          ],
+        ),
+      );
+      expect(find.text('Drafts'), findsOneWidget);
+      expect(find.text('8:00 PM · on this device'), findsOneWidget);
+      expect(find.text('Untitled event'), findsOneWidget);
+      expect(find.text('On this device'), findsOneWidget);
+      await tester.tap(find.text('Rooftop Supper'));
+      expect(calls.single, draft);
     });
 
     testWidgets('with no program the section still offers a new one', (
@@ -232,7 +265,7 @@ void main() {
           draftsFailed: true,
         ),
       );
-      expect(find.text('Drafts could not be loaded.'), findsOneWidget);
+      expect(find.text('Your drafts didn’t load.'), findsOneWidget);
       await tester.tap(find.text('Try again'));
       expect(calls, ['retry']);
     });
@@ -250,7 +283,7 @@ void main() {
         tester,
         const HostEventsState(status: HostEventsStatus.error),
       );
-      expect(find.text('Your events could not load'), findsOneWidget);
+      expect(find.text('Your events didn’t load'), findsOneWidget);
       await tester.tap(find.text('Try again'));
       expect(calls, ['retry']);
     });
@@ -303,7 +336,7 @@ void main() {
       expect(find.text('The plan is set'), findsOneWidget);
       expect(find.text('5 steps, from doors at 7:30 PM'), findsOneWidget);
       expect(find.text('Kabir is on the door'), findsOneWidget);
-      expect(find.text('Practise the live screens'), findsOneWidget);
+      expect(find.text('Practice the live screens'), findsOneWidget);
       expect(find.text('Plan for the night'), findsOneWidget);
       expect(find.text('Who can see and book'), findsOneWidget);
       expect(find.text('After the night'), findsOneWidget);
@@ -312,7 +345,7 @@ void main() {
       expect(find.text('Ticket sales'), findsOneWidget);
       expect(find.text('Cancel this event'), findsOneWidget);
 
-      await tester.tap(find.text('Practise'));
+      await tester.tap(find.text('Practice'));
       await tester.tap(find.text('Cancel this event'));
       expect(calls, [
         HostEventWorkspaceAction.practise,
@@ -393,7 +426,7 @@ void main() {
         tester,
         const HostEventWorkspaceState(status: HostEventWorkspaceStatus.error),
       );
-      expect(find.text('This event could not load'), findsOneWidget);
+      expect(find.text('This event didn’t load'), findsOneWidget);
     });
   });
 
@@ -610,7 +643,7 @@ void main() {
           onRetry: () {},
         ),
       );
-      expect(find.text('This event is still being prepared'), findsOneWidget);
+      expect(find.text('We’re still getting this event ready'), findsOneWidget);
     });
   });
 
@@ -669,7 +702,7 @@ void main() {
           onRetry: () {},
         ),
       );
-      expect(find.text('Your defaults are being prepared'), findsOneWidget);
+      expect(find.text('We’re getting your defaults ready'), findsOneWidget);
       await _pump(
         tester,
         HostEventDefaultsBody(
@@ -679,7 +712,7 @@ void main() {
           onRetry: () {},
         ),
       );
-      expect(find.text('Your event defaults could not load'), findsOneWidget);
+      expect(find.text('Your event defaults didn’t load'), findsOneWidget);
     });
 
     testWidgets('tickets, refunds and messages save on change', (tester) async {

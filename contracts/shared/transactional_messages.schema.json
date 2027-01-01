@@ -12,8 +12,9 @@
     },
     "MessageType": {
       "type": "string",
-      "enum": ["guestPaymentReceipt", "hostMembershipRenewalReminder", "paymentRequest"],
-      "description": "What the message says. guestPaymentReceipt: the receipt for one guestReceipts record (a payment or a refund). hostMembershipRenewalReminder: a prepaid membership's renewal reminder, its subject <membershipId>:<periodEndMillis>:<lead|due>: lead when the renewal window opens before the period end, due once the period has ended. The daily renewal job enqueues each one once. paymentRequest: how to pay an event offer off-checkout, its subject <offerId>:<generation>."
+      "enum": ["guestPaymentReceipt", "hostMembershipRenewalReminder", "paymentRequest", "eventRunUpdate",
+        "bookingConfirmed", "eventChanged", "eventCancelled", "eventReminder", "cityOpening"],
+      "description": "What the message says. guestPaymentReceipt: the receipt for one guestReceipts record (a payment or a refund). hostMembershipRenewalReminder: a prepaid membership's renewal reminder, its subject <membershipId>:<periodEndMillis>:<lead|due>: lead when the renewal window opens before the period end, due once the period has ended. The daily renewal job enqueues each one once. paymentRequest: how to pay an event offer off-checkout, its subject <offerId>:<generation>. eventRunUpdate: news of a running event for one guest, its subject the eventRunUpdates id. bookingConfirmed, eventChanged, eventCancelled and eventReminder: that a guest's place is booked, and that the event changed, was cancelled or starts soon, each with an eventRunUpdates id as its subject. cityOpening: that we are open in the city someone asked about, its subject worked out from the city and the number (launchWaitlist opening.subject)."
     },
     "Lane": {
       "type": "string",

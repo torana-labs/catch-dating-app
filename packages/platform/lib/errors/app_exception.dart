@@ -157,7 +157,7 @@ class PaymentCancelledException extends AppException {
     super.context,
   }) : super(
          'payment-cancelled',
-         'Payment was cancelled.',
+         'Payment was canceled.',
          severity: AppErrorSeverity.info,
        );
 }

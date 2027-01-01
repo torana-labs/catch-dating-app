@@ -22,6 +22,8 @@ export interface AgentCommandTool {
   scope: string;
   /** Other scopes the grant must hold too. */
   alsoNeeds: string[];
+  /** The command a person runs to approve what this one drafted. */
+  approval?: {commandId: string; callable: string; effect: string};
   /** event: the input names one. organizer: the door fills it in. */
   target: "event" | "organizer";
   summary: string;
@@ -247,7 +249,7 @@ export const AGENT_COMMAND_TOOLS: readonly AgentCommandTool[] = [
             "amountMinor",
             "currency"
           ],
-          "description": "The ticket price for guests the file gives no amount for, recorded as the host's estimate (as Catch Host's import sheet does).",
+          "description": "The ticket price for guests the file gives no amount for, recorded as the host's estimate (as the host app's import sheet does).",
           "properties": {
             "amountMinor": {
               "type": "integer",
@@ -278,15 +280,20 @@ export const AGENT_COMMAND_TOOLS: readonly AgentCommandTool[] = [
     }
   },
   {
-    "name": "event_draft",
-    "commandId": "event.draft",
-    "title": "Preview a draft event",
-    "callable": "draftEvent",
+    "name": "event_plan",
+    "commandId": "event.plan",
+    "title": "Preview an event plan",
+    "callable": "planEvent",
     "effect": "draft",
     "scope": "drafts:write",
     "alsoNeeds": [],
+    "approval": {
+      "commandId": "event.approve-plan",
+      "callable": "approveEventPlan",
+      "effect": "publishes"
+    },
     "target": "organizer",
-    "summary": "Create a private draft event for the organizer, or change a draft by naming its eventId and only the fields that change. Name the venue; a person picks its exact place and publishes the event on the review page this returns.",
+    "summary": "Plan a private event for the organizer, or change a draft by naming its eventId and only the fields that change. Take the basics, and for a tournament, hackathon or other planned event how it runs: who enters, who is put together, courts, matches or stage turns, results, messages, photos and form questions. It asks for what is missing, checks that the matches or turns fit the time and offers fixes. Name the venue; a person picks its exact place and approves the plan before anything is public.",
     "inputSchema": {
       "type": "object",
       "additionalProperties": false,
@@ -355,13 +362,13 @@ export const AGENT_COMMAND_TOOLS: readonly AgentCommandTool[] = [
           "type": "string",
           "minLength": 1,
           "maxLength": 240,
-          "description": "The place's name as the organizer says it. A person picks its exact address on the review page."
+          "description": "The place's name as the organizer says it. A person picks its exact address before it is published."
         },
         "capacity": {
           "type": "integer",
           "minimum": 1,
           "maximum": 1000,
-          "description": "How many guests can come. Send it with priceMinor the first time."
+          "description": "How many people can come, counting every member of a pair or team. Send it with priceMinor the first time."
         },
         "priceMinor": {
           "type": "integer",
@@ -393,6 +400,414 @@ export const AGENT_COMMAND_TOOLS: readonly AgentCommandTool[] = [
             "competitive"
           ],
           "description": "For runs, walks and rides."
+        },
+        "startFrom": {
+          "type": "string",
+          "enum": [
+            "tournament",
+            "hackathon"
+          ],
+          "description": "Fill in every run setting below that you leave out from a saved set of values. tournament: pairs, pools then a knockout, a score for each match. hackathon: teams of up to 4 from different colleges with every role, one turn each on a stage, marked by judges. It only fills in values: nothing else depends on it, and any of them can be changed."
+        },
+        "entry": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "minMembers",
+            "maxMembers",
+            "placeSolo"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "person",
+                "pair",
+                "team"
+              ]
+            },
+            "minMembers": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "maxMembers": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "placeSolo": {
+              "type": "boolean",
+              "description": "Whether someone who comes alone is put into a pair or team."
+            }
+          },
+          "description": "Who enters: one person, a pair or a team."
+        },
+        "rules": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "fact",
+              "mode",
+              "strength"
+            ],
+            "properties": {
+              "fact": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "source",
+                  "key"
+                ],
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "activity",
+                      "profile",
+                      "form",
+                      "contactTag",
+                      "attendance"
+                    ],
+                    "description": "activity: pace, skill or role. profile: gender or age band, used only when a rule names it. form: an answer mapped in assignmentFeatureRules. contactTag: a tag on the organizer's contact. attendance: past events with this organizer."
+                  },
+                  "key": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "description": "The fact's id within its source. For form, the featureId in assignmentFeatureRules, which keeps the question and its options."
+                  }
+                }
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "together",
+                  "split",
+                  "balance",
+                  "oneOfEach"
+                ]
+              },
+              "strength": {
+                "type": "string",
+                "enum": [
+                  "light",
+                  "medium",
+                  "strong"
+                ]
+              }
+            },
+            "description": "One wish about who is grouped with whom, whatever the fact's source."
+          },
+          "description": "Who is put with whom when pairs, teams or tables are made. Replaces every rule the draft has. For a form answer, use source form and a question's key."
+        },
+        "progression": {
+          "description": "How the event moves on.",
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "continuous"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "rounds"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "poolSize",
+                "matchMinutes",
+                "changeoverMinutes"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "pools"
+                },
+                "poolSize": {
+                  "type": "integer",
+                  "minimum": 3,
+                  "maximum": 12
+                },
+                "matchMinutes": {
+                  "type": "integer",
+                  "minimum": 3,
+                  "maximum": 180
+                },
+                "changeoverMinutes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 30
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "thirdPlace",
+                "matchMinutes",
+                "changeoverMinutes"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "knockout"
+                },
+                "thirdPlace": {
+                  "type": "boolean"
+                },
+                "matchMinutes": {
+                  "type": "integer",
+                  "minimum": 3,
+                  "maximum": 180
+                },
+                "changeoverMinutes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 30
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "poolSize",
+                "advancePerPool",
+                "thirdPlace",
+                "matchMinutes",
+                "changeoverMinutes"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "poolsThenKnockout"
+                },
+                "poolSize": {
+                  "type": "integer",
+                  "minimum": 3,
+                  "maximum": 12
+                },
+                "advancePerPool": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 8
+                },
+                "thirdPlace": {
+                  "type": "boolean"
+                },
+                "matchMinutes": {
+                  "type": "integer",
+                  "minimum": 3,
+                  "maximum": 180
+                },
+                "changeoverMinutes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 30
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "turnMinutes",
+                "changeoverMinutes"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "turns"
+                },
+                "turnMinutes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 60
+                },
+                "changeoverMinutes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 30
+                }
+              }
+            }
+          ]
+        },
+        "result": {
+          "description": "What is recorded.",
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "completion",
+                    "points",
+                    "rank"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "allowDraw"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "match"
+                },
+                "allowDraw": {
+                  "type": "boolean"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "minimumMark",
+                "maximumMark"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "judged"
+                },
+                "minimumMark": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "maximumMark": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                }
+              }
+            }
+          ]
+        },
+        "messages": {
+          "type": "array",
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "start",
+              "upNext",
+              "results"
+            ]
+          },
+          "description": "What the event tells each guest by itself. start: who they are with, and when and where they begin. upNext: they are on now, or soon. results: the results are out. An empty list sends nothing."
+        },
+        "guestPhotos": {
+          "type": "boolean",
+          "description": "Whether guests who checked in can add photos. The host can always add them."
+        },
+        "courts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "description": "How many matches can be played at once. Needed for pools and knockouts. Stage turns always use one stage."
+        },
+        "questions": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^[a-z][A-Za-z0-9]{0,39}$",
+                "description": "A short name for the question, such as college. A rule names it to use the answer."
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240,
+                "description": "What the guest reads. Left out, it is the key."
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "singleChoice",
+                  "multiChoice",
+                  "shortText"
+                ],
+                "description": "Left out: singleChoice with options, shortText without."
+              },
+              "options": {
+                "type": "array",
+                "maxItems": 40,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "description": "The choices, at least two."
+              },
+              "allowsOther": {
+                "type": "boolean",
+                "description": "Whether a guest can type an answer that isn't listed. Only for singleChoice."
+              },
+              "required": {
+                "type": "boolean",
+                "description": "Left out: true."
+              },
+              "sensitive": {
+                "type": "boolean",
+                "description": "True when the answer is about the guest themself, such as gender, age, health or religion. Using it to form groups then needs its own yes on the form."
+              }
+            },
+            "description": "One question on the event's sign-up form."
+          },
+          "description": "What the sign-up form asks besides the guest's name. Replaces every question the draft has; with startFrom, a question with the same key changes that one."
         }
       }
     }

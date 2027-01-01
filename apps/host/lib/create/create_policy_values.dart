@@ -102,7 +102,7 @@ EventDraft createDraftWithSavedPolicy(
 /// The draft with the organizer's setup defaults in its empty price and
 /// places, and their refund policy as the cancellation choice unless
 /// [keepCancellation]. The starting price is in the defaults' currency,
-/// else [currencyCode]; the price field takes whole units.
+/// else [currencyCode].
 EventDraft createDraftWithSetupDefaults(
   EventDraft draft,
   ManagerEventSetupPreferences defaults, {
@@ -110,12 +110,16 @@ EventDraft createDraftWithSetupDefaults(
   String currencyCode = createCurrency,
 }) {
   final price = defaults.startingPriceMinor;
-  final factor = currencyDefinitionForCode(
-    defaults.currency ?? currencyCode,
-  ).minorUnitFactor;
   final refund = defaults.refundPolicy;
   return draft.copyWith(
-    price: draft.price ?? (price == null ? null : '${price ~/ factor}'),
+    price:
+        draft.price ??
+        (price == null
+            ? null
+            : minorCurrencyAmountInputText(
+                price,
+                currencyCode: defaults.currency ?? currencyCode,
+              )),
     capacity: draft.capacity ?? defaults.places?.toString(),
     cancellationPolicy: refund == null || keepCancellation
         ? draft.cancellationPolicy
@@ -130,7 +134,7 @@ EventCancellationPolicyId createCancellationPolicy(
   required String refundPolicy,
 }) {
   // Free is zero in any currency.
-  if (int.tryParse((draft.price ?? '').trim()) == 0) {
+  if (createPriceMinor(draft.price, currencyCode: createCurrency) == 0) {
     return EventCancellationPolicyId.notApplicable;
   }
   EventCancellationPolicyId? applicable(String? name) =>
@@ -245,3 +249,34 @@ PrivateEventPreferenceIntents createTicketIntents(
   bookingMode: EventSetupValue.set(booking),
   waitlistEnabled: EventSetupValue.set(waitlist),
 );
+
+/// [intents] with [draft]'s ticket choices; null when the event already
+/// [resolved] them that way.
+PrivateEventPreferenceIntents? createTicketIntentsToSave(
+  PrivateEventPreferenceIntents intents, {
+  required Map<String, Object?> resolved,
+  required EventDraft draft,
+  required bool waitlist,
+  required bool approveEach,
+}) {
+  final asksFirst = createAsksFirst(draft, approveEach: approveEach);
+  final booking = asksFirst ? 'askFirst' : 'anyone';
+  final preset = createPreferencePreset(draft);
+  final bookingSaved =
+      resolved['bookingMode'] == booking ||
+      (!asksFirst && resolved['bookingMode'] == null);
+  final waitlistSaved =
+      resolved['waitlistEnabled'] == waitlist ||
+      (waitlist && resolved['waitlistEnabled'] == null);
+  if (intents.admissionPreset.value == preset &&
+      bookingSaved &&
+      waitlistSaved) {
+    return null;
+  }
+  return createTicketIntents(
+    intents,
+    preset: preset,
+    booking: booking,
+    waitlist: waitlist,
+  );
+}

@@ -4,9 +4,11 @@ import 'package:catch_host_app/organizer/memberships/host_memberships_controller
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_membership_admin.dart';
 import 'package:catch_payments/domain/host_membership_plan.dart';
+import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart';
@@ -65,7 +67,8 @@ class HostMembershipPlanScreen extends ConsumerStatefulWidget {
 }
 
 class _HostMembershipPlanScreenState
-    extends ConsumerState<HostMembershipPlanScreen> {
+    extends ConsumerState<HostMembershipPlanScreen>
+    with FormDraftKeeping {
   late final _name = TextEditingController(text: widget.plan?.name);
   late final _description = TextEditingController(
     text: widget.plan?.description,
@@ -96,12 +99,56 @@ class _HostMembershipPlanScreenState
   late bool _earlyAccess = widget.plan?.hasEarlyAccess ?? false;
   late bool _membersOnly = widget.plan?.hasMembersOnlyAccess ?? false;
 
+  /// Every text of the plan, by the name its draft has.
+  late final _texts = {
+    'name': _name,
+    'description': _description,
+    'monthly': _monthly,
+    'annual': _annual,
+    'memberCap': _memberCap,
+    'trialDays': _trialDays,
+    'discount': _discount,
+    'bookingCap': _bookingCap,
+    'perks': _perks,
+  };
+  late final Map<String, Object?> _saved;
+
+  Map<String, Object?> get _values => {
+    for (final MapEntry(:key, :value) in _texts.entries) key: value.text,
+    'earlyAccess': _earlyAccess,
+    'membersOnly': _membersOnly,
+  };
+
   @override
   void initState() {
     super.initState();
+    _saved = _values;
     for (final controller in [_monthly, _annual, _discount, _typicalTicket]) {
       controller.addListener(_refreshHint);
     }
+    for (final controller in _texts.values) {
+      controller.addListener(keepDraft);
+    }
+  }
+
+  @override
+  Map<String, Object?>? get draftValues => draftChanges(_saved, _values);
+
+  @override
+  void restoreDraft(Map<String, Object?> values) {
+    setState(() {
+      for (final MapEntry(:key, value: controller) in _texts.entries) {
+        if (values[key] case final String text) controller.text = text;
+      }
+      if (values['earlyAccess'] case final bool on) _earlyAccess = on;
+      if (values['membersOnly'] case final bool on) _membersOnly = on;
+    });
+    showCatchNotice(context, context.l10n.hostDraftBack);
+  }
+
+  void _edit(VoidCallback change) {
+    setState(change);
+    keepDraft();
   }
 
   void _refreshHint() => setState(() {});
@@ -156,8 +203,9 @@ class _HostMembershipPlanScreenState
 
   /// Closes once the command is done; a refusal says why and keeps the form.
   Future<void> _run(
-    Future<void> Function(HostMembershipsController) action,
-  ) async {
+    Future<void> Function(HostMembershipsController) action, {
+    Future<void> Function()? then,
+  }) async {
     try {
       await HostMembershipsController.planMutation.run(
         ref,
@@ -167,6 +215,7 @@ class _HostMembershipPlanScreenState
           ),
         ),
       );
+      await then?.call();
     } on Object {
       // The banner says why.
     }
@@ -176,6 +225,7 @@ class _HostMembershipPlanScreenState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final plan = widget.plan;
+    watchDraft('membership-plan/${widget.organizerId}/${plan?.id ?? 'new'}');
     final currencySymbol = NumberFormat.simpleCurrency(
       name: widget.currencyCode,
     ).currencySymbol;
@@ -216,7 +266,10 @@ class _HostMembershipPlanScreenState
               loading: mutation.isPending,
               onPressed: draft.isValid && !mutation.isPending
                   ? () => unawaited(
-                      _run((c) => c.savePlan(draft: draft, existing: plan)),
+                      _run(
+                        (c) => c.savePlan(draft: draft, existing: plan),
+                        then: dropDraft,
+                      ),
                     )
                   : null,
             ),
@@ -295,7 +348,7 @@ class _HostMembershipPlanScreenState
                     contract: CatchContractConstraints
                         .manageHostMembershipPlansCallablePayloadPlanBenefitsItemsType,
                     value: _earlyAccess,
-                    onChanged: (value) => setState(() => _earlyAccess = value),
+                    onChanged: (value) => _edit(() => _earlyAccess = value),
                   ),
                   CatchField.toggle(
                     copy: catchFieldCopy(l10n),
@@ -304,7 +357,7 @@ class _HostMembershipPlanScreenState
                     contract: CatchContractConstraints
                         .manageHostMembershipPlansCallablePayloadPlanBenefitsItemsType,
                     value: _membersOnly,
-                    onChanged: (value) => setState(() => _membersOnly = value),
+                    onChanged: (value) => _edit(() => _membersOnly = value),
                   ),
                   CatchField.input(
                     copy: catchFieldCopy(l10n),

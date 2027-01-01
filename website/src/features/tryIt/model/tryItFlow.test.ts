@@ -136,11 +136,11 @@ describe("try-it flow: organizer import (Your page)", () => {
     const refused = flowWith("organizer", scriptedTryItClient({"organizer.import-from-link": {preview: [organizerFixtures.refused]}}));
     refused.flow.setLink(link);
     await refused.flow.submit();
-    expect(refused.stage()).toEqual({name: "problem", reason: "refused", summary: organizerFixtures.refused.summary});
+    expect(refused.stage()).toMatchObject({name: "problem", reason: "refused", summary: organizerFixtures.refused.summary});
     const limited = flowWith("organizer", scriptedTryItClient({"organizer.import-from-link": {preview: [{problem: "rate_limited"}]}}));
     limited.flow.setLink(link);
     await limited.flow.submit();
-    expect(limited.stage()).toEqual({name: "problem", reason: "rate_limited", summary: null});
+    expect(limited.stage()).toMatchObject({name: "problem", reason: "rate_limited", summary: null});
     const unreadable = flowWith("organizer", scriptedTryItClient({"organizer.import-from-link": {preview: [{problem: "link_unreadable"}]}}));
     unreadable.flow.setLink(link);
     await unreadable.flow.submit();

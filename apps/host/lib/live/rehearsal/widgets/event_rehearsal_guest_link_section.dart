@@ -1,12 +1,10 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart' show SelectionArea;
-import 'package:qr_flutter/qr_flutter.dart';
 
 class EventRehearsalGuestLinkSection extends StatelessWidget {
   const EventRehearsalGuestLinkSection({
@@ -39,15 +37,9 @@ class EventRehearsalGuestLinkSection extends StatelessWidget {
         child: CatchStack(
           align: CatchStackAlign.start,
           children: [
-            CatchSurface(
-              block: CatchSurfaceBlock.floating,
-              padding: CatchSurfacePadding.sm,
-              child: QrImageView(
-                data: guestUrl,
-                size: CatchLayout.eventSuccessVenueQrExtent,
-                padding: EdgeInsets.zero,
-                backgroundColor: CatchTokens.editorialWhite,
-              ),
+            CatchQrImage(
+              value: guestUrl,
+              semanticLabel: context.l10n.hostEventRehearsalGuestLinkTitle,
             ),
             SelectionArea(
               child: CatchText(

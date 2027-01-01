@@ -60,7 +60,7 @@ void main() {
           // The banner belongs to the frame, not the body: scrolling leaves
           // it under the top bar.
           await tester.drag(
-            find.byType(SingleChildScrollView),
+            find.byType(CustomScrollView),
             const Offset(0, -400),
           );
           await tester.pump();

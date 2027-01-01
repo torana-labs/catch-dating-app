@@ -285,7 +285,7 @@ Source: `.github/workflows/mobile-internal-release.yml`,
 | iOS bundle id | `com.catchdates.app` | `com.catchdates.host` |
 | iOS icon set | `AppIcon` | `AppIcon-host-prod` |
 | iOS URL scheme | `app-1-574779808785-ios-49b1ce51418604b78ea5b0` | `app-1-574779808785-ios-dafe636b607e071f8ea5b0` |
-| iOS entitlements | `ios/Runner/RunnerConsumer.entitlements` (aps-environment, appattest, associated-domains `applinks:catchdates.com`, healthkit) | `ios/Runner/RunnerHost.entitlements` (aps-environment, appattest only) |
+| iOS entitlements | `ios/Runner/RunnerConsumer.entitlements` (aps-environment, appattest, associated-domains `applinks:joinoutmore.com`, healthkit) | `ios/Runner/RunnerHost.entitlements` (aps-environment, appattest only) |
 | App Store Connect app id | `6765646860` | `6778927317` |
 | Android flavor | `consumerProd` | `hostProd` |
 | Android applicationId / Play package | `com.catchdates.app` | `com.catchdates.host` |

@@ -9,6 +9,7 @@ import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -46,13 +47,28 @@ class HostProgramInboxScreen extends ConsumerStatefulWidget {
       _HostProgramInboxScreenState();
 }
 
-class _HostProgramInboxScreenState
-    extends ConsumerState<HostProgramInboxScreen> {
+class _HostProgramInboxScreenState extends ConsumerState<HostProgramInboxScreen>
+    with FormDraftKeeping {
   ProgramWhatsappFilter _filter = ProgramWhatsappFilter.needsYou;
   late String? _threadId = widget.initialThreadId;
   String? _cannedReplyId;
   bool _busy = false;
   final _composer = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _composer.addListener(keepDraft);
+  }
+
+  @override
+  Map<String, Object?>? get draftValues =>
+      _composer.text.trim().isEmpty ? null : {'text': _composer.text};
+
+  @override
+  void restoreDraft(Map<String, Object?> values) {
+    if (values['text'] case final String text) _composer.text = text;
+  }
 
   @override
   void dispose() {
@@ -192,6 +208,7 @@ class _HostProgramInboxScreenState
     final inbox = read.value?.value;
     final threadId = _threadId;
     if (threadId != null) {
+      watchDraft('wedding-reply/${widget.programId}/$threadId');
       ref.listen(programWhatsappThreadProvider(widget.programId, threadId), (
         _,
         next,
@@ -265,10 +282,15 @@ class _HostProgramInboxScreenState
           onFilter: (filter) => setState(() => _filter = filter),
           onSelect: (row) => setState(() {
             _threadId = row.threadId;
+            leaveDraft();
             _composer.clear();
             _cannedReplyId = null;
           }),
-          onCloseThread: () => setState(() => _threadId = null),
+          onCloseThread: () => setState(() {
+            _threadId = null;
+            leaveDraft();
+            _composer.clear();
+          }),
           onOpenHousehold: (householdId) => openHostProgramPage(
             context,
             widget.programId,

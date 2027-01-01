@@ -5,7 +5,7 @@ import test from "node:test";
 import {fileURLToPath} from "node:url";
 import record from "./brand.json" with {type: "json"};
 import {applyBrand, applyBrandText, brand, brandConsistencyErrors, webUrl} from "./index.mjs";
-import {compare, rules, scanText} from "./check_brand_literals.mjs";
+import {compare, retiredName, rules, scanText} from "./check_brand_literals.mjs";
 import {outputs, renderDartModule, renderFunctionsModule, renderWebsiteModule} from "./generate.mjs";
 import {rewriteSurface, surfacePaths} from "./managed.mjs";
 import {launchGateGaps, launchGateMessage, loadMarketCities} from "./launch_gate.mjs";
@@ -58,7 +58,8 @@ test("tokens resolve against the record and unknown tokens fail loudly", () => {
 
 test("the guard derives its patterns from the record", () => {
   const renamed = {...brand, name: "Lumen", web: {...brand.web, domain: "lumen.example"},
-    social: {instagramHandle: "lumen_app"}, support: {...brand.support, email: "help@lumen.example"}};
+    social: {instagramHandle: "lumen_app"}, support: {...brand.support, email: "help@lumen.example",
+      billingEmail: "bills@lumen.example", privacyEmail: "data@lumen.example"}};
   const counts = scanText("website/src/content/x.ts",
     "const a = 'https://lumen.example/x';\nconst b = 'Lumen is here';\nconst c = 'LumenButton';\n@lumen_app", rules(renamed));
   assert.deepEqual(counts, {"domain": 1, "instagram-handle": 1, "brand-name": 1});
@@ -66,6 +67,38 @@ test("the guard derives its patterns from the record", () => {
   assert.deepEqual(scanText("functions/src/x.ts", "X-Lumen-Id and LumenButton", rules(renamed)), {});
   assert.deepEqual(scanText("functions/src/x.ts",
     "to: 'help@lumen.example', // brand-literal-ok: owner inbox", rules(renamed)), {});
+});
+
+test("the guard refuses personal inboxes and the previous brand where people read it", () => {
+  const inbox = ["someone", "gmail.com"].join("@");
+  assert.deepEqual(scanText("website/src/content/x.ts", inbox), {"personal-email": 1});
+  assert.deepEqual(scanText("functions/src/x.test.ts", inbox), {});
+  assert.deepEqual(scanText("website/src/content/x.ts", "Welcome to Catch"), {"retired-name": 1});
+  assert.deepEqual(scanText("website/src/content/x.ts", "CatchButton sends X-Catch-Id"), {});
+  assert.deepEqual(scanText("functions/src/x.ts", "Catch STOP receipt"), {});
+  assert.deepEqual(scanText("functions/src/x.ts", "catch_dates"), {"retired-handle": 1});
+});
+
+test("no managed surface that people read shows the previous name", () => {
+  const managed = JSON.parse(fs.readFileSync(path.join(packageDir, "managed_surfaces.json"), "utf8"));
+  // ARB "@" entries are developer notes; ad config names external audiences.
+  const read = managed.surfaces.filter(({path: file, kind}) => kind === "json-values" ||
+    /^(?:apps\/[^/]+\/web|fastlane)\/|^website\/index\.html$/u.test(file));
+  for (const surface of read) {
+    for (const file of surfacePaths(repoRoot, surface)) {
+      const text = fs.readFileSync(path.join(repoRoot, file), "utf8");
+      const shown = file.endsWith(".arb") ? JSON.stringify(Object.fromEntries(
+        Object.entries(JSON.parse(text)).filter(([key]) => !key.startsWith("@")))) : text;
+      assert.doesNotMatch(shown, retiredName, file);
+    }
+  }
+});
+
+test("published addresses stay on the brand's domain", () => {
+  for (const key of ["email", "billingEmail", "privacyEmail"]) {
+    const moved = {...brand, support: {...brand.support, [key]: "me@example.org"}};
+    assert.match(brandConsistencyErrors(moved).join("\n"), new RegExp(`support\\.${key} `, "u"));
+  }
 });
 
 test("the allowlist may only shrink", () => {

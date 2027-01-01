@@ -16,6 +16,7 @@
   "archiveOrganizer",
   "createRazorpayOrder",
   "deleteOrganizer",
+  "draftEvent",
   "expireHostAcquisitionConsent",
   "expireInstantDrafts",
   "generateOrganizerBillsMonthly",

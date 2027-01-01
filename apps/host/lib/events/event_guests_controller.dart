@@ -6,6 +6,7 @@ import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_host_app/events/event_guests_state.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
+import 'package:catch_host_app/events/requests/request_sort_controller.dart';
 import 'package:catch_pages/event/event_attendee_lookup_controller.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -108,6 +109,9 @@ HostEventGuestsState hostEventGuestsController(
           )
           .toList()
         ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+  final askedUids = {
+    for (final participation in askedParticipations) participation.uid,
+  };
   final unnamed = [
     for (final participation in askedParticipations)
       if (!attendeeByUid.containsKey(participation.uid)) participation.uid,
@@ -118,10 +122,22 @@ HostEventGuestsState hostEventGuestsController(
           ref.watch(hostEventGuestNamesProvider(unnamed.join(','))),
         );
   final names = namesValue.value ?? const <String, (String, String?)>{};
+  final moves = ref.watch(
+    hostEventRequestSortControllerProvider(request.eventId),
+  );
   final asked = [
     for (final participation in askedParticipations)
       if (attendeeByUid[participation.uid] case final attendee?)
-        guest(attendee)
+        HostEventGuest(
+          id: attendee.id,
+          name: attendee.displayName,
+          uid: participation.uid,
+          insight: insightById[attendee.id],
+          sortable: true,
+          pile: moves.containsKey(participation.uid)
+              ? moves[participation.uid]
+              : hostRequestPile(attendee.requestPile),
+        )
       else if (names[participation.uid] case (final name, final photo))
         HostEventGuest(
           id: participation.uid,
@@ -143,7 +159,11 @@ HostEventGuestsState hostEventGuestsController(
         EventAttendeeStatus.checkedIn,
       }),
       HostEventGuestList.asked: List<HostEventGuest>.unmodifiable(asked),
-      HostEventGuestList.waitlist: where({EventAttendeeStatus.waitlisted}),
+      // Someone who asked waits for an answer, not for a place.
+      HostEventGuestList.waitlist: [
+        for (final guest in where({EventAttendeeStatus.waitlisted}))
+          if (!askedUids.contains(guest.uid)) guest,
+      ],
       HostEventGuestList.cancelled: where({EventAttendeeStatus.cancelled}),
     },
     firstTime: insights?.firstTimeCount,

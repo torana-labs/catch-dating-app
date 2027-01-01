@@ -1,0 +1,8 @@
+import 'package:flutter/widgets.dart';
+
+/// What may stand in a group of a settings page: a row that opens something, a
+/// switch or a fact. Chips, text boxes and buttons are not settings rows; put
+/// them behind a [CatchLinkRow].
+///
+/// [CatchLinkRow]: CatchLinkRow
+abstract interface class CatchSettingsEntry implements Widget {}

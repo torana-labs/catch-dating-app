@@ -1,5 +1,5 @@
-import {websiteCities} from "@content/markets";
-import type {MarketCity} from "@content/markets/types";
+import {hostCities, websiteCities} from "@content/markets";
+import type {HostCity} from "@content/markets/types";
 import type {TryItCommandId, TryItInput} from "../../../shared/api/tryItCommands";
 
 /** The try-it tools the website draws, each the website side of one command. */
@@ -107,8 +107,8 @@ export function tryItLink(typed: string, tool: TryItToolKind): string | null {
  * created (the catalog's surfaces.hostCreatable), which workspace.ensure
  * checks again.
  */
-export function tryItCities(): readonly MarketCity[] {
-  return websiteCities.filter((city) => city.hostCreatable);
+export function tryItCities(): readonly HostCity[] {
+  return hostCities;
 }
 
 export type TryItKitLink = TryItInput<"promotion.create-kit">["links"][number];

@@ -1,6 +1,6 @@
 import {useMutation} from "@tanstack/react-query";
 import {useEffect, useRef, useState} from "react";
-import {websiteCities} from "../../../content/markets";
+import {hostCities} from "../../../content/markets";
 import {
   createTryItAction,
   createTryItCommandClient,
@@ -27,7 +27,7 @@ export interface NewOrganizerController {
 }
 
 /** The cities an organizer can be set up in, which workspace.ensure checks again. */
-export const newOrganizerCities = websiteCities.filter((city) => city.hostCreatable);
+export const newOrganizerCities = hostCities;
 
 const problemFor: Partial<Record<TryItProblem, NewOrganizerProblem>> = {
   rate_limited: "rateLimited", market_not_open: "city", multiple_organizers: "severalOrganizers",

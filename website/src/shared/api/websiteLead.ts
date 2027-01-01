@@ -1,3 +1,4 @@
+import {leadAttribution, type LeadAttribution} from "../analytics/analytics";
 import {catchPhoneE164, type CatchPhoneCountryCode} from "@catch/web-ui/phone";
 import {
   parseJoinWaitlistHttpResponse,
@@ -157,6 +158,8 @@ export interface WebsiteLeadSubmissionOptions {
    * default. Other kinds never ask for it.
    */
   readonly referrerIdToken?: () => Promise<string | null>;
+  /** Supplies the visit's campaign, undefined unless the visitor allowed analytics; the site's by default. */
+  readonly attribution?: () => LeadAttribution | undefined;
   readonly post?: typeof fetch;
   readonly newRequestId?: () => string;
 }
@@ -185,6 +188,7 @@ const problemByStatus: Readonly<Record<number, WebsiteLeadProblem>> = {
  */
 export function createWebsiteLeadSubmission(options: WebsiteLeadSubmissionOptions): WebsiteLeadSubmission {
   const {messages, phoneCountry, appCheckToken = siteAppCheckToken, referrerIdToken = siteReferrerIdToken,
+    attribution = leadAttribution,
     post = (...args) => fetch(...args), newRequestId = () => websiteLeadRequestId()} = options;
   let current: {signature: string; requestId: string} | null = null;
   const problem = (status: WebsiteLeadProblem): WebsiteLeadOutcome => ({status, message: messages[status]});
@@ -198,7 +202,10 @@ export function createWebsiteLeadSubmission(options: WebsiteLeadSubmissionOption
       if (!phone) return problem("invalid_phone");
       const signature = JSON.stringify(websiteLeadRequest(form, phone, ""));
       if (current?.signature !== signature) current = {signature, requestId: newRequestId()};
-      const body = websiteLeadRequest(form, phone, current.requestId);
+      const request = websiteLeadRequest(form, phone, current.requestId);
+      // Outside the signature: the server leaves it out of its replay check too.
+      const campaign = attribution();
+      const body = campaign && request.lead ? {...request, lead: {...request.lead, attribution: campaign}} : request;
       const token = await appCheckToken().catch(() => null);
       const idToken = form.kind === "referral" ? await referrerIdToken().catch(() => null) : null;
       let response: Response;

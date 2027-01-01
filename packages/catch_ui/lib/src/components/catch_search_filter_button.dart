@@ -2,6 +2,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_count_badge.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
+import 'package:catch_ui/src/primitives/catch_press_surface.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The grey button a [CatchSearchField] ends in when its list has filters, in
@@ -76,12 +77,11 @@ class CatchSearchFilterButton extends StatelessWidget {
           child: Center(
             widthFactor: 1,
             heightFactor: 1,
-            child: Material(
-              color: t.tile,
-              borderRadius: radius,
-              child: InkWell(
+            child: DecoratedBox(
+              decoration: BoxDecoration(color: t.tile, borderRadius: radius),
+              child: CatchPressSurface(
                 onTap: onPressed,
-                borderRadius: radius,
+                shape: RoundedRectangleBorder(borderRadius: radius),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(
                     minHeight: CatchStartupTokens.authCountryCodeChipHeight,

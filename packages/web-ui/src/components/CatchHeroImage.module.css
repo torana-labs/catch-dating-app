@@ -24,6 +24,14 @@
   border-radius: var(--catch-radius-lg);
 }
 
+.hero[data-whole] {
+  width: min(100%, calc(65vh * var(--catch-hero-aspect)));
+  height: auto;
+  margin-inline: auto;
+  aspect-ratio: var(--catch-hero-aspect);
+  border-radius: var(--catch-radius-lg);
+}
+
 @container catch-page (width < 840px) {
   .hero[data-framed] { aspect-ratio: 4 / 3; }
 }

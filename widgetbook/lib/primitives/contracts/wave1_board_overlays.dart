@@ -225,42 +225,6 @@ Widget catchSheetBoardStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Board states',
-  type: CatchNotice,
-  path: '[Core primitives]/Feedback',
-)
-Widget catchNoticeBoardStates(BuildContext context) {
-  return WidgetbookContractFrame(
-    title: 'CatchNotice.inline',
-    contractId: 'catch.notice',
-    states: const ['inline-info', 'inline-success'],
-    children: [
-      _state(
-        context,
-        label: 'inline-info',
-        description: 'Tickets: how payment works.',
-        child: CatchNotice.inline(
-          body:
-              'Guests pay into your own Razorpay account. After 30 days free, '
-              'Catch bills you 5% of ticket sales.',
-        ),
-      ),
-      _state(
-        context,
-        label: 'inline-success',
-        description: 'The door tablet: the last scan.',
-        night: true,
-        child: CatchNotice.inline(
-          title: 'Kabir Rao is in',
-          body: 'Last scan · 7:41 PM · 1 place · paid',
-          tone: CatchNoticeTone.success,
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Board states',
   type: CatchBarIndicator,
   path: '[Core primitives]/Status',
 )

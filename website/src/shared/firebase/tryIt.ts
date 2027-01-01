@@ -2,6 +2,8 @@ import type {CreateEventRehearsalCallablePayload} from "../../../../functions/sr
 import type {CreateEventRehearsalCallableResponse} from "../../../../functions/src/platform/generated/createEventRehearsalCallableResponse";
 import type {CreatePromotionKitCallablePayload} from "../../../../functions/src/platform/generated/createPromotionKitCallablePayload";
 import type {CreatePromotionKitCallableResponse} from "../../../../functions/src/platform/generated/createPromotionKitCallableResponse";
+import type {GetTryItDraftsCallableResponse} from "../../../../functions/src/platform/generated/getTryItDraftsCallableResponse";
+import type {SendTryItDraftsLinkCallableResponse} from "../../../../functions/src/platform/generated/sendTryItDraftsLinkCallableResponse";
 import type {EnsureTryItWorkspaceCallablePayload} from "../../../../functions/src/platform/generated/ensureTryItWorkspaceCallablePayload";
 import type {EnsureTryItWorkspaceCallableResponse} from "../../../../functions/src/platform/generated/ensureTryItWorkspaceCallableResponse";
 import type {ImportEventFromLinkCallablePayload} from "../../../../functions/src/platform/generated/importEventFromLinkCallablePayload";
@@ -79,4 +81,18 @@ export type TryItRehearsalResponse = CreateEventRehearsalCallableResponse;
 export async function createTryItRehearsal(payload: TryItRehearsalPayload): Promise<TryItRehearsalResponse> {
   return invokeWebsiteCallable<TryItRehearsalPayload, TryItRehearsalResponse>(
     "createEventRehearsal", payload, claimFirebaseConfigured, "Try-it tools");
+}
+
+export type TryItDrafts = GetTryItDraftsCallableResponse;
+export type TryItDraftsLinkStatus = SendTryItDraftsLinkCallableResponse["status"];
+
+/** What the try-it tools made for the signed-in phone number, on any device, and when it is deleted. */
+export async function readTryItDrafts(): Promise<TryItDrafts> {
+  return invokeWebsiteCallable<Record<string, never>, TryItDrafts>("getTryItDrafts", {}, claimFirebaseConfigured, "Try-it tools");
+}
+
+/** Asks for the Your drafts link on WhatsApp, to the signed-in phone number only. */
+export async function sendTryItDraftsLink(): Promise<TryItDraftsLinkStatus> {
+  return (await invokeWebsiteCallable<Record<string, never>, SendTryItDraftsLinkCallableResponse>(
+    "sendTryItDraftsLink", {}, claimFirebaseConfigured, "Try-it tools")).status;
 }

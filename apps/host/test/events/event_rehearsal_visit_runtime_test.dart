@@ -121,6 +121,7 @@ void main() {
       expect(find.byType(EventAssistanceSweepSection), findsOneWidget);
       final review = find.byKey(const ValueKey('sweep.guest.actor-01'));
       await tester.ensureVisible(review);
+      await tester.pump();
       await tester.tap(review);
       await pumpFeatureUi(tester);
       expect(find.byType(EventAssistanceVisitSection), findsOneWidget);
@@ -183,6 +184,7 @@ void main() {
       await pumpFeatureUi(tester);
       final review = find.text('Review group');
       await tester.ensureVisible(review);
+      await tester.pump();
       await tester.tap(review);
       await pumpFeatureUi(tester);
       final section = tester.widget<EventAssistanceMembershipSection>(
@@ -225,6 +227,7 @@ void main() {
           );
     await mount(tester, repository);
     await tester.ensureVisible(find.byType(EventRehearsalPracticeRoleSection));
+    await tester.pump();
     await tester.tap(find.text('Host').hitTestable());
     await pumpFeatureUi(tester);
     await tester.tap(find.widgetWithText(CatchMenuRow<Object?>, 'sweep'));
@@ -243,6 +246,7 @@ void main() {
     );
     final review = find.byKey(const ValueKey('sweep.guest.actor-01'));
     await tester.ensureVisible(review);
+    await tester.pump();
     await tester.tap(review);
     await pumpFeatureUi(tester);
     expect(repository.roleReads, ['practice-staff:sweep']);

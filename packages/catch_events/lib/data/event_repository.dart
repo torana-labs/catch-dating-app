@@ -7,6 +7,7 @@ import 'package:catch_events/data/private_event_setup_models.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_invite_link.dart';
 import 'package:catch_events/domain/event_private_access.dart';
+import 'package:catch_events/domain/event_request_pile.dart';
 import 'package:catch_events/domain/event_update_review.dart';
 import 'package:catch_events/domain/event_venue_session.dart';
 import 'package:catch_platform/cache/app_clock.dart';

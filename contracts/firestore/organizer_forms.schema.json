@@ -36,6 +36,13 @@
     "draftRevision": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
     "publishedVersion": {"type": "integer", "minimum": 0, "maximum": 1000000},
     "submittedResponseCount": {"type": "integer", "minimum": 0, "maximum": 1000000000},
+    "applicationBalance": {
+      "description": "What the team counts applicants by on Sort. Absent or null until they choose a question.",
+      "anyOf": [
+        {"$ref": "../shared/organizer_form_common.schema.json#/definitions/applicationBalance"},
+        {"type": "null"}
+      ]
+    },
     "consequenceProjection": {"$ref": "../shared/organizer_form_operations_common.schema.json#/definitions/formConsequenceProjection"},
     "createdAt": {"$ref": "../shared/event_common.schema.json#/definitions/timestamp"},
     "updatedAt": {"$ref": "../shared/event_common.schema.json#/definitions/timestamp"},

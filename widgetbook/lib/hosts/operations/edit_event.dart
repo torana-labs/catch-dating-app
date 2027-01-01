@@ -618,7 +618,7 @@ void _ignore([Object? _, Object? _]) {}
 final _createHandlers = CreateHandlers(
   onBack: _ignore,
   onNext: _ignore,
-  onSaveDraft: _ignore,
+  onFinishLater: _ignore,
   onStep: _ignore,
   onName: _ignore,
   onFormat: _ignore,
@@ -630,6 +630,7 @@ final _createHandlers = CreateHandlers(
   onPickDate: _ignore,
   onStart: _ignore,
   onEnd: _ignore,
+  onMultiDay: _ignore,
   onEndDate: _ignore,
   onPlace: _ignore,
   onDirections: _ignore,
@@ -652,6 +653,7 @@ final _createHandlers = CreateHandlers(
 
 const _editHandlers = CreateEditHandlers(
   onSave: _ignore,
+  onDiscard: _ignore,
   onPlaceName: _ignore,
   onRoutePlan: _ignore,
 );

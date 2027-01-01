@@ -130,13 +130,15 @@ class CatchButton extends StatefulWidget {
        foregroundColor = null,
        borderColor = null;
 
-  /// The quiet chip a list row ends in: a tile-filled 36 px face, no outline.
-  /// Only `CatchIndexRow` builds one, from its `CatchRowEnd.action`.
+  /// The button a list row ends in, and the one under an in-page notice: a
+  /// filled 36 px face, no outline. Only `CatchIndexRow` and `CatchNotice`
+  /// build one, from the action a screen hands them.
   const CatchButton.row({
     super.key,
     required this.label,
     required this.onPressed,
     this.semanticsLabel,
+    this.status = CatchButtonStatus.idle,
   }) : _text = false,
        _command = false,
        _row = true,
@@ -160,7 +162,6 @@ class CatchButton extends StatefulWidget {
        variant = CatchButtonVariant.quiet,
        size = CatchButtonSize.sm,
        mode = CatchButtonMode.rounded,
-       status = CatchButtonStatus.idle,
        fullWidth = false,
        isInteractive = true,
        accentColor = null,
@@ -256,6 +257,25 @@ class CatchButton extends StatefulWidget {
   final bool _command;
   final bool _row;
   final IconData? _floatingIcon;
+
+  /// The clear part of a row button's tap target above and below its face, at
+  /// the reader's text size, for a label on one line. What holds the button
+  /// takes this off its own space, so the face sits where the page's rhythm
+  /// puts it. Larger text fills the target and leaves none.
+  static double rowTargetSlackOf(BuildContext context) {
+    const spec = _ButtonSizeSpec.row;
+    final painter = TextPainter(
+      text: TextSpan(text: ' ', style: spec.textStyle(context)),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final face = math.max(spec.height, painter.height + spec.paddingY * 2);
+    painter.dispose();
+    return math.max(
+      0,
+      (CatchPlatformTokens.minimumInteractiveExtent - face) / 2,
+    );
+  }
 
   /// Unbroken label width of a text-only action; dialog action reflow uses it.
   static double minimumLabelWidth(
@@ -358,34 +378,46 @@ class _CatchButtonState extends State<CatchButton> {
       return TextButton(
         onPressed: widget.isLoading ? null : widget.onPressed,
         focusNode: widget.focusNode,
-        style: TextButton.styleFrom(
-          foregroundColor: color,
-          backgroundColor: widget.backgroundColor,
-          disabledForegroundColor: effectiveDisabledColor,
-          disabledBackgroundColor: widget.disabledBackgroundColor,
-          minimumSize: Size(
-            math.max(
-              widget.minimumSize.width,
-              CatchPlatformTokens.minimumInteractiveExtent,
-            ),
-            math.max(
-              widget.minimumSize.height,
-              CatchPlatformTokens.minimumInteractiveExtent,
-            ),
-          ),
-          // Compact density must not subtract pixels from the platform floor.
-          visualDensity: VisualDensity.standard,
-          padding: widget.padding,
-          alignment: widget.alignment,
-          tapTargetSize: widget.tapTargetSize,
-          side: widget.side,
-          shape:
-              widget.shape ??
-              RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(CatchButtonTokens.radius),
+        style:
+            TextButton.styleFrom(
+              foregroundColor: color,
+              backgroundColor: widget.backgroundColor,
+              disabledForegroundColor: effectiveDisabledColor,
+              disabledBackgroundColor: widget.disabledBackgroundColor,
+              minimumSize: Size(
+                math.max(
+                  widget.minimumSize.width,
+                  CatchPlatformTokens.minimumInteractiveExtent,
+                ),
+                math.max(
+                  widget.minimumSize.height,
+                  CatchPlatformTokens.minimumInteractiveExtent,
+                ),
               ),
-          textStyle: effectiveTextStyle,
-        ),
+              // Compact density must not subtract pixels from the platform floor.
+              visualDensity: VisualDensity.standard,
+              padding: widget.padding,
+              alignment: widget.alignment,
+              tapTargetSize: widget.tapTargetSize,
+              side: widget.side,
+              shape:
+                  widget.shape ??
+                  RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(
+                      CatchButtonTokens.radius,
+                    ),
+                  ),
+              textStyle: effectiveTextStyle,
+            ).copyWith(
+              overlayColor: WidgetStateProperty<Color?>.fromMap({
+                WidgetState.pressed: color.withValues(
+                  alpha: CatchOpacity.controlOverlayPressed,
+                ),
+                WidgetState.hovered | WidgetState.focused: color.withValues(
+                  alpha: CatchOpacity.controlOverlayHover,
+                ),
+              }),
+            ),
         child: widget.isLoading
             // The spinner stands in the label's place and color, no fill.
             ? Semantics(

@@ -4,6 +4,8 @@ import {onSchedule} from "firebase-functions/v2/scheduler";
 import {setAdminAuditLogInTransaction} from "../../../platform/access/adminAudit";
 import {prepareGrowthFactsRemoval} from "../../../domain/payments/growth/organizerGrowthFacts";
 import {pushInstallationsQuery} from "../../../platform/push/consumerPushToken";
+import {reasonToKeep, usesHostApp} from
+  "../../../domain/organizers/tryItWorkspaceClaim";
 import {deleteOldExportFiles} from "./exportFileSweep";
 import {
   TRY_IT_WORKSPACES,
@@ -216,28 +218,25 @@ async function disposeGuestData(deps: WorkspaceExpiryDeps,
 }
 
 /**
- * Why a due workspace's organizer must stay, or null when it is still the
- * untouched private profile the try-it tools made.
- * @return {WorkspaceKeptReason|null} The reason, or null.
+ * When a workspace's drafts go if nothing changes before then, or null when
+ * they would be kept: the rules the sweep applies, read ahead of time for the
+ * Your drafts page and the reminder.
+ * @return {Promise<string|null>} The expiry, or null.
  */
-export function reasonToKeep(organizer: Record<string, unknown>, uid: string,
-  hasEvents: boolean, openedInHost: boolean): WorkspaceKeptReason | null {
-  if (organizer.ownerUserId !== uid) return "not_owner";
-  const page = organizer.publicPage as {publishStatus?: unknown} | undefined;
-  if (page?.publishStatus !== "draft") return "published";
-  if (Array.isArray(organizer.hostUserIds) &&
-      organizer.hostUserIds.some((host) => host !== uid)) {
-    return "team_member";
-  }
-  if (hasEvents) return "has_events";
-  if (openedInHost) return "owner_kept";
-  return null;
-}
-
-/** Whether the owner is signed in to Catch Host on any device. */
-function usesHostApp(
-  installations: FirebaseFirestore.QuerySnapshot): boolean {
-  return installations.docs.some((doc) => doc.data().appRole === "host");
+export async function workspaceDeletesAt(db: FirebaseFirestore.Firestore,
+  pointer: StoredTryItWorkspace): Promise<string | null> {
+  if (pointer.state !== "active" || !pointer.expiresAt) return null;
+  const [organizerSnap, installations, events, forms] = await Promise.all([
+    db.collection("organizers").doc(pointer.organizerId).get(),
+    pushInstallationsQuery(db, pointer.uid).get(),
+    readWorkspaceEvents((query) => query.get(), db, pointer),
+    readWorkspaceForms((query) => query.get(), db, pointer),
+  ]);
+  const organizer = organizerSnap.data();
+  const kept = !organizer || forms.kind === "host_forms" ||
+    reasonToKeep(organizer, pointer.uid, events.kind === "host_events",
+      usesHostApp(installations)) !== null;
+  return kept ? null : pointer.expiresAt;
 }
 
 export const expireTryItWorkspaces = onSchedule({

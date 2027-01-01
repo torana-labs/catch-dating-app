@@ -41,7 +41,7 @@ For live Firebase calls, create a local `.env.local` from `env.example` and set:
 VITE_ADMIN_DATA_MODE=live
 VITE_ADMIN_FIREBASE_ENV=dev
 VITE_ADMIN_APPCHECK_SITE_KEY=<dev-web-app-check-site-key>
-VITE_ADMIN_PUBLIC_SITE_ORIGIN=https://catchdates.com
+VITE_ADMIN_PUBLIC_SITE_ORIGIN=https://joinoutmore.com
 VITE_FIREBASE_MEASUREMENT_ID=<dev-web-measurement-id>
 ```
 
@@ -114,7 +114,7 @@ filter so the launch-city directory remains complete as the canonical
 organizer collection grows.
 Organizer public-page previews use `VITE_ADMIN_PUBLIC_SITE_ORIGIN` plus
 `clubs/{id}.publicPage.canonicalPath`; if the env var is omitted, the admin
-console falls back to `https://catchdates.com`.
+console falls back to `https://joinoutmore.com`.
 Pending organizer claims are items in the Inbox, which loads bounded
 requester/profile/club evidence through `adminGetOrganizerClaimRequestDetails`
 and sends approve/reject decisions through `adminDecideOrganizerClaim`. Approval
@@ -232,6 +232,28 @@ Interest by city reads `adminGetCityInterest`: how many different people asked
 to hear when each city opens, from the website's launch notice, with the last
 7 and 30 days against the days before. Cities the catalog does not have show
 as their country's Other.
+
+Get notified reads `adminListNotifySignups`: who left their WhatsApp number on
+the homepage or the app page, by city and by what they asked for. Numbers are
+masked. Its export (`adminManageNotifySignups`, admins and the owner) holds
+them, and records who took it before the file leaves. For a city that is live,
+the owner sees the message its people would get and how many, then approves it;
+each person gets it once. It can't be sent until WhatsApp approves the wording
+(`docs/whatsapp_templates.md`).
+
+Website questions reads `adminListAskOutmoreQuestions`: what people asked the
+website's assistant, opening on the questions no page answered, because they
+say what the pages should explain next. Phone numbers and emails are taken out
+before a question is saved, and it is deleted after 90 days.
+
+Where hosts come from reads `adminGetHostSources`: host leads by the page of
+their first contact and by campaign, with how many signed up and how many pay.
+Stopped drafts reads `adminListStoppedDrafts`: hosts who confirmed a phone,
+started a draft with a website tool and left. It shows a number only when the
+phone step said we may message it. Test records reads `adminListTestRecords` and
+marks with `adminMarkTestRecord`; marked records are left out of counts and
+lists, and Organizers, Events, Marketplace, Stopped drafts and Where hosts come
+from have a "Show tests" chip.
 
 Finance reads `adminGetFinanceMonth` for one month line by line: sales, what
 Catch earned, what it cost and what isn't Catch's money. Costs other than ad

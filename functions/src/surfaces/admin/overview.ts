@@ -13,6 +13,7 @@ import {
   validateAdminGetOverviewCallablePayload,
 } from "../../platform/generated/validators/adminGetOverviewInput";
 import {validateCallableWithAjv} from "../../platform/callables/validation";
+import {loadTestRecords} from "../../platform/records/testRecords";
 
 const authScanPageSize = 1000;
 const restrictedEventAssistanceReadRoles: ReadonlySet<AdminRoleClaim> =
@@ -202,10 +203,7 @@ export async function adminGetOverviewHandler(
       db.collection("organizerTeamMemberships")
         .where("status", "==", "active")
     ),
-    countCollection(
-      db.collection("events").where("status", "==", "active")
-        .where("publicationState", "in", ["private", "published"])
-    ),
+    countActiveEvents(db),
     countCollection(
       bookingPayments(db).where("status", "==", "completed")
     ),
@@ -390,6 +388,34 @@ async function countCollection(
 ): Promise<number> {
   const snapshot = await query.count().get();
   return snapshot.data().count;
+}
+
+/**
+ * Counts active events, without those of organizers marked as tests.
+ * @param {FirebaseFirestore.Firestore} db Firestore instance.
+ * @return {Promise<number>} Active events.
+ */
+async function countActiveEvents(
+  db: FirebaseFirestore.Firestore
+): Promise<number> {
+  const [all, tests] = await Promise.all([
+    countCollection(
+      db.collection("events").where("status", "==", "active")
+        .where("publicationState", "in", ["private", "published"])
+    ),
+    loadTestRecords(db),
+  ]);
+  const ids = [...tests.organizerIds];
+  let marked = 0;
+  for (let index = 0; index < ids.length; index += 30) {
+    const events = await db.collection("events")
+      .where("organizerId", "in", ids.slice(index, index + 30))
+      .select("status", "publicationState").limit(5000).get();
+    marked += events.docs.map((doc) => doc.data()).filter((event) =>
+      event.status === "active" && ["private", "published"]
+        .includes(event.publicationState)).length;
+  }
+  return Math.max(0, all - marked);
 }
 
 /**

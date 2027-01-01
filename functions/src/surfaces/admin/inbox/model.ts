@@ -1,8 +1,11 @@
 /* eslint-disable max-len */
-import {marketForIdOrAlias} from "../../../platform/locations/marketConfig";
+import {isLiveMarket, marketForIdOrAlias} from "../../../platform/locations/marketConfig";
 import {BRAND} from "../../../platform/generated/brand";
 import {projectWalkthroughBooking} from "./walkthroughBookings";
 import {projectTakedownRequest} from "./takedownRequests";
+import {isHostLead} from "./leads";
+import {hostResponseDueAt, workingMinutesBetween} from "./replyTime";
+import {searchTokens} from "./search";
 
 /**
  * The Admin inbox: one list of everything waiting on a person. Each source
@@ -47,6 +50,15 @@ export interface InboxDismissal {
   stateBefore: InboxState;
 }
 
+/** The first time staff answered someone who wrote to us. */
+export interface InboxFirstReply {
+  byUid: string;
+  at: string;
+  /** Working time from when they wrote, by the reply deadline's clock. */
+  workingMinutes: number;
+  stateBefore: InboxState;
+}
+
 /** Where a listing's imported event is reviewed and published from. */
 export interface InboxListingEventRef {
   intakeRequestId: string;
@@ -75,6 +87,14 @@ export interface InboxItemDocument {
   recommendation: InboxRecommendation | null;
   listingEvent?: InboxListingEventRef | null;
   dismissal?: InboxDismissal | null;
+  /** A host lead or walkthrough, which Sales may see. */
+  salesLead?: boolean;
+  /** When someone still waiting for a first reply should have had it. */
+  replyDueAt?: string | null;
+  firstReply?: InboxFirstReply | null;
+  /** The day staff said they'd come back to a lead; it shows in Sales Today. */
+  followUpAt?: string | null;
+  searchTokens?: string[];
 }
 
 export interface JourneyStep {
@@ -111,6 +131,8 @@ export interface InboxProjection {
   closedAt: string | null;
   recommendation: InboxRecommendation | null;
   listingEvent?: InboxListingEventRef | null;
+  /** Set for a website enquiry; a walkthrough booking always is one. */
+  salesLead?: boolean;
   journey: JourneyStep[];
 }
 
@@ -264,7 +286,7 @@ function projectSupplyIntakeRequest(sourceId: string, data: Data): InboxProjecti
     state = {code: "approved", label: "Approved and published", tone: "success"};
   } else if (data.status === "completed") {
     lifecycle = "open";
-    state = market && !market.hostCreatable ?
+    state = market && !isLiveMarket(market) ?
       {code: "outside_launch_cities", label: "Outside launch cities", tone: "warning"} :
       result?.researchNeeded === true ? {code: "needs_research", label: "Needs research", tone: "warning"} :
         gaps.length ? {code: "gaps", label: `${gaps.length} ${gaps.length === 1 ? "check" : "checks"} left`, tone: "warning"} :
@@ -281,7 +303,7 @@ function projectSupplyIntakeRequest(sourceId: string, data: Data): InboxProjecti
     sourceKind: "supplyIntakeRequest",
     sourceId,
     sourcePath: `${sourceCollections.supplyIntakeRequest}/${sourceId}`,
-    title: text(seed?.name) ?? hostOf(urls[0] ?? null) ?? "Unnamed organizer",
+    title: text(seed?.name) ?? pageOf(urls[0] ?? null) ?? "Unnamed organizer",
     subtitle: type === "stuck" ? text(failure?.message) : urls[0] ?? null,
     cameFrom,
     nominatorUid: text(submittedBy?.uid),
@@ -363,6 +385,8 @@ function projectClaim(sourceId: string, data: Data, context: InboxContext): Inbo
   };
 }
 
+const startedState: InboxState = {code: "started", label: "Started, not finished", tone: "warning"};
+
 function projectEnquiry(sourceId: string, data: Data): InboxProjection | null {
   if (typeof data.leadKind === "string") return projectLead(sourceId, data);
   const createdAt = iso(data.createdAt) ?? epoch;
@@ -371,15 +395,23 @@ function projectEnquiry(sourceId: string, data: Data): InboxProjection | null {
   const metaAd = data.source === "meta_lead_ad";
   // Optional; older intents carry no programme and read as an events Host.
   const weddings = data.programme === "weddings";
+  // Saved at step one: "started" until the same person sends the rest.
+  const started = weddings && record(data.programmeApplication)?.stage === "started";
+  const finishedAt = weddings ? iso(data.programmeFinishedAt) : null;
   const status = String(data.status);
   const journey: JourneyStep[] = [{
     stepId: "received", occurredAt: createdAt,
     title: partner ? "A partner nominated an organizer" :
       metaAd ? "Lead from a Facebook or Instagram ad" :
-        weddings ? "Weddings pilot application from the website" :
-          "Enquiry from the host website",
+        started || finishedAt ? "Weddings pilot application started on the website" :
+          weddings ? "Weddings pilot application from the website" :
+            "Enquiry from the host website",
     detail: text(data.fullName), actorUid: text(data.partnerUid), tone: "ink",
   }];
+  if (finishedAt) {
+    journey.push({stepId: "finished", occurredAt: finishedAt, title: "Finished the application",
+      detail: null, actorUid: null, tone: "success"});
+  }
   if (status === "linked") {
     journey.push({stepId: "linked", occurredAt: iso(data.linkedAt) ?? iso(data.updatedAt) ?? createdAt,
       title: "Linked to an organizer", detail: text(data.organizerId), actorUid: text(data.linkedBy), tone: "success"});
@@ -403,13 +435,14 @@ function projectEnquiry(sourceId: string, data: Data): InboxProjection | null {
       weddings ? "Weddings website" : "Host website",
     nominatorUid: text(data.partnerUid),
     city: cityOf(text(data.city)),
-    state: open ? {code: "new", label: "New", tone: "neutral"} :
+    state: open ? started ? startedState : {code: "new", label: "New", tone: "neutral"} :
       status === "linked" ? {code: "linked", label: "Linked to a host", tone: "success"} :
         {code: "dismissed", label: "Dismissed", tone: "neutral"},
     lifecycle: open ? "open" : "closed",
     waitingSince: createdAt,
     closedAt: open ? null : iso(data.linkedAt) ?? iso(data.updatedAt) ?? createdAt,
     recommendation: null,
+    salesLead: isHostLead(data),
     journey,
   };
 }
@@ -498,6 +531,7 @@ function projectLead(sourceId: string, data: Data): InboxProjection {
     waitingSince: createdAt,
     closedAt: open ? null : iso(data.linkedAt) ?? iso(data.updatedAt) ?? createdAt,
     recommendation: null,
+    salesLead: isHostLead(data),
     journey,
   };
 }
@@ -550,7 +584,8 @@ function weddingsSubtitle(data: Data): string {
   const parts = [text(application.planningCompany),
     text(application.weddingDate) ? `wedding from ${
       text(application.weddingDate)}` : null].filter(Boolean);
-  return parts.length ? `Weddings pilot: ${parts.join(", ")}` :
+  const label = application.stage === "started" ? "Weddings pilot, form not finished" : "Weddings pilot";
+  return parts.length ? `${label}: ${parts.join(", ")}` :
     `Wants to run a wedding on ${BRAND.name}`;
 }
 
@@ -723,22 +758,47 @@ export function projectListingEvent(facts: ListingEventFacts): InboxProjection {
 }
 
 const dismissedState: InboxState = {code: "dismissed", label: "Dismissed", tone: "neutral"};
+const repliedState: InboxState = {code: "replied", label: "Replied", tone: "neutral"};
+
+/** Someone who wrote to us from the website or an ad, and waits for a person to answer. */
+export function awaitsReply(item: Pick<InboxItemDocument, "sourceKind" | "status">): boolean {
+  return item.sourceKind === "salesInboundIntent" && (item.status === "waiting" || item.status === "snoozed");
+}
+
+/** When the first reply is due, or null once answered, closed or never owed. */
+export function replyDueAt(item: Pick<InboxItemDocument, "sourceKind" | "status" | "waitingSince" | "firstReply">): string | null {
+  if (!awaitsReply(item) || item.firstReply) return null;
+  const due = hostResponseDueAt(Date.parse(item.waitingSince));
+  return due === null ? null : new Date(due).toISOString();
+}
+
+/** The fields worked out from the rest of the item, so every write keeps them in step. */
+function derived(item: InboxItemDocument): InboxItemDocument {
+  const done = item.status === "done";
+  return {...item, replyDueAt: replyDueAt(item), followUpAt: done ? null : item.followUpAt ?? null,
+    searchTokens: item.state.code === "removed" ? [] : searchTokens([item.title, item.subtitle, item.cameFrom])};
+}
 
 /**
  * The item a projection becomes, keeping who holds it. A snooze holds until it
  * ends; a decided item keeps the moment it was first done. A dismissal holds
- * while the source stays open, so the next source write does not bring it back.
+ * while the source stays open, so the next source write does not bring it back,
+ * except a weddings application dismissed half-filled and then finished.
  */
 export function nextInboxItem(projection: InboxProjection, existing: InboxItemDocument | null,
   now: Date): InboxItemDocument {
   const nowIso = now.toISOString();
   const snoozed = existing?.status === "snoozed" && existing.snoozedUntil !== null &&
     existing.snoozedUntil > nowIso;
-  const dismissal = projection.lifecycle === "open" && existing?.dismissal ?
+  const finishedSince = existing?.dismissal?.stateBefore.code === startedState.code &&
+    projection.state.code !== startedState.code;
+  const dismissal = projection.lifecycle === "open" && existing?.dismissal && !finishedSince ?
     {...existing.dismissal, stateBefore: projection.state} : null;
   const status: InboxStatus = dismissal || projection.lifecycle === "closed" ? "done" :
     projection.lifecycle === "working" ? "working" : snoozed ? "snoozed" : "waiting";
-  return {
+  const firstReply = existing?.firstReply ? {...existing.firstReply, stateBefore: projection.state} : null;
+  const replied = firstReply && projection.lifecycle === "open" && projection.sourceKind === "salesInboundIntent";
+  return derived({
     schemaVersion: 1,
     itemId: projection.itemId,
     type: projection.type,
@@ -750,7 +810,7 @@ export function nextInboxItem(projection: InboxProjection, existing: InboxItemDo
     cameFrom: projection.cameFrom.slice(0, 120),
     nominatorUid: projection.nominatorUid,
     city: projection.city,
-    state: dismissal ? dismissedState : projection.state,
+    state: dismissal ? dismissedState : replied ? repliedState : projection.state,
     status,
     waitingSince: projection.waitingSince,
     updatedAt: nowIso,
@@ -760,27 +820,43 @@ export function nextInboxItem(projection: InboxProjection, existing: InboxItemDo
     recommendation: projection.recommendation,
     listingEvent: projection.listingEvent ?? null,
     dismissal,
-  };
+    salesLead: projection.salesLead ?? projection.sourceKind === "walkthroughBooking",
+    firstReply,
+    followUpAt: existing?.followUpAt ?? null,
+  });
 }
 
 /** Closes an item a person decided needs nothing more, remembering what it said. */
 export function dismissedInboxItem(item: InboxItemDocument, byUid: string, note: string, now: Date): InboxItemDocument {
   const at = now.toISOString();
-  return {...item, status: "done", state: dismissedState, doneAt: at, updatedAt: at, assigneeUid: null, snoozedUntil: null,
-    dismissal: {byUid, at, note, stateBefore: item.state}};
+  return derived({...item, status: "done", state: dismissedState, doneAt: at, updatedAt: at, assigneeUid: null, snoozedUntil: null,
+    dismissal: {byUid, at, note, stateBefore: item.state}});
 }
 
 /** Undoes a dismissal: the item waits again, saying what it said before. */
 export function reopenedInboxItem(item: InboxItemDocument, now: Date): InboxItemDocument {
-  return {...item, status: "waiting", state: item.dismissal?.stateBefore ?? item.state, doneAt: null,
-    updatedAt: now.toISOString(), dismissal: null};
+  return derived({...item, status: "waiting", state: item.dismissal?.stateBefore ?? item.state, doneAt: null,
+    updatedAt: now.toISOString(), dismissal: null});
+}
+
+/** Records the first reply; a second one changes nothing. */
+export function repliedInboxItem(item: InboxItemDocument, byUid: string, now: Date): InboxItemDocument {
+  if (item.firstReply) return item;
+  const at = now.toISOString();
+  return derived({...item, updatedAt: at, state: item.sourceKind === "salesInboundIntent" ? repliedState : item.state,
+    firstReply: {byUid, at, workingMinutes: workingMinutesBetween(Date.parse(item.waitingSince), now.getTime()), stateBefore: item.state}});
+}
+
+/** Takes the first reply back: it was opened but never sent, so the deadline runs again. */
+export function unrepliedInboxItem(item: InboxItemDocument, now: Date): InboxItemDocument {
+  return derived({...item, updatedAt: now.toISOString(), state: item.firstReply?.stateBefore ?? item.state, firstReply: null});
 }
 
 /** The item a source leaves behind when it is deleted. */
 export function removedInboxItem(existing: InboxItemDocument, now: Date): InboxItemDocument {
   const nowIso = now.toISOString();
-  return {...existing, status: "done", updatedAt: nowIso, doneAt: existing.doneAt ?? nowIso,
-    assigneeUid: null, snoozedUntil: null, state: {code: "removed", label: "Removed", tone: "neutral"}};
+  return derived({...existing, status: "done", updatedAt: nowIso, doneAt: existing.doneAt ?? nowIso,
+    assigneeUid: null, snoozedUntil: null, state: {code: "removed", label: "Removed", tone: "neutral"}});
 }
 
 /** Whether a write would change anything a person sees. */
@@ -822,6 +898,12 @@ function cityOf(value: string | null | undefined): string | null {
 function eventDateLabel(value: string): string {
   return new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short", hour: "numeric", minute: "2-digit",
     timeZone: "Asia/Kolkata"}).format(new Date(value));
+}
+
+/** A link as a name: many organizers share one site, so its path counts. */
+function pageOf(url: string | null): string | null {
+  const host = hostOf(url);
+  return host && url ? `${host}${new URL(url).pathname.replace(/\/+$/u, "")}`.slice(0, 120) : null;
 }
 
 function hostOf(url: string | null): string | null {

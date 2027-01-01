@@ -53,6 +53,46 @@ class HostAudienceJourneyFixture {
     ],
   );
 
+  /// Asking for a seat at a supper club: what they eat and who they come with.
+  static final supper = HostAudienceJourneyFixture._(
+    organizerId: 'org_1',
+    contactId: 'contact_2',
+    applicationId: 'design-application-supper',
+    responseId: 'response_2',
+    formId: 'form_2',
+    versionId: 'version_1',
+    formTitle: 'Supper for Twelve',
+    targetId: 'supper-for-twelve',
+    targetTitle: 'Supper for Twelve',
+    name: 'Anika Rao',
+    email: 'anika@example.com',
+    identityKind: 'phoneVerified',
+    submittedAt: DateTime(2026, 10, 20, 10, 42),
+    questions: const [
+      (
+        id: 'question_1',
+        key: 'eat',
+        label: 'What do you eat, and what can’t you?',
+        kind: 'longText',
+        answer: 'Vegetarian, no peanuts please.',
+      ),
+      (
+        id: 'question_2',
+        key: 'with',
+        label: 'Who are you coming with?',
+        kind: 'shortText',
+        answer: 'On my own',
+      ),
+      (
+        id: 'question_3',
+        key: 'talk',
+        label: 'What could you talk about all night?',
+        kind: 'longText',
+        answer: 'Old Bombay cafés and the trains that connect them.',
+      ),
+    ],
+  );
+
   factory HostAudienceJourneyFixture.ananya(String organizerId) =>
       HostAudienceJourneyFixture._(
         organizerId: organizerId,

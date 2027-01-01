@@ -28,6 +28,8 @@ export const materializedNonSecretParams = [
   "CATCH_WHATSAPP_HOST_LEAD_WELCOME_ENABLED",
   "CATCH_WHATSAPP_HOST_LEAD_WELCOME_META_ENABLED",
   "CATCH_WHATSAPP_WALKTHROUGH_BOOKED_ENABLED",
+  "CATCH_WHATSAPP_DRAFTS_LINK_ENABLED",
+  "CATCH_WHATSAPP_DRAFTS_REMINDER_ENABLED",
   "CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION",
   "CATCH_WHATSAPP_REPLY_GRAPH_VERSION",
   "CATCH_WHATSAPP_WABA_ID",
@@ -51,6 +53,7 @@ export const materializedNonSecretParams = [
   "EVENT_ASSISTANCE_RCS_WEBHOOK_KEY_VERSION",
   "PROGRAM_ASSISTANT_ENABLED",
   "PROGRAM_ASSISTANT_FEDERATION_RULE_ID",
+  "PROGRAM_TICKET_READING_ENABLED",
   "ANTHROPIC_ORGANIZATION_ID",
   "AD_CONVERSIONS_MODE",
   "AD_CONVERSIONS_META_TOKEN_VERSION",
@@ -65,6 +68,12 @@ export const materializedNonSecretParams = [
   "HOST_MEMBERSHIP_RENEWAL_REMINDER_EMAIL_ENABLED",
   "HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED",
   "HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED",
+  "EVENT_RUN_UPDATES_ENABLED",
+  "EVENT_RUN_UPDATE_EMAIL_ENABLED",
+  "EVENT_NOTICE_EMAIL_ENABLED",
+  "EVENT_NOTICE_WHATSAPP_ENABLED",
+  "EVENT_REMINDER_WHATSAPP_ENABLED",
+  "CITY_OPENING_WHATSAPP_ENABLED",
   "PAYMENT_REQUEST_EMAIL_ENABLED",
   "PAYMENT_REQUEST_WHATSAPP_ENABLED",
   "CUSTOM_DOMAINS_ENABLED",
@@ -136,6 +145,13 @@ function normalizedProviderParams(environment = process.env, projectId) {
     environment, "CATCH_WHATSAPP_HOST_LEAD_WELCOME_META_ENABLED");
   const catchWalkthroughBookedEnabled = normalizedBooleanParam(
     environment, "CATCH_WHATSAPP_WALKTHROUGH_BOOKED_ENABLED");
+  // host_drafts_link when a host asks for the link to their try-it drafts,
+  // and host_drafts_reminder before those drafts are deleted, which goes only
+  // to hosts who were sent the link. Both off by default.
+  const catchDraftsLinkEnabled = normalizedBooleanParam(
+    environment, "CATCH_WHATSAPP_DRAFTS_LINK_ENABLED");
+  const catchDraftsReminderEnabled = normalizedBooleanParam(
+    environment, "CATCH_WHATSAPP_DRAFTS_REMINDER_ENABLED");
   // Staff replies need a pinned sender credential and its Graph version. The
   // runtime still checks STOP, the 24-hour window and one send per request.
   const catchReplySender = Object.fromEntries([
@@ -186,10 +202,15 @@ function normalizedProviderParams(environment = process.env, projectId) {
     ["CATCH_WHATSAPP_HOST_APP_LINK_ENABLED", catchHostAppLinkEnabled],
     ["CATCH_WHATSAPP_HOST_LEAD_WELCOME_ENABLED", catchHostLeadWelcomeEnabled],
     ["CATCH_WHATSAPP_WALKTHROUGH_BOOKED_ENABLED", catchWalkthroughBookedEnabled],
+    ["CATCH_WHATSAPP_DRAFTS_LINK_ENABLED", catchDraftsLinkEnabled],
   ]) {
     if (value === "true") {
       assert(catchRepliesEnabled === "true", `${name} requires CATCH_WHATSAPP_REPLIES_ENABLED`);
     }
+  }
+  if (catchDraftsReminderEnabled === "true") {
+    assert(catchDraftsLinkEnabled === "true",
+      "CATCH_WHATSAPP_DRAFTS_REMINDER_ENABLED requires CATCH_WHATSAPP_DRAFTS_LINK_ENABLED");
   }
   if (catchHostLeadWelcomeMetaEnabled === "true") {
     assert(catchHostLeadWelcomeEnabled === "true",
@@ -297,6 +318,11 @@ function normalizedProviderParams(environment = process.env, projectId) {
   "ANTHROPIC_ORGANIZATION_ID must be an Anthropic organization UUID");
   assert(programAssistantEnabled === "false" || federationRuleId && anthropicOrganizationId,
     "PROGRAM_ASSISTANT_ENABLED requires PROGRAM_ASSISTANT_FEDERATION_RULE_ID and ANTHROPIC_ORGANIZATION_ID");
+  // Reading a guest's ticket is a step of the assistant, with its own yes.
+  const ticketReadingEnabled = normalizedBooleanParam(
+    environment, "PROGRAM_TICKET_READING_ENABLED");
+  assert(ticketReadingEnabled === "false" || programAssistantEnabled === "true",
+    "PROGRAM_TICKET_READING_ENABLED requires PROGRAM_ASSISTANT_ENABLED");
   // Guest payment receipts go out through the messaging bridge, one switch
   // a lane; WhatsApp receipts use the platform number's replies.
   const guestReceiptEmailEnabled = normalizedBooleanParam(
@@ -318,6 +344,24 @@ function normalizedProviderParams(environment = process.env, projectId) {
     "CATCH_WHATSAPP_REPLIES_ENABLED");
   const prepaidExpiryEnabled = normalizedBooleanParam(
     environment, "HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED");
+  // News of a running event for its guests: in the app, and by email for
+  // guests the app can't reach, which needs the first switch too.
+  const eventRunUpdatesEnabled = normalizedBooleanParam(
+    environment, "EVENT_RUN_UPDATES_ENABLED");
+  const eventRunUpdateEmailEnabled = normalizedBooleanParam(
+    environment, "EVENT_RUN_UPDATE_EMAIL_ENABLED");
+  // That a guest's place is booked, and that their event changed, was
+  // cancelled or starts soon, and that we are open in a city someone asked
+  // about, through the same bridge.
+  const eventNoticeEmailEnabled = normalizedBooleanParam(
+    environment, "EVENT_NOTICE_EMAIL_ENABLED");
+  const noticesByWhatsapp = Object.fromEntries(["EVENT_NOTICE_WHATSAPP_ENABLED",
+    "EVENT_REMINDER_WHATSAPP_ENABLED", "CITY_OPENING_WHATSAPP_ENABLED"].map((name) => {
+    const enabled = normalizedBooleanParam(environment, name);
+    assert(enabled === "false" || catchRepliesEnabled === "true",
+      `${name} requires CATCH_WHATSAPP_REPLIES_ENABLED`);
+    return [name, enabled];
+  }));
   // Requests to pay an event offer off-checkout, through the same bridge.
   const paymentRequestEmailEnabled = normalizedBooleanParam(
     environment, "PAYMENT_REQUEST_EMAIL_ENABLED");
@@ -423,6 +467,8 @@ function normalizedProviderParams(environment = process.env, projectId) {
     CATCH_WHATSAPP_HOST_LEAD_WELCOME_ENABLED: catchHostLeadWelcomeEnabled,
     CATCH_WHATSAPP_HOST_LEAD_WELCOME_META_ENABLED: catchHostLeadWelcomeMetaEnabled,
     CATCH_WHATSAPP_WALKTHROUGH_BOOKED_ENABLED: catchWalkthroughBookedEnabled,
+    CATCH_WHATSAPP_DRAFTS_LINK_ENABLED: catchDraftsLinkEnabled,
+    CATCH_WHATSAPP_DRAFTS_REMINDER_ENABLED: catchDraftsReminderEnabled,
     CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION:
       catchReplySender.CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION || " ",
     CATCH_WHATSAPP_REPLY_GRAPH_VERSION:
@@ -447,6 +493,7 @@ function normalizedProviderParams(environment = process.env, projectId) {
     ...assistanceReferences,
     PROGRAM_ASSISTANT_ENABLED: programAssistantEnabled,
     PROGRAM_ASSISTANT_FEDERATION_RULE_ID: federationRuleId || " ",
+    PROGRAM_TICKET_READING_ENABLED: ticketReadingEnabled,
     ANTHROPIC_ORGANIZATION_ID: anthropicOrganizationId || " ",
     AD_CONVERSIONS_MODE: adMode,
     AD_CONVERSIONS_META_TOKEN_VERSION: adTokenVersion || " ",
@@ -463,6 +510,10 @@ function normalizedProviderParams(environment = process.env, projectId) {
     HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED:
       renewalReminderWhatsappEnabled,
     HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED: prepaidExpiryEnabled,
+    EVENT_RUN_UPDATES_ENABLED: eventRunUpdatesEnabled,
+    EVENT_RUN_UPDATE_EMAIL_ENABLED: eventRunUpdateEmailEnabled,
+    EVENT_NOTICE_EMAIL_ENABLED: eventNoticeEmailEnabled,
+    ...noticesByWhatsapp,
     PAYMENT_REQUEST_EMAIL_ENABLED: paymentRequestEmailEnabled,
     PAYMENT_REQUEST_WHATSAPP_ENABLED: paymentRequestWhatsappEnabled,
     CUSTOM_DOMAINS_ENABLED: customDomainsEnabled,

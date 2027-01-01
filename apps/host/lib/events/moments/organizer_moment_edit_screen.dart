@@ -23,7 +23,8 @@ class OrganizerMomentEditScreen extends ConsumerStatefulWidget {
 }
 
 class _OrganizerMomentEditScreenState
-    extends ConsumerState<OrganizerMomentEditScreen> {
+    extends ConsumerState<OrganizerMomentEditScreen>
+    with FormDraftKeeping {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
   late final TextEditingController _anchorId;
@@ -125,6 +126,41 @@ class _OrganizerMomentEditScreenState
     _titleTemplate = TextEditingController(
       text: moment?.action.titleTemplate ?? '',
     );
+    _saved = _values;
+    for (final controller in _texts.values) {
+      controller.addListener(keepDraft);
+    }
+  }
+
+  /// Every text of the message, by the name its draft has.
+  late final _texts = {
+    'name': _name,
+    'anchorId': _anchorId,
+    'offset': _offset,
+    'triggerFunctionId': _triggerFunctionId,
+    'audienceFunctionId': _audienceFunctionId,
+    'audienceScopeIds': _audienceScopeIds,
+    'connectionId': _connectionId,
+    'templateId': _templateId,
+    'variables': _variables,
+    'notificationType': _notificationType,
+    'preferenceKey': _preferenceKey,
+    'titleTemplate': _titleTemplate,
+  };
+  late final Map<String, Object?> _saved;
+
+  @override
+  Map<String, Object?>? get draftValues => draftChanges(_saved, _values);
+
+  @override
+  void restoreDraft(Map<String, Object?> values) {
+    setState(() => _putBack(values));
+    showCatchNotice(context, context.l10n.hostDraftBack);
+  }
+
+  void _edit(VoidCallback change) {
+    setState(change);
+    keepDraft();
   }
 
   @override
@@ -151,6 +187,10 @@ class _OrganizerMomentEditScreenState
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    watchDraft(
+      'automatic-message/${widget.scope.scopeId}/'
+      '${widget.initialMoment?.momentId ?? 'new'}',
+    );
     return PopScope(
       canPop: !_busy,
       child: CatchRoot(
@@ -219,7 +259,7 @@ class _OrganizerMomentEditScreenState
                         states: <WidgetState>{if (_busy) WidgetState.disabled},
                         onChanged: (kind) {
                           if (kind != null) {
-                            setState(() => _initiationKind = kind);
+                            _edit(() => _initiationKind = kind);
                           }
                         },
                       ),
@@ -250,7 +290,7 @@ class _OrganizerMomentEditScreenState
                           },
                           onChanged: (anchor) {
                             if (anchor != null) {
-                              setState(() => _anchorKind = anchor);
+                              _edit(() => _anchorKind = anchor);
                             }
                           },
                         ),
@@ -295,7 +335,7 @@ class _OrganizerMomentEditScreenState
                           },
                           onChanged: (trigger) {
                             if (trigger != null) {
-                              setState(() => _triggerKind = trigger);
+                              _edit(() => _triggerKind = trigger);
                             }
                           },
                         ),
@@ -332,7 +372,7 @@ class _OrganizerMomentEditScreenState
                         value: _sense,
                         states: <WidgetState>{if (_busy) WidgetState.disabled},
                         onChanged: (sense) {
-                          if (sense != null) setState(() => _sense = sense);
+                          if (sense != null) _edit(() => _sense = sense);
                         },
                       ),
                       CatchField<OrganizerMomentAudienceKind>.select(
@@ -347,7 +387,7 @@ class _OrganizerMomentEditScreenState
                         states: <WidgetState>{if (_busy) WidgetState.disabled},
                         onChanged: (kind) {
                           if (kind != null) {
-                            setState(() => _audienceKind = kind);
+                            _edit(() => _audienceKind = kind);
                           }
                         },
                       ),
@@ -361,8 +401,7 @@ class _OrganizerMomentEditScreenState
                           value: _participantsSignedUp,
                           onChanged: _busy
                               ? null
-                              : (v) =>
-                                    setState(() => _participantsSignedUp = v),
+                              : (v) => _edit(() => _participantsSignedUp = v),
                         ),
                       if (_audienceKind ==
                           OrganizerMomentAudienceKind.functionGuests) ...[
@@ -397,7 +436,7 @@ class _OrganizerMomentEditScreenState
                             if (_busy) WidgetState.disabled,
                           },
                           onSelectionChanged: (selection) =>
-                              setState(() => _audienceRsvp = selection),
+                              _edit(() => _audienceRsvp = selection),
                         ),
                         CatchField.toggle(
                           copy: catchFieldCopy(l),
@@ -407,7 +446,7 @@ class _OrganizerMomentEditScreenState
                           value: _householdDedupe,
                           onChanged: _busy
                               ? null
-                              : (v) => setState(() => _householdDedupe = v),
+                              : (v) => _edit(() => _householdDedupe = v),
                         ),
                         CatchField.toggle(
                           copy: catchFieldCopy(l),
@@ -418,7 +457,7 @@ class _OrganizerMomentEditScreenState
                           value: _travelTimeLead,
                           onChanged: _busy
                               ? null
-                              : (v) => setState(() => _travelTimeLead = v),
+                              : (v) => _edit(() => _travelTimeLead = v),
                         ),
                       ],
                       if (_audienceKind ==
@@ -431,7 +470,7 @@ class _OrganizerMomentEditScreenState
                           value: _rsvpPendingOnly,
                           onChanged: _busy
                               ? null
-                              : (v) => setState(() => _rsvpPendingOnly = v),
+                              : (v) => _edit(() => _rsvpPendingOnly = v),
                         ),
                       if (_audienceKind ==
                           OrganizerMomentAudienceKind.staffDuty) ...[
@@ -449,7 +488,7 @@ class _OrganizerMomentEditScreenState
                             if (_busy) WidgetState.disabled,
                           },
                           onChanged: (duty) =>
-                              setState(() => _audienceDuty = duty),
+                              _edit(() => _audienceDuty = duty),
                         ),
                         // Event staff hold a role for the whole event, so
                         // places narrow only a program's duties.
@@ -482,7 +521,7 @@ class _OrganizerMomentEditScreenState
                         value: _actionKind,
                         states: <WidgetState>{if (_busy) WidgetState.disabled},
                         onChanged: (kind) {
-                          if (kind != null) setState(() => _actionKind = kind);
+                          if (kind != null) _edit(() => _actionKind = kind);
                         },
                       ),
                       if (_actionKind ==
@@ -561,8 +600,7 @@ class _OrganizerMomentEditScreenState
                           states: <WidgetState>{
                             if (_busy) WidgetState.disabled,
                           },
-                          onChanged: (duty) =>
-                              setState(() => _actionDuty = duty),
+                          onChanged: (duty) => _edit(() => _actionDuty = duty),
                         ),
                         CatchField<OrganizerMomentAttentionSeverity>.select(
                           copy: catchFieldCopy(l),
@@ -585,7 +623,7 @@ class _OrganizerMomentEditScreenState
                           },
                           onChanged: (severity) {
                             if (severity != null) {
-                              setState(() => _severity = severity);
+                              _edit(() => _severity = severity);
                             }
                           },
                         ),
@@ -628,7 +666,7 @@ class _OrganizerMomentEditScreenState
       initialTime: TimeOfDay.fromDateTime(_scheduledAt ?? now),
     );
     if (!mounted || time == null) return;
-    setState(
+    _edit(
       () => _scheduledAt = DateTime(
         date.year,
         date.month,
@@ -638,82 +676,6 @@ class _OrganizerMomentEditScreenState
       ),
     );
   }
-
-  String? _requiredId(TextEditingController controller) {
-    final value = controller.text.trim();
-    return value.isEmpty ? null : value;
-  }
-
-  OrganizerMomentInitiation _buildInitiation() => switch (_initiationKind) {
-    OrganizerMomentInitiationKind.manual => const OrganizerMomentInitiation(
-      kind: OrganizerMomentInitiationKind.manual,
-    ),
-    OrganizerMomentInitiationKind.scheduled => OrganizerMomentInitiation(
-      kind: OrganizerMomentInitiationKind.scheduled,
-      atMillis: _scheduledAt!.millisecondsSinceEpoch,
-    ),
-    OrganizerMomentInitiationKind.anchored => OrganizerMomentInitiation(
-      kind: OrganizerMomentInitiationKind.anchored,
-      anchorKind: _anchorKind,
-      anchorId: _requiredId(_anchorId),
-      offsetMinutes: int.parse(_offset.text.trim()),
-    ),
-    OrganizerMomentInitiationKind.triggered => OrganizerMomentInitiation(
-      kind: OrganizerMomentInitiationKind.triggered,
-      triggerKind: _triggerKind,
-      functionId: _requiredId(_triggerFunctionId),
-    ),
-  };
-
-  OrganizerMomentAudience _buildAudience() => switch (_audienceKind) {
-    OrganizerMomentAudienceKind.subject => const OrganizerMomentAudience(
-      kind: OrganizerMomentAudienceKind.subject,
-    ),
-    OrganizerMomentAudienceKind.eventParticipants => OrganizerMomentAudience(
-      kind: OrganizerMomentAudienceKind.eventParticipants,
-      statuses: _participantsSignedUp ? const ['signedUp'] : const [],
-    ),
-    OrganizerMomentAudienceKind.functionGuests => OrganizerMomentAudience(
-      kind: OrganizerMomentAudienceKind.functionGuests,
-      functionId: _requiredId(_audienceFunctionId),
-      rsvp: _audienceRsvp.toList(growable: false),
-      householdDedupe: _householdDedupe,
-      travelTimeLead: _travelTimeLead,
-    ),
-    OrganizerMomentAudienceKind.households => OrganizerMomentAudience(
-      kind: OrganizerMomentAudienceKind.households,
-      rsvpPendingOnly: _rsvpPendingOnly,
-    ),
-    OrganizerMomentAudienceKind.staffDuty => OrganizerMomentAudience(
-      kind: OrganizerMomentAudienceKind.staffDuty,
-      duty: _audienceDuty,
-      scopeIds: (_duties.forProgram ? _audienceScopeIds.text : '')
-          .split(',')
-          .map((id) => id.trim())
-          .where((id) => id.isNotEmpty)
-          .toList(growable: false),
-    ),
-  };
-
-  OrganizerMomentAction _buildAction() => switch (_actionKind) {
-    OrganizerMomentActionKind.sendTemplate => OrganizerMomentAction(
-      kind: OrganizerMomentActionKind.sendTemplate,
-      connectionId: _requiredId(_connectionId),
-      templateId: _requiredId(_templateId),
-      variables: momentVariablesFromText(_variables.text),
-    ),
-    OrganizerMomentActionKind.push => OrganizerMomentAction(
-      kind: OrganizerMomentActionKind.push,
-      notificationType: _requiredId(_notificationType),
-      preferenceKey: _requiredId(_preferenceKey),
-    ),
-    OrganizerMomentActionKind.staffAttention => OrganizerMomentAction(
-      kind: OrganizerMomentActionKind.staffAttention,
-      duty: _actionDuty,
-      severity: _severity,
-      titleTemplate: _requiredId(_titleTemplate),
-    ),
-  };
 
   String? _validate() {
     final l = context.l10n;
@@ -759,6 +721,7 @@ class _OrganizerMomentEditScreenState
       _error = null;
       _validation = null;
     });
+    final drop = dropDraft;
     try {
       // provider-graph: ownership-widget-async:_OrganizerMomentEditScreenState._save:await:organizerMomentsControllerProvider.save watch CAT156 -- Existing bounded review signal at _OrganizerMomentEditScreenState._save (await:organizerMomentsControllerProvider.save). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
       await ref
@@ -771,6 +734,7 @@ class _OrganizerMomentEditScreenState
             audience: _buildAudience(),
             action: _buildAction(),
           );
+      await drop();
       if (mounted) widget.onSaved();
     } on Object catch (error) {
       if (mounted) {

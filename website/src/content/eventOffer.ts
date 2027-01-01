@@ -1,4 +1,5 @@
 import {brand} from "./brand.ts";
+import {guestAppActionLabel, guestAppHref, guestAppLive} from "./site.ts";
 
 // Private event invitation copy, shared by the page and payment controller.
 export const eventOfferCopy = {
@@ -17,7 +18,6 @@ export const eventOfferCopy = {
   "otpTitle": "Enter your code",
   "codeLabel": "Verification code",
   "verify": "Verify and continue",
-  "changeNumber": "Change number or resend code",
   "unavailableTitle": "We couldn’t open this invitation",
   "unavailableBody": "Reopen the original link from your host. If it still won’t open, check that you’re using the phone number you gave them.",
   "retry": "Try again",
@@ -52,9 +52,14 @@ export const eventOfferPageCopy = {
   heldUntil: "Held for you until {time}",
   placeTitle: "You’ve got a place.",
   placeKicker: "Your place",
+  invitedBy: "Invited by {organizer}",
   takeFree: "Take the place · free",
   takePaid: "Take the place · {amount}",
-  appNote: `Get the ${brand.name} app to keep your ticket and meet everyone before the night.`,
+  /** Until the guest app is on a store, one message on launch (guestAppLive); the link after it goes to the app page. */
+  appNote: guestAppLive ? `Get the ${brand.name} app to keep your ticket and meet everyone before the night.` :
+    `The ${brand.name} app is on its way. Leave your number and we’ll message you when it’s ready.`,
+  appAction: guestAppActionLabel,
+  appHref: guestAppHref,
   footerLabel: "Footer",
 } as const;
 

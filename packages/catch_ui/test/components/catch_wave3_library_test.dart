@@ -252,21 +252,6 @@ void main() {
     expect(ring, findsOneWidget);
   });
 
-  testWidgets('a notice footer replaces the single action', (tester) async {
-    await tester.pumpWidget(
-      _host(
-        CatchNotice.inline(
-          body: 'Flight AI 865 landed 40 minutes early.',
-          tone: CatchNoticeTone.warning,
-          action: CatchNoticeAction(label: 'Ignored', onPressed: () {}),
-          footer: const Row(children: [Text('Call them')]),
-        ),
-      ),
-    );
-    expect(find.text('Call them'), findsOneWidget);
-    expect(find.text('Ignored'), findsNothing);
-  });
-
   testWidgets('a dock header sits above an accent primary', (tester) async {
     await tester.pumpWidget(
       _host(

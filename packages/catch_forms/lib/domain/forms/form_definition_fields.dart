@@ -23,6 +23,13 @@ String formDefinitionStringValue(Object? value) {
   throw const FormatException('Expected a non-empty string.');
 }
 
+/// Text the host writes in a draft. It is blank while they retype it, so the
+/// editor must be able to read it; the server refuses to save or publish it.
+String formDefinitionDraftText(Object? value) {
+  if (value is String) return value;
+  throw const FormatException('Expected draft text.');
+}
+
 String? formDefinitionNullableString(Object? value) {
   if (value == null) return null;
   if (value is String) return value;

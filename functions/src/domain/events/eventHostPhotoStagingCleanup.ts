@@ -3,15 +3,16 @@ import * as logger from "firebase-functions/logger";
 import {onSchedule} from "firebase-functions/v2/scheduler";
 import {errorFacts} from "../../platform/callables/errorFacts";
 
-// Staged host photo originals live at
-// events/{eventId}/hostPhotoUploads/{photoId}/original.{ext} until
+// Staged originals live at
+// events/{eventId}/hostPhotoUploads/{photoId}/original.{ext}, or for a guest
+// at events/{eventId}/guestPhotoUploads/{uid}/{photoId}/original.{ext}, until
 // addEventHostPhoto re-encodes them and deletes them. An original whose add
-// never runs (the app was killed mid-upload, the host lost signal) still
+// never runs (the app was killed mid-upload, they lost signal) still
 // carries its EXIF and GPS data, so it must not sit in the bucket forever.
 // The bucket is not managed by infra/, so this sweep stands in for a Storage
-// lifecycle rule on that prefix.
+// lifecycle rule on those prefixes.
 
-export const HOST_PHOTO_STAGING_GLOB = "events/*/hostPhotoUploads/**";
+export const HOST_PHOTO_STAGING_GLOB = "events/*/{hostPhotoUploads,guestPhotoUploads}/**";
 /** A staged original older than this is abandoned. */
 export const HOST_PHOTO_STAGING_MAX_AGE_MILLIS = 24 * 60 * 60 * 1000;
 const PAGE_SIZE = 500;
@@ -85,9 +86,9 @@ export async function cleanUpStagedHostPhotos(bucket: StagingBucket,
 /** Only objects directly under a photo's staging folder. */
 export function isStagedOriginal(name: string): boolean {
   const parts = name.split("/");
-  return parts.length === 5 && parts[0] === "events" &&
-    parts[2] === "hostPhotoUploads" && parts[3].length > 0 &&
-    parts[4].length > 0;
+  const depth = {hostPhotoUploads: 5, guestPhotoUploads: 6}[parts[2]];
+  return parts[0] === "events" && parts.length === depth &&
+    parts.every((part) => part.length > 0);
 }
 
 export const cleanUpStagedHostPhotosDaily = onSchedule(

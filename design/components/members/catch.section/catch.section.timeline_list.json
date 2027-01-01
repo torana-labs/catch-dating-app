@@ -2,13 +2,15 @@
   "id": "catch.section.timeline_list",
   "symbol": "CatchTimelineList",
   "file": "packages/catch_ui/lib/src/components/catch_timeline_list.dart",
-  "summary": "A journey drawn as joined markers from steps: done, current with a neutral, warning or danger tone, and next. Flutter's side of web-ui CatchSection's timeline; the parent Section owns the title.",
+  "summary": "The one schedule: what happened, what is on now and what comes next, joined by a line, each step with an optional time and an optional tap. Flutter's side of web-ui CatchSection's timeline; the parent Section owns the title.",
   "states": [
     "done",
     "current",
     "current-warning",
     "current-danger",
-    "next"
+    "next",
+    "times",
+    "opens"
   ],
   "governance": {
     "conceptRole": "member",

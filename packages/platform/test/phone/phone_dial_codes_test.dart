@@ -26,6 +26,11 @@ void main() {
     ));
   });
 
+  test('both codes of Puerto Rico split', () {
+    expect(splitPhoneNumber('+19395550100')?.dialCode, '+1939');
+    expect(splitPhoneNumber('+17875550100')?.dialCode, '+1787');
+  });
+
   test('a number with no country code is not split', () {
     expect(splitPhoneNumber('9800000003'), isNull);
     expect(splitPhoneNumber('+91 98000 00003'), isNull);

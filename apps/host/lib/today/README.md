@@ -24,6 +24,7 @@ Current implementation roots:
 - Own typed handoffs to the door, messages, the live console, Events, Event Manage, Audience Responses, Inbox, Payouts, organizer insights and event creation.
 - Keep incomplete attention sources visible so the screen cannot claim a false all-clear.
 - Offer a new host the setup steps the server says are not done (first person, a finished practice event, the public page for its owner), each opening the screen that does it, until they are done or hidden on this device.
+- List the event drafts this host left unfinished, on this phone and saved for the team, each opening where it stopped, except while an event is live.
 
 ## This feature does not own
 

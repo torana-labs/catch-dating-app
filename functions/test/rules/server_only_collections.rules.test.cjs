@@ -44,6 +44,7 @@ const SERVER_ONLY = [
   "eventApprovalNotificationSettings",
   "eventPlanChanges",
   "eventRosterHandoffs",
+  "eventRunUpdates",
   "eventSeatIdentityAliases",
   "eventSeatLedgers",
   "eventSeatRequestReceipts",
@@ -117,10 +118,12 @@ const SERVER_ONLY = [
   "supplyNominators",
   "supportConversations",
   "supportSavedReplies",
+  "testRecords",
   "tryItWorkspaces",
   "walkthroughAvailability",
   "walkthroughBookings",
   "walkthroughSlotHolds",
+  "askOutmoreQuestions",
   "whatsappDispatches",
 ];
 

@@ -169,12 +169,12 @@ class _EventSuccessCompanionScreenState
         lateArrivalResolution.targetRoundIndex >
             plan.publishedRotationRoundIndex) {
       addMomentContent(
-        CatchBanner(
+        CatchNotice.inline(
           icon: CatchIcons.time,
           title: context
               .l10n
               .eventSuccessEventSuccessCompanionBodyScreenTitleLateArrival,
-          message: lateArrivalResolution.reason,
+          body: lateArrivalResolution.reason,
         ),
         momentKey: screenState.transitionKey('late-arrival'),
       );
@@ -496,7 +496,12 @@ class _EventSuccessCompanionScreenState
         momentContents.add(matches);
       }
     }
-    if (!attendeeMoment.hasVisibleModule && matches == null) {
+    // Photos the guests here add, for the ones who checked in.
+    final photos = plan.guestPhotos && screenState.attended
+        ? EventPhotosLiveSection(eventId: event.id)
+        : null;
+    if (photos != null) momentContents.add(photos);
+    if (!attendeeMoment.hasVisibleModule && matches == null && photos == null) {
       addMomentContent(
         const CompanionActionsEmptyState(),
         momentKey: screenState.transitionKey(
@@ -517,6 +522,7 @@ class _EventSuccessCompanionScreenState
         selfCheckInActionState: selfCheckInActionState,
         onSelfCheckIn: widget.onSelfCheckIn ?? _noopVenueCheckIn,
         matches: matches,
+        photos: photos,
       );
     }
 

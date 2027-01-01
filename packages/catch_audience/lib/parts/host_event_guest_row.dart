@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 
 /// One guest as a compact list row: the avatar, the name, the nights they
 /// have had with the organizer before this one, their labels, and the row's
-/// one action or a chevron. The badge is New on a first night, else the
+/// one action, a choice or a chevron. The badge is New on a first night, else the
 /// first label; the other labels follow the nights. It draws nothing of its
 /// own.
 class HostEventGuestRow extends StatelessWidget {
@@ -18,7 +18,7 @@ class HostEventGuestRow extends StatelessWidget {
     this.format,
     this.insight,
     this.note,
-    this.action,
+    this.end,
     this.onTap,
   });
 
@@ -33,7 +33,9 @@ class HostEventGuestRow extends StatelessWidget {
 
   /// The caller's words before the history, for example when they asked.
   final String? note;
-  final CatchRowEndAction? action;
+
+  /// The row's one action, or a choice under it; null leaves the chevron.
+  final CatchRowEnd? end;
   final VoidCallback? onTap;
 
   @override
@@ -66,7 +68,7 @@ class HostEventGuestRow extends StatelessWidget {
       ),
       badge: badge,
       end:
-          action ??
+          end ??
           (onTap == null
               ? const CatchRowEnd.none()
               : const CatchRowEnd.opens()),

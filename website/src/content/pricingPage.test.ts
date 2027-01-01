@@ -1,6 +1,6 @@
 import {describe, expect, it} from "vitest";
 import {validatePlaybookPage, type PlaybookPageDocument, type PlaybookSectionOf} from "./playbook/playbookContract";
-import {hostFeeExample, hostPricingFacts, pricingPageFeeExamples} from "./pricing";
+import {hostFeeExample, hostPricingFacts, hostPricingLines, pricingPageFeeExamples} from "./pricing";
 import pricingPage from "./playbook/pages/product/pricing.json";
 
 // The /pricing/ page's content (content/playbook/pages/product/pricing.json),
@@ -30,7 +30,8 @@ describe("the /pricing/ page content", () => {
   it("opens on the fee band with the calculator, then the cap and what is included, from the custom registry", () => {
     expect(page.sections.filter((item) => item.type === "custom").map((item) => [item.id, item.component, item.ground]))
       .toEqual([["fee", "pricingCalculator", "ink"], ["examples", "pricingExamples", "white"], ["cap", "pricingCap", "paper"],
-        ["included", "pricingIncluded", "white"], ["compare", "hostCompare", "paper"], ["organizations", "pricingOrganisations", "white"]]);
+        ["included", "pricingIncluded", "white"], ["compare", "hostCompare", "paper"],
+        ["founding-places", "foundingPlaces", "white"], ["organizations", "pricingOrganisations", "white"]]);
     expect(page.sections[0].id).toBe("fee");
   });
 
@@ -46,14 +47,25 @@ describe("the /pricing/ page content", () => {
       `Venues and companies pay the same ${hostPricingFacts.rate}, with the same ${hostPricingFacts.cap} monthly cap.`);
   });
 
+  it("answers when hosts are paid, and GST in words that hold before and after registration", () => {
+    const answers = new Map(section("faq", "faq").items.map((item) => [item.question, item.answer]));
+    expect(answers.get("When do I get paid?")).toContain("Ticket money goes straight to your own Razorpay account");
+    expect(hostPricingLines.money).toBe("Ticket money goes straight to your own Razorpay account. We never hold it.");
+    const gst = answers.get("Is GST added to your fee?")!;
+    expect(gst).toContain(`The ${hostPricingFacts.rate} and the ${hostPricingFacts.cap} monthly cap are the whole fee.`);
+    expect(gst).toContain("If GST applies");
+    // Never as if GST were charged today, and never a line that registering would make false.
+    expect(strings(pricingPage).join("\n")).not.toMatch(/includes? (?:18% )?GST|plus GST|GST is (?:added|included|charged)|not (?:GST )?registered/iu);
+  });
+
   it("says a month, never per billing cycle (owner, 18 Nov 2026), and names no place count", () => {
     for (const text of strings(pricingPage)) {
       expect(text, text).not.toMatch(/billing cycle|\bcycle\b|of 50|places left/iu);
     }
   });
 
-  it("links only the host landing and its start (aliased to the start band until /host/start/ ships); the custom bands add WhatsApp and weddings", () => {
+  it("links only the host landing, its start (aliased to the start band until /host/start/ ships) and the no-show calculator; the custom bands add WhatsApp and weddings", () => {
     const routes = new Set(JSON.stringify(pricingPage).match(/"route":\s*"[a-z_]+"/gu)?.map((match) => match.split("\"")[3]));
-    expect([...routes].sort()).toEqual(["host", "host_start", "pricing"]);
+    expect([...routes].sort()).toEqual(["host", "host_start", "pricing", "tools_no_show_calculator"]);
   });
 });

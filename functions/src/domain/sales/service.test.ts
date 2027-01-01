@@ -11,6 +11,7 @@ import {assertSalesFinanceAuthority, executeSalesAction,
   executeSalesRead} from "./service";
 import {evaluateQualification, matchingHold, qualificationPolicyHash} from
   "./qualificationPolicy";
+import type {HostHold} from "./hostDirectory";
 import type {SalesServiceDeps} from "./service";
 import type {SalesPrincipal} from "./types";
 import {dailyNewThreadCap, localDate, QUEUE_WIDE_ACTIONS,
@@ -539,6 +540,37 @@ test("intent link creates private follow-up", async () => {
     true,
   );
 });
+
+test("intent link opens one deal, due when staff said they'd follow up",
+  async () => {
+    const {db, deps} = fixture();
+    const followUpAt = "2026-10-05T04:30:00.000Z";
+    const link = (intentId: string) => {
+      db.docs.set(`salesInboundIntents/${intentId}`, {schemaVersion: 1,
+        classification: "sales_private", revision: 1, organizerId: null,
+        status: "needs_identity_review", intentId, source: "website"});
+      return executeSalesAction(employee, "intents.link", {intentId,
+        organizerId: "org-1", requestId: `req-link-${intentId}`,
+        expectedRevision: 1, followUpAt}, deps);
+    };
+    const deals = () => [...db.docs].filter(([path]) =>
+      path.startsWith("salesOpportunities/")).map(([, value]) => value);
+    const first = await link("intent-1");
+    assert.equal((first.task as Doc).dueAt, followUpAt);
+    assert.equal((first.task as Doc).title, "Follow up their website enquiry");
+    assert.equal(deals().length, 1);
+    assert.deepEqual([deals()[0].stage, deals()[0].nextStepAt,
+      deals()[0].opportunityId], ["new_enquiry", followUpAt,
+      first.opportunityId]);
+    // A second enquiry joins the open deal; after it closes, a new one opens.
+    assert.equal((await link("intent-2")).opportunityId, first.opportunityId);
+    assert.equal(deals().length, 1);
+    db.docs.set(`salesOpportunities/${first.opportunityId}`,
+      {...deals()[0], stage: "closed_lost"});
+    assert.notEqual((await link("intent-3")).opportunityId,
+      first.opportunityId);
+    assert.equal(deals().length, 2);
+  });
 
 test("linking an earlier partner enquiry credits its partner once",
   async () => {
@@ -1150,6 +1182,10 @@ test("contact draft review needs linked evidence", async () => {
 test("manual sent-elsewhere log has no provider effect", async () => {
   const {deps} = fixture();
   await executeSalesAction(employee, "hosts.create", create, deps);
+  const before = (await executeSalesRead(employee, "hosts.get",
+    {organizerId: "org-1"}, deps)).holds as HostHold[];
+  assert.match(before.find(({code}) => code === "no_public_handle")!.remedy,
+    /outreach\.propose/u);
   await assert.rejects(
     executeSalesAction(
       employee,
@@ -1183,6 +1219,11 @@ test("manual sent-elsewhere log has no provider effect", async () => {
   );
   assert.equal((logged.activity as Doc).outcome, "actor_attested_sent");
   assert.equal((logged.activity as Doc).providerConfirmed, false);
+  // Messaged once, a host can't be proposed again, so no hold says to.
+  const holds = (await executeSalesRead(employee, "hosts.get",
+    {organizerId: "org-1"}, deps)).holds as HostHold[];
+  assert.ok(holds.length >= 3);
+  assert.doesNotMatch(JSON.stringify(holds), /outreach\.propose/u);
 });
 
 test("assistant suggestions require review before qualification", async () => {

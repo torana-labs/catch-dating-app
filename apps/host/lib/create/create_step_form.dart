@@ -79,6 +79,7 @@ class CreateStepForm extends StatelessWidget {
         onPickDate: handlers.onPickDate,
         onStart: handlers.onStart,
         onEnd: handlers.onEnd,
+        onMultiDay: handlers.onMultiDay,
         onEndDate: handlers.onEndDate,
         onPlace: handlers.onPlace,
         onSavedPlaces: handlers.onSavedPlaces,

@@ -34,11 +34,15 @@ Future<_FormCalls> _pumpForm(WidgetTester tester, HostFormState state) async {
       onLetIn: calls.letIn.add,
       onSeeAll: () => calls.seeAll++,
       onChangeConsequences: () => calls.change++,
+      onResults: () => calls.results++,
+      onPayments: () => calls.payments++,
+    ),
+    title: state.form?.title ?? 'Form',
+    titleCard: HostFormTitleCard(
+      state: state,
       onShare: () => calls.share++,
       onEditQuestions: () => calls.edit++,
       onPublish: () => calls.publish++,
-      onResults: () => calls.results++,
-      onPayments: () => calls.payments++,
     ),
   );
   return calls;
@@ -59,8 +63,8 @@ void main() {
         ),
       );
 
-      expect(find.text('Form · Version 3'), findsOneWidget);
-      expect(find.text('Latest response'), findsOneWidget);
+      expect(find.textContaining('Form · Version 3'), findsOneWidget);
+      expect(find.text('Latest answer'), findsOneWidget);
       expect(find.text('Mira Das'), findsOneWidget);
       await tester.tap(find.text('Mira Das'));
       await tester.ensureVisible(
@@ -86,8 +90,13 @@ void main() {
       );
 
       expect(find.text('Taking answers'), findsOneWidget);
-      expect(find.text('Form · on your page'), findsOneWidget);
-      expect(find.text('Join the Sunday run'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(CatchTitleCard),
+          matching: find.text('Join the Sunday run'),
+        ),
+        findsOneWidget,
+      );
       expect(
         find.text('3 questions: Your easy pace, How far, Phone'),
         findsOneWidget,
@@ -292,7 +301,10 @@ void main() {
         ),
       );
 
-      expect(find.text('The questions could not be saved.'), findsOneWidget);
+      expect(
+        find.text('Your questions weren’t saved. Try again.'),
+        findsOneWidget,
+      );
       expect(
         find.text('No questions yet. Add the first one below.'),
         findsOneWidget,

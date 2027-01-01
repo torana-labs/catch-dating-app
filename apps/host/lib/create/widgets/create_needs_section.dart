@@ -11,10 +11,14 @@ class CreateNeedsSection extends StatelessWidget {
     super.key,
     required this.state,
     required this.onNeed,
+    this.title,
   });
 
   final CreateFlowState state;
   final ValueChanged<CreateProblem> onNeed;
+
+  /// The section's title; null says what is still to set.
+  final String? title;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +27,7 @@ class CreateNeedsSection extends StatelessWidget {
     if (needs.isEmpty) return const SizedBox.shrink();
     return CatchSection(
       key: const ValueKey<String>('create-still-to-set'),
-      title: l10n.hostCreateStillToSet,
+      title: title ?? l10n.hostCreateStillToSet,
       container: CatchSectionVariant.menu,
       footer: state.publishRefused
           ? CatchText(

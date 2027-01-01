@@ -1,0 +1,8 @@
+{
+  "organizerId": "org1",
+  "seriesId": "series-0123456789abcdef01234567",
+  "eventIds": [
+    "event2",
+    "event3"
+  ]
+}

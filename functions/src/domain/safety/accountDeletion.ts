@@ -410,7 +410,8 @@ async function queueParticipantPrivateStateCleanup(
     "eventChatDirectoryEntries",
     "guestBookingFacts", "guestEventStatuses", "participantFormProfileViews",
     "participantIntakeProfileViews", "adConversionContexts",
-    "adConversionDeliveries", "eventGuestProfiles"]) {
+    "adConversionDeliveries", "eventGuestProfiles",
+    "eventRunUpdates"]) {
     const records = await db.collection(collection)
       .where("uid", "==", uid).get();
     records.forEach((doc) => writer.delete(doc.ref));

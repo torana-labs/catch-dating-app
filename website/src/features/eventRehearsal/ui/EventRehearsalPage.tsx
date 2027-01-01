@@ -1,6 +1,5 @@
 import {
   CatchBadge,
-  CatchBanner,
   CatchButton,
   CatchIcon,
   CatchIndexRow,
@@ -86,7 +85,7 @@ function RehearsalShell({banner, kicker, title, body, children}: {
 }) {
   return (
     <EventBookingFrame
-      banner={banner ? <CatchBanner icon={<CatchIcon name="flag" />} title={banner} tone="warning" /> : undefined}
+      banner={banner ? <CatchNotice body={banner} icon={<CatchIcon name="flag" size={20} />} recipe="inline" tone="warning" /> : undefined}
       body={body}
       card={false}
       footer={false}

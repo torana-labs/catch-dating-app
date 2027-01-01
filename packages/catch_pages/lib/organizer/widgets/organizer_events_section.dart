@@ -45,10 +45,7 @@ class OrganizerEventsSection extends StatelessWidget {
               format: catchFormatForActivity(event.activityKind),
             ),
             badge: event.womenLed && !organizerWomenLed
-                ? CatchIndexRowBadge(
-                    label: l10n.organizerPageWomenLed,
-                    tone: CatchBadgeTone.brand,
-                  )
+                ? CatchIndexRowBadge(label: l10n.organizerPageWomenLed)
                 : null,
             subtitle: organizerPageEventDetail(event, l10n),
             end: CatchRowEnd.value(

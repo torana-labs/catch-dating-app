@@ -84,6 +84,8 @@ class _RowVisitor extends SimpleAstVisitor<void> {
         '/lib/src/components/catch_field_row.dart',
         '/lib/src/components/catch_index_row.dart',
         '/lib/src/components/catch_map.dart',
+        '/lib/src/components/catch_menu_row.dart',
+        '/lib/src/components/catch_section_more_row.dart',
         '/lib/src/components/catch_table.dart',
         '/lib/src/primitives/catch_surface.dart',
       },

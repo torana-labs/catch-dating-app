@@ -8,12 +8,11 @@ import {HOME_CURRENCY} from "../../../../platform/locations/marketConfig";
 import {BRAND} from "../../../../platform/generated/brand";
 import type {EventDocument, OrganizerDocument} from
   "../../../../platform/generated/firestoreAdminTypes";
-import {checkRateLimit} from "../../../../platform/callables/rateLimit";
 import {eventReviewUrl} from "../eventReviewLink";
 import {getAttendance} from "./readAttendance";
 import {exportFormResponses, listFormResponses, listForms} from
   "./readForms";
-import {agentEvent, count, iso, memberRequest, only, pageLimit, text,
+import {agentEvent, agentRateLimit, count, iso, memberRequest, only, pageLimit, text,
   type AgentReadContext, type AgentReadHandler, type Data} from "./readKit";
 import {getMoneySummary} from "./readMoney";
 import {exportPeople, getPerson, searchPeople} from "./readPeople";
@@ -201,7 +200,7 @@ async function getBilling(context: AgentReadContext, input: Data):
   const {db, organizerId} = context;
   const request = memberRequest(context, {organizerId});
   const deps = {db: () => db, now: () => context.now.getTime(),
-    checkRateLimit};
+    checkRateLimit: agentRateLimit};
   const {trial, plan} = await getOrganizerBillingStatusHandler(request, deps);
   const {bills} = await listOrganizerBillsHandler(request, deps);
   const at = (millis: number | null) =>

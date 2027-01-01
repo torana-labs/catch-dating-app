@@ -131,8 +131,17 @@ class _Server {
 }
 
 class _Commands extends CreateEventDraftController {
-  _Commands(this.server);
+  _Commands(this.server, this.kept);
   final _Server server;
+
+  /// The phone's copy of the event's draft.
+  final EventDraft? kept;
+
+  @override
+  Future<EventDraft?> draftOfEvent({
+    required String organizerId,
+    required String eventId,
+  }) async => kept;
 
   @override
   Future<EventDraft?> saveDraft(EventDraft draft) async => draft;
@@ -200,10 +209,14 @@ void main() {
 
   /// Opens the flow as the app does after a start or a restart: the setup
   /// controllers are the real ones, over the phone's stored requests.
+  /// [fromEvents] opens the saved event from the list, with [kept] as the
+  /// phone's copy of it.
   ({CreateController flow, CreateFlowState Function() state}) open({
     bool created = true,
     CreateStep step = CreateStep.basics,
     EventDraft Function(EventDraft draft)? change,
+    bool fromEvents = false,
+    EventDraft? kept,
   }) {
     final events = setupViewFeed(
       ({required organizerId, required eventId}) async => server.event,
@@ -216,7 +229,7 @@ void main() {
       overrides: [
         uidProvider.overrideWith((ref) => Stream.value('host-1')),
         createEventDraftControllerProvider.overrideWith(
-          () => _Commands(server),
+          () => _Commands(server, kept),
         ),
         watchPrivateEventPolicyProvider(
           'event-1',
@@ -296,27 +309,31 @@ void main() {
       ),
       userId: 'host-1',
       now: DateTime(2026, 11, 27),
-      initialDraft: (change ?? (draft) => draft)(
-        EventDraft(
-          id: 'draft-1',
-          organizerId: 'club-1',
-          savedAt: DateTime(2026, 11, 27),
-          name: 'Tuesday Trivia Night',
-          activityKind: 'pubQuiz',
-          eventLocalDate: '2026-12-01',
-          eventLocalStartTime: '19:30',
-          meetingPoint: 'Harbour Room',
-          startingPointLat: 19.0596,
-          startingPointLng: 72.8295,
-          price: '499',
-          capacity: '24',
-          eventCreateReceiptEventId: created ? 'event-1' : null,
-        ),
-      ),
+      initialSavedEventId: fromEvents ? 'event-1' : null,
+      initialDraft: fromEvents
+          ? null
+          : (change ?? (draft) => draft)(
+              EventDraft(
+                id: 'draft-1',
+                organizerId: 'club-1',
+                savedAt: DateTime(2026, 11, 27),
+                name: 'Tuesday Trivia Night',
+                activityKind: 'pubQuiz',
+                eventLocalDate: '2026-12-01',
+                eventLocalStartTime: '19:30',
+                meetingPoint: 'Harbour Room',
+                startingPointLat: 19.0596,
+                startingPointLng: 72.8295,
+                price: '499',
+                capacity: '24',
+                eventCreateReceiptEventId: created ? 'event-1' : null,
+              ),
+            ),
     );
     final provider = createControllerProvider(args);
     container.listen(provider, (_, _) {});
-    final flow = container.read(provider.notifier)..goTo(step);
+    final flow = container.read(provider.notifier);
+    if (!fromEvents) flow.goTo(step);
     return (flow: flow, state: () => container.read(provider));
   }
 
@@ -522,6 +539,54 @@ void main() {
 
     await press(app.flow);
     expect(app.state().step, CreateStep.when);
+  });
+
+  group('an event opened from the list', () {
+    EventDraft copy({
+      List<String> unsent = const ['tickets'],
+      int revision = 2,
+    }) => EventDraft(
+      id: 'draft-1',
+      organizerId: 'club-1',
+      savedAt: DateTime(2026, 11, 26),
+      name: 'Name typed long ago',
+      price: '499',
+      capacity: '24',
+      waitlistEnabled: false,
+      unsentSteps: unsent,
+      eventCreateReceiptEventId: 'event-1',
+      eventCreateReceiptRevision: revision,
+    );
+
+    test('puts back only what was typed and never sent', () async {
+      final app = open(fromEvents: true, kept: copy());
+      await flushTestEventQueue();
+      expect(app.state().showsWhatsLeft, isTrue);
+      expect(app.state().draft.name, 'Tuesday Trivia Night');
+      expect(app.state().draft.price, '499');
+      expect(app.state().draft.capacity, '24');
+      expect(app.state().waitlist, isFalse);
+      expect(app.state().changedSince, isFalse);
+    });
+
+    test('says when the event changed after that', () async {
+      final app = open(fromEvents: true, kept: copy(revision: 1));
+      await flushTestEventQueue();
+      expect(app.state().changedSince, isTrue);
+    });
+
+    test('is the event as saved when everything was sent', () async {
+      final app = open(
+        fromEvents: true,
+        kept: copy(unsent: const [], revision: 1),
+      );
+      await flushTestEventQueue();
+      expect(app.state().draft.price, isNull);
+      expect(app.state().waitlist, isTrue);
+      expect(app.state().changedSince, isFalse);
+      // The saved event has no format yet.
+      expect(app.state().step, CreateStep.basics);
+    });
   });
 
   test('a change made after a failed first save is not lost', () async {

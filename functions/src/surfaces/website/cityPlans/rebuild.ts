@@ -5,7 +5,9 @@ import {validateCityPlansDocument} from
   "../../../platform/generated/validators/cityPlansDocument";
 import {validateOrganizerDirectoryDocument} from
   "../../../platform/generated/validators/organizerDirectoryDocument";
-import {collections as publicPageCollections} from "../publicPages/rebuild";
+import {collections as publicPageCollections, liveMarkets} from
+  "../publicPages/rebuild";
+import {publicOrganizerAuthorized} from "../publicPages/publicReadPolicy";
 import {projectPublicOrganizer, type HostListing} from
   "../publicPages/publicOrganizer";
 import {discoveryRulesOf, readDiscoverySettings} from
@@ -62,9 +64,23 @@ const pageFields = ["organizerId", "path", "identity", "upcomingEvents",
 type CityPage = CityOrganizerPage & DirectoryPage;
 type CitySources = CityPlanSources & {organizerPages: readonly CityPage[]};
 
+async function readCityPages(
+  db: Firestore, market: CityMarket
+): Promise<CityPage[]> {
+  const snapshot = await db.collection(publicPageCollections.organizerPages)
+    .where("identity.citySlug", "==", market.slug)
+    .limit(organizerPageReadBound + 1)
+    .select(...pageFields)
+    .get();
+  if (snapshot.size > organizerPageReadBound) {
+    throw new CityPlansReadBoundError("organizerPublicPage", market.slug);
+  }
+  return snapshot.docs.map((doc) => doc.data() as CityPage);
+}
+
 /**
- * Reads what one city shows: its organizer pages, or who is joining, and
- * Settings → Discovery. Every read starts after `now`, so a rebuild with a
+ * Reads what one city shows: its organizer pages, who is joining if it has
+ * not launched, and Settings → Discovery. Every read starts after `now`, so a rebuild with a
  * later `now` never read older settings than one with an earlier `now`.
  */
 export async function readCityPlanSources(
@@ -72,17 +88,8 @@ export async function readCityPlanSources(
 ): Promise<CitySources> {
   const discovery = discoveryRulesOf(await readDiscoverySettings(db));
   if (market.launchStatus === "launched") {
-    const snapshot = await db.collection(publicPageCollections.organizerPages)
-      .where("identity.citySlug", "==", market.slug)
-      .limit(organizerPageReadBound + 1)
-      .select(...pageFields)
-      .get();
-    if (snapshot.size > organizerPageReadBound) {
-      throw new CityPlansReadBoundError("organizerPublicPage", market.slug);
-    }
     return {market, now, joiningOrganizers: [], discovery,
-      organizerPages: snapshot.docs.map((doc) =>
-        doc.data() as CityPage)};
+      organizerPages: await readCityPages(db, market)};
   }
   const snapshot = await db.collection("organizers")
     .where("publicPage.citySlug", "==", market.slug)
@@ -99,7 +106,10 @@ export async function readCityPlanSources(
     const listing = projectPublicOrganizer(doc.id, doc.data(), eligible);
     return listing ? [listing] : [];
   });
-  return {market, now, organizerPages: [], joiningOrganizers, discovery};
+  const joiningPages = new Set(snapshot.docs.filter((doc) =>
+    publicOrganizerAuthorized(doc.data(), liveMarkets)).map((doc) => doc.id));
+  return {market, now, organizerPages: [], joiningOrganizers, joiningPages,
+    discovery};
 }
 
 /** A city document that breaks its contract is never stored. */

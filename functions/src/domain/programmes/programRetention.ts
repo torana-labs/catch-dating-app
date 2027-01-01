@@ -17,7 +17,7 @@ import {
   requireProgramAccess,
   nextRevision,
 } from "../../platform/access/programAuthority";
-import {loadFlightProviderConfig} from "./transport/flightProviderConfig";
+import {loadFlightCleanupConfig} from "./transport/flightProviderConfig";
 import {deleteFlightSubscription} from "./transport/flightSubscriptions";
 import type {FetchImpl} from "./transport/aeroDataBox";
 import {programAssetPrefix} from "./programAssets";
@@ -89,7 +89,7 @@ const defaultRetentionDeps: RetentionDeps = {
   checkRateLimit,
   now: () => admin.firestore.Timestamp.now(),
   loadFlightApiKey: async () =>
-    (await loadFlightProviderConfig())?.apiKey ?? null,
+    (await loadFlightCleanupConfig())?.apiKey ?? null,
   deleteFlightSubscription,
   deleteProgramFiles: async (programId) => {
     await admin.storage().bucket()
@@ -358,6 +358,7 @@ function retentionScrub(
       ...marker,
       displayName: `Guest ${shortId(docId)}`,
       phoneE164: null,
+      ...(data.backupPhoneE164 === undefined ? {} : {backupPhoneE164: null}),
       email: null,
       externalReference: null,
       foodNeeds: [],
@@ -492,7 +493,8 @@ export async function anonymizeProgram(
 
   const runDoc = {...claimed.document,
     phases: claimed.document.phases.map((phase) => ({...phase}))};
-  const flightApiKey = await deps.loadFlightApiKey();
+  // Read when the first live subscription turns up, whatever the policy.
+  let flightApiKey: string | null | undefined;
   let warnedProvider = false;
 
   const persistRun = async (extra?: Record<string, unknown>) => {
@@ -545,6 +547,7 @@ export async function anonymizeProgram(
           if (collection === "programTravelLegs") {
             const leg = data as ProgramTravelLegDocument;
             if (leg.flightAlertSubscriptionId) {
+              flightApiKey ??= await deps.loadFlightApiKey();
               if (flightApiKey) {
                 // Delete before scrubbing the id: a transport error keeps the
                 // leg unmarked so the next pass retries against evidence.

@@ -32,6 +32,7 @@ class _Repository extends Fake implements ProgramSetupRepository {
           String? household,
           List<String>? groups,
           String? phone,
+          String? backup,
           String? email,
         })
       >[];
@@ -42,6 +43,7 @@ class _Repository extends Fake implements ProgramSetupRepository {
     required ProgramGuestRow guest,
     required String displayName,
     required String? phoneE164,
+    required String? backupPhoneE164,
     required String? email,
     required String? householdId,
     required List<String> groupIds,
@@ -51,6 +53,7 @@ class _Repository extends Fake implements ProgramSetupRepository {
       household: householdId,
       groups: groupIds,
       phone: phoneE164,
+      backup: backupPhoneE164,
       email: email,
     ));
     return ProgramMutationResult(
@@ -275,5 +278,44 @@ void main() {
     expect(repository.guests.single.household, isNull);
     expect(repository.guests.single.phone, isNull);
     expect(repository.guests.single.email, isNull);
+  });
+
+  testWidgets('a guest can have a backup number, never the first one again', (
+    tester,
+  ) async {
+    final repository = _Repository();
+    await tester.pumpWidget(
+      _app(
+        repository,
+        guests: const [
+          ProgramGuestRow(
+            guestId: 'g-1',
+            displayName: 'Asha Mehra',
+            phoneE164: '+919876500001',
+            groupIds: [],
+            invitationStatus: 'notInvited',
+            rsvpStatus: 'pending',
+            revision: 4,
+          ),
+        ],
+      ),
+    );
+    await pumpFeatureUi(tester);
+    for (final typed in ['9876500002', '9876500001']) {
+      await tester.ensureVisible(find.text('Asha Mehra'));
+      await tester.tap(find.text('Asha Mehra'));
+      await pumpFeatureUi(tester);
+      const backup = 'host-programme-guest-backup-phone';
+      await _enter(tester, backup, '98765');
+      await pumpFeatureUi(tester);
+      final save = find.byKey(const ValueKey('host-programme-guest-save'));
+      expect(tester.widget<CatchButton>(save).onPressed, isNull);
+      await _enter(tester, backup, typed);
+      await pumpFeatureUi(tester);
+      await _tap(tester, 'host-programme-guest-save');
+    }
+    // The second time nothing was left to change, so nothing was saved.
+    expect(repository.guests.single.backup, '+919876500002');
+    expect(repository.guests.single.phone, '+919876500001');
   });
 }

@@ -7,6 +7,8 @@ import 'package:catch_host_app/programs/staff/widgets/staff_invites_section.dart
 import 'package:catch_host_app/today/host_today_setup_controller.dart';
 import 'package:catch_host_app/today/host_today_setup_section.dart';
 import 'package:catch_host_app/today/host_today_state.dart';
+import 'package:catch_host_app/today/host_today_unfinished_controller.dart';
+import 'package:catch_host_app/today/widgets/host_today_unfinished_section.dart';
 import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:catch_insights/parts/host_analytics_metric_tile.dart';
 import 'package:catch_insights/parts/host_applications_row.dart';
@@ -21,7 +23,8 @@ import 'package:flutter/widgets.dart';
 /// new host has left to set up, This week and Last 30 days in one column; on
 /// expanded windows a feed with the poster, actions and week on the left and
 /// Needs you, the setup and the stats on the right. Program staff invites
-/// waiting for this person lead Needs you.
+/// waiting for this person lead Needs you, after the drafts the host left
+/// unfinished.
 ///
 /// Needs you is one list: the refunds the owner makes by hand, what the
 /// host's own agents ask them to approve, the
@@ -50,6 +53,8 @@ class HostTodayBody extends StatelessWidget {
     this.setupSteps = const <HostTodaySetupStep>[],
     this.onSetupStep,
     this.onHideSetup,
+    this.unfinished = const <HostTodayUnfinished>[],
+    this.onOpenUnfinished,
   });
 
   final HostTodayState state;
@@ -90,6 +95,11 @@ class HostTodayBody extends StatelessWidget {
   final List<HostTodaySetupStep> setupSteps;
   final ValueChanged<HostTodaySetupStep>? onSetupStep;
   final VoidCallback? onHideSetup;
+
+  /// Drafts to carry on with. Shown with the callback set, and never while an
+  /// event is live.
+  final List<HostTodayUnfinished> unfinished;
+  final ValueChanged<HostTodayUnfinished>? onOpenUnfinished;
 
   /// "₹1,800 to send back. The first has waited 4 days."
   String _refundsLine(BuildContext context, HostTodayRefunds refunds) {
@@ -261,6 +271,15 @@ class HostTodayBody extends StatelessWidget {
         HostTodaySetupSection(steps: setupSteps, onOpen: open, onHide: hide),
       _ => null,
     };
+    final unfinishedSection = switch (onOpenUnfinished) {
+      final open? when unfinished.isNotEmpty && !(tonight?.isLive ?? false) =>
+        HostTodayUnfinishedSection(
+          items: unfinished,
+          onOpen: open,
+          onViewAll: onViewEvents,
+        ),
+      _ => null,
+    };
     final weekSection = CatchSection(
       title: l10n.hostTodayThisWeekTitle,
       action: CatchSectionAction.opens(
@@ -319,6 +338,7 @@ class HostTodayBody extends StatelessWidget {
             CatchStack(
               gap: CatchStackGap.g28,
               children: [
+                ?unfinishedSection,
                 ?invitesSection,
                 needsYouSection,
                 ?setupSection,
@@ -335,6 +355,7 @@ class HostTodayBody extends StatelessWidget {
         children: [
           ?poster,
           actions,
+          ?unfinishedSection,
           ?invitesSection,
           needsYouSection,
           ?setupSection,
@@ -366,7 +387,7 @@ List<HostTodayStat> hostTodayVisibleStats(
   ].take(2).toList();
 }
 
-/// The stats two to a row, in equal widths; four stats make two rows.
+/// Today's numbers.
 class _HostTodayStatRow extends StatelessWidget {
   const _HostTodayStatRow({required this.stats});
 
@@ -382,29 +403,20 @@ class _HostTodayStatRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchStack(
+    return CatchMetricSection(
       children: [
-        for (var start = 0; start < stats.length; start += 2)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
-            children: [
-              for (final stat in stats.skip(start).take(2))
-                HostAnalyticsMetricTile(
-                  label: switch (stat.kind) {
-                    HostTodayStatKind.bookings => l10n.hostTodayStatBookings,
-                    HostTodayStatKind.ticketSales =>
-                      l10n.hostTodayStatTicketSales,
-                    HostTodayStatKind.cameBack => l10n.hostInsightsCameBack,
-                    HostTodayStatKind.followers =>
-                      l10n.hostOrganizerStatFollowers,
-                  },
-                  value: stat.value,
-                  previousValue: stat.previousValue,
-                  currencyCode: stat.currencyCode,
-                  figure: stat.figure,
-                ),
-            ],
+        for (final stat in stats)
+          HostAnalyticsMetricTile(
+            label: switch (stat.kind) {
+              HostTodayStatKind.bookings => l10n.hostTodayStatBookings,
+              HostTodayStatKind.ticketSales => l10n.hostTodayStatTicketSales,
+              HostTodayStatKind.cameBack => l10n.hostInsightsCameBack,
+              HostTodayStatKind.followers => l10n.hostOrganizerStatFollowers,
+            },
+            value: stat.value,
+            previousValue: stat.previousValue,
+            currencyCode: stat.currencyCode,
+            figure: stat.figure,
           ),
       ],
     );

@@ -13,8 +13,8 @@ Optional orientation:
 Loop: find the `catch_ui` piece that owns what you need; build the screen
 from pieces only; run `node tool/ci/check_flutter_workspace_analysis.mjs` (the gate CI runs; `docs/testing/catch_ui.md` explains the others); for a Host screen
 run the Host audit before and after with `--baseline` and explain any
-screen that got worse; attach before and after images when the look
-changes.
+screen that got worse; go through "A finished screen" in the rules on every
+screen you changed; attach before and after images when the look changes.
 
 Failure modes to avoid: drawing a box, line or text style in a screen;
 picking a font or a title size in a screen; adding a variant where an

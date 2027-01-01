@@ -22,6 +22,7 @@ void main() {
         home: Scaffold(
           body: CatchFieldInput(
             configuration: _InputData(changes.add),
+            copy: _copy,
             formFieldKey: fieldKey,
             controller: controller,
             focusNode: focus,
@@ -116,8 +117,6 @@ class _InputData implements CatchFieldInputConfiguration {
   final CatchBadgeTone? badgeTone = null;
   @override
   final CatchContractFieldConstraints? contract = null;
-  @override
-  final CatchFieldCopy copy = _copy;
   @override
   final String? error = null;
   @override

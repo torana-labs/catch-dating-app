@@ -4,6 +4,7 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/create/create_route_screen.dart';
+import 'package:catch_host_app/events/series/review_series_dates.dart';
 import 'package:catch_host_app/onboarding/host_landing.dart';
 import 'package:catch_host_app/organizer/host_organizer_journey_section.dart';
 import 'package:catch_host_app/organizer/organizer_refunds_controller.dart';
@@ -15,6 +16,7 @@ import 'package:catch_host_app/today/host_today_controller.dart';
 import 'package:catch_host_app/today/host_today_requests_sheet.dart';
 import 'package:catch_host_app/today/host_today_setup_controller.dart';
 import 'package:catch_host_app/today/host_today_state.dart';
+import 'package:catch_host_app/today/host_today_unfinished_controller.dart';
 import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:catch_insights/domain/host_today_preference.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -322,6 +324,13 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
               ),
               onSetupStep: (step) => _openSetupStep(organizer, step),
               onHideSetup: () => unawaited(_hideSetup(organizer, uid)),
+              unfinished: ref.watch(
+                hostTodayUnfinishedProvider(
+                  organizer: organizer,
+                  day: DateTime(now.year, now.month, now.day),
+                ),
+              ),
+              onOpenUnfinished: (item) => _openUnfinished(organizer, item),
             );
     }
 
@@ -456,6 +465,55 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
         return;
     }
   }
+
+  /// Opens a draft, or the contacts of a wedding, where it stopped.
+  void _openUnfinished(Organizer organizer, HostTodayUnfinished item) =>
+      switch (item) {
+        HostTodayPhoneContacts(:final pile) => context.pushNamed(
+          Routes.hostWorkPhoneImportScreen.name,
+          pathParameters: {'programId': pile.programId},
+        ),
+        HostTodayPhoneDraft(:final draft) => _openDraft(
+          organizer,
+          HostCreateEventRouteArguments(
+            initialOrganizer: organizer,
+            initialDraft: draft,
+          ),
+        ),
+        HostTodayEventEdit(:final edit) => unawaited(
+          context.pushNamed(
+            Routes.hostAppEditEventScreen.name,
+            pathParameters: {
+              'organizerId': organizer.id,
+              'eventId': edit.eventId,
+            },
+          ),
+        ),
+        HostTodayWeeklyDates(:final seriesId, :final dates) => unawaited(
+          reviewHostSeriesDates(
+            context,
+            organizerId: organizer.id,
+            seriesId: seriesId,
+            dates: dates,
+          ),
+        ),
+        HostTodayEventDraft(:final item) => _openDraft(
+          organizer,
+          HostCreateEventRouteArguments(
+            initialOrganizer: organizer,
+            initialSavedEventId: item.eventId,
+          ),
+        ),
+      };
+
+  void _openDraft(
+    Organizer organizer,
+    HostCreateEventRouteArguments arguments,
+  ) => context.pushNamed(
+    Routes.hostCreateEventScreen.name,
+    pathParameters: {'organizerId': organizer.id},
+    extra: arguments,
+  );
 
   void _openEvent(Organizer organizer, Event event) {
     final now = _now;

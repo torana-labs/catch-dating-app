@@ -55,6 +55,10 @@ import {type AdClientIdentity, adClientIdentity} from
   "../../../platform/contact/adClientIdentity";
 import type {ManagePublicEventCheckoutCallablePayload} from
   "../../../platform/generated/managePublicEventCheckoutCallablePayload";
+import type {EventDocument, OrganizerDocument} from
+  "../../../platform/generated/firestoreAdminTypes";
+import {eventLocationName, isEventPubliclyAccessible} from
+  "../../events/eventPublicationAccess";
 import {eventManagers} from "../../../platform/callables/policies";
 import {callableWithLimits} from "../../../platform/callables/callable";
 
@@ -83,6 +87,13 @@ async function routingOrNotReady<T>(prepare: () => Promise<T>): Promise<T> {
     }
     throw error;
   }
+}
+
+/** Where a paid event's sales go; refuses when payments aren't ready. */
+export function paidBookingRouting(db: FirebaseFirestore.Firestore,
+  organizerId: string, amountMinor: number) {
+  return routingOrNotReady(() => prepareCollectionRouting({db, organizerId,
+    purpose: "eventAdmission", connectionId: null, amountMinor}));
 }
 
 export const publicCheckoutDefaults = {
@@ -186,6 +197,7 @@ export async function managePublicEventCheckoutHandler(
         }),
       );
     }
+    await withEventDetails(db, result, data.includeEventDetails === true);
   } else {
     const paymentId =
       data.action === "prepare" ?
@@ -334,8 +346,31 @@ export async function managePublicEventCheckoutHandler(
       result,
       await deps.project({db, paymentId, uid, nowMillis: deps.now()}),
     );
+    await withEventDetails(db, result,
+      data.action === "status" && data.includeEventDetails === true);
   }
   return checked(result, deps.now());
+}
+
+/** Adds who runs the event and where it meets to a guest's own receipt. The
+ * place shows to a guest who holds a place, or while the event is public. */
+async function withEventDetails(db: FirebaseFirestore.Firestore,
+  result: Response, requested: boolean): Promise<void> {
+  if (!requested || !result.payment) return;
+  const event = (await db.collection("events").doc(result.payment.eventId)
+    .get()).data() as Partial<EventDocument> | undefined;
+  if (!event?.organizerId) return;
+  const organizer = (await db.collection("organizers").doc(event.organizerId)
+    .get()).data() as Partial<OrganizerDocument> | undefined;
+  const organizerName = organizer?.name?.trim().slice(0, 200);
+  if (!organizerName) return;
+  const placeShown = result.admission !== null ||
+    isEventPubliclyAccessible(event);
+  result.eventDetails = {
+    organizerName,
+    locationName: placeShown ? eventLocationName(event) : null,
+    endTimeMillis: event.endTime?.toMillis() ?? null,
+  };
 }
 function checked(result: Response, now: number): Response {
   result.serverTimeMillis = now;
@@ -377,13 +412,8 @@ export async function configureEventRegistrationHandler(
   }
   const routing =
     command.mode === "paid" ?
-      await routingOrNotReady(() => prepareCollectionRouting({
-        db,
-        organizerId: command.organizerId,
-        purpose: "eventAdmission",
-        connectionId: null,
-        amountMinor: source.event.priceInPaise ?? 0,
-      })) :
+      await paidBookingRouting(db, command.organizerId,
+        source.event.priceInPaise ?? 0) :
       undefined;
   const result = await configure({db, actorUid, command, routing});
   if (!validateConfigureEventRegistrationCallableResponse(result)) {

@@ -1,5 +1,6 @@
 import 'package:catch_formats/formats.dart';
 import 'package:catch_host_app/live/assistance/widgets/event_run_settings_editor.dart';
+import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
@@ -16,11 +17,17 @@ void main() {
   setUpAll(loadCatchTestFonts);
   late EventSuccessHostDraft draft;
 
-  Future<void> pump(WidgetTester tester, {bool enabled = true}) async {
-    draft = EventSuccessPlan.defaultForEvent(
-      matchesEvent,
-      now: contestFixtureStart,
-    ).hostDraft;
+  Future<void> pump(
+    WidgetTester tester, {
+    bool enabled = true,
+    EventSuccessHostDraft? starting,
+  }) async {
+    draft =
+        starting ??
+        EventSuccessPlan.defaultForEvent(
+          matchesEvent,
+          now: contestFixtureStart,
+        ).hostDraft;
     tester.view.physicalSize = const Size(320, 2000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -108,9 +115,62 @@ void main() {
     expect(draft.progression?.advancePerPool, 2);
   });
 
+  testWidgets('starting from a preset fills in values the host can change', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tap(
+      tester,
+      find.byKey(const ValueKey('event-run-preset-tournament')),
+    );
+    expect(draft.progression?.kind, EventProgressionKind.poolsThenKnockout);
+    expect(draft.result?.kind, EventResultKind.match);
+    expect(draft.entry, EventEntrySettings.together(2));
+    final courts = draft.structureConfig.resourceCapacity!.concurrentUnits!;
+    await tap(tester, find.bySemanticsLabel('Higher: Courts'));
+    expect(draft.structureConfig.resourceCapacity?.concurrentUnits, courts + 1);
+
+    await tap(tester, find.byKey(const ValueKey('event-run-preset-hackathon')));
+    expect(draft.progression?.kind, EventProgressionKind.turns);
+    expect(draft.result?.kind, EventResultKind.judged);
+    expect(find.text('Courts'), findsNothing);
+    await tap(tester, find.bySemanticsLabel('Higher: In each team'));
+    expect(draft.entry, EventEntrySettings.together(5));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('nothing changes once the event is locked', (tester) async {
     await pump(tester, enabled: false);
+    expect(find.text('Start from'), findsNothing);
     await choose(tester, EventRunStyle.pools);
     expect(draft.hasContests, isFalse);
+  });
+
+  testWidgets('friends can sign up together only while groups stay put', (
+    tester,
+  ) async {
+    final base = EventSuccessHostDraft.fromFormat(
+      EventFormatSnapshot.fromActivityKind(ActivityKind.openActivity),
+      targetAttendeeCount: 20,
+    ).copyWith(selectedModuleIds: {EventSuccessModuleCatalog.microPods.id});
+    EventSuccessHostDraft teams({int? rounds}) => base.copyWith(
+      structureConfig: base.structureConfig.copyWith(
+        unitKind: EventSuccessUnitKind.teams,
+        unitSize: 4,
+        rotationIntervalMinutes: rounds,
+      ),
+    );
+    final together = find.byKey(const ValueKey('event-sign-up-together'));
+
+    await pump(tester, starting: teams());
+    await tap(
+      tester,
+      find.descendant(of: together, matching: find.byType(CatchToggleInput)),
+    );
+    expect(draft.entry.maxMembers, 4);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pump(tester, starting: teams(rounds: 15));
+    expect(together, findsNothing);
   });
 }

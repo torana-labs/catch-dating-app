@@ -76,50 +76,6 @@ void main() {
           readable(tester);
         },
       );
-
-      testWidgets(
-        'all feedback tones preserve anatomy and wrap actions, dark=$dark scale=$scale',
-        (tester) async {
-          Size? firstSize;
-          for (final tone in CatchBannerTone.values) {
-            await mount(
-              tester,
-              CatchBanner(
-                tone: tone,
-                title: 'A useful status heading',
-                message:
-                    'Long feedback stays readable without reserving an icon column down the entire paragraph.',
-                actions: [
-                  CatchButton.text(
-                    label: 'Review the latest details',
-                    onPressed: () {},
-                  ),
-                ],
-              ),
-              dark: dark,
-              scale: scale,
-            );
-            final size = tester.getSize(find.byType(CatchBanner));
-            firstSize ??= size;
-            expect(size, firstSize);
-            final body = tester.getRect(find.textContaining('Long feedback'));
-            final surface = tester.getRect(find.byType(CatchPaintSurface));
-            expect(body.left - surface.left, CatchSpacing.s4);
-            expect(surface.right - body.right, CatchSpacing.s4);
-            expect(
-              tester.getRect(find.byType(CatchButton)).top,
-              greaterThan(body.bottom),
-            );
-            final primitive = tester.widget<CatchPaintSurface>(
-              find.byType(CatchPaintSurface),
-            );
-            expect(primitive.emphasis, CatchSurfaceEmphasis.flat);
-            expect(primitive.borderRole, isNull);
-            expect(primitive.borderSpec, isNull);
-            readable(tester);
-          }
-        },
-      );
     }
   }
 
@@ -136,32 +92,6 @@ void main() {
       ),
     );
     expect(find.byType(Icon), findsNothing);
-    readable(tester);
-  });
-
-  testWidgets('retry keeps intrinsic measurement and live semantics', (
-    tester,
-  ) async {
-    var calls = 0;
-    await mount(
-      tester,
-      IntrinsicHeight(
-        child: CatchBanner.errorWithRetry(
-          message: 'Unable to load the latest details.',
-          retryLabel: 'Try again',
-          onRetry: () => calls++,
-        ),
-      ),
-      scale: 2,
-    );
-    expect(
-      find.byWidgetPredicate(
-        (widget) => widget is Semantics && widget.properties.liveRegion == true,
-      ),
-      findsOneWidget,
-    );
-    await tester.tap(find.text('Try again'));
-    expect(calls, 1);
     readable(tester);
   });
 }

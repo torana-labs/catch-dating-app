@@ -9,7 +9,7 @@ import 'package:flutter/widgets.dart';
 
 /// A form's fee payments in board order: what the list holds, the status
 /// filter with Refresh, one row per payment (amount, live or test, status
-/// and when it started), then Load more.
+/// and when it started), then the way to the rest.
 class HostFormPaymentsBody extends StatelessWidget {
   const HostFormPaymentsBody({
     super.key,
@@ -89,6 +89,21 @@ class HostFormPaymentsBody extends StatelessWidget {
           )
         else
           CatchSection(
+            more: state.hasMore || state.loadMoreError != null
+                ? CatchSectionMore(
+                    key: const ValueKey<String>('host-form-payments-more'),
+                    label: state.loadMoreError == null
+                        ? l10n.hostFormPaymentsMore
+                        : l10n.hostFormsTryAgain,
+                    status: state.loadingMore
+                        ? CatchButtonStatus.loading
+                        : CatchButtonStatus.idle,
+                    error: state.loadMoreError == null
+                        ? null
+                        : l10n.hostFormsLoadMoreFailed,
+                    onPressed: onLoadMore,
+                  )
+                : null,
             children: [
               for (final payment in state.items)
                 CatchIndexRow(
@@ -106,26 +121,6 @@ class HostFormPaymentsBody extends StatelessWidget {
                   end: const CatchRowEnd.opens(),
                 ),
             ],
-          ),
-        if (state.hasMore && state.items.isNotEmpty)
-          CatchButton(
-            key: const ValueKey<String>('host-form-payments-more'),
-            label: l10n.hostFormsLoadMore,
-            variant: CatchButtonVariant.secondary,
-            status: state.loadingMore
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            fullWidth: true,
-            onPressed: state.loadingMore ? null : onLoadMore,
-          ),
-        if (state.loadMoreError != null)
-          CatchNotice.inline(
-            body: l10n.hostFormsLoadMoreFailed,
-            tone: CatchNoticeTone.danger,
-            action: CatchNoticeAction(
-              label: l10n.hostFormsTryAgain,
-              onPressed: onLoadMore,
-            ),
           ),
       ],
     );

@@ -383,6 +383,31 @@ module.exports = {
     check((await db.collection("eventHostPhotos").get()).empty, "the photo is still on the event");
     check([...removed].filter((name) => name.startsWith(folder)).length === 2, `taking it back left files behind: ${[...removed].join(", ")}`);
   },
+  "a guest who came adds a photo, and the host lets the others see it": async (t) => {
+    const {step, check, put, db, upload, keepFiles, swap, stamp, now, PEOPLE} = t;
+    const sharp = require("sharp");
+    const {File} = require("@google-cloud/storage");
+    await t.without("eventHostPhotos");
+    swap(File.prototype, "delete", async () => {
+      aboutToAnswer("storage.googleapis.com");
+      return [{}];
+    });
+    const event = db.doc(`events/${EVENT}`), booking = db.doc(`eventBookings/${EVENT}_${PEOPLE.guest}`), plan = db.doc(`eventSuccessPlans/${EVENT}`);
+    const photoId = "storyPhoto0000000002", on = {eventId: EVENT, photoId};
+    await put(event.path, {...(await event.get()).data(), startTime: stamp(new Date(now.getTime() - HOUR)), endTime: stamp(new Date(now.getTime() + HOUR))});
+    await put(booking.path, {...(await booking.get()).data(), eventId: EVENT, uid: PEOPLE.guest, status: "attended"});
+    await put(plan.path, {...(await plan.get()).data(), guestPhotos: true});
+    keepFiles(`events/${EVENT}/hostPhotos/${photoId}`);
+    upload(`events/${EVENT}/guestPhotoUploads/${PEOPLE.guest}/${photoId}/original.jpg`, {bytes: await sharp({create: {width: 60, height: 40, channels: 3, background: "#cc6633"}}).jpeg().toBuffer(), contentType: "image/jpeg", metadata: {uploaderUid: PEOPLE.guest}});
+    // The automatic check doesn't answer here, so the photo waits for the host.
+    const {photo} = await step("addEventHostPhoto", "guest", on);
+    check(photo.status === "held" && photo.mine, `the photo is ${photo.status}`);
+    await step("showEventHostPhoto", "owner", on);
+    const {photos} = await step("listEventHostPhotos", "guest", {eventId: EVENT});
+    check(photos.some((entry) => entry.photoId === photoId && entry.status === "shown"), "the photo still waits for the host");
+    await step("deleteEventHostPhoto", "guest", on);
+    check((await db.collection("eventHostPhotos").get()).empty, "the photo is still on the event");
+  },
   "two guests plan to go to an event together, and one calls it off": async (t) => {
     const {step, backstage, db, put, lib, stamp, days, PEOPLE} = t;
     // Neither has been reported.

@@ -6,6 +6,7 @@ import type {User} from "../../../shared/firebase/firebase";
 const api = vi.hoisted(() => ({watch: vi.fn(), read: vi.fn(), begin: vi.fn()}));
 vi.mock("../../../shared/firebase/firebase", () => ({watchWebsiteAccountAuthState: api.watch,
   manageWebsiteAccount: api.read, beginWebsiteAccountPhoneVerification: api.begin}));
+import {phoneCodeCopy} from "@content/phoneField";
 import {useWebsiteAccountController} from "./useWebsiteAccountController";
 const user = {uid: "one", phoneNumber: "+919876543210"} as User;
 const incomplete = {uid: "one", accountReady: false, displayName: "", phoneNumber: user.phoneNumber,
@@ -119,15 +120,59 @@ describe("website account", () => {
     expect(h.result.current.account).toBeUndefined();
     expect(h.result.current.status.tone).toBe("is-error"); h.unmount();
   });
-  it("restarts expired verification without losing entered identity", async () => {
+  it("offers another code at once when one expired, without losing entered identity", async () => {
     const h = harness(null); const clear = vi.fn();
     api.begin.mockResolvedValue({clear, confirm: vi.fn().mockRejectedValue({code: "auth/code-expired"})});
     act(() => {h.result.current.setDisplayName("Ada"); h.result.current.setPhoneNumber(user.phoneNumber!);});
     await act(async () => h.result.current.handleSubmit(submit));
     act(() => h.result.current.setCode("000000"));
     await act(async () => h.result.current.handleSubmit(submit));
-    expect(h.result.current.stage).toBe("details"); expect(h.result.current.code).toBe("");
+    expect(h.result.current.stage).toBe("code"); expect(h.result.current.code).toBe("");
+    expect(h.result.current.status).toEqual({message: phoneCodeCopy.verificationExpired, tone: "is-error"});
+    expect(h.result.current.resendIn).toBe(0);
+    await act(async () => h.result.current.resendCode());
+    expect(api.begin).toHaveBeenCalledTimes(2); expect(h.result.current.resendIn).toBe(60);
     expect(h.result.current.displayName).toBe("Ada"); expect(clear).toHaveBeenCalled(); h.unmount();
   });
-
+  it("names a wrong code, then too many tries, and keeps the code step", async () => {
+    const h = harness(null);
+    const confirm = vi.fn().mockRejectedValueOnce({code: "auth/invalid-verification-code"}).mockRejectedValue({code: "auth/too-many-requests"});
+    api.begin.mockResolvedValue({clear: vi.fn(), confirm});
+    act(() => {h.result.current.setDisplayName("Ada"); h.result.current.setPhoneNumber(user.phoneNumber!);});
+    await act(async () => h.result.current.handleSubmit(submit));
+    act(() => h.result.current.setCode("111111"));
+    await act(async () => h.result.current.handleSubmit(submit));
+    expect(h.result.current.status.message).toBe(phoneCodeCopy.invalidCode);
+    await act(async () => h.result.current.handleSubmit(submit));
+    expect(h.result.current.status.message).toBe(phoneCodeCopy.tooManyRequests);
+    expect(h.result.current).toMatchObject({stage: "code", code: "111111", pending: false}); h.unmount();
+  });
+  it("sends to the changed number, never the first one", async () => {
+    const h = harness(null); const clear = vi.fn();
+    api.begin.mockResolvedValue({clear, confirm: vi.fn()});
+    act(() => {h.result.current.setDisplayName("Ada"); h.result.current.setPhoneNumber(user.phoneNumber!);});
+    await act(async () => h.result.current.handleSubmit(submit));
+    act(() => h.result.current.restartVerification());
+    expect(h.result.current).toMatchObject({stage: "details", phoneNumber: user.phoneNumber, displayName: "Ada", resendIn: 0});
+    expect(clear).toHaveBeenCalledOnce();
+    act(() => h.result.current.setPhoneNumber("+919876543211"));
+    await act(async () => h.result.current.handleSubmit(submit));
+    expect(api.begin).toHaveBeenLastCalledWith("+919876543211", h.result.current.recaptchaId); h.unmount();
+  });
+  it("saves the account again without a new code when the first save fails after the code was right", async () => {
+    const h = harness(null); const confirm = vi.fn(async () => {auth(user); return user;});
+    api.begin.mockResolvedValue({clear: vi.fn(), confirm});
+    act(() => {h.result.current.setDisplayName("Ada"); h.result.current.setPhoneNumber(user.phoneNumber!);});
+    await act(async () => h.result.current.handleSubmit(submit));
+    act(() => h.result.current.setCode("123456"));
+    api.read.mockImplementation(async (data) => {if (data.action === "complete") throw new Error("offline"); return incomplete;});
+    await act(async () => h.result.current.handleSubmit(submit));
+    // The new account has no name yet; its answer must not clear the one just typed.
+    await waitFor(() => expect(h.result.current.account).toEqual(incomplete));
+    expect(h.result.current).toMatchObject({stage: "details", verified: true, displayName: "Ada"});
+    api.read.mockImplementation(async (data) => data.action === "complete" ? ready : incomplete);
+    await act(async () => h.result.current.handleSubmit(submit));
+    expect(api.read).toHaveBeenCalledWith(expect.objectContaining({action: "complete", displayName: "Ada"}));
+    expect(confirm).toHaveBeenCalledOnce(); expect(api.begin).toHaveBeenCalledOnce(); h.unmount();
+  });
 });

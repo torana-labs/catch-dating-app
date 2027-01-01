@@ -13,6 +13,7 @@ List<Widget> organizerAgentApprovals(
   BuildContext context, {
   required OrganizerAgentApprovalsState state,
   required void Function(AgentApproval, AgentApprovalDecision) onDecide,
+  required ValueChanged<String> onReviewPlan,
   required VoidCallback onRetry,
 }) {
   final l10n = context.l10n;
@@ -34,10 +35,12 @@ List<Widget> organizerAgentApprovals(
         key: const ValueKey<String>('organizer-agent-approvals-failed'),
         body: l10n.hostOrganizerAgentsApprovalsLoadFailed,
         tone: CatchNoticeTone.danger,
-        action: CatchNoticeAction(
-          label: l10n.sharedActionTryAgain,
-          onPressed: onRetry,
-        ),
+        actions: [
+          CatchNoticeAction(
+            label: l10n.sharedActionTryAgain,
+            onPressed: onRetry,
+          ),
+        ],
       ),
     if (state.approvals.isNotEmpty)
       CatchSection(
@@ -53,6 +56,7 @@ List<Widget> organizerAgentApprovals(
                   answering: state.answering?.id == approval.id
                       ? state.answering?.decision
                       : null,
+                  onReviewPlan: onReviewPlan,
                   onDecide: state.answering == null
                       ? (decision) => onDecide(approval, decision)
                       : null,
@@ -109,6 +113,7 @@ class OrganizerAgentApprovalCard extends StatelessWidget {
     required this.approval,
     required this.answering,
     required this.onDecide,
+    required this.onReviewPlan,
   });
 
   final AgentApproval approval;
@@ -119,11 +124,15 @@ class OrganizerAgentApprovalCard extends StatelessWidget {
   /// Null while any request is being answered.
   final ValueChanged<AgentApprovalDecision>? onDecide;
 
+  /// Opens the page where an event's whole plan is read, changed and approved.
+  final ValueChanged<String> onReviewPlan;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final decide = onDecide;
+    final eventId = approval.eventId;
     return CatchSurface(
       child: CatchStack(
         align: CatchStackAlign.start,
@@ -153,12 +162,19 @@ class OrganizerAgentApprovalCard extends StatelessWidget {
             gap: CatchStackGap.g8,
             wrap: true,
             children: [
-              for (final (decision, label, variant) in [
-                (
-                  AgentApprovalDecision.approve,
-                  l10n.hostOrganizerAgentsApprove,
-                  CatchButtonVariant.primary,
+              if (eventId != null)
+                CatchButton(
+                  key: ValueKey<String>('organizer-approval-review-$eventId'),
+                  label: l10n.hostOrganizerAgentsReviewPlan,
+                  onPressed: () => onReviewPlan(eventId),
                 ),
+              for (final (decision, label, variant) in [
+                if (eventId == null)
+                  (
+                    AgentApprovalDecision.approve,
+                    l10n.hostOrganizerAgentsApprove,
+                    CatchButtonVariant.primary,
+                  ),
                 // One that already started can only be finished.
                 if (!approval.started)
                   (

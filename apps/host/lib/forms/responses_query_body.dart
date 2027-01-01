@@ -150,10 +150,12 @@ class HostResponsesQueryBody extends StatelessWidget {
             key: const ValueKey<String>('response-query-problem'),
             body: problem,
             tone: CatchNoticeTone.danger,
-            action: CatchNoticeAction(
-              label: l10n.hostResponseQueryRefresh,
-              onPressed: onRefresh,
-            ),
+            actions: [
+              CatchNoticeAction(
+                label: l10n.hostResponseQueryRefresh,
+                onPressed: onRefresh,
+              ),
+            ],
           ),
         if (loading)
           Semantics(

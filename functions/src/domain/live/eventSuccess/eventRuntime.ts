@@ -13,6 +13,7 @@ import type {
   EventSuccessPlanDocument,
   OrganizerEventSuccessLayoutDocument,
   OnboardingDraftDocument,
+  OrganizerPublicPageDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
 import type {ApproveEventRuntimeClaimCallablePayload} from
   "../../../platform/generated/approveEventRuntimeClaimCallablePayload";
@@ -200,8 +201,11 @@ export async function getEventRuntimeBootstrapHandler(
       }
     }
   }
-  const layout = participant?.accessStatus === "ready" ?
-    await runtimeSpatialLayout(db, resolved.event, plan) : null;
+  const [layout, organizerNext] = await Promise.all([
+    participant?.accessStatus === "ready" ?
+      runtimeSpatialLayout(db, resolved.event, plan) : null,
+    runtimeOrganizerNext(db, resolved.event, resolved.eventId, now.toMillis()),
+  ]);
   return {
     event: publicRuntimeEventProjection(
       resolved.event,
@@ -212,6 +216,7 @@ export async function getEventRuntimeBootstrapHandler(
       participant?.accessStatus === "ready" ? livePositions : [],
       now.toMillis()
     ),
+    organizerNext,
     participant: participant ? {
       eventAttendeeId: participant.eventAttendeeId,
       accessStatus: participant.accessStatus,
@@ -1019,6 +1024,44 @@ async function runtimeSpatialLayout(
     throw new HttpsError("failed-precondition", "Selected layout mismatch.");
   }
   return publicEventSuccessLayout(layout);
+}
+
+/**
+ * Once the event is over: who hosted it and what they host next, read from
+ * their public page, which already leaves out everything unlisted. Null
+ * before the end and for an organizer without a public page.
+ */
+async function runtimeOrganizerNext(
+  db: FirebaseFirestore.Firestore,
+  event: RuntimeVenueEventDocument,
+  eventId: string,
+  nowMillis: number
+): Promise<GetEventRuntimeBootstrapCallableResponse["organizerNext"]> {
+  if (nowMillis < event.endTime.toMillis()) return null;
+  const page = (await db.collection("organizerPublicPage")
+    .doc(event.organizerId).get()).data() as
+      OrganizerPublicPageDocument | undefined;
+  if (!page) return null;
+  // The page was built earlier, so an event may have started since.
+  const next = page.upcomingEvents.find((item) =>
+    item.eventId !== eventId && Date.parse(item.event.startTime) > nowMillis);
+  return {
+    name: page.identity.name,
+    path: page.path,
+    event: next ? {
+      title: next.event.title,
+      path: next.path,
+      startTimeMillis: Date.parse(next.event.startTime),
+      timezone: next.event.timezone ?? null,
+      locationName: next.event.location,
+      priceLabel: next.event.priceLabel,
+      placesLeft: next.booking.kind === "catch" ?
+        next.booking.spotsLeft : null,
+      bookable: next.booking.kind === "catch" &&
+        next.booking.registrationAccess === "open" &&
+        next.booking.spotsLeft > 0,
+    } : null,
+  };
 }
 
 async function reconcileRuntimeParticipantRequirements(params: {

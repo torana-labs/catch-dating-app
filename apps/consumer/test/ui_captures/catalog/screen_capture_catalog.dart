@@ -20,7 +20,6 @@ import 'package:catch_connections/domain/swipe.dart';
 import 'package:catch_consumer_app/auth/auth_screen.dart';
 import 'package:catch_consumer_app/calendar/calendar_screen.dart';
 import 'package:catch_consumer_app/calendar/saved_events_screen.dart';
-import 'package:catch_consumer_app/catches/event_host_photo_viewer_screen.dart';
 import 'package:catch_consumer_app/catches/event_recap_screen.dart';
 import 'package:catch_consumer_app/catches/event_recap_view_model.dart';
 import 'package:catch_consumer_app/catches/filters_controller.dart';
@@ -103,6 +102,8 @@ import 'package:catch_pages/chat/widgets/chat_input.dart';
 import 'package:catch_pages/chat/widgets/chat_share_card.dart';
 import 'package:catch_pages/event/event_detail_screen.dart';
 import 'package:catch_pages/event/event_detail_view_model.dart';
+import 'package:catch_pages/event/event_joined_celebration_screen.dart';
+import 'package:catch_pages/event/photos/event_photo_viewer_screen.dart';
 import 'package:catch_pages/event/widgets/organizer_payment_method_sheet.dart';
 import 'package:catch_pages/event_map/event_location_map_screen.dart';
 import 'package:catch_pages/inbox/chats_list_view_model.dart';
@@ -199,6 +200,7 @@ import 'entries/event_success_companion_first_hello_assigned.dart';
 import 'entries/event_success_companion_micro_pod_assignment.dart';
 import 'entries/guest_after_event.dart';
 import 'entries/guest_book_sheet.dart';
+import 'entries/guest_checked_in_quiz.dart';
 import 'entries/guest_follow_host.dart';
 import 'entries/guest_follow_host_follow_fragment.dart';
 import 'entries/guest_follow_host_followers_fragment.dart';
@@ -644,22 +646,26 @@ class _EventDetailBookingMutationCaptureState
       _resetEventDetailBookingMutations();
       switch (widget.mode) {
         case _EventDetailBookingMutationCaptureMode.bookPending:
-          _runPending(EventBookingController.bookMutation);
+          _runPending(EventBookingController.bookMutation, true);
           break;
         case _EventDetailBookingMutationCaptureMode.bookSuccess:
-          _runSuccess(EventBookingController.bookMutation);
+          _runSuccess(EventBookingController.bookMutation, true);
           break;
         case _EventDetailBookingMutationCaptureMode.bookError:
-          _runError(EventBookingController.bookMutation, 'booking failed');
+          unawaited(
+            _runError(EventBookingController.bookMutation, 'booking failed'),
+          );
           break;
         case _EventDetailBookingMutationCaptureMode.cancelPending:
-          _runPending(EventBookingController.cancelMutation);
+          _runPending<void>(EventBookingController.cancelMutation, null);
           break;
         case _EventDetailBookingMutationCaptureMode.cancelSuccess:
-          _runSuccess(EventBookingController.cancelMutation);
+          _runSuccess<void>(EventBookingController.cancelMutation, null);
           break;
         case _EventDetailBookingMutationCaptureMode.cancelError:
-          _runError(EventBookingController.cancelMutation, 'cancel failed');
+          unawaited(
+            _runError(EventBookingController.cancelMutation, 'cancel failed'),
+          );
           break;
       }
     });
@@ -670,29 +676,36 @@ class _EventDetailBookingMutationCaptureState
     EventBookingController.cancelMutation.reset(ref);
   }
 
-  void _runPending(Mutation<void> mutation) {
+  // A mutation runs only with a callback of its own result type.
+  void _runPending<T>(Mutation<T> mutation, T result) {
     final completer = Completer<void>();
     _eventDetailBookingMutationPendingCompleter = completer;
-    unawaited(mutation.run(ref, (_) => completer.future));
-  }
-
-  void _runSuccess(Mutation<void> mutation) {
     unawaited(
       mutation.run(ref, (_) async {
-        await Future<void>.delayed(const Duration(milliseconds: 50));
+        await completer.future;
+        return result;
       }),
     );
   }
 
-  void _runError(Mutation<void> mutation, String message) {
+  void _runSuccess<T>(Mutation<T> mutation, T result) {
     unawaited(
-      mutation
-          .run(ref, (_) async {
-            await Future<void>.delayed(const Duration(milliseconds: 50));
-            throw StateError(message);
-          })
-          .catchError((_) {}),
+      mutation.run(ref, (_) async {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        return result;
+      }),
     );
+  }
+
+  Future<void> _runError<T>(Mutation<T> mutation, String message) async {
+    try {
+      await mutation.run(ref, (_) async {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        throw StateError(message);
+      });
+    } on StateError {
+      // The screen shows it.
+    }
   }
 
   @override
@@ -3746,11 +3759,14 @@ List<Object> _reviewsHistoryProviderOverrides({
   return overrides;
 }
 
+/// The morning after [_eventRecapEvent]: every recap capture shows this moment.
+final _eventRecapNow = DateTime(2026, 6, 14, 7);
+
 final _eventRecapEvent = captureFixtures.captureEvent(
   id: 'event-recap-capture',
   organizer: _dashboardJoinedOrganizer,
-  startTime: DateTime.now().subtract(const Duration(hours: 11)),
-  endTime: DateTime.now().subtract(const Duration(hours: 10)),
+  startTime: _eventRecapNow.subtract(const Duration(hours: 11)),
+  endTime: _eventRecapNow.subtract(const Duration(hours: 10)),
   meetingPoint: 'Carter Road Amphitheatre',
   bookedCount: 12,
   checkedInCount: 10,
@@ -3808,13 +3824,16 @@ final _eventRecapNextEvent = captureFixtures.captureEvent(
   organizer: _dashboardJoinedOrganizer,
   // Two days out, so its weekday-based title never matches the event just
   // attended (11 hours ago) on the same screen.
-  startTime: DateTime.now().add(const Duration(days: 2)),
-  endTime: DateTime.now().add(const Duration(days: 2, hours: 1)),
+  startTime: _eventRecapNow.add(const Duration(days: 2)),
+  endTime: _eventRecapNow.add(const Duration(days: 2, hours: 1)),
   meetingPoint: 'Carter Road Amphitheatre',
   bookedCount: 9,
   capacityLimit: 18,
   description: 'The next easy loop from the same club.',
 );
+
+Widget _eventRecapCapture(BuildContext context) =>
+    EventRecapScreen(eventId: _eventRecapEvent.id, now: _eventRecapNow);
 
 List<Object> _eventRecapProviderOverrides({
   EventSuccessFeedback? feedback,
@@ -3823,6 +3842,7 @@ List<Object> _eventRecapProviderOverrides({
   Map<String, PublicProfile>? rosterProfiles,
   AsyncValue<Map<String, PublicProfile>>? rosterProfilesValue,
   List<EventHostPhoto> hostPhotos = const <EventHostPhoto>[],
+  bool guestPhotos = false,
 }) {
   final resolvedRecapValue =
       recapValue ?? AsyncData<EventRecapViewModel?>(_eventRecapViewModel());
@@ -3833,7 +3853,7 @@ List<Object> _eventRecapProviderOverrides({
   };
 
   final eventId = _eventRecapEvent.id;
-  final now = DateTime.now();
+  final now = _eventRecapNow;
   return <Object>[
     eventRecapViewModelProvider(
       eventId,
@@ -3905,27 +3925,32 @@ List<Object> _eventRecapProviderOverrides({
       rosterProfilesValue ??
           AsyncData(rosterProfiles ?? _eventRecapRosterProfiles()),
     ),
+    isObviouslyOfflineProvider.overrideWithValue(false),
     eventHostPhotoAlbumProvider(eventId).overrideWith(
-      (ref) async => _eventRecapHostPhotoAlbum(eventId, hostPhotos),
+      (ref) async =>
+          _eventRecapHostPhotoAlbum(eventId, hostPhotos, open: guestPhotos),
     ),
   ];
 }
 
-/// The host's photos as a checked-in guest sees them; an empty list is what
-/// every guest sees before the host shares any.
+/// The photos as a checked-in guest sees them; an empty list is what every
+/// guest sees before anyone shares any. [open] when guests can add their own.
 EventHostPhotoAlbum _eventRecapHostPhotoAlbum(
   String eventId,
-  List<EventHostPhoto> photos,
-) => EventHostPhotoAlbum(
+  List<EventHostPhoto> photos, {
+  required bool open,
+}) => EventHostPhotoAlbum(
   eventId: eventId,
   organizerName: _dashboardJoinedOrganizer.name,
   access: EventHostPhotoAccess.guest,
-  maxPhotos: 100,
+  maxPhotos: 20,
+  open: open,
+  guestPhotos: open,
   photos: photos,
   urlsExpireAt: DateTime(2030),
 );
 
-/// Four event scenes the host shared after the run.
+/// Four event scenes, the first the guest's own and still waiting.
 final _eventRecapHostPhotos = <EventHostPhoto>[
   for (final (index, path) in _eventScenePhotoAssetPaths.indexed)
     EventHostPhoto(
@@ -3936,12 +3961,15 @@ final _eventRecapHostPhotos = <EventHostPhoto>[
       height: _eventScenePhotoSizes[index].$2,
       uploadedByUid: 'capture-host',
       createdAt: DateTime(2026, 5, 30, 8, index),
+      fromGuest: index.isEven,
+      mine: index == 0,
+      held: index == 0,
     ),
 ];
 
 Future<void> _driveEventRecapToHostPhotos(WidgetTester tester) async {
   await tester.scrollUntilVisible(
-    find.byKey(const ValueKey('after-event-host-photos')),
+    find.byKey(const ValueKey('event-photos')),
     320,
     scrollable: findVerticalScrollable(
       within: find.byKey(const ValueKey('after-event-screen')),
@@ -4025,7 +4053,7 @@ class _ActivityDeepLinkErrorCaptureState
       _shown = true;
       showCatchNoticeError(
         context,
-        const ExternalActionException('Could not open this activity update.'),
+        const ExternalActionException('That didn’t open. Try again.'),
       );
     });
   }
@@ -4823,7 +4851,7 @@ Future<void> _driveOnboardingContinueValidation(WidgetTester tester) async {
 
 Future<void> _driveOnboardingSetupError(WidgetTester tester) async {
   await tester.dragUntilVisible(
-    find.byType(CatchBanner),
+    find.byType(CatchNotice),
     find.byKey(SetupStepScreen.bodyKey),
     const Offset(0, -240),
   );
@@ -4902,7 +4930,7 @@ class _AuthCaptureSeederState extends ConsumerState<_AuthCaptureSeeder> {
         _runError(
           AuthController.verifyOtpMutation,
           const ValidationException(
-            'That code is invalid. Please try again.',
+            'That code didn’t match. Check it and try again.',
             code: 'invalid-verification-code',
             context: BackendErrorContext(
               service: BackendService.auth,
@@ -4971,13 +4999,13 @@ Future<void> _driveAuthCountryPickerOpen(WidgetTester tester) async {
   await tester.tap(find.byKey(AuthFormKeys.countryCode));
   await tester.pump();
   await pumpFeatureUiFor(tester, const Duration(milliseconds: 300));
-  expect(find.text('Select Country'), findsOneWidget);
+  expect(find.byType(CatchSearchSheet<String>), findsOneWidget);
 }
 
 Future<void> _cleanupAuthCountryPickerOpen(WidgetTester tester) async {
-  final dialogs = find.byType(Dialog).evaluate();
-  if (dialogs.isEmpty) return;
-  Navigator.of(dialogs.first, rootNavigator: true).pop();
+  final sheets = find.byType(CatchSearchSheet<String>).evaluate();
+  if (sheets.isEmpty) return;
+  Navigator.of(sheets.first).pop();
   await pumpFeatureUi(tester);
 }
 
@@ -5091,6 +5119,7 @@ final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
       guestFollowHostFollowFragmentCapture,
   'guest_group_chat': () => guestGroupChatCapture,
   'guest_reminder': () => guestReminderCapture,
+  'guest_checked_in_quiz': () => guestCheckedInQuizCapture,
   'event_success_companion_micro_pod_assignment': () =>
       eventSuccessCompanionMicroPodAssignmentCapture,
   'match_chat_context': () => matchChatContextCapture,
@@ -5400,6 +5429,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: _onboardingProviderOverrides(),
     builder: (context) => const _OnboardingCapture(),
     drive: _driveOnboardingContinueValidation,
+    // The form's own timer ends before the test does.
+    cleanup: (tester) => pumpFeatureUiFor(tester, const Duration(seconds: 5)),
   ),
   ScreenCaptureEntry(
     id: 'onboarding_setup_you_expanded',
@@ -5896,6 +5927,21 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       enableMapNetworkTiles: false,
       organizerId: _eventDetailEvent.organizerId,
       eventId: _eventDetailEvent.id,
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'event_detail_booking_ticket',
+    routeIds: const <String>['eventDetailScreen'],
+    device: CaptureDevice.reviewPhone,
+    providerOverrides: [eventTicketCodeCapture],
+    builder: (context) => EventJoinedCelebrationScreen(
+      event: _eventDetailEvent,
+      organizerName: 'Bandra Dawn Club',
+      guestName: 'Rohan',
+      onViewEvent: () {},
+      onBackHome: () {},
+      onAddToCalendar: () {},
+      onInviteFriend: () {},
     ),
   ),
   ScreenCaptureEntry(
@@ -7531,7 +7577,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       uidProvider.overrideWithValue(const AsyncData(captureViewerUid)),
       watchActivityNotificationsProvider(captureViewerUid).overrideWithValue(
         AsyncError<List<ActivityNotification>>(
-          StateError('Activity unavailable'),
+          StateError('Your notifications didn’t load'),
           StackTrace.empty,
         ),
       ),
@@ -7581,7 +7627,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['eventRecapScreen'],
     device: CaptureDevice.reviewPhone,
     providerOverrides: _eventRecapProviderOverrides(),
-    builder: (context) => EventRecapScreen(eventId: _eventRecapEvent.id),
+    builder: _eventRecapCapture,
   ),
   ScreenCaptureEntry(
     id: 'event_recap_host_photos',
@@ -7589,9 +7635,21 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewPhone,
     precache: _eventScenePhotoAssetImages,
     providerOverrides: _eventRecapProviderOverrides(
-      hostPhotos: _eventRecapHostPhotos,
+      hostPhotos: _eventRecapHostPhotos.sublist(1),
     ),
-    builder: (context) => EventRecapScreen(eventId: _eventRecapEvent.id),
+    builder: _eventRecapCapture,
+    drive: _driveEventRecapToHostPhotos,
+  ),
+  ScreenCaptureEntry(
+    id: 'event_recap_guest_photos',
+    routeIds: const <String>['eventRecapScreen'],
+    device: CaptureDevice.reviewPhone,
+    precache: _eventScenePhotoAssetImages,
+    providerOverrides: _eventRecapProviderOverrides(
+      hostPhotos: _eventRecapHostPhotos,
+      guestPhotos: true,
+    ),
+    builder: _eventRecapCapture,
     drive: _driveEventRecapToHostPhotos,
   ),
   ScreenCaptureEntry(
@@ -7599,16 +7657,20 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['eventRecapScreen'],
     device: CaptureDevice.reviewPhone,
     providerOverrides: _eventRecapProviderOverrides(),
-    builder: (context) => EventRecapScreen(eventId: _eventRecapEvent.id),
+    builder: _eventRecapCapture,
   ),
   ScreenCaptureEntry(
     id: 'event_recap_host_photo_viewer',
     routeIds: const <String>['eventRecapScreen'],
     device: CaptureDevice.reviewPhone,
     precache: _eventScenePhotoAssetImages,
-    builder: (context) => EventHostPhotoViewerScreen(
-      photos: _eventRecapHostPhotos,
-      initialIndex: 1,
+    providerOverrides: _eventRecapProviderOverrides(
+      hostPhotos: _eventRecapHostPhotos,
+      guestPhotos: true,
+    ),
+    builder: (context) => EventPhotoViewerScreen(
+      eventId: _eventRecapEvent.id,
+      initialPhotoId: 'capture-guest-photo-0',
     ),
   ),
   ScreenCaptureEntry(
@@ -7618,7 +7680,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: _eventRecapProviderOverrides(
       recapValue: const AsyncLoading<EventRecapViewModel?>(),
     ),
-    builder: (context) => EventRecapScreen(eventId: _eventRecapEvent.id),
+    builder: _eventRecapCapture,
   ),
   ScreenCaptureEntry(
     id: 'event_recap_error',
@@ -7630,7 +7692,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         StackTrace.empty,
       ),
     ),
-    builder: (context) => EventRecapScreen(eventId: _eventRecapEvent.id),
+    builder: _eventRecapCapture,
   ),
   ScreenCaptureEntry(
     id: 'event_recap_missing_event',
@@ -7639,7 +7701,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: _eventRecapProviderOverrides(
       recapValue: const AsyncData<EventRecapViewModel?>(null),
     ),
-    builder: (context) => EventRecapScreen(eventId: _eventRecapEvent.id),
+    builder: _eventRecapCapture,
   ),
   ScreenCaptureEntry(
     id: 'event_recap_empty_roster',
@@ -7651,7 +7713,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       ),
       rosterProfiles: const <String, PublicProfile>{},
     ),
-    builder: (context) => EventRecapScreen(eventId: _eventRecapEvent.id),
+    builder: _eventRecapCapture,
   ),
   ScreenCaptureEntry(
     id: 'event_recap_partial_profiles',
@@ -7665,7 +7727,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         },
       ),
     ),
-    builder: (context) => EventRecapScreen(eventId: _eventRecapEvent.id),
+    builder: _eventRecapCapture,
   ),
   ScreenCaptureEntry(
     id: 'event_recap_profile_lookup_loading',
@@ -7674,7 +7736,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: _eventRecapProviderOverrides(
       rosterProfilesValue: const AsyncLoading<Map<String, PublicProfile>>(),
     ),
-    builder: (context) => EventRecapScreen(eventId: _eventRecapEvent.id),
+    builder: _eventRecapCapture,
   ),
   ScreenCaptureEntry(
     id: 'event_recap_profile_lookup_error',
@@ -7686,7 +7748,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         StackTrace.empty,
       ),
     ),
-    builder: (context) => EventRecapScreen(eventId: _eventRecapEvent.id),
+    builder: _eventRecapCapture,
   ),
   guestAfterEventCapture,
   ScreenCaptureEntry(
@@ -7707,7 +7769,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       ),
       followedOrganizerIds: {_dashboardJoinedOrganizer.id},
     ),
-    builder: (context) => EventRecapScreen(eventId: _eventRecapEvent.id),
+    builder: _eventRecapCapture,
   ),
   ScreenCaptureEntry(
     id: 'event_recap_text_scale_2',
@@ -7715,7 +7777,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewPhone,
     textScale: 2,
     providerOverrides: _eventRecapProviderOverrides(),
-    builder: (context) => EventRecapScreen(eventId: _eventRecapEvent.id),
+    builder: _eventRecapCapture,
   ),
   ScreenCaptureEntry(
     id: 'event_recap_reduced_motion',
@@ -7723,14 +7785,14 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewPhone,
     disableAnimations: true,
     providerOverrides: _eventRecapProviderOverrides(),
-    builder: (context) => EventRecapScreen(eventId: _eventRecapEvent.id),
+    builder: _eventRecapCapture,
   ),
   ScreenCaptureEntry(
     id: 'event_recap_light_dark',
     routeIds: const <String>['eventRecapScreen'],
     device: CaptureDevice.reviewPhone,
     providerOverrides: _eventRecapProviderOverrides(),
-    builder: (context) => EventRecapScreen(eventId: _eventRecapEvent.id),
+    builder: _eventRecapCapture,
   ),
   ScreenCaptureEntry(
     id: 'event_success_companion_route_loading',
@@ -7897,6 +7959,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       eventSuccessLiveEffectsControllerProvider.overrideWith(
         (ref) => NoopEventSuccessLiveEffectsController(),
       ),
+      eventTicketCodeCapture,
     ],
     builder: (context) => EventSuccessCompanionScreen(
       onSaveCompatibilityAnswers: (_) async {},
@@ -8079,6 +8142,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
   ),
   eventSuccessCompanionMicroPodAssignmentCapture,
+  guestCheckedInQuizCapture,
   ScreenCaptureEntry(
     id: 'event_success_companion_micro_pod_loading_peers',
     routeIds: const <String>['eventSuccessCompanionScreen'],
@@ -8707,6 +8771,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['chatScreen'],
     device: CaptureDevice.iphone17Pro,
     providerOverrides: _matchChatProviderOverrides(),
+    includeOverlays: true,
     builder: (context) =>
         _MatchChatBlockDialogCapture(child: _matchChatCapture()),
   ),
@@ -8900,6 +8965,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['hostChatScreen'],
     device: CaptureDevice.iphone17Pro,
     providerOverrides: _hostChatProviderOverrides(),
+    includeOverlays: true,
     builder: (context) =>
         _HostChatBlockDialogCapture(child: _hostChatCapture()),
   ),
@@ -9040,6 +9106,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'public_profile_block_confirmation',
     routeIds: const <String>['publicProfileScreen'],
     device: CaptureDevice.reviewPhone,
+    includeOverlays: true,
     builder: (context) => const _PublicProfileBlockDialogCapture(),
   ),
   ScreenCaptureEntry(

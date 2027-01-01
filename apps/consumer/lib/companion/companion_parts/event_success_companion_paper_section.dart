@@ -13,6 +13,7 @@ class CompanionPaperScaffold extends StatelessWidget {
     required this.selfCheckInActionState,
     required this.onSelfCheckIn,
     this.matches,
+    this.photos,
   });
 
   final Event event;
@@ -25,6 +26,9 @@ class CompanionPaperScaffold extends StatelessWidget {
 
   /// The guest's matches or stage turn, under the ticket.
   final Widget? matches;
+
+  /// Photos the guests add, once this guest has checked in.
+  final Widget? photos;
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +57,7 @@ class CompanionPaperScaffold extends StatelessWidget {
             showSelfCheckIn: showSelfCheckIn,
             eventEnded: eventEnded,
           ),
+          ?photos,
           if (!showSelfCheckIn)
             CompanionPrivacySection(text: presentation.privacyLine),
         ],
@@ -74,7 +79,7 @@ class CompanionPaperNavigationRow extends StatelessWidget {
     final activeStep = (plan.activeStepIndex + 1).clamp(1, totalSteps);
     final stepLabel = context.l10n
         .eventSuccessEventSuccessCompanionSharedTextPadleftTotalsteps(
-          padLeft: activeStep.toString().padLeft(2, '0'),
+          padLeft: activeStep,
           totalSteps: totalSteps,
         );
     return CatchStack(
@@ -195,12 +200,10 @@ class CompanionPaperTicket extends StatelessWidget {
               return CatchStack(
                 align: CatchStackAlign.center,
                 children: [
-                  QrImageView(
+                  CatchQrImage(
                     key: const ValueKey<String>('event-ticket-code-qr'),
-                    data: ticket.encode(),
-                    size: CatchLayout.eventSuccessVenueQrExtent,
-                    backgroundColor: CatchTokens.editorialWhite,
-                    semanticsLabel: l10n.eventTicketCodeQrLabel,
+                    value: ticket.encode(),
+                    semanticLabel: l10n.eventTicketCodeQrLabel,
                   ),
                   CatchText(
                     l10n.eventTicketCodeHint,
@@ -288,7 +291,7 @@ class CompanionPaperTicketText extends StatelessWidget {
     final capacity = event.capacityLimit;
     final label = context.l10n
         .eventSuccessEventSuccessCompanionSharedLabelAdmitOneNoPadleft(
-          padLeft: booked.toString().padLeft(2, '0'),
+          padLeft: booked,
           capacity: capacity,
         );
     return CompanionPaperTicketRow(

@@ -143,7 +143,7 @@ void main() {
     expect(find.textContaining('Woman · Indore'), findsOneWidget);
     expect(find.textContaining('in-mp-indore'), findsNothing);
     expect(find.text('Quiz team captain and slow runner.'), findsOneWidget);
-    expect(find.textContaining('Instagram @asha.runs · your age'), findsOne);
+    expect(find.textContaining('@asha.runs on Instagram. Your age'), findsOne);
     expect(find.byKey(const ValueKey('you-host-spotlight')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -196,6 +196,7 @@ void main() {
       await pumpYou(tester);
       final row = find.byKey(ValueKey('you-row-${destination.name}'));
       await tester.ensureVisible(row);
+      await tester.pump();
       await tester.tap(row);
       await pumpFeatureUi(tester);
 
@@ -236,6 +237,7 @@ void main() {
       findsOneWidget,
     );
     await tester.ensureVisible(row);
+    await tester.pump();
     await tester.tap(row);
     await pumpFeatureUi(tester);
 
@@ -275,6 +277,7 @@ void main() {
     await pumpYou(tester);
     final row = find.byKey(const ValueKey('you-strength-photos'));
     await tester.ensureVisible(row);
+    await tester.pump();
     await tester.tap(row);
     await pumpFeatureUi(tester);
 

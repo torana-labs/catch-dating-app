@@ -36,7 +36,8 @@
         "chat",
         "match",
         "support",
-        "organizer"
+        "organizer",
+        "eventPhoto"
       ],
       "x-catch-ownership": "callable-owned"
     },

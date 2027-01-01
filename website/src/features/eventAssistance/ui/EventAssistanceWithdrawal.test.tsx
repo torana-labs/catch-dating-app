@@ -10,6 +10,7 @@ vi.mock("../../../shared/firebase/firebase", () => ({getEventAssistanceSmsWithdr
   submitEventAssistanceGuestChoice: vi.fn()}));
 import {EventAssistancePage} from "./EventAssistancePage";
 import {eventMessagingCopy as copy, eventWhatsappMessagingCopy as waCopy, eventRcsMessagingCopy as rcsCopy} from "../../../content/eventMessaging";
+import {eventAssistanceCopy} from "../../../content/eventAssistance";
 const credential = {linkId: "a".repeat(32), secret: "b".repeat(43)};
 function setup() {
   api.rcsGet.mockRejectedValue(Object.assign(new Error("Unavailable"), {code: "functions/not-found"}));
@@ -29,7 +30,7 @@ it("the closed event page retains WhatsApp withdrawal and hides unissued SMS", a
   api.get.mockRejectedValue(Object.assign(new Error("Unavailable"), {code: "functions/not-found"}));
   const h = setup();
   render(<EventAssistancePage credential={credential} />, h);
-  await screen.findByText("This update is unavailable");
+  await screen.findByText(eventAssistanceCopy.closedTitle.eventClosed);
   fireEvent.click(await screen.findByRole("button", {name: waCopy.turnOff}));
   await screen.findByText(waCopy.withdrawalSaved);
   expect(screen.queryByRole("button", {name: copy.turnOff})).toBeNull();
@@ -48,7 +49,7 @@ it("expired instructions retain independent RCS withdrawal without granting new 
   api.rcsWithdraw.mockResolvedValue({outcome: "applied", view: {serverTime: 1001,
     expiresAt: 100_000, revision: 2, preference: "disabled"}});
   render(<EventAssistancePage credential={credential} />, h);
-  await screen.findByText("This update is unavailable");
+  await screen.findByText(eventAssistanceCopy.closedTitle.eventClosed);
   fireEvent.click(await screen.findByRole("button", {name: rcsCopy.turnOff}));
   await screen.findByText(rcsCopy.withdrawalSaved);
   expect(api.rcsWithdraw).toHaveBeenCalledWith({...credential,

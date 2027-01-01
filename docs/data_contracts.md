@@ -59,15 +59,22 @@ coordinates, a lifecycle and per-surface flags.
 
 | Lifecycle | Meaning | `launchStatus` apps read |
 |---|---|---|
-| `hidden` | Not public anywhere. | `planned` |
+| `hidden` | Not listed to guests. | `planned` |
 | `waitlist` | Public; collecting interest. | `planned` |
 | `launching` | Public; launch planned, with an optional `launchDate`. | `planned` |
 | `live` | Open. | `launched` |
 | `paused` | Was live; temporarily closed. | `paused` |
 
-The app flags (`profileSelectable`, `hostCreatable`, `eventCreatable`,
-`exploreVisible`) may be on only for a `live` city, and `websiteListed` may not
-be on for a `hidden` city. Aliases, slugs, ids and `legacyIds` are unique
+The guest flags (`profileSelectable`, `exploreVisible`) may be on only for a
+`live` city, and `websiteListed` may not be on for a `hidden` city. The host
+flags (`hostCreatable`, `eventCreatable`) go on or off together and may be on
+in any city but a `paused` one. They are on across India: every city or urban
+area of a million people, every state and union territory capital, and a few
+more; a host elsewhere picks the nearest. Until a city is `live`, an organizer
+who runs their own page there has a public page that opens from its link, an
+unclaimed listing has none, and Explore shows no events there. An event takes
+the city nearest its venue, so no such city may sit within 80 km of a `live`
+one. Aliases, slugs, ids and `legacyIds` are unique
 across the catalog.
 
 Never edit a copy. Edit the catalog, then run
@@ -77,7 +84,7 @@ Never edit a copy. Edit the catalog, then run
 |---|---|
 | `functions/src/platform/generated/marketCatalog.ts` | `functions/src/platform/locations/marketConfig.ts` |
 | `packages/kernel/lib/market_catalog.dart` | `city_catalog.dart` and `country_markets.dart`, the apps' offline fallback |
-| `admin/src/shared/config/generated/marketCatalog.ts` | Admin launch markets (live cities), every city with its lifecycle, and the countries; `marketCityFor` and `marketLabel` in `launchMarkets.ts` resolve any market key |
+| `admin/src/shared/config/generated/marketCatalog.ts` | Admin launch markets (live cities and cities open to hosts), every city with its lifecycle, and the countries; `marketCityFor` and `marketLabel` in `launchMarkets.ts` resolve any market key |
 | The launch-market block in `firestore.rules` | `isDefaultCity` |
 
 Tools read the catalog directly through `tool/lib/market_catalog.mjs`;
@@ -1785,6 +1792,17 @@ algorithms, is owned by the Event Success format resolver documented in
 `docs/event_success.md`; generated contract files must not encode a separate
 fallback.
 
+### Requests To Join
+
+`eventAttendees/{attendeeId}.requestPile` (`letIn`, `maybe` or `notNow`; absent
+or null means still to sort) is where the event's team has put someone who asked
+to join. It sits on the roster row, which only the team reads; the guest's own
+`eventBookings` row never carries it. `sortEventRequests` writes it for up to
+100 guests and notifies nobody. `answerEventRequests` answers up to 25 as they
+were sorted, one after another so that each approval sees the places left, and
+only while a guest still waits in the pile the manager saw. The roster row drops
+its pile once the request is answered or withdrawn.
+
 ### Event Success Accountability Boundary
 
 `eventAttendees/{attendeeId}` carries optional Host-owned accountability fields:
@@ -2219,6 +2237,18 @@ policy on `expiresAt`.
 
 The Sales door's `assistantOAuth*` collections are separate and stay
 `sales_private`, so neither door ever reads the other's tokens.
+
+### Ask Outmore
+
+`askOutmoreQuestions/{questionId}` holds one question a website visitor asked
+Ask Outmore and how it ended: answered, no page covers it, the wording failed
+its check, they wanted a person, off topic, or stopped by a limit. Phone
+numbers and emails are taken out before it is saved. It names no account,
+address or person: the conversation is a hash of an id the browser made. Its id
+is a hash of the conversation and the request, so a question sent twice is kept
+once. Firestore TTL deletes it after 90 days. Only `askOutmore` writes it, and
+only `adminListAskOutmoreQuestions` reads it. What its answers cost is counted
+in `aiFallbackUsage` under `ask-` keys, apart from the try-it tools' budget.
 
 ### Data Tool Run Records
 
@@ -2742,7 +2772,13 @@ reminder when `autoMessages` asks for them, each create-only.
 `createPrivateEventSetup`, one receipt per event under `requestId-index`,
 writing `seriesId` and `seriesIndex`; an optional `sourceEventId` tags that
 event as index 0 (setup revision untouched) and the new events count on from
-1. The setup view's trigger-owned `facts` state `ticketsSold`,
+1. `publishEventSeries` publishes up to 8 dates of a series, one after another,
+each with its own outcome. A date first takes what it lacks (place, end, format,
+tickets and their preferences, photos, plan, words and guest settings) from the
+series' first published event; what the host set on the date stays, and a ticket
+link elsewhere is never copied. `hostEventSummaries.seriesId` groups the drafts;
+it sits beside `row` because released Host builds refuse a row with an unknown
+field. The setup view's trigger-owned `facts` state `ticketsSold`,
 `grossMinor` and `arrivalMessage.ready` (the event-start reminder moment is
 armed).
 
@@ -3337,7 +3373,12 @@ Every editable canonical control and descriptor instance under production
 `build/reports/flutter_form_contract_inventory.json`. The scanner
 recognizes `CatchField`, `CatchChipField`, selectable chips, option groups/cards,
 range sliders, toggles, OTP entry, direct and top-bar search fields,
-`CatchForm*Row`, and the retained self-profile descriptors. It fails when a
+`CatchForm*Row`, and the retained self-profile descriptors. `CatchTextField`,
+`CatchNumberField`, `CatchMoneyField` and `CatchStepperField` name themselves
+with `field:` and take their limits from the form's one map
+(`CreateField.name: CatchContractConstraints.x.limits`), so the scanner looks
+the name up there; one that saves nothing says why in a `// No contract:`
+comment among its arguments. The scanner fails when a
 control lacks its generated contract, a typed choice lacks its serializer, a
 range lacks either endpoint, or an exemption is not explicit. The current two
 exemptions are disclosure-only Host analytics controls, not editable form
@@ -3845,6 +3886,30 @@ as its own `cityNewPlans` consent that is off unless ticked; the contract
 rejects `newPlans: true` on a city-launch request. Only city-launch notices
 count toward `cityInterest`.
 
+### Test Records
+
+`testRecords/{sha256(kind, value)}` marks one organizer, phone number or inbox
+item as a test (`adminMarkTestRecord`, owner only, audited; the number stays out
+of the log). Nothing on the record itself changes. A marked phone also covers
+the leads, walkthroughs and drafts it made and every organizer its account owns,
+looked up on each read, so an organizer made later is covered too.
+`loadTestRecords` (`functions/src/platform/records/testRecords.ts`) gives the
+marks to every Admin count and list that leaves them out: the inbox, the
+Organizers and Events directories, Marketplace, Growth, the overview's active
+events, Where hosts come from and Stopped drafts. Each takes `includeTest` to
+show them, except the overview. `adminListTestRecords` also returns a dry-run
+list of records that look like tests; a person decides each one.
+
+### Try-it Drafts
+
+`tryItWorkspaces/{uid}` remembers which commands ran (`commandIds`) and, from
+the website, `source`: the page, the campaign with consent, and
+`helpNotice: "try-it-help-v1"` when the phone step said we may message the
+number to help finish. `adminListStoppedDrafts` lists unclaimed drafts and gives
+the number only when `helpNotice` is there and the number has not said STOP.
+Drafts without it, including every one made before the wording, are never
+messaged.
+
 ### Walkthrough Booking
 
 `walkthroughAvailability/default` is the one staff calendar: weekly windows in
@@ -3896,6 +3961,15 @@ readable. Functions reject a
 the catalog, and reject a different `countryIsoCode`; a null `cityId` needs
 `cityOther`. The fields are stored on the `launchWaitlist` row. A submission
 without `cityId` (older clients, Host and weddings forms) is unchanged.
+
+A city-opening request, or an app-launch request from someone who ticked
+`newPlans`, may also carry `whatsapp.interests`, the kinds of plan the person
+picked on the form (`runs`, `courts`, `dinners`, `quizzes`,
+`nights_out`, `fitness`, `workshops`, `books`). The row stores them as
+`interests` only when some were picked, so a later request without any keeps
+the last answer, and `adminListNotifySignups` counts people for each kind by
+city. Functions without the field refuse a request that carries it: deploy
+Functions before the website.
 
 ### Website Leads
 
@@ -3967,7 +4041,16 @@ A one-off, run in production on 14 November 2026, gave the member rows of that
 time the catalog id their free-text city named and counted them through the
 same markers. A weddings pilot application
 carries `programme: "weddings"` and `programmeApplication`; older intents carry
-neither and read as an events Host enquiry.
+neither and read as an events Host enquiry. It is saved when step one is
+submitted (`programmeApplication.stage: "started"`); the finished application
+arrives with the same `analytics.eventId` and updates that intent in place,
+dropping `stage`, setting `programmeFinishedAt` and keeping any organizer link.
+A first step that arrives after the finish changes nothing, and a finished
+application still cannot be overwritten (409). First steps have their own
+hourly limit per address, so they never use up the finished send's. Admin's
+inbox shows "Started, not finished" until it is finished; one that staff
+dismissed half-filled returns when the person finishes it. Staff are alerted
+once, when it is first saved.
 
 Participant grant revocation and generic response withdrawal redact their
 verified summary (or delete an invalid view) in the **same transaction** as the authority change, including
@@ -4274,7 +4357,8 @@ creating analytics content. The sender's number stays on the queued event only
 until the message is placed: with the campaign's guest, else with the one
 person in the organizer's people who has that number, else with a stand-in id
 for an unknown sender (`unknown_…`). A photo, voice note, video or file is
-recorded as one line that names it, never fetched or stored. For a placed
+recorded as one line that names it, never stored. Only a wedding that reads
+tickets fetches one, once (`docs/programme_assistant.md`). For a placed
 message, the bounded inbound body is also copied into
 `organizerWhatsappMessages/{messageId}` and summarized by
 `organizerWhatsappThreads/{threadId}`. Both carry a rolling 12-month
@@ -4654,6 +4738,16 @@ cash/no-refund terms; Catch credits remain deferred. Re-registration may reuse
 the roster row, while the old cancelled charge remains independent historical
 financial evidence. A no-refund charge can settle only after event completion
 and the scheduled end, even when a subsequent registration replaced that row.
+
+A `find` or `status` that sets `includeEventDetails` also gets `eventDetails`
+with its payment: the organizer's name, the meeting place's name and the end
+time, for the guest's receipt. The place is null once the event leaves public,
+unless the guest holds a place. An offer's `claim` and `find`
+(`manageEventOfferCheckout`) take the same flag and add `organizerName` and
+`locationName` to the grant. Both responses are checked strictly by their
+clients, so a request without the flag keeps the earlier shape, and the website
+asks again without it when an older server answers
+`includeEventDetails: must NOT have additional properties`.
 
 ### Organizer-connected form payments
 
@@ -5528,6 +5622,11 @@ program-guest write authority beyond walk-ins. The program work-access
 response carries scoped `functions` headers for door duties so the
 work shell can render door links without exposing the guest directory.
 
+`programGuests.backupPhoneE164` is an optional second number for people to
+try by hand. Nothing is sent to it and nothing is matched on it. It exists only
+beside a `phoneE164`, never repeats it, shows in the directory row only where
+the first number may be shown, and is cleared with it at retention.
+
 `programGuestGroups/{groupId}` is the organizer-defined grouping record:
 `programGuests.groupIds[]` is membership truth, and the group document keeps
 the queryable `label`, free-form `dimension` (conventional keys per program
@@ -5936,39 +6035,62 @@ archived programme.
 
 ### Event Host Photos
 
-`eventHostPhotos/{eventId}_{photoId}` holds one photo the event's host team
-shared with guests after the event started. Organizer owners and managers
+`eventHostPhotos/{eventId}_{photoId}` holds one photo shared after an event
+started, by its host team or, where the plan's `guestPhotos` is on, by a guest
+who checked in (`addedBy`). Organizer owners and managers
 (the organizer's host fields or an active owner/manager team edge) stage one
 original with the Firebase Storage SDK at
-`events/{eventId}/hostPhotoUploads/{photoId}/original.{jpg|jpeg|png}`. Storage
-rules allow only that create, once `events/{eventId}.startTime` has passed,
-for `image/jpeg` or `image/png` up to 8 MB, with `uploaderUid` metadata naming
-the uploader; reads, overwrites and deletes are denied. `addEventHostPhoto`
-checks the staged object's binding, decodes it with sharp (40 megapixel input
-cap), bakes in the EXIF orientation and writes a display JPEG (2048 px long
-edge) and a thumbnail JPEG (480 px) to `events/{eventId}/hostPhotos/{photoId}/`.
-sharp copies no EXIF, GPS, XMP, IPTC or ICC metadata, so location never leaves
-the upload. It deletes the staged original, records the photo and replays an
-existing one; an event holds at most 100 photos. Every direct read of the
-re-encoded files is denied. `listEventHostPhotos` signs fifteen-minute read
-URLs, without download tokens, for the host team and for guests who checked
-in: an `attended` booking, or a ready runtime participant whose linked roster
-row is `checkedIn`, matching `hasCheckedInEventSuccessAccess` in
-`firestore.rules`. Anyone else receives `access: none` and an empty list.
-Firestore rules give the same people read access to the documents; every
-client write is denied. `deleteEventHostPhoto` lets the host team remove a
-photo and its files.
+`events/{eventId}/hostPhotoUploads/{photoId}/original.{jpg|jpeg|png}`; a guest
+stages theirs at
+`events/{eventId}/guestPhotoUploads/{uid}/{photoId}/original.{jpg|jpeg|png}`.
+Storage rules allow only that create, once `events/{eventId}.startTime` has
+passed, for `image/jpeg` or `image/png` up to 8 MB, with `uploaderUid` metadata
+naming the uploader; reads, overwrites and deletes are denied.
+`addEventHostPhoto` checks the staged object's binding, decodes it with sharp
+(40 megapixel input cap), bakes in the EXIF orientation and writes a display
+JPEG (2048 px long edge) and a thumbnail JPEG (480 px) to
+`events/{eventId}/hostPhotos/{photoId}/`. sharp copies no EXIF, GPS, XMP, IPTC
+or ICC metadata, so location never leaves the upload. It deletes the staged
+original, records the photo and replays an existing one. An event holds at most
+100 photos from its host and 200 from its guests, 20 from any one guest, and
+guests can add until 14 days after it ends.
+
+**Checking a guest's photo.** `addEventHostPhoto` runs a guest's photo through
+SafeSearch before anyone sees it, by the same thresholds as profile photos
+(`functions/src/domain/safety/moderation/photoScreening.ts`). A bad photo is
+refused (`photo_refused`) and nothing is stored. A doubtful one, or one that
+couldn't be checked, is saved with `status: held` and waits for the host. Bad
+and doubtful photos also leave a `moderationFlags` row for staff. A host's own
+photos aren't screened.
+
+**Reports.** Anyone who can see a photo, except whoever added it, can report it
+with `reportEventHostPhoto`, which files a safety report (source `eventPhoto`)
+and holds the photo until the host looks. `showEventHostPhoto` shows a held
+photo again and sets `reviewedAtMillis`; after that, more reports reach staff
+but no longer hide it.
+
+Every direct read of the re-encoded files is denied. `listEventHostPhotos`
+signs fifteen-minute read URLs, without download tokens, for the host team and
+for guests who checked in: an `attended` booking, or a ready runtime
+participant whose linked roster row is `checkedIn`, matching
+`hasCheckedInEventSuccessAccess` in `firestore.rules`. Anyone else receives
+`access: none` and an empty list. A held photo is listed only for the host and
+whoever added it, and only when the caller sends `includeHeld`, which older
+apps don't. Firestore rules give the same people read access to the documents;
+every client write is denied. `deleteEventHostPhoto` lets the host team remove
+any photo and its files, and a guest remove their own. Deleting an account
+deletes the photos that guest added.
 
 Product defaults pending owner review: guests cannot download photos (the
 apps show no download action), and photos are kept for as long as the
 event's chat history is kept. There is no retention sweep yet, so photos last
-until the host team removes them. A staged original whose add never runs
+until someone removes them. A staged original whose add never runs
 (the app was killed mid-upload) still carries its EXIF and GPS data, so
 `cleanUpStagedHostPhotosDaily` deletes every object under
-`events/*/hostPhotoUploads/` created more than 24 hours earlier. The bucket is
-not managed by `infra/`, so this scheduled sweep stands in for a Storage
-lifecycle rule; a run handles at most 20 pages of 500 objects and the next run
-continues any backlog.
+`events/*/hostPhotoUploads/` and `events/*/guestPhotoUploads/` created more
+than 24 hours earlier. The bucket is not managed by `infra/`, so this scheduled
+sweep stands in for a Storage lifecycle rule; a run handles at most 20 pages of
+500 objects and the next run continues any backlog.
 
 ### Programme Guest IDs, Hampers, Photos And Vendor Bills
 
@@ -6088,9 +6210,9 @@ rules, transaction integration and combined feature acceptance remain gates.
 
 The try-it import commands (#2062) share one model fallback for links and
 files their own parsers cannot read, in `functions/src/platform/commands/aiFallback`.
-It is off: `AI_FALLBACK_POLICY` in `policy.ts` must name the owner's
-decision and the published privacy-policy line (`privacyNoticeRef`) before
-it can be enabled, and an enabled policy missing either throws
+It is on since 25 Dec 2026: `AI_FALLBACK_POLICY` in `policy.ts` names the
+owner's decision and the published privacy-policy line (`privacyNoticeRef`),
+and an enabled policy missing either throws
 `ai_fallback_policy_not_ready`. The owner set a US$50 monthly cap, five paid
 reads per visitor per UTC day and `claude-opus-5-5` (20 Nov 2026). Calls
 use the programme assistant's Workload Identity Federation token, never a
@@ -6107,6 +6229,13 @@ shapes for files, never a guest's details.
   and reserves the price book's step ceiling before a call; the read then
   settles to its priced tokens, and a call that may have been billed keeps
   its whole reservation.
+- `aiFallbackUsage/task-{YYYY-MM}-{limit}` (`kind: task_month`) and
+  `aiFallbackUsage/reader-month-{YYYY-MM}-{hash}` (`kind: reader_month`) hold a
+  caller's own smaller monthly limit, checked in the same transaction. The
+  guest-list and past-sales column read (`mappingFallback.ts`) has one, US$2
+  and 500 files a month, 10 for one person, and its own switch,
+  `GUEST_MAPPING_AI_ENABLED`, on since 31 December 2026. It never sends a first row that
+  could be a guest instead of column names (`headersAreNames`).
 - `aiFallbackResults/{cacheKey}` caches the validated read for 30 days, so a
   preview and its apply share one paid call.
 - `aiFallbackAudit/{auditId}` records each paid, failed or refused read: the
@@ -6159,7 +6288,23 @@ snapshot and per-question consent evidence. Canonical contact fields and
 organizer-only custom answers remain distinct even when they arrived in the
 same spreadsheet row. An application is not the Consumer launch-access
 `accessApplications/{uid}` document, a CRM contact, an event booking, or a
-public dating profile. The manager accept operation now atomically approves
+public dating profile. While an application waits for an answer its row may
+carry `pile` (`letIn`, `maybe` or `notNow`; absent or null means still to
+sort). `sortOrganizerApplications` writes it for up to 100 rows and reports an
+outcome for each. A pile is the team's own working state: it is shared by every
+manager, moves no `reviewStatus`, bumps no revision and notifies nobody. The
+last move wins; a reviewer note sent with a move still needs the revision it
+was read at. Answering the application clears its pile.
+`answerOrganizerApplications` answers a whole pile: `letIn` approves and
+`notNow` declines, each person in their own transaction and only while they
+still wait in the pile the manager saw.
+`organizerForms/{formId}.applicationBalance` is the team's choice of what to
+count applicants by: one single-choice question and an optional goal for each
+answer. `balanceOrganizerApplications` sets it and returns the people waiting
+or already in, each with that one answer, computed on request. The answer may
+be a sensitive one, so no summary or view keeps a copy, and nothing is counted
+until a manager picks the question.
+The manager accept operation now atomically approves
 and creates or links an organizer contact through the shared contact writer.
 It resolves a unique active contact by provenance or exact endpoint/linked-UID
 candidates; conflicts require duplicate review. An exact retry reuses the
@@ -6869,7 +7014,10 @@ organizer's current terms when none was frozen); the cap from the current terms
 applies per cycle. A cycle is billed for tools-only OR ticketing, never both
 (`plan`): a tools-only cycle bills the flat `toolsOnly.feeMinor` and no
 commission. GST is added only while `moneySettings/platform.settings.gstRegistered`
-is on. A bill is `toSend`, `sent` (overdue past `dueAtMillis`), `paid`,
+is on, and `commission.taxTreatment` of the current terms says where it sits:
+`exclusive` adds it on top of the cap, `inclusive` takes it out of the amount,
+so a capped bill stays at the cap. The billing website reads the same field
+(`prices.taxTreatment`). A bill is `toSend`, `sent` (overdue past `dueAtMillis`), `paid`,
 `writtenOff` or `free`; regeneration rewrites only `toSend` and `free` cycle
 bills. A cycle bill falls due 15 days after its cycle closes and never less
 than 7 days after it is sent. Sending takes the next number of
@@ -6984,23 +7132,29 @@ and the host billing website for that organizer
 (`/host/billing/?organizerId={organizerId}`); the push carries no link.
 
 Operator alerts. The same settings document can turn on staff emails about new
-support conversations and leads (`functions/src/surfaces/host/hostAlerts`). Its optional
+support conversations, leads, walkthrough bookings, page claims and listing
+requests (`functions/src/surfaces/host/hostAlerts`). Its optional
 `operatorAlerts` field is `{enabled, recipients, from, hourlyCap}`:
 `recipients` is one to five staff addresses sharing one email, `from` an
 address on the verified sender domain (for example
-`alerts@notify.catchdates.com`) and `hourlyCap` at most 60. While the field is
+`alerts@notify.joinoutmore.com`) and `hourlyCap` at most 60. While the field is
 absent, `enabled` is false or `email` is null, the triggers read the settings
 document and stop: deploying them emails nobody. To switch alerts on, add the
 field to the existing document with `enabled: true` (Firestore console or an
 owner script); setting `enabled: false` switches them off again. An alert goes
 out within a minute of a new `supportConversations` thread, of an inbound
 message after four hours with none in that thread (staff notes, replies and
-emails staff logged by hand do not count), or of a new `salesInboundIntents`
+emails staff logged by hand do not count), of a new `walkthroughBookings` row, of
+an `organizerClaimRequests` row becoming pending, of a new `takedownRequests` row
+(court orders included), or of a new `salesInboundIntents`
 row from a Meta lead form or the website (Host applications, the weddings
 pilot and website leads; partner nominations, city-alert sign-ups and internal
 QA rows are skipped). Each email gives what it is, the sender's or business's
 name, the channel, a preview of at most 140 characters, the India time and the
-Admin link (`/support/{conversationId}` or `/inbox/enquiry-{intentId}`); the
+Admin link (`/support/{conversationId}` or `/inbox/{itemId}`). Walkthroughs,
+claims and listing requests also say when a reply or action is due: the slot's
+start, or the listing policy's own times (a court order is due in three hours). A
+listing request shows its reference, never the person's name or words. The
 subject never carries a phone number or email address. One
 `hostOperatorAlerts/{alertId}` receipt per source (ids, links and outcome only)
 is written before sending, so a retried trigger never sends twice and an
@@ -7189,6 +7343,83 @@ Every lane is off until `GUEST_RECEIPT_EMAIL_ENABLED` or
 needs `CATCH_WHATSAPP_REPLIES_ENABLED`, the number's ids and Meta's approval
 of the `guest_payment_receipt` and `guest_refund_receipt` templates
 (`functions/src/domain/messaging/catchMessaging/catchTemplates.ts`).
+
+## Event Run Updates
+
+`eventRunUpdates/{id}` records that one guest was told one thing while an event
+runs: who they are with and when they start (`start`), that they are up next
+(`upNext`), the results (`results`) or that the photos are ready (`photos`).
+The id is a hash of the event, the guest and what happened, and it is written
+before anything is sent, so a repeated trigger tells nobody twice. Someone
+booked twice is one person. `functions/src/domain/messaging/eventRunUpdates/`
+owns it.
+
+The first three follow `messages` in the event's plan and go out by themselves
+from three triggers: `onEventContestsRunUpdate` (matches and stage turns),
+`onEventGroupRunUpdate` (groups and rounds) and `onEventPlanRunUpdate` (the host
+finished an event with a scoreboard). Photos go out only when the host presses
+the button (`tellEventGuestsPhotosReady`), and only to guests who checked in.
+
+A guest hears in the app when their phone can show it, else by email, through
+the messaging bridge (`eventRunUpdate`, subject the update's id). The email's
+words are read again when it is sent, so one that no longer holds isn't sent,
+and "up next" lapses after 15 minutes. A guest with neither hears nothing and
+still sees it on the event page; the web event page asks for an email when the
+event sends messages and the account has none confirmed. Cancelled, practice
+and demonstration events send nothing. Clients can't read or write the records,
+which expire after 90 days (TTL on `expireAt`); deleting an account deletes its
+own.
+
+Everything is off until `EVENT_RUN_UPDATES_ENABLED` is on for the environment;
+emails also need `EVENT_RUN_UPDATE_EMAIL_ENABLED`. Catch Host shows the choices
+once `eventRunMessagesOffered` is on in the app.
+
+## Event Notices
+
+The same record says that one person was told news about their event: their web
+booking is confirmed (`booked`), the event changed (`changed`, with its
+`planChangeRevision`), it was cancelled (`cancelled`) or it starts soon
+(`reminder`). `functions/src/domain/messaging/eventNotices/` owns these kinds.
+`attendeeId` is null for an app booking without a guest-list row.
+
+They come from the write itself, not from the host's save: the `events`
+dispatcher sees a cancellation or a new plan revision, and the
+`eventAttendees` dispatcher sees a signed-in guest take a place. Everyone who
+holds or waits for a place is told, whether the guest list or a booking says
+so. That includes a guest without a profile, and one whose place a refund gave
+back because the event was cancelled. A guest the host imported from another
+platform hears from the host until they sign in to their place.
+
+Each person hears one way: the app when it rings, else WhatsApp, else email.
+When the phone turns out to be gone the next way is used; when the answer was
+lost nothing more is sent, so nobody hears twice. Turning event updates off in
+the app silences the phone, not the email, because these are things a guest
+must know. The words are read again when a message goes out: a change that a
+later one replaced, a place given up and an event that is over send nothing.
+
+Reminders follow the app's own reminder moment, so a host who paused or moved
+it decides for both, and go only to guests the app can't remind.
+
+The app notices always run. `EVENT_NOTICE_EMAIL_ENABLED`,
+`EVENT_NOTICE_WHATSAPP_ENABLED` and `EVENT_REMINDER_WHATSAPP_ENABLED` turn the
+rest on; `docs/whatsapp_templates.md` says what each needs.
+
+## City Opening Messages
+
+A `launchWaitlist` notice whose person asked to hear when we open in a city
+gains `opening` when the owner approves that city's message in Admin
+(`adminManageNotifySignups`, `functions/src/domain/sales/notifySignups/`). The
+approval names the number of people and the hash of the words and the people
+that were shown, and is refused when either has changed. Each person's notice
+and their `deliveryMessages` row are written in one transaction, and the
+message is named by the city and the number, so someone who asked twice, or
+spelt the city two ways, is told once. The row holds no number.
+
+It goes to people whose own notice asked for it on WhatsApp, never to someone
+who said STOP to our number or turned our WhatsApp off in their account, and
+waits for morning at night. App-launch sign-ups are listed and exported but not
+messaged. It is off until `CITY_OPENING_WHATSAPP_ENABLED` and Meta's approval
+of `city_open` (`docs/whatsapp_templates.md`).
 
 ## Payment Requests
 

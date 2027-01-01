@@ -166,7 +166,8 @@ export function buildOrganizerScope(
   const followerCount = listing.metrics?.followerCount ?? 0;
   const reviewSummary = summaryFor(reviewsReadable, sources.reviewCounts);
   const verified = isVerifiedListing(listing);
-  const recommendable = isPubliclyReadable(listing) && verified;
+  const recommendable = isPubliclyReadable(listing) && verified &&
+    sources.liveMarkets.has(listing.citySlug);
   const tracking = trackingInputs(sources);
 
   const photos = publicOrganizerPhotos(listing, organizer.data);

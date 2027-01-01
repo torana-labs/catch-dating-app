@@ -229,7 +229,7 @@ void main() {
     expect(calls.settings, 1);
   });
 
-  testWidgets('a sent offer shows its WhatsApp message as a chat bubble', (
+  testWidgets('a sent offer shows the WhatsApp message it sends', (
     tester,
   ) async {
     final calls = await _pump(
@@ -255,7 +255,7 @@ void main() {
 
     expect(find.text('Tara Menon gets this on WhatsApp'), findsOneWidget);
     expect(find.byKey(const ValueKey('host-offer-signed-in')), findsNothing);
-    expect(find.byType(CatchChatBubble), findsOneWidget);
+    expect(find.byType(CatchMessagePreview), findsOneWidget);
     await tester.tap(find.text('Open WhatsApp'));
     await tester.tap(find.text('Copy'));
     await tester.ensureVisible(find.text('Check'));

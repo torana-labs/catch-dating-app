@@ -331,6 +331,12 @@ class FakeShellPublicProfileRepository implements PublicProfileRepository {
 
 class FakeShellEventDraftRepository implements EventDraftRepository {
   @override
+  Stream<List<EventDraft>> watchDrafts({
+    required String organizerId,
+    required String userId,
+  }) => Stream.value(const []);
+
+  @override
   Future<List<EventDraft>> loadDrafts({
     required String organizerId,
     required String userId,

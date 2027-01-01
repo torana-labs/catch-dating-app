@@ -1,6 +1,24 @@
 {
   "indexes": [
     {
+      "collectionGroup": "askOutmoreQuestions",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "answered",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "at",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "adminRoleAssignments",
       "queryScope": "COLLECTION",
       "fields": [
@@ -268,6 +286,38 @@
         },
         {
           "fieldPath": "approveBy",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "adminAuditLogs",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "action",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "createdAt",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "eventRunUpdates",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "eventId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "kind",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "createdAtMillis",
           "order": "ASCENDING"
         }
       ]
@@ -1100,6 +1150,20 @@
         },
         {
           "fieldPath": "anonymizeAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "programTravelLegs",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "programId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "scheduledArrivalAt",
           "order": "ASCENDING"
         }
       ]
@@ -7927,6 +7991,104 @@
       ]
     },
     {
+      "collectionGroup": "adminInboxItems",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "salesLead",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "waitingSince",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "adminInboxItems",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "salesLead",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "doneAt",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "adminInboxItems",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "salesLead",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "replyDueAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "adminInboxItems",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "assigneeUid",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "followUpAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "adminInboxItems",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "salesLead",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "followUpAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "adminInboxItems",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "type",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "followUpAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "adminInboxItems",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "city",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "followUpAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "programGuests",
       "queryScope": "COLLECTION",
       "fields": [
@@ -9051,6 +9213,12 @@
       "indexes": []
     },
     {
+      "collectionGroup": "eventRunUpdates",
+      "fieldPath": "expireAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
       "collectionGroup": "eventGuestDisclosures",
       "fieldPath": "expiresAt",
       "ttl": true,
@@ -9100,6 +9268,12 @@
     },
     {
       "collectionGroup": "agentDoorActivity",
+      "fieldPath": "expiresAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "askOutmoreQuestions",
       "fieldPath": "expiresAt",
       "ttl": true,
       "indexes": []

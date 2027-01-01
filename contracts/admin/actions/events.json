@@ -22,7 +22,7 @@
       ],
       "requestSchema": "contracts/callables/admin_list_event_directory_payload.schema.json",
       "responseSchema": "contracts/callable_responses/admin_list_event_directory_response.schema.json",
-      "summary": "List Catch and imported events as one table with a source, exact view totals and chip counts.",
+      "summary": "List platform and imported events as one table with a source, exact view totals and chip counts.",
       "example": {
         "view": "upcoming",
         "limit": 50
@@ -32,7 +32,7 @@
         "permission": "records.read",
         "rule": "look",
         "title": "List events, ours and imported",
-        "summary": "List our own and imported events as one table with a source, exact view totals and chip counts."
+        "summary": "List our own and imported events as one table with a source, exact view totals and chip counts. Unpublished drafts are in it, with status draft."
       }
     },
     {

@@ -150,13 +150,6 @@ class _HostFormScreenState extends ConsumerState<HostFormScreen> {
               pathParameters: {'formId': widget.formId},
               queryParameters: {'organizerId': widget.organizerId},
             ),
-            onShare: () => context.pushNamed(
-              Routes.hostFormShareScreen.name,
-              pathParameters: {'formId': widget.formId},
-              queryParameters: {'organizerId': widget.organizerId},
-            ),
-            onEditQuestions: () => _openForm(view: 'questions'),
-            onPublish: _publish,
             onResults: versionId == null
                 ? null
                 : () => context.pushNamed(
@@ -171,13 +164,26 @@ class _HostFormScreenState extends ConsumerState<HostFormScreen> {
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: form?.title ?? l10n.hostFormsFormTitle,
-          kicker: l10n.hostFormsFormTitle,
+          kicker: hostFormContextLine(context, state),
+          status: form == null ? null : hostFormStatusText(l10n, form.status),
           back: CatchTopBarBack(label: l10n.hostFormsBack),
           action: CatchTopBarAction(
             label: l10n.hostFormsSettings,
             onPressed: form == null ? null : () => _openForm(view: 'settings'),
           ),
         ),
+        titleCard: editorValue.hasError && editor == null
+            ? null
+            : HostFormTitleCard(
+                state: state,
+                onShare: () => context.pushNamed(
+                  Routes.hostFormShareScreen.name,
+                  pathParameters: {'formId': widget.formId},
+                  queryParameters: {'organizerId': widget.organizerId},
+                ),
+                onEditQuestions: () => _openForm(view: 'questions'),
+                onPublish: _publish,
+              ),
         body: body,
       ),
     );

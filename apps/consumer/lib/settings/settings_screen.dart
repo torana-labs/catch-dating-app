@@ -170,7 +170,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final l10n = context.l10n;
     final packageInfoAsync = ref.watch(appPackageInfoProvider);
     final packageInfo = catchAsyncStateFromAsyncValue(packageInfoAsync).value;
-    final version = packageInfo?.version ?? '—';
+    final version = packageInfo?.version;
     final userProfileAsync = ref.watch(watchUserProfileProvider);
     final userProfile = catchAsyncStateFromAsyncValue(userProfileAsync).value;
     final blockedUsersAsync = ref.watch(watchBlockedUsersProvider);
@@ -273,35 +273,38 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     : () => ref.invalidate(watchUserProfileProvider),
                 onReviewForms: open(Routes.formProfilesScreen.name),
                 onLaunchAccess: open(Routes.launchAccessScreen.name),
-              ),
-              SettingsHelpSection(
-                onHelp: openExternal(
-                  _SettingsExternalLinkAction.helpSupport,
-                  AppConfig.helpUrl,
-                ),
-                helpPending: linkPending(
-                  _SettingsExternalLinkAction.helpSupport,
-                ),
-                onTerms: openExternal(
-                  _SettingsExternalLinkAction.terms,
-                  AppConfig.termsUrl,
-                ),
-                termsPending: linkPending(_SettingsExternalLinkAction.terms),
-                onPrivacyPolicy: openExternal(
-                  _SettingsExternalLinkAction.privacyPolicy,
-                  AppConfig.privacyPolicyUrl,
-                ),
-                privacyPolicyPending: linkPending(
-                  _SettingsExternalLinkAction.privacyPolicy,
-                ),
-                showHelp: AppConfig.helpUrl != null,
-                showTerms: AppConfig.termsUrl != null,
-                showPrivacyPolicy: AppConfig.privacyPolicyUrl != null,
                 onDeleteAccount: operationPending
                     ? null
                     : _confirmDeleteAccount,
                 deletingAccount: state.mutations.deletingAccount,
               ),
+              if (AppConfig.helpUrl != null ||
+                  AppConfig.termsUrl != null ||
+                  AppConfig.privacyPolicyUrl != null)
+                SettingsHelpSection(
+                  onHelp: openExternal(
+                    _SettingsExternalLinkAction.helpSupport,
+                    AppConfig.helpUrl,
+                  ),
+                  helpPending: linkPending(
+                    _SettingsExternalLinkAction.helpSupport,
+                  ),
+                  onTerms: openExternal(
+                    _SettingsExternalLinkAction.terms,
+                    AppConfig.termsUrl,
+                  ),
+                  termsPending: linkPending(_SettingsExternalLinkAction.terms),
+                  onPrivacyPolicy: openExternal(
+                    _SettingsExternalLinkAction.privacyPolicy,
+                    AppConfig.privacyPolicyUrl,
+                  ),
+                  privacyPolicyPending: linkPending(
+                    _SettingsExternalLinkAction.privacyPolicy,
+                  ),
+                  showHelp: AppConfig.helpUrl != null,
+                  showTerms: AppConfig.termsUrl != null,
+                  showPrivacyPolicy: AppConfig.privacyPolicyUrl != null,
+                ),
               // As on Host: signing out is a button, because it opens nothing.
               CatchButton(
                 key: SettingsKeys.signOutButton,
@@ -314,12 +317,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     : CatchButtonStatus.idle,
                 onPressed: operationPending ? null : _signOut,
               ),
-              CatchText(
-                l10n.safetySettingsScreenTextVersionMade(version: version),
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.tertiary,
-                align: TextAlign.center,
-              ),
+              if (version != null)
+                CatchText(
+                  l10n.safetySettingsScreenTextVersionMade(version: version),
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.tertiary,
+                  align: TextAlign.center,
+                ),
             ],
           ),
         ),
@@ -332,7 +336,7 @@ enum _SettingsExternalLinkAction { privacyPolicy, helpSupport, terms }
 
 /// The account: the phone number the guest signs in with, and where to ask
 /// for the app in the next city, with the form review in place of the number
-/// while the profile is missing.
+/// while the profile is missing. Deleting the account comes last.
 ///
 /// The guest's own records (plans, forms, memberships, reviews, payments) and
 /// the Host app live on the You tab, and the email is edited with the
@@ -344,12 +348,16 @@ class SettingsAccountSection extends StatelessWidget {
     required this.onRetryProfile,
     required this.onReviewForms,
     required this.onLaunchAccess,
+    required this.onDeleteAccount,
+    this.deletingAccount = false,
   });
 
   final SettingsProfileState profile;
   final VoidCallback? onRetryProfile;
   final VoidCallback? onReviewForms;
   final VoidCallback? onLaunchAccess;
+  final VoidCallback? onDeleteAccount;
+  final bool deletingAccount;
 
   @override
   Widget build(BuildContext context) {
@@ -365,60 +373,60 @@ class SettingsAccountSection extends StatelessWidget {
             onRetry: onRetryProfile,
           )
         else if (profile.isMissing)
-          CatchIndexRow(
+          CatchLinkRow(
             title: l10n.safetySettingsScreenTitleAccountUnavailable,
-            body: l10n.safetySettingsScreenMessageSignOutAndSign,
+            support: l10n.safetySettingsScreenMessageSignOutAndSign,
             onTap: onReviewForms,
-            end: const CatchRowEnd.opens(),
           ),
-        CatchIndexRow(
+        CatchFactRow(
           key: SettingsKeys.phoneRow,
-          title: l10n.safetySettingsScreenTitlePhoneNumber,
-          onTap: null,
-          end: CatchRowEnd.value(profile.phoneNumber),
+          label: l10n.safetySettingsScreenTitlePhoneNumber,
+          value: profile.phoneNumber,
         ),
-        CatchIndexRow(
+        CatchLinkRow(
           key: SettingsKeys.launchAccessRow,
           title:
               l10n.launchAccessLaunchAccessApplicationScreenTextJoinTheNextCity,
-          meta:
+          support:
               l10n.launchAccessLaunchAccessApplicationScreenTextTellUsWhereYou,
           onTap: onLaunchAccess,
-          end: const CatchRowEnd.opens(),
+        ),
+        CatchLinkRow(
+          key: SettingsKeys.deleteAccountRow,
+          title: l10n.safetySettingsScreenTitleDeleteAccount658588,
+          destructive: true,
+          busy: deletingAccount,
+          onTap: onDeleteAccount,
         ),
       ],
     );
   }
 }
 
-/// Help, the legal pages, signing out and deleting the account.
+/// Help and the legal pages.
 class SettingsHelpSection extends StatelessWidget {
   const SettingsHelpSection({
     super.key,
     required this.onHelp,
     required this.onTerms,
     required this.onPrivacyPolicy,
-    required this.onDeleteAccount,
     this.showHelp = true,
     this.showTerms = true,
     this.showPrivacyPolicy = true,
     this.helpPending = false,
     this.termsPending = false,
     this.privacyPolicyPending = false,
-    this.deletingAccount = false,
   });
 
   final VoidCallback? onHelp;
   final VoidCallback? onTerms;
   final VoidCallback? onPrivacyPolicy;
-  final VoidCallback? onDeleteAccount;
   final bool showHelp;
   final bool showTerms;
   final bool showPrivacyPolicy;
   final bool helpPending;
   final bool termsPending;
   final bool privacyPolicyPending;
-  final bool deletingAccount;
 
   @override
   Widget build(BuildContext context) {
@@ -428,34 +436,26 @@ class SettingsHelpSection extends StatelessWidget {
       title: l10n.settingsHelpTitle,
       children: [
         if (showHelp)
-          CatchIndexRow(
+          CatchLinkRow(
             key: SettingsKeys.helpSupportRow,
             title: l10n.safetySettingsScreenTitleHelpSupport,
-            end: CatchRowEnd.opens(busy: helpPending),
+            busy: helpPending,
             onTap: onHelp,
           ),
         if (showTerms)
-          CatchIndexRow(
+          CatchLinkRow(
             key: SettingsKeys.termsRow,
             title: l10n.safetySettingsScreenTitleTerms,
-            end: CatchRowEnd.opens(busy: termsPending),
+            busy: termsPending,
             onTap: onTerms,
           ),
         if (showPrivacyPolicy)
-          CatchIndexRow(
+          CatchLinkRow(
             key: SettingsKeys.privacyPolicyRow,
             title: l10n.safetySettingsScreenTitlePrivacyPolicy,
-            end: CatchRowEnd.opens(busy: privacyPolicyPending),
+            busy: privacyPolicyPending,
             onTap: onPrivacyPolicy,
           ),
-        CatchIndexRow(
-          key: SettingsKeys.deleteAccountRow,
-          icon: CatchIcons.delete,
-          iconTone: CatchIndexRowTone.danger,
-          title: l10n.safetySettingsScreenTitleDeleteAccount658588,
-          end: CatchRowEnd.opens(busy: deletingAccount),
-          onTap: onDeleteAccount,
-        ),
       ],
     );
   }

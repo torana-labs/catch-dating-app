@@ -30,9 +30,13 @@ const allowedFeatureImports = new Map([
   // Verified event text preferences are shared by registration and guest runtime.
   ["eventAssistance", new Set(["eventMessaging"])],
   // The guest's live page shows their matches or stage turn in place.
-  ["eventRuntime", new Set(["eventMessaging", "eventMatches"])],
+  ["eventRuntime", new Set(["eventMessaging", "eventMatches", "eventPhotos"])],
   // A judge signs in with the one shared sign-in sheet.
   ["eventMatches", new Set(["account"])],
+  // askOutmore fills in the city the visitor chose anywhere on the site.
+  ["askOutmore", new Set(["marketing"])],
+  // A demo night starts through the plan-a-night tool's flow and phone step.
+  ["demoNight", new Set(["account", "tryIt"])],
   // The guest list try-it tool shares the try-it tools' phone step (the one
   // sign-in sheet), cities, column choice and store badges.
   ["guestImportTryIt", new Set(["account", "marketing", "tryIt"])],
@@ -48,7 +52,16 @@ const allowedFeatureImports = new Map([
   ["eventReview", new Set(["account"])],
   // The host billing portal signs owners in with the one shared sign-in sheet.
   ["hostBilling", new Set(["account"])],
-  ["host", new Set(["marketing"])],
+  // The host landing's hero hands a pasted Instagram to the page-from-link tool.
+  ["host", new Set(["askOutmore", "marketing", "tryIt"])],
+  // Your organizer signs hosts in with the one shared sheet, says where the
+  // trial and the next bill stand as billing does, and drafts an event with
+  // the sign-up's form.
+  ["hostHome", new Set(["account", "hostBilling", "hostStart", "marketing", "tryIt"])],
+  // The trial page's start leads with the founding places and offers Catch
+  // Host with the shared store badges, QR code and link capture. Signing up
+  // there uses the one phone-code step and the try-it tools' commands.
+  ["hostStart", new Set(["account", "marketing", "tryIt"])],
   ["organizers", new Set(["account", "claims", "events", "marketing", "reviews"])],
   // The organizer page on the organizer's own address draws the same sections.
   ["ownDomain", new Set(["organizers"])],
@@ -61,16 +74,22 @@ const allowedFeatureImports = new Map([
   // uploads are their own features), and the /refer/ form carries the
   // referral sign-in above it.
   // The walkthrough page's form is the slot picker (features/walkthroughs).
-  ["playbook", new Set(["guestImportTryIt", "marketing", "pastSalesTryIt", "referral", "tryIt", "walkthroughs"])],
+  // /host/start/'s first band is the host sign-up (features/hostStart).
+  ["playbook", new Set(["askOutmore", "demoNight", "guestImportTryIt", "hostStart", "marketing", "pastSalesTryIt", "referral", "tryIt", "walkthroughs"])],
+  // The not-found page ends in the guest pages' shared phone bar.
+  ["notFound", new Set(["marketing"])],
   // The /refer/ form signs the referrer in with the one shared sign-in sheet.
   ["referral", new Set(["account"])],
   ["reviews", new Set(["organizers"])],
   // A try-it tool confirms the phone with the one shared sign-in sheet and
   // ends with Catch Host's store badges.
   ["tryIt", new Set(["account", "marketing"])],
+  // The sample wedding shows the real link pages over made-up data.
+  ["weddingSample", new Set(["householdRsvp", "programmes"])],
   // Booking a walkthrough confirms the WhatsApp number with the one shared
   // sign-in sheet, as the try-it tools do.
   ["walkthroughs", new Set(["account"])],
+  ["weddings", new Set(["askOutmore"])],
 ]);
 
 /**

@@ -13,6 +13,7 @@ import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/app_error_context.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
@@ -122,7 +123,9 @@ class AppRouterRoot extends ConsumerWidget {
 
         // Packages that still build SDK Material widgets get a theme mapped
         // from this app's theme.
-        final bridged = MaterialSdkBridge(child: content);
+        final bridged = MaterialSdkBridge(
+          child: CatchCopyScope(copy: catchCopy(context.l10n), child: content),
+        );
 
         if (!AppConfig.shouldShowEnvironmentBanner) {
           return bridged;

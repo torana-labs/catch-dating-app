@@ -36,8 +36,8 @@ here.
 | Subtitle | Events and guest management |
 | Promotional text | Create events, manage guests, check people in, and review private post-event signals from one host workspace. |
 | Keywords | `events,organizer,guests,attendance,check-in,event management` |
-| Privacy Policy URL | `https://catchdates.com/privacy/` |
-| Support URL | `https://catchdates.com/help/` |
+| Privacy Policy URL | `https://joinoutmore.com/privacy/` |
+| Support URL | `https://joinoutmore.com/help/` |
 | Screenshots | 3 iPhone (6.3-inch, 1206×2622: Today, Rehearsal, Room) and 2 iPad (13-inch landscape, 2752×2064: Rehearsal, Room). Validation passed. Source files are in `build/store-upload/listing-assets/`. |
 
 The App Store screenshot of the version page shows the promotional text. The
@@ -62,8 +62,8 @@ Sign in with your phone number to access your Host account. Available tools depe
 
 Catch Host is for adults aged 18 and over. Catch Host is operated by Torana.
 
-Support: https://catchdates.com/help/
-Privacy: https://catchdates.com/privacy/
+Support: https://joinoutmore.com/help/
+Privacy: https://joinoutmore.com/privacy/
 ```
 
 The description mentions no price, subscription, trial, or purchase outside the
@@ -87,7 +87,7 @@ app.
 | Override | 18+. Read back as 18+ in 173 countries or regions and 19+ in Korea; older OS versions show 17+ with regional exceptions. |
 | Alcohol, tobacco, or drug use or references | Infrequent. The owner confirmed occasional alcohol-related events, and "Pub quiz" and "Bar crawl" are selectable activity types. |
 | Violence (all four questions) | None, confirmed by the owner |
-| Age suitability URL | `https://catchdates.com/terms/` |
+| Age suitability URL | `https://joinoutmore.com/terms/` |
 
 The remaining questionnaire answers are not captured in the local evidence.
 The source supports a 13+ calculation from these answers:
@@ -117,7 +117,7 @@ The source supports a 13+ calculation from these answers:
 | Advertising ID | Yes, for Analytics |
 | Data safety | Saved and submitted: no data shared with third parties |
 | Other declarations | No ads; not a government app; no health features; no financial-services features. Content declarations show "All caught up" (10 actioned). |
-| Privacy URL | `https://catchdates.com/privacy/` |
+| Privacy URL | `https://joinoutmore.com/privacy/` |
 
 ## Seller and copyright facts
 

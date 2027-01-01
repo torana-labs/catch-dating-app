@@ -3,7 +3,10 @@
 import type {CSSProperties, ReactNode} from "react";
 import {CatchAvatar} from "./CatchAvatar";
 import type {CatchIconName} from "../icons/catchIconRoles";
-import {CatchButton} from "./CatchButton";
+import {CatchButton, type CatchButtonStatus} from "./CatchButton";
+import {CatchGroundProvider} from "./CatchGroundProvider";
+import {catchGroundIsNight} from "./catchCoreVocabulary";
+import {useCatch} from "./catchRootContext";
 import {CatchIcon} from "./CatchIcon";
 import {CatchText} from "./CatchText";
 import styles from "./CatchNotice.module.css";
@@ -18,11 +21,13 @@ export interface CatchPersonAvatarItem {
 
 export type CatchNoticeTone = "status" | "success" | "warning" | "danger" | "event" | "neutral";
 
-/** Flutter `CatchNoticeAction`: the quiet button under an inline notice's copy. */
+/** Flutter `CatchNoticeAction`: a button under an inline notice's copy. The notice decides how it looks. */
 export interface CatchNoticeAction {
   label: string;
-  /** Null or omitted disables the action, as in Flutter. */
-  onPressed?: (() => void) | null;
+  /** Null disables the action, as in Flutter. */
+  onPressed: (() => void) | null;
+  /** Loading while the action runs. */
+  status?: CatchButtonStatus;
 }
 
 /** Flutter `CatchNoticeData`. An arrival notice sets onOpen: the whole notice opens it. */
@@ -56,8 +61,9 @@ export interface CatchNoticeFloatingProps {
 }
 
 /**
- * Flutter `CatchNotice.inline`: a tinted block in the flow (help, a warning, a
- * result) with its icon, an optional title and the body copy.
+ * Flutter `CatchNotice.inline`: a message in the page about what is around it
+ * (help, a warning, a result, why a save failed) with its icon, an optional
+ * title and the body copy.
  */
 export interface CatchNoticeInlineProps {
   recipe: "inline";
@@ -67,10 +73,8 @@ export interface CatchNoticeInlineProps {
   tone?: CatchNoticeTone;
   /** Defaults to the tone's glyph: success, warning, error or info. */
   icon?: ReactNode;
-  /** A quiet small button under the copy. */
-  action?: CatchNoticeAction;
-  /** Anything more than one action, such as a row of two buttons; replaces the action. */
-  footer?: ReactNode;
+  /** One or two buttons under the copy, the likeliest first. */
+  actions?: readonly CatchNoticeAction[];
 }
 
 /** Flutter named constructors map to the typed recipe prop (D9). */
@@ -95,24 +99,28 @@ const inlineGlyph: Record<CatchNoticeTone, CatchIconName> = {
 
 /**
  * Flutter `CatchNotice.inline`: the tone's tint behind a 20px glyph in its
- * deep color, a title-row title and body-small copy, and a quiet small
- * action or a footer under the copy. Only a danger notice is a live region.
+ * deep color, a title-row title and body-small copy, and its actions as the
+ * 36px button a row ends in, filled as on a tile. Only a danger notice is a
+ * live region.
  */
-function CatchNoticeInline({action, body, footer, icon, title, tone = "status"}: CatchNoticeInlineProps) {
+function CatchNoticeInline({actions = [], body, icon, title, tone = "status"}: CatchNoticeInlineProps) {
+  const {ground} = useCatch();
   return (
     <div aria-live={tone === "danger" ? "polite" : undefined} className={styles.inline} data-tone={tone}>
       <span aria-hidden="true" className={styles.inlineIcon}>{icon ?? <CatchIcon name={inlineGlyph[tone]} size={20} />}</span>
-      <span className={styles.inlineCopy}>
+      <div className={styles.inlineCopy}>
         {title ? <CatchText variant="title-row">{title}</CatchText> : null}
         <CatchText variant="body-small">{body}</CatchText>
-        {footer != null ? (
-          <span className={styles.inlineFooter}>{footer}</span>
-        ) : action ? (
-          <span className={styles.inlineAction}>
-            <CatchButton label={action.label} onPressed={action.onPressed ?? null} size="sm" variant="quiet" />
-          </span>
+        {actions.length > 0 ? (
+          <CatchGroundProvider ground={catchGroundIsNight(ground) ? "night-tile" : "tile"}>
+            <span className={styles.inlineActions}>
+              {actions.map(({label, onPressed, status}) => (
+                <CatchButton key={label} label={label} onPressed={onPressed} size="sm" status={status} variant="secondary" />
+              ))}
+            </span>
+          </CatchGroundProvider>
         ) : null}
-      </span>
+      </div>
     </div>
   );
 }

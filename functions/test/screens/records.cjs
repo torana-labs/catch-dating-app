@@ -45,6 +45,7 @@ const NAMED = {
   hostEventGroupProgressViews: ({eventId, organizerId}) => LIVE.progress(eventId, organizerId),
   hostEventAccountabilityViews: ({eventId, attendeeId}) => `${eventId}_${attendeeId}`,
   salesContactRelationships: ({relationshipId}) => relationshipId,
+  testRecords: ({recordId}) => recordId,
   // Everyone else's place in the chat is their own; the guest has joined.
   hostMemberships: (plain, id) => `hm_${createHash("sha256").update(id).digest("hex")}`,
   eventChatMemberships: ({eventId, uid, status}) => status === "joined" &&
@@ -82,8 +83,14 @@ const nights = (startsAt) => ({...startsAt, _seconds: startsAt._seconds + 3 * 86
 const REAL = {seedPrefix: undefined, scenario: undefined, demoOps: undefined, demoOpsId: undefined, demoOpsCommand: undefined};
 /** Counts that change by one as records come and go: high enough never to run out. */
 const plenty = (counts) => Object.fromEntries(Object.entries(counts).map(([key, value]) => [key, typeof value === "number" ? 50 : value]));
+/** A message sent by hand goes to a group, never to one person. */
+const eventMoment = ({action, scopeKind}) => scopeKind === "program" ? {} : ({action: {...action, kind: "push"},
+  sense: "audience", initiation: {kind: "manual"}, audience: {kind: "eventParticipants", statuses: ["signedUp"]}});
+/** A route with a drawn path is the second version of a route. */
+const drawn = (format) => format?.activityDetails?.routePlan?.path ? {eventFormat: {...format, activityDetails: {...format.activityDetails,
+  routePlan: {...format.activityDetails.routePlan, version: 2}}}} : {};
 const FACTS = {
-  events: () => REAL,
+  events: (now, {eventFormat}) => ({...REAL, ...drawn(eventFormat)}),
   hostDirectorySummaries: (now, {summary, segmentCounts}) => ({summary: plenty(summary), segmentCounts: {...plenty(segmentCounts),
     new_to_organizer: 50}}),
   organizerProgramViews: (now, plain, id) => ({...plenty({guestCount: 0, repliedGuestCount: 0, flyingInCount: 0}), ...cover(plain, id)}),
@@ -106,14 +113,22 @@ const FACTS = {
   users: (now, {profilePhotos}, uid) => ({profilePhotos: profilePhotos?.map((photo) => ({...photo,
     storagePath: `users/${uid}/photo.jpg`, thumbnailStoragePath: `users/${uid}/photo-small.jpg`}))}),
   accessApplications: () => ({city: "in-mp-indore", inviteCode: "SAMPLE2026", instagramHandle: "sample.person"}),
+  // A rule for every answer: only one that waits for an answer has a condition.
+  hostFormAutomationRuleViews: (now, {row}) => ({row: {...row, trigger: "responseSubmitted", condition: null, triggerEventId: null}}),
   // A rule someone may switch on.
-  organizerMoments: (now, {action, scopeKind}) => scopeKind === "program" ? {} : ({action: {...action, kind: "push"}, sense: "audience", initiation: {kind: "manual"}, audience: {kind: "eventParticipants", statuses: ["signedUp"]}}),
+  organizerMoments: (now, moment) => eventMoment(moment),
+  organizerMomentViews: (now, {scopeKind, moment}) => ({moment: {...moment, ...eventMoment({...moment, scopeKind})}}),
   adminInboxItems: (now) => {
     const at = now.toISOString();
     return {waitingSince: at, updatedAt: at, doneAt: null, snoozedUntil: null, nominatorUid: world.PEOPLE.staff,
       recommendation: null, dismissal: null, listingEvent: null};
   },
   externalEvents: () => ({canonicalHostId: world.idFor("organizerId")}),
+  // A marked number is a whole one, here nobody's, and each mark's id is made of what it marks.
+  testRecords: (now, {kind, value}) => {
+    const marked = kind === "phone" ? "+919800000099" : value;
+    return {value: marked, recordId: require("../../lib/platform/records/testRecords.js").testRecordId(kind, marked)};
+  },
   crossPathsInvitations: () => ({senderUid: world.PEOPLE.owner, recipientUid: world.PEOPLE.guest,
     participantIds: [world.PEOPLE.owner, world.PEOPLE.guest], pairHoldId: world.idFor("holdId"), invalidationReason: null}),
   crossPathsPairHolds: () => ({requesterUid: world.PEOPLE.owner, attendeeUid: world.PEOPLE.guest,

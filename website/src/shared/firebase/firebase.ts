@@ -63,6 +63,16 @@ export type {
   EventScreen,
 } from "./eventMatches";
 export {
+  addEventPhoto,
+  listEventPhotos,
+  removeEventPhoto,
+  reportEventPhoto,
+} from "./eventPhotos";
+export type {
+  EventPhoto,
+  EventPhotoAlbum,
+} from "./eventPhotos";
+export {
   getPublicOrganizerForm,
   listParticipantFormActivity,
   beginOrganizerFormResponse,
@@ -92,6 +102,7 @@ export {
   eventSuccessMomentPresentationFor,
   eventSuccessSocialMissionPromptFor,
   resolveEventSuccessCeremonyTimeline,
+  eventRuntimeTimestampMillis,
   getEventRuntimeBootstrap,
   claimEventRuntimeAccess,
   submitEventRuntimeProfile,
@@ -213,12 +224,31 @@ export {
   readTryItCaller,
   invokeTryItCommand,
   createTryItRehearsal,
+  readTryItDrafts,
+  sendTryItDraftsLink,
 } from "./tryIt";
 export type {
+  TryItDrafts,
+  TryItDraftsLinkStatus,
   TryItCommandCallables,
   TryItCaller,
   TryItRehearsalPayload,
 } from "./tryIt";
+export {
+  askOutmoreQuestion,
+} from "./askOutmore";
+export type {
+  AskOutmoreAnswer,
+  AskOutmoreQuestion,
+} from "./askOutmore";
+export {
+  readDemoNight,
+  controlDemoNight,
+} from "./demoNight";
+export type {
+  DemoNightControl,
+  DemoNightSession,
+} from "./demoNight";
 export {
   invokeSalesDemoCallable,
 } from "./salesDemo";
@@ -252,12 +282,15 @@ export type {
   ListAgentActivityCallableResponse,
   ListAgentApprovalsCallableResponse,
 } from "./agents";
+export {approveEventPlan, previewEventPlan, previewPlanApproval, saveEventPlan} from "./eventPlan";
+export type {EventPlanInput, EventPlanProblem, EventRunPlan} from "./eventPlan";
 export {
   openEventBooking,
-  publishEvent,
   readPlace,
   saveEventDetails,
   saveOrganizerPage,
   searchPlaces,
 } from "./eventReview";
 export type {PlaceDetails, PlacePrediction} from "./eventReview";
+export {manageOrganizerPaymentConnection} from "./hostPayments";
+export type {OrganizerPaymentConnections} from "./hostPayments";

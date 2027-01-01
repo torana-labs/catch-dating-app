@@ -15,6 +15,7 @@ import {
 } from "@catch/web-ui";
 import {interpolateContent as fill} from "@content/interpolate";
 import {agentOutcomeLabels, connectedAgentsCopy as copy} from "../../../content/agents";
+import {hostHomeCopy} from "../../../content/hostHome";
 import {publicSiteCopy} from "../../../content/site";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../../shared/site";
 import {SignInButton} from "../../account/ui/SignInSheet";
@@ -39,7 +40,7 @@ export function ConnectedAgentsView(props: ConnectedAgentsController) {
   const signedOut = phase === "signedOut";
   return (
     <CatchRoot theme="day">
-      <PublicSiteHeader breadcrumbs={{links: [publicSiteCopy.forHosts], current: copy.title}} variant="host" />
+      <PublicSiteHeader breadcrumbs={{links: [publicSiteCopy.forHosts, hostHomeCopy.crumb], current: copy.title}} variant="host" />
       <WebsitePageMain id="connected-agents">
         <CatchFlowLayout
           kicker={signedOut ? copy.title : organizer ? organizerName(organizer.name) : undefined}
@@ -162,8 +163,10 @@ function Approvals({approvals, listFailed, decide, deciding, outcome}: AgentAppr
             <CatchText as="p" tone="secondary" variant="body-small">{fill(words.askedBy, {agent: agentName(approval.agentName),
               date: dayLabel(approval.requestedAt), deadline: momentLabel(approval.approveBy)})}</CatchText>
             <CatchStack direction="row" gap={8} wrap>
-              <CatchButton label={words.approve} onPressed={deciding ? null : () => decide(approval, "approve")} size="md"
-                status={now === "approve" ? "loading" : "idle"} variant="primary" />
+              {/* A whole event plan is read, changed and approved on its own page. */}
+              {approval.eventId ? <CatchButton href={`/host/events/review/?eventId=${encodeURIComponent(approval.eventId)}`} label={words.review} size="md"
+                variant="primary" /> : <CatchButton label={words.approve} onPressed={deciding ? null : () => decide(approval, "approve")} size="md"
+                status={now === "approve" ? "loading" : "idle"} variant="primary" />}
               {/* An answer already given can only be finished. */}
               {approval.status === "approving" ? null : <CatchButton label={words.decline}
                 onPressed={deciding ? null : () => decide(approval, "decline")} size="md"

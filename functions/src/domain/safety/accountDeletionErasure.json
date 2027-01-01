@@ -63,7 +63,7 @@
     },
     "adminInboxItems": {
       "handling": "anonymised",
-      "how": "queueSupportRecordCleanup clears nominatorUid: a deleted account earns no nominator credit. assigneeUid and the byUid fields name staff and are left for the staff-access pass (#2468).",
+      "how": "queueSupportRecordCleanup clears nominatorUid: a deleted account earns no nominator credit. assigneeUid and the byUid fields (firstReply.byUid included) name staff and are left for the staff-access pass (#2468).",
       "handledBy": [
         "functions/src/domain/safety/accountDeletionSupportRecords.ts"
       ]
@@ -333,8 +333,11 @@
       "how": "Deleted by queueParticipantPrivateStateCleanup: every document whose uid is the account (#2493)."
     },
     "eventHostPhotos": {
-      "handling": "kept",
-      "reason": "Names the host team member who authored, changed or ran an organiser's shared business record; kept as its authorship history. A deleted host's personal Host projections are removed by removeOrganizerHostIdentity."
+      "handling": "deleted",
+      "how": "queueOrganizerRecordCleanup deletes the photos the account added as a guest, with their files. One it added as part of the host team is the organiser's shared business record and stays, as its authorship history.",
+      "handledBy": [
+        "functions/src/domain/safety/accountDeletionOrganizerRecords.ts"
+      ]
     },
     "eventInviteAttributions": {
       "handling": "anonymised",
@@ -404,6 +407,13 @@
     "eventRosterHandoffs": {
       "handling": "kept",
       "reason": "Expiring capability that routes one forwarded roster to one Host identity; it lapses at its own expiry and holds no guest data."
+    },
+    "eventRunUpdates": {
+      "handling": "deleted",
+      "how": "queueParticipantPrivateStateCleanup deletes every record of what the account was told at an event. Records also delete themselves after 90 days.",
+      "handledBy": [
+        "functions/src/domain/safety/accountDeletion.ts"
+      ]
     },
     "eventRuntimeClaimRequests": {
       "handling": "deleted",
@@ -1373,6 +1383,10 @@
     "takedownRequests": {
       "handling": "kept",
       "reason": "Names the Catch staff member who acted; kept as the operator audit trail of that action. It carries no guest profile data."
+    },
+    "testRecords": {
+      "handling": "kept",
+      "reason": "Names the Catch staff member who marked a test record; the marked phone numbers are the team's own test numbers. It carries no guest profile data."
     },
     "transportOperationReceipts": {
       "handling": "kept",

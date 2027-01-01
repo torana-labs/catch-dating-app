@@ -49,6 +49,41 @@
       ]
     },
     {
+      "id": "try-it-drafts-link",
+      "title": "A host who tried a tool gets the link to their drafts on WhatsApp",
+      "for": "hosts",
+      "state": "off",
+      "why": "Meta has not approved the host_drafts_link template. Until then the button opens WhatsApp with the link ready to send to yourself.",
+      "next": "Submit the template, then the owner turns it on.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "gates": [
+        "param:CATCH_WHATSAPP_DRAFTS_LINK_ENABLED"
+      ]
+    },
+    {
+      "id": "guest-list-ai-columns",
+      "title": "AI works out unknown columns in a guest list or sales export",
+      "for": "hosts",
+      "state": "on",
+      "gates": [
+        "constant:functions/src/domain/bookings/guestImport/mappingFallback.ts#GUEST_MAPPING_AI_ENABLED"
+      ]
+    },
+    {
+      "id": "try-it-drafts-reminder",
+      "title": "A host is reminded on WhatsApp before their drafts are deleted",
+      "for": "hosts",
+      "state": "off",
+      "why": "The owner turns it on, after the drafts link. Meta has not approved the host_drafts_reminder template.",
+      "next": "Submit the template, then the owner turns it on.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "gates": [
+        "param:CATCH_WHATSAPP_DRAFTS_REMINDER_ENABLED"
+      ]
+    },
+    {
       "id": "nominations-by-message",
       "title": "People suggest an organizer by message",
       "for": "guests",
@@ -138,6 +173,20 @@
       "state": "on",
       "gates": [
         "function:dispatchPendingOrganizerFollowerUpdates"
+      ]
+    },
+    {
+      "id": "ask-outmore",
+      "title": "Hosts ask the website a question and an AI answers from its pages",
+      "for": "hosts",
+      "state": "off",
+      "why": "Built. The privacy policy does not mention it yet, and nobody has read real answers.",
+      "next": "Publish the privacy line, try it on dev, then switch on the Function and the button.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "gates": [
+        "constant:functions/src/domain/sales/askOutmore/policy.ts#enabled",
+        "constant:website/src/content/askOutmore.ts#askOutmoreEnabled"
       ]
     },
     {
@@ -232,6 +281,19 @@
       ]
     },
     {
+      "id": "program-ticket-reading",
+      "title": "A guest's ticket photo becomes a flight they confirm",
+      "for": "planners",
+      "state": "off",
+      "why": "Our privacy policy does not cover guests' tickets yet, and it needs the assistant on.",
+      "next": "The owner approves the privacy line; then switch on after the assistant.",
+      "waitingOn": "owner",
+      "review": "2027-02-01",
+      "gates": [
+        "param:PROGRAM_TICKET_READING_ENABLED"
+      ]
+    },
+    {
       "id": "guest-receipts-whatsapp",
       "title": "A guest gets a receipt on WhatsApp",
       "for": "guests",
@@ -243,6 +305,61 @@
       "issue": 2958,
       "gates": [
         "param:GUEST_RECEIPT_WHATSAPP_ENABLED"
+      ]
+    },
+    {
+      "id": "event-run-updates",
+      "title": "Guests hear about their team, next match, stage time, results and photos",
+      "for": "guests",
+      "state": "off",
+      "why": "What the emails cost is not agreed yet, and no real event has tried it.",
+      "next": "Agree the cost, then try a made-up tournament on dev.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "gates": [
+        "param:EVENT_RUN_UPDATES_ENABLED",
+        "param:EVENT_RUN_UPDATE_EMAIL_ENABLED",
+        "constant:packages/catch_formats/lib/domain/event_run_settings.dart#eventRunMessagesOffered"
+      ]
+    },
+    {
+      "id": "event-notices-email",
+      "title": "A guest who books on the web gets emails about their booking, changes and cancellations",
+      "for": "guests",
+      "state": "off",
+      "why": "Built, and the owner has said to turn it on. It waits for the owner's approval of the switch.",
+      "next": "Try one event on dev, then switch it on in production.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "gates": [
+        "param:EVENT_NOTICE_EMAIL_ENABLED"
+      ]
+    },
+    {
+      "id": "event-notices-whatsapp",
+      "title": "The same event news goes out on WhatsApp",
+      "for": "guests",
+      "state": "off",
+      "why": "Meta has not approved the templates.",
+      "next": "Submit the four event templates in docs/whatsapp_templates.md, then take whatsapp out of the off lists in messageTypes.ts.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "gates": [
+        "param:EVENT_NOTICE_WHATSAPP_ENABLED",
+        "param:EVENT_REMINDER_WHATSAPP_ENABLED"
+      ]
+    },
+    {
+      "id": "city-opening-message",
+      "title": "People who asked are told on WhatsApp when we open in their city",
+      "for": "guests",
+      "state": "off",
+      "why": "Meta has not approved the template.",
+      "next": "Submit city_open from docs/whatsapp_templates.md, then take whatsapp out of cityOpening's off list in messageTypes.ts.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "gates": [
+        "param:CITY_OPENING_WHATSAPP_ENABLED"
       ]
     },
     {
@@ -344,7 +461,7 @@
       "for": "planners",
       "state": "off",
       "why": "Needs a flight-data provider account.",
-      "next": "The owner chooses the provider; the alerts then need their last step.",
+      "next": "The owner chooses the provider; then try one real flight on dev.",
       "waitingOn": "provider",
       "review": "2027-02-28",
       "gates": [
@@ -894,6 +1011,13 @@
       "gates": [
         "callable:sortTypedAnswers"
       ]
+    },
+    {
+      "id": "assistant-event-plan",
+      "title": "An assistant plans a whole event, and one approval makes it public",
+      "for": "hosts",
+      "state": "on",
+      "code": "website/src/features/eventReview"
     },
     {
       "id": "event-matches",

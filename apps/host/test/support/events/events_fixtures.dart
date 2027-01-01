@@ -4,6 +4,7 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/private_event_setup_basics.dart';
 import 'package:catch_events/domain/private_event_setup_inventory.dart';
 import 'package:catch_events/parts/host_event_step_row.dart';
+import 'package:catch_formats/domain/event_success_activity_profile.dart';
 import 'package:catch_host_app/events/event_close_out_state.dart';
 import 'package:catch_host_app/events/event_guests_state.dart';
 import 'package:catch_host_app/events/event_plan_controller.dart';
@@ -271,8 +272,8 @@ const publishReady = HostEventPublishState(
 EventSuccessPlan eventsPlan() =>
     EventSuccessPlan.defaultForEvent(tonightEvent, now: eventsNow);
 
-HostEventPlanState planReady() {
-  final plan = eventsPlan();
+HostEventPlanState planReady({EventSuccessPlan? from, bool editable = true}) {
+  final plan = from ?? eventsPlan();
   final steps = <HostEventPlanStep>[];
   var startsAt = eventsDoors;
   for (final step in EventSuccessRuntime(
@@ -287,6 +288,7 @@ HostEventPlanState planReady() {
     status: HostEventPlanStatus.ready,
     eventTitle: tonightEvent.title,
     plan: plan,
+    profile: EventSuccessActivityProfile.forFormat(tonightEvent.eventFormat),
     formatLabel: 'Trivia',
     playbookTitle: plan.playbook.title,
     steps: steps,
@@ -294,7 +296,7 @@ HostEventPlanState planReady() {
     unitSize: plan.structureConfig.unitSize,
     unitCount: plan.structureConfig.unitCount ?? 8,
     options: hostEventPlanOptions(plan),
-    editable: true,
+    editable: editable,
   );
 }
 

@@ -35,7 +35,7 @@ class HostMessagesFilterSheet extends StatelessWidget {
       footer: CatchButton.sheet(
         key: const ValueKey<String>('host-messages-filter-done'),
         label: l10n.hostMessagesFilterDone,
-        role: CatchButtonEmphasis.commit,
+        role: CatchButtonEmphasis.dismiss,
         onPressed: onDone,
       ),
       child: CatchStack(

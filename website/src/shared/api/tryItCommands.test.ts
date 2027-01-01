@@ -9,6 +9,7 @@ import {
   createTryItAction,
   createTryItCommandClient,
   tryItCommandCallables,
+  tryItHelpNotice,
   tryItIdempotencyKey,
   tryItProblemFor,
   type TryItCommandId,
@@ -21,7 +22,7 @@ const ajv = new Ajv({allErrors: true, strict: false, validateSchema: false});
 addFormats(ajv);
 // The schemas the four commands' payloads and responses reference.
 for (const file of ["command_envelope.schema.json", "event_common.schema.json", "profile_common.schema.json", "organizer_form_common.schema.json",
-  "organizer_application_common.schema.json"]) {
+  "organizer_application_common.schema.json", "lead_attribution.schema.json", "try_it_source.schema.json"]) {
   ajv.addSchema(JSON.parse(readFileSync(path.join(contracts, "shared", file), "utf8")));
 }
 const catalog = JSON.parse(readFileSync(path.join(contracts, "commands/catalog.json"), "utf8")) as {
@@ -62,6 +63,23 @@ describe("try-it command client", () => {
     expect(payloads[1]).toEqual({mode: "apply", idempotencyKey: "web_0123456789abcdef", surface: "website", input: {link: "https://driftwoodbayrunners.example/"},
       confirm: {commandId: "organizer.import-from-link", previewHash: organizerFixtures.previewed.previewHash}});
     for (const payload of payloads) expect(validatePayload(payload), JSON.stringify(validatePayload.errors)).toBe(true);
+  });
+
+  it("records the page and that the phone step gave notice, on workspace.ensure from a tool's page only", async () => {
+    const sent: Array<{source?: unknown}> = [];
+    const invoke = (async (_callable: string, payload: {source?: unknown}) => {
+      sent.push(payload);
+      throw Object.assign(new Error("stop"), {code: "functions/internal"});
+    }) as unknown as TryItInvoke;
+    const client = createTryItCommandClient({invoke});
+    const ensure = () => client.call("workspace.ensure", {mode: "apply", idempotencyKey: "web_0123456789abcdef",
+      input: {organizerName: "Driftwood Bay Runners", marketId: "in-mh-mumbai"}});
+    window.history.replaceState(null, "", "/run-clubs/?utm_source=ig");
+    await ensure();
+    await client.call("organizer.import-from-link", {mode: "preview", idempotencyKey: "web_0123456789abcdef", input: {link: "https://driftwoodbayrunners.example/"}});
+    window.history.replaceState(null, "", "/agents/connect/?request=private");
+    await ensure();
+    expect(sent.map((payload) => payload.source)).toEqual([{page: "/run-clubs/", helpNotice: tryItHelpNotice}, undefined, undefined]);
   });
 
   it("builds payloads every command's schema accepts", async () => {

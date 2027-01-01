@@ -1,10 +1,11 @@
 import 'dart:io';
 
 import 'package:catch_test_support/repo_file.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:catch_test_support/ui_captures/support/capture_pump.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _captureIdsArg = String.fromEnvironment('CAPTURE_IDS');
@@ -42,6 +43,14 @@ void runScreenCaptures(
           .map((id) => id.trim())
           .where((id) => id.isNotEmpty)
           .toList(growable: false);
+  // How far each page is scrolled before it is drawn; several draw it once at
+  // each, named `<id>_at_<offset>`.
+  final scrolls = [
+    for (final offset in (Platform.environment['CAPTURE_SCROLL'] ?? '0').split(
+      ',',
+    ))
+      double.parse(offset),
+  ];
   final outputDirectory = _outputDirArg.startsWith('/')
       ? Directory(_outputDirArg)
       : repoDirectory(_outputDirArg);
@@ -56,17 +65,30 @@ void runScreenCaptures(
     _ => throw ArgumentError.value(_platformArg, 'CAPTURE_PLATFORM'),
   };
 
-  for (final captureId in captureIds) {
-    testWidgets('captures $captureId', (tester) async {
+  for (final (captureId, scroll) in [
+    for (final id in captureIds)
+      for (final scroll in scrolls) (id, scroll),
+  ]) {
+    final at = scroll == 0 ? '' : '_at_${scroll.round()}';
+    testWidgets('captures $captureId$at', (tester) async {
       final entry = findCapture(captureId);
       final device = _deviceIdArg.isEmpty
           ? entry.device
           : CaptureDevice.fromId(_deviceIdArg);
       final artifacts = await captureCatchWidget(
         tester,
-        id: entry.id,
+        id: '${entry.id}$at',
         builder: entry.builder,
-        drive: entry.drive,
+        drive: scroll == 0
+            ? entry.drive
+            : (tester) async {
+                await entry.drive?.call(tester);
+                _pageScroll(tester).jumpTo(scroll);
+                await pumpFeatureUiFor(
+                  tester,
+                  const Duration(milliseconds: 400),
+                );
+              },
         cleanup: entry.cleanup,
         device: device,
         fragment: entry.fragment,
@@ -78,6 +100,8 @@ void runScreenCaptures(
         outputDirectory: outputDirectory,
         precache: entry.precache,
         providerOverrides: entry.providerOverrides,
+        // These pictures go on the public website.
+        refuseErrorStates: entry.marketingFixtureKeys.isNotEmpty,
       );
 
       for (final artifact in artifacts) {
@@ -87,3 +111,49 @@ void runScreenCaptures(
     }, variant: platformVariant);
   }
 }
+
+/// One test per marketing capture in [captures]: it draws the capture as the
+/// website's export does, in the light theme the website uses, and fails when
+/// the screen shows one of the app's error states. The export refuses the same
+/// pictures; this finds them on the change that broke the fixture.
+void testMarketingCapturesShowNoErrors(
+  Map<String, ScreenCaptureEntry Function()> captures,
+) {
+  late final Directory output;
+  setUpAll(() => output = Directory.systemTemp.createTempSync('captures-'));
+  tearDownAll(() => output.deleteSync(recursive: true));
+
+  for (final id in captures.keys) {
+    testWidgets('$id shows no error state', (tester) async {
+      final entry = captures[id]!();
+      expect(entry.marketingFixtureKeys, isNotEmpty);
+      await captureCatchWidget(
+        tester,
+        id: entry.id,
+        builder: entry.builder,
+        drive: entry.drive,
+        cleanup: entry.cleanup,
+        device: entry.device,
+        fragment: entry.fragment,
+        textScale: entry.textScale,
+        disableAnimations: entry.disableAnimations,
+        includeOverlays: entry.includeOverlays,
+        themes: const [CaptureTheme.light],
+        outputDirectory: output,
+        precache: entry.precache,
+        providerOverrides: entry.providerOverrides,
+        refuseErrorStates: true,
+      );
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+  }
+}
+
+/// The scroll of the page on screen: the first vertical one that can move.
+ScrollPosition _pageScroll(WidgetTester tester) => tester
+    .stateList<ScrollableState>(find.byType(Scrollable))
+    .map((scrollable) => scrollable.position)
+    .firstWhere(
+      (position) =>
+          position.axis == Axis.vertical && position.maxScrollExtent > 0,
+      orElse: () => throw StateError('This page does not scroll.'),
+    );

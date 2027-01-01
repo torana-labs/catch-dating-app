@@ -43,35 +43,86 @@
       "meta": "2 minute read",
       "sections": [
         {
-          "heading": "Before the first night",
+          "heading": "Venue",
+          "stage": {
+            "title": "Before the first night"
+          },
           "paragraphs": [
-            "Venue. You need tables that seat a team, a space where everyone can hear you, and a host who doesn’t mind a bit of noise. Check that the venue has a mic or speaker you can use, and agree on who pays for what: food minimums, entry or a share.",
-            "Format. Six rounds of about ten questions is a comfortable evening. Mix the topics, put in a picture or music round, and leave a short break halfway. Write more questions than you need. Test them on a friend to check they aren’t too easy or impossible.",
-            "Team size. Teams of four to six work well. Decide in advance what happens to people who come alone. The usual answer is to put them into teams so nobody plays solo.",
-            "Free or paid. Entry can be free (the venue earns from food and drink) or a small ticket with a prize.",
-            "Sign-up page. Put the date, the start time (and when doors open), the team size, the entry price and the prize on it. Let people book in pairs or small groups. {{brand.name}} takes up to four places in one booking, with a name for each guest, and can ask for a team name on a form."
+            "You need tables that seat a team, a space where everyone can hear you, and a host who doesn’t mind a bit of noise."
+          ],
+          "tip": "Check that the venue has a mic or speaker you can use, and agree on who pays for what: food minimums, entry or a share."
+        },
+        {
+          "heading": "Format",
+          "paragraphs": [
+            "Six rounds of about ten questions is a comfortable evening. Mix the topics, put in a picture or music round, and leave a short break halfway. Write more questions than you need."
+          ],
+          "tip": "Test them on a friend to check they aren’t too easy or impossible."
+        },
+        {
+          "heading": "Team size",
+          "paragraphs": [
+            "Teams of four to six work well. Decide in advance what happens to people who come alone."
+          ],
+          "tip": "The usual answer is to put them into teams so nobody plays solo."
+        },
+        {
+          "heading": "Free or paid",
+          "paragraphs": [
+            "Entry can be free (the venue earns from food and drink) or a small ticket with a prize."
           ]
         },
         {
-          "heading": "On the night",
+          "heading": "Sign-up page",
           "paragraphs": [
-            "What to get right on the day."
+            "Put the date, the start time (and when doors open), the team size, the entry price and the prize on it. Let people book in pairs or small groups.",
+            "{{brand.name}} takes up to four places in one booking, with a name for each guest, and can ask for a team name on a form."
+          ]
+        },
+        {
+          "heading": "Arrival",
+          "stage": {
+            "title": "On the night",
+            "lead": "What to get right on the day."
+          },
+          "paragraphs": [
+            "Open the doors 30 minutes before the first question so teams can settle in and order.",
+            "Guests check in at the door and {{brand.name}} shows them their team and table on their phone."
+          ]
+        },
+        {
+          "heading": "Getting people talking",
+          "paragraphs": [
+            "Fair teams make the night.",
+            "{{brand.name}} builds teams from who’s coming: friends who booked together stay together, and people on their own are spread across teams. If you like, it can mix the teams between rounds so people meet someone new."
+          ]
+        },
+        {
+          "heading": "Running the quiz",
+          "paragraphs": [
+            "On {{brand.name}}, you can start a countdown and reveal the final standings on every guest’s phone at once."
           ],
+          "tip": "Enter each round’s scores and keep the standings hidden until the end, so the last round still matters."
+        },
+        {
+          "heading": "Safety basics",
           "list": [
-            "Arrival. Open the doors 30 minutes before the first question so teams can settle in and order. Guests check in at the door and {{brand.name}} shows them their team and table on their phone.",
-            "Getting people talking. Fair teams make the night. {{brand.name}} builds teams from who’s coming: friends who booked together stay together, and people on their own are spread across teams. If you like, it can mix the teams between rounds so people meet someone new.",
-            "Running the quiz. Enter each round’s scores and keep the standings hidden until the end, so the last round still matters. On {{brand.name}}, you can start a countdown and reveal the final standings on every guest’s phone at once.",
-            "Safety basics. Keep walkways clear, know where the exits are, and keep an eye on how much people are drinking. Make sure everyone can hear and see, including anyone at the back."
+            "Keep walkways clear, know where the exits are, and keep an eye on how much people are drinking.",
+            "Make sure everyone can hear and see, including anyone at the back."
           ]
         },
         {
           "heading": "Afterwards",
+          "stage": {},
           "paragraphs": [
-            "Post the winners and a couple of the trickiest questions the next day. Announce the next date while people are still talking about this one. Ask for feedback, especially on how hard the questions were. {{brand.name}}’s report shows who came, who was new and what guests said, and you can invite everyone who came to the next one."
-          ]
+            "Post the winners and a couple of the trickiest questions the next day. Ask for feedback, especially on how hard the questions were.",
+            "{{brand.name}}’s report shows who came, who was new and what guests said, and you can invite everyone who came to the next one."
+          ],
+          "tip": "Announce the next date while people are still talking about this one."
         },
         {
           "heading": "Checklist",
+          "stage": {},
           "paragraphs": [
             "Tick these off before your first one."
           ],
@@ -87,15 +138,25 @@
         }
       ],
       "aside": {
-        "ground": "paper",
-        "title": "What {{brand.name}} costs",
-        "body": "{{brand.name}} is free for 30 days from your first event, then a small share of paid tickets, capped each month. Free events stay free.",
-        "action": {
-          "label": "See pricing",
-          "to": {
-            "route": "pricing"
+        "ground": "coral",
+        "title": "Run your quiz night on {{brand.name}}.",
+        "body": "Bookings, balanced teams, live scores and a reveal on every guest’s phone at once.",
+        "actions": [
+          {
+            "label": "Start free trial",
+            "to": {
+              "route": "host_start"
+            },
+            "emphasis": "primary"
+          },
+          {
+            "label": "Quiz nights on {{brand.name}}",
+            "to": {
+              "route": "host_quiz_nights"
+            },
+            "emphasis": "secondary"
           }
-        }
+        ]
       }
     },
     {
@@ -112,7 +173,8 @@
           "link": {
             "to": {
               "route": "host_quiz_nights"
-            }
+            },
+            "label": "See what it does"
           }
         },
         {
@@ -121,7 +183,8 @@
           "link": {
             "to": {
               "route": "host_first_event"
-            }
+            },
+            "label": "See the plan"
           }
         },
         {
@@ -130,7 +193,8 @@
           "link": {
             "to": {
               "route": "playbooks"
-            }
+            },
+            "label": "See the guides"
           }
         }
       ]
@@ -141,7 +205,7 @@
       "ground": "coral",
       "kicker": "Your next event",
       "title": "Run it on {{brand.name}}.",
-      "lead": "Start the free trial, or book a walkthrough and we’ll set it up with you.",
+      "lead": "Start the free trial, or book a walkthrough and we’ll set it up with you. {{brand.name}} is free for 30 days from your first event, then a small share of paid tickets, capped each month. Free events stay free.",
       "actions": [
         {
           "label": "Start free trial",
@@ -154,6 +218,13 @@
           "label": "Book a walkthrough",
           "to": {
             "route": "host_walkthrough"
+          },
+          "emphasis": "secondary"
+        },
+        {
+          "label": "See pricing",
+          "to": {
+            "route": "pricing"
           },
           "emphasis": "secondary"
         }

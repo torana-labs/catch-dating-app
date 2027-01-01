@@ -13,8 +13,9 @@ part of 'edit_event_controller.dart';
 /// the draft and hands back the update the backend checks again.
 ///
 /// It reads the event's private access for an invite-only event's code. It
-/// uploads picked photos, which join the event with the rest on Save; it
-/// changes nothing on the event itself.
+/// uploads picked photos, which join the event with the rest on Publish; it
+/// changes nothing on the event itself. What differs from the event is kept
+/// on this phone until then.
 
 @ProviderFor(EditEventController)
 final editEventControllerProvider = EditEventControllerFamily._();
@@ -24,8 +25,9 @@ final editEventControllerProvider = EditEventControllerFamily._();
 /// the draft and hands back the update the backend checks again.
 ///
 /// It reads the event's private access for an invite-only event's code. It
-/// uploads picked photos, which join the event with the rest on Save; it
-/// changes nothing on the event itself.
+/// uploads picked photos, which join the event with the rest on Publish; it
+/// changes nothing on the event itself. What differs from the event is kept
+/// on this phone until then.
 final class EditEventControllerProvider
     extends $NotifierProvider<EditEventController, CreateFlowState> {
   /// Editing a saved event with the create editor. The event fills the draft;
@@ -33,8 +35,9 @@ final class EditEventControllerProvider
   /// the draft and hands back the update the backend checks again.
   ///
   /// It reads the event's private access for an invite-only event's code. It
-  /// uploads picked photos, which join the event with the rest on Save; it
-  /// changes nothing on the event itself.
+  /// uploads picked photos, which join the event with the rest on Publish; it
+  /// changes nothing on the event itself. What differs from the event is kept
+  /// on this phone until then.
   EditEventControllerProvider._({
     required EditEventControllerFamily super.from,
     required EditEventArgs super.argument,
@@ -80,15 +83,16 @@ final class EditEventControllerProvider
 }
 
 String _$editEventControllerHash() =>
-    r'80af3b67ab0628c87c3c284166c79d84db17c795';
+    r'49cac0acc11538a1c006400b5147f8c545745653';
 
 /// Editing a saved event with the create editor. The event fills the draft;
 /// what bookings lock is worked out once, when editing starts; Save checks
 /// the draft and hands back the update the backend checks again.
 ///
 /// It reads the event's private access for an invite-only event's code. It
-/// uploads picked photos, which join the event with the rest on Save; it
-/// changes nothing on the event itself.
+/// uploads picked photos, which join the event with the rest on Publish; it
+/// changes nothing on the event itself. What differs from the event is kept
+/// on this phone until then.
 
 final class EditEventControllerFamily extends $Family
     with
@@ -113,8 +117,9 @@ final class EditEventControllerFamily extends $Family
   /// the draft and hands back the update the backend checks again.
   ///
   /// It reads the event's private access for an invite-only event's code. It
-  /// uploads picked photos, which join the event with the rest on Save; it
-  /// changes nothing on the event itself.
+  /// uploads picked photos, which join the event with the rest on Publish; it
+  /// changes nothing on the event itself. What differs from the event is kept
+  /// on this phone until then.
 
   EditEventControllerProvider call(EditEventArgs args) =>
       EditEventControllerProvider._(argument: args, from: this);
@@ -128,8 +133,9 @@ final class EditEventControllerFamily extends $Family
 /// the draft and hands back the update the backend checks again.
 ///
 /// It reads the event's private access for an invite-only event's code. It
-/// uploads picked photos, which join the event with the rest on Save; it
-/// changes nothing on the event itself.
+/// uploads picked photos, which join the event with the rest on Publish; it
+/// changes nothing on the event itself. What differs from the event is kept
+/// on this phone until then.
 
 abstract class _$EditEventController extends $Notifier<CreateFlowState> {
   late final _$args = ref.$arg as EditEventArgs;

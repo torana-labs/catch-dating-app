@@ -494,20 +494,8 @@ Widget catchToggleInputContractStates(BuildContext context) {
       'disabled',
       'semantic-labelled',
       'keyboard-focused',
-      'field-recipe',
     ],
     children: [
-      WidgetbookContractStateCard(
-        label: 'field-recipe',
-        child: WidgetbookContractWrap(
-          children: [
-            CatchToggleInput.field(value: false, onChanged: (_) {}),
-            CatchToggleInput.field(value: true, onChanged: (_) {}),
-            const CatchToggleInput.field(value: true, onChanged: null),
-            const CatchToggleInput.field(value: false, onChanged: null),
-          ],
-        ),
-      ),
       WidgetbookContractStateCard(
         label: 'off',
         child: CatchToggleInput(value: false, onChanged: (_) {}),
@@ -518,7 +506,12 @@ Widget catchToggleInputContractStates(BuildContext context) {
       ),
       const WidgetbookContractStateCard(
         label: 'disabled',
-        child: CatchToggleInput(value: true, onChanged: null),
+        child: WidgetbookContractWrap(
+          children: [
+            CatchToggleInput(value: true, onChanged: null),
+            CatchToggleInput(value: false, onChanged: null),
+          ],
+        ),
       ),
       WidgetbookContractStateCard(
         label: 'semantic-labelled',

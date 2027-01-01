@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/components/catch_section_surface.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -171,7 +172,7 @@ void main() {
     );
   }
 
-  testWidgets('standard short sheet shrink wraps and aligns choice rows', (
+  testWidgets('standard short sheet shrink wraps and boxes its choice rows', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -196,12 +197,47 @@ void main() {
       find.byKey(const ValueKey('catch-sheet-scroll')),
     );
     expect(bounds.height, lessThan(300));
+    // The choices sit in one box on the title's edge.
+    final box = find.byType(CatchSectionSurface);
+    expect(box, findsOneWidget);
+    expect(tester.getTopLeft(find.text('Sort')).dx, tester.getTopLeft(box).dx);
     expect(
-      tester.getTopLeft(find.text('Sort')).dx,
       tester.getTopLeft(find.text('Name')).dx,
+      tester.getTopLeft(box).dx + CatchSectionSurface.inset,
     );
     expect(tester.takeException(), isNull);
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('an action sits under the choices and is never chosen', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: CatchTheme.light,
+        home: const Scaffold(
+          body: CatchSelectionSheet<int>(
+            title: 'Switch',
+            value: 1,
+            items: [
+              CatchSelectionMenuItem(value: 1, label: 'First'),
+              CatchSelectionMenuItem(value: 2, label: 'Second'),
+            ],
+            actions: [CatchSelectionMenuItem(value: 3, label: 'Start another')],
+          ),
+        ),
+      ),
+    );
+    final boxes = find.byType(CatchSectionSurface);
+    expect(boxes, findsNWidgets(2));
+    expect(
+      find.descendant(of: boxes.last, matching: find.text('Start another')),
+      findsOneWidget,
+    );
+    expect(
+      tester.getSemantics(find.text('Start another')),
+      isSemantics(isButton: true, isInMutuallyExclusiveGroup: false),
+    );
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   for (final scale in [1.0, 2.0]) {
     testWidgets(

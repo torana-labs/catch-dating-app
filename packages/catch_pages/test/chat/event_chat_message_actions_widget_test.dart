@@ -141,7 +141,7 @@ void main() {
         expect(find.text('Report message'), findsOneWidget);
         expect(find.text('Remove message'), findsOneWidget);
         // Block is a safety action, so a host keeps it beside Remove.
-        expect(find.text('Block sender'), findsOneWidget);
+        expect(find.text('Block this person'), findsOneWidget);
         await capture(tester, 'menu-${dark ? 'dark' : 'light'}-$scale');
         final report = find.text('Report message');
         await tester.ensureVisible(report);
@@ -171,7 +171,7 @@ void main() {
     await tester.tap(findByTooltip('Message actions'));
     await pumpFeatureUi(tester);
     expect(find.text('Remove message'), findsNothing);
-    await tester.tap(find.text('Block sender'));
+    await tester.tap(find.text('Block this person'));
     await pumpFeatureUi(tester);
     expect(find.textContaining('They stay in the event'), findsOneWidget);
     expect(fixture.calls, isEmpty);

@@ -6,6 +6,7 @@ export type FlightRefreshTier = "hot" | "warm" | "cold" | "settled";
 
 const HOT_WINDOW_MILLIS = 6 * 60 * 60 * 1000;
 const WARM_WINDOW_MILLIS = 24 * 60 * 60 * 1000;
+const GIVE_UP_MILLIS = 48 * 60 * 60 * 1000;
 const LANDED_GRACE_MILLIS = 4 * 60 * 60 * 1000;
 
 export const TIER_DELAY_MILLIS: Record<FlightRefreshTier, number | null> = {
@@ -30,7 +31,8 @@ export function toTimestamp(millis: number | null):
 /**
  * Refresh cadence keyed to arrival proximity, not a fixed interval: legs far
  * out cost ~2 calls/day, the ~6h pre-landing window polls every 10 minutes,
- * and legs with an observed or provider-confirmed arrival stop entirely.
+ * and legs with an observed or provider-confirmed arrival, or two days past
+ * their time, stop entirely.
  */
 export function flightRefreshTier(
   leg: Pick<ProgramTravelLegDocument,
@@ -50,6 +52,8 @@ export function flightRefreshTier(
   if (delta <= HOT_WINDOW_MILLIS && delta >= -LANDED_GRACE_MILLIS) {
     return "hot";
   }
+  // Two days on, nothing more will be learned and every call is paid.
+  if (delta < -GIVE_UP_MILLIS) return "settled";
   if (delta < -LANDED_GRACE_MILLIS) return "cold";
   return delta <= WARM_WINDOW_MILLIS ? "warm" : "cold";
 }

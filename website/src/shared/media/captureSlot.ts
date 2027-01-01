@@ -12,7 +12,8 @@ export interface CaptureRecord {
   /** A fragment capture: the capture whose screen it is cut from. */
   fragmentOf?: string;
   /** A fragment capture: where it was cut from on that screen, as shares (0 to 1) of the screen. */
-  screenRect?: {x: number; y: number; width: number; height: number};
+  /** Null on a cut-out the capture lane has not rendered yet; no page shows it until then. */
+  screenRect?: {x: number; y: number; width: number; height: number} | null;
   alt: string;
   caption: string;
   walkthroughStep: string;

@@ -20,7 +20,7 @@ Evidence comes from:
 
 ## Published App Privacy declaration
 
-**Privacy policy URL:** `https://catchdates.com/privacy/`. No Privacy Choices
+**Privacy policy URL:** `https://joinoutmore.com/privacy/`. No Privacy Choices
 URL is set.
 
 **Tracking:** No. The product page has no "Data Used to Track You" section.
@@ -161,8 +161,10 @@ Before that release is submitted, check these answers in each store:
 The published App Store types already include all three. Their purposes, and the
 Google Play collected-data section, are visible only in each store's console.
 
-The wedding selected-contact import is covered by the Contacts row whenever
-Remote Config enables it.
+The wedding selected-contact import is covered by the Contacts row. It is always
+on since its Remote Config hold was retired. Contacts a host picks and has not
+added to the guest list stay on that phone, out of its backups, and are not
+collected; only the people they add are, with one number each.
 
 ## Google Play declarations (same source)
 
@@ -182,7 +184,7 @@ These declarations were saved and submitted with the closed-test changes on
 
 ## Privacy policy coverage
 
-The live policy at `https://catchdates.com/privacy/` (effective 10 August 2026)
+The live policy at `https://joinoutmore.com/privacy/` (effective 10 August 2026)
 names Torana as operator. It covers account and profile data, messages, host
 actions, crash and diagnostic information, approximate location, and precise
 location where a feature needs it.
@@ -200,4 +202,4 @@ It does not mention these Host-specific categories:
 | Delete account | Organizer tab → Account menu → Delete account (PR #713) | Present. The production deletion release and index repair passed a live deletion test on a disposable fixture. |
 | Report / block | Inbox → guest conversation → actions menu | Present |
 | Privacy policy, Terms, Help & support | Organizer tab → Account menu | Absent from build `202610200000357901`. Added on `main` by PR #738, merged 2026-10-22. |
-| Public deletion instructions | `https://catchdates.com/help/` | Live (PRs #717 and #722) |
+| Public deletion instructions | `https://joinoutmore.com/help/` | Live (PRs #717 and #722) |

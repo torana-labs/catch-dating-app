@@ -244,7 +244,9 @@
           "instructions",
           "responded",
           "stale",
-          "unavailable"
+          "unavailable",
+          "checked-in",
+          "expired"
         ],
         "stateCoverage": {
           "storybook": [
@@ -252,6 +254,8 @@
             "responded",
             "stale",
             "unavailable",
+            "checked-in",
+            "expired",
             "loading"
           ],
           "manual": []
@@ -412,7 +416,7 @@
       "renderedBy": "private-page",
       "indexing": "noindex-follow",
       "sitemap": "excluded",
-      "notes": "Opaque invitation resolver for private or public operational events. It records a deduplicated open, then sends a Catch event's invitation to its event page with the token as il, and an external or event-mode invitation to its issued destination, without adding the event to public discovery. Booking happens on the event page (CAT-252).",
+      "notes": "Opaque invitation resolver for private or public operational events. It records a deduplicated open, then sends a Catch event's invitation to its event page with the token as il, and an event-mode invitation to its issued destination. An invitation to an event sold on another site first says where the booking is made and kept, without adding the event to public discovery. Booking happens on the event page (CAT-252).",
       "review": {
         "priority": "p0",
         "status": "ready",
@@ -423,7 +427,7 @@
         "states": [
           "opening",
           "redirect-event",
-          "redirect-external",
+          "external-step",
           "unavailable"
         ],
         "stateCoverage": {
@@ -432,7 +436,7 @@
           ],
           "manual": [
             "redirect-event",
-            "redirect-external",
+            "external-step",
             "unavailable"
           ]
         }
@@ -1347,6 +1351,53 @@
       }
     },
     {
+      "id": "host_home",
+      "kind": "static",
+      "path": "/host/home/",
+      "pageKey": "host_home",
+      "source": "website/src/features/hostHome/ui/HostHomePage.tsx",
+      "metaKey": "host_home",
+      "renderedBy": "private-page",
+      "indexing": "noindex-follow",
+      "sitemap": "excluded",
+      "notes": "Your organizer: where a signed-in host starts on the web (no board; drawn from the system). It creates a private event draft and points at the pages that already do the work: the organizer's page, a draft's review, billing, connected agents, Razorpay and the Host app. A start page, not a dashboard. Reads organizers, hostEventSummaries, events, publicOrganizers and the owner's billing rows live, and manageOrganizerFormPaymentConnection for Razorpay. ?organizerId= preselects one. Private: noindex, out of the sitemap, no analytics.",
+      "review": {
+        "priority": "p1",
+        "status": "ready",
+        "viewports": [
+          "desktop",
+          "mobile"
+        ],
+        "states": [
+          "signed-out",
+          "loading",
+          "ready",
+          "new-organizer",
+          "creating",
+          "created",
+          "browser-app",
+          "several",
+          "none",
+          "failed"
+        ],
+        "stateCoverage": {
+          "storybook": [
+            "signed-out",
+            "loading",
+            "ready",
+            "new-organizer",
+            "creating",
+            "created",
+            "browser-app",
+            "several",
+            "none",
+            "failed"
+          ],
+          "manual": []
+        }
+      }
+    },
+    {
       "id": "host_billing",
       "kind": "static",
       "path": "/host/billing/",
@@ -1368,6 +1419,7 @@
           "signed-out",
           "loading",
           "ticketing",
+          "overdue",
           "trial-active",
           "tools-only-pending",
           "tools-only-active",
@@ -1383,6 +1435,7 @@
             "signed-out",
             "loading",
             "ticketing",
+            "overdue",
             "trial-active",
             "tools-only-pending",
             "tools-only-active",
@@ -1538,6 +1591,47 @@
       }
     },
     {
+      "id": "host_drafts",
+      "kind": "static",
+      "path": "/host/drafts/",
+      "pageKey": "host_drafts",
+      "source": "website/src/features/tryIt/ui/DraftsPage.tsx",
+      "metaKey": "host_drafts",
+      "renderedBy": "private-page",
+      "indexing": "noindex-follow",
+      "sitemap": "excluded",
+      "notes": "What the try-it tools made for a phone number (no board; drawn from the system), on any device: the private organizer, its draft events and forms, until when they are kept (getTryItDrafts), keeping them longer (workspace.ensure), and claiming them in the Host app. Signed out it offers the phone-code sign-in sheet. Private: noindex, out of the sitemap, no analytics.",
+      "review": {
+        "priority": "p1",
+        "status": "ready",
+        "viewports": [
+          "desktop",
+          "mobile"
+        ],
+        "states": [
+          "signed-out",
+          "phone-needed",
+          "loading",
+          "drafts",
+          "kept",
+          "empty",
+          "failed"
+        ],
+        "stateCoverage": {
+          "storybook": [
+            "signed-out",
+            "phone-needed",
+            "loading",
+            "drafts",
+            "kept",
+            "empty",
+            "failed"
+          ],
+          "manual": []
+        }
+      }
+    },
+    {
       "id": "event_review",
       "kind": "static",
       "path": "/host/events/review/",
@@ -1547,7 +1641,7 @@
       "renderedBy": "private-page",
       "indexing": "noindex-follow",
       "sitemap": "excluded",
-      "notes": "The page an AI agent links to with ?eventId=<draft> (no board; drawn from the system): a person on the team checks the private draft, picks its exact place (Google Places, with its attribution), makes the organizer's page public if it isn't, publishes, and can open website booking. Reads hostEventSetupViews live; saves through updatePrivateEventDetails, updateOrganizer, setEventPublication and configureEventRegistration. Signed out it offers the phone-code sign-in sheet. Private: noindex, out of the sitemap, no analytics.",
+      "notes": "The page an AI agent links to with ?eventId=<draft> (no board; drawn from the system): a person on the team reads the whole plan, changes any part of it, picks its exact place (Google Places, with its attribution), makes the organizer's page public if it isn't, and approves it all once, which publishes the event and opens its sign-up form or booking. Reads hostEventSetupViews and its sign-up entry live; saves through eventPlan, updatePrivateEventDetails, updateOrganizer, approveEventPlan and configureEventRegistration. Signed out it offers the phone-code sign-in sheet. Private: noindex, out of the sitemap, no analytics.",
       "review": {
         "priority": "p1",
         "status": "ready",
@@ -1564,6 +1658,11 @@
           "still-needed",
           "ready",
           "past",
+          "plan",
+          "plan-problem",
+          "plan-loading",
+          "plan-failed",
+          "editing",
           "published",
           "booking-open",
           "canceled",
@@ -1580,6 +1679,11 @@
             "still-needed",
             "ready",
             "past",
+            "plan",
+            "plan-problem",
+            "plan-loading",
+            "plan-failed",
+            "editing",
             "published",
             "booking-open",
             "canceled",
@@ -1807,6 +1911,155 @@
             "step-one",
             "step-two",
             "sent"
+          ],
+          "manual": []
+        }
+      }
+    },
+    {
+      "id": "weddings_guests",
+      "kind": "static",
+      "path": "/weddings/guests/",
+      "pageKey": "weddings",
+      "source": "website/src/features/weddings/ui/WeddingsDetailPage.tsx",
+      "metaKey": "weddings_guests",
+      "renderedBy": "public-page",
+      "indexing": "index",
+      "sitemap": "included",
+      "notes": "Guests and RSVPs: the list, replies per function, the household weekend and calendar, the planner branding and the family link. Each claim was checked against functions/src/domain/programmes. Ends at the sample wedding's guest view and Apply.",
+      "review": {
+        "priority": "p1",
+        "status": "ready",
+        "viewports": [
+          "desktop",
+          "mobile"
+        ],
+        "states": [
+          "default"
+        ],
+        "stateCoverage": {
+          "storybook": [
+            "default"
+          ],
+          "manual": []
+        }
+      }
+    },
+    {
+      "id": "weddings_transport",
+      "kind": "static",
+      "path": "/weddings/hotels-and-transport/",
+      "pageKey": "weddings",
+      "source": "website/src/features/weddings/ui/WeddingsDetailPage.tsx",
+      "metaKey": "weddings_transport",
+      "renderedBy": "public-page",
+      "indexing": "index",
+      "sitemap": "included",
+      "notes": "Hotels and transport: arrivals, suggested cars, dispatch, the driver link, rooms, hotel desks, departures and car vendors. No live flight status, trains or bill amounts are claimed, because they do not run.",
+      "review": {
+        "priority": "p1",
+        "status": "ready",
+        "viewports": [
+          "desktop",
+          "mobile"
+        ],
+        "states": [
+          "default"
+        ],
+        "stateCoverage": {
+          "storybook": [
+            "default"
+          ],
+          "manual": []
+        }
+      }
+    },
+    {
+      "id": "weddings_on_the_day",
+      "kind": "static",
+      "path": "/weddings/on-the-day/",
+      "pageKey": "weddings",
+      "source": "website/src/features/weddings/ui/WeddingsDetailPage.tsx",
+      "metaKey": "weddings_on_the_day",
+      "renderedBy": "public-page",
+      "indexing": "index",
+      "sitemap": "included",
+      "notes": "On the day: staff jobs, door check-in, the live board, messages, hampers, photo albums and attendance.",
+      "review": {
+        "priority": "p1",
+        "status": "ready",
+        "viewports": [
+          "desktop",
+          "mobile"
+        ],
+        "states": [
+          "default"
+        ],
+        "stateCoverage": {
+          "storybook": [
+            "default"
+          ],
+          "manual": []
+        }
+      }
+    },
+    {
+      "id": "weddings_privacy",
+      "kind": "static",
+      "path": "/weddings/privacy/",
+      "pageKey": "weddings",
+      "source": "website/src/features/weddings/ui/WeddingsDetailPage.tsx",
+      "metaKey": "weddings_privacy",
+      "renderedBy": "public-page",
+      "indexing": "index",
+      "sitemap": "included",
+      "notes": "Privacy and guest IDs, led by \"IDs are deleted three days after checkout\" (functions/src/domain/programmes/guestIdDeletion.ts): who can open an ID, what each link shows and when it ends.",
+      "review": {
+        "priority": "p1",
+        "status": "ready",
+        "viewports": [
+          "desktop",
+          "mobile"
+        ],
+        "states": [
+          "default"
+        ],
+        "stateCoverage": {
+          "storybook": [
+            "default"
+          ],
+          "manual": []
+        }
+      }
+    },
+    {
+      "id": "weddings_sample",
+      "kind": "static",
+      "path": "/weddings/sample/",
+      "pageKey": "weddings",
+      "source": "website/src/features/weddingSample/ui/WeddingSamplePage.tsx",
+      "metaKey": "weddings_sample",
+      "renderedBy": "public-page",
+      "indexing": "index",
+      "sitemap": "included",
+      "notes": "The open sample wedding: one fictional Friday switched between planner, guest, driver, hotel desk and family. It holds its state in the page and sends and saves nothing. The view is in the hash (#hotel).",
+      "review": {
+        "priority": "p1",
+        "status": "ready",
+        "viewports": [
+          "desktop",
+          "mobile"
+        ],
+        "states": [
+          "planner",
+          "hotel",
+          "phone"
+        ],
+        "stateCoverage": {
+          "storybook": [
+            "planner",
+            "hotel",
+            "phone"
           ],
           "manual": []
         }
@@ -2530,6 +2783,38 @@
       "indexing": "owner-approval",
       "sitemap": "owner-approval",
       "notes": "Forms (product pages v2), the supporting page linked from the host footer's Resources column: kinds of form, templates, responses and form fees. Importing a form from a link stays hidden until it ships.",
+      "review": {
+        "priority": "p2",
+        "status": "planned",
+        "viewports": [
+          "desktop",
+          "mobile"
+        ],
+        "states": [
+          "page"
+        ],
+        "stateCoverage": {
+          "storybook": [],
+          "manual": [
+            "page"
+          ]
+        }
+      }
+    },
+    {
+      "id": "product_ai_assistants",
+      "kind": "contentFamily",
+      "path": "/product/ai-assistants/",
+      "pageKey": "playbook",
+      "source": "website/src/features/playbook/model/playbookRoutes.ts",
+      "content": {
+        "group": "product",
+        "board": "ProductAiAssistants"
+      },
+      "renderedBy": "public-page",
+      "indexing": "owner-approval",
+      "sitemap": "owner-approval",
+      "notes": "Connect your AI assistant: what a connected agent can do for one organizer, what always needs the person's approval, what it never can, and how to connect and disconnect (functions/src/surfaces/website/commands/agentDoor). Not on a board; drawn from the kit's sections.",
       "review": {
         "priority": "p2",
         "status": "planned",

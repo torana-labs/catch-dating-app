@@ -1,10 +1,8 @@
 import type {ConfigureEventRegistrationCallablePayload} from "../../../../functions/src/platform/generated/configureEventRegistrationCallablePayload";
 import type {ConfigureEventRegistrationCallableResponse} from "../../../../functions/src/platform/generated/configureEventRegistrationCallableResponse";
-import type {EventPublicationCallableResponse} from "../../../../functions/src/platform/generated/eventPublicationCallableResponse";
 import type {PlaceDetailsCallablePayload} from "../../../../functions/src/platform/generated/placeDetailsCallablePayload";
 import type {PlacesAutocompleteCallablePayload} from "../../../../functions/src/platform/generated/placesAutocompleteCallablePayload";
 import type {PrivateEventSetupMutationCallableResponse} from "../../../../functions/src/platform/generated/privateEventSetupMutationCallableResponse";
-import type {SetEventPublicationCallablePayload} from "../../../../functions/src/platform/generated/setEventPublicationCallablePayload";
 import type {UpdateOrganizerCallablePayload} from "../../../../functions/src/platform/generated/updateOrganizerCallablePayload";
 import type {UpdatePrivateEventDetailsCallablePayload} from "../../../../functions/src/platform/generated/updatePrivateEventDetailsCallablePayload";
 import {claimFirebaseConfigured} from "./firebaseConfig";
@@ -12,8 +10,9 @@ import {invokeWebsiteCallable} from "./runtime";
 
 /**
  * The event review page's calls: the same callables the Host app uses to
- * search for a place, save it, make an organizer's page public, publish an
- * event and open its website booking. Each checks the signed-in manager.
+ * search for a place, save it, make an organizer's page public and open
+ * website booking. Each checks the signed-in manager. Changing the plan and
+ * approving it are in eventPlan.ts.
  */
 const capability = "Event review";
 
@@ -48,10 +47,6 @@ export async function readPlace(payload: PlaceDetailsCallablePayload): Promise<P
 
 export function saveEventDetails(payload: UpdatePrivateEventDetailsCallablePayload): Promise<PrivateEventSetupMutationCallableResponse> {
   return invokeWebsiteCallable("updatePrivateEventDetails", payload, claimFirebaseConfigured, capability);
-}
-
-export function publishEvent(payload: SetEventPublicationCallablePayload): Promise<EventPublicationCallableResponse> {
-  return invokeWebsiteCallable("setEventPublication", payload, claimFirebaseConfigured, capability);
 }
 
 export function openEventBooking(payload: ConfigureEventRegistrationCallablePayload): Promise<ConfigureEventRegistrationCallableResponse> {

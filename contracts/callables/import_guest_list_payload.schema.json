@@ -52,7 +52,7 @@
           "type": ["object", "null"],
           "additionalProperties": false,
           "required": ["amountMinor", "currency"],
-          "description": "The ticket price for guests the file gives no amount for, recorded as the host's estimate (as Catch Host's import sheet does).",
+          "description": "The ticket price for guests the file gives no amount for, recorded as the host's estimate (as the host app's import sheet does).",
           "properties": {
             "amountMinor": {"type": "integer", "minimum": 0, "maximum": 100000000},
             "currency": {"type": "string", "pattern": "^[A-Z]{3}$"}

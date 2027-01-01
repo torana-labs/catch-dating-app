@@ -7,7 +7,6 @@ import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fix
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/shared/capture_viewer.dart';
 import 'package:catch_test_support/ui_captures/shared/marketing_host_organizer.dart';
-import 'package:catch_test_support/ui_captures/shared/marketing_host_report_event.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,16 +26,16 @@ final hostPostEventReportMoreCapture = ScreenCaptureEntry(
   ],
   providerOverrides: [
     ...marketingHostManageOverrides(
-      marketingHostReportEvent,
+      marketingHostPaidEvent,
       complete: true,
       reviews: marketingHostReportReviews,
     ),
-    ...marketingHostReportOverrides(marketingHostReportEvent),
+    ...marketingHostReportOverrides(marketingHostPaidEvent),
   ],
   builder: (context) => HostEventReportScreen(
     // The viewer owns the organizer, so the report offers both files.
     organizer: marketingHostOrganizer.copyWith(ownerUserId: captureViewerUid),
-    event: marketingHostReportEvent,
+    event: marketingHostPaidEvent,
     now: hostMarketingIndiaScenario.clock('followUp'),
   ),
   drive: (tester) async {

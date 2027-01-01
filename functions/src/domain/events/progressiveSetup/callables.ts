@@ -13,6 +13,9 @@ import {
   ProgressiveSetupDependencies,
 } from "./service";
 import {createPrivateEventSeries as createSeries} from "./series";
+import {publishEventSeries as publishSeries} from "./seriesPublication";
+import {validatePublishEventSeriesCallablePayload} from
+  "../../../platform/generated/validators/publishEventSeriesInput";
 import {validateCreatePrivateEventSeriesCallablePayload} from
   "../../../platform/generated/validators/createPrivateEventSeriesInput";
 import {validatePrivateEventSeriesCallableResponse} from
@@ -205,4 +208,22 @@ export async function setEventPublicationHandler(
       nowMillis: (deps.nowMillis ?? Date.now)()});
   }
   return result;
+}
+
+/** Publishes several dates of a series, with each one's own outcome. */
+export async function publishEventSeriesHandler(
+  request: CallableRequest<unknown>, deps: PublicationCallableDependencies
+) {
+  const actorUid = requireAuth(request);
+  const command = validateCallableWithAjv(request,
+    validatePublishEventSeriesCallablePayload);
+  const db = deps.firestore();
+  await deps.checkRateLimit(db, actorUid, "publishEventSeries", {
+    maxRequests: 6, windowMs: 60 * 1000,
+  });
+  const nowMillis = (deps.nowMillis ?? Date.now)();
+  return publishSeries({actorUid, command,
+    deps: deps.service(db), nowMillis,
+    onPublished: (eventId) => deps.armDefaultMoments({db, eventId,
+      organizerId: command.organizerId, actorUid, nowMillis})});
 }

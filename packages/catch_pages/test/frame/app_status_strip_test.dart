@@ -73,9 +73,7 @@ void main() {
         tester
             .widget<CatchBanner>(
               find.byWidgetPredicate(
-                (widget) =>
-                    widget is CatchBanner &&
-                    widget.variant == CatchBannerVariant.statuses,
+                (widget) => widget is CatchBanner && widget.statuses.isNotEmpty,
               ),
             )
             .statuses

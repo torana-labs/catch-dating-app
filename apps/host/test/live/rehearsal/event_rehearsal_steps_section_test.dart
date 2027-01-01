@@ -80,6 +80,7 @@ void main() {
     expect(find.byKey(const ValueKey('rehearsal-step-failed')), findsOneWidget);
     repository.offline = false;
     await tester.ensureVisible(find.text('Try again'));
+    await tester.pump();
     await tester.tap(find.text('Try again'));
     await pumpFeatureUi(tester);
     expect(repository.changes, hasLength(2));

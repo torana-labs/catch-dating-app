@@ -12,6 +12,7 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/events/host_events_timeline_controller.dart';
 import 'package:catch_host_app/onboarding/host_landing.dart';
 import 'package:catch_host_app/organizer/edit/host_organizer_edit_controller.dart';
+import 'package:catch_host_app/organizer/organizer_refunds_controller.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
 import 'package:catch_host_app/today/host_today_controller.dart';
 import 'package:catch_insights/data/host_analytics_repository.dart';
@@ -186,6 +187,13 @@ class WidgetbookHostShellScope extends StatelessWidget {
         ),
       // No agent waits for an answer and no guest for a refund.
       organizerRefundsRepositoryProvider.overrideWithValue(const _NoRefunds()),
+      // The controller keeps its read for two minutes, a timer that would
+      // outlive a closed preview, so a settled one starts with the answer.
+      if (settledAt != null)
+        for (final organizer in effectiveOwnedOrganizers)
+          organizerRefundsControllerProvider(organizer.id).overrideWithBuild(
+            (ref, notifier) => const OrganizerRefundsState(refunds: []),
+          ),
       agentApprovalsProvider.overrideWith((ref, session) => const []),
       if (settledAt != null) ...[
         // The session follows the fixture's uid, the attendance outbox is

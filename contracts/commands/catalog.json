@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "Every command the website try-it tools, Catch Host, the catch CLI, organizers' connected agents and later WhatsApp call. One entry per command: one callable, its payload and response schemas (which share contracts/shared/command_envelope.schema.json), what it may change, the scope an agent's grant needs to call it, who may call it and which surfaces call it today (a surface is listed only once its client calls the command; Catch Host still reaches the other capabilities through the older callables that share each command's core). reads lists what a connected agent may look up: it changes nothing, so it has no preview, receipt or effect class. functions/src/surfaces/website/commands/catalog.test.ts keeps this file, the schemas and the Functions exports in step.",
+  "description": "Every command the website try-it tools, the host app, the catch CLI, organizers' connected agents and later WhatsApp call. One entry per command: one callable, its payload and response schemas (which share contracts/shared/command_envelope.schema.json), what it may change, the scope an agent's grant needs to call it, who may call it and which surfaces call it today (a surface is listed only once its client calls the command; the host app still reaches the other capabilities through the older callables that share each command's core). approvedBy names the command a person runs to approve what a draft command made: an agent may ask for it and never call it. reads lists what a connected agent may look up: it changes nothing, so it has no preview, receipt or effect class. functions/src/surfaces/website/commands/catalog.test.ts keeps this file, the schemas and the Functions exports in step.",
   "effectClasses": {
     "draft": "Writes only the caller's own private, unpublished records.",
     "publishes": "Makes something visible to the public or to guests.",
@@ -206,7 +206,7 @@
       "caller": "phone_verified",
       "surfaces": ["website", "cli"],
       "linkAllowance": "web_instant_draft",
-      "summary": "Read one public page (Instagram, Luma, Linktree or a website) and fill the caller's try-it workspace from it, or route them to claim the organizer Catch already lists."
+      "summary": "Read one public page (Instagram, Luma, Linktree or a website) and fill the caller's try-it workspace from it, or route them to claim the organizer the platform already lists."
     },
     {
       "commandId": "guests.import-list",
@@ -236,18 +236,32 @@
       "summary": "Read one public event page or calendar and create a private draft event in the caller's try-it workspace from the event they choose."
     },
     {
-      "commandId": "event.draft",
-      "agentTitle": "Preview a draft event",
+      "commandId": "event.plan",
+      "agentTitle": "Preview an event plan",
       "version": 1,
-      "callable": "draftEvent",
-      "payloadSchema": "contracts/callables/draft_event_payload.schema.json",
-      "responseSchema": "contracts/callable_responses/draft_event_response.schema.json",
+      "callable": "planEvent",
+      "payloadSchema": "contracts/callables/plan_event_payload.schema.json",
+      "responseSchema": "contracts/callable_responses/plan_event_response.schema.json",
       "effect": "draft",
       "scope": "drafts:write",
       "caller": "organizer_manager",
-      "surfaces": ["agent"],
+      "surfaces": ["agent", "website"],
       "linkAllowance": null,
-      "summary": "Create a private draft event for the organizer, or change a draft by naming its eventId and only the fields that change. Name the venue; a person picks its exact place and publishes the event on the review page this returns."
+      "summary": "Plan a private event for the organizer, or change a draft by naming its eventId and only the fields that change. Take the basics, and for a tournament, hackathon or other planned event how it runs: who enters, who is put together, courts, matches or stage turns, results, messages, photos and form questions. It asks for what is missing, checks that the matches or turns fit the time and offers fixes. Name the venue; a person picks its exact place and approves the plan before anything is public.",
+      "approvedBy": "event.approve-plan"
+    },
+    {
+      "commandId": "event.approve-plan",
+      "version": 1,
+      "callable": "approveEventPlan",
+      "payloadSchema": "contracts/callables/approve_event_plan_payload.schema.json",
+      "responseSchema": "contracts/callable_responses/approve_event_plan_response.schema.json",
+      "effect": "publishes",
+      "scope": "drafts:write",
+      "caller": "organizer_manager",
+      "surfaces": ["website"],
+      "linkAllowance": null,
+      "summary": "Approve a whole event plan at once: its sign-up form opens, the event becomes public and booking opens. The preview shows every part and what is still missing. Only a person can do this; an agent's request for it waits for them."
     },
     {
       "commandId": "groups.sort-answers",

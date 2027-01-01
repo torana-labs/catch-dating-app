@@ -68,6 +68,24 @@
       "type": "object",
       "x-catch-ownership": "server-only"
     },
+    "interests": {
+      "type": "array",
+      "maxItems": 8,
+      "description": "The kinds of plan a city-opening request asked for, from its chips. Absent when the person picked none.",
+      "items": {"type": "string", "maxLength": 20},
+      "x-catch-ownership": "server-only"
+    },
+    "opening": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Set once, when staff approved telling this person that their city is open. The subject names the message (cityOpening) and is worked out from the city and the number, so nobody is told twice.",
+      "required": ["subject", "queuedAtMillis"],
+      "properties": {
+        "subject": {"type": "string", "pattern": "^co_[a-f0-9]{64}$"},
+        "queuedAtMillis": {"type": "integer", "minimum": 0, "maximum": 9007199254740991}
+      },
+      "x-catch-ownership": "server-only"
+    },
     "hostLead": {
       "type": [
         "object",

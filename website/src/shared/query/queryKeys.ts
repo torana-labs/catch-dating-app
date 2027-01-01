@@ -30,6 +30,9 @@ export const websiteQueryKeys = {
     screen: (eventId: string, token: string) =>
       [...websiteQueryKeys.all, "event-matches", "screen", eventId, token] as const,
   },
+  eventPhotos: {
+    album: (eventId: string, uid: string) => [...websiteQueryKeys.all, "event-photos", eventId, uid] as const,
+  },
   eventAssistance: {
     guest: (instanceId: string) =>
       [...websiteQueryKeys.all, "event-assistance", "guest", instanceId] as const,

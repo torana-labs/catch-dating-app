@@ -135,7 +135,7 @@ void main() {
 
     testWidgets('message everyone says practice sends nothing', (tester) async {
       final repository = await mount(tester, console);
-      final message = find.text('Message everyone in the room');
+      final message = find.text('Message everyone here');
       await tester.ensureVisible(message);
       await tester.tap(message);
       await pumpFeatureUiFor(tester, const Duration(milliseconds: 100));

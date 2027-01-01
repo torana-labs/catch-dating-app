@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/host_operator_alerts.schema.json",
   "title": "HostOperatorAlertDocument",
-  "description": "One staff alert receipt per source: a new support conversation, a support message after four quiet hours, or a new lead. Created before any email is sent, so a retried trigger never sends twice. Holds ids, links and the outcome only: no names, contact details or message text.",
+  "description": "One staff alert receipt per source: a new support conversation, a support message after four quiet hours, a new lead, a walkthrough booking, a page claim or a listing request. Created before any email is sent, so a retried trigger never sends twice. Holds ids, links and the outcome only: no names, contact details or message text.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "hostOperatorAlerts",
@@ -29,8 +29,8 @@
     },
     "alertId": {
       "type": "string",
-      "pattern": "^(support|lead)_[a-f0-9]{64}$",
-      "description": "lead_<intentId>, or support_ and the SHA-256 of the message path."
+      "pattern": "^(support|lead|walkthrough|claim|request)_[a-f0-9]{64}$",
+      "description": "lead_<intentId>, or the prefix and the SHA-256 of the source path (for a claim, the path and when it was made, because a repeated claim reuses its document)."
     },
     "kind": {
       "enum": [
@@ -38,17 +38,20 @@
         "supportReturn",
         "metaLead",
         "websiteHostApplication",
-        "websiteLead"
+        "websiteLead",
+        "walkthroughBooking",
+        "organizerClaim",
+        "listingRequest"
       ],
-      "description": "supportConversation: the first message of a new conversation. supportReturn: an inbound message after four hours with none. The rest are new salesInboundIntents by source."
+      "description": "supportConversation: the first message of a new conversation. supportReturn: an inbound message after four hours with none. metaLead, websiteHostApplication and websiteLead: new salesInboundIntents by source. walkthroughBooking: a new walkthrough booking. organizerClaim: a page claim that became pending. listingRequest: a new takedownRequests row, court orders included."
     },
     "sourcePath": {
       "type": "string",
-      "pattern": "^(salesInboundIntents/[a-f0-9]{64}|supportConversations/(whatsapp|instagram|email)-[a-f0-9]{64}/messages/[A-Za-z0-9_-]{8,160})$"
+      "pattern": "^(salesInboundIntents/[a-f0-9]{64}|supportConversations/(whatsapp|instagram|email)-[a-f0-9]{64}/messages/[A-Za-z0-9_-]{8,160}|walkthroughBookings/wt-[a-f0-9]{40}|organizerClaimRequests/[A-Za-z0-9_-]{1,180}|takedownRequests/lr-[a-f0-9]{40})$"
     },
     "adminPath": {
       "type": "string",
-      "pattern": "^/(support/(whatsapp|instagram|email)-[a-f0-9]{64}|inbox/enquiry-[a-f0-9]{64})$",
+      "pattern": "^/(support/(whatsapp|instagram|email)-[a-f0-9]{64}|inbox/(enquiry-[a-f0-9]{64}|walkthrough-wt-[a-f0-9]{40}|claim-[A-Za-z0-9_-]{1,180}|takedown-lr-[a-f0-9]{40}))$",
       "description": "The Admin route the email links to."
     },
     "windowId": {

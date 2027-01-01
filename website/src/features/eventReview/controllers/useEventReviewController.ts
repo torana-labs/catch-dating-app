@@ -1,8 +1,8 @@
 import {useMutation} from "@tanstack/react-query";
 import {useEffect, useRef, useState} from "react";
 import {
+  approveEventPlan,
   openEventBooking,
-  publishEvent,
   readPlace,
   saveEventDetails,
   saveOrganizerPage,
@@ -10,14 +10,13 @@ import {
   watchWebsiteAccountAuthState,
   type PlacePrediction,
 } from "../../../shared/firebase/firebase";
-import {watchEventSetup, watchManagedEvent, watchManagedOrganizer, watchOrganizerSetupDefaults} from "../../../shared/firebase/firebaseReadModels";
+import {watchEventEntry, watchEventSetup, watchManagedEvent, watchManagedOrganizer, watchOrganizerSetupDefaults} from "../../../shared/firebase/firebaseReadModels";
 import {liveReadErrorCode, useLiveRead} from "../../../shared/query/useLiveRead";
 import {
   meetingLocation,
   parseBooking,
   parseReviewedEvent,
   parseReviewedOrganizer,
-  readyToPublish,
   refusal,
   reviewEventId,
   searchArea,
@@ -25,6 +24,7 @@ import {
   type ReviewedEvent,
   type ReviewedOrganizer,
 } from "../model/eventReviewModel";
+import {newId, useEventPlanController, type EventPlanController} from "./useEventPlanController";
 
 export type EventReviewPhase = "loading" | "signedOut" | "notFound" | "failed" | "draft" | "past" | "canceled" | "published";
 
@@ -42,26 +42,26 @@ export interface EventReviewController {
   makePublic: (fields: {description: string; area: string}) => void;
   makingPublic: boolean;
   publicFailed: "verify" | "failed" | null;
+  /** The rest of what one approval covers, and changing it. */
+  plan: EventPlanController;
   canPublish: boolean;
+  /** Approves the whole plan on screen. */
   publish: () => void;
   publishing: boolean;
   publishFailed: "changed" | "clash" | "failed" | null;
   /** Null until the published event has loaded, and for tickets sold elsewhere. */
-  booking: {open: boolean} | null;
+  booking: {open: boolean; byForm: boolean} | null;
   openBooking: () => void;
   openingBooking: boolean;
   bookingFailed: "payments" | "failed" | null;
   refresh: () => void;
 }
 
-const newId = (prefix: string) => `${prefix}-${Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)),
-  (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
-
 /**
  * The review page: the event a link names (?eventId=), live as an agent or a
- * teammate changes it, and the three things only a person does here: pick
- * the exact place, make the organizer's page public, and publish. Each goes
- * through the Host app's own callable, which checks the signed-in manager.
+ * teammate changes it, its whole plan (useEventPlanController), and the three
+ * things only a person does here: pick the exact place, make the organizer's
+ * page public, and approve the plan. Each callable checks the signed-in manager.
  */
 export function useEventReviewController(): EventReviewController {
   const [eventId] = useState(() => typeof window === "undefined" ? null : reviewEventId(window.location.search));
@@ -89,6 +89,8 @@ export function useEventReviewController(): EventReviewController {
   const bookingRead = useLiveRead<{open: boolean; revision: number}>(uid && event?.published && !event.soldElsewhere ?
     `${uid}/${event.eventId}/${attempt}` : null, (onValue, onError) =>
     watchManagedEvent(event!.eventId, (row) => onValue(parseBooking(row)), onError));
+  const entryRead = useLiveRead<boolean>(uid && event?.published && !event.soldElsewhere ? `${uid}/${event.eventId}/${attempt}` : null,
+    (onValue, onError) => watchEventEntry(event!.eventId, (row) => onValue(typeof row?.publicFormId === "string"), onError));
   const organizer = organizerRead.data ?? null;
   const settling = event !== null && savedRevision > event.revision;
 
@@ -113,9 +115,17 @@ export function useEventReviewController(): EventReviewController {
     await saveOrganizerPage({organizerId, fields});
     await saveOrganizerPage({organizerId, fields: {publicListingEnabled: true}});
   }});
-  const publish = useMutation({retry: false, gcTime: 0, mutationFn: () => publishEvent({organizerId: event!.organizerId,
-    eventId: event!.eventId, requestId: newId("publish"), expectedSetupRevision: event!.revision, publicationState: "published"}),
-  onSuccess: ({setupRevision}) => setSavedRevision(setupRevision)});
+  // One key for one plan, so pressing again finishes an approval that stopped halfway.
+  const approving = useRef<{previewHash: string; key: string} | null>(null);
+  const {controller: plan, previewHash, refetch} = useEventPlanController({uid, event, organizer, attempt,
+    active: event !== null && organizer !== null && !event.published && !event.canceled});
+  const publish = useMutation({retry: false, gcTime: 0, mutationFn: async (hash: string) => {
+    if (approving.current?.previewHash !== hash) approving.current = {previewHash: hash, key: newId("approve")};
+    const {status} = await approveEventPlan(approving.current.key, {organizerId: event!.organizerId, eventId: event!.eventId}, hash);
+    if (status !== "applied" && status !== "replayed") throw Object.assign(new Error("Something is missing again."), {code: "aborted"});
+  }, onError: (error) => {
+    if (refusal(error).code === "aborted") void refetch();
+  }});
   const booking = useMutation({retry: false, gcTime: 0, mutationFn: () => openEventBooking({organizerId: event!.organizerId,
     eventId: event!.eventId, requestId: newId("booking"), expectedRegistrationRevision: bookingRead.data!.revision,
     mode: event!.terms!.priceMinor === 0 ? "free" : "paid"})});
@@ -134,11 +144,11 @@ export function useEventReviewController(): EventReviewController {
                       event.published ? "published" :
                         event.startTimeMillis <= nowMillis ? "past" : "draft";
   const busy = settling || choose.isPending || makePublic.isPending || publish.isPending;
-  const canPublish = phase === "draft" && !busy && readyToPublish(event!, organizer!, nowMillis);
+  const canPublish = phase === "draft" && !busy && !publish.isSuccess && !plan.saving && plan.editing === null && previewHash !== null;
   const publishRefusal = publish.error ? refusal(publish.error) : null;
   const bookingRefusal = booking.error ? refusal(booking.error) : null;
   return {
-    phase, event, organizer, settling, canPublish,
+    phase, event, organizer, settling, canPublish, plan,
     search: {results: search.data ?? null, busy: search.isPending, failed: search.isError},
     searchPlace: (query) => {
       if (event && !search.isPending) search.mutate(query);
@@ -155,12 +165,14 @@ export function useEventReviewController(): EventReviewController {
     publicFailed: !makePublic.error ? null :
       refusal(makePublic.error).reason === "import_verification_required" ? "verify" : "failed",
     publish: () => {
-      if (canPublish) publish.mutate();
+      if (canPublish) publish.mutate(previewHash!);
     },
-    publishing: publish.isPending || (settling && publish.isSuccess),
+    // Until the listener shows it.
+    publishing: publish.isPending || (publish.isSuccess && phase === "draft"),
     publishFailed: !publishRefusal ? null : publishRefusal.code === "aborted" ? "changed" :
       publishRefusal.reason === "organizer_schedule_conflict" ? "clash" : "failed",
-    booking: bookingRead.data && event?.terms ? {open: bookingRead.data.open} : null,
+    booking: bookingRead.data && entryRead.status !== "pending" && event?.terms ?
+      {open: bookingRead.data.open, byForm: entryRead.data === true} : null,
     openBooking: () => {
       if (event?.terms && bookingRead.data && !bookingRead.data.open && !booking.isPending) booking.mutate();
     },

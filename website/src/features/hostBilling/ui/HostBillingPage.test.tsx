@@ -16,7 +16,7 @@ afterEach(cleanup);
 const now = Date.parse("2026-12-20T12:00:00+05:30");
 const day = 24 * 60 * 60 * 1000;
 const prices = {toolsOnlyFeeMinor: 500_000, commissionRateBasisPoints: 500, commissionCapMinor: 1_000_000,
-  cycleDays: 30, gstRegistered: false, gstRateBasisPoints: 1800};
+  cycleDays: 30, gstRegistered: false, gstRateBasisPoints: 1800, taxTreatment: "exclusive" as "exclusive" | "inclusive"};
 
 const charges: MessageCharges = {organizerId: "lantern", period: "current", fromMillis: now - 11 * day, toMillis: now,
   billing: "next", currency: "INR", count: 1_242, freeCount: 30, unpricedCount: 0, amountMinor: 17_265,
@@ -50,7 +50,10 @@ it("shows the trial, Catch's prices and a bill to pay from its invoice", () => {
   const props = controller();
   render(<HostBillingView {...props} />);
   expect(screen.getByRole("heading", {level: 1, name: copy.title})).toBeTruthy();
-  expect(screen.getByText(/12 days left · ends/u)).toBeTruthy();
+  expect(screen.getByText("12 days")).toBeTruthy();
+  expect(screen.getByText(/^left · ends/u)).toBeTruthy();
+  expect(screen.getByText(copy.trial.free)).toBeTruthy();
+  expect(screen.queryByText(/^Overdue since/u)).toBeNull();
   expect(screen.getByText(/5% of your ticket sales after refunds, at most ₹10,000 per 30-day/u)).toBeTruthy();
   expect(screen.getByText(/₹5,000 per 30-day billing cycle, and no commission/u)).toBeTruthy();
   expect(screen.getByText(/not GST registered/u)).toBeTruthy();
@@ -58,6 +61,32 @@ it("shows the trial, Catch's prices and a bill to pay from its invoice", () => {
   expect(props.openPayment).toHaveBeenCalledWith("https://rzp.io/i/abc");
   fireEvent.click(screen.getByRole("button", {name: copy.plan.buy}));
   expect(props.buyToolsOnly).toHaveBeenCalled();
+});
+
+it("leads with an overdue bill and its pay button, and keeps it in the list", () => {
+  const [bill] = controller().bills;
+  const props = controller({bills: [{...bill!, dueAtMillis: now - day}]});
+  render(<HostBillingView {...props} />);
+  expect(screen.getAllByText(/^Overdue since/u)).toHaveLength(2);
+  const notice = screen.getByText(/^Invoice 2026-27\/031 · .* · ₹7,000$/u);
+  const heading = screen.getByRole("heading", {level: 1});
+  expect(notice.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  fireEvent.click(screen.getAllByRole("button", {name: "Pay ₹7,000"})[0]!);
+  expect(props.openPayment).toHaveBeenCalledWith("https://rzp.io/i/abc");
+});
+
+it("says how GST sits in the prices: nothing yet, inside them, or on top", () => {
+  const view = controller().planView!;
+  const shown = (gst: Partial<typeof prices> & {taxTreatment?: "inclusive" | "exclusive"}) => {
+    const {container, unmount} = render(<HostBillingView {...controller({planView: {...view, prices: {...prices, ...gst} as typeof view.prices}})} />);
+    const lines = [copy.plan.gstOff, copy.plan.gstIncluded, copy.plan.gstOnTop].filter((line) => container.textContent?.includes(line));
+    unmount();
+    return lines;
+  };
+  // Not registered: no page may say GST is charged, whatever the terms say.
+  expect(shown({taxTreatment: "inclusive"})).toEqual([copy.plan.gstOff]);
+  expect(shown({gstRegistered: true, taxTreatment: "inclusive"})).toEqual([copy.plan.gstIncluded]);
+  expect(shown({gstRegistered: true, taxTreatment: "exclusive"})).toEqual([copy.plan.gstOnTop]);
 });
 
 it("shows a refund credit taken off a bill, and what carries to the next", () => {

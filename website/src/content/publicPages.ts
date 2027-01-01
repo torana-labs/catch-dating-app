@@ -4,6 +4,8 @@ import {brand} from "./brand.ts";
 export const publicPageReviewCopy = {
   verified: `Booked on ${brand.name}`,
   unverified: "Unverified",
-  rated: "Rated",
+  rated: (stars: number) => `${stars} out of 5`,
+  /** Under the reviews when one of them is marked Unverified. */
+  unverifiedNote: `Reviews marked Unverified weren’t booked on ${brand.name}.`,
   reply: (host: string, message: string) => `${host} replied: ${message}`,
 } as const;
