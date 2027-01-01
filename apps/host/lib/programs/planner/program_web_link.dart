@@ -10,7 +10,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Makes a link for someone with no account (`issueProgramWebLink`) and
 /// opens the share sheet with it. [subjectId] is what the link is about: a
-/// trip, a vendor, a hotel, or the program itself for the family.
+/// trip, a vendor, a hotel, or the program itself for the family. [onFailed]
+/// hears null at the start and [failed] if it fails; without it a notice says
+/// so.
 Future<void> shareHostProgramWebLink(
   BuildContext context, {
   required String programId,
@@ -18,7 +20,9 @@ Future<void> shareHostProgramWebLink(
   required String subjectId,
   required String subject,
   required String failed,
+  ValueChanged<String?>? onFailed,
 }) async {
+  onFailed?.call(null);
   // Captured before the first await: the screen may close meanwhile.
   final container = ProviderScope.containerOf(context, listen: false);
   final logger = container.read(errorLoggerProvider);
@@ -49,7 +53,9 @@ Future<void> shareHostProgramWebLink(
         );
   } on Object catch (error, stackTrace) {
     logger.logError(error, stackTrace, reason: 'share a program link');
-    if (context.mounted) {
+    if (onFailed != null) {
+      onFailed(failed);
+    } else if (context.mounted) {
       showCatchNotice(context, failed, tone: CatchNoticeTone.danger);
     }
   }

@@ -4,6 +4,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/event/event_detail_view_model.dart';
 import 'package:catch_pages/event_map/event_location_map_body_screen.dart';
 import 'package:catch_pages/event_map/event_location_map_state.dart';
+import 'package:catch_pages/event_map/widgets/event_map_card.dart';
 import 'package:catch_pages/event_map/widgets/event_map_loading_body.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -11,7 +12,6 @@ import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -74,25 +74,32 @@ class _EventLocationMapRouteScreenState
         vmAsync.error,
         composition: eventDetailViewModelProvider(eventId),
       ),
-      loadingBuilder: (_) =>
-          const ChromelessMapScaffold(child: EventLocationMapLoadingBody()),
-      errorBuilder: (_, error, _, onBoundaryRetry) => ChromelessMapScaffold(
-        child: CatchLocalizedErrorState(
-          error,
-          context: AppErrorContext.event,
-          onRetry: onBoundaryRetry,
-        ),
+      loadingBuilder: (_) => const ChromelessMapScaffold(
+        safeArea: false,
+        child: EventLocationMapLoadingBody(),
       ),
+      errorBuilder: (context, error, _, onBoundaryRetry) =>
+          ChromelessMapScaffold(
+            child: CatchLocalizedErrorState(
+              error,
+              context: AppErrorContext.event,
+              title: context.l10n.eventMapFailedTitle,
+              onRetry: onBoundaryRetry,
+            ),
+          ),
       builder: (context, vm) {
         final event = vm?.event;
         if (event == null) {
           return ChromelessMapScaffold(
-            child: CatchErrorState(
-              title:
-                  context.l10n.eventsEventLocationMapScreenTitleEventNotFound,
-              message:
-                  context.l10n.eventsEventLocationMapScreenMessageThisEventIsNo,
-              actions: const [CatchErrorBackButton()],
+            child: Center(
+              child: CatchEmptyState(
+                icon: CatchIcons.noResults,
+                title:
+                    context.l10n.eventsEventLocationMapScreenTitleEventNotFound,
+                message: context
+                    .l10n
+                    .eventsEventLocationMapScreenMessageThisEventIsNo,
+              ),
             ),
           );
         }
@@ -115,66 +122,15 @@ class _EventLocationMapRouteScreenState
   }
 }
 
+/// The map and its card while the event is read.
 class EventLocationMapLoadingBody extends StatelessWidget {
   const EventLocationMapLoadingBody({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        const Positioned.fill(child: EventMapLoadingBody()),
-        Positioned(
-          // The sheet floats 8 in from these and clears the home indicator.
-          left: CatchSpacing.s2,
-          right: CatchSpacing.s2,
-          bottom: CatchSpacing.s2,
-          child: SafeArea(
-            top: false,
-            bottom: false,
-            child: CatchSheet.contained(
-              scrim: false,
-              overMap: true,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  gapH8,
-                  Row(
-                    children: [
-                      CatchSkeleton.box(
-                        width: CatchLayout.eventInfoTileExtent,
-                        height: CatchLayout.eventInfoTileExtent,
-                        radius: CatchRadius.interactiveTile,
-                      ),
-                      gapW12,
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            CatchSkeleton.text(
-                              width: CatchLayout.skeletonTextTitleWidth,
-                            ),
-                            gapH6,
-                            CatchSkeleton.text(),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  gapH12,
-                  CatchSkeleton.box(
-                    width: double.infinity,
-                    height: CatchButtonTokens.largeHeight,
-                    radius: CatchRadius.pill,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => const EventLocationMapLayout(
+    map: EventMapLoadingBody(),
+    card: EventMapCard.loading(),
+  );
 }
 
 class ChromelessMapScaffold extends StatelessWidget {

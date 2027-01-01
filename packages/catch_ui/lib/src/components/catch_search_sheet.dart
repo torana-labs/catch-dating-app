@@ -4,6 +4,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_menu_item.dart';
 import 'package:catch_ui/src/components/catch_menu_row.dart';
 import 'package:catch_ui/src/components/catch_search_field.dart';
+import 'package:catch_ui/src/components/catch_search_match.dart';
 import 'package:catch_ui/src/components/catch_section.dart';
 import 'package:catch_ui/src/components/catch_selection_menu_item.dart';
 import 'package:catch_ui/src/components/catch_sheet.dart';
@@ -75,10 +76,12 @@ class _CatchSearchSheetState<T> extends State<CatchSearchSheet<T>> {
           label: item.label,
           sublabel: item.sublabel,
           icon: item.icon,
+          format: item.format,
           selected: item.value == widget.value,
           enabled: item.enabled,
           variant: CatchMenuItemVariant.choice,
         ),
+        besideDots: widget.items.any((item) => item.format != null),
         onSelected: (picked, _) {
           if (picked != widget.value) catchSelectionHaptic();
           Navigator.of(context).pop(picked);
@@ -93,7 +96,7 @@ class _CatchSearchSheetState<T> extends State<CatchSearchSheet<T>> {
       ...widget.pinned,
       ?widget.value,
     }.where(byValue.containsKey);
-    final typed = _folded(_query.trim());
+    final typed = foldedSearch(_query.trim());
     final pinned = [for (final value in first) byValue[value]!];
     final rest = widget.items.where((item) => !first.contains(item.value));
     final media = MediaQuery.of(context);
@@ -145,7 +148,7 @@ class _CatchSearchSheetState<T> extends State<CatchSearchSheet<T>> {
                           [
                             ...pinned,
                             ...rest,
-                          ].where((item) => _matches(item, typed)),
+                          ].where((item) => matchesSearch(item, typed)),
                         ),
                       ),
               ),
@@ -176,41 +179,3 @@ Future<T?> showCatchSearchSheet<T>({
     pinned: pinned,
   ),
 );
-
-/// Whether [typed] starts a word of [item], or the whole of one of its texts.
-bool _matches<T>(CatchSelectionMenuItem<T> item, String typed) =>
-    [item.label, ?item.sublabel, ...item.searchTerms]
-        .map(_folded)
-        .any(
-          (text) =>
-              text.startsWith(typed) ||
-              _wordStarts
-                  .allMatches(text)
-                  .any((word) => text.startsWith(typed, word.end)),
-        );
-
-final _wordStarts = RegExp(r"[\s,()/_&’'.+-]+");
-
-const _accents = {
-  'a': 'áàâäãåā',
-  'c': 'çćč',
-  'e': 'éèêëēė',
-  'i': 'íìîïīı',
-  'n': 'ñń',
-  'o': 'óòôöõøō',
-  's': 'śš',
-  'u': 'úùûüū',
-  'y': 'ýÿ',
-  'z': 'žźż',
-};
-
-final _plain = {
-  for (final MapEntry(key: letter, value: accented) in _accents.entries)
-    for (final character in accented.split('')) character: letter,
-};
-
-String _folded(String text) => text
-    .toLowerCase()
-    .split('')
-    .map((letter) => _plain[letter] ?? letter)
-    .join();

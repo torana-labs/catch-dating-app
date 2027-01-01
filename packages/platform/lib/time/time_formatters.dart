@@ -15,6 +15,7 @@ abstract final class AppTimeFormatters {
   static final DateFormat _monthDayYear = DateFormat('d MMM y');
   static final DateFormat _timeOfDay = DateFormat('h:mm a');
   static final DateFormat _clock = DateFormat('h:mm');
+  static final DateFormat _hour = DateFormat('h a');
   static final DateFormat _dateTime = DateFormat('d MMM yyyy · h:mm a');
 
   static String shortMonth(DateTime dateTime) => _month.format(dateTime);
@@ -52,6 +53,9 @@ abstract final class AppTimeFormatters {
 
   /// 6:30, for the narrow time column of a row.
   static String clock(DateTime dateTime) => _clock.format(dateTime);
+
+  /// 6 PM, for an axis of whole hours.
+  static String hour(DateTime dateTime) => _hour.format(dateTime);
 
   static String chatTimestamp(DateTime? dateTime, {DateTime? now}) {
     if (dateTime == null) return '';

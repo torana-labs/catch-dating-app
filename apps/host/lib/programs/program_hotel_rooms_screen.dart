@@ -2,25 +2,24 @@ import 'package:catch_host_app/programs/program_stay_actions_controller.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/data/program_room_views_repository.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
 
 /// The hotel desk's room board for one property: routed guests still needing
-/// a room, every stay with its block/room/status, and the reserved blocks
-/// with live capacity, read through a listener. Mutations go through
+/// a room, every stay with its room and status, and the rooms held with how
+/// many are left, read through a listener. Mutations go through
 /// `upsertProgramStay` with the stay revision the board carries; the server
 /// re-counts block occupancy inside the transaction, so a stale board can
 /// never overbook, and the board shows the result when its view is rewritten.
-class ProgramHotelRoomsScreen extends ConsumerWidget {
+class ProgramHotelRoomsScreen extends ConsumerStatefulWidget {
   const ProgramHotelRoomsScreen({
     super.key,
     required this.programId,
@@ -30,298 +29,237 @@ class ProgramHotelRoomsScreen extends ConsumerWidget {
   final String programId;
   final String hotelId;
 
-  /// The board is a listener and delivers a saved stay itself.
-  static void _boardIsLive() {}
+  @override
+  ConsumerState<ProgramHotelRoomsScreen> createState() =>
+      _ProgramHotelRoomsScreenState();
+}
+
+class _ProgramHotelRoomsScreenState
+    extends ConsumerState<ProgramHotelRoomsScreen> {
+  String _query = '';
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final roomsAsync = ref.watch(programHotelRoomsProvider(programId, hotelId));
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final board = catchAsyncStateFromAsyncValue(roomsAsync);
+    final provider = programHotelRoomsProvider(
+      widget.programId,
+      widget.hotelId,
+    );
+    final read = catchAsyncStateFromAsyncValue(ref.watch(provider));
+    // A board being read again never shows the last one: who may see it can
+    // have changed.
+    final board = read.isSettledData ? read.value : null;
+    final query = _query.trim().toLowerCase();
+    bool found(String name, [String? room]) =>
+        name.toLowerCase().contains(query) ||
+        (room?.toLowerCase().contains(query) ?? false);
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('program-hotel-rooms-screen'),
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           kicker: l10n.programsRoomsSubtitle,
-          title: board.isSettledData
-              ? board.value?.hotelName ?? l10n.programsRoomsTitle
-              : l10n.programsRoomsTitle,
+          title: board?.hotelName ?? l10n.programsRoomsTitle,
           back: const CatchTopBarBack(),
         ),
-        body: CatchAsyncBoundary<ProgramHotelRooms>(
-          retainDataOn: const {},
-          value: roomsAsync,
-          onRetry: () =>
-              ref.invalidate(programHotelRoomsProvider(programId, hotelId)),
-          loadingBuilder: (_) =>
-              const CatchPageBody.screen(child: CatchLoadingIndicator()),
-          errorBuilder: (_, error, _, onBoundaryRetry) => CatchPageBody.screen(
-            child: CatchLocalizedErrorState(
+        body: CatchDataBody<ProgramHotelRooms>(
+          data: switch (read.error) {
+            final error? => catchDataFailed(
+              context,
               error,
-              context: AppErrorContext.event,
-              onRetry: onBoundaryRetry,
-              retryLabel: l10n.programsRoomsRefresh,
+              failed: l10n.hostProgramPageErrorTitle,
+              errorContext: AppErrorContext.event,
+              onRetry: () => ref.invalidate(provider),
             ),
-          ),
-          builder: (context, rooms) => CatchPageBody.screen(
-            children: [
-              CatchSection(
-                title: context.l10n.programsRoomsUnplacedTitle,
-                children: [
-                  CatchText(
-                    context.l10n.programsRoomsUnplacedSubtitle,
-                    variant: CatchTextVariant.bodySmall,
-                    tone: CatchTextTone.secondary,
-                  ),
-                  if (rooms.unplacedGuests.isEmpty)
-                    CatchEmptyState(
-                      icon: CatchIcons.success,
-                      message: context.l10n.programsRoomsUnplacedEmpty,
-                      variant: CatchEmptyStateVariant.inline,
-                      padding: EdgeInsets.zero,
-                    )
-                  else
-                    for (final guest in rooms.unplacedGuests)
-                      ProgramUnplacedGuestRow(
+            null when board != null => CatchData.ready(board),
+            null => const CatchData.loading(),
+          },
+          sample: _sample,
+          sectionsBuilder: (rooms) {
+            final labels = {
+              for (final block in rooms.roomBlocks)
+                block.roomBlockId: block.label,
+            };
+            final unplaced = rooms.unplacedGuests
+                .where((guest) => found(guest.displayName))
+                .toList();
+            final stays = rooms.stays
+                .where((stay) => found(stay.guestDisplayName, stay.roomLabel))
+                .toList();
+            return [
+              if (rooms.stays.length + rooms.unplacedGuests.length > 0)
+                CatchSearchField(
+                  key: const ValueKey<String>('hotel-rooms-search'),
+                  value: _query,
+                  placeholder: l10n.programsRoomsSearch,
+                  contractExemption:
+                      'Filters the loaded board on this phone; never saved.',
+                  onChanged: (query) => setState(() => _query = query),
+                ),
+              if (query.isEmpty || unplaced.isNotEmpty)
+                CatchSection(
+                  title: l10n.programsRoomsUnplacedTitle,
+                  empty: l10n.programsRoomsUnplacedEmpty,
+                  children: [
+                    for (final guest in unplaced)
+                      CatchPersonRow(
                         key: ValueKey(guest.guestId),
-                        guest: guest,
-                        rooms: rooms,
-                        onChanged: _boardIsLive,
+                        name: guest.displayName,
+                        support: switch (labels[guest.suggestedRoomBlockId]) {
+                          final label? => l10n.programsRoomsSuggestedBlock(
+                            label: label,
+                          ),
+                          null => l10n.programsRoomsNoSuggestion,
+                        },
+                        onTap: () => _open(
+                          rooms,
+                          guestId: guest.guestId,
+                          name: guest.displayName,
+                          suggestedRoomBlockId: guest.suggestedRoomBlockId,
+                        ),
                       ),
-                ],
-              ),
-              CatchSection(
-                title: context.l10n.programsRoomsStaysTitle,
-                children: [
-                  CatchText(
-                    context.l10n.programsRoomsStaysSubtitle,
-                    variant: CatchTextVariant.bodySmall,
-                    tone: CatchTextTone.secondary,
-                  ),
-                  if (rooms.stays.isEmpty)
-                    CatchEmptyState(
-                      icon: CatchIcons.hotel,
-                      message: context.l10n.programsRoomsStaysEmpty,
-                      variant: CatchEmptyStateVariant.inline,
-                      padding: EdgeInsets.zero,
-                    )
-                  else
-                    for (final stay in rooms.stays)
-                      ProgramStayRow(
+                  ],
+                ),
+              if (query.isEmpty || stays.isNotEmpty || unplaced.isEmpty)
+                CatchSection(
+                  title: l10n.programsRoomsStaysTitle,
+                  empty: query.isEmpty
+                      ? l10n.programsRoomsStaysEmpty
+                      : l10n.coreCatchSearchNoMatches,
+                  children: [
+                    for (final stay in stays)
+                      CatchPersonRow(
                         key: ValueKey(stay.stayId),
-                        stay: stay,
-                        rooms: rooms,
-                        onChanged: _boardIsLive,
+                        name: stay.guestDisplayName,
+                        support: [
+                          _place(l10n, stay, labels[stay.roomBlockId]),
+                          if (stay.roomReadyAt case final at?)
+                            l10n.programsRoomsMarkedReady(
+                              time: AppTimeFormatters.time(at),
+                            ),
+                          if (stay.hotelArrivedAt case final at?)
+                            l10n.programsRoomsMarkedArrived(
+                              time: AppTimeFormatters.time(at),
+                            ),
+                        ].join(' · '),
+                        value: programStayStatusLabel(l10n, stay.status),
+                        onTap: () => _open(
+                          rooms,
+                          guestId: stay.guestId,
+                          name: stay.guestDisplayName,
+                          stay: stay,
+                        ),
                       ),
-                ],
-              ),
-              CatchSection(
-                title: context.l10n.programsRoomsBlocksTitle,
-                children: [
-                  CatchText(
-                    context.l10n.programsRoomsBlocksSubtitle,
-                    variant: CatchTextVariant.bodySmall,
-                    tone: CatchTextTone.secondary,
-                  ),
-                  if (rooms.roomBlocks.isEmpty)
-                    CatchEmptyState(
-                      icon: CatchIcons.business,
-                      message: context.l10n.programsRoomsBlocksEmpty,
-                      variant: CatchEmptyStateVariant.inline,
-                      padding: EdgeInsets.zero,
-                    )
-                  else
+                  ],
+                ),
+              if (query.isEmpty)
+                CatchSection(
+                  title: l10n.programsRoomsBlocksTitle,
+                  empty: l10n.programsRoomsBlocksEmpty,
+                  children: [
                     for (final block in rooms.roomBlocks)
-                      ProgramRoomBlockRow(
+                      CatchFactRow(
                         key: ValueKey(block.roomBlockId),
-                        block: block,
+                        label: [block.label, ?block.roomType].join(' · '),
+                        value: [
+                          l10n.programsRoomsBlockCapacity(
+                            remaining: block.remainingRooms,
+                            total: block.totalRooms,
+                          ),
+                          l10n.programsRoomsBlockWindow(
+                            checkIn: AppTimeFormatters.monthDayTime(
+                              block.startsAt,
+                            ),
+                            checkOut: AppTimeFormatters.monthDayTime(
+                              block.endsAt,
+                            ),
+                          ),
+                          if (block.heldForGroupIds.isNotEmpty)
+                            l10n.programsRoomsBlockHeld(
+                              count: block.heldForGroupIds.length,
+                            ),
+                        ].join(' · '),
                       ),
-                ],
-              ),
-            ],
-          ),
+                  ],
+                ),
+            ];
+          },
         ),
       ),
     );
   }
-}
 
-/// A routed guest with no live stay — tap to assign block and room.
-class ProgramUnplacedGuestRow extends StatelessWidget {
-  const ProgramUnplacedGuestRow({
-    super.key,
-    required this.guest,
-    required this.rooms,
-    required this.onChanged,
-  });
-
-  final ProgramUnplacedGuest guest;
-  final ProgramHotelRooms rooms;
-  final VoidCallback onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final suggested = rooms.roomBlocks
-        .where((block) => block.roomBlockId == guest.suggestedRoomBlockId)
-        .firstOrNull;
-    return CatchIndexRow(
-      leading: CatchIcon(CatchIcons.person),
-      title: guest.displayName,
-      titleMaxLines: 2,
-      footer: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CatchMetaRow(
-            icon: CatchIcons.key,
-            label: suggested != null
-                ? context.l10n.programsRoomsSuggestedBlock(
-                    label: suggested.label,
-                  )
-                : context.l10n.programsRoomsNoSuggestion,
-          ),
-        ],
-      ),
-      end: const CatchRowEnd.opens(),
-      onTap: () => showCatchBottomSheet<void>(
-        context: context,
-        builder: (sheetContext) => ProgramStaySheet(
-          programId: rooms.programId,
-          hotelId: rooms.hotelId,
-          blocks: rooms.roomBlocks,
-          guestId: guest.guestId,
-          guestDisplayName: guest.displayName,
-          suggestedRoomBlockId: guest.suggestedRoomBlockId,
-          onChanged: onChanged,
-        ),
-      ),
-    );
+  String _place(AppLocalizations l10n, ProgramStay stay, String? block) {
+    final held = block ?? l10n.programsRoomsAdHocBlock;
+    return switch (stay.roomLabel) {
+      final room? => l10n.programsRoomsStayRoom(room: room, block: held),
+      null => held,
+    };
   }
+
+  /// The board is a listener and delivers a saved stay itself.
+  Future<void> _open(
+    ProgramHotelRooms rooms, {
+    required String guestId,
+    required String name,
+    ProgramStay? stay,
+    String? suggestedRoomBlockId,
+  }) => showCatchBottomSheet<void>(
+    context: context,
+    builder: (_) => ProgramStaySheet(
+      programId: rooms.programId,
+      hotelId: rooms.hotelId,
+      blocks: rooms.roomBlocks,
+      guestId: guestId,
+      guestDisplayName: name,
+      stay: stay,
+      suggestedRoomBlockId: suggestedRoomBlockId,
+    ),
+  );
 }
 
-/// One stay row: guest, room, block, lifecycle status; tap to manage.
-class ProgramStayRow extends StatelessWidget {
-  const ProgramStayRow({
-    super.key,
-    required this.stay,
-    required this.rooms,
-    required this.onChanged,
-  });
-
-  final ProgramStay stay;
-  final ProgramHotelRooms rooms;
-  final VoidCallback onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final block = rooms.roomBlocks
-        .where((candidate) => candidate.roomBlockId == stay.roomBlockId)
-        .firstOrNull;
-    return CatchIndexRow(
-      leading: CatchIcon(CatchIcons.hotel),
-      title: stay.guestDisplayName,
-      titleMaxLines: 2,
-      footer: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CatchMetaRow(
-            icon: CatchIcons.key,
-            label: stay.roomLabel != null
-                ? context.l10n.programsRoomsStayRoom(
-                    room: stay.roomLabel!,
-                    block: block?.label ?? context.l10n.programsRoomsAdHocBlock,
-                  )
-                : block?.label ?? context.l10n.programsRoomsAdHocBlock,
-          ),
-          if (stay.roomReadyAt != null || stay.hotelArrivedAt != null)
-            CatchMetaRow(
-              icon: CatchIcons.success,
-              label: [
-                if (stay.roomReadyAt != null)
-                  context.l10n.programsRoomsMarkedReady(
-                    time: AppTimeFormatters.time(stay.roomReadyAt!),
-                  ),
-                if (stay.hotelArrivedAt != null)
-                  context.l10n.programsRoomsMarkedArrived(
-                    time: AppTimeFormatters.time(stay.hotelArrivedAt!),
-                  ),
-              ].join(' · '),
-            ),
-        ],
+/// The shape of the board while it loads, never shown as text.
+final _sample = ProgramHotelRooms(
+  programId: '',
+  hotelId: '',
+  hotelName: '',
+  accessExpiresAt: null,
+  generatedAt: DateTime(2026),
+  roomBlocks: const [],
+  unplacedGuests: const [],
+  stays: [
+    for (var stay = 0; stay < 6; stay++)
+      ProgramStay(
+        stayId: '$stay',
+        guestId: '$stay',
+        guestDisplayName: CatchSkeleton.samplePersonName,
+        roomBlockId: null,
+        roomLabel: '100',
+        status: ProgramStayStatus.confirmed,
+        startsAt: DateTime(2026),
+        endsAt: DateTime(2026),
+        roomReadyAt: null,
+        hotelArrivedAt: null,
+        revision: 0,
       ),
-      end: CatchRowEnd.valueBadge(
-        CatchIndexRowBadge(
-          label: _statusLabel(context, stay.status),
-          tone: _statusTone(stay.status),
-        ),
-      ),
-      onTap: () => showCatchBottomSheet<void>(
-        context: context,
-        builder: (sheetContext) => ProgramStaySheet(
-          programId: rooms.programId,
-          hotelId: rooms.hotelId,
-          blocks: rooms.roomBlocks,
-          guestId: stay.guestId,
-          guestDisplayName: stay.guestDisplayName,
-          stay: stay,
-          onChanged: onChanged,
-        ),
-      ),
-    );
-  }
-}
+  ],
+);
 
-/// A reserved room block with live capacity — read-only on the desk board.
-class ProgramRoomBlockRow extends StatelessWidget {
-  const ProgramRoomBlockRow({super.key, required this.block});
+enum _StayField { roomLabel }
 
-  final ProgramRoomBlock block;
+final _stayLimits = <Object, CatchFieldLimits>{
+  _StayField.roomLabel: CatchContractConstraints
+      .upsertProgramStayCallablePayloadRoomLabel
+      .limits
+      .whenGiven,
+};
 
-  @override
-  Widget build(BuildContext context) {
-    return CatchIndexRow(
-      leading: CatchIcon(CatchIcons.business),
-      title: block.roomType != null
-          ? '${block.label} · ${block.roomType}'
-          : block.label,
-      titleMaxLines: 2,
-      footer: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CatchMetaRow(
-            icon: CatchIcons.key,
-            label: context.l10n.programsRoomsBlockWindow(
-              checkIn: AppTimeFormatters.dateTime(block.startsAt),
-              checkOut: AppTimeFormatters.dateTime(block.endsAt),
-            ),
-          ),
-          if (block.heldForGroupIds.isNotEmpty)
-            CatchMetaRow(
-              icon: CatchIcons.people,
-              label: context.l10n.programsRoomsBlockHeld(
-                count: block.heldForGroupIds.length,
-              ),
-            ),
-        ],
-      ),
-      onTap: null,
-      end: CatchRowEnd.valueBadge(
-        CatchIndexRowBadge(
-          label: context.l10n.programsRoomsBlockCapacity(
-            remaining: block.remainingRooms,
-            total: block.totalRooms,
-          ),
-          tone: block.remainingRooms > 0
-              ? CatchBadgeTone.neutral
-              : CatchBadgeTone.warning,
-        ),
-      ),
-    );
-  }
-}
+/// What the stay sheet can do, so only the pressed button waits.
+enum _StayAction { save, roomReady, arrived }
 
-/// Assign or manage one guest's stay: block, room label, lifecycle status,
-/// and the desk's room-ready / guest-arrived marks.
+/// Gives one guest a room, or changes their stay: which held rooms, the room
+/// number, where the stay stands, and the desk's room-ready and guest-arrived
+/// marks.
 class ProgramStaySheet extends ConsumerStatefulWidget {
   const ProgramStaySheet({
     super.key,
@@ -330,7 +268,6 @@ class ProgramStaySheet extends ConsumerStatefulWidget {
     required this.blocks,
     required this.guestId,
     required this.guestDisplayName,
-    required this.onChanged,
     this.stay,
     this.suggestedRoomBlockId,
   });
@@ -346,241 +283,174 @@ class ProgramStaySheet extends ConsumerStatefulWidget {
 
   /// Block the allocation policy suggested for a new stay.
   final String? suggestedRoomBlockId;
-  final VoidCallback onChanged;
 
   @override
   ConsumerState<ProgramStaySheet> createState() => _ProgramStaySheetState();
 }
 
 class _ProgramStaySheetState extends ConsumerState<ProgramStaySheet> {
-  late final TextEditingController _roomController;
-  late String? _roomBlockId;
-  late ProgramStayStatus _status;
-  bool _busy = false;
+  late String _room = widget.stay?.roomLabel ?? '';
+  late String? _roomBlockId =
+      widget.stay?.roomBlockId ?? widget.suggestedRoomBlockId;
+  late ProgramStayStatus _status =
+      widget.stay?.status ?? ProgramStayStatus.held;
+  _StayAction? _running;
   Object? _error;
 
-  bool get _isNew => widget.stay == null;
-  bool get _placementLocked =>
-      widget.stay?.status == ProgramStayStatus.checkedIn;
-
-  @override
-  void initState() {
-    super.initState();
-    _roomController = TextEditingController(text: widget.stay?.roomLabel);
-    _roomBlockId = widget.stay?.roomBlockId ?? widget.suggestedRoomBlockId;
-    _status = widget.stay?.status ?? ProgramStayStatus.held;
-  }
-
-  @override
-  void dispose() {
-    _roomController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    if (_busy) return;
+  Future<void> _run(_StayAction action) async {
+    if (_running != null) return;
     setState(() {
-      _busy = true;
+      _running = action;
       _error = null;
     });
+    final actions = ref.read(programStayActionsProvider.notifier);
+    final stay = widget.stay;
+    final room = _room.trim();
     try {
-      await ref
-          .read(programStayActionsProvider.notifier)
-          .saveStay(
-            programId: widget.programId,
-            guestId: widget.guestId,
-            hotelId: widget.hotelId,
-            stayId: widget.stay?.stayId,
-            expectedRevision: widget.stay?.revision,
-            roomBlockId: _roomBlockId,
-            roomLabel: _roomController.text.trim().isEmpty
-                ? null
-                : _roomController.text.trim(),
-            status: _status,
-          );
-      if (!mounted) return;
-      hostWorkspaceDone(context);
-      widget.onChanged();
+      if (action == _StayAction.save) {
+        await actions.saveStay(
+          programId: widget.programId,
+          guestId: widget.guestId,
+          hotelId: widget.hotelId,
+          stayId: stay?.stayId,
+          expectedRevision: stay?.revision,
+          roomBlockId: _roomBlockId,
+          roomLabel: room.isEmpty ? null : room,
+          status: _status,
+        );
+      } else {
+        await actions.markStay(
+          programId: widget.programId,
+          guestId: widget.guestId,
+          hotelId: widget.hotelId,
+          stayId: stay!.stayId,
+          expectedRevision: stay.revision,
+          markRoomReady: action == _StayAction.roomReady,
+          markHotelArrived: action == _StayAction.arrived,
+        );
+      }
+      if (mounted) hostWorkspaceDone(context);
     } on Object catch (error) {
       if (mounted) setState(() => _error = error);
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) setState(() => _running = null);
     }
   }
 
-  Future<void> _mark({required bool roomReady}) async {
-    if (_busy) return;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await ref
-          .read(programStayActionsProvider.notifier)
-          .markStay(
-            programId: widget.programId,
-            guestId: widget.guestId,
-            hotelId: widget.hotelId,
-            stayId: widget.stay!.stayId,
-            expectedRevision: widget.stay!.revision,
-            markRoomReady: roomReady,
-            markHotelArrived: !roomReady,
-          );
-      if (!mounted) return;
-      hostWorkspaceDone(context);
-      widget.onChanged();
-    } on Object catch (error) {
-      if (mounted) setState(() => _error = error);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
+  CatchButtonStatus _buttonStatus(_StayAction action) =>
+      _running == action ? CatchButtonStatus.loading : CatchButtonStatus.idle;
 
   @override
   Widget build(BuildContext context) {
-    final statuses = _isNew
+    final l10n = context.l10n;
+    final stay = widget.stay;
+    // Once the guest has checked in, their room stays theirs.
+    final placed = stay?.status == ProgramStayStatus.checkedIn;
+    final statuses = stay == null
         ? const [ProgramStayStatus.held, ProgramStayStatus.confirmed]
-        : _placementLocked
+        : placed
         ? const [ProgramStayStatus.checkedIn, ProgramStayStatus.checkedOut]
         : ProgramStayStatus.values;
-    return CatchSheet.standard(
-      title: _isNew
-          ? context.l10n.programsRoomsAssignTitle
-          : context.l10n.programsRoomsManageTitle,
-      subtitle: widget.guestDisplayName,
-      glyph: CatchIcons.hotel,
-      footer: CatchButton.sheet(
-        role: CatchButtonEmphasis.commit,
-        label: _isNew
-            ? context.l10n.programsRoomsAssignConfirm
-            : context.l10n.programsRoomsManageConfirm,
-        status: _busy ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-        onPressed: _save,
-      ),
-      child: CatchStack(
-        gap: CatchStackGap.g16,
-        children: [
-          CatchStack(
-            gap: CatchStackGap.g8,
-            children: [
-              CatchText(
-                context.l10n.programsRoomsBlockLabel,
-                variant: CatchTextVariant.labelKicker,
-                tone: CatchTextTone.secondary,
-              ),
-              CatchStack(
-                gap: CatchStackGap.none,
-                children: [
-                  for (final option in <(String?, String)>[
-                    (null, context.l10n.programsRoomsAdHocBlock),
-                    for (final block in widget.blocks)
-                      if (block.remainingRooms > 0 ||
-                          block.roomBlockId == widget.stay?.roomBlockId)
-                        (block.roomBlockId, block.label),
-                  ])
-                    CatchFieldRow.standard(
-                      leading: CatchIcon(
-                        _roomBlockId == option.$1
-                            ? CatchIcons.selected
-                            : CatchIcons.unselected,
-                      ),
-                      body: CatchText(
-                        option.$2,
-                        variant: CatchTextVariant.titleRow,
-                      ),
-                      onTap: _placementLocked || _busy
-                          ? null
-                          : () => setState(() => _roomBlockId = option.$1),
-                    ),
-                ],
-              ),
-            ],
-          ),
-          CatchSection(
-            children: [
-              CatchField.input(
-                copy: catchFieldCopy(context.l10n),
-                title: context.l10n.programsRoomsRoomLabel,
-                controller: _roomController,
-                inputMode: _placementLocked || _busy
-                    ? CatchTextInputMode.readOnly
-                    : CatchTextInputMode.editable,
-                contract: CatchContractConstraints
-                    .upsertProgramStayCallablePayloadRoomLabel,
-              ),
-            ],
-          ),
-          CatchStack(
-            gap: CatchStackGap.g8,
-            children: [
-              CatchText(
-                context.l10n.programsRoomsStatusLabel,
-                variant: CatchTextVariant.labelKicker,
-                tone: CatchTextTone.secondary,
-              ),
-              CatchStack(
-                direction: CatchStackDirection.row,
-                wrap: true,
-                gap: CatchStackGap.g8,
-                children: [
-                  for (final status in statuses)
-                    CatchButton.command(
-                      label: _statusLabel(context, status),
-                      onPressed: _busy || _status == status
-                          ? null
-                          : () => setState(() => _status = status),
-                    ),
-                ],
-              ),
-            ],
-          ),
-          if (!_isNew &&
-              (widget.stay!.roomReadyAt == null ||
-                  widget.stay!.hotelArrivedAt == null))
+    return CatchFormScope(
+      limits: _stayLimits,
+      child: CatchSheet.sections(
+        [
+          if (stay != null &&
+              (stay.roomReadyAt == null || stay.hotelArrivedAt == null))
             CatchStack(
               direction: CatchStackDirection.row,
-              wrap: true,
-              gap: CatchStackGap.g8,
+              equal: true,
               children: [
-                if (widget.stay!.roomReadyAt == null)
-                  CatchButton.command(
-                    label: context.l10n.programsRoomsMarkReady,
-                    onPressed: _busy ? null : () => _mark(roomReady: true),
+                if (stay.roomReadyAt == null)
+                  CatchButton(
+                    label: l10n.programsRoomsMarkReady,
+                    variant: CatchButtonVariant.secondary,
+                    fullWidth: true,
+                    status: _buttonStatus(_StayAction.roomReady),
+                    onPressed: () => _run(_StayAction.roomReady),
                   ),
-                if (widget.stay!.hotelArrivedAt == null)
-                  CatchButton.command(
-                    label: context.l10n.programsRoomsMarkArrived,
-                    onPressed: _busy ? null : () => _mark(roomReady: false),
+                if (stay.hotelArrivedAt == null)
+                  CatchButton(
+                    label: l10n.programsRoomsMarkArrived,
+                    variant: CatchButtonVariant.secondary,
+                    fullWidth: true,
+                    status: _buttonStatus(_StayAction.arrived),
+                    onPressed: () => _run(_StayAction.arrived),
                   ),
               ],
             ),
-          if (_error != null)
-            CatchNotice.inline(
-              tone: CatchNoticeTone.danger,
-              body: appErrorMessage(_error!, l10n: context.l10n),
-            ),
+          CatchSection(
+            dividers: CatchSectionPlacement.none,
+            children: [
+              CatchChoiceField<String>(
+                key: const ValueKey<String>('stay-block'),
+                label: l10n.programsRoomsBlockLabel,
+                placeholder: l10n.programsRoomsAdHocBlock,
+                optional: true,
+                value: _roomBlockId,
+                options: [
+                  for (final block in widget.blocks)
+                    if (block.remainingRooms > 0 ||
+                        block.roomBlockId == stay?.roomBlockId)
+                      CatchSelectionMenuItem(
+                        value: block.roomBlockId,
+                        label: block.label,
+                      ),
+                ],
+                onChanged: placed
+                    ? null
+                    : (id) => setState(() => _roomBlockId = id),
+              ),
+              CatchTextField(
+                key: const ValueKey<String>('stay-room'),
+                field: _StayField.roomLabel,
+                label: l10n.programsRoomsRoomLabel,
+                optional: true,
+                value: _room,
+                onChanged: placed
+                    ? null
+                    : (room) => setState(() => _room = room),
+              ),
+              CatchChoiceField<ProgramStayStatus>(
+                key: const ValueKey<String>('stay-status'),
+                label: l10n.programsRoomsStatusLabel,
+                value: _status,
+                options: [
+                  for (final status in statuses)
+                    CatchSelectionMenuItem(
+                      value: status,
+                      label: programStayStatusLabel(l10n, status),
+                    ),
+                ],
+                onChanged: (status) => setState(() => _status = status!),
+              ),
+            ],
+          ),
         ],
+        title: widget.guestDisplayName,
+        error: switch (_error) {
+          final error? => appErrorMessage(error, l10n: l10n),
+          null => null,
+        },
+        primary: CatchDockAction(
+          label: stay == null
+              ? l10n.programsRoomsAssignConfirm
+              : l10n.programsRoomsManageConfirm,
+          loading: _running == _StayAction.save,
+          onPressed: () => _run(_StayAction.save),
+        ),
       ),
     );
   }
 }
 
-String _statusLabel(BuildContext context, ProgramStayStatus status) {
-  return switch (status) {
-    ProgramStayStatus.held => context.l10n.programsRoomsStatusHeld,
-    ProgramStayStatus.confirmed => context.l10n.programsRoomsStatusConfirmed,
-    ProgramStayStatus.checkedIn => context.l10n.programsRoomsStatusCheckedIn,
-    ProgramStayStatus.checkedOut => context.l10n.programsRoomsStatusCheckedOut,
-    ProgramStayStatus.cancelled => context.l10n.programsRoomsStatusCancelled,
-  };
-}
-
-CatchBadgeTone _statusTone(ProgramStayStatus status) {
-  return switch (status) {
-    ProgramStayStatus.held => CatchBadgeTone.neutral,
-    ProgramStayStatus.confirmed => CatchBadgeTone.neutral,
-    ProgramStayStatus.checkedIn => CatchBadgeTone.success,
-    ProgramStayStatus.checkedOut => CatchBadgeTone.neutral,
-    ProgramStayStatus.cancelled => CatchBadgeTone.warning,
-  };
-}
+String programStayStatusLabel(
+  AppLocalizations l10n,
+  ProgramStayStatus status,
+) => switch (status) {
+  ProgramStayStatus.held => l10n.programsRoomsStatusHeld,
+  ProgramStayStatus.confirmed => l10n.programsRoomsStatusConfirmed,
+  ProgramStayStatus.checkedIn => l10n.programsRoomsStatusCheckedIn,
+  ProgramStayStatus.checkedOut => l10n.programsRoomsStatusCheckedOut,
+  ProgramStayStatus.cancelled => l10n.programsRoomsStatusCancelled,
+};

@@ -62,3 +62,67 @@ Widget catchMetricSectionContractStates(BuildContext context) =>
         ),
       ],
     );
+
+const _lists = [
+  CatchOption(value: 'booked', label: 'Booked', count: 34),
+  CatchOption(value: 'asked', label: 'Asked', count: 3),
+  CatchOption(value: 'waitlist', label: 'Waitlist', count: 8),
+  CatchOption(value: 'cancelled', label: 'Cancelled', count: 2),
+];
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchMetricPicker,
+  path: '[Core primitives]/Selection',
+)
+Widget catchMetricPickerContractStates(BuildContext context) {
+  CatchMetricPicker<String> filter(List<CatchOption<String>> options) =>
+      CatchMetricPicker<String>(
+        selected: options.first.value,
+        label: 'Show',
+        onChanged: widgetbookIgnoreString,
+        options: options,
+      );
+  return WidgetbookContractFrame(
+    title: 'CatchMetricPicker',
+    contractId: 'catch.metric_strip.picker',
+    states: const ['four', 'two', 'unknown-count', 'two-lines', 'large-text'],
+    children: [
+      for (final (label, options) in [
+        ('four', _lists),
+        ('two', _lists.sublist(0, 2)),
+        (
+          'unknown-count',
+          const [
+            CatchOption(value: 'booked', label: 'Booked', count: 34),
+            CatchOption(value: 'asked', label: 'Asked'),
+          ],
+        ),
+        (
+          'two-lines',
+          const [
+            CatchOption(value: 'waiting', label: 'Waiting for ID', count: 12),
+            CatchOption(value: 'sent', label: 'Sent to the hotel', count: 40),
+            CatchOption(value: 'wrong', label: 'Cannot be read', count: 1),
+            CatchOption(value: 'all', label: 'Everyone', count: 53),
+          ],
+        ),
+      ])
+        WidgetbookContractStateCard(
+          label: label,
+          child: WidgetbookContractFieldWidth(child: filter(options)),
+        ),
+      WidgetbookContractStateCard(
+        label: 'large-text',
+        child: WidgetbookContractFieldWidth(
+          child: MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: const TextScaler.linear(2)),
+            child: filter(_lists),
+          ),
+        ),
+      ),
+    ],
+  );
+}

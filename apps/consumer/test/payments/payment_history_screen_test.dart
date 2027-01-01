@@ -12,6 +12,7 @@ import 'package:catch_payments/domain/payment.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/guest_event_cards.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -116,6 +117,82 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    for (final (state, label, detail) in [
+      (
+        PaymentCancellationRefundState.pending,
+        'Refund pending',
+        'You don’t have a place. Your refund may still be on its way.',
+      ),
+      (
+        PaymentCancellationRefundState.complete,
+        'Refunded',
+        'Your booking didn’t go through. Your payment was refunded.',
+      ),
+      (
+        PaymentCancellationRefundState.reviewRequired,
+        'Refund needs review',
+        'You don’t have a place, and your refund needs our help. Contact '
+            'support.',
+      ),
+    ]) {
+      testWidgets('a booking that never went through was not canceled: '
+          '${state.name}', (tester) async {
+        final failed = _payment(
+          id: 'pay-f',
+          orderId: 'order-f',
+          eventId: 'event-1',
+          status: PaymentStatus.refundFailed,
+          signUpFailed: true,
+          createdAt: DateTime(2025, 1, 2),
+        );
+        await _pumpPaymentHistory(
+          tester,
+          payments: [
+            failed.copyWith(
+              cancellationRefund: PaymentCancellationRefund(
+                state: state,
+                targetAmountMinor: 25000,
+                confirmedAmountMinor:
+                    state == PaymentCancellationRefundState.complete
+                    ? 25000
+                    : 0,
+              ),
+            ),
+          ],
+          events: {'event-1': buildEvent()},
+        );
+        expect(find.text(label), findsOneWidget);
+        expect(find.text(detail), findsWidgets);
+        expect(find.textContaining('canceled'), findsNothing);
+      });
+    }
+
+    testWidgets('a receipt dates only a payment that was made', (tester) async {
+      final started = _payment(
+        id: 'pay-p',
+        orderId: 'order-p',
+        eventId: 'event-1',
+        status: PaymentStatus.pending,
+        createdAt: DateTime(2025, 1, 2, 9),
+      );
+      Future<void> show(Payment payment) => tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: PaymentReceiptSheet(payment: payment, eventTitle: 'Run'),
+          ),
+        ),
+      );
+      await show(started);
+      expect(find.text('Paid on'), findsNothing);
+      final paidAt = DateTime(2025, 1, 2, 9, 42);
+      await show(
+        started.copyWith(status: PaymentStatus.completed, completedAt: paidAt),
+      );
+      expect(find.text('Paid on'), findsOneWidget);
+      expect(find.text(AppTimeFormatters.dateTime(paidAt)), findsOneWidget);
     });
 
     testWidgets('shows refunded recovery details for sign-up failures', (

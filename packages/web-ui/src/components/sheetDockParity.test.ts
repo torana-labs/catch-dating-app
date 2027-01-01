@@ -63,10 +63,11 @@ describe("CatchSheet parity", () => {
 });
 
 describe("CatchDock parity", () => {
-  it("keeps the large full-width primary", () => {
-    expect(dockRow).toContain("this.size = CatchButtonSize.lg,");
+  it("fills the row with the page's 48 tall button", () => {
+    const primary = dockRow.match(/class CatchPrimaryActionButton[\s\S]*/)?.[0] ?? "";
+    expect(primary).toMatch(/return CatchButton\([\s\S]*\bfullWidth: true,/);
+    expect(dockRow).not.toContain("size:");
     expect(dockTs).toContain('size="lg"');
-    expect(dockRow).toContain("this.fullWidth = true,");
     expect(dockTs).toContain("fullWidth");
   });
 

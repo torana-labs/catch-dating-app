@@ -68,7 +68,13 @@
       "notes": "Approved invitation, plan, consent, capacity, and entity-material contract."
     }
   ],
-  "captures": [],
+  "captures": [
+    {
+      "id": "cross_paths_invitation",
+      "status": "captured",
+      "notes": "An invitation waiting for the viewer's answer, with its event as a row."
+    }
+  ],
   "states": [
     {
       "id": "invitation_loading",

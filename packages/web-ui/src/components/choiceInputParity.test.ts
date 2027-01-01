@@ -5,10 +5,8 @@ import {describe, expect, it} from "vitest";
 const read = (path: string) => fs.readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
 const native = read("../../../catch_ui/lib/src/components/catch_choice_input.dart");
 const button = read("../../../catch_ui/lib/src/components/catch_choice_button.dart");
-const tile = read("../../../catch_ui/lib/src/components/catch_choice_tile.dart");
 const option = read("../../../catch_ui/lib/src/components/catch_option.dart");
 const variants = read("../../../catch_ui/lib/src/components/catch_choice_input_variant.dart");
-const insets = read("../../../catch_tokens/lib/src/semantic/catch_insets.dart");
 const tokens = read("../../../web-config/generated/catch-tokens.css");
 const css = read("./CatchChoiceInput.module.css") + read("./CatchChoiceTile.module.css");
 describe("Choice family source parity", () => {
@@ -29,9 +27,10 @@ describe("Choice family source parity", () => {
     expect(native).toContain("height: CatchSpacing.micro2");
     expect(css).toContain("border-bottom: var(--catch-space-micro2) solid transparent");
     expect(button).toContain("CatchChoiceInputVariant.summary"); expect(css).toContain("white-space: normal");
-    expect(tile).toContain("padding: CatchInsets.tileContentCompact");
-    expect(insets).toMatch(/tileContentCompact = EdgeInsets\.all\(\s*CatchSpacing\.micro14/);
+  });
+  it("keeps the described answers as tiles, which Flutter draws as rows in one section", () => {
+    expect(native).toContain("CatchChoiceRow(");
     expect(read("./CatchChoiceTile.module.css")).toContain("padding: var(--catch-space-micro14)");
-    expect(tile).toContain("size: CatchIconSize.lg"); expect(css).toContain("width: 24px; height: 24px");
+    expect(css).toContain("width: 24px; height: 24px");
   });
 });

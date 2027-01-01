@@ -55,25 +55,19 @@ Widget buttonGeometryMatrix(BuildContext context) {
       ),
       widgetbookGeometrySpecimen(
         context,
-        label: 'Size ladder',
+        label: 'Two heights',
+        description:
+            '48 on the page, in a block and in the dock; 36 in a row of tools.',
         child: Wrap(
           spacing: CatchSpacing.s4,
           runSpacing: CatchSpacing.s3,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
+            CatchButton(label: 'On the page', onPressed: widgetbookNoop),
             CatchButton(
-              label: 'Small',
-              size: CatchButtonSize.md,
-              onPressed: widgetbookNoop,
-            ),
-            CatchButton(
-              label: 'Medium',
-              size: CatchButtonSize.lg,
-              onPressed: widgetbookNoop,
-            ),
-            CatchButton(
-              label: 'Large',
-              size: CatchButtonSize.lg,
+              label: 'A tool',
+              variant: CatchButtonVariant.secondary,
+              size: CatchButtonSize.sm,
               onPressed: widgetbookNoop,
             ),
           ],
@@ -105,12 +99,11 @@ Widget buttonGeometryMatrix(BuildContext context) {
         context,
         label: 'Composition width',
         description:
-            'Full-width actions fill their owner without becoming taller than the selected size token.',
+            'Full-width actions fill their owner without becoming taller.',
         child: SizedBox(
           width: widgetbookGeometryComponentWidth,
           child: CatchButton(
             label: 'Continue',
-            size: CatchButtonSize.lg,
             fullWidth: true,
             onPressed: widgetbookNoop,
           ),

@@ -43,7 +43,11 @@ AsyncValue<ProgramOperationsState> programOperationsState(
 
 @riverpod
 class ProgramOperationsController extends _$ProgramOperationsController {
-  bool _syncRequested = false;
+  /// The last command asked for, which the next one waits for.
+  Future<void> _last = Future.value();
+
+  /// The commands that have not come through yet.
+  final _waiting = <String>{};
 
   @override
   Future<ProgramOperationsState> build(
@@ -52,11 +56,7 @@ class ProgramOperationsController extends _$ProgramOperationsController {
   ) async {
     ref.listen(isObviouslyOfflineProvider, (previous, offline) {
       if (previous == true && !offline && state.asData != null) {
-        if (state.asData!.value.busy) {
-          _syncRequested = true;
-        } else {
-          unawaited(sync());
-        }
+        unawaited(sync());
       }
     });
     ref.listen(uidProvider, (_, next) {
@@ -105,22 +105,60 @@ class ProgramOperationsController extends _$ProgramOperationsController {
     ref.invalidate(programTransportPlanProvider);
   }
 
+  /// Runs [action] once every command asked for before it is through: at a
+  /// busy door the next guest is checked in while the last one is still being
+  /// saved, and neither tap may be lost. A second tap for the same [command]
+  /// is not another one.
   Future<bool> _run(
     Future<ProgramOperationOutboxSummary> Function(
       ProgramOperationOutboxSummary current,
     )
-    action,
-  ) async {
+    action, {
+    String? command,
+  }) async {
     if (!_current) return false;
+    if (command != null && !_waiting.add(command)) return false;
+    // What is asked for is saved, also when its page is left meanwhile.
+    final alive = ref.keepAlive();
+    // An error that showed as this was asked for has been seen. One that comes
+    // while this waits has not, so this does not take it away.
+    final seen = state.asData?.value.error;
+    final turn = _last.then((_) => _runNow(action, seen: seen));
+    _last = turn;
+    try {
+      return await turn;
+    } finally {
+      _waiting.remove(command);
+      alive.close();
+    }
+  }
+
+  Future<bool> _runNow(
+    Future<ProgramOperationOutboxSummary> Function(
+      ProgramOperationOutboxSummary current,
+    )
+    action, {
+    required Object? seen,
+  }) async {
+    if (!_current) return false;
+    if (state.asData == null && state.isLoading) {
+      // Tapped before the phone has read its saved work.
+      try {
+        await future;
+      } on Object {
+        return false; // The state says why.
+      }
+    }
     final current = state.asData?.value;
-    if (current == null || current.busy) return false;
+    if (!_current || current == null) return false;
+    final unseen = identical(current.error, seen) ? null : current.error;
     state = AsyncData(
-      ProgramOperationsState(outbox: current.outbox, busy: true),
+      ProgramOperationsState(outbox: current.outbox, busy: true, error: unseen),
     );
     try {
       final result = await action(current.outbox);
       _requireAccount();
-      state = AsyncData(ProgramOperationsState(outbox: result));
+      state = AsyncData(ProgramOperationsState(outbox: result, error: unseen));
       _refreshReads();
       return true;
     } on Object catch (error) {
@@ -133,11 +171,6 @@ class ProgramOperationsController extends _$ProgramOperationsController {
         _refreshReads();
       }
       return false;
-    } finally {
-      if (_syncRequested && _current) {
-        _syncRequested = false;
-        unawaited(sync());
-      }
     }
   }
 
@@ -218,7 +251,7 @@ class ProgramOperationsController extends _$ProgramOperationsController {
         manualCurbNote: manualCurbNote,
       ),
     );
-  });
+  }, command: '$action ${row.legId}');
 
   Future<bool> dispatch({
     required ProgramArrivalsRoster roster,
@@ -253,7 +286,7 @@ class ProgramOperationsController extends _$ProgramOperationsController {
         createdAt: now,
       ),
     );
-  });
+  }, command: 'dispatch ${legIds.join(' ')}');
 
   /// Queues one door journal action. The server folds it through the durable
   /// journal, so a retry of this entry reports `duplicate` harmlessly.
@@ -286,7 +319,7 @@ class ProgramOperationsController extends _$ProgramOperationsController {
         createdAt: now,
       ),
     );
-  });
+  }, command: '$action $functionId $guestId');
 
   /// Queues a walk-in registration; the guest id derives from the operation
   /// id server-side, so replays return the original guest.
@@ -308,5 +341,5 @@ class ProgramOperationsController extends _$ProgramOperationsController {
         createdAt: now,
       ),
     );
-  });
+  }, command: 'walkIn $functionId $displayName');
 }

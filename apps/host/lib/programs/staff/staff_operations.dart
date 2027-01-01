@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/programs/program_operations_controller.dart';
 import 'package:catch_host_app/programs/program_operations_notice.dart';
+import 'package:catch_host_app/programs/staff/staff_saving_rows.dart';
+import 'package:catch_host_app/programs/staff/widgets/staff_operations_notice_list.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
@@ -71,12 +73,61 @@ mixin StaffOperationsScreen<T extends ConsumerStatefulWidget>
           ).notifier,
         );
 
+  /// The rows whose last tap is still being saved.
+  final saving = StaffSavingRows();
+
+  /// Runs what was tapped for row [id], which looks like [before]. Until it is
+  /// through the row says so, and takes no second tap; other rows do.
+  Future<bool> act(
+    String id,
+    String? accountId,
+    Future<bool> Function(ProgramOperationsController controller) command, {
+    Object? before,
+  }) async {
+    final controller = operationsController(accountId);
+    if (controller == null || !saving.start(id, before)) return false;
+    setState(() {});
+    var saved = false;
+    try {
+      return saved = await command(controller);
+    } finally {
+      saving.finish(id, saved: saved);
+      if (mounted) setState(() {});
+    }
+  }
+
   /// What went wrong, in the words the person reads.
   String? operationsErrorMessage(StaffOperations operations) =>
       switch (operations.error) {
         final error? => appErrorMessage(error, l10n: context.l10n),
         null => null,
       };
+
+  /// What the page says when it is not plainly live, for its dock: a notice that
+  /// comes or goes there moves nothing on the page. Null when there is nothing.
+  /// An open sheet whose own try failed says so itself ([errorInSheet]).
+  Widget? operationsNotices(
+    StaffOperations operations, {
+    DateTime? savedAt,
+    bool errorInSheet = false,
+  }) {
+    final errorMessage = errorInSheet
+        ? null
+        : operationsErrorMessage(operations);
+    return savedAt == null &&
+            operations.outbox.entries.isEmpty &&
+            errorMessage == null
+        ? null
+        : StaffOperationsNoticeList(
+            savedAt: savedAt,
+            outbox: operations.outbox,
+            busy: operations.busy,
+            errorMessage: errorMessage,
+            onSync: () => syncOperations(operations),
+            onReview: () => reviewOperations(operations),
+            onSaveCopy: saveCopyOf(operations),
+          );
+  }
 
   /// Sends what the phone holds now, or reloads the outbox if it never
   /// loaded.

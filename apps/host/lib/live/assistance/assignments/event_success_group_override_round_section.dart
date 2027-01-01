@@ -63,7 +63,6 @@ class EventSuccessGroupOverrideRoundSection extends StatelessWidget {
           CatchButton(
             label: l10n.eventSuccessEventSuccessHostOverridesLabelAddGroup,
             leading: CatchIcon(CatchIcons.add, size: CatchIconSize.md),
-            size: CatchButtonSize.md,
             variant: CatchButtonVariant.secondary,
             onPressed: onAddGroup,
           ),
@@ -147,7 +146,6 @@ class EventSuccessGroupOverrideFieldLanes extends StatelessWidget {
         CatchButton(
           label: l10n.eventSuccessEventSuccessHostOverridesLabelAddAttendee,
           leading: CatchIcon(CatchIcons.addPerson, size: CatchIconSize.md),
-          size: CatchButtonSize.md,
           variant: CatchButtonVariant.secondary,
           onPressed: onAddMember,
         ),

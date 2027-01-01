@@ -385,7 +385,7 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey('host-offer-create-event')));
     expect(calls.create, 1);
-    expect(find.byKey(const ValueKey('host-offer-change-event')), findsNothing);
+    expect(find.text('Change event'), findsNothing);
 
     final chosen = await _pump(
       tester,
@@ -411,7 +411,7 @@ void main() {
       find.text('Offers recorded. Sending and admission are separate steps.'),
       findsOneWidget,
     );
-    await tester.tap(find.byKey(const ValueKey('host-offer-change-event')));
+    await tester.tap(find.text('Change event'));
     await tester.tap(find.text('Refresh offers'));
     expect([chosen.change, chosen.refresh], [1, 1]);
   });

@@ -10,7 +10,6 @@ import 'package:catch_host_app/programs/planner/program_web_link.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_programmes/data/program_planner_repository.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:catch_programmes/domain/program_id_models.dart';
@@ -46,7 +45,9 @@ class _HostProgramIdTrackerScreenState
   String? _hotelId;
   HostProgramIdFilter _filter = HostProgramIdFilter.all;
   late String? _guestId = widget.initialGuestId;
-  bool _busy = false;
+  final _deciding = <String, ProgramGuestIdDecision>{};
+  ({String? hotelId, String message})? _linkFailure;
+  final _notDecided = <String, HostProgramIdNotDecided>{};
 
   Future<void> _decide(
     ProgramIdTrackerRow row,
@@ -54,7 +55,12 @@ class _HostProgramIdTrackerScreenState
   ) async {
     final l10n = context.l10n;
     final container = ProviderScope.containerOf(context, listen: false);
-    setState(() => _busy = true);
+    // Another guest's ID is another decision, and never waits for this one.
+    if (_deciding.containsKey(row.guestId)) return;
+    setState(() {
+      _deciding[row.guestId] = decision;
+      _notDecided.remove(row.guestId);
+    });
     var ok = true;
     try {
       await ref
@@ -70,16 +76,25 @@ class _HostProgramIdTrackerScreenState
     } on Object {
       ok = false;
     }
-    container.invalidate(programIdTrackerProvider(widget.programId, _hotelId));
+    final read = programIdTrackerProvider(widget.programId, _hotelId);
+    container.invalidate(read);
     if (!mounted) return;
-    setState(() => _busy = false);
     if (!ok) {
-      showCatchNotice(
-        context,
-        l10n.hostProgramIdsDecisionFailed,
-        tone: CatchNoticeTone.danger,
+      setState(
+        () => _notDecided[row.guestId] = (
+          guestId: row.guestId,
+          name: row.displayName,
+          message: l10n.hostProgramIdsDecisionFailed,
+        ),
       );
     }
+    // The buttons wait for the ID as it is now: the old one would be refused.
+    try {
+      await ref.read(read.future);
+    } on Object {
+      // The page says itself that it did not load.
+    }
+    if (mounted) setState(() => _deciding.remove(row.guestId));
   }
 
   Future<void> _sendToHotel(String hotelId, String hotelName) =>
@@ -90,6 +105,14 @@ class _HostProgramIdTrackerScreenState
         subjectId: hotelId,
         subject: context.l10n.hostProgramIdsLinkSubject(hotel: hotelName),
         failed: context.l10n.hostProgramIdsSendFailed,
+        onFailed: (message) {
+          if (!mounted) return;
+          setState(
+            () => _linkFailure = message == null
+                ? null
+                : (hotelId: _hotelId, message: message),
+          );
+        },
       );
 
   @override
@@ -112,16 +135,18 @@ class _HostProgramIdTrackerScreenState
           tracker: tracker,
           filter: _filter,
           selectedGuestId: _guestId,
-          busy: _busy,
+          deciding: _deciding,
+          linkFailure: _linkFailure?.hotelId == _hotelId
+              ? _linkFailure?.message
+              : null,
+          notDecided: [..._notDecided.values],
           onBack: () => hostWorkspaceBack(context),
           onHotel: (hotelId) => setState(() {
             _hotelId = hotelId;
             _guestId = null;
           }),
           onFilter: (filter) => setState(() => _filter = filter),
-          onSelect: (row) => setState(
-            () => _guestId = _guestId == row.guestId ? null : row.guestId,
-          ),
+          onSelect: (row) => setState(() => _guestId = row?.guestId),
           onDecide: (row, decision) => unawaited(_decide(row, decision)),
           onSendToHotels: sendTo == null
               ? null

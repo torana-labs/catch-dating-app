@@ -10,7 +10,6 @@ import 'package:catch_host_app/people/messages_filter_sheet.dart';
 import 'package:catch_host_app/people/messages_state.dart';
 import 'package:catch_host_app/people/saved_group_body.dart';
 import 'package:catch_host_app/people/saved_group_state.dart';
-import 'package:catch_kernel/brand.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -225,44 +224,38 @@ void main() {
     expect(search, findsOneWidget);
   });
 
-  testWidgets('Compose shows who it is from, the audience with Change, the '
-      'message and the event', (tester) async {
+  testWidgets('New message shows the event, who gets it with another to pick, '
+      'and the message', (tester) async {
     final audiences = <HostComposeAudience>[];
-    final controller = TextEditingController();
-    addTearDown(controller.dispose);
+    final written = <String>[];
     await pumpPeopleBody(
       tester,
       HostComposeBody(
         state: composeState,
-        organizerName: 'Lantern Lane',
         audience: HostComposeAudience.booked,
-        message: controller,
+        message: '',
+        onMessage: written.add,
         onAudience: audiences.add,
         onEvent: (_) {},
         onRetry: () {},
       ),
     );
 
-    expect(find.text('From Lantern Lane on ${Brand.name}'), findsOneWidget);
-    expect(find.text('New message'), findsOneWidget);
     expect(find.text('Booked'), findsOneWidget);
     expect(find.text('79 people'), findsOneWidget);
     expect(find.text('Tuesday Trivia Night'), findsOneWidget);
-    // With one event there is no other to choose.
-    await tester.tap(find.text('Change'));
+    await tester.enterText(find.byType(EditableText), 'Doors open at 7.');
+    expect(written, ['Doors open at 7.']);
+    await tester.tap(find.text('Booked'));
     await pumpFeatureUi(tester);
     await tester.tap(find.text('Booked and waitlist'));
     await pumpFeatureUi(tester);
     expect(audiences, [HostComposeAudience.everyone]);
   });
 
-  testWidgets('with several events, Change beside it picks another', (
-    tester,
-  ) async {
+  testWidgets('with several events, the field picks another', (tester) async {
     final later = composeEvent.copyWith(id: 'later', name: 'Court Doubles');
     final picked = <String>[];
-    final controller = TextEditingController();
-    addTearDown(controller.dispose);
     await pumpPeopleBody(
       tester,
       HostComposeBody(
@@ -272,54 +265,40 @@ void main() {
           events: [composeEvent, later],
           booked: 79,
         ),
-        organizerName: 'Lantern Lane',
         audience: HostComposeAudience.booked,
-        message: controller,
+        message: '',
+        onMessage: (_) {},
         onAudience: (_) {},
         onEvent: (event) => picked.add(event.id),
         onRetry: () {},
       ),
     );
-    await tester.tap(find.byKey(const ValueKey('host-compose-change-event')));
+    await tester.tap(find.text('Tuesday Trivia Night'));
     await pumpFeatureUi(tester);
     await tester.tap(find.text('Court Doubles'));
     await pumpFeatureUi(tester);
     expect(picked, ['later']);
   });
 
-  testWidgets('a ready text is picked from a list under the message, and '
-      'nothing opens or fades while the message sends', (tester) async {
+  testWidgets('a ready text is picked from a list under the message', (
+    tester,
+  ) async {
     final picked = <HostComposeTemplate>[];
-    final audiences = <HostComposeAudience>[];
-    final controller = TextEditingController(text: 'Doors open at 7.');
-    addTearDown(controller.dispose);
-    Future<void> pump({required bool sending}) => pumpPeopleBody(
+    await pumpPeopleBody(
       tester,
       HostComposeBody(
         state: composeState,
-        organizerName: 'Lantern Lane',
         audience: HostComposeAudience.booked,
-        message: controller,
-        sending: sending,
-        onAudience: audiences.add,
+        message: 'Doors open at 7.',
+        onMessage: (_) {},
+        onAudience: (_) {},
         onEvent: (_) {},
         onTemplate: picked.add,
         onRetry: () {},
       ),
     );
     final row = find.text('Start from a ready text');
-    final change = find.byKey(const ValueKey('host-compose-change-audience'));
-
-    await pump(sending: true);
     await tester.ensureVisible(row);
-    await tester.tap(row);
-    await pumpFeatureUi(tester);
-    expect(find.text('Meeting point'), findsNothing);
-    await tester.tap(change);
-    await pumpFeatureUi(tester);
-    expect(find.text('Booked and waitlist'), findsNothing);
-
-    await pump(sending: false);
     await tester.tap(row);
     await pumpFeatureUi(tester);
     expect(find.textContaining('We are meeting at'), findsOneWidget);
@@ -328,17 +307,15 @@ void main() {
     expect(picked, [HostComposeTemplate.meetingPoint]);
   });
 
-  testWidgets('Compose with no event to message about', (tester) async {
+  testWidgets('New message with no event to message about', (tester) async {
     var created = 0;
-    final controller = TextEditingController();
-    addTearDown(controller.dispose);
     await pumpPeopleBody(
       tester,
       HostComposeBody(
         state: const HostComposeState(status: HostComposeStatus.noEvent),
-        organizerName: 'Lantern Lane',
         audience: HostComposeAudience.booked,
-        message: controller,
+        message: '',
+        onMessage: (_) {},
         onAudience: (_) {},
         onEvent: (_) {},
         onCreateEvent: () => created++,
@@ -348,6 +325,28 @@ void main() {
     expect(find.text('No event to message about'), findsOneWidget);
     await tester.tap(find.text('Create event'));
     expect(created, 1);
+  });
+
+  testWidgets('a rule that could not be switched says so over its row', (
+    tester,
+  ) async {
+    await pumpPeopleBody(
+      tester,
+      HostAutomationsBody(
+        state: automationsState,
+        failed: {'welcome-in': StateError('offline')},
+        onWhatsapp: () {},
+        onSwitch: (_, _) {},
+        onAdd: () {},
+        onRetry: () {},
+      ),
+    );
+    expect(
+      tester.getBottomLeft(find.byType(CatchNotice)).dy,
+      lessThan(
+        tester.getTopLeft(find.text('Welcome when you let someone in')).dy,
+      ),
+    );
   });
 
   testWidgets('Automatic messages starts with the reminder and the thanks, '
@@ -458,6 +457,7 @@ void main() {
         atLeast: 3,
         onAtLeast: values.add,
         onOpenPerson: (_) {},
+        onMorePeople: () {},
         onRetry: () {},
       ),
     );
@@ -474,6 +474,31 @@ void main() {
     expect(values, [4]);
   });
 
+  testWidgets('a group of rules lists the rest of its people on Show more', (
+    tester,
+  ) async {
+    var more = 0;
+    await pumpPeopleBody(
+      tester,
+      HostSavedGroupBody(
+        state: HostSavedGroupState(
+          status: HostSavedGroupStatus.ready,
+          audience: savedGroupState.audience,
+          preview: savedGroupState.preview,
+          moreMembers: true,
+        ),
+        atLeast: 3,
+        onAtLeast: (_) {},
+        onOpenPerson: (_) {},
+        onMorePeople: () => more++,
+        onRetry: () {},
+      ),
+    );
+    await tester.ensureVisible(find.text('Show more'));
+    await tester.tap(find.text('Show more'));
+    expect(more, 1);
+  });
+
   testWidgets('a group with no attendance rule says so, not "once"', (
     tester,
   ) async {
@@ -488,6 +513,7 @@ void main() {
         atLeast: 0,
         onAtLeast: values.add,
         onOpenPerson: (_) {},
+        onMorePeople: () {},
         onRetry: () {},
       ),
     );
@@ -499,16 +525,16 @@ void main() {
   });
 
   testWidgets('a new saved group asks for a name', (tester) async {
-    final name = TextEditingController();
-    addTearDown(name.dispose);
     await pumpPeopleBody(
       tester,
       HostSavedGroupBody(
         state: const HostSavedGroupState.creating(),
         atLeast: 1,
-        name: name,
+        name: '',
+        onName: (_) {},
         onAtLeast: (_) {},
         onOpenPerson: (_) {},
+        onMorePeople: () {},
         onRetry: () {},
       ),
     );
@@ -538,13 +564,13 @@ void main() {
         onAtLeast: (_) {},
         onOpenPerson: (person) => opened.add(person.contactId),
         onRetry: () {},
-        onMoreMembers: () => more++,
+        onMorePeople: () => more++,
       ),
     );
 
     expect(find.text('Picked by hand'), findsOneWidget);
     expect(find.text('40 people'), findsOneWidget);
-    expect(find.text('No longer in your contacts'), findsOneWidget);
+    expect(find.textContaining('No longer in your contacts'), findsOneWidget);
     expect(find.textContaining('people match'), findsNothing);
 
     await tester.tap(find.text('Aanya Sharma'));

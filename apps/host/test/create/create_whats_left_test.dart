@@ -100,15 +100,17 @@ void main() {
     expect(find.textContaining('Kept.'), findsNothing);
   });
 
+  final deleteRow = find.byKey(const ValueKey<String>('create-delete-draft'));
+
   testWidgets('Delete draft asks first, then closes', (tester) async {
     await open(tester);
-    await tester.tap(button('Delete draft'));
+    await tester.tap(deleteRow);
     await pumpFeatureUi(tester);
     await tester.tap(find.text('Keep it'));
     await pumpFeatureUi(tester);
     expect(screen, findsOneWidget);
 
-    await tester.tap(button('Delete draft'));
+    await tester.tap(deleteRow);
     await pumpFeatureUi(tester);
     await tester.tap(
       find.descendant(
@@ -124,7 +126,7 @@ void main() {
     await open(tester, onlyOnPhone: false);
     expect(screen, findsOneWidget);
     expect(find.text('Your team can open it too'), findsOneWidget);
-    expect(button('Delete draft'), findsNothing);
+    expect(deleteRow, findsNothing);
   });
 
   testWidgets('it all fits at 320 with double text', (tester) async {

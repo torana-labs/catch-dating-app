@@ -3,7 +3,7 @@ import 'package:catch_programmes/parts/staff_outbox_notice.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The notices a staff screen leads with when it is not plainly live: the
+/// The notices over a staff screen's buttons when it is not plainly live: the
 /// saved copy it shows offline, the work this phone has not sent, and the
 /// last send or journal failure.
 class StaffOperationsNoticeList extends StatelessWidget {
@@ -27,17 +27,9 @@ class StaffOperationsNoticeList extends StatelessWidget {
   final VoidCallback onReview;
   final VoidCallback? onSaveCopy;
 
-  /// Whether any notice shows.
-  static bool shows({
-    required ProgramOperationOutboxSummary outbox,
-    DateTime? savedAt,
-    String? errorMessage,
-  }) => savedAt != null || outbox.entries.isNotEmpty || errorMessage != null;
-
   @override
   Widget build(BuildContext context) {
     return CatchStack(
-      gap: CatchStackGap.g8,
       children: [
         if (savedAt case final saved?) StaffSnapshotNotice(savedAt: saved),
         if (outbox.entries.isNotEmpty)
@@ -50,7 +42,7 @@ class StaffOperationsNoticeList extends StatelessWidget {
         if (errorMessage case final message?)
           StaffOutboxErrorNotice(
             message: message,
-            onRetry: busy ? null : onSync,
+            onRetry: onSync,
             onSaveCopy: onSaveCopy,
           ),
       ],

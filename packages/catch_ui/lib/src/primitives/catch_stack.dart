@@ -91,7 +91,8 @@ enum CatchStackPlacement { start, end }
 /// equal row, or beside a [CatchStackSize.fit] rail, they give up some of the
 /// space beside their labels, and stack whenever a label would still not fit
 /// on one line ([CatchLineWidth]). [wrap] flows the
-/// children onto new runs with the gap between runs too.
+/// children onto new runs with the gap between runs too. Beside words without
+/// a box ([CatchLineWidth.bare]) a row's children stand at least 16 apart.
 ///
 /// [railWidth] (rows only, two children) keeps one child at a fixed rail
 /// width, the child on [railSide] (the end by default), while the other takes
@@ -197,6 +198,11 @@ class CatchStack extends StatelessWidget {
       for (final child in children)
         if (child case final CatchLineWidth button) button else null,
     ];
+    // Words are as tall as a finger needs and a page's button is taller, so
+    // buttons beside each other share one middle line.
+    if (isRow && !isEqual && !buttons.contains(null)) {
+      crossAlign ??= CatchStackAlign.center;
+    }
     final minShare = isEqual && !_isGridLine
         ? buttons.nonNulls
               .map((button) => button.leastLineWidthOf(context))
@@ -307,6 +313,39 @@ class CatchStack extends StatelessWidget {
       );
     }
 
+    // Words without a box read as part of what stands 8 px beside them. What
+    // is before the gap makes it 16, so words on a new line start where it
+    // does; in a plain row a child that stretches can't, so the words do.
+    final apart = math.max(0.0, CatchSpacing.s4 - spacing);
+    bool bareAt(int index) =>
+        index >= 0 &&
+        index < children.length &&
+        (buttons[index]?.bare ?? false);
+    bool widens(int index) => wrap || buttons[index] != null;
+    double roomBefore(int index) =>
+        index > 0 && bareAt(index) && !widens(index - 1) ? apart : 0;
+    double roomAfter(int index) =>
+        index + 1 < children.length &&
+            widens(index) &&
+            (bareAt(index) || bareAt(index + 1))
+        ? apart
+        : 0;
+    final spaced = !isRow || isEqual || apart == 0
+        ? children
+        : [
+            for (final (index, child) in children.indexed)
+              if (roomBefore(index) + roomAfter(index) == 0)
+                child
+              else
+                Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    start: roomBefore(index),
+                    end: roomAfter(index),
+                  ),
+                  child: child,
+                ),
+          ];
+
     if (wrap) {
       return Wrap(
         direction: axis,
@@ -323,7 +362,7 @@ class CatchStack extends StatelessWidget {
           CatchStackAlign.end => WrapCrossAlignment.end,
           _ => WrapCrossAlignment.start,
         },
-        children: children,
+        children: spaced,
       );
     }
 
@@ -334,7 +373,7 @@ class CatchStack extends StatelessWidget {
       CatchStackJustify.between => MainAxisAlignment.spaceBetween,
     };
     final items = [
-      for (final child in children) isEqual ? Expanded(child: child) : child,
+      for (final child in spaced) isEqual ? Expanded(child: child) : child,
     ];
 
     if (!isRow && crossAlign == null) {

@@ -728,32 +728,6 @@
         "migration": "The policy and practical notes, as rows; empty disappears."
       },
       {
-        "id": "section.event.who_is_going",
-        "name": "Who is going",
-        "status": "implemented_local",
-        "layer": "section",
-        "claudeComponents": [],
-        "flutter": {
-          "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
-          "symbol": "EventGoingSection"
-        },
-        "currentOwner": "EventDetailBody",
-        "targetOwner": "screen-local section of the event page, in the order contracts/catalogs/public_page_layout.json shares with the website",
-        "dependencies": [
-          "catch.section",
-          "catch.text"
-        ],
-        "states": [
-          "counts",
-          "people_you_know",
-          "empty"
-        ],
-        "previewIds": [
-          "EventDetailBody/Full page"
-        ],
-        "migration": "Counts for everyone; in the app it names only people the viewer knows (#2773 tracks the source)."
-      },
-      {
         "id": "section.event.reviews",
         "name": "Reviews",
         "status": "implemented_local",

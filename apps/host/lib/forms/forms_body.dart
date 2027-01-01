@@ -66,7 +66,6 @@ class HostFormsBody extends StatelessWidget {
           CatchButton(
             label: l10n.hostFormsNewForm,
             leading: CatchIcon(CatchIcons.add),
-            size: CatchButtonSize.md,
             onPressed: onCreate,
           ),
         ],
@@ -80,9 +79,7 @@ class HostFormsBody extends StatelessWidget {
         gap: CatchStackGap.section,
         children: [
           if (!state.narrowed)
-            CatchStack(
-              direction: CatchStackDirection.row,
-              equal: true,
+            CatchMetricSection(
               children: [
                 CatchMetricTile.stat(
                   key: const ValueKey<String>('host-forms-stat-new'),

@@ -13,12 +13,16 @@ class HostProgramGuestDifferenceSheet extends StatefulWidget {
     required this.guest,
     required this.onSave,
     this.saving = false,
+    this.error,
   });
 
   final ProgramGuestDifference guest;
 
   /// The answers are being saved, so they cannot change.
   final bool saving;
+
+  /// Why the last answers were not saved.
+  final String? error;
 
   final ValueChanged<Map<ProgramGuestField, ProgramGuestFieldOption>> onSave;
 
@@ -67,6 +71,7 @@ class _HostProgramGuestDifferenceSheetState
       ],
       title: widget.guest.displayName,
       subtitle: l10n.hostProgramImportDifferencesHelp,
+      error: widget.error,
       primary: CatchDockAction(
         key: const ValueKey<String>('host-programme-difference-save'),
         label: l10n.hostProgramSave,

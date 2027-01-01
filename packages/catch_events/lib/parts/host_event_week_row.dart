@@ -21,7 +21,7 @@ class HostEventWeekRow extends StatelessWidget {
     final booked = event.signedUpCount;
     final capacity = event.capacityLimit;
     final counted = capacity > 0;
-    return CatchIndexRow(
+    return CatchEventRow(
       title: event.title,
       onTap: onTap,
       date: CatchIndexRowDate(
@@ -29,28 +29,26 @@ class HostEventWeekRow extends StatelessWidget {
         date: '${start.day}',
         format: catchFormatForActivity(event.activityKind),
       ),
-      meta: l10n.hostTodayWeekMeta(
+      support: l10n.hostTodayWeekMeta(
         time: EventFormatters.time(start),
         booked: booked,
         capacity: capacity,
       ),
-      progress: !counted
+      meter: !counted
           ? null
           : CatchIndexRowProgress(
               value: booked.clamp(0, capacity),
               max: capacity,
               label: l10n.hostTodayCountBooked,
             ),
-      end: CatchRowEnd.value(
-        !counted
-            ? null
-            : event.isFull
-            ? l10n.hostTodayWeekFull
-            : l10n.hostTodayWeekLeft(count: event.spotsRemaining),
-        tone: counted && event.isFull
-            ? CatchIndexRowTone.success
-            : CatchIndexRowTone.neutral,
-      ),
+      status: !counted
+          ? null
+          : event.isFull
+          ? l10n.hostTodayWeekFull
+          : l10n.hostTodayWeekLeft(count: event.spotsRemaining),
+      statusTone: counted && event.isFull
+          ? CatchIndexRowTone.success
+          : CatchIndexRowTone.neutral,
     );
   }
 }

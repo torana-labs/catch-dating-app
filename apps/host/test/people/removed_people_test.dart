@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_audience/domain/crm/host_removed_person.dart';
 import 'package:catch_host_app/people/people_screen.dart';
@@ -5,6 +7,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +18,12 @@ import '../support/people/people_captures.dart';
 class _Contacts extends Fake implements HostContactsRepository {
   bool failing = false;
   final restored = <Map<String, Object?>>[];
+
+  /// Holds a restore until the test lets it go.
+  Completer<void>? gate;
+
+  /// Restoring fails.
+  bool refusing = false;
 
   @override
   Future<HostRemovedPeople> removedContacts(String organizerId) async {
@@ -53,11 +62,15 @@ class _Contacts extends Fake implements HostContactsRepository {
     bool? whatsappAdminSuppressed,
     bool? hidden,
     List<String>? manualTags,
-  }) async => restored.add({
-    'contactId': contactId,
-    'revision': expectedRevision,
-    'hidden': hidden,
-  });
+  }) async {
+    if (gate case final gate?) await gate.future;
+    if (refusing) throw StateError('offline');
+    restored.add({
+      'contactId': contactId,
+      'revision': expectedRevision,
+      'hidden': hidden,
+    });
+  }
 }
 
 Future<void> _openRemoved(WidgetTester tester, _Contacts contacts) async {
@@ -128,6 +141,49 @@ void main() {
     await pumpFeatureUi(tester);
     expect(contacts.restored.single['contactId'], 'nameless');
     expect(find.text('This person is back in People'), findsOneWidget);
+  });
+
+  testWidgets('a restore that fails says so in the sheet until the next try', (
+    tester,
+  ) async {
+    final contacts = _Contacts()..refusing = true;
+    await _openRemoved(tester, contacts);
+    final restore = find.descendant(
+      of: find.byKey(const ValueKey('host-removed-person-asha')),
+      matching: find.text('Restore'),
+    );
+    await tester.tap(restore);
+    await pumpFeatureUi(tester);
+    await pumpFeatureUiFor(tester, const Duration(minutes: 1));
+    expect(find.byType(CatchNotice), findsOneWidget);
+    expect(find.text('Asha Example'), findsOneWidget);
+
+    contacts.refusing = false;
+    await tester.tap(restore);
+    await pumpFeatureUi(tester);
+    expect(find.text('Asha Example'), findsNothing);
+  });
+
+  testWidgets('a restore that fails after the sheet closed is still said', (
+    tester,
+  ) async {
+    final contacts = _Contacts()
+      ..refusing = true
+      ..gate = Completer<void>();
+    await _openRemoved(tester, contacts);
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('host-removed-person-asha')),
+        matching: find.text('Restore'),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.text('Done'));
+    await pumpFeatureUi(tester);
+    expect(find.byType(CatchSheet), findsNothing);
+    contacts.gate!.complete();
+    await pumpFeatureUi(tester);
+    expect(find.byType(CatchNotice), findsOneWidget);
   });
 
   testWidgets('a list that cannot be read offers another try', (tester) async {

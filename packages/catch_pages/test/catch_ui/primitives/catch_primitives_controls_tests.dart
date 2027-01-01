@@ -479,7 +479,6 @@ void _registerCatchPrimitivesControlsTests() {
               label: 'Light',
               onPressed: null,
               variant: CatchButtonVariant.light,
-              isInteractive: false,
             ),
           ],
         ),
@@ -545,11 +544,10 @@ void _registerCatchPrimitivesControlsTests() {
   ) async {
     await tester.pumpWidget(
       _wrap(
-        const CatchButton(
+        CatchButton(
           label: 'Light action',
-          onPressed: null,
+          onPressed: () {},
           variant: CatchButtonVariant.light,
-          isInteractive: false,
         ),
         theme: AppTheme.dark,
       ),
