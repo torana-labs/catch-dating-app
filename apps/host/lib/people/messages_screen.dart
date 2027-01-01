@@ -224,9 +224,9 @@ class _HostMessagesInboxBodyState extends ConsumerState<HostMessagesInboxBody> {
             selection: threadId,
             scope: widget.threadScope,
           );
-    final request = _request(now);
+    final state = ref.watch(hostMessagesControllerProvider(_request(now)));
     final list = HostMessagesBody(
-      state: ref.watch(hostMessagesControllerProvider(request)),
+      state: state,
       now: now,
       selectedThreadId: conversation == null && !group ? null : threadId,
       onFilters: () => unawaited(_openFilters(now)),
@@ -237,12 +237,7 @@ class _HostMessagesInboxBodyState extends ConsumerState<HostMessagesInboxBody> {
       }),
       onSegment: (segment) => setState(() => _segment = segment),
       onSearch: (query) => setState(() => _query = query),
-      onMoreCatch: _loadMoreCatch,
-      onMoreWhatsapp: () => ref
-          .read(hostWhatsappThreadPagesProvider(organizerId).notifier)
-          .loadMore(),
-      onMoreSends: () =>
-          ref.read(hostSendPagesProvider(organizerId).notifier).loadMore(),
+      onMore: () => _loadMore(state),
       onOpenGroup: (group) => _openThread(split: split, threadId: group.id),
       onOpenThread: (thread) => _openThread(
         split: split,
@@ -287,12 +282,10 @@ class _HostMessagesInboxBodyState extends ConsumerState<HostMessagesInboxBody> {
           )
         else
           CatchPane(
-            child: CatchPageBody(
-              child: CatchEmptyState(
-                icon: CatchIcons.chat,
-                title: l10n.hostInboxSelectConversationTitle,
-                message: l10n.hostInboxSelectConversationBody,
-              ),
+            child: CatchEmptyState(
+              icon: CatchIcons.chat,
+              title: l10n.hostInboxSelectConversationTitle,
+              message: l10n.hostInboxSelectConversationBody,
             ),
           ),
       ],
@@ -357,10 +350,24 @@ class _HostMessagesInboxBodyState extends ConsumerState<HostMessagesInboxBody> {
     query: {'organizerId': widget.organizerId, 'view': 'messages'},
   );
 
-  void _loadMoreCatch() {
+  /// Every source with older conversations reads its next page, as the list
+  /// shows them together by time.
+  void _loadMore(HostMessagesState state) {
+    bool ready(HostMessagesMore more) =>
+        more == HostMessagesMore.more || more == HostMessagesMore.failed;
+    final organizerId = widget.organizerId;
     final uid = catchAsyncStateFromAsyncValue(ref.read(uidProvider)).value;
-    if (uid == null) return;
-    unawaited(ref.read(hostInboxCatchPagesProvider(uid).notifier).loadMore());
+    if (uid != null && ready(state.moreCatch)) {
+      unawaited(ref.read(hostInboxCatchPagesProvider(uid).notifier).loadMore());
+    }
+    if (ready(state.moreWhatsapp)) {
+      ref
+          .read(hostWhatsappThreadPagesProvider(organizerId).notifier)
+          .loadMore();
+    }
+    if (ready(state.moreSends)) {
+      ref.read(hostSendPagesProvider(organizerId).notifier).loadMore();
+    }
   }
 }
 

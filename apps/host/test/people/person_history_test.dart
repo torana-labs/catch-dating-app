@@ -6,7 +6,6 @@ import 'package:catch_host_app/people/person_body.dart';
 import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_host_app/people/widgets/person_history_section.dart';
 import 'package:catch_kernel/brand.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -77,15 +76,13 @@ Future<void> _pump(
   ValueChanged<HostCustomerNote>? onEditNote,
 }) => pumpPeopleBody(
   tester,
-  CatchPageBody(
-    child: HostPersonBody(
-      state: personState(detail: detail, history: history),
-      onEditNote: onEditNote,
-      onMessage: () {},
-      onAddTag: () {},
-      onRetryHistory: onRetryHistory ?? () {},
-      onRetry: () {},
-    ),
+  HostPersonBody(
+    state: personState(detail: detail, history: history),
+    onEditNote: onEditNote,
+    onMessage: () {},
+    onAddTag: () {},
+    onRetryHistory: onRetryHistory ?? () {},
+    onRetry: () {},
   ),
 );
 

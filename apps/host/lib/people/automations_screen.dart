@@ -59,6 +59,10 @@ class _HostAutomationsScreenState extends ConsumerState<HostAutomationsScreen>
   /// What the last save of the two built-in messages sets them to.
   EventAutoMessages? _sent;
 
+  /// A save was tried from here: every screen that edits the event defaults
+  /// shares one command, and what failed elsewhere is said there.
+  bool _tried = false;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -85,12 +89,22 @@ class _HostAutomationsScreenState extends ConsumerState<HostAutomationsScreen>
             hostEventMessagesProvider(widget.organizerId),
           ),
           onEventMessages: (next) {
-            if (saveDefaults(next)) setState(() => _sent = next.autoMessages);
+            if (!saveDefaults(next)) return;
+            setState(() {
+              _sent = next.autoMessages;
+              _tried = true;
+            });
           },
-          onRetryUpdate: retryDefaultsSave,
+          onRetryUpdate: switch (retryDefaultsSave) {
+            final retry? => () {
+              setState(() => _tried = true);
+              retry();
+            },
+            null => null,
+          },
           saving: defaults.isPending,
           sending: defaults.isPending ? _sent : null,
-          saveError: failedMutationError(defaults),
+          saveError: _tried ? failedMutationError(defaults) : null,
           changing: _changing,
           failed: _failed,
           onWhatsapp: () => context.pushNamed(
