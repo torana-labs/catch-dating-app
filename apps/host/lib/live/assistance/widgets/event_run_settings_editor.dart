@@ -58,11 +58,10 @@ class EventRunSettingsEditor extends StatelessWidget {
             title: l10n.hostRunStartFrom,
             children: [
               for (final preset in EventRunPreset.all)
-                CatchIndexRow(
+                CatchTaskRow.action(
                   title: preset.label,
-                  subtitle: preset.summary,
-                  onTap: null,
-                  end: CatchRowEnd.action(
+                  support: preset.summary,
+                  action: CatchRowEndAction(
                     key: ValueKey<String>('event-run-preset-${preset.id}'),
                     label: l10n.hostRunStartUse,
                     semanticLabel: l10n.hostRunStartUseLabel(
@@ -75,30 +74,31 @@ class EventRunSettingsEditor extends StatelessWidget {
           ),
         CatchSection(
           title: l10n.hostRunTitle,
+          dividers: CatchSectionPlacement.spaced,
           children: [
-            CatchChoiceInput<EventRunStyle>.described(
-              contractExemption:
-                  'Picks which progression to save; the choice itself is not a stored field.',
-              values: EventRunStyle.values,
-              itemKeyBuilder: (style) =>
-                  ValueKey<String>('event-run-style-${style.name}'),
-              itemLabelBuilder: (style) => switch (style) {
-                EventRunStyle.usual => l10n.hostRunUsual,
-                EventRunStyle.pools => l10n.hostRunPools,
-                EventRunStyle.knockout => l10n.hostRunKnockout,
-                EventRunStyle.poolsThenKnockout => l10n.hostRunBoth,
-                EventRunStyle.turns => l10n.hostRunTurns,
-              },
-              itemSubtitleBuilder: (style) => switch (style) {
-                EventRunStyle.usual => l10n.hostRunUsualBody,
-                EventRunStyle.pools => l10n.hostRunPoolsBody,
-                EventRunStyle.knockout => l10n.hostRunKnockoutBody,
-                EventRunStyle.poolsThenKnockout => l10n.hostRunBothBody,
-                EventRunStyle.turns => l10n.hostRunTurnsBody,
-              },
-              selected: {EventRunStyle.of(progression)},
-              onChanged: enabled ? (chosen) => _style(chosen.single) : null,
-            ),
+            for (final style in EventRunStyle.values)
+              CatchChoiceTile(
+                key: ValueKey<String>('event-run-style-${style.name}'),
+                variant: CatchChoiceTileVariant.row,
+                contractExemption:
+                    'Picks which progression to save; the choice itself is not a stored field.',
+                title: switch (style) {
+                  EventRunStyle.usual => l10n.hostRunUsual,
+                  EventRunStyle.pools => l10n.hostRunPools,
+                  EventRunStyle.knockout => l10n.hostRunKnockout,
+                  EventRunStyle.poolsThenKnockout => l10n.hostRunBoth,
+                  EventRunStyle.turns => l10n.hostRunTurns,
+                },
+                subtitle: switch (style) {
+                  EventRunStyle.usual => l10n.hostRunUsualBody,
+                  EventRunStyle.pools => l10n.hostRunPoolsBody,
+                  EventRunStyle.knockout => l10n.hostRunKnockoutBody,
+                  EventRunStyle.poolsThenKnockout => l10n.hostRunBothBody,
+                  EventRunStyle.turns => l10n.hostRunTurnsBody,
+                },
+                selected: style == EventRunStyle.of(progression),
+                onTap: enabled ? () => _style(style) : null,
+              ),
           ],
         ),
         if (progression != null && kind != null && kind.hasContests)
@@ -181,8 +181,10 @@ class EventRunSettingsEditor extends StatelessWidget {
                 ),
               ),
               if (kind.hasKnockout)
-                EventRunSwitchRow(
+                CatchSettingRow(
                   title: l10n.hostRunThirdPlace,
+                  contractExemption:
+                      'Saved in the run settings the callable checks.',
                   value: progression.thirdPlace,
                   onChanged: enabled
                       ? (on) =>
@@ -191,8 +193,10 @@ class EventRunSettingsEditor extends StatelessWidget {
                 ),
               // Someone has to go through from a knockout.
               if (kind == EventProgressionKind.pools)
-                EventRunSwitchRow(
+                CatchSettingRow(
                   title: l10n.hostRunAllowDraw,
+                  contractExemption:
+                      'Saved in the run settings the callable checks.',
                   value: result?.allowDraw ?? false,
                   onChanged: enabled
                       ? (on) =>
@@ -200,8 +204,10 @@ class EventRunSettingsEditor extends StatelessWidget {
                       : null,
                 ),
               if (kind == EventProgressionKind.turns)
-                EventRunSwitchRow(
+                CatchSettingRow(
                   title: l10n.hostRunJudged,
+                  contractExemption:
+                      'Saved in the run settings the callable checks.',
                   value: result?.kind == EventResultKind.judged,
                   onChanged: enabled
                       ? (on) => _result(
@@ -238,10 +244,12 @@ class EventRunSettingsEditor extends StatelessWidget {
         if (draft.canSignUpTogether)
           CatchSection(
             children: [
-              EventRunSwitchRow(
+              CatchSettingRow(
                 key: const ValueKey<String>('event-sign-up-together'),
                 title: l10n.hostEventSignUpTogetherTitle,
-                subtitle: l10n.hostEventSignUpTogetherBody(
+                contractExemption:
+                    'Saved in the run settings the callable checks.',
+                support: l10n.hostEventSignUpTogetherBody(
                   people: draft.structureConfig.unitSize,
                 ),
                 value: draft.signUpTogether,
@@ -292,6 +300,7 @@ class EventRunSettingsEditor extends StatelessWidget {
   ) => enabled ? (value) => _result((result) => change(result, value)) : null;
 }
 
+/// A whole number in a list of settings, stepped at the row's end.
 class EventRunNumberRow extends StatelessWidget {
   const EventRunNumberRow({
     super.key,
@@ -300,6 +309,7 @@ class EventRunNumberRow extends StatelessWidget {
     required this.min,
     required this.max,
     required this.onChanged,
+    this.support,
   });
 
   final String title;
@@ -307,6 +317,7 @@ class EventRunNumberRow extends StatelessWidget {
   final int min;
   final int max;
   final ValueChanged<int>? onChanged;
+  final String? support;
 
   @override
   Widget build(BuildContext context) {
@@ -314,6 +325,7 @@ class EventRunNumberRow extends StatelessWidget {
     return CatchIndexRow(
       title: title,
       titleMaxLines: 3,
+      meta: support,
       onTap: null,
       end: CatchRowEnd.control(
         CatchStepper(
@@ -330,35 +342,4 @@ class EventRunNumberRow extends StatelessWidget {
       ),
     );
   }
-}
-
-class EventRunSwitchRow extends StatelessWidget {
-  const EventRunSwitchRow({
-    super.key,
-    required this.title,
-    required this.value,
-    required this.onChanged,
-    this.subtitle,
-  });
-
-  final String title;
-  final String? subtitle;
-  final bool value;
-  final ValueChanged<bool>? onChanged;
-
-  @override
-  Widget build(BuildContext context) => CatchIndexRow(
-    title: title,
-    titleMaxLines: 3,
-    subtitle: subtitle,
-    onTap: null,
-    end: CatchRowEnd.control(
-      CatchToggleInput(
-        value: value,
-        semanticLabel: title,
-        contractExemption: 'Saved in the run settings the callable checks.',
-        onChanged: onChanged,
-      ),
-    ),
-  );
 }

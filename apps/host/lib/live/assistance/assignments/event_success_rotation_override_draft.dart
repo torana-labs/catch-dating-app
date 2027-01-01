@@ -38,11 +38,32 @@ final class RotationOverrideRoundDraft {
 
   final int roundIndex;
   final List<RotationOverridePairDraft> pairings;
+
+  /// Who [uid] is paired with, if anyone.
+  String? partnerOf(String uid) {
+    for (final pair in pairings) {
+      if (pair.uidA == uid) return pair.uidB;
+      if (pair.uidB == uid) return pair.uidA;
+    }
+    return null;
+  }
+
+  /// Pairs [uid] with [partner], or with nobody. A guest is in one pair a
+  /// round, so whoever either of them was with is left on their own.
+  void pair(String uid, String? partner) {
+    pairings.removeWhere(
+      (pair) =>
+          [pair.uidA, pair.uidB].any((one) => one == uid || one == partner),
+    );
+    if (partner != null) {
+      pairings.add(RotationOverridePairDraft(uidA: uid, uidB: partner));
+    }
+  }
 }
 
 final class RotationOverridePairDraft {
-  RotationOverridePairDraft({required this.uidA, required this.uidB});
+  const RotationOverridePairDraft({required this.uidA, required this.uidB});
 
-  String? uidA;
-  String? uidB;
+  final String uidA;
+  final String uidB;
 }

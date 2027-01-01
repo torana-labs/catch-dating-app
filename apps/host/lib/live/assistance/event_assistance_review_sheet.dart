@@ -100,13 +100,17 @@ class _EventAssistanceReviewSheetState<T>
 
 /// The shape of a few rows while they are being read.
 class EventAssistanceLoadingSection extends StatelessWidget {
-  const EventAssistanceLoadingSection({super.key, this.rows = 2});
+  const EventAssistanceLoadingSection({super.key, this.rows = 2, this.title});
 
   final int rows;
+
+  /// The section's title, when it is known before its rows are.
+  final String? title;
 
   @override
   Widget build(BuildContext context) => CatchSkeleton.content(
     child: CatchSection(
+      title: title,
       children: [
         for (var row = 0; row < rows; row += 1)
           CatchLinkRow(

@@ -105,7 +105,6 @@ Widget eventSuccessStrictPreview(
             "Notice who arrived solo and make the first hello easy.",
         onChanged: (_) {},
         onAttendeePromptChanged: (_) {},
-        showResetToRecommended: true,
         onResetToRecommended: () {},
       ),
     ),

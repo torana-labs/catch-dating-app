@@ -2757,13 +2757,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_setup_body"
   },
-  "eventSuccessEventSuccessSetupBodyPlaceholderSomethingAttendeesSeeBeforeTheEventKicksOff": "Something guests see before the event starts.",
-  "@eventSuccessEventSuccessSetupBodyPlaceholderSomethingAttendeesSeeBeforeTheEventKicksOff": {
-    "description": "Product copy used by apps/host/lib/live/assistance/event_success_setup_body.dart (placeholder).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_setup_body"
-  },
   "eventSuccessEventSuccessSetupBodyTitleBeforeTheEvent": "Before the event",
   "@eventSuccessEventSuccessSetupBodyTitleBeforeTheEvent": {
     "description": "Stage heading in the host live event guide.",
@@ -2914,13 +2907,6 @@
   "eventSuccessEventSuccessStructureConfigEditorLabelFixed": "Fixed",
   "@eventSuccessEventSuccessStructureConfigEditorLabelFixed": {
     "description": "Product copy used by apps/host/lib/live/assistance/event_success_structure_config_editor.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_structure_config_editor"
-  },
-  "eventSuccessEventSuccessStructureConfigEditorTextOneSharedGroupFor": "One shared group for the full event.",
-  "@eventSuccessEventSuccessStructureConfigEditorTextOneSharedGroupFor": {
-    "description": "Product copy used by apps/host/lib/live/assistance/event_success_structure_config_editor.dart (Text).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_structure_config_editor"
@@ -6619,16 +6605,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_setup_body"
   },
-  "eventSuccessEventSuccessStructureConfigEditorDetailTargetSizeForEach": "How many people in each {singularLabel}.",
-  "@eventSuccessEventSuccessStructureConfigEditorDetailTargetSizeForEach": {
-    "description": "Product copy used by apps/host/lib/live/assistance/event_success_structure_config_editor.dart (detail).",
-    "placeholders": {
-      "singularLabel": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_structure_config_editor"
-  },
   "eventSuccessEventSuccessStructureConfigEditorTextAutoAboutEstimatedunitcountTolowercase": "About {estimatedUnitCount} {toLowerCase} for {targetAttendeeCount, plural, =1{1 guest} other{{targetAttendeeCount} guests}}.",
   "@eventSuccessEventSuccessStructureConfigEditorTextAutoAboutEstimatedunitcountTolowercase": {
     "description": "Product copy used by apps/host/lib/live/assistance/event_success_structure_config_editor.dart (Text).",
@@ -7838,13 +7814,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
   },
-  "eventSuccessEventSuccessHostOverridesSubtitleHostOverride": "Set by you",
-  "@eventSuccessEventSuccessHostOverridesSubtitleHostOverride": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_group_override_sheet.dart, apps/host/lib/live/assistance/assignments/event_success_rotation_override_sheet.dart (subtitle).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
   "eventSuccessEventSuccessHostOverridesLabelSaveOverrides": "Save your changes",
   "@eventSuccessEventSuccessHostOverridesLabelSaveOverrides": {
     "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_rotation_section.dart, apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (label).",
@@ -7879,50 +7848,8 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
   },
-  "eventSuccessEventSuccessHostOverridesTextNoGroupsInThis": "No groups in this round.",
-  "@eventSuccessEventSuccessHostOverridesTextNoGroupsInThis": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (Text).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
-  "eventSuccessEventSuccessHostOverridesTitleGroupLabel": "Group label",
-  "@eventSuccessEventSuccessHostOverridesTitleGroupLabel": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_group_override_sheet.dart (title).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
   "eventSuccessEventSuccessHostOverridesTooltipRemoveGroup": "Remove group",
   "@eventSuccessEventSuccessHostOverridesTooltipRemoveGroup": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_group_override_round_section.dart (tooltip).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
-  "eventSuccessEventSuccessHostOverridesLabelAddAttendee": "Add guest",
-  "@eventSuccessEventSuccessHostOverridesLabelAddAttendee": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_rotation_section.dart, apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (label).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
-  "eventSuccessEventSuccessHostOverridesTitleGroupAttendee": "Guest in this group",
-  "@eventSuccessEventSuccessHostOverridesTitleGroupAttendee": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_group_override_sheet.dart (title).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
-  "eventSuccessEventSuccessHostOverridesHinttextAttendee": "Guest",
-  "@eventSuccessEventSuccessHostOverridesHinttextAttendee": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_rotation_override_round_section.dart, apps/host/lib/live/assistance/assignments/event_success_group_override_round_section.dart (hintText).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
-  "eventSuccessEventSuccessHostOverridesTooltipRemoveAttendee": "Remove guest",
-  "@eventSuccessEventSuccessHostOverridesTooltipRemoveAttendee": {
     "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_group_override_round_section.dart (tooltip).",
     "x-audience": "host",
     "x-owner": "product",
@@ -7938,48 +7865,6 @@
   "eventSuccessEventSuccessHostOverridesTitleEditRotations": "Change the pairs",
   "@eventSuccessEventSuccessHostOverridesTitleEditRotations": {
     "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_group_override_sheet.dart (title).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
-  "eventSuccessEventSuccessHostOverridesLabelAddPair": "Add pair",
-  "@eventSuccessEventSuccessHostOverridesLabelAddPair": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_rotation_section.dart, apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (label).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
-  "eventSuccessEventSuccessHostOverridesTextNoPairsInThis": "No pairs in this round.",
-  "@eventSuccessEventSuccessHostOverridesTextNoPairsInThis": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (Text).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
-  "eventSuccessEventSuccessHostOverridesTitleFirstRotationAttendee": "First guest",
-  "@eventSuccessEventSuccessHostOverridesTitleFirstRotationAttendee": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_group_override_sheet.dart (title).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
-  "eventSuccessEventSuccessHostOverridesTitleSecondRotationAttendee": "Second guest",
-  "@eventSuccessEventSuccessHostOverridesTitleSecondRotationAttendee": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_group_override_sheet.dart (title).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
-  "eventSuccessEventSuccessHostOverridesHinttextPartner": "Partner",
-  "@eventSuccessEventSuccessHostOverridesHinttextPartner": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_rotation_override_round_section.dart, apps/host/lib/live/assistance/assignments/event_success_group_override_round_section.dart (hintText).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
-  "eventSuccessEventSuccessHostOverridesTooltipRemovePair": "Remove pair",
-  "@eventSuccessEventSuccessHostOverridesTooltipRemovePair": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_group_override_round_section.dart (tooltip).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
@@ -11023,38 +10908,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_companion_screen_state"
   },
-  "eventSuccessEventSuccessStructureConfigEditorVisiblecopyTointPeople": "{toInt} people",
-  "@eventSuccessEventSuccessStructureConfigEditorVisiblecopyTointPeople": {
-    "description": "Product copy used by apps/host/lib/live/assistance/event_success_structure_config_editor.dart (visibleCopy).",
-    "placeholders": {
-      "toInt": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_structure_config_editor"
-  },
-  "eventSuccessEventSuccessStructureConfigEditorVisiblecopyTointTolowercase": "{toInt} {toLowerCase}",
-  "@eventSuccessEventSuccessStructureConfigEditorVisiblecopyTointTolowercase": {
-    "description": "Product copy used by apps/host/lib/live/assistance/event_success_structure_config_editor.dart (visibleCopy).",
-    "placeholders": {
-      "toInt": {},
-      "toLowerCase": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_structure_config_editor"
-  },
-  "eventSuccessEventSuccessStructureConfigEditorVisiblecopyTointValue2": "{toInt} {value2}",
-  "@eventSuccessEventSuccessStructureConfigEditorVisiblecopyTointValue2": {
-    "description": "Product copy used by apps/host/lib/live/assistance/event_success_structure_config_editor.dart (visibleCopy).",
-    "placeholders": {
-      "toInt": {},
-      "value2": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_structure_config_editor"
-  },
   "eventSuccessEventSuccessHostOverridesVisiblecopyAddAtLeastOne": "Add at least one group.",
   "@eventSuccessEventSuccessHostOverridesVisiblecopyAddAtLeastOne": {
     "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_rotation_section.dart, apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (visibleCopy).",
@@ -11076,20 +10929,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
   },
-  "eventSuccessEventSuccessHostOverridesVisiblecopyChooseEveryAttendeeSlot": "Choose a guest for every place.",
-  "@eventSuccessEventSuccessHostOverridesVisiblecopyChooseEveryAttendeeSlot": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_rotation_section.dart, apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (visibleCopy).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
-  "eventSuccessEventSuccessHostOverridesVisiblecopyEachAttendeeCanAppear": "Each guest can be in a round only once.",
-  "@eventSuccessEventSuccessHostOverridesVisiblecopyEachAttendeeCanAppear": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_rotation_section.dart, apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (visibleCopy).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
   "eventSuccessEventSuccessHostOverridesVisiblecopyAddAtLeastOne76e783": "Add at least one pair.",
   "@eventSuccessEventSuccessHostOverridesVisiblecopyAddAtLeastOne76e783": {
     "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_rotation_section.dart, apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (visibleCopy).",
@@ -11097,43 +10936,52 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
   },
-  "eventSuccessEventSuccessHostOverridesVisiblecopyChooseBothAttendeesFor": "Choose both guests for every pair.",
-  "@eventSuccessEventSuccessHostOverridesVisiblecopyChooseBothAttendeesFor": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_rotation_section.dart, apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (visibleCopy).",
+  "eventSuccessOverridesNames": "Group names",
+  "@eventSuccessOverridesNames": {
+    "description": "Title over the fields that name the groups of a round.",
     "x-audience": "host",
     "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
+    "x-surface": "event_success.presentation.host_assignments"
   },
-  "eventSuccessEventSuccessHostOverridesVisiblecopyChooseTwoDifferentAttendees": "Choose two different guests.",
-  "@eventSuccessEventSuccessHostOverridesVisiblecopyChooseTwoDifferentAttendees": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_rotation_section.dart, apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (visibleCopy).",
+  "eventSuccessOverridesNobody": "Without a partner",
+  "@eventSuccessOverridesNobody": {
+    "description": "A guest who is in no pair this round.",
     "x-audience": "host",
     "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
+    "x-surface": "event_success.presentation.host_assignments"
   },
-  "eventSuccessEventSuccessHostSetupVisiblecopyToint": "{toInt}",
-  "@eventSuccessEventSuccessHostSetupVisiblecopyToint": {
-    "description": "Product copy used by apps/host/lib/live/assistance/event_success_target_attendees_field.dart (visibleCopy).",
+  "eventSuccessOverridesWith": "With {name}",
+  "@eventSuccessOverridesWith": {
+    "description": "Who a guest is paired with in a round, when a host changes the pairs by hand.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "event_success.presentation.host_assignments",
     "placeholders": {
-      "toInt": {}
-    },
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_setup"
+      "name": {
+        "type": "String"
+      }
+    }
   },
-  "eventSuccessEventSuccessHostSetupVisiblecopyDecreaseTargetAttendees": "Fewer guests",
-  "@eventSuccessEventSuccessHostSetupVisiblecopyDecreaseTargetAttendees": {
-    "description": "Product copy used by apps/host/lib/live/assistance/event_success_target_attendees_field.dart (visibleCopy).",
+  "eventSuccessQuestionnaireQuestion": "Question",
+  "@eventSuccessQuestionnaireQuestion": {
+    "description": "Label of the field that holds a question a host writes for guests.",
     "x-audience": "host",
     "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_setup"
+    "x-surface": "event_success.presentation.host_assignments"
   },
-  "eventSuccessEventSuccessHostSetupVisiblecopyIncreaseTargetAttendees": "More guests",
-  "@eventSuccessEventSuccessHostSetupVisiblecopyIncreaseTargetAttendees": {
-    "description": "Product copy used by apps/host/lib/live/assistance/event_success_target_attendees_field.dart (visibleCopy).",
+  "eventSuccessSetupChanged": "You changed what we suggest",
+  "@eventSuccessSetupChanged": {
+    "description": "Row in the live guide setup once it differs from the suggested setup; its button resets it.",
     "x-audience": "host",
     "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_setup"
+    "x-surface": "event_success.presentation.host_assignments"
+  },
+  "eventSuccessSetupTextKept": "Write something here. Until then we keep the last wording.",
+  "@eventSuccessSetupTextKept": {
+    "description": "Under an emptied text in the live guide setup, which cannot be saved empty.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "event_success.presentation.host_assignments"
   },
   "eventSuccessEventSuccessHostSharedVisiblecopyThisAttendee": "this guest",
   "@eventSuccessEventSuccessHostSharedVisiblecopyThisAttendee": {
@@ -15559,10 +15407,6 @@
   "@hostInboxSelectConversationTitle": {"description": "Expanded messaging workspace empty-detail title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostInboxSelectConversationBody": "Choose a thread to keep the conversation beside your inbox.",
   "@hostInboxSelectConversationBody": {"description": "Expanded messaging workspace empty-detail guidance.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
-  "eventSuccessRoomSetupLoadingTitle": "Loading room layouts",
-  "@eventSuccessRoomSetupLoadingTitle": {"description": "Room setup loading-state title.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation.event_success_room_setup_section"},
-  "eventSuccessRoomSetupLoadingBody": "Layouts you’ve saved show here.",
-  "@eventSuccessRoomSetupLoadingBody": {"description": "Room setup loading-state body.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation.event_success_room_setup_section"},
   "hostMomentsTitle": "Moments",
   "@hostMomentsTitle": {
     "description": "Moments list screen title.",
@@ -16565,7 +16409,6 @@
   "eventAssistanceGroupRosterTitle": "Pace groups",
   "eventAssistanceGroupRosterBody": "See which group a guest is in, or hand them over to another host.",
   "eventAssistanceGroupNoGuests": "No guests here.",
-  "eventAssistanceGroupGuest": "Guest",
   "@eventAssistanceGroupReview": {"description": "Shared live and rehearsal pace-group membership controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "@eventAssistanceGroupBody": {"description": "Shared live and rehearsal pace-group membership controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "@eventAssistanceGroupCurrent": {"description": "Shared live and rehearsal pace-group membership controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
@@ -16603,7 +16446,6 @@
   "@eventAssistanceGroupRosterTitle": {"description": "Shared live and rehearsal pace-group membership controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "@eventAssistanceGroupRosterBody": {"description": "Shared live and rehearsal pace-group membership controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "@eventAssistanceGroupNoGuests": {"description": "Shared live and rehearsal pace-group membership controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "@eventAssistanceGroupGuest": {"description": "Shared live and rehearsal pace-group membership controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceGroupMissingName": "You can’t choose some hosts because they haven’t added a name.",
   "@eventAssistanceGroupMissingName": {"description": "Explains why unidentified receiving hosts are withheld from the handover selector.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceDepartureTitle": "We’ve left",
@@ -26591,8 +26433,6 @@
   "@eventBreaksBody": {"description": "Night tools: what marking a break does.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "eventBreaksNoGuests": "Guests appear here once they’re checked in.",
   "@eventBreaksNoGuests": {"description": "Night tools: nobody is checked in yet.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
-  "eventBreaksChange": "Change their status",
-  "@eventBreaksChange": {"description": "Night tools: open the chosen guest to mark a break.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "eventBreakHere": "Here",
   "@eventBreakHere": {"description": "A guest is taking part.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "eventBreakHereBody": "They can leave with a group.",

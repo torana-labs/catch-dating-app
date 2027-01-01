@@ -185,7 +185,7 @@ void main() {
     ]);
     expect(find.text('On a break, back at Gearbox Tavern'), findsOneWidget);
 
-    await _tap(tester, 'event-breaks-guest-1');
+    await _tap(tester, 'group.guest.guest-1');
     await _tap(tester, 'event-break-active');
     await _tap(tester, 'event-break-save');
 
@@ -206,7 +206,7 @@ void main() {
       ..states['guest-1'] = const EventAssistanceParticipation.onBreak()
       ..failure = const NetworkException('unavailable', 'Offline');
     await _pump(tester, repository: repository);
-    await _tap(tester, 'event-breaks-guest-1');
+    await _tap(tester, 'group.guest.guest-1');
     await _tap(tester, 'event-break-departed');
     await _tap(tester, 'event-break-save');
     expect(find.textContaining('couldn’t tell whether'), findsOneWidget);
@@ -222,7 +222,7 @@ void main() {
     final repository = _Repository()
       ..states['guest-1'] = const EventAssistanceParticipation.onBreak();
     await _pump(tester, repository: repository);
-    await _tap(tester, 'event-breaks-guest-1');
+    await _tap(tester, 'group.guest.guest-1');
     await _tap(tester, 'event-break-save');
     expect(repository.sent, isEmpty);
     Navigator.of(
@@ -233,7 +233,7 @@ void main() {
     repository.canChange = false;
     await tester.pumpWidget(const SizedBox());
     await _pump(tester, repository: repository);
-    await _tap(tester, 'event-breaks-guest-1');
+    await _tap(tester, 'group.guest.guest-1');
     expect(find.byKey(const ValueKey('event-break-save')), findsNothing);
     expect(find.textContaining('only while the event is on'), findsOneWidget);
   });
@@ -247,7 +247,7 @@ void main() {
       textScale: 2,
       size: const Size(320, 700),
     );
-    await _tap(tester, 'event-breaks-guest-1');
+    await _tap(tester, 'group.guest.guest-1');
     await _tap(tester, 'event-break-temporaryBreak');
     expect(tester.takeException(), isNull);
     await _tap(tester, 'event-break-save');

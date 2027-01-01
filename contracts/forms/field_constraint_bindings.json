@@ -143,8 +143,7 @@
       "structureConfig.maxPairMeetings",
       "structureConfig.unitCount",
       "structureConfig.unitKind",
-      "structureConfig.unitSize",
-      "targetAttendeeCount"
+      "structureConfig.unitSize"
     ],
     "eventSuccessSpatialActionCallablePayload": [
       "scope"
@@ -252,12 +251,7 @@
       "definition.sections.items.questions.items.validation.patternPreset"
     ],
     "overrideEventSuccessGroupsCallablePayload": [
-      "rounds.items.groups.items.label",
-      "rounds.items.groups.items.participantUids.items"
-    ],
-    "overrideEventSuccessRotationsCallablePayload": [
-      "rounds.items.pairings.items.uidA",
-      "rounds.items.pairings.items.uidB"
+      "rounds.items.groups.items.label"
     ],
     "placesAutocompleteCallablePayload": [
       "input"
@@ -442,8 +436,7 @@
       "label",
       "units",
       "units.items.capacity",
-      "units.items.gridX",
-      "units.items.shape"
+      "units.items.gridX"
     ],
     "upsertOrganizerCampaignCallablePayload": [
       "eventId",

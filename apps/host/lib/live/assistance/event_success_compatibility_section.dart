@@ -1,6 +1,5 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,30 +12,22 @@ class EventSuccessCompatibilitySection extends StatelessWidget {
   Widget build(BuildContext context) {
     final rankingOn = plan.compatibilityAffectsRanking;
     final pack = plan.questionnaireConfig.pack;
+    final l10n = context.l10n;
     return CatchSection(
+      title: l10n.eventSuccessEventSuccessHostSharedTextMatchClueQuestions,
+      footer: CatchText(
+        rankingOn
+            ? l10n.eventSuccessEventSuccessHostSharedTextSuggestedPairingsCanUse
+            : l10n.eventSuccessEventSuccessHostSharedTextAnswersCanStillShape,
+        variant: CatchTextVariant.bodySmall,
+        tone: CatchTextTone.secondary,
+      ),
       children: [
-        CatchField.content(
-          copy: catchFieldCopy(context.l10n),
-          title: context
-              .l10n
-              .eventSuccessEventSuccessHostSharedTextMatchClueQuestions,
-          body: rankingOn
-              ? context
-                    .l10n
-                    .eventSuccessEventSuccessHostSharedTextSuggestedPairingsCanUse
-              : context
-                    .l10n
-                    .eventSuccessEventSuccessHostSharedTextAnswersCanStillShape,
-          valueText: pack.title,
-          icon: CatchIcons.mind,
-          actions: CatchBadge(
-            label: rankingOn
-                ? context
-                      .l10n
-                      .eventSuccessEventSuccessHostSharedLabelCanGuidePairings
-                : context.l10n.eventSuccessEventSuccessHostSharedLabelCluesOnly,
-            tone: rankingOn ? CatchBadgeTone.success : CatchBadgeTone.neutral,
-          ),
+        CatchFactRow(
+          label: pack.title,
+          value: rankingOn
+              ? l10n.eventSuccessEventSuccessHostSharedLabelCanGuidePairings
+              : l10n.eventSuccessEventSuccessHostSharedLabelCluesOnly,
         ),
       ],
     );

@@ -167,27 +167,12 @@ void main() {
       await mount(tester, repository);
       final selector = find.byType(EventAssistanceGroupRosterSection);
       expect(selector, findsOneWidget);
-      final guestField = find.descendant(
-        of: selector,
-        matching: find.text('Guest'),
+      final guest = find.byKey(
+        ValueKey('group.guest.${repository.snapshot.actors.first.actorId}'),
       );
-      // Center the field. Opening it closes the open drawers above it, so the
-      // page shortens; a field left at the top edge would open its menu off
-      // screen.
-      await Scrollable.ensureVisible(
-        tester.element(guestField),
-        alignment: 0.5,
-      );
+      await tester.ensureVisible(guest);
       await tester.pump();
-      await tester.tap(guestField);
-      await pumpFeatureUi(tester);
-      final name = repository.snapshot.actors.first.displayName;
-      await tester.tap(find.widgetWithText(CatchMenuRow<Object?>, name));
-      await pumpFeatureUi(tester);
-      final review = find.text('Change group');
-      await tester.ensureVisible(review);
-      await tester.pump();
-      await tester.tap(review);
+      await tester.tap(guest);
       await pumpFeatureUi(tester);
       final section = tester.widget<EventAssistanceMembershipForm>(
         find.byType(EventAssistanceMembershipForm),

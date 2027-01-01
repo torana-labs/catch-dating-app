@@ -6,9 +6,7 @@ import 'package:catch_host_app/live/assistance/assignments/event_success_rotatio
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -32,121 +30,64 @@ class EventSuccessRotationOverrideSheet extends StatefulWidget {
 
 class _EventSuccessRotationOverrideSheetState
     extends State<EventSuccessRotationOverrideSheet> {
-  late final List<String> _participantUids =
-      eventSuccessAssignmentParticipantUids(widget.assignments);
-  late final Map<String, String> _participantLabels = {
-    for (final profile in widget.participantProfiles) profile.uid: profile.name,
-  };
   late final List<RotationOverrideRoundDraft> _rounds =
       eventSuccessRotationOverrideDrafts(widget.assignments);
   bool _isSaving = false;
+  bool _tried = false;
   Object? _saveError;
 
   @override
   Widget build(BuildContext context) {
-    final validationError = _validationError;
-    return CatchSheet.standard(
-      title:
-          context.l10n.eventSuccessEventSuccessHostOverridesTitleEditRotations,
-      subtitle: context
-          .l10n
-          .eventSuccessEventSuccessHostOverridesSubtitleHostOverride,
-      footer: CatchStack(
-        gap: CatchStackGap.g8,
-        children: [
-          if (_saveError != null)
-            CatchLocalizedErrorBanner(
-              _saveError!,
-              context: AppErrorContext.event,
-            ),
-          if (validationError != null)
-            CatchText(
-              validationError,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.danger,
-            ),
-          CatchButton.sheet(
-            role: CatchButtonEmphasis.commit,
-            label: context
-                .l10n
-                .eventSuccessEventSuccessHostOverridesLabelSaveOverrides,
-            leading: CatchIcon(CatchIcons.check, size: CatchIconSize.md),
-            status: (_isSaving)
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed:
-                _isSaving ||
-                    validationError != null ||
-                    widget.onOverride == null
-                ? null
-                : () => unawaited(_saveOverrides(context)),
+    final l10n = context.l10n;
+    return CatchSheet.sections(
+      [
+        for (final round in _rounds)
+          EventSuccessRotationOverrideRoundSection(
+            round: round,
+            titled: _rounds.length > 1,
+            guests: _guests,
+            onChanged: () {
+              if (!_isSaving) setState(() => _saveError = null);
+            },
           ),
-        ],
-      ),
-      child: CatchStack(
-        children: [
-          for (final round in _rounds)
-            EventSuccessRotationOverrideRoundSection(
-              round: round,
-              participantUids: _participantUids,
-              participantLabel: _participantLabel,
-              onChanged: () => setState(() {}),
-              onAddPair: () => setState(() => _addPair(round)),
-              onRemovePair: (pair) =>
-                  setState(() => round.pairings.remove(pair)),
-            ),
-        ],
+      ],
+      title: l10n.eventSuccessEventSuccessHostOverridesTitleEditRotations,
+      error: switch (_saveError) {
+        final error? => appErrorMessage(
+          error,
+          l10n: l10n,
+          context: AppErrorContext.event,
+        ),
+        null => _tried ? _problem : null,
+      },
+      primary: CatchDockAction(
+        label: l10n.eventSuccessEventSuccessHostOverridesLabelSaveOverrides,
+        loading: _isSaving,
+        onPressed: widget.onOverride == null ? null : _save,
       ),
     );
   }
 
-  String _participantLabel(String uid) => _participantLabels[uid] ?? uid;
+  /// Everyone in these groups, in the order a host looks for them.
+  late final List<EventSuccessAssignmentGuest> _guests =
+      eventSuccessAssignmentGuests(
+        widget.assignments,
+        widget.participantProfiles,
+      );
 
-  String? get _validationError {
-    if (_rounds.every((round) => round.pairings.isEmpty)) {
-      return context
-          .l10n
-          .eventSuccessEventSuccessHostOverridesVisiblecopyAddAtLeastOne76e783;
-    }
-    for (final round in _rounds) {
-      final usedInRound = <String>{};
-      for (final pair in round.pairings) {
-        final uidA = pair.uidA;
-        final uidB = pair.uidB;
-        if (uidA == null || uidB == null) {
-          return context
-              .l10n
-              .eventSuccessEventSuccessHostOverridesVisiblecopyChooseBothAttendeesFor;
-        }
-        if (uidA == uidB) {
-          return context
-              .l10n
-              .eventSuccessEventSuccessHostOverridesVisiblecopyChooseTwoDifferentAttendees;
-        }
-        if (!usedInRound.add(uidA) || !usedInRound.add(uidB)) {
-          return context
-              .l10n
-              .eventSuccessEventSuccessHostOverridesVisiblecopyEachAttendeeCanAppear;
-        }
-      }
-    }
-    return null;
-  }
+  /// What still has to be put right, once the host tried to save.
+  String? get _problem => _rounds.every((round) => round.pairings.isEmpty)
+      ? context
+            .l10n
+            .eventSuccessEventSuccessHostOverridesVisiblecopyAddAtLeastOne76e783
+      : null;
 
-  void _addPair(RotationOverrideRoundDraft round) {
-    final used = round.pairings
-        .expand((pair) => [pair.uidA, pair.uidB])
-        .whereType<String>()
-        .toSet();
-    final available = _participantUids
-        .where((uid) => !used.contains(uid))
-        .toList(growable: false);
-    round.pairings.add(
-      RotationOverridePairDraft(
-        uidA: available.isEmpty ? null : available.first,
-        uidB: available.length < 2 ? null : available[1],
-      ),
-    );
+  void _save() {
+    if (_problem != null) {
+      setState(() => _tried = true);
+      return;
+    }
+    unawaited(_saveOverrides(context));
   }
 
   Future<void> _saveOverrides(BuildContext context) async {
@@ -157,8 +98,8 @@ class _EventSuccessRotationOverrideSheetState
           pairings: [
             for (final pair in round.pairings)
               EventSuccessRotationOverridePair(
-                uidA: pair.uidA!,
-                uidB: pair.uidB!,
+                uidA: pair.uidA,
+                uidB: pair.uidB,
               ),
           ],
         ),
