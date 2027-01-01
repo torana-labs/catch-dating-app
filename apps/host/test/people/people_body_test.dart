@@ -171,7 +171,7 @@ void main() {
   });
 
   testWidgets('a person on a phone stacks who they are, Message, the stats, '
-      'notes and tags and their nights', (tester) async {
+      'notes and tags and their events', (tester) async {
     var message = 0;
     var tag = 0;
     await pumpPeopleBody(
@@ -222,5 +222,6 @@ void main() {
     );
     expect(find.text('No events with you yet'), findsOneWidget);
     expect(find.text('No events yet.'), findsOneWidget);
+    expect(find.text('never a no-show'), findsNothing);
   });
 }

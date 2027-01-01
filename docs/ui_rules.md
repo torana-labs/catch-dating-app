@@ -36,7 +36,7 @@ checked by eye.
 |---|---|---|---|
 | 1 | Every role has one look: one heading style, one row style per list. | R4, R6 | Audit `rowLook`; headings by eye |
 | 2 | One filled button is in view, and it is the next thing to do. | R7 | Audit `primary2` and `primaryScreen`; the right action by eye |
-| 3 | At most one switcher (tabs or a segmented control) sits above the content. | R7 | Audit `switchers` |
+| 3 | At most one switcher (a page's words, a segmented control or pick-one chips) sits above the content. The numbers that filter a list are not one. | R7 | Audit `switchers` |
 | 4 | Sections are 28 apart. Everything starts on one of two left edges: 20 on the page, 36 inside a box. | R2 | Audit `gap`, `edge` and `boxEdge` |
 | 5 | Each heading lines up with the text of its rows. | R2 | The `catch_section_adds_no_side_margin` lint and the screen sweep |
 | 6 | The control fits the data. Dates, times, time zones and currencies are picked, never typed. On or off is a switch. | R7 | By eye |
@@ -238,6 +238,9 @@ together), `bar20`, `styles`; the raw text style lints.
 - On iPhone a list is one box with lines between its rows. On Android each row
   is its own piece, 2 apart, with 16 corners at the ends of the list and 4
   between rows. Paragraphs that follow each other share a piece.
+- A number has its label over it and sits in a box: a grey tile on the page, an
+  inner box inside a card, a sheet or a format color. `CatchMetricTile` sees
+  where it is, and `CatchMetricSection` lays several out.
 - Never a box inside a box of the same grey.
 - A spotlight holds the thing itself: the person to find, the ticket, the score.
   It never announces it, and the block below does not say it again.
@@ -271,7 +274,7 @@ In Flutter the end is `CatchIndexRow.end`. Text never loses room to the end: a
 title wraps to a second line before it is cut, and an end that would take more
 than half the width drops under the text.
 
-Six kinds of row use those parts. A row that fits none of them is a design
+Seven kinds of row use those parts. A row that fits none of them is a design
 question, not a new mix.
 
 | Row | Start | Text | End |
@@ -280,6 +283,7 @@ question, not a new mix.
 | Person | Avatar | Name and one badge, support | Chevron, after one short value (a time or an amount) if there is one; or one action; or a checkbox, where several people are picked |
 | Event | Date tile | Title, support, an optional meter as wide as the text | Status word, chevron |
 | Setting | None | Title, support | Switch or stepper |
+| Choice | Optional icon | Title, support | A ring, filled on the answer that holds |
 | Task | Optional status dot | Title, support | Chevron or one action |
 | Fact | None | Label | Value; no tap. With one action (copy, export, open file), the value goes under the label |
 
@@ -289,10 +293,14 @@ question, not a new mix.
 - Lines appear only between the rows of one list.
 - A row that deletes has its title in the danger ink and no icon, and it is the
   last row of its group.
-- A settings page is titled groups of link, setting and fact rows, and nothing
-  else: a choice or a text box opens from a link row. Leaving (Sign out,
-  Disconnect) is the one button under the groups. In Flutter that is
-  `CatchSettingsBody`.
+- A question with one answer is a section: its heading is the question, and each
+  answer is a choice row in the one box. What is chosen never fades. When the
+  answer cannot change, one line under the box says why. Cards are for things
+  compared side by side: a format, a day, a room.
+- A settings page is titled groups of link, setting, choice and fact rows, and
+  nothing else: a long list of answers or a text box opens from a link row.
+  Leaving (Sign out, Disconnect) is the one button under the groups. In Flutter
+  that is `CatchSettingsBody`.
 - A fact about a row goes in its support text ("26 booked · 4 waiting"). The end
   holds one short status or count.
 - Several tasks of one kind are one row with a count that opens the list.
@@ -304,6 +312,7 @@ question, not a new mix.
   loading and a failure to load show. Never a button under the list.
 - One list, one row kind and one density. A list does not mix a tall,
   featured form of a row with a compact one.
+- A time stands beside the title, and everything under it runs the full width.
 - Titles in one list start at the same place. An event without a date keeps the
   date tile, with an icon in it (`CatchIndexRowDate.none`).
 - The last row of a list may act on the list itself: bring more of it, or add to
@@ -343,7 +352,8 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
   "New" or "Add" alone. An action few people need, such as an export, goes in
   the bar's "…" menu (R3). "…" always opens that menu, never anything else.
 - **Chips.** 38 tall pill, `label-action`, no shadow. A chip filters a list or
-  picks several, and does nothing else.
+  picks several, and does nothing else. One answer to a question is a choice
+  row (R6).
 - **Answers.** An answer about one person or thing, such as Came or Didn't come,
   is `CatchAnswerInput`: two to four buttons of one width, 36 tall with corners
   of 10 and 8 apart, in the row button's fill, and the given answer in ink.
@@ -373,22 +383,26 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
   whatever hides the field it belongs to: a collapsed group or another step.
 - A choice that can't change anymore keeps its chosen option as clear as before.
   Only the options nobody chose fade, and a line says why it is fixed.
-- **One job, one control.** What a tap does picks the control:
+- **One job, one control.** What a tap does picks the control, so two of the
+  same look never stand over each other:
 
   | A tap | Control |
   |---|---|
-  | Filters a list, or picks several | Chips |
+  | Opens another page of one screen | The screen's pages as words, with a line under the open one. `CatchViewScreen` draws them; no screen draws its own |
+  | Filters a list that splits into two to four groups worth counting | The list's numbers (`CatchMetricPicker`). One is always chosen, the list's heading says which, and the same numbers never stand beside it again |
+  | Filters a list any other way, or picks several | Chips. More than four groups go in the Filter of the search field |
+  | Filters a list by a label most of its people don't have | A link at the end of the list's heading, which opens the labels |
   | Answers for one person or thing: Yes, Maybe, No | Answer buttons (`CatchAnswerInput`) |
   | Makes something happen | A button, a link beside a heading, a row that opens, or a line in the "…" menu |
-  | Shows another view of one list | Segmented control; under tabs, a button that names the view and opens a menu |
+  | Shows another view of one list, under the screen's pages | A button that names the view and opens a menu |
   | Turns one thing on or off | Switch |
-  | Picks one of two or three short words | Segmented control |
-  | Picks one option that needs a sentence | Choice cards |
+  | Sets one thing with two to four short values: a period, a list or a map | Segmented control. It filters nothing |
+  | Picks one option that needs a sentence | Choice rows (`CatchChoiceRow`, R6) |
   | Picks one of anything else | A field that opens a list (`CatchChoiceField`) |
   | Nothing: it only says something | Text, or a badge for a status (R8) |
 
   In a form a segmented control sits in a `CatchControlField`. When a choice is
-  the whole screen, tapping a card goes on at once, with no Next button.
+  the whole screen, tapping an answer goes on at once, with no Next button.
 - **Peer views.** On a phone, a screen's peer views swipe sideways as well as
   switch by tap. Wide windows switch at once with no swipe. A drag from the
   leading edge of a pushed page always goes back.
@@ -493,6 +507,8 @@ to fit a role.
   empty page says what will be here and offers the one thing that starts it.
 - **A button says what will happen**, and the same act has the same words
   everywhere.
+- **An event is "the event", never "the night".** It can be a morning run.
+  "Night" is only a time of day, or part of a kind of event's name: quiz night.
 - **Values read as a person says them**: ₹12,499, 1 day, 10 to 15 Dec. Never a
   code, an ID or a list of raw tags.
 - **Dates are day first**, with the month as a word and no comma after the

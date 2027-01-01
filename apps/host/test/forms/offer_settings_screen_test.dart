@@ -192,7 +192,7 @@ void main() {
     expect(find.text('Manual instructions'), findsOneWidget);
     expect(find.text('Choose how guests pay'), findsOneWidget);
     // Catch checkout stays gated until provider activation ships.
-    final checkout = tester.widget<CatchChoiceTile>(
+    final checkout = tester.widget<CatchChoiceRow>(
       find.byKey(const ValueKey('offer-payment-mode-catchCheckout')),
     );
     expect(checkout.onTap, isNull);

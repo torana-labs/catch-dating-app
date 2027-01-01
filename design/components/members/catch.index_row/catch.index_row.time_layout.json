@@ -1,0 +1,28 @@
+{
+  "id": "catch.index_row.time_layout",
+  "symbol": "CatchRowTimeLayout",
+  "file": "packages/catch_ui/lib/src/components/catch_row_time_layout.dart",
+  "summary": "Places a list row's clock time: in a column ahead of a marker, or on the title's first line so what is under the title has the row's whole width.",
+  "states": [
+    "on-title",
+    "ahead",
+    "above"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.index_row",
+    "parentConceptId": "catch.index_row",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.index_row"
+  },
+  "level": "L3",
+  "roleNoun": "Layout",
+  "naming": {
+    "useCase": "RowTime",
+    "comparedWith": [
+      "catch.index_row.end_layout",
+      "catch.index_row"
+    ],
+    "reason": "The row's internal layout for its start, as CatchRowEndLayout is for its end: only CatchIndexRow builds it."
+  }
+}

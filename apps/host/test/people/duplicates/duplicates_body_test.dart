@@ -63,7 +63,7 @@ HostDuplicatesState _ready({
 
 void main() {
   testWidgets('a pair shows both people side by side with the evidence, '
-      'shared nights and sources, and runs Merge and Not the same '
+      'shared events and sources, and runs Merge and Not the same '
       'person', (tester) async {
     final calls = await _pump(tester, _ready(truncated: true));
 

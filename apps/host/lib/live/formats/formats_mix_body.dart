@@ -100,10 +100,7 @@ class HostFormatsMixBody extends StatelessWidget {
             ],
           ),
         ),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          equal: true,
-          minShare: 96,
+        CatchMetricSection(
           children: [
             CatchMetricTile.stat(
               label: state.forContests
