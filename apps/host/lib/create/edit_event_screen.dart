@@ -93,7 +93,7 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
   @override
   Widget build(BuildContext context) {
     final mutation = ref.watch(
-      HostEventBookingController.updateHostedEventMutation,
+      HostEventBookingController.updateHostedEventMutation(widget.event.id),
     );
     // The update command's own pending and error states.
     final state = ref
@@ -332,7 +332,9 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
 
   /// Shows every change beside what guests see, and publishes on their word.
   Future<void> _review() async {
-    final mutation = HostEventBookingController.updateHostedEventMutation;
+    final mutation = HostEventBookingController.updateHostedEventMutation(
+      widget.event.id,
+    );
     if (ref.read(mutation).isPending) return;
     final request = _controller.checkedRequest();
     if (request == null) return;
@@ -373,7 +375,9 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
   }
 
   Future<void> _publish(EditEventSaveRequest request) async {
-    final mutation = HostEventBookingController.updateHostedEventMutation;
+    final mutation = HostEventBookingController.updateHostedEventMutation(
+      widget.event.id,
+    );
     FocusScope.of(context).unfocus();
     try {
       await mutation.run(

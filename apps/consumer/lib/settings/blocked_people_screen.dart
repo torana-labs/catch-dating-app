@@ -15,20 +15,11 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The people a guest blocked, each with the way to unblock them.
-class BlockedPeopleScreen extends ConsumerStatefulWidget {
+class BlockedPeopleScreen extends ConsumerWidget {
   const BlockedPeopleScreen({super.key});
 
   @override
-  ConsumerState<BlockedPeopleScreen> createState() =>
-      _BlockedPeopleScreenState();
-}
-
-class _BlockedPeopleScreenState extends ConsumerState<BlockedPeopleScreen> {
-  /// Who was unblocked last; a failure stands over their row.
-  String? _pressedUid;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final blocked = ref.watch(watchBlockedUsersProvider);
     final people =
@@ -44,23 +35,34 @@ class _BlockedPeopleScreenState extends ConsumerState<BlockedPeopleScreen> {
       blockedUsers: blocked,
       blockedProfiles: profiles,
     );
-    ref.listen(SettingsController.unblockUserMutation, (previous, current) {
-      if (previous?.isPending == true && current.isSuccess) {
-        showCatchNotice(context, l10n.safetyAccountUnblockedMessage);
-      }
-    });
-    final unblocking = ref.watch(SettingsController.unblockUserMutation);
+    // Each person has an unblock of their own, so one never stands in for
+    // another.
+    final unblocking = {
+      for (final row in state.rows)
+        row.uid: ref.watch(SettingsController.unblockUserMutation(row.uid)),
+    };
 
     void unblock(String uid) {
-      if (ref.read(SettingsController.unblockUserMutation).isPending) return;
-      setState(() => _pressedUid = uid);
-      SettingsController.unblockUserMutation
+      final pressed = SettingsController.unblockUserMutation(uid);
+      if (ref.read(pressed).isPending) return;
+      // A failure stands over the row until the next try, of anyone.
+      for (final MapEntry(key: other, value: state) in unblocking.entries) {
+        if (state.hasError) {
+          SettingsController.unblockUserMutation(other).reset(ref);
+        }
+      }
+      pressed
           .run(
             ref,
             (tx) async => tx
                 .get(settingsControllerProvider.notifier)
                 .unblockUser(targetUserId: uid),
           )
+          .then((_) {
+            if (context.mounted) {
+              showCatchNotice(context, l10n.safetyAccountUnblockedMessage);
+            }
+          })
           .ignore();
     }
 
@@ -102,21 +104,14 @@ class _BlockedPeopleScreenState extends ConsumerState<BlockedPeopleScreen> {
             SettingsBlockedAccountRow.sample(),
           ],
           sectionsBuilder: (rows) => [
-            // Whoever it was about may be gone from the list, or the page may
-            // have been left and opened again.
-            if (unblocking.hasError &&
-                !rows.any((row) => row.uid == _pressedUid))
-              CatchNotice.inline(
-                tone: CatchNoticeTone.danger,
-                body: mutationErrorMessage(unblocking, l10n: l10n),
-              ),
             CatchSection(
               children: [
                 for (final row in rows) ...[
-                  if (unblocking.hasError && row.uid == _pressedUid)
+                  if (unblocking[row.uid] case final pressed?
+                      when pressed.hasError)
                     CatchNotice.inline(
                       tone: CatchNoticeTone.danger,
-                      body: mutationErrorMessage(unblocking, l10n: l10n),
+                      body: mutationErrorMessage(pressed, l10n: l10n),
                     ),
                   CatchPersonRow(
                     key: row.uid.isEmpty
@@ -132,9 +127,8 @@ class _BlockedPeopleScreenState extends ConsumerState<BlockedPeopleScreen> {
                     },
                     action: CatchRowEndAction(
                       label: l10n.safetySettingsScreenLabelUnblock,
-                      onPressed: unblocking.isPending && row.uid == _pressedUid
-                          ? null
-                          : () => unblock(row.uid),
+                      busy: unblocking[row.uid]?.isPending ?? false,
+                      onPressed: () => unblock(row.uid),
                     ),
                   ),
                 ],

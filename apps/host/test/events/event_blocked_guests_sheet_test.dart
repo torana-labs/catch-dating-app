@@ -43,6 +43,58 @@ void main() {
     expect(find.text('They can book your events again'), findsOneWidget);
   });
 
+  testWidgets('two guests unblocked one after the other are both let back', (
+    tester,
+  ) async {
+    final safety = _Safety([_block('guest-1', 'Tara Menon'), _block('x', null)])
+      ..gate = Completer<void>();
+    await _open(tester, safety);
+    for (final uid in ['guest-1', 'x']) {
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(ValueKey<String>('host-event-blocked-$uid')),
+          matching: find.text('Unblock'),
+        ),
+      );
+      await tester.pump();
+    }
+    safety.gate!.complete();
+    await pumpFeatureUi(tester);
+    expect(safety.letBack, ['guest-1', 'x']);
+    expect(find.text('Nobody is blocked from your events.'), findsOneWidget);
+  });
+
+  testWidgets('the failure for one guest goes once another is let back', (
+    tester,
+  ) async {
+    final safety = _Safety([_block('guest-1', 'Tara Menon'), _block('x', null)])
+      ..failure = StateError('offline');
+    await _open(tester, safety);
+    Future<void> unblock(String uid) async {
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(ValueKey<String>('host-event-blocked-$uid')),
+          matching: find.text('Unblock'),
+        ),
+      );
+      await pumpFeatureUi(tester);
+    }
+
+    await unblock('guest-1');
+    expect(find.byType(CatchNotice), findsOneWidget);
+    safety.failure = null;
+    await unblock('x');
+    expect(find.text('They can book your events again'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(CatchSheet),
+        matching: find.byType(CatchNotice),
+      ),
+      findsNothing,
+    );
+    expect(find.text('Tara Menon'), findsOneWidget);
+  });
+
   testWidgets('with nobody blocked the sheet says so and closes with Done', (
     tester,
   ) async {
@@ -101,6 +153,9 @@ class _Safety extends Fake implements OrganizerGuestSafetyRepository {
 
   List<OrganizerGuestBlock> blocks;
   Object? failure;
+
+  /// Holds an unblock until the test lets it go.
+  Completer<void>? gate;
   final letBack = <String>[];
 
   @override
@@ -113,6 +168,7 @@ class _Safety extends Fake implements OrganizerGuestSafetyRepository {
     required String uid,
     required bool blocked,
   }) async {
+    await gate?.future;
     if (failure case final failure?) throw failure;
     letBack.add(uid);
     blocks = [

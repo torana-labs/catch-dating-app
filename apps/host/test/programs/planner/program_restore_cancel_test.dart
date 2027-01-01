@@ -263,6 +263,23 @@ void main() {
       expect(find.text('Asha and Vir’s wedding is restored'), findsOneWidget);
     });
 
+    testWidgets('two restored one after the other both come back', (
+      tester,
+    ) async {
+      final writes = await _pumpHome(tester, [
+        mine,
+        _archived('mira-jay', 'Mira and Jay’s wedding'),
+      ]);
+      writes.gate = Completer();
+      await tester.tap(restore.first);
+      await tester.pump();
+      await tester.tap(restore.last);
+      await tester.pump();
+      expect(writes.restored.map((sent) => sent.$1), ['asha-vir', 'mira-jay']);
+      writes.gate!.complete();
+      await pumpFeatureUi(tester);
+    });
+
     testWidgets('a refusal says so and Restore can be tried again', (
       tester,
     ) async {

@@ -34,11 +34,11 @@ class HostProgramsHomeScreen extends ConsumerStatefulWidget {
 
 class _HostProgramsHomeScreenState
     extends ConsumerState<HostProgramsHomeScreen> {
-  String? _restoringId;
+  final Set<String> _restoringIds = {};
 
   Future<void> _restore(OrganizerProgramListRow program) async {
-    if (_restoringId != null) return;
-    setState(() => _restoringId = program.programId);
+    if (_restoringIds.contains(program.programId)) return;
+    setState(() => _restoringIds.add(program.programId));
     await runHostProgramCommand(
       context,
       programId: program.programId,
@@ -49,7 +49,7 @@ class _HostProgramsHomeScreenState
         expectedRevision: program.revision,
       ),
     );
-    if (mounted) setState(() => _restoringId = null);
+    if (mounted) setState(() => _restoringIds.remove(program.programId));
   }
 
   @override
@@ -102,7 +102,7 @@ class _HostProgramsHomeScreenState
             Routes.hostProgramWorkspaceScreen.name,
             pathParameters: {'programId': row.programId},
           ),
-          restoringId: _restoringId,
+          restoringIds: _restoringIds,
           onRestore: (row) => unawaited(_restore(row)),
           createLabel: createLabel,
           onCreate: create,

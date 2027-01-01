@@ -319,13 +319,31 @@ Future<void> showHostRemovedPeople(BuildContext context, String organizerId) {
         final removed = catchAsyncStateFromAsyncValue(
           ref.watch(hostRemovedPeopleProvider(organizerId)),
         );
-        final restoring = ref.watch(HostCustomersController.restoreMutation);
+        // Each person has a restore of their own, so one never stands in for
+        // another.
+        final restoring = {
+          for (final person
+              in removed.value?.people ?? const <HostRemovedPerson>[])
+            person.contactId: ref.watch(
+              HostCustomersController.restoreMutation(person.contactId),
+            ),
+        };
+        final failed = restoring.values
+            .where((restoring) => restoring.hasError)
+            .firstOrNull;
 
         Future<void> restore(HostRemovedPerson person) async {
-          // The list is read again after each one; until then a second would
-          // go out against the old one.
-          if (removed.isLoading || restoring.isPending) return;
-          await HostCustomersController.restoreMutation.run(
+          final mutation = HostCustomersController.restoreMutation(
+            person.contactId,
+          );
+          if (ref.read(mutation).isPending) return;
+          // A failure shows until the next try.
+          for (final MapEntry(key: other, value: state) in restoring.entries) {
+            if (state.hasError) {
+              HostCustomersController.restoreMutation(other).reset(ref);
+            }
+          }
+          await mutation.run(
             ref,
             (tx) => tx
                 .get(hostCustomersControllerProvider)
@@ -345,9 +363,16 @@ Future<void> showHostRemovedPeople(BuildContext context, String organizerId) {
         return HostRemovedPeopleSheet(
           removed: removed.value,
           failed: removed.hasError,
-          error: restoring.hasError
+          // Someone restored stays listed until the list is read again.
+          restoring: {
+            for (final MapEntry(key: contactId, value: state)
+                in restoring.entries)
+              if (state.isPending || (state.isSuccess && !removed.hasError))
+                contactId,
+          },
+          error: failed != null
               ? mutationErrorMessage(
-                  restoring,
+                  failed,
                   l10n: l10n,
                   context: AppErrorContext.organizer,
                 )

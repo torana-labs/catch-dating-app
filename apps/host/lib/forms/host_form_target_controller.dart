@@ -135,6 +135,10 @@ mixin _HostFormEditorTargetMixin on _$HostFormEditorController {
           return false;
         }
       }
+      // What was typed meanwhile is not in the save that just ended.
+      if (state.asData?.value.saveState == HostFormSaveState.dirty) {
+        return saveNow();
+      }
       return state.asData?.value.saveState == HostFormSaveState.saved;
     }
     if (_targetMutationAccountId case final accountId?) {
