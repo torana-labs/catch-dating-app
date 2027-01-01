@@ -242,6 +242,9 @@ final _checkInEvent = _event.copyWith(
 
 List<Object> _checkInSources() => [
   ..._sources(AsyncData<Event?>(_checkInEvent)),
+  appClockProvider.overrideWithValue(
+    AppClock.custom(() => _checkInEvent.startTime),
+  ),
   eventVenueSessionProvider(_checkInEvent.id).overrideWith(
     (ref) => Stream.value(
       EventVenueSession(

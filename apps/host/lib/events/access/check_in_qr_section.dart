@@ -4,11 +4,14 @@ import 'package:catch_bookings/domain/event_check_in_qr_payload.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/events/access/door_poster_sheet.dart';
+import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,6 +41,29 @@ String hostEventVenueQrData({
 class _HostEventCheckInQrSheetState
     extends ConsumerState<HostEventCheckInQrSheet> {
   bool _sharing = false;
+
+  /// When the server starts giving the code out. Until then there is none to
+  /// show, while the link works already.
+  late final DateTime _opensAt = widget.event.startTime.subtract(
+    const Duration(minutes: BusinessRules.eventSelfCheckInWindowBeforeMinutes),
+  );
+  Timer? _opening;
+
+  @override
+  void initState() {
+    super.initState();
+    final wait = _opensAt.difference(ref.read(appClockProvider).now());
+    if (wait > Duration.zero) _opening = Timer(wait, _open);
+  }
+
+  /// A sheet held open until then shows the code by itself.
+  void _open() => setState(() => _opening = null);
+
+  @override
+  void dispose() {
+    _opening?.cancel();
+    super.dispose();
+  }
 
   /// Why the link could not be shared; it stays over the button.
   Object? _shareError;
@@ -75,9 +101,9 @@ class _HostEventCheckInQrSheetState
   @override
   Widget build(BuildContext context) {
     final runtimeLink = widget.event.runtimeJoinUri();
-    final venueSessionAsync = ref.watch(
-      eventVenueSessionProvider(widget.event.id),
-    );
+    final venueSessionAsync = _opening == null
+        ? ref.watch(eventVenueSessionProvider(widget.event.id))
+        : null;
     final l10n = context.l10n;
     final error = _shareError;
     return CatchSheet.sections(
@@ -85,29 +111,43 @@ class _HostEventCheckInQrSheetState
         CatchStack(
           align: CatchStackAlign.center,
           children: [
-            venueSessionAsync.when(
-              data: (session) => CatchQrImage(
-                key: ValueKey('host_event_live_qr_${session.expiresAtMillis}'),
-                value: hostEventVenueQrData(
-                  event: widget.event,
-                  venueSessionToken: session.venueSessionToken,
+            if (venueSessionAsync == null)
+              CatchText(
+                l10n.hostEventsCheckInQrOpens(
+                  when: AppTimeFormatters.dateTime(_opensAt.toLocal()),
+                  minutes: BusinessRules.eventSelfCheckInWindowBeforeMinutes,
                 ),
-                semanticLabel: l10n.hostsHostEventAttendancePanelTitleCheckInQr,
-              ),
-              loading: () => CatchSkeleton.content(
-                child: CatchQrImage(
-                  value: CatchSkeleton.sampleRecordTitle,
+                align: TextAlign.center,
+                tone: CatchTextTone.secondary,
+              )
+            else
+              venueSessionAsync.when(
+                data: (session) => CatchQrImage(
+                  key: ValueKey(
+                    'host_event_live_qr_${session.expiresAtMillis}',
+                  ),
+                  value: hostEventVenueQrData(
+                    event: widget.event,
+                    venueSessionToken: session.venueSessionToken,
+                  ),
                   semanticLabel:
                       l10n.hostsHostEventAttendancePanelTitleCheckInQr,
                 ),
+                loading: () => CatchSkeleton.content(
+                  child: CatchQrImage(
+                    value: CatchSkeleton.sampleRecordTitle,
+                    semanticLabel:
+                        l10n.hostsHostEventAttendancePanelTitleCheckInQr,
+                  ),
+                ),
+                error: (error, _) => CatchLocalizedErrorBanner(
+                  error,
+                  context: AppErrorContext.event,
+                  onRetry: () => ref.invalidate(
+                    eventVenueSessionProvider(widget.event.id),
+                  ),
+                ),
               ),
-              error: (error, _) => CatchLocalizedErrorBanner(
-                error,
-                context: AppErrorContext.event,
-                onRetry: () =>
-                    ref.invalidate(eventVenueSessionProvider(widget.event.id)),
-              ),
-            ),
           ],
         ),
       ],

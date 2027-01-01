@@ -15507,6 +15507,8 @@
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 24
   },
+  "hostEventsCheckInQrOpens": "The code shows here from {when}, {minutes} minutes before the start.",
+  "@hostEventsCheckInQrOpens": {"description": "In the place of the check-in QR until check-in opens.", "placeholders": {"when": {"type": "String"}, "minutes": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
   "hostMomentsFailed": "Your moments didn’t load",
   "@hostMomentsFailed": {"description": "Title when the list of moments could not be read.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.moments"},
   "hostMomentsNew": "New moment",
