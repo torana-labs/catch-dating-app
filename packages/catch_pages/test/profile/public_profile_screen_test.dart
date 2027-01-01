@@ -193,7 +193,7 @@ void main() {
       expect(safetyRepository.reportCalls, [
         (targetUserId: 'runner-1', reasonCode: 'fake_or_misleading_profile'),
       ]);
-      expect(find.text('Report sent to Outmore.'), findsOneWidget);
+      expect(find.text('Report sent to ${Brand.name}.'), findsOneWidget);
     },
   );
 
@@ -220,7 +220,7 @@ void main() {
       (targetUserId: 'runner-1', reasonCode: 'fake_or_misleading_profile'),
     ]);
     expect(find.text('Something went wrong. Try again.'), findsOneWidget);
-    expect(find.text('Report sent to Outmore.'), findsNothing);
+    expect(find.text('Report sent to ${Brand.name}.'), findsNothing);
   });
 
   testWidgets(
