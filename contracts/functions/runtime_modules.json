@@ -154,6 +154,7 @@
     "ClaimEventRuntimeAccessCallablePayload",
     "ClaimParticipantFormProfileCallablePayload",
     "ClaimProgramStaffInviteCallablePayload",
+    "CloseOrganizerCallablePayload",
     "CommercialTerms",
     "CommercialTermsDocument",
     "CommercialTermsOverride",

@@ -852,6 +852,7 @@
   "RemoveOrganizerManagerCallablePayload",
   "SetOrganizerHostPermissionsCallablePayload",
   "TransferOrganizerOwnershipCallablePayload",
+  "CloseOrganizerCallablePayload",
   "AdminDecideOrganizerIntakeCallablePayload",
   "AdminRecordOrganizerCurationCallablePayload",
   "AdminListIntakeOperationsCallablePayload",

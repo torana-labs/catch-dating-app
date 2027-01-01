@@ -162,6 +162,7 @@
 "blockUser": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
 "cancelEventSignUp": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
 "cancelOrganizerCampaign": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
+"closeOrganizer": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
 "completeEventSuccessFirstHelloMission": {"person":"guest","reaches":"ok","payload":"required only","steps":[{"record":"eventBookings/event000000000000001_guestSweepPerson00001","set":{"status":"attended"}}]},
 "configureEventAssignmentFeatures": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
 "configureEventRegistration": {"person":"owner","reaches":"ok","payload":"mode=closed","steps":[]},

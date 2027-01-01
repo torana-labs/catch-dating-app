@@ -16,6 +16,11 @@ import {
   queueInviteOwnerErasure,
   queueSentInviteErasure,
 } from "../../../domain/events/inviteLinkErasure";
+import {assertOwnerMayDeleteAccount, closeOwnedOrganizers} from
+  "../../../domain/organizers/closeOrganizer";
+import {closeOrganizerSteps} from
+  "../../organizers/wiring/closeOrganizer";
+import {requireAuth} from "../../../platform/access/auth";
 import {callable, noPayload} from "../../../platform/callables/callable";
 import {signedIn} from "../../../platform/callables/policies";
 import {
@@ -36,7 +41,12 @@ export const accountDeletionContextSteps: AccountDeletionContextSteps = {
   queueInviteOwnerErasure,
   queueSentInviteErasure,
   queueHostProfileErasure,
-  removeOrganizerHostIdentity,
+  removeOrganizerHostIdentity: async (db, uid) => {
+    // While the account still owns them.
+    await closeOwnedOrganizers({db, uid, nowMillis: Date.now()},
+      closeOrganizerSteps);
+    await removeOrganizerHostIdentity(db, uid);
+  },
   queueAccessApplicationErasure,
   queueTryItWorkspaceErasure,
 };
@@ -45,9 +55,14 @@ export const requestAccountDeletion = callable({
   name: "requestAccountDeletion",
   policy: signedIn,
   input: noPayload,
-  handler: (request) => requestAccountDeletionHandler(
-    request as CallableRequest<null>, {
+  handler: async (request) => {
+    // Asked of the person only: deletion itself never stops for it.
+    await assertOwnerMayDeleteAccount({
+      db: accountDeletionPlatformDeps.firestore(), uid: requireAuth(request),
+      nowMillis: Date.now()}, closeOrganizerSteps);
+    return requestAccountDeletionHandler(request as CallableRequest<null>, {
       ...accountDeletionPlatformDeps,
       contextSteps: accountDeletionContextSteps,
-    }),
+    });
+  },
 });
