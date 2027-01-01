@@ -85,6 +85,8 @@
       "host_door_tablet_landscape": "The door asks for the window size above its own page. Commit aa678504c on the Host refinement branch fixes it; take this out when that is on main."
     },
     "expected": {
+      "edit_hosted_event_cancelled": "The red message says the event was canceled, which is why nothing can be edited.",
+      "event_detail_booking_cancelled": "The red message says the host canceled the event.",
       "event_location_map_no_coordinate": "The event has no point on the map, and the screen says so.",
       "event_success_companion_no_booking": "A guest without a booking has no companion.",
       "event_success_companion_sign_in_required": "The companion asks a signed-out guest to sign in with the error state.",
