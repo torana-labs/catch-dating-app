@@ -93,7 +93,6 @@ void main() {
     await tester.tap(_agreed);
     await pumpFeatureUi(tester);
     expect(tries, 2);
-    await tester.tap(find.byKey(_button), warnIfMissed: false);
   });
 
   testWidgets('a message asks and says who gets it only where it is held', (
