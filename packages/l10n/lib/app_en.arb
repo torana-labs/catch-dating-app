@@ -2957,7 +2957,7 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_structure_config_editor"
   },
-  "eventSuccessEventSuccessStructureConfigEditorTextCatchUsesThisWhenItBuildsTheGroups": "Outmore uses this when it builds the groups.",
+  "eventSuccessEventSuccessStructureConfigEditorTextCatchUsesThisWhenItBuildsTheGroups": "Outmore uses these when it builds the groups.",
   "@eventSuccessEventSuccessStructureConfigEditorTextCatchUsesThisWhenItBuildsTheGroups": {
     "description": "Product copy used by apps/host/lib/live/assistance/event_success_structure_config_editor.dart (Text).",
     "x-audience": "consumer",

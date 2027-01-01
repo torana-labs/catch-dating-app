@@ -143,6 +143,13 @@ class EventSuccessStructureConfigEditor extends StatelessWidget {
                 : null,
           ),
         if (value.unitKind != EventSuccessUnitKind.wholeGroup) ...[
+          CatchText(
+            context
+                .l10n
+                .eventSuccessEventSuccessStructureConfigEditorTextCatchUsesThisWhenItBuildsTheGroups,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
           for (final attribute in _offeredAttributes(value))
             CatchChoiceField<EventSuccessAttributeObjective>(
               key: ValueKey('eventSuccessAttributeObjective-${attribute.name}'),
@@ -155,9 +162,6 @@ class EventSuccessStructureConfigEditor extends StatelessWidget {
                     label: _objectiveLabel(context, objective),
                   ),
               ],
-              help: context
-                  .l10n
-                  .eventSuccessEventSuccessStructureConfigEditorTextCatchUsesThisWhenItBuildsTheGroups,
               onChanged: enabled
                   ? (picked) =>
                         onChanged(value.withObjective(attribute, picked!))
