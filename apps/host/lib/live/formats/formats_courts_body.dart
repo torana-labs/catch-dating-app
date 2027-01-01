@@ -106,9 +106,7 @@ class HostFormatsCourtsBody extends StatelessWidget {
       title: l10n.hostFormatsSittingOut,
       // Beside the courts on a tablet, Edit rotations sits here.
       action: expanded ? edit : null,
-      note: expanded
-          ? '${state.sitters.length}'
-          : l10n.hostFormatsSittingOutNote(count: state.sitters.length),
+      note: l10n.hostFormatsSittingOutNote(count: state.sitters.length),
       empty: l10n.hostFormatsSittingOutNone,
       children: [
         for (final sitter in state.sitters)

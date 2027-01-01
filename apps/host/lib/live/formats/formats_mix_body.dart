@@ -101,9 +101,7 @@ class HostFormatsMixBody extends StatelessWidget {
             title: state.forContests
                 ? l10n.hostMatchesGroupsList
                 : l10n.hostFormatsNewTables,
-            // A note would give way to Shuffle again.
-            footer: CatchText(
-              [
+            note: state.tables.isEmpty && !state.waiting ? null : [
                 if (state.tables.isNotEmpty)
                   state.forContests
                       ? l10n.hostMatchesGroupsCount(
@@ -116,10 +114,7 @@ class HostFormatsMixBody extends StatelessWidget {
                         ),
                 if (state.waiting) l10n.hostFormatsOnlyYouSee,
               ].join(' '),
-              variant: CatchTextVariant.bodyMeta,
-              tone: CatchTextTone.secondary,
-            ),
-            action: CatchSectionAction(
+          action: CatchSectionAction(
               label: l10n.hostFormatsShuffleAgain,
               onPressed: shuffling || state.countingDown ? null : onShuffle,
             ),
