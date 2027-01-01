@@ -95,7 +95,19 @@ class DoorBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (state.status == DoorStatus.loading) {
-      return const CatchPageBody.screen(child: _DoorLoading());
+      // The door itself with stand-in guests, so nothing moves when they come.
+      return CatchSkeleton.content(
+        child: DoorBody(
+          state: DoorState.sample,
+          onFilter: onFilter,
+          onSearch: onSearch,
+          onGuestAction: onGuestAction,
+          onScan: onScan,
+          onRetrySync: onRetrySync,
+          onDiscardRefused: onDiscardRefused,
+          access: access,
+        ),
+      );
     }
     final l10n = context.l10n;
     final headline = CatchText(
@@ -109,18 +121,6 @@ class DoorBody extends StatelessWidget {
       label: l10n.doorMeterLabel,
     );
     final requests = state.requests;
-    // The sentence counts who asked and who waits, so it needs both.
-    final sentence = requests.hasData
-        ? CatchText(
-            l10n.doorSummary(
-              toCome: state.countOf(DoorFilter.arriving),
-              asked: state.countOf(DoorFilter.asked),
-              waiting: state.countOf(DoorFilter.waitlist),
-            ),
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          )
-        : null;
     final team = state.team.isEmpty
         ? null
         : CatchText(
@@ -130,26 +130,21 @@ class DoorBody extends StatelessWidget {
             tone: CatchTextTone.secondary,
           );
     final event = state.event;
-    final accessLine = switch (access.role) {
-      null => null,
-      final role => CatchNotice.inline(
-        key: const ValueKey<String>('door-access'),
-        tone: CatchNoticeTone.neutral,
-        title: role == DoorRole.manager
-            ? l10n.hostsEventOperatorRoleManager
-            : l10n.hostsEventOperatorRoleStaff,
-        body: [
-          if (role == DoorRole.staff) l10n.hostsEventOperatorAccessSubtitle,
-          [
-            if (event != null) AppTimeFormatters.dateTime(event.startTime),
-            if (access.until case final until?)
-              l10n.hostsEventOperatorExpires(
-                date: AppTimeFormatters.dateTime(until),
-              ),
-          ].join(' · '),
-        ].where((line) => line.isNotEmpty).join('\n'),
-      ),
-    };
+    final until = access.until;
+    final accessLine = access.role != DoorRole.staff || until == null
+        ? null
+        : CatchText(
+            access.checkIn
+                ? l10n.doorStaffCheckInUntil(
+                    time: AppTimeFormatters.dateTime(until),
+                  )
+                : l10n.doorStaffSeeUntil(
+                    time: AppTimeFormatters.dateTime(until),
+                  ),
+            key: const ValueKey<String>('door-access'),
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          );
     final search = CatchSearchField(
       key: const ValueKey<String>('door-search'),
       copy: catchSearchFieldCopy(l10n),
@@ -270,6 +265,19 @@ class DoorBody extends StatelessWidget {
       ],
     );
 
+    // No zeros, search or tabs for a list with nobody on it.
+    if (state.guests.isEmpty &&
+        requests.hasData &&
+        refused == null &&
+        claims == null) {
+      return CatchEmptyState(
+        key: const ValueKey<String>('door-nobody'),
+        icon: CatchIcons.people,
+        title: l10n.doorNobodyBooked,
+        message: access.manage ? l10n.doorNobodyBookedBody : null,
+      );
+    }
+
     if (!panesFor(context, state.status)) {
       return CatchPageBody.screen(
         child: CatchStack(
@@ -277,26 +285,10 @@ class DoorBody extends StatelessWidget {
           children: [
             CatchStack(
               gap: CatchStackGap.g8,
-              children: [headline, meter, ?sentence, ?team],
+              children: [headline, meter, ?team, ?accessLine],
             ),
-            ?accessLine,
-            if (access.checkIn)
-              CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                align: CatchStackAlign.center,
-                children: [
-                  Expanded(child: search),
-                  CatchIconAction.icon(
-                    key: const ValueKey<String>('door-scan'),
-                    icon: CatchIcons.scanQr,
-                    tooltip: l10n.doorScanTicket,
-                    onPressed: onScan,
-                  ),
-                ],
-              )
-            else
-              search,
+            // Scanning is the button at the bottom.
+            search,
             ?refused,
             ?claims,
             filters,
@@ -324,10 +316,7 @@ class DoorBody extends StatelessWidget {
               child: CatchStack(
                 gap: CatchStackGap.g16,
                 children: [
-                  CatchStack(
-                    gap: CatchStackGap.g4,
-                    children: [headline, ?sentence],
-                  ),
+                  headline,
                   meter,
                   ?accessLine,
                   search,
@@ -405,38 +394,6 @@ class DoorBody extends StatelessWidget {
               ),
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The loading shape: the headline, the filters and rows, drawn from the
-/// real components.
-class _DoorLoading extends StatelessWidget {
-  const _DoorLoading();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final row = HostDoorGuestRow(
-      guest: HostDoorGuest(
-        attendeeId: '',
-        name: l10n.doorFilterArriving,
-        status: HostDoorGuestStatus.arriving,
-      ),
-      onAction: () {},
-    );
-    return CatchSkeleton.content(
-      child: CatchStack(
-        gap: CatchStackGap.g20,
-        children: [
-          CatchText(
-            l10n.doorHeadline(checkedIn: 0, expected: 0),
-            variant: CatchTextVariant.displayTitle,
-          ),
-          CatchMeter(value: 0, label: l10n.doorMeterLabel),
-          CatchSection(children: [row, row, row]),
         ],
       ),
     );

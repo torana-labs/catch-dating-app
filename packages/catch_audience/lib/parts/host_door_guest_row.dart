@@ -96,7 +96,7 @@ class HostDoorGuest {
   }
 }
 
-/// A door guest as a system row: the avatar (marked once in), the name with
+/// A door guest as a system row: the avatar, the name with
 /// "New" for a first-timer or their first label, the line for the guest's
 /// status and the one action that status takes. It draws nothing of its own.
 class HostDoorGuestRow extends StatelessWidget {
@@ -133,9 +133,6 @@ class HostDoorGuestRow extends StatelessWidget {
       leading: CatchAvatar(
         size: GeneratedCatchSizeTokens.avatarLg,
         name: guest.name,
-        status: status == HostDoorGuestStatus.checkedIn
-            ? CatchAvatarStatus.checkedIn
-            : CatchAvatarStatus.none,
       ),
       badge: guest.firstTime
           ? CatchIndexRowBadge(label: l10n.doorGuestNew, format: format)

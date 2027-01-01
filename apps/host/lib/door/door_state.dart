@@ -3,6 +3,7 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/events/roster/host_roster_insight_filter.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_ui/catch_ui.dart' show CatchSkeleton;
 import 'package:flutter/foundation.dart';
 
 /// Which guests the door shows: still to come, in, waiting, or asking.
@@ -96,6 +97,19 @@ class DoorState {
   });
 
   const DoorState.loading() : this(status: DoorStatus.loading);
+
+  /// What the page's outlines are drawn from while it loads.
+  static final sample = DoorState(
+    status: DoorStatus.content,
+    guests: [
+      for (var index = 0; index < 7; index++)
+        HostDoorGuest(
+          attendeeId: 'loading-$index',
+          name: CatchSkeleton.samplePersonName,
+          status: HostDoorGuestStatus.arriving,
+        ),
+    ],
+  );
 
   final DoorStatus status;
 

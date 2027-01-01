@@ -56,15 +56,13 @@ Future<_Calls> _pump(
 }
 
 void main() {
-  testWidgets('arriving shows the headline, the sentence, the filters with '
+  testWidgets('arriving shows the headline, the filters with '
       'counts and the guests still to come', (tester) async {
     final calls = await _pump(tester, doorBoardState());
 
     expect(find.text('2 of 6 in'), findsOneWidget);
-    expect(
-      find.text('4 still to come · 2 asked to join · 1 waiting'),
-      findsOneWidget,
-    );
+    // The tabs count who asked and who waits.
+    expect(find.textContaining('asked to join'), findsNothing);
     expect(find.text('Dev Patel'), findsOneWidget);
     expect(find.text('paid ₹998'), findsOneWidget);
     expect(find.text('5 nights with you'), findsOneWidget);
@@ -79,8 +77,8 @@ void main() {
       ),
     );
     expect(calls.actions.single.attendeeId, 'dp');
-    await tester.tap(find.byKey(const ValueKey<String>('door-scan')));
-    expect(calls.scans, 1);
+    // Scanning is the button in the dock.
+    expect(find.byKey(const ValueKey<String>('door-scan')), findsNothing);
     await tester.ensureVisible(find.text('Asked'));
     await tester.pump();
     await tester.tap(find.text('Asked'));
@@ -139,10 +137,24 @@ void main() {
     name: 'Dev Patel',
     status: HostDoorGuestStatus.checkedIn,
   );
+  const coming = HostDoorGuest(
+    attendeeId: 'b',
+    name: 'Zoya Merchant',
+    status: HostDoorGuestStatus.arriving,
+  );
+  testWidgets('a door with nobody booked says so, with no zeros', (
+    tester,
+  ) async {
+    await _pump(tester, const DoorState(status: DoorStatus.content));
+
+    expect(find.text('Nobody has booked yet'), findsOneWidget);
+    expect(find.text('0 of 0 in'), findsNothing);
+    expect(find.byKey(const ValueKey<String>('door-search')), findsNothing);
+  });
+
   for (final (filter, guests, text) in [
     (DoorFilter.arriving, [inside], 'Everyone is here.'),
-    (DoorFilter.arriving, <HostDoorGuest>[], 'No guests yet.'),
-    (DoorFilter.checkedIn, <HostDoorGuest>[], 'Nobody is here yet.'),
+    (DoorFilter.checkedIn, [coming], 'Nobody is here yet.'),
     (DoorFilter.waitlist, [inside], 'Nobody is waiting.'),
     (DoorFilter.asked, [inside], 'Nobody has asked.'),
   ]) {
@@ -189,6 +201,8 @@ void main() {
     await _pump(tester, const DoorState.loading());
 
     expect(find.byType(CatchSkeleton), findsOneWidget);
+    expect(find.byType(CatchSearchField), findsOneWidget);
+    expect(find.byType(HostDoorGuestRow), findsNWidgets(7));
   });
 
   group('event staff', () {
@@ -217,10 +231,8 @@ void main() {
       expect(find.text('Check in'), findsNothing);
       expect(find.byKey(const ValueKey<String>('door-scan')), findsNothing);
       expect(find.byKey(const ValueKey<String>('door-search')), findsOneWidget);
-      expect(find.text('Event staff'), findsOneWidget);
-      expect(find.textContaining('Expires'), findsOneWidget);
       expect(
-        find.textContaining('You can see the guest list, check people in'),
+        find.textContaining('You can see this list until'),
         findsOneWidget,
       );
       expect(calls.actions, isEmpty);
@@ -231,11 +243,13 @@ void main() {
       final access = doorAccessFor(
         staff(const {HostEventOperatorPermission.setAttendance}),
       );
-      final calls = await _pump(tester, doorBoardState(), access: access);
+      await _pump(tester, doorBoardState(), access: access);
 
       expect(find.text('Check in'), findsNWidgets(4));
-      await tester.tap(find.byKey(const ValueKey<String>('door-scan')));
-      expect(calls.scans, 1);
+      expect(
+        find.textContaining('You can check people in until'),
+        findsOneWidget,
+      );
       expect(access.manage, isFalse);
       expect(access.reviewClaims, isFalse);
 
@@ -248,8 +262,8 @@ void main() {
       expect(find.text('Let in'), findsNothing);
     });
 
-    testWidgets('a manager from the work list gets the whole door and the '
-        'manager line', (tester) async {
+    testWidgets('a manager from the work list gets the whole door and no '
+        'end time', (tester) async {
       final access = doorAccessFor(
         HostEventOperatorAccess(
           eventId: doorEventId,
@@ -266,8 +280,7 @@ void main() {
       await _pump(tester, doorBoardState(), access: access);
 
       expect(access.manage && access.checkIn && access.reviewClaims, isTrue);
-      expect(find.text('Organizer manager'), findsOneWidget);
-      expect(find.textContaining('Expires'), findsNothing);
+      expect(find.byKey(const ValueKey<String>('door-access')), findsNothing);
       expect(find.text('Check in'), findsNWidgets(4));
     });
 
