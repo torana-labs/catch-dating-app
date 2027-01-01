@@ -81,10 +81,9 @@ class HostFormatsCourtsBody extends StatelessWidget {
           state: state,
           left: state.endsAt?.difference(now),
           rotating: rotating,
+          rotateError: rotateError,
           onRotate: onRotate,
         ),
-        if (rotateError case final error?)
-          CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
         if (editError case final error?)
           CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
         CatchSection(
@@ -187,6 +186,7 @@ class HostFormatsCourtsRoundCard extends StatelessWidget {
     required this.left,
     required this.rotating,
     required this.onRotate,
+    this.rotateError,
   });
 
   final HostFormatsCourtsState state;
@@ -195,6 +195,9 @@ class HostFormatsCourtsRoundCard extends StatelessWidget {
   final Duration? left;
   final bool rotating;
   final VoidCallback onRotate;
+
+  /// Why the last round was not sent, over the button that sends it.
+  final Object? rotateError;
 
   @override
   Widget build(BuildContext context) {
@@ -255,6 +258,8 @@ class HostFormatsCourtsRoundCard extends StatelessWidget {
             variant: CatchTextVariant.displayLg,
           ),
           CatchMeter(value: played * 100, label: l10n.hostFormatsTimeInGame),
+          if (rotateError case final error?)
+            CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
           CatchButton(
             key: const ValueKey<String>('formats-courts-rotate'),
             label: state.roundIndex < 0

@@ -32,9 +32,9 @@ import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/data/host_work_repository.dart';
 import 'package:catch_programmes/data/program_staff_invites_repository.dart';
@@ -129,11 +129,7 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final now = _now;
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [HostTodaySetupController.hideMutation],
-    );
+    final hideSetup = ref.watch(HostTodaySetupController.hideMutation);
     final uidValue = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
     final uid = uidValue.value;
     final organizersValue = _organizers(uid);
@@ -178,30 +174,43 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
         ).value ??
         const <ProgramStaffInvite>[];
 
-    final Widget body;
+    final CatchData<HostTodayState>? failure;
     if (uidValue.hasError && uid == null) {
-      body = CatchLocalizedErrorState(
+      failure = catchDataFailed(
+        context,
         uidValue.error!,
-        context: AppErrorContext.auth,
+        failed: l10n.hostTodayFailed,
+        errorContext: AppErrorContext.auth,
         onRetry: () => ref.invalidate(uidProvider),
       );
     } else if (uid == null && !uidValue.isLoading) {
-      body = CatchErrorState(
-        title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
-        message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
-        retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
-        onRetry: () => hostSwitchTo(context, Routes.authScreen),
+      failure = CatchData.failed(
+        CatchErrorState(
+          title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
+          message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
+          retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
+          onRetry: () => hostSwitchTo(context, Routes.authScreen),
+        ),
       );
     } else if (organizersValue.hasError && organizers == null) {
-      body = CatchLocalizedErrorState(
+      failure = catchDataFailed(
+        context,
         organizersValue.error!,
-        context: AppErrorContext.organizer,
+        failed: l10n.hostTodayFailed,
+        errorContext: AppErrorContext.organizer,
         onRetry: () => hostOperableOrganizerReads(uid!).forEach(ref.invalidate),
       );
-    } else if (organizers == null ||
+    } else {
+      failure = null;
+    }
+
+    final Widget body;
+    if (failure != null ||
+        organizers == null ||
         (organizer == null && _routingToLanding(uid!, organizers))) {
       body = HostTodayBody(
         state: const HostTodayState.loading(),
+        failure: failure,
         now: now,
         onOpenEvent: (_) {},
         onOpenAttention: (_) {},
@@ -215,29 +224,24 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
         onRetry: () {},
       );
     } else if (organizer == null) {
-      body = CatchPageBody(
-        child: CatchStack(
-          gap: CatchStackGap.section,
-          children: [
-            if (invites.isNotEmpty)
-              StaffInvitesSection(invites: invites, onJoin: _joinProgram),
-            const HostWaitingClaimsSection(),
-            CatchEmptyState(
-              icon: CatchIcons.people,
-              title: l10n.hostsHostEventsScaffoldTitleCreateYourFirstOrganizer,
-              message: l10n.hostsHostEventsScaffoldBodyCreateAOrganizerTo,
-              actions: [
-                CatchButton(
-                  label: l10n.hostsHostEventsScaffoldLabelCreateOrganizer,
-                  leading: CatchIcon(CatchIcons.add),
-                  onPressed: () =>
-                      context.pushNamed(Routes.hostCreateOrganizerScreen.name),
-                ),
-              ],
+      body = CatchPageBody.sections([
+        if (invites.isNotEmpty)
+          StaffInvitesSection(invites: invites, onJoin: _joinProgram),
+        const HostWaitingClaimsSection(),
+        CatchEmptyState(
+          icon: CatchIcons.people,
+          title: l10n.hostsHostEventsScaffoldTitleCreateYourFirstOrganizer,
+          message: l10n.hostsHostEventsScaffoldBodyCreateAOrganizerTo,
+          actions: [
+            CatchButton(
+              label: l10n.hostsHostEventsScaffoldLabelCreateOrganizer,
+              leading: CatchIcon(CatchIcons.add),
+              onPressed: () =>
+                  context.pushNamed(Routes.hostCreateOrganizerScreen.name),
             ),
           ],
         ),
-      );
+      ]);
     } else {
       final request = HostTodayRequest(
         organizerId: organizer.id,
@@ -285,74 +289,69 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
           );
         });
       }
-      body = state.status == HostTodayStatus.error
-          ? CatchLocalizedErrorState(
-              state.error!,
-              context: AppErrorContext.event,
-              onRetry: () => ref
-                  .read(hostTodayReadActionsProvider)
-                  .retryHostTodayReads(request),
-            )
-          : HostTodayBody(
-              state: state,
-              now: now,
-              onOpenEvent: (event) => _openEvent(organizer, event),
-              onOpenAttention: (item) => _openAttention(organizer, item),
-              onOpenRequests: (focus) => unawaited(
-                showHostTodayRequestsSheet(
-                  context,
-                  organizerId: organizer.id,
-                  focus: focus,
-                ),
-              ),
-              onOpenRefunds: () => context.pushNamed(
-                Routes.hostOrganizerSalesScreen.name,
-                queryParameters: {'organizerId': organizer.id},
-              ),
-              onOpenAgentApprovals: () => context.pushNamed(
-                Routes.hostOrganizerScreen.name,
-                queryParameters: {'organizerId': organizer.id, 'tab': 'agents'},
-              ),
-              onOpenApplications: () => context.pushNamed(
-                Routes.hostAudienceScreen.name,
-                queryParameters: {
-                  'organizerId': organizer.id,
-                  'view': 'responses',
-                },
-              ),
-              onAction: (action) => _act(organizer, state, action),
-              onViewEvents: () =>
-                  hostSwitchTo(context, Routes.hostEventsScreen),
-              onOpenInsights: () => context.pushNamed(
-                Routes.hostOrganizerScreen.name,
-                queryParameters: {
-                  'organizerId': organizer.id,
-                  'tab': 'insights',
-                },
-              ),
-              onRetry: () => ref
-                  .read(hostTodayReadActionsProvider)
-                  .retryHostTodayReads(request),
-              invites: invites,
-              onJoinInvite: _joinProgram,
-              onAddName: askName
-                  ? () => unawaited(
-                      openHostProfileEditor(context, hostProfile: null),
-                    )
-                  : null,
-              setupSteps: ref.watch(
-                hostTodaySetupProvider(organizer: organizer, accountId: uid),
-              ),
-              onSetupStep: (step) => _openSetupStep(organizer, step),
-              onHideSetup: () => unawaited(_hideSetup(organizer, uid)),
-              unfinished: ref.watch(
-                hostTodayUnfinishedProvider(
-                  organizer: organizer,
-                  day: DateTime(now.year, now.month, now.day),
-                ),
-              ),
-              onOpenUnfinished: (item) => _openUnfinished(organizer, item),
-            );
+      body = HostTodayBody(
+        failure: state.status == HostTodayStatus.error
+            ? catchDataFailed(
+                context,
+                state.error!,
+                failed: l10n.hostTodayFailed,
+                errorContext: AppErrorContext.event,
+                onRetry: () => ref
+                    .read(hostTodayReadActionsProvider)
+                    .retryHostTodayReads(request),
+              )
+            : null,
+        state: state,
+        now: now,
+        onOpenEvent: (event) => _openEvent(organizer, event),
+        onOpenAttention: (item) => _openAttention(organizer, item),
+        onOpenRequests: (focus) => unawaited(
+          showHostTodayRequestsSheet(
+            context,
+            organizerId: organizer.id,
+            focus: focus,
+          ),
+        ),
+        onOpenRefunds: () => context.pushNamed(
+          Routes.hostOrganizerSalesScreen.name,
+          queryParameters: {'organizerId': organizer.id},
+        ),
+        onOpenAgentApprovals: () => context.pushNamed(
+          Routes.hostOrganizerScreen.name,
+          queryParameters: {'organizerId': organizer.id, 'tab': 'agents'},
+        ),
+        onOpenApplications: () => context.pushNamed(
+          Routes.hostAudienceScreen.name,
+          queryParameters: {'organizerId': organizer.id, 'view': 'responses'},
+        ),
+        onAction: (action) => _act(organizer, state, action),
+        onViewEvents: () => hostSwitchTo(context, Routes.hostEventsScreen),
+        onOpenInsights: () => context.pushNamed(
+          Routes.hostOrganizerScreen.name,
+          queryParameters: {'organizerId': organizer.id, 'tab': 'insights'},
+        ),
+        onRetry: () =>
+            ref.read(hostTodayReadActionsProvider).retryHostTodayReads(request),
+        invites: invites,
+        onJoinInvite: _joinProgram,
+        onAddName: askName
+            ? () => unawaited(openHostProfileEditor(context, hostProfile: null))
+            : null,
+        setupSteps: ref.watch(
+          hostTodaySetupProvider(organizer: organizer, accountId: uid),
+        ),
+        onSetupStep: (step) => _openSetupStep(organizer, step),
+        onHideSetup: () => unawaited(_hideSetup(organizer, uid)),
+        hidingSetup: hideSetup.isPending,
+        hideSetupError: failedMutationError(hideSetup),
+        unfinished: ref.watch(
+          hostTodayUnfinishedProvider(
+            organizer: organizer,
+            day: DateTime(now.year, now.month, now.day),
+          ),
+        ),
+        onOpenUnfinished: (item) => _openUnfinished(organizer, item),
+      );
     }
 
     return CatchRoot(
@@ -406,7 +405,7 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
             ),
       );
     } on Object {
-      // The mutation listener shows the error.
+      // It is said over the steps.
     }
   }
 

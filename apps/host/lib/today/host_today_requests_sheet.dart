@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:catch_bookings/data/host_requests_repository.dart';
@@ -10,7 +9,7 @@ import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -70,11 +69,10 @@ class HostTodayRequestsSheet extends ConsumerWidget {
             child: CatchSection(
               children: [
                 for (var row = 0; row < 3; row++)
-                  CatchIndexRow(
-                    title: l10n.hostRequestsGuest,
-                    subtitle: l10n.hostRequestsNew,
-                    onTap: null,
-                    end: const CatchRowEnd.none(),
+                  CatchPersonRow(
+                    name: CatchSkeleton.samplePersonName,
+                    support: l10n.hostRequestsNew,
+                    onTap: () {},
                   ),
               ],
             ),
@@ -84,37 +82,34 @@ class HostTodayRequestsSheet extends ConsumerWidget {
     final mutations = <String, List<Mutation<void>>>{
       for (final row in requests.rows) row.key: _mutationsOf(row),
     };
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [for (final list in mutations.values) ...list],
-      errorContext: AppErrorContext.event,
-    );
-    final pending = <String>{
-      for (final MapEntry(key: key, value: list) in mutations.entries)
-        if ([
-          for (final mutation in list) ref.watch(mutation),
-        ].any((state) => state.isPending))
-          key,
-    };
-    // Runs [command]; a failure shows through the mutation error notice.
+    final deciding = <String, HostTodayDecision>{};
+    final failures = <String, Object>{};
+    for (final MapEntry(key: key, value: list) in mutations.entries) {
+      keepNewestMutationFailure(ref, list);
+      for (final (index, mutation) in list.indexed) {
+        final state = ref.watch(mutation);
+        if (state.isPending) deciding[key] = HostTodayDecision.values[index];
+        if (failedMutationError(state) case final error?) {
+          failures[key] = error;
+        }
+      }
+    }
+    // Why [command] failed stands over the buttons of that person.
     void run(
       Mutation<void> mutation,
       Future<void> Function(HostEventBookingController) command,
-    ) => unawaited(
-      mutation
-          .run(
-            ref,
-            (tx) =>
-                command(tx.get(hostEventBookingControllerProvider.notifier)),
-          )
-          .then<void>((_) {}, onError: (Object _) {}),
-    );
+    ) => mutation
+        .run(
+          ref,
+          (tx) => command(tx.get(hostEventBookingControllerProvider.notifier)),
+        )
+        .ignore();
     return HostTodayRequestsBody(
       requests: requests,
       now: ref.watch(appClockProvider).now(),
       initialFocus: focus,
-      pending: pending,
+      deciding: deciding,
+      failures: failures,
       onLetIn: (row) => run(
         _mutationsOf(row)[0],
         (booking) =>
@@ -159,6 +154,10 @@ class HostTodayRequestsSheet extends ConsumerWidget {
   ];
 }
 
+/// What a host can decide about someone waiting, in the order of
+/// [HostTodayRequestsSheet]'s mutations.
+enum HostTodayDecision { letIn, decline, offer }
+
 enum _HostTodayRequestsFilter { all, asked, waitlist }
 
 /// The queue itself, prop-driven so Widgetbook can show every state: the
@@ -174,7 +173,8 @@ class HostTodayRequestsBody extends StatefulWidget {
     required this.onDecline,
     required this.onOffer,
     this.initialFocus,
-    this.pending = const <String>{},
+    this.deciding = const <String, HostTodayDecision>{},
+    this.failures = const <String, Object>{},
   });
 
   final HostRequests requests;
@@ -185,8 +185,11 @@ class HostTodayRequestsBody extends StatefulWidget {
   /// Opens on the first person of this kind waiting at this event.
   final HostTodayRequestFocus? initialFocus;
 
-  /// Keys of the people with a decision on its way.
-  final Set<String> pending;
+  /// The decisions on their way, by the person's key.
+  final Map<String, HostTodayDecision> deciding;
+
+  /// Why the last decision about someone did not go through, by their key.
+  final Map<String, Object> failures;
   final ValueChanged<HostRequest> onLetIn;
   final ValueChanged<HostRequest> onDecline;
   final ValueChanged<HostRequest> onOffer;
@@ -244,7 +247,8 @@ class _HostTodayRequestsBodyState extends State<HostTodayRequestsBody> {
         row: selected,
         now: widget.now,
         nextName: next == null ? null : hostTodayRequestName(l10n, next),
-        deciding: widget.pending.contains(selected.key),
+        deciding: widget.deciding[selected.key],
+        error: widget.failures[selected.key],
         onBack: () => setState(() => _open = false),
         onLetIn: () => widget.onLetIn(selected),
         onDecline: () => widget.onDecline(selected),
@@ -264,45 +268,48 @@ class _HostTodayRequestsBodyState extends State<HostTodayRequestsBody> {
     int count(HostRequestKind kind) =>
         all.where((row) => row.kind == kind).length;
     return CatchSheet.sections([
-      // Chips wrap, so the counted labels fit a phone.
-      CatchChoiceInput<_HostTodayRequestsFilter>(
-        values: _HostTodayRequestsFilter.values,
-        mode: CatchChipMode.single,
-        selected: {_filter},
-        itemKeyBuilder: (filter) =>
-            ValueKey<String>('host-requests-filter-${filter.name}'),
-        itemLabelBuilder: (filter) => switch (filter) {
-          _HostTodayRequestsFilter.all => l10n.hostRequestsFilterAll(
+      CatchMetricPicker<_HostTodayRequestsFilter>(
+        key: const ValueKey<String>('host-requests-filter'),
+        label: l10n.hostRequestsTab,
+        selected: _filter,
+        options: [
+          CatchOption(
+            value: _HostTodayRequestsFilter.all,
+            label: l10n.hostRequestsFilterAll,
             count: all.length,
           ),
-          _HostTodayRequestsFilter.asked => l10n.hostRequestsFilterAsked(
+          CatchOption(
+            value: _HostTodayRequestsFilter.asked,
+            label: l10n.hostRequestsFilterAsked,
             count: count(HostRequestKind.request),
           ),
-          _HostTodayRequestsFilter.waitlist => l10n.hostRequestsFilterWaitlist(
+          CatchOption(
+            value: _HostTodayRequestsFilter.waitlist,
+            label: l10n.hostRequestsFilterWaitlist,
             count: count(HostRequestKind.waitlist),
           ),
-        },
-        onChanged: (selected) => setState(() {
-          _filter = selected.single;
+        ],
+        onChanged: (filter) => setState(() {
+          _filter = filter;
           _selectedKey = null;
           _selectedIndex = 0;
         }),
       ),
       CatchSection(
+        title: switch (_filter) {
+          _HostTodayRequestsFilter.all => l10n.hostRequestsFilterAll,
+          _HostTodayRequestsFilter.asked => l10n.hostRequestsFilterAsked,
+          _HostTodayRequestsFilter.waitlist => l10n.hostRequestsFilterWaitlist,
+        },
         empty: l10n.hostRequestsEmptyTitle,
         children: [
           for (final (rowIndex, row) in rows.indexed)
-            CatchIndexRow(
+            CatchPersonRow(
               key: ValueKey<String>('host-request-${row.key}'),
-              title: hostTodayRequestName(l10n, row),
-              subtitle: _subtitleOf(l10n, row, widget.now),
-              meta: row.eventName,
-              leading: CatchAvatar.system(
-                size: CatchAvatarSize.sm,
-                name: hostTodayRequestName(l10n, row),
-              ),
+              name: hostTodayRequestName(l10n, row),
+              support:
+                  '${_subtitleOf(l10n, row, widget.now)}\n${row.eventName}',
               selected: row.key == selected?.key,
-              end: const CatchRowEnd.opens(),
               onTap: () => setState(() {
                 _selectedKey = row.key;
                 _selectedIndex = rowIndex;
@@ -335,6 +342,7 @@ class HostTodayRequestDetailBody extends StatelessWidget {
     required this.onLetIn,
     required this.onDecline,
     required this.onOffer,
+    this.error,
   });
 
   final HostRequest row;
@@ -342,7 +350,12 @@ class HostTodayRequestDetailBody extends StatelessWidget {
 
   /// Who the queue shows after this person; null for the last one.
   final String? nextName;
-  final bool deciding;
+
+  /// The decision on its way; its button shows it.
+  final HostTodayDecision? deciding;
+
+  /// Why the last one did not go through.
+  final Object? error;
   final VoidCallback onBack;
   final VoidCallback onLetIn;
   final VoidCallback onDecline;
@@ -372,34 +385,26 @@ class HostTodayRequestDetailBody extends StatelessWidget {
         ),
         CatchSection(
           children: [
-            CatchIndexRow(
-              title: l10n.hostRequestsFactEvent,
-              subtitle: row.eventName,
-              onTap: null,
-              end: const CatchRowEnd.none(),
+            CatchFactRow(
+              label: l10n.hostRequestsFactEvent,
+              value: row.eventName,
             ),
-            CatchIndexRow(
-              title: l10n.hostRequestsFactWhen,
-              subtitle: AppTimeFormatters.monthDayTime(row.eventStart),
-              onTap: null,
-              end: const CatchRowEnd.none(),
+            CatchFactRow(
+              label: l10n.hostRequestsFactWhen,
+              value: AppTimeFormatters.monthDayTime(row.eventStart),
             ),
-            CatchIndexRow(
-              title: l10n.hostRequestsFactPlaces,
-              subtitle: l10n.hostRequestsPlacesLeft(
+            CatchFactRow(
+              label: l10n.hostRequestsFactPlaces,
+              value: l10n.hostRequestsPlacesLeft(
                 left: row.placesLeft,
                 capacity: row.capacityLimit,
               ),
-              onTap: null,
-              end: const CatchRowEnd.none(),
             ),
-            CatchIndexRow(
-              title: l10n.hostRequestsFactWithYou,
-              subtitle: attended > 0
+            CatchFactRow(
+              label: l10n.hostRequestsFactWithYou,
+              value: attended > 0
                   ? l10n.hostRequestsEvents(count: attended)
                   : l10n.hostRequestsNew,
-              onTap: null,
-              end: const CatchRowEnd.none(),
             ),
           ],
         ),
@@ -449,7 +454,7 @@ class HostTodayRequestDetailBody extends StatelessWidget {
       primary: request
           ? CatchDockAction(
               label: l10n.hostRequestsLetIn,
-              loading: deciding,
+              loading: deciding == HostTodayDecision.letIn,
               onPressed: onLetIn,
             )
           : CatchDockAction(
@@ -458,15 +463,24 @@ class HostTodayRequestDetailBody extends StatelessWidget {
                       date: AppTimeFormatters.monthDayTime(offerExpiresAt),
                     )
                   : l10n.hostRequestsOffer,
-              loading: deciding,
+              loading: deciding == HostTodayDecision.offer,
               onPressed: liveOffer ? null : onOffer,
             ),
       secondary: request
           ? CatchDockAction(
               label: l10n.hostRequestsDecline,
+              loading: deciding == HostTodayDecision.decline,
               onPressed: onDecline,
             )
           : null,
+      error: switch (error) {
+        null => null,
+        final error => appErrorMessage(
+          error,
+          l10n: l10n,
+          context: AppErrorContext.event,
+        ),
+      },
     );
   }
 }

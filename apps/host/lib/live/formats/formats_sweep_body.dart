@@ -173,7 +173,8 @@ class HostFormatsOutRow extends StatelessWidget {
         label: crawl
             ? l10n.hostFormatsSweepMarkHome
             : l10n.hostFormatsSweepMarkBack,
-        onPressed: pending ? null : onAccounted,
+        busy: pending,
+        onPressed: onAccounted,
       ),
       footer: phone == null
           ? null

@@ -132,61 +132,20 @@ class HostLiveBody extends StatelessWidget {
     final l10n = context.l10n;
     final expanded =
         CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
-    switch (state.status) {
-      case HostLiveStatus.loading:
-        return CatchSkeleton.content(
-          child: HostLiveBody(
-            state: HostLiveState.sample,
-            now: now,
-            onNext: onNext,
-            onBack: onBack,
-            onFinish: onFinish,
-            onOpenNeed: onOpenNeed,
-            onAllNeeds: onAllNeeds,
-            onEnterScores: onEnterScores,
-            onMessage: onMessage,
-            onRetry: onRetry,
-            onTools: onTools,
-          ),
-        );
-      case HostLiveStatus.error:
-        return CatchPageBody(
-          child: CatchErrorState(
-            title: l10n.hostLiveErrorTitle,
-            message: l10n.hostLiveErrorBody,
-            retryLabel: l10n.hostLiveRetry,
-            onRetry: onRetry,
-          ),
-        );
-      case HostLiveStatus.noPlan:
-        return CatchPageBody(
-          child: CatchEmptyState(
-            icon: CatchIcons.rules,
-            title: l10n.hostLiveNoPlanTitle,
-            message: l10n.hostLiveNoPlanBody,
-            actions: [
-              CatchButton(
-                label: l10n.hostLiveMessageEveryone,
-                variant: CatchButtonVariant.secondary,
-                onPressed: onMessage,
-              ),
-            ],
-          ),
-        );
-      case HostLiveStatus.running || HostLiveStatus.finished:
-        break;
-    }
-
+    // The page's own shape stands in for it while it loads.
+    final shown = state.status == HostLiveStatus.loading
+        ? HostLiveState.sample
+        : state;
     final spotlight = _HostLiveSpotlight(
-      state: state,
+      state: shown,
       now: now,
       expanded: expanded,
     );
     final actions =
-        state.status == HostLiveStatus.finished || state.steps.isEmpty
+        shown.status == HostLiveStatus.finished || shown.steps.isEmpty
         ? null
         : HostLiveStepSection(
-            state: state,
+            state: shown,
             changing: changingStep,
             error: stepError,
             onNext: onNext,
@@ -197,7 +156,7 @@ class HostLiveBody extends StatelessWidget {
           );
     final stats = _HostLiveStats(state: state);
     final needs = HostLiveNeedsSection(
-      state: state,
+      state: shown,
       now: now,
       alerts: alerts,
       placeErrors: placeErrors,
@@ -215,7 +174,7 @@ class HostLiveBody extends StatelessWidget {
             next: l10n.hostLiveStepNext,
           ),
           steps: [
-            for (final step in state.steps)
+            for (final step in shown.steps)
               CatchSectionStep(
                 title: step.step.title,
                 time: AppTimeFormatters.clock(step.startsAt),
@@ -234,57 +193,68 @@ class HostLiveBody extends StatelessWidget {
       onTools: onTools,
     );
 
-    if (expanded) {
-      final scores = state.scores
-          ? CatchSection(
-              title: switch ((
-                state.outcome == EventSuccessUnitOutcome.score,
-                state.scoredRounds,
-              )) {
-                (true, 0) => l10n.hostLiveScoresTitle,
-                (true, final round) => l10n.hostLiveScoresAfter(round: round),
-                (false, 0) => l10n.hostLiveViewResults,
-                (false, final round) => l10n.hostLiveResultsAfter(round: round),
-              },
-              action: CatchSectionAction(
-                label: l10n.hostLiveScoresEnter(round: state.scoredRounds + 1),
-                onPressed: onEnterScores,
-              ),
-              empty: state.outcome == EventSuccessUnitOutcome.completion
-                  ? l10n.hostLiveResultsNone
-                  : l10n.hostLiveScoresNone,
-              children: [
-                if (state.standings.isNotEmpty)
-                  LiveStandingsTable(
-                    entries: state.standings,
-                    total: state.outcome != EventSuccessUnitOutcome.rank,
-                  ),
-              ],
-            )
-          : null;
-      return CatchPaneLayout(
-        pattern: CatchPaneLayoutMode.operations,
-        children: [
-          CatchPane(
-            child: CatchPageBody.sections([
-              spotlight,
-              ?actions,
-              ?scores,
-              message,
-            ]),
+    final scores = shown.scores && expanded
+        ? CatchSection(
+            title: switch ((
+              shown.outcome == EventSuccessUnitOutcome.score,
+              shown.scoredRounds,
+            )) {
+              (true, 0) => l10n.hostLiveScoresTitle,
+              (true, final round) => l10n.hostLiveScoresAfter(round: round),
+              (false, 0) => l10n.hostLiveViewResults,
+              (false, final round) => l10n.hostLiveResultsAfter(round: round),
+            },
+            action: CatchSectionAction(
+              label: l10n.hostLiveScoresEnter(round: shown.scoredRounds + 1),
+              onPressed: onEnterScores,
+            ),
+            empty: shown.outcome == EventSuccessUnitOutcome.completion
+                ? l10n.hostLiveResultsNone
+                : l10n.hostLiveScoresNone,
+            children: [
+              if (shown.standings.isNotEmpty)
+                LiveStandingsTable(
+                  entries: shown.standings,
+                  total: shown.outcome != EventSuccessUnitOutcome.rank,
+                ),
+            ],
+          )
+        : null;
+
+    return CatchDataBody<HostLiveState>(
+      data: switch (state.status) {
+        HostLiveStatus.loading => const CatchData.loading(),
+        HostLiveStatus.error => CatchData.failed(
+          CatchErrorState(
+            title: l10n.hostLiveErrorTitle,
+            message: l10n.hostLiveErrorBody,
+            retryLabel: l10n.hostLiveRetry,
+            onRetry: onRetry,
           ),
-          CatchPane(child: CatchPageBody.sections([stats, needs, plan])),
-        ],
-      );
-    }
-    return CatchPageBody.sections([
-      spotlight,
-      ?actions,
-      stats,
-      needs,
-      plan,
-      message,
-    ]);
+        ),
+        HostLiveStatus.noPlan => CatchData.empty(
+          CatchEmptyState(
+            icon: CatchIcons.rules,
+            title: l10n.hostLiveNoPlanTitle,
+            message: l10n.hostLiveNoPlanBody,
+            actions: [
+              CatchButton(
+                label: l10n.hostLiveMessageEveryone,
+                variant: CatchButtonVariant.secondary,
+                onPressed: onMessage,
+              ),
+            ],
+          ),
+        ),
+        HostLiveStatus.running ||
+        HostLiveStatus.finished => CatchData.ready(state),
+      },
+      sample: shown,
+      sectionsBuilder: (_) => expanded
+          ? [spotlight, ?actions, ?scores, message]
+          : [spotlight, ?actions, stats, needs, plan, message],
+      asideBuilder: (_) => expanded ? [stats, needs, plan] : const [],
+    );
   }
 }
 
@@ -510,7 +480,6 @@ class _HostLiveSpotlight extends StatelessWidget {
           CatchStack(
             direction: CatchStackDirection.row,
             justify: CatchStackJustify.between,
-            gap: CatchStackGap.g8,
             children: [
               Flexible(
                 child: CatchText(
@@ -551,7 +520,6 @@ class _HostLiveSpotlight extends StatelessWidget {
           if (!finished && step != null && !expanded)
             CatchStack(
               direction: CatchStackDirection.row,
-              gap: CatchStackGap.g8,
               align: CatchStackAlign.center,
               children: [
                 CatchIcon(CatchIcons.mobile, size: CatchIconSize.xs),
