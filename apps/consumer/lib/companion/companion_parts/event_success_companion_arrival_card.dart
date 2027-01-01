@@ -220,41 +220,9 @@ class FirstHelloMissionEditor extends StatelessWidget {
     final l10n = context.l10n;
     return CatchStack(
       children: [
-        StageSectionHeader(
-          icon: CatchIcons.wave,
-          label: l10n
-              .eventSuccessEventSuccessCompanionArrivalMissionLabelFirstHello,
-          trailing: CatchPrivacyBadge(
-            copy: catchPrivacyBadgeCopy(l10n),
-            variant: CatchPrivacyBadgeVariant.catchPrivate,
-          ),
-        ),
-        CatchStack(
-          gap: CatchStackGap.g6,
-          children: [
-            CatchText(
-              l10n.eventSuccessEventSuccessCompanionArrivalMissionTextFindTargetdisplayname(
-                targetDisplayName: mission.targetDisplayName,
-              ),
-              variant: CatchTextVariant.displaySm,
-            ),
-            CatchText(mission.targetContext, tone: CatchTextTone.secondary),
-          ],
-        ),
-        CompanionStageBanner(
-          child: CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g8,
-            children: [
-              CatchIcon(CatchIcons.conversations),
-              Expanded(
-                child: CatchText(
-                  mission.question,
-                  variant: CatchTextVariant.titleRow,
-                ),
-              ),
-            ],
-          ),
+        CatchText(
+          l10n.companionFirstHelloAnswer,
+          variant: CatchTextVariant.titleRow,
         ),
         CatchStack(
           direction: CatchStackDirection.row,
@@ -268,11 +236,6 @@ class FirstHelloMissionEditor extends StatelessWidget {
                 onTap: saving ? null : () => onAnswerSelected(option.id),
               ),
           ],
-        ),
-        CatchText(
-          l10n.eventSuccessEventSuccessCompanionArrivalMissionTextCompleteThisTinyMission,
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
         ),
         CatchButton(
           label: l10n

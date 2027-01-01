@@ -205,13 +205,9 @@ class _CompanionStageMotifImageState extends State<CompanionStageMotifImage>
 
   @override
   Widget build(BuildContext context) {
-    final color = Color.lerp(widget.foreground, widget.accent, 0.72)!;
     return RepaintBoundary(
       child: ColorFiltered(
-        colorFilter: ColorFilter.mode(
-          color.withValues(alpha: CatchOpacity.eventSuccessMotifAccent),
-          BlendMode.srcIn,
-        ),
+        colorFilter: ColorFilter.mode(widget.foreground, BlendMode.srcIn),
         child: Lottie.asset(
           widget.visualAsset.path,
           controller: _controller,

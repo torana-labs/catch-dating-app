@@ -3,13 +3,11 @@ part of '../event_success_companion_screen.dart';
 class PeopleTokenRow extends StatelessWidget {
   const PeopleTokenRow({
     super.key,
-    required this.countLabel,
     required this.loading,
     required this.loadingLabel,
     required this.profiles,
   });
 
-  final String countLabel;
   final bool loading;
   final String loadingLabel;
   final List<PublicProfile> profiles;
@@ -19,14 +17,25 @@ class PeopleTokenRow extends StatelessWidget {
     return CatchStack(
       direction: CatchStackDirection.row,
       wrap: true,
-      gap: CatchStackGap.g8,
+      gap: CatchStackGap.g16,
       children: [
-        CatchBadge(label: countLabel, icon: CatchIcons.people),
         if (loading)
-          CatchBadge(label: loadingLabel, icon: CatchIcons.pending)
+          CatchText(loadingLabel, variant: CatchTextVariant.bodySmall)
         else
           for (final profile in profiles)
-            CatchBadge(label: profile.name, icon: CatchIcons.person),
+            CatchStack(
+              gap: CatchStackGap.g6,
+              align: CatchStackAlign.center,
+              children: [
+                CatchAvatar.system(
+                  size: CatchAvatarSize.lg,
+                  name: profile.name,
+                  // A color from the name could be the card's own.
+                  color: CatchAvatarColor.ink,
+                ),
+                CatchText(profile.name, variant: CatchTextVariant.labelAction),
+              ],
+            ),
       ],
     );
   }

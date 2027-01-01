@@ -7397,6 +7397,13 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_arrival_mission"
   },
+  "companionFirstHelloAnswer": "What did they say?",
+  "@companionFirstHelloAnswer": {
+    "description": "Event companion, First Hello: heads the answers the guest picks from after asking the question.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "event_success"
+  },
   "eventSuccessEventSuccessCompanionArrivalMissionLabelCompleteCheckIn": "Complete check-in",
   "@eventSuccessEventSuccessCompanionArrivalMissionLabelCompleteCheckIn": {
     "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_arrival_mission.dart (label).",

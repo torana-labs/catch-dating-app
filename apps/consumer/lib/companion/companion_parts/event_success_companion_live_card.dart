@@ -39,58 +39,14 @@ class MicroPodCard extends StatelessWidget {
     final profilesByUid = {
       for (final profile in peerProfiles) profile.uid: profile,
     };
-    return CompanionStageSurface.card(
-      icon: CatchIcons.people,
-      kicker: l10n.eventSuccessEventSuccessCompanionLiveCardsLabelStarterGroup,
-      title: optedOut
-          ? l10n.eventSuccessEventSuccessCompanionLiveCardsTextStarterGroupsPausedFor
-          : assigned?.displayTitle ??
-                l10n.eventSuccessEventSuccessCompanionLiveCardsTextYourStarterGroupIs,
-      body: optedOut
-          ? l10n.eventSuccessEventSuccessCompanionLiveCardsTextYouWonTBe
-          : assigned?.displaySubtitle ??
-                l10n.eventSuccessEventSuccessCompanionLiveCardsTextTheHostWillPublish,
-      children: [
-        if (assigned != null)
-          if (groupSlots.isNotEmpty)
-            if (peersLoading)
-              CatchBadge(
-                label: l10n
-                    .eventSuccessEventSuccessCompanionLiveCardsLabelLoadingGroupMembers,
-                icon: CatchIcons.pending,
-              )
-            else
-              CatchStack(
-                gap: CatchStackGap.g8,
-                children: [
-                  for (final slot in groupSlots)
-                    GroupRotationSlotRow(
-                      slot: slot,
-                      profilesByUid: profilesByUid,
-                    ),
-                ],
-              )
-          else
-            PeopleTokenRow(
-              countLabel: l10n
-                  .eventSuccessEventSuccessCompanionLiveCardsVisiblecopyValue1People(
-                    value1: assigned.peerUids.length + 1,
-                  ),
-              loading: peersLoading,
-              loadingLabel: l10n
-                  .eventSuccessEventSuccessCompanionLiveCardsVisiblecopyLoadingGroupMembers,
-              profiles: peerProfiles,
-            ),
-        CompanionStageActionSection(
-          child: IncludeMeField(
-            label: l10n
-                .eventSuccessEventSuccessCompanionLiveCardsLabelIncludeMeInStarter,
-            included: actionState.included,
-            busy: actionState.isSaving,
-            onChanged: onIncludeChanged,
-          ),
-        ),
-      ],
+    return CompanionStageSurface(
+      child: IncludeMeField(
+        label: l10n
+            .eventSuccessEventSuccessCompanionLiveCardsLabelIncludeMeInStarter,
+        included: actionState.included,
+        busy: actionState.isSaving,
+        onChanged: onIncludeChanged,
+      ),
     );
   }
 }

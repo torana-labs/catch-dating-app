@@ -501,9 +501,7 @@ class _EventSuccessCompanionScreenState
         ? EventPhotosLiveSection(eventId: event.id)
         : null;
     if (photos != null) momentContents.add(photos);
-    if (!attendeeMoment.hasVisibleModule &&
-        matches == null &&
-        photos == null) {
+    if (!attendeeMoment.hasVisibleModule && matches == null && photos == null) {
       addMomentContent(
         const CompanionActionsEmptyState(),
         momentKey: screenState.transitionKey(
@@ -528,7 +526,37 @@ class _EventSuccessCompanionScreenState
       );
     }
 
+    final mission = widget.arrivalMission;
+    final pod = widget.microPodsOptedOut ? null : widget.assignment;
+    final l10n = context.l10n;
+    final lead = switch (attendeeMoment) {
+      _ when attendeeMoment.showFirstHelloCheckIn && mission != null =>
+        CompanionMomentLead(
+          headline: l10n
+              .eventSuccessEventSuccessCompanionArrivalMissionTextFindTargetdisplayname(
+                targetDisplayName: mission.targetDisplayName,
+              ),
+          body: mission.targetContext,
+          child: CatchText(
+            mission.question,
+            variant: CatchTextVariant.titleBar,
+          ),
+        ),
+      _ when attendeeMoment.showPodAssignment && pod != null =>
+        CompanionMomentLead(
+          headline: pod.displayTitle,
+          body: pod.displaySubtitle,
+          child: PeopleTokenRow(
+            loading: widget.assignmentPeersLoading,
+            loadingLabel: l10n
+                .eventSuccessEventSuccessCompanionLiveCardsVisiblecopyLoadingGroupMembers,
+            profiles: widget.assignmentPeerProfiles,
+          ),
+        ),
+      _ => null,
+    };
     return CompanionStageScaffold._(
+      lead: lead,
       event: event,
       plan: plan,
       presentation: momentPresentation,

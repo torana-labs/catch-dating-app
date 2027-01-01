@@ -1,5 +1,18 @@
 part of '../event_success_companion_screen.dart';
 
+/// What a moment is about, for its spotlight: the person, the group or the
+/// prompt itself, in place of a line that only announces it.
+@immutable
+class CompanionMomentLead {
+  const CompanionMomentLead({required this.headline, this.body, this.child});
+
+  final String headline;
+  final String? body;
+
+  /// What belongs to it: faces, or the question to ask.
+  final Widget? child;
+}
+
 /// The live companion: one night screen with the event in the top bar, the
 /// moment as the screen's one spotlight, and the moment's cards below it in
 /// the reading lane. The reveal cinematic plays behind the page during the
@@ -18,6 +31,7 @@ class CompanionStageScaffold extends StatelessWidget {
     required this.referenceNow,
     required this.content,
     required this.showHero,
+    this.lead,
   });
 
   final Event event;
@@ -34,6 +48,7 @@ class CompanionStageScaffold extends StatelessWidget {
 
   /// False once the guest's matches say what comes next themselves.
   final bool showHero;
+  final CompanionMomentLead? lead;
 
   @override
   Widget build(BuildContext context) {
@@ -75,6 +90,7 @@ class CompanionStageScaffold extends StatelessWidget {
                   momentKind: momentKind,
                   content: content,
                   showHero: showHero,
+                  lead: lead,
                 ),
               ),
             ),
@@ -99,6 +115,7 @@ class CompanionMomentViewport extends StatelessWidget {
     required this.momentKind,
     required this.content,
     required this.showHero,
+    this.lead,
   });
 
   final Event event;
@@ -113,6 +130,7 @@ class CompanionMomentViewport extends StatelessWidget {
 
   /// False once the guest's matches say what comes next themselves.
   final bool showHero;
+  final CompanionMomentLead? lead;
 
   /// The arrival count means something only while the room is still
   /// gathering. During the live event the room is known and the count would
@@ -158,7 +176,8 @@ class CompanionMomentViewport extends StatelessWidget {
                 attended: attended,
                 showSelfCheckIn: showSelfCheckIn,
                 eventEnded: eventEnded,
-                showArrivalCount: _showArrivalCount,
+                showArrivalCount: _showArrivalCount && lead == null,
+                lead: lead,
               ),
             content,
           ],
@@ -179,6 +198,7 @@ class CompanionHeroSection extends StatelessWidget {
     required this.showSelfCheckIn,
     required this.eventEnded,
     required this.showArrivalCount,
+    this.lead,
   });
 
   final Event event;
@@ -188,6 +208,7 @@ class CompanionHeroSection extends StatelessWidget {
   final bool showSelfCheckIn;
   final bool eventEnded;
   final bool showArrivalCount;
+  final CompanionMomentLead? lead;
 
   @override
   Widget build(BuildContext context) {
@@ -195,94 +216,74 @@ class CompanionHeroSection extends StatelessWidget {
     return CatchSurface(
       block: CatchSurfaceBlock.spotlight,
       color: _companionSpotlightColor(event),
-      child: Stack(
+      child: CatchStack(
         children: [
-          Positioned.fill(
-            child: IgnorePointer(
-              child: CompanionStageMotifImage._(
-                accent: stageTheme.accent,
-                foreground: stageTheme.foreground,
-                visualAsset: stageTheme.visualAsset,
-                idlePulsePeriodMs: presentation.choreography.idlePulsePeriodMs,
-              ),
-            ),
+          CompanionStageNavigationRow._(
+            presentation: presentation,
+            stageTheme: stageTheme,
           ),
           CatchStack(
+            gap: CatchStackGap.g6,
             children: [
-              CompanionStageNavigationRow._(
-                presentation: presentation,
-                attended: attended,
-                showSelfCheckIn: showSelfCheckIn,
-                eventEnded: eventEnded,
-              ),
               CatchText(
-                presentation.headline,
+                lead?.headline ?? presentation.headline,
                 variant: CatchTextVariant.displayLg,
               ),
-              CatchText(presentation.body),
-              if (showArrivalCount)
-                CompanionArrivalProgressIndicator._(
-                  checkedInCount: event.checkedInCount ?? 0,
-                ),
-              CompanionPrivacyText._(text: presentation.privacyLine),
+              if (lead == null)
+                CatchText(presentation.body)
+              else if (lead?.body case final body?)
+                CatchText(body),
             ],
           ),
+          ?lead?.child,
+          if (showArrivalCount)
+            CompanionArrivalProgressIndicator._(
+              checkedInCount: event.checkedInCount ?? 0,
+            ),
+          CompanionPrivacyText._(text: presentation.privacyLine),
         ],
       ),
     );
   }
 }
 
-/// Where the guest stands, at the head of the spotlight: the moment's
-/// glyph, their booking state and the moment's name.
+/// The head of the spotlight: the moment's name, with its motif in the empty
+/// corner, clear of the words.
 class CompanionStageNavigationRow extends StatelessWidget {
   const CompanionStageNavigationRow._({
     required this.presentation,
-    required this.attended,
-    required this.showSelfCheckIn,
-    required this.eventEnded,
+    required this._stageTheme,
   });
 
   final EventSuccessMomentPresentation presentation;
-  final bool attended;
-  final bool showSelfCheckIn;
-  final bool eventEnded;
+  final _CompanionStageTheme _stageTheme;
 
   @override
   Widget build(BuildContext context) {
+    final stageTheme = _stageTheme;
     return CatchStack(
       direction: CatchStackDirection.row,
-      wrap: true,
-      gap: CatchStackGap.g8,
       align: CatchStackAlign.center,
       children: [
-        CompanionStageImage._(icon: presentation.icon),
-        CatchBadge(
-          label: _heroBadgeLabel(
-            attended: attended,
-            showSelfCheckIn: showSelfCheckIn,
-            eventEnded: eventEnded,
-          ),
-          tone: attended ? CatchBadgeTone.success : CatchBadgeTone.brand,
-          icon: attended ? CatchIcons.check : CatchIcons.qrCode,
-        ),
         CatchBadge(
           label: presentation.badgeLabel,
           tone: presentation.badgeTone,
         ),
+        const Spacer(),
+        IgnorePointer(
+          child: SizedBox.square(
+            dimension: CatchSpacing.s10,
+            child: CompanionStageMotifImage._(
+              accent: stageTheme.accent,
+              foreground: stageTheme.foreground,
+              visualAsset: stageTheme.visualAsset,
+              idlePulsePeriodMs: presentation.choreography.idlePulsePeriodMs,
+            ),
+          ),
+        ),
       ],
     );
   }
-}
-
-/// The moment's glyph.
-class CompanionStageImage extends StatelessWidget {
-  const CompanionStageImage._({required this.icon});
-
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) => CatchIcon(icon, size: CatchIconSize.lg);
 }
 
 /// Who can see this moment, at the foot of the spotlight.
