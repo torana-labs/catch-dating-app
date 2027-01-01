@@ -1003,12 +1003,16 @@ Future<void> _driveExploreToCrossPaths(WidgetTester tester) async {
   await pumpFeatureUi(tester);
 }
 
+/// The Filter button sits in the search field, or in the bar on a wide window.
 Future<void> _driveExploreToFilters(WidgetTester tester) async {
+  final inBar = find.byKey(const ValueKey('explore-filter-button'));
   await tester.tap(
-    find.descendant(
-      of: find.byKey(const ValueKey('explore-search')),
-      matching: find.byType(CatchSearchFilterButton),
-    ),
+    inBar.evaluate().isNotEmpty
+        ? inBar
+        : find.descendant(
+            of: find.byKey(const ValueKey('explore-search')),
+            matching: find.byType(CatchSearchFilterButton),
+          ),
   );
   await pumpFeatureUi(tester);
 }

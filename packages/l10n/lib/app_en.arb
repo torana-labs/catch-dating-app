@@ -24747,7 +24747,7 @@
   "@hostProgramTripsPeople": {"description": "Trips stat: passengers on trips that were not voided.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramTripsNeedsLook": "Need a look",
   "@hostProgramTripsNeedsLook": {"description": "Trips stat and filter: voided, cancelled or late trips.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
-  "hostProgramTripsNeedsLookNote": "Not counted, or late",
+  "hostProgramTripsNeedsLookNote": "Canceled, or late",
   "@hostProgramTripsNeedsLookNote": {"description": "Trips stat note for the trips that need a look.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramTripsVendors": "Car companies",
   "@hostProgramTripsVendors": {"description": "Trips stat: vendors on the ledger.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
