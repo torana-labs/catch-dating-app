@@ -10,7 +10,9 @@ name: Mobile Production
 # them in one run: the prod-mobile-release environment requires a reviewer's
 # approval, and one approval covers every job waiting in the run. Before that
 # approval, the commit each build came from must have passed the checks that
-# need a Mac (_mac-release-checks.yml); a commit that has not runs them here.
+# need a Mac, which ran with its test build (_mac-release-checks.yml). If they
+# did not pass, the release stops and says what to do. No run of this workflow
+# checks out or runs another commit than main's.
 # Operator guide: docs/release_operations.md, "Mobile releases".
 
 on:
@@ -86,7 +88,7 @@ jobs:
           exit "$status"
 
   gate:
-    name: Find each build's commit and its Mac checks
+    name: Require the Mac checks of each build's commit
     needs: inputs
     if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
@@ -94,8 +96,6 @@ jobs:
     permissions:
       actions: read
       contents: read
-    outputs:
-      owed: ${{ steps.gate.outputs.owed }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -108,8 +108,7 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: ${{ steps.toolchain.outputs.node-version }}
-      - id: gate
-        name: Decide which commits still owe the Mac checks
+      - name: Require that every build's commit passed the Mac checks
         env:
           GH_TOKEN: ${{ github.token }}
           APP: ${{ inputs.app }}
@@ -119,28 +118,11 @@ jobs:
           BUILD_COMMIT: ${{ inputs.build_commit }}
         run: node tool/ci/mobile_release_gate.mjs
 
-  mac-checks:
-    name: Mac checks
-    needs: gate
-    if: ${{ needs.gate.outputs.owed != '' && needs.gate.outputs.owed != '[]' }}
-    strategy:
-      fail-fast: false
-      matrix:
-        commit: ${{ fromJSON(needs.gate.outputs.owed) }}
-    uses: ./.github/workflows/_mac-release-checks.yml
-    with:
-      ref: ${{ matrix.commit }}
-
-  # Both stores wait for the gate, and for the Mac checks unless the gate found
-  # nothing owed. A skipped check job counts only in that case.
+  # Both stores wait for the gate.
   ios:
     name: Submit iOS ${{ inputs.app }} ${{ inputs.ios_build }} for review
-    needs: [inputs, gate, mac-checks]
-    if: >-
-      ${{ !cancelled() && github.ref == 'refs/heads/main' && inputs.platform != 'android' &&
-          needs.inputs.result == 'success' && needs.gate.result == 'success' &&
-          (needs.mac-checks.result == 'success' ||
-           (needs.mac-checks.result == 'skipped' && needs.gate.outputs.owed == '[]')) }}
+    needs: [inputs, gate]
+    if: ${{ github.ref == 'refs/heads/main' && inputs.platform != 'android' }}
     runs-on: macos-26
     environment: prod-mobile-release
     timeout-minutes: 30
@@ -171,12 +153,8 @@ jobs:
 
   android:
     name: Roll out Android ${{ inputs.app }} ${{ inputs.android_version_code }}
-    needs: [inputs, gate, mac-checks]
-    if: >-
-      ${{ !cancelled() && github.ref == 'refs/heads/main' && inputs.platform != 'ios' &&
-          needs.inputs.result == 'success' && needs.gate.result == 'success' &&
-          (needs.mac-checks.result == 'success' ||
-           (needs.mac-checks.result == 'skipped' && needs.gate.outputs.owed == '[]')) }}
+    needs: [inputs, gate]
+    if: ${{ github.ref == 'refs/heads/main' && inputs.platform != 'ios' }}
     runs-on: ubuntu-latest
     environment: prod-mobile-release
     timeout-minutes: 20

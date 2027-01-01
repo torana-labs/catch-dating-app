@@ -163,7 +163,7 @@ not push in the hope that the pull request will run them:
 | Check | Cloud session or Linux machine | Where it runs |
 |---|---|---|
 | iOS builds and the iOS App Check provider check | No, needs a Mac | Mobile Beta; `ci.yml` by hand with `full` and `mac` |
-| Golden pixel comparison, native macOS app smoke | No, needs a Mac. The suites do render on Linux with `CATCH_GOLDEN_REPORT` set, which finds errors but not picture changes | Before each mobile release; `mac-release-checks.yml` by hand |
+| Golden pixel comparison, native macOS app smoke | No, needs a Mac. The suites do render on Linux with `CATCH_GOLDEN_REPORT` set, which finds errors but not picture changes | Mobile Beta, with every test build; `mac-release-checks.yml` by hand |
 | iPhone captures | No, needs a Mac | Before each website release; `marketing-captures.yml` by hand |
 | Android builds | Only with the Android SDK, which cloud sessions lack | Merge queue (reports only), nightly, Mobile Beta |
 | Anything that reads or changes Google Cloud, Firebase projects or the stores | No, no credentials | The deploy and release workflows |

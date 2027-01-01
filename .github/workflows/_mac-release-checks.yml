@@ -1,23 +1,22 @@
 name: Mac release checks (reusable)
 
-# The checks that need a Mac, for one exact commit: every golden suite, the
-# repeat render that proves they are deterministic, and both apps booted on the
-# desktop. No pull request, merge queue entry, main push or nightly runs them.
-# mobile-production.yml calls this for the commit of each build it is about to
-# release, unless that commit already passed, and mac-release-checks.yml runs it
-# by hand. The `proof` job records a pass as the artifact
-# mac-release-checks-<commit>, which tool/ci/mobile_release_gate.mjs trusts only
-# from those two workflows on main.
+# The checks that need a Mac: every golden suite, the repeat render that proves
+# they are deterministic, and both apps booted on the desktop. No pull request,
+# merge queue entry, main push or CI nightly runs them. mobile-beta.yml runs
+# them with every test build, and mac-release-checks.yml runs them by hand.
+#
+# They check the commit the run was started on, and take no other. A run on
+# main must never run another commit's code. tool/ci/mobile_release_gate.mjs
+# asks GitHub whether these jobs succeeded for the exact commit being released,
+# so there is no record the checked code could write.
 on:
   workflow_call:
-    inputs:
-      ref:
-        description: Full 40-character commit SHA to check.
-        required: true
-        type: string
 
 permissions:
   contents: read
+
+# GitHub gives these jobs a token that can't save a cache, whichever step asks.
+cache-mode: read
 
 env:
   # A git download that crawls for a minute stops, so checkout can retry it
@@ -26,41 +25,14 @@ env:
   GIT_HTTP_LOW_SPEED_TIME: "60"
 
 jobs:
-  # The Mac jobs run the commit's own code and actions. A run on main can write
-  # the caches main's other jobs restore and the record the release gate trusts,
-  # so before any of that code runs, the commit must be in the history of the
-  # branch this runs on. A commit of an unmerged branch or of a fork is not.
-  commit:
-    name: The commit is in this branch's history
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Require the commit in this branch's history
-        env:
-          GH_TOKEN: ${{ github.token }}
-          COMMIT: ${{ inputs.ref }}
-        run: |
-          set -euo pipefail
-          if [[ ! "$COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "::error::The commit to check must be a full 40-character SHA."
-            exit 1
-          fi
-          status="$(gh api "repos/$GITHUB_REPOSITORY/compare/$COMMIT...$GITHUB_SHA" --jq .status)"
-          if [[ "$status" != identical && "$status" != ahead ]]; then
-            echo "::error::$COMMIT is not in the history of $GITHUB_REF_NAME (compare says: $status)."
-            exit 1
-          fi
-
   goldens:
     name: macOS goldens & Widgetbook determinism
-    needs: commit
     runs-on: macos-26
     timeout-minutes: 60
 
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
-          ref: ${{ inputs.ref }}
           persist-credentials: false
 
       - uses: ./.github/actions/generate-contracts
@@ -201,7 +173,7 @@ jobs:
         if: ${{ failure() || steps.golden-report.outputs.has_changes == 'true' }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
-          name: flutter-golden-failures-${{ github.run_id }}-${{ inputs.ref }}
+          name: flutter-golden-failures-${{ github.run_id }}-${{ github.sha }}
           path: |
             test/goldens/failures/
             packages/catch_ui/test/goldens/failures/
@@ -215,7 +187,7 @@ jobs:
         if: ${{ always() && steps.golden-report.outputs.has_changes == 'true' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: golden-drift-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.ref }}
+          name: golden-drift-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
           path: |
             ${{ runner.temp }}/catch-golden-report-app.tsv
             ${{ runner.temp }}/catch-golden-report-package.tsv
@@ -225,7 +197,6 @@ jobs:
 
   native-smoke:
     name: macOS native app-shell smoke
-    needs: commit
     # In 30 days of history it caught nothing the Headless journeys, goldens or
     # analysis did not (owner decision, 15 Nov 2026), so it runs only here.
     runs-on: macos-26
@@ -236,7 +207,6 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
-          ref: ${{ inputs.ref }}
           persist-credentials: false
       - uses: ./.github/actions/generate-contracts
       - id: toolchain
@@ -257,28 +227,3 @@ jobs:
       # Host journeys from apps/host.
       - name: Hosted native app-shell smoke
         run: bash tool/test_app_shell_integration.sh macos smoke
-
-  proof:
-    name: Record that this commit passed
-    needs: [goldens, native-smoke]
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions: {}
-    env:
-      COMMIT: ${{ inputs.ref }}
-    steps:
-      - name: Write the record
-        run: |
-          set -euo pipefail
-          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]]
-          mkdir -p proof
-          printf '{"commit":"%s","run":"%s","attempt":"%s"}\n' \
-            "$COMMIT" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > proof/mac-release-checks.json
-      - name: Keep the record for the release gate
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: mac-release-checks-${{ inputs.ref }}
-          path: proof/mac-release-checks.json
-          if-no-files-found: error
-          overwrite: true
-          retention-days: 90

@@ -339,8 +339,8 @@ each group before `main` moves:
 | Merge queue | Every lane the change affects, in full, including the app-screen, web-page and website-picture checks | No |
 | Push to `main` | Planning only, when the queue proved that commit; otherwise every lane the push affects | No |
 | Nightly | Every lane in full, the report-only visual comparisons, and one Linux render of every golden suite | No |
-| Mobile Beta | Signed builds of the changed apps, nightly when app sources changed, or by hand | iOS |
-| Before a mobile release | The goldens and the native app smoke, on the commit of each build being released ([Mac release checks](#mac-release-checks)) | Yes |
+| Mobile Beta | Signed builds of the changed apps, nightly when app sources changed, or by hand. With them, on the same commit, the goldens and the native app smoke ([Mac release checks](#mac-release-checks)) | Yes |
+| Before a mobile release | Nothing new: the release requires that those checks passed for the commit of each build | No |
 | Before a website release | The website lane and the iPhone captures the release publishes, rendered on a Mac only when they are stale | Captures |
 | By hand | `ci.yml` with `full`, and with `mac` for both iOS simulator builds and a fresh capture render; `mac-release-checks.yml` | On request |
 
@@ -4380,7 +4380,7 @@ uploads the difference as a patch. The smoke retains bounded infrastructure
 retries, and every selected job must pass.
 
 The native macOS app-shell smoke and the macOS goldens run in the
-[Mac release checks](#mac-release-checks), before a mobile release or by hand.
+[Mac release checks](#mac-release-checks), with every test build or by hand.
 In the 30 days before 15 Nov 2026 the smoke caught no regression that the
 Headless journeys, goldens or analysis in the same run did not. The Headless
 journeys (Linux) run in the merge queue whenever the visual lane is selected.
@@ -4493,8 +4493,8 @@ both from `main` only:
   already on the production track raises that release's staged rollout to the
   new fraction instead; `rollout: 1` completes it, as Play Console's "Increase
   rollout" does. It rebuilds nothing. Before it asks for approval it
-  runs the [Mac release checks](#mac-release-checks) for the commits being
-  released. It uses the `prod-mobile-release` environment, which requires a
+  requires that the commits being released passed the
+  [Mac release checks](#mac-release-checks). It uses the `prod-mobile-release` environment, which requires a
   reviewer's approval.
   Choose `platform: both` with `ios_build` and `android_version_code` to
   release both stores in one run: one approval covers every job waiting in
@@ -4565,36 +4565,59 @@ node tool/run.mjs check \
 
 ### Mac release checks
 
+**The first release after this change needs a new test build.** An older build
+can't be checked, because its commit doesn't contain these checks.
+
 `_mac-release-checks.yml` holds the checks that need a Mac: every golden suite
 (app, `catch_ui`, app packages and Widgetbook) with a second Widgetbook pass that
 proves the render is deterministic, and the native smoke that boots both apps.
-No pull request, queue entry, push or nightly runs them. A mobile release cannot
-go out without them:
+No pull request, queue entry, push or CI nightly runs them. A mobile release
+cannot go out without them:
 
-1. Each Mobile Beta build that uploads leaves an artifact
+1. `Mobile Beta` runs them with every test build, on the same commit. Testers
+   get the build without waiting for them.
+2. Each build that uploads leaves an artifact
    `mobile-build-<platform>-<app>-<build>` that names the commit it was built from.
-2. `Mobile Production` starts with a `gate` job
+3. `Mobile Production` starts with a `gate` job
    (`tool/ci/mobile_release_gate.mjs`). It finds the commit of each build it was
-   asked to release, which a Mobile Beta run on `main` must have built, and looks
-   for the artifact `mac-release-checks-<commit>`, trusted only from a run of
-   `mac-release-checks.yml` or `mobile-production.yml` on `main`.
-3. For each commit without one, `mac-checks` runs the checks, at that commit. The
-   store jobs start only after both jobs succeed, so a failed or missing check
-   stops the release before anyone is asked to approve it.
+   asked to release. The commit must be in `main`'s history and built by a Mobile
+   Beta run on `main`. Then the gate asks GitHub whether both Mac jobs succeeded
+   in one run for exactly that commit. A skipped job is not a pass.
+4. If they did, the release goes on to its approval. If not, it stops there.
 
-A build uploaded before this gate existed, or more than 90 days ago, has no such
-artifact. Give its commit as `build_commit` (the Mobile Beta run that uploaded
-it shows it); the checks then run for it.
+So a release normally needs nothing extra. When the gate stops one, its summary
+says which case it is:
 
-Before any code of a commit runs, the checks require it in the history of the
-branch they run on. A run on `main` can write the caches other runs of `main`
-restore and the record the gate trusts, so it never runs code that is not on
-`main`.
+| The gate says | Do this |
+|---|---|
+| Still running | Start the release again once they pass |
+| Did not pass | If the app is at fault, fix it and make a new test build. If not, open the run it links and choose "Re-run failed jobs" |
+| Never ran | Make a new test build, or run the two commands it prints |
 
-Run the same checks by hand on `main`'s head with
-`gh workflow run mac-release-checks.yml --ref main`, for example after a large
-visual change, so the release does not wait for them later. With `--ref <branch>`
-they check that branch's head, and that pass does not count for a release.
+The two commands push a branch `mac-checks/<commit>` at the build's commit and
+start `mac-release-checks.yml` there. Delete the branch afterwards.
+
+The artifact that names a build's commit lasts 90 days. For an older build, give
+its commit as `build_commit`; the Mobile Beta run that uploaded it shows it. The
+gate only looks that commit up. No code of it runs in the release.
+
+A run on `main` can write the caches and results other runs of `main` trust. So:
+
+- The Mac checks take no commit as input. They check the commit their run was
+  started on.
+- `cache-mode: read` gives their jobs a token that can't save a cache. GitHub
+  refuses the save itself, whichever step asks (tried on 1 January 2027 without
+  the cache action: "cache write denied: token has no writable scopes").
+- The gate reads the jobs' results from GitHub, not from a file the checked code
+  could write.
+- `package-golden-baselines.yml`, `widgetbook-golden-baselines.yml` and
+  `ui-capture-render.yml` do run a commit someone types in, so they have the same
+  `cache-mode: read`, and nothing trusts their results.
+
+Run the checks by hand with
+`gh workflow run mac-release-checks.yml --ref <branch>`, for example on your
+branch after a large visual change. On `main` it also updates the
+"Golden baselines drifted" issue.
 
 ### Store listings
 

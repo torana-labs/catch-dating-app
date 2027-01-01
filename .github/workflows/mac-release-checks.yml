@@ -1,16 +1,14 @@
 name: Mac release checks
 
-# Runs the Mac checks by hand, on the head of main or of a branch: before
-# planning a mobile release, or after a change only a Mac can prove (a golden
-# family, a macOS runner). Mobile Production runs the same checks itself for a
-# build whose commit has not passed them, so nobody has to remember this.
+# Runs the Mac checks by hand, on the head of the branch it is started on:
+# after a change only a Mac can prove (a golden family, a macOS runner), or for
+# a build whose checks failed or never ran. Every test build already runs them
+# (mobile-beta.yml), so a release normally needs nothing from here.
 #
 #   gh workflow run mac-release-checks.yml --ref main
 #   gh workflow run mac-release-checks.yml --ref <branch>
 #
-# It takes no commit to check. A run on main can write the caches main's other
-# jobs restore and the record the release gate trusts, so it must never run
-# code that is not on main. A branch's run can do neither.
+# It takes no commit to check, and it can't save a cache (_mac-release-checks.yml).
 run-name: Mac release checks for ${{ github.sha }}
 
 on:
@@ -33,8 +31,6 @@ jobs:
   checks:
     name: checks
     uses: ./.github/workflows/_mac-release-checks.yml
-    with:
-      ref: ${{ github.sha }}
 
   # Keeps the report-only "Golden baselines drifted" issue in step with main.
   # A branch's run says nothing about main's baselines.

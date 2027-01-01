@@ -1713,7 +1713,7 @@ test("Widgetbook first pass selects every package suite and preserves golden obl
   assert.ok(report.includes('cat "$REPORT_DIR"/catch-golden-report-{app,package,widgetbook}.tsv 2>/dev/null > "$REPORT" || true'));
   const drift = namedStep(source, "Retain golden drift reports");
   assert.ok(drift.includes("if: ${{ always() && steps.golden-report.outputs.has_changes == 'true' }}"));
-  assert.match(drift, /name: golden-drift-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}-\$\{\{ inputs\.ref \}\}\n/u);
+  assert.match(drift, /name: golden-drift-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}-\$\{\{ github\.sha \}\}\n/u);
   for (const suite of ["app", "package", "widgetbook"]) {
     assert.ok(drift.includes(`\${{ runner.temp }}/catch-golden-report-${suite}.tsv`), suite);
   }
@@ -1778,16 +1778,16 @@ process.exit(Number(process.env.FAKE_FLUTTER_EXIT));
   });
 }
 
-test("the Mac release checks run whole, at the commit they are given, and only a pass is recorded", () => {
+test("the Mac release checks run whole, at the commit their run was started on", () => {
   const source = workflow("_mac-release-checks.yml");
   const parsed = parseYaml(source);
-  assert.deepEqual(Object.keys(parsed.on), ["workflow_call"], "only the release gate and the by-hand workflow start it");
-  const {goldens, "native-smoke": native, proof} = parsed.jobs;
+  assert.deepEqual(Object.keys(parsed.on), ["workflow_call"], "only a test build and the by-hand workflow start it");
+  const {goldens, "native-smoke": native} = parsed.jobs;
   for (const [name, job] of Object.entries({goldens, "native-smoke": native})) {
     assert.equal(job["runs-on"], "macos-26", name);
     assert.equal(job.if, undefined, `${name} always runs`);
-    assert.equal(job.needs, "commit", `${name} waits only for the commit's own check`);
-    assert.equal(job.steps.find((step) => step.uses?.startsWith("actions/checkout@")).with.ref, "${{ inputs.ref }}", name);
+    assert.equal(job.needs, undefined, `${name} waits for nothing`);
+    assert.equal(job.steps.find((step) => step.uses?.startsWith("actions/checkout@")).with.ref, undefined, name);
   }
   assert.doesNotMatch(source, /continue-on-error/u);
   const goldenSource = jobBlock(source, "goldens");
@@ -1799,10 +1799,8 @@ test("the Mac release checks run whole, at the commit they are given, and only a
   assert.match(nativeSource, /run: bash tool\/test_app_shell_integration.sh macos smoke/u);
   assert.doesNotMatch(nativeSource, /working-directory:|flutter test.*goldens/u);
   assert.match(nativeSource, /lockfiles: apps\/\*\/macos\/Podfile\.lock/u);
-  // The record the release gate trusts exists only after both passed.
-  assert.deepEqual(proof.needs, ["goldens", "native-smoke"]);
-  assert.equal(proof.if, undefined);
-  assert.equal(proof.steps.at(-1).with.name, "mac-release-checks-${{ inputs.ref }}");
+  // The release gate reads these two jobs' own results, so there is no record to forge.
+  assert.deepEqual(Object.keys(parsed.jobs), ["goldens", "native-smoke"]);
 });
 
 test("the nightly renders every golden suite on Linux, without judging its pixels", () => {

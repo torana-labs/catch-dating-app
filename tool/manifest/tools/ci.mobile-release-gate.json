@@ -21,7 +21,7 @@
     "tool/ci/mobile_release_gate.mjs",
     "tool/ci/mobile_release_gate.test.mjs"
   ],
-  "description": "Mobile Production's gate, before approval: finds the commit each chosen build came from (Mobile Beta's record, or build_commit checked against its runs) and says which of them have not yet passed the Mac release checks, so the run does those first. Fails closed on anything missing, unread or ambiguous.",
+  "description": "Mobile Production's gate, before approval: finds the commit each chosen build came from (Mobile Beta's record, or build_commit checked against its runs) and requires that the Mac release checks, which ran with the test build, passed for exactly that commit by GitHub's own record of their jobs. Otherwise it says what to do. Fails closed on anything missing, unread or ambiguous.",
   "checks": [
     "node --check tool/ci/mobile_release_gate.mjs",
     "node --test tool/ci/mobile_release_gate.test.mjs"

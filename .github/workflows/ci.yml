@@ -13,8 +13,8 @@ run-name: >-
 #   becomes main. Required CI there accepts no deferred lane.
 # - push to main: nothing beyond planning when the queue proved the commit.
 # - nightly: every Linux lane in full.
-# No routine run uses a Mac. The macOS checks run before a mobile release
-# (mac-release-checks.yml), or by hand there or with `full` and `mac` here.
+# No routine run uses a Mac. The macOS checks run with each test build
+# (mobile-beta.yml), or by hand in mac-release-checks.yml or with `full` and `mac` here.
 #
 # The nightly is a dispatch with `nightly` set: .github/workflows/ci-nightly.yml
 # starts it once per UTC day (owner decision, 26 Nov 2026), and it runs every

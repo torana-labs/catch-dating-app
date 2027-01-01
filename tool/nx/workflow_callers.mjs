@@ -57,7 +57,7 @@ export const notCalledByCi = {
   ".github/workflows/_backend-deploy.yml": "called only by backend-deploy.yml",
   ".github/workflows/_brand-config-publish.yml": "called only by brand-config-publish.yml",
   ".github/workflows/_city-config-publish.yml": "called only by city-config-publish.yml",
-  ".github/workflows/_mac-release-checks.yml": "called only by mobile-production.yml and mac-release-checks.yml, never by a merge",
+  ".github/workflows/_mac-release-checks.yml": "called only by mobile-beta.yml and mac-release-checks.yml, never by a merge",
   ".github/workflows/_web-hosting-build.yml": "called only by the Admin, Host and Marketing website deploy workflows",
   ".github/workflows/_web-hosting-promote.yml": "called only by the Admin, Host and Marketing website deploy workflows",
   ".github/workflows/admin-website.yml": "deploy: push to main and dispatch",

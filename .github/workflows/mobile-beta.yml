@@ -16,6 +16,9 @@ name: Mobile Beta
 # on the "Mobile Beta nightly failed" issue, closed by the next nightly that
 # builds cleanly; the Scheduled run watchdog covers a nightly that never
 # started (17 Dec 2026: Host betas failed unnoticed for days, twice).
+# Every test build also runs the checks that need a Mac, on the same commit
+# (_mac-release-checks.yml). They don't hold the build back from testers; a
+# release of that commit waits for them (tool/ci/mobile_release_gate.mjs).
 # Operator guide: docs/release_operations.md, "Mobile releases".
 
 run-name: ${{ inputs.scheduled && 'Mobile Beta (scheduled)' || 'Mobile Beta' }}
@@ -131,17 +134,20 @@ jobs:
           android=$([[ "$PLATFORM" != ios ]] && echo true || echo false)
           if [[ "$NIGHTLY" == true ]]; then
             # Nightly builds only when something that reaches the apps changed
-            # since the last successful nightly or manual build. A scheduled
+            # since the last run that planned and made its builds. A scheduled
             # run its on-time dispatch made redundant built nothing (its plan
-            # job was skipped), so it is not that build.
+            # job was skipped), so it is not that run. A run whose Mac checks
+            # failed is: its builds reached testers, and another build of the
+            # same source would change nothing.
             runs="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow mobile-beta.yml --branch main \
-              --status success --limit 10 --json databaseId,headSha --jq '.[] | "\(.databaseId) \(.headSha)"')"
+              --status completed --limit 20 --json databaseId,headSha --jq '.[] | "\(.databaseId) \(.headSha)"')"
             last=""
             while read -r id sha; do
               [[ -n "$id" ]] || continue
-              planned="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=100" \
-                --jq '[.jobs[] | select(.name == "Decide what to build") | .conclusion][0] // ""')"
-              if [[ "$planned" != skipped ]]; then last="$sha"; break; fi
+              built="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=100" --jq '
+                ([.jobs[] | select(.name == "Decide what to build") | .conclusion] == ["success"]) and
+                ([.jobs[] | select(.name | test("^(iOS|Android) ")) | .conclusion] | all(. == "success" or . == "skipped"))')"
+              if [[ "$built" == true ]]; then last="$sha"; break; fi
             done <<<"$runs"
             if [[ -n "$last" ]] && git cat-file -e "$last^{commit}" 2>/dev/null &&
                git diff --quiet "$last" HEAD -- apps lib packages assets firebase/prod pubspec.yaml pubspec.lock \
@@ -447,6 +453,15 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
 
+  # The checks Mobile Production asks for before a release of this commit.
+  mac-checks:
+    name: Mac checks
+    needs: plan
+    if: >-
+      ${{ !cancelled() && needs.plan.result == 'success' &&
+          (needs.plan.outputs.ios == 'true' || needs.plan.outputs.android == 'true') }}
+    uses: ./.github/workflows/_mac-release-checks.yml
+
   # A nightly whose builds failed must reach the owner (17 Dec 2026: Host iOS
   # betas failed at upload every night for days, twice, unnoticed). Same path
   # as the other scheduled checks: one open issue, created on the first failed
@@ -456,7 +471,7 @@ jobs:
   # watchdog reports a nightly that never started.
   alert:
     name: Report a failed nightly
-    needs: [on-time, plan, ios, android]
+    needs: [on-time, plan, ios, android, mac-checks]
     if: >-
       ${{ always() && github.ref == 'refs/heads/main' &&
         (github.event_name == 'schedule' || inputs.scheduled) &&
@@ -482,7 +497,7 @@ jobs:
             failed_jobs="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" \
               --jq '.jobs[] | select(.conclusion == "failure") | "- \(.name): \(.html_url)"')"
             {
-              echo "The nightly Mobile Beta run failed, so testers did not get tonight's builds."
+              echo "The nightly Mobile Beta run failed. Testers did not get a build whose job failed. If only the Mac checks failed, testers have the builds, but they can't be released until the checks pass."
               echo
               echo "Failed jobs:"
               echo
@@ -490,7 +505,7 @@ jobs:
               echo
               echo "Run: $run_url"
               echo
-              echo "Fix the cause, then run Mobile Beta for the failed app and platform (or wait for the next nightly, which rebuilds because nothing has succeeded since). See docs/release_operations.md, \"Mobile releases\"."
+              echo "For a failed build, fix the cause, then run Mobile Beta for that app and platform (or wait for the next nightly, which builds again). For failed Mac checks, fix the cause on main and make a new test build, or re-run the failed jobs if nothing was wrong with the app. See docs/release_operations.md, \"Mobile releases\"."
             } > alert.md
             if [[ -n "$issue" ]]; then
               gh issue comment "$issue" --repo "$GITHUB_REPOSITORY" --body-file alert.md

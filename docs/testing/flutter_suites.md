@@ -42,7 +42,7 @@ app-shell wrappers on Linux in the merge queue, and each night also renders
 every golden suite on Linux, where a render error or failed expectation fails
 and pixels are not judged. `.github/workflows/_mac-release-checks.yml` runs the
 desktop goldens with the checked 0.30% macOS raster tolerance and a bounded
-native macOS app-shell smoke, before each mobile release and by hand (see
+native macOS app-shell smoke, with every test build and by hand (see
 `docs/release_operations.md`, "Mac release checks"). CI sets
 `CATCH_GOLDEN_REPORT`, so golden pixel changes and missing baselines are listed
 in the job summary with their images retained as CI artifacts instead of

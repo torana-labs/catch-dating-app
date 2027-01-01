@@ -36,7 +36,7 @@
 // could not run. "pictures" compares the kit's, the design
 // sheet's, the apps' and the gallery's pictures with the committed ones, and
 // opens every gallery preview, when what they draw changed: CI compares
-// pictures only before a mobile release. Lock files the pub
+// pictures only with a test build. Lock files the pub
 // gets rewrite are put back afterwards: CI runs those steps too but never
 // checks them.
 import {spawnSync} from "node:child_process";
