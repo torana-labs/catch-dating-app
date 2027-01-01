@@ -438,31 +438,25 @@ class _HostOfferSelected extends StatelessWidget {
           CatchStack(
             gap: CatchStackGap.g6,
             children: [
-              CatchText(
-                l10n.hostFormsOfferOnWhatsapp(name: name),
-                variant: CatchTextVariant.labelKicker,
-                tone: CatchTextTone.secondary,
-              ),
-              CatchText(
-                key: const ValueKey<String>('host-offer-handoff-disclosure'),
-                l10n.hostEventOfferHandoffDisclosure,
-                variant: CatchTextVariant.bodyMeta,
-                tone: CatchTextTone.secondary,
-              ),
-              if (message != null) ...[
-                CatchChatBubble(
-                  text: message,
-                  variant: CatchChatBubbleVariant.mine,
+              if (message == null) ...[
+                CatchText(
+                  l10n.hostFormsOfferOnWhatsapp(name: name),
+                  variant: CatchTextVariant.titleRow,
                 ),
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  gap: CatchStackGap.g8,
-                  equal: true,
-                  children: [
+                CatchText(
+                  l10n.hostEventOfferHandoffDisclosure,
+                  variant: CatchTextVariant.bodyMeta,
+                  tone: CatchTextTone.secondary,
+                ),
+              ],
+              if (message != null) ...[
+                CatchMessagePreview(
+                  title: l10n.hostFormsOfferOnWhatsapp(name: name),
+                  note: l10n.hostEventOfferHandoffDisclosure,
+                  text: message,
+                  actions: [
                     CatchButton(
                       label: l10n.hostFormsOfferOpenWhatsapp,
-                      leading: CatchIcon(CatchIcons.send),
-                      size: CatchButtonSize.md,
                       fullWidth: true,
                       onPressed: busy || !selected.canOpenWhatsapp
                           ? null
@@ -470,9 +464,7 @@ class _HostOfferSelected extends StatelessWidget {
                     ),
                     CatchButton(
                       label: l10n.hostFormsOfferCopyMessage,
-                      leading: CatchIcon(CatchIcons.copy),
                       variant: CatchButtonVariant.secondary,
-                      size: CatchButtonSize.md,
                       fullWidth: true,
                       onPressed: busy ? null : onCopyMessage,
                     ),
@@ -496,7 +488,6 @@ class _HostOfferSelected extends StatelessWidget {
                   key: const ValueKey<String>('host-offer-prepare-message'),
                   label: l10n.hostFormsOfferPrepareMessage,
                   variant: CatchButtonVariant.secondary,
-                  size: CatchButtonSize.md,
                   onPressed: busy ? null : onPrepareMessage,
                 ),
             ],
