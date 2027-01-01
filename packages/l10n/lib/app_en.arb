@@ -19373,7 +19373,7 @@
   "@hostOrganizerStatTicketSales": {"description": "Organizer tab stat: ticket sales in the last thirty days.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerStatFollowers": "Followers",
   "@hostOrganizerStatFollowers": {"description": "Organizer tab stat: people who follow the organizer.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
-  "hostOrganizerStatPageVisits": "Page visits",
+  "hostOrganizerStatPageVisits": "Visits",
   "@hostOrganizerStatPageVisits": {"description": "Organizer tab stat: views of the organizer page in the last thirty days.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerRowTeam": "Team",
   "@hostOrganizerRowTeam": {"description": "Organizer tab row that opens Team.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
