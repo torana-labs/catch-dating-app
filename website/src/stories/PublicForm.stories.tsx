@@ -131,6 +131,13 @@ export const Unavailable: Story = {parameters: {catchComponent: {id: "public_for
 export const NotSent: Story = {args: {controller: at({stage: "notSent", hasDraft: true,
   form: {...form, availabilityMessage: "We’re full for this month, see you in February"}})}};
 export const LoadFailed: Story = {args: {controller: at({stage: "unavailable", blocked: "load", form: null})}};
+/** Too many people start the form in one minute: it opens by itself. */
+export const Crowded: Story = {args: {controller: at({stage: "unavailable", blocked: "busy"})}};
+/** The first Send had arrived after all, so the changes after it didn't count. */
+export const SentEarlier: Story = {args: {controller: at({stage: "complete", receipt,
+  status: {message: `${publicFormsCopy.earlierSent} ${publicFormsCopy.earlierWhatsappOn}`, tone: ""}})}};
+/** The organizer published a new version while the guest filled in the old one. */
+export const FormChanged: Story = {args: {controller: at({status: {message: publicFormsCopy.formChangedFiles, tone: ""}})}};
 /** A file the question doesn't take, beside the one sent before, and a draft that isn't saved. */
 export const UploadFailed: Story = {args: {controller: at({
   activeSection: {...section, questions: [question("photo", "A photo of you", "file", {required: false})]},

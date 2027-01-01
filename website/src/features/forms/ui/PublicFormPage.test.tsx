@@ -247,6 +247,15 @@ describe("public form that can't go on", () => {
     fireEvent.click(screen.getByRole("button", {name: "Try again"}));
     expect(retryLoading).toHaveBeenCalledOnce();
   });
+
+  it("says that a crowded form opens by itself, and that no payment was found", () => {
+    usePublicFormController.mockReturnValue({stage: "unavailable", blocked: "busy", form: null, retryLoading: vi.fn(),
+      status: {message: publicFormsCopy.paymentRecoveryEmpty, tone: ""}});
+    render(<MemoryRouter><PublicFormPage /></MemoryRouter>);
+    expect(screen.getByRole("heading", {name: "Many people are opening this form"})).not.toBeNull();
+    expect(screen.getByText(publicFormsCopy.paymentRecoveryEmpty)).not.toBeNull();
+    expect(screen.getByRole("button", {name: "Try again"})).not.toBeNull();
+  });
 });
 
 describe("public form payment", () => {

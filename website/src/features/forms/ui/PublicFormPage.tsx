@@ -191,10 +191,14 @@ function PublicFormStage({controller}: {controller: Controller}) {
   ) : null;
   if (controller.stage === "unavailable" && controller.blocked) {
     const used = controller.blocked === "used";
+    const busy = controller.blocked === "busy";
     return (
       <>
-        <FormHead alert body={used ? publicFormsCopy.alreadyUsedBody : publicFormsCopy.loadFailedBody}
-          title={used ? publicFormsCopy.alreadyUsedTitle : publicFormsCopy.loadFailedTitle} />
+        <FormHead alert
+          body={used ? publicFormsCopy.alreadyUsedBody : busy ? publicFormsCopy.busyBody : publicFormsCopy.loadFailedBody}
+          title={used ? publicFormsCopy.alreadyUsedTitle : busy ? publicFormsCopy.busyTitle : publicFormsCopy.loadFailedTitle} />
+        {/* The title says what failed; this says that no payment was found. */}
+        {controller.status.tone === "is-error" ? null : <StatusLine status={controller.status} />}
         <Actions>
           {controller.form?.definition.payment ? checkPayment : null}
           <CatchButton label={used ? publicFormsCopy.paymentRestart : publicFormsCopy.tryAgain}

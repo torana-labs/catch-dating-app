@@ -16,8 +16,15 @@ interface PendingPayment {
   paymentId: string | null;
 }
 
+/** The server's own no to a payment request: asking the same again can't help. */
+function requestRefused(error: unknown): boolean {
+  return ["aborted", "failed-precondition", "invalid-argument", "not-found"]
+    .some((code) => errorCode(error) === `functions/${code}`);
+}
+
 export function usePublicFormPayment(publicFormId: string,
-  onStart: () => void, onReceipt: (receipt: PublicOrganizerFormReceipt) => void) {
+  onStart: () => void, onReceipt: (receipt: PublicOrganizerFormReceipt) => void,
+  onRefused?: (error: unknown) => Promise<void>) {
   const [payment, setPayment] = useState<PublicOrganizerFormPayment | null>(null);
   const [status, setStatus] = useState<FormStatus>({message: "", tone: ""});
   const pendingRef = useRef<PendingPayment | null>(null);
@@ -83,6 +90,7 @@ export function usePublicFormPayment(publicFormId: string,
   const forget = useCallback(() => {
     if (pendingRef.current?.paymentId) return;
     pendingRef.current = null;
+    setStatus({message: "", tone: ""});
     removeFormStorage("local", storageKey);
   }, [storageKey]);
   const resume = useCallback(async (uid: string | null) => {
@@ -113,8 +121,7 @@ export function usePublicFormPayment(publicFormId: string,
           return true;
         } catch (error) {
           // A refused request made no payment; the server knows if another did.
-          if (local.paymentId || epoch !== epochRef.current ||
-              !["functions/aborted", "functions/failed-precondition"].includes(errorCode(error))) {
+          if (local.paymentId || epoch !== epochRef.current || !requestRefused(error)) {
             report(error, epoch);
             return true;
           }
@@ -152,7 +159,12 @@ export function usePublicFormPayment(publicFormId: string,
     return mutation.mutateAsync(async () => {
       if (!mountedRef.current || epoch !== epochRef.current) return;
       await action();
-    }).catch((error: unknown) => report(error, epoch));
+    }).catch((error: unknown) => {
+      const pending = pendingRef.current;
+      if (onRefused && mountedRef.current && epoch === epochRef.current && pending && !pending.paymentId &&
+          requestRefused(error)) return onRefused(error);
+      report(error, epoch);
+    });
   };
   const refresh = () => run(async () => {await check();});
   const refreshWhileWaiting = useEffectEvent(() => {void refresh();});

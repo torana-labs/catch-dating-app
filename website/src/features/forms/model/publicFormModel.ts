@@ -84,6 +84,31 @@ export function visiblePublicFormSections(
   return result;
 }
 
+/**
+ * The answers as the server takes them: without what a hidden question still
+ * holds when it isn't valid, which would stop every save over a question the
+ * guest can't see.
+ */
+export function savablePublicFormAnswers(
+  definition: PublicFormDefinition,
+  answers: PublicFormAnswers
+): PublicFormAnswers {
+  const shown = new Set(visiblePublicFormSections(definition, answers)
+    .flatMap((section) => section.questions.map((question) => question.questionId)));
+  const hidden = definition.sections.flatMap((section) => section.questions).filter((question) =>
+    !shown.has(question.questionId) && !isEmptyAnswer(answers[question.questionId]));
+  const invalid = validatePublicFormAnswers(hidden, answers);
+  return Object.keys(invalid).length === 0 ? answers :
+    // An answer that goes can hide another question in turn.
+    savablePublicFormAnswers(definition, Object.fromEntries(
+      Object.entries(answers).filter(([id]) => !(id in invalid))));
+}
+
+/** A question answered with files, which belong to the draft they were sent with. */
+export function isUploadQuestion(question: PublicFormQuestion): boolean {
+  return question.kind === "file" || question.kind === "signature";
+}
+
 function ruleTargets(
   rules: PublicFormDefinition["logicRules"],
   action: "showSection" | "hideSection" | "showQuestion" | "hideQuestion",
@@ -335,7 +360,7 @@ function validateQuestion(
   return null;
 }
 
-function isEmptyAnswer(answer: PublicFormAnswer | undefined) {
+export function isEmptyAnswer(answer: PublicFormAnswer | undefined) {
   return answer === undefined || answer === null || answer === "" ||
     (Array.isArray(answer) && answer.length === 0);
 }
