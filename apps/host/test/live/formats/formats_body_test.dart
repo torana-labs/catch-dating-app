@@ -266,6 +266,7 @@ void main() {
     );
     expect(find.text('Mix the teams'), findsOneWidget);
     expect(find.text('Table 2 · Harbour Lights'), findsOneWidget);
+    expect(find.textContaining('people at 4 tables.'), findsOneWidget);
     expect(find.text('Keep the team names'), findsNothing);
     await tester.tap(find.text('Shuffle again'));
     expect(shuffled, 1);
