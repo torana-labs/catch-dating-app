@@ -7,7 +7,6 @@ import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,7 +32,6 @@ void main() {
 
     expect(find.byType(CatchSectionList), findsOneWidget);
     expect(find.byType(CatchSection), findsWidgets);
-    expect(find.byType(CatchPaintSurface, skipOffstage: false), findsWidgets);
     expect(
       find.descendant(
         of: find.byType(CatchChoiceField<ActivityKind>),

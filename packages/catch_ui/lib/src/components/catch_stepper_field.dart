@@ -3,7 +3,6 @@ import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
 import 'package:catch_ui/src/components/catch_field.dart';
 import 'package:catch_ui/src/components/catch_field_copy.dart';
 import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
-import 'package:catch_ui/src/components/catch_field_label_text_mode.dart';
 import 'package:catch_ui/src/components/catch_form_scope.dart';
 import 'package:catch_ui/src/components/catch_stepper_repeat_button.dart';
 import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
@@ -71,6 +70,9 @@ class CatchStepperField extends StatefulWidget with CatchOutlinedField {
   /// "More places" from the [title].
   final String? decreaseSemanticLabel;
   final String? increaseSemanticLabel;
+
+  /// The limits the saved record sets, where no [field], [min] or [max] does.
+  /// The box never says "Optional" from it: it always holds a number.
   final CatchContractFieldConstraints? contract;
   final String? contractExemption;
 
@@ -97,8 +99,8 @@ class _CatchStepperFieldState extends State<CatchStepperField> {
 
   void _readBounds() {
     final limits = CatchFormScope.limitsOf(context, widget.field);
-    final min = widget.min ?? limits.min?.toInt();
-    final max = widget.max ?? limits.max?.toInt();
+    final min = widget.min ?? (limits.min ?? widget.contract?.minimum)?.toInt();
+    final max = widget.max ?? (limits.max ?? widget.contract?.maximum)?.toInt();
     assert(min != null && max != null, 'CatchStepperField needs its bounds.');
     _min = min ?? 0;
     _max = max ?? widget.value;
@@ -190,9 +192,6 @@ class _CatchStepperFieldState extends State<CatchStepperField> {
         copy: widget.copy,
         title: widget.title,
         helperText: widget.help,
-        // It always holds a number, so there is nothing to leave out.
-        labelMode: CatchFieldLabelTextMode.visible,
-        contract: widget.contract,
         contractExemption: widget.contractExemption,
         controller: _controller,
         focusNode: _focusNode,
