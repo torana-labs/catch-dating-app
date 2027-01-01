@@ -120,6 +120,17 @@ class _EventPhotoViewerScreenState
                   label: l10n.eventPhotosReport,
                   onPressed: busy ? null : () => _report(photo),
                 ),
+          // Looking is the point here, so removing stays small in the bar. A
+          // held photo says what happens to it in the dock instead.
+          actions: [
+            if (canRemove && !photo.held)
+              CatchIconAction.toolbar(
+                key: const ValueKey<String>('event-photo-remove'),
+                icon: CatchIcons.delete,
+                tooltip: l10n.eventPhotosRemove,
+                onPressed: busy ? null : () => _remove(photo),
+              ),
+          ],
         ),
         body: photos.isEmpty
             ? const CatchLoadingIndicator()
@@ -143,21 +154,18 @@ class _EventPhotoViewerScreenState
                   ),
                 ),
               ),
-        dock: !canRemove
+        dock: !canRemove || !photo.held
             ? null
             : CatchDock(
-                header: !photo.held
-                    ? null
-                    : CatchText(switch (photo.heldReason) {
-                        _ when !host => l10n.eventPhotosHeldMine,
-                        EventPhotoHeldReason.reported =>
-                          l10n.eventPhotosHeldReported,
-                        EventPhotoHeldReason.unscreened =>
-                          l10n.eventPhotosHeldUnscreened,
-                        EventPhotoHeldReason.flagged ||
-                        null => l10n.eventPhotosHeldFlagged,
-                      }),
-                primary: host && photo.held
+                header: CatchText(switch (photo.heldReason) {
+                  _ when !host => l10n.eventPhotosHeldMine,
+                  EventPhotoHeldReason.reported => l10n.eventPhotosHeldReported,
+                  EventPhotoHeldReason.unscreened =>
+                    l10n.eventPhotosHeldUnscreened,
+                  EventPhotoHeldReason.flagged ||
+                  null => l10n.eventPhotosHeldFlagged,
+                }),
+                primary: host
                     ? CatchDockAction(
                         key: const ValueKey<String>('event-photo-show'),
                         label: l10n.eventPhotosShow,
@@ -165,7 +173,7 @@ class _EventPhotoViewerScreenState
                         onPressed: busy ? null : () => _show(photo),
                       )
                     : remove,
-                secondary: host && photo.held ? remove : null,
+                secondary: host ? remove : null,
               ),
       ),
     );

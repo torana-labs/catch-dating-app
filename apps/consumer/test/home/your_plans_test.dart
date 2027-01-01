@@ -7,7 +7,6 @@ import 'package:catch_bookings/bookings.dart'
 import 'package:catch_consumer_app/calendar/calendar_screen.dart';
 import 'package:catch_consumer_app/home/your_plans_state.dart';
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_organizers/data/organizer_name_lookup.dart';
 import 'package:catch_platform/routing/route_contract.dart' as app_router;
@@ -61,9 +60,8 @@ void main() {
       expect(state.booked.map((event) => event.eventId), ['cancelled', 'run']);
     });
 
-    test('counts what is planned, the coming runs and the next booking', () {
-      expect(state.planned, 3);
-      expect(state.runKm, 12);
+    test('counts the bookings that go ahead and finds the next one', () {
+      expect(state.bookedCount, 1);
       expect(state.next?.eventId, 'run');
     });
 
@@ -120,7 +118,25 @@ void main() {
       expect(find.byKey(const ValueKey('your-plans-days')), findsNothing);
     });
 
-    testWidgets('shows bookings, saves and what is planned', (tester) async {
+    testWidgets('a week keeps to one line at double text', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final run = buildEvent(
+        id: 'run',
+        startTime: _now.add(const Duration(days: 1)),
+      );
+      await _pumpCalendar(tester, signedUp: [run]);
+
+      final days = find.byType(CatchChoiceTile);
+      final lefts = [
+        for (final element in days.evaluate().take(7))
+          tester.getTopLeft(find.byWidget(element.widget)).dx,
+      ];
+      expect(lefts.toSet(), hasLength(7));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('shows bookings and saves', (tester) async {
       final run = buildEvent(
         id: 'run',
         startTime: _now.add(const Duration(days: 1)),
@@ -135,26 +151,8 @@ void main() {
 
       expect(find.text(_title(run)), findsOneWidget);
       expect(find.text(_title(saved)), findsOneWidget);
-      expect(
-        find.text(
-          '2 planned · 8km of running · next '
-          '${EventFormatters.shortWeekday(run.startTime)} '
-          '${EventFormatters.time(run.startTime)}',
-        ),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('leaves distance out without a run', (tester) async {
-      final supper = buildEvent(
-        id: 'supper',
-        startTime: _now.add(const Duration(days: 1)),
-        distanceKm: 0,
-      );
-      await _pumpCalendar(tester, signedUp: [supper]);
-
-      expect(find.textContaining('of running'), findsNothing);
-      expect(find.textContaining('1 planned'), findsOneWidget);
+      // The two lists say what is planned; nothing counts them again.
+      expect(find.byKey(const ValueKey('your-plans-nights-out')), findsNothing);
     });
 
     // The calendar shows once there is a plan; with none at all Your plans is

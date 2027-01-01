@@ -101,18 +101,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         context: AppErrorContext.dashboard,
         onRetry: () => _retry(state.error!),
       ),
-      DashboardHomeScreenStatus.empty => CatchPageBody(
-        child: CatchEmptyState(
-          icon: CatchIcons.explore,
-          title: l10n.dashboardDashboardFullViewModelTitleLetSFindYour,
-          message: l10n.dashboardHomeNothingBookedBody,
-          actions: [
-            CatchButton(
-              label: l10n.dashboardHomeFindSomething,
-              onPressed: _openExplore,
-            ),
-          ],
-        ),
+      DashboardHomeScreenStatus.empty => CatchEmptyState(
+        icon: CatchIcons.explore,
+        title: l10n.dashboardDashboardFullViewModelTitleLetSFindYour,
+        message: l10n.dashboardHomeNothingBookedBody,
+        actions: [
+          CatchButton(
+            label: l10n.dashboardHomeFindSomething,
+            onPressed: _openExplore,
+          ),
+        ],
       ),
       DashboardHomeScreenStatus.full => DashboardHomeBody(
         viewModel: state.viewModel!,
@@ -129,7 +127,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         key: const ValueKey<String>('dashboard-home-scroll-view'),
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tabHome,
-          title: header.title(l10n),
+          title: header.title(l10n, now),
           // The day and city read under the title; the You tab carries the
           // guest's own avatar.
           status: _status(context, now, header.city),
@@ -239,8 +237,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       onExplore: _openExplore,
       onRetryNearYou: () => ref.invalidate(discoverableEventsProvider),
       onRetryFollowing: () => ref.invalidate(exploreRecommendedEventsProvider),
-      onResetCheckInError: () =>
-          DashboardEventFocusController(ref: ref).resetSelfCheckInError(),
     );
   }
 

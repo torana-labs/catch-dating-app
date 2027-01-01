@@ -5,6 +5,7 @@ import 'package:catch_bookings/data/event_participation_repository.dart';
 import 'package:catch_connections/data/swipe_candidate_repository.dart';
 import 'package:catch_consumer_app/catches/event_recap_controller.dart';
 import 'package:catch_consumer_app/catches/event_recap_screen_state.dart';
+import 'package:catch_consumer_app/catches/event_recap_skeleton.dart';
 import 'package:catch_consumer_app/catches/event_recap_view_model.dart';
 import 'package:catch_consumer_app/catches/swipe_keys.dart';
 import 'package:catch_events/data/event_repository.dart';
@@ -20,6 +21,7 @@ import 'package:catch_pages/reviews/review_star_copy.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
@@ -154,19 +156,22 @@ class _EventRecapScreenState extends ConsumerState<EventRecapScreen> {
           ),
         ),
         body: switch (state) {
-          EventRecapLoading() => const CatchPageBody.screen(
-            child: CatchLoadingIndicator(),
-          ),
+          EventRecapLoading() => const EventRecapSkeleton(),
           EventRecapError(:final error, :final retryIntent) =>
             CatchLocalizedErrorState(
               error,
               context: AppErrorContext.event,
               onRetry: () => _retry(retryIntent),
             ),
-          EventRecapMissingEvent() => CatchErrorState(
+          EventRecapMissingEvent() => CatchEmptyState(
+            icon: CatchIcons.noResults,
             title: context.l10n.swipesEventRecapScreenTitleEventNotFound,
-            message: context.l10n.swipesEventRecapScreenMessageThisEventIsNo,
-            actions: const [CatchErrorBackButton()],
+            actions: [
+              CatchButton(
+                label: context.l10n.sharedActionGoBack,
+                onPressed: _close,
+              ),
+            ],
           ),
           EventRecapReady ready => EventRecapReadyBody(
             state: ready,
@@ -370,7 +375,7 @@ class EventRecapReadyBody extends StatelessWidget {
     final organizerName = state.organizerName;
     final peopleEmpty = people.empty;
     // Null when there are people to pick; their rows follow the note instead.
-    final Widget? peopleList = people.needsProfile
+    final Widget? instead = people.needsProfile
         ? CatchEmptyState(
             key: SwipeKeys.afterEventFinishProfile,
             icon: CatchIcons.person,
@@ -392,15 +397,17 @@ class EventRecapReadyBody extends StatelessWidget {
           )
         : switch (people.status) {
             EventRecapProfileLookupStatus.loading =>
-              const CatchLoadingIndicator(),
-            EventRecapProfileLookupStatus.error => CatchLocalizedErrorState(
+              const EventRecapPeopleSkeleton(),
+            EventRecapProfileLookupStatus.error => CatchLocalizedErrorBanner(
               people.error!,
+              title: l10n.afterEventPeopleFailed,
               context: AppErrorContext.profile,
               onRetry: onRetryPeople,
-              mode: CatchErrorStateMode.inline,
             ),
             EventRecapProfileLookupStatus.ready => null,
           };
+    // How picking works helps only where there is someone to pick.
+    final explains = !people.needsProfile && peopleEmpty == null;
     return CatchPageBody.screen(
       children: [
         CatchStack(
@@ -434,7 +441,7 @@ class EventRecapReadyBody extends StatelessWidget {
               ),
             ),
             CatchText(
-              rating.privacyNote,
+              rating.note,
               variant: CatchTextVariant.bodySmall,
               tone: CatchTextTone.secondary,
             ),
@@ -456,21 +463,30 @@ class EventRecapReadyBody extends StatelessWidget {
         ?photos,
         CatchSection(
           title: l10n.afterEventStayInTouchTitle,
-          action: CatchSectionAction(
-            label: l10n.afterEventFilters,
-            onPressed: onFilters,
-          ),
+          action: !explains
+              ? null
+              : CatchSectionAction(
+                  label: l10n.afterEventFilters,
+                  onPressed: onFilters,
+                ),
           children: [
-            CatchText(
-              l10n.afterEventStayInTouchBody,
-              tone: CatchTextTone.secondary,
-            ),
-            CatchText(
-              [?people.countNote, people.windowNote].join(' · '),
-              variant: CatchTextVariant.labelKicker,
-              tone: CatchTextTone.secondary,
-            ),
-            if (peopleList == null)
+            if (explains)
+              CatchStack(
+                gap: CatchStackGap.g8,
+                children: [
+                  CatchText(
+                    l10n.afterEventStayInTouchBody,
+                    tone: CatchTextTone.secondary,
+                  ),
+                  CatchText(
+                    [?people.countNote, people.windowNote].join(' · '),
+                    variant: CatchTextVariant.labelKicker,
+                    tone: CatchTextTone.secondary,
+                  ),
+                ],
+              ),
+            ?instead,
+            if (instead == null)
               for (final row in people.rows)
                 CatchIndexRow(
                   key: SwipeKeys.afterEventPerson(row.attendeeId),
@@ -497,7 +513,6 @@ class EventRecapReadyBody extends StatelessWidget {
                 ),
           ],
         ),
-        ?peopleList,
         if (next != null)
           CatchSurface(
             key: SwipeKeys.afterEventNext,
