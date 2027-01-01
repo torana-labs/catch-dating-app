@@ -130,9 +130,9 @@ void main() {
         ),
       );
       expect(find.text('Drafts'), findsOneWidget);
-      expect(find.text('8:00 PM · on this phone'), findsOneWidget);
+      expect(find.text('8:00 PM · on this device'), findsOneWidget);
       expect(find.text('Untitled event'), findsOneWidget);
-      expect(find.text('On this phone'), findsOneWidget);
+      expect(find.text('On this device'), findsOneWidget);
       await tester.tap(find.text('Rooftop Supper'));
       expect(calls.single, draft);
     });

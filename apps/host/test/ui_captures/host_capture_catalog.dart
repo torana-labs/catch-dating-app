@@ -1569,7 +1569,7 @@ Widget _hostManageRouteCapture({
 }
 
 Future<void> _verifyScheduleLockedCapture(WidgetTester tester) async {
-  expect(find.text('Schedule locked', skipOffstage: false), findsOneWidget);
+  expect(find.text('The date and time are fixed', skipOffstage: false), findsOneWidget);
   expect(
     find.byKey(const ValueKey('create-locked-schedule'), skipOffstage: false),
     findsOneWidget,

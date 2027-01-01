@@ -283,7 +283,7 @@ void main() {
   testWidgets('bookings lock the schedule and the policy', (tester) async {
     final repository = await pump(tester, event(bookedCount: 1));
 
-    expect(find.text('Schedule locked', skipOffstage: false), findsOneWidget);
+    expect(find.text('The date and time are fixed', skipOffstage: false), findsOneWidget);
     expect(
       find.byKey(const ValueKey('create-starts'), skipOffstage: false),
       findsNothing,
