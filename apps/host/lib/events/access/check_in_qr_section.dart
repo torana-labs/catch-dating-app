@@ -13,7 +13,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The check-in QR of an event run outside Outmore, in a sheet to hold up at
+/// The check-in QR of an event booked on another site, in a sheet to hold up at
 /// the door, with the guest link to share and the join-only door poster. It
 /// watches [eventVenueSessionProvider] (the `createEventVenueSession` token the
 /// QR carries) and shares through the platform share sheet.

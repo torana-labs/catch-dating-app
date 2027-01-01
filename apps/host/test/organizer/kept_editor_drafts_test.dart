@@ -105,7 +105,12 @@ void main() {
       ),
     );
     await pumpFeatureUi(tester);
-    await tester.tap(find.text('Event lead').last);
+    await tester.tap(
+      find.descendant(
+        of: find.byWidgetPredicate((widget) => widget is CatchMenuRow),
+        matching: find.text('Event lead'),
+      ),
+    );
     await pumpFeatureUi(tester);
     await _close(tester);
 

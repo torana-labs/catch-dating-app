@@ -127,6 +127,7 @@ class HostEventDefaultsBody extends StatelessWidget {
         HostEventDefaultsStatus.ready => CatchData.ready(state.preferences!),
       },
       sample: const ManagerEventSetupPreferences(),
+      lane: CatchPageBodySize.reading,
       sectionsBuilder: (preferences) {
         final duration = preferences.usualDurationMinutes;
         final validity = preferences.offerValidityMinutes;

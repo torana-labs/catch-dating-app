@@ -186,7 +186,12 @@ Future<void> _choose(WidgetTester tester, String field, String name) async {
     ),
   );
   await pumpFeatureUi(tester);
-  await tester.tap(find.text(name).last);
+  await tester.tap(
+    find.descendant(
+      of: find.byWidgetPredicate((widget) => widget is CatchMenuRow),
+      matching: find.text(name),
+    ),
+  );
   await pumpFeatureUi(tester);
 }
 
