@@ -469,7 +469,7 @@ Widget catchBannerContractStates(BuildContext context) {
       ),
       CatchBannerAction(
         label: context.l10n.hostEventsRehearsalPracticeTools,
-        icon: CatchIcons.more,
+        icon: CatchIcons.edit,
         onPressed: widgetbookNoop,
       ),
     ],

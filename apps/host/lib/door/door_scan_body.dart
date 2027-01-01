@@ -78,18 +78,18 @@ class DoorScanResultSheet extends StatelessWidget {
       footer: CatchStack(
         direction: CatchStackDirection.row,
         gap: CatchStackGap.g16,
+        railWidth: CatchStackSize.fit,
         children: [
-          Expanded(
-            child: CatchButton(
-              label: l10n.doorScanNext,
-              onPressed: onNext,
-              fullWidth: true,
-            ),
+          CatchButton(
+            label: l10n.doorScanNext,
+            onPressed: onNext,
+            fullWidth: true,
           ),
           CatchButton(
             label: l10n.doorGuestUndo,
             onPressed: onUndo,
             variant: CatchButtonVariant.quiet,
+            fullWidth: true,
           ),
         ],
       ),

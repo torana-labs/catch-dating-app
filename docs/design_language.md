@@ -486,7 +486,9 @@ segmented items stay round on `radius-pill`. Heights are `control-lg`,
 secondary, ghost, quiet, accent and danger. Secondary carries a `stroke-control`
 (1.5px) outline in `controlLine`. Hover is `opacity-hover` (4%) and press is
 `opacity-pressed` (8%) with a 0.98 scale. Transform takes `duration-instant`
-(100ms) and colour takes `duration-quick` (160ms).
+(100ms) and colour takes `duration-quick` (160ms). A label is never drawn
+smaller than its text style: it takes a second line, or the buttons beside each
+other stack (R7 in `docs/ui_rules.md`).
 
 ### 7.1 Boxes, lines and shadows
 
@@ -596,13 +598,13 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   `CatchDock` with `placement: bar`; callers do not estimate action or
   safe-area heights.
 - Top-bar actions go in `CatchTopBar`'s slots, which own their gaps and
-  sizes; callers do not compose parallel header rows. A quiet text action
-  goes in `action`, the one labelled button in `button` (`CatchTopBarButton`,
-  sized by the bar for the window, or drawn as a labelled icon on a compact
-  row when its label does not fit beside the title, or whenever it asks for
-  `CatchTopBarButtonMode.icon`), and icon actions and
-  menus in `actions`,
-  with overflow last. A `CatchViewScreen` view puts its button in
+  look; callers do not compose parallel header rows. Every control is 48 tall
+  in the same bordered capsule, never filled: one icon is a circle, and icons
+  share a capsule with the label after them. The main labelled action goes in
+  `button` and a second one in `action` (both `CatchTopBarAction`; the main one
+  becomes its icon on a compact row when its label does not fit beside the
+  title, or whenever it asks for `CatchTopBarActionMode.icon`), and icon actions
+  and menus in `actions`, with the one overflow menu last. A `CatchViewScreen` view puts its button in
   `CatchScreenView.button`. A `CatchButton` inside either `actions` fails the
   `catch_top_bar_button_uses_slot` lint.
 - Screen hierarchy follows one control per level. Shell destinations express
@@ -1018,8 +1020,8 @@ lists its steps and what is left beside the form, so it skips that screen.
 Only a draft that is on this phone alone can be deleted there, and it asks first.
 
 Draft rows are ordinary `CatchIndexRow`s: the name is the title, the date tile
-shows the day once there is one, and the line under it says what is left or that
-the draft is on this phone. Blocking source policy and rendered geometry tests
+shows the day, or a pencil until there is one, and the line under it says what
+is left or that the draft is on this phone. Blocking source policy and rendered geometry tests
 for sheets are in `catch_bottom_sheet_policy_test.dart`; shared sheet tests cover
 action roles and persistent dismissal at small viewports and 200% text.
 

@@ -473,7 +473,14 @@ void main() {
   });
 
   testWidgets('Back goes to the Organizer tab', (tester) async {
-    await _pump(tester, _Agents([_mine]));
+    await _pump(tester, _Agents([_mine]), tab: '');
+    unawaited(
+      GoRouter.of(tester.element(find.byType(OrganizerScreen))).pushNamed(
+        Routes.hostOrganizerScreen.name,
+        queryParameters: const {'tab': 'agents'},
+      ),
+    );
+    await pumpFeatureUi(tester);
     await tester.tap(find.byIcon(CatchIcons.back));
     await pumpFeatureUi(tester);
     expect(find.byType(OrganizerAgentsScreen), findsNothing);

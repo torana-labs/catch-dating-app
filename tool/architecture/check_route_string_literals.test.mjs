@@ -52,6 +52,56 @@ test("scanFile allows raw route paths in route definitions", () => {
   assert.deepEqual(findings, []);
 });
 
+const host = (source, file = "apps/host/lib/organizer/team_screen.dart") =>
+  scanFile({relativePath: file, source}).map((finding) => finding.rule);
+
+test("a Host page is opened over another, never in its place", () => {
+  assert.deepEqual(host("context.goNamed(Routes.hostInboxScreen.name);\n"), ["opensInPlace"]);
+  assert.deepEqual(host("context.go(\n  Routes.authScreen.path,\n);\n"), ["opensInPlace"]);
+  assert.deepEqual(host("router.goNamed(Routes.hostEventsScreen.name);\n"), ["opensInPlace"]);
+  assert.deepEqual(
+    host("context.pushNamed(Routes.hostInboxScreen.name);\nhostSwitchTo(context, Routes.hostEventsScreen);\n"),
+    [],
+  );
+});
+
+test("a Host page closes through the workspace", () => {
+  assert.deepEqual(host("Navigator.of(context).maybePop();\n"), ["closesItself"]);
+  assert.deepEqual(host("Navigator.of(context).pop(eventId);\n"), ["closesItself"]);
+  assert.deepEqual(host("Navigator.pop(context, true);\n"), ["closesItself"]);
+  assert.deepEqual(host("context.canPop() ? context.pop() : null;\n"), ["closesItself", "closesItself"]);
+  assert.deepEqual(
+    host("hostWorkspaceBack(context);\nNavigator.of(sheetContext).pop(value);\n"),
+    [],
+  );
+  // A sheet's own file may pop itself.
+  assert.deepEqual(
+    host("Navigator.of(context).pop(value);\n", "apps/host/lib/organizer/team_sheet.dart"),
+    [],
+  );
+});
+
+test("an exception says why, right above the call", () => {
+  assert.deepEqual(
+    host("// page-route: replaces -- the event is gone.\nrouter.goNamed(Routes.hostEventsScreen.name);\n"),
+    [],
+  );
+  assert.deepEqual(
+    host("// page-route: replaces --\nrouter.goNamed(Routes.hostEventsScreen.name);\n"),
+    ["opensInPlace"],
+  );
+  assert.deepEqual(
+    host("// page-route: replaces -- the event is gone.\nfinal a = 1;\nrouter.goNamed(Routes.hostEventsScreen.name);\n"),
+    ["opensInPlace"],
+  );
+});
+
+test("the Host's routing folder and the other apps are not held to the Host's rules", () => {
+  const source = "context.goNamed(Routes.exploreScreen.name);\nNavigator.of(context).maybePop();\n";
+  assert.deepEqual(host(source, "apps/host/lib/routing/host_navigation_workspace.dart"), []);
+  assert.deepEqual(host(source, "apps/consumer/lib/explore/explore_screen.dart"), []);
+});
+
 test("scanRouteStringLiterals scans production files and skips routing files", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "catch-routes-"));
   // The map puts the pages in their package, so the scan reaches its routing
