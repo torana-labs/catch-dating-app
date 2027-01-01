@@ -367,6 +367,10 @@ Check: audit fit pass at 390, 320 and `--text-scale 1.3`.
 
 - Every screen that loads data has a loading, an empty and an error state.
   All three keep the same screen frame and top bar as the loaded screen.
+- Loading has the shape of the page it becomes. `CatchDataBody` draws it from
+  the page's own sections (`CatchAsyncBody` for one read), so a screen never
+  draws a loading layout. Only a page's first empty or failed state centers;
+  under a header it follows the header.
 - Empty is one sentence and one action. A missing value does not change what
   a block looks like.
 - A detail screen whose title loads late is handed the known name when it

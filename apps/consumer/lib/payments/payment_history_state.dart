@@ -45,6 +45,26 @@ class PaymentHistoryViewModel {
     this.eventTitleError,
   });
 
+  /// Four payments, whose shape the page loads in.
+  static final sample = PaymentHistoryViewModel(
+    rows: [
+      for (var index = 0; index < 4; index += 1)
+        PaymentHistoryRow(
+          titleLoading: true,
+          payment: Payment(
+            id: 'sample-$index',
+            userId: '',
+            orderId: '',
+            paymentId: '',
+            eventId: '',
+            amount: 100000,
+            status: PaymentStatus.completed,
+            createdAt: DateTime(2026),
+          ),
+        ),
+    ],
+  );
+
   final List<PaymentHistoryRow> rows;
   final PaymentEventTitleStatus eventTitleStatus;
   final Object? eventTitleError;
@@ -62,13 +82,21 @@ class PaymentHistoryViewModel {
 }
 
 class PaymentHistoryRow {
-  const PaymentHistoryRow({required this.payment, this.card});
+  const PaymentHistoryRow({
+    required this.payment,
+    this.card,
+    this.titleLoading = false,
+  });
 
   final Payment payment;
 
   /// The guest's own card for the event paid for; null when the event is
   /// gone or its card is still loading.
   final GuestEventCard? card;
+
+  /// The event's name is still being read, so the row stands as a grey shape
+  /// and must not say the event is gone.
+  final bool titleLoading;
 
   String? get eventTitle => card?.title;
 }
@@ -84,7 +112,11 @@ PaymentHistoryViewModel buildPaymentHistoryViewModel({
     eventTitleError: eventTitleError,
     rows: [
       for (final payment in payments)
-        PaymentHistoryRow(payment: payment, card: cardsById[payment.eventId]),
+        PaymentHistoryRow(
+          payment: payment,
+          card: cardsById[payment.eventId],
+          titleLoading: eventTitleStatus == PaymentEventTitleStatus.loading,
+        ),
     ],
   );
 }
