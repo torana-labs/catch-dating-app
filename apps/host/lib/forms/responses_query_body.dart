@@ -227,7 +227,7 @@ class HostResponsesQueryBody extends StatelessWidget {
                   key: ValueKey<String>('query-response-${row.responseId}'),
                   title: row.identity.primaryLabel ?? l10n.hostFormsAnonymous,
                   subtitle: row.formTitle,
-                  meta: hostFormAgo(row.submittedAt, now),
+                  meta: hostFormAgo(l10n, row.submittedAt, now),
                   selected: view.selectedIds.contains(row.responseId),
                   badge: row.status == HostFormResponseStatus.withdrawn
                       ? CatchIndexRowBadge(

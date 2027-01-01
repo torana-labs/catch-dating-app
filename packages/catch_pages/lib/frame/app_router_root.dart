@@ -57,9 +57,7 @@ class AppRouterRoot extends ConsumerWidget {
     final goRouter = ref.watch(routerProvider);
     final forceUpdate = ref.watch(forceUpdateRequiredProvider);
     final isOffline = ref.watch(isObviouslyOfflineProvider);
-    final isIncomplete = ref.watch(
-      unexplainedFailuresProvider.select((errors) => errors.isNotEmpty),
-    );
+    final isIncomplete = ref.watch(frameSaysIncompleteProvider);
     ref.watch(profileLocationInitializerProvider);
 
     return MaterialApp.router(

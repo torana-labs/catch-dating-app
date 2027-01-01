@@ -52,6 +52,7 @@ import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
 import 'package:catch_consumer_app/reviews/reviews_history_screen.dart';
 import 'package:catch_consumer_app/reviews/reviews_history_state.dart';
 import 'package:catch_consumer_app/routing/shell/consumer_tab_layout.dart';
+import 'package:catch_consumer_app/settings/blocked_people_screen.dart';
 import 'package:catch_consumer_app/settings/settings_keys.dart';
 import 'package:catch_consumer_app/settings/settings_screen.dart';
 import 'package:catch_discovery/data/city_repository.dart';
@@ -4431,7 +4432,12 @@ class _SettingsMutationCaptureState
   }
 
   @override
-  Widget build(BuildContext context) => const SettingsScreen();
+  Widget build(BuildContext context) => switch (widget.mode) {
+    _SettingsMutationCaptureMode.unblockPending ||
+    _SettingsMutationCaptureMode.unblockError ||
+    _SettingsMutationCaptureMode.unblockOffline => const BlockedPeopleScreen(),
+    _ => const SettingsScreen(),
+  };
 }
 
 enum _AuthCaptureMode {
@@ -8449,6 +8455,24 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
   ),
   ScreenCaptureEntry(
+    id: 'event_success_companion_live_reveal_partner',
+    routeIds: const <String>['eventSuccessCompanionScreen'],
+    device: CaptureDevice.iphone17Pro,
+    providerOverrides: eventSuccessCompanionProviderOverrides(),
+    builder: (context) => eventSuccessCompanionCapture(
+      event: EventSuccessCompanionFixtures.partnersEvent,
+      plan: EventSuccessCompanionFixtures.revealUnlockedPlan,
+      participation: EventSuccessCompanionFixtures.attendedParticipation(
+        event: EventSuccessCompanionFixtures.partnersEvent,
+      ),
+      rotationAssignment: EventSuccessCompanionFixtures.rotationAssignment,
+      rotationPeerProfiles: const [EventSuccessCompanionFixtures.peer],
+      now: EventSuccessCompanionFixtures.racketStart.subtract(
+        const Duration(hours: 1),
+      ),
+    ),
+  ),
+  ScreenCaptureEntry(
     id: 'event_success_companion_wingman_request',
     routeIds: const <String>['eventSuccessCompanionScreen'],
     device: CaptureDevice.iphone17Pro,
@@ -9468,33 +9492,34 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['settingsScreen'],
     device: CaptureDevice.reviewTall,
     providerOverrides: _settingsAccountProviderOverrides(
-      profileStream: Stream.value(null),
+      // One that can be read again: the runner rebuilds the screen.
+      profileStream: Stream.multi((reads) => reads.add(null)),
     ),
     builder: (context) => const SettingsScreen(),
   ),
   ScreenCaptureEntry(
     id: 'settings_blocked_loading',
-    routeIds: const <String>['settingsScreen'],
+    routeIds: const <String>['blockedPeopleScreen'],
     device: CaptureDevice.reviewTall,
     providerOverrides: _settingsAccountProviderOverrides(
       blockedUsersStream: _captureLoadingStream<List<BlockedUser>>(),
     ),
-    builder: (context) => const SettingsScreen(),
+    builder: (context) => const BlockedPeopleScreen(),
   ),
   ScreenCaptureEntry(
     id: 'settings_blocked_error',
-    routeIds: const <String>['settingsScreen'],
+    routeIds: const <String>['blockedPeopleScreen'],
     device: CaptureDevice.reviewTall,
     providerOverrides: _settingsAccountProviderOverrides(
       blockedUsersStream: _captureErrorStream<List<BlockedUser>>(
         'Capture blocked users failed',
       ),
     ),
-    builder: (context) => const SettingsScreen(),
+    builder: (context) => const BlockedPeopleScreen(),
   ),
   ScreenCaptureEntry(
     id: 'settings_blocked_offline',
-    routeIds: const <String>['settingsScreen'],
+    routeIds: const <String>['blockedPeopleScreen'],
     device: CaptureDevice.reviewTall,
     providerOverrides: _settingsAccountProviderOverrides(
       blockedUsersStream: Stream<List<BlockedUser>>.error(
@@ -9502,17 +9527,24 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         StackTrace.empty,
       ),
     ),
-    builder: (context) => const SettingsScreen(),
+    builder: (context) => const BlockedPeopleScreen(),
+  ),
+  ScreenCaptureEntry(
+    id: 'settings_blocked_empty',
+    routeIds: const <String>['blockedPeopleScreen'],
+    device: CaptureDevice.reviewTall,
+    providerOverrides: _settingsAccountProviderOverrides(),
+    builder: (context) => const BlockedPeopleScreen(),
   ),
   ScreenCaptureEntry(
     id: 'settings_blocked_list',
-    routeIds: const <String>['settingsScreen'],
+    routeIds: const <String>['blockedPeopleScreen'],
     device: CaptureDevice.reviewTall,
     providerOverrides: _settingsAccountProviderOverrides(
       blockedUsers: _settingsBlockedUsers,
       publicProfiles: UtilitySurfaceFixtures.blockedPublicProfiles,
     ),
-    builder: (context) => const SettingsScreen(),
+    builder: (context) => const BlockedPeopleScreen(),
   ),
   ScreenCaptureEntry(
     id: 'settings_text_scale_2',
@@ -9648,7 +9680,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
   ),
   ScreenCaptureEntry(
     id: 'settings_unblock_pending',
-    routeIds: const <String>['settingsScreen'],
+    routeIds: const <String>['blockedPeopleScreen'],
     device: CaptureDevice.reviewTall,
     providerOverrides: _settingsAccountProviderOverrides(
       blockedUsers: _settingsBlockedUsers,
@@ -9660,7 +9692,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
   ),
   ScreenCaptureEntry(
     id: 'settings_unblock_error',
-    routeIds: const <String>['settingsScreen'],
+    routeIds: const <String>['blockedPeopleScreen'],
     device: CaptureDevice.reviewTall,
     providerOverrides: _settingsAccountProviderOverrides(
       blockedUsers: _settingsBlockedUsers,
@@ -9672,7 +9704,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
   ),
   ScreenCaptureEntry(
     id: 'settings_unblock_offline',
-    routeIds: const <String>['settingsScreen'],
+    routeIds: const <String>['blockedPeopleScreen'],
     device: CaptureDevice.reviewTall,
     providerOverrides: _settingsAccountProviderOverrides(
       blockedUsers: _settingsBlockedUsers,

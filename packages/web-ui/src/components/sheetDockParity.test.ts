@@ -63,12 +63,15 @@ describe("CatchSheet parity", () => {
 });
 
 describe("CatchDock parity", () => {
-  it("keeps the large full-width primary and the line-coloured top hairline", () => {
+  it("keeps the large full-width primary", () => {
     expect(dockRow).toContain("this.size = CatchButtonSize.lg,");
     expect(dockTs).toContain('size="lg"');
     expect(dockRow).toContain("this.fullWidth = true,");
     expect(dockTs).toContain("fullWidth");
-    expect(dock).toContain("Border(top: BorderSide(color: tokens.line))");
+  });
+
+  it("draws no line in the apps, and the web's hairline in the line color", () => {
+    expect(dock).not.toContain("BorderSide");
     expect(dockCss).toContain("border-top: var(--catch-stroke-hairline) solid var(--catch-theme-line);");
   });
 
