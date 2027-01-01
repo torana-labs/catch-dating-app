@@ -621,23 +621,28 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
       ),
       child: Align(
         alignment: Alignment.bottomCenter,
-        child: ClipRRect(
-          key: const ValueKey('catch_tab_bar.floating_chrome'),
-          borderRadius: floatingChromeRadius,
-          child: BackdropFilter(
-            filter: ImageFilter.blur(
-              sigmaX: CatchLayout.tabBarBlurSigma,
-              sigmaY: CatchLayout.tabBarBlurSigma,
-            ),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: t.surface.withValues(
-                  alpha: CatchOpacity.tabBarGlassFill,
-                ),
-                border: Border.all(color: t.line),
-                borderRadius: floatingChromeRadius,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: floatingChromeRadius,
+            boxShadow: CatchElevation.glass(),
+          ),
+          child: ClipRRect(
+            key: const ValueKey('catch_tab_bar.floating_chrome'),
+            borderRadius: floatingChromeRadius,
+            child: BackdropFilter(
+              filter: ImageFilter.blur(
+                sigmaX: CatchLayout.tabBarBlurSigma,
+                sigmaY: CatchLayout.tabBarBlurSigma,
               ),
-              child: SizedBox(height: barExtent, child: navigation),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: t.surface.withValues(
+                    alpha: CatchOpacity.tabBarGlassFill,
+                  ),
+                  borderRadius: floatingChromeRadius,
+                ),
+                child: SizedBox(height: barExtent, child: navigation),
+              ),
             ),
           ),
         ),
