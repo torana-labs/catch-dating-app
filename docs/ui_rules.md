@@ -381,6 +381,13 @@ Motion and haptics go through `CatchMotion` and the kit's haptic helpers. A
 screen has no raw duration, no hand-made `Hero` and no direct
 `HapticFeedback` call.
 
+- A light tick says that a finger changed a choice that stays on screen: a
+  switch, a checkbox, an option, a segment, a tab, a step of a stepper or
+  slider, a star score, a picked value. The kit's control ticks by itself,
+  once per change.
+- Nothing ticks for a button, a row that opens something, typing, or a tap
+  that changes nothing.
+
 Check: the raw motion lints; `Hero` and haptics by eye.
 
 ## Changing the kit
