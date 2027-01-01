@@ -13,6 +13,7 @@ import {
   CatchMetaRow,
   CatchMeter,
   CatchPageBody,
+  CatchPageTabBar,
   CatchPaneLayout,
   CatchPhoneCodeStep,
   CatchRoot,
@@ -583,7 +584,7 @@ function QuestionBlock({children, disclosure, error, footer, help, label, note, 
 const otherOption = {optionId: "__other__", value: "__other__", label: publicFormsCopy.otherOption};
 
 /**
- * One answer to pick: chips, or a menu past four options. "Other" opens a
+ * One answer to pick: a segmented control, or a menu past four options. "Other" opens a
  * text field, and what the guest types there is the answer.
  */
 function SingleChoiceField({answer, common, error, fieldId, onBlur, onChange, question}: {
@@ -626,17 +627,13 @@ function SingleChoiceField({answer, common, error, fieldId, onBlur, onChange, qu
           value={selected}
         />
       ) : (
-        <CatchStack direction="row" gap={6} role="radiogroup" wrap>
-          {options.map((option) => (
-            <CatchChip
-              key={option.optionId}
-              kind="choice"
-              label={option.label}
-              onPressed={() => pick(option)}
-              selected={option === selected}
-            />
-          ))}
-        </CatchStack>
+        <CatchPageTabBar
+          answer
+          label={question.label}
+          onChanged={(value) => pick(options.find((option) => option.value === value) ?? null)}
+          options={options}
+          selected={selected?.value ?? null}
+        />
       )}
       {typing ? (
         <CatchField
@@ -812,10 +809,13 @@ function QuestionField({
   if (question.kind === "boolean") {
     return (
       <QuestionBlock {...common} error={error}>
-        <CatchStack direction="row" gap={6} role="radiogroup" wrap>
-          <CatchChip kind="choice" label={publicFormsCopy.yes} onPressed={() => onChange(true)} selected={answer === true} />
-          <CatchChip kind="choice" label={publicFormsCopy.no} onPressed={() => onChange(false)} selected={answer === false} />
-        </CatchStack>
+        <CatchPageTabBar
+          answer
+          label={question.label}
+          onChanged={(value) => onChange(value === "yes")}
+          options={[{value: "yes", label: publicFormsCopy.yes}, {value: "no", label: publicFormsCopy.no}]}
+          selected={answer === true ? "yes" : answer === false ? "no" : null}
+        />
       </QuestionBlock>
     );
   }

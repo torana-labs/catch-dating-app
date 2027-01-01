@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState, type CSSProperties, type ReactNode} from "react";
+import {useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode} from "react";
 import styles from "./CatchPageTabBar.module.css";
 
 export interface CatchPageTabBarOption {
@@ -11,8 +11,8 @@ export interface CatchPageTabBarOption {
 
 export interface CatchPageTabBarProps {
   options: readonly CatchPageTabBarOption[];
-  /** The chosen view's value. */
-  selected: string;
+  /** The chosen view's value. Null is a question nobody answered yet: no item is on. */
+  selected: string | null;
   onChanged?: (value: string) => void;
   /** md 40px, sm 32px. */
   size?: "md" | "sm";
@@ -23,7 +23,12 @@ export interface CatchPageTabBarProps {
    * at once: for a website switcher whose choices a visitor should not miss.
    */
   wrap?: boolean;
-  /** The tab list's accessible name. */
+  /**
+   * Answers a question in a form instead of switching views: a radio group of
+   * equal items that stand one to a line where their words don't fit.
+   */
+  answer?: boolean;
+  /** The tab list's or radio group's accessible name. */
   label: string;
 }
 
@@ -31,38 +36,56 @@ export interface CatchPageTabBarProps {
  * Flutter's CatchPageTabBar on the web: two to five views of the same thing on one screen, with
  * a pill under the chosen view and counts beside labels. Views never clip: when they do not fit
  * the bar scrolls with a fading edge and keeps the chosen view in sight, or with wrap breaks
- * into lines on a phone.
+ * into lines on a phone. With answer it picks one of a few short words in a form.
  */
-export function CatchPageTabBar({options, selected: active, onChanged, size = "md", fill = false, wrap = false, label}: CatchPageTabBarProps) {
+export function CatchPageTabBar({options, selected: active, onChanged, size = "md", fill = false, wrap = false, answer = false, label}: CatchPageTabBarProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [overflows, setOverflows] = useState(false);
   const index = Math.max(0, options.findIndex((item) => item.value === active));
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
-    const update = () => setOverflows(element.scrollWidth > element.clientWidth + 1);
+    const update = () => {
+      // Lines always fit, so a stacked bar is measured as the row it would be.
+      const stacked = element.hasAttribute("data-stack");
+      element.removeAttribute("data-stack");
+      setOverflows(element.scrollWidth > element.clientWidth + 1);
+      if (stacked) element.setAttribute("data-stack", "");
+    };
     update();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(update);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [options.length]);
+  }, [options]);
   useEffect(() => {
     const element = ref.current;
     const chosen = element?.querySelector<HTMLElement>('[aria-selected="true"]');
-    if (element && chosen && overflows) element.scrollLeft = Math.max(0, chosen.offsetLeft - 24);
-  }, [index, overflows]);
-  const sliding = fill && !overflows;
+    if (element && chosen && overflows && !answer) element.scrollLeft = Math.max(0, chosen.offsetLeft - 24);
+  }, [answer, index, overflows]);
+  const sliding = fill && !overflows && !answer;
+  const step = (event: KeyboardEvent<HTMLDivElement>) => {
+    const by = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[event.key];
+    if (!by) return;
+    event.preventDefault();
+    const items = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
+    const next = items[(items.indexOf(event.target as HTMLButtonElement) + by + items.length) % items.length];
+    next?.focus();
+    next?.click();
+  };
   return (
     <div
       aria-label={label}
       className={styles.bar}
-      data-fill={fill ? "" : undefined}
-      data-scroll={overflows ? "" : undefined}
+      data-answer={answer ? "" : undefined}
+      data-fill={fill || answer ? "" : undefined}
+      data-scroll={overflows && !answer ? "" : undefined}
+      data-stack={overflows && answer ? "" : undefined}
       data-size={size}
       data-wrap={wrap ? "" : undefined}
+      onKeyDown={answer ? step : undefined}
       ref={ref}
-      role="tablist"
+      role={answer ? "radiogroup" : "tablist"}
       style={{"--catch-tabs-count": options.length, "--catch-tabs-index": index} as CSSProperties}
     >
       {sliding ? <span aria-hidden="true" className={styles.pill} /> : null}
@@ -86,12 +109,12 @@ export function CatchPageTabBar({options, selected: active, onChanged, size = "m
           </a>
         ) : (
           <button
-            aria-selected={selected}
+            {...(answer ? {"aria-checked": selected, role: "radio"} : {"aria-selected": selected, role: "tab"})}
             className={styles.item}
             data-sliding={sliding ? "" : undefined}
             key={item.value}
             onClick={() => onChanged?.(item.value)}
-            role="tab"
+            tabIndex={answer && !selected && (active !== null || item !== options[0]) ? -1 : undefined}
             type="button"
           >
             {body}
