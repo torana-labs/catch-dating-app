@@ -100,29 +100,24 @@ class HostEventPlanBody extends StatelessWidget {
                   state.playbookTitle,
                   variant: CatchTextVariant.displaySm,
                 ),
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  equal: true,
+                CatchMetricSection(
                   children: [
                     if (state.seated && state.unitCount != null)
                       CatchMetricTile.stat(
                         label: l10n.hostEventsPlanUnits(
-                          kind: state.unitKind.label.toLowerCase(),
+                          kind: state.unitKind.label,
                           size: state.unitSize ?? 0,
                         ),
                         value: '${state.unitCount}',
-                        mode: CatchMetricTileMode.plain,
                       ),
                     CatchMetricTile.stat(
                       label: l10n.hostEventsPlanStepsLabel,
                       value: '${state.steps.length}',
-                      mode: CatchMetricTileMode.plain,
                     ),
                     if (endsAt != null)
                       CatchMetricTile.stat(
                         label: l10n.hostEventsPlanEndsLabel,
                         value: EventFormatters.time(endsAt),
-                        mode: CatchMetricTileMode.plain,
                       ),
                   ],
                 ),

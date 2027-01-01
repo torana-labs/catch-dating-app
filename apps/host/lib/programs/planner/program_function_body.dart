@@ -217,24 +217,19 @@ class _HostProgramFunctionSpotlight extends StatelessWidget {
           CatchText(function.name, variant: CatchTextVariant.displayLg),
           CatchText(function.venueName, variant: CatchTextVariant.bodySmall),
           if (replies != null)
-            CatchStack(
-              direction: CatchStackDirection.row,
-              equal: true,
+            CatchMetricSection(
               children: [
                 CatchMetricTile.stat(
                   label: l10n.hostProgramFunctionComing,
                   value: '${replies.coming}',
-                  mode: CatchMetricTileMode.tinted,
                 ),
                 CatchMetricTile.stat(
                   label: l10n.hostProgramFunctionMaybe,
                   value: '${replies.maybe}',
-                  mode: CatchMetricTileMode.tinted,
                 ),
                 CatchMetricTile.stat(
                   label: l10n.hostProgramFunctionNoReply,
                   value: '${replies.noReply}',
-                  mode: CatchMetricTileMode.tinted,
                 ),
               ],
             ),

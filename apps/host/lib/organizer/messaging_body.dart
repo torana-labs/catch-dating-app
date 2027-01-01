@@ -256,20 +256,14 @@ class OrganizerMessageCountsTile extends StatelessWidget {
               ),
             ],
           ),
-          CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
+          CatchMetricSection(
             children: [
               for (final (label, value) in [
                 (l10n.hostWhatsappSent, counts.sent),
                 (l10n.hostWhatsappDelivered, counts.delivered),
                 (l10n.hostWhatsappRead, counts.read),
               ])
-                CatchMetricTile.stat(
-                  label: label,
-                  value: number.format(value),
-                  mode: CatchMetricTileMode.plain,
-                ),
+                CatchMetricTile.stat(label: label, value: number.format(value)),
             ],
           ),
         ],

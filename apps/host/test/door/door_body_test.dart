@@ -179,7 +179,7 @@ void main() {
     expect(find.byType(CatchPaneLayout), findsOneWidget);
     expect(find.text('Scanner'), findsOneWidget);
     expect(find.text('Kabir Rao is in'), findsOneWidget);
-    expect(find.text('still to come'), findsOneWidget);
+    expect(find.text('Still to come'), findsOneWidget);
     expect(find.text('Dev Patel'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey<String>('door-scan')));
     expect(calls.scans, 1);

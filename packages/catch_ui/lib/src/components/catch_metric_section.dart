@@ -15,6 +15,9 @@ import 'package:flutter/widgets.dart';
 ///
 /// Where three would leave one alone, and on a phone at large text, each tile
 /// takes a line.
+///
+/// The inner boxes of a card pad less than the tiles of a page, so they stand
+/// closer and three still share the line on the narrowest phone.
 class CatchMetricSection extends MultiChildRenderObjectWidget {
   /// Takes [CatchMetricTile]s, or feature tiles that draw one.
   const CatchMetricSection({super.key, required super.children});
@@ -22,6 +25,7 @@ class CatchMetricSection extends MultiChildRenderObjectWidget {
   @override
   RenderObject createRenderObject(BuildContext context) => _RenderMetricSection(
     stacked: _stacked(context),
+    inner: CatchMetricTile.isInner(context),
     textDirection: Directionality.of(context),
   );
 
@@ -29,6 +33,7 @@ class CatchMetricSection extends MultiChildRenderObjectWidget {
   void updateRenderObject(BuildContext context, RenderObject renderObject) =>
       (renderObject as _RenderMetricSection)
         ..stacked = _stacked(context)
+        ..inner = CatchMetricTile.isInner(context)
         ..textDirection = Directionality.of(context);
 
   /// From this text size a share of a phone's line cuts words in half.
@@ -43,12 +48,16 @@ class _RenderMetricSection extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _MetricParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _MetricParentData> {
-  _RenderMetricSection({required this._stacked, required this._textDirection});
+  _RenderMetricSection({
+    required this._stacked,
+    required this._inner,
+    required this._textDirection,
+  });
 
-  static const double _gap = CatchSpacing.s3;
+  double get _gap => _inner ? CatchSpacing.s2 : CatchSpacing.s3;
 
   /// The narrowest tile that still holds a label and a short number.
-  static const double _least = 96;
+  double get _least => _inner ? 84 : 96;
 
   /// What each needs before more than three share a line.
   static const double _roomy = 160;
@@ -57,6 +66,13 @@ class _RenderMetricSection extends RenderBox
   set stacked(bool value) {
     if (_stacked == value) return;
     _stacked = value;
+    markNeedsLayout();
+  }
+
+  bool _inner;
+  set inner(bool value) {
+    if (_inner == value) return;
+    _inner = value;
     markNeedsLayout();
   }
 

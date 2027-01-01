@@ -87,7 +87,7 @@ void main() {
     expect(next, 1);
     expect(undo, 1);
     // One place: the sheet does not count places.
-    expect(find.text('places'), findsNothing);
+    expect(find.text('Places'), findsNothing);
   });
 
   testWidgets('someone who has come before is counted as in the lists, and '
@@ -110,8 +110,8 @@ void main() {
     );
     await scan(10);
     expect(find.text('10'), findsOneWidget);
-    expect(find.text('events with you'), findsOneWidget);
-    expect(find.text('first event'), findsNothing);
+    expect(find.text('Events with you'), findsOneWidget);
+    expect(find.text('First event'), findsNothing);
 
     await scan(null);
     expect(find.textContaining('event'), findsNothing);
@@ -137,7 +137,7 @@ void main() {
       ),
     );
 
-    expect(find.text('places'), findsOneWidget);
+    expect(find.text('Places'), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
   });
 

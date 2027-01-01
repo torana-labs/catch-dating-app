@@ -462,7 +462,7 @@ void main() {
         guestsReady(),
         HostEventGuestList.booked,
       );
-      expect(find.text('places left'), findsOneWidget);
+      expect(find.text('Places left'), findsOneWidget);
       expect(find.text('Aanya Sharma'), findsOneWidget);
       expect(find.text('10 events with you'), findsOneWidget);
       // New says it; the line under the name does not count to nothing.

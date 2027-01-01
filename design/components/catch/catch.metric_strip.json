@@ -15,7 +15,7 @@
     "KpiStrip",
     "MetricGrid"
   ],
-  "summary": "The system Stat: a caller-formatted value with its label and an optional toned note, as a tile, inline or tinted on a format colour. CatchMetricSection sets several together.",
+  "summary": "The system Stat: a caller-formatted value with its label and an optional toned note, in a grey tile on the page and in an inner box inside a card, a sheet or a colour. CatchMetricSection sets several together.",
   "dart": {
     "symbol": "CatchMetricTile",
     "file": "packages/catch_ui/lib/src/components/catch_metric_tile.dart",
@@ -75,25 +75,12 @@
           "warning",
           "danger"
         ]
-      },
-      {
-        "name": "mode",
-        "type": "enum",
-        "required": false,
-        "default": "surface",
-        "dartType": "CatchMetricTileMode",
-        "tsType": "CatchMetricTileMode",
-        "values": [
-          "plain",
-          "surface",
-          "tinted"
-        ]
       }
     ],
     "states": [
       "stat",
       "stat-note-tone",
-      "stat-inline"
+      "stat-inner"
     ],
     "slots": [],
     "tokens": [
@@ -103,7 +90,6 @@
       "theme.light.color.ink"
     ],
     "dartRoles": [
-      "CatchMetricTileMode",
       "CatchMetricTileTone",
       "CatchSurface",
       "CatchText"
@@ -129,7 +115,7 @@
     "notes": [
       "Give a stat a short label and a value the caller has already formatted, unit included.",
       "Put several in a CatchMetricSection, which decides how many stand on a line and never leaves one alone.",
-      "plain is the inline layout for strips inside spotlights and sheets; tinted sits on a format colour.",
+      "A number always sits in a box, with its label over it. The tile sees what it sits on, so a screen never picks a look for it.",
       "CatchMetricValue is the value and label pair the event cards take for their counts."
     ]
   },

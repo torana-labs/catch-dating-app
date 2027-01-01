@@ -1,6 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_avatar_row.dart';
 import 'package:catch_ui/src/components/catch_badge.dart';
+import 'package:catch_ui/src/components/catch_metric_section.dart';
 import 'package:catch_ui/src/components/catch_metric_tile.dart';
 import 'package:catch_ui/src/components/catch_metric_value.dart';
 import 'package:catch_ui/src/components/catch_person_avatar_item.dart';
@@ -128,7 +129,6 @@ class CatchEventCard extends StatelessWidget {
         final place = this.place;
         final counts = this.counts;
         final people = this.people;
-        final largeText = MediaQuery.textScalerOf(context).scale(1) >= 1.4;
         return CatchSurface(
           block: CatchSurfaceBlock.spotlight,
           color: _surfaceColor(format),
@@ -176,29 +176,18 @@ class CatchEventCard extends StatelessWidget {
                     CatchText(place, variant: CatchTextVariant.body),
                 ],
               ),
-              // Numbers sit beside numbers: equal columns across the card, or
-              // one under the other at large text. Faces get their own line.
+              // Numbers sit beside numbers. Faces get their own line.
               if (counts.isNotEmpty)
-                IntrinsicHeight(
-                  child: Flex(
-                    direction: largeText ? Axis.vertical : Axis.horizontal,
-                    spacing: CatchSpacing.s2,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final count in counts)
-                        Flexible(
-                          flex: largeText ? 0 : 1,
-                          fit: largeText ? FlexFit.loose : FlexFit.tight,
-                          child: CatchMetricTile.stat(
-                            label: count.label,
-                            value: count.unit.isEmpty
-                                ? count.value
-                                : '${count.value} ${count.unit}',
-                            mode: CatchMetricTileMode.tinted,
-                          ),
-                        ),
-                    ],
-                  ),
+                CatchMetricSection(
+                  children: [
+                    for (final count in counts)
+                      CatchMetricTile.stat(
+                        label: count.label,
+                        value: count.unit.isEmpty
+                            ? count.value
+                            : '${count.value} ${count.unit}',
+                      ),
+                  ],
                 ),
               if (people.isNotEmpty)
                 Align(

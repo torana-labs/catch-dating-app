@@ -204,24 +204,19 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
                 variant: CatchTextVariant.labelKicker,
               ),
               if (state.previewed)
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  equal: true,
+                CatchMetricSection(
                   children: [
                     CatchMetricTile.stat(
                       label: l10n.hostFormatsPreviewPartners,
                       value: '${state.newPartners}',
-                      mode: CatchMetricTileMode.plain,
                     ),
                     CatchMetricTile.stat(
                       label: l10n.hostFormatsPreviewRounds,
                       value: '${state.roundsPlayed}',
-                      mode: CatchMetricTileMode.plain,
                     ),
                     CatchMetricTile.stat(
                       label: l10n.hostFormatsStatRepeats,
                       value: '${state.repeatPartners}',
-                      mode: CatchMetricTileMode.plain,
                     ),
                   ],
                 )

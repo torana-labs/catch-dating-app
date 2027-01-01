@@ -225,6 +225,9 @@ together), `bar20`, `styles`; the raw text style lints.
 - On iPhone a list is one box with lines between its rows. On Android each row
   is its own piece, 2 apart, with 16 corners at the ends of the list and 4
   between rows. Paragraphs that follow each other share a piece.
+- A number has its label over it and sits in a box: a grey tile on the page, an
+  inner box inside a card, a sheet or a format color. `CatchMetricTile` sees
+  where it is, and `CatchMetricSection` lays several out.
 - Never a box inside a box of the same grey.
 - A tile is never empty. With no data it shows one line of text or is left
   out.
@@ -294,10 +297,10 @@ question, not a new mix.
   loading and a failure to load show. Never a button under the list.
 - One list, one row kind and one density. A list does not mix a tall,
   featured form of a row with a compact one.
+- A time stands beside the title, and everything under it runs the full width.
 - Titles in one list start at the same place. An event without a date keeps the
   date tile, with an icon in it (`CatchIndexRowDate.none`).
 - The last row of a list may act on the list itself: bring more of it, or add to
-- A time stands beside the title, and everything under it runs the full width.
   it. A link that opens the whole list on another page goes beside the heading.
 
 Check: `CatchIndexRow` requires `end:`, so a row without one does not compile;
