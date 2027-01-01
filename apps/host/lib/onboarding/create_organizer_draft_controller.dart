@@ -14,7 +14,6 @@ part 'create_organizer_draft_controller.g.dart';
 class CreateOrganizerDraftController extends _$CreateOrganizerDraftController {
   static final loadDraftMutation = Mutation<OrganizerDraft?>();
   static final saveDraftMutation = Mutation<OrganizerDraft?>();
-  static final deleteDraftMutation = Mutation<void>();
 
   Future<OrganizerDraft?>? _saveDraftInFlight;
 

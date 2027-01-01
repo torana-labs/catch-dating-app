@@ -18,9 +18,12 @@
     "balanceOrganizerApplicationsCallablePayload": [
       "balance.goals.items.people"
     ],
+    "changeEventCrawlStopCallablePayload": [
+      "stop.address",
+      "stop.title"
+    ],
     "configureEventAssignmentFeaturesCallablePayload": [
-      "rules.items.mode",
-      "rules.items.questionId"
+      "rules.items.mode"
     ],
     "configureEventOfferPreferencesCallablePayload": [
       "intents.expectedAmountMinor.value",

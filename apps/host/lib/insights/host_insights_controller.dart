@@ -1,7 +1,6 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_audience/data/crm/host_contacts_repository.dart';
-import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_bookings/data/event_participation_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
@@ -334,7 +333,7 @@ class HostEventReportRequest {
 
 /// The report for one past event, composed from its read owners: the
 /// participation roster (who booked and came), the roster view (new faces),
-/// the attendees (the faces), the reviews, the organizer's coming events,
+/// the reviews, the organizer's coming events,
 /// and the event's row in the cached host report (ticket sales, payments and
 /// pairs who matched) with its coach block, analysed by `EventSuccessCoach`
 /// with the event's playbook. A failed or pending report leaves those
@@ -365,9 +364,6 @@ HostEventReportState hostEventReportController(
   }
   final insights = catchAsyncStateFromAsyncValue(
     ref.watch(hostEventRosterInsightsProvider(event.id)),
-  ).value;
-  final attendees = catchAsyncStateFromAsyncValue(
-    ref.watch(watchEventAttendeesProvider(event.id)),
   ).value;
   final reviews = catchAsyncStateFromAsyncValue(
     ref.watch(watchReviewsForEventProvider(event.id)),
@@ -440,10 +436,6 @@ HostEventReportState hostEventReportController(
     coachWithheld: coach?.status == HostEventCoachStatus.withheld
         ? coach?.caption
         : null,
-    people: [
-      for (final attendee in (attendees ?? const []).take(3))
-        attendee.displayName,
-    ],
     reviews: reviews == null ? null : List.unmodifiable(reviews.take(2)),
     reviewCount: reviews?.length ?? 0,
     nextEvent: next.firstOrNull,

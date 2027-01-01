@@ -6,7 +6,6 @@ import 'package:catch_host_app/programs/planner/program_body.dart';
 import 'package:catch_host_app/programs/planner/program_guests_body.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_host_app/programs/staff/widgets/staff_operations_notice_list.dart';
-import 'package:catch_live/parts/formats_court_row.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_programmes/parts/host_events_function_row.dart';
 import 'package:catch_programmes/parts/host_events_program_row.dart';
@@ -18,7 +17,6 @@ import 'package:widgetbook_workspace/hosts/host_system_parts_use_cases.dart';
 
 void main() {
   final cases = <(Type, WidgetBuilder, int)>[
-    (FormatsPlayersRow, formatsPlayersRowUseCase, 2),
     (StaffDispatchCarCard, staffDispatchCarCardUseCase, 1),
     (StaffHotelTripCard, staffHotelTripCardUseCase, 1),
     (ProgramReplyKeyRow, programReplyKeyRowUseCase, 1),

@@ -161,7 +161,7 @@ void main() {
       // Next on Details creates the page.
       await tapCatchButton(tester, 'Next');
       await pumpAppShellFrames(tester, frames: 30);
-      await tapCatchButton(tester, 'Skip for now');
+      await tester.tap(find.text('Skip for now'));
       await pumpAppShellFrames(tester, frames: 30);
       await tester.tap(findByTooltip('Close'));
       await pumpAppShellFrames(tester, frames: 30);
