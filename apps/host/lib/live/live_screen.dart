@@ -89,6 +89,9 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
   /// The match, turn or team the last change on the board is about.
   String? _target;
 
+  /// The step the dock was last pressed for.
+  String? _step;
+
   /// When the matches were last known to be fresh.
   DateTime? _boardAsOf;
 
@@ -324,6 +327,7 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
       now: _now,
       onTeams: () => actions.openFormatBoard(HostLiveFormatView.mix),
       onTarget: (target) => setState(() => _target = target),
+      onStep: (step) => setState(() => _step = step),
     );
     final board = live.board;
     final step = state.status == HostLiveStatus.running
@@ -334,7 +338,8 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
         : null;
     final failure = switch (change.failure) {
       final failure?
-          when failure.spot == HostMatchesSpot.step ||
+          // It goes when the board moves on to another step.
+          when (failure.spot == HostMatchesSpot.step && step?.id == _step) ||
               (failure.spot == HostMatchesSpot.draw &&
                   !(matches.board?.shown ?? false)) =>
         failure.error,

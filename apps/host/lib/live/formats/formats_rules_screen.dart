@@ -59,7 +59,8 @@ class _HostFormatsRulesScreenState
     return PopScope(
       canPop: !open,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && open) setState(_close);
+        // Why it failed is said in the sheet, so the sheet stays until then.
+        if (!didPop && open && !save.isPending) setState(_close);
       },
       child: CatchRoot(
         format: CatchFormat.courts,
@@ -72,14 +73,8 @@ class _HostFormatsRulesScreenState
           ),
           body: HostFormatsRulesBody(
             state: state,
-            onAdd: () => setState(() {
-              _editing = null;
-              _sheet = true;
-            }),
-            onOpen: (rule) => setState(() {
-              _editing = rule;
-              _sheet = true;
-            }),
+            onAdd: () => _open(null),
+            onOpen: _open,
             onRetry: () =>
                 ref.invalidate(hostFormatsRulesPreviewProvider(event.id)),
           ),
@@ -99,6 +94,15 @@ class _HostFormatsRulesScreenState
         ),
       ),
     );
+  }
+
+  /// Opens the sheet on [rule], or on a new one.
+  void _open(HostFormatsRule? rule) {
+    EventSuccessController.configureAssignmentFeaturesMutation.reset(ref);
+    setState(() {
+      _editing = rule;
+      _sheet = true;
+    });
   }
 
   void _close() {

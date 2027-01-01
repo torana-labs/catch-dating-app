@@ -96,17 +96,17 @@ class _HostFormatsMixScreenState extends ConsumerState<HostFormatsMixScreen>
           dock: !running
               ? null
               : CatchDock(
-                  header: revealError != null
-                      ? CatchLocalizedErrorBanner(
-                          revealError,
-                          context: AppErrorContext.event,
-                        )
-                      : state.countingDown && seconds > 0
+                  header: state.countingDown && seconds > 0
                       ? CatchCountdownIndicator(
                           seconds: seconds,
                           label: l10n.hostFormatsRevealCounting,
                         )
-                      : null,
+                      : revealError == null
+                      ? null
+                      : CatchLocalizedErrorBanner(
+                          revealError,
+                          context: AppErrorContext.event,
+                        ),
                   primary: CatchDockAction(
                     label: hostFormatsShowLabel(l10n, state),
                     emphasis: CatchDockActionEmphasis.accent,
@@ -167,24 +167,39 @@ class _HostFormatsMixScreenState extends ConsumerState<HostFormatsMixScreen>
       return;
     }
     if (!mounted) return;
+    var open = true;
     await showCatchBottomSheet<void>(
       context: context,
       builder: (_) => EventSuccessGroupOverrideSheet(
         assignments: state.editable,
         participantProfiles: profiles,
-        onOverride: (rounds) =>
-            EventSuccessController.overrideGroupAssignmentsMutation.run(
-              ref,
-              (tx) => tx
-                  .get(eventSuccessControllerProvider.notifier)
-                  .overrideGroupAssignments(
-                    eventId: event.id,
-                    expectedRevision: state.plan!.liveControlRevision,
-                    rounds: rounds,
-                  ),
-            ),
+        // The sheet says why it failed; once it is gone, the board does.
+        onOverride: (rounds) => _saidHere(
+          () => !open,
+          EventSuccessController.overrideGroupAssignmentsMutation.run(
+            ref,
+            (tx) => tx
+                .get(eventSuccessControllerProvider.notifier)
+                .overrideGroupAssignments(
+                  eventId: event.id,
+                  expectedRevision: state.plan!.liveControlRevision,
+                  rounds: rounds,
+                ),
+          ),
+        ),
       ),
     );
+    open = false;
+  }
+
+  /// Runs [save], and keeps why it failed for this page when [closed].
+  Future<void> _saidHere(bool Function() closed, Future<void> save) async {
+    try {
+      await save;
+    } on Object catch (error) {
+      if (mounted && closed()) setState(() => _editError = error);
+      rethrow;
+    }
   }
 
   Future<void> _reveal(HostFormatsMixState state) async {

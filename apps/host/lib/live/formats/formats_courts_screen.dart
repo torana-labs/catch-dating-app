@@ -59,7 +59,7 @@ class _HostFormatsCourtsScreenState
     final event = widget.event;
     final state = ref.watch(hostFormatsCourtsControllerProvider(event));
     final rotate = ref.watch(
-      EventSuccessController.publishRotationRoundMutation,
+      EventSuccessController.publishRotationRoundMutation(state.nextRoundIndex),
     );
     return CatchRoot(
       theme: CatchThemeMode.night,
@@ -89,7 +89,10 @@ class _HostFormatsCourtsScreenState
             rotateError: failedMutationError(rotate),
             editError: _editError,
             onRotate: () => unawaited(_rotate(state)),
-            onEditRotations: () => unawaited(_editRotations(state)),
+            onEditRotations: () {
+              // The round being sent changes what the editor would save on.
+              if (!rotate.isPending) unawaited(_editRotations(state));
+            },
             onSetUp: _openSetup,
             onRetry: () => ref.retryFailedReads(
               state.error,
@@ -151,24 +154,39 @@ class _HostFormatsCourtsScreenState
       return;
     }
     if (!mounted || assignments.isEmpty) return;
+    var open = true;
     await showCatchBottomSheet<void>(
       context: context,
       builder: (_) => EventSuccessRotationOverrideSheet(
         assignments: assignments,
         participantProfiles: profiles,
-        onOverride: (rounds) =>
-            EventSuccessController.overrideGuidedRotationsMutation.run(
-              ref,
-              (tx) => tx
-                  .get(eventSuccessControllerProvider.notifier)
-                  .overrideGuidedRotations(
-                    eventId: event.id,
-                    expectedRevision: state.liveControlRevision,
-                    rounds: rounds,
-                  ),
-            ),
+        // The sheet says why it failed; once it is gone, the board does.
+        onOverride: (rounds) => _saidHere(
+          () => !open,
+          EventSuccessController.overrideGuidedRotationsMutation.run(
+            ref,
+            (tx) => tx
+                .get(eventSuccessControllerProvider.notifier)
+                .overrideGuidedRotations(
+                  eventId: event.id,
+                  expectedRevision: state.liveControlRevision,
+                  rounds: rounds,
+                ),
+          ),
+        ),
       ),
     );
+    open = false;
+  }
+
+  /// Runs [save], and keeps why it failed for this page when [closed].
+  Future<void> _saidHere(bool Function() closed, Future<void> save) async {
+    try {
+      await save;
+    } on Object catch (error) {
+      if (mounted && closed()) setState(() => _editError = error);
+      rethrow;
+    }
   }
 
   Future<void> _rotate(HostFormatsCourtsState state) async {
@@ -182,8 +200,9 @@ class _HostFormatsCourtsScreenState
       confirmLabel: l10n.hostFormatsRotateConfirm,
     );
     if (confirmed != true || !mounted) return;
+    setState(() => _editError = null);
     try {
-      await EventSuccessController.publishRotationRoundMutation.run(
+      await EventSuccessController.publishRotationRoundMutation(round).run(
         ref,
         (tx) => tx
             .get(eventSuccessControllerProvider.notifier)

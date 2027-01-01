@@ -4,6 +4,7 @@ import 'package:catch_account/account.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_formats/formats.dart';
 import 'package:catch_host_app/live/live_body.dart';
+import 'package:catch_host_app/live/live_controller.dart';
 import 'package:catch_host_app/live/live_night_alerts_controller.dart';
 import 'package:catch_host_app/live/live_night_alerts_state.dart';
 import 'package:catch_host_app/live/live_screen.dart';
@@ -105,6 +106,22 @@ class _Clipboard extends Fake implements ClipboardController {
   Future<void> copyText(String text) async => copied.add(text);
 }
 
+/// The matches on the live page, which a test can move on.
+final _shownMatches = NotifierProvider<_ShownMatches, HostMatchesState>(
+  () => throw UnimplementedError(),
+);
+
+class _ShownMatches extends Notifier<HostMatchesState> {
+  _ShownMatches(this.first);
+
+  final HostMatchesState first;
+
+  @override
+  HostMatchesState build() => first;
+
+  void moveOn(HostMatchesState next) => state = next;
+}
+
 void main() {
   setUpAll(loadCatchTestFonts);
   late _Contests contests;
@@ -142,7 +159,13 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          ...contestsOverrides(shown, matches, live: live),
+          hostLiveControllerProvider(
+            shown,
+          ).overrideWithValue(live ?? contestsLiveState()),
+          hostMatchesControllerProvider(
+            shown,
+          ).overrideWith((ref) => ref.watch(_shownMatches)),
+          _shownMatches.overrideWith(() => _ShownMatches(matches)),
           hostLiveNightAlertsProvider(
             shown,
             hostLiveAlertMinute(contestFixtureNow),
@@ -359,6 +382,24 @@ void main() {
 
     contests.refuses = null;
     await tap(tester, key('host-matches-dock'));
+    expect(failure, findsNothing);
+  });
+
+  testWidgets('why the dock failed goes when the board moves on', (
+    tester,
+  ) async {
+    contests.refuses = const NetworkException('unavailable', 'offline');
+    await pump(tester, matchesBoardState());
+    final failure = find.textContaining('Something went wrong');
+    await tap(tester, key('host-matches-dock'));
+    await pumpFeatureUiFor(tester, const Duration(seconds: 30));
+    expect(failure, findsOneWidget);
+
+    ProviderScope.containerOf(tester.element(find.byType(HostLiveScreen)))
+        .read(_shownMatches.notifier)
+        .moveOn(matchesBoardState(board: matchBoard(shown: false)));
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 400));
+    expect(find.text('Call the next match'), findsNothing);
     expect(failure, findsNothing);
   });
 

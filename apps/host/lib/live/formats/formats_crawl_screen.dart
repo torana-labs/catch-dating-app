@@ -88,18 +88,22 @@ class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
     final state = ref.watch(
       hostFormatsCrawlControllerProvider(widget.organizer, event),
     );
-    final send = ref.watch(HostComposeCommands.sendMutation);
-    final change = ref.watch(HostFormatsCrawlCommands.changeStopMutation);
     final next = state.status == HostFormatsCrawlStatus.running
         ? state.nextStop(now)
         : null;
+    // One for each stop, so a failure goes when the group moves on.
+    final send = ref.watch(HostComposeCommands.sendMutation(next?.stop.id));
+    final change = ref.watch(
+      HostFormatsCrawlCommands.changeStopMutation(next?.stop.id),
+    );
     final current = state.status == HostFormatsCrawlStatus.running
         ? state.currentIndex(now)
         : -1;
     return PopScope(
       canPop: !_moving,
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop) return;
+        // Why it failed is said in the sheet, so the sheet stays until then.
+        if (didPop || send.isPending || change.isPending) return;
         setState(() {
           if (_changing) {
             _changing = false;
@@ -129,10 +133,13 @@ class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
               now: now,
               onGuests: widget.onOpenGuests,
               onTools: () => openHostLiveTools(context, widget.event),
-              onMove: () => setState(() {
-                _moving = true;
-                _requestId = null;
-              }),
+              onMove: () {
+                HostComposeCommands.sendMutation(next?.stop.id).reset(ref);
+                setState(() {
+                  _moving = true;
+                  _requestId = null;
+                });
+              },
               onMessage: _compose,
               onSweep: () => unawaited(
                 Navigator.of(context).push(
@@ -182,13 +189,18 @@ class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
                       _leave = leave;
                       _requestId = null;
                     }),
-                    onSend: (message) => unawaited(_send(message)),
+                    onSend: (message) => unawaited(_send(next, message)),
                     stopNumber: state.stops.indexOf(next) + 1,
                     onChange: state.canChangeStops
-                        ? () => setState(() {
-                            _changing = true;
-                            _changeRequestId = null;
-                          })
+                        ? () {
+                            HostFormatsCrawlCommands.changeStopMutation(
+                              next.stop.id,
+                            ).reset(ref);
+                            setState(() {
+                              _changing = true;
+                              _changeRequestId = null;
+                            });
+                          }
                         : null,
                   )
                 : null,
@@ -216,7 +228,7 @@ class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
     final changed = context.l10n.hostFormatsStopChangeSent;
     final requestId = _changeRequestId ??= hostFormatsCrawlRequestId();
     try {
-      await HostFormatsCrawlCommands.changeStopMutation.run(
+      await HostFormatsCrawlCommands.changeStopMutation(stop.stop.id).run(
         ref,
         (tx) => tx
             .get(hostFormatsCrawlCommandsProvider.notifier)
@@ -242,13 +254,13 @@ class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
     showCatchNotice(context, changed);
   }
 
-  Future<void> _send(String message) async {
+  Future<void> _send(HostFormatsStop stop, String message) async {
     final commands = ref.read(hostComposeCommandsProvider);
     // One request id per message, so a retry cannot send it twice.
     final requestId = _requestId ??= commands.newRequestId();
     final sent = context.l10n.hostFormatsMoveSent;
     try {
-      await HostComposeCommands.sendMutation.run(
+      await HostComposeCommands.sendMutation(stop.stop.id).run(
         ref,
         (tx) => tx
             .get(hostComposeCommandsProvider)

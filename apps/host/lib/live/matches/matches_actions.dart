@@ -33,6 +33,8 @@ import 'package:go_router/go_router.dart';
 
 /// The one thing to do next, as the dock shows it.
 typedef HostMatchesStep = ({
+  /// What tells it from the step before and after.
+  String id,
   CatchDockAction primary,
   CatchDockAction? secondary,
   String? caption,
@@ -94,6 +96,7 @@ class HostMatchesLiveActions {
     required this.now,
     required this.onTeams,
     required this.onTarget,
+    required this.onStep,
   });
 
   final BuildContext context;
@@ -107,6 +110,9 @@ class HostMatchesLiveActions {
 
   /// Hears which match, turn or team a change is about, before it runs.
   final ValueChanged<String?> onTarget;
+
+  /// Hears which step the dock was pressed for, before it runs.
+  final ValueChanged<String> onStep;
 
   HostMatchesActions get board => HostMatchesActions(
     onRetry: () => ref.retryFailedReads(
@@ -163,6 +169,7 @@ class HostMatchesLiveActions {
       CatchDockAction? secondary,
       String? caption,
     }) => (
+      id: '$label $caption',
       caption: caption,
       primary: CatchDockAction(
         key: const ValueKey<String>('host-matches-dock'),
@@ -170,7 +177,10 @@ class HostMatchesLiveActions {
         loading:
             running == HostMatchesSpot.step ||
             (running == HostMatchesSpot.draw && board == null),
-        onPressed: unlessBusy(onPressed),
+        onPressed: unlessBusy(() {
+          onStep('$label $caption');
+          onPressed();
+        }),
       ),
       secondary: secondary,
     );

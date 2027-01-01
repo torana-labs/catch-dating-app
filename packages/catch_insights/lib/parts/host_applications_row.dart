@@ -23,7 +23,7 @@ class HostApplicationsRow extends StatelessWidget {
     String name(HostAttentionItem item) =>
         item.context.subjectLabel ?? l10n.hostTodayAttentionFallbackSubject;
     return CatchTaskRow(
-      title: l10n.hostTodayApplicationsTitle,
+      title: l10n.hostTodayApplicationsTitle(count: items.length),
       support: items.length == 2
           ? l10n.hostTodayApplicationsTwo(
               first: name(items.first),

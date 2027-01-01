@@ -42,6 +42,9 @@ class _HostFormatsCourtsSetupScreenState
     extends ConsumerState<HostFormatsCourtsSetupScreen> {
   HostFormatsCourtsDraft? _draft;
 
+  /// Preview was pressed: it saves first, then makes the rotations.
+  bool _previewing = false;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -102,16 +105,26 @@ class _HostFormatsCourtsSetupScreenState
                       ),
                 primary: CatchDockAction(
                   label: l10n.hostFormatsSaveRotations,
-                  loading: save.isPending,
+                  loading: save.isPending && !_previewing,
                   onPressed: dirty
-                      ? () => unawaited(_save(state, draft))
+                      ? () {
+                          if (save.isPending || _previewing) return;
+                          unawaited(_save(state, draft));
+                        }
                       : null,
                 ),
                 secondary: CatchDockAction(
                   label: l10n.hostFormatsPreviewFirstRound,
-                  loading: rotations.isPending,
-                  onPressed: () =>
-                      unawaited(_preview(state, draft, dirty: dirty)),
+                  loading: _previewing,
+                  onPressed: () {
+                    if (save.isPending || _previewing) return;
+                    setState(() => _previewing = true);
+                    unawaited(
+                      _preview(state, draft, dirty: dirty).whenComplete(() {
+                        if (mounted) setState(() => _previewing = false);
+                      }),
+                    );
+                  },
                 ),
               ),
       ),

@@ -307,7 +307,7 @@ class HostLiveScoreActionsSection extends StatelessWidget {
                   ? null
                   : onReveal,
             ),
-          if (stopError case final error?)
+          if (stopError case final error? when state.countingDown)
             CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
           if (state.countingDown && onStopCountdown != null)
             CatchButton(

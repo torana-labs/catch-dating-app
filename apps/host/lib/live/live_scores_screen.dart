@@ -34,17 +34,22 @@ class _HostLiveScoresSectionState extends ConsumerState<HostLiveScoresSection> {
   Widget build(BuildContext context) {
     final event = widget.event;
     final state = ref.watch(hostLiveScoresControllerProvider(event));
+    final revealed = state.revealRoundIndex;
+    // A failure goes when its round does. Another host saving the round first is
+    // the one that stays: what was typed here is not what was saved.
+    final startMutation = EventSuccessController.startRevealCountdownMutation(
+      revealed,
+    );
+    final revealMutation = EventSuccessController.revealRoundMutation(revealed);
     keepNewestMutationFailure(ref, [
       EventSuccessController.recordUnitOutcomesMutation,
-      EventSuccessController.startRevealCountdownMutation,
-      EventSuccessController.revealRoundMutation,
+      startMutation,
+      revealMutation,
       EventSuccessController.cancelRevealCountdownMutation,
     ]);
     final save = ref.watch(EventSuccessController.recordUnitOutcomesMutation);
-    final countdown = ref.watch(
-      EventSuccessController.startRevealCountdownMutation,
-    );
-    final reveal = ref.watch(EventSuccessController.revealRoundMutation);
+    final countdown = ref.watch(startMutation);
+    final reveal = ref.watch(revealMutation);
     final stop = ref.watch(
       EventSuccessController.cancelRevealCountdownMutation,
     );
@@ -121,7 +126,7 @@ class _HostLiveScoresSectionState extends ConsumerState<HostLiveScoresSection> {
     final controller = eventSuccessControllerProvider.notifier;
     if (state.countdownSeconds > 0) {
       runHostLiveCommand(
-        EventSuccessController.startRevealCountdownMutation.run(
+        EventSuccessController.startRevealCountdownMutation(round).run(
           ref,
           (tx) => tx
               .get(controller)
@@ -135,7 +140,7 @@ class _HostLiveScoresSectionState extends ConsumerState<HostLiveScoresSection> {
       );
     } else {
       runHostLiveCommand(
-        EventSuccessController.revealRoundMutation.run(
+        EventSuccessController.revealRoundMutation(round).run(
           ref,
           (tx) => tx
               .get(controller)

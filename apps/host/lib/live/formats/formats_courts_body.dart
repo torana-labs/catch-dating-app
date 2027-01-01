@@ -83,7 +83,9 @@ class HostFormatsCourtsBody extends StatelessWidget {
           rotating: rotating,
           onRotate: onRotate,
         ),
-        if (rotateError ?? editError case final error?)
+        if (rotateError case final error?)
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
+        if (editError case final error?)
           CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
         CatchSection(
           title: l10n.hostFormatsOnCourt,
@@ -121,16 +123,13 @@ class HostFormatsCourtsBody extends StatelessWidget {
                   on: sitter.minutesOn,
                   off: sitter.minutesOff,
                 ),
-                badge: switch (sitter.next) {
-                  HostFormatsSitOutNext.plays => CatchIndexRowBadge(
-                    label: l10n.hostFormatsPlaysNext,
-                    tone: CatchBadgeTone.success,
-                  ),
-                  HostFormatsSitOutNext.outAgain => CatchIndexRowBadge(
-                    label: l10n.hostFormatsOutAgain,
-                    tone: CatchBadgeTone.warning,
-                  ),
-                },
+                // Most play the next round, so only the rest are marked.
+                badge: sitter.next == HostFormatsSitOutNext.outAgain
+                    ? CatchIndexRowBadge(
+                        label: l10n.hostFormatsOutAgain,
+                        tone: CatchBadgeTone.warning,
+                      )
+                    : null,
               ),
           ],
         ),
