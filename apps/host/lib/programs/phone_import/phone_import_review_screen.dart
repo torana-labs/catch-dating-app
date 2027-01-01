@@ -51,24 +51,24 @@ class PhoneImportReviewScreen extends StatelessWidget {
           : (PhoneImportEntry entry) => unawaited(_add(context, live, entry));
       final nobody = !lost && !unanswered && controller.total == 0;
       final notices = <Widget>[
-              if (live?.error case final error?)
-                CatchNotice.inline(
-                  key: const ValueKey<String>('phone-import-error'),
-                  tone: CatchNoticeTone.warning,
-                  body: appErrorMessage(
-                    error,
-                    l10n: l10n,
-                    context: AppErrorContext.event,
-                  ),
-                ),
-              if (controller.notice case final notice?)
-                Semantics(
-                  liveRegion: true,
-                  child: CatchNotice.inline(
-                    key: const ValueKey<String>('phone-import-notice'),
-                    body: _noticeText(l10n, notice),
-                  ),
-                ),
+        if (live?.error case final error?)
+          CatchNotice.inline(
+            key: const ValueKey<String>('phone-import-error'),
+            tone: CatchNoticeTone.warning,
+            body: appErrorMessage(
+              error,
+              l10n: l10n,
+              context: AppErrorContext.event,
+            ),
+          ),
+        if (controller.notice case final notice?)
+          Semantics(
+            liveRegion: true,
+            child: CatchNotice.inline(
+              key: const ValueKey<String>('phone-import-notice'),
+              body: _noticeText(l10n, notice),
+            ),
+          ),
       ];
       final empty = CatchEmptyState(
         key: const ValueKey<String>('phone-import-empty'),
@@ -77,6 +77,7 @@ class PhoneImportReviewScreen extends StatelessWidget {
         message: l10n.phoneImportEmptyMessage,
         actions: [
           CatchButton(
+            key: const ValueKey<String>('phone-import-pick'),
             label: l10n.phoneImportChooseContacts,
             status: controller.picking
                 ? CatchButtonStatus.loading
@@ -120,97 +121,114 @@ class PhoneImportReviewScreen extends StatelessWidget {
                         empty,
                       ], lane: CatchPageBodySize.reading)
               : CatchPageBody.screen(
-            lane: CatchPageBodySize.reading,
-            children: [
-              ...notices,
-              if (lost)
-                CatchEmptyState(
-                  key: const ValueKey<String>('phone-import-lost'),
-                  icon: CatchIcons.info,
-                  title: l10n.phoneImportRecoveryTitle,
-                  message: l10n.phoneImportRecoveryMessage,
-                  actions: [
-                    CatchButton(
-                      label: l10n.phoneImportReload,
-                      onPressed: onReloadSaved,
-                    ),
-                  ],
-                )
-              else if (unanswered)
-                CatchStack(
+                  lane: CatchPageBodySize.reading,
                   children: [
-                    CatchNotice.inline(
-                      key: const ValueKey<String>('phone-import-unanswered'),
-                      tone: CatchNoticeTone.warning,
-                      title: l10n.phoneImportRetryTitle,
-                      body: l10n.phoneImportRetryMessage,
-                    ),
-                    CatchButton(
-                      key: const ValueKey<String>('phone-import-retry'),
-                      label: l10n.phoneImportRetry,
-                      onPressed: () => unawaited(_retry(live)),
-                      fullWidth: true,
-                    ),
-                    CatchButton(
-                      key: const ValueKey<String>('phone-import-dismiss'),
-                      label: l10n.phoneImportDismiss,
-                      variant: CatchButtonVariant.quiet,
-                      onPressed: () => unawaited(live.dismissPending()),
-                      fullWidth: true,
-                    ),
-                    PhoneImportSavedReviewSection(batch: live.batch!),
-                  ],
-                )
-              else ...[
-                PhoneImportProgressSection(controller: controller),
-                if (ready.isNotEmpty)
-                  PhoneImportPeopleSection(
-                    key: const ValueKey<String>('phone-import-ready'),
-                    title: l10n.phoneImportReady,
-                    entries: ready,
-                    sharesPhone: controller.sharesPhone,
-                    onOpen: locked ? null : (entry) => _open(context, entry),
-                    onAdd: onAdd,
-                  ),
-                if (controller.toChoose case final people
-                    when people.isNotEmpty)
-                  PhoneImportPeopleSection(
-                    key: const ValueKey<String>('phone-import-choose'),
-                    title: l10n.phoneImportChooseANumber,
-                    entries: people,
-                    sharesPhone: controller.sharesPhone,
-                    onOpen: locked ? null : (entry) => _open(context, entry),
-                  ),
-                if (controller.toFix case final people when people.isNotEmpty)
-                  PhoneImportPeopleSection(
-                    key: const ValueKey<String>('phone-import-fix'),
-                    title: l10n.phoneImportNeedsFix,
-                    entries: people,
-                    sharesPhone: controller.sharesPhone,
-                    onOpen: locked ? null : (entry) => _open(context, entry),
-                  ),
-                CatchStack(
-                  gap: CatchStackGap.g8,
-                  children: [
-                    CatchButton(
-                      key: const ValueKey<String>('phone-import-add-member'),
-                      label: l10n.phoneImportAddMember,
-                      variant: CatchButtonVariant.secondary,
-                      onPressed: locked ? null : () => _addMember(context),
-                      fullWidth: true,
-                    ),
-                    if (controller.entries.isNotEmpty)
-                      CatchButton.text(
-                        key: const ValueKey<String>('phone-import-discard'),
-                        label: l10n.phoneImportDiscard,
-                        tone: CatchButtonTone.danger,
-                        onPressed: locked ? null : () => _discard(context),
+                    ...notices,
+                    if (lost)
+                      CatchEmptyState(
+                        key: const ValueKey<String>('phone-import-lost'),
+                        icon: CatchIcons.info,
+                        title: l10n.phoneImportRecoveryTitle,
+                        message: l10n.phoneImportRecoveryMessage,
+                        actions: [
+                          CatchButton(
+                            label: l10n.phoneImportReload,
+                            onPressed: onReloadSaved,
+                          ),
+                        ],
+                      )
+                    else if (unanswered)
+                      CatchStack(
+                        children: [
+                          CatchNotice.inline(
+                            key: const ValueKey<String>(
+                              'phone-import-unanswered',
+                            ),
+                            tone: CatchNoticeTone.warning,
+                            title: l10n.phoneImportRetryTitle,
+                            body: l10n.phoneImportRetryMessage,
+                          ),
+                          CatchButton(
+                            key: const ValueKey<String>('phone-import-retry'),
+                            label: l10n.phoneImportRetry,
+                            onPressed: () => unawaited(_retry(live)),
+                            fullWidth: true,
+                          ),
+                          CatchButton(
+                            key: const ValueKey<String>('phone-import-dismiss'),
+                            label: l10n.phoneImportDismiss,
+                            variant: CatchButtonVariant.quiet,
+                            onPressed: () => unawaited(live.dismissPending()),
+                            fullWidth: true,
+                          ),
+                          PhoneImportSavedReviewSection(batch: live.batch!),
+                        ],
+                      )
+                    else ...[
+                      PhoneImportProgressSection(controller: controller),
+                      if (ready.isNotEmpty)
+                        PhoneImportPeopleSection(
+                          key: const ValueKey<String>('phone-import-ready'),
+                          title: l10n.phoneImportReady,
+                          entries: ready,
+                          sharesPhone: controller.sharesPhone,
+                          onOpen: locked
+                              ? null
+                              : (entry) => _open(context, entry),
+                          onAdd: onAdd,
+                        ),
+                      if (controller.toChoose case final people
+                          when people.isNotEmpty)
+                        PhoneImportPeopleSection(
+                          key: const ValueKey<String>('phone-import-choose'),
+                          title: l10n.phoneImportChooseANumber,
+                          entries: people,
+                          sharesPhone: controller.sharesPhone,
+                          onOpen: locked
+                              ? null
+                              : (entry) => _open(context, entry),
+                        ),
+                      if (controller.toFix case final people
+                          when people.isNotEmpty)
+                        PhoneImportPeopleSection(
+                          key: const ValueKey<String>('phone-import-fix'),
+                          title: l10n.phoneImportNeedsFix,
+                          entries: people,
+                          sharesPhone: controller.sharesPhone,
+                          onOpen: locked
+                              ? null
+                              : (entry) => _open(context, entry),
+                        ),
+                      CatchStack(
+                        gap: CatchStackGap.g8,
+                        children: [
+                          CatchButton(
+                            key: const ValueKey<String>(
+                              'phone-import-add-member',
+                            ),
+                            label: l10n.phoneImportAddMember,
+                            variant: CatchButtonVariant.secondary,
+                            onPressed: locked
+                                ? null
+                                : () => _addMember(context),
+                            fullWidth: true,
+                          ),
+                          if (controller.entries.isNotEmpty)
+                            CatchButton.text(
+                              key: const ValueKey<String>(
+                                'phone-import-discard',
+                              ),
+                              label: l10n.phoneImportDiscard,
+                              tone: CatchButtonTone.danger,
+                              onPressed: locked
+                                  ? null
+                                  : () => _discard(context),
+                            ),
+                        ],
                       ),
+                    ],
                   ],
                 ),
-              ],
-            ],
-          ),
           dock: live == null || lost || unanswered || (ready.isEmpty && !adding)
               ? null
               : CatchDock(

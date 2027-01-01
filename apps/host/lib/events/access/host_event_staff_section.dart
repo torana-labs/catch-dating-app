@@ -88,10 +88,10 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
                       ),
                       if (member.status != HostEventStaffStatus.revoked)
                         l10n.hostsEventStaffExpires(
-                        date:
-                            '${AppTimeFormatters.weekdayDayMonth(member.expiresAt)}, '
-                            '${AppTimeFormatters.time(member.expiresAt)}',
-                      ),
+                          date:
+                              '${AppTimeFormatters.weekdayDayMonth(member.expiresAt)}, '
+                              '${AppTimeFormatters.time(member.expiresAt)}',
+                        ),
                     ].join(' · '),
                     action: member.status == HostEventStaffStatus.active
                         ? CatchRowEndAction(
