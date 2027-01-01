@@ -343,4 +343,68 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  Future<List<String>> offered(WidgetTester tester, Finder field) async {
+    await tester.tap(field);
+    await pumpFeatureUi(tester);
+    final names = [
+      for (final row
+          in find
+              .byWidgetPredicate((widget) => widget is CatchMenuRow)
+              .evaluate())
+        tester
+            .widgetList<Text>(
+              find.descendant(
+                of: find.byElementPredicate((element) => element == row),
+                matching: find.byType(Text),
+              ),
+            )
+            .map((text) => text.data)
+            .nonNulls
+            .join(),
+    ];
+    await tester.tapAt(Offset.zero);
+    await pumpFeatureUi(tester);
+    return names;
+  }
+
+  testWidgets('a message offers only what the server takes together', (
+    tester,
+  ) async {
+    await _pump(tester, _moment(_event, duty: 'eventLead'));
+    final starts = await offered(
+      tester,
+      find.byKey(const ValueKey('moment-initiation')),
+    );
+    expect(starts, isNotEmpty);
+    expect(
+      starts,
+      isNot(contains('When something happens')),
+      reason: 'only a program has journeys that set a message off',
+    );
+    expect(find.text('Variables'), findsNothing);
+  });
+
+  testWidgets('a change that rules out another choice moves it along', (
+    tester,
+  ) async {
+    final moments = await _pump(tester, _guestMessage);
+    await _choose(tester, 'moment-initiation', 'When something happens');
+    await _choose(tester, 'moment-audience', 'The person it’s about');
+    expect(find.text('One person'), findsOneWidget);
+    // Nobody is "the person it's about" once the host sends it by hand, and
+    // staff have no phone number to send WhatsApp to.
+    await _choose(tester, 'moment-initiation', 'By hand');
+    expect(find.text('The person it’s about'), findsNothing);
+    expect(find.text('A group'), findsOneWidget);
+    await _choose(tester, 'moment-audience', 'Staff');
+    expect(find.text('Message template'), findsNothing);
+    await _choose(tester, 'moment-audience-duty', 'Hotel desk');
+    await _choose(tester, 'moment-notification-type', 'Event reminder');
+    await _save(tester);
+    expect(moments.begins.single.kind, OrganizerMomentInitiationKind.manual);
+    final (audience, action) = moments.saved.single;
+    expect(audience.kind, OrganizerMomentAudienceKind.staffDuty);
+    expect(action.kind, OrganizerMomentActionKind.push);
+  });
 }

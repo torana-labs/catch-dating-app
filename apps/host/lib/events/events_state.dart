@@ -1,6 +1,7 @@
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_events/domain/private_event_setup_inventory.dart';
+import 'package:catch_host_app/events/event_sample.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:flutter/foundation.dart';
 
@@ -87,6 +88,20 @@ class HostEventsState {
   });
 
   const HostEventsState.loading() : this(status: HostEventsStatus.loading);
+
+  /// An event today and two this week, and as many that are over, drawn grey
+  /// while the real ones load.
+  factory HostEventsState.sampleAt(DateTime now) => HostEventsState(
+    status: HostEventsStatus.ready,
+    upcoming: [
+      for (final days in const [0, 2, 4])
+        sampleHostEvent(DateTime(now.year, now.month, now.day + days, 23)),
+    ],
+    past: [
+      for (final days in const [3, 5, 9])
+        sampleHostEvent(DateTime(now.year, now.month, now.day - days, 19)),
+    ],
+  );
 
   final HostEventsStatus status;
 

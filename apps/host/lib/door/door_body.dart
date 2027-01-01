@@ -328,14 +328,14 @@ class DoorBody extends StatelessWidget {
               ),
               if (!panes) ?team,
               ?accessLine,
+              // Scanning is the button at the bottom.
+              search,
             ],
           ),
           if (!failedInList) ?failed,
           ?refused,
           ?claims,
-          // Scanning is the button at the bottom.
-          CatchStack(children: [search, filters]),
-          guests,
+          CatchStack(children: [filters, guests]),
         ];
       },
     );

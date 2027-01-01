@@ -96,53 +96,73 @@ class MomentChoices {
   ];
 }
 
-/// What a message about [scope] can be timed by, go to and do. The server
-/// takes functions, journeys, households and WhatsApp for a program only;
-/// [kept] is what the message has now. The time of one guest's journey can only
-/// be kept, never picked.
+/// What can start a message about [scope]. Only a program has guests whose
+/// journeys set one off.
+List<OrganizerMomentInitiationKind> momentInitiations(
+  OrganizerMomentScope scope,
+) => [
+  for (final kind in OrganizerMomentInitiationKind.values)
+    if (_isProgram(scope) || kind != OrganizerMomentInitiationKind.triggered)
+      kind,
+];
+
+/// What a message about [scope] can be timed by. An event has no functions and
+/// no journeys; [kept] is what the message has now. The time of one guest's
+/// journey can only be kept, never picked.
 List<OrganizerMomentAnchorKind> momentAnchors(
   OrganizerMomentScope scope,
   Set<OrganizerMomentAnchorKind?> kept,
-) => _forScope(
-  scope,
-  [
-    for (final kind in OrganizerMomentAnchorKind.values)
-      if (kind != OrganizerMomentAnchorKind.travelLegTime ||
-          kept.contains(kind))
-        kind,
-  ],
-  kept,
-  const {
-    OrganizerMomentAnchorKind.scopeStart,
-    OrganizerMomentAnchorKind.scopeEnd,
-  },
-);
+) => [
+  for (final kind in OrganizerMomentAnchorKind.values)
+    if (kept.contains(kind) ||
+        switch (kind) {
+          OrganizerMomentAnchorKind.scopeStart ||
+          OrganizerMomentAnchorKind.scopeEnd => true,
+          OrganizerMomentAnchorKind.travelLegTime => false,
+          _ => _isProgram(scope),
+        })
+      kind,
+];
 
+/// Who a message about [scope] can go to. The one guest something happened to
+/// is there only when that [initiation] starts it.
 List<OrganizerMomentAudienceKind> momentAudiences(
   OrganizerMomentScope scope,
-  Set<OrganizerMomentAudienceKind?> kept,
-) => _forScope(scope, OrganizerMomentAudienceKind.values, kept, const {
-  OrganizerMomentAudienceKind.subject,
-  OrganizerMomentAudienceKind.eventParticipants,
+  OrganizerMomentInitiationKind initiation,
+) => [
+  if (_isProgram(scope)) ...[
+    OrganizerMomentAudienceKind.functionGuests,
+    OrganizerMomentAudienceKind.households,
+  ] else
+    OrganizerMomentAudienceKind.eventParticipants,
   OrganizerMomentAudienceKind.staffDuty,
-});
+  if (initiation == OrganizerMomentInitiationKind.triggered)
+    OrganizerMomentAudienceKind.subject,
+];
 
+/// Whether a message is for one person or for everyone. One a host starts is
+/// for everyone; one to the guest it is about is for that guest.
+List<OrganizerMomentSense> momentSenses(
+  OrganizerMomentInitiationKind initiation,
+  OrganizerMomentAudienceKind audience,
+) => [
+  if (initiation != OrganizerMomentInitiationKind.manual)
+    OrganizerMomentSense.individual,
+  if (audience != OrganizerMomentAudienceKind.subject)
+    OrganizerMomentSense.audience,
+];
+
+/// What a message about [scope] can do. WhatsApp needs an audience with phone
+/// numbers, which a program's guests have.
 List<OrganizerMomentActionKind> momentActions(
   OrganizerMomentScope scope,
-  Set<OrganizerMomentActionKind?> kept,
-) => _forScope(scope, OrganizerMomentActionKind.values, kept, const {
+  OrganizerMomentAudienceKind audience,
+) => [
   OrganizerMomentActionKind.push,
+  if (_isProgram(scope) && audience != OrganizerMomentAudienceKind.staffDuty)
+    OrganizerMomentActionKind.sendTemplate,
   OrganizerMomentActionKind.staffAttention,
-});
+];
 
-List<T> _forScope<T>(
-  OrganizerMomentScope scope,
-  List<T> all,
-  Set<T?> kept,
-  Set<T> event,
-) => scope.kind == OrganizerMomentScopeKind.program
-    ? all
-    : [
-        for (final kind in all)
-          if (event.contains(kind) || kept.contains(kind)) kind,
-      ];
+bool _isProgram(OrganizerMomentScope scope) =>
+    scope.kind == OrganizerMomentScopeKind.program;

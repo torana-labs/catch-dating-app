@@ -4,6 +4,7 @@ import 'package:catch_forms/domain/host_application_summary.dart';
 import 'package:catch_host_app/forms/sort/application_balance_state.dart';
 import 'package:catch_host_app/forms/sort/application_sort_state.dart';
 import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_ui/catch_ui.dart' show CatchSkeleton;
 import 'package:flutter/foundation.dart';
 
 /// Where the guests screen is: reading, showing the lists, or unable to.
@@ -82,6 +83,20 @@ class HostEventGuestsState {
 
   const HostEventGuestsState.loading()
     : this(status: HostEventGuestsStatus.loading);
+
+  /// A list of the usual length, drawn grey while the real one loads.
+  static final sample = HostEventGuestsState(
+    status: HostEventGuestsStatus.ready,
+    lists: {
+      HostEventGuestList.booked: [
+        for (var index = 0; index < 6; index++)
+          HostEventGuest(
+            id: 'loading-$index',
+            name: CatchSkeleton.samplePersonName,
+          ),
+      ],
+    },
+  );
 
   final HostEventGuestsStatus status;
   final Event? event;

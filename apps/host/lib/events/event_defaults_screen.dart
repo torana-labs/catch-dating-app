@@ -18,6 +18,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -90,6 +91,8 @@ class _HostEventDefaultsScreenState
     _choose(change.setting, change.after);
   }
 
+  static const _undoNotice = 'event-defaults-changed';
+
   void _undo(HostEventDefaultChange change) {
     final shown = mounted ? _shown : null;
     if (shown == null || change.undo(shown) == null) return;
@@ -155,7 +158,7 @@ class _HostEventDefaultsScreenState
     showCatchNotice(
       context,
       l10n.hostEventsDefaultsChanged(setting: change.setting.label(l10n)),
-      dedupeKey: 'event-defaults-changed',
+      dedupeKey: _undoNotice,
       actionLabel: change.before == change.after
           ? null
           : l10n.hostEventsDefaultsUndo,
@@ -196,7 +199,14 @@ class _HostEventDefaultsScreenState
       // ends first.
       canPop: _mayLeave,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _leaving = true;
+        if (!didPop) {
+          _leaving = true;
+          return;
+        }
+        // Undo works on this page only, so its offer leaves with it.
+        ref
+            .read(catchNoticeControllerProvider.notifier)
+            .dismissByDedupeKey(_undoNotice);
       },
       child: CatchRoot(
         child: CatchScreen(

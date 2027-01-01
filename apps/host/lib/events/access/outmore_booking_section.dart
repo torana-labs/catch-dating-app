@@ -105,12 +105,10 @@ class _OutmoreBookingSectionState extends State<OutmoreBookingSection> {
             onTap: () => widget.onFix(fix),
           )
         else
-          CatchIndexRow(
+          CatchFactRow(
             key: const ValueKey<String>('outmore-booking-blocked'),
-            title: l10n.hostEventsSourcesBlocked,
-            meta: block.reason(l10n),
-            end: const CatchRowEnd.none(),
-            onTap: null,
+            label: l10n.hostEventsSourcesBlocked,
+            value: block.reason(l10n),
           ),
       ],
     );

@@ -79,7 +79,6 @@ class HostDoorPoster extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CatchSurface(
-    block: CatchSurfaceBlock.floating,
     padding: CatchSurfacePadding.lg,
     child: CatchStack(
       align: CatchStackAlign.center,

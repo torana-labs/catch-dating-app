@@ -14781,7 +14781,7 @@
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments"
   },
-  "hostMomentArm": "Arm",
+  "hostMomentArm": "Turn on",
   "@hostMomentArm": {
     "description": "Arm a draft moment so it can fire.",
     "x-audience": "host",
@@ -21226,6 +21226,14 @@
   "@doorStaffCheckInUntil": {"description": "Door: how long this staff phone may check in.", "placeholders": {"time": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.door"},
   "doorStaffSeeUntil": "You can see this list until {time}",
   "@doorStaffSeeUntil": {"description": "Door: how long this staff phone may see the list.", "placeholders": {"time": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.door"},
+  "eventsLocationPickerSearching": "Looking for places",
+  "@eventsLocationPickerSearching": {"description": "Map picker: under the search while places are looked up.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
+  "hostsOperationalRosterClaimAnswer": "Answer",
+  "@hostsOperationalRosterClaimAnswer": {"description": "Door: opens a waiting guest who could be several names on the list, or none.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.door"},
+  "hostsOperationalRosterClaimNoMatch": "Nobody on the list matches. Add them as a walk-in instead.",
+  "@hostsOperationalRosterClaimNoMatch": {"description": "Door: a waiting guest who matches no name on the list.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.door"},
+  "hostEventsShareCopyLink": "Copy link",
+  "@hostEventsShareCopyLink": {"description": "Copies one named invite link.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
   "doorErrorTitle": "The guest list didn’t load",
   "@doorErrorTitle": {"description": "Door: the guests could not be read, as a title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.door"},
   "doorEmpty": "Nobody is here yet.",

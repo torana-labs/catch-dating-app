@@ -169,7 +169,8 @@ extension _OrganizerMomentEditValues on _OrganizerMomentEditScreenState {
       kind: OrganizerMomentActionKind.sendTemplate,
       connectionId: _connectionId,
       templateId: _templateId,
-      variables: momentVariablesFromText(_variables.text),
+      // The server fills a message in by itself; an old one keeps what it has.
+      variables: widget.initialMoment?.action.variables ?? const {},
     ),
     OrganizerMomentActionKind.push => OrganizerMomentAction(
       kind: OrganizerMomentActionKind.push,

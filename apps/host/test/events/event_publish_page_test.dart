@@ -309,10 +309,18 @@ void main() {
       await pumpFeatureUi(tester);
       expect(_choice(tester, 'everyone').selected, isTrue);
       expect(_choice(tester, 'link').selected, isFalse);
+      // Why stays over the answers until the next one is given.
+      final why = find.byKey(const ValueKey('host-event-publish-error'));
+      await pumpFeatureUiFor(tester, const Duration(seconds: 20));
+      expect(
+        tester.getBottomLeft(why).dy,
+        lessThanOrEqualTo(tester.getTopLeft(_row('everyone')).dy),
+      );
 
       // The event that comes back is what holds.
       await tester.tap(_row('link'));
       await tester.pump();
+      expect(why, findsNothing);
       events.add(
         _summary(
           publicationState: 'published',

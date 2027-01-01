@@ -18,7 +18,8 @@ import 'package:catch_host_app/door/door_payment_sheet.dart';
 import 'package:catch_host_app/door/door_scan_screen.dart';
 import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_section.dart'
-    show HostManualAttendeeSheet, HostRuntimeClaimList;
+    show HostManualAttendeeSheet;
+import 'package:catch_host_app/events/roster/host_runtime_claim_section.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
@@ -188,7 +189,7 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
         : const <EventRuntimeClaimRequest>[];
     final claims = pendingClaims.isEmpty
         ? null
-        : HostRuntimeClaimList(
+        : HostRuntimeClaimSection(
             key: const ValueKey<String>('door-claims'),
             claims: pendingClaims,
             attendees:

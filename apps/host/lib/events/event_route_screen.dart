@@ -17,9 +17,8 @@ import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -82,128 +81,114 @@ class HostEventManageRouteScreen extends ConsumerWidget {
       initialEvent: initialEvent,
     );
 
-    return CatchAsyncBoundary<_HostEventManageRouteData>(
-      value: routeDataAsync,
-      onRetry: () {
-        ref.invalidate(uidProvider);
-        ref.invalidate(watchOrganizerProvider(organizerId));
-        ref.invalidate(watchEventProvider(eventId));
-      },
-      loadingBuilder: (_) =>
-          const HostEventRouteStateScaffold(child: CatchLoadingIndicator()),
-      errorBuilder: (_, error, _, onBoundaryRetry) =>
-          HostEventRouteStateScaffold(
-            child: CatchLocalizedErrorState(
-              error,
-              context: AppErrorContext.event,
-              onRetry: onBoundaryRetry,
-            ),
+    final read = routeDataAsync.value;
+    final uid = read?.uid;
+    final organizer = read?.organizer;
+    final event = read?.event;
+    if (organizer == null ||
+        event == null ||
+        uid == null ||
+        !organizer.isHostedBy(uid)) {
+      final l10n = context.l10n;
+      return CatchRoot(
+        child: CatchScreen(
+          topBar: CatchTopBar(
+            variant: CatchTopBarVariant.tool,
+            title: l10n.hostsHostEventManageRouteScreenTitleManageEvent,
+            back: CatchTopBarBack(label: l10n.hostEventsBack),
           ),
-      builder: (context, routeData) {
-        final uid = routeData.uid;
-        final organizer = routeData.organizer;
-        final event = routeData.event;
-        if (organizer == null || event == null) {
-          return HostEventRouteStateScaffold(
-            child: CatchEmptyState(
-              icon: CatchIcons.noResults,
-              title: context
-                  .l10n
-                  .hostsHostEventManageRouteScreenTitleEventNotFound,
+          body: CatchAsyncBody<_HostEventManageRouteData>(
+            value: routeDataAsync,
+            sample: const (uid: null, organizer: null, event: null),
+            failed: l10n.hostEventsWorkspaceErrorTitle,
+            errorContext: AppErrorContext.event,
+            onRetry: () {
+              ref.invalidate(uidProvider);
+              ref.invalidate(watchOrganizerProvider(organizerId));
+              ref.invalidate(watchEventProvider(eventId));
+            },
+            emptyBuilder: (read) => CatchEmptyState(
+              icon: read.organizer == null || read.event == null
+                  ? CatchIcons.noResults
+                  : CatchIcons.locked,
+              title: read.organizer == null || read.event == null
+                  ? l10n.hostsHostEventManageRouteScreenTitleEventNotFound
+                  : l10n.hostsHostEventManageRouteScreenTitleActionUnavailable,
               actions: const [CatchErrorBackButton()],
             ),
-          );
-        }
+            // Which page opens is not known yet, so only rows show.
+            sectionsBuilder: (_) => [
+              CatchSection(
+                children: [
+                  for (var row = 0; row < 4; row++)
+                    CatchLinkRow(
+                      title: CatchSkeleton.sampleRecordTitle,
+                      support: CatchSkeleton.sampleDescriptionText,
+                      onTap: () {},
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
-        if (uid == null || !organizer.isHostedBy(uid)) {
-          return HostEventRouteStateScaffold(
-            child: CatchEmptyState(
-              icon: CatchIcons.locked,
-              title: context
-                  .l10n
-                  .hostsHostEventManageRouteScreenTitleActionUnavailable,
-              actions: const [CatchErrorBackButton()],
-            ),
-          );
-        }
-
-        final now = referenceNow ?? DateTime.now();
-        void onBack() => hostWorkspaceBack(context);
-        void openGuests() => context.pushNamed(
-          Routes.hostEventRosterScreen.name,
-          pathParameters: {'organizerId': organizer.id, 'eventId': event.id},
-          extra: event,
-        );
-        final destination = hostEventRouteDestination(
-          section: initialSection,
-          phase: hostEventWorkspacePhaseFor(event: event, now: now),
-          liveConsoleFits: hostLiveConsoleFits(event),
-          movingNight: hostMovingNightView(event),
-        );
-        return switch (destination) {
-          HostEventRouteDestination.report => HostEventReportScreen(
-            organizer: organizer,
-            event: event,
-            onBack: onBack,
-            now: referenceNow,
-          ),
-          HostEventRouteDestination.liveConsole => HostLiveScreen(
-            organizer: organizer,
-            event: event,
-            onBack: onBack,
-            onOpenGuests: openGuests,
-            now: referenceNow,
-          ),
-          HostEventRouteDestination.runConsole => HostFormatsRunScreen(
-            organizer: organizer,
-            event: event,
-            onBack: onBack,
-            onOpenGuests: openGuests,
-            now: referenceNow,
-          ),
-          HostEventRouteDestination.crawlBoard => HostFormatsCrawlScreen(
-            organizer: organizer,
-            event: event,
-            onBack: onBack,
-            onOpenGuests: openGuests,
-            now: referenceNow,
-          ),
-          // Setup and guests return above.
-          HostEventRouteDestination.workspace => HostEventWorkspaceScreen(
-            organizerId: organizerId,
-            eventId: eventId,
-            now: referenceNow,
-          ),
-          HostEventRouteDestination.guests => HostEventWorkspaceScreen(
-            organizerId: organizerId,
-            eventId: eventId,
-            view: HostEventView.guests,
-            now: referenceNow,
-          ),
-        };
-      },
+    final now = referenceNow ?? DateTime.now();
+    void onBack() => hostWorkspaceBack(context);
+    void openGuests() => context.pushNamed(
+      Routes.hostEventRosterScreen.name,
+      pathParameters: {'organizerId': organizer.id, 'eventId': event.id},
+      extra: event,
     );
-  }
-}
-
-/// The event link while it is read, after that failed, or when there is no
-/// event here for this host: one thing under the page's bar.
-class HostEventRouteStateScaffold extends StatelessWidget {
-  const HostEventRouteStateScaffold({super.key, required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => CatchRoot(
-    child: CatchScreen(
-      topBar: CatchTopBar(
-        variant: CatchTopBarVariant.tool,
-        title: context.l10n.hostsHostEventManageRouteScreenTitleManageEvent,
-        back: CatchTopBarBack(label: context.l10n.hostEventsBack),
+    final destination = hostEventRouteDestination(
+      section: initialSection,
+      phase: hostEventWorkspacePhaseFor(event: event, now: now),
+      liveConsoleFits: hostLiveConsoleFits(event),
+      movingNight: hostMovingNightView(event),
+    );
+    return switch (destination) {
+      HostEventRouteDestination.report => HostEventReportScreen(
+        organizer: organizer,
+        event: event,
+        onBack: onBack,
+        now: referenceNow,
       ),
-      body: CatchPageBody.screen(child: child),
-    ),
-  );
+      HostEventRouteDestination.liveConsole => HostLiveScreen(
+        organizer: organizer,
+        event: event,
+        onBack: onBack,
+        onOpenGuests: openGuests,
+        now: referenceNow,
+      ),
+      HostEventRouteDestination.runConsole => HostFormatsRunScreen(
+        organizer: organizer,
+        event: event,
+        onBack: onBack,
+        onOpenGuests: openGuests,
+        now: referenceNow,
+      ),
+      HostEventRouteDestination.crawlBoard => HostFormatsCrawlScreen(
+        organizer: organizer,
+        event: event,
+        onBack: onBack,
+        onOpenGuests: openGuests,
+        now: referenceNow,
+      ),
+      // Setup and guests return above.
+      HostEventRouteDestination.workspace => HostEventWorkspaceScreen(
+        organizerId: organizerId,
+        eventId: eventId,
+        now: referenceNow,
+      ),
+      HostEventRouteDestination.guests => HostEventWorkspaceScreen(
+        organizerId: organizerId,
+        eventId: eventId,
+        view: HostEventView.guests,
+        now: referenceNow,
+      ),
+    };
+  }
 }
 
 AsyncValue<_HostEventManageRouteData> _hostEventManageRouteData({

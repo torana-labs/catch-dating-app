@@ -163,7 +163,6 @@ class _HostRosterIntakeReviewSheetState
     return CatchSheet.sections(
       [
         CatchStack(
-          gap: CatchStackGap.g8,
           align: CatchStackAlign.start,
           children: [
             Semantics(liveRegion: true, child: CatchText(counts)),
