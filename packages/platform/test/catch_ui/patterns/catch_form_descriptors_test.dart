@@ -65,8 +65,9 @@ void main() {
     expect(find.byKey(const ValueKey('catch-field-spinner')), findsNothing);
   });
 
-  testWidgets('a row names what is picked in the order of its choices, and '
-      'leaves out what its record does not take', (tester) async {
+  testWidgets('a row names what is picked in the order of its choices', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _wrap(
         CatchFormList<_Patch>(
@@ -79,11 +80,6 @@ void main() {
               label: 'Languages',
               values: const ['English', 'Hindi', 'Tamil'],
               selected: const ['Hindi', 'English'],
-              contract: const CatchContractFieldConstraints(
-                path: 'languages',
-                itemEnumValues: ['English', 'Hindi'],
-              ),
-              contractValue: (value) => value,
               patchForValues: (values) => _Patch(values.join()),
             ),
           ],

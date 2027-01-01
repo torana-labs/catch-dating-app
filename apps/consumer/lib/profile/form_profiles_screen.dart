@@ -2,8 +2,8 @@ import 'package:catch_consumer_app/profile/form_profiles_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_profiles/domain/form_profile.dart';
@@ -70,70 +70,76 @@ class FormProfilesBody extends StatelessWidget {
     final l10n = context.l10n;
     final state = forms.isSettledData ? forms.value : null;
     final error = forms.retrying ? null : forms.error;
-    if (state == null && error != null) {
-      return CatchLocalizedErrorState(
-        error,
-        context: AppErrorContext.profile,
-        onRetry: onRetry,
-      );
-    }
-    // A reload shows placeholders again rather than stale rows.
-    if (state == null) {
-      return const CatchPageBody.screen(
-        lane: CatchPageBodySize.reading,
-        children: [FormProfilesSkeleton()],
-      );
-    }
-    final page = state.page;
-    if (page.items.isEmpty && page.nextCursor == null) {
-      return CatchEmptyState(
-        icon: CatchIcons.forms,
-        title: l10n.formProfilesEmptyTitle,
-        message: l10n.formProfilesEmptyBody,
-        actions: [
-          CatchButton(
-            label: l10n.sharedActionFindEvents,
-            onPressed: onFindEvents,
-          ),
-        ],
-      );
-    }
-    final rows = [...page.items]
-      ..sort((a, b) => b.submittedAt.compareTo(a.submittedAt));
-    final failure = state.error;
-    return CatchPageBody.screen(
+    return CatchDataBody<FormProfilesState>(
       lane: CatchPageBodySize.reading,
-      children: [
-        CatchSection(
-          more: page.nextCursor == null
-              ? null
-              : CatchSectionMore(
-                  label: failure == null
-                      ? l10n.formProfilesLoadMore
-                      : l10n.sharedActionTryAgain,
-                  status: state.loadingMore
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  error: failure == null
-                      ? null
-                      : appErrorMessage(
-                          failure,
-                          l10n: l10n,
-                          context: AppErrorContext.profile,
-                        ),
-                  onPressed: onLoadMore,
+      data: switch (state) {
+        null when error != null => catchDataFailed(
+          context,
+          error,
+          failed: l10n.formProfilesFailed,
+          errorContext: AppErrorContext.profile,
+          onRetry: onRetry,
+        ),
+        // A reload shows placeholders again rather than stale rows.
+        null => const CatchData.loading(),
+        final state
+            when state.page.items.isEmpty && state.page.nextCursor == null =>
+          CatchData.empty(
+            CatchEmptyState(
+              icon: CatchIcons.forms,
+              title: l10n.formProfilesEmptyTitle,
+              message: l10n.formProfilesEmptyBody,
+              actions: [
+                CatchButton(
+                  label: l10n.sharedActionFindEvents,
+                  onPressed: onFindEvents,
                 ),
-          children: [
-            for (final row in rows)
-              FormProfileRowTile(row: row, onTap: () => onOpen(row.responseId)),
-          ],
-        ),
-        CatchText(
-          l10n.formProfilesPrivacyNote,
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
-        ),
-      ],
+              ],
+            ),
+          ),
+        final state => CatchData.ready(state),
+      },
+      sample: FormProfilesState.sample(),
+      sectionsBuilder: (state) {
+        final page = state.page;
+        final rows = [...page.items]
+          ..sort((a, b) => b.submittedAt.compareTo(a.submittedAt));
+        final failure = state.error;
+        return [
+          CatchSection(
+            more: page.nextCursor == null
+                ? null
+                : CatchSectionMore(
+                    label: failure == null
+                        ? l10n.formProfilesLoadMore
+                        : l10n.sharedActionTryAgain,
+                    status: state.loadingMore
+                        ? CatchButtonStatus.loading
+                        : CatchButtonStatus.idle,
+                    error: failure == null
+                        ? null
+                        : appErrorMessage(
+                            failure,
+                            l10n: l10n,
+                            context: AppErrorContext.profile,
+                          ),
+                    onPressed: onLoadMore,
+                  ),
+            children: [
+              for (final row in rows)
+                FormProfileRowTile(
+                  row: row,
+                  onTap: () => onOpen(row.responseId),
+                ),
+            ],
+          ),
+          CatchText(
+            l10n.formProfilesPrivacyNote,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
+        ];
+      },
     );
   }
 }
@@ -165,28 +171,6 @@ class FormProfileRowTile extends StatelessWidget {
       ].join('\n'),
       value: reviewed ? null : l10n.formProfilesToReview,
       onTap: onTap,
-    );
-  }
-}
-
-/// Forms still loading: the list's rows as placeholders.
-class FormProfilesSkeleton extends StatelessWidget {
-  const FormProfilesSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return CatchSkeleton.content(
-      child: CatchSection(
-        children: [
-          for (var index = 0; index < 4; index++)
-            CatchLinkRow(
-              title: l10n.formProfilesTitle,
-              support: l10n.formProfilesOrganizerFallback,
-              onTap: null,
-            ),
-        ],
-      ),
     );
   }
 }

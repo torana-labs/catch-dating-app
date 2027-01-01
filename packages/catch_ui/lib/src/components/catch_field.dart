@@ -351,48 +351,6 @@ final class CatchField<T> extends StatefulWidget
          error: error,
        );
 
-  /// Canonical single-select disclosure for choices that need both a title
-  /// and explanatory copy. Terse labels are a `CatchChoiceField`; policy,
-  /// admission, and setup choices use the existing [CatchChoiceTile] primitive
-  /// through this field-owned facade.
-  factory CatchField.optionCards({
-    CatchFieldCopy? copy,
-    Key? key,
-    required String title,
-    CatchContractFieldConstraints? contract,
-    String Function(T value)? contractValueBuilder,
-    required List<T> values,
-    required String Function(T value) itemTitleBuilder,
-    required String Function(T value) itemDescriptionBuilder,
-    required T selected,
-    required ValueChanged<T>? onChanged,
-    CatchFieldMode disclosureMode = CatchFieldMode.localCollapsed,
-    ValueChanged<bool>? onOpenChanged,
-    VoidCallback? onCancel,
-    VoidCallback? onSubmit,
-    Set<WidgetState> states = const <WidgetState>{},
-    String? helperText,
-    IconData? icon,
-  }) => _catchFieldOptionCards<T>(
-    copy: copy,
-    key: key,
-    title: title,
-    contract: contract,
-    contractValueBuilder: contractValueBuilder,
-    values: values,
-    itemTitleBuilder: itemTitleBuilder,
-    itemDescriptionBuilder: itemDescriptionBuilder,
-    selected: selected,
-    onChanged: onChanged,
-    disclosureMode: disclosureMode,
-    onOpenChanged: onOpenChanged,
-    onCancel: onCancel,
-    onSubmit: onSubmit,
-    states: states,
-    helperText: helperText,
-    icon: icon,
-  );
-
   /// An explicit-save row with a stable label/value lane and animated content.
   /// This primitive owns edit affordances, focus, typography, and actions.
   /// Content and commit actions animate below the row.

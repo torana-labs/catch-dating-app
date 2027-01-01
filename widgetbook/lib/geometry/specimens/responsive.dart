@@ -301,7 +301,6 @@ Widget _mixedContainedSection(
           itemLabelBuilder: widgetbookGeometryIdentityString,
           selected: selected,
           mode: CatchChipMode.single,
-          autoClose: true,
           onChanged: onSelectionChanged,
         ),
       ),
@@ -337,7 +336,6 @@ Widget _mixedDividedSection(
       itemLabelBuilder: widgetbookGeometryIdentityString,
       selected: selected,
       mode: CatchChipMode.single,
-      autoClose: true,
       onChanged: onSelectionChanged,
     ),
   );
@@ -480,7 +478,6 @@ Widget _responsiveEventSettingsSection(BuildContext context) {
             itemLabelBuilder: widgetbookGeometryIdentityString,
             selected: selected,
             mode: CatchChipMode.single,
-            autoClose: true,
             onChanged: (next) => setState(() => selected = next),
           ),
         ),

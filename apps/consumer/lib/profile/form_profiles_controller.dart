@@ -8,6 +8,7 @@ import 'package:catch_profiles/data/form_profile_repository.dart';
 import 'package:catch_profiles/domain/form_profile.dart';
 import 'package:catch_profiles/domain/form_profile_photo_preview.dart';
 import 'package:catch_profiles/domain/profile_tags.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -19,6 +20,26 @@ class FormProfilesState {
     this.loadingMore = false,
     this.error,
   });
+
+  /// Four rows of the usual shape, for the grey shapes while the list loads.
+  FormProfilesState.sample()
+    : this(
+        page: FormProfilePage(
+          items: [
+            for (var i = 0; i < 4; i++)
+              FormProfileSummary(
+                responseId: '$i',
+                organizerId: '',
+                formTitle: CatchSkeleton.sampleRecordTitle,
+                organizerName: null,
+                submittedAt: DateTime(2026),
+                claimedAt: null,
+                cardFieldCount: 0,
+              ),
+          ],
+          nextCursor: null,
+        ),
+      );
   final FormProfilePage page;
   final bool loadingMore;
   final Object? error;

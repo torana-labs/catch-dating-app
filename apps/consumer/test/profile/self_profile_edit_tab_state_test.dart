@@ -156,7 +156,7 @@ void main() {
       expect(instagram.currentFieldValue, 'suvrat_events');
       final handle = 'a' * 30;
       var draft = TextEditingValue(text: '@$handle');
-      for (final formatter in instagram.effectiveInputFormatters!) {
+      for (final formatter in instagram.inputFormatters!) {
         draft = formatter.formatEditUpdate(TextEditingValue.empty, draft);
       }
       expect(draft.text, handle);

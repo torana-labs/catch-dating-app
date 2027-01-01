@@ -61,12 +61,7 @@ class _CatchFormSingleChoiceFieldState<P, T>
     // Another row that is open closes, as when it is opened itself.
     scope.collapse();
     final items = [
-      for (final value in CatchContractFieldPolicy.supportedChoiceValues(
-        descriptor.contract,
-        descriptor.values,
-        descriptor.contractValue,
-        multi: false,
-      ))
+      for (final value in descriptor.values)
         CatchSelectionMenuItem<_Pick<T>>(
           value: (value: value),
           label: descriptor.itemLabel(value),

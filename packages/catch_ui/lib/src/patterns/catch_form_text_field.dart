@@ -32,7 +32,7 @@ class _CatchFormTextFieldState<P> extends State<CatchFormTextField<P>> {
   bool get _isClearDraft {
     final descriptor = widget.descriptor;
     if (widget.scope.fieldCopy.clearLabel == null ||
-        descriptor.contract?.required != false ||
+        descriptor.limits.required ||
         _savedText.trim().isEmpty) {
       return false;
     }
@@ -162,7 +162,7 @@ class _CatchFormTextFieldState<P> extends State<CatchFormTextField<P>> {
           : widget.scope.fieldCopy,
       icon: descriptor.icon,
       title: descriptor.label,
-      contract: descriptor.contract,
+      contract: descriptor.limits.constraints,
       emptyValueText: descriptor.emptyValueText,
       controller: _controller,
       onFocusChanged: (focused) => _hasFocus = focused,
@@ -180,9 +180,8 @@ class _CatchFormTextFieldState<P> extends State<CatchFormTextField<P>> {
       keyboardType: descriptor.keyboardType,
       textInputAction: TextInputAction.done,
       textCapitalization: descriptor.textCapitalization,
-      inputFormatters: descriptor.effectiveInputFormatters,
+      inputFormatters: descriptor.inputFormatters,
       autofillHints: descriptor.autofillHints,
-      maxLength: descriptor.effectiveMaxLength,
       states: <WidgetState>{if (_saveState.saving) WidgetState.disabled},
       error: error,
       onSubmitted: (_) => _submit(),

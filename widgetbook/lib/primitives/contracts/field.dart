@@ -226,28 +226,8 @@ Widget catchFieldContractStates(BuildContext context) {
             itemLabelBuilder: (value) => value,
             selected: const {'Social'},
             mode: CatchChipMode.single,
-            autoClose: true,
             onChanged: (_) {},
           ),
-        ),
-      ),
-      fieldState(
-        label: 'option-cards-explanatory',
-        description:
-            'Policies with per-option guidance use one full-width title-and-description target per choice instead of chips plus detached selected copy.',
-        child: CatchField<String>.optionCards(
-          copy: copy,
-          title: 'Admission format',
-          values: const ['open', 'request'],
-          itemTitleBuilder: (value) =>
-              value == 'open' ? 'Open capacity' : 'Request to join',
-          itemDescriptionBuilder: (value) => value == 'open'
-              ? 'Anyone eligible can book until the event reaches capacity.'
-              : 'People request a spot and a host approves each booking.',
-          selected: 'open',
-          disclosureMode: CatchFieldMode.localExpanded,
-          onChanged: (_) {},
-          icon: CatchIcons.checkIn,
         ),
       ),
       fieldState(
@@ -380,7 +360,6 @@ Widget catchFieldContractStates(BuildContext context) {
                 itemLabelBuilder: (value) => value,
                 selected: const {},
                 mode: CatchChipMode.single,
-                autoClose: true,
                 onChanged: (_) {},
               ),
             ),

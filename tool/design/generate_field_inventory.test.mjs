@@ -65,7 +65,6 @@ test("extracts every current facade and semantic slot", () => {
       "toggle",
       "input",
       "control",
-      "optionCards",
       "inputActions",
       "add",
       "select",
@@ -109,10 +108,10 @@ test("known-bad added slot parameter changes generated inventory", () => {
 
 test("rejects a facade without owner-reviewed use-when metadata", () => {
   const metadata = {...facadeUseWhen};
-  delete metadata.optionCards;
+  delete metadata.select;
   assert.throws(
     () => extractCatchFieldFacades(source, {useWhen: metadata}),
-    /optionCards is missing owner-reviewed use-when metadata/u,
+    /select is missing owner-reviewed use-when metadata/u,
   );
 });
 

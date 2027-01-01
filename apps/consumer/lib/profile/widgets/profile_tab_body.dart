@@ -1,5 +1,6 @@
 import 'package:catch_consumer_app/profile/self_profile_edit_tab_state.dart';
 import 'package:catch_consumer_app/profile/self_profile_photo_intent_factory.dart';
+import 'package:catch_consumer_app/profile/self_profile_screen_state.dart';
 import 'package:catch_consumer_app/profile/shared/photo_grid.dart';
 import 'package:catch_consumer_app/profile/widgets/inline_editor_save.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_answer_visibility_section.dart';
@@ -15,21 +16,19 @@ import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-export 'package:catch_consumer_app/profile/widgets/profile_tab_skeleton.dart';
-
 /// The guest's own profile as editable sections, the photos first. It takes the saves and photo
 /// actions as callbacks; `ProfileEditor` wires them to the controllers.
 class ProfileTabBody extends StatefulWidget {
   const ProfileTabBody({
     super.key,
-    required this.user,
+    required this.data,
     required this.uploadState,
     required this.saver,
     required this.onEditPhoto,
     required this.onReorderPhoto,
   });
 
-  final UserProfile user;
+  final CatchData<UserProfile> data;
   final PhotoUploadState uploadState;
   final ProfileFieldSaver saver;
   final ValueChanged<SelfProfilePhotoEditorRequest> onEditPhoto;
@@ -74,78 +73,84 @@ class _ProfileTabBodyState extends State<ProfileTabBody> {
     super.dispose();
   }
 
+  // Nothing here has to be filled in, so no field says it is optional.
   @override
-  Widget build(BuildContext context) {
-    final user = widget.user;
-    final uploadState = widget.uploadState;
-    final editState = SelfProfileEditTabState.fromProfile(
-      l10n: context.l10n,
-      user: user,
-      today: DateTime.now(),
-      uploadState: uploadState,
-    );
-    const photoActions = SelfProfilePhotoIntentFactory();
-    final visiblePromptSlots = editState.promptSlots
-        .take(editState.completedPromptCount + 1)
-        .toList(growable: false);
-    final prompts = [
-      for (final slot in visiblePromptSlots)
-        ProfilePromptRow(
-          slot: slot,
-          isExpanded: _fieldAccordion.isExpanded(slot.fieldName),
-          onTap: () => _fieldAccordion.toggle(slot.fieldName),
-          onSaved: _fieldAccordion.collapse,
-          saver: widget.saver,
-        ),
-    ];
+  Widget build(BuildContext context) => CatchFormScope(
+    limits: const {},
+    child: CatchDataBody<UserProfile>(
+      lane: CatchPageBodySize.reading,
+      data: widget.data,
+      sample: sampleSelfProfile,
+      sectionsBuilder: (user) {
+        final editState = SelfProfileEditTabState.fromProfile(
+          l10n: context.l10n,
+          user: user,
+          today: DateTime.now(),
+          uploadState: widget.uploadState,
+        );
+        const photoActions = SelfProfilePhotoIntentFactory();
+        final visiblePromptSlots = editState.promptSlots
+            .take(editState.completedPromptCount + 1)
+            .toList(growable: false);
+        final prompts = [
+          for (final slot in visiblePromptSlots)
+            ProfilePromptRow(
+              slot: slot,
+              isExpanded: _fieldAccordion.isExpanded(slot.fieldName),
+              onTap: () => _fieldAccordion.toggle(slot.fieldName),
+              onSaved: _fieldAccordion.collapse,
+              saver: widget.saver,
+            ),
+        ];
 
-    // Nothing here has to be filled in, so no field says it is optional.
-    return CatchFormScope(
-      limits: const {},
-      child: CatchPageBody.sections([
-        ProfilePhotosSection(
-          state: editState.photoGrid,
-          onSlotTapped: (index) => widget.onEditPhoto(
-            photoActions.editorRequest(
-              state: editState.photoGrid,
-              index: index,
+        return [
+          ProfilePhotosSection(
+            state: editState.photoGrid,
+            onSlotTapped: (index) => widget.onEditPhoto(
+              photoActions.editorRequest(
+                state: editState.photoGrid,
+                index: index,
+              ),
+            ),
+            onReorderPhoto: (fromIndex, toIndex) => widget.onReorderPhoto(
+              photoActions.reorderIntent(
+                fromIndex: fromIndex,
+                toIndex: toIndex,
+              ),
             ),
           ),
-          onReorderPhoto: (fromIndex, toIndex) => widget.onReorderPhoto(
-            photoActions.reorderIntent(fromIndex: fromIndex, toIndex: toIndex),
+          CatchSection(
+            title: context.l10n.userProfileProfileTabTitlePrompts,
+            note: context.l10n
+                .userProfileProfileTabVisiblecopyCompletedpromptcountOfMaxprofilepromptanswersAnswered(
+                  completedPromptCount: editState.completedPromptCount,
+                  maxProfilePromptAnswers: maxProfilePromptAnswers,
+                ),
+            dividers: CatchSectionPlacement.none,
+            children: [CatchStack(children: prompts)],
           ),
-        ),
-        CatchSection(
-          title: context.l10n.userProfileProfileTabTitlePrompts,
-          note: context.l10n
-              .userProfileProfileTabVisiblecopyCompletedpromptcountOfMaxprofilepromptanswersAnswered(
-                completedPromptCount: editState.completedPromptCount,
-                maxProfilePromptAnswers: maxProfilePromptAnswers,
-              ),
-          dividers: CatchSectionPlacement.none,
-          children: [CatchStack(children: prompts)],
-        ),
-        CatchFormList<UpdateUserProfilePatch>(
-          fieldCopy: catchFieldCopy(context.l10n),
-          title: context.l10n.userProfileProfileTabTitleAboutYou,
-          rows: editState.aboutSectionRows,
-          accordion: _fieldAccordion,
-          onSave: _savePatch,
-          errorTextBuilder: _profileSaveErrorText,
-        ),
-        CatchFormList<UpdateUserProfilePatch>(
-          fieldCopy: catchFieldCopy(context.l10n),
-          title: context.l10n.userProfileProfileTabTitleLifestyle,
-          rows: editState.lifestyleRows,
-          accordion: _fieldAccordion,
-          onSave: _savePatch,
-          errorTextBuilder: _profileSaveErrorText,
-        ),
-        // Who sees the answers above, on the same screen as the answers.
-        ProfileAnswerVisibilitySection(user: widget.user, saver: widget.saver),
-      ], lane: CatchPageBodySize.reading),
-    );
-  }
+          CatchFormList<UpdateUserProfilePatch>(
+            fieldCopy: catchFieldCopy(context.l10n),
+            title: context.l10n.userProfileProfileTabTitleAboutYou,
+            rows: editState.aboutSectionRows,
+            accordion: _fieldAccordion,
+            onSave: _savePatch,
+            errorTextBuilder: _profileSaveErrorText,
+          ),
+          CatchFormList<UpdateUserProfilePatch>(
+            fieldCopy: catchFieldCopy(context.l10n),
+            title: context.l10n.userProfileProfileTabTitleLifestyle,
+            rows: editState.lifestyleRows,
+            accordion: _fieldAccordion,
+            onSave: _savePatch,
+            errorTextBuilder: _profileSaveErrorText,
+          ),
+          // Who sees the answers above, on the same screen as the answers.
+          ProfileAnswerVisibilitySection(user: user, saver: widget.saver),
+        ];
+      },
+    ),
+  );
 }
 
 class ProfilePromptRow extends StatelessWidget {

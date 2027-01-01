@@ -1,0 +1,29 @@
+{
+  "id": "catch.person_avatar.header",
+  "symbol": "CatchPersonHeader",
+  "file": "packages/catch_ui/lib/src/components/catch_person_header.dart",
+  "summary": "Who a page is about, at its top: their picture, their name and a line about them, then their own words, a note and one action.",
+  "states": [
+    "beside",
+    "photo",
+    "badge",
+    "action"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.person_avatar",
+    "parentConceptId": "catch.person_avatar",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.person_avatar"
+  },
+  "level": "L3",
+  "roleNoun": "Header",
+  "naming": {
+    "useCase": "Person",
+    "comparedWith": [
+      "catch.person_avatar",
+      "catch.index_row.person"
+    ],
+    "reason": "The top of a page about one person, which five screens drew by hand, each at its own size. catch.index_row.person is a person in a list, and catch.person_avatar is the picture alone."
+  }
+}

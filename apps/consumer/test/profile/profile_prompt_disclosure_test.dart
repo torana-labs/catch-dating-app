@@ -31,7 +31,9 @@ void main() {
                 body: CatchPane(
                   key: const ValueKey('profile-tab-scroll-view'),
                   child: ProfileEditor(
-                    user: _profileWithCompletedPrompts(completedCount),
+                    data: CatchData.ready(
+                      _profileWithCompletedPrompts(completedCount),
+                    ),
                     uploadState: const PhotoUploadState(),
                   ),
                 ),

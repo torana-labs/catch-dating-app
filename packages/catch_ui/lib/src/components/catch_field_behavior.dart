@@ -99,7 +99,6 @@ extension _CatchFieldBehavior on _CatchFieldState {
   void _disposeField() {
     _activeExpandedContentRevealPosition = null;
     _expandedContentRevealController.dispose();
-    _singleChoiceCloseTimer?.cancel();
     _statusLaneDismissTimer?.cancel();
     _listenedController?.removeListener(_syncFieldValue);
     _detachFocusNode();
@@ -183,7 +182,6 @@ extension _CatchFieldBehavior on _CatchFieldState {
   void _requestExpansion(bool expanded) {
     if (_isOpen == expanded) return;
     if (!expanded) {
-      _singleChoiceCloseTimer?.cancel();
       _cancelExpandedContentReveal();
     }
     if (widget.open == null) {
@@ -465,18 +463,6 @@ extension _CatchFieldBehavior on _CatchFieldState {
     }
     _pendingExpansionFocus = false;
     _focusNode.requestFocus();
-  }
-
-  bool _handleChoicePicked(CatchFieldChoicePickedNotification notification) {
-    if (!notification.autoClose || _isSaving) return true;
-    _singleChoiceCloseTimer?.cancel();
-    _singleChoiceCloseTimer = Timer(
-      CatchFieldTokens.singleChoiceCloseDelay,
-      () {
-        if (mounted && !_isSaving) _requestExpansion(false);
-      },
-    );
-    return true;
   }
 
   bool get _hasValue => _body != null && _body!.isNotEmpty;

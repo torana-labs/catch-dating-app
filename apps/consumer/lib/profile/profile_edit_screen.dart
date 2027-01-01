@@ -1,13 +1,13 @@
 import 'package:catch_consumer_app/profile/profile_editor.dart';
 import 'package:catch_consumer_app/profile/self_profile_screen_state.dart';
 import 'package:catch_consumer_app/profile/self_profile_screen_state_provider.dart';
-import 'package:catch_consumer_app/profile/widgets/profile_tab_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -23,31 +23,32 @@ class ProfileEditScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final state = ref.watch(selfProfileScreenStateProvider);
 
-    final Widget body = switch (state.status) {
-      SelfProfileRouteStatus.loading => const ProfileTabSkeleton(),
-      SelfProfileRouteStatus.error => CatchLocalizedErrorState(
+    final data = switch (state.status) {
+      SelfProfileRouteStatus.loading => const CatchData<UserProfile>.loading(),
+      SelfProfileRouteStatus.error => catchDataFailed<UserProfile>(
+        context,
         state.error!,
-        context: AppErrorContext.profile,
+        failed: l10n.youFailed,
+        errorContext: AppErrorContext.profile,
         onRetry: () => ref.invalidate(watchUserProfileProvider),
       ),
-      SelfProfileRouteStatus.unavailable => CatchEmptyState(
-        icon: CatchIcons.person,
-        title: l10n.userProfileProfileScreenTitleProfileNotAvailable,
-        message: l10n.userProfileProfileScreenMessageFinishOnboardingOrSign,
-        actions: [
-          CatchButton(
-            key: const ValueKey<String>('finish-profile'),
-            label: l10n.youFinishProfile,
-            onPressed: () => context.push(
-              profileCompletionLocation(from: Routes.profileEditScreen.path),
+      SelfProfileRouteStatus.unavailable => CatchData<UserProfile>.empty(
+        CatchEmptyState(
+          icon: CatchIcons.person,
+          title: l10n.userProfileProfileScreenTitleProfileNotAvailable,
+          message: l10n.userProfileProfileScreenMessageFinishOnboardingOrSign,
+          actions: [
+            CatchButton(
+              key: const ValueKey<String>('finish-profile'),
+              label: l10n.youFinishProfile,
+              onPressed: () => context.push(
+                profileCompletionLocation(from: Routes.profileEditScreen.path),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-      SelfProfileRouteStatus.ready => ProfileEditor(
-        user: state.user!,
-        uploadState: state.uploadState,
-      ),
+      SelfProfileRouteStatus.ready => CatchData.ready(state.user!),
     };
 
     return CatchRoot(
@@ -58,7 +59,7 @@ class ProfileEditScreen extends ConsumerWidget {
           title: l10n.youProfileTitle,
           back: CatchTopBarBack(label: l10n.youBack),
         ),
-        body: body,
+        body: ProfileEditor(data: data, uploadState: state.uploadState),
       ),
     );
   }

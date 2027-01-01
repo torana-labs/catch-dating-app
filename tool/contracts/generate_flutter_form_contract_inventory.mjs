@@ -17,7 +17,6 @@ const EDITABLE_SYMBOLS = new Set([
   "input",
   "inputActions",
   "choiceTile",
-  "optionCards",
   "rangeSlider",
   "searchField",
   "select",
@@ -28,8 +27,6 @@ const EDITABLE_SYMBOLS = new Set([
   "settingRow",
   "choiceRow",
   "otpCodeField",
-  "formMultiChoiceRow",
-  "formSingleChoiceRow",
   "formTextRow",
   "textField",
   "numberField",
@@ -110,7 +107,7 @@ export function scanCatchFieldCalls({source, file = "fixture.dart"}) {
   const patterns = [
     {
       expression:
-        /CatchField(?:<[^>]+>)?\.(control|input|inputActions|optionCards|select|toggle)\s*\(/g,
+        /CatchField(?:<[^>]+>)?\.(control|input|inputActions|select|toggle)\s*\(/g,
       symbol: (match) => match[1],
     },
     {
@@ -154,14 +151,6 @@ export function scanCatchFieldCalls({source, file = "fixture.dart"}) {
       symbol: () => "formTextRow",
     },
     {
-      expression: /CatchFormSingleChoiceRow(?:<[^>]+>)?\s*\(/g,
-      symbol: () => "formSingleChoiceRow",
-    },
-    {
-      expression: /CatchFormMultiChoiceRow(?:<[^>]+>)?\s*\(/g,
-      symbol: () => "formMultiChoiceRow",
-    },
-    {
       expression: /\bPhoneNumberField\s*\(/g,
       symbol: () => "phoneField",
     },
@@ -197,7 +186,9 @@ export function scanCatchFieldCalls({source, file = "fixture.dart"}) {
         pattern.expression.lastIndex = closeIndex + 1;
         continue;
       }
-      const contract = namedArgumentExpression(argumentsSource, "contract");
+      // A form row that saves by itself takes its own limits.
+      const contract = namedArgumentExpression(argumentsSource, "contract") ??
+        (symbol === "formTextRow" ? namedArgumentExpression(argumentsSource, "limits") : null);
       // Shared widgets name computations with Builder; domain descriptors
       // retain their value-serializer property. Keep the inventory key stable.
       const contractValue = namedArgumentExpression(
@@ -239,12 +230,6 @@ export function scanCatchFieldCalls({source, file = "fixture.dart"}) {
 function isBound(entry) {
   if (entry.symbol === "rangeSlider") {
     return entry.minimumContract != null && entry.maximumContract != null;
-  }
-  if (
-    entry.symbol === "formSingleChoiceRow" ||
-    entry.symbol === "formMultiChoiceRow"
-  ) {
-    return entry.contract != null && entry.contractValue != null;
   }
   if (entry.field != null) return entry.limited === true;
   return entry.contract != null;

@@ -231,21 +231,7 @@ Widget profilePhotoEditorPreviewStates(BuildContext context) {
             height: WidgetbookPreviewLayout.utilityTallPreviewHeight,
             child: ProfilePhotoEditorPreview(
               cropKey: GlobalKey(),
-              loading: false,
               url: _profilePhotos.first.url,
-            ),
-          ),
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'loading',
-        child: Center(
-          child: SizedBox(
-            width: WidgetbookPreviewLayout.compactComponentWidth,
-            height: WidgetbookPreviewLayout.utilityTallPreviewHeight,
-            child: ProfilePhotoEditorPreview(
-              cropKey: GlobalKey(),
-              loading: true,
             ),
           ),
         ),
@@ -256,10 +242,7 @@ Widget profilePhotoEditorPreviewStates(BuildContext context) {
           child: SizedBox(
             width: WidgetbookPreviewLayout.compactComponentWidth,
             height: WidgetbookPreviewLayout.utilityTallPreviewHeight,
-            child: ProfilePhotoEditorPreview(
-              cropKey: GlobalKey(),
-              loading: false,
-            ),
+            child: ProfilePhotoEditorPreview(cropKey: GlobalKey()),
           ),
         ),
       ),

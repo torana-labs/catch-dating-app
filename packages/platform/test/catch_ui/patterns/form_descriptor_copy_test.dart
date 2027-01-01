@@ -33,11 +33,7 @@ void main() {
         label: 'Name',
         currentValue: '',
         validationCopy: _copy('Custom'),
-        contract: const CatchContractFieldConstraints(
-          path: 'test.name',
-          required: true,
-          minLength: 2,
-        ),
+        limits: const CatchFieldLimits(required: true, minLength: 2),
         patchForValue: (value) => value as String,
       );
 
@@ -67,10 +63,7 @@ void main() {
                   label: 'Name',
                   currentValue: 'Before',
                   validationCopy: _copy(prefix),
-                  contract: const CatchContractFieldConstraints(
-                    path: 'test.name',
-                    minLength: 2,
-                  ),
+                  limits: const CatchFieldLimits(minLength: 2),
                   patchForValue: (value) => value as String,
                 ),
               ],

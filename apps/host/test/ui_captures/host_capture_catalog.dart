@@ -2135,8 +2135,6 @@ final _hostHomeLongNameEvent = HostOperationsFixtures.upcomingEvent.copyWith(
 const _authHostBrandImages = <ImageProvider<Object>>[
   AssetImage(SplashScreen.hostLightIconAsset),
   AssetImage(SplashScreen.hostDarkIconAsset),
-  AssetImage('flags/in.png', package: 'country_code_picker'),
-  AssetImage('flags/au.png', package: 'country_code_picker'),
 ];
 
 EventRehearsalBootstrap _eventRehearsalRuntimeCaptureBootstrap() {

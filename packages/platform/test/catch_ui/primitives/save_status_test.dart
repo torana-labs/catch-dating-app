@@ -198,7 +198,6 @@ void main() {
                 itemLabelBuilder: (value) => value,
                 selected: const {'Run'},
                 mode: CatchChipMode.single,
-                autoClose: true,
                 onChanged: status == CatchFieldStatus.saving
                     ? null
                     : (_) => changes++,

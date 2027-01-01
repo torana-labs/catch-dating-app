@@ -84,8 +84,7 @@ class _FormDescriptorFieldsState extends State<_FormDescriptorFields> {
         icon: CatchIcons.person,
         label: 'Name',
         currentValue: _name,
-        contract: const CatchContractFieldConstraints(
-          path: 'preview.name',
+        limits: const CatchFieldLimits(
           required: true,
           minLength: 1,
           maxLength: 80,
@@ -100,10 +99,7 @@ class _FormDescriptorFieldsState extends State<_FormDescriptorFields> {
         currentValue: _nickname ?? '',
         currentFieldValue: _nickname,
         validationCopy: catchFormValidationCopy(context.l10n),
-        contract: const CatchContractFieldConstraints(
-          path: 'preview.nickname',
-          maxLength: 80,
-        ),
+        limits: const CatchFieldLimits(maxLength: 80),
         toFieldValue: (value) => value.isEmpty ? null : value,
         patchForValue: (value) => ('nickname', value),
       ),

@@ -88,13 +88,7 @@ class _CatchFormChoiceFieldState<P, T>
     final descriptor = widget.descriptor;
     final error = _saveState.error;
     final addable = _selected.isEmpty;
-    final values = CatchContractFieldPolicy.supportedChoiceValues(
-      descriptor.contract,
-      descriptor.values,
-      descriptor.contractValue,
-      multi: true,
-    );
-    final chosen = [...values.where(_selected.contains)];
+    final chosen = [...descriptor.values.where(_selected.contains)];
     return CatchField<T>.control(
       copy: _selected.isEmpty && _savedSelection.isNotEmpty
           ? widget.scope.fieldCopy.copyWith(
@@ -104,7 +98,6 @@ class _CatchFormChoiceFieldState<P, T>
       icon: descriptor.icon,
       title: descriptor.label,
       addable: addable,
-      labelMode: CatchFieldLabelTextMode.optional,
       tone: addable ? CatchFieldTone.primary : CatchFieldTone.normal,
       disclosureMode: widget.scope.isExpanded
           ? CatchFieldMode.controlledExpanded
@@ -112,14 +105,13 @@ class _CatchFormChoiceFieldState<P, T>
       onOpenChanged: (_) => widget.scope.toggle(),
       status: _saveState.status,
       error: error == null ? null : widget.errorTextBuilder(context, error),
-      contract: descriptor.contract,
       onCancel: _cancel,
       onSubmit: _submit,
       body: chosen.isEmpty
           ? null
           : chosen.map(descriptor.itemLabel).join(' · '),
       child: CatchChoiceInput<T>(
-        values: values,
+        values: descriptor.values,
         itemLabelBuilder: descriptor.itemLabel,
         selected: chosen.toSet(),
         mode: CatchChipMode.multiple,

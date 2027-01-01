@@ -76,52 +76,45 @@ void main() {
     );
   });
 
-  testWidgets(
-    'caller label leaves paste, contract length and autofill intact',
-    (tester) async {
-      final controller = TextEditingController();
-      addTearDown(controller.dispose);
-      String? changed;
-      String? submitted;
-      await tester.pumpWidget(
-        _app(
-          StatefulBuilder(
-            builder: (context, setState) => CatchCodeInput(
-              semanticsLabel: 'Code à usage unique',
-              inputKey: const ValueKey('otp-input'),
-              contract: const CatchContractFieldConstraints(
-                path: 'test.code',
-                valueTypes: ['string'],
-                minLength: 4,
-                maxLength: 4,
-              ),
-              controller: controller,
-              autofocus: true,
-              onChanged: (value) => setState(() => changed = value),
-              onSubmitted: (value) => submitted = value,
-            ),
+  testWidgets('the code takes six digits out of what is pasted', (
+    tester,
+  ) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    String? changed;
+    String? submitted;
+    await tester.pumpWidget(
+      _app(
+        StatefulBuilder(
+          builder: (context, setState) => CatchCodeInput(
+            semanticsLabel: 'Code à usage unique',
+            inputKey: const ValueKey('otp-input'),
+            controller: controller,
+            autofocus: true,
+            onChanged: (value) => setState(() => changed = value),
+            onSubmitted: (value) => submitted = value,
           ),
         ),
-      );
+      ),
+    );
 
-      expect(find.bySemanticsLabel('Code à usage unique'), findsOneWidget);
-      await tester.enterText(
-        find.byKey(const ValueKey('otp-input')),
-        '1a2b3456',
-      );
-      await tester.pump();
-      expect(changed, '1234');
-      expect(controller.text, '1234');
-      expect(find.byType(CatchCodeDigitSurface), findsNWidgets(4));
-      expect(find.byKey(const ValueKey('otp_digit_3')), findsOneWidget);
-      expect(find.byKey(const ValueKey('otp_digit_4')), findsNothing);
-      expect(tester.widget<TextField>(find.byType(TextField)).autofillHints, [
-        AutofillHints.oneTimeCode,
-      ]);
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      expect(submitted, '1234');
-    },
-  );
+    expect(find.bySemanticsLabel('Code à usage unique'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const ValueKey('otp-input')),
+      '1a2b345678',
+    );
+    await tester.pump();
+    expect(changed, '123456');
+    expect(controller.text, '123456');
+    expect(find.byType(CatchCodeDigitSurface), findsNWidgets(6));
+    expect(find.byKey(const ValueKey('otp_digit_5')), findsOneWidget);
+    expect(find.byKey(const ValueKey('otp_digit_6')), findsNothing);
+    expect(tester.widget<TextField>(find.byType(TextField)).autofillHints, [
+      AutofillHints.oneTimeCode,
+    ]);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    expect(submitted, '123456');
+  });
 
   testWidgets(
     'new accessibility copy preserves controller and digit identities',

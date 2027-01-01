@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_consumer_app/profile/widgets/inline_editor_save.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
@@ -11,7 +12,6 @@ import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
 import 'package:catch_tokens/catch_tokens.dart' show CatchFieldTokens;
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One prompt card: a question picked from a list, over its answer.
@@ -52,11 +52,13 @@ class ProfileInlinePromptEntryEditor extends StatefulWidget {
 class _ProfileInlinePromptEntryEditorState
     extends State<ProfileInlinePromptEntryEditor>
     with InlineSaveState<ProfileInlinePromptEntryEditor> {
-  late final TextEditingController _controller;
+  late String _answer = widget.currentAnswer;
   late String _selectedPromptId = _initialPromptId();
   String? _committedPromptId;
   String? _validationError;
-  bool _answerHasFocus = false;
+
+  /// Typed in since it was last left, so a profile that arrives keeps out.
+  bool _answerTouched = false;
   bool _draftingNewPrompt = false;
   Object? _questionError;
 
@@ -72,8 +74,6 @@ class _ProfileInlinePromptEntryEditorState
     super.initState();
     _committedPromptId = widget.currentPromptId;
     _draftingNewPrompt = widget.isAddAffordance && widget.isExpanded;
-    _controller = TextEditingController(text: widget.currentAnswer);
-    _controller.addListener(_handleAnswerChanged);
   }
 
   @override
@@ -83,14 +83,13 @@ class _ProfileInlinePromptEntryEditorState
       _draftingNewPrompt = false;
     } else if (widget.isExpanded) {
       _draftingNewPrompt = true;
-    } else if (oldWidget.isExpanded && _controller.text.isEmpty) {
+    } else if (oldWidget.isExpanded && _answer.isEmpty) {
       _draftingNewPrompt = false;
     }
-    if (!_answerHasFocus &&
+    if (!_answerTouched &&
         (oldWidget.fieldName != widget.fieldName ||
-            oldWidget.currentAnswer != widget.currentAnswer) &&
-        _controller.text != widget.currentAnswer) {
-      _controller.text = widget.currentAnswer;
+            oldWidget.currentAnswer != widget.currentAnswer)) {
+      _answer = widget.currentAnswer;
     }
     if (oldWidget.fieldName != widget.fieldName ||
         oldWidget.currentPromptId != widget.currentPromptId ||
@@ -106,8 +105,6 @@ class _ProfileInlinePromptEntryEditorState
   @override
   void dispose() {
     _answerSavedTimer?.cancel();
-    _controller.removeListener(_handleAnswerChanged);
-    _controller.dispose();
     super.dispose();
   }
 
@@ -123,23 +120,16 @@ class _ProfileInlinePromptEntryEditorState
     return profilePromptCatalog.first.id;
   }
 
-  void _handleAnswerChanged() {
-    if (_validationError == null &&
-        _answerStatus == CatchFieldStatus.idle &&
-        _questionError == null &&
-        _answerError == null) {
-      return;
-    }
+  void _typed(String answer) {
     _answerSavedTimer?.cancel();
     setState(() {
+      _answer = answer;
+      _answerTouched = true;
       _validationError = _questionError = _answerError = null;
-      _answerStatus = CatchFieldStatus.idle;
+      if (_answerStatus == CatchFieldStatus.saved) {
+        _answerStatus = CatchFieldStatus.idle;
+      }
     });
-  }
-
-  void _handleAnswerFocusChanged(bool focused) {
-    _answerHasFocus = focused;
-    if (!focused) unawaited(_saveAnswer());
   }
 
   Future<void> _pickQuestion(String promptId) async {
@@ -187,12 +177,10 @@ class _ProfileInlinePromptEntryEditorState
   }
 
   Future<void> _saveAnswer() async {
-    final normalizedAnswer = normalizeProfilePromptAnswer(_controller.text);
-    if (normalizedAnswer != _controller.text) {
-      _controller.value = TextEditingValue(
-        text: normalizedAnswer,
-        selection: TextSelection.collapsed(offset: normalizedAnswer.length),
-      );
+    _answerTouched = false;
+    final normalizedAnswer = normalizeProfilePromptAnswer(_answer);
+    if (normalizedAnswer != _answer) {
+      setState(() => _answer = normalizedAnswer);
     }
     final validationError = validateOptionalProfilePromptAnswer(
       normalizedAnswer,
@@ -311,7 +299,6 @@ class _ProfileInlinePromptEntryEditorState
     }
 
     final selectedDefinition = profilePromptDefinition(_selectedPromptId);
-    final answerSaving = _answerStatus == CatchFieldStatus.saving;
     return CatchSection(
       key: ValueKey('profile-prompt-card-${widget.promptIndex}'),
       children: [
@@ -333,26 +320,19 @@ class _ProfileInlinePromptEntryEditorState
           },
           error: _errorText(_questionError),
         ),
-        CatchField.input(
-          copy: catchFieldCopy(context.l10n),
-          key: ValueKey('profile-prompt-answer-${widget.promptIndex}'),
-          title: context.l10n.userProfileInlineEditorPromptLabelAnswer,
-          contract: CatchContractConstraints.profilePromptAnswerAnswer,
-          controller: _controller,
-          inputHint: selectedDefinition.placeholder,
-          keyboardType: TextInputType.multiline,
-          textInputAction: TextInputAction.newline,
-          textCapitalization: TextCapitalization.sentences,
-          maxLines: null,
-          minLines: 1,
-          maxLength: maximumProfilePromptAnswerLength,
-          inputFormatters: const [_PromptStackedBlankLinesFormatter()],
-          inputMode: answerSaving
-              ? CatchTextInputMode.inactiveWithoutSelection
-              : CatchTextInputMode.editable,
-          status: answerSaving ? CatchFieldStatus.saving : _answerStatus,
-          error: _validationError,
-          onFocusChanged: _handleAnswerFocusChanged,
+        CatchFormScope(
+          limits: _limits,
+          child: CatchTextField.paragraph(
+            key: ValueKey('profile-prompt-answer-${widget.promptIndex}'),
+            field: _PromptField.answer,
+            label: context.l10n.userProfileInlineEditorPromptLabelAnswer,
+            example: selectedDefinition.placeholder,
+            value: _answer,
+            onChanged: _typed,
+            onLeave: () => unawaited(_saveAnswer()),
+            status: _answerStatus,
+            error: _validationError,
+          ),
         ),
         // The answer saves when its field loses focus, so a failed save
         // needs a button of its own.
@@ -374,27 +354,9 @@ class _ProfileInlinePromptEntryEditorState
   }
 }
 
-class _PromptStackedBlankLinesFormatter extends TextInputFormatter {
-  const _PromptStackedBlankLinesFormatter();
+enum _PromptField { answer }
 
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) {
-    final collapsed = collapseStackedPromptBlankLines(newValue.text);
-    if (collapsed == newValue.text) return newValue;
-
-    final selectionEnd = newValue.selection.end;
-    final normalizedOffset = selectionEnd < 0
-        ? collapsed.length
-        : collapseStackedPromptBlankLines(
-            newValue.text.substring(0, selectionEnd),
-          ).length;
-    final offset = normalizedOffset.clamp(0, collapsed.length);
-    return TextEditingValue(
-      text: collapsed,
-      selection: TextSelection.collapsed(offset: offset),
-    );
-  }
-}
+final _limits = {
+  _PromptField.answer:
+      CatchContractConstraints.profilePromptAnswerAnswer.limits.whenGiven,
+};

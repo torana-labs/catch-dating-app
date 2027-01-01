@@ -236,7 +236,6 @@ Widget _canonicalInteractionSection(
         itemLabelBuilder: widgetbookGeometryIdentityString,
         selected: selected,
         mode: CatchChipMode.single,
-        autoClose: true,
         onChanged: onSelectionChanged,
       ),
     ),

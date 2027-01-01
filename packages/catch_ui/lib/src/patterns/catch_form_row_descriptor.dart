@@ -57,7 +57,7 @@ final class CatchFormTextRow<P> extends CatchFormRowDescriptor<P> {
     this.autofillHints,
     this.validator,
     this.toFieldValue,
-    this.contract,
+    this.limits = const CatchFieldLimits(),
     this.inputFormatters,
     this.normalizeInput,
   });
@@ -71,25 +71,16 @@ final class CatchFormTextRow<P> extends CatchFormRowDescriptor<P> {
   final Iterable<String>? autofillHints;
   final FormFieldValidator<String>? validator;
   final Object? Function(String value)? toFieldValue;
-  final CatchContractFieldConstraints? contract;
+  final CatchFieldLimits limits;
   final List<TextInputFormatter>? inputFormatters;
   final String Function(String value)? normalizeInput;
   final P Function(Object? value) patchForValue;
-
-  int? get effectiveMaxLength =>
-      CatchContractFieldPolicy.effectiveMaxLength(contract, null);
-
-  List<TextInputFormatter>? get effectiveInputFormatters =>
-      CatchContractFieldPolicy.effectiveInputFormatters(
-        contract,
-        inputFormatters,
-      );
 
   String? validate(String value) => CatchContractFieldPolicy.validateText(
     copy: validationCopy,
     label: label,
     value: value,
-    contract: contract,
+    contract: limits.constraints,
     explicitValidator: validator,
   );
 
@@ -109,8 +100,6 @@ final class CatchFormSingleChoiceRow<P, T> extends CatchFormRowDescriptor<P> {
     required this.patchForValue,
     this.emptyValueText,
     this.opensOn,
-    this.contractValue,
-    this.contract,
   });
 
   final List<T> values;
@@ -122,8 +111,6 @@ final class CatchFormSingleChoiceRow<P, T> extends CatchFormRowDescriptor<P> {
 
   /// Where a long list opens while nothing is chosen.
   final T? opensOn;
-  final String Function(T value)? contractValue;
-  final CatchContractFieldConstraints? contract;
   final P Function(T? value) patchForValue;
 
   @override
@@ -141,15 +128,11 @@ final class CatchFormMultiChoiceRow<P, T> extends CatchFormRowDescriptor<P> {
     required this.itemLabel,
     required this.selected,
     required this.patchForValues,
-    this.contractValue,
-    this.contract,
   });
 
   final List<T> values;
   final String Function(T value) itemLabel;
   final List<T> selected;
-  final String Function(T value)? contractValue;
-  final CatchContractFieldConstraints? contract;
   final P Function(List<T> values) patchForValues;
 
   @override

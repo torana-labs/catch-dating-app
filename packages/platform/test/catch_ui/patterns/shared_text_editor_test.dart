@@ -11,16 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 final _copy = catchFieldCopy(AppLocalizationsEn());
-const _required = CatchContractFieldConstraints(
-  path: 'name',
-  required: true,
-  maxLength: 80,
-  minLength: 1,
-);
-const _optional = CatchContractFieldConstraints(
-  path: 'nickname',
-  maxLength: 80,
-);
+const _required = CatchFieldLimits(required: true, maxLength: 80, minLength: 1);
+const _optional = CatchFieldLimits(maxLength: 80);
 Finder _input(String id) => find.descendant(
   of: find.byKey(ValueKey('catch-form-text-$id')),
   matching: find.byType(TextField),
@@ -37,7 +29,7 @@ CatchFormTextRow<String?> _row(
   currentValue: value,
   currentFieldValue: value,
   validationCopy: _copy.validation,
-  contract: required ? _required : _optional,
+  limits: required ? _required : _optional,
   toFieldValue: (value) => value.isEmpty && nullOnClear ? null : value,
   patchForValue: (value) => value as String?,
 );
