@@ -55,6 +55,7 @@ OrganizerDetailBodyState organizerDetailOpeningState({
       upcomingEvents: [for (var index = 0; index < 3; index++) event(index)],
     ),
     appRole: appRole,
+    isPreview: appRole.isHost,
     isAuthenticated: true,
     now: now,
   );
