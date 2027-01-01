@@ -17,30 +17,22 @@ import 'package:material_ui/material_ui.dart';
 Future<void> openHostSale(
   BuildContext context, {
   required HostSale sale,
-  required String currencyCode,
 }) => Navigator.of(context).push<void>(
   // page-route: in-place -- takes the payment the list already read; no read
   // fetches one payment alone.
-  MaterialPageRoute<void>(
-    builder: (_) => HostSaleScreen(sale: sale, currencyCode: currencyCode),
-  ),
+  MaterialPageRoute<void>(builder: (_) => HostSaleScreen(sale: sale)),
 );
 
 class HostSaleScreen extends StatelessWidget {
-  const HostSaleScreen({
-    super.key,
-    required this.sale,
-    required this.currencyCode,
-  });
+  const HostSaleScreen({super.key, required this.sale});
 
   final HostSale sale;
-  final String currencyCode;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
-    String money(int minor) => hostSalesMoney(locale, currencyCode, minor);
+    String money(int minor) => hostSalesMoney(locale, sale.currency, minor);
     String less(int minor) =>
         minor == 0 ? money(0) : l10n.hostSalesMinus(amount: money(minor));
     final paymentId = sale.providerPaymentId;

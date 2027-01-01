@@ -266,13 +266,11 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
                   label: l10n.exploreExploreMapScreenActionExpandToDistance(
                     distanceKm: widerKm,
                   ),
-                  size: CatchButtonSize.md,
                   onPressed: () => unawaited(_applyDistanceFilter(widerFilter)),
                 ),
               if (emptyDistanceKm != null)
                 CatchButton(
                   label: l10n.exploreExploreMapScreenActionShowAll,
-                  size: CatchButtonSize.md,
                   variant: CatchButtonVariant.secondary,
                   onPressed: () => unawaited(
                     _applyDistanceFilter(ExploreDistanceFilter.any),
@@ -281,7 +279,6 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
               else if (filters.hasActiveFilters)
                 CatchButton(
                   label: l10n.exploreExploreScreenLabelClearFilters,
-                  size: CatchButtonSize.md,
                   onPressed: () =>
                       ref.read(exploreFiltersProvider.notifier).clear(),
                 ),

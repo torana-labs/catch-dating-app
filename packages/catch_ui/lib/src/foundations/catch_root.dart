@@ -14,6 +14,7 @@ class CatchRootScopeData {
   const CatchRootScopeData({
     required this.theme,
     required this.sizeClass,
+    this.paneClass,
     this.format,
     this.register = CatchRegister.app,
     required this.ground,
@@ -22,6 +23,12 @@ class CatchRootScopeData {
 
   final CatchThemeMode theme;
   final CatchWindowSize sizeClass;
+
+  /// How wide the pane is that this stands in, or null where it has the window
+  /// to itself. It decides what spreads out: a page's sides, the gap between
+  /// its sections, a section's columns. Text sizes, and whether a choice opens
+  /// in a sheet, follow [sizeClass].
+  final CatchWindowSize? paneClass;
 
   /// The event this content is about: accent parts pick up its colour.
   final CatchFormat? format;
@@ -34,10 +41,15 @@ class CatchRootScopeData {
   /// These values with [register] in place of this register: what a brand
   /// island inside a quiet Host screen publishes, as
   /// `CatchRootScope(data: CatchRootScope.of(context).copyWith(register:
-  /// CatchRegister.app), child: ...)`.
-  CatchRootScopeData copyWith({CatchRegister? register}) => CatchRootScopeData(
+  /// CatchRegister.app), child: ...)`. With [paneClass], what a pane
+  /// publishes.
+  CatchRootScopeData copyWith({
+    CatchRegister? register,
+    CatchWindowSize? paneClass,
+  }) => CatchRootScopeData(
     theme: theme,
     sizeClass: sizeClass,
+    paneClass: paneClass ?? this.paneClass,
     format: format,
     register: register ?? this.register,
     ground: ground,
@@ -49,14 +61,22 @@ class CatchRootScopeData {
       other is CatchRootScopeData &&
       other.theme == theme &&
       other.sizeClass == sizeClass &&
+      other.paneClass == paneClass &&
       other.format == format &&
       other.register == register &&
       other.ground == ground &&
       other.reducedMotion == reducedMotion;
 
   @override
-  int get hashCode =>
-      Object.hash(theme, sizeClass, format, register, ground, reducedMotion);
+  int get hashCode => Object.hash(
+    theme,
+    sizeClass,
+    paneClass,
+    format,
+    register,
+    ground,
+    reducedMotion,
+  );
 }
 
 /// Publishes where a component sits, as [CatchRootScopeData]. [CatchRoot]
@@ -83,6 +103,11 @@ class CatchRootScope extends InheritedWidget {
   static CatchWindowSize sizeClassOf(BuildContext context) =>
       maybeOf(context)?.sizeClass ?? CatchWindowSize.compact;
 
+  /// The size class a page lays its sections out for: its pane's, or the
+  /// window's where it has that to itself.
+  static CatchWindowSize paneClassOf(BuildContext context) =>
+      maybeOf(context)?.paneClass ?? sizeClassOf(context);
+
   /// The register text speaks in: the nearest scope's, or the app's default
   /// ([CatchRoot.defaultRegister]) outside every root, as in a dialog.
   static CatchRegister registerOf(BuildContext context) =>
@@ -95,6 +120,7 @@ class CatchRootScope extends InheritedWidget {
     return CatchRootScopeData(
       theme: catchThemeOf(context),
       sizeClass: sizeClassOf(context),
+      paneClass: here?.paneClass,
       format: here?.format,
       register: registerOf(context),
       ground: ground,

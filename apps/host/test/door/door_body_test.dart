@@ -17,6 +17,8 @@ class _Calls {
   final actions = <HostDoorGuest>[];
   int scans = 0;
   int retries = 0;
+  int hides = 0;
+  final opened = <HostDoorGuest>[];
   int discards = 0;
 }
 
@@ -25,6 +27,7 @@ Future<_Calls> _pump(
   DoorState state, {
   Size size = const Size(390, 1400),
   DoorAccess access = const DoorAccess(),
+  DoorFailure? failure,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -42,10 +45,13 @@ Future<_Calls> _pump(
             onFilter: calls.filters.add,
             onSearch: calls.searches.add,
             onGuestAction: calls.actions.add,
+            onOpenGuest: access.checkIn ? calls.opened.add : null,
+            onHideDone: () => calls.hides++,
             onScan: () => calls.scans++,
             onRetrySync: () => calls.retries++,
             onDiscardRefused: () => calls.discards++,
             access: access,
+            failure: failure,
           ),
         ),
       ),
@@ -56,15 +62,21 @@ Future<_Calls> _pump(
 }
 
 void main() {
-  testWidgets('arriving shows the headline, the sentence, the filters with '
-      'counts and the guests still to come', (tester) async {
+  testWidgets('arriving shows the headline, how many are on each list and '
+      'the guests still to come', (tester) async {
     final calls = await _pump(tester, doorBoardState());
 
     expect(find.text('2 of 6 in'), findsOneWidget);
-    expect(
-      find.text('4 still to come · 2 asked to join · 1 waiting'),
-      findsOneWidget,
-    );
+    for (final (label, count) in [
+      ('Arriving', '4'),
+      ('In', '2'),
+      ('Waitlist', '1'),
+      ('Asked', '2'),
+    ]) {
+      expect(find.bySemanticsLabel('$label $count'), findsOneWidget);
+    }
+    // The numbers count who asked and who waits.
+    expect(find.textContaining('asked to join'), findsNothing);
     expect(find.text('Dev Patel'), findsOneWidget);
     expect(find.text('paid ₹998'), findsOneWidget);
     expect(find.text('5 events with you'), findsOneWidget);
@@ -79,8 +91,8 @@ void main() {
       ),
     );
     expect(calls.actions.single.attendeeId, 'dp');
-    await tester.tap(find.byKey(const ValueKey<String>('door-scan')));
-    expect(calls.scans, 1);
+    // Scanning is the button in the dock.
+    expect(find.byKey(const ValueKey<String>('door-scan')), findsNothing);
     await tester.ensureVisible(find.text('Asked'));
     await tester.pump();
     await tester.tap(find.text('Asked'));
@@ -97,13 +109,125 @@ void main() {
     expect(find.byKey(const ValueKey<String>('door-team')), findsNothing);
   });
 
-  testWidgets('in shows who came in, with Undo', (tester) async {
-    await _pump(tester, doorBoardState(filter: DoorFilter.checkedIn));
+  testWidgets('in shows who came in, and a guest opens', (tester) async {
+    final calls = await _pump(
+      tester,
+      doorBoardState(filter: DoorFilter.checkedIn),
+    );
 
     expect(find.text('Kabir Rao'), findsOneWidget);
     expect(find.text('Aanya Sharma'), findsOneWidget);
-    expect(find.text('Undo'), findsNWidgets(2));
+    // Undo is on the guest, where a hurried tap does not reach it.
+    expect(find.text('Undo'), findsNothing);
+    expect(find.text('Check in'), findsNothing);
     expect(find.text('Dev Patel'), findsNothing);
+    await tester.tap(find.text('Kabir Rao'));
+    expect(calls.opened.single.name, 'Kabir Rao');
+  });
+
+  testWidgets('a guest just checked in keeps their row, without a button', (
+    tester,
+  ) async {
+    final board = doorBoardState();
+    final calls = await _pump(
+      tester,
+      DoorState(
+        status: board.status,
+        event: board.event,
+        guests: [
+          for (final guest in board.guests)
+            if (guest.attendeeId == 'dp')
+              HostDoorGuest(
+                attendeeId: guest.attendeeId,
+                name: guest.name,
+                status: HostDoorGuestStatus.checkedIn,
+                keptUnder: HostDoorGuestStatus.arriving,
+              )
+            else
+              guest,
+        ],
+      ),
+    );
+    final row = find.byKey(const ValueKey<String>('door-guest-dp'));
+    expect(
+      find.descendant(of: row, matching: find.text('In just now')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: row, matching: find.text('Check in')),
+      findsNothing,
+    );
+    expect(find.text('3 of 6 in'), findsOneWidget);
+    await tester.tap(find.text('Hide 1 done'));
+    expect(calls.hides, 1);
+  });
+
+  testWidgets('someone let in who still has to pay is not called arriving', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const DoorState(
+        status: DoorStatus.content,
+        filter: DoorFilter.asked,
+        guests: [
+          HostDoorGuest(
+            attendeeId: 'zm',
+            name: 'Zoya Merchant',
+            status: HostDoorGuestStatus.waitlist,
+            keptUnder: HostDoorGuestStatus.asked,
+          ),
+        ],
+      ),
+    );
+    final row = find.byKey(const ValueKey<String>('door-guest-zm'));
+    Finder inRow(String text) =>
+        find.descendant(of: row, matching: find.text(text));
+    expect(inRow('Waitlist'), findsOneWidget);
+    expect(inRow('Arriving'), findsNothing);
+    expect(inRow('Offer'), findsNothing);
+  });
+
+  testWidgets('a check-in that failed says so over that guest, and anything '
+      'else over the list', (tester) async {
+    final error = StateError('offline');
+    final banner = find.byKey(const ValueKey<String>('door-failure'));
+    final row = find.byKey(const ValueKey<String>('door-guest-rk'));
+    await _pump(
+      tester,
+      doorBoardState(),
+      failure: (error: error, attendeeId: 'rk'),
+    );
+    final before = find.byKey(const ValueKey<String>('door-guest-dp'));
+    expect(
+      tester.getRect(banner).top,
+      greaterThanOrEqualTo(tester.getRect(before).bottom),
+    );
+    expect(
+      tester.getRect(banner).bottom,
+      lessThanOrEqualTo(tester.getRect(row).top),
+    );
+
+    await _pump(
+      tester,
+      doorBoardState(),
+      failure: (error: error, attendeeId: null),
+    );
+    expect(
+      tester.getRect(banner).bottom,
+      lessThanOrEqualTo(tester.getRect(before).top),
+    );
+
+    // Away from their row, it says who it is about.
+    await _pump(
+      tester,
+      doorBoardState(filter: DoorFilter.checkedIn),
+      failure: (error: error, attendeeId: 'rk'),
+    );
+    expect(
+      find.descendant(of: banner, matching: find.text('Rhea Kapoor')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('asked shows Let in and waitlist shows Offer', (tester) async {
@@ -139,10 +263,24 @@ void main() {
     name: 'Dev Patel',
     status: HostDoorGuestStatus.checkedIn,
   );
+  const coming = HostDoorGuest(
+    attendeeId: 'b',
+    name: 'Zoya Merchant',
+    status: HostDoorGuestStatus.arriving,
+  );
+  testWidgets('a door with nobody booked says so, with no zeros', (
+    tester,
+  ) async {
+    await _pump(tester, const DoorState(status: DoorStatus.content));
+
+    expect(find.text('Nobody has booked yet'), findsOneWidget);
+    expect(find.text('0 of 0 in'), findsNothing);
+    expect(find.byKey(const ValueKey<String>('door-search')), findsNothing);
+  });
+
   for (final (filter, guests, text) in [
     (DoorFilter.arriving, [inside], 'Everyone is here.'),
-    (DoorFilter.arriving, <HostDoorGuest>[], 'No guests yet.'),
-    (DoorFilter.checkedIn, <HostDoorGuest>[], 'Nobody is here yet.'),
+    (DoorFilter.checkedIn, [coming], 'Nobody is here yet.'),
     (DoorFilter.waitlist, [inside], 'Nobody is waiting.'),
     (DoorFilter.asked, [inside], 'Nobody has asked.'),
   ]) {
@@ -169,7 +307,7 @@ void main() {
   });
 
   testWidgets('a landscape tablet puts the guests beside the scanner tile, '
-      'the latest arrival and the counts', (tester) async {
+      'and the latest arrival', (tester) async {
     final calls = await _pump(
       tester,
       doorBoardState(),
@@ -179,7 +317,6 @@ void main() {
     expect(find.byType(CatchPaneLayout), findsOneWidget);
     expect(find.text('Scanner'), findsOneWidget);
     expect(find.text('Kabir Rao is in'), findsOneWidget);
-    expect(find.text('still to come'), findsOneWidget);
     expect(find.text('Dev Patel'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey<String>('door-scan')));
     expect(calls.scans, 1);
@@ -189,6 +326,8 @@ void main() {
     await _pump(tester, const DoorState.loading());
 
     expect(find.byType(CatchSkeleton), findsOneWidget);
+    expect(find.byType(CatchSearchField), findsOneWidget);
+    expect(find.byType(HostDoorGuestRow), findsNWidgets(7));
   });
 
   group('event staff', () {
@@ -217,10 +356,8 @@ void main() {
       expect(find.text('Check in'), findsNothing);
       expect(find.byKey(const ValueKey<String>('door-scan')), findsNothing);
       expect(find.byKey(const ValueKey<String>('door-search')), findsOneWidget);
-      expect(find.text('Event staff'), findsOneWidget);
-      expect(find.textContaining('Until'), findsOneWidget);
       expect(
-        find.textContaining('You can see the guest list, check people in'),
+        find.textContaining('You can see this list until'),
         findsOneWidget,
       );
       expect(calls.actions, isEmpty);
@@ -231,11 +368,13 @@ void main() {
       final access = doorAccessFor(
         staff(const {HostEventOperatorPermission.setAttendance}),
       );
-      final calls = await _pump(tester, doorBoardState(), access: access);
+      await _pump(tester, doorBoardState(), access: access);
 
       expect(find.text('Check in'), findsNWidgets(4));
-      await tester.tap(find.byKey(const ValueKey<String>('door-scan')));
-      expect(calls.scans, 1);
+      expect(
+        find.textContaining('You can check people in until'),
+        findsOneWidget,
+      );
       expect(access.manage, isFalse);
       expect(access.reviewClaims, isFalse);
 
@@ -248,8 +387,8 @@ void main() {
       expect(find.text('Let in'), findsNothing);
     });
 
-    testWidgets('a manager from the work list gets the whole door and the '
-        'manager line', (tester) async {
+    testWidgets('a manager from the work list gets the whole door and no '
+        'end time', (tester) async {
       final access = doorAccessFor(
         HostEventOperatorAccess(
           eventId: doorEventId,
@@ -266,8 +405,7 @@ void main() {
       await _pump(tester, doorBoardState(), access: access);
 
       expect(access.manage && access.checkIn && access.reviewClaims, isTrue);
-      expect(find.text('Organizer manager'), findsOneWidget);
-      expect(find.textContaining('Until'), findsNothing);
+      expect(find.byKey(const ValueKey<String>('door-access')), findsNothing);
       expect(find.text('Check in'), findsNWidgets(4));
     });
 

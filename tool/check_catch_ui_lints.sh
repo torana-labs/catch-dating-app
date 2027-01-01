@@ -1267,8 +1267,14 @@ Widget view() => CatchViewScreen<String>(
     ),
   ],
 );
+
+Widget pane() => CatchPaneHeader(
+  title: 'Guests',
+  button: CatchTopBarAction(label: 'Add guest', onPressed: () {}),
+  actions: [CatchButton(label: 'Add guest', onPressed: () {})],
+);
 DART
-expect_probe exact "catch_top_bar_button_uses_slot" 3
+expect_probe exact "catch_top_bar_button_uses_slot" 4
 
 # Buttons side by side are children of a CatchStack row, which measures their
 # labels. One stretched by hand, or wrapped inside an equal row, is reported in

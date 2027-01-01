@@ -46,7 +46,13 @@ void main() {
     'small button': (activate) => CatchButton(
       key: _controlKey,
       label: 'Go',
-      size: CatchButtonSize.md,
+      size: CatchButtonSize.sm,
+      onPressed: activate,
+    ),
+    'quiet button': (activate) => CatchButton(
+      key: _controlKey,
+      label: 'Go',
+      variant: CatchButtonVariant.quiet,
       onPressed: activate,
     ),
     'command': (activate) =>
@@ -216,7 +222,6 @@ void main() {
               children: [
                 CatchButton(
                   label: 'Continue with the selected organizer',
-                  size: CatchButtonSize.md,
                   onPressed: () {},
                 ),
                 CatchButton.text(

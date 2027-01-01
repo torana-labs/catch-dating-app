@@ -1,5 +1,6 @@
 import 'package:catch_host_app/programs/planner/parts/program_household_reply_row.dart';
 import 'package:catch_host_app/programs/planner/parts/program_reply_badge.dart';
+import 'package:catch_host_app/programs/planner/parts/program_reply_text.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -100,32 +101,47 @@ class HostProgramHouseholdBody extends StatelessWidget {
             ),
             onTap: null,
           ),
-        CatchSection(
-          title: l10n.hostProgramGuestsGridTitle,
-          children: [
-            ProgramGridHeader(names: [for (final f in functions) f.name]),
-            for (final member in household.members)
-              CatchIndexRow(
-                key: ValueKey<String>(
-                  'host-programme-member-${member.guestId}',
+        CatchSectionColumnsLayout(
+          labels: [for (final f in functions) f.name],
+          builder: (context, hasRoom) => CatchSection(
+            title: l10n.hostProgramGuestsGridTitle,
+            children: [
+              if (hasRoom)
+                ProgramGridHeader(names: [for (final f in functions) f.name]),
+              for (final member in household.members)
+                CatchIndexRow(
+                  key: ValueKey<String>(
+                    'host-programme-member-${member.guestId}',
+                  ),
+                  title: member.displayName,
+                  footer: !hasRoom
+                      ? ProgramReplyText(
+                          names: [for (final f in functions) f.name],
+                          replies: [
+                            for (final function in functions)
+                              state.reply(member, function),
+                          ],
+                        )
+                      : CatchStack.gridLine(
+                          gap: CatchStackGap.g4,
+                          children: [
+                            for (final function in functions)
+                              programReplyBadge(
+                                l10n,
+                                state.reply(member, function),
+                              ),
+                          ],
+                        ),
+                  onTap: switch (onEditMember) {
+                    final edit? => () => edit(member),
+                    null => null,
+                  },
+                  end: onEditMember != null
+                      ? const CatchRowEnd.opens()
+                      : const CatchRowEnd.none(),
                 ),
-                title: member.displayName,
-                footer: CatchStack.gridLine(
-                  gap: CatchStackGap.g4,
-                  children: [
-                    for (final function in functions)
-                      programReplyBadge(l10n, state.reply(member, function)),
-                  ],
-                ),
-                onTap: switch (onEditMember) {
-                  final edit? => () => edit(member),
-                  null => null,
-                },
-                end: onEditMember != null
-                    ? const CatchRowEnd.opens()
-                    : const CatchRowEnd.none(),
-              ),
-          ],
+            ],
+          ),
         ),
         CatchButton(
           key: const ValueKey<String>('host-programme-household-link'),

@@ -164,24 +164,25 @@ class HostSalesBody extends StatelessWidget {
           title: l10n.hostSalesPaymentsTitle,
           dividers: CatchSectionPlacement.none,
           children: [
-            CatchPageTabBar<HostSalesFilter>.segmented(
+            CatchRail(
               key: const ValueKey<String>('host-sales-filter'),
-              selected: state.filter,
               label: l10n.hostSalesFilterLabel,
-              onChanged: (filter) => onAction(
-                filter == HostSalesFilter.refunds
-                    ? HostSalesAction.showRefunds
-                    : HostSalesAction.showAll,
-              ),
-              options: [
-                CatchOption(
-                  value: HostSalesFilter.all,
-                  label: l10n.hostSalesFilterAll,
-                ),
-                CatchOption(
-                  value: HostSalesFilter.refunds,
-                  label: l10n.hostSalesFilterRefunds,
-                ),
+              children: [
+                for (final filter in HostSalesFilter.values)
+                  CatchChip.selectable(
+                    label: switch (filter) {
+                      HostSalesFilter.all => l10n.hostSalesFilterAll,
+                      HostSalesFilter.refunds => l10n.hostSalesFilterRefunds,
+                    },
+                    selected: filter == state.filter,
+                    contractExemption:
+                        'A filter of this list; nothing is stored.',
+                    onChanged: (_) => onAction(
+                      filter == HostSalesFilter.refunds
+                          ? HostSalesAction.showRefunds
+                          : HostSalesAction.showAll,
+                    ),
+                  ),
               ],
             ),
           ],
@@ -218,7 +219,6 @@ class HostSalesBody extends StatelessWidget {
                 HostSaleRow(
                   key: ValueKey<String>('host-sale-${sale.paymentId}'),
                   sale: sale,
-                  currencyCode: state.currencyCode,
                   onOpen: () => onOpenSale(sale),
                 ),
             ],
@@ -296,15 +296,9 @@ class HostSalesBody extends StatelessWidget {
 /// One payment's row: who paid, what for, when and whether any of it was
 /// refunded, with the amount at its end.
 class HostSaleRow extends StatelessWidget {
-  const HostSaleRow({
-    super.key,
-    required this.sale,
-    required this.currencyCode,
-    required this.onOpen,
-  });
+  const HostSaleRow({super.key, required this.sale, required this.onOpen});
 
   final HostSale sale;
-  final String currencyCode;
   final VoidCallback onOpen;
 
   @override
@@ -325,7 +319,7 @@ class HostSaleRow extends StatelessWidget {
           ? date
           : l10n.hostSalesRowRefund(date: date, status: refund.label),
       end: CatchRowEnd.value(
-        hostSalesMoney(locale, currencyCode, sale.amountMinor),
+        hostSalesMoney(locale, sale.currency, sale.amountMinor),
       ),
       onTap: onOpen,
     );

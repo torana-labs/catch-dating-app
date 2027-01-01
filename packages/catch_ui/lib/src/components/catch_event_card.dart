@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_badge.dart';
+import 'package:catch_ui/src/components/catch_metric_section.dart';
 import 'package:catch_ui/src/components/catch_metric_tile.dart';
 import 'package:catch_ui/src/components/catch_metric_value.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
@@ -113,7 +114,6 @@ class CatchEventCard extends StatelessWidget {
         final formatLabel = this.formatLabel;
         final place = this.place;
         final counts = this.counts;
-        final largeText = _largeText(context);
         return CatchSurface(
           block: CatchSurfaceBlock.spotlight,
           color: _surfaceColor(format),
@@ -161,27 +161,16 @@ class CatchEventCard extends StatelessWidget {
                     CatchText(place, variant: CatchTextVariant.body),
                 ],
               ),
-              // Numbers sit beside numbers: equal columns across the card, or
-              // one under the other at large text.
+              // Numbers sit beside numbers.
               if (counts.isNotEmpty)
-                IntrinsicHeight(
-                  child: Flex(
-                    direction: largeText ? Axis.vertical : Axis.horizontal,
-                    spacing: CatchSpacing.s2,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final count in counts)
-                        Flexible(
-                          flex: largeText ? 0 : 1,
-                          fit: largeText ? FlexFit.loose : FlexFit.tight,
-                          child: CatchMetricTile.stat(
-                            label: count.label,
-                            value: count.value,
-                            mode: CatchMetricTileMode.tinted,
-                          ),
-                        ),
-                    ],
-                  ),
+                CatchMetricSection(
+                  children: [
+                    for (final count in counts)
+                      CatchMetricTile.stat(
+                        label: count.label,
+                        value: count.value,
+                      ),
+                  ],
                 ),
             ],
           ),

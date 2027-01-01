@@ -1,11 +1,12 @@
 {
   "id": "catch.field.number",
   "symbol": "CatchNumberField",
-  "summary": "A number a person types, with its unit in the box. It reports a number or null, never text, and takes only digits and the decimals it is told to.",
+  "summary": "A number a person types, with its unit in the box. It reports a number or null, never text, and takes only digits, and the decimals and the minus it is told to take.",
   "states": [
     "empty",
     "filled",
     "decimal",
+    "signed",
     "error",
     "locked"
   ],

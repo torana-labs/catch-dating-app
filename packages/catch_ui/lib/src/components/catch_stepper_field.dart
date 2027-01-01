@@ -38,6 +38,7 @@ class CatchStepperField extends StatefulWidget with CatchOutlinedField {
     required this.value,
     required this.onChanged,
     this.field,
+    this.help,
     this.min,
     this.max,
     this.decreaseSemanticLabel,
@@ -61,6 +62,7 @@ class CatchStepperField extends StatefulWidget with CatchOutlinedField {
   /// What the form calls this field; its bounds come from there
   /// (`CatchFormScope`), unless [min] and [max] say otherwise.
   final Object? field;
+  final String? help;
   final int? min;
   final int? max;
 
@@ -68,6 +70,9 @@ class CatchStepperField extends StatefulWidget with CatchOutlinedField {
   /// "More places" from the [title].
   final String? decreaseSemanticLabel;
   final String? increaseSemanticLabel;
+
+  /// The limits the saved record sets, where no [field], [min] or [max] does.
+  /// The box never says "Optional" from it: it always holds a number.
   final CatchContractFieldConstraints? contract;
   final String? contractExemption;
 
@@ -94,8 +99,8 @@ class _CatchStepperFieldState extends State<CatchStepperField> {
 
   void _readBounds() {
     final limits = CatchFormScope.limitsOf(context, widget.field);
-    final min = widget.min ?? limits.min?.toInt();
-    final max = widget.max ?? limits.max?.toInt();
+    final min = widget.min ?? (limits.min ?? widget.contract?.minimum)?.toInt();
+    final max = widget.max ?? (limits.max ?? widget.contract?.maximum)?.toInt();
     assert(min != null && max != null, 'CatchStepperField needs its bounds.');
     _min = min ?? 0;
     _max = max ?? widget.value;
@@ -186,7 +191,7 @@ class _CatchStepperFieldState extends State<CatchStepperField> {
         key: widget.inputKey,
         copy: widget.copy,
         title: widget.title,
-        contract: widget.contract,
+        helperText: widget.help,
         contractExemption: widget.contractExemption,
         controller: _controller,
         focusNode: _focusNode,

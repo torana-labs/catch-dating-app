@@ -76,20 +76,18 @@ class CatchSectionHeader extends StatelessWidget {
                 leadingGap: CatchSpacing.s1,
                 textStyle: linkStyle,
                 padding: drops
-                    ? const EdgeInsets.symmetric(
-                        horizontal: CatchButtonTokens.smallPaddingX,
-                      )
+                    ? const EdgeInsets.symmetric(horizontal: CatchSpacing.s3)
                     : EdgeInsetsDirectional.only(
                         // Tight against a long title, the target gives up room
                         // first.
                         start: fits
                             ? math.min(
-                                CatchButtonTokens.smallPaddingX * 2,
+                                CatchSpacing.s6,
                                 constraints.maxWidth - titleWidth - endWidth,
                               )
-                            : CatchButtonTokens.smallPaddingX * 2,
+                            : CatchSpacing.s6,
                       ),
-                minimumSize: const Size(0, CatchButtonTokens.smallHeight),
+                minimumSize: const Size(0, CatchSpacing.s8),
               );
         if (drops) {
           return Column(
@@ -104,8 +102,8 @@ class CatchSectionHeader extends StatelessWidget {
                 Transform.translate(
                   offset: Offset(
                     Directionality.of(context) == TextDirection.rtl
-                        ? CatchButtonTokens.smallPaddingX
-                        : -CatchButtonTokens.smallPaddingX,
+                        ? CatchSpacing.s3
+                        : -CatchSpacing.s3,
                     0,
                   ),
                   child: button,

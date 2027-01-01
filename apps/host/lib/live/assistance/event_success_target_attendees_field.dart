@@ -1,5 +1,4 @@
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,13 +22,12 @@ class EventSuccessTargetAttendeesField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CatchFieldLanes.single(
-      child: CatchField.stepper(
-        copy: catchFieldCopy(context.l10n),
+      child: CatchStepperField(
         title:
             context.l10n.eventSuccessEventSuccessHostSetupTextTargetAttendees,
         contract: CatchContractConstraints
             .eventSuccessPlanDocumentTargetAttendeeCount,
-        body: context.l10n
+        help: context.l10n
             .eventSuccessEventSuccessHostSetupTextRecommendedRangeRecommendedminRecommendedmax(
               recommendedMin: recommendedMin,
               recommendedMax: recommendedMax,
@@ -37,11 +35,6 @@ class EventSuccessTargetAttendeesField extends StatelessWidget {
         value: value,
         min: 1,
         max: 1000,
-        valueLabelBuilder: (number) =>
-            context.l10n.eventSuccessEventSuccessHostSetupVisiblecopyToint(
-              toInt: number.toInt(),
-            ),
-        states: <WidgetState>{if (!enabled) WidgetState.disabled},
         decreaseSemanticLabel: context
             .l10n
             .eventSuccessEventSuccessHostSetupVisiblecopyDecreaseTargetAttendees,

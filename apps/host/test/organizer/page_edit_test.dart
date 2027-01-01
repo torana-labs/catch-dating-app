@@ -50,7 +50,7 @@ void main() {
       final organizer = lanternLane();
       final draft = PageEditDraft.of(
         organizer,
-      ).toggle(CatchFormat.games).toggle(CatchFormat.run);
+      ).copyWith(formats: {CatchFormat.dinner, CatchFormat.run});
 
       final defaults = pageEditDefaults(organizer, draft.formats);
       expect(defaults.primaryActivityKind, ActivityKind.dinner);
@@ -59,15 +59,6 @@ void main() {
         draft.patchFor(organizer, isOwner: true).toFieldsJson().keys,
         contains('hostDefaults'),
       );
-    });
-
-    test('the last kind of night cannot be dropped', () {
-      final organizer = lanternLane();
-      final one = PageEditDraft.of(
-        organizer,
-      ).toggle(CatchFormat.games).toggle(CatchFormat.dinner);
-
-      expect(one.formats, {CatchFormat.dinner});
     });
 
     test('type and city go into the update; an @ before the handle is '
@@ -92,8 +83,12 @@ void main() {
       final page = PageEditDraft.of(organizer);
       expect(page.changedFrom(page), isEmpty);
       final kept = page
-          .copyWith(about: 'New words', type: OrganizerType.venue, listed: true)
-          .toggle(CatchFormat.games)
+          .copyWith(
+            about: 'New words',
+            type: OrganizerType.venue,
+            listed: true,
+            formats: {CatchFormat.dinner},
+          )
           .changedFrom(page);
       expect(kept.keys, {'about', 'type', 'listed', 'formats'});
 
@@ -129,7 +124,7 @@ void main() {
           onField: (field, value) => calls.add((field, value)),
           onType: calls.add,
           onCity: calls.add,
-          onFormat: calls.add,
+          onFormats: calls.add,
           onListed: calls.add,
           onLogo: () => calls.add('logo'),
           onAddPhotos: () => calls.add('photos'),
@@ -188,9 +183,32 @@ void main() {
         'logo',
         'photos',
         0,
-        CatchFormat.run,
+        {CatchFormat.games, CatchFormat.dinner, CatchFormat.run},
         (PageEditField.name, 'Lantern Lane'),
       ]);
+    });
+
+    testWidgets('the last thing a page runs stays, and it says why', (
+      tester,
+    ) async {
+      final organizer = lanternLane();
+      final calls = await pump(
+        tester,
+        OrganizerPageEditState(
+          organizer: organizer,
+          draft: PageEditDraft.of(
+            organizer,
+          ).copyWith(formats: {CatchFormat.dinner}),
+          revision: 1,
+          isOwner: true,
+        ),
+      );
+      await tester.ensureVisible(find.text('Suppers'));
+      await tester.tap(find.text('Suppers'));
+      await pumpFeatureUi(tester);
+
+      expect(calls, isEmpty);
+      expect(find.text('Keep at least one.'), findsOneWidget);
     });
 
     testWidgets('an organizer whose city was saved by name has it listed '
@@ -241,7 +259,10 @@ void main() {
       expect(typed('area').readOnly, isFalse);
       await tester.tap(find.text('Social runs'));
       await tester.tap(find.byKey(const ValueKey('page-edit-logo')));
-      expect(calls, [CatchFormat.run, 'logo']);
+      expect(calls, [
+        {CatchFormat.games, CatchFormat.dinner, CatchFormat.run},
+        'logo',
+      ]);
     });
 
     testWidgets('a host without the page or event permission changes nothing', (

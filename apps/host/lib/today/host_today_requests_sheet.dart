@@ -367,7 +367,6 @@ class HostTodayRequestDetailBody extends StatelessWidget {
             label: l10n.hostRequestsBack,
             leading: CatchIcon(CatchIcons.back),
             variant: CatchButtonVariant.quiet,
-            size: CatchButtonSize.sm,
             onPressed: onBack,
           ),
         ),
