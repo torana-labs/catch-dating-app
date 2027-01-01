@@ -42,7 +42,7 @@ class CatchEventRow extends StatelessWidget {
   /// the host's good news.
   final CatchIndexRowTone statusTone;
 
-  /// The event is open in the pane beside the list.
+  /// The event picked in this list, or open in the pane beside it.
   final bool selected;
 
   @override

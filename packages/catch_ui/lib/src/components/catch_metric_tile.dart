@@ -11,7 +11,7 @@ import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The colour of a [CatchMetricTile.stat] note.
-enum CatchMetricTileTone { secondary, success, warning, danger }
+enum CatchMetricTileTone { secondary, success, warning }
 
 /// The system Stat: the label, the value large, and a note under it, such as
 /// "Up 18%" in success. Several go in a `CatchMetricSection`.
@@ -57,7 +57,8 @@ class CatchMetricTile extends StatelessWidget {
         CatchGround.tile ||
         CatchGround.nested ||
         CatchGround.colour ||
-        CatchGround.nightTile => true,
+        CatchGround.nightTile ||
+        CatchGround.nightNested => true,
       };
 
   @override
@@ -114,7 +115,6 @@ class CatchMetricTile extends StatelessWidget {
               CatchMetricTileTone.secondary => CatchTextTone.secondary,
               CatchMetricTileTone.success => CatchTextTone.success,
               CatchMetricTileTone.warning => CatchTextTone.warning,
-              CatchMetricTileTone.danger => CatchTextTone.danger,
             },
           ),
       ],

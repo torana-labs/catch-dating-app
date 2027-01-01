@@ -8,7 +8,6 @@ import 'package:catch_live/domain/event_success_layout.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/responsive/component_breakpoints.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -606,7 +605,7 @@ class _EventSuccessSelectedPlacementCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: CatchChoiceInput<EventSuccessSpatialScope>.segmented(
+                child: CatchPageTabBar<EventSuccessSpatialScope>.segmented(
                   options: [
                     CatchOption(
                       value: EventSuccessSpatialScope.thisRound,
@@ -619,13 +618,9 @@ class _EventSuccessSelectedPlacementCard extends StatelessWidget {
                     ),
                   ],
                   selected: scope,
-                  contract: CatchContractConstraints
-                      .eventSuccessSpatialActionCallablePayloadScope,
-                  contractValueBuilder: (value) => value.name,
                   onChanged: (scope) {
                     if (!pending) onScopeChanged(scope);
                   },
-                  showDivider: false,
                 ),
               ),
               if (secondaryActions.isNotEmpty) ...[

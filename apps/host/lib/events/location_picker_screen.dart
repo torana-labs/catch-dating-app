@@ -471,7 +471,6 @@ class PlaceSearchSection extends StatelessWidget {
                 l10n.eventsLocationPickerScreenTitleSearchForAMeeting,
             placeholder:
                 l10n.eventsLocationPickerScreenPlaceholderSearchForAMeeting,
-            textInputAction: TextInputAction.search,
             onChanged: onChanged,
           ),
         ),

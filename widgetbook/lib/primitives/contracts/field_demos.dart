@@ -111,58 +111,29 @@ class _ChoiceFieldDemoState extends State<WidgetbookChoiceFieldDemo> {
 
   @override
   Widget build(BuildContext context) {
-    return CatchField<String>.choices(
+    return CatchField<String>.control(
       copy: catchFieldCopy(context.l10n),
       title: 'Languages',
       body: widget.body,
       icon: CatchIcons.web,
-      values: _values,
-      itemLabelBuilder: (value) => value,
-      selected: _selected,
-      mode: CatchChipMode.multiple,
-      allowEmptySelection: widget.allowEmptySelection,
       labelMode: widget.isOptional
           ? CatchFieldLabelTextMode.optional
           : CatchFieldLabelTextMode.visible,
       disclosureMode: widget.initiallyOpen
           ? CatchFieldMode.localExpanded
           : CatchFieldMode.localCollapsed,
-      onSelectionChanged: (selection) {
-        setState(() => _selected = selection);
-      },
       onCancel: widgetbookNoop,
       onSubmit: widgetbookNoop,
-    );
-  }
-}
-
-class WidgetbookStepperFieldDemo extends StatefulWidget {
-  const WidgetbookStepperFieldDemo({super.key});
-
-  @override
-  State<WidgetbookStepperFieldDemo> createState() => _StepperFieldDemoState();
-}
-
-class _StepperFieldDemoState extends State<WidgetbookStepperFieldDemo> {
-  num _value = 168;
-
-  @override
-  Widget build(BuildContext context) {
-    return CatchField.stepper(
-      copy: catchFieldCopy(context.l10n),
-      title: 'Height',
-      body: '${_value.toInt()} cm',
-      icon: CatchIcons.height,
-      value: _value,
-      min: 120,
-      max: 220,
-      unit: 'cm',
-      disclosureMode: CatchFieldMode.localExpanded,
-      decreaseSemanticLabel: 'Decrease height',
-      increaseSemanticLabel: 'Increase height',
-      onChanged: (value) => setState(() => _value = value),
-      onCancel: widgetbookNoop,
-      onSubmit: widgetbookNoop,
+      child: CatchChoiceInput<String>(
+        values: _values,
+        itemLabelBuilder: (value) => value,
+        selected: _selected,
+        mode: CatchChipMode.multiple,
+        allowEmptySelection: widget.allowEmptySelection,
+        onChanged: (selection) {
+          setState(() => _selected = selection);
+        },
+      ),
     );
   }
 }
@@ -212,11 +183,6 @@ class _ExplicitSaveFieldDemoState
       open: _expanded,
       onOpenChanged: (expanded) => setState(() => _expanded = expanded),
       meta: const Text('19 / 300'),
-      actions: CatchButton.text(
-        label: 'Change prompt',
-        onPressed: widgetbookNoop,
-        padding: EdgeInsets.zero,
-      ),
       error: widget.error,
       status: widget.isLoading
           ? CatchFieldStatus.saving

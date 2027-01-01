@@ -1,3 +1,4 @@
+import 'package:catch_connections/domain/swipe.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/profile/profile_surface/profile_view.dart';
@@ -75,20 +76,41 @@ ProfileView profileViewFromPublicProfile(
         profile.children?.label,
   });
 
+  final commonTitle = reasons.isEmpty
+      ? l10n.swipesProfileViewMapperTitleProfileSignals
+      : l10n.swipesProfileViewMapperTitleInCommon;
+
   return ProfileView(
     name: profile.name,
     age: profile.age,
     heroPhotoUrl: photos.firstOrNull?.url.trim(),
+    heroReaction: switch (photos.firstOrNull) {
+      final photo? => _target(
+        l10n.swipesProfileViewMapperVisiblecopyHeroPhoto,
+        SwipeReactionTargetType.heroPhoto,
+        l10n.swipesProfileViewMapperVisiblecopyMainPhoto,
+        _photoPreview(
+          profile.name,
+          l10n.swipesProfileViewMapperVisiblecopyMainProfilePhoto,
+          photo.prompt,
+        ),
+      ),
+      null => null,
+    },
     kicker: eventNamed ? l10n.profileWasAtEvent(eventTitle: event) : null,
     metaLine: _trimToNull(metaLine),
     sections: [
       if (confidence.isNotEmpty || reasons.isNotEmpty)
         ProfileCompatibilitySectionData(
-          title: reasons.isEmpty
-              ? l10n.swipesProfileViewMapperTitleProfileSignals
-              : l10n.swipesProfileViewMapperTitleInCommon,
+          title: commonTitle,
           reasons: reasons,
           confidence: confidence,
+          reaction: _target(
+            l10n.swipesProfileViewMapperVisiblecopyCompatibility,
+            SwipeReactionTargetType.compatibility,
+            commonTitle,
+            [...confidence, ...reasons].join(' · '),
+          ),
         ),
       for (final prompt in normalizeProfilePromptAnswers(
         profile.profilePrompts,
@@ -96,21 +118,53 @@ ProfileView profileViewFromPublicProfile(
         ProfilePromptSectionData(
           question: prompt.displayPrompt,
           answer: prompt.answer,
+          reaction: _target(
+            l10n.swipesProfileViewMapperVisiblecopyProfilePromptPromptid(
+              promptId: prompt.promptId,
+            ),
+            SwipeReactionTargetType.profilePrompt,
+            prompt.displayPrompt,
+            prompt.answer,
+          ),
         ),
-      for (final photo in photos.skip(1))
+      for (final (index, photo) in photos.indexed.skip(1))
         ProfilePhotoSectionData(
           imageUrl: photo.url.trim(),
           caption: photo.prompt?.displayPrompt,
+          reaction: _target(
+            'photo-${index + 1}',
+            SwipeReactionTargetType.photo,
+            'Photo ${index + 1}',
+            _photoPreview(
+              profile.name,
+              index == 1
+                  ? 'second profile photo'
+                  : 'profile photo ${index + 1}',
+              photo.prompt,
+            ),
+          ),
         ),
       if (details.isNotEmpty)
         ProfileFactsSectionData(
           title: l10n.swipesProfileViewMapperTitleDetails,
           facts: details,
+          reaction: _target(
+            l10n.swipesProfileViewMapperVisiblecopyDetails,
+            SwipeReactionTargetType.details,
+            l10n.swipesProfileViewMapperVisiblecopyDetails4d7b56,
+            details.map((fact) => fact.value).join(' · '),
+          ),
         ),
       if (lifestyle.isNotEmpty)
         ProfileFactsSectionData(
           title: l10n.swipesProfileViewMapperTitleLifestyle,
           facts: lifestyle,
+          reaction: _target(
+            l10n.swipesProfileViewMapperVisiblecopyLifestyle,
+            SwipeReactionTargetType.lifestyle,
+            l10n.swipesProfileViewMapperVisiblecopyLifestyle900024,
+            lifestyle.map((fact) => fact.value).join(' · '),
+          ),
         ),
     ],
   );
@@ -125,4 +179,33 @@ List<ProfileFact> _facts(Map<String, String?> answers) => [
 String? _trimToNull(String? value) {
   final trimmed = value?.trim() ?? '';
   return trimmed.isEmpty ? null : trimmed;
+}
+
+ProfileReactionTarget _target(
+  String id,
+  SwipeReactionTargetType type,
+  String label,
+  String preview,
+) => ProfileReactionTarget(
+  id: id,
+  type: type,
+  label: label,
+  preview: _truncatePreview(preview),
+);
+
+String _photoPreview(
+  String name,
+  String ordinalLabel,
+  PhotoPromptAnswer? prompt,
+) {
+  final photoPrompt = prompt?.displayPrompt.trim();
+  if (photoPrompt != null && photoPrompt.isNotEmpty) return photoPrompt;
+  return "$name's $ordinalLabel";
+}
+
+String _truncatePreview(String value) {
+  const maxPreviewLength = 180;
+  final trimmed = value.trim();
+  if (trimmed.length <= maxPreviewLength) return trimmed;
+  return '${trimmed.substring(0, maxPreviewLength - 1)}…';
 }

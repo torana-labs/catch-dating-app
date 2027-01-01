@@ -90,35 +90,6 @@ void main() {
     },
   );
 
-  testWidgets('CatchField choices expose only contract-supported values', (
-    tester,
-  ) async {
-    const contract = CatchContractFieldConstraints(
-      path: 'fixture.activity',
-      enumValues: ['run', 'walk'],
-    );
-
-    await tester.pumpWidget(
-      _wrap(
-        CatchField<String>.choices(
-          copy: catchFieldCopy(AppLocalizationsEn()),
-          title: 'Activity',
-          contract: contract,
-          contractValueBuilder: (value) => value,
-          values: const ['run', 'walk', 'swim'],
-          itemLabelBuilder: (value) => value,
-          selected: const {'run'},
-          disclosureMode: CatchFieldMode.localExpanded,
-          onSelectionChanged: (_) {},
-        ),
-      ),
-    );
-
-    expect(find.text('run'), findsWidgets);
-    expect(find.text('walk'), findsOneWidget);
-    expect(find.text('swim'), findsNothing);
-  });
-
   testWidgets('CatchField input preserves an explicit unbounded maxLines', (
     tester,
   ) async {
@@ -154,18 +125,20 @@ void main() {
       _wrap(
         SizedBox(
           width: 280,
-          child: CatchField<String>.choices(
+          child: CatchField<String>.control(
             copy: catchFieldCopy(AppLocalizationsEn()),
             title: 'Languages',
             body: 'English',
-            values: const ['English', 'Hindi', 'Marathi', 'Gujarati'],
-            itemLabelBuilder: (value) => value,
-            selected: const {'English'},
-            mode: CatchChipMode.multiple,
             disclosureMode: CatchFieldMode.localExpanded,
-            onSelectionChanged: (selection) => nextSelection = selection,
             onCancel: () {},
             onSubmit: () {},
+            child: CatchChoiceInput<String>(
+              values: const ['English', 'Hindi', 'Marathi', 'Gujarati'],
+              itemLabelBuilder: (value) => value,
+              selected: const {'English'},
+              mode: CatchChipMode.multiple,
+              onChanged: (selection) => nextSelection = selection,
+            ),
           ),
         ),
       ),
@@ -266,17 +239,21 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         StatefulBuilder(
-          builder: (context, setState) => CatchField<String>.choices(
+          builder: (context, setState) => CatchField<String>.control(
             copy: catchFieldCopy(AppLocalizationsEn()),
             title: 'City',
-            values: const ['Indore', 'Mumbai'],
-            itemLabelBuilder: (value) => value,
-            selected: selected,
-            allowEmptySelection: true,
             disclosureMode: CatchFieldMode.localExpanded,
-            onSelectionChanged: (next) => setState(() => selected = next),
             onCancel: () {},
             onSubmit: () {},
+            body: selected.isEmpty ? null : selected.join(' · '),
+            child: CatchChoiceInput<String>(
+              values: const ['Indore', 'Mumbai'],
+              itemLabelBuilder: (value) => value,
+              selected: selected,
+              mode: CatchChipMode.single,
+              allowEmptySelection: true,
+              onChanged: (next) => setState(() => selected = next),
+            ),
           ),
         ),
       ),
@@ -298,16 +275,20 @@ void main() {
         _wrap(
           MediaQuery(
             data: MediaQueryData(textScaler: TextScaler.linear(scale)),
-            child: CatchField<String>.choices(
+            child: CatchField<String>.control(
               copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Workout',
               emptyValueText: 'How often do you work out?',
-              values: const ['Never', 'Often'],
-              itemLabelBuilder: (value) => value,
-              selected: const {},
-              onSelectionChanged: (_) {},
               addable: true,
               labelMode: CatchFieldLabelTextMode.optional,
+              child: CatchChoiceInput<String>(
+                values: const ['Never', 'Often'],
+                itemLabelBuilder: (value) => value,
+                selected: const {},
+                mode: CatchChipMode.single,
+                autoClose: true,
+                onChanged: (_) {},
+              ),
             ),
           ),
         ),
@@ -352,17 +333,21 @@ void main() {
                   maxLines: 4,
                   labelMode: CatchFieldLabelTextMode.optional,
                 ),
-                CatchField<String>.choices(
+                CatchField<String>.control(
                   copy: catchFieldCopy(AppLocalizationsEn()),
                   key: choiceKey,
                   title: 'Workout',
-                  values: const ['Never', 'Often'],
-                  itemLabelBuilder: (value) => value,
-                  selected: const {},
-                  onSelectionChanged: (_) {},
                   addable: true,
                   labelMode: CatchFieldLabelTextMode.optional,
                   icon: CatchIcons.fitness,
+                  child: CatchChoiceInput<String>(
+                    values: const ['Never', 'Often'],
+                    itemLabelBuilder: (value) => value,
+                    selected: const {},
+                    mode: CatchChipMode.single,
+                    autoClose: true,
+                    onChanged: (_) {},
+                  ),
                 ),
               ],
             ),
@@ -473,35 +458,6 @@ void main() {
     await tester.pumpWidget(field(error: 'Use a valid code.'));
     await tester.pump();
     expect(find.text('3 / 10'), findsOneWidget);
-  });
-
-  testWidgets('CatchField underline counter remains focus-only', (
-    tester,
-  ) async {
-    final controller = TextEditingController(text: 'Hello');
-    addTearDown(controller.dispose);
-
-    await tester.pumpWidget(
-      _wrap(
-        CatchField.input(
-          copy: catchFieldCopy(AppLocalizationsEn()),
-          title: 'Bio',
-          controller: controller,
-          variant: CatchFieldVariant.underline,
-          maxLength: 20,
-          error: 'Review this value.',
-        ),
-      ),
-    );
-
-    expect(find.text('5 / 20'), findsNothing);
-    await tester.tap(find.byType(TextField));
-    await tester.pump();
-    expect(find.text('5 / 20'), findsOneWidget);
-
-    tester.binding.focusManager.primaryFocus?.unfocus();
-    await tester.pump();
-    expect(find.text('5 / 20'), findsNothing);
   });
 
   testWidgets('CatchField renders optional field marker', (tester) async {
@@ -639,17 +595,11 @@ void main() {
     );
 
     var editable = tester.widget<EditableText>(find.byType(EditableText));
-    var field = tester.widget<TextField>(find.byType(TextField));
     expect(editable.style.fontSize, CatchFieldTokens.valueFontSize);
     expect(editable.style.fontWeight, FontWeight.w400);
     const boxLineHeight = CatchFieldTokens.boxMultilineLineExtent;
     expect(
       editable.style.height,
-      boxLineHeight / CatchFieldTokens.valueFontSize,
-    );
-    expect(field.decoration?.hintStyle?.fontWeight, FontWeight.w400);
-    expect(
-      field.decoration?.hintStyle?.height,
       boxLineHeight / CatchFieldTokens.valueFontSize,
     );
 
@@ -667,14 +617,8 @@ void main() {
     );
 
     editable = tester.widget<EditableText>(find.byType(EditableText));
-    field = tester.widget<TextField>(find.byType(TextField));
     expect(editable.style.fontWeight, FontWeight.w400);
     expect(editable.style.height, CatchFieldTokens.valueLineHeight);
-    expect(field.decoration?.hintStyle?.fontWeight, FontWeight.w400);
-    expect(
-      field.decoration?.hintStyle?.height,
-      CatchFieldTokens.valueLineHeight,
-    );
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('CatchField text entry reports focus changes', (tester) async {
@@ -823,7 +767,7 @@ void main() {
     expect(clearRect.bottom, lessThanOrEqualTo(rowRect.bottom));
   });
 
-  testWidgets('CatchField compact input centers hint and icon vertically', (
+  testWidgets('CatchField floating input centers hint and icon vertically', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -836,7 +780,7 @@ void main() {
               title: 'Search',
               labelMode: CatchFieldLabelTextMode.hidden,
               placeholder: 'Search by name',
-              size: CatchFieldSize.compact,
+              size: CatchFieldSize.floating,
               leading: Icon(CatchIcons.search, size: 18),
             ),
           ),

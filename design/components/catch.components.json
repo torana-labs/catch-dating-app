@@ -20,9 +20,7 @@
         "toggle",
         "input",
         "control",
-        "choices",
         "optionCards",
-        "stepper",
         "inputActions",
         "add",
         "select"
@@ -38,7 +36,6 @@
         "badge",
         "prefix",
         "suffix",
-        "feedback",
         "status",
         "error",
         "actions"

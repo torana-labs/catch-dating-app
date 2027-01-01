@@ -145,8 +145,7 @@ function tabBody(tab: OrganizerPageTab, overview: OrganizerOverview, links: Orga
               value={links.eventLinks}
             />
             <CatchButton label={links.isCheckingForEvents ? "Checking" : "Check for new events"}
-              onPressed={links.isCheckingForEvents || links.eventLinksError ? null : links.onCheckForEvents}
-              size="sm" variant="secondary" />
+              onPressed={links.isCheckingForEvents || links.eventLinksError ? null : links.onCheckForEvents} variant="secondary" />
           </CatchStack>
         ) : null}
         {links.eventsTab}
@@ -179,7 +178,7 @@ function tabBody(tab: OrganizerPageTab, overview: OrganizerOverview, links: Orga
         ]} />
         {links.onOpenTerms ? (
           <CatchStack direction="row" gap={12}>
-            <CatchButton label="Change terms" onPressed={links.onOpenTerms} size="sm" variant="secondary" />
+            <CatchButton label="Change terms" onPressed={links.onOpenTerms} variant="secondary" />
           </CatchStack>
         ) : null}
         {links.moneyBills}

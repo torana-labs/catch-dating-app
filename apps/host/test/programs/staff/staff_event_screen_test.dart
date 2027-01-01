@@ -14,7 +14,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/host_event_staff_repository.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -135,7 +134,7 @@ void main() {
 
     expect(find.byType(DoorScreen), findsNothing);
     expect(find.byKey(const ValueKey('staff-event-screen')), findsOneWidget);
-    expect(find.byType(CatchLocalizedErrorState), findsOneWidget);
+    expect(find.byType(CatchErrorState), findsOneWidget);
   });
 
   testWidgets('loading draws the guests in grey', (tester) async {

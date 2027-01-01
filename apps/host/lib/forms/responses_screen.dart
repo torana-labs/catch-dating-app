@@ -407,7 +407,7 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
           offstage: query != null,
           child: ExcludeFocus(excluding: query != null, child: views),
         ),
-        ?query,
+        if (query != null) Positioned.fill(child: query),
       ],
     );
   }

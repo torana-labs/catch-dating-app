@@ -30,8 +30,6 @@ Widget catchFieldCountryCodePickerContractStates(BuildContext context) {
       country: country,
       countries: _countries,
       pinned: const ['IN', 'NP'],
-      searchHint: 'Search countries',
-      noMatches: 'No country matches',
       onChanged: enabled ? widgetbookIgnoreString : null,
     ),
   );

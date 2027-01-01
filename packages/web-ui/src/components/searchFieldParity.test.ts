@@ -26,7 +26,6 @@ describe("SearchField Dart-owned interim geometry", () => {
   }
   it("retains the field corner, raised compact field, scaled line box and target minimum", () => {
     expect(dart).toContain("CatchControlSurfaceSize.compact");
-    expect(dart).toContain("BorderRadius.circular(CatchControlMetrics.radius)");
     expect(control).toContain("static const double radius = CatchRadius.interactiveTile;");
     expect(control).not.toContain("CatchControlSurfaceVariant");
     expect(dart).toContain("CatchControlSurfaceTone.raised");
@@ -49,9 +48,7 @@ describe("SearchField Dart-owned interim geometry", () => {
     expect(border).toContain("Color.lerp(tokens.ink3, tokens.ink, 0.10)");
     expect(styles).toContain("var(--catch-theme-ink3) 90%, var(--catch-theme-ink)");
   });
-  it("retains the native motion family and skips it for reduced motion", () => {
-    expect(dart).toContain("CatchMotion.base");
-    expect(dart).toContain("CatchMotion.standardCurve");
+  it("moves in the kit's time and skips it for reduced motion", () => {
     expect(styles).toContain("var(--catch-motion-base) var(--catch-motion-standard-curve)");
     expect(styles).toMatch(/prefers-reduced-motion: reduce[\s\S]*transition: none/);
   });

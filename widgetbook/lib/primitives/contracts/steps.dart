@@ -14,7 +14,7 @@ Widget catchStepRowListContractStates(BuildContext context) {
   return const WidgetbookContractFrame(
     title: 'CatchStepList',
     contractId: 'catch.journey_steps',
-    states: ['numbered-trace', 'titles-only', 'long-copy', 'timed'],
+    states: ['numbered-trace', 'titles-only', 'long-copy'],
     children: [
       WidgetbookContractStateCard(
         label: 'numbered-trace',
@@ -63,25 +63,6 @@ Widget catchStepRowListContractStates(BuildContext context) {
               ),
             ],
           ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'timed, with tags',
-        child: CatchStepList(
-          steps: [
-            CatchStepRowData(
-              marker: '5:45',
-              title: 'Meet at Carter Road jetty',
-              body: 'Bag drop, water and a quick warm-up.',
-              tag: 'Pace groups: 6:00, 6:45 and 7:30 per km',
-            ),
-            CatchStepRowData(
-              marker: '6:00',
-              title: 'Run to Bandstand and back',
-              body: 'Water at 5K and 10K.',
-            ),
-            CatchStepRowData(marker: '8:30', title: 'Breakfast at the jetty'),
-          ],
         ),
       ),
     ],

@@ -211,8 +211,6 @@
   letter-spacing: var(--catch-typography-role-body-meta-tracking);
 }
 
-.field .supportText[data-tone="brand"] { color: var(--catch-theme-primary); }
-.field .supportText[data-tone="success"] { color: var(--catch-theme-positive-text); }
 .field .supportText[data-tone="danger"] { color: var(--catch-theme-danger); }
 
 .field .counter {

@@ -13,7 +13,6 @@ final _french = CatchCopy(
   search: const CatchSearchFieldCopy(
     searchLabel: 'Rechercher',
     clearTooltip: _clear,
-    closeSearchLabel: 'Fermer la recherche',
     filterLabel: 'Filtrer',
     filterCountLabel: _count,
   ),
@@ -34,6 +33,7 @@ final _french = CatchCopy(
   chooseTime: 'Choisir une heure',
   chooseSeveral: 'Choisir',
   keepOne: CatchCopy.english.keepOne,
+  pickUpTo: CatchCopy.english.pickUpTo,
   outsideLimits: CatchCopy.english.outsideLimits,
 );
 

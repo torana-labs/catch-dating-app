@@ -58,15 +58,16 @@ class HostEventReportScreen extends ConsumerWidget {
     // the signed-in account is known.
     final uid = catchAsyncStateFromAsyncValue(ref.watch(uidProvider)).value;
     final isOwner = organizer.isOwnedBy(uid);
-    final downloadMutations = [
+    keepNewestMutationFailure(ref, [
       HostEventManageController.shareOpsReportMutation,
       HostEventManageController.shareRevenueReportMutation,
-    ];
-    keepNewestMutationFailure(ref, downloadMutations);
-    final downloadError = [
-      for (final mutation in downloadMutations)
-        ?failedMutationError(ref.watch(mutation)),
-    ].firstOrNull;
+    ]);
+    final guestList = ref.watch(
+      HostEventManageController.shareOpsReportMutation,
+    );
+    final paymentsFile = ref.watch(
+      HostEventManageController.shareRevenueReportMutation,
+    );
     Future<void> share(HostEventReportState state) {
       final l10n = context.l10n;
       final origin = _origin(context);
@@ -165,7 +166,13 @@ class HostEventReportScreen extends ConsumerWidget {
             queryParameters: {'organizerId': organizer.id},
           ),
           onDownload: downloadReport,
-          downloadError: downloadError,
+          downloadError:
+              failedMutationError(guestList) ??
+              failedMutationError(paymentsFile),
+          downloading: {
+            if (guestList.isPending) HostEventReportDownload.guestList,
+            if (paymentsFile.isPending) HostEventReportDownload.payments,
+          },
           photos: HostEventReportPhotosSection(eventId: event.id),
         ),
       ),

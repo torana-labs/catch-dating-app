@@ -36,7 +36,7 @@ export function WalkthroughsScreen({controller, selectedId, onSelect}: {
   const [editing, setEditing] = useState(false);
   const body = list.isError && !list.data ? (
     <CatchEmptyState title="Walkthroughs could not be loaded" message="Nothing was changed."
-      actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void list.refetch()} />} />
+      actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void list.refetch()} />} />
   ) : !list.data ? <CatchEmptyState title="Loading walkthroughs…" announce="polite" /> :
     !bookings.length ? <CatchEmptyState title={view === "upcoming" ? "No walkthroughs booked" : "No walkthroughs in the last 60 days"}
       message={view === "upcoming" ? "When a host picks a time on the website, it shows here and in the Inbox." : undefined} /> : (
@@ -103,7 +103,7 @@ function WalkthroughDetail({booking, controller, onClose}: {
         <CatchStack gap={12}>
           <CatchText as="p" variant="body">{message}</CatchText>
           <CatchStack direction="row">
-            <CatchButton label={copied ? "Copied" : "Copy message"} variant="secondary" size="sm"
+            <CatchButton label={copied ? "Copied" : "Copy message"} variant="secondary"
               onPressed={() => void navigator.clipboard.writeText(message).then(() => setCopied(true), () => setCopied(false))} />
           </CatchStack>
         </CatchStack>

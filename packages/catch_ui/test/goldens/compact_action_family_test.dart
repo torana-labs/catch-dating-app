@@ -81,7 +81,6 @@ void main() {
                     CatchIconAction.counted(
                       icon: CatchIcons.notifications,
                       tooltip: 'Notifications',
-                      variant: variant,
                       count: 123,
                       onPressed: _noop,
                     ),

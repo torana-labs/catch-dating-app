@@ -13,11 +13,10 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// It opens on [month] and steps a month at a time with its two arrows.
 /// [value] is the caller's chosen day, filled in ink; days before [min] or
-/// after [max] are muted and cannot be picked; [marked] days (something already on) carry a
-/// small dot under the number, and [repeats] (the next weekly dates) a ring.
-/// With [markedLabel] or [repeatsLabel] it closes with a legend of the dot
-/// and the ring. Month names, weekday initials and spoken dates come from the
-/// platform's localizations; [label] names the group.
+/// after [max] are muted and cannot be picked; [marked] days (something already
+/// on) carry a small dot under the number, which [markedLabel] explains below.
+/// Month names, weekday initials and spoken dates come from the platform's
+/// localizations; [label] names the group.
 class CatchCalendar extends StatefulWidget {
   const CatchCalendar({
     super.key,
@@ -28,9 +27,7 @@ class CatchCalendar extends StatefulWidget {
     this.min,
     this.max,
     this.marked = const <DateTime>[],
-    this.repeats = const <DateTime>[],
     this.markedLabel,
-    this.repeatsLabel,
   });
 
   /// The month shown first; only its year and month are read.
@@ -49,13 +46,9 @@ class CatchCalendar extends StatefulWidget {
   /// Days after this cannot be picked.
   final DateTime? max;
   final List<DateTime> marked;
-  final List<DateTime> repeats;
 
   /// The legend's line for the dot: "You already have something on".
   final String? markedLabel;
-
-  /// The legend's line for the ring: "Rings show the next weekly dates".
-  final String? repeatsLabel;
 
   /// A day cell's smallest side.
   static const double dayMinExtent = CatchSpacing.s10;
@@ -96,17 +89,11 @@ class _CatchCalendarState extends State<CatchCalendar> {
     final t = CatchTokens.of(context);
     final localizations = MaterialLocalizations.of(context);
     final ground = CatchRootScope.groundOf(context);
-    final stepFill =
-        ground == CatchGround.tile ||
-            ground == CatchGround.nested ||
-            ground == CatchGround.nightTile
-        ? t.nested
-        : t.tile;
+    final stepFill = catchGroundFill(t, ground);
     final value = widget.value == null ? null : _day(widget.value!);
     final min = widget.min == null ? null : _day(widget.min!);
     final max = widget.max == null ? null : _day(widget.max!);
     final marked = {for (final day in widget.marked) _day(day)};
-    final repeats = {for (final day in widget.repeats) _day(day)};
     // DateTime.weekday runs Monday 1 to Sunday 7; narrowWeekdays starts on
     // Sunday.
     final initials = [
@@ -154,7 +141,6 @@ class _CatchCalendarState extends State<CatchCalendar> {
           (min != null && date.isBefore(min)) ||
           (max != null && date.isAfter(max));
       final picked = date == value;
-      final repeat = repeats.contains(date) && !picked;
       final onChanged = widget.onChanged;
       final tap = off || onChanged == null
           ? null
@@ -186,9 +172,6 @@ class _CatchCalendarState extends State<CatchCalendar> {
                     decoration: BoxDecoration(
                       color: picked ? t.primary : null,
                       borderRadius: BorderRadius.circular(CatchRadius.sm),
-                      border: repeat
-                          ? Border.all(color: t.ink, width: CatchStroke.control)
-                          : null,
                     ),
                     child: Stack(
                       fit: StackFit.expand,
@@ -230,7 +213,6 @@ class _CatchCalendarState extends State<CatchCalendar> {
     }
 
     final markedLabel = widget.markedLabel;
-    final repeatsLabel = widget.repeatsLabel;
     return Semantics(
       container: true,
       label: widget.label,
@@ -289,33 +271,23 @@ class _CatchCalendarState extends State<CatchCalendar> {
                 ),
             ],
           ),
-          if (markedLabel != null || repeatsLabel != null)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              spacing: CatchSpacing.s1,
+          if (markedLabel != null)
+            Row(
+              spacing: CatchSpacing.micro6,
               children: [
-                if (markedLabel != null)
-                  _LegendLine(
-                    mark: _Dot(color: t.formatRun, extent: CatchSpacing.s2),
-                    label: markedLabel,
+                SizedBox(
+                  width: CatchSpacing.s3,
+                  child: Center(
+                    child: _Dot(color: t.formatRun, extent: CatchSpacing.s2),
                   ),
-                if (repeatsLabel != null)
-                  _LegendLine(
-                    mark: SizedBox.square(
-                      dimension: CatchSpacing.s3,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(CatchRadius.xs),
-                          border: Border.all(
-                            color: t.ink,
-                            width: CatchStroke.control,
-                          ),
-                        ),
-                      ),
-                    ),
-                    label: repeatsLabel,
+                ),
+                Expanded(
+                  child: CatchText(
+                    markedLabel,
+                    variant: CatchTextVariant.bodyMeta,
+                    tone: CatchTextTone.secondary,
                   ),
+                ),
               ],
             ),
         ],
@@ -336,31 +308,5 @@ class _Dot extends StatelessWidget {
     child: DecoratedBox(
       decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     ),
-  );
-}
-
-/// One legend line: its key, then the muted copy.
-class _LegendLine extends StatelessWidget {
-  const _LegendLine({required this.mark, required this.label});
-
-  final Widget mark;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    spacing: CatchSpacing.micro6,
-    children: [
-      SizedBox(
-        width: CatchSpacing.s3,
-        child: Center(child: mark),
-      ),
-      Expanded(
-        child: CatchText(
-          label,
-          variant: CatchTextVariant.bodyMeta,
-          tone: CatchTextTone.secondary,
-        ),
-      ),
-    ],
   );
 }

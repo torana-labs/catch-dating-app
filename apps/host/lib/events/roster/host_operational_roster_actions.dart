@@ -401,6 +401,7 @@ extension _HostOperationalRosterActions on _HostOperationalRosterBodyState {
         rows: [row],
       );
     } catch (error) {
+      // The sheet opens again with what was typed and says why.
       refused = error;
     } finally {
       if (operation == _importGeneration) {

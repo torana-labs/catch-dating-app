@@ -224,18 +224,20 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _wrap(
-        CatchField<String>.choices(
+        CatchField<String>.control(
           copy: catchFieldCopy(AppLocalizationsEn()),
           title: 'Languages',
           body: 'English',
-          values: const ['English', 'Hindi'],
-          itemLabelBuilder: (value) => value,
-          selected: const {'English'},
-          mode: CatchChipMode.multiple,
           disclosureMode: CatchFieldMode.localExpanded,
-          onSelectionChanged: (_) {},
           onCancel: () {},
           onSubmit: () {},
+          child: CatchChoiceInput<String>(
+            values: const ['English', 'Hindi'],
+            itemLabelBuilder: (value) => value,
+            selected: const {'English'},
+            mode: CatchChipMode.multiple,
+            onChanged: (_) {},
+          ),
         ),
       ),
     );
@@ -309,17 +311,20 @@ void main() {
 
     await tester.pumpWidget(
       _wrap(
-        CatchField<String>.choices(
+        CatchField<String>.control(
           copy: catchFieldCopy(AppLocalizationsEn()),
           title: 'Languages',
-          values: const ['English', 'Hindi'],
-          itemLabelBuilder: (value) => value,
-          selected: const {'English'},
-          mode: CatchChipMode.multiple,
           disclosureMode: CatchFieldMode.localExpanded,
-          onSelectionChanged: (next) => reported = next,
           onCancel: () {},
           onSubmit: () {},
+          body: 'English',
+          child: CatchChoiceInput<String>(
+            values: const ['English', 'Hindi'],
+            itemLabelBuilder: (value) => value,
+            selected: const {'English'},
+            mode: CatchChipMode.multiple,
+            onChanged: (next) => reported = next,
+          ),
         ),
       ),
     );
@@ -360,17 +365,20 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _wrap(
-        CatchField<String>.choices(
+        CatchField<String>.control(
           copy: catchFieldCopy(AppLocalizationsEn()),
           title: 'Religion',
-          values: const ['Hindu', 'Muslim'],
-          itemLabelBuilder: (value) => value,
-          selected: const {},
-          onSelectionChanged: (_) {},
           addable: true,
           labelMode: CatchFieldLabelTextMode.optional,
           onCancel: () {},
           onSubmit: () {},
+          child: CatchChoiceInput<String>(
+            values: const ['Hindu', 'Muslim'],
+            itemLabelBuilder: (value) => value,
+            selected: const {},
+            mode: CatchChipMode.single,
+            onChanged: (_) {},
+          ),
         ),
       ),
     );
@@ -406,39 +414,6 @@ void main() {
     expect(title.style?.fontSize, CatchFieldTokens.valueFontSize);
     expect(title.style?.fontWeight, FontWeight.w600);
     expect(title.style?.height, CatchFieldTokens.valueLineHeight);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
-
-  testWidgets('CatchField renders canonical row content and action slot', (
-    tester,
-  ) async {
-    var tapped = false;
-
-    await tester.pumpWidget(
-      _wrap(
-        CatchField.nav(
-          copy: catchFieldCopy(AppLocalizationsEn()),
-          icon: CatchIcons.person,
-          title: 'Display name',
-          body: 'Shown on your profile and event rosters',
-          actions: const Text('Edit'),
-          onTap: () => tapped = true,
-        ),
-      ),
-    );
-
-    expect(find.byIcon(CatchIcons.person), findsOneWidget);
-    expect(find.text('Display name'), findsOneWidget);
-    expect(
-      find.text('Shown on your profile and event rosters'),
-      findsOneWidget,
-    );
-    expect(find.text('Edit'), findsOneWidget);
-    expect(find.byIcon(CatchIcons.disclosure), findsOneWidget);
-
-    await tester.tap(find.byType(CatchField));
-    await tester.pump();
-
-    expect(tapped, isTrue);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('CatchField keeps non-actionable read-only fields out of focus', (

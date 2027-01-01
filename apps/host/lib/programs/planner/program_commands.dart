@@ -35,7 +35,9 @@ Future<bool> runHostProgramCommand(
   ValueChanged<String?>? onFailed,
   ProviderContainer? container,
 }) async {
-  final l10n = context.l10n;
+  // Without words where the write starts after its page is gone: nobody is left
+  // to tell.
+  final l10n = context.mounted ? context.l10n : null;
   onFailed?.call(null);
   // Captured before the write: the screen may be gone when it finishes. The
   // write and the refresh run through the screen's container.
@@ -49,25 +51,34 @@ Future<bool> runHostProgramCommand(
   } on Object catch (error, stackTrace) {
     // Someone, or an earlier save, changed it after this planner opened it.
     // The server keeps the newer one, which is an answer and not a fault.
-    if (backendCallableErrorIdentity(error)?.code == 'aborted') {
-      if (onFailed != null) {
-        onFailed(l10n.hostProgramChangedMeanwhile);
-      } else if (context.mounted) {
-        showCatchNotice(
-          context,
-          l10n.hostProgramChangedMeanwhile,
-          tone: CatchNoticeTone.danger,
+    final changed = backendCallableErrorIdentity(error)?.code == 'aborted';
+    if (!changed) logger.logError(error, stackTrace, reason: reason);
+    if (onFailed != null) {
+      if (l10n != null) {
+        onFailed(
+          changed
+              ? l10n.hostProgramChangedMeanwhile
+              : appErrorMessage(
+                  error,
+                  l10n: l10n,
+                  context: AppErrorContext.event,
+                ),
         );
       }
-      return false;
-    }
-    logger.logError(error, stackTrace, reason: reason);
-    if (onFailed != null) {
-      onFailed(
-        appErrorMessage(error, l10n: l10n, context: AppErrorContext.event),
-      );
     } else if (context.mounted) {
-      showCatchNoticeError(context, error, errorContext: AppErrorContext.event);
+      if (changed) {
+        showCatchNotice(
+          context,
+          context.l10n.hostProgramChangedMeanwhile,
+          tone: CatchNoticeTone.danger,
+        );
+      } else {
+        showCatchNoticeError(
+          context,
+          error,
+          errorContext: AppErrorContext.event,
+        );
+      }
     }
     return false;
   } finally {

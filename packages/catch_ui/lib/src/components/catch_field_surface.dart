@@ -136,9 +136,6 @@ class CatchFieldSurface extends StatelessWidget {
               ? interactionBorder
               : null,
         );
-        final verticalOutset = CatchFieldGeometryScope.exactBoundsOf(context)
-            ? 0.0
-            : CatchStroke.hairline;
         return Stack(
           fit: StackFit.passthrough,
           clipBehavior: Clip.none,
@@ -146,8 +143,8 @@ class CatchFieldSurface extends StatelessWidget {
             Positioned(
               left: -overlayOutsets.left,
               right: -overlayOutsets.right,
-              top: -verticalOutset,
-              bottom: -verticalOutset,
+              top: -CatchStroke.hairline,
+              bottom: -CatchStroke.hairline,
               child: IgnorePointer(
                 child: CatchRowBandMarker(
                   lit: active || pressed || hovered || focused,

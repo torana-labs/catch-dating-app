@@ -100,14 +100,6 @@ void main() {
       enabled: activate != null,
       onRemove: () => activate?.call(),
     ),
-    'compact control shell': (activate) => CatchControlSurface(
-      key: _controlKey,
-      size: CatchControlSurfaceSize.compact,
-      semanticButton: true,
-      enabled: activate != null,
-      onTap: activate,
-      child: const Text('Go'),
-    ),
   };
 
   for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
@@ -139,69 +131,6 @@ void main() {
           await tester.tapAt(Offset(rect.center.dx, rect.top + 2));
           await tester.pump();
           expect(activations, 1);
-          expect(tester.takeException(), isNull);
-          debugDefaultTargetPlatformOverride = null;
-        });
-      }
-
-      for (final variant in CatchChoiceInputVariant.values) {
-        testWidgets('$variant choices retain targets at $scale $platform', (
-          tester,
-        ) async {
-          debugDefaultTargetPlatformOverride = platform;
-          addTearDown(() => debugDefaultTargetPlatformOverride = null);
-          var selected = 1;
-          await _pump(
-            tester,
-            SizedBox(
-              width: 280,
-              child: CatchChoiceInput<int>.segmented(
-                variant: variant,
-                selected: 1,
-                options: const [
-                  CatchOption(value: 1, label: 'Upcoming'),
-                  CatchOption(
-                    value: 2,
-                    label: 'Historical events',
-                    semanticLabel: 'Show historical events',
-                  ),
-                ],
-                onChanged: (value) => selected = value,
-              ),
-            ),
-            scale: scale,
-          );
-          final items = find.byType(CatchChoiceButton<int>);
-          for (final item in items.evaluate()) {
-            final size = tester.getSize(find.byWidget(item.widget));
-            expect(
-              size.height,
-              greaterThanOrEqualTo(
-                CatchPlatformTokens.minimumInteractiveExtent,
-              ),
-            );
-            expect(
-              size.width,
-              greaterThanOrEqualTo(
-                CatchPlatformTokens.minimumInteractiveExtent,
-              ),
-            );
-          }
-          _expectReadable(tester);
-          final last = items.last;
-          await tester.ensureVisible(last);
-          final actionNodes = _tapNodes(tester.getSemantics(last));
-          expect(actionNodes, isNotEmpty);
-          for (final node in actionNodes) {
-            expect(
-              node.rect.height,
-              greaterThanOrEqualTo(
-                CatchPlatformTokens.minimumInteractiveExtent,
-              ),
-            );
-          }
-          await tester.tap(last);
-          expect(selected, 2);
           expect(tester.takeException(), isNull);
           debugDefaultTargetPlatformOverride = null;
         });
@@ -243,35 +172,9 @@ void main() {
         debugDefaultTargetPlatformOverride = null;
       });
 
-      testWidgets('search open and clear targets at $scale $platform', (
-        tester,
-      ) async {
+      testWidgets('search clear target at $scale $platform', (tester) async {
         debugDefaultTargetPlatformOverride = platform;
         addTearDown(() => debugDefaultTargetPlatformOverride = null);
-        var opened = false;
-        await _pump(
-          tester,
-          CatchSearchField.expanding(
-            copy: catchSearchFieldCopy(AppLocalizationsEn()),
-            key: _controlKey,
-            tooltip: 'Search',
-            status: CatchSearchFieldStatus.collapsed,
-            collapsedExtent: 20,
-            onOpenSearch: () => opened = true,
-          ),
-          scale: scale,
-        );
-        final rect = tester.getRect(find.byKey(_controlKey));
-        expect(
-          rect.width,
-          greaterThanOrEqualTo(CatchPlatformTokens.minimumInteractiveExtent),
-        );
-        expect(
-          rect.height,
-          greaterThanOrEqualTo(CatchPlatformTokens.minimumInteractiveExtent),
-        );
-        await tester.tapAt(Offset(rect.left + 2, rect.center.dy));
-        expect(opened, isTrue);
         await _pump(
           tester,
           SizedBox(
@@ -512,7 +415,6 @@ void main() {
       CatchButton.floating(
         key: _controlKey,
         label: 'Filters',
-        count: 2,
         semanticsLabel: 'Two filters',
         onPressed: () => calls++,
       ),
@@ -529,49 +431,6 @@ void main() {
     await tester.tap(find.byKey(_controlKey));
     expect(calls, 1);
     _expectReadable(tester);
-  });
-
-  testWidgets('primary options and search respect reduced motion', (
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      SizedBox(
-        width: 300,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CatchChoiceInput<int>.segmented(
-              selected: 0,
-              onChanged: (_) {},
-              options: const [
-                CatchOption(value: 0, label: 'Now'),
-                CatchOption(value: 1, label: 'Later'),
-              ],
-            ),
-            CatchSearchField.expanding(
-              copy: catchSearchFieldCopy(AppLocalizationsEn()),
-              status: CatchSearchFieldStatus.collapsed,
-              onOpenSearch: () {},
-            ),
-          ],
-        ),
-      ),
-      disableAnimations: true,
-    );
-    for (final widget in tester.widgetList<AnimatedContainer>(
-      find.byType(AnimatedContainer),
-    )) {
-      expect(widget.duration, Duration.zero);
-    }
-    expect(
-      tester
-          .widget<TweenAnimationBuilder<double>>(
-            find.byType(TweenAnimationBuilder<double>),
-          )
-          .duration,
-      Duration.zero,
-    );
   });
 
   testWidgets('icon hover and press paint inside its unchanged visual circle', (

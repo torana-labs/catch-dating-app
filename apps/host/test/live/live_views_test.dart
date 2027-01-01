@@ -124,10 +124,9 @@ void main() {
       await pump(tester, size: Size(width, 900));
       final context = tester.element(find.byType(HostLiveBody));
       expect(CatchRootScope.sizeClassOf(context), size);
-      expect(
-        find.byType(CatchPaneLayout),
-        expanded ? findsOneWidget : findsNothing,
-      );
+      // What needs the host stands beside the running step, or under it.
+      final plan = tester.getTopLeft(find.text('The plan')).dx;
+      expect(plan, expanded ? greaterThan(width / 2) : lessThan(width / 2));
       expect(find.text('Scores'), findsWidgets);
       expect(tester.takeException(), isNull);
     });

@@ -119,6 +119,7 @@ class _HostProgramReconcileScreenState
         '• ${line.reference}: ${money(line.billedMinor)}',
     ].join('\n');
     if (!await _run(view, ProgramBillAction.question) || !mounted) return;
+    // provider-graph: ownership-widget-async:_HostProgramReconcileScreenState._question:await:externalShareControllerProvider.shareText watch CAT156 -- The bill is marked as questioned through the planner's commands first; then the phone's share sheet opens with the note. The screen keeps the typed note and that it was missing.
     await ref
         .read(externalShareControllerProvider)
         .shareText(

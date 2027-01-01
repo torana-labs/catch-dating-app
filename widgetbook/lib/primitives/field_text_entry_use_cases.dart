@@ -24,7 +24,6 @@ Widget fieldTextEntryStates(BuildContext context) {
         copy: copy,
         title: 'Display name',
         initialValue: 'Aanya',
-        variant: CatchFieldVariant.underline,
         helperText: 'Visible on your profile.',
       ),
       CatchField.input(

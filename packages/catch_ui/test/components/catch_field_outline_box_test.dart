@@ -305,7 +305,7 @@ void main() {
     expect(_decoration(tester).color, CatchTokens.dark.nested);
   });
 
-  testWidgets('explicit-save and bare inputs keep their own chrome', (
+  testWidgets('explicit-save and floating inputs keep their own chrome', (
     tester,
   ) async {
     final controller = TextEditingController();
@@ -318,7 +318,7 @@ void main() {
               copy: _copy,
               title: 'Message',
               labelMode: CatchFieldLabelTextMode.hidden,
-              variant: CatchFieldVariant.bare,
+              size: CatchFieldSize.floating,
             ),
             CatchField.inputActions(
               copy: _copy,

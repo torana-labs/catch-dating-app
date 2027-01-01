@@ -12,71 +12,35 @@ Widget _app(Widget child) => MaterialApp(
   theme: CatchTheme.light,
   home: Scaffold(body: child),
 );
-CatchFieldLabelTextCopy get _copy => CatchFieldLabelTextCopy(
-  optionalLabel: 'Optional',
-  optionalSuffix: ' · Optional',
-  optionalSemantics: (label) => '$label, optional',
-);
-
 void main() {
-  for (final formRecipe in [false, true]) {
-    for (final mode in CatchChipMode.values) {
-      for (final allowEmpty in [false, true]) {
-        testWidgets('$formRecipe $mode clear=$allowEmpty selection policy', (
-          tester,
-        ) async {
-          var selected = <int>{1};
-          final form = GlobalKey<FormState>();
-          Set<int>? validated;
-          await tester.pumpWidget(
-            _app(
-              Form(
-                key: form,
-                child: StatefulBuilder(
-                  builder: (context, setState) {
-                    void change(Set<int> next) =>
-                        setState(() => selected = next);
-                    return formRecipe
-                        ? CatchChoiceInput<int>.form(
-                            label: 'Values',
-                            copy: _copy,
-                            values: const [1, 2],
-                            itemLabelBuilder: (value) => 'Value $value',
-                            selected: selected,
-                            mode: mode,
-                            allowEmptySelection: allowEmpty,
-                            onChanged: change,
-                            onValidate: (value) {
-                              validated = value;
-                              return null;
-                            },
-                          )
-                        : CatchChoiceInput<int>(
-                            values: const [1, 2],
-                            itemLabelBuilder: (value) => 'Value $value',
-                            selected: selected,
-                            mode: mode,
-                            allowEmptySelection: allowEmpty,
-                            onChanged: change,
-                          );
-                  },
-                ),
+  for (final mode in CatchChipMode.values) {
+    for (final allowEmpty in [false, true]) {
+      testWidgets('$mode clear=$allowEmpty selection policy', (tester) async {
+        var selected = <int>{1};
+        await tester.pumpWidget(
+          _app(
+            StatefulBuilder(
+              builder: (context, setState) => CatchChoiceInput<int>(
+                values: const [1, 2],
+                itemLabelBuilder: (value) => 'Value $value',
+                selected: selected,
+                mode: mode,
+                allowEmptySelection: allowEmpty,
+                onChanged: (next) => setState(() => selected = next),
               ),
             ),
-          );
-          await tester.tap(find.text('Value 1'));
-          await tester.pump();
-          expect(selected, allowEmpty ? isEmpty : {1});
-          await tester.tap(find.text('Value 2'));
-          await tester.pump();
-          expect(
-            selected,
-            mode == CatchChipMode.multiple && !allowEmpty ? {1, 2} : {2},
-          );
-          expect(form.currentState!.validate(), isTrue);
-          if (formRecipe) expect(validated, selected);
-        });
-      }
+          ),
+        );
+        await tester.tap(find.text('Value 1'));
+        await tester.pump();
+        expect(selected, allowEmpty ? isEmpty : {1});
+        await tester.tap(find.text('Value 2'));
+        await tester.pump();
+        expect(
+          selected,
+          mode == CatchChipMode.multiple && !allowEmpty ? {1, 2} : {2},
+        );
+      });
     }
   }
 
@@ -186,63 +150,4 @@ void main() {
       }
     },
   );
-
-  testWidgets('form filtering, stable keys, validation and label-free recipe', (
-    tester,
-  ) async {
-    final form = GlobalKey<FormState>();
-    var selected = <int>{};
-    var showLabel = true;
-    late StateSetter rebuild;
-    await tester.pumpWidget(
-      _app(
-        Form(
-          key: form,
-          child: StatefulBuilder(
-            builder: (context, setState) {
-              rebuild = setState;
-              return CatchChoiceInput<int>.form(
-                label: showLabel ? 'Places' : null,
-                copy: _copy,
-                values: const [1, 2, 3],
-                selected: selected,
-                itemLabelBuilder: (value) => 'Place $value',
-                contractValueBuilder: (value) => '$value',
-                contract: const CatchContractFieldConstraints(
-                  path: 'test.choice',
-                  valueTypes: ['string'],
-                  enumValues: ['1', '2'],
-                ),
-                itemKeyBuilder: (value) => ValueKey(value),
-                mode: CatchChipMode.single,
-                isOptional: true,
-                onValidate: (value) =>
-                    value == null || value.isEmpty ? 'Choose a place' : null,
-                onChanged: (value) => setState(() => selected = value),
-              );
-            },
-          ),
-        ),
-      ),
-    );
-    expect(find.text('Place 3'), findsNothing);
-    expect(form.currentState!.validate(), isFalse);
-    await tester.pump();
-    expect(find.text('Choose a place'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey(2)));
-    await tester.pump();
-    expect(selected, {2});
-    expect(form.currentState!.validate(), isTrue);
-    await tester.pump();
-    expect(find.text('Choose a place'), findsNothing);
-    // Optional copy never silently enables clearing the last choice.
-    await tester.tap(find.byKey(const ValueKey(2)));
-    await tester.pump();
-    expect(selected, {2});
-    rebuild(() => showLabel = false);
-    await tester.pump();
-    expect(find.byType(CatchFieldLabelText), findsNothing);
-    expect(selected, {2});
-    expect(tester.takeException(), isNull);
-  });
 }

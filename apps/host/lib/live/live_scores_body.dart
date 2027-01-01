@@ -276,7 +276,6 @@ class HostLiveScoreActionsSection extends StatelessWidget {
     return AbsorbPointer(
       absorbing: saving || revealing || stopping,
       child: CatchStack(
-        gap: CatchStackGap.g8,
         children: [
           if (saveError case final error? when entering)
             CatchLocalizedErrorBanner(error, context: AppErrorContext.event),

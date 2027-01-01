@@ -5,8 +5,6 @@
   ],
   "fields": {
     "accessApplicationDocument": [
-      "availabilityWindows",
-      "eventTypes",
       "instagramHandle",
       "inviteCode",
       "referralSource",
@@ -87,6 +85,9 @@
       "basics.localDate",
       "basics.name"
     ],
+    "createProfileDecisionClientWrite": [
+      "data.comment"
+    ],
     "createProgramWalkInCallablePayload": [
       "displayName",
       "partySize"
@@ -95,8 +96,6 @@
       "plateDisplay"
     ],
     "eventAssistanceLateJoinInput": [
-      "policy.destination.permittedCheckpointIds",
-      "policy.destination.permittedStopIds",
       "policy.maxMessagesPerEpisode",
       "policy.minimumMinutesBetweenMessages"
     ],
@@ -132,9 +131,6 @@
       "structureConfig.unitCount",
       "structureConfig.unitKind",
       "structureConfig.unitSize"
-    ],
-    "eventSuccessSpatialActionCallablePayload": [
-      "scope"
     ],
     "eventSuccessWingmanRequestDocument": [
       "note"
@@ -194,7 +190,6 @@
       "authOtpCode",
       "chatsInboxSearchQuery",
       "eventCohortCapsEnabled",
-      "eventDurationMinutes",
       "eventDynamicPricingEnabled",
       "eventSuccessLiveCardIncluded",
       "eventSuccessModuleSelected",

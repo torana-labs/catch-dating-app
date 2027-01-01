@@ -147,7 +147,7 @@ it("Sales staff choose from their own work and ask the Owner", async () => {
   const redirect = vi.fn();
   repository.decideAssistantConnection.mockResolvedValue({redirectUrl: null, askedOwner: true});
   draw("request-0000000000000001", redirect, ["salesStaff"]);
-  fireEvent.click(await screen.findByRole("checkbox", {name: /hosts assigned to you/u}));
+  fireEvent.click(await screen.findByRole("checkbox", {description: /hosts assigned to you/u}));
   expect(screen.queryByRole("checkbox", {name: /Draft messages/u})).toBeNull();
   expect(screen.queryByRole("heading", {name: "Money"})).toBeNull();
   expect(screen.queryByText("Works on every host in Sales")).toBeNull();
