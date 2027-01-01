@@ -141,7 +141,7 @@ class EventChatMessageTile extends StatelessWidget {
               name: message.senderName ?? '',
               note: announcement ? l.eventChatAnnouncement : null,
             ),
-      action: message.available && actions.isNotEmpty
+      trailing: message.available && actions.isNotEmpty
           ? CatchActionMenu<EventChatMessageAction>(
               key: ValueKey<String>(
                 'event-chat-message-actions-${message.messageId}',
