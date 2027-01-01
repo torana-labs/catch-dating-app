@@ -12,7 +12,7 @@ Use **row** for options with a second line, **tile** for a grid of picks, **day*
 White on a tile, translucent on colour, the raised night tile on dark (the live room).
 
 ## States and motion
-Rest, hover, pressed (scale 0.99), focus, selected (2 px ink ring, or the event colour), attention (yellow ring), disabled.
+Rest, hover, pressed (scale 0.99), focus, selected (2 px ink ring, or the event colour), attention (yellow ring), disabled. Disabled options fade; the chosen one never does, because it still holds.
 
 <!-- generated:flutter:start -->
 ## Flutter

@@ -270,7 +270,6 @@ Future<void> _showMatchTesterSheet(
 }) {
   return showCatchBottomSheet<void>(
     context: context,
-    showDragHandle: true,
     builder: (context) => MatchTesterSheet(
       action: action,
       pending: pending,
