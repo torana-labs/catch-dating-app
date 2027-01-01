@@ -106,6 +106,7 @@ class _HostProgramsHomeScreenState
           ),
           restoringId: _restoringId,
           onRestore: (row) => unawaited(_restore(row)),
+          onCreate: create,
           onRetry: () =>
               ref.invalidate(organizerProgramRowsStreamProvider(organizerId)),
         ),

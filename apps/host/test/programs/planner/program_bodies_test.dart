@@ -35,9 +35,11 @@ void main() {
         onRetry: () {},
       ),
     );
-    expect(find.text('Aditi and Kabir’s wedding'), findsOneWidget);
+    // The name is in the bar above.
+    expect(find.text('Aditi and Kabir’s wedding'), findsNothing);
+    expect(find.textContaining('guests in'), findsOneWidget);
     expect(find.text('Sat 12 Dec'), findsOneWidget);
-    expect(find.text('9 of 14 coming · 3 not replied'), findsOneWidget);
+    expect(find.text('9 of 14 guests coming · 3 not replied'), findsOneWidget);
     await tester.tap(find.text('Sangeet'));
     expect(opened, 'sangeet');
     await tester.tap(find.text('3 households haven’t replied'));
@@ -77,6 +79,23 @@ void main() {
 
     await pumpPlannerBody(tester, body(plannerState));
     expect(starter, findsNothing);
+  });
+
+  testWidgets('a loading workspace draws its outlines, and nothing in them can '
+      'be tapped', (tester) async {
+    await pumpPlannerBody(
+      tester,
+      HostProgramBody(
+        state: const HostProgramState.loading(),
+        onOpenFunction: (_) => fail('an outline opened'),
+        onAddFunction: null,
+        onWaiting: () {},
+        onRetry: () {},
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byType(CatchSkeleton), findsWidgets);
+    await tester.tapAt(tester.getCenter(find.byType(HostProgramBody)));
   });
 
   testWidgets('the workspace shows the error with Try again', (tester) async {

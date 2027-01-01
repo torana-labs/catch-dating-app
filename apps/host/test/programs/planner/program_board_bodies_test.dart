@@ -246,7 +246,7 @@ void main() {
     );
     expect(find.text('Next: The itinerary, on 5 December'), findsOneWidget);
     expect(find.text('2 planned'), findsOneWidget);
-    await tester.tap(find.text('See all'));
+    await tester.tap(find.text('Next: The itinerary, on 5 December'));
     expect(seeAll, 1);
   });
 
@@ -373,7 +373,7 @@ void main() {
     expect(cover, isTrue);
   });
 
-  testWidgets('the planner home totals guests and opens a programme', (
+  testWidgets('the planner home says how each programme stands and opens it', (
     tester,
   ) async {
     String? opened;
@@ -383,15 +383,37 @@ void main() {
         status: HostProgramsHomeStatus.ready,
         programs: plannerOverview,
         now: plannerNow,
+        onCreate: () {},
         onOpen: (row) => opened = row.programId,
         onRetry: () {},
       ),
     );
-    expect(find.text('552'), findsOneWidget);
-    expect(find.text('312 guests · 196 flying in'), findsOneWidget);
+    expect(
+      find.text('312 guests · 72% replied · 196 flying in'),
+      findsOneWidget,
+    );
     expect(find.text('In 45 days'), findsOneWidget);
     await tester.tap(find.text('Sana and Imran’s wedding'));
     expect(opened, 'sana-imran');
+  });
+
+  testWidgets('with no programmes the home offers to start one', (
+    tester,
+  ) async {
+    var created = 0;
+    await pumpPlannerBody(
+      tester,
+      HostProgramsHomeBody(
+        status: HostProgramsHomeStatus.ready,
+        programs: const [],
+        now: plannerNow,
+        onCreate: () => created++,
+        onOpen: (_) {},
+        onRetry: () {},
+      ),
+    );
+    await tester.tap(find.text('New program'));
+    expect(created, 1);
   });
 
   testWidgets('the events row shows guests, flights and replies', (

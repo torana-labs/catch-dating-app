@@ -1,5 +1,6 @@
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 
 enum HostProgramStatus { loading, error, ready }
@@ -153,6 +154,59 @@ class HostProgramState {
       detail = null,
       guests = null,
       error = null;
+
+  /// The shape of a program page while it loads, never shown as text.
+  static final sample = HostProgramState(
+    status: HostProgramStatus.ready,
+    detail: OrganizerProgramDetail(
+      program: OrganizerProgramSettings(
+        programId: '',
+        organizerId: '',
+        kind: ProgramKind.wedding,
+        title: CatchSkeleton.sampleRecordTitle,
+        timezone: 'Asia/Kolkata',
+        status: ProgramStatus.active,
+        startsAt: DateTime(2026),
+        endsAt: DateTime(2026, 1, 2),
+        capabilities: const [],
+        revision: 0,
+      ),
+      functions: [
+        for (var index = 0; index < 4; index++)
+          OrganizerFunctionDetail(
+            functionId: 'loading-$index',
+            name: CatchSkeleton.sampleMetadataText,
+            startsAt: DateTime(2026, 1, 1 + index ~/ 2, 12 + index),
+            endsAt: DateTime(2026, 1, 1 + index ~/ 2, 14 + index),
+            venueName: CatchSkeleton.sampleLocationText,
+            status: ProgramFunctionStatus.scheduled,
+            invitationMode: 'allGuests',
+            checkInEnabled: false,
+            revision: 0,
+          ),
+      ],
+      pickupPoints: const [],
+      hotels: const [],
+      counts: const {'guests': 200, 'households': 80},
+    ),
+    guests: ProgramGuestListPage(
+      programId: '',
+      groups: const [],
+      households: const [],
+      functionGuests: const [],
+      guests: [
+        for (var index = 0; index < 6; index++)
+          ProgramGuestRow(
+            guestId: 'loading-$index',
+            displayName: CatchSkeleton.samplePersonName,
+            groupIds: const [],
+            invitationStatus: 'invited',
+            rsvpStatus: 'pending',
+            revision: 0,
+          ),
+      ],
+    ),
+  );
 
   final HostProgramStatus status;
 

@@ -1,6 +1,5 @@
 import 'package:catch_host_app/programs/planner/parts/program_function_row.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
-import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_message_models.dart';
@@ -10,9 +9,8 @@ import 'package:catch_programmes/parts/program_brand_format.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The program's Schedule view in board order: the spotlight with its
-/// four numbers, the households still to reply, a section per day of
-/// function rows and Add a function.
+/// The program's Schedule view: the spotlight, the households still to reply,
+/// a section per day of function rows, Add a function and the planned messages.
 class HostProgramBody extends StatelessWidget {
   const HostProgramBody({
     super.key,
@@ -51,113 +49,131 @@ class HostProgramBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final program = state.program;
-    if (state.status != HostProgramStatus.ready || program == null) {
-      return HostProgramStateBody(
-        status: state.status,
-        onRetry: onRetry,
-        errorTitle: l10n.hostProgramErrorTitle,
-      );
-    }
-    final waiting = state.guests == null ? 0 : state.waitingHouseholds;
-    final days = state.days;
-    final issues = programScheduleIssues(program, state.functions);
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
-        HostProgramSpotlightHeader(state: state, daysToGo: daysToGo),
-        if (waiting > 0)
-          CatchSection(
-            children: [
-              CatchIndexRow(
-                key: const ValueKey<String>('host-programme-waiting'),
-                marker: CatchIndexRowTone.warning,
-                title: l10n.hostProgramWaitingTitle(count: waiting),
-                subtitle: l10n.hostProgramWaitingBody,
-                end: const CatchRowEnd.opens(),
-                onTap: onWaiting,
-              ),
-            ],
-          ),
-        if (issues.isNotEmpty && program.status != ProgramStatus.archived)
-          CatchSection(
-            key: const ValueKey<String>('host-programme-schedule-issues'),
-            title: l10n.hostProgramScheduleCheck,
-            children: [
-              for (final issue in issues)
-                CatchIndexRow(
-                  marker: CatchIndexRowTone.warning,
-                  title: hostProgramScheduleIssueTitle(l10n, issue),
-                  subtitle: hostProgramScheduleIssueNote(l10n, issue, program),
-                  end: const CatchRowEnd.opens(),
-                  onTap: () => onOpenFunction(issue.opens),
-                ),
-            ],
-          ),
-        if (days.isEmpty)
-          CatchSection(
-            empty: l10n.hostProgramScheduleEmpty,
-            children: const [],
-          ),
-        for (final (day, functions) in days)
-          CatchSection(
-            key: ValueKey<String>(
-              'host-programme-day-${day.toIso8601String()}',
-            ),
-            title: AppTimeFormatters.weekdayDayMonth(day),
-            children: [
-              for (final function in functions)
-                ProgramFunctionRow(
-                  key: ValueKey<String>(
-                    'host-programme-function-${function.functionId}',
-                  ),
-                  function: function,
-                  replies: state.guests == null
-                      ? null
-                      : state.replies(function),
-                  onTap: () => onOpenFunction(function),
-                ),
-            ],
-          ),
-        if (days.isEmpty &&
-            onStarterSchedule != null &&
-            program.status != ProgramStatus.archived)
-          CatchButton(
-            key: const ValueKey<String>('host-programme-starter'),
-            label: l10n.hostProgramStarterTitle,
-            fullWidth: true,
-            onPressed: onStarterSchedule,
-          ),
-        CatchButton(
-          key: const ValueKey<String>('host-programme-add-function'),
-          label: l10n.hostProgramAddFunction,
-          variant: CatchButtonVariant.secondary,
-          leading: CatchIcon(CatchIcons.add),
-          fullWidth: true,
-          onPressed: program.status == ProgramStatus.archived
-              ? null
-              : onAddFunction,
+    return CatchDataBody<HostProgramState>(
+      data: switch (state.status) {
+        HostProgramStatus.ready when state.program != null => CatchData.ready(
+          state,
         ),
-        if (messages case final planned?)
-          HostProgramMessagesTile(messages: planned, onSeeAll: onMessages),
-        if (onLiveBoard != null)
-          CatchButton(
-            key: const ValueKey<String>('host-programme-live-board'),
-            label: l10n.hostProgramLiveOpen,
-            variant: CatchButtonVariant.quiet,
-            leading: CatchIcon(CatchIcons.live),
-            fullWidth: true,
-            onPressed: onLiveBoard,
+        HostProgramStatus.error => CatchData.failed(
+          CatchErrorState(
+            title: l10n.hostProgramErrorTitle,
+            message: l10n.hostProgramErrorBody,
+            retryLabel: l10n.hostProgramRetry,
+            onRetry: onRetry,
           ),
-      ],
+        ),
+        _ => const CatchData.loading(),
+      },
+      sample: HostProgramState.sample,
+      sectionsBuilder: (state) {
+        final program = state.program!;
+        final waiting = state.guests == null ? 0 : state.waitingHouseholds;
+        final days = state.days;
+        final issues = programScheduleIssues(program, state.functions);
+        final archived = program.status == ProgramStatus.archived;
+        final starter = onStarterSchedule;
+        return [
+          HostProgramSpotlightHeader(state: state, daysToGo: daysToGo),
+          if (waiting > 0)
+            CatchSection(
+              children: [
+                CatchTaskRow(
+                  key: const ValueKey<String>('host-programme-waiting'),
+                  tone: CatchIndexRowTone.warning,
+                  title: l10n.hostProgramWaitingTitle(count: waiting),
+                  support: l10n.hostProgramWaitingBody,
+                  onTap: onWaiting,
+                ),
+              ],
+            ),
+          if (issues.isNotEmpty && !archived)
+            CatchSection(
+              key: const ValueKey<String>('host-programme-schedule-issues'),
+              title: l10n.hostProgramScheduleCheck,
+              children: [
+                for (final issue in issues)
+                  CatchTaskRow(
+                    tone: CatchIndexRowTone.warning,
+                    title: hostProgramScheduleIssueTitle(l10n, issue),
+                    support: hostProgramScheduleIssueNote(l10n, issue, program),
+                    onTap: () => onOpenFunction(issue.opens),
+                  ),
+              ],
+            ),
+          if (days.isEmpty)
+            CatchEmptyState(
+              icon: CatchIcons.date,
+              title: l10n.hostProgramScheduleEmpty,
+              message: starter == null || archived
+                  ? null
+                  : l10n.hostProgramScheduleEmptyBody,
+              actions: [
+                if (starter != null && !archived)
+                  CatchButton(
+                    key: const ValueKey<String>('host-programme-starter'),
+                    label: l10n.hostProgramStarterTitle,
+                    onPressed: starter,
+                  ),
+                if (!archived)
+                  CatchButton(
+                    key: const ValueKey<String>('host-programme-add-function'),
+                    label: l10n.hostProgramAddFunction,
+                    variant: starter == null
+                        ? CatchButtonVariant.primary
+                        : CatchButtonVariant.secondary,
+                    onPressed: onAddFunction,
+                  ),
+              ],
+            ),
+          for (final (day, functions) in days)
+            CatchSection(
+              key: ValueKey<String>(
+                'host-programme-day-${day.toIso8601String()}',
+              ),
+              title: AppTimeFormatters.weekdayDayMonth(day),
+              children: [
+                for (final function in functions)
+                  ProgramFunctionRow(
+                    key: ValueKey<String>(
+                      'host-programme-function-${function.functionId}',
+                    ),
+                    function: function,
+                    replies: state.guests == null
+                        ? null
+                        : state.replies(function),
+                    onTap: () => onOpenFunction(function),
+                  ),
+              ],
+            ),
+          if (days.isNotEmpty && !archived)
+            CatchButton(
+              key: const ValueKey<String>('host-programme-add-function'),
+              label: l10n.hostProgramAddFunction,
+              variant: CatchButtonVariant.secondary,
+              leading: CatchIcon(CatchIcons.add),
+              fullWidth: true,
+              onPressed: onAddFunction,
+            ),
+          if (messages case final planned?)
+            HostProgramMessagesSection(messages: planned, onSeeAll: onMessages),
+          if (onLiveBoard != null)
+            CatchButton(
+              key: const ValueKey<String>('host-programme-live-board'),
+              label: l10n.hostProgramLiveOpen,
+              variant: CatchButtonVariant.quiet,
+              leading: CatchIcon(CatchIcons.live),
+              fullWidth: true,
+              onPressed: onLiveBoard,
+            ),
+        ];
+      },
     );
   }
 }
 
-/// The Planned messages tile: the next message, how many are planned and
-/// that they move with their function.
-class HostProgramMessagesTile extends StatelessWidget {
-  const HostProgramMessagesTile({
+/// Planned messages: the next one and how many are planned.
+class HostProgramMessagesSection extends StatelessWidget {
+  const HostProgramMessagesSection({
     super.key,
     required this.messages,
     required this.onSeeAll,
@@ -171,44 +187,34 @@ class HostProgramMessagesTile extends StatelessWidget {
     final l10n = context.l10n;
     final next = messages.next;
     final when = next?.when;
-    return CatchSurface(
+    final title = next == null
+        ? l10n.hostProgramMessagesNone
+        : when == null
+        ? l10n.hostProgramMessagesNextUndated(name: next.name)
+        : l10n.hostProgramMessagesNext(
+            name: next.name,
+            date: '${when.day} ${AppTimeFormatters.longMonth(when)}',
+          );
+    final planned = messages.plannedCount == 0
+        ? null
+        : l10n.hostProgramMessagesPlanned(count: messages.plannedCount);
+    return CatchSection(
       key: const ValueKey<String>('host-programme-messages-tile'),
-      child: CatchSection(
-        title: l10n.hostProgramMessagesTitle,
-        action: onSeeAll == null
-            ? null
-            : CatchSectionAction.opens(
-                label: l10n.hostProgramSeeAll,
-                onPressed: onSeeAll!,
-              ),
-        children: [
-          CatchIndexRow(
-            title: next == null
-                ? l10n.hostProgramMessagesNone
-                : when == null
-                ? l10n.hostProgramMessagesNextUndated(name: next.name)
-                : l10n.hostProgramMessagesNext(
-                    name: next.name,
-                    date: '${when.day} ${AppTimeFormatters.longMonth(when)}',
-                  ),
-            subtitle: l10n.hostProgramMessagesPlanned(
-              count: messages.plannedCount,
-            ),
-            meta: l10n.hostProgramMessagesMove,
-            onTap: onSeeAll,
-            end: onSeeAll != null
-                ? const CatchRowEnd.opens()
-                : const CatchRowEnd.none(),
-          ),
-        ],
-      ),
+      title: l10n.hostProgramMessagesTitle,
+      note: messages.plannedCount == 0 ? null : l10n.hostProgramMessagesMove,
+      children: [
+        if (onSeeAll != null)
+          CatchLinkRow(title: title, support: planned, onTap: onSeeAll)
+        else
+          CatchFactRow(label: title, value: planned),
+      ],
     );
   }
 }
 
-/// The program's spotlight in the colour its planner picked: its dates and
-/// kind, its name, how soon it is and four numbers
-/// (guests, households, flying in, staff).
+/// The program's spotlight in the color its planner picked: its dates and
+/// kind, how soon it is, and who is coming in one line. Its name is in the bar
+/// above, and a number that is still zero is left out.
 class HostProgramSpotlightHeader extends StatelessWidget {
   const HostProgramSpotlightHeader({
     super.key,
@@ -218,66 +224,45 @@ class HostProgramSpotlightHeader extends StatelessWidget {
 
   final HostProgramState state;
 
-  /// Days until the program starts; null or past shows nothing.
+  /// Days until the program starts; null or past shows its dates alone.
   final int? daysToGo;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final program = state.program!;
+    final dates = hostProgramDates(l10n, program);
+    final kind = hostProgramKind(l10n, program.kind);
+    final soon = switch (daysToGo) {
+      final days? when days >= 0 => l10n.hostProgramDaysToGo(count: days),
+      _ => null,
+    };
+    final guests = state.count('guests');
+    final households = state.count('households');
+    final flying = state.count('inboundLegs');
+    final who = [
+      if (guests > 0 && households > 0)
+        l10n.hostProgramGuestsInHouseholds(
+          guests: l10n.hostProgramGuestCount(count: guests),
+          households: l10n.hostProgramHouseholdCount(count: households),
+        )
+      else if (guests > 0)
+        l10n.hostProgramGuestCount(count: guests),
+      if (flying > 0) l10n.hostEventsProgramFlying(count: flying),
+    ].join(' · ');
     return CatchSurface(
       block: CatchSurfaceBlock.spotlight,
       color: programBrandSurface(program.branding.color),
       child: CatchStack(
+        gap: CatchStackGap.g6,
         children: [
-          CatchStack(
-            direction: CatchStackDirection.row,
-            justify: CatchStackJustify.between,
-            gap: CatchStackGap.g8,
-            children: [
-              Flexible(
-                child: CatchText(
-                  hostProgramDates(l10n, program),
-                  variant: CatchTextVariant.labelKicker,
-                  maxLines: 1,
-                ),
-              ),
-              CatchBadge(label: hostProgramKind(l10n, program.kind)),
-            ],
+          CatchText(
+            soon == null ? kind : '$dates · $kind',
+            variant: CatchTextVariant.labelKicker,
           ),
-          CatchText(program.title, variant: CatchTextVariant.displayLg),
-          if (daysToGo case final days? when days >= 0)
-            CatchText(
-              l10n.hostProgramDaysToGo(count: days),
-              variant: CatchTextVariant.bodySmall,
-            ),
-          CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
-            minShare: 96,
-            children: [
-              CatchMetricTile.stat(
-                label: l10n.hostProgramStatGuests,
-                value: '${state.count('guests')}',
-                mode: CatchMetricTileMode.tinted,
-              ),
-              CatchMetricTile.stat(
-                label: l10n.hostProgramStatHouseholds,
-                value: '${state.count('households')}',
-                mode: CatchMetricTileMode.tinted,
-              ),
-              CatchMetricTile.stat(
-                label: l10n.hostProgramStatFlying,
-                value: '${state.count('inboundLegs')}',
-                mode: CatchMetricTileMode.tinted,
-              ),
-              CatchMetricTile.stat(
-                label: l10n.hostProgramStatStaff,
-                value: '${state.count('activeStaff')}',
-                mode: CatchMetricTileMode.tinted,
-              ),
-            ],
-          ),
+          CatchText(soon ?? dates, variant: CatchTextVariant.displayLg),
+          if (who.isNotEmpty)
+            CatchText(who, variant: CatchTextVariant.bodySmall),
         ],
       ),
     );
