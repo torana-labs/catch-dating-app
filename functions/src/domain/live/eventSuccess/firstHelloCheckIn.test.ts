@@ -428,7 +428,7 @@ test("complete First Hello marks attendance", async () => {
       observerUid: "runner-1",
       targetUid: "runner-2",
       targetDisplayName: "Rhea",
-      targetContext: "They are checked in and ready for the same room.",
+      targetContext: "They're checked in and here now.",
       question: "Ask them: what made this event sound fun?",
       answerOptions: [
         {id: "people", label: "The people"},
@@ -570,7 +570,7 @@ test("complete First Hello rejects invalid answers", async () => {
       observerUid: "runner-1",
       targetUid: "runner-2",
       targetDisplayName: "Rhea",
-      targetContext: "They are checked in and ready for the same room.",
+      targetContext: "They're checked in and here now.",
       question: "Ask them: what made this event sound fun?",
       answerOptions: [{id: "people", label: "The people"}],
       venueSessionId,

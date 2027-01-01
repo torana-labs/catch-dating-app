@@ -150,7 +150,7 @@ export const Round: Story = {
 
 const mission = {
   observerUid: "guest", targetUid: "rhea", targetDisplayName: "Rhea",
-  targetContext: "They are checked in and ready for the same room.",
+  targetContext: "They're checked in and here now.",
   question: "Ask Rhea: what made this event sound fun?", status: "active",
   answerOptions: [{id: "people", label: "The people"}, {id: "activity", label: "The activity"},
     {id: "venue", label: "The venue"}, {id: "friend", label: "A friend"}],

@@ -688,7 +688,7 @@ function buildFirstHelloMission(params: {
     } : {}),
     targetUid: params.target.uid,
     targetDisplayName: params.target.displayName,
-    targetContext: "They are checked in and ready for the same room.",
+    targetContext: "They're checked in and here now.",
     question: `Ask ${params.target.displayName}: what made this event ` +
       "sound fun?",
     answerOptions: firstHelloAnswerOptions,
