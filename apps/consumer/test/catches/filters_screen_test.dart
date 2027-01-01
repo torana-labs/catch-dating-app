@@ -25,6 +25,7 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
+    container.listen(filtersControllerProvider, (_, _) {});
     final notifier = container.read(filtersControllerProvider.notifier);
     Future<void> save(int min, int max, String gender) => notifier.saveFilters(
       uid: 'runner-1',

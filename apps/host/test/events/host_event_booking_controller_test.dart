@@ -5,6 +5,7 @@ import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_host_app/events/host_event_booking_controller.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -96,6 +97,7 @@ void main() {
         eventRepository: fakeEventRepository,
       );
       await primeUidProvider(container);
+      container.listen(hostEventBookingControllerProvider, (_, _) {});
       final controller = container.read(
         hostEventBookingControllerProvider.notifier,
       );

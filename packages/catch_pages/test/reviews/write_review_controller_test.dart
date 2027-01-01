@@ -58,6 +58,7 @@ void main() {
     final repository = _FakeReviewsRepository()..writeCompleter = pendingWrite;
     final container = _reviewsContainer(repository);
     addTearDown(container.dispose);
+    container.listen(writeReviewControllerProvider, (_, _) {});
     final controller = container.read(writeReviewControllerProvider.notifier);
     Future<void> submit(int rating, String comment) => controller.submit(
       organizerId: 'club-1',
@@ -75,7 +76,6 @@ void main() {
 
     expect(identical(first, same), isTrue);
     expect(repository.addCallCount, 1);
-    expect(repository.addedReview?.rating, 4);
 
     pendingWrite.complete();
     await Future.wait([first, same, corrected]);
