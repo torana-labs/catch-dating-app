@@ -10,13 +10,12 @@ import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/maps/map_preview.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The days the strip shows before the calendar takes over.
 const createDayRailLength = 21;
@@ -56,8 +55,8 @@ class CreateWhenBody extends StatelessWidget {
   final DateTime today;
   final ValueChanged<DateTime> onDate;
   final VoidCallback onPickDate;
-  final VoidCallback onStart;
-  final VoidCallback onEnd;
+  final ValueChanged<TimeOfDay> onStart;
+  final ValueChanged<TimeOfDay> onEnd;
 
   /// Whether the event ends on a later date than it starts.
   final ValueChanged<bool> onMultiDay;
@@ -86,7 +85,6 @@ class CreateWhenBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final draft = state.draft;
     final problems = state.problems;
@@ -97,14 +95,14 @@ class CreateWhenBody extends StatelessWidget {
     ];
     final month = DateFormat.MMM(locale);
     final weekday = DateFormat.E(locale);
-    final start = createClock(draft.eventLocalStartTime, locale);
-    final end = createEndClock(
-      draft.eventLocalStartTime,
-      draft.durationMinutes,
-      locale,
-      // The end date has a field of its own.
-      date: state.multiDay ? null : picked,
-    );
+    final startsAt = createMinutesOf(draft.eventLocalStartTime);
+    final endsAt = startsAt == null ? null : startsAt + draft.durationMinutes;
+    String? shown(int? minutes) => switch (_timeOf(minutes)) {
+      null => null,
+      final time => MaterialLocalizations.of(context).formatTimeOfDay(time),
+    };
+    final start = shown(startsAt);
+    final end = shown(endsAt);
     final ends = createEndDates(draft);
     final lat = draft.startingPointLat;
     final lng = draft.startingPointLng;
@@ -195,47 +193,44 @@ class CreateWhenBody extends StatelessWidget {
                     ],
                   ),
                 ),
-                // Merged, so a screen reader hears each time and opens its
-                // picker from the one control.
                 CatchFieldLanes.paired(
                   values: [
-                    start ?? l10n.hostCreateStartsEmpty,
-                    end ?? l10n.hostCreateEndsEmpty,
+                    start ?? CatchCopyScope.of(context).chooseTime,
+                    end ?? CatchCopyScope.of(context).chooseTime,
                   ],
                   children: [
-                    MergeSemantics(
-                      child: CatchField.input(
-                        key: const ValueKey<String>('create-starts'),
-                        copy: copy,
-                        title: l10n.hostCreateStarts,
-                        inputHint: l10n.hostCreateStartsEmpty,
-                        emptyValueText: l10n.hostCreateStartsEmpty,
-                        contractExemption: _timeExemption,
-                        initialValue: start ?? '',
-                        inputMode: CatchTextInputMode.readOnlyWithoutSelection,
-                        onTap: onStart,
-                        errorText: problems.contains(CreateProblem.start)
-                            ? l10n.hostCreateStartNeeded
-                            : null,
-                        states: {if (locked) WidgetState.disabled},
-                      ),
+                    CatchTimeField(
+                      key: const ValueKey<String>('create-starts'),
+                      label: l10n.hostCreateStarts,
+                      value: _timeOf(startsAt),
+                      opensOn: const TimeOfDay(hour: 19, minute: 30),
+                      error: problems.contains(CreateProblem.start)
+                          ? l10n.hostCreateStartNeeded
+                          : null,
+                      onChanged: locked ? null : (time) => onStart(time!),
                     ),
-                    MergeSemantics(
-                      child: CatchField.input(
-                        key: const ValueKey<String>('create-ends'),
-                        copy: copy,
-                        title: l10n.hostCreateEnds,
-                        inputHint: l10n.hostCreateEndsEmpty,
-                        emptyValueText: l10n.hostCreateEndsEmpty,
-                        contractExemption: _timeExemption,
-                        initialValue: end ?? '',
-                        inputMode: CatchTextInputMode.readOnlyWithoutSelection,
-                        onTap: onEnd,
-                        // The end is measured from the start.
-                        states: {
-                          if (locked || start == null) WidgetState.disabled,
-                        },
-                      ),
+                    CatchTimeField(
+                      key: const ValueKey<String>('create-ends'),
+                      label: l10n.hostCreateEnds,
+                      // The end is measured from the start.
+                      value: _timeOf(endsAt),
+                      // The next day, unless a field of its own says so.
+                      help:
+                          picked == null ||
+                              endsAt == null ||
+                              endsAt < Duration.minutesPerDay ||
+                              state.multiDay
+                          ? null
+                          : AppTimeFormatters.weekdayDayMonth(
+                              picked.add(
+                                Duration(
+                                  days: endsAt ~/ Duration.minutesPerDay,
+                                ),
+                              ),
+                            ),
+                      onChanged: locked || startsAt == null
+                          ? null
+                          : (time) => onEnd(time!),
                     ),
                   ],
                 ),
@@ -382,9 +377,13 @@ class CreateWhenBody extends StatelessWidget {
   }
 }
 
-/// Why the two time boxes carry no field contract.
-const _timeExemption =
-    'Shows the picked time; the time picker sets it, not typing.';
+/// Minutes after midnight, or after an earlier one, as a time of day.
+TimeOfDay? _timeOf(int? minutes) => minutes == null
+    ? null
+    : TimeOfDay(
+        hour: minutes ~/ Duration.minutesPerHour % Duration.hoursPerDay,
+        minute: minutes % Duration.minutesPerHour,
+      );
 
 bool _sameDay(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;

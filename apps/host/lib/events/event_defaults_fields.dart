@@ -1,4 +1,3 @@
-import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/create/create_field_limits.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -154,14 +153,6 @@ class HostEventDefaultPriceField extends StatelessWidget
         amount: amount,
         onChanged: onChanged,
         help: help,
-        error: _allowed(amount)
-            ? null
-            : l10n.hostCreatePriceTooHigh(
-                price: EventFormatters.priceInPaise(
-                  createHighestPriceMinor,
-                  currencyCode: currency,
-                ),
-              ),
       ),
     );
   }

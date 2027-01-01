@@ -28,7 +28,6 @@ import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -260,8 +259,8 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
         _calendarPick = DateTime.tryParse(state.draft.eventLocalDate ?? '');
         _calendar = CreateCalendar.date;
       }),
-      onStart: () => unawaited(_pickStart(state)),
-      onEnd: () => unawaited(_pickEnd(state)),
+      onStart: (time) => controller.setStart(time.hour, time.minute),
+      onEnd: (time) => controller.setEnd(time.hour, time.minute),
       onMultiDay: controller.setMultiDay,
       onEndDate: () => setState(() {
         _calendarPick = createEndDates(state.draft)?.now;
@@ -305,9 +304,8 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
         _editingNew = true;
       }),
       onCopyLink: ignore,
-      onPrint: ignore,
-      onShareStory: ignore,
-      onShareWhatsApp: ignore,
+      onDoorPoster: ignore,
+      onShareLink: ignore,
       onDone: ignore,
     );
   }
@@ -416,32 +414,6 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
       for (final event in events ?? const <Event>[])
         if (event.id != widget.event.id) DateUtils.dateOnly(event.startTime),
     ];
-  }
-
-  Future<void> _pickStart(CreateFlowState state) async {
-    final minutes = createMinutesOf(state.draft.eventLocalStartTime);
-    final time = await showCatchTimePicker(
-      copy: catchTimePickerCopy(context.l10n),
-      context: context,
-      initialTime: minutes == null
-          ? const TimeOfDay(hour: 19, minute: 30)
-          : TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
-      title: context.l10n.hostCreateStarts,
-    );
-    if (time != null && mounted) _controller.setStart(time.hour, time.minute);
-  }
-
-  Future<void> _pickEnd(CreateFlowState state) async {
-    final start = createMinutesOf(state.draft.eventLocalStartTime);
-    if (start == null) return;
-    final end = (start + state.draft.durationMinutes) % (24 * 60);
-    final time = await showCatchTimePicker(
-      copy: catchTimePickerCopy(context.l10n),
-      context: context,
-      initialTime: TimeOfDay(hour: end ~/ 60, minute: end % 60),
-      title: context.l10n.hostCreateEnds,
-    );
-    if (time != null && mounted) _controller.setEnd(time.hour, time.minute);
   }
 
   /// The map picker, opening on [current] or else the organizer's city.

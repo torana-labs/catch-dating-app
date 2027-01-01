@@ -60,7 +60,6 @@
     "createOrganizerCallablePayload": [
       "area",
       "description",
-      "hostDefaults.eventPolicy.admissionPreset",
       "hostDefaults.eventPolicy.dynamicPricingEnabled",
       "hostDefaults.eventPolicy.dynamicPricingMaxInPaise",
       "hostDefaults.eventPolicy.dynamicPricingStepInPaise",
@@ -106,10 +105,7 @@
       "displayName"
     ],
     "eventAssistanceLateJoinInput": [
-      "policy.destination.permittedCheckpointIds",
-      "policy.destination.permittedStopIds",
-      "policy.maxMessagesPerEpisode",
-      "policy.minimumMinutesBetweenMessages"
+      "policy.maxMessagesPerEpisode"
     ],
     "eventDocument": [
       "itinerary",
@@ -142,7 +138,6 @@
       "structureConfig.clusterActivityAttributes",
       "structureConfig.maxPairMeetings",
       "structureConfig.unitCount",
-      "structureConfig.unitKind",
       "structureConfig.unitSize",
       "targetAttendeeCount"
     ],
@@ -275,11 +270,6 @@
       "readiness",
       "unavailableReason"
     ],
-    "programLodgingConfigDocument": [
-      "groupParents.items.parentIds.items",
-      "parties.items.guestIds.items",
-      "rooms.items.resourceIds.items"
-    ],
     "programTransportPlanCallableResponse": [
       "groups.items.readiness",
       "unassigned.items.reason"
@@ -368,7 +358,6 @@
       "setup.durationMinutes",
       "setup.hostGoal",
       "setup.locationName",
-      "setup.moduleIds",
       "setup.title"
     ],
     "updateOrganizerCallablePayload": [
@@ -415,7 +404,6 @@
       "intents.admissionPreset.value"
     ],
     "updateUserProfilePatch": [
-      "activityPreferences.running.preferredDistances",
       "children",
       "city",
       "company",

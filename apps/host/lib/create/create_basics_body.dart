@@ -120,6 +120,7 @@ class CreateBasicsBody extends StatelessWidget {
                         sublabel: context.l10n.hostCreateFormatNote(
                           format: option.name,
                         ),
+                        format: option.tint,
                       ),
                   ],
                   onChanged: (option) => onFormat(option!),
@@ -150,7 +151,7 @@ class CreateBasicsBody extends StatelessWidget {
                       ? null
                       : (distance) => onDistance(distance?.toString() ?? ''),
                   error: state.problems.contains(CreateProblem.distance)
-                      ? context.l10n.hostCreateDistanceNeeded
+                      ? _distanceError(context, draft.distance)
                       : null,
                 ),
                 CatchChoiceField<String>(
@@ -241,4 +242,12 @@ class CreateBasicsBody extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Why a distance can't be saved: none yet, or more than an event takes.
+String _distanceError(BuildContext context, String? typed) {
+  final max = createFieldLimits[CreateField.distance]!.max!;
+  return (num.tryParse(typed ?? '') ?? 0) > max
+      ? CatchCopyScope.of(context).outsideLimits(null, '$max km')
+      : context.l10n.hostCreateDistanceNeeded;
 }

@@ -361,8 +361,8 @@ void main() {
       today: _today,
       onDate: (day) => calls?.add(day),
       onPickDate: () => calls?.add('calendar'),
-      onStart: () => calls?.add('start'),
-      onEnd: () => calls?.add('end'),
+      onStart: (time) => calls?.add('start'),
+      onEnd: (time) => calls?.add('end'),
       onMultiDay: (on) => calls?.add('more than one day: $on'),
       onEndDate: () => calls?.add('end date'),
       onPlace: () => calls?.add('place'),
@@ -800,15 +800,15 @@ void main() {
   group('share', () {
     testWidgets('shows the badge, the poster and the link', (tester) async {
       var copied = 0;
+      final pressed = <String>[];
       await _pump(
         tester,
         CreateShareBody(
           state: _state(draft: _trivia, eventId: 'event-1', published: true),
           link: '${Brand.webOrigin}/e/event-1',
           onCopyLink: () => copied++,
-          onPrint: () {},
-          onShareStory: () {},
-          onShareWhatsApp: () {},
+          onDoorPoster: () => pressed.add('poster'),
+          onShareLink: () => pressed.add('share'),
         ),
       );
       expect(find.text(l10n.hostCreatePublished), findsOneWidget);
@@ -816,6 +816,9 @@ void main() {
       expect(find.text('${Brand.webOrigin}/e/event-1'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('create-copy-link')));
       expect(copied, 1);
+      await tester.tap(find.byKey(const ValueKey('create-door-poster')));
+      await tester.tap(find.byKey(const ValueKey('create-share-link')));
+      expect(pressed, ['poster', 'share']);
     });
   });
 

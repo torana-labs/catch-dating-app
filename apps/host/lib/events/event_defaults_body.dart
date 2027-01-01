@@ -10,8 +10,9 @@ import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/forms/time_zone_field.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/time/time_zone_catalog.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -64,7 +65,7 @@ class HostEventDefaultsBody extends StatelessWidget {
   final String marketCurrency;
 
   /// The time zone of the organizer's market, from `organizerMarketTimeZone`:
-  /// the example an empty time zone shows.
+  /// the place an empty time zone shows.
   final String marketTimeZone;
 
   /// Prices need the permission to change how the organizer gets paid, so a
@@ -136,7 +137,6 @@ class HostEventDefaultsBody extends StatelessWidget {
         // currency stands in until one is set.
         final currency = preferences.currency ?? marketCurrency;
         final refunds = preferences.refundPolicy ?? fallbackRefund;
-        final copy = catchFieldCopy(l10n);
         final venueId = preferences.preferredVenueId;
         final places = venues ?? const <OrganizerEventVenue>[];
         final venue = usualVenue(venues, venueId);
@@ -235,29 +235,16 @@ class HostEventDefaultsBody extends StatelessWidget {
                         preferences.copyWith(usualDurationMinutes: minutes),
                       ),
               ),
-              CatchField.input(
-                copy: copy,
-                key: ValueKey<String>(
-                  'event-defaults-timezone-${preferences.timezone}',
-                ),
-                title: l10n.hostsPrivateEventTimezone,
-                contractExemption:
-                    'Organizer event default saved by its command.',
-                initialValue: preferences.timezone ?? '',
-                inputHint: marketTimeZone,
-                inputMode: _inputMode,
-                maxLength: 100,
-                onBlur: change == null
+              TimeZoneField(
+                key: const ValueKey<String>('event-defaults-timezone'),
+                label: l10n.hostsPrivateEventTimezone,
+                optional: true,
+                value: preferences.timezone,
+                placeholder: timeZonePlace(marketTimeZone),
+                on: DateTime.now(),
+                onChanged: change == null
                     ? null
-                    : (value) {
-                        final trimmed = value.trim();
-                        if (trimmed.length > 100) return;
-                        change(
-                          preferences.copyWith(
-                            timezone: trimmed.isEmpty ? null : trimmed,
-                          ),
-                        );
-                      },
+                    : (zone) => change(preferences.copyWith(timezone: zone)),
               ),
               CatchChoiceField<String>(
                 key: const ValueKey<String>('event-defaults-venue'),
@@ -367,8 +354,4 @@ class HostEventDefaultsBody extends StatelessWidget {
       },
     );
   }
-
-  CatchTextInputMode get _inputMode => onChange == null || onRetryUpdate != null
-      ? CatchTextInputMode.inactive
-      : CatchTextInputMode.editable;
 }

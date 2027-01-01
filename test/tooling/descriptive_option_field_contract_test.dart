@@ -56,6 +56,26 @@ void main() {
       reason: 'Question-set templates expose a subtitle per option.',
     );
 
+    // In a form these three are boxes that open a list. Each option still
+    // says what it does there, under its name.
+    final defaultsStep = repoFile(
+      'apps/host/lib/organizer/edit/organizer_host_defaults_step.dart',
+    ).readAsStringSync();
+    for (final (source, type) in [
+      (structureEditor, 'EventSuccessUnitKind'),
+      (structureEditor, 'bool'),
+      (defaultsStep, 'EventAdmissionDefaultPreset'),
+    ]) {
+      final field = source.split('CatchChoiceField<$type>(');
+      expect(field, hasLength(2), reason: '$type is picked from one box.');
+      final options = field[1].split('onChanged:').first;
+      expect(
+        'sublabel:'.allMatches(options).length,
+        'CatchSelectionMenuItem('.allMatches(options).length,
+        reason: 'Every option of $type explains itself in the list.',
+      );
+    }
+
     expect(
       RegExp(
         r'CatchField<[^>]+>\.optionCards',
@@ -66,8 +86,8 @@ void main() {
       // became its own screen with the Organizer tab's event defaults. Two more
       // became a CatchChoiceField and CatchChoiceTiles in the event editor,
       // checked below.
-      greaterThanOrEqualTo(6),
-      reason: 'The approved migration covers six live production selectors.',
+      greaterThanOrEqualTo(5),
+      reason: 'The approved migration covers five live production selectors.',
     );
     expect(
       repoFile(

@@ -8,16 +8,15 @@ import 'package:flutter/widgets.dart';
 
 /// After publishing, in board order: the Published badge, the headline and
 /// the two-day sentence, the poster, the link with Copy link, the door QR,
-/// and the two share buttons.
+/// and Share link.
 class CreateShareBody extends StatelessWidget {
   const CreateShareBody({
     super.key,
     required this.state,
     required this.link,
     required this.onCopyLink,
-    required this.onPrint,
-    required this.onShareStory,
-    required this.onShareWhatsApp,
+    required this.onDoorPoster,
+    required this.onShareLink,
     this.shareError,
   });
 
@@ -26,9 +25,8 @@ class CreateShareBody extends StatelessWidget {
   /// The event's public link, as shown.
   final String link;
   final VoidCallback onCopyLink;
-  final VoidCallback onPrint;
-  final VoidCallback onShareStory;
-  final VoidCallback onShareWhatsApp;
+  final VoidCallback onDoorPoster;
+  final VoidCallback onShareLink;
 
   /// Why the link was not copied or shared.
   final Object? shareError;
@@ -75,9 +73,10 @@ class CreateShareBody extends StatelessWidget {
               ),
             ),
             CatchLinkRow(
+              key: const ValueKey<String>('create-door-poster'),
               title: l10n.hostCreateQrTitle,
               support: l10n.hostCreateQrNote,
-              onTap: onPrint,
+              onTap: onDoorPoster,
             ),
           ],
         ),
@@ -85,18 +84,11 @@ class CreateShareBody extends StatelessWidget {
           children: [
             if (shareError case final error?) CatchLocalizedErrorBanner(error),
             CatchButton(
-              key: const ValueKey<String>('create-share-story'),
-              label: l10n.hostCreateShareStory,
+              key: const ValueKey<String>('create-share-link'),
+              label: l10n.hostCreateShareLink,
               leading: CatchIcon(CatchIcons.share),
               fullWidth: true,
-              onPressed: onShareStory,
-            ),
-            CatchButton(
-              key: const ValueKey<String>('create-share-whatsapp'),
-              label: l10n.hostCreateTellFollowers,
-              variant: CatchButtonVariant.secondary,
-              fullWidth: true,
-              onPressed: onShareWhatsApp,
+              onPressed: onShareLink,
             ),
           ],
         ),

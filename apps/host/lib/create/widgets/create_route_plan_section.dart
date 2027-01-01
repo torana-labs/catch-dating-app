@@ -160,62 +160,70 @@ class CreateRoutePlanSection extends StatelessWidget {
                       : (picked) =>
                             _changed(plan.copyWith(stopCadence: picked!)),
                 ),
-                CatchControlField(
+                CatchMultiChoiceField<RouteStopKind>(
                   key: CreateEventFormKeys.routeStopKinds,
                   label: l10n.hostsRouteEventPlanStopsTitle,
-                  child: CatchChoiceInput<RouteStopKind>(
-                    values: RouteStopKind.values,
-                    itemLabelBuilder: (value) => routeStopLabel(l10n, value),
-                    selected: plan.stopKinds.toSet(),
-                    mode: CatchChipMode.multiple,
-                    onChanged: locked
-                        ? null
-                        : (picked) => _changed(
-                            plan.copyWith(
-                              stopKinds: RouteStopKind.values
-                                  .where(picked.contains)
-                                  .toList(growable: false),
-                            ),
+
+                  values: plan.stopKinds.toSet(),
+                  options: [
+                    for (final value in RouteStopKind.values)
+                      CatchSelectionMenuItem(
+                        value: value,
+                        label: routeStopLabel(l10n, value),
+                      ),
+                  ],
+                  onChanged: locked
+                      ? null
+                      : (picked) => _changed(
+                          plan.copyWith(
+                            stopKinds: RouteStopKind.values
+                                .where(picked.contains)
+                                .toList(growable: false),
                           ),
-                  ),
+                        ),
                 ),
-                CatchControlField(
+                CatchMultiChoiceField<RouteRoleKind>(
                   key: CreateEventFormKeys.routeRoleKinds,
                   label: l10n.hostsRouteEventPlanRolesTitle,
-                  child: CatchChoiceInput<RouteRoleKind>(
-                    values: RouteRoleKind.values,
-                    itemLabelBuilder: (value) => _roleLabel(l10n, value),
-                    selected: plan.roleKinds.toSet(),
-                    mode: CatchChipMode.multiple,
-                    onChanged: locked
-                        ? null
-                        : (picked) => _changed(
-                            plan.copyWith(
-                              roleKinds: RouteRoleKind.values
-                                  .where(picked.contains)
-                                  .toList(growable: false),
-                            ),
+
+                  values: plan.roleKinds.toSet(),
+                  options: [
+                    for (final value in RouteRoleKind.values)
+                      CatchSelectionMenuItem(
+                        value: value,
+                        label: _roleLabel(l10n, value),
+                      ),
+                  ],
+                  onChanged: locked
+                      ? null
+                      : (picked) => _changed(
+                          plan.copyWith(
+                            roleKinds: RouteRoleKind.values
+                                .where(picked.contains)
+                                .toList(growable: false),
                           ),
-                  ),
+                        ),
                 ),
-                CatchControlField(
+                CatchMultiChoiceField<_PacePreset>(
                   key: CreateEventFormKeys.routePaceGroups,
                   label: l10n.hostsRouteEventPlanPaceGroupsTitle,
                   help: l10n.hostsRouteEventPlanPaceGroupsBody,
-                  child: CatchChoiceInput<_PacePreset>(
-                    values: _PacePreset.values,
-                    itemLabelBuilder: (value) => _pacePresetLabel(l10n, value),
-                    selected: _selectedPacePresets(plan),
-                    mode: CatchChipMode.multiple,
-                    allowEmptySelection: true,
-                    onChanged: locked
-                        ? null
-                        : (picked) => _changed(
-                            plan.copyWith(
-                              paceGroups: _paceGroupsFor(l10n, picked),
-                            ),
+                  optional: true,
+                  values: _selectedPacePresets(plan),
+                  options: [
+                    for (final value in _PacePreset.values)
+                      CatchSelectionMenuItem(
+                        value: value,
+                        label: _pacePresetLabel(l10n, value),
+                      ),
+                  ],
+                  onChanged: locked
+                      ? null
+                      : (picked) => _changed(
+                          plan.copyWith(
+                            paceGroups: _paceGroupsFor(l10n, picked),
                           ),
-                  ),
+                        ),
                 ),
                 CatchChoiceField<RouteLiveTrackingMode>(
                   key: CreateEventFormKeys.routeLiveTracking,

@@ -99,7 +99,8 @@ class _CreatePlanStepSheetState extends State<CreatePlanStepSheet> {
                 key: const ValueKey<String>('create-plan-step-length'),
                 label: context.l10n.hostCreateStepLength,
                 minutes: _step.durationMinutes ?? 30,
-                steps: _lengths,
+                // The length it came with stays in reach after another is tried.
+                steps: [...planStepLengths, ?widget.step.durationMinutes],
                 onChanged: (minutes) => setState(
                   () => _step = _step.copyWith(durationMinutes: minutes),
                 ),
@@ -221,8 +222,24 @@ class _CreatePlanStepSheetState extends State<CreatePlanStepSheet> {
   }
 }
 
-/// In minutes: five at a time while a step is short, then coarser.
-const _lengths = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360, 480, 600];
+/// The lengths a plan step is offered, in minutes: five at a time while it is
+/// short, then coarser.
+const planStepLengths = [
+  5,
+  10,
+  15,
+  20,
+  30,
+  45,
+  60,
+  90,
+  120,
+  180,
+  240,
+  360,
+  480,
+  600,
+];
 
 /// Minutes after the start a step of an event of [eventMinutes] may begin:
 /// close together in the first hours, where most steps are, then further apart.

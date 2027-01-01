@@ -3,7 +3,7 @@ import 'package:catch_formats/formats.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_policy_handlers.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
-import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// What the create screens do when the host acts, as callbacks the route
 /// screen supplies, so the step screens and bodies stay provider-free.
@@ -37,9 +37,8 @@ class CreateHandlers {
     required this.onEditStep,
     required this.onAddStep,
     required this.onCopyLink,
-    required this.onPrint,
-    required this.onShareStory,
-    required this.onShareWhatsApp,
+    required this.onDoorPoster,
+    required this.onShareLink,
     required this.onDone,
     this.onWaitlist,
     this.onApproveEach,
@@ -77,8 +76,8 @@ class CreateHandlers {
   final VoidCallback onAddPhoto;
   final ValueChanged<DateTime> onDate;
   final VoidCallback onPickDate;
-  final VoidCallback onStart;
-  final VoidCallback onEnd;
+  final ValueChanged<TimeOfDay> onStart;
+  final ValueChanged<TimeOfDay> onEnd;
 
   /// Whether the event ends on a later date than it starts.
   final ValueChanged<bool> onMultiDay;
@@ -96,9 +95,8 @@ class CreateHandlers {
   final ValueChanged<EventItineraryItem> onEditStep;
   final VoidCallback onAddStep;
   final VoidCallback onCopyLink;
-  final VoidCallback onPrint;
-  final VoidCallback onShareStory;
-  final VoidCallback onShareWhatsApp;
+  final VoidCallback onDoorPoster;
+  final VoidCallback onShareLink;
 
   /// Share is done: back to Today.
   final VoidCallback onDone;

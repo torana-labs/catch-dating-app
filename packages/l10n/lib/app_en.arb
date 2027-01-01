@@ -2074,6 +2074,72 @@
     "x-owner": "product",
     "x-surface": "core.widgets.catch_form_field_label"
   },
+  "coreCatchFieldVisiblecopySelect": "Select",
+  "@coreCatchFieldVisiblecopySelect": {
+    "description": "Product copy used by packages/platform/lib/l10n/catch_ui_copy.dart (visibleCopy).",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.widgets.catch_field"
+  },
+  "coreCatchFieldChooseOne": "Choose one",
+  "@coreCatchFieldChooseOne": {
+    "description": "Empty box of a field whose value is picked from a list; the label is right above it.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.widgets.catch_field"
+  },
+  "coreCatchFieldChooseDate": "Choose a date",
+  "@coreCatchFieldChooseDate": {
+    "description": "Empty box of a field for a day.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.widgets.catch_field"
+  },
+  "coreCatchFieldChooseTime": "Choose a time",
+  "@coreCatchFieldChooseTime": {
+    "description": "Empty box of a field for a time of day.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.widgets.catch_field"
+  },
+  "coreCatchFieldChooseSeveral": "Choose one or more",
+  "@coreCatchFieldChooseSeveral": {
+    "description": "Empty box of a field that takes several values from a list.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.widgets.catch_field"
+  },
+  "coreCatchFieldKeepOne": "Keep at least one.",
+  "@coreCatchFieldKeepOne": {
+    "description": "Under a field that takes several values, after a tap on the last one, which stays.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.widgets.catch_field"
+  },
+  "coreCatchFieldBetween": "Enter between {min} and {max}",
+  "@coreCatchFieldBetween": {
+    "description": "Under a number field left with a number outside its limits.",
+    "placeholders": {"min": {"type": "String", "example": "₹1"}, "max": {"type": "String", "example": "₹1,00,000"}},
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.widgets.catch_field"
+  },
+  "coreCatchFieldAtLeast": "Enter {min} or more",
+  "@coreCatchFieldAtLeast": {
+    "description": "Under a number field left with a number below its lowest.",
+    "placeholders": {"min": {"type": "String", "example": "₹1"}},
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.widgets.catch_field"
+  },
+  "coreCatchFieldAtMost": "Enter {max} or less",
+  "@coreCatchFieldAtMost": {
+    "description": "Under a number field left with a number above its highest.",
+    "placeholders": {"max": {"type": "String", "example": "50"}},
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.widgets.catch_field"
+  },
   "coreCatchFormValidationRequired": "{field} is required",
   "@coreCatchFormValidationRequired": {
     "description": "Schema-derived validation message for an empty required form field.",
@@ -10605,13 +10671,6 @@
     "x-owner": "product",
     "x-surface": "core.widgets.catch_adaptive_picker"
   },
-  "coreCatchFieldVisiblecopySelect": "Select",
-  "@coreCatchFieldVisiblecopySelect": {
-    "description": "Product copy used by packages/platform/lib/l10n/catch_ui_copy.dart (visibleCopy).",
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "core.widgets.catch_field"
-  },
   "coreCatchOtpCodeFieldSemanticLabel": "One-time code",
   "@coreCatchOtpCodeFieldSemanticLabel": {
     "description": "Accessibility label for the one-time verification-code input, supplied by app callers.",
@@ -10975,38 +11034,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_companion_screen_state"
   },
-  "eventSuccessEventSuccessStructureConfigEditorVisiblecopyTointPeople": "{toInt} people",
-  "@eventSuccessEventSuccessStructureConfigEditorVisiblecopyTointPeople": {
-    "description": "Product copy used by apps/host/lib/live/assistance/event_success_structure_config_editor.dart (visibleCopy).",
-    "placeholders": {
-      "toInt": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_structure_config_editor"
-  },
-  "eventSuccessEventSuccessStructureConfigEditorVisiblecopyTointTolowercase": "{toInt} {toLowerCase}",
-  "@eventSuccessEventSuccessStructureConfigEditorVisiblecopyTointTolowercase": {
-    "description": "Product copy used by apps/host/lib/live/assistance/event_success_structure_config_editor.dart (visibleCopy).",
-    "placeholders": {
-      "toInt": {},
-      "toLowerCase": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_structure_config_editor"
-  },
-  "eventSuccessEventSuccessStructureConfigEditorVisiblecopyTointValue2": "{toInt} {value2}",
-  "@eventSuccessEventSuccessStructureConfigEditorVisiblecopyTointValue2": {
-    "description": "Product copy used by apps/host/lib/live/assistance/event_success_structure_config_editor.dart (visibleCopy).",
-    "placeholders": {
-      "toInt": {},
-      "value2": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_structure_config_editor"
-  },
   "eventSuccessEventSuccessHostOverridesVisiblecopyAddAtLeastOne": "Add at least one group.",
   "@eventSuccessEventSuccessHostOverridesVisiblecopyAddAtLeastOne": {
     "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_rotation_section.dart, apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (visibleCopy).",
@@ -11062,16 +11089,6 @@
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
-  "eventSuccessEventSuccessHostSetupVisiblecopyToint": "{toInt}",
-  "@eventSuccessEventSuccessHostSetupVisiblecopyToint": {
-    "description": "Product copy used by apps/host/lib/live/assistance/event_success_target_attendees_field.dart (visibleCopy).",
-    "placeholders": {
-      "toInt": {}
-    },
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_setup"
   },
   "eventSuccessEventSuccessHostSetupVisiblecopyDecreaseTargetAttendees": "Fewer guests",
   "@eventSuccessEventSuccessHostSetupVisiblecopyDecreaseTargetAttendees": {
@@ -12409,16 +12426,6 @@
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
-  },
-  "coreCatchFieldVisiblecopySelectTolowercase": "Select {toLowerCase}",
-  "@coreCatchFieldVisiblecopySelectTolowercase": {
-    "description": "Product copy used by packages/platform/lib/l10n/catch_ui_copy.dart (visibleCopy).",
-    "placeholders": {
-      "toLowerCase": {}
-    },
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "core.widgets.catch_field"
   },
   "coreCatchFieldVisiblecopyAddFieldLabel": "Add {fieldLabel}",
   "@coreCatchFieldVisiblecopyAddFieldLabel": {
@@ -14994,10 +15001,6 @@
   "@hostFormOpensAt": {"description": "Optional form opening date.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
   "hostFormClosesAt": "Closes on",
   "@hostFormClosesAt": {"description": "Optional form closing date.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
-  "hostFormDateNotSet": "No date set",
-  "@hostFormDateNotSet": {"description": "Empty optional form availability date.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
-  "hostFormClearDate": "Clear date",
-  "@hostFormClearDate": {"description": "Clears an optional form availability date.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
   "hostFormResponseLimit": "Stop after this many answers",
   "@hostFormResponseLimit": {"description": "Optional form response capacity.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
   "hostFormClosedMessage": "Closed-form message",
@@ -17823,7 +17826,7 @@
   "@eventAssistanceLateJoinMaximum": {"description": "Host late arrival settings shared by live and rehearsal adapters.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceLateJoinMaximumBody": "The most one late guest can get. At 0 we send none, but the directions are still there.",
   "@eventAssistanceLateJoinMaximumBody": {"description": "Host late arrival settings shared by live and rehearsal adapters.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceLateJoinGap": "Minutes between messages",
+  "eventAssistanceLateJoinGap": "Time between messages",
   "@eventAssistanceLateJoinGap": {"description": "Host late arrival settings shared by live and rehearsal adapters.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceLateJoinGapBody": "We send another only if the place to join changes, and never sooner than this.",
   "@eventAssistanceLateJoinGapBody": {"description": "Host late arrival settings shared by live and rehearsal adapters.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
@@ -19424,8 +19427,6 @@
   "@hostFormPaymentConnectionRequired": {"description": "Form payment setup: ConnectionRequired.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms", "placeholders": {"providerLabel": {"type": "String", "example": "Khalti"}}},
   "hostFormPaymentAmount": "Amount",
   "@hostFormPaymentAmount": {"description": "Form payment setup: Amount.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
-  "hostFormPaymentAmountRange": "Enter between {min} and {max}.",
-  "@hostFormPaymentAmountRange": {"description": "Form fee: the typed amount is too small or too large.", "placeholders": {"min": {"type": "String"}, "max": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
   "hostFormPaymentDescription": "What is the fee for?",
   "@hostFormPaymentDescription": {"description": "Form payment setup: Description.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
   "hostFormPaymentDescriptionDefault": "Application fee",
@@ -20059,7 +20060,7 @@
     "x-owner": "product",
     "x-surface": "user_profile.presentation.form_profiles"
   },
-  "formProfileDateHint": "YYYY-MM-DD · You must be 18 or older.",
+  "formProfileDateHint": "You must be 18 or older.",
   "@formProfileDateHint": {
     "description": "Participant form profile review copy.",
     "x-audience": "consumer",
@@ -21082,7 +21083,7 @@
   "@eventMatchingCoverageNote": {"description": "Participant reminder about event-local answer permission.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success.presentation"},
   "hostsOperationalRosterFieldCity": "City",
   "@hostsOperationalRosterFieldCity": {"description": "Optional Host roster import city mapping field.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_roster_import"},
-  "hostsPrivateEventTimezone": "Timezone",
+  "hostsPrivateEventTimezone": "Time zone",
   "@hostsPrivateEventTimezone": {"description": "Copy for the progressive private event setup flow.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management"},
   "hostResponseQueryLoading": "Loading answers…",
   "@hostResponseQueryLoading": {"description": "Host response query Loading label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
@@ -22670,12 +22671,6 @@
   "@hostEventsPlanStepTitle": {"description": "Plan step editor: the step title field.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsPlanStepNote": "Your note",
   "@hostEventsPlanStepNote": {"description": "Plan step editor: the host instruction field.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
-  "hostEventsPlanStepMinutes": "Minutes",
-  "@hostEventsPlanStepMinutes": {"description": "Plan step editor: the step length.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
-  "hostEventsPlanStepFewerMinutes": "Fewer minutes",
-  "@hostEventsPlanStepFewerMinutes": {"description": "Plan step editor: stepper decrease label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
-  "hostEventsPlanStepMoreMinutes": "More minutes",
-  "@hostEventsPlanStepMoreMinutes": {"description": "Plan step editor: stepper increase label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsPlanStepSave": "Save step",
   "@hostEventsPlanStepSave": {"description": "Plan step editor: saves the step.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsPlanStepRemove": "Remove step",
@@ -24266,6 +24261,10 @@
   "@hostProgramJourneyDay": {"description": "Arrival sheet field: the landing day.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramJourneyTime": "At",
   "@hostProgramJourneyTime": {"description": "Arrival sheet field: the landing time.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
+  "hostProgramJourneyDayToo": "Add the day too, or take the time out.",
+  "@hostProgramJourneyDayToo": {"description": "Journey sheet: under an empty day while the time is set; the two are saved together.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
+  "hostProgramJourneyTimeToo": "Add the time too, or take the day out.",
+  "@hostProgramJourneyTimeToo": {"description": "Journey sheet: under an empty time while the day is set; the two are saved together.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramJourneyInternational": "International flight",
   "@hostProgramJourneyInternational": {"description": "Arrival sheet switch.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramJourneyInternationalHelp": "Allows longer for passport control and bags",
@@ -25406,10 +25405,6 @@
   "@hostCreateDateNeeded": {"description": "Create when-and-where date validation.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateStarts": "Starts",
   "@hostCreateStarts": {"description": "Create when-and-where start time title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
-  "hostCreateStartsEmpty": "Add a start",
-  "@hostCreateStartsEmpty": {"description": "Shown in the empty start time of a new event, in place of the label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
-  "hostCreateEndsEmpty": "Add an end",
-  "@hostCreateEndsEmpty": {"description": "Shown in the empty end time of a new event, in place of the label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateEnds": "Ends",
   "@hostCreateEnds": {"description": "Create when-and-where end time title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateStartNeeded": "Set a start",
@@ -25528,10 +25523,10 @@
   "@hostCreateQrTitle": {"description": "Create share QR card title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateQrNote": "Walk-ins scan it to book on the spot",
   "@hostCreateQrNote": {"description": "Create share QR card note.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
-  "hostCreateShareStory": "Share to your Instagram story",
-  "@hostCreateShareStory": {"description": "Create share action for an Instagram story.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
-  "hostCreateTellFollowers": "Tell your followers on WhatsApp",
-  "@hostCreateTellFollowers": {"description": "Create share action for WhatsApp.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
+  "hostCreateShareLink": "Share link",
+  "@hostCreateShareLink": {"description": "Button that shares the link of an event just published.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
+  "hostCreatePosterBook": "Scan to book your place",
+  "@hostCreatePosterBook": {"description": "Headline of the door poster whose QR opens the booking page.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostProgramMessagesTitle": "Planned messages",
   "@hostProgramMessagesTitle": {"description": "Planned messages page title and workspace tile title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramSeeAll": "See all",

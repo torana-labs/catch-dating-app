@@ -26,6 +26,7 @@ import 'package:catch_host_app/create/widgets/create_plan_step_sheet.dart';
 import 'package:catch_host_app/create/widgets/create_saved_places_sheet.dart';
 import 'package:catch_host_app/create/widgets/create_step_layout.dart';
 import 'package:catch_host_app/create/widgets/event_photo_sheet.dart';
+import 'package:catch_host_app/events/access/door_poster_sheet.dart';
 import 'package:catch_host_app/events/location_picker_screen.dart'
     show LocationPickerResult, LocationPickerScreen;
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
@@ -36,7 +37,6 @@ import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_payments/data/host_organizer_bills_repository.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/external_share.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
@@ -271,8 +271,8 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
         _calendarPick = DateTime.tryParse(state.draft.eventLocalDate ?? '');
         _calendar = CreateCalendar.date;
       }),
-      onStart: () => unawaited(_pickStart(state)),
-      onEnd: () => unawaited(_pickEnd(state)),
+      onStart: (time) => controller.setStart(time.hour, time.minute),
+      onEnd: (time) => controller.setEnd(time.hour, time.minute),
       onMultiDay: controller.setMultiDay,
       onEndDate: () => setState(() {
         _calendarPick = createEndDates(state.draft)?.now;
@@ -322,9 +322,15 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
         _editingNew = true;
       }),
       onCopyLink: () => unawaited(_copyLink(state)),
-      onPrint: () => unawaited(_shareLink(state)),
-      onShareStory: () => unawaited(_shareLink(state)),
-      onShareWhatsApp: () => unawaited(_shareLink(state)),
+      onDoorPoster: () => unawaited(
+        showHostBookingPoster(
+          context,
+          eventName: state.draft.name ?? '',
+          link: Uri.parse(_link(state)),
+          share: ref.read(externalShareControllerProvider),
+        ),
+      ),
+      onShareLink: () => unawaited(_shareLink(state)),
       onDone: () => hostSwitchTo(context, Routes.hostTodayScreen),
     );
   }
@@ -437,32 +443,6 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
     if (_leaving) return;
     setState(() => _leaving = true);
     hostWorkspaceDone(context);
-  }
-
-  Future<void> _pickStart(CreateFlowState state) async {
-    final parts = state.draft.eventLocalStartTime?.split(':');
-    final time = await showCatchTimePicker(
-      copy: catchTimePickerCopy(context.l10n),
-      context: context,
-      initialTime: parts == null
-          ? const TimeOfDay(hour: 19, minute: 30)
-          : TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1])),
-      title: context.l10n.hostCreateStarts,
-    );
-    if (time != null && mounted) _controller.setStart(time.hour, time.minute);
-  }
-
-  Future<void> _pickEnd(CreateFlowState state) async {
-    final start = createMinutes(state.draft.eventLocalStartTime);
-    if (start == null) return;
-    final end = (start + state.draft.durationMinutes) % (24 * 60);
-    final time = await showCatchTimePicker(
-      copy: catchTimePickerCopy(context.l10n),
-      context: context,
-      initialTime: TimeOfDay(hour: end ~/ 60, minute: end % 60),
-      title: context.l10n.hostCreateEnds,
-    );
-    if (time != null && mounted) _controller.setEnd(time.hour, time.minute);
   }
 
   Future<void> _photoOptions(CreateFlowState state, String id) async {

@@ -7,6 +7,7 @@
     "filled",
     "long-words",
     "long-list",
+    "format-dot",
     "locked"
   ],
   "file": "packages/catch_ui/lib/src/components/catch_choice_field.dart",

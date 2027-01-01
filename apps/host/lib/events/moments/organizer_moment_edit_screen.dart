@@ -429,23 +429,25 @@ class _OrganizerMomentEditScreenState
                               onChanged: (id) =>
                                   _edit(() => _audienceFunctionId = id),
                             ),
-                            CatchControlField(
+                            CatchMultiChoiceField<OrganizerMomentRsvpState>(
                               key: const ValueKey('moment-audience-rsvp'),
                               label: l.hostMomentRsvp,
-                              child: CatchChoiceInput<OrganizerMomentRsvpState>(
-                                values: OrganizerMomentRsvpState.values,
-                                itemLabelBuilder: (state) => switch (state) {
-                                  OrganizerMomentRsvpState.attending =>
-                                    l.hostMomentRsvpAttending,
-                                  OrganizerMomentRsvpState.maybe =>
-                                    l.hostMomentRsvpMaybe,
-                                },
-                                selected: _audienceRsvp,
-                                mode: CatchChipMode.multiple,
-                                allowEmptySelection: true,
-                                onChanged: (states) =>
-                                    _edit(() => _audienceRsvp = states),
-                              ),
+                              values: _audienceRsvp,
+                              options: [
+                                for (final state
+                                    in OrganizerMomentRsvpState.values)
+                                  CatchSelectionMenuItem(
+                                    value: state,
+                                    label: switch (state) {
+                                      OrganizerMomentRsvpState.attending =>
+                                        l.hostMomentRsvpAttending,
+                                      OrganizerMomentRsvpState.maybe =>
+                                        l.hostMomentRsvpMaybe,
+                                    },
+                                  ),
+                              ],
+                              onChanged: (states) =>
+                                  _edit(() => _audienceRsvp = states),
                             ),
                           ],
                           if (_audienceKind ==
@@ -467,25 +469,18 @@ class _OrganizerMomentEditScreenState
                             // Event staff hold a role for the whole event, so
                             // places narrow only a program's duties.
                             if (_duties.forProgram && places.isNotEmpty)
-                              CatchControlField(
+                              CatchMultiChoiceField<String>(
                                 key: const ValueKey('moment-audience-scopes'),
                                 label: l.hostMomentPlaces,
+                                placeholder: l.hostMomentPlacesAll,
                                 help: _audienceScopeIds.isEmpty
                                     ? l.hostMomentPlacesAll
                                     : null,
-                                child: CatchChoiceInput<String>(
-                                  values: [
-                                    for (final place in places) place.value,
-                                  ],
-                                  itemLabelBuilder: (id) => places
-                                      .firstWhere((place) => place.value == id)
-                                      .label,
-                                  selected: _audienceScopeIds,
-                                  mode: CatchChipMode.multiple,
-                                  allowEmptySelection: true,
-                                  onChanged: (ids) =>
-                                      _edit(() => _audienceScopeIds = ids),
-                                ),
+                                optional: true,
+                                values: _audienceScopeIds,
+                                options: places,
+                                onChanged: (ids) =>
+                                    _edit(() => _audienceScopeIds = ids),
                               ),
                           ],
                         ],
