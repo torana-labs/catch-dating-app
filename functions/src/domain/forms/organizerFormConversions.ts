@@ -166,7 +166,9 @@ export async function convertOrganizerFormResponseHandler(
       if (existing.organizerId !== data.organizerId ||
           existing.responseId !== data.responseId ||
           existing.kind !== data.kind) {
-        throw new HttpsError("already-exists", "Conversion receipt conflict.");
+        throw new HttpsError("already-exists",
+          "This was already saved with different details. Refresh and try " +
+            "again.");
       }
       if (existing.status === "failed") {
         const retried: OrganizerFormConversionReceiptDocument = {
@@ -406,7 +408,9 @@ async function convertResponseInTransaction(params: {
     if (existing && (existing.organizerId !== data.organizerId ||
         existing.responseId !== data.responseId ||
         existing.kind !== data.kind)) {
-      throw new HttpsError("already-exists", "Conversion receipt conflict.");
+      throw new HttpsError("already-exists",
+        "This was already saved with different details. Refresh and try " +
+          "again.");
     }
     // A completed conversion may be replayed after source withdrawal, but
     // never by an actor whose current manager/account authority was lost.

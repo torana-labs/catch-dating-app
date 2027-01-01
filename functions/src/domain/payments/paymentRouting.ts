@@ -101,7 +101,7 @@ export function selectPaymentRoute(params: {
       organizer && (organizer.scope !== "organizer" ||
         organizer.organizerId !== organizerId)) {
     throw new HttpsError("failed-precondition",
-      "Payment policy scope mismatch.");
+      "Payment settings for this country couldn’t be read. Contact support.");
   }
   const override = organizer?.[purpose];
   // A market policy replaces the app default for its country. Absence alone
@@ -265,7 +265,7 @@ export async function assertPaymentRouteCurrent(params: {
 export function parsePaymentRoutingPolicy(value: unknown): Policy {
   if (!validatePaymentRoutingPolicyDocument(value)) {
     throw new HttpsError("failed-precondition",
-      "Invalid payment routing policy.");
+      "Payment settings couldn’t be read. Contact support.");
   }
   return value as unknown as Policy;
 }

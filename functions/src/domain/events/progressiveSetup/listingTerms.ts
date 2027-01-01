@@ -91,7 +91,7 @@ function listingConstraints(
   const maxAge = constraints.maxAge ?? 99;
   if (maxAge < minAge) {
     throw new HttpsError("invalid-argument",
-      "maxAge must be greater than or equal to minAge");
+      "The oldest age can’t be lower than the youngest.");
   }
   return {minAge, maxAge, maxMen: constraints.maxMen ?? null,
     maxWomen: constraints.maxWomen ?? null};

@@ -128,7 +128,8 @@ export function preparePracticeAllocation(
     if (priorDecision.proposalId !== proposal.proposalId ||
         proposal.status !== "published") {
       throw new HttpsError("aborted",
-        "This allocation decision id already belongs to another proposal.");
+        "This was already saved with different details. Refresh and try " +
+          "again.");
     }
     return {state, actors: [], replayed: true};
   }
@@ -142,7 +143,8 @@ export function preparePracticeAllocation(
   }
   if (state.revision >= 2147483647) {
     throw new HttpsError("resource-exhausted",
-      "The practice allocation revision limit has been reached.");
+      "This practice event has reached its limit of group changes. Reset it " +
+        "to continue.");
   }
   validatePlacement(actors, proposal.attendeeIds, proposal.targetUnitId);
   const nextRevision = state.revision + 1;

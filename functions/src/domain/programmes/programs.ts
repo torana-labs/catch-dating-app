@@ -293,7 +293,7 @@ export async function updateOrganizerProgramHandler(
     if (data.status === "archived") {
       throw new HttpsError(
         "failed-precondition",
-        "Archive programs through archiveProgram so the retention clock starts."
+        "Use Archive to close this program."
       );
     }
     if (data.transportSettings) {
