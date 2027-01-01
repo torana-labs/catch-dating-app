@@ -9,8 +9,7 @@ import {ProgressFirestore} from "./groupProgressTestFixtures";
 import type {SetEventWhatsappPreferenceCallablePayload as Submission} from
   "../../../../platform/generated/setEventWhatsappPreferenceCallablePayload";
 import {
-  WHATSAPP_CONSENT_HASH, WHATSAPP_CONSENT_RECEIPTS,
-  WHATSAPP_CONSENT_TEXT, WHATSAPP_CONSENT_TEXTS, WHATSAPP_CONSENT_VERSION,
+  WHATSAPP_CONSENT_RECEIPTS, WHATSAPP_CONSENT_TEXTS, WHATSAPP_CONSENT_VERSION,
   parseWhatsappConsentReceipt, whatsappConsentHash,
   whatsappPermissionHasReceipt,
 } from "./whatsappConsent";
@@ -159,7 +158,7 @@ test("verified opt-in records exact consent without changing the roster",
     const before = await h.store.get(h.actor, h.scope);
     assert.equal(before.view.preference, "notSet");
     assert.equal(before.view.canEnable, true);
-    assert.equal(before.view.consent.text, WHATSAPP_CONSENT_TEXT);
+    assert.equal(before.view.consent.text, WHATSAPP_CONSENT_TEXTS[WHATSAPP_CONSENT_VERSION]);
     const result = await h.store.set(h.actor, h.grant);
     assert.equal(result.outcome, "applied");
     assert.equal(result.view.preference, "enabled");
@@ -169,7 +168,7 @@ test("verified opt-in records exact consent without changing the roster",
     const permission = parseWhatsappPermission(await h.read(h.permissionPath));
     const receipt = parseWhatsappConsentReceipt(await h.read(
       WHATSAPP_CONSENT_RECEIPTS + "/" + permission.currentReceiptId));
-    assert.equal(receipt.copyHash, WHATSAPP_CONSENT_HASH);
+    assert.equal(receipt.copyHash, whatsappConsentHash(WHATSAPP_CONSENT_VERSION));
     assert.equal(whatsappPermissionHasReceipt(permission, receipt), true);
     assert.deepEqual(await h.read(h.attendeePath), roster);
     // The only write under users/ is the guest's event consent document

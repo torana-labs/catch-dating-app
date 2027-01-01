@@ -31,10 +31,6 @@ export type WhatsappConsentVersion = keyof typeof WHATSAPP_CONSENT_TEXTS;
  */
 export const WHATSAPP_CONSENT_VERSION: WhatsappConsentVersion =
   "catch-event-service-whatsapp-v1";
-export const WHATSAPP_CONSENT_TEXT =
-  WHATSAPP_CONSENT_TEXTS[WHATSAPP_CONSENT_VERSION];
-export const WHATSAPP_CONSENT_HASH =
-  whatsappConsentHash(WHATSAPP_CONSENT_VERSION);
 
 /** What a yes to this version is stored with; null for no such version. */
 export function whatsappConsentHash(version: string): string | null {
