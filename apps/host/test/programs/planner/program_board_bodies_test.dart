@@ -272,9 +272,7 @@ void main() {
       ),
     );
     expect(
-      find.text(
-        'Connect a WhatsApp number in messaging before planning messages.',
-      ),
+      find.text('Connect a WhatsApp number first. Then you can plan messages.'),
       findsOneWidget,
     );
     await tester.tap(
@@ -315,7 +313,7 @@ void main() {
       find.text('A car has waited 20 minutes at the airport'),
       findsNothing,
     );
-    await tester.tap(find.text('Take it'));
+    await tester.tap(find.text('I’ll take it'));
     expect(actions, [ProgramAlertAction.claim]);
     await tester.tap(find.text('All alerts'));
     expect(all, 1);

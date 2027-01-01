@@ -194,12 +194,9 @@ void main() {
           onPause: () => calls.add('pause'),
         ),
       );
+      expect(find.text('Automatic messages on · 2 tries left'), findsOneWidget);
       expect(
-        find.text('Automatic updates on · 2 practice outcomes left'),
-        findsOneWidget,
-      );
-      expect(
-        find.text('Join us at Stop one.\nReplied: On my way'),
+        find.text('Join us at Stop one.\nThey answered: On my way'),
         findsOneWidget,
       );
       expect(find.text('Join us at Practice venue.'), findsOneWidget);
@@ -223,7 +220,10 @@ void main() {
       final label = find.byKey(
         ValueKey<String>('host-rehearsal-late-join-label-$second'),
       );
-      expect(find.text('Button label for Stop one (optional)'), findsOneWidget);
+      expect(
+        find.text('Words on the button for Stop one (optional)'),
+        findsOneWidget,
+      );
       await tester.ensureVisible(label);
       await tester.enterText(
         find.descendant(of: label, matching: find.byType(EditableText)),
@@ -285,7 +285,7 @@ void main() {
       );
       expect(find.textContaining('The group hasn’t left yet.'), findsOneWidget);
       expect(
-        find.text('Choose Send automatically to publish directions.'),
+        find.text('To send directions, first choose Send automatically.'),
         findsOneWidget,
       );
       final publish = tester.widget<CatchButton>(
@@ -329,7 +329,7 @@ void main() {
         find.byKey(const ValueKey('host-rehearsal-late-join-publish')),
       );
       expect(publish.onPressed, isNull);
-      final retry = find.text('Check save result');
+      final retry = find.text('Check again');
       await tester.ensureVisible(retry);
       await tester.tap(retry);
       expect(retried, 1);
@@ -366,16 +366,13 @@ void main() {
         ),
       );
       await pumpFeatureUiFor(tester, const Duration(milliseconds: 50));
-      expect(find.text('Late joiners'), findsOneWidget);
+      expect(find.text('Late guests'), findsOneWidget);
       // A guest with automatic updates comes first.
       expect(
         tester.getTopLeft(find.text('Bela')).dy,
         lessThan(tester.getTopLeft(find.text('Asha')).dy),
       );
-      expect(
-        find.text('Automatic updates on · 2 practice outcomes left'),
-        findsOneWidget,
-      );
+      expect(find.text('Automatic messages on · 2 tries left'), findsOneWidget);
       await tester.tap(find.text('Asha'));
       expect(opened, ['actor-01']);
     });

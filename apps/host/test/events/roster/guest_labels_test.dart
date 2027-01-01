@@ -252,7 +252,7 @@ void main() {
         onLabel: (_) {},
       ),
     );
-    expect(find.text('No guests match this label'), findsOneWidget);
+    expect(find.text('Nobody has this label'), findsOneWidget);
     // Nobody is an advocate either, and nothing offers it.
     expect(_chip(HostRosterInsightFilter.advocate), findsNothing);
     expect(_chip(HostRosterInsightFilter.reEngaging), findsOneWidget);
