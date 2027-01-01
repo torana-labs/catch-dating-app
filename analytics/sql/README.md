@@ -29,7 +29,8 @@ separate stage counts are not historical cohort conversions.
   connection, and chat metrics at organizer/event/date grain. Event and review
   rows name their organizer in a nonempty `organizerId`; a row without one is
   left out. `link_clicks` counts owner link clicks (CAT-254) on the organizer
-  page.
+  page. `gross_revenue_minor` is ticket sales after refunds, as the Host event
+  page counts them; the name is older than that meaning.
 - `catch_analytics.mart_host_link_daily`: owner link clicks at
   organizer/link/traffic-source/date grain, so the insights roll-up can show
   each link's clicks and where visitors came from. The traffic source is the

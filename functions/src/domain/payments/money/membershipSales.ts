@@ -17,8 +17,8 @@ import {validateHostMembershipChargeDocument} from
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
 import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import {monthWindow} from "./billComputation";
-import {canReadSales, SALES_OWNER_ONLY, SALES_REPORT_CAP} from
-  "./organizerSalesReport";
+import {canReadSales, readMonthSalesByCurrency, SALES_OWNER_ONLY,
+  SALES_REPORT_CAP} from "./organizerSalesReport";
 
 const pageSize = 500;
 
@@ -91,7 +91,28 @@ const defaultDeps: MembershipSalesDeps = {
   firestore: () => admin.firestore(), checkRateLimit,
 };
 
-/** One month's membership money, for Host Sales. */
+/**
+ * The month's sales by currency, or nothing when there are too many to add up
+ * here; the app then adds them up as it did before.
+ */
+async function salesOf(db: FirebaseFirestore.Firestore, organizerId: string,
+  month: string):
+  Promise<Pick<GetHostMembershipSalesCallableResponse, "sales">> {
+  try {
+    const totals = await readMonthSalesByCurrency(db, {organizerId, month});
+    return {sales: totals.map((total) => ({currency: total.currency,
+      paymentCount: total.salesCount, placeCount: total.placeCount,
+      amountMinor: total.grossMinor, refundedMinor: total.refundedMinor,
+      providerFeeMinor: total.feesMinor}))};
+  } catch (error) {
+    if (error instanceof HttpsError && error.code === "resource-exhausted") {
+      return {};
+    }
+    throw error;
+  }
+}
+
+/** One month's membership money and sales by currency, for Host Sales. */
 export async function getHostMembershipSalesHandler(
   request: CallableRequest<unknown>, deps: MembershipSalesDeps = defaultDeps,
 ): Promise<GetHostMembershipSalesCallableResponse> {
@@ -107,8 +128,10 @@ export async function getHostMembershipSalesHandler(
   if (!canReadSales(organizer, uid)) {
     throw new HttpsError("permission-denied", SALES_OWNER_ONLY);
   }
-  return {organizerId, month, totals: await readMembershipSales(db,
-    {organizerId, fromMonth: month, toMonth: month})};
+  const [totals, sales] = await Promise.all([
+    readMembershipSales(db, {organizerId, fromMonth: month, toMonth: month}),
+    salesOf(db, organizerId, month)]);
+  return {organizerId, month, totals, ...sales};
 }
 
 export const getHostMembershipSales = callableWithLimits(

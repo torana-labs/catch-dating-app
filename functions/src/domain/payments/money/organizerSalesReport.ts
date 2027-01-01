@@ -128,17 +128,7 @@ export async function readOrganizerMonthSales(
   input: {organizerId: string; fromMonth: string; toMonth: string},
   limits: Limits = defaultLimits):
   Promise<{totals: SalesTotal[]; byEvent: EventSales[]}> {
-  const {organizerId, fromMonth, toMonth} = input;
-  /* firestore-index: hostSaleViews (
-    organizerId:ASCENDING, month:ASCENDING, capturedAtMillis:DESCENDING) */
-  const sales = await readAll(db.collection(SALE_VIEWS)
-    .where("organizerId", "==", organizerId)
-    .where("month", ">=", fromMonth).where("month", "<=", toMonth)
-    .orderBy("month").orderBy("capturedAtMillis", "desc")
-    .orderBy(FieldPath.documentId(), "desc"),
-  fromMonth === toMonth ? tooMany("That month has", limits) :
-    tooMany("Those months have", limits, " Ask for fewer months."), limits,
-  ) as unknown as HostSaleViewDocument[];
+  const sales = await monthSales(db, input, limits);
   const all = new Totals();
   const events = new Map<string | null, {name: string | null;
     capturedAtMillis: number; totals: Totals}>();
@@ -161,6 +151,49 @@ export async function readOrganizerMonthSales(
       (String(leftId) < String(rightId) ? -1 : 1))
     .map(([eventId, {name, totals}]) =>
       ({eventId, name, totals: totals.list()}))};
+}
+
+/** Every sale captured in those months, oldest month first. */
+async function monthSales(db: FirebaseFirestore.Firestore,
+  {organizerId, fromMonth, toMonth}:
+    {organizerId: string; fromMonth: string; toMonth: string},
+  limits: Limits): Promise<HostSaleViewDocument[]> {
+  /* firestore-index: hostSaleViews (
+    organizerId:ASCENDING, month:ASCENDING, capturedAtMillis:DESCENDING) */
+  return await readAll(db.collection(SALE_VIEWS)
+    .where("organizerId", "==", organizerId)
+    .where("month", ">=", fromMonth).where("month", "<=", toMonth)
+    .orderBy("month").orderBy("capturedAtMillis", "desc")
+    .orderBy(FieldPath.documentId(), "desc"),
+  fromMonth === toMonth ? tooMany("That month has", limits) :
+    tooMany("Those months have", limits, " Ask for fewer months."), limits,
+  ) as unknown as HostSaleViewDocument[];
+}
+
+/**
+ * One month's sales for the Host Sales screen, one total per currency with
+ * its tickets.
+ * @param {FirebaseFirestore.Firestore} db Firestore.
+ * @param {object} input The organizer and the month, YYYY-MM.
+ * @param {Limits} limits The cap and page size.
+ * @return {Promise<Array>} The totals, by currency code.
+ */
+export async function readMonthSalesByCurrency(
+  db: FirebaseFirestore.Firestore,
+  {organizerId, month}: {organizerId: string; month: string},
+  limits: Limits = defaultLimits):
+  Promise<Array<SalesTotal & {placeCount: number}>> {
+  const sales = await monthSales(db,
+    {organizerId, fromMonth: month, toMonth: month}, limits);
+  const totals = new Totals();
+  const places = new Map<string, number>();
+  for (const sale of sales) {
+    addSale(totals, sale);
+    places.set(sale.currency,
+      (places.get(sale.currency) ?? 0) + sale.placeCount);
+  }
+  return totals.list().map((total) =>
+    ({...total, placeCount: places.get(total.currency)!}));
 }
 
 /** One in-app booking payment that became a booking. */
