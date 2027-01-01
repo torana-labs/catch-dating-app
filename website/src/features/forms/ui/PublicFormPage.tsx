@@ -41,6 +41,7 @@ import {
 import {formProfileReviewUrl} from "../model/formProfileReviewLink";
 import {embedParentOrigin, resizePayload} from "../model/publicFormEmbed";
 import {usePublicFormController} from "../controllers/usePublicFormController";
+import {asksPerPurpose} from "../model/messagingTerms";
 import {catchPhoneDisplay} from "@catch/web-ui/phone";
 import {activePhoneCountry} from "@content/markets";
 import {phoneCodeCopy, phoneFieldCopy, phoneStepField} from "@content/phoneField";
@@ -888,7 +889,7 @@ function ReviewStage({controller}: {controller: Controller}) {
   const definition = controller.form!.definition;
   const questions = controller.visibleSections.flatMap((section) => section.questions);
   const offer = controller.form?.messagingOffer;
-  const v2 = offer?.termsVersion === "form-whatsapp-v2";
+  const perPurpose = asksPerPurpose(offer?.termsVersion);
   return (
     <>
       <FormHead body={publicFormsCopy.reviewBody} kicker={publicFormsCopy.reviewKicker} title={publicFormsCopy.reviewTitle} />
@@ -919,8 +920,8 @@ function ReviewStage({controller}: {controller: Controller}) {
         offer.organizerMarketingWhatsapp || offer.catchMarketingWhatsapp) ? (
         <CatchSurface aria-labelledby="public-form-messaging-title" as="section" block="tile">
           <CatchText as="h2" id="public-form-messaging-title" variant="label-action">{publicFormsCopy.messagingHeading}</CatchText>
-          <CatchText tone="secondary" variant="body-small">{v2 ? publicFormsCopy.messagingPurposeHelp : publicFormsCopy.messagingHelp}</CatchText>
-          {v2 && !controller.messagingEndpointAvailable ? (
+          <CatchText tone="secondary" variant="body-small">{perPurpose ? publicFormsCopy.messagingPurposeHelp : publicFormsCopy.messagingHelp}</CatchText>
+          {perPurpose && !controller.messagingEndpointAvailable ? (
             <CatchText tone="secondary" variant="body-small">{publicFormsCopy.messagingPhoneRequired}</CatchText>
           ) : null}
           {(["organizerWhatsapp", "catchWhatsapp",
@@ -929,7 +930,7 @@ function ReviewStage({controller}: {controller: Controller}) {
             const label = offer[scope];
             return label ? (
               <CatchCheckboxInput key={scope} label={label}
-                onChanged={v2 && !controller.messagingEndpointAvailable ? null :
+                onChanged={perPurpose && !controller.messagingEndpointAvailable ? null :
                   (checked) => controller.updateMessagingChoice(scope, checked)}
                 value={controller.messagingChoices[scope] ?? false} />
             ) : null;

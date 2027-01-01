@@ -17,8 +17,8 @@ import {
   whatsappPermissionId, whatsappSenderHash,
 } from "./whatsappPermissionRecords";
 import {
-  ConsentReceipt, parseWhatsappConsentReceipt, WHATSAPP_CONSENT_HASH,
-  WHATSAPP_CONSENT_RECEIPTS, WHATSAPP_CONSENT_TEXT, WHATSAPP_CONSENT_VERSION,
+  ConsentReceipt, parseWhatsappConsentReceipt, WHATSAPP_CONSENT_RECEIPTS,
+  WHATSAPP_CONSENT_TEXTS, WHATSAPP_CONSENT_VERSION, whatsappConsentHash,
   whatsappPermissionHasReceipt,
 } from "./whatsappConsent";
 import {whatsappEndpointHash, whatsappEndpointId} from
@@ -50,7 +50,9 @@ interface PreferenceFacts {
 
 export class WhatsappPreferenceStore {
   constructor(private readonly db: Firestore,
-    private readonly clock: () => number = Date.now) {}
+    private readonly clock: () => number = Date.now,
+    /** The version people are asked with; only tests replace it. */
+    private readonly offered = WHATSAPP_CONSENT_VERSION) {}
 
   async get(actor: WhatsappPreferenceActor, scope: Scope): Promise<Response> {
     return runAssistanceTransaction(this.db, async (tx) => {
@@ -101,9 +103,12 @@ export class WhatsappPreferenceStore {
         return {outcome: "conflict", view: currentView};
       }
       const granting = input.decision.kind === "grant";
-      if (input.decision.kind === "grant" && (!currentView.canEnable ||
-          input.decision.copyVersion !== WHATSAPP_CONSENT_VERSION ||
-          input.decision.reviewHash !== currentView.reviewHash ||
+      // A page opened before the words changed still holds the earlier ones.
+      const copyVersion = input.decision.kind === "grant" ?
+        input.decision.copyVersion : this.offered;
+      const reviewed = this.view(actor, input, facts, now, copyVersion);
+      if (input.decision.kind === "grant" && (!reviewed.canEnable ||
+          input.decision.reviewHash !== reviewed.reviewHash ||
           input.decision.senderHash !== currentView.sender?.bindingHash ||
           input.decision.stopRecordHash !== currentView.stopRecordHash ||
           now <= (facts.stop?.stoppedAt ?? -1))) {
@@ -125,7 +130,7 @@ export class WhatsappPreferenceStore {
       const permissionId = whatsappPermissionId(facts.context,
         input.attendeeId, input.senderId);
       const evidence = granting ? {receiptId, senderHash,
-        copyVersion: WHATSAPP_CONSENT_VERSION, acceptedAt: now,
+        copyVersion, acceptedAt: now,
         // Time the signed phone claim was checked, not a claim of a new OTP.
         phoneVerifiedAt: now, subjectUid: actor.uid} :
         previous?.evidence ?? null;
@@ -156,8 +161,8 @@ export class WhatsappPreferenceStore {
         actorUid: actor.uid,
         recipientEndpointId: permission.recipientEndpointId,
         decision: input.decision.kind,
-        copyVersion: granting ? WHATSAPP_CONSENT_VERSION : null,
-        copyHash: granting ? WHATSAPP_CONSENT_HASH : null,
+        copyVersion: granting ? copyVersion : null,
+        copyHash: granting ? whatsappConsentHash(copyVersion) : null,
         appliedRevision: permission.revision, createdAt: now,
         permissionHash: operationContentHash(permission)});
       if (granting) {
@@ -264,7 +269,8 @@ export class WhatsappPreferenceStore {
   }
 
   private view(actor: WhatsappPreferenceActor, scope: Scope,
-    facts: PreferenceFacts, now: number): Response["view"] {
+    facts: PreferenceFacts, now: number,
+    copyVersion = this.offered): Response["view"] {
     const {source, sender, permission, receipt, phone, stop} = facts;
     if (now < (permission?.updatedAt ?? 0) || now < (receipt?.createdAt ?? 0)) {
       throw new HttpsError("unavailable",
@@ -313,7 +319,7 @@ export class WhatsappPreferenceStore {
       source.eventTitle, Math.floor(source.eventEnd) + 86_400_000, phone,
       facts.recipientBinding,
       scope.senderId, identity ?? null, stopRecordHash,
-      WHATSAPP_CONSENT_HASH]);
+      whatsappConsentHash(copyVersion)]);
     return {eventId: scope.eventId, attendeeId: scope.attendeeId,
       senderId: scope.senderId, serverTime: now,
       revision: permission?.revision ?? null, preference,
@@ -325,8 +331,8 @@ export class WhatsappPreferenceStore {
         displayPhoneNumber: identity.displayPhoneNumber,
         bindingHash: whatsappSenderHash(facts.context.organizerId,
           scope.senderId, identity)} : null,
-      consent: {version: WHATSAPP_CONSENT_VERSION,
-        text: WHATSAPP_CONSENT_TEXT}};
+      consent: {version: copyVersion,
+        text: WHATSAPP_CONSENT_TEXTS[copyVersion]}};
   }
 
   private now(): number {

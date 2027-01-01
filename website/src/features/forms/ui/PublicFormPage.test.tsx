@@ -275,11 +275,11 @@ describe("review messaging choices", () => {
     expect(screen.getByText(/These choices do not affect your application or payment/u)).not.toBeNull();
   });
 
-  it("keeps all three v2 purposes separate and optional", () => {
+  it.each(["form-whatsapp-v2", "form-whatsapp-v3"])("keeps all three %s purposes separate and optional", (termsVersion) => {
     const updateMessagingChoice = vi.fn();
     usePublicFormController.mockReturnValue({stage: "review", answers: {},
       form: {organizer: {name: "RSVP"}, messagingOffer: {
-        termsVersion: "form-whatsapp-v2", organizerWhatsapp: null,
+        termsVersion, organizerWhatsapp: null,
         catchWhatsapp: null, organizerOperationsWhatsapp: "Application updates",
         organizerMarketingWhatsapp: "Organizer future events",
         catchMarketingWhatsapp: "Catch future experiences",

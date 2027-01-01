@@ -52,7 +52,8 @@ describe("the /pricing/ page content", () => {
     expect(answers.get("When do I get paid?")).toContain("Ticket money goes straight to your own Razorpay account");
     expect(hostPricingLines.money).toBe("Ticket money goes straight to your own Razorpay account. We never hold it.");
     const gst = answers.get("Is GST added to your fee?")!;
-    expect(gst).toContain(`The ${hostPricingFacts.rate} and the ${hostPricingFacts.cap} monthly cap are the whole fee.`);
+    expect(gst).toContain(`already inside the ${hostPricingFacts.rate} and the ${hostPricingFacts.cap} cap, never added on top`);
+    expect(gst).toContain("WhatsApp messages we send for you cost extra");
     expect(gst).toContain("If GST applies");
     // Never as if GST were charged today, and never a line that registering would make false.
     expect(strings(pricingPage).join("\n")).not.toMatch(/includes? (?:18% )?GST|plus GST|GST is (?:added|included|charged)|not (?:GST )?registered/iu);

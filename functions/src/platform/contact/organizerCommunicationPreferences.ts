@@ -3,12 +3,20 @@ import type {ContactPermissionReceipt} from "./contactPermissions";
 
 export type OrganizerCommunicationChannel = "whatsapp" | "sms";
 
+/**
+ * The words on the event page's two ticks, by version. The website names the
+ * version it shows; never change one that was offered.
+ */
 const organizerUpdatesConsentCopy = {
   "organizer-updates-v1": {
     whatsapp:
       "Send me future event announcements from this organizer on WhatsApp",
     sms:
       "Send me future event announcements from this organizer by text message",
+  },
+  "organizer-updates-v2": {
+    whatsapp: "Tell me about this organizer’s future events on WhatsApp",
+    sms: "Tell me about this organizer’s future events by text message",
   },
 } as const;
 

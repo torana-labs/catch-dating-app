@@ -372,7 +372,8 @@ export async function beginOrganizerFormResponseHandler(
   return {
     draftId,
     draftToken,
-    form: resolved.projection,
+    form: {...resolved.projection, messagingOffer: formMessagingOffer(
+      resolved.version.definition, draft.messagingDecision)},
     revision: draft.revision,
     answers: draft.answers,
     prefillSuggestions: {...prefillSuggestions, ...result.reusedSuggestions},

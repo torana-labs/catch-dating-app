@@ -75,6 +75,7 @@ export async function eventChatDirectoryEntry(
     },
     profileClaimed: !view.profileClaimRequired,
     termsVersion: view.termsVersion,
+    currentTermsVersion: view.currentTermsVersion,
     updatedAtMillis: nowMillis,
   };
 }

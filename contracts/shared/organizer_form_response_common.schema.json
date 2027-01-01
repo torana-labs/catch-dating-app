@@ -121,7 +121,7 @@
       "properties": {
         "termsVersion": {
           "type": "string",
-          "enum": ["form-whatsapp-v1", "form-whatsapp-v2"]
+          "enum": ["form-whatsapp-v1", "form-whatsapp-v2", "form-whatsapp-v3"]
         },
         "organizerWhatsapp": {
           "type": "boolean"
@@ -147,7 +147,7 @@
       "properties": {
         "termsVersion": {
           "type": "string",
-          "enum": ["form-whatsapp-v1", "form-whatsapp-v2"]
+          "enum": ["form-whatsapp-v1", "form-whatsapp-v2", "form-whatsapp-v3"]
         },
         "organizerWhatsapp": {
           "type": "boolean"
@@ -180,7 +180,7 @@
       "properties": {
         "termsVersion": {
           "type": "string",
-          "enum": ["form-whatsapp-v1", "form-whatsapp-v2"]
+          "enum": ["form-whatsapp-v1", "form-whatsapp-v2", "form-whatsapp-v3"]
         },
         "organizerWhatsapp": {
           "type": [
