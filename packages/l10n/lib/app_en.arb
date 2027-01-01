@@ -23703,8 +23703,6 @@
   "@hostStaffWorkEmptyBody": {"description": "Staff work list empty body.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
   "hostStaffWorkEnds": "You have this until {date}",
   "@hostStaffWorkEnds": {"description": "Staff work row: when access ends.", "placeholders": {"date": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
-  "hostStaffWorkTeam": "Team",
-  "@hostStaffWorkTeam": {"description": "Staff work row action: open the program team.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
   "hostStaffWorkTeamOf": "Team for {program}",
   "@hostStaffWorkTeamOf": {"description": "Row that opens the team of a program this person runs.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes", "placeholders": {"program": {"type": "String"}}},
   "hostStaffDutyEventLead": "Event lead",
