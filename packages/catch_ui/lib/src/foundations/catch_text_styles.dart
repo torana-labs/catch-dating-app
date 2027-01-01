@@ -83,13 +83,6 @@ abstract final class CatchTextStyles {
 
   // ===========================================================================
 
-  /// Large UI title for sections, cards, and sheet headings.
-  static TextStyle titleL(BuildContext context, {Color? color}) =>
-      _functionProfile(
-        CatchPlatformTokens.typography.title,
-        color: color ?? CatchTokens.of(context).ink,
-      );
-
   /// A card, notice or empty state's own title, at the row title's size.
   ///
   /// Not a section heading: that is [CatchTextVariant.sectionTitle].

@@ -382,7 +382,6 @@ class HostTodayRequestDetailBody extends StatelessWidget {
     );
     return CatchSheet.standard(
       title: name,
-      pinFooter: true,
       footer: CatchDock(
         // A phone has no room for the pane's action row, so it gets the
         // bar: the line above, Decline beside the primary.

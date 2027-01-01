@@ -56,6 +56,6 @@ export function hoursProblem(hours: WalkthroughHours): string | null {
 export type WalkthroughState = {label: string; tone: "warning" | "success" | "neutral"};
 
 export function walkthroughState(booking: WalkthroughBooking): WalkthroughState {
-  if (booking.status === "cancelled") return {label: "Cancelled", tone: "neutral"};
+  if (booking.status === "cancelled") return {label: "Canceled", tone: "neutral"};
   return booking.confirmed ? {label: "Confirmed", tone: "success"} : {label: "To confirm", tone: "warning"};
 }

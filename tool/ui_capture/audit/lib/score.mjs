@@ -102,6 +102,12 @@ function onFirstScreen(d, r, ownerId, rules, {horizontal = false} = {}) {
   return chain(d, ownerId).some(p => floating.includes(p.n));
 }
 
+/** Whether piece `p` floats: always, or in the form the rules name. */
+function floats(p, rules) {
+  return rules.pieces.floating.includes(p.n) ||
+    rules.pieces.floatingWhen.some(w => w.piece === p.n && p[w.option] === w.is);
+}
+
 function counter(values) {
   const c = new Map();
   for (const v of values) c.set(v, (c.get(v) ?? 0) + 1);
@@ -191,18 +197,19 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
   for (const b of d.boxes) {
     if (b.bs === 4 && b.bw >= rules.outline.minBorderWidth && !["", "00"].includes((b.bc ?? "").slice(0, 2))) {
       const ns = realChain(d, b.o, rules).map(p => p.n);
-      if (!ns.slice(0, rules.outline.ancestorDepth).some(n => controls.includes(n))) {
+      const drawn = [ns[0], chain(d, b.o)[0]?.n].some(n => rules.outline.drawn.includes(n));
+      if (!drawn && !ns.slice(0, rules.outline.ancestorDepth).some(n => controls.includes(n))) {
         out.outline.push(f("outline", {piece: ns[0] ?? "(none)", value: b.bw, r: b.r}));
       }
     }
   }
 
   // Rule 1: shadows on things that do not float.
-  const floating = rules.pieces.floating;
   for (const b of d.boxes) {
     if (!b.sh) continue;
-    const ns = realChain(d, b.o, rules).map(p => p.n);
-    if (ns.some(n => floating.includes(n))) continue;
+    const up = realChain(d, b.o, rules);
+    const ns = up.map(p => p.n);
+    if (up.some(p => floats(p, rules))) continue;
     out.shadow.push(f("shadow", {piece: ns[0] ?? "(none)", r: b.r}));
   }
 
