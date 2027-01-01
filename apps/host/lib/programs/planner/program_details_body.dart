@@ -1,5 +1,5 @@
 import 'package:catch_host_app/programs/planner/program_state.dart';
-import 'package:catch_host_app/programs/planner/widgets/program_save_failure.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_save_failure_notice.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/forms/time_zone_field.dart';
