@@ -549,7 +549,7 @@ void _registerProfileChoiceEditorsTests() {
 
     final relationshipTexts = find.text(RelationshipGoal.relationship.label);
     expect(relationshipTexts, findsOneWidget);
-    expect(find.text('Add looking for'), findsWidgets);
+    expect(find.text('What are you looking for?'), findsWidgets);
     expect(
       tester
           .widget<CatchChip>(_catchChip(RelationshipGoal.relationship.label))

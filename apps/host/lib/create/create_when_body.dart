@@ -212,8 +212,8 @@ class CreateWhenBody extends StatelessWidget {
           // from the one control.
           CatchFieldLanes.paired(
             values: [
-              start ?? copy.emptyValueText(context.l10n.hostCreateStarts),
-              end ?? copy.emptyValueText(context.l10n.hostCreateEnds),
+              start ?? context.l10n.hostCreateStartsEmpty,
+              end ?? context.l10n.hostCreateEndsEmpty,
             ],
             children: [
               MergeSemantics(
@@ -221,7 +221,8 @@ class CreateWhenBody extends StatelessWidget {
                   key: const ValueKey<String>('create-starts'),
                   copy: copy,
                   title: context.l10n.hostCreateStarts,
-                  inputHint: copy.emptyValueText(context.l10n.hostCreateStarts),
+                  inputHint: context.l10n.hostCreateStartsEmpty,
+                  emptyValueText: context.l10n.hostCreateStartsEmpty,
                   contractExemption: _timeExemption,
                   initialValue: start ?? '',
                   inputMode: CatchTextInputMode.readOnlyWithoutSelection,
@@ -236,7 +237,8 @@ class CreateWhenBody extends StatelessWidget {
                   key: const ValueKey<String>('create-ends'),
                   copy: copy,
                   title: context.l10n.hostCreateEnds,
-                  inputHint: copy.emptyValueText(context.l10n.hostCreateEnds),
+                  inputHint: context.l10n.hostCreateEndsEmpty,
+                  emptyValueText: context.l10n.hostCreateEndsEmpty,
                   contractExemption: _timeExemption,
                   initialValue: end ?? '',
                   inputMode: CatchTextInputMode.readOnlyWithoutSelection,
