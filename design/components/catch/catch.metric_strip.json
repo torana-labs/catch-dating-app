@@ -15,7 +15,7 @@
     "KpiStrip",
     "MetricGrid"
   ],
-  "summary": "The system Stat: a caller-formatted value with its label and an optional toned note, in a grey tile on the page and in an inner box inside a card, a sheet or a colour. CatchMetricSection sets several together.",
+  "summary": "The system Stat: a caller-formatted value with its label and an optional toned note, in a grey tile on the page and in an inner box inside a card, a sheet or a colour. CatchMetricSection sets several together, and CatchMetricPicker lets the numbers of a list choose what it lists.",
   "dart": {
     "symbol": "CatchMetricTile",
     "file": "packages/catch_ui/lib/src/components/catch_metric_tile.dart",

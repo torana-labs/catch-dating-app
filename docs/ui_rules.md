@@ -36,7 +36,7 @@ checked by eye.
 |---|---|---|---|
 | 1 | Every role has one look: one heading style, one row style per list. | R4, R6 | Audit `rowLook`; headings by eye |
 | 2 | One filled button is in view, and it is the next thing to do. | R7 | Audit `primary2` and `primaryScreen`; the right action by eye |
-| 3 | At most one switcher (tabs, a segmented control or pick-one chips) sits above the content. | R7 | Audit `switchers` |
+| 3 | At most one switcher (a page's words, a segmented control or pick-one chips) sits above the content. The numbers that filter a list are not one. | R7 | Audit `switchers` |
 | 4 | Sections are 28 apart. Everything starts on one of two left edges: 20 on the page, 36 inside a box. | R2 | Audit `gap`, `edge` and `boxEdge` |
 | 5 | Each heading lines up with the text of its rows. | R2 | The `catch_section_adds_no_side_margin` lint and the screen sweep |
 | 6 | The control fits the data. Dates, times, time zones and currencies are picked, never typed. On or off is a switch. | R7 | By eye |
@@ -356,10 +356,22 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
 - A choice that reveals more fields has a short label naming the decision,
   and says what it does in its support text. A validation error opens
   whatever hides the field it belongs to: a collapsed group or another step.
-- **One job, one control.** A segmented control switches between views of one
-  list. Chips filter or multi-pick. Choice cards pick one option that needs a
-  sentence of explanation. When the choice is the whole screen, tapping a card
-  goes on at once, with no Next button. A switch turns one thing on.
+- **One job, one control.** What a control does decides its look, so two of
+  the same look never stand over each other.
+  - The pages of one screen are words with a line under the open one.
+    `CatchViewScreen` draws them in the bar; no screen draws its own.
+  - A list that splits into two to four groups is filtered by its numbers: a
+    `CatchMetricPicker` over the list, one always chosen. The list's heading
+    says which. The same numbers never stand beside it a second time.
+  - Groups without a count, or one narrower cut of the group chosen, are one
+    row of chips. A label most people on a list do not have is chosen at the
+    end of the list's heading, which opens the choices.
+  - More than four groups go in the Filter of the search field.
+  - A segmented control sets one thing with two to four short values: a period,
+    a list or a map. It does not filter a list.
+  - Choice cards pick one option that needs a sentence of explanation. When the
+    choice is the whole screen, tapping a card goes on at once, with no Next
+    button. A switch turns one thing on.
 - **Peer views.** On a phone, a screen's peer views swipe sideways as well as
   switch by tap. Wide windows switch at once with no swipe. A drag from the
   leading edge of a pushed page always goes back.

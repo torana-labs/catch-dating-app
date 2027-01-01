@@ -185,8 +185,8 @@ Future<TestGesture> _drag(WidgetTester tester, Offset from, double dx) async {
 
 const _middle = Offset(200, 500);
 
-Rect _pill(WidgetTester tester) =>
-    tester.getRect(find.byKey(const ValueKey('catch_segmented.pill')));
+Rect _line(WidgetTester tester) =>
+    tester.getRect(find.byKey(const ValueKey('catch_page_rail.line')));
 
 /// Where a view's first line is, from the left.
 double _left(WidgetTester tester, String view) =>
@@ -305,33 +305,6 @@ void main() {
       expect(find.byKey(const ValueKey('message')), findsOneWidget);
     });
 
-    testWidgets('between two items each label takes its ink from the pill '
-        'over it, and at rest the labels draw plainly', (tester) async {
-      await _pump(tester);
-      final masked = find.descendant(
-        of: find.byKey(const ValueKey('catch_view_screen.switcher')),
-        matching: find.byType(ShaderMask),
-      );
-      expect(masked, findsNothing);
-
-      final finger = await _drag(tester, _middle, -160);
-      expect(masked, findsOneWidget);
-      // Both labels sit inside the one mask, so the pill inks whichever
-      // part of either it covers.
-      expect(
-        find.descendant(of: masked, matching: find.text('People')),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(of: masked, matching: find.text('Messages')),
-        findsOneWidget,
-      );
-      await finger.up();
-      await pumpUi(tester);
-
-      expect(masked, findsNothing);
-    });
-
     testWidgets('a short drag settles back and asks for nothing', (
       tester,
     ) async {
@@ -381,30 +354,30 @@ void main() {
       expect(_left(tester, 'messages'), 200);
     });
 
-    testWidgets('the pill follows the finger, and the ink changes halfway', (
-      tester,
-    ) async {
+    testWidgets('the line and the ink follow the finger', (tester) async {
       await _pump(tester);
-      final first = _pill(tester);
+      final first = _line(tester);
       final selected = _ink(tester, 'People');
       final plain = _ink(tester, 'Messages');
       expect(selected, isNot(plain));
 
       final finger = await _drag(tester, _middle, -160);
-      final partway = _pill(tester);
-      expect(_ink(tester, 'People'), selected);
+      final partway = _line(tester);
+      final next = tester.getTopLeft(_option('Messages')).dx;
+      expect(
+        partway.left,
+        moreOrLessEquals(first.left + (next - first.left) * 0.4),
+      );
+      expect(_ink(tester, 'People'), Color.lerp(selected, plain, 0.4));
+      expect(_ink(tester, 'Messages'), Color.lerp(plain, selected, 0.4));
       await finger.moveBy(const Offset(-80, 0));
-      await tester.pump();
-      expect(_ink(tester, 'People'), plain);
-      expect(_ink(tester, 'Messages'), selected);
       await finger.up();
       await pumpUi(tester);
 
-      final second = _pill(tester);
-      expect(
-        partway.left,
-        moreOrLessEquals(first.left + (second.left - first.left) * 0.4),
-      );
+      expect(_ink(tester, 'People'), plain);
+      expect(_ink(tester, 'Messages'), selected);
+      final second = _line(tester);
+      expect(second.left, tester.getTopLeft(_option('Messages')).dx);
       expect(
         partway.width,
         moreOrLessEquals(first.width + (second.width - first.width) * 0.4),
@@ -445,14 +418,14 @@ void main() {
         expect(_left(tester, view), 200);
       }
 
-      final first = _pill(tester);
+      final first = _line(tester);
       await slideTo('forms');
-      expect(_pill(tester).left, greaterThan(first.left));
+      expect(_line(tester).left, greaterThan(first.left));
       await slideTo('people');
 
       // The views kept their state while they changed places.
       expect(find.text('people 1'), findsOneWidget);
-      expect(_pill(tester), first);
+      expect(_line(tester), first);
       expect(views.asked, isEmpty);
 
       // The order is back, so the neighbor is still the view between.
@@ -609,10 +582,10 @@ void main() {
         ),
       );
 
-      final pill = _pill(tester);
+      final line = _line(tester);
       final finger = await _drag(tester, _middle, -240);
       expect(rail.offset, 240);
-      expect(_pill(tester), pill);
+      expect(_line(tester), line);
       await finger.up();
       await pumpUi(tester);
       expect(views.asked, isEmpty);
@@ -623,20 +596,20 @@ void main() {
       tester,
     ) async {
       final views = await _pump(tester, direction: TextDirection.rtl);
-      final first = _pill(tester);
+      final first = _line(tester);
 
       final finger = await _drag(tester, _middle, 240);
       expect(_left(tester, 'messages'), 40);
-      expect(_pill(tester).left, lessThan(first.left));
+      expect(_line(tester).left, lessThan(first.left));
       await finger.up();
       await pumpUi(tester);
 
       expect(views.asked, ['messages']);
       expect(
-        _pill(tester).center.dx,
+        _line(tester).center.dx,
         moreOrLessEquals(
           tester.getCenter(_option('Messages')).dx,
-          epsilon: _pill(tester).width / 4,
+          epsilon: _line(tester).width / 4,
         ),
       );
     });
@@ -740,13 +713,13 @@ void main() {
             final views = await push(tester, direction);
             views.select(view);
             await pumpUi(tester);
-            final pill = _pill(tester);
+            final line = _line(tester);
 
             final finger = await _drag(tester, edge, 240 * inward);
             // The whole page moves with the finger, and the body with it.
             expect(
-              _pill(tester).left,
-              moreOrLessEquals(pill.left + 240 * inward),
+              _line(tester).left,
+              moreOrLessEquals(line.left + 240 * inward),
             );
             expect(_left(tester, view), moreOrLessEquals(200 + 240 * inward));
             await finger.up();
