@@ -202,7 +202,6 @@
       "authOtpCode",
       "chatsInboxSearchQuery",
       "eventCohortCapsEnabled",
-      "eventDurationMinutes",
       "eventDynamicPricingEnabled",
       "eventSuccessLiveCardIncluded",
       "eventSuccessModuleSelected",
