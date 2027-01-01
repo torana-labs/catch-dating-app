@@ -95,7 +95,7 @@ function SignalDetail({canOpenPath, onClose, onOpenPath, signal}: {
         {label: "Next", value: signal.nextAction, wide: true},
         {label: "Runbook", value: signal.runbook, wide: true},
       ]} />
-      {path ? <CatchButton label="Open where it's handled" onPressed={() => onOpenPath(path)} size="sm" variant="secondary" /> : null}
+      {path ? <CatchButton label="Open where it's handled" onPressed={() => onOpenPath(path)} variant="secondary" /> : null}
       <CatchText as="p" tone="secondary" variant="body-meta">
         This only reads. Nothing here acknowledges a signal or changes a record.
       </CatchText>

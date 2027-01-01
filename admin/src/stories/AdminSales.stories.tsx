@@ -79,7 +79,7 @@ const approvalsController = {approvals: {data: messages.approvals, isError: fals
   isSaving: false} as unknown as SalesApprovalsController;
 const outreachController = {status: {isError: false, isPending: false, refetch: noop, data: {waiting: 4, leased: 1, sendable: 3, drafts: {pending: 3, rejected: 1},
   policy: {startingDailyCap: 5, weeklyIncrease: 5, maximumDailyCap: 20, followUpDays: 7, timeZone: "Asia/Kolkata", effectiveFrom: iso(-7), revision: 1},
-  quota: {day: "2026-11-01", cap: 5, newThreadsUsed: 1, newThreadsRemaining: 4}, unconfirmed: {count: 1, items: [{draftId: "draft-8", organizerId: "moonmoth",
+  quota: {date: "2026-11-01", timeZone: "Asia/Kolkata", cap: 5, used: 1, left: 4}, unconfirmed: {count: 1, items: [{draftId: "draft-8", organizerId: "moonmoth",
     organizerName: "Moonmoth", channel: "instagram_dm", clientId: "example-agent", leasedAt: iso(-2), leaseExpiresAt: iso(-2)}]}}},
 items: inHand, held: "1 held: already messaged recently (1)", takeNext: done, report: done, isSaving: false} as unknown as SalesOutreachController;
 
