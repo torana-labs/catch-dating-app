@@ -18,11 +18,9 @@
   "level": "L4",
   "roleNoun": "Row",
   "naming": {
-    "useCase": "Tools",
+    "useCase": "Tool",
     "comparedWith": [
-      "catch.button",
-      "catch.search_field",
-      "catch.chip.field"
+      "catch.button"
     ],
     "reason": "Search holds its own filter button, so a list with a search field needs no tool for filters. A chip filters with one tap; a tool opens something or changes how the whole list stands."
   }
