@@ -745,7 +745,7 @@
           "TopBar"
         ],
         "flutter": {
-          "file": "apps/consumer/lib/companion/event_success_companion_screen.dart",
+          "file": "apps/consumer/lib/companion/companion_parts/event_success_companion_scaffold.dart",
           "symbol": "CompanionScaffold"
         },
         "currentOwner": "EventSuccessCompanionRouteScreen",
