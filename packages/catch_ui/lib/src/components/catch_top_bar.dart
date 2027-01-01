@@ -542,11 +542,11 @@ class CatchTopBar extends StatelessWidget {
       );
     }
 
-    // Every way with the title, then the narrowest without it.
+    // Every way with the title, then every way without it.
     final rows = [
       for (final (items, titled) in [
-        for (final items in trailingRows) (items, true),
-        (trailingRows.last, false),
+        for (final titled in const [true, false])
+          for (final items in trailingRows) (items, titled),
       ])
         ConstrainedBox(
           constraints: BoxConstraints(
@@ -633,7 +633,9 @@ class CatchTopBar extends StatelessWidget {
               }
               if (folded >= 0) return rows[folded];
               // A title that would take more than two lines beside the actions
-              // has lines of its own under them.
+              // has lines of its own under them, and they show as wide as they
+              // can.
+              final own = trailing.fits.indexWhere((fit) => besideOf(fit) >= 0);
               if (leading == null && trailingRows.last.isEmpty ||
                   // A title in a capsule stays between its neighbours.
                   (titleLines == 1 || floating && !titleWraps) &&
@@ -643,7 +645,11 @@ class CatchTopBar extends StatelessWidget {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
-                children: [rows.last, titles],
+                children: [
+                  rows[trailingRows.length +
+                      (own < 0 ? trailingRows.length - 1 : own)],
+                  titles,
+                ],
               );
             },
           );

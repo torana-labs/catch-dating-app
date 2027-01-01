@@ -120,6 +120,36 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('at 200% a label keeps one line over a title of its own', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      textScale: 2,
+      variant: CatchTopBarVariant.live,
+      bar: const CatchTopBar(
+        variant: CatchTopBarVariant.live,
+        title: 'Pickleball Ladder',
+        back: CatchTopBarBack(),
+        live: 'Live',
+        action: CatchTopBarAction(label: 'Set up'),
+      ),
+    );
+    expect(
+      tester
+          .renderObject<RenderParagraph>(
+            find.descendant(
+              of: find.text('Set up'),
+              matching: find.byType(RichText),
+            ),
+          )
+          .size
+          .height,
+      lessThan(48),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   for (final width in [390.0, 1024.0]) {
     testWidgets('a live bar cuts and overflows nothing at 200%, $width wide', (
       tester,
