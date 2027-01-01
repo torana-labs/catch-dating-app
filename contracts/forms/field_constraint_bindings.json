@@ -184,7 +184,6 @@
       "text"
     ],
     "mobileFormState": [
-      "authOtpCode",
       "chatsInboxSearchQuery",
       "eventCohortCapsEnabled",
       "eventDynamicPricingEnabled",
