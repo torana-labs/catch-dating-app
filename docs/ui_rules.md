@@ -338,6 +338,13 @@ Filter go, by eye.
 
 - 22 tall pill, `label-badge`, pale tint, no outline. The neutral badge takes
   its fill from what it sits on, so it stays visible on a tile and on color.
+- One meaning per tone. Neutral: a plain fact. Success: done or good. Warning:
+  needs a look. Danger: failed or stopped. Info: on its way, or from elsewhere.
+  Social: new.
+- Solid is for the strongest badge in a block, or a badge on a photo. A dashed
+  edge with no fill means still waiting, such as no reply yet.
+- A badge marks the exception. The normal case has none, and a row has at most
+  one: five green "Yes" pills say less than one "No".
 - Three words at most. Dates, times and sentences are plain text beside the
   title, not a badge.
 

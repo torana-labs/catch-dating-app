@@ -334,7 +334,7 @@ class CatchSheet extends StatelessWidget {
       bottom: math.max(requestedPadding.bottom, minimumBottomPadding),
     );
     final right = (badge?.isNotEmpty ?? false)
-        ? CatchBadge.functional(label: badge!, tone: badgeTone)
+        ? CatchBadge(label: badge!, tone: badgeTone)
         : trailing;
     final hasHeader =
         (title?.isNotEmpty ?? false) || glyph != null || right != null;

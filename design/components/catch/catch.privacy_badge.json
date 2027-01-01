@@ -12,7 +12,7 @@
     "VisibilityBadge",
     "PrivacyLabel"
   ],
-  "summary": "Privacy/visibility adapter with caller-resolved labels and fixed mode-to-icon pairing in CatchBadge.privacy.",
+  "summary": "Privacy/visibility adapter with caller-resolved labels and fixed mode-to-icon pairing in a neutral CatchBadge.",
   "dart": {
     "symbol": "CatchPrivacyBadge",
     "file": "packages/catch_ui/lib/src/components/catch_privacy_badge.dart",
@@ -73,7 +73,7 @@
       "theme.light.color.ink3"
     ],
     "dartRoles": [
-      "CatchBadge.privacy",
+      "CatchBadge",
       "CatchPrivacyBadgeVariant",
       "AppLocalizations"
     ],
@@ -96,7 +96,7 @@
     "allowedChildren": [],
     "notes": [
       "Use only for privacy/visibility semantics; generic status belongs in CatchBadge.",
-      "The enum adapter owns localized copy and icon mapping while CatchBadge.privacy owns all chrome."
+      "The enum adapter owns localized copy and icon mapping while CatchBadge draws it."
     ]
   },
   "governance": {
@@ -122,6 +122,6 @@
     "comparedWith": [
       "catch.badge"
     ],
-    "reason": "Maps a typed visibility variant to caller-resolved copy and a fixed icon, then delegates all paint to CatchBadge.privacy. Generic badges do not own this visibility mapping."
+    "reason": "Maps a typed visibility variant to caller-resolved copy and a fixed icon, then leaves all paint to CatchBadge. Generic badges do not own this visibility mapping."
   }
 }

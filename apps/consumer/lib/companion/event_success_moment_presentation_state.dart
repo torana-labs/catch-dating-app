@@ -54,7 +54,7 @@ class EventSuccessMomentPresentation {
         privacyLine: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyPreEventDetailsStay,
         icon: CatchIcons.eventConfirmed,
-        badgeTone: CatchBadgeTone.brand,
+        badgeTone: CatchBadgeTone.neutral,
         choreography: choreography,
         effectKind: EventSuccessLiveEffectKind.liveEntry,
       ),
@@ -83,7 +83,7 @@ class EventSuccessMomentPresentation {
           privacyLine: l10n
               .eventSuccessEventSuccessCompanionScreenStateVisiblecopyThisChecksYouIn,
           icon: CatchIcons.wave,
-          badgeTone: CatchBadgeTone.brand,
+          badgeTone: CatchBadgeTone.neutral,
           choreography: choreography,
           effectKind: EventSuccessLiveEffectKind.liveEntry,
         ),
@@ -98,7 +98,7 @@ class EventSuccessMomentPresentation {
           privacyLine: l10n
               .eventSuccessEventSuccessCompanionScreenStateVisiblecopyHostsDoNotSee,
           icon: CatchIcons.filters,
-          badgeTone: CatchBadgeTone.brand,
+          badgeTone: CatchBadgeTone.neutral,
           choreography: choreography,
           effectKind: EventSuccessLiveEffectKind.liveEntry,
         ),
@@ -116,7 +116,7 @@ class EventSuccessMomentPresentation {
         privacyLine: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyEveryoneSeesTheSame,
         icon: CatchIcons.location,
-        badgeTone: CatchBadgeTone.brand,
+        badgeTone: CatchBadgeTone.neutral,
         choreography: choreography,
         // Phones are away: no haptic, sound or ambient bed until the next
         // planned stop or the finish.
@@ -137,7 +137,7 @@ class EventSuccessMomentPresentation {
         privacyLine: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyPromptsAreSharedGuidance,
         icon: CatchIcons.chat,
-        badgeTone: CatchBadgeTone.brand,
+        badgeTone: CatchBadgeTone.neutral,
         choreography: choreography,
         effectKind: EventSuccessLiveEffectKind.stepChange,
       ),
@@ -153,7 +153,7 @@ class EventSuccessMomentPresentation {
         privacyLine: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyConversationCuesAreSuggestions,
         icon: CatchIcons.conversations,
-        badgeTone: CatchBadgeTone.brand,
+        badgeTone: CatchBadgeTone.neutral,
         choreography: choreography,
         effectKind: EventSuccessLiveEffectKind.stepChange,
       ),
@@ -179,7 +179,7 @@ class EventSuccessMomentPresentation {
         privacyLine: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyYourDetailsStayHidden,
         icon: CatchIcons.instant,
-        badgeTone: CatchBadgeTone.brand,
+        badgeTone: CatchBadgeTone.neutral,
         choreography: choreography,
         effectKind: _revealHeroEffect(plan),
         // Cinematic owns the soundscape during anticipation/climax; the bed
@@ -195,7 +195,7 @@ class EventSuccessMomentPresentation {
         privacyLine: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyOnlyTheHostSees,
         icon: CatchIcons.support,
-        badgeTone: CatchBadgeTone.brand,
+        badgeTone: CatchBadgeTone.neutral,
         choreography: choreography,
         effectKind: EventSuccessLiveEffectKind.stepChange,
       ),

@@ -489,7 +489,7 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
           title: 'Filters',
           subtitle: 'Tune what shows up first.',
           badge: '2',
-          badgeTone: CatchBadgeTone.gold,
+          badgeTone: CatchBadgeTone.info,
           footer: CatchButton(label: 'Apply', onPressed: () {}),
           child: const Text('Sheet body'),
         ),

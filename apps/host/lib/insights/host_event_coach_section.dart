@@ -74,7 +74,6 @@ class HostEventCoachSection extends StatelessWidget {
               label: l10n.eventSuccessEventSuccessFeatureBlocksLabelRound(
                 round: (scorecard.experienceScore * 100).round(),
               ),
-              tone: CatchBadgeTone.brand,
             ),
             for (var start = 0; start < rates.length; start += 2)
               CatchStack(

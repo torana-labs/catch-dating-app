@@ -127,12 +127,6 @@ abstract final class CatchInsets {
   /// Standard tile padding for large tappable rows.
   static const EdgeInsets tileContent = EdgeInsets.all(CatchSpacing.micro18);
 
-  /// Compact pill/control padding used by status chips and inline actions.
-  static const EdgeInsets compactControlContent = EdgeInsets.symmetric(
-    horizontal: CatchSpacing.s3,
-    vertical: CatchSpacing.s2,
-  );
-
   /// Content block padding with slightly stronger bottom separation.
   static const EdgeInsets contentBlock = EdgeInsets.fromLTRB(
     CatchSpacing.s4,
