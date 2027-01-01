@@ -22,6 +22,8 @@ import {decideDailyRun} from "./daily_once_gate.mjs";
 
 /** ci.yml's run-name for the nightly; workflow_run payloads and run listings carry it as display_title. */
 export const NIGHTLY_TITLE = "CI nightly";
+/** ci.yml's run-name for the Website Release train's validation: the website and capture lanes only. */
+export const WEBSITE_VALIDATION_TITLE = "CI website validation";
 /** No wake dispatches before this UTC hour: the fallback cron is 02:23, and the nightly validates the day's main. */
 export const NIGHTLY_FROM_HOUR = 2;
 

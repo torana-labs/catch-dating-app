@@ -48,7 +48,7 @@ sealed class CatchRowEnd {
 
   /// A switch, checkbox or stepper, or one plain icon: a row's own menu, or
   /// the cross that clears it.
-  factory CatchRowEnd.control(Widget control) = CatchRowEndControl;
+  const factory CatchRowEnd.control(Widget control) = CatchRowEndControl;
 
   /// The answer about the row's person or thing, as a `CatchAnswerInput`: came
   /// or didn't; yes, maybe or no. The buttons sit beside the text, or together
@@ -130,7 +130,7 @@ final class CatchRowEndAction extends CatchRowEnd {
 }
 
 final class CatchRowEndControl extends CatchRowEnd {
-  CatchRowEndControl(this.control)
+  const CatchRowEndControl(this.control)
     : assert(
         control is CatchToggleInput ||
             control is CatchCheckboxInput ||

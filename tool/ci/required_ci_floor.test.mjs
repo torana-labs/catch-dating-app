@@ -52,12 +52,13 @@ test("lanes come from the reusable-workflow prefix of a job name", () => {
   assert.equal(laneOfJob(undefined), "");
 });
 
-test("the reporting lanes are exactly the lanes ci.yml's Required CI leaves out of its needs", () => {
+test("ci.yml's Required CI reports exactly these lanes outside the merge queue, and only app-builds in it", () => {
   const ci = fs.readFileSync(new URL("../../.github/workflows/ci.yml", import.meta.url), "utf8");
   const required = ci.slice(ci.indexOf("\n  required:\n"));
   assert.match(required, new RegExp(`name: ${REQUIRED_CI_JOB}\\n`, "u"));
-  const reporting = required.match(/\[([^\]]*)\] as \$reporting/u)?.[1];
-  assert.deepEqual(JSON.parse(`[${reporting}]`), [...REPORTING_LANES]);
+  assert.deepEqual(JSON.parse(required.match(/^ {10}reporting='(\[.*\])'$/mu)?.[1]), [...REPORTING_LANES]);
+  assert.deepEqual(JSON.parse(required.match(/== merge_group \]\]; then reporting='(\[.*\])'; fi$/mu)?.[1]), ["app-builds"]);
   const needs = required.split(/^ {4}needs:\n/mu)[1].split(/^ {4}\S/mu)[0].match(/^ {6}- (\S+)$/gmu).map((line) => line.trim().slice(2));
-  for (const lane of REPORTING_LANES) assert.ok(!needs.includes(lane), `${lane} must not gate Required CI`);
+  assert.deepEqual(REPORTING_LANES.filter((lane) => !needs.includes(lane)), ["app-builds"],
+    "the queue can only gate a lane Required CI waits for");
 });
