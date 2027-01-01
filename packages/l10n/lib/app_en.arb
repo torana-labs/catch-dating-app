@@ -984,6 +984,14 @@
     "x-surface": "hosts.insights",
     "x-max-chars": 6
   },
+  "hostEventCoachOverall": "Overall",
+  "@hostEventCoachOverall": {
+    "description": "The first figure on the post-event report: the overall score, as a percentage.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.event_report",
+    "x-max-chars": 16
+  },
   "hostEventReportWhen": "{date} · {start} to {end}",
   "@hostEventReportWhen": {
     "description": "Event report kicker: the event's date and its start and end times.",
@@ -6667,16 +6675,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "organizers.presentation.detail.widgets.organizer_share_card"
-  },
-  "eventSuccessEventSuccessFeatureBlocksLabelRound": "{round}%",
-  "@eventSuccessEventSuccessFeatureBlocksLabelRound": {
-    "description": "Product copy used by apps/host/lib/insights/host_event_coach_section.dart (label).",
-    "placeholders": {
-      "round": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_feature_blocks"
   },
   "eventSuccessEventSuccessQuestionnaireConfigEditorLabelLengthQuestions": "{length} questions",
   "@eventSuccessEventSuccessQuestionnaireConfigEditorLabelLengthQuestions": {

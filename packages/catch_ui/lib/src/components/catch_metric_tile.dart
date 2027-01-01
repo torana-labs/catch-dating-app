@@ -14,8 +14,8 @@ enum CatchMetricTileMode { plain, surface, tinted }
 enum CatchMetricTileTone { secondary, success, warning, danger }
 
 /// The system Stat: a tile with the label as a kicker, the value large, and a
-/// note under it, such as "Up 18%" in success. A row of them is a `CatchStack`
-/// row with `equal` set.
+/// note under it, such as "Up 18%" in success. Several go in a
+/// `CatchMetricSection`.
 class CatchMetricTile extends StatelessWidget {
   /// A tile ([CatchMetricTileMode.surface], the default), or the system's
   /// inline layout ([CatchMetricTileMode.plain]): no box and a section-size
@@ -136,7 +136,10 @@ class CatchMetricTile extends StatelessWidget {
                 constraints: BoxConstraints(
                   minHeight: statMinHeight - CatchSurfacePadding.md.extent * 2,
                 ),
-                child: stat,
+                child: Align(
+                  alignment: AlignmentDirectional.topStart,
+                  child: stat,
+                ),
               ),
       ),
     );
