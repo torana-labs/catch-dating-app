@@ -26,6 +26,7 @@ Future<_Calls> _pump(
   WidgetTester tester,
   HostDuplicatesState state, {
   HostDuplicateAttempt? attempt,
+  Object? undoError,
 }) async {
   final calls = _Calls();
   await pumpPeopleBody(
@@ -33,6 +34,7 @@ Future<_Calls> _pump(
     HostPeopleDuplicatesBody(
       state: state,
       attempt: attempt,
+      undoError: undoError,
       onView: calls.views.add,
       onDecide: (pair, decision) => switch (decision) {
         HostDuplicateDecision.merge => calls.merges,
@@ -145,6 +147,27 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey('host-duplicate-merge-pair-2')));
     expect(calls.merges, ['pair-2']);
+  });
+
+  testWidgets('an undo that failed is said even when no pair is left, and a '
+      'failed decision when its pair is in the other view', (tester) async {
+    await _pump(
+      tester,
+      const HostDuplicatesState(status: HostDuplicatesStatus.ready),
+      undoError: StateError('offline'),
+    );
+    expect(find.byType(CatchNotice), findsOneWidget);
+
+    await _pump(
+      tester,
+      _ready(view: HostDuplicatesFilter.markedDifferent),
+      attempt: (
+        pairId: 'elsewhere',
+        decision: HostDuplicateDecision.merge,
+        error: StateError('offline'),
+      ),
+    );
+    expect(find.byType(CatchNotice), findsOneWidget);
   });
 
   testWidgets('Marked different offers Show again, only to the teammate who '

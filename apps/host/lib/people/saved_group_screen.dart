@@ -166,7 +166,13 @@ class _HostSavedGroupScreenState extends ConsumerState<HostSavedGroupScreen> {
     );
   }
 
+  /// The wide dock doesn't hold its buttons itself.
+  bool get _busy =>
+      ref.read(HostSavedGroupCommands.saveMutation).isPending ||
+      ref.read(HostSavedGroupCommands.deleteMutation).isPending;
+
   Future<void> _save(HostSavedGroupState state, int atLeast) async {
+    if (_busy) return;
     FocusManager.instance.primaryFocus?.unfocus();
     final audience = state.audience;
     final requestId = audience == null
@@ -203,7 +209,7 @@ class _HostSavedGroupScreenState extends ConsumerState<HostSavedGroupScreen> {
 
   Future<void> _delete(HostSavedGroupState state) async {
     final audience = state.audience;
-    if (audience == null) return;
+    if (audience == null || _busy) return;
     try {
       await HostSavedGroupCommands.deleteMutation.run(
         ref,

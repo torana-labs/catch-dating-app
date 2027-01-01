@@ -62,7 +62,7 @@ class _HostPeopleDuplicatesScreenState
           ),
           onView: (view) => setState(() {
             _view = view;
-            _attempt = null;
+            if (_attempt?.error != null) _attempt = null;
           }),
           onDecide: (pair, decision) => unawaited(switch (decision) {
             HostDuplicateDecision.merge => _merge(pair),

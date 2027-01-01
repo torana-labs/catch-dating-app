@@ -64,9 +64,27 @@ class HostPersonDraft {
   );
 
   String get sentName => name.trim();
-  String? get sentPhone => _textOrNull(
-    programPhoneNumber(dialCode: phone.dialCode, typed: phone.number),
-  );
+
+  /// A number pasted whole repeats its country code, and one typed as at home
+  /// may start with the 0 that is left out from abroad.
+  String? get sentPhone {
+    final (:dialCode, :number) = phone;
+    return _textOrNull(
+      programPhoneNumber(
+        dialCode: dialCode,
+        typed: switch (dialCode) {
+          // No area code there starts with 1.
+          '+1' when number.length == 11 && number.startsWith('1') =>
+            number.substring(1),
+          '+44' when number.length == 12 && number.startsWith('44') =>
+            number.substring(2),
+          '+44' when number.startsWith('0') => number.substring(1),
+          _ => number,
+        },
+      ),
+    );
+  }
+
   String? get sentEmail => _textOrNull(email)?.toLowerCase();
   String? get sentNote => _textOrNull(note);
 

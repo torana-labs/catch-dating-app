@@ -27,6 +27,7 @@ void main() {
   ) async {
     await _pumpCampaign(tester);
     expect(find.text('Lapsed customers'), findsOne);
+    expect(find.text('12 people at the last count'), findsOne);
   });
 
   testWidgets('a campaign with something missing says so over the button, and '

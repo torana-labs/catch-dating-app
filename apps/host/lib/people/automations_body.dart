@@ -5,6 +5,7 @@ import 'package:catch_host_app/people/automations_state.dart';
 import 'package:catch_host_app/people/people_samples.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -29,9 +30,10 @@ class HostAutomationsBody extends StatelessWidget {
     this.onEventMessages,
     this.onRetryUpdate,
     this.saveError,
+    this.saving = false,
     this.sending,
     this.changing = const {},
-    this.failed,
+    this.failed = const {},
   });
 
   final HostAutomationsState state;
@@ -45,11 +47,13 @@ class HostAutomationsBody extends StatelessWidget {
   /// Sends an unconfirmed defaults save again; null while there is none.
   final VoidCallback? onRetryUpdate;
 
-  /// Why the last defaults save did not even leave the phone; one that did
-  /// offers [onRetryUpdate].
+  /// Why the last defaults save did not go through.
   final Object? saveError;
 
-  /// The messages as a defaults save on its way sets them; null otherwise.
+  /// A defaults save is on its way.
+  final bool saving;
+
+  /// The messages as that save sets them, when it was started here.
   final EventAutoMessages? sending;
 
   /// Opens the WhatsApp setup, which connects or disconnects the sender.
@@ -61,14 +65,17 @@ class HostAutomationsBody extends StatelessWidget {
   /// What the rules with a change on its way are switched to.
   final Map<String, bool> changing;
 
-  /// The rule whose last change did not go through, and why.
-  final ({String ruleId, Object error})? failed;
+  /// Why a rule's last change did not go through, by the rule's id.
+  final Map<String, Object> failed;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // A save started here shows in its switch; one from an earlier visit in the
+    // notice that sends it again.
     final retry = sending == null ? onRetryUpdate : null;
     final save = retry != null ? null : onEventMessages;
+    final error = saving ? null : saveError;
     return CatchDataBody<HostAutomationsState>(
       data: switch ((state.status, eventMessages)) {
         (HostAutomationsStatus.error, _) ||
@@ -86,21 +93,22 @@ class HostAutomationsBody extends StatelessWidget {
       },
       sample: hostAutomationsSample,
       sectionsBuilder: (state) => [
-        if (retry != null)
+        if (error != null && !isUnconfirmedWrite(error))
+          CatchLocalizedErrorBanner(
+            error,
+            context: AppErrorContext.organizer,
+            onRetry: retry,
+          )
+        else if (retry != null)
           HostEventDefaultsPendingNotice(
             key: const ValueKey<String>('host-automations-unresolved'),
-            onRetry: retry,
+            onRetry: saving ? null : retry,
           ),
         CatchSection(
           title: l10n.hostPeopleAutomationsAroundTitle,
           empty: l10n.hostPeopleAutomationsEmpty,
           children: [
             if (eventMessages case final HostEventMessagesReady messages) ...[
-              if (saveError case final error? when retry == null)
-                CatchLocalizedErrorBanner(
-                  error,
-                  context: AppErrorContext.organizer,
-                ),
               CatchSettingRow(
                 key: const ValueKey<String>('host-automations-reminder'),
                 title: l10n.hostEventSettingsArrival,
@@ -123,10 +131,7 @@ class HostAutomationsBody extends StatelessWidget {
               ),
             ],
             for (final rule in state.aroundEvents) ...[
-              if (failed case (
-                :final ruleId,
-                :final error,
-              ) when ruleId == rule.ruleId)
+              if (failed[rule.ruleId] case final error?)
                 CatchLocalizedErrorBanner(
                   error,
                   context: AppErrorContext.organizer,
@@ -151,10 +156,7 @@ class HostAutomationsBody extends StatelessWidget {
                 onTap: onAdd,
               ),
             for (final rule in state.keepingPeople) ...[
-              if (failed case (
-                :final ruleId,
-                :final error,
-              ) when ruleId == rule.ruleId)
+              if (failed[rule.ruleId] case final error?)
                 CatchLocalizedErrorBanner(
                   error,
                   context: AppErrorContext.organizer,

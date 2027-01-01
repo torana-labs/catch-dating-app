@@ -26,6 +26,7 @@ class HostSendsBody extends StatelessWidget {
     required this.onRetry,
     this.opening,
     this.failed,
+    this.replanning = false,
     this.replanError,
   });
 
@@ -44,6 +45,9 @@ class HostSendsBody extends StatelessWidget {
 
   /// The campaign whose report could not be read, and why.
   final ({String campaignId, Object error})? failed;
+
+  /// The handoffs' other routes are being checked.
+  final bool replanning;
 
   /// Why the handoffs' other routes could not be checked.
   final Object? replanError;
@@ -101,6 +105,7 @@ class HostSendsBody extends StatelessWidget {
         ),
       HostSendsQueueSection(
         state: state,
+        replanning: replanning,
         error: replanError,
         onOpenTask: onOpenTask,
         onReplan: onReplan,
@@ -172,6 +177,7 @@ class HostSendsQueueSection extends StatelessWidget {
     required this.onReplan,
     required this.onLoadMore,
     required this.onRetry,
+    this.replanning = false,
     this.error,
     this.explained = true,
   });
@@ -181,6 +187,9 @@ class HostSendsQueueSection extends StatelessWidget {
   final ValueChanged<List<HostManualSendTask>> onReplan;
   final VoidCallback onLoadMore;
   final VoidCallback onRetry;
+
+  /// [onReplan] is at work.
+  final bool replanning;
 
   /// Why [onReplan] did not go through.
   final Object? error;
@@ -243,7 +252,8 @@ class HostSendsQueueSection extends StatelessWidget {
       ),
       action: CatchSectionAction(
         label: l10n.hostManualSendQueueReplan,
-        onPressed: () => onReplan(tasks),
+        // The link beside a heading can't show a spinner.
+        onPressed: replanning ? null : () => onReplan(tasks),
       ),
       children: [
         if (error case final error?)

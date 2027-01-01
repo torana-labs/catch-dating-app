@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_audience/domain/crm/host_audience_contact_detail.dart';
@@ -16,6 +18,7 @@ import 'package:catch_host_app/people/widgets/removed_people_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -304,6 +307,8 @@ Future<void> removeHostPerson(
 /// sheet stays open, so a slip can be undone and more than one restored.
 Future<void> showHostRemovedPeople(BuildContext context, String organizerId) {
   final l10n = context.l10n;
+  // The sheet may be closed by the time a person is back, or is not.
+  final page = Navigator.of(context, rootNavigator: true).context;
   return showCatchBottomSheet<void>(
     context: context,
     builder: (_) => Consumer(
@@ -323,10 +328,10 @@ Future<void> showHostRemovedPeople(BuildContext context, String organizerId) {
                 .get(hostCustomersControllerProvider)
                 .restoreCustomer(organizerId: organizerId, person: person),
           );
-          if (!context.mounted) return;
+          if (!page.mounted) return;
           final name = person.displayName?.trim() ?? '';
           showCatchNotice(
-            context,
+            page,
             name.isEmpty
                 ? l10n.hostPeopleRestoredNoName
                 : l10n.hostPeopleRestored(name: name),
@@ -346,7 +351,16 @@ Future<void> showHostRemovedPeople(BuildContext context, String organizerId) {
               : null,
           onRetry: () => ref.invalidate(hostRemovedPeopleProvider(organizerId)),
           // A failure shows in the sheet, from the mutation.
-          onRestore: (person) => restore(person).ignore(),
+          onRestore: (person) => unawaited(
+            restore(person).onError((Object error, _) {
+              if (context.mounted || !page.mounted) return;
+              showCatchNoticeError(
+                page,
+                writeFailure(error),
+                errorContext: AppErrorContext.organizer,
+              );
+            }),
+          ),
         );
       },
     ),

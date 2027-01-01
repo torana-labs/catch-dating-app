@@ -45,6 +45,13 @@ class HostPeopleDuplicatesBody extends StatelessWidget {
     final attempt = this.attempt;
     final busy = attempt != null && attempt.error == null;
     final open = state.view == HostDuplicatesFilter.open;
+    // The undo has no row of its own, and the host may look at the other view
+    // by the time a decision failed.
+    final error =
+        undoError ??
+        (state.pairs.any((pair) => pair.candidateId == attempt?.pairId)
+            ? null
+            : attempt?.error);
     final nothing = CatchEmptyState(
       icon: CatchIcons.people,
       title: open
@@ -72,10 +79,16 @@ class HostPeopleDuplicatesBody extends StatelessWidget {
           state.status == HostDuplicatesStatus.ready &&
               empty &&
               state.openCount == 0 &&
-              state.markedCount == 0
+              state.markedCount == 0 &&
+              error == null
           ? null
           : CatchStack(
               children: [
+                if (error != null)
+                  CatchLocalizedErrorBanner(
+                    error,
+                    context: AppErrorContext.organizer,
+                  ),
                 CatchText(
                   l10n.hostPeopleDuplicatesIntro,
                   variant: CatchTextVariant.bodySmall,
@@ -110,8 +123,6 @@ class HostPeopleDuplicatesBody extends StatelessWidget {
               ],
             ),
       sectionsBuilder: (state) => [
-        if (undoError case final error?)
-          CatchLocalizedErrorBanner(error, context: AppErrorContext.organizer),
         if (state.truncated)
           CatchText(
             l10n.hostPeopleDuplicatesTruncated,

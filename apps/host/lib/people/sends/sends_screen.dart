@@ -93,6 +93,7 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
 
   /// The campaign whose report is being read, and what runs on the open one.
   String? _opening;
+  int _request = 0;
   HostCampaignAction? _running;
 
   /// The campaign the last read or command was about, and why it failed.
@@ -108,9 +109,10 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
   /// Leaving while it sends would hide whether it went out.
   bool get _busy => _composing || _running != null;
 
-  /// A page opened from this screen's own, which back closes first.
+  /// A page opened from this screen's own, which back closes first. A report
+  /// opened from Messages has nothing under it, whatever it leads to.
   bool get _inner => switch (_flow) {
-    final flow? => !_atEntry(flow),
+    final flow? => widget.initialCampaignId == null && !_atEntry(flow),
     null => false,
   };
 
@@ -167,7 +169,9 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
             final list = HostSendsBody(
               state: state,
               opening: _opening,
-              failed: flow == null || split ? _failed : null,
+              // An open report says over its own buttons what failed.
+              failed: flow is HostSendsCampaignReport ? null : _failed,
+              replanning: _replanning,
               replanError: _replanError,
               onChoose: _choose,
               onSettings: () => _openSettings(organizer.id),
@@ -208,7 +212,7 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
                     ? const CatchData.loading()
                     : CatchData.failed(
                         CatchErrorState(
-                          title: l10n.hostPeopleMessagesErrorTitle,
+                          title: l10n.hostSendsCampaignErrorTitle,
                           message: l10n.hostPeopleMessagesErrorBody,
                           retryLabel: l10n.hostPeopleRetry,
                           onRetry: () => unawaited(
@@ -230,7 +234,7 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
               HostSendsChoose() => HostNewMessageBody(
                 header: header,
                 state: state,
-                onConversation: () => hostWorkspaceBack(context),
+                onConversation: () => hostWorkspaceDone(context),
                 onGroup: () => setState(() => _flow = const HostSendsCompose()),
                 onEvent: () => unawaited(_announce(organizer, state)),
                 onFollowers: () =>
@@ -242,6 +246,7 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
                     : HostSendsQueueSection(
                         state: state,
                         explained: false,
+                        replanning: _replanning,
                         error: _replanError,
                         onOpenTask: (task) => unawaited(_openTask(task)),
                         onReplan: (tasks) =>
@@ -340,17 +345,24 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
     HostSendsSummaryReport() => false,
   };
 
+  /// Something else was opened, so a report still being read no longer is.
+  void _forgetOpening() {
+    _opening = null;
+    _request++;
+  }
+
   void _choose() {
-    if (!_busy) setState(() => _flow = const HostSendsChoose());
+    if (_busy) return;
+    setState(() {
+      _forgetOpening();
+      _flow = const HostSendsChoose();
+    });
   }
 
   void _closeFlow() {
     if (_busy) return;
-    if (widget.initialCampaignId != null) {
-      hostWorkspaceBack(context);
-      return;
-    }
     setState(() {
+      _forgetOpening();
       _flow = widget.startOnChooser ? const HostSendsChoose() : null;
       _failed = null;
     });
@@ -375,7 +387,10 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
       case HostCampaignSendSummary(:final campaignId):
         await _openCampaign(organizer.id, campaignId);
       case HostAnnouncementSendSummary() || HostFollowerUpdateSendSummary():
-        setState(() => _flow = HostSendsSummaryReport(send));
+        setState(() {
+          _forgetOpening();
+          _flow = HostSendsSummaryReport(send);
+        });
     }
   }
 
@@ -432,7 +447,8 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
     HostCampaignAction? action,
     Future<HostCampaign> Function(HostAudienceController commands) command,
   ) async {
-    if (_busy || _opening != null) return;
+    if (_busy) return;
+    final request = ++_request;
     final organizerId = _organizerId;
     setState(() {
       _opening = action == null ? campaignId : null;
@@ -442,17 +458,17 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
     try {
       // provider-graph: ownership-widget-async-callback:_HostSendsScreenState._campaignCommand:await:command watch CAT156 -- Carried from the Sends workspace: each command is a hostAudienceControllerProvider campaign command; this method holds only what runs, why it failed and the campaign the report shows.
       final campaign = await command(ref.read(hostAudienceControllerProvider));
-      if (mounted && organizerId == _organizerId) {
+      if (mounted && request == _request && organizerId == _organizerId) {
         setState(() => _flow = HostSendsCampaignReport(campaign));
       }
     } on Object catch (error) {
-      if (mounted) {
+      if (mounted && request == _request) {
         setState(
           () => _failed = (campaignId: campaignId, error: writeFailure(error)),
         );
       }
     } finally {
-      if (mounted) {
+      if (mounted && request == _request) {
         setState(() {
           _opening = null;
           _running = null;

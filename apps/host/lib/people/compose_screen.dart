@@ -249,6 +249,10 @@ class _HostComposeScreenState extends ConsumerState<HostComposeScreen>
   }
 
   Future<void> _send(Event event) async {
+    if (ref.read(HostComposeCommands.reviewMutation).isPending ||
+        ref.read(HostComposeCommands.sendReviewedMutation).isPending) {
+      return;
+    }
     FocusManager.instance.primaryFocus?.unfocus();
     final requestId = _requestId ??= ref
         .read(hostComposeCommandsProvider)

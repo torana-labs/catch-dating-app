@@ -54,7 +54,7 @@ class _HostAutomationsScreenState extends ConsumerState<HostAutomationsScreen>
   ManagerEventSetupDefaultsJournal get defaultsJournal => widget.journal;
 
   final _changing = <String, bool>{};
-  ({String ruleId, Object error})? _failed;
+  final _failed = <String, Object>{};
 
   /// What the last save of the two built-in messages sets them to.
   EventAutoMessages? _sent;
@@ -88,6 +88,7 @@ class _HostAutomationsScreenState extends ConsumerState<HostAutomationsScreen>
             if (saveDefaults(next)) setState(() => _sent = next.autoMessages);
           },
           onRetryUpdate: retryDefaultsSave,
+          saving: defaults.isPending,
           sending: defaults.isPending ? _sent : null,
           saveError: failedMutationError(defaults),
           changing: _changing,
@@ -113,7 +114,7 @@ class _HostAutomationsScreenState extends ConsumerState<HostAutomationsScreen>
     if (_changing.containsKey(rule.ruleId)) return;
     setState(() {
       _changing[rule.ruleId] = enabled;
-      _failed = null;
+      _failed.remove(rule.ruleId);
     });
     try {
       await HostAutomationsCommands.switchMutation.run(
@@ -126,9 +127,7 @@ class _HostAutomationsScreenState extends ConsumerState<HostAutomationsScreen>
       // the listener reaches its revision.
     } on Object catch (error) {
       if (mounted) {
-        setState(
-          () => _failed = (ruleId: rule.ruleId, error: writeFailure(error)),
-        );
+        setState(() => _failed[rule.ruleId] = writeFailure(error));
       }
     } finally {
       if (mounted) setState(() => _changing.remove(rule.ruleId));

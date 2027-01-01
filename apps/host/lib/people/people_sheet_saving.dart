@@ -13,7 +13,10 @@ mixin HostPeopleSheetSaving<W extends StatefulWidget> on State<W> {
   bool get saving => _saving;
   bool _saving = false;
 
-  /// Why the last save did not go through, for the sheet's `error`.
+  /// Why the last save did not go through.
+  Object? get saveFailure => _failure;
+
+  /// The same in words, for the sheet's `error`.
   String? get saveError => switch (_failure) {
     final failure? => appErrorMessage(
       failure,
@@ -45,14 +48,15 @@ mixin HostPeopleSheetSaving<W extends StatefulWidget> on State<W> {
     }
     // Swiped away meanwhile, so a pop would take the page under it.
     final open = mounted && (route?.isCurrent ?? true);
-    if (failure == null) {
-      if (open) navigator.pop(closeWith);
-    } else if (open) {
+    if (mounted) {
       setState(() {
         _saving = false;
         _failure = failure;
       });
-    } else if (navigator.mounted) {
+    }
+    if (failure == null) {
+      if (open) navigator.pop(closeWith);
+    } else if (!open && navigator.mounted) {
       // Nothing is left to say it in, and the host still has to know.
       showCatchNoticeError(
         navigator.context,

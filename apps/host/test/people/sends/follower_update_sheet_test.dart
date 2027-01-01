@@ -142,7 +142,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('host-follower-update-submit')));
     await pumpFeatureUi(tester);
-    expect(find.byType(CatchNotice), findsNWidgets(2));
+    expect(find.text('This update wasn’t posted. Try again.'), findsOneWidget);
 
     // The error line grows the sheet, so bring the button back into view.
     await tester.ensureVisible(

@@ -185,6 +185,7 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
                 selectedContactId: _selectedContactId,
                 onFilters: () => unawaited(_openFilters(organizerId)),
                 onSearch: (value) => setState(() {
+                  _exportError = null;
                   _search = value;
                   _selectedContactId = null;
                 }),
@@ -199,13 +200,13 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
                 },
               );
           final peopleDock = switch (_exportError) {
-            final error? => CatchDock.custom(
+            final error? when ready => CatchDock.custom(
               child: CatchLocalizedErrorBanner(
                 error,
                 context: AppErrorContext.customer,
               ),
             ),
-            null => null,
+            _ => null,
           };
           final messagesButton = organizerId == null || !messages
               ? null
@@ -323,7 +324,10 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
       builder: (sheetContext, setSheetState) {
         void apply(VoidCallback change) {
           if (!mounted) return;
-          setState(change);
+          setState(() {
+            change();
+            _exportError = null;
+          });
           setSheetState(() {});
         }
 
@@ -526,6 +530,8 @@ class HostPeopleListBody extends ConsumerWidget {
         state: state,
         duplicates: duplicates,
         onOpenDuplicates: openDuplicates,
+        onOpenRemoved: () =>
+            unawaited(showHostRemovedPeople(context, organizerId)),
         onSearch: onSearch,
         onFilters: onFilters,
         onOpenPerson: (contact) => context.pushNamed(
@@ -572,6 +578,8 @@ class HostPeopleListBody extends ConsumerWidget {
       undoing: ref.watch(HostDuplicateCommands.undoMutation).isPending,
       duplicates: duplicates,
       onOpenDuplicates: openDuplicates,
+      onOpenRemoved: () =>
+          unawaited(showHostRemovedPeople(context, organizerId)),
       onSearch: onSearch,
       onFilters: onFilters,
       onSelectPerson: onSelectPerson,

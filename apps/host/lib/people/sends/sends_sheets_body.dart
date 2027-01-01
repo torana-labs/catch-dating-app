@@ -305,7 +305,11 @@ class _HostFollowerUpdateSheetState extends State<HostFollowerUpdateSheet>
               remainingQuota: widget.remainingQuota,
               weeklyQuota: widget.weeklyQuota,
             ),
-        error: saveError,
+        error: switch (saveFailure) {
+          null => null,
+          final failure when isUnconfirmedWrite(failure) => saveError,
+          _ => l10n.hostFollowerUpdateFailed,
+        },
         primary: CatchDockAction(
           key: const ValueKey<String>('host-follower-update-submit'),
           label: l10n.hostsHostOrganizerToolsLabelPostUpdate,

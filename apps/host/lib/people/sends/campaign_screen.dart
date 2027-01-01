@@ -199,7 +199,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
     final templates = setup?.approvedTemplates ?? const [];
     final audiences = savedAudiences.value?.audiences ?? const [];
     final failed = CatchErrorState(
-      title: l10n.hostPeopleMessagesErrorTitle,
+      title: l10n.hostSendsCampaignFormErrorTitle,
       message: l10n.hostPeopleMessagesErrorBody,
       retryLabel: l10n.hostPeopleRetry,
       onRetry: () => ref

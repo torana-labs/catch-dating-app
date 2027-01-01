@@ -24,6 +24,7 @@ class HostPeopleBody extends StatelessWidget {
     required this.onOpenPerson,
     required this.onLoadMore,
     required this.onRetry,
+    this.onOpenRemoved,
     this.selectedContactId,
     this.duplicates,
     this.onOpenDuplicates,
@@ -37,6 +38,10 @@ class HostPeopleBody extends StatelessWidget {
   final ValueChanged<HostAudienceContact> onOpenPerson;
   final VoidCallback onLoadMore;
   final VoidCallback onRetry;
+
+  /// Opens the people removed from the list, from an empty one; otherwise the
+  /// filter sheet does.
+  final VoidCallback? onOpenRemoved;
 
   /// The person open beside the list, highlighted.
   final String? selectedContactId;
@@ -83,6 +88,14 @@ class HostPeopleBody extends StatelessWidget {
                 icon: CatchIcons.people,
                 title: l10n.hostPeopleEmptyTitle,
                 message: l10n.hostPeopleEmptyBody,
+                actions: [
+                  if (onOpenRemoved case final open?)
+                    CatchButton(
+                      label: l10n.hostPeopleRemovedTitle,
+                      variant: CatchButtonVariant.secondary,
+                      onPressed: open,
+                    ),
+                ],
               ),
             )
           : CatchData.ready(state),

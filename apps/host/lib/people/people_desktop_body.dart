@@ -35,6 +35,7 @@ class HostPeopleDesktopBody extends StatelessWidget {
     this.onUndoMerge,
     this.duplicates,
     this.onOpenDuplicates,
+    this.onOpenRemoved,
   });
 
   final HostPeopleState state;
@@ -73,6 +74,9 @@ class HostPeopleDesktopBody extends StatelessWidget {
   final HostPeopleDuplicateSummary? duplicates;
   final VoidCallback? onOpenDuplicates;
 
+  /// Opens the people removed from an empty list.
+  final VoidCallback? onOpenRemoved;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -96,6 +100,7 @@ class HostPeopleDesktopBody extends StatelessWidget {
           selectedContactId: selectedContactId,
           duplicates: duplicates,
           onOpenDuplicates: onOpenDuplicates,
+          onOpenRemoved: onOpenRemoved,
           onSearch: onSearch,
           onFilters: onFilters,
           onOpenPerson: onSelectPerson,

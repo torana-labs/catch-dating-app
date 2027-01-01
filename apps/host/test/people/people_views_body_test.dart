@@ -334,7 +334,7 @@ void main() {
       tester,
       HostAutomationsBody(
         state: automationsState,
-        failed: (ruleId: 'welcome-in', error: StateError('offline')),
+        failed: {'welcome-in': StateError('offline')},
         onWhatsapp: () {},
         onSwitch: (_, _) {},
         onAdd: () {},
