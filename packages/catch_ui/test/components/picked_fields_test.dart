@@ -165,6 +165,32 @@ void main() {
     expect(picked, [1440]);
   });
 
+  testWidgets('it takes the room a text field does, so a list stays even', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        Column(
+          children: [
+            CatchTextField(label: 'Name', value: 'Quiz', onChanged: (_) {}),
+            const CatchPickerField(
+              label: 'Place',
+              text: 'Lantern Lane',
+              onOpen: null,
+            ),
+          ],
+        ),
+      ),
+    );
+    final name = tester.getRect(find.byType(CatchTextField));
+    final place = tester.getRect(find.byType(CatchPickerField));
+    expect(place.height, name.height);
+    expect(
+      tester.getTopLeft(find.text('Place')).dy - place.top,
+      tester.getTopLeft(find.text('Name')).dy - name.top,
+    );
+  });
+
   testWidgets('a screen reader hears one button with its value, and the '
       'keyboard opens it', (tester) async {
     final semantics = tester.ensureSemantics();
