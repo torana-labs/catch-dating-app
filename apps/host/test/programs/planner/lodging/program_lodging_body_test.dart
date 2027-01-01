@@ -324,7 +324,7 @@ void main() {
     expect(_key('host-programme-lodging-room-unit'), findsNothing);
     await _tap(tester, _key('host-programme-lodging-board'));
     expect(_key('host-programme-lodging-room-unit'), findsOneWidget);
-    await _tap(tester, findByTooltip('Stay planner'));
+    await _tap(tester, findByTooltip('Plan the rooms'));
     expect(_key('host-programme-lodging-approve'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

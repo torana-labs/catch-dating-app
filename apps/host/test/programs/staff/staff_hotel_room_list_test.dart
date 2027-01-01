@@ -143,7 +143,7 @@ void main() {
       ]);
       expect(find.text('Room 9'), findsOneWidget);
       expect(find.text('Room 101'), findsOneWidget);
-      expect(find.text('Exact room pending'), findsOneWidget);
+      expect(find.text('Room number to come'), findsOneWidget);
       expect(find.textContaining('Deluxe twin'), findsOneWidget);
       expect(find.textContaining('Dec 11 to Dec 14'), findsNWidgets(4));
       expect(find.byType(CatchButton), findsNothing);
@@ -268,7 +268,7 @@ void main() {
       );
       await tester.pump();
       expect(tester.takeException(), isNull);
-      expect(find.text('Exact room pending'), findsOneWidget);
+      expect(find.text('Room number to come'), findsOneWidget);
     });
 
     test('the hotel route opens the room list for view=rooms', () {

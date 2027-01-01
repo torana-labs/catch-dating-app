@@ -271,9 +271,7 @@ void main() {
       ),
     );
     expect(
-      find.text(
-        'Connect a WhatsApp number in messaging before planning messages.',
-      ),
+      find.text('Connect a WhatsApp number first. Then you can plan messages.'),
       findsOneWidget,
     );
     await tester.tap(find.text('2 hours before'));
