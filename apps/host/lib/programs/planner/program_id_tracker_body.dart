@@ -198,7 +198,6 @@ class HostProgramIdTrackerBody extends StatelessWidget {
                     count: count,
                     selected: filter == value,
                     mode: CatchChipMode.single,
-                    size: CatchChipSize.sm,
                     onPressed: () => onFilter(value),
                   ),
               ],

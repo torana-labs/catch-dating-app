@@ -236,7 +236,6 @@ Widget catchChipWave2States(BuildContext context) {
             label: 'Add a tag',
             onPressed: widgetbookNoop,
             leading: Icon(CatchIcons.add),
-            size: CatchChipSize.sm,
           ),
           CatchChip.filter(
             label: 'Short answer',

@@ -216,7 +216,6 @@ class _EventRehearsalStepsSectionState
                             label: actor.displayName,
                             selected: moving.contains(actor.actorId),
                             mode: CatchChipMode.multiple,
-                            size: CatchChipSize.sm,
                             onPressed: open
                                 ? () => setState(
                                     () =>

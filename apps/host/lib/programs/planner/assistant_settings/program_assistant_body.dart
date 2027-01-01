@@ -317,7 +317,6 @@ class HostProgramAssistantBody extends StatelessWidget {
                     label: hostProgramInboxLanguageName(l10n, language),
                     selected: settings.languages.contains(language),
                     mode: CatchChipMode.multiple,
-                    size: CatchChipSize.sm,
                     onPressed:
                         busy ||
                             (settings.languages.length == 1 &&

@@ -358,7 +358,8 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
 - The action that makes something names it: "New event", "Add person", never
   "New" or "Add" alone. An action few people need, such as an export, goes in
   the bar's "…" menu (R3). "…" always opens that menu, never anything else.
-- **Chips.** 38 tall pill, `label-action`, no shadow. A chip filters a list or
+- **Chips.** 36 tall pill, as tall as the tools beside it, `label-action`, no
+  shadow. A chip filters a list or
   picks several, and does nothing else.
 - **Answers.** An answer about one person or thing, such as Came or Didn't come,
   is `CatchAnswerInput`: two to four buttons of one width, 36 tall with corners

@@ -111,7 +111,6 @@ class EventChatMessageTile extends StatelessWidget {
                 semanticsLabel: eventChatReactionLabel(context, reaction),
                 selected: message.myReaction == reaction,
                 mode: CatchChipMode.single,
-                size: CatchChipSize.sm,
                 onPressed: enabled
                     ? () => onReaction(
                         message.myReaction == reaction ? null : reaction,

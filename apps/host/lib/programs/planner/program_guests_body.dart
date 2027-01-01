@@ -238,7 +238,6 @@ class HostProgramGuestFilterTabBar extends StatelessWidget {
             },
             selected: waiting,
             mode: CatchChipMode.multiple,
-            size: CatchChipSize.sm,
             onPressed: () => onFilter(
               waiting
                   ? HostProgramGuestFilter.all

@@ -409,7 +409,6 @@ class HostResponsesQueryConditionCard extends StatelessWidget {
                   label: label,
                   selected: condition.values.contains(value),
                   mode: CatchChipMode.multiple,
-                  size: CatchChipSize.sm,
                   onPressed: () {
                     final chosen = {...condition.values};
                     if (!chosen.remove(value)) chosen.add(value);

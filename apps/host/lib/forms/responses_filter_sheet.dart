@@ -85,7 +85,6 @@ class HostResponsesFilterSheet extends StatelessWidget {
                         label: l10n.hostFormsResponsesAllVersions,
                         selected: version.selected == null,
                         mode: CatchChipMode.single,
-                        size: CatchChipSize.sm,
                         onPressed: () => onVersion(null),
                       ),
                       for (final number in numbers)
@@ -96,7 +95,6 @@ class HostResponsesFilterSheet extends StatelessWidget {
                           ),
                           selected: version.selected == number,
                           mode: CatchChipMode.single,
-                          size: CatchChipSize.sm,
                           onPressed: () => onVersion(number),
                         ),
                     ],
@@ -152,7 +150,6 @@ class HostResponsesFilterSheet extends StatelessWidget {
                             answers[option.questionId]?.contains(value) ??
                             false,
                         mode: CatchChipMode.multiple,
-                        size: CatchChipSize.sm,
                         onPressed:
                             !answers.containsKey(option.questionId) &&
                                 answers.length >= maxQuestions

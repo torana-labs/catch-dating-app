@@ -8,9 +8,6 @@ import 'package:material_ui/material_ui.dart';
 
 enum _CatchChipVariant { selectable, choice, removable, filter }
 
-/// A choice chip's height: md 38 by default, sm 32 with 13 px type.
-enum CatchChipSize { md, sm }
-
 /// Canonical compact-label primitive for choices and removable values. Words that
 /// only say something are text, or a badge for a status.
 ///
@@ -31,7 +28,6 @@ class CatchChip extends StatefulWidget {
     required String label,
     required VoidCallback? onPressed,
     Widget? leading,
-    CatchChipSize size = CatchChipSize.md,
     String? semanticsLabel,
   }) : this._(
          key: key,
@@ -40,7 +36,6 @@ class CatchChip extends StatefulWidget {
          leading: leading,
          onTap: onPressed,
          enabled: onPressed != null,
-         size: size,
          semanticsLabel: semanticsLabel,
        );
 
@@ -77,7 +72,7 @@ class CatchChip extends StatefulWidget {
   ///
   /// The system Chip with `kind="choice"`: a [dot] puts an event format's
   /// colour before the label, and [colourWhenSelected] fills a selected chip
-  /// with that colour instead of ink, with a check where the dot was. [size] sm is the 32 px chip. A [count]
+  /// with that colour instead of ink, with a check where the dot was. A [count]
   /// follows the label, muted; [leading] goes before it when there is no dot.
   const CatchChip.choice({
     Key? key,
@@ -89,7 +84,6 @@ class CatchChip extends StatefulWidget {
     String? semanticsLabel,
     CatchFormat? dot,
     bool colourWhenSelected = false,
-    CatchChipSize size = CatchChipSize.md,
     int? count,
     Widget? leading,
   }) : this._(
@@ -106,7 +100,6 @@ class CatchChip extends StatefulWidget {
          semanticsLabel: semanticsLabel,
          dot: dot,
          colourWhenSelected: colourWhenSelected,
-         size: size,
        );
 
   const CatchChip.removable({
@@ -143,14 +136,12 @@ class CatchChip extends StatefulWidget {
     this._contractValue,
     this._dot,
     this._colourWhenSelected = false,
-    this._size = CatchChipSize.md,
     this._count,
   });
 
   final _CatchChipVariant _variant;
   final CatchFormat? _dot;
   final bool _colourWhenSelected;
-  final CatchChipSize _size;
   final int? _count;
   final CatchChipMode? mode;
   final String label;
@@ -230,10 +221,7 @@ class _CatchChipState extends State<CatchChip> {
     late final Color foreground;
     late final Color border;
     late final Widget? leading;
-    late final TextStyle textStyle;
-    late final EdgeInsetsGeometry padding;
 
-    final small = widget._size == CatchChipSize.sm;
     switch (widget._variant) {
       case _CatchChipVariant.removable:
       case _CatchChipVariant.filter:
@@ -241,15 +229,6 @@ class _CatchChipState extends State<CatchChip> {
         foreground = t.ink;
         border = t.line2;
         leading = widget.leading;
-        textStyle = small
-            ? _smallLabel(foreground)
-            : CatchTextStyles.titleS(context, color: foreground);
-        padding = small
-            ? _smallPadding
-            : const EdgeInsets.symmetric(
-                horizontal: CatchSpacing.micro14,
-                vertical: CatchSpacing.s2,
-              );
         break;
       case _CatchChipVariant.selectable:
       case _CatchChipVariant.choice:
@@ -275,18 +254,10 @@ class _CatchChipState extends State<CatchChip> {
                 ring: widget.selected ? foreground : null,
               )
             : widget.leading;
-        textStyle = small
-            ? _smallLabel(foreground)
-            : CatchTextStyles.titleS(context, color: foreground);
-        padding = small
-            ? _smallPadding
-            : const EdgeInsets.symmetric(
-                horizontal: CatchSpacing.s4,
-                vertical: CatchSpacing.s2,
-              );
         break;
     }
 
+    final textStyle = CatchTextStyles.titleS(context, color: foreground);
     final trailing = widget._variant == _CatchChipVariant.removable
         ? Icon(CatchIcons.close, color: foreground, size: CatchIconSize.sm)
         : null;
@@ -313,8 +284,15 @@ class _CatchChipState extends State<CatchChip> {
           )
         : CatchBorder.resolve(t, CatchBorderRole.boundary, color: border);
 
-    final content = Padding(
-      padding: padding,
+    // As tall as the buttons of a row of tools, which it stands beside.
+    final content = Container(
+      constraints: const BoxConstraints(
+        minHeight: CatchButtonTokens.rowHeight - CatchStroke.hairline * 2,
+      ),
+      padding: const EdgeInsets.symmetric(
+        horizontal: CatchButtonTokens.rowPaddingX,
+        vertical: CatchSpacing.s1,
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -439,15 +417,6 @@ class _CatchChipState extends State<CatchChip> {
     );
   }
 }
-
-const EdgeInsets _smallPadding = EdgeInsets.symmetric(
-  horizontal: CatchSpacing.s3,
-  vertical: CatchSpacing.micro6,
-);
-
-TextStyle _smallLabel(Color color) => CatchTextVariant.labelAction
-    .style(CatchWindowSize.compact)
-    .copyWith(color: color);
 
 /// The 8 px format dot before the label of a chip, ringed in the ink of the
 /// chip when the chip is selected in ink. On a chip filled with the format's

@@ -9,7 +9,6 @@ Future<void> _pump(
   WidgetTester tester, {
   required CatchFormat format,
   required bool selected,
-  CatchChipSize size = CatchChipSize.md,
 }) => tester.pumpWidget(
   MaterialApp(
     home: CatchRoot(
@@ -21,7 +20,6 @@ Future<void> _pump(
           mode: CatchChipMode.single,
           dot: format,
           colourWhenSelected: true,
-          size: size,
           onPressed: () {},
         ),
       ),
@@ -31,15 +29,15 @@ Future<void> _pump(
 
 void main() {
   for (final format in CatchFormat.values) {
-    for (final size in CatchChipSize.values) {
-      testWidgets('${format.name} ${size.name}: a check takes the dot\'s place '
+    {
+      testWidgets('${format.name}: a check takes the dot\'s place '
           'at the same width', (tester) async {
-        await _pump(tester, format: format, selected: false, size: size);
+        await _pump(tester, format: format, selected: false);
         final resting = tester.getSize(find.byKey(_chip));
         final label = tester.getRect(find.text('Quiz or trivia')).left;
         expect(find.byIcon(CatchIcons.check), findsNothing);
 
-        await _pump(tester, format: format, selected: true, size: size);
+        await _pump(tester, format: format, selected: true);
         expect(tester.getSize(find.byKey(_chip)), resting);
         expect(tester.getRect(find.text('Quiz or trivia')).left, label);
         final check = find.byIcon(CatchIcons.check);

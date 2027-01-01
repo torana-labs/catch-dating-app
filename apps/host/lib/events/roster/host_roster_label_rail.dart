@@ -52,7 +52,6 @@ class HostRosterLabelRail extends StatelessWidget {
             count: count,
             selected: filter == selected,
             mode: CatchChipMode.single,
-            size: CatchChipSize.sm,
             onPressed: () => onSelected(filter),
           ),
       ],
