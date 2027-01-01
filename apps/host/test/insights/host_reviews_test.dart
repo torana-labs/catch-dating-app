@@ -121,7 +121,7 @@ void main() {
       onReview: (review) => opened.add(review.id),
       onFilter: filters.add,
     );
-    expect(find.text('To answer (1)'), findsOneWidget);
+    expect(find.bySemanticsLabel('To answer 1'), findsOneWidget);
     expect(find.text('Long Table Supper'), findsOneWidget);
     expect(find.text('Guest b'), findsNothing);
     expect(find.text('On your page'), findsNothing);
@@ -162,7 +162,7 @@ void main() {
       ),
     );
     expect(find.text('All answered'), findsOneWidget);
-    expect(find.text('To answer (0)'), findsOneWidget);
+    expect(find.bySemanticsLabel('To answer 0'), findsOneWidget);
 
     await _pump(
       tester,

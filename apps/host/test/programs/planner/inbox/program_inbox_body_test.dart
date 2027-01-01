@@ -68,7 +68,7 @@ void main() {
       size: plannerDesktop,
     );
     expect(find.text('Guest messages'), findsWidgets);
-    expect(find.text('Needs you 4'), findsOneWidget);
+    expect(find.bySemanticsLabel('Needs you 4'), findsOneWidget);
     expect(
       find.textContaining('Aditi’s side', findRichText: true),
       findsOneWidget,
@@ -79,7 +79,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Replies for the family · 4 guests'), findsOneWidget);
-    await tester.tap(find.text('Handled 31'));
+    await tester.tap(find.bySemanticsLabel('Handled 31'));
     expect(filtered, ProgramWhatsappFilter.handled);
     await tester.tap(
       find.byKey(const ValueKey<String>('host-programme-inbox-handling')),

@@ -163,24 +163,24 @@ class HostSalesBody extends StatelessWidget {
           title: l10n.hostSalesPaymentsTitle,
           dividers: CatchSectionPlacement.none,
           children: [
-            CatchPageTabBar<HostSalesFilter>.segmented(
+            CatchRail(
               key: const ValueKey<String>('host-sales-filter'),
-              selected: state.filter,
               label: l10n.hostSalesFilterLabel,
-              onChanged: (filter) => onAction(
-                filter == HostSalesFilter.refunds
-                    ? HostSalesAction.showRefunds
-                    : HostSalesAction.showAll,
-              ),
-              options: [
-                CatchOption(
-                  value: HostSalesFilter.all,
-                  label: l10n.hostSalesFilterAll,
-                ),
-                CatchOption(
-                  value: HostSalesFilter.refunds,
-                  label: l10n.hostSalesFilterRefunds,
-                ),
+              children: [
+                for (final filter in HostSalesFilter.values)
+                  CatchChip.choice(
+                    label: switch (filter) {
+                      HostSalesFilter.all => l10n.hostSalesFilterAll,
+                      HostSalesFilter.refunds => l10n.hostSalesFilterRefunds,
+                    },
+                    selected: filter == state.filter,
+                    mode: CatchChipMode.single,
+                    onPressed: () => onAction(
+                      filter == HostSalesFilter.refunds
+                          ? HostSalesAction.showRefunds
+                          : HostSalesAction.showAll,
+                    ),
+                  ),
               ],
             ),
           ],

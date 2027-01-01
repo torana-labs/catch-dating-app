@@ -208,7 +208,6 @@ HostEventRosterInsight _insight(
 HostEventGuestsState guestsReady() => HostEventGuestsState(
   status: HostEventGuestsStatus.ready,
   event: tonightEvent,
-  firstTime: 9,
   lists: {
     HostEventGuestList.booked: [
       HostEventGuest(

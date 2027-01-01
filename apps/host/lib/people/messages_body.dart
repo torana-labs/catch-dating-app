@@ -62,6 +62,8 @@ class HostMessagesBody extends StatelessWidget {
     final l10n = context.l10n;
     final scope = state.scope;
     final program = state.program;
+    // One event's conversations split by who is coming.
+    final segmented = scope?.eventId != null && onSegment != null;
     final Widget threads = switch (state.status) {
       HostMessagesStatus.loading => const CatchLoadingIndicator(),
       HostMessagesStatus.error => CatchErrorState(
@@ -89,6 +91,13 @@ class HostMessagesBody extends StatelessWidget {
                 message: l10n.hostInboxProgramPurposeUnresolvedBody,
               ),
       HostMessagesStatus.ready => CatchSection(
+        title: !segmented
+            ? null
+            : switch (state.segment) {
+                HostInboxAudienceSegment.booked => l10n.hostInboxBookedStatus,
+                HostInboxAudienceSegment.prospective =>
+                  l10n.hostInboxProspectiveStatus,
+              },
         empty: hostMessagesEmpty(l10n, state),
         children: [
           for (final (_, row) in [
@@ -138,32 +147,22 @@ class HostMessagesBody extends StatelessWidget {
     };
     final ready = state.status == HostMessagesStatus.ready && program == null;
     final sections = <Widget>[
-      if (ready && scope?.eventId != null && onSegment != null)
-        CatchPageTabBar<HostInboxAudienceSegment>.segmented(
+      if (ready && segmented)
+        CatchMetricPicker<HostInboxAudienceSegment>(
           key: const ValueKey<String>('host-messages-segment'),
           selected: state.segment,
-          size: CatchPageTabBarSize.sm,
+          label: l10n.hostPeopleShowLabel,
           onChanged: onSegment,
           options: [
-            CatchOption<HostInboxAudienceSegment>(
+            CatchOption(
               value: HostInboxAudienceSegment.booked,
-              label: switch (state.bookedCount) {
-                final count? =>
-                  l10n.hostsHostInboxScreenLabelBookedBookedthreadcount(
-                    bookedThreadCount: count,
-                  ),
-                null => l10n.hostInboxBookedStatus,
-              },
+              label: l10n.hostInboxBookedStatus,
+              count: state.bookedCount,
             ),
-            CatchOption<HostInboxAudienceSegment>(
+            CatchOption(
               value: HostInboxAudienceSegment.prospective,
-              label: switch (state.prospectiveCount) {
-                final count? =>
-                  l10n.hostsHostInboxScreenLabelProspectiveProspectivethreadcount(
-                    prospectiveThreadCount: count,
-                  ),
-                null => l10n.hostInboxProspectiveStatus,
-              },
+              label: l10n.hostInboxProspectiveStatus,
+              count: state.prospectiveCount,
             ),
           ],
         ),

@@ -34,29 +34,28 @@ class HostFormPaymentsBody extends StatelessWidget {
       gap: CatchPageBodyGap.tight,
       children: [
         CatchText(l10n.hostFormPaymentsHelp, tone: CatchTextTone.secondary),
-        CatchPageTabBar<HostFormPaymentFilter>.segmented(
+        CatchRail(
           key: const ValueKey<String>('host-form-payments-filter'),
-          selected: state.filter,
-          size: CatchPageTabBarSize.sm,
-          fill: false,
           label: l10n.hostFormPaymentsTitle,
-          options: [
+          children: [
             for (final filter in HostFormPaymentFilter.values)
-              CatchOption(
-                value: filter,
+              CatchChip.choice(
                 label: hostFormPaymentFilterText(l10n, filter),
+                selected: filter == state.filter,
+                mode: CatchChipMode.single,
+                onPressed: () => onFilter(filter),
               ),
           ],
-          onChanged: onFilter,
         ),
         CatchStack(
           direction: CatchStackDirection.row,
           children: [
-            CatchChip.filter(
+            CatchButton(
               key: const ValueKey<String>('host-form-payments-refresh'),
               label: l10n.hostFormPaymentsRefresh,
               leading: CatchIcon(CatchIcons.refresh),
-              size: CatchChipSize.sm,
+              size: CatchButtonSize.sm,
+              variant: CatchButtonVariant.secondary,
               onPressed: state.loading || state.refreshing ? null : onRefresh,
             ),
           ],

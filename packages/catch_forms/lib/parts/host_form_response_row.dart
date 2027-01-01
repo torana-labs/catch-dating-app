@@ -15,6 +15,12 @@ String? hostFormEntryName(HostFormInboxEntry entry) {
   return name == null || name.isEmpty ? null : name;
 }
 
+/// Whether [search] is in the person's name; an empty search finds everyone.
+bool hostFormEntryIsNamed(HostFormInboxEntry entry, String search) =>
+    (hostFormEntryName(entry) ?? '').toLowerCase().contains(
+      search.trim().toLowerCase(),
+    );
+
 /// The highlighted answers in one line: "Steady pace · 5 km · Instagram".
 String hostFormEntryAnswers(HostFormInboxEntry entry) => [
   for (final highlight

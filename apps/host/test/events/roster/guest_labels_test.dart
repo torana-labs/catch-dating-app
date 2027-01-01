@@ -5,19 +5,34 @@ import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_host_app/events/event_guests_body.dart';
 import 'package:catch_host_app/events/event_guests_state.dart';
 import 'package:catch_host_app/events/roster/host_roster_insight_filter.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../people/people_test_pump.dart';
 import '../../support/events/guest_labels_fixtures.dart';
 
-Finder _chip(HostRosterInsightFilter label) =>
-    find.byKey(ValueKey<String>('host-roster-label-${label.name}'));
+/// The end of the list's heading, when it names [label].
+Finder _narrowedTo(String label) => find.widgetWithText(CatchButton, label);
 
-Future<void> _choose(WidgetTester tester, HostRosterInsightFilter label) async {
-  await tester.ensureVisible(_chip(label));
-  await tester.tap(_chip(label));
-  await tester.pump();
+Finder _option(HostRosterInsightFilter label) =>
+    find.byKey(ValueKey<Object?>(label));
+
+Future<void> _open(WidgetTester tester, String narrowedTo) async {
+  await tester.ensureVisible(_narrowedTo(narrowedTo));
+  await tester.tap(_narrowedTo(narrowedTo));
+  await pumpFeatureUi(tester);
+}
+
+Future<void> _choose(
+  WidgetTester tester,
+  HostRosterInsightFilter label, {
+  String from = 'Everyone',
+}) async {
+  await _open(tester, from);
+  await tester.tap(_option(label));
+  await pumpFeatureUi(tester);
 }
 
 Finder _in(String key, String text) => find.descendant(
@@ -135,15 +150,15 @@ void main() {
     );
     expect(_in('host-event-guest-dev', 'New'), findsOneWidget);
     expect(_in('host-event-guest-kabir', 'Needs confirmation'), findsOneWidget);
-    expect(_chip(HostRosterInsightFilter.regular), findsOneWidget);
 
     await _choose(tester, HostRosterInsightFilter.regular);
+    expect(_narrowedTo('Regular'), findsOneWidget);
     expect(find.text('Rhea Kapoor'), findsOneWidget);
     expect(find.text('Aanya Sharma'), findsOneWidget);
     expect(find.text('Dev Patel'), findsNothing);
     expect(find.text('Tara Menon'), findsNothing);
 
-    await _choose(tester, HostRosterInsightFilter.all);
+    await _choose(tester, HostRosterInsightFilter.all, from: 'Regular');
     expect(find.text('Tara Menon'), findsOneWidget);
   });
 
@@ -152,7 +167,7 @@ void main() {
       tester,
       _Guests(state: labelledGuests(), list: HostEventGuestList.cancelled),
     );
-    expect(_chip(HostRosterInsightFilter.all), findsNothing);
+    expect(_narrowedTo('Everyone'), findsNothing);
     expect(find.text('Nobody here yet.'), findsOneWidget);
   });
 
@@ -241,7 +256,7 @@ void main() {
       ),
     );
     expect(find.text('Dev Patel'), findsOneWidget);
-    expect(_chip(HostRosterInsightFilter.regular), findsNothing);
+    expect(_narrowedTo('Regular'), findsNothing);
   });
 
   testWidgets('a label nobody left has can still be put back', (tester) async {
@@ -253,9 +268,10 @@ void main() {
       ),
     );
     expect(find.text('No guests match this label'), findsOneWidget);
+    await _open(tester, 'Re-engaging');
     // Nobody is an advocate either, and nothing offers it.
-    expect(_chip(HostRosterInsightFilter.advocate), findsNothing);
-    expect(_chip(HostRosterInsightFilter.reEngaging), findsOneWidget);
-    expect(_chip(HostRosterInsightFilter.all), findsOneWidget);
+    expect(_option(HostRosterInsightFilter.advocate), findsNothing);
+    expect(_option(HostRosterInsightFilter.reEngaging), findsOneWidget);
+    expect(_option(HostRosterInsightFilter.all), findsOneWidget);
   });
 }

@@ -455,14 +455,17 @@ void main() {
       return calls;
     }
 
-    testWidgets('booked shows the numbers, the lists with counts and the '
-        'guests with their history', (tester) async {
+    testWidgets('booked shows how many are on each list, the places left and '
+        'the guests with their history', (tester) async {
       final calls = await pumpGuests(
         tester,
         guestsReady(),
         HostEventGuestList.booked,
       );
-      expect(find.text('Places left'), findsOneWidget);
+      expect(
+        find.textContaining(RegExp(r'^Booked · \d+ left$')),
+        findsOneWidget,
+      );
       expect(find.text('Aanya Sharma'), findsOneWidget);
       expect(find.text('10 events with you'), findsOneWidget);
       // New says it; the line under the name does not count to nothing.

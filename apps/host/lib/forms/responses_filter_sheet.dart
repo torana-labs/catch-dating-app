@@ -1,4 +1,5 @@
 import 'package:catch_forms/domain/forms/host_form_response.dart';
+import 'package:catch_host_app/forms/responses_body.dart';
 import 'package:catch_host_app/forms/responses_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -11,11 +12,12 @@ import 'package:flutter/widgets.dart';
 /// typed by number.
 const hostResponsesVersionChips = 50;
 
-/// Narrows one form's answers: which published version they answered, and
-/// what they answered to the questions the form lets the host filter by.
+/// Narrows one form's answers: where they stand, which published version they
+/// answered, and what they answered to the questions the form lets the host
+/// filter by.
 /// Answer filters show for every version, or for one chosen version, as
 /// the server only compares answers to one version's questions. Reset all
-/// clears both.
+/// clears them all.
 class HostResponsesFilterSheet extends StatelessWidget {
   const HostResponsesFilterSheet({
     super.key,
@@ -25,7 +27,20 @@ class HostResponsesFilterSheet extends StatelessWidget {
     required this.onVersion,
     required this.onAnswers,
     required this.onReset,
+    this.status,
+    this.counts = const <HostResponsesFilter, int>{},
+    this.onStatus,
+    this.onOpenQuery,
   });
+
+  /// The status listed, and how many answers each has; null on Sort, which
+  /// lists its piles.
+  final HostResponsesFilter? status;
+  final Map<HostResponsesFilter, int> counts;
+  final ValueChanged<HostResponsesFilter>? onStatus;
+
+  /// Opens a question of its own over the answers; null hides it.
+  final VoidCallback? onOpenQuery;
 
   /// The form's published versions and the one listed; null hides them.
   final HostResponsesVersion? version;
@@ -44,7 +59,12 @@ class HostResponsesFilterSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final version = this.version;
+    // Offers are one short list, which no version or answer narrows.
+    final offers = status == HostResponsesFilter.offered;
+    final version = offers ? null : this.version;
+    final options = offers
+        ? const <HostFormResponseFilterOption>[]
+        : this.options;
     final maxQuestions =
         CatchContractConstraints
             .listOrganizerFormResponsesCallablePayloadAnswerFilters
@@ -81,6 +101,29 @@ class HostResponsesFilterSheet extends StatelessWidget {
       child: CatchStack(
         gap: CatchStackGap.g8,
         children: [
+          if (status case final status?)
+            CatchSection(
+              title: l10n.hostFormsFilterStatus,
+              children: [
+                CatchStack(
+                  direction: CatchStackDirection.row,
+                  gap: CatchStackGap.g8,
+                  wrap: true,
+                  children: [
+                    for (final option in HostResponsesFilter.values)
+                      CatchChip.choice(
+                        key: ValueKey<String>('response-status-${option.name}'),
+                        label: hostResponsesFilterText(l10n, option),
+                        count: counts[option],
+                        selected: option == status,
+                        mode: CatchChipMode.single,
+                        size: CatchChipSize.sm,
+                        onPressed: () => onStatus?.call(option),
+                      ),
+                  ],
+                ),
+              ],
+            ),
           if (version != null)
             CatchSection(
               title: l10n.hostFormsResponsesVersionTitle,
@@ -195,6 +238,17 @@ class HostResponsesFilterSheet extends StatelessWidget {
                   ),
                 ],
               ),
+          if (onOpenQuery case final open?)
+            CatchSection(
+              children: [
+                CatchLinkRow(
+                  key: const ValueKey<String>('host-responses-query'),
+                  title: l10n.hostResponseQueryOpenAnswers,
+                  icon: CatchIcons.magic,
+                  onTap: open,
+                ),
+              ],
+            ),
         ],
       ),
     );

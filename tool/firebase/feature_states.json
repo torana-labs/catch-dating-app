@@ -961,7 +961,7 @@
       "for": "hosts",
       "state": "on",
       "gates": [],
-      "code": "apps/host/lib/events/roster/host_roster_label_rail.dart"
+      "code": "apps/host/lib/events/roster/host_roster_label_choice.dart"
     },
     {
       "id": "people-tags-and-segments",
