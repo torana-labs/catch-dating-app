@@ -22252,9 +22252,9 @@
   "@hostsOperationalRosterIntakeKindIdentityConflict": {"description": "Roster preview outcome.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_roster_intake_review_sheet"},
   "hostWorkspaceResizeColumn": "Resize column",
   "@hostWorkspaceResizeColumn": {"description": "Accessible label for a workspace column divider that can be dragged or adjusted with arrow keys.", "x-audience": "host", "x-owner": "product", "x-surface": "routing.host_navigation_workspace"},
-  "hostsItineraryRouteDistance": "Distance along route (meters)",
+  "hostsItineraryRouteDistance": "Distance along the route",
   "@hostsItineraryRouteDistance": {
-    "description": "Distance along route (meters)",
+    "description": "Label of how far along the route a plan step is; the box shows m",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "events"
