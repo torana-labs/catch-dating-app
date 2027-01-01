@@ -1,10 +1,8 @@
 import 'package:catch_host_app/programs/planner/program_state.dart';
-import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_host_app/programs/staff/staff_alerts_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_live_models.dart';
-import 'package:catch_programmes/parts/staff_function_row.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -24,6 +22,7 @@ class HostProgramLiveBoardBody extends StatelessWidget {
     required this.onAction,
     required this.onAllAlerts,
     this.busyAlertId,
+    this.alertError,
   });
 
   final HostProgramStatus status;
@@ -33,103 +32,60 @@ class HostProgramLiveBoardBody extends StatelessWidget {
   final VoidCallback onAllAlerts;
   final String? busyAlertId;
 
+  /// What an answer to an alert did not do, over the alerts.
+  final String? alertError;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final loaded = board;
-    if (status != HostProgramStatus.ready || loaded == null) {
-      return HostProgramStateBody(status: status, onRetry: onRetry);
-    }
-    final now = loaded.now;
-    final open = loaded.open;
+    Iterable<ProgramLiveFunction> coming(ProgramLiveBoard board) => board
+        .tonight
+        .where((function) => function.phase != ProgramLivePhase.done);
     // The page is drawn in the program's colour.
     final format =
         CatchRootScope.maybeOf(context)?.format ?? CatchFormat.nightsOut;
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
-        if (now == null)
-          CatchSection(empty: l10n.hostProgramLiveNothingOn, children: const [])
+    return CatchDataBody<ProgramLiveBoard>(
+      data: switch (status) {
+        HostProgramStatus.error => CatchData.failed(
+          CatchErrorState(
+            title: l10n.hostProgramPageErrorTitle,
+            message: l10n.hostProgramErrorBody,
+            retryLabel: l10n.hostProgramRetry,
+            onRetry: onRetry,
+          ),
+        ),
+        HostProgramStatus.ready when loaded != null => CatchData.ready(loaded),
+        _ => const CatchData.loading(),
+      },
+      sample: hostProgramLiveBoardSample,
+      sectionsBuilder: (board) => [
+        if (board.now case final now?)
+          HostProgramLiveSurface(function: now, at: board.generatedAt)
         else
-          HostProgramLiveSurface(function: now, at: loaded.generatedAt),
-        CatchSection(
-          title: l10n.hostProgramLiveTravel,
-          children: [
-            CatchIndexRow(
-              title: l10n.hostProgramLiveLanding,
-              icon: CatchIcons.arrivals,
-              end: CatchRowEnd.value('${loaded.expected}'),
-              onTap: null,
-            ),
-            CatchIndexRow(
-              title: l10n.hostProgramLiveAtCurb,
-              icon: CatchIcons.taxi,
-              end: CatchRowEnd.value(
-                '${loaded.atCurb}',
-                detail: loaded.atCurb > 0 ? l10n.hostProgramLiveBusy : null,
-                detailTone: CatchIndexRowTone.warning,
-              ),
-              onTap: null,
-            ),
-            CatchIndexRow(
-              title: l10n.hostProgramLiveDisrupted,
-              icon: CatchIcons.safetyAlert,
-              end: CatchRowEnd.value(
-                '${loaded.disrupted}',
-                detail: loaded.disrupted > 0
-                    ? l10n.hostProgramLiveCheck
-                    : l10n.hostProgramLiveOk,
-                detailTone: loaded.disrupted > 0
-                    ? CatchIndexRowTone.danger
-                    : CatchIndexRowTone.success,
-              ),
-              onTap: null,
-            ),
-          ],
-        ),
-        CatchSection(
-          title: l10n.hostProgramLiveTonight,
-          timeline: true,
-          dividers: CatchSectionPlacement.none,
-          empty: l10n.hostProgramLiveTonightEmpty,
-          children: [
-            for (final function in loaded.tonight)
-              CatchIndexRow(
-                key: ValueKey<String>(
-                  'host-programme-live-${function.functionId}',
-                ),
-                title: function.name,
-                subtitle: function.venueName,
-                time: staffClock(function.startsAt),
-                density: CatchIndexRowSize.compact,
-                // A muted dot once done, the program colour for the one
-                // on now, a ring for what is still to come.
-                leading: switch (function.phase) {
-                  ProgramLivePhase.done => const CatchMarker(
-                    tone: CatchMarkerTone.muted,
-                  ),
-                  ProgramLivePhase.now => CatchMarker(
-                    tone: CatchMarkerTone.format,
-                    format: format,
-                    live: true,
-                  ),
-                  ProgramLivePhase.next || ProgramLivePhase.later =>
-                    const CatchMarker(variant: CatchMarkerVariant.ring),
-                },
-                emphasis: function.phase == ProgramLivePhase.done
-                    ? CatchIndexRowEmphasis.done
-                    : CatchIndexRowEmphasis.regular,
-                onTap: null,
-                end: const CatchRowEnd.none(),
-              ),
-          ],
-        ),
+          CatchSection(
+            empty: l10n.hostProgramLiveNothingOn,
+            children: const [],
+          ),
+        // What waits for an answer comes before what is only to read.
         CatchSection(
           title: l10n.hostProgramLiveNeedsYou,
-          note: l10n.hostProgramLiveOpenCount(count: open.length),
+          action: CatchSectionAction.opens(
+            label: l10n.hostProgramLiveAllAlerts,
+            onPressed: onAllAlerts,
+          ),
+          note: board.open.length > hostProgramLiveAlertLimit
+              ? l10n.hostProgramLiveOpenCount(count: board.open.length)
+              : null,
           empty: l10n.hostStaffAlertsEmpty,
           children: [
-            for (final alert in open.take(hostProgramLiveAlertLimit))
+            if (alertError case final error?)
+              CatchNotice.inline(
+                key: const ValueKey<String>('host-programme-alert-failure'),
+                tone: CatchNoticeTone.danger,
+                body: error,
+              ),
+            for (final alert in board.open.take(hostProgramLiveAlertLimit))
               StaffLiveAlertRow(
                 key: ValueKey<String>('host-programme-alert-${alert.alertId}'),
                 alert: alert,
@@ -138,19 +94,79 @@ class HostProgramLiveBoardBody extends StatelessWidget {
               ),
           ],
         ),
-        CatchButton(
-          key: const ValueKey<String>('host-programme-live-all-alerts'),
-          label: l10n.hostProgramLiveAllAlerts,
-          variant: CatchButtonVariant.quiet,
-          fullWidth: true,
-          onPressed: onAllAlerts,
+      ],
+      // Beside it on a wide screen, under it on a phone.
+      asideBuilder: (board) => [
+        CatchSection(
+          title: l10n.hostProgramLiveTravel,
+          children: [
+            for (final (title, icon, count, word) in [
+              (
+                l10n.hostProgramLiveLanding,
+                CatchIcons.arrivals,
+                board.expected,
+                null,
+              ),
+              (
+                l10n.hostProgramLiveAtCurb,
+                CatchIcons.taxi,
+                board.atCurb,
+                l10n.hostProgramLiveBusy,
+              ),
+              (
+                l10n.hostProgramLiveDisrupted,
+                CatchIcons.safetyAlert,
+                board.disrupted,
+                l10n.hostProgramLiveCheck,
+              ),
+            ])
+              CatchIndexRow(
+                title: title,
+                icon: icon,
+                subtitle: count > 0 ? word : null,
+                end: CatchRowEnd.value('$count'),
+                onTap: null,
+              ),
+          ],
         ),
+        if (board.tonight.isEmpty || coming(board).isNotEmpty)
+          CatchSection(
+            title: l10n.hostProgramLiveTonight,
+            timeline: true,
+            dividers: CatchSectionPlacement.none,
+            empty: l10n.hostProgramLiveTonightEmpty,
+            children: [
+              // What is over is no longer the host's to run.
+              for (final function in coming(board))
+                CatchIndexRow(
+                  key: ValueKey<String>(
+                    'host-programme-live-${function.functionId}',
+                  ),
+                  title: function.name,
+                  subtitle: function.venueName,
+                  time: AppTimeFormatters.time(function.startsAt),
+                  density: CatchIndexRowSize.compact,
+                  // The program colour for the one on now, a ring for what
+                  // is still to come.
+                  leading: function.phase == ProgramLivePhase.now
+                      ? CatchMarker(
+                          tone: CatchMarkerTone.format,
+                          format: format,
+                          live: true,
+                        )
+                      : const CatchMarker(variant: CatchMarkerVariant.ring),
+                  onTap: null,
+                  end: const CatchRowEnd.none(),
+                ),
+            ],
+          ),
       ],
     );
   }
 }
 
-/// The function on now: when, its name, the door meter and three counts.
+/// The function on now, or the next one: when, its name, and how many of the
+/// guests expected are in. The bar above says it is live.
 class HostProgramLiveSurface extends StatelessWidget {
   const HostProgramLiveSurface({
     super.key,
@@ -174,31 +190,13 @@ class HostProgramLiveSurface extends StatelessWidget {
       color: CatchSurfaceColor.values.byName(format.name),
       child: CatchStack(
         children: [
-          CatchStack(
-            direction: CatchStackDirection.row,
-            justify: CatchStackJustify.between,
-            gap: CatchStackGap.g8,
-            children: [
-              Flexible(
-                child: CatchText(
-                  live
-                      ? l10n.hostProgramLiveNow(
-                          time: AppTimeFormatters.time(at),
-                        )
-                      : l10n.hostProgramLiveNext(
-                          time: AppTimeFormatters.time(function.startsAt),
-                        ),
-                  variant: CatchTextVariant.labelKicker,
-                  maxLines: 1,
-                ),
-              ),
-              if (live)
-                CatchBadge(
-                  label: l10n.hostProgramLiveBadge,
-                  format: format,
-                  dot: true,
-                ),
-            ],
+          CatchText(
+            live
+                ? l10n.hostProgramLiveNow(time: AppTimeFormatters.time(at))
+                : l10n.hostProgramLiveNext(
+                    time: AppTimeFormatters.time(function.startsAt),
+                  ),
+            variant: CatchTextVariant.labelKicker,
           ),
           CatchText(function.name, variant: CatchTextVariant.displayLg),
           CatchMeter(
@@ -210,29 +208,54 @@ class HostProgramLiveSurface extends StatelessWidget {
             ),
             showLabel: true,
           ),
-          CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
-            children: [
-              CatchMetricTile.stat(
-                label: l10n.hostProgramLiveInHall,
-                value: '$inHall',
-                mode: CatchMetricTileMode.tinted,
-              ),
-              CatchMetricTile.stat(
-                label: l10n.hostProgramLiveExpected,
-                value: '$expected',
-                mode: CatchMetricTileMode.tinted,
-              ),
-              CatchMetricTile.stat(
-                label: l10n.hostProgramLiveToCome,
-                value: '${(expected - inHall).clamp(0, expected)}',
-                mode: CatchMetricTileMode.tinted,
-              ),
-            ],
-          ),
+          if (expected > inHall)
+            CatchText(
+              l10n.hostProgramLiveToCome(count: expected - inHall),
+              variant: CatchTextVariant.bodySmall,
+            ),
         ],
       ),
     );
   }
 }
+
+/// The shape of the board while it loads, never shown as text.
+final hostProgramLiveBoardSample = ProgramLiveBoard(
+  programId: '',
+  generatedAt: DateTime(2026),
+  now: _sampleFunctions.first,
+  tonight: _sampleFunctions,
+  expected: 0,
+  atCurb: 0,
+  disrupted: 0,
+  alerts: [
+    for (var index = 0; index < 2; index++)
+      ProgramLiveAlert(
+        alertId: 'loading-$index',
+        source: ProgramAlertSource.values.first,
+        severity: ProgramAlertSeverity.values.first,
+        title: CatchSkeleton.sampleDescriptionText,
+        subjectId: null,
+        createdAt: DateTime(2026),
+        state: ProgramAlertState.open,
+        assignedToMe: false,
+        assigneeName: null,
+        revision: 0,
+      ),
+  ],
+  truncated: false,
+);
+
+final _sampleFunctions = [
+  for (var index = 0; index < 3; index++)
+    ProgramLiveFunction(
+      functionId: 'loading-$index',
+      name: CatchSkeleton.sampleMetadataText,
+      venueName: CatchSkeleton.sampleLocationText,
+      startsAt: DateTime(2026, 1, 1, 12 + index),
+      endsAt: DateTime(2026, 1, 1, 14 + index),
+      expectedCount: 200,
+      checkedInCount: 100,
+      phase: ProgramLivePhase.later,
+    ),
+];

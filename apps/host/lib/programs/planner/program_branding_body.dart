@@ -51,23 +51,38 @@ class HostProgramBrandingBody extends StatelessWidget {
             icon: CatchIcons.error,
             body: error!,
           ),
-        CatchFieldLanes.single(
-          child: CatchField.input(
-            key: const ValueKey<String>('host-programme-branding-credit'),
-            copy: catchFieldCopy(l10n),
-            title: l10n.hostProgramBrandingShownAs,
-            helperText: l10n.hostProgramBrandingShownAsHelp,
-            contract: CatchContractConstraints
-                .updateOrganizerProgramCallablePayloadBrandingCreditLine,
-            initialValue: credit ?? '',
-            maxLength: 120,
-            textCapitalization: TextCapitalization.words,
-            onChanged: (value) => onChanged(
-              value.trim().isEmpty
-                  ? branding.copyWith(clearCredit: true)
-                  : branding.copyWith(creditLine: value.trim()),
+        CatchSection(
+          title: l10n.hostProgramBrandingPreview,
+          dividers: CatchSectionPlacement.none,
+          children: [
+            // What guests see, in the guests' voice.
+            CatchRootScope(
+              data: CatchRootScope.of(
+                context,
+              ).copyWith(register: CatchRegister.app),
+              child: CatchSurface(
+                block: CatchSurfaceBlock.spotlight,
+                color: programBrandSurface(branding.color),
+                child: CatchStack(
+                  children: [
+                    CatchText(
+                      l10n.hostProgramBrandingPreviewKicker,
+                      variant: CatchTextVariant.labelKicker,
+                    ),
+                    CatchText(
+                      program.title,
+                      variant: CatchTextVariant.displayLg,
+                    ),
+                    if (showCredit && credit != null)
+                      CatchText(
+                        l10n.hostProgramBrandingBy(name: credit),
+                        variant: CatchTextVariant.bodySmall,
+                      ),
+                  ],
+                ),
+              ),
             ),
-          ),
+          ],
         ),
         CatchSection(
           title: l10n.hostProgramBrandingColour,
@@ -140,58 +155,35 @@ class HostProgramBrandingBody extends StatelessWidget {
           ],
         ),
         CatchSection(
-          title: l10n.hostProgramBrandingPreview,
-          note: l10n.hostProgramBrandingPreviewNote,
-          dividers: CatchSectionPlacement.none,
+          title: l10n.hostProgramBrandingCredit,
           children: [
-            // What guests see, in the guests' voice.
-            CatchRootScope(
-              data: CatchRootScope.of(
-                context,
-              ).copyWith(register: CatchRegister.app),
-              child: CatchSurface(
-                block: CatchSurfaceBlock.spotlight,
-                color: programBrandSurface(branding.color),
-                child: CatchStack(
-                  children: [
-                    CatchText(
-                      l10n.hostProgramBrandingPreviewKicker,
-                      variant: CatchTextVariant.labelKicker,
-                    ),
-                    CatchText(
-                      program.title,
-                      variant: CatchTextVariant.displayLg,
-                    ),
-                    if (showCredit && credit != null)
-                      CatchText(
-                        l10n.hostProgramBrandingBy(name: credit),
-                        variant: CatchTextVariant.bodySmall,
-                      ),
-                  ],
-                ),
-              ),
+            CatchSettingRow(
+              key: const ValueKey<String>('host-programme-branding-show'),
+              title: l10n.hostProgramBrandingShowCredit,
+              value: showCredit,
+              contractExemption:
+                  'Controls presence of the optional branding.creditLine string; it is not a persisted boolean.',
+              onChanged: onShowCredit,
             ),
           ],
         ),
-        CatchSection(
-          title: l10n.hostProgramBrandingCredit,
-          children: [
-            CatchIndexRow(
-              title: l10n.hostProgramBrandingShowCredit,
-              onTap: null,
-              density: CatchIndexRowSize.roomy,
-              end: CatchRowEnd.control(
-                CatchToggleInput(
-                  key: const ValueKey<String>('host-programme-branding-show'),
-                  value: showCredit,
-                  semanticLabel: l10n.hostProgramBrandingShowCredit,
-                  contractExemption:
-                      'Controls presence of the optional branding.creditLine string; it is not a persisted boolean.',
-                  onChanged: onShowCredit,
-                ),
-              ),
+        CatchFieldLanes.single(
+          child: CatchField.input(
+            key: const ValueKey<String>('host-programme-branding-credit'),
+            copy: catchFieldCopy(l10n),
+            title: l10n.hostProgramBrandingShownAs,
+            helperText: l10n.hostProgramBrandingShownAsHelp,
+            contract: CatchContractConstraints
+                .updateOrganizerProgramCallablePayloadBrandingCreditLine,
+            initialValue: credit ?? '',
+            maxLength: 120,
+            textCapitalization: TextCapitalization.words,
+            onChanged: (value) => onChanged(
+              value.trim().isEmpty
+                  ? branding.copyWith(clearCredit: true)
+                  : branding.copyWith(creditLine: value.trim()),
             ),
-          ],
+          ),
         ),
       ],
     );

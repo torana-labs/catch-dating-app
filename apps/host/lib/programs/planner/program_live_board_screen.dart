@@ -7,7 +7,6 @@ import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/staff/staff_alert_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/data/program_door_live_repository.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
@@ -36,22 +35,22 @@ class HostProgramLiveBoardScreen extends ConsumerStatefulWidget {
 class _HostProgramLiveBoardScreenState
     extends ConsumerState<HostProgramLiveBoardScreen> {
   String? _busy;
+  String? _failed;
 
   Future<void> _act(ProgramLiveAlert alert, ProgramAlertAction action) async {
     final l10n = context.l10n;
-    setState(() => _busy = alert.alertId);
+    setState(() {
+      _busy = alert.alertId;
+      _failed = null;
+    });
     final ok = await ref
         .read(hostStaffAlertActionsProvider)
         .resolve(widget.programId, alert, action);
     if (!mounted) return;
-    setState(() => _busy = null);
-    if (!ok) {
-      showCatchNotice(
-        context,
-        l10n.hostStaffAlertsActionFailed,
-        tone: CatchNoticeTone.danger,
-      );
-    }
+    setState(() {
+      _busy = null;
+      _failed = ok ? null : l10n.hostStaffAlertsActionFailed;
+    });
   }
 
   @override
@@ -90,6 +89,7 @@ class _HostProgramLiveBoardScreenState
           status: hostProgramStatusOf(board),
           board: loaded,
           busyAlertId: _busy,
+          alertError: _failed,
           onAction: (alert, action) => unawaited(_act(alert, action)),
           onAllAlerts: () => context.pushNamed(
             Routes.hostWorkAttentionScreen.name,

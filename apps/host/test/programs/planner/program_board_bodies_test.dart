@@ -311,7 +311,14 @@ void main() {
     );
     expect(find.text('Checked in: 184 of 266'), findsOneWidget);
     expect(find.text('Dinner opens'), findsOneWidget);
-    expect(find.text('2 open'), findsOneWidget);
+    expect(find.text('82 still to come'), findsOneWidget);
+    // The morning's function is over.
+    expect(find.text('Haldi'), findsNothing);
+    // What needs an answer stands before the travel counts.
+    expect(
+      tester.getTopLeft(find.text('Needs you')).dy,
+      lessThan(tester.getTopLeft(find.text('Travel and hotels')).dy),
+    );
     expect(
       find.text('A car has waited 20 minutes at the airport'),
       findsNothing,
