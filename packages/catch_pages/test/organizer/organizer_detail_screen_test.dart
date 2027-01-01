@@ -185,6 +185,23 @@ Future<void> _pumpRouted(
 }
 
 void main() {
+  testWidgets('a page that is not there is empty, not failed', (tester) async {
+    await _pumpScreen(
+      tester,
+      overrides: _overrides(
+        organizerId: 'club-1',
+        viewModel: const AsyncData(null),
+      ),
+    );
+    expect(
+      find.text(_l10n.organizersOrganizerDetailScreenTitleOrganizerNotFound),
+      findsOneWidget,
+    );
+    expect(find.byType(CatchEmptyState), findsOneWidget);
+    expect(find.byType(CatchErrorState), findsNothing);
+    expect(find.byType(CatchErrorBackButton), findsOneWidget);
+  });
+
   testWidgets('a guest opening the page is recorded once', (tester) async {
     final analytics = RecordingAnalyticsReporter();
     final overrides = [
