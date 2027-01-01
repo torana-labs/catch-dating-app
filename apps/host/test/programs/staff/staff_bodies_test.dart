@@ -1,6 +1,7 @@
 import 'package:catch_host_app/programs/staff/staff_alerts_body.dart';
 import 'package:catch_host_app/programs/staff/staff_arrivals_body.dart';
 import 'package:catch_host_app/programs/staff/staff_arrivals_state.dart';
+import 'package:catch_host_app/programs/staff/staff_assignments_body.dart';
 import 'package:catch_host_app/programs/staff/staff_departures_body.dart';
 import 'package:catch_host_app/programs/staff/staff_dispatch_body.dart';
 import 'package:catch_host_app/programs/staff/staff_dispatch_state.dart';
@@ -103,6 +104,86 @@ void main() {
     });
   });
 
+  group('loading draws the page in grey', () {
+    for (final (name, body) in [
+      (
+        'jobs',
+        StaffJobsBody(
+          state: const StaffJobsState.loading(),
+          onOpen: (_) {},
+          onLink: (_) {},
+          onRetry: () {},
+        ),
+      ),
+      (
+        'hotel desk',
+        StaffHotelDeskBody(
+          state: const StaffHotelDeskState.loading(),
+          now: staffDayNow,
+          busy: const {},
+          onArrived: (_) {},
+          onGiveKeys: (_) {},
+          onRooms: () {},
+          onMoreCars: () {},
+          onMoreExpected: () {},
+          onFirstPage: () {},
+          onRetry: () {},
+        ),
+      ),
+      (
+        'lead',
+        StaffLeadBody(
+          state: const StaffLeadState.loading(),
+          onOpenDoor: (_) {},
+          onAlerts: () {},
+          onRetry: () {},
+        ),
+      ),
+      (
+        'arrivals',
+        StaffArrivalsBody(
+          state: const StaffArrivalsState.loading(),
+          onMove: (_, _) {},
+          onOpen: (_) {},
+          onRetry: () {},
+        ),
+      ),
+      (
+        'departures',
+        StaffDeparturesBody(
+          status: StaffDeparturesStatus.loading,
+          now: staffDayNow,
+          onRetry: () {},
+        ),
+      ),
+      (
+        'dispatch',
+        StaffDispatchBody(
+          state: const StaffDispatchState.loading(),
+          busy: false,
+          onDispatch: (_) {},
+          onRetry: () {},
+        ),
+      ),
+      (
+        'work',
+        StaffAssignmentsBody(
+          status: StaffAssignmentsStatus.loading,
+          assignments: const [],
+          onOpen: (_) {},
+          onTeam: (_) {},
+          onRetry: () {},
+        ),
+      ),
+    ]) {
+      testWidgets(name, (tester) async {
+        await _pump(tester, body);
+        expect(tester.takeException(), isNull);
+        expect(find.byType(CatchSkeleton), findsWidgets);
+      });
+    }
+  });
+
   group('arrivals', () {
     testWidgets('sorts the curb, the parties that need someone and those '
         'landing, and sends each move', (tester) async {
@@ -116,8 +197,17 @@ void main() {
           onRetry: () {},
         ),
       );
-      expect(find.text('7 at the curb'), findsOneWidget);
-      expect(find.text('The Sharma family, 5 people'), findsOneWidget);
+      expect(
+        find.text('7 at the curb · 7 still landing · 0 sent to hotels'),
+        findsOneWidget,
+      );
+      // A diverted family is taken by someone first, not called out.
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey<String>('staff-arrival-sharma')),
+          matching: find.text('Take'),
+        ),
+      );
       await tester.tap(find.text('Hand back'));
       await tester.tap(
         find.descendant(
@@ -126,6 +216,7 @@ void main() {
         ),
       );
       expect(moves, [
+        ('sharma', StaffArrivalMove.claim),
         ('mehra', StaffArrivalMove.release),
         ('kapoor', StaffArrivalMove.claim),
       ]);
@@ -393,10 +484,11 @@ void main() {
         ),
       );
       expect(find.text('14 leave in the next 3 hours'), findsOneWidget);
-      expect(find.text('The Mehra family'), findsNWidgets(2));
+      expect(find.text('The Mehra family'), findsOneWidget);
       expect(find.text('Still in room'), findsOneWidget);
       expect(find.text('Sana Khan'), findsNothing);
-      expect(find.text('Next car · 9:30 AM'), findsOneWidget);
+      expect(find.text('Next car'), findsOneWidget);
+      expect(find.textContaining('3 late checkouts'), findsOneWidget);
     });
   });
 }
