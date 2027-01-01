@@ -41,13 +41,19 @@ void main() {
       final source = repoFile(
         'apps/host/lib/live/assistance/$editor.dart',
       ).readAsStringSync();
-      expect(
-        RegExp(
-          r'CatchChoiceTile\((?:(?!CatchChoiceTile\()[^])*?\bsubtitle:',
-        ).hasMatch(source),
-        isTrue,
-        reason: '$editor explains every option on its card.',
-      );
+      final cards = source
+          .split('CatchChoiceTile(')
+          .skip(1)
+          .where((card) => card.contains('CatchChoiceTileVariant.row'))
+          .toList();
+      expect(cards, isNotEmpty, reason: '$editor asks with cards.');
+      for (final card in cards) {
+        expect(
+          card.split('onTap:').first,
+          contains('subtitle:'),
+          reason: '$editor explains every option on its card.',
+        );
+      }
     }
   });
 }

@@ -49,15 +49,27 @@ final class RotationOverrideRoundDraft {
   }
 
   /// Pairs [uid] with [partner], or with nobody. A guest is in one pair a
-  /// round, so whoever either of them was with is left on their own.
+  /// round, so whoever either of them was with is left on their own. The new
+  /// pair takes the place of the old one: where a pair stands says which court
+  /// it plays on.
   void pair(String uid, String? partner) {
+    bool has(RotationOverridePairDraft pair, String? one) =>
+        one != null && (pair.uidA == one || pair.uidB == one);
+    var place = pairings.indexWhere((pair) => has(pair, uid));
+    if (place < 0) place = pairings.indexWhere((pair) => has(pair, partner));
+    if (partner != null) {
+      final pair = RotationOverridePairDraft(uidA: uid, uidB: partner);
+      if (place < 0) {
+        pairings.add(pair);
+      } else {
+        pairings[place] = pair;
+      }
+    }
     pairings.removeWhere(
       (pair) =>
-          [pair.uidA, pair.uidB].any((one) => one == uid || one == partner),
+          (has(pair, uid) || has(pair, partner)) &&
+          !(has(pair, uid) && has(pair, partner)),
     );
-    if (partner != null) {
-      pairings.add(RotationOverridePairDraft(uidA: uid, uidB: partner));
-    }
   }
 }
 
