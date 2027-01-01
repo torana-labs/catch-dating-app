@@ -252,7 +252,7 @@ void main() {
     );
 
     expect(find.text('Initial Club'), findsWidgets);
-    expect(find.byType(OrganizerOpeningHero), findsOneWidget);
+    expect(find.byType(OrganizerOpeningHeader), findsOneWidget);
     expect(find.byType(CatchLoadingIndicator), findsNothing);
     final top = tester.getTopLeft(find.text('Initial Club').first);
 

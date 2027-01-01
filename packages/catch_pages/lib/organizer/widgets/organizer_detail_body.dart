@@ -101,27 +101,6 @@ class OrganizerDetailBody extends StatelessWidget {
             child: OrganizerDetailSection(section: section, body: this),
           ),
     ];
-    Widget heroImage({required bool bleed}) {
-      // Only the page knows its color, so until it is here a page without a
-      // photo opens on grey, with the name where it will stay.
-      if (opening != null) {
-        return page.coverUrl == null
-            ? OrganizerOpeningHero(
-                page: page,
-                bleed: bleed,
-                preview: state.isPreview,
-              )
-            : OrganizerPageCover.opening(opening, bleed: bleed);
-      }
-      return CatchSkeleton.content(
-        enabled: loading,
-        child: OrganizerHeroImage(
-          page: page,
-          bleed: bleed,
-          preview: state.isPreview,
-        ),
-      );
-    }
 
     const layout = OrganizerPageLayout.page;
     final hero = draw(layout.hero);
@@ -137,7 +116,7 @@ class OrganizerDetailBody extends StatelessWidget {
       return CatchStack(
         gap: CatchStackGap.none,
         children: [
-          heroImage(bleed: true),
+          OrganizerTopSection(body: this, bleed: true),
           CatchPageBody(
             child: CatchStack(
               gap: CatchStackGap.section,
@@ -163,7 +142,7 @@ class OrganizerDetailBody extends StatelessWidget {
           child: CatchStack(
             gap: CatchStackGap.section,
             children: [
-              heroImage(bleed: false),
+              OrganizerTopSection(body: this, bleed: false),
               // Follow sits beside who they are, at the rail's width; below
               // expanded it stacks under it.
               if (hero case [final only])
@@ -274,10 +253,41 @@ class OrganizerDetailSection extends StatelessWidget {
   }
 }
 
+/// The top of the page: its photo, or its name on its color.
+class OrganizerTopSection extends StatelessWidget {
+  const OrganizerTopSection({
+    super.key,
+    required this.body,
+    required this.bleed,
+  });
+
+  final OrganizerDetailBody body;
+
+  /// Runs to the edges and up under the bar, as on a phone.
+  final bool bleed;
+
+  @override
+  Widget build(BuildContext context) {
+    final page = body.state.page;
+    final preview = body.state.isPreview;
+    // Only the page knows its color, so until it is here a page without a
+    // photo opens on grey, with the name where it will stay.
+    if (body.opening case final opening?) {
+      return page.coverUrl == null
+          ? OrganizerOpeningHeader(page: page, bleed: bleed, preview: preview)
+          : OrganizerPageCover.opening(opening, bleed: bleed);
+    }
+    return CatchSkeleton.content(
+      enabled: body.loading,
+      child: OrganizerHeroImage(page: page, bleed: bleed, preview: preview),
+    );
+  }
+}
+
 /// The top of a page that is still loading and has no photo: the heading on
 /// the grey band that will take the organizer's color.
-class OrganizerOpeningHero extends StatelessWidget {
-  const OrganizerOpeningHero({
+class OrganizerOpeningHeader extends StatelessWidget {
+  const OrganizerOpeningHeader({
     super.key,
     required this.page,
     required this.bleed,
