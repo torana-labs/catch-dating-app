@@ -131,10 +131,6 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
           ),
           dock: profileState.isLoading || ready != null
               ? CatchDock(
-                  secondary: CatchDockAction(
-                    label: l10n.swipesFiltersScreenLabelCancel,
-                    onPressed: close,
-                  ),
                   primary: CatchDockAction(
                     key: SwipeKeys.applyFiltersButton,
                     label: l10n.swipesFiltersScreenLabelApplyFilters,
@@ -152,7 +148,7 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
               onRetry: _retryProfile,
             ),
             AsyncData(value: null) => CatchEmptyState(
-              icon: CatchIcons.personRemoved,
+              icon: CatchIcons.noResults,
               title: l10n.userProfileProfileScreenTitleProfileNotAvailable,
               message:
                   l10n.userProfileProfileScreenMessageFinishOnboardingOrSign,

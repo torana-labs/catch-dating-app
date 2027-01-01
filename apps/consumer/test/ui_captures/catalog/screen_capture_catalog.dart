@@ -2459,7 +2459,7 @@ Widget _organizerDetailMutationCapture({
   Object? mutationError,
 }) {
   // The page as the route draws it: the Follow section shows the pending
-  // follow, and a failed one raises the route's danger notice.
+  // follow, and says under its button why one failed.
   return CatchRoot(
     child: Consumer(
       builder: (context, ref, _) => CatchScreen(
@@ -2471,73 +2471,42 @@ Widget _organizerDetailMutationCapture({
           title: _organizerDetailOrganizer.name,
           back: const CatchTopBarBack(),
         ),
-        body: _OrganizerFollowErrorNotice(
-          error: mutationError,
-          child: OrganizerDetailBody(
-            state: OrganizerDetailBodyState.fromPage(
-              page: buildOrganizerPage(
-                _organizerDetailOrganizer,
-                events: _organizerDetailEvents,
-                reviews: _organizerDetailReviews,
-              ),
-              organizer: _organizerDetailOrganizer,
-              userProfile: isAuthenticated ? captureViewer : null,
-              uid: isAuthenticated ? captureViewerUid : null,
-              isMember: isMember,
-              isMutating: isMutating,
-              organizerPushNotificationsEnabled: isMember,
-              isAuthenticated: isAuthenticated,
+        body: OrganizerDetailBody(
+          followError: mutationError == null
+              ? null
+              : appErrorDescriptor(
+                  mutationError,
+                  l10n: context.l10n,
+                  context: AppErrorContext.organizer,
+                ).message,
+          state: OrganizerDetailBodyState.fromPage(
+            page: buildOrganizerPage(
+              _organizerDetailOrganizer,
+              events: _organizerDetailEvents,
+              reviews: _organizerDetailReviews,
             ),
-            now: ref.watch(appClockProvider).now(),
-            // The route disables Follow while one is pending; the rest
-            // stays live.
-            followHandlers: OrganizerFollowHandlers(
-              onFollow: isMutating ? null : () {},
-              onUnfollow: isMutating ? null : () {},
-              onSignIn: () {},
-              onToggleNotifications: () {},
-            ),
-            onEventSelected: (_) {},
+            organizer: _organizerDetailOrganizer,
+            userProfile: isAuthenticated ? captureViewer : null,
+            uid: isAuthenticated ? captureViewerUid : null,
+            isMember: isMember,
+            isMutating: isMutating,
+            organizerPushNotificationsEnabled: isMember,
+            isAuthenticated: isAuthenticated,
           ),
+          now: ref.watch(appClockProvider).now(),
+          // The route disables Follow while one is pending; the rest
+          // stays live.
+          followHandlers: OrganizerFollowHandlers(
+            onFollow: isMutating ? null : () {},
+            onUnfollow: isMutating ? null : () {},
+            onSignIn: () {},
+            onToggleNotifications: () {},
+          ),
+          onEventSelected: (_) {},
         ),
       ),
     ),
   );
-}
-
-/// A failed follow as the route reports it: the danger notice the screen's
-/// mutation listener raises, with its retry.
-class _OrganizerFollowErrorNotice extends StatefulWidget {
-  const _OrganizerFollowErrorNotice({required this.error, required this.child});
-
-  final Object? error;
-  final Widget child;
-
-  @override
-  State<_OrganizerFollowErrorNotice> createState() =>
-      _OrganizerFollowErrorNoticeState();
-}
-
-class _OrganizerFollowErrorNoticeState
-    extends State<_OrganizerFollowErrorNotice> {
-  @override
-  void initState() {
-    super.initState();
-    final error = widget.error;
-    if (error == null) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      showCatchNoticeError(
-        context,
-        error,
-        errorContext: AppErrorContext.organizer,
-        onRetry: () {},
-      );
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
 }
 
 Uint8List _createOrganizerPngBytes() {
