@@ -48,7 +48,7 @@ class CreateRoutePlanSection extends StatefulWidget {
 }
 
 class _CreateRoutePlanSectionState extends State<CreateRoutePlanSection> {
-  /// Whether the fields are in view; the row sums them up.
+  /// Whether the fields are in view. Until then a row sums them up.
   bool _open = false;
 
   @override
@@ -75,7 +75,7 @@ class _CreateRoutePlanSectionState extends State<CreateRoutePlanSection> {
           icon: CatchIcons.route,
           iconColor: accent,
         ),
-        if (plan != null)
+        if (plan != null && !_open)
           CatchField.control(
             copy: catchFieldCopy(context.l10n),
             key: CreateEventFormKeys.routePlanSummary,
@@ -89,11 +89,9 @@ class _CreateRoutePlanSectionState extends State<CreateRoutePlanSection> {
                 'Disclosure for nested routePlan fields with generated bindings.',
             icon: CatchIcons.route,
             iconColor: accent,
-            // The fields open under the box, where they need none.
-            disclosureMode: _open
-                ? CatchFieldMode.controlledExpanded
-                : CatchFieldMode.controlledCollapsed,
-            onOpenChanged: (open) => setState(() => _open = open),
+            // The fields take the row's place, under the box.
+            disclosureMode: CatchFieldMode.controlledCollapsed,
+            onOpenChanged: (_) => setState(() => _open = true),
             child: const SizedBox.shrink(),
           ),
       ],
