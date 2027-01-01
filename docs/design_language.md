@@ -286,7 +286,7 @@ only. Tracking is in em, so it scales with the size.
 | `title-bar` | 17px | 1.3 | 700 | 0 | Card, sheet and panel titles |
 | `title-row` | 16px | 1.35 | 600 | 0 | List row titles and names |
 | `title-top-bar` | 20px | 1.25 | 600 | −0.01em | Every top bar's title |
-| `label-button` | 15px | 1.3 | 600 | 0 | Large and medium button labels, the title of a message over the page and of the strip |
+| `label-button` | 15px | 1.3 | 600 | 0 | Large and medium button labels, the title of a message over the page |
 | `label-action` | 14px | 1.3 | 600 | 0 | Small buttons, chips, text links |
 | `label-kicker` | 13px | 1.35 | 600 | 0 | Kickers, field labels, small grey labels |
 | `label-top-bar-context` | 13px | 1.35 | 600 | 0 | A pushed top bar's context line (reads label-kicker's values) |
@@ -504,9 +504,9 @@ other stack (R7 in `docs/ui_rules.md`).
 A message in a page is `CatchNotice.inline`: the pale tint of its tone, its icon
 first, then the words and at most two buttons, which the notice draws itself.
 Tone changes color and icon, not layout. A message over the page (`CatchNotice`)
-is white with a shadow, its tone in a round icon. The strip under a top bar
-(§7.2) is the notice from edge to edge. All three take their colors, icon and
-buttons from `CatchNoticeTone`.
+is white with a shadow, its tone in a round icon. What holds for the whole app
+is a line of text in the top bar (§7.2). All three take their color and icon
+from `CatchNoticeTone`.
 For inline empty content, an icon accompanies the heading and never reserves a
 column beside the whole paragraph. Message-only empty states omit decorative icons.
 The parent section list owns inter-module spacing through CatchGaps.section;
@@ -553,13 +553,14 @@ still uses named `CatchStroke` roles instead of feature-local literals.
 ### 7.2 Geometry is owned by the primitive
 
 What holds for the whole app, such as being offline, uses `CatchBanner.statuses`:
-full-width, square-edged strips in the pale tint of their tone, with an icon,
-a title over one line of detail, and the button a row ends in. The screen owner places them **below the complete primary tab rail**,
-or below the title when there are no tabs; they never split title from tabs.
-Tabs and strips stay pinned together as the title scrolls away. Regular body
-content begins 16 pt after the last strip. Strips share 20 pt side gutters,
-a 64 pt minimum height and 44 pt action targets; wrapping content may grow
-the strip. At large text or narrow widths, actions reflow below the text.
+a line of 14 pt text with an icon and a word or two in the color of its tone,
+then a few words or one link. `CatchTopBar` draws it as its last line, **below
+the complete primary tab rail**, or below the title when there are no tabs, on
+the bar's own ground and side margin. It stays as the title scrolls away, and
+page content begins 16 pt after it. Over a hero the bar takes its ground from
+the start and the hero's words start below the line. A link has a 44 pt target;
+what does not fit beside the rest goes under it. A screen with no bar starts
+with the line.
 These are durable context, not floating `CatchNotice` notifications or local
 mutation errors. Neither fixture sync timestamps nor unimplemented global
 Retry actions ship.
