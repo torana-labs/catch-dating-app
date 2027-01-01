@@ -355,7 +355,7 @@ void main() {
       closeTo(tester.getCenter(find.text('Rose')).dy, 1),
     );
     expect(
-      tester.getSemantics(find.byType(CatchChoiceField<String>)),
+      tester.getSemantics(find.bySemanticsLabel('Color')),
       isSemantics(label: 'Color', value: 'Rose', isButton: true),
     );
     await tester.tap(find.text('Rose'));
