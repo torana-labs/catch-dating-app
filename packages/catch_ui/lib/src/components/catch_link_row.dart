@@ -2,6 +2,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_index_row.dart';
 import 'package:catch_ui/src/components/catch_index_row_parts.dart';
 import 'package:catch_ui/src/components/catch_row_end.dart';
+import 'package:catch_ui/src/components/catch_settings_entry.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:flutter/widgets.dart';
@@ -14,7 +15,7 @@ import 'package:flutter/widgets.dart';
 ///
 /// [CatchFactRow]: CatchFactRow
 /// [CatchSettingRow]: CatchSettingRow
-class CatchLinkRow extends StatelessWidget {
+class CatchLinkRow extends StatelessWidget implements CatchSettingsEntry {
   const CatchLinkRow({
     super.key,
     required this.title,

@@ -1,4 +1,4 @@
-import 'package:country_code_picker/country_code_picker.dart' show codes;
+import 'package:catch_kernel/phone_countries.dart';
 
 // Countries that share a dial code list it more than once. The number alone
 // does not say which one it is, so the most populous stands for the code.
@@ -17,12 +17,15 @@ const _sharedDialCodeCountries = {
 };
 
 final Map<String, String> _countries = {
-  for (final country in codes) country['dial_code']!: country['code']!,
+  for (final MapEntry(key: iso, value: dialCode) in countryDialCodes.entries)
+    dialCode: iso,
   ..._sharedDialCodeCountries,
+  // Puerto Rico's second code.
+  '+1939': 'PR',
 };
 
-/// The ISO code of the country [CountryDialCodePicker] starts on for
-/// [dialCode], or null when no country uses it.
+/// The ISO code of the country a phone field shows for [dialCode], or null
+/// when no country uses it.
 String? countryIsoForDialCode(String dialCode) => _countries[dialCode];
 
 /// [phone] with its country code split from the rest, or null when it is not

@@ -4851,7 +4851,7 @@ Future<void> _driveOnboardingContinueValidation(WidgetTester tester) async {
 
 Future<void> _driveOnboardingSetupError(WidgetTester tester) async {
   await tester.dragUntilVisible(
-    find.byType(CatchBanner),
+    find.byType(CatchNotice),
     find.byKey(SetupStepScreen.bodyKey),
     const Offset(0, -240),
   );
@@ -4999,13 +4999,13 @@ Future<void> _driveAuthCountryPickerOpen(WidgetTester tester) async {
   await tester.tap(find.byKey(AuthFormKeys.countryCode));
   await tester.pump();
   await pumpFeatureUiFor(tester, const Duration(milliseconds: 300));
-  expect(find.text('Select Country'), findsOneWidget);
+  expect(find.byType(CatchSearchSheet<String>), findsOneWidget);
 }
 
 Future<void> _cleanupAuthCountryPickerOpen(WidgetTester tester) async {
-  final dialogs = find.byType(Dialog).evaluate();
-  if (dialogs.isEmpty) return;
-  Navigator.of(dialogs.first, rootNavigator: true).pop();
+  final sheets = find.byType(CatchSearchSheet<String>).evaluate();
+  if (sheets.isEmpty) return;
+  Navigator.of(sheets.first).pop();
   await pumpFeatureUi(tester);
 }
 

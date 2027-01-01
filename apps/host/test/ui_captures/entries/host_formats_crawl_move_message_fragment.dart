@@ -23,7 +23,7 @@ final hostFormatsCrawlMoveMessageFragmentCapture = ScreenCaptureEntry(
   builder: hostFormatsCrawlMovePhoneCapture.builder,
   fragment: CaptureFragment(
     find: () =>
-        nearestFragment(find.textContaining('Next stop:'), CatchChatBubble),
+        nearestFragment(find.textContaining('Next stop:'), CatchMessagePreview),
     padding: fragmentCardPadding,
   ),
 );

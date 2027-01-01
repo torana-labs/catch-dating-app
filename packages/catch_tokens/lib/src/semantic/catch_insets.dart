@@ -75,11 +75,6 @@ abstract final class CatchInsets {
     horizontal: CatchSpacing.s4,
   );
 
-  /// Inline horizontal padding for compact chips and segmented items.
-  static const EdgeInsets inlineHorizontal = EdgeInsets.symmetric(
-    horizontal: CatchSpacing.s2,
-  );
-
   /// Tight inline horizontal padding for tiny rating/star controls.
   static const EdgeInsets inlineHorizontalTight = EdgeInsets.symmetric(
     horizontal: CatchSpacing.s1,
@@ -97,11 +92,6 @@ abstract final class CatchInsets {
   /// The gap between the phone field's edge and its dial-code chip.
   static const EdgeInsetsDirectional authCountryCodeChipMargin =
       EdgeInsetsDirectional.only(start: CatchSpacing.s2);
-
-  /// Margin between the selected country flag and dial code text.
-  static const EdgeInsets countryCodeFlagMargin = EdgeInsets.only(
-    right: CatchSpacing.micro6,
-  );
 
   /// Large vertical padding for tappable rows.
   static const EdgeInsets tileVertical = EdgeInsets.symmetric(
@@ -126,12 +116,6 @@ abstract final class CatchInsets {
 
   /// Standard tile padding for large tappable rows.
   static const EdgeInsets tileContent = EdgeInsets.all(CatchSpacing.micro18);
-
-  /// Compact pill/control padding used by status chips and inline actions.
-  static const EdgeInsets compactControlContent = EdgeInsets.symmetric(
-    horizontal: CatchSpacing.s3,
-    vertical: CatchSpacing.s2,
-  );
 
   /// Content block padding with slightly stronger bottom separation.
   static const EdgeInsets contentBlock = EdgeInsets.fromLTRB(

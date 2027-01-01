@@ -7,6 +7,8 @@ List the page's sections in `CatchPageBody.sections` (the apps). The page sets t
 
 A page that reads data is a `CatchDataBody` (the apps): hand it where the data stands (loading, ready, empty, failed), its sections as a function of the value, and a sample value of the usual length. It draws the loading page from the same sections. `CatchAsyncBody` does it for one read.
 
+A settings page is a `CatchSettingsBody` (the apps): titled groups of link, setting and fact rows, then one button that leaves (Sign out, Disconnect). It takes nothing else, so chips and text boxes open from a link row.
+
 ## What you provide
 Sections, `lane`, `aside` (the apps), `rhythm` (section, tight, none), `bleed`.
 

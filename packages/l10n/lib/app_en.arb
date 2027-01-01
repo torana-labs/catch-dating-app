@@ -984,6 +984,14 @@
     "x-surface": "hosts.insights",
     "x-max-chars": 6
   },
+  "hostEventCoachOverall": "Overall",
+  "@hostEventCoachOverall": {
+    "description": "The first figure on the post-event report: the overall score, as a percentage.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.event_report",
+    "x-max-chars": 16
+  },
   "hostEventReportWhen": "{date} · {start} to {end}",
   "@hostEventReportWhen": {
     "description": "Event report kicker: the event's date and its start and end times.",
@@ -1603,7 +1611,23 @@
     "x-surface": "auth.phone",
     "x-max-chars": 24
   },
-  "authSearchCountryHint": "Search country",
+  "authCountryCodeTitle": "Country code",
+  "@authCountryCodeTitle": {
+    "description": "Title of the country list, and what a screen reader calls the dial code that opens it.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "auth.phone.country_picker",
+    "x-max-chars": 24
+  },
+  "authNoCountryMatches": "No country matches",
+  "@authNoCountryMatches": {
+    "description": "Shown in the country list when the search finds nothing.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "auth.phone.country_picker",
+    "x-max-chars": 40
+  },
+  "authSearchCountryHint": "Search countries",
   "@authSearchCountryHint": {
     "description": "Search hint in the country-code picker.",
     "x-audience": "shared",
@@ -6667,16 +6691,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "organizers.presentation.detail.widgets.organizer_share_card"
-  },
-  "eventSuccessEventSuccessFeatureBlocksLabelRound": "{round}%",
-  "@eventSuccessEventSuccessFeatureBlocksLabelRound": {
-    "description": "Product copy used by apps/host/lib/insights/host_event_coach_section.dart (label).",
-    "placeholders": {
-      "round": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_feature_blocks"
   },
   "eventSuccessEventSuccessQuestionnaireConfigEditorLabelLengthQuestions": "{length} questions",
   "@eventSuccessEventSuccessQuestionnaireConfigEditorLabelLengthQuestions": {
@@ -19375,7 +19389,7 @@
   "@hostOrganizerStatTicketSales": {"description": "Organizer tab stat: ticket sales in the last thirty days.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerStatFollowers": "Followers",
   "@hostOrganizerStatFollowers": {"description": "Organizer tab stat: people who follow the organizer.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
-  "hostOrganizerStatPageVisits": "Page visits",
+  "hostOrganizerStatPageVisits": "Visits",
   "@hostOrganizerStatPageVisits": {"description": "Organizer tab stat: views of the organizer page in the last thirty days.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerRowTeam": "Team",
   "@hostOrganizerRowTeam": {"description": "Organizer tab row that opens Team.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
@@ -20293,6 +20307,13 @@
   "hostFormPaymentsRefresh": "Refresh payments",
   "@hostFormPaymentsRefresh": {
     "description": "Host form payment history and verified payment details.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "host.forms.payments"
+  },
+  "hostFormPaymentsMore": "Show more payments",
+  "@hostFormPaymentsMore": {
+    "description": "Shows the next page of a form's payments.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "host.forms.payments"
@@ -25902,6 +25923,8 @@
   "@hostFormatsMoveWhenAt": {"description": "Move message: leaving at a time.", "placeholders": {"time": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostFormatsMoveMessage": "Next stop: {place}. {when}",
   "@hostFormatsMoveMessage": {"description": "Move message sent to everyone booked.", "placeholders": {"place": {"type": "String"}, "when": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
+  "hostFormatsPreviewTitle": "Everyone gets this",
+  "@hostFormatsPreviewTitle": {"description": "Over the preview of the message a move or a changed stop sends to everyone booked.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostFormatsStopChange": "Change",
   "@hostFormatsStopChange": {"description": "Crawl move sheet: changes the next stop.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostFormatsStopChanged": "Stop {number} changed: {stop}",
@@ -26396,7 +26419,11 @@
   "@hostProgramMessagePreviewCar": {"description": "Template preview: car ready.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramMessagePreviewReply": "Please tell us who is coming so we can plan for you.",
   "@hostProgramMessagePreviewReply": {"description": "Template preview: RSVP reminder.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
-  "hostProgramMessageQuietTitle": "Quiet hours and consent",
+  "hostProgramMessagePreviewTitle": "Guests get this on WhatsApp",
+  "@hostProgramMessagePreviewTitle": {"description": "Over the preview of a planned program message.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
+  "hostMessagePreviewFrom": "From {name}",
+  "@hostMessagePreviewFrom": {"description": "Under the title of a message preview: who the message comes from.", "placeholders": {"name": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
+  "hostProgramMessageQuietTitle": "When messages go out",
   "@hostProgramMessageQuietTitle": {"description": "Message page notice title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramMessageQuietBody": "Messages wait until morning during quiet hours, and only go to guests who agreed to WhatsApp.",
   "@hostProgramMessageQuietBody": {"description": "Message page notice body.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},

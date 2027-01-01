@@ -73,7 +73,7 @@ class HostProfilePreviewScreen extends StatelessWidget {
                       tone: CatchTextTone.secondary,
                       align: TextAlign.center,
                     ),
-                  CatchBadge.functional(
+                  CatchBadge(
                     label: hostProfileStatusLabel(profile.status, l10n),
                     tone: profile.isActive
                         ? CatchBadgeTone.success

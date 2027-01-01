@@ -322,7 +322,7 @@ class HostRuntimeClaimList extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CatchBadge.functional(
+        CatchBadge(
           label: context.l10n.hostsOperationalRosterClaimsPending(
             count: claims.length,
           ),

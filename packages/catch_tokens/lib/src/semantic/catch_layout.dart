@@ -31,7 +31,11 @@ abstract final class CatchLayout {
 
   static const double badgeMdDotExtent =
       CatchSpacing.micro6 + CatchStroke.hairline;
+
+  /// @public The website's badge, until it is drawn this way too.
   static const double badgeActionHeight = 33.0;
+
+  /// @public The website's badge, until it is drawn this way too.
   static const double badgeActionIconSize = 15.0;
   static const double personAvatarInitialsScale = 0.34;
   static const double avatarCountFontScale = 0.30;
@@ -82,7 +86,6 @@ abstract final class CatchLayout {
   static const double personPolaroidMediaRadius = CatchSpacing.micro3;
   static const double photoSlotDeleteExtent = CatchSpacing.s7;
   static const double photoSlotDeleteControlInset = 34.0;
-  static const double countryCodeSelectorWidth = 136.0;
   // Shared roster board (design-system components/hosting/RosterBoard).
 
   static const int actionMenuMaxItems = 5;

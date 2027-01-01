@@ -84,8 +84,9 @@ class OrderedPhotoTile extends StatelessWidget {
               Positioned(
                 top: CatchSpacing.s1,
                 left: CatchSpacing.s1,
-                child: CatchBadge.solid(
+                child: CatchBadge(
                   label: context.l10n.coreOrderedPhotoPickerTextCover,
+                  emphasis: CatchBadgeEmphasis.solid,
                 ),
               ),
             if (photo.status != OrderedPhotoStatus.ready)

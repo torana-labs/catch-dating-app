@@ -173,12 +173,13 @@ class HostMessagesBody extends StatelessWidget {
           tone: CatchNoticeTone.neutral,
           icon: CatchIcons.info,
           body: l10n.hostInboxPartialSources,
-          action: state.partialFailed
-              ? CatchNoticeAction(
-                  label: l10n.sharedActionTryAgain,
-                  onPressed: onRetry,
-                )
-              : null,
+          actions: [
+            if (state.partialFailed)
+              CatchNoticeAction(
+                label: l10n.sharedActionTryAgain,
+                onPressed: onRetry,
+              ),
+          ],
         ),
       if (ready && state.unclassifiedCount > 0)
         CatchText(

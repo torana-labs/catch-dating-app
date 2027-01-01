@@ -258,7 +258,7 @@ class CatchSheet extends StatelessWidget {
         child: ClipRRect(
           borderRadius: _dockedCorners,
           child: ColoredBox(
-            color: CatchTokens.of(context).bg,
+            color: CatchTokens.of(context).ground,
             child: Column(
               children: [
                 Padding(
@@ -334,7 +334,7 @@ class CatchSheet extends StatelessWidget {
       bottom: math.max(requestedPadding.bottom, minimumBottomPadding),
     );
     final right = (badge?.isNotEmpty ?? false)
-        ? CatchBadge.functional(label: badge!, tone: badgeTone)
+        ? CatchBadge(label: badge!, tone: badgeTone)
         : trailing;
     final hasHeader =
         (title?.isNotEmpty ?? false) || glyph != null || right != null;

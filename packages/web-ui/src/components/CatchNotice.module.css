@@ -117,11 +117,10 @@ button.notice:focus-visible {
 
 /*
  * Flutter CatchNotice.inline: a block in the flow with no border or shadow,
- * its fill the tone's tint (the tile for neutral) at radius md, 12px by 14px
+ * its fill the tone's tint (the tile for neutral) at radius md, 12px by 16px
  * padding. The tone's deep color draws a 20px glyph 1px down, 12px before
  * the copy; the title is titleRow and the body bodySmall in ink, 2px apart.
- * A quiet sm action sits under the copy at its start, or a footer 8px lower
- * takes its place.
+ * One or two actions sit 12px under the copy at its start.
  */
 .inline {
   --catch-notice-inline-fill: var(--catch-theme-tint-indigo);
@@ -132,7 +131,7 @@ button.notice:focus-visible {
   gap: var(--catch-space-s3);
   box-sizing: border-box;
   width: 100%;
-  padding: var(--catch-space-s3) var(--catch-space-micro14);
+  padding: var(--catch-space-s3) var(--catch-space-s4);
   border-radius: var(--catch-radius-md);
   background: var(--catch-notice-inline-fill);
   color: var(--catch-theme-ink);
@@ -179,12 +178,16 @@ button.notice:focus-visible {
   min-width: 0;
 }
 
-.inlineCopy > :not(.inlineAction, .inlineFooter) { align-self: stretch; }
+.inlineCopy > * { align-self: stretch; }
 
-.inlineAction { display: inline-flex; }
+/* The button a row ends in: 36px, label-action, 12px under the copy. */
+.inlineActions {
+  --catch-button-sm-height: 36px;
+  --catch-button-sm-pad: var(--catch-space-micro14);
+  --catch-button-sm-size: var(--catch-typography-role-label-action-size);
 
-.inlineFooter {
-  display: block;
-  align-self: stretch;
-  padding-top: var(--catch-space-s2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--catch-space-s2);
+  padding: var(--catch-space-micro10) 0 var(--catch-space-s1);
 }

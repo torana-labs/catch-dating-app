@@ -1624,9 +1624,8 @@ Use semantic inset contracts for repeated shells:
 - `CatchInsets.pageHorizontal` when a page or list owns only its horizontal
   gutters.
 - `CatchInsets.formStepBody` for create and edit form steps.
-- `CatchInsets.content*`, `CatchInsets.tile*`, and
-  `CatchInsets.compactControlContent` for card, tile, list, pill, chip, and
-  compact-control internals.
+- `CatchInsets.content*` and `CatchInsets.tile*` for card, tile and list
+  internals.
 
 When sibling surfaces must align, define one named inset near the owning widget
 or primitive and reuse it. Do not scatter equivalent anonymous `EdgeInsets`
@@ -2196,9 +2195,10 @@ delivery channels:
   their distinct meaning and layout.
 - `CatchErrorBackButton` is the canonical route-exit action when retry would
   be dishonest or impossible.
-- `CatchBanner.error` is the persistent inline mutation/form error channel.
+- A danger `CatchNotice.inline` above the button is the persistent channel for a
+  save, a send or a form that failed.
 - `CatchLocalizedErrorBanner.mutation` is the persistent Riverpod mutation recipe
-  on the app-localized banner. Callers retain the mutation subscription; the
+  on that notice, with app-localized copy. Callers retain the mutation subscription; the
   recipe renders only its error state through the same copy/recovery boundary.
 - `listenToCatchMutationErrors` subscribes during the owning Consumer build,
   in the branch that owns the action. It preserves keyed mutation handles,
@@ -2426,7 +2426,8 @@ including aliases, tear-offs, state publishers, clearing/hiding methods, and
 `MaterialApp.scaffoldMessengerKey`. There is no production owner exemption.
 Deterministic probes cover Host, Consumer, shared/core code, aliases and
 lookalike non-Flutter types. Keep field validation beside its field, section/load
-failures beside their section, persistent mutation errors in `CatchBanner`, and
+failures beside their section, persistent mutation errors in a danger
+`CatchNotice.inline` above the button, and
 framework crash fallbacks in `CatchFrameworkErrorState`.
 
 Foreground match/message delivery has three owners shared by Host and Consumer:

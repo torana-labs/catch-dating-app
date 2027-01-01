@@ -63,7 +63,8 @@ Check: audit `brandFont`.
 
 ## R2. Page
 
-- White page. Content starts 20 from each side.
+- White page. Content starts 20 from each side. A row that scrolls sideways
+  starts there too and runs to the screen's edge (`CatchRail`).
 - 28 between sections. 12 between things inside a section. The page sets the
   28 itself (`CatchPageBody.sections`): a screen lists its sections and passes
   no gap.
@@ -183,6 +184,9 @@ headings. A guest app heading keeps the brand font at `display-section`:
 | Section heading (Host) | 17 / 600, quieter ink | 14 / 500, quieter ink |
 | Link beside a heading | 17 / 400 | 14 / 500 |
 
+- One thing stands beside a heading, in one size: a link that opens a screen,
+  a link that acts here, or a fact. What can be tapped is ink, what can only be
+  read is grey, and the chevron alone says that it opens (iPhone).
 - In the guest app a title that stands alone, such as a ticket's or a notice's,
   stays 600 on Android. Only a list's rows go lighter.
 - Weights are 400, 600, 700 and 760 only. 500 is for `label-code` and, on
@@ -202,6 +206,7 @@ together), `bar20`, `styles`; the raw text style lints.
 | Plain | No box | A page's opening text |
 | Tile | Grey fill, 20 corners (16 on Android), no outline, no shadow | A group of related facts or one task |
 | Nested | A tile inside a tile: 16 corners | One level only |
+| Notice | The pale tint of its tone, 16 corners, its icon first | A message about what is around it: help, a warning, a result, why a save failed |
 | Spotlight | A format color or ink, 24 corners | The one thing that matters most; one per screen |
 | Floating | White with a shadow, 24 corners | Sheet, dialog, tab bar, menu, the dock's card on a wide window. A sheet is square where it meets the bottom of the screen |
 
@@ -251,7 +256,7 @@ question, not a new mix.
 | Row | Start | Text | End |
 |---|---|---|---|
 | Link | Optional icon | Title, support | Optional value, chevron |
-| Person | Avatar | Name and one badge, support | Chevron or one action |
+| Person | Avatar | Name and one badge, support | Chevron, after one short value (a time or an amount) if there is one; or one action |
 | Event | Date tile | Title, support, an optional meter as wide as the text | Status word, chevron |
 | Setting | None | Title, support | Switch, stepper or small chips |
 | Task | Optional status dot | Title, support | Chevron or one action |
@@ -263,6 +268,10 @@ question, not a new mix.
 - Lines appear only between the rows of one list.
 - A row that deletes has its title in the danger ink and no icon, and it is the
   last row of its group.
+- A settings page is titled groups of link, setting and fact rows, and nothing
+  else: a choice with chips or a text box opens from a link row. Leaving (Sign
+  out, Disconnect) is the one button under the groups. In Flutter that is
+  `CatchSettingsBody`.
 - A fact about a row goes in its support text ("26 booked · 4 waiting"). The end
   holds one short status or count.
 - Several tasks of one kind are one row with a count that opens the list.
@@ -283,8 +292,8 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
 ## R7. Controls
 
 - **Buttons.** Height follows the place: 48 on the page, in a block and in the
-  dock; 36 in a row, where it is the row's action: tile fill, no outline,
-  never primary. A top bar draws its own (R3). Corners 10.
+  dock; 36 at the end of a row and in a notice, where it is their action: tile
+  fill, no outline, never primary. A top bar draws its own (R3). Corners 10.
   Kinds: primary (filled), secondary, quiet (text), danger, and light for use
   on color.
 - **The dock** has no surface and no line on a phone. The page scrolls under it
@@ -338,6 +347,13 @@ Filter go, by eye.
 
 - 22 tall pill, `label-badge`, pale tint, no outline. The neutral badge takes
   its fill from what it sits on, so it stays visible on a tile and on color.
+- One meaning per tone. Neutral: a plain fact. Success: done or good. Warning:
+  needs a look. Danger: failed or stopped. Info: on its way, or from elsewhere.
+  Social: new.
+- Solid is for the strongest badge in a block, or a badge on a photo. A dashed
+  edge with no fill means still waiting, such as no reply yet.
+- A badge marks the exception. The normal case has none, and a row has at most
+  one: five green "Yes" pills say less than one "No".
 - Three words at most. Dates, times and sentences are plain text beside the
   title, not a badge.
 
@@ -371,8 +387,17 @@ Check: audit fit pass at 390, 320 and `--text-scale 1.3`.
   the page's own sections (`CatchAsyncBody` for one read), so a screen never
   draws a loading layout. Only a page's first empty or failed state centers;
   under a header it follows the header.
+- An empty and a failed page look like siblings: an icon in a grey circle, a
+  `title-bar` title, a sentence in `body`, one 48 button. Only the failure's
+  icon is red. The title of a failure names what didn't load.
 - Empty is one sentence and one action. A missing value does not change what
   a block looks like.
+- **What went wrong shows where it happened.** A whole page: the failed page. One
+  list or section: its last row, with Try again. A save or a send: a danger
+  notice above the button. One field: the line under it. The whole app, such as
+  being offline: the strip under the top bar.
+- A notice (`CatchNotice.inline`) says one thing, stays as long as it is true
+  and has two buttons at most, which it draws itself.
 - A detail screen whose title loads late is handed the known name when it
   opens, so loading and error never show the parent list's title.
 

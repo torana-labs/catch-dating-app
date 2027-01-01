@@ -116,7 +116,7 @@ void main() {
       );
 
       expect(button(_l10n.eventsEventViewerRetryBooking), findsOneWidget);
-      expect(find.byType(CatchBanner), findsOneWidget);
+      expect(find.byType(CatchNotice), findsOneWidget);
     });
   }
 

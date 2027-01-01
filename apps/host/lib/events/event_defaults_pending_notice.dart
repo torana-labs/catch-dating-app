@@ -15,9 +15,11 @@ class HostEventDefaultsPendingNotice extends StatelessWidget {
     tone: CatchNoticeTone.warning,
     title: context.l10n.hostsEventDefaultsPendingUpdate,
     body: context.l10n.hostsEventDefaultsPendingUpdateBody,
-    action: CatchNoticeAction(
-      label: context.l10n.hostsEventDefaultsRetryUpdate,
-      onPressed: onRetry,
-    ),
+    actions: [
+      CatchNoticeAction(
+        label: context.l10n.hostsEventDefaultsRetryUpdate,
+        onPressed: onRetry,
+      ),
+    ],
   );
 }

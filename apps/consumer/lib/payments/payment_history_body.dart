@@ -45,10 +45,12 @@ class PaymentHistoryBody extends StatelessWidget {
             key: const ValueKey<String>('payment-history-titles-failed'),
             body: l10n.paymentsHistoryEventNamesFailed,
             tone: CatchNoticeTone.warning,
-            action: CatchNoticeAction(
-              label: l10n.paymentsHistoryRetry,
-              onPressed: () => onRetry(PaymentHistoryRetry.eventTitles),
-            ),
+            actions: [
+              CatchNoticeAction(
+                label: l10n.paymentsHistoryRetry,
+                onPressed: () => onRetry(PaymentHistoryRetry.eventTitles),
+              ),
+            ],
           ),
         CatchSkeleton.content(
           enabled: history.eventTitleStatus == PaymentEventTitleStatus.loading,

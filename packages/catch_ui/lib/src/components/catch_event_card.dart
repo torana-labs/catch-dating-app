@@ -148,7 +148,11 @@ class CatchEventCard extends StatelessWidget {
                   spacing: CatchSpacing.s3,
                   runSpacing: CatchSpacing.s2,
                   children: [
-                    if (when != null) CatchBadge.solid(label: when),
+                    if (when != null)
+                      CatchBadge(
+                        label: when,
+                        emphasis: CatchBadgeEmphasis.solid,
+                      ),
                     if (formatLabel != null)
                       CatchText(
                         formatLabel,
@@ -281,7 +285,11 @@ class CatchEventCard extends StatelessWidget {
                   spacing: CatchSpacing.s2,
                   children: [
                     if (when != null) Flexible(child: CatchBadge(label: when)),
-                    if (flag != null) CatchBadge.solid(label: flag),
+                    if (flag != null)
+                      CatchBadge(
+                        label: flag,
+                        emphasis: CatchBadgeEmphasis.solid,
+                      ),
                   ],
                 ),
               ),
