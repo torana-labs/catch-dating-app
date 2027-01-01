@@ -25,8 +25,6 @@ class CatchSection extends StatelessWidget {
     this.empty,
     this.timeline = false,
     this.columns,
-    // Every section draws the same box. It goes with the last screen naming it.
-    CatchSectionVariant container = CatchSectionVariant.plain,
     this.more,
     this.footer,
     required this.children,
