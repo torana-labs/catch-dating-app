@@ -40,11 +40,16 @@ class _HostBalanceSheetState extends State<HostBalanceSheet> {
     });
     try {
       await widget.onSave(balance);
-      if (mounted) Navigator.of(context).pop();
+      if (!mounted) return;
+      setState(() => _saving = false);
+      Navigator.of(context).pop();
     } on Object catch (error) {
-      if (mounted) setState(() => _error = error);
-    } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _error = error;
+        });
+      }
     }
   }
 
@@ -60,74 +65,81 @@ class _HostBalanceSheetState extends State<HostBalanceSheet> {
     final most = CatchContractConstraints
         .balanceOrganizerApplicationsCallablePayloadBalanceGoalsItemsPeople
         .maximum;
-    return CatchSheet.sections(
-      [
-        CatchChoiceField<String>(
-          key: const ValueKey<String>('host-balance-question'),
-          label: l10n.hostResponseQueryField,
-          // No question has an empty id, so it stands for everyone together.
-          value: question?.questionId ?? '',
-          options: [
-            CatchSelectionMenuItem(value: '', label: l10n.hostBalanceNone),
-            for (final question in widget.questions)
-              CatchSelectionMenuItem(
-                value: question.questionId,
-                label: question.label,
-              ),
-          ],
-          onChanged: (id) => setState(() => _questionId = id),
-        ),
-        if (question != null && question.options.length <= _mostGoals)
-          CatchSection(
-            title: l10n.hostBalanceGoals,
-            footer: CatchText(
-              l10n.hostBalanceNoGoal,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
-            children: [
-              for (final MapEntry(key: value, value: label)
-                  in question.options.entries)
-                CatchStepperField(
-                  key: ValueKey<String>('host-balance-goal-$value'),
-                  title: label,
-                  value: _goals[value] ?? 0,
-                  min: 0,
-                  max: most?.toInt(),
-                  contractExemption:
-                      'Saved with the sheet, by its own command.',
-                  decreaseSemanticLabel: l10n.hostBalanceFewer(answer: label),
-                  increaseSemanticLabel: l10n.hostBalanceMoreOf(answer: label),
-                  onChanged: (people) => setState(() => _goals[value] = people),
+    // Closed while it saves, the sheet could not say that it failed.
+    return PopScope(
+      canPop: !_saving,
+      child: CatchSheet.sections(
+        [
+          CatchChoiceField<String>(
+            key: const ValueKey<String>('host-balance-question'),
+            label: l10n.hostResponseQueryField,
+            // No question has an empty id, so it stands for everyone together.
+            value: question?.questionId ?? '',
+            options: [
+              CatchSelectionMenuItem(value: '', label: l10n.hostBalanceNone),
+              for (final question in widget.questions)
+                CatchSelectionMenuItem(
+                  value: question.questionId,
+                  label: question.label,
                 ),
             ],
+            onChanged: (id) => setState(() => _questionId = id),
           ),
-      ],
-      title: l10n.hostBalanceSheetTitle,
-      subtitle: l10n.hostBalanceSheetHelp,
-      error: switch (_error) {
-        null => null,
-        final error => appErrorMessage(
-          error,
-          l10n: l10n,
-          context: AppErrorContext.applications,
-        ),
-      },
-      primary: CatchDockAction(
-        key: const ValueKey<String>('host-balance-save'),
-        label: l10n.hostBalanceSave,
-        loading: _saving,
-        onPressed: () => _save(
-          question == null
-              ? null
-              : HostApplicationBalance(
-                  questionId: question.questionId,
-                  goals: {
-                    for (final value in question.options.keys)
-                      if (_goals[value] case final people? when people > 0)
-                        value: people,
-                  },
-                ),
+          if (question != null && question.options.length <= _mostGoals)
+            CatchSection(
+              title: l10n.hostBalanceGoals,
+              footer: CatchText(
+                l10n.hostBalanceNoGoal,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+              children: [
+                for (final MapEntry(key: value, value: label)
+                    in question.options.entries)
+                  CatchStepperField(
+                    key: ValueKey<String>('host-balance-goal-$value'),
+                    title: label,
+                    value: _goals[value] ?? 0,
+                    min: 0,
+                    max: most?.toInt(),
+                    contractExemption:
+                        'Saved with the sheet, by its own command.',
+                    decreaseSemanticLabel: l10n.hostBalanceFewer(answer: label),
+                    increaseSemanticLabel: l10n.hostBalanceMoreOf(
+                      answer: label,
+                    ),
+                    onChanged: (people) =>
+                        setState(() => _goals[value] = people),
+                  ),
+              ],
+            ),
+        ],
+        title: l10n.hostBalanceSheetTitle,
+        subtitle: l10n.hostBalanceSheetHelp,
+        error: switch (_error) {
+          null => null,
+          final error => appErrorMessage(
+            error,
+            l10n: l10n,
+            context: AppErrorContext.applications,
+          ),
+        },
+        primary: CatchDockAction(
+          key: const ValueKey<String>('host-balance-save'),
+          label: l10n.hostBalanceSave,
+          loading: _saving,
+          onPressed: () => _save(
+            question == null
+                ? null
+                : HostApplicationBalance(
+                    questionId: question.questionId,
+                    goals: {
+                      for (final value in question.options.keys)
+                        if (_goals[value] case final people? when people > 0)
+                          value: people,
+                    },
+                  ),
+          ),
         ),
       ),
     );

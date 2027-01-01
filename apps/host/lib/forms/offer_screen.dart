@@ -367,6 +367,9 @@ class _HostOfferFrameState extends ConsumerState<_HostOfferFrame> {
   String _manualNote = '';
   bool _bankChecked = false;
 
+  /// Whose payment those are about; another offer starts empty.
+  String? _offerId;
+
   /// The admission session already checked on open, so a new session (a
   /// new offer revision) is checked again once.
   HostFormAdmissionSession? _checked;
@@ -394,6 +397,12 @@ class _HostOfferFrameState extends ConsumerState<_HostOfferFrame> {
     );
     final ws = ref.watch(hostEventOfferWorkspaceControllerProvider(scope));
     final offer = ws.selectedOffer;
+    if (offer?.offerId != _offerId) {
+      _offerId = offer?.offerId;
+      _reference = '';
+      _manualNote = '';
+      _bankChecked = false;
+    }
     final manualApplies = offer != null && _manualApplies(offer);
     final manualScope =
         manualApplies &&
@@ -527,18 +536,18 @@ class _HostOfferFrameState extends ConsumerState<_HostOfferFrame> {
     );
     final selected = state.selected;
     final payment = selected?.manual;
+    final failure = payment?.failed ?? false
+        ? CatchNotice.inline(
+            body: l10n.hostFormsOfferFailed,
+            tone: CatchNoticeTone.danger,
+          )
+        : null;
     if (manualScope != null && manual != null && payment != null) {
       final controller = ref.read(
         hostManualPaymentReviewControllerProvider(manualScope).notifier,
       );
       final busy =
           manual.busy || manual.checkingPending || !manual.actorAvailable;
-      final failure = payment.failed
-          ? CatchNotice.inline(
-              body: l10n.hostFormsOfferFailed,
-              tone: CatchNoticeTone.danger,
-            )
-          : null;
       if (manual.pendingMutation case final pending?) {
         return CatchDock(
           header: failure,
@@ -633,6 +642,7 @@ class _HostOfferFrameState extends ConsumerState<_HostOfferFrame> {
         );
       case HostOfferStage.selected:
         return CatchDock(
+          header: failure,
           primary: CatchDockAction(
             label: l10n.hostFormsOfferDone,
             onPressed: () => hostWorkspaceBack(context),

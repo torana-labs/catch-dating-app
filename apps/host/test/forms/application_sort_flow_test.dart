@@ -233,6 +233,12 @@ void main() {
     await pumpFeatureUi(tester);
     await tester.tap(find.bySemanticsLabel('More Women'));
     await pumpFeatureUi(tester);
+    // A save that fails keeps the sheet, with what was chosen.
+    final read = applications.balance;
+    applications.balance = null;
+    await tap(tester, 'host-balance-save');
+    expect(find.bySemanticsLabel('More Women'), findsOneWidget);
+    applications.balance = read;
     await tap(tester, 'host-balance-save');
     expect(applications.balance!.balance!.goals, {'women': 2});
     expect(find.text('1 of 2'), findsOneWidget);

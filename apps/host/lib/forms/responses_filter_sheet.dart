@@ -91,11 +91,12 @@ class HostResponsesFilterSheet extends StatelessWidget {
                       !answers.containsKey(option.questionId) &&
                           answers.length >= maxQuestions
                       ? null
-                      : (values) {
-                          if (maxValues == null || values.length <= maxValues) {
-                            onAnswers(option.questionId, values);
-                          }
-                        },
+                      : (values) => onAnswers(
+                          option.questionId,
+                          maxValues == null
+                              ? values
+                              : values.take(maxValues).toSet(),
+                        ),
                 ),
           ],
         ),

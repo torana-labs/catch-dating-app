@@ -136,6 +136,30 @@ void main() {
       expect(reset, 1);
     });
 
+    testWidgets('the oldest of many versions can be found', (tester) async {
+      final versions = <int?>[];
+      await pumpFormsBody(
+        tester,
+        CatchPageBody.screen(
+          child: HostResponsesFilterSheet(
+            version: const HostResponsesVersion(published: 60, selected: 60),
+            options: const [],
+            answers: const {},
+            onVersion: versions.add,
+            onAnswers: (_, _) {},
+            onReset: null,
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('response-version')));
+      await pumpFeatureUi(tester);
+      await tester.enterText(find.byType(EditableText), '4');
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Version 4'));
+      await pumpFeatureUi(tester);
+      expect(versions, [4]);
+    });
+
     testWidgets('every version hides the answer filters', (tester) async {
       await pumpFormsBody(
         tester,

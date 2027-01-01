@@ -463,12 +463,18 @@ class HostResponsesQueryConditionCard extends StatelessWidget {
                     setBound(bound, day?.toIso8601String().substring(0, 10)),
               )
             else
-              CatchTextField(
-                // No contract: the server checks it against its question.
-                key: ValueKey<String>('response-value-$key-$bound'),
-                label: boundLabel(bound),
-                value: '${boundValue(bound) ?? ''}',
-                onChanged: (text) => setBound(bound, text),
+              CatchFormScope(
+                limits: const {
+                  _QueryField.text: CatchFieldLimits(maxLength: 200),
+                },
+                child: CatchTextField(
+                  field: _QueryField.text,
+                  // No contract: the server checks it against its question.
+                  key: ValueKey<String>('response-value-$key-$bound'),
+                  label: boundLabel(bound),
+                  value: '${boundValue(bound) ?? ''}',
+                  onChanged: (text) => setBound(bound, text),
+                ),
               ),
         CatchButton(
           key: ValueKey<String>('response-remove-condition-$key'),
@@ -480,3 +486,5 @@ class HostResponsesQueryConditionCard extends StatelessWidget {
     );
   }
 }
+
+enum _QueryField { text }

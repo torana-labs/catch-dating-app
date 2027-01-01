@@ -184,9 +184,9 @@ class HostAnswerResultSheet extends StatelessWidget {
             title: l10n.hostAnswerLeft,
             children: [
               for (final MapEntry(key: person, value: outcome) in left.entries)
-                CatchPersonRow(
-                  name: person.name,
-                  support: hostAnswerOutcomeText(l10n, outcome),
+                CatchFactRow(
+                  label: person.name,
+                  value: hostAnswerOutcomeText(l10n, outcome),
                 ),
             ],
           ),

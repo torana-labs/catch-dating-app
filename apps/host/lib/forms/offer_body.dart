@@ -101,7 +101,10 @@ class HostOfferBody extends StatelessWidget {
         ? CatchButtonStatus.loading
         : CatchButtonStatus.idle;
     // Until there is an event to choose, the page says only that.
-    if (state.events.isEmpty && event == null && !state.stale) {
+    if (state.events.isEmpty &&
+        event == null &&
+        !state.stale &&
+        state.createError == null) {
       return CatchDataBody<List<HostOfferEvent>>(
         data: state.failed
             ? CatchData.failed(
@@ -143,7 +146,7 @@ class HostOfferBody extends StatelessWidget {
         onChange: state.canChangeEvent && event != null ? onChangeEvent : null,
         onCreate: event == null ? create : null,
         creating: state.creatingEvent,
-        createError: state.createError,
+        createError: event == null ? state.createError : null,
         more: state.canLoadMoreEvents
             ? CatchSectionMore(
                 label: l10n.hostFormsOfferMoreEvents,
@@ -344,9 +347,7 @@ class HostOfferEventPicker extends StatelessWidget {
             date: hostEventDate(event.startsAt, event.timezone),
             support: hostOfferTime(event.startsAt, timezone: event.timezone),
             selected: event.id == selectedId,
-            onTap: () {
-              if (event.id != selectedId) onChoose(event);
-            },
+            onTap: event.id == selectedId ? null : () => onChoose(event),
           ),
         if (createError case final error?)
           CatchLocalizedErrorBanner(error, context: AppErrorContext.event),

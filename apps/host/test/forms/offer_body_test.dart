@@ -4,6 +4,7 @@ import 'package:catch_host_app/forms/host_event_time.dart';
 import 'package:catch_host_app/forms/offer_body.dart';
 import 'package:catch_host_app/forms/offer_state.dart';
 import 'package:catch_kernel/brand.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -116,6 +117,21 @@ void main() {
     );
     expect(find.text('No upcoming events can take offers.'), findsOneWidget);
     expect(create, findsNothing);
+  });
+
+  testWidgets('an event that could not be made says so, with none to choose', (
+    tester,
+  ) async {
+    final calls = await _pump(
+      tester,
+      HostOfferState(
+        stage: HostOfferStage.events,
+        createError: StateError('offline'),
+      ),
+    );
+    expect(find.byType(CatchLocalizedErrorBanner), findsOneWidget);
+    await tester.tap(create);
+    expect(calls.create, 1);
   });
 
   testWidgets('events that load or fail offer nothing else to do', (
