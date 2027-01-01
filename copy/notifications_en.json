@@ -62,6 +62,18 @@
       "audience": "consumer",
       "owner": "product"
     },
+    "membershipEnding": {
+      "title": "Your membership is ending",
+      "body": "Your {planName} membership with {organizerName} ends on {endDate}. You won’t be charged again.",
+      "audience": "consumer",
+      "owner": "product"
+    },
+    "membershipEnded": {
+      "title": "Your membership has ended",
+      "body": "Your {planName} membership with {organizerName} has ended. You won’t be charged again.",
+      "audience": "consumer",
+      "owner": "product"
+    },
     "eventCompanionReady": {
       "title": "Your event companion is ready",
       "body": "Open the live guide for your {eventLabel} from {locationName}.",

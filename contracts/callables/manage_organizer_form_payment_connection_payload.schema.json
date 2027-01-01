@@ -23,6 +23,10 @@
         "refresh"
       ]
     },
+    "memberships": {
+      "description": "With disconnect: also end every membership that renews on this account, at the end of what each member has paid for. Left out, members keep being charged.",
+      "const": "end"
+    },
     "connectionId": {
       "anyOf": [
         {

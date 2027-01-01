@@ -7,6 +7,7 @@ export type MembershipIntent =
   | "memberPause"
   | "memberResume"
   | "memberCancel"
+  | "hostCancel"
   | "hostPause"
   | "hostResume";
 
@@ -48,6 +49,7 @@ function mappedStatus(params: {
   reason: HostMembershipDocument["statusReason"]} | null {
   const {current, snapshot, intent} = params;
   const cancelAtPeriodEnd = intent === "memberCancel" ||
+    intent === "hostCancel" ||
     current?.cancelAtPeriodEnd === true && intent !== "memberResume";
   switch (snapshot.status) {
   case "created":
@@ -168,7 +170,7 @@ export function nextMembershipState(params: {
   const status = mapped.status;
   const cancelAtPeriodEnd = status === "canceling" ||
     (status === "trialing" || status === "past_due" || status === "paused") &&
-      (intent === "memberCancel" ||
+      (intent === "memberCancel" || intent === "hostCancel" ||
         base?.cancelAtPeriodEnd === true && intent !== "memberResume");
   const pause = status === "paused" ? {
     initiator: mapped.reason === "hostPaused" ? "host" as const :
@@ -238,7 +240,8 @@ export function nextMembershipState(params: {
  * A local change to a prepaid membership; none reaches a provider.
  * periodEnded and renewalLapsed come from the daily renewal job.
  */
-export type PrepaidMembershipIntent = MembershipIntent | "accountDeleted" |
+export type PrepaidMembershipIntent =
+  Exclude<MembershipIntent, "hostCancel"> | "accountDeleted" |
   "periodEnded" | "renewalLapsed";
 
 export type PrepaidState = NonNullable<HostMembershipDocument["prepaid"]>;
