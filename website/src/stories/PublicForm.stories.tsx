@@ -48,6 +48,7 @@ const controller = {
   phoneNumber: "", setPhoneNumber: noop, code: "", setCode: noop, email: "", setEmail: noop, recaptchaContainerId: "preview-recaptcha",
   handlePhoneSubmit: noop, handleCodeSubmit: noop, handleEmailSubmit: noop, recoverPayment: noop, withdraw: asyncNoop,
   payments: {payment: null, pending: false, pay: asyncNoop, refresh: asyncNoop, status: {message: "", tone: ""}},
+  retryLoading: noop, retryClosed: asyncNoop, backToAnswers: noop, startAgain: noop, removeUpload: noop,
   restartAfterPayment: asyncNoop, startConsentPromotion: asyncNoop, pendingConsentResponseId: null,
   resendIn: 0, resendCode: asyncNoop, changePhoneNumber: noop, resendEmailLink: asyncNoop, changeEmail: noop,
 } as unknown as Controller;

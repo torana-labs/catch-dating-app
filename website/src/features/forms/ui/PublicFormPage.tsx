@@ -89,11 +89,12 @@ export function PublicFormView({controller}: {controller: Controller}) {
   const hasProfileFields = controller.form?.definition.sections?.some((section) =>
     section.questions.some((question) => question.answerDestination === "catchProfile" ||
       question.answerDestination === "organizerCard")) ?? false;
-  const privacy = (
+  // The note points at the organizer named above it.
+  const privacy = controller.form ? (
     <CatchText tone="secondary" variant="body-small">
       {hasProfileFields ? publicFormsCopy.profilePrivacyNote : publicFormsCopy.privacyNote}
     </CatchText>
-  );
+  ) : null;
   const organizer = <OrganizerRow controller={controller} />;
 
   return (
