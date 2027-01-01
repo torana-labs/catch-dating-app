@@ -1,3 +1,5 @@
+import {clock, dayKey, dayOfMonth, hourOfDay, isTimeZone, shortMonth, shortWeekday, time, weekdayDayMonth,
+  weekdayDayMonthTime} from "@catch/web-data/dates";
 import {catchFormatOf, type CatchFormat} from "@catch/web-ui";
 import {eventPageCopy as copy} from "../../../content/events";
 import {publicPageReviewCopy} from "../../../content/publicPages";
@@ -111,8 +113,8 @@ export function buildEventPageView(page: EventPageData, now: number = Date.now()
   const event = item.event;
   const catchEvent = item.source === "catch" ? item.event : null;
   const zone = validZone(event.timezone);
-  const start = zone ? zonedParts(event.startTime, zone) : null;
-  const end = zone && event.endTime ? zonedParts(event.endTime, zone) : null;
+  const start = zone ? zonedMoment(event.startTime, zone) : null;
+  const end = zone && event.endTime ? zonedMoment(event.endTime, zone) : null;
   const photo = catchEvent?.photoUrl?.trim();
   const status = statusFor(page, now);
   const format = catchFormatOf(event.activityKind) ?? "games";
@@ -140,7 +142,7 @@ export function buildEventPageView(page: EventPageData, now: number = Date.now()
       rating: organizer.rating !== null && organizer.reviewCount > 0 ?
         copy.rating(organizer.rating.toFixed(1), organizer.reviewCount) : null,
     },
-    when: start ? {value: dayLabel(start), note: timeRange(start, end)} : {value: event.date},
+    when: start ? {value: weekdayDayMonth(start.millis, start.zone), note: timeRange(start, end)} : {value: event.date},
     where: placeFact(event.location, catchEvent?.meetingLocation),
     description: event.summary.split(/\n\s*\n/u).map((part) => part.trim()).filter(Boolean),
     welcome: welcome.length ? {heading: eventPageHeadings.welcome[welcomeFor(event.activityKind)], moments: welcome} : null,
@@ -152,12 +154,12 @@ export function buildEventPageView(page: EventPageData, now: number = Date.now()
     reviewsNote: reviews.some((review) => !review.verified) ? publicPageReviewCopy.unverifiedNote : null,
     // The record lists the organizer's coming events, which can hold this one.
     more: page.moreEvents.filter((card) => card.eventId !== page.eventId).slice(0, moreEventsShown).map((card) => {
-      const cardStart = zone ? zonedParts(card.startTime, zone) : null;
+      const cardStart = zone ? zonedMoment(card.startTime, zone) : null;
       return {
         href: card.path,
         title: card.title,
-        date: cardStart ? {month: cardStart.month, day: cardStart.day} : null,
-        detail: [cardStart ? `${cardStart.weekday}, ${clock(cardStart, true)}` : card.date, placeFact(card.location).value]
+        date: cardStart ? {month: shortMonth(cardStart.millis, cardStart.zone), day: dayOfMonth(cardStart.millis, cardStart.zone)} : null,
+        detail: [cardStart ? `${shortWeekday(cardStart.millis, cardStart.zone)}, ${time(cardStart.millis, cardStart.zone)}` : card.date, placeFact(card.location).value]
           .filter(Boolean).join(" · "),
         price: card.priceLabel,
         format: catchFormatOf(card.activityKind) ?? format,
@@ -174,7 +176,7 @@ export function buildEventPageView(page: EventPageData, now: number = Date.now()
       ...(booking.kind === "catch" && !catchEvent?.priceHidden && (catchEvent?.amountPaise ?? 0) > 0 ?
         {unit: copy.perPlace} : {}),
       places: placesFor(page),
-      when: start ? `${dayLabel(start)}, ${clock(start, true)}` : event.date,
+      when: start ? weekdayDayMonthTime(start.millis, start.zone) : event.date,
     },
     booking,
     terms: catchEvent && booking.kind === "catch" ? {sale: saleFor(page, catchEvent), refund: refundFor(page)} : null,
@@ -238,20 +240,20 @@ function placesFor({capacity, item}: EventPageData): string | null {
   return capacity.spotsLeft === null ? null : copy.placesLeft(capacity.spotsLeft);
 }
 
-function planFor(event: CatchEvent, start: ZonedParts | null): EventPageView["plan"] {
+function planFor(event: CatchEvent, start: ZonedMoment | null): EventPageView["plan"] {
   const itinerary = event.itinerary ?? [];
   if (!itinerary.length) return null;
   const startMillis = Date.parse(event.startTime);
   return {
-    title: start ? eventPageHeadings.plan[partOfDay(start.hour24)] : copy.planUndated,
+    title: start ? eventPageHeadings.plan[partOfDay(hourOfDay(start.millis, start.zone))] : copy.planUndated,
     steps: itinerary.map((step) => {
       const at = start && Number.isFinite(startMillis) ?
-        zonedParts(new Date(startMillis + step.offsetMinutes * 60_000).toISOString(), start.zone) : null;
+        zonedMoment(new Date(startMillis + step.offsetMinutes * 60_000).toISOString(), start.zone) : null;
       const distance = step.routeDistanceMeters ? kilometers(step.routeDistanceMeters) : null;
       return {
         title: step.title,
         ...(step.description?.trim() ? {body: step.description} : {}),
-        marker: at ? clock(at, false) : copy.offset(step.offsetMinutes),
+        marker: at ? clock(at.millis, at.zone) : copy.offset(step.offsetMinutes),
         ...(distance ? {tag: copy.distance(distance)} : {}),
       };
     }),
@@ -312,59 +314,26 @@ function mapsHref(query: string, placeId?: string | null): string {
   return `https://www.google.com/maps/search/?${params.toString()}`;
 }
 
-interface ZonedParts {
+/** A moment, and the event's own clock it is read on. */
+interface ZonedMoment {
+  millis: number;
   zone: string;
-  weekday: string;
-  day: string;
-  month: string;
-  hour24: number;
-  hour: string;
-  minute: string;
-  period: string;
-  dateKey: string;
 }
 
-function validZone(zone: string | undefined): string | null {
-  if (!zone) return null;
-  try {
-    new Intl.DateTimeFormat("en-US", {timeZone: zone});
-    return zone;
-  } catch {
-    return null;
-  }
-}
+const validZone = (zone: string | undefined): string | null => zone && isTimeZone(zone) ? zone : null;
 
-// Assembled from parts so server and browser render the same characters.
-function zonedParts(iso: string, zone: string): ZonedParts | null {
+function zonedMoment(iso: string, zone: string): ZonedMoment | null {
   const millis = Date.parse(iso);
-  if (!Number.isFinite(millis)) return null;
-  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
-    timeZone: zone, weekday: "short", day: "numeric", month: "short", year: "numeric",
-    hour: "numeric", minute: "2-digit", hourCycle: "h23",
-  }).formatToParts(new Date(millis)).map((part) => [part.type, part.value]));
-  const hour24 = Number(parts.hour) % 24;
-  return {
-    zone, weekday: parts.weekday, day: parts.day, month: parts.month, hour24,
-    hour: String(hour24 % 12 || 12), minute: parts.minute, period: hour24 < 12 ? "AM" : "PM",
-    dateKey: `${parts.year}-${parts.month}-${parts.day}`,
-  };
-}
-
-/** "Sun 23 Nov" */
-function dayLabel(parts: ZonedParts): string {
-  return `${parts.weekday} ${parts.day} ${parts.month}`;
-}
-
-/** "5:45 AM", or "5:45" without the period. */
-function clock(parts: ZonedParts, withPeriod: boolean): string {
-  return withPeriod ? `${parts.hour}:${parts.minute} ${parts.period}` : `${parts.hour}:${parts.minute}`;
+  return Number.isFinite(millis) ? {millis, zone} : null;
 }
 
 /** "5:45 to 8:30 AM", "11:00 AM to 1:00 PM", or the start alone. */
-function timeRange(start: ZonedParts, end: ZonedParts | null): string {
-  if (!end) return clock(start, true);
-  if (end.dateKey !== start.dateKey) return copy.timeRange(clock(start, true), `${dayLabel(end)}, ${clock(end, true)}`);
-  return copy.timeRange(clock(start, start.period !== end.period), clock(end, true));
+function timeRange({millis: start, zone}: ZonedMoment, last: ZonedMoment | null): string {
+  if (!last) return time(start, zone);
+  const end = last.millis;
+  if (dayKey(end, zone) !== dayKey(start, zone)) return copy.timeRange(time(start, zone), weekdayDayMonthTime(end, zone));
+  const sameHalf = hourOfDay(start, zone) < 12 === hourOfDay(end, zone) < 12;
+  return copy.timeRange(sameHalf ? clock(start, zone) : time(start, zone), time(end, zone));
 }
 
 function partOfDay(hour: number): "morning" | "afternoon" | "evening" {

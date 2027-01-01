@@ -1139,7 +1139,7 @@ Screen composition is a closed family, not a per-feature assembly exercise:
   `CatchScreen.fullBleed` for a map, splash or welcome. It is the only
   production location allowed to instantiate Material `Scaffold`. It
   centralizes page surface, keyboard resize, safe areas, the primary scroll
-  view, the status banner under the top bar, and clearance above a floating
+  view, the clear space under the top bar, and clearance above a floating
   bottom bar, without forcing unlike routes into one visual form.
 - A root shell destination draws `CatchScreen` with a `tabHome` top bar. A
   destination with peer views (People with Messages and Forms, an event's
@@ -1248,14 +1248,14 @@ Persistent context uses `CatchBannerStatus`, not queued notices.
 `AppRouterRoot` publishes honest connectivity context through `CatchBannerStatusScope`
 above the navigator for both apps, including pushed routes. A route may add
 local context by wrapping its screen in its own `CatchBannerStatusScope`.
-`CatchScreen` consumes that scope once, shows the
-banner under its top bar and clears the scope for nested content. Standard
-body spacing remains 16 pt after the banner. Standalone/step-flow surfaces with owned safe areas place
+`CatchTopBar` reads that scope and draws it as its last line; `CatchScreen`
+draws it only where there is no bar, and clears the scope for nested content.
+Standard body spacing remains 16 pt after the line. Standalone/step-flow surfaces with owned safe areas place
 context above their body; explicitly edge-owned workspace canvases still
 delegate header composition to their semantic owner.
 
-`CatchBanner.statuses` owns full-width paint, common icon/label/detail/action
-lanes, wrapping and touch targets. It does not read providers, position an
+`CatchBanner.statuses` owns the line's icon, words, link, wrapping and touch
+target, and paints no ground of its own. It does not read providers, position an
 overlay, dismiss itself or infer retry/sync behavior. The resolved
 `catch_status_strip_is_layout_owned` lint prohibits feature construction
 (including aliases and constructor tear-offs); features supply data instead.
@@ -2457,7 +2457,7 @@ notices. F6 or Shift+F6 transfers focus between notice controls and the prior
 route focus; showing a notice never steals keyboard focus. Text wraps and
 long actions move below the content when their measured widths do not fit.
 Arrival cards never consume header/body layout space. They sit
-above title, tabs and persistent status strips, including on pushed routes.
+above title, tabs and the bar's last line, including on pushed routes.
 `catch_notice_host_is_app_owned` rejects route-local hosts and
 `catch_notification_delivery_is_service_owned` rejects raw foreground SDK
 subscriptions outside `FcmService`; both rules resolve aliases/tear-offs.

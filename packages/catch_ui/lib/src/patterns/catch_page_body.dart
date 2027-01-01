@@ -104,7 +104,7 @@ class CatchPageBody extends StatelessWidget {
     if (screen != null) {
       final sections = _sections;
       final horizontal = screen.gutter
-          ? _gutter(CatchRootScope.paneClassOf(context))
+          ? CatchRootScope.gutterOf(context)
           : CatchSpacing.s0;
       final padding = EdgeInsets.fromLTRB(
         horizontal,
@@ -200,11 +200,4 @@ class CatchPageBody extends StatelessWidget {
     }
     return CatchPageTabsScope.of(context) ? CatchSpacing.s1 : CatchSpacing.s2;
   }
-
-  /// The system gutter for a size class, as the top bar and dock use it.
-  static double _gutter(CatchWindowSize sizeClass) => switch (sizeClass) {
-    CatchWindowSize.compact => GeneratedCatchLayoutTokens.gutterCompact,
-    CatchWindowSize.medium => GeneratedCatchLayoutTokens.gutterMedium,
-    CatchWindowSize.expanded => GeneratedCatchLayoutTokens.gutterExpanded,
-  };
 }

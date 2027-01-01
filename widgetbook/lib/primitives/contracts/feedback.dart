@@ -456,13 +456,10 @@ Widget catchBannerContractStates(BuildContext context) {
   final incomplete = CatchBannerStatus(
     id: 'incomplete',
     label: context.l10n.sharedIncompleteTitle,
-    message: context.l10n.sharedIncompleteBody,
-    actions: [
-      CatchNoticeAction(
-        label: context.l10n.sharedActionTryAgain,
-        onPressed: widgetbookNoop,
-      ),
-    ],
+    action: CatchNoticeAction(
+      label: context.l10n.sharedActionTryAgain,
+      onPressed: widgetbookNoop,
+    ),
   );
   return WidgetbookContractFrame(
     title: 'CatchBanner.statuses',

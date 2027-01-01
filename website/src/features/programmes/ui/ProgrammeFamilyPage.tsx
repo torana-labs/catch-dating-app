@@ -1,10 +1,11 @@
+import {time, weekdayDayMonth, weekdayDayMonthTime} from "@catch/web-data/dates";
 import {CatchBadge, CatchChip, CatchIndexRow, CatchMetricTile, CatchSection, CatchStack, CatchSurface, CatchText} from "@catch/web-ui";
 import {getProgramFamilyView, type ProgramFamilyViewCallableResponse} from "../../../shared/firebase/firebase";
 import {programmeFamilyCopy as copy, programmeLinkCopy} from "../../../content/programmes";
 import {foodNeedLabels} from "../../../content/householdRsvp";
 import {ProgrammeLinkFrame} from "./ProgrammeLinkFrame";
 import {programmeFormat} from "../model/programmeBrandingModel";
-import {programmeDay, programmeDaysToGo, programmeDayTime, programmeTime, type ProgrammeLinkCredential, type ProgrammeLinkScreen} from "../model/programmeLinkModel";
+import {programmeDaysToGo, type ProgrammeLinkCredential, type ProgrammeLinkScreen} from "../model/programmeLinkModel";
 import {useProgrammeLinkRead} from "../controllers/useProgrammeLinkRead";
 
 export type FamilyView = ProgramFamilyViewCallableResponse;
@@ -34,7 +35,7 @@ export function ProgrammeFamilyView({screen, refresh, refreshing}: {
       {(family) => {
         const zone = family.timezone || undefined;
         const waiting = Math.max(family.householdCount - family.householdsRepliedCount, 0);
-        const dates = copy.dates(programmeDay(family.startsAtMillis, zone), programmeDay(family.endsAtMillis, zone));
+        const dates = copy.dates(weekdayDayMonth(family.startsAtMillis, zone), weekdayDayMonth(family.endsAtMillis, zone));
         return (
           <>
             <CatchText tone="secondary" variant="label-action">{copy.sharedBy}</CatchText>
@@ -42,7 +43,7 @@ export function ProgrammeFamilyView({screen, refresh, refreshing}: {
               <CatchStack gap={8}>
                 <CatchText variant="label-kicker">{copy.kicker(dates, programmeDaysToGo(family.serverTimeMillis, family.startsAtMillis, zone))}</CatchText>
                 <CatchText as="h1" variant="display-lg">{family.programTitle}</CatchText>
-                <CatchText variant="body">{copy.updated(programmeTime(family.serverTimeMillis, zone))}</CatchText>
+                <CatchText variant="body">{copy.updated(time(family.serverTimeMillis, zone))}</CatchText>
               </CatchStack>
             </CatchSurface>
             <CatchStack direction="row" equal gap={12}>
@@ -59,7 +60,7 @@ export function ProgrammeFamilyView({screen, refresh, refreshing}: {
                 <CatchIndexRow density="compact" key={fn.functionId}
                   progress={fn.invitedCount === 0 ? undefined :
                     {value: fn.rsvpAttending, max: fn.invitedCount, label: copy.comingProgress(fn.name, fn.rsvpAttending, fn.invitedCount)}}
-                  subtitle={copy.comingLine(programmeDayTime(fn.startsAtMillis, zone), fn.venueName)}
+                  subtitle={copy.comingLine(weekdayDayMonthTime(fn.startsAtMillis, zone), fn.venueName)}
                   title={fn.name} value={String(fn.rsvpAttending)} />
               ))}
             </CatchSection>

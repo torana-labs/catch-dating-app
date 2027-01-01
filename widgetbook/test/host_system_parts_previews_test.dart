@@ -20,7 +20,7 @@ void main() {
     (StaffHotelTripCard, staffHotelTripCardUseCase, 1),
     (HostProgramSpotlightHeader, hostProgramSpotlightHeaderUseCase, 1),
     (HostProgramGuestFilterTabBar, hostProgramGuestFilterTabBarUseCase, 1),
-    (HostProgramStateBody, hostProgramStateBodyUseCase, 2),
+    (HostProgramStateBody, hostProgramStateBodyUseCase, 3),
     (StaffOperationsNoticeList, staffOperationsNoticeListUseCase, 2),
     (HostEventCloseOutRow, hostEventCloseOutRowUseCase, 2),
     (HostEventGuestRow, hostEventGuestRowUseCase, 2),

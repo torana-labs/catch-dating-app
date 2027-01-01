@@ -222,17 +222,17 @@
   "@sharedActionFindEvents": {"description": "Button on an empty page that opens Explore.", "x-audience": "consumer", "x-owner": "product", "x-surface": "shared.actions"},
   "sharedActionSignIn": "Sign in",
   "@sharedActionSignIn": {"description": "Button that opens sign-in from a page that needs an account.", "x-audience": "consumer", "x-owner": "product", "x-surface": "shared.actions"},
-  "sharedOfflineTitle": "You''re offline",
+  "sharedOfflineTitle": "Offline",
   "@sharedOfflineTitle": {
-    "description": "Persistent notice title shown when the device has no usable connection.",
+    "description": "First word of the line in the top bar while the device has no usable connection.",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "shared.connectivity",
     "x-max-chars": 32
   },
-  "sharedOfflineBody": "Some content may be out of date.",
+  "sharedOfflineBody": "Some of this may be out of date",
   "@sharedOfflineBody": {
-    "description": "Persistent notice body explaining that cached content may be stale while offline.",
+    "description": "The rest of the line in the top bar while offline, on one line with the word before it.",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "shared.connectivity",
@@ -240,19 +240,11 @@
   },
   "sharedIncompleteTitle": "Some of this didn’t load",
   "@sharedIncompleteTitle": {
-    "description": "Persistent notice title shown when part of the open screen could not be loaded.",
+    "description": "The line in the top bar when part of the open screen could not be loaded. A Try again link follows it.",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "shared.error",
     "x-max-chars": 32
-  },
-  "sharedIncompleteBody": "Something here may be missing or out of date.",
-  "@sharedIncompleteBody": {
-    "description": "Persistent notice body when part of the open screen could not be loaded.",
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "shared.error",
-    "x-max-chars": 72
   },
   "sharedForceUpdateCheckErrorTitle": "We couldn’t check for an update",
   "@sharedForceUpdateCheckErrorTitle": {
@@ -25883,7 +25875,7 @@
   "exploreMapBack": "Back to Explore",
   "@exploreMapBack": {"description": "Explore map: back button.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
   "exploreMapList": "List",
-  "@exploreMapList": {"description": "The map's button back to Explore's list.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.map"},
+  "@exploreMapList": {"description": "Explore map: button that goes back to the list of events.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
   "exploreMapShowList": "Show as a list",
   "@exploreMapShowList": {"description": "Explore map: tooltip of the list button.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
   "exploreMapSeeEvent": "See the event",
