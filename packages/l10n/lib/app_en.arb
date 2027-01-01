@@ -1658,22 +1658,6 @@
     "x-surface": "auth.phone.country_picker",
     "x-max-chars": 24
   },
-  "authNoCountryMatches": "No country matches",
-  "@authNoCountryMatches": {
-    "description": "Shown in the country list when the search finds nothing.",
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "auth.phone.country_picker",
-    "x-max-chars": 40
-  },
-  "authSearchCountryHint": "Search countries",
-  "@authSearchCountryHint": {
-    "description": "Search hint in the country-code picker.",
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "auth.phone.country_picker",
-    "x-max-chars": 32
-  },
   "authSendCodeAction": "Send code",
   "@authSendCodeAction": {
     "description": "Primary action that sends the phone verification code.",
