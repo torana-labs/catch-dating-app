@@ -1,9 +1,10 @@
 /*
- * Flutter CatchEmptyState. Stacked: centered, the icon tile 12px above the
- * title, the message 6px under the title (12px under the icon without one),
- * actions 16px below, wrapping 12px by 8px. Inline: start-aligned, an 18px
- * ink3 icon 8px before the title, the message 8px under it. 24px side padding;
- * the surface recipe adds a separator boundary.
+ * Flutter CatchEmptyState. Stacked is CatchStateLayout, as CatchErrorState is:
+ * centered in at most 420px, a 28px ink2 icon in a 64px grey circle, 20px to
+ * the title, 4px to the message, 20px to the actions, wrapping 12px by 8px.
+ * Inline: start-aligned, an 18px ink3 icon 8px before the title, the message
+ * 8px under it, actions 16px below. 24px side padding; the surface recipe adds
+ * a separator boundary.
  */
 .empty {
   display: flex;
@@ -27,9 +28,16 @@
 
 .empty > p { margin: 0; }
 
-.empty[data-variant="stacked"] > * + .title,
-.empty[data-variant="stacked"] > :not(.title) + p { margin-top: var(--catch-space-s3); }
-.empty[data-variant="stacked"] > .title + p { margin-top: var(--catch-space-micro6); }
+.empty[data-variant="stacked"] > * { max-width: 420px; }
+.empty[data-variant="stacked"] > * + * { margin-top: var(--catch-space-s5); }
+.empty[data-variant="stacked"] > .title + p { margin-top: var(--catch-space-s1); }
+
+.empty[data-variant="stacked"] > [data-recipe="empty"] {
+  --catch-icon-tile-box: 64px;
+  --catch-icon-tile-glyph: 28px;
+  color: var(--catch-theme-ink2);
+}
+
 .empty[data-variant="inline"] > .title + p { margin-top: var(--catch-space-s2); }
 
 .title {
@@ -56,10 +64,12 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--catch-space-s2) var(--catch-space-s3);
-  margin-top: var(--catch-space-s4);
 }
 
-.empty[data-variant="inline"] .actions { justify-content: flex-start; }
+.empty[data-variant="inline"] .actions {
+  justify-content: flex-start;
+  margin-top: var(--catch-space-s4);
+}
 
 /* A cleared queue: the success mark takes the positive ink. */
 .empty[data-kind="done"] :global(svg) { color: var(--catch-theme-positive-text); }

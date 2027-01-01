@@ -37,14 +37,13 @@
         "stacked",
         "inline",
         "surface",
-        "bubble-icon",
         "with-action",
         "title-only",
         "message-only",
         "done"
       ]
     },
-    "notes": "Flutter's CatchEmptyState on the web, stacked or inline, with design system v15's kind=\"done\" for a cleared queue. Promoted from the website's T4 entry because Admin renders it too."
+    "notes": "Flutter's CatchEmptyState on the web, stacked as CatchErrorState is or inline, with design system v15's kind=\"done\" for a cleared queue. Promoted from the website's T4 entry because Admin renders it too."
   },
   "design": {
     "figma": {
@@ -100,19 +99,6 @@
         "default": false,
         "dartType": "bool",
         "tsType": "boolean"
-      },
-      {
-        "name": "iconVariant",
-        "type": "enum",
-        "required": false,
-        "default": "plain",
-        "dartType": "CatchIconTileVariant",
-        "tsType": "CatchIconTileVariant",
-        "values": [
-          "plain",
-          "bubble"
-        ],
-        "notes": "React only. In the apps every icon stands in the grey circle."
       },
       {
         "name": "variant",
