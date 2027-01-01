@@ -132,7 +132,7 @@ void main() {
     // The qualifier drops under the name instead of cutting either.
     expect(tester.takeException(), isNull);
     final name = find.text('Price per place');
-    final qualifier = find.text(' Optional');
+    final qualifier = find.text('Optional');
     for (final text in [name, qualifier]) {
       expect(
         tester.renderObject<RenderParagraph>(text).didExceedMaxLines,

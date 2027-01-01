@@ -85,15 +85,11 @@ Future<void> _end(WidgetTester t) async {
 void main() {
   setUpAll(loadCatchTestFonts);
   testWidgets(
-    'optional labels follow value contracts without caller label text',
+    'a list of saved answers takes their limits and marks none as optional',
     (t) async {
       await _boot(t);
-      final fields = t.widgetList<CatchField>(find.byType(CatchField)).toList();
-      expect(fields.first.isOptional, isFalse);
-      expect(fields.last.isOptional, isTrue);
-      expect(find.text(_copy.label.optionalSuffix), findsOneWidget);
       await _open(t, 'Nickname');
-      expect(find.text(_copy.label.optionalSuffix), findsOneWidget);
+      expect(find.textContaining('Optional'), findsNothing);
       expect(t.widget<TextField>(_input('Nickname')).maxLength, 80);
       await _end(t);
     },

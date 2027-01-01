@@ -71,6 +71,8 @@ class _OnboardingProfilePromptsBodyState
     if (ref.read(OnboardingController.completeMutation).isPending) return;
     final intent = _stateFor(isCompleting: false).submitIntent();
     if (intent == null) return;
+    // The answers go as they are; typing on would be lost.
+    FocusManager.instance.primaryFocus?.unfocus();
     OnboardingController.completeMutation.run(ref, (tx) async {
       await tx
           .get(onboardingControllerProvider.notifier)
@@ -138,15 +140,18 @@ class OnboardingProfilePromptsStep extends StatelessWidget {
         ),
         children: [
           for (var index = 0; index < maxProfilePromptAnswers; index += 1)
-            PromptField(
-              index: index,
-              answer: state.answerTextForSlot(index),
-              availablePromptIds: state.availablePromptIds(index),
-              selectedPromptId: state.selectedPromptIdForSlot(index),
-              onPromptChanged: (promptId) =>
-                  callbacks.onPromptChanged(index, promptId),
-              onAnswerChanged: (answer) =>
-                  callbacks.onAnswerChanged(index, answer),
+            AbsorbPointer(
+              absorbing: state.isCompleting,
+              child: PromptField(
+                index: index,
+                answer: state.answerTextForSlot(index),
+                availablePromptIds: state.availablePromptIds(index),
+                selectedPromptId: state.selectedPromptIdForSlot(index),
+                onPromptChanged: (promptId) =>
+                    callbacks.onPromptChanged(index, promptId),
+                onAnswerChanged: (answer) =>
+                    callbacks.onAnswerChanged(index, answer),
+              ),
             ),
           if (state.completeError case final error?)
             CatchLocalizedErrorBanner(

@@ -635,7 +635,6 @@
       "choices-derived-summary",
       "choices-explicit-summary",
       "choices-helper",
-      "option-cards-explanatory",
       "direct-input-one-tap",
       "direct-input-focused-cursor",
       "read-only-row",
@@ -904,12 +903,6 @@
             "choices-helper"
           ],
           "component": "catch.chip.field"
-        },
-        {
-          "states": [
-            "option-cards-explanatory"
-          ],
-          "component": "catch.option_card"
         },
         {
           "states": [

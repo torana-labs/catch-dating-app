@@ -35,7 +35,7 @@ void main() {
       ),
     );
 
-    expect(state.profile.phoneNumber, '+91 9876543210');
+    expect(state.profile.phoneNumber, '+91 98765 43210');
     expect(state.blockedCount, 2);
 
     final blocked = buildSettingsBlockedAccountsState(

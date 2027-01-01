@@ -4848,6 +4848,13 @@
     "x-owner": "product",
     "x-surface": "image_uploads.shared.profile_photo_editor_screen"
   },
+  "imageUploadsProfilePhotoEditorScreenLabelSaving": "Saving",
+  "@imageUploadsProfilePhotoEditorScreenLabelSaving": {
+    "description": "Product copy used by apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart (label).",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "image_uploads.shared.profile_photo_editor_screen"
+  },
   "imageUploadsProfilePhotoEditorScreenLabelSaveChanges": "Save changes",
   "@imageUploadsProfilePhotoEditorScreenLabelSaveChanges": {
     "description": "Product copy used by apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart (label).",

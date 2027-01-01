@@ -190,7 +190,7 @@ void _registerProfilePromptsPageTests() {
         ),
       );
 
-      final sheet = find.byType(CatchSelectionSheet<String>);
+      final sheet = find.byType(CatchSheet);
       Finder choice(String title) =>
           find.descendant(of: sheet, matching: find.text(title));
       final unusedPrompt = profilePromptCatalog.firstWhere(

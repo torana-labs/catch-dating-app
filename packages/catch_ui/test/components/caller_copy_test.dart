@@ -61,7 +61,10 @@ void main() {
             ),
           ),
         );
-        expect(find.text(' (facultatif)'), findsOneWidget);
+        expect(
+          find.text(scale == 1 ? ' (facultatif)' : 'Facultatif'),
+          findsOneWidget,
+        );
         expect(
           tester.getSemantics(find.byType(CatchFieldLabelText)).label,
           'Nom, facultatif',

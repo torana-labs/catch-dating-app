@@ -204,7 +204,7 @@ void _registerProfileChoiceEditorsTests() {
     );
   });
 
-  testWidgets('prompt edit collapses repeated empty lines while typing', (
+  testWidgets('prompt edit collapses repeated empty lines when left', (
     tester,
   ) async {
     final repository = FakeProfileEditUserProfileRepository();
@@ -216,11 +216,6 @@ void _registerProfileChoiceEditorsTests() {
       'first\n\n\nsecond\n \n \nthird',
     );
     await tester.pump();
-
-    final editableText = tester.widget<EditableText>(
-      _inlinePromptEditableText(),
-    );
-    expect(editableText.controller.text, 'first\n\nsecond\n\nthird');
 
     await _blurPromptAnswer(tester);
     await _pumpProfileSheet(tester);
@@ -246,14 +241,12 @@ void _registerProfileChoiceEditorsTests() {
     ]);
     expect(_inlinePromptEditableText(), findsOneWidget);
     expect(_promptAnswerSavingCount(0), 1);
-    expect(tester.widget<CatchField>(_promptAnswerField(0)).readOnly, isTrue);
 
     repository.updateCompleter!.complete();
     await _pumpProfileSheet(tester);
 
     expect(_promptAnswerSavingCount(0), 0);
     expect(find.byKey(const ValueKey('catch-field-saved')), findsOneWidget);
-    expect(tester.widget<CatchField>(_promptAnswerField(0)).readOnly, isFalse);
     expect(
       tester
           .widget<EditableText>(_inlinePromptEditableText())
@@ -262,6 +255,44 @@ void _registerProfileChoiceEditorsTests() {
       isFalse,
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('words typed while others save stay, and try again sends them', (
+    tester,
+  ) async {
+    final repository = FakeProfileEditUserProfileRepository()
+      ..updateCompleter = Completer<void>();
+    final user = buildUser(name: 'Asha Rao');
+    await _pumpEditableProfileTab(tester, user, repository);
+
+    await tester.enterText(_inlinePromptEditableText(), 'First words');
+    await _blurPromptAnswer(tester);
+    await tester.enterText(_inlinePromptEditableText(), 'Second words');
+    await _blurPromptAnswer(tester);
+
+    // The profile arrives with the first words while the second wait.
+    final first = user.copyWith(
+      profilePrompts: [
+        user.profilePrompts.first.copyWith(answer: 'First words'),
+      ],
+    );
+    repository.latestProfile = first;
+    await tester.pumpWidget(_editableProfileTab(first, repository));
+    repository.updateError = StateError('offline');
+    repository.updateCompleter!.complete();
+    await _pumpProfileSheet(tester);
+    expect(find.text('Second words'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('profile-prompt-not-saved-0')),
+      findsOneWidget,
+    );
+
+    repository.updateError = null;
+    await tester.tap(find.text('Try again'));
+    await _pumpProfileSheet(tester);
+    expect(repository.updatedFields?['profilePrompts'], [
+      containsPair('answer', 'Second words'),
+    ]);
   });
 
   testWidgets('an unanswered choice opens its list with nothing chosen', (

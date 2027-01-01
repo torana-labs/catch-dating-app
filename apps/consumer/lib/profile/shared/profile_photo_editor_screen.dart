@@ -8,6 +8,7 @@ import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
+import 'package:catch_profiles/domain/image_upload_job.dart';
 import 'package:catch_profiles/domain/profile_photo.dart';
 import 'package:catch_profiles/domain/profile_photo_policy.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
@@ -233,6 +234,11 @@ class _ProfilePhotoEditorScreenState
             definition.id == _promptId)
           CatchSelectionMenuItem(value: definition.id, label: definition.title),
     ];
+    final job = ref.watch(photoUploadControllerProvider).jobFor(widget.index);
+    // How much of a slow upload has gone.
+    final uploaded = job?.stage == ImageUploadJobStage.uploading
+        ? (job!.progress * 100).round()
+        : null;
     final l10n = context.l10n;
     final isNew = widget.photo == null;
 
@@ -248,6 +254,9 @@ class _ProfilePhotoEditorScreenState
             label: isNew
                 ? l10n.imageUploadsProfilePhotoEditorScreenLabelChoosePhoto
                 : l10n.imageUploadsProfilePhotoEditorScreenLabelChangePhoto,
+            status: _loadingImage
+                ? CatchButtonStatus.loading
+                : CatchButtonStatus.idle,
             onPressed: _replaceImage,
           ),
         ),
@@ -269,12 +278,14 @@ class _ProfilePhotoEditorScreenState
                   loading: _deleting,
                   onPressed: widget.canDelete ? _deletePhoto : null,
                 ),
-          footer: isNew || widget.canDelete
+          footer: uploaded == null && (isNew || widget.canDelete)
               ? null
               : CatchText(
-                  l10n.imageUploadsProfilePhotoEditorScreenTextKeepAtLeastMinimumprofilephotocount(
-                    minimumProfilePhotoCount: minimumProfilePhotoCount,
-                  ),
+                  uploaded != null
+                      ? '${l10n.imageUploadsProfilePhotoEditorScreenLabelSaving} $uploaded%'
+                      : l10n.imageUploadsProfilePhotoEditorScreenTextKeepAtLeastMinimumprofilephotocount(
+                          minimumProfilePhotoCount: minimumProfilePhotoCount,
+                        ),
                   variant: CatchTextVariant.bodySmall,
                   tone: CatchTextTone.secondary,
                   align: TextAlign.center,

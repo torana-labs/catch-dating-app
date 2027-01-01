@@ -59,6 +59,11 @@ class _ProfileInlinePromptEntryEditorState
 
   /// Typed in since it was last left, so a profile that arrives keeps out.
   bool _answerTouched = false;
+
+  /// The answer last sent to the profile, or the one it has; null after a save
+  /// that failed, so the same words go again.
+  late String? _sentAnswer = normalizeProfilePromptAnswer(widget.currentAnswer);
+  int _answersSaving = 0;
   bool _draftingNewPrompt = false;
   Object? _questionError;
 
@@ -86,10 +91,14 @@ class _ProfileInlinePromptEntryEditorState
     } else if (oldWidget.isExpanded && _answer.isEmpty) {
       _draftingNewPrompt = false;
     }
+    // What is typed, on its way or not saved stays in the box.
     if (!_answerTouched &&
+        _answersSaving == 0 &&
+        _answerError == null &&
         (oldWidget.fieldName != widget.fieldName ||
             oldWidget.currentAnswer != widget.currentAnswer)) {
       _answer = widget.currentAnswer;
+      _sentAnswer = normalizeProfilePromptAnswer(_answer);
     }
     if (oldWidget.fieldName != widget.fieldName ||
         oldWidget.currentPromptId != widget.currentPromptId ||
@@ -149,7 +158,7 @@ class _ProfileInlinePromptEntryEditorState
         () => widget.saver.saveFieldsFromLatest((latest) {
           final current = normalizeProfilePromptAnswers(latest.profilePrompts);
           // A question save changes only the question. The answer comes from the
-          // latest persisted prompt, never from the live answer controller.
+          // latest persisted prompt, never from what is being typed.
           final persistedAnswer = widget.promptIndex < current.length
               ? current[widget.promptIndex].answer
               : '';
@@ -191,8 +200,7 @@ class _ProfileInlinePromptEntryEditorState
     }
 
     if (_committedPromptId == widget.currentPromptId &&
-        normalizedAnswer ==
-            normalizeProfilePromptAnswer(widget.currentAnswer)) {
+        normalizedAnswer == _sentAnswer) {
       return;
     }
 
@@ -206,6 +214,8 @@ class _ProfileInlinePromptEntryEditorState
     setState(() {
       _questionError = _answerError = null;
       _answerStatus = CatchFieldStatus.saving;
+      _sentAnswer = normalizedAnswer;
+      _answersSaving++;
     });
     final isNewPrompt = _committedPromptId == null;
     final saved = await _enqueuePromptSave(
@@ -239,11 +249,18 @@ class _ProfileInlinePromptEntryEditorState
       },
     );
     if (!mounted) return;
-    if (!saved) {
-      setState(() => _answerStatus = CatchFieldStatus.idle);
-      return;
+    _answersSaving--;
+    // Newer words are on their way, and they say how it went.
+    if (_answersSaving > 0) return;
+    if (!saved || _answerTouched) {
+      setState(() {
+        if (!saved) _sentAnswer = null;
+        _answerStatus = CatchFieldStatus.idle;
+      });
+    } else {
+      _showAnswerSaved();
     }
-    _showAnswerSaved();
+    if (!saved) return;
     if (isNewPrompt) widget.onSaved();
   }
 
@@ -299,30 +316,30 @@ class _ProfileInlinePromptEntryEditorState
     }
 
     final selectedDefinition = profilePromptDefinition(_selectedPromptId);
-    return CatchSection(
-      key: ValueKey('profile-prompt-card-${widget.promptIndex}'),
-      children: [
-        CatchChoiceField<String>(
-          key: ValueKey('profile-prompt-question-${widget.promptIndex}'),
-          label: context.l10n.userProfileInlineEditorPromptLabelPromptNumber(
-            number: widget.promptIndex + 1,
+    return CatchFormScope(
+      limits: _limits,
+      child: CatchSection(
+        key: ValueKey('profile-prompt-card-${widget.promptIndex}'),
+        children: [
+          CatchChoiceField<String>(
+            key: ValueKey('profile-prompt-question-${widget.promptIndex}'),
+            label: context.l10n.userProfileInlineEditorPromptLabelPromptNumber(
+              number: widget.promptIndex + 1,
+            ),
+            value: _selectedPromptId,
+            options: [
+              for (final promptId in widget.availablePromptIds)
+                CatchSelectionMenuItem(
+                  value: promptId,
+                  label: profilePromptDefinition(promptId).title,
+                ),
+            ],
+            onChanged: (promptId) {
+              if (promptId != null) unawaited(_pickQuestion(promptId));
+            },
+            error: _errorText(_questionError),
           ),
-          value: _selectedPromptId,
-          options: [
-            for (final promptId in widget.availablePromptIds)
-              CatchSelectionMenuItem(
-                value: promptId,
-                label: profilePromptDefinition(promptId).title,
-              ),
-          ],
-          onChanged: (promptId) {
-            if (promptId != null) unawaited(_pickQuestion(promptId));
-          },
-          error: _errorText(_questionError),
-        ),
-        CatchFormScope(
-          limits: _limits,
-          child: CatchTextField.paragraph(
+          CatchTextField.paragraph(
             key: ValueKey('profile-prompt-answer-${widget.promptIndex}'),
             field: _PromptField.answer,
             label: context.l10n.userProfileInlineEditorPromptLabelAnswer,
@@ -333,23 +350,23 @@ class _ProfileInlinePromptEntryEditorState
             status: _answerStatus,
             error: _validationError,
           ),
-        ),
-        // The answer saves when its field loses focus, so a failed save
-        // needs a button of its own.
-        if (_errorText(_answerError) case final error?)
-          CatchNotice.inline(
-            key: ValueKey('profile-prompt-not-saved-${widget.promptIndex}'),
-            tone: CatchNoticeTone.danger,
-            title: context.l10n.profileAnswerNotSaved,
-            body: error,
-            actions: [
-              CatchNoticeAction(
-                label: context.l10n.sharedActionTryAgain,
-                onPressed: () => unawaited(_saveAnswer()),
-              ),
-            ],
-          ),
-      ],
+          // The answer saves when its field loses focus, so a failed save
+          // needs a button of its own.
+          if (_errorText(_answerError) case final error?)
+            CatchNotice.inline(
+              key: ValueKey('profile-prompt-not-saved-${widget.promptIndex}'),
+              tone: CatchNoticeTone.danger,
+              title: context.l10n.profileAnswerNotSaved,
+              body: error,
+              actions: [
+                CatchNoticeAction(
+                  label: context.l10n.sharedActionTryAgain,
+                  onPressed: () => unawaited(_saveAnswer()),
+                ),
+              ],
+            ),
+        ],
+      ),
     );
   }
 }

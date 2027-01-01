@@ -192,9 +192,7 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
     return CatchScreen(
       topBar: CatchTopBar(
         variant: CatchTopBarVariant.tool,
-        kicker:
-            widget.review.organizerName ?? l10n.formProfilesOrganizerFallback,
-        title: widget.review.formTitle,
+        title: l10n.formProfileReviewTitle,
         back: CatchTopBarBack(label: l10n.youBack),
       ),
       dock: CatchDock(
@@ -229,10 +227,12 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
       body: Form(
         key: _form,
         child: CatchPageBody.sections(lane: CatchPageBodySize.reading, [
-          CatchText(
-            l10n.formProfileReviewDescription,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
+          CatchSection(
+            kicker:
+                widget.review.organizerName ??
+                l10n.formProfilesOrganizerFallback,
+            title: widget.review.formTitle,
+            children: [CatchText(l10n.formProfileReviewDescription)],
           ),
           if (core.isNotEmpty)
             CatchSection(
