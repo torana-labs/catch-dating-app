@@ -53,7 +53,7 @@ Widget catchIndexRowContractStates(BuildContext context) {
           leading: const CatchAvatar.monogram(
             size: 56,
             ground: CatchBandGround.pink,
-            initials: '1',
+            name: '1',
             variant: CatchAvatarVariant.square,
           ),
           footer: const CatchText(

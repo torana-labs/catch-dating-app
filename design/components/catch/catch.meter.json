@@ -135,7 +135,8 @@
         "required": false,
         "dartType": "List<CatchMeterPart>",
         "tsType": "readonly CatchMeterPart[]",
-        "default": "const []"
+        "default": "const []",
+        "notes": "A share is ink, muted, courts or games. Web only: indigo and the other formats."
       }
     ],
     "states": [

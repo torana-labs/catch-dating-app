@@ -42,26 +42,8 @@ class CatchMeterPart {
   final CatchMeterPartColor color;
 }
 
-/// A stack part's colour: ink, the muted track, indigo or a format.
-enum CatchMeterPartColor {
-  ink,
-  muted,
-  indigo,
-  run,
-  dinner,
-  games,
-  courts,
-  nightsOut;
-
-  CatchFormat? get format => switch (this) {
-    run => CatchFormat.run,
-    dinner => CatchFormat.dinner,
-    games => CatchFormat.games,
-    courts => CatchFormat.courts,
-    nightsOut => CatchFormat.nightsOut,
-    ink || muted || indigo => null,
-  };
-}
+/// A stack part's colour: ink, the muted track or a format.
+enum CatchMeterPartColor { ink, muted, courts, games }
 
 /// Progress, steps and shares on a rounded track: the system Meter.
 ///
@@ -156,8 +138,8 @@ class CatchMeter extends StatelessWidget {
             CatchGround.tile || CatchGround.nested => t.switchOff,
             _ => t.track,
           },
-          CatchMeterPartColor.indigo => t.indigo,
-          _ => part.format!.accent,
+          CatchMeterPartColor.courts => CatchFormat.courts.accent,
+          CatchMeterPartColor.games => CatchFormat.games.accent,
         };
         String share(CatchMeterPart part) => switch (legend) {
           CatchMeterMode.percent => '${percent(part)}%',

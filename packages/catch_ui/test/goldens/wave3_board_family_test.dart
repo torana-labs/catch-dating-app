@@ -194,10 +194,7 @@ class _MapAndChat extends StatelessWidget {
         ),
         CatchChatBubble(
           text: 'Saving us a table?',
-          author: CatchChatAuthor(
-            name: 'Kabir',
-            color: CatchAvatarColor.indigo,
-          ),
+          author: CatchChatAuthor(name: 'Kabir'),
           time: '9:41 PM',
         ),
       ],

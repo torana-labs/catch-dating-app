@@ -81,7 +81,6 @@ class _Family extends StatelessWidget {
               CatchMarker(),
               CatchMarker(tone: CatchMarkerTone.warning),
               CatchMarker(tone: CatchMarkerTone.success),
-              CatchMarker(tone: CatchMarkerTone.info),
               CatchMarker(tone: CatchMarkerTone.muted),
               CatchMarker(
                 tone: CatchMarkerTone.format,

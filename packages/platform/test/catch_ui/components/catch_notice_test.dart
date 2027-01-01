@@ -84,10 +84,7 @@ void main() {
               notice: CatchNoticeData(
                 id: 'person',
                 title: 'Hello',
-                person: CatchPersonAvatarItem(
-                  name: 'Ananya Rao',
-                  initials: 'AR',
-                ),
+                person: CatchPersonAvatarItem(name: 'Ananya Rao'),
               ),
             ),
           ),

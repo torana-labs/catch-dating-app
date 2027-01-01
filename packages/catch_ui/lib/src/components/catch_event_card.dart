@@ -176,9 +176,7 @@ class CatchEventCard extends StatelessWidget {
                           fit: largeText ? FlexFit.loose : FlexFit.tight,
                           child: CatchMetricTile.stat(
                             label: count.label,
-                            value: count.unit.isEmpty
-                                ? count.value
-                                : '${count.value} ${count.unit}',
+                            value: count.value,
                             mode: CatchMetricTileMode.tinted,
                           ),
                         ),

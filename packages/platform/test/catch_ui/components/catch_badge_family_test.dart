@@ -132,46 +132,41 @@ void main() {
       const Size.square(CatchLayout.badgeMdDotExtent),
     );
   });
-  testWidgets(
-    'count and status markers speak caller copy without duplicate labels',
-    (tester) async {
-      final semantics = tester.ensureSemantics();
-      try {
-        await tester.pumpWidget(
-          _wrap(
-            const Column(
-              children: [
-                CatchCountBadge.label(
-                  count: 120,
-                  semanticsLabel: '120 unread messages',
-                ),
-                CatchCountBadge.label(
-                  count: 0,
-                  semanticsLabel: 'No unread messages',
-                ),
-                CatchStatusIndicator(
-                  size: CatchSpacing.s2,
-                  semanticsLabel: 'New connection',
-                ),
-              ],
-            ),
+  testWidgets('count markers speak caller copy without duplicate labels', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    try {
+      await tester.pumpWidget(
+        _wrap(
+          const Column(
+            children: [
+              CatchCountBadge.label(
+                count: 120,
+                semanticsLabel: '120 unread messages',
+              ),
+              CatchCountBadge.label(
+                count: 0,
+                semanticsLabel: 'No unread messages',
+              ),
+              CatchStatusIndicator(size: CatchSpacing.s2),
+            ],
           ),
-        );
-        expect(find.text('99+'), findsOneWidget);
-        expect(find.text('0'), findsNothing);
-        expect(find.bySemanticsLabel('120 unread messages'), findsOneWidget);
-        expect(find.bySemanticsLabel('No unread messages'), findsOneWidget);
-        expect(find.bySemanticsLabel('New connection'), findsOneWidget);
-        expect(find.bySemanticsLabel('99+'), findsNothing);
-        expect(
-          tester.getSize(find.byType(CatchStatusIndicator)),
-          const Size.square(CatchSpacing.s2),
-        );
-      } finally {
-        semantics.dispose();
-      }
-    },
-  );
+        ),
+      );
+      expect(find.text('99+'), findsOneWidget);
+      expect(find.text('0'), findsNothing);
+      expect(find.bySemanticsLabel('120 unread messages'), findsOneWidget);
+      expect(find.bySemanticsLabel('No unread messages'), findsOneWidget);
+      expect(find.bySemanticsLabel('99+'), findsNothing);
+      expect(
+        tester.getSize(find.byType(CatchStatusIndicator)),
+        const Size.square(CatchSpacing.s2),
+      );
+    } finally {
+      semantics.dispose();
+    }
+  });
 }
 
 Widget _wrap(Widget child, {double textScale = 1}) {

@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 /// The corner of a system Image, from the radius scale.
 enum CatchNetworkImageSize {
   none(CatchRadius.none),
-  sm(CatchRadius.sm),
   md(CatchRadius.md),
   lg(CatchRadius.lg),
   xl(CatchRadius.xl);
@@ -16,11 +15,9 @@ enum CatchNetworkImageSize {
 }
 
 /// The colour a system Image shows while it loads, when it fails, or when it
-/// has no picture yet: the tile grey, ink, indigo or an event format.
+/// has no picture yet: the tile grey or an event format.
 enum CatchNetworkImageColor {
   tile,
-  ink,
-  indigo,
   run,
   dinner,
   games,
@@ -29,8 +26,6 @@ enum CatchNetworkImageColor {
 
   Color resolve(CatchTokens t) => switch (this) {
     CatchNetworkImageColor.tile => t.tile,
-    CatchNetworkImageColor.ink => t.ink,
-    CatchNetworkImageColor.indigo => t.indigo,
     CatchNetworkImageColor.run => CatchFormat.run.accent,
     CatchNetworkImageColor.dinner => CatchFormat.dinner.accent,
     CatchNetworkImageColor.games => CatchFormat.games.accent,
@@ -43,8 +38,8 @@ enum CatchNetworkImageColor {
 /// the app renders through.
 ///
 /// Drop-in for [Image.network] (same positional URL + `fit`/`width`/`height`/
-/// `errorBuilder`/`loadingBuilder`), but it additionally:
-/// - **decode-sizes**: derives `cacheWidth`/`cacheHeight` from the explicit
+/// `errorBuilder`), but it additionally:
+/// - **decode-sizes**: derives the decode size from the explicit
 ///   size or, failing that, caps decode at the screen width, so large source
 ///   images are not decoded at full resolution (memory + jank win);
 /// - **fails gracefully**: supplies a neutral branded fallback when no
@@ -63,9 +58,6 @@ class CatchNetworkImage extends StatelessWidget {
     this.width,
     this.height,
     this.errorBuilder,
-    this.loadingBuilder,
-    this.cacheWidth,
-    this.cacheHeight,
     this.semanticLabel,
     this.aspect,
     this.corner,
@@ -92,7 +84,6 @@ class CatchNetworkImage extends StatelessWidget {
     this.semanticLabel,
     this.aspect,
     this.corner,
-    this.placeholder,
     this.onResolved,
     this.maxZoom,
     this.captureKey,
@@ -103,9 +94,7 @@ class CatchNetworkImage extends StatelessWidget {
        width = null,
        height = null,
        errorBuilder = null,
-       loadingBuilder = null,
-       cacheWidth = null,
-       cacheHeight = null;
+       placeholder = null;
 
   final ImageProvider? _memory;
 
@@ -124,19 +113,12 @@ class CatchNetworkImage extends StatelessWidget {
   final double? width;
   final double? height;
   final ImageErrorWidgetBuilder? errorBuilder;
-  final ImageLoadingBuilder? loadingBuilder;
   final String? semanticLabel;
 
   /// Width over height: 1, 4 / 3, 16 / 7.
   final double? aspect;
   final CatchNetworkImageSize? corner;
   final CatchNetworkImageColor? placeholder;
-
-  /// Explicit decode-width override (logical px before DPR scaling).
-  final int? cacheWidth;
-
-  /// Explicit decode-height override (logical px before DPR scaling).
-  final int? cacheHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -157,9 +139,8 @@ class CatchNetworkImage extends StatelessWidget {
         ? (logical * dpr).round()
         : null;
 
-    // Prefer an explicit override, then the laid-out size, then a screen-width
-    // cap so a full-bleed image never decodes beyond what can be shown.
-    final decodeWidth = cacheWidth ?? scaled(width) ?? scaled(screenWidth);
+    // Prefer the laid-out size, then a screen-width cap, so a full-bleed image never decodes beyond what can be shown.
+    final decodeWidth = scaled(width) ?? scaled(screenWidth);
     final memory = _memory;
     final onResolved = this.onResolved;
     final empty = memory == null && url.trim().isEmpty;
@@ -197,10 +178,9 @@ class CatchNetworkImage extends StatelessWidget {
             width: width,
             height: height,
             cacheWidth: decodeWidth,
-            cacheHeight: cacheHeight ?? scaled(height),
+            cacheHeight: scaled(height),
             semanticLabel: semanticLabel,
             errorBuilder: fallback,
-            loadingBuilder: loadingBuilder,
           );
     final maxZoom = this.maxZoom;
     if (maxZoom != null) {

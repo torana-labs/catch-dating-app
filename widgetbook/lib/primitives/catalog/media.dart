@@ -197,7 +197,7 @@ class _GradeSample extends StatelessWidget {
       child: SizedBox(
         width: WidgetbookPreviewLayout.narrowComponentWidth,
         height: WidgetbookPreviewLayout.catalogSliverSpacerHeight,
-        child: CatchGradedImage(enabled: graded, child: child),
+        child: graded ? CatchGradedImage(child: child) : child,
       ),
     );
   }

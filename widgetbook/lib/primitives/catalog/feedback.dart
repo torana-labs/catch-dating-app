@@ -307,7 +307,7 @@ class _NoticeQueuePreviewController extends CatchNoticeController {
       title: 'Preferences saved',
       message: 'Your changes are ready.',
       tone: CatchNoticeTone.success,
-      person: CatchPersonAvatarItem(name: 'Ananya Rao', initials: 'AR'),
+      person: CatchPersonAvatarItem(name: 'Ananya Rao'),
       duration: null,
     ),
   ]);

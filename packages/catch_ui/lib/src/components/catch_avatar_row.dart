@@ -41,7 +41,6 @@ class CatchAvatarRow extends StatelessWidget {
           size: size,
           name: item.name,
           imageUrl: item.imageUrl,
-          initials: item.initials,
           borderWidth: _borderWidth,
           borderColor: borderColor ?? CatchTokens.of(context).surface,
         ),

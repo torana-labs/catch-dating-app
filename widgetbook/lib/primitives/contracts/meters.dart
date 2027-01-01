@@ -86,14 +86,13 @@ Widget catchMarkerContractStates(BuildContext context) {
       _state(
         context,
         label: 'tones',
-        description: 'Ink, muted, success, warning, danger and info.',
+        description: 'Ink, muted, success, warning and danger.',
         child: _row(const [
           CatchMarker(),
           CatchMarker(tone: CatchMarkerTone.muted),
           CatchMarker(tone: CatchMarkerTone.success),
           CatchMarker(tone: CatchMarkerTone.warning),
           CatchMarker(tone: CatchMarkerTone.danger),
-          CatchMarker(tone: CatchMarkerTone.info),
         ]),
       ),
       _state(

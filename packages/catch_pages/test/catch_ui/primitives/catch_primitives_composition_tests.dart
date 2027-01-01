@@ -498,27 +498,6 @@ void _registerCatchPrimitivesCompositionTests() {
     expect(find.byIcon(CatchIcons.check), findsOneWidget);
   });
 
-  testWidgets('CatchAvatar composes obscured initials fallback renderers', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(const CatchAvatar(size: 48, name: 'Private guest', obscured: true)),
-    );
-
-    expect(find.text('PG'), findsOneWidget);
-    expect(find.byType(CatchAvatarViewport), findsNWidgets(2));
-    expect(
-      tester
-          .widgetList<CatchAvatarViewport>(find.byType(CatchAvatarViewport))
-          .where(
-            (viewport) => viewport.mode == CatchAvatarViewportMode.obscured,
-          ),
-      hasLength(1),
-    );
-    expect(find.byType(ImageFiltered), findsOneWidget);
-    expect(find.byType(CatchAvatarInitialsSurface), findsOneWidget);
-  });
-
   testWidgets('CatchAvatar keeps its initials when a supplied logo fails', (
     tester,
   ) async {

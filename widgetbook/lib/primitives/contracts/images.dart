@@ -44,8 +44,6 @@ Widget catchNetworkImageContractStates(BuildContext context) {
             child: CatchNetworkImage(
               'assets/branding/catch_icon.png',
               fit: BoxFit.cover,
-              cacheWidth: 440,
-              cacheHeight: 248,
             ),
           ),
         ),
@@ -158,15 +156,11 @@ Widget catchGradedImageContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchGradedImage',
     contractId: 'catch.graded_image',
-    states: const ['enabled', 'disabled', 'light-image', 'dark-image'],
+    states: const ['graded', 'light-image', 'dark-image'],
     children: [
       WidgetbookContractStateCard(
-        label: 'enabled',
+        label: 'graded',
         child: CatchGradedImage(child: swatch(dinner.accent)),
-      ),
-      WidgetbookContractStateCard(
-        label: 'disabled',
-        child: CatchGradedImage(enabled: false, child: swatch(dinner.accent)),
       ),
       WidgetbookContractStateCard(
         label: 'light-image',

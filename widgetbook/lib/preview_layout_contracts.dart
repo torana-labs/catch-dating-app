@@ -200,5 +200,4 @@ abstract final class WidgetbookPreviewLayout {
   static const double ticketDividerPreviewHeight = 32;
   static const double perforationSampleWidth = 320;
   static const double perforationSampleHeight = 20;
-  static const double displayAvatarBorderWidth = 4;
 }
