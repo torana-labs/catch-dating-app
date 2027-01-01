@@ -270,7 +270,7 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "A row of buttons is equal, or has a fit rail: the stack asks each button its width on one line (CatchLineWidth) and stacks them when they would not all have it, so no label shrinks or wraps beside another. Use for a token gap between children; framework Column and Row stay legal for arrangement. On the web, columns lays equal cards out in up to four columns that step down with the stack's own width.",
+      "A row of buttons is equal, or has a fit rail: the stack asks each button the least width that holds its label on one line (CatchLineWidth) and stacks them when they would not all have it, so no label shrinks or wraps beside another. Use for a token gap between children; framework Column and Row stay legal for arrangement. On the web, columns lays equal cards out in up to four columns that step down with the stack's own width.",
       "The web-only as prop has no Dart counterpart."
     ]
   },

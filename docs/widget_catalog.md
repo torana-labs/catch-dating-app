@@ -8,13 +8,12 @@ status: active
 
 ## Canonical Usage Decisions
 
-Host bottom sheets use `CatchSheet.standard` for bounded whole-sheet scrolling,
-keyboard clearance and shared header/body/footer geometry. Choices reuse
-`CatchSelectionSheet` and `CatchMenuRow.sheet`; natural-height bodies do not own
-vertical scrolling or viewport caps. Multi-select filters use wrapped
-`CatchChoiceInput` groups and the shell-owned `pinFooter` option for a persistent
-Close action. Native wheel and share-card recipes retain
-their specific transaction and capture behavior.
+A bottom sheet is a `CatchSheet.sections`: a list of sections and the one or two
+actions that end it. It owns the gaps, the scrolling, the keyboard and the
+buttons that stay in view. Choices reuse `CatchSelectionSheet` and
+`CatchMenuRow.sheet`. Multi-select filters use wrapped `CatchChoiceInput` groups
+and end in one outlined Done. Native wheel and share-card recipes retain their
+specific transaction and capture behavior.
 
 Independent measurements use `CatchMetricTile.stat` in a `CatchStack` row with
 `equal` set. Do not recreate
@@ -55,12 +54,13 @@ interaction/layout primitives live in `catch_ui/src/primitives`.
 Shared component and pattern widgets live in `catch_ui/src/components` and
 `catch_ui/src/patterns`; domain and provider adapters remain app-owned.
 
-`CatchBanner.statuses` (`packages/catch_ui/lib/src/components/catch_banner.dart`) owns durable
-offline/rehearsal header anatomy, wrapping and 44 pt actions.
+`CatchBanner.statuses` (`packages/catch_ui/lib/src/components/catch_banner.dart`) owns the
+strips for what holds for the whole app, such as being offline: their anatomy,
+wrapping and 44 pt actions.
 `CatchBannerStatusScope` publishes context without rendering it; canonical
 screen owners consume it once below the complete title/tab header, preserve
 the 16 pt standard body start and clear it for nested content. Features pass
-`CatchBannerStatus` and `CatchBannerAction`, not a renderer or padding.
+`CatchBannerStatus` and `CatchNoticeAction`, not a renderer or padding.
 `CatchNoticeOverlay` now renders only the queued transient notice, never the
 persistent context stack.
 

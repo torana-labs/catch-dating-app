@@ -133,7 +133,7 @@ void _registerEventSuccessCompanionProfilesTests() {
       moduleId: EventSuccessModuleCatalog.microPods.id,
       label: 'Pod A',
       displayTitle: 'Pod A',
-      displaySubtitle: '4 people in this event pod.',
+      displaySubtitle: '4 people in this group.',
       peerUids: const ['runner-2', 'runner-3', 'runner-4'],
       source: 'server_v1',
       createdAt: start,
@@ -171,7 +171,7 @@ void _registerEventSuccessCompanionProfilesTests() {
     );
 
     expect(find.text('Pod A'), findsOneWidget);
-    expect(find.text('4 people in this event pod.'), findsOneWidget);
+    expect(find.text('4 people in this group.'), findsOneWidget);
     expect(find.text('4 people'), findsOneWidget);
     expect(find.text('Rhea'), findsOneWidget);
     expect(find.text('Naina'), findsOneWidget);
@@ -203,7 +203,7 @@ void _registerEventSuccessCompanionProfilesTests() {
       moduleId: EventSuccessModuleCatalog.microPods.id,
       label: 'Table rotations',
       displayTitle: '2 table rotations',
-      displaySubtitle: '20-minute tables across the event.',
+      displaySubtitle: '20 min each · 6 people',
       peerUids: const ['runner-2', 'runner-3', 'runner-4', 'runner-5'],
       groupRotationSlots: [
         EventSuccessGroupRotationSlot(
@@ -323,7 +323,7 @@ void _registerEventSuccessCompanionProfilesTests() {
       ),
     );
 
-    expect(find.text('1 guided rotation'), findsOneWidget);
+    expect(find.text('1 round with a partner'), findsOneWidget);
     expect(find.text('Round 1'), findsOneWidget);
     expect(find.textContaining('Rhea'), findsOneWidget);
     expect(find.text('Pair me up with people'), findsOneWidget);
@@ -577,7 +577,7 @@ void _registerEventSuccessCompanionProfilesTests() {
         findsOneWidget,
       );
       expect(find.text('Pair me up with people'), findsOneWidget);
-      expect(find.text('1 guided rotation'), findsNothing);
+      expect(find.text('1 round with a partner'), findsNothing);
     },
   );
 
@@ -797,7 +797,7 @@ void _registerEventSuccessCompanionProfilesTests() {
     );
     await pumpFeatureUi(tester);
 
-    expect(find.text('1 guided rotation'), findsOneWidget);
+    expect(find.text('1 round with a partner'), findsOneWidget);
     expect(find.text('Round 1'), findsOneWidget);
     expect(find.textContaining('Rhea'), findsOneWidget);
   });

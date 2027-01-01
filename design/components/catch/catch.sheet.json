@@ -18,14 +18,13 @@
     "CatchSelectionSheet",
     "CatchShareCardSheet"
   ],
-  "summary": "Canonical sheet surface; standard recipe owns bounded whole-sheet scrolling, keyboard clearance, header, body and footer geometry.",
+  "summary": "A short task over the screen it belongs to, laid out as a small page: the title, the sections and the button that ends it, which stays in view while the rest scrolls.",
   "dart": {
     "symbol": "CatchSheet",
     "file": "packages/catch_ui/lib/src/components/catch_sheet.dart",
     "constructors": [
-      "CatchSheet",
+      "CatchSheet.sections",
       "CatchSheet.standard",
-      "CatchSheet.filter",
       "CatchSheet.contained",
       "CatchSheet.page"
     ]
@@ -42,17 +41,11 @@
       "story": "packages/web-ui/src/components/CatchSheet.stories.tsx",
       "exportName": "Contract",
       "states": [
-        "plain",
-        "branded",
-        "badge",
-        "action",
-        "keyboard-safe",
-        "scrollable",
-        "without-grabber",
-        "filter"
+        "sections",
+        "scrolls"
       ]
     },
-    "notes": "A native modal dialog docked to the viewport's bottom edge, with the default, standard and filter recipes. Web props: open, and onClose on every recipe (Escape, the backdrop or the filter's Close dismiss it); children is Flutter's child; label names a sheet that has no title. keyboardSafe is accepted for parity, as the browser resizes the viewport for the keyboard itself. The header badge renders CatchBadge's functional recipe. CatchAdaptiveSheet is the website's adaptive member: this standard sheet under 900px; at 900px and wider a non-modal dropdown anchored under the top-bar control that opened it (Escape or an outside press closes it, focus moves in, Tab cycles inside and Escape returns focus to the trigger; it scrolls inside itself) or, for page content too big for a dropdown, CatchDialog's content recipe."
+    "notes": "A native modal dialog docked to the viewport's bottom edge: title, subtitle, children, and the footer that stays in view while they scroll. open shows it, and onClose hears Escape and the backdrop. The page draws the button; typed buttons, a link beside the title and an error follow when the website needs them. CatchAdaptiveSheet is the website's adaptive member: this sheet under 900px; at 900px and wider a non-modal dropdown anchored under the top-bar control that opened it (Escape or an outside press closes it, focus moves in, Tab cycles inside and Escape returns focus to the trigger; it scrolls inside itself) or, for page content too big for a dropdown, CatchDialog's content recipe."
   },
   "design": {
     "figma": {
@@ -73,11 +66,20 @@
   "contract": {
     "props": [
       {
+        "name": "children",
+        "type": "list",
+        "required": false,
+        "dartType": "List<Widget>",
+        "tsType": "ReactNode",
+        "notes": "CatchSheet.sections: the sheet's sections, 28 apart. One that draws nothing leaves no gap."
+      },
+      {
         "name": "child",
         "type": "widget",
-        "required": true,
+        "required": false,
         "dartType": "Widget",
-        "tsType": "ReactNode"
+        "tsType": "ReactNode",
+        "notes": "The other recipes: one widget whose screen spaces its parts."
       },
       {
         "name": "title",
@@ -94,11 +96,44 @@
         "tsType": "string"
       },
       {
+        "name": "action",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchSectionAction?",
+        "tsType": "CatchSectionAction",
+        "notes": "CatchSheet.sections only: the link at the title's end, such as \"Reset all\", or a short fact. It moves nothing when it comes and goes."
+      },
+      {
+        "name": "primary",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchDockAction?",
+        "tsType": "CatchDockAction",
+        "notes": "CatchSheet.sections only: what the sheet is for. It fills the row, or keeps its label's width at the end edge beside a secondary."
+      },
+      {
+        "name": "secondary",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchDockAction?",
+        "tsType": "CatchDockAction",
+        "notes": "CatchSheet.sections only: the other way out, as text at the start edge (Cancel, or Remove with destructive). Alone it is an outlined button, such as Done in a sheet that saves as you go."
+      },
+      {
+        "name": "error",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "CatchSheet.sections only: what went wrong with either button, as a danger notice above them."
+      },
+      {
         "name": "footer",
         "type": "widget",
         "required": false,
         "dartType": "Widget?",
-        "tsType": "ReactNode"
+        "tsType": "ReactNode",
+        "notes": "The recipes that take a child: the button, drawn by the screen. It stays in view too."
       },
       {
         "name": "glyph",
@@ -113,41 +148,6 @@
         "required": false,
         "dartType": "String?",
         "tsType": "string"
-      },
-      {
-        "name": "trailing",
-        "type": "widget",
-        "required": false,
-        "dartType": "Widget?",
-        "tsType": "ReactNode"
-      },
-      {
-        "name": "grabber",
-        "type": "bool",
-        "required": false,
-        "default": true,
-        "dartType": "bool",
-        "tsType": "boolean"
-      },
-      {
-        "name": "keyboardSafe",
-        "type": "bool",
-        "required": false,
-        "default": false,
-        "dartType": "bool",
-        "tsType": "boolean"
-      },
-      {
-        "name": "mode",
-        "type": "enum",
-        "required": false,
-        "default": "content",
-        "dartType": "CatchSheetMode",
-        "tsType": "CatchSheetMode",
-        "values": [
-          "content",
-          "scrollable"
-        ]
       },
       {
         "name": "badgeTone",
@@ -167,37 +167,11 @@
         ]
       },
       {
-        "name": "padding",
-        "type": "object",
+        "name": "trailing",
+        "type": "widget",
         "required": false,
-        "dartType": "EdgeInsetsGeometry?",
-        "tsType": "CSSProperties[\"padding\"]",
-        "notes": "Bottom padding cannot undercut the sheet-owned terminal safe region."
-      },
-      {
-        "name": "closeLabel",
-        "type": "string",
-        "required": false,
-        "dartType": "String",
-        "tsType": "string",
-        "notes": "Required on the filter recipe; localized dismissal label."
-      },
-      {
-        "name": "onClose",
-        "type": "callback",
-        "required": false,
-        "dartType": "VoidCallback",
-        "tsType": "() => void",
-        "notes": "Required on the filter recipe; dismisses without committing."
-      },
-      {
-        "name": "pinFooter",
-        "type": "bool",
-        "required": false,
-        "default": false,
-        "dartType": "bool",
-        "tsType": "boolean",
-        "notes": "Standard recipe only; filter always pins its owned secondary Close action."
+        "dartType": "Widget?",
+        "tsType": "ReactNode"
       },
       {
         "name": "kicker",
@@ -240,14 +214,15 @@
       }
     ],
     "states": [
-      "plain",
+      "sections",
+      "two-buttons",
+      "failed",
+      "saving",
+      "saves-as-you-go",
+      "scrolls",
+      "child",
       "branded",
       "badge",
-      "action",
-      "keyboard-safe",
-      "scrollable",
-      "without-grabber",
-      "filter",
       "contained",
       "contained-floating-success",
       "contained-over-map",
@@ -297,9 +272,12 @@
       "CatchBadge",
       "CatchButton",
       "CatchSurface",
-      "CatchTextStyles.titleL",
-      "CatchTextStyles.bodyM",
-      "CatchElevation.overlay"
+      "CatchElevation.overlay",
+      "CatchTextVariant.titleBar",
+      "CatchTextVariant.bodySmall",
+      "CatchSection",
+      "CatchNotice",
+      "CatchDockAction"
     ],
     "goldens": [
       "sheet_calendar_board",
@@ -329,10 +307,12 @@
       "catch.badge"
     ],
     "notes": [
-      "Host uses CatchSheet.standard or CatchSheet.filter with natural-height content; the shell owns the viewport cap, keyboard obstruction, clipping and terminal safe region.",
-      "Use flat first field groups and sheet choice rows; editors use a full-width footer action. Legacy geometry controls remain only on the default constructor.",
+      "A sheet is a small page. CatchSheet.sections spaces its sections 28 apart, and a section's title inside is as large as its rows, never larger than the sheet's title.",
+      "The sheet is as tall as what it holds, up to 90% of the room above the keyboard. Then the rest scrolls and fades out above the buttons, which stay in view. With too little room for both, such as a phone held sideways with the keyboard open, the buttons scroll along.",
+      "While a button is loading the rest takes no taps and keeps its look, so a screen switches nothing off by hand.",
+      "An immediate filter has Reset all beside its title and one outlined Done. It needs no sentence that explains it.",
+      "CatchSheet.standard is a sheet whose screen still spaces its parts and draws its buttons. New sheets use CatchSheet.sections.",
       "Native wheel pickers and capturable sharing keep their separate shared interaction contracts.",
-      "Immediate filters use the filter recipe with no instructional subtitle and a persistent outlined Close action. Titled chip groups are a CatchSection whose child is the chip Wrap.",
       "CatchSheet.contained draws the system Sheet in place, in the screen's overlay slot, rather than pushing a route: kicker, title, child and footer, docked over a scrim or floating without one, success in day colours on any theme.",
       "A contained sheet over a map sets overMap: things floating over a map use the surface color, so at night the sheet's edge reads against the map."
     ]
@@ -354,7 +334,7 @@
   "roleNoun": "Sheet",
   "naming": {
     "useCase": "",
-    "reason": "One sheet renderer owns header, body, footer and terminal clearance. The standard recipe fixes Host geometry and scroll ownership; the legacy constructor retains existing Consumer behavior. Wheel selection and captured-card sharing remain complementary sheet members."
+    "reason": "One renderer owns a sheet's title, gaps, buttons and the room under them. CatchSheet.sections takes the sheet as a list of sections; standard takes one child whose screen still spaces its parts. Wheel selection and captured-card sharing remain complementary sheet members."
   },
   "surfaceComparisons": [
     {

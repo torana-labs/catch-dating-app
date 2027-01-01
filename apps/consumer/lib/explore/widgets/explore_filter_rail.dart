@@ -146,7 +146,6 @@ class ExploreFilterSheet extends StatelessWidget {
 
     return CatchSheet.standard(
       title: context.l10n.exploreExploreFilterRailTitleExploreFilters,
-      pinFooter: true,
       subtitle: context.l10n.exploreExploreFilterRailSubtitleNarrowTheMapAnd,
       footer: CatchStack(
         direction: CatchStackDirection.row,

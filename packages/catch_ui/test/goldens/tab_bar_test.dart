@@ -73,7 +73,7 @@ Widget _tabBarScene(BuildContext context) {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text('Tonight', style: CatchTextStyles.titleL(context)),
+                      CatchText('Tonight', variant: CatchTextVariant.titleBar),
                       const SizedBox(height: CatchSpacing.s3),
                       Container(
                         height: 36,

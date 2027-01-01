@@ -9,7 +9,7 @@ export const publicCheckoutFlowCopy = {
     phone: "Your phone",
     review: "Review",
     pay: "Pay",
-    confirmed: "Confirmed",
+    confirmed: "Booked",
     status: {
       complete: "done",
       needsInformation: "to do",

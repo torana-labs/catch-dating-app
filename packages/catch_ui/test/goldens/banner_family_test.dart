@@ -1,7 +1,6 @@
 @Tags(['golden'])
 library;
 
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,18 +18,11 @@ void main() {
         builder: (context) => CatchBanner.statuses(
           statuses: [
             CatchBannerStatus(
-              id: 'practice',
-              label: 'Practice',
-              message: 'Sample guests only. Nothing here is sent.',
-              icon: CatchIcons.people,
-              color: CatchTokens.of(context).danger,
+              id: 'incomplete',
+              label: 'Some of this didn’t load',
+              message: 'Check your connection.',
               actions: [
-                CatchBannerAction(label: 'End', onPressed: () {}),
-                CatchBannerAction(
-                  label: 'More tools',
-                  icon: CatchIcons.more,
-                  onPressed: () {},
-                ),
+                CatchNoticeAction(label: 'Try again', onPressed: () {}),
               ],
             ),
             CatchBannerStatus(
@@ -38,7 +30,6 @@ void main() {
               label: 'Offline',
               message: 'Changes save when you reconnect.',
               icon: CatchIcons.offline,
-              color: CatchTokens.of(context).warning,
             ),
           ],
         ),
