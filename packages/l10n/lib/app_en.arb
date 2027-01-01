@@ -5215,6 +5215,13 @@
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_confirmation_screen"
   },
+  "paymentsReturnUnreadTitle": "We couldn’t check your payment",
+  "@paymentsReturnUnreadTitle": {
+    "description": "Title when a guest comes back from paying and the app can’t read whether the payment went through.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "payments.presentation.payment_return_screen"
+  },
   "paymentsPaymentConfirmationScreenLabelViewPaymentHistory": "View payment history",
   "@paymentsPaymentConfirmationScreenLabelViewPaymentHistory": {
     "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (label).",
