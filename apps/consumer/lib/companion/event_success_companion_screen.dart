@@ -90,16 +90,8 @@ abstract final class EventSuccessCompanionKeys {
   );
 }
 
-bool _companionCanPop(BuildContext context) =>
-    Navigator.maybeOf(context)?.canPop() ?? false;
-
-void _popCompanion(BuildContext context) {
-  Navigator.maybeOf(context)?.maybePop();
-}
-
 /// The companion's frame on every state: a night tool screen whose top bar
-/// names the event (or the companion while it loads) and goes back when
-/// there is somewhere to go back to. The frame scrolls the body, except on
+/// names the event (or the companion while it loads) and goes back. The frame scrolls the body, except on
 /// the [fixed] stage, whose motion fills the frame behind a [CatchPane].
 /// [EventSuccessCompanionKeys.scrollView] marks the frame, so a test finds
 /// the companion's page scroll in it whichever owns it.
@@ -132,7 +124,6 @@ class CompanionScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final canPop = _companionCanPop(context);
     final topBar = CatchTopBar(
       variant: CatchTopBarVariant.tool,
       title:
@@ -141,14 +132,9 @@ class CompanionScaffold extends StatelessWidget {
               .l10n
               .eventSuccessEventSuccessCompanionScreenTitleEventCompanion,
       status: place,
-      back: canPop
-          ? CatchTopBarBack(
-              label: context
-                  .l10n
-                  .eventSuccessEventSuccessCompanionSharedMessageBack,
-              onPressed: () => _popCompanion(context),
-            )
-          : null,
+      back: CatchTopBarBack(
+        label: context.l10n.eventSuccessEventSuccessCompanionSharedMessageBack,
+      ),
     );
     return CatchRoot(
       theme: CatchThemeMode.night,

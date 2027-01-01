@@ -4872,13 +4872,17 @@ On a profile the photo fills its card and the words stand under it:
 CatchStack(
   gap: CatchStackGap.g12,
   children: [
-    ProfilePhotoCard(url: data.heroPhotoUrl),
+    ProfilePhotoCard(
+      url: data.heroPhotoUrl,
+      reaction: data.heroReaction,
+      onReact: onReact,
+    ),
     CatchText(nameAndAge, variant: CatchTextVariant.displaySection),
   ],
 )
 ```
 
-Context such as organizer authority or eventual event overlap is
+Context such as organizer authority, reactions, or eventual event overlap is
 passed as overlay/adjacent composition and must remain source-backed. In
 particular, the Cross Paths consent controls do not make an Explore rail valid
 merely because the person-polaroid component exists; identifiable attendees

@@ -1944,6 +1944,7 @@ function buildCandidates() {
         "RotationOverrideSheet",
         "CustomQuestionnaireSheet",
         "ReviewResponseSheet",
+        "ProfileReactionCommentSheet",
         "HostProfileEditorSheet",
         "HostTeamAddHostSheet",
         "HostBroadcastComposerSheet",

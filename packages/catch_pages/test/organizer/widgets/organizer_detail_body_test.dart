@@ -420,7 +420,7 @@ void main() {
       ),
     );
     final toggle = find.byType(CatchToggleInput);
-    bool value() => tester.widget<CatchToggleInput>(toggle).value;
+    bool value() => tester.widget<CatchToggleInput>(toggle).value!;
 
     await show();
     await tester.tap(toggle);
