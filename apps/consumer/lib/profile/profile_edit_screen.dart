@@ -30,23 +30,17 @@ class ProfileEditScreen extends ConsumerWidget {
         context: AppErrorContext.profile,
         onRetry: () => ref.invalidate(watchUserProfileProvider),
       ),
-      SelfProfileRouteStatus.unavailable => CatchPageBody.screen(
-        children: [
-          CatchEmptyState(
-            icon: CatchIcons.person,
-            title: l10n.userProfileProfileScreenTitleProfileNotAvailable,
-            message: l10n.userProfileProfileScreenMessageFinishOnboardingOrSign,
-            actions: [
-              CatchButton(
-                key: const ValueKey<String>('finish-profile'),
-                label: l10n.youFinishProfile,
-                onPressed: () => context.push(
-                  profileCompletionLocation(
-                    from: Routes.profileEditScreen.path,
-                  ),
-                ),
-              ),
-            ],
+      SelfProfileRouteStatus.unavailable => CatchEmptyState(
+        icon: CatchIcons.person,
+        title: l10n.userProfileProfileScreenTitleProfileNotAvailable,
+        message: l10n.userProfileProfileScreenMessageFinishOnboardingOrSign,
+        actions: [
+          CatchButton(
+            key: const ValueKey<String>('finish-profile'),
+            label: l10n.youFinishProfile,
+            onPressed: () => context.push(
+              profileCompletionLocation(from: Routes.profileEditScreen.path),
+            ),
           ),
         ],
       ),

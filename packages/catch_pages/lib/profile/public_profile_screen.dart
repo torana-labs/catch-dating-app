@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/profile/profile_surface/profile_surface.dart';
 import 'package:catch_pages/profile/public_profile_controller.dart';
@@ -188,6 +190,7 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
           child: PublicProfileScreenBody(
             state: screenState,
             headerKey: _headerKey,
+            onBack: () => unawaited(Navigator.of(context).maybePop()),
             onRetry:
                 screenState.retryIntent ==
                     PublicProfileRetryIntent.reloadProfile
@@ -208,11 +211,15 @@ class PublicProfileScreenBody extends StatelessWidget {
     required this.state,
     this.headerKey,
     this.onRetry,
+    this.onBack,
   });
 
   final PublicProfileScreenState state;
   final Key? headerKey;
   final VoidCallback? onRetry;
+
+  /// Leaves a profile that is gone.
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
@@ -234,9 +241,12 @@ class PublicProfileScreenBody extends StatelessWidget {
             title: context
                 .l10n
                 .publicProfilePublicProfileScreenTitleProfileUnavailable,
-            message: context
-                .l10n
-                .publicProfilePublicProfileScreenMessageThisProfileIsNo,
+            actions: [
+              CatchButton(
+                label: context.l10n.publicProfileGoBack,
+                onPressed: onBack,
+              ),
+            ],
           ),
         );
       case PublicProfileRouteStatus.ready:
