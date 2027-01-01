@@ -1,4 +1,5 @@
 import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_programmes/domain/program_calendar.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
@@ -511,3 +512,11 @@ int _groupRank(ProgramGuestGroupRow group) =>
 
 /// The last day a date field of a program offers.
 DateTime programLastPickableDay(DateTime today) => DateTime(today.year + 10);
+
+/// The day it is at [instant] in [timezone], as the plain date a date field
+/// takes. A zoned date compares by instant, and the phone's own midnight is
+/// another one.
+DateTime programLocalDay(DateTime instant, String timezone) {
+  final local = programCalendarDateAtInstant(instant, timezone);
+  return DateTime(local.year, local.month, local.day);
+}

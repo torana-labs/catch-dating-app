@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:catch_host_app/programs/planner/program_commands.dart';
 import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_details_body.dart';
+import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/routing/route_contract.dart';
-import 'package:catch_programmes/domain/program_calendar.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/parts/program_brand_format.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -121,7 +121,7 @@ class _HostProgramDetailsScreenState
                 saved: saved!,
                 draft: draft,
                 onChanged: (next) => setState(() => _draft = next),
-                today: programCalendarDateAtInstant(
+                today: programLocalDay(
                   ref.watch(appClockProvider).now(),
                   draft.timezone,
                 ),

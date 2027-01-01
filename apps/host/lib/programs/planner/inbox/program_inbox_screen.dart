@@ -12,6 +12,7 @@ import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_programmes/data/program_assistant_views_repository.dart';
 import 'package:catch_programmes/data/program_inbox_views_repository.dart';
 import 'package:catch_programmes/data/program_snapshot_reader.dart';
@@ -50,7 +51,10 @@ class _HostProgramInboxScreenState extends ConsumerState<HostProgramInboxScreen>
   ProgramWhatsappFilter _filter = ProgramWhatsappFilter.needsYou;
   late String? _threadId = widget.initialThreadId;
   String? _cannedReplyId;
-  bool _busy = false;
+
+  /// The reply on its way, and whether the conversation is changing hands.
+  Future<void>? _reply;
+  bool _handing = false;
   String? _handlingError;
   String? _replyError;
   final _composer = TextEditingController();
@@ -120,36 +124,32 @@ class _HostProgramInboxScreenState extends ConsumerState<HostProgramInboxScreen>
     );
   }
 
-  /// Runs [action]. A failure stays on the conversation, by what was pressed,
-  /// until the next one.
+  /// Runs [action] on the open conversation and says whether it failed: on the
+  /// conversation, where it stays until the next try, or in a notice once the
+  /// planner has opened another one.
   Future<void> _run(
     Future<void> Function() action,
     String failure, {
-    bool handling = false,
+    bool underTitle = false,
   }) async {
-    if (_busy) return;
     final threadId = _threadId;
-    setState(() {
-      _busy = true;
-      _clearErrors();
-    });
-    var ok = true;
     try {
-      // provider-graph: ownership-widget-async-callback:_HostProgramInboxScreenState._run:await:action watch CAT156 -- Each action is a programInboxCommandsProvider command; _run only holds the screen's busy flag, refreshes the thread and says what failed. No loaded data, authority or retry identity lives here; it moves to a generated mutation with the inbox's CAT156 migration.
+      // provider-graph: ownership-widget-async-callback:_HostProgramInboxScreenState._run:await:action watch CAT156 -- Each action is a programInboxCommandsProvider command; _run only says what failed. No loaded data, authority or retry identity lives here; it moves to a generated mutation with the inbox's CAT156 migration.
       await action();
     } on Object {
-      ok = false;
-    }
-    if (!mounted) return;
-    setState(() {
-      _busy = false;
-      if (ok || _threadId != threadId) return;
-      if (handling) {
-        _handlingError = failure;
-      } else {
-        _replyError = failure;
+      if (!mounted) return;
+      if (_threadId != threadId) {
+        showCatchNotice(context, failure, tone: CatchNoticeTone.danger);
+        return;
       }
-    });
+      setState(() {
+        if (underTitle) {
+          _handlingError = failure;
+        } else {
+          _replyError = failure;
+        }
+      });
+    }
   }
 
   void _clearErrors() {
@@ -167,53 +167,75 @@ class _HostProgramInboxScreenState extends ConsumerState<HostProgramInboxScreen>
     final threadId = thread.summary.threadId;
     final cannedReplyId = _cannedReplyId;
     _cannedReplyId = null;
-    unawaited(
-      _run(() async {
-        try {
-          await ref
-              .read(programInboxCommandsProvider)
-              .sendWhatsappReply(
-                programId: widget.programId,
-                threadId: threadId,
-                text: body,
-                idempotencyKey: _key('reply'),
-                lastInboundAt: thread.summary.lastInboundAt,
-                cannedReplyId: cannedReplyId,
-              );
-        } on Object {
-          if (mounted && _threadId == threadId && _composer.text.isEmpty) {
-            _composer.text = body;
-            _cannedReplyId = cannedReplyId;
+    final reply =
+        _run(() async {
+          try {
+            await ref
+                .read(programInboxCommandsProvider)
+                .sendWhatsappReply(
+                  programId: widget.programId,
+                  threadId: threadId,
+                  text: body,
+                  idempotencyKey: _key('reply'),
+                  lastInboundAt: thread.summary.lastInboundAt,
+                  cannedReplyId: cannedReplyId,
+                );
+          } on Object {
+            if (mounted && _threadId == threadId && _composer.text.isEmpty) {
+              _composer.text = body;
+              _cannedReplyId = cannedReplyId;
+            }
+            rethrow;
           }
-          rethrow;
-        }
-      }, context.l10n.hostProgramInboxSendFailed),
-    );
+        }, context.l10n.hostProgramInboxSendFailed).whenComplete(() {
+          if (mounted) setState(() => _reply = null);
+        });
+    setState(() {
+      _clearErrors();
+      _reply = reply;
+    });
   }
 
-  void _handling(
+  /// A reply on its way finishes first, then the conversation changes hands.
+  Future<void> _handling(
     ProgramWhatsappThreadSummary thread,
     ProgramWhatsappHandledBy handledBy,
     ProgramWhatsappThreadState? state,
-  ) => unawaited(
-    _run(
+  ) async {
+    if (_handing) return;
+    final failure = context.l10n.hostProgramInboxHandlingFailed;
+    setState(() {
+      _handing = true;
+      _clearErrors();
+    });
+    await _reply;
+    if (!mounted) return;
+    final newest = ref
+        .read(programWhatsappThreadProvider(widget.programId, thread.threadId))
+        .value
+        ?.value
+        .summary
+        .revision;
+    await _run(
       () => ref
           .read(programInboxCommandsProvider)
           .setWhatsappThreadHandling(
             programId: widget.programId,
             threadId: thread.threadId,
-            expectedRevision: max(
+            expectedRevision: [
               thread.revision,
+              newest ?? 0,
               _readRevision[thread.threadId] ?? 0,
-            ),
+            ].reduce(max),
             handledBy: handledBy,
             state: state,
           ),
-      context.l10n.hostProgramInboxHandlingFailed,
+      failure,
       // Marked handled from the notice over the box, so it fails there.
-      handling: state == null,
-    ),
-  );
+      underTitle: state == null,
+    );
+    if (mounted) setState(() => _handing = false);
+  }
 
   void _back() => hostWorkspaceBack(context);
 
@@ -290,7 +312,8 @@ class _HostProgramInboxScreenState extends ConsumerState<HostProgramInboxScreen>
           ],
           composer: _composer,
           now: ref.watch(appClockProvider).now(),
-          busy: _busy,
+          replying: _reply != null,
+          handing: _handing,
           handlingError: _handlingError,
           replyError: _replyError,
           onBack: _back,
@@ -319,7 +342,8 @@ class _HostProgramInboxScreenState extends ConsumerState<HostProgramInboxScreen>
             HostProgramPage.household,
             id: householdId,
           ),
-          onHandling: _handling,
+          onHandling: (thread, by, state) =>
+              unawaited(_handling(thread, by, state)),
           onCanned: (reply) {
             _cannedReplyId = reply.cannedReplyId;
             _composer.text = reply.textFor(thread?.summary.language);

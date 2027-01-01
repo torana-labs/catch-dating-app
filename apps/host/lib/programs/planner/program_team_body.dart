@@ -149,7 +149,7 @@ class HostProgramTeamBody extends StatelessWidget {
                         ? null
                         : CatchRowEndAction(
                             label: l10n.hostProgramTeamRemove,
-                            semanticLabel: l10n.hostProgramTeamRemoveTitle(
+                            semanticLabel: l10n.hostProgramTeamRemovePerson(
                               name: member.displayName,
                             ),
                             onPressed: () => onRemove!(member),

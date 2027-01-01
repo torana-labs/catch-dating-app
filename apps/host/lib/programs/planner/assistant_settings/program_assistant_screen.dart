@@ -33,11 +33,17 @@ class HostProgramAssistantScreen extends ConsumerStatefulWidget {
 
 class _HostProgramAssistantScreenState
     extends ConsumerState<HostProgramAssistantScreen> {
-  bool _busy = false;
+  /// Changes not in the read settings yet: saved first, then the ones to save.
+  final _saved = <ProgramAssistantSettingsChange>[];
+  final _waiting = <ProgramAssistantSettingsChange>[];
+
+  /// What the last save answered; the read catches up with it.
+  int _revision = 0;
+  bool _saving = false;
   bool _previewing = false;
   bool _previewFailed = false;
   ProgramAssistantPreview? _preview;
-  ProgramAssistantSettingsChange? _failed;
+  List<ProgramAssistantSettingsChange> _failed = const [];
 
   Future<void> _try(String text) async {
     setState(() {
@@ -66,34 +72,43 @@ class _HostProgramAssistantScreenState
     });
   }
 
+  /// Shows [change] at once and saves it after the ones before it. When one
+  /// fails, it and those still waiting are taken back.
   Future<void> _change(
-    ProgramAssistantSettings current,
+    ProgramAssistantSettings read,
     ProgramAssistantSettingsChange change,
   ) async {
-    // Each change is fenced by the revision the one before it returns.
-    if (_busy) return;
+    setState(() {
+      _failed = const [];
+      _waiting.add(change);
+    });
+    if (_saving) return;
+    _saving = true;
+    _revision = max(_revision, read.revision);
+    final commands = ref.read(programInboxCommandsProvider);
     final container = ProviderScope.containerOf(context, listen: false);
-    _busy = true;
-    setState(() => _failed = null);
-    var ok = true;
-    try {
-      await ref
-          .read(programInboxCommandsProvider)
-          .updateAssistantSettings(
-            programId: widget.programId,
-            change: change,
-            expectedRevision: current.revision,
-            requestId:
-                'assistant-${DateTime.now().microsecondsSinceEpoch}-'
-                '${_random.nextInt(1 << 30)}',
-          );
-    } on Object {
-      ok = false;
+    while (_waiting.isNotEmpty) {
+      final next = _waiting.first;
+      try {
+        final saved = await commands.updateAssistantSettings(
+          programId: widget.programId,
+          change: next,
+          expectedRevision: _revision,
+          requestId:
+              'assistant-${DateTime.now().microsecondsSinceEpoch}-'
+              '${_random.nextInt(1 << 30)}',
+        );
+        _revision = saved.revision;
+        _saved.add(next);
+        _waiting.removeAt(0);
+      } on Object {
+        _failed = [..._waiting];
+        _waiting.clear();
+      }
     }
+    _saving = false;
     container.invalidate(programAssistantSettingsProvider(widget.programId));
-    if (!mounted) return;
-    _busy = false;
-    if (!ok) setState(() => _failed = change);
+    if (mounted) setState(() {});
   }
 
   @override
@@ -103,6 +118,12 @@ class _HostProgramAssistantScreenState
       ref.watch(programAssistantSettingsProvider(widget.programId)),
     );
     final settings = read.value?.value;
+    if (settings != null && !_saving && settings.revision >= _revision) {
+      _saved.clear();
+    }
+    final shown = settings == null
+        ? null
+        : [..._saved, ..._waiting].fold(settings, _changed);
     return CatchRoot(
       format: ref.watch(hostProgramFormatProvider(widget.programId)),
       child: CatchScreen(
@@ -118,7 +139,7 @@ class _HostProgramAssistantScreenState
               : settings == null
               ? HostProgramStatus.loading
               : HostProgramStatus.ready,
-          settings: settings,
+          settings: shown,
           failed: _failed,
           preview: _preview,
           previewing: _previewing,
@@ -138,3 +159,25 @@ class _HostProgramAssistantScreenState
     );
   }
 }
+
+/// [settings] with [change] in them.
+ProgramAssistantSettings _changed(
+  ProgramAssistantSettings settings,
+  ProgramAssistantSettingsChange change,
+) => ProgramAssistantSettings(
+  programId: settings.programId,
+  enabled: change.enabled ?? settings.enabled,
+  languages: change.languages ?? settings.languages,
+  replyWithin: change.replyWithin ?? settings.replyWithin,
+  escalationStaffUids:
+      change.escalationStaffUids ?? settings.escalationStaffUids,
+  neverDoes: settings.neverDoes,
+  tone: settings.tone,
+  dailyTokenBudget: settings.dailyTokenBudget,
+  answerTopics: change.answerTopics ?? settings.answerTopics,
+  attachmentReads: change.attachmentReads ?? settings.attachmentReads,
+  revision: settings.revision,
+  usesDefaults: settings.usesDefaults,
+  sender: settings.sender,
+  staff: settings.staff,
+);

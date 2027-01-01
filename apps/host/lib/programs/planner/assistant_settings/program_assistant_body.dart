@@ -25,7 +25,7 @@ class HostProgramAssistantBody extends StatelessWidget {
     this.preview,
     this.previewing = false,
     this.previewFailed = false,
-    this.failed,
+    this.failed = const [],
   });
 
   final HostProgramStatus status;
@@ -46,8 +46,8 @@ class HostProgramAssistantBody extends StatelessWidget {
   final ValueChanged<ProgramAssistantSettingsChange> onChange;
   final VoidCallback onRetry;
 
-  /// The last change, when it was not saved; its section says so.
-  final ProgramAssistantSettingsChange? failed;
+  /// The changes that were not saved; their sections say so.
+  final List<ProgramAssistantSettingsChange> failed;
 
   @override
   Widget build(BuildContext context) {
@@ -117,7 +117,7 @@ class HostProgramAssistantBody extends StatelessWidget {
     return CatchPageBody.screen(
       children: [
         _AssistantSettingsSection(
-          failed: failed?.enabled != null,
+          failed: failed.any((change) => change.enabled != null),
           children: [
             CatchSettingRow(
               key: const ValueKey<String>('host-programme-assistant-on'),
@@ -153,7 +153,7 @@ class HostProgramAssistantBody extends StatelessWidget {
         ),
         _AssistantSettingsSection(
           title: l10n.hostProgramInboxAssistantMayAnswer,
-          failed: failed?.answerTopics != null,
+          failed: failed.any((change) => change.answerTopics != null),
           children: [
             for (final (topic, title, note) in topics)
               CatchSettingRow(
@@ -174,7 +174,7 @@ class HostProgramAssistantBody extends StatelessWidget {
         ),
         _AssistantSettingsSection(
           title: l10n.hostProgramInboxAssistantReads,
-          failed: failed?.attachmentReads != null,
+          failed: failed.any((change) => change.attachmentReads != null),
           children: [
             for (final (attachment, title, note) in reads)
               CatchSettingRow(
@@ -199,7 +199,15 @@ class HostProgramAssistantBody extends StatelessWidget {
         ),
         _AssistantSettingsSection(
           title: l10n.hostProgramInboxLanguages,
-          failed: failed?.languages != null,
+          note: settings.languages.length == 1
+              ? l10n.hostProgramInboxLanguagesLast
+              : l10n.hostProgramInboxLanguagesNote(
+                  language: hostProgramInboxLanguageName(
+                    l10n,
+                    settings.languages.first,
+                  ),
+                ),
+          failed: failed.any((change) => change.languages != null),
           children: [
             for (final language in ProgramAssistantLanguage.values)
               CatchSettingRow(
@@ -225,7 +233,7 @@ class HostProgramAssistantBody extends StatelessWidget {
         _AssistantSettingsSection(
           title: l10n.hostProgramInboxEverythingElse,
           empty: l10n.hostProgramInboxNoStaff,
-          failed: failed?.escalationStaffUids != null,
+          failed: failed.any((change) => change.escalationStaffUids != null),
           children: [
             for (final member in settings.staff)
               CatchPersonRow.pick(
@@ -248,7 +256,7 @@ class HostProgramAssistantBody extends StatelessWidget {
         ),
         _AssistantSettingsSection(
           title: l10n.hostProgramInboxReplyWithin,
-          failed: failed?.replyWithin != null,
+          failed: failed.any((change) => change.replyWithin != null),
           children: [
             for (final (value, label) in within)
               CatchChoiceRow(
@@ -320,12 +328,14 @@ class HostProgramAssistantBody extends StatelessWidget {
 class _AssistantSettingsSection extends StatelessWidget {
   const _AssistantSettingsSection({
     this.title,
+    this.note,
     this.empty,
     required this.failed,
     required this.children,
   });
 
   final String? title;
+  final String? note;
   final String? empty;
   final bool failed;
   final List<Widget> children;
@@ -333,6 +343,7 @@ class _AssistantSettingsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CatchSection(
     title: title,
+    note: note,
     empty: empty,
     footer: failed
         ? CatchNotice.inline(

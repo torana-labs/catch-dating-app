@@ -1,5 +1,6 @@
 import 'package:catch_host_app/programs/planner/program_details_body.dart';
 import 'package:catch_host_app/programs/planner/program_details_screen.dart';
+import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/program_workspace_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/error_logger.dart';
@@ -8,6 +9,7 @@ import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -141,7 +143,12 @@ void main() {
       find.byKey(const ValueKey('host-programme-details-reply')),
     );
     expect(replyBy().value, isNotNull);
-    replyBy().onChanged!(null);
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('host-programme-details-reply')),
+        matching: findByTooltip('Clear Reply by'),
+      ),
+    );
     await pumpFeatureUi(tester);
     expect(replyBy().value, isNull);
     replyBy().onChanged!(
@@ -169,6 +176,11 @@ void main() {
       timing: null,
     );
     expect(draft.copyWith(first: DateTime(2026, 12, 13)).last.day, 14);
+    // Seven in the evening in London is already the next day in India.
+    expect(
+      programLocalDay(DateTime.utc(2026, 12, 12, 19), 'Europe/London'),
+      DateTime(2026, 12, 12),
+    );
     final moved = draft.copyWith(first: DateTime(2026, 12, 20));
     expect(moved.last, DateTime(2026, 12, 20));
     expect(moved.sameAs(draft), isFalse);
