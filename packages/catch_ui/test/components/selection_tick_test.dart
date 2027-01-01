@@ -133,6 +133,7 @@ void main() {
       tester,
       20,
       (value, onChanged) => CatchStepperField(
+        copy: CatchCopy.english.field,
         title: 'Places',
         value: value,
         min: 1,
