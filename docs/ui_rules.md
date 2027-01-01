@@ -34,16 +34,16 @@ checked by eye.
 
 | | On a finished screen | Rule | Check |
 |---|---|---|---|
-| 1 | Every role has one look: one heading style, one row style per list, one switch size. | R4, R6, R7 | By eye |
+| 1 | Every role has one look: one heading style, one row style per list. | R4, R6 | Audit `rowLook`; headings by eye |
 | 2 | One filled button is in view, and it is the next thing to do. | R7 | Audit `primary2` and `primaryScreen`; the right action by eye |
-| 3 | At most one switcher (tabs, a segmented control or pick-one chips) sits above the content. | R7 | By eye |
-| 4 | Sections are 28 apart. Everything starts on one of two left edges: 20 on the page, 36 inside a box. | R2 | Audit `gap` and `edge`; edges inside a box by eye |
+| 3 | At most one switcher (tabs, a segmented control or pick-one chips) sits above the content. | R7 | Audit `switchers` |
+| 4 | Sections are 28 apart. Everything starts on one of two left edges: 20 on the page, 36 inside a box. | R2 | Audit `gap`, `edge` and `boxEdge` |
 | 5 | Each heading lines up with the text of its rows. | R2 | The `catch_section_adds_no_side_margin` lint and the screen sweep |
 | 6 | The control fits the data. Dates, times, time zones and currencies are picked, never typed. On or off is a switch. | R7 | By eye |
 | 7 | What you can tap looks tappable. What you can only read does not. | R6, R7 | By eye |
 | 8 | Values are written for people: "1 day", not "1440 min". | R12 | By eye |
 | 9 | Nothing is cut off, and no tile or button is left alone on a line. | R10 | Audit fit pass; a lone tile by eye |
-| 10 | The first screenful uses six text styles or fewer. | R4 | By eye; the audit report counts them as `styles` |
+| 10 | The first screenful uses eight text styles or fewer. | R4 | Audit `styles` |
 | 11 | The loading, empty, error and long-name versions exist and look as finished as the main one. | R11 | Capture coverage; the look by eye |
 | 12 | It looks like the same app as that app's best screens: Sales and Settings in Host, the event page in the guest app. | All | By eye |
 
@@ -80,7 +80,7 @@ Check: audit `brandFont`.
   boards may repeat a value on every row.
 
 Check: the screen sweep (a section off its page edge); the
-`catch_section_adds_no_side_margin` lint; audit `edge`, `gap` and `repeat`; the
+`catch_section_adds_no_side_margin` lint; audit `edge`, `gap`, `boxEdge` and `repeat`; the
 scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart`.
 
 ## R3. Top bar
@@ -188,7 +188,8 @@ headings. A guest app heading keeps the brand font at `display-section`:
 - Nothing is set below 12.
 - A chosen chip or tab does not change weight; the fill shows the choice.
 
-Check: audit `size`, `weight`, `bar20`; the raw text style lints.
+Check: audit `size`, `weight`, `textPair` (a size and weight no role has
+together), `bar20`, `styles`; the raw text style lints.
 
 ## R5. Blocks
 
@@ -200,7 +201,7 @@ Check: audit `size`, `weight`, `bar20`; the raw text style lints.
 | Tile | Grey fill, 20 corners (16 on Android), no outline, no shadow | A group of related facts or one task |
 | Nested | A tile inside a tile or a spotlight: 16 corners. Straight on a floating block a tile keeps its 20 | One level only |
 | Spotlight | A format color or ink, 24 corners | The one thing that matters most; one per screen |
-| Floating | White with a shadow, 24 corners | Sheet, tab bar, menu, the dock's card on a wide window |
+| Floating | White with a shadow, 24 corners | Sheet, dialog, tab bar, menu, the dock's card on a wide window. A sheet is square where it meets the bottom of the screen |
 
 - **Both apps box everything.** Every group of rows or numbers sits in a grey box,
   and a row on its own is its own box. `CatchSection` and `CatchIndexRow` draw
@@ -214,8 +215,9 @@ Check: audit `size`, `weight`, `bar20`; the raw text style lints.
 - Never a box inside a box of the same grey.
 - A tile is never empty. With no data it shows one line of text or is left
   out.
-- Corners are 0, 4 (only between a list's rows on Android), 10, 16, 20, 24
-  or a pill. Nothing else.
+- Corners are 0, 4 (only between a list's rows on Android), 6 (only on a
+  small piece inside a control or a loading line, 36 tall at most), 10, 16, 20,
+  24 or a pill. Nothing else. A photo or a map has a tile's corners.
 
 Check: audit `corner`, `spot2`, `nest3`, `nestSame` and `looseRow`; an empty
 tile by eye.
@@ -231,8 +233,10 @@ start, its text, and exactly one end:
   No button repeats what the tap does.
 - **Value**: a count, an amount, a time or a status; then a chevron if the row
   also opens.
-- **Action**: one quiet chip for something other than opening the row (check
+- **Action**: one small button for something other than opening the row (check
   in, let in, collect). At most 12 characters, and no chevron.
+  A row has a button only for what the page is for. Undo, remove and revoke
+  come after a tap on the row, or in its menu.
 - **Control**: a switch, checkbox or stepper.
 
 In Flutter the end is `CatchIndexRow.end`. Text never loses room to the end: a
@@ -249,25 +253,32 @@ question, not a new mix.
 | Event | Date tile | Title, support, an optional meter as wide as the text | Status word, chevron |
 | Setting | None | Title, support | Switch, stepper or small chips |
 | Task | Status dot | Title, support | Chevron or one action |
-| Fact | None | Label | Value; no tap |
+| Fact | None | Label | Value; no tap. With one action (copy, export, open file), the value goes under the label |
 
 - The title is `title-row` and the support line `body-meta`; Host has its own
   sizes (R4). The support line wraps to two
   lines, and is not cut with "…" at 390 wide.
 - Lines appear only between the rows of one list.
+- A row that deletes has its title in the danger ink and no icon, and it is the
+  last row of its group.
 - A fact about a row goes in its support text ("26 booked · 4 waiting"). The end
   holds one short status or count.
 - Several tasks of one kind are one row with a count that opens the list.
+- A list that has more ends in one row that brings it, inside the list's box:
+  `CatchSection.more`. It says what comes ("Show 12 more"), and it is where
+  loading and a failure to load show. Never a button under the list.
 - One list, one row kind and one density. A list does not mix a tall,
   featured form of a row with a compact one.
+- The last row of a list may act on the list itself: bring more of it, or add to
+  it. A link that opens the whole list on another page goes beside the heading.
 
 Check: `CatchIndexRow` requires `end:`, so a row without one does not compile;
-audit fit findings on row second lines; the row kinds by eye.
+audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
 
 ## R7. Controls
 
 - **Buttons.** Height follows the place: 48 on the page, in a block and in the
-  dock; 36 in a row, where it is the row's action chip: tile fill, no outline,
+  dock; 36 in a row, where it is the row's action: tile fill, no outline,
   never primary. A top bar draws its own (R3). Corners 10.
   Kinds: primary (filled), secondary, quiet (text), danger, and light for use
   on color.
@@ -284,6 +295,8 @@ audit fit findings on row second lines; the row kinds by eye.
   the bar's "…" menu.
 - **Chips.** 38 tall pill, `label-action`, no shadow. Chips filter or pick
   several.
+- **Switches.** The phone's own, in ink: 51 × 31 on iPhone, 52 × 32 on Android
+  and the web. There is no other size.
 - **Fields.** An outlined box with 10 corners. The label sits above in
   `label-action`; the value is `body-input`; hints, errors and counters are
   `body-meta`.
@@ -307,10 +320,11 @@ audit fit findings on row second lines; the row kinds by eye.
 - **Peer views.** On a phone, a screen's peer views swipe sideways as well as
   switch by tap. Wide windows switch at once with no swipe. A drag from the
   leading edge of a pushed page always goes back.
-- Painted size and tap area are different things: a 36 chip still has a 44
+- Painted size and tap area are different things: a 36 button still has a 44
   tap area.
 
-Check: audit `btnH`, `chipH`, `corner`, `primary2`, `primaryScreen`; the
+Check: audit `btnH`, `chipH`, `corner`, `primary2`, `primaryScreen`,
+`switchers` and `controlSize`; the
 hand-built control lints; the type of the frame's `floatingAction` slot; peer
 views by `packages/catch_ui/test/patterns/catch_view_screen_test.dart`; where search and
 Filter go, by eye.

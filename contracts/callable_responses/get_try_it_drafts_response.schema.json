@@ -1,0 +1,142 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/get_try_it_drafts_response.schema.json",
+  "title": "GetTryItDraftsCallableResponse",
+  "description": "What the website's try-it tools have made for a phone-verified caller, for the Your drafts page and the end of each tool: their private organizer, its draft events and forms, and when they are deleted. organizer is null for a caller who never used a tool, or whose drafts were deleted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "organizer",
+    "deletesAt",
+    "events",
+    "forms",
+    "whatsapp"
+  ],
+  "properties": {
+    "organizer": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "organizerId",
+        "name",
+        "marketId",
+        "publishStatus"
+      ],
+      "properties": {
+        "organizerId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{20}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "marketId": {
+          "anyOf": [
+            {
+              "$ref": "../shared/event_common.schema.json#/definitions/marketId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "publishStatus": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "published"
+          ]
+        }
+      }
+    },
+    "deletesAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "When the drafts are deleted if no tool is used before then; null when they are kept (the owner opened them in the Host app, published, or already ran this organizer)."
+    },
+    "events": {
+      "type": "array",
+      "maxItems": 20,
+      "description": "Private draft events the tools made, newest first.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "eventId",
+          "name",
+          "localDate",
+          "localStartTime",
+          "guestCount"
+        ],
+        "properties": {
+          "eventId": {
+            "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "localDate": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "localStartTime": {
+            "type": "string",
+            "pattern": "^[0-9]{2}:[0-9]{2}$"
+          },
+          "guestCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "forms": {
+      "type": "array",
+      "maxItems": 20,
+      "description": "Private draft forms the tools made, newest first.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "formId",
+          "title"
+        ],
+        "properties": {
+          "formId": {
+            "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    "whatsapp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "link",
+        "reminder"
+      ],
+      "description": "Which messages our WhatsApp number may send about drafts now.",
+      "properties": {
+        "link": {
+          "type": "boolean"
+        },
+        "reminder": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

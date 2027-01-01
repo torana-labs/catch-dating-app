@@ -185,13 +185,21 @@ final doorLabels = HostEventRosterInsights(
   computedAt: doorNow,
 );
 
-List<Object> doorCaptureOverrides() => [
+/// The door's reads. [outbox] holds check-ins this phone has not sent, and
+/// [connectivity] is the phone's connection.
+List<Object> doorCaptureOverrides({
+  CaptureHostAttendanceOutboxStore? outbox,
+  ConnectivityResult connectivity = ConnectivityResult.wifi,
+}) => [
   uidProvider.overrideWithValue(const AsyncData<String?>(captureViewerUid)),
   appConnectivityProvider.overrideWith(
-    (ref) => Stream.value(const <ConnectivityResult>[ConnectivityResult.wifi]),
+    (ref) => Stream.value(<ConnectivityResult>[connectivity]),
   ),
-  hostAttendanceOutboxStoreProvider.overrideWithValue(
-    CaptureHostAttendanceOutboxStore(),
+  hostAttendanceOutboxProvider.overrideWithValue(
+    HostAttendanceOutbox(
+      outbox ?? CaptureHostAttendanceOutboxStore(),
+      _NoAttendance(),
+    ),
   ),
   watchEventProvider(
     doorEvent.id,
@@ -212,6 +220,9 @@ Widget doorCapture({DoorFilter? filter}) => DoorScreen(
   initialEvent: doorEvent,
   initialFilter: filter,
 );
+
+/// The captures only draw the door; none of them checks a guest in.
+class _NoAttendance extends Fake implements HostAttendanceMutator {}
 
 class CaptureHostAttendanceOutboxStore extends Fake
     implements HostAttendanceOutboxStore {

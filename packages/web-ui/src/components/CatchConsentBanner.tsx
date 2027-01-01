@@ -11,6 +11,8 @@ import styles from "./CatchConsentBanner.module.css";
 export interface CatchConsentBannerAction {
   label: string;
   onPressed: () => void;
+  /** The label on a phone, where the choices share one row; the whole label shows without it. */
+  shortLabel?: string;
 }
 
 /** One kind of optional cookie the visitor can tick under Customize. */
@@ -46,11 +48,13 @@ export interface CatchConsentBannerProps {
   label: string;
   /** The one line shown before any choice is made. */
   summary: string;
+  /** One short line in the summary's place on a phone. */
+  shortSummary?: string;
   /** The choice in force, shown when the banner is reopened. */
   status?: string;
   /** The disclosure's label, such as "Details". */
   detailsLabel: string;
-  /** The full statement, behind the disclosure. */
+  /** The full statement, behind the disclosure: on the first layer, or under Customize on a phone. */
   details: string;
   /** The one filled button: allow every optional kind. */
   allow: CatchConsentBannerAction;
@@ -107,7 +111,10 @@ function toggled(state: Ticks, id: string, value: boolean, categories: readonly 
 /**
  * The cookie consent banner. The first layer is one summary line, the full
  * statement under a native disclosure so it reads without a script, Allow as
- * the one filled button, Reject under it at the same size, and Customize.
+ * the one filled button, Reject under it at the same size, and Customize. On
+ * a phone it keeps the page in view instead: a short line, then Allow, Reject
+ * and Customize in one row, Allow and Reject still the same size, with the
+ * statement under Customize.
  * Customize swaps in one checkbox per optional kind, none ticked before a
  * first choice. A card at the corner on wide pages; on phones a sheet docked
  * to the bottom edge, with the page padded by the banner's height so nothing
@@ -115,10 +122,10 @@ function toggled(state: Ticks, id: string, value: boolean, categories: readonly 
  *
  * The buttons never scroll away: when space runs out the text above them
  * scrolls, fading at its lower edge while more is below, and the banner grows
- * past its usual cap before Allow and Reject, or the Details row that keeps
- * the full statement one tap away, would leave the screen.
+ * past its usual cap before Allow and Reject, or a wide first layer's Details
+ * row, would leave the screen.
  */
-export function CatchConsentBanner({allow, customize, details, detailsLabel, label, reject, status, summary, takeFocus = false}: CatchConsentBannerProps) {
+export function CatchConsentBanner({allow, customize, details, detailsLabel, label, reject, shortSummary, status, summary, takeFocus = false}: CatchConsentBannerProps) {
   const banner = useRef<HTMLElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const footer = useRef<HTMLDivElement>(null);
@@ -150,10 +157,10 @@ export function CatchConsentBanner({allow, customize, details, detailsLabel, lab
     if (!element || !text || !actions) return undefined;
     const fit = () => {
       const box = getComputedStyle(element);
-      // The first layer keeps its Details row in view, so the full statement stays one tap away;
-      // Customize keeps two lines, its options scrolling under them.
-      const keep = text.querySelector("details > summary");
-      const kept = keep instanceof HTMLElement
+      // A wide first layer keeps its Details row in view, so the full statement stays one tap away;
+      // a phone's, and Customize, keep two lines, the rest scrolling under them.
+      const keep = customizing ? null : text.querySelector("details > summary");
+      const kept = keep instanceof HTMLElement && keep.offsetHeight > 0
         ? keep.offsetTop + keep.offsetHeight + parseFloat(getComputedStyle(text).paddingBottom)
         : 2 * (parseFloat(getComputedStyle(text.firstElementChild ?? text).lineHeight) || 0);
       const floor = actions.offsetHeight + parseFloat(box.paddingTop) + parseFloat(box.paddingBottom) +
@@ -192,6 +199,10 @@ export function CatchConsentBanner({allow, customize, details, detailsLabel, lab
     .filter((category) => category.includes && ticked.includes(category.id))
     .map((category) => category.includes as string));
 
+  const statement = (
+    <CatchAccordion items={[{title: detailsLabel, body: <CatchText tone="secondary" variant="body-small">{details}</CatchText>}]} size="sm" />
+  );
+
   return (
     <aside aria-label={label} className={styles.banner} data-view={customizing ? "customize" : "first"} ref={banner} tabIndex={-1}>
       {/* Each view is keyed, so its buttons are new elements and none carries over the other view's styling. */}
@@ -208,6 +219,7 @@ export function CatchConsentBanner({allow, customize, details, detailsLabel, lab
                   value={ticked.includes(category.id)} />
               </div>
             ))}
+            <div className={styles.phoneOnly}>{statement}</div>
           </div>
           <div className={styles.footer} ref={footer}>
             <CatchStack gap={8}>
@@ -219,16 +231,24 @@ export function CatchConsentBanner({allow, customize, details, detailsLabel, lab
       ) : (
         <Fragment key="first">
           <div className={styles.text} data-more={more || undefined} ref={scroller}>
-            <CatchText as="p" variant="body-small">{summary}</CatchText>
+            <div className={shortSummary ? styles.wideOnly : undefined}><CatchText as="p" variant="body-small">{summary}</CatchText></div>
+            {shortSummary ? <div className={styles.phoneOnly}><CatchText as="p" variant="body-small">{shortSummary}</CatchText></div> : null}
             {status ? <CatchText as="p" tone="secondary" variant="body-small">{status}</CatchText> : null}
-            <CatchAccordion items={[{title: detailsLabel, body: <CatchText tone="secondary" variant="body-small">{details}</CatchText>}]} size="sm" />
+            <div className={styles.wideOnly}>{statement}</div>
           </div>
           <div className={styles.footer} ref={footer}>
-            <CatchStack gap={8}>
-              <CatchButton fullWidth label={allow.label} onPressed={allow.onPressed} size="md" variant="primary" />
-              <CatchButton fullWidth label={reject.label} onPressed={reject.onPressed} size="md" variant="secondary" />
-              <CatchButton fullWidth label={customize.label} onPressed={() => show(true)} size="md" variant="quiet" />
-            </CatchStack>
+            <div className={styles.choices}>
+              <div className={allow.shortLabel ? styles.wideOnly : undefined}>
+                <CatchButton fullWidth label={allow.label} onPressed={allow.onPressed} size="md" variant="primary" />
+              </div>
+              {allow.shortLabel ? (
+                <div className={styles.phoneOnly}>
+                  <CatchButton fullWidth label={allow.shortLabel} onPressed={allow.onPressed} size="md" variant="primary" />
+                </div>
+              ) : null}
+              <div><CatchButton fullWidth label={reject.label} onPressed={reject.onPressed} size="md" variant="secondary" /></div>
+              <div><CatchButton fullWidth label={customize.label} onPressed={() => show(true)} size="md" variant="quiet" /></div>
+            </div>
           </div>
         </Fragment>
       )}

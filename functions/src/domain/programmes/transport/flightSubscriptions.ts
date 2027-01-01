@@ -3,7 +3,7 @@ import * as logger from "firebase-functions/logger";
 import type {ProgramTravelLegDocument} from
   "../../../platform/generated/firestoreAdminTypes";
 import type {FetchImpl} from "./aeroDataBox";
-import {normalizeFlightNumber} from "./flightIdentity";
+import {isTrackedArrival, normalizeFlightNumber} from "./flightIdentity";
 import {flightRefreshTier, timestampMillis, toTimestamp} from
   "./flightRefreshPolicy";
 
@@ -116,13 +116,16 @@ export interface FlightAlertDeps {
   deleteSubscription: typeof deleteFlightSubscription;
   listSubscriptions: typeof listFlightSubscriptions;
   fetchImpl?: FetchImpl;
+  /** False releases the leg's subscription; absent allows every leg. */
+  allowed?: boolean;
 }
 
 const leaseMillis = 5 * 60_000;
 const retryMillis = 15 * 60_000;
 
-function wantsAlerts(leg: ProgramTravelLegDocument, now: number): boolean {
-  return !!leg.destinationIata && !!leg.scheduledArrivalAt &&
+export function wantsAlerts(leg: ProgramTravelLegDocument,
+  now: number): boolean {
+  return isTrackedArrival(leg) && !!leg.destinationIata && !!leg.scheduledArrivalAt &&
     flightRefreshTier(leg, now) === "hot";
 }
 
@@ -155,7 +158,7 @@ export async function syncLegAlertSubscription(
     if (!leg || (timestampMillis(leg.flightAlertLease?.expiresAt) ?? 0) > now) {
       return null;
     }
-    const wanted = wantsAlerts(leg, now);
+    const wanted = alerts.allowed !== false && wantsAlerts(leg, now);
     const number = leg.flightNumber ? normalizeFlightNumber(leg.flightNumber) :
       null;
     const subject = leg.flightAlertFlightNumber ?? null;
@@ -180,7 +183,8 @@ export async function syncLegAlertSubscription(
     const callbackUrl = flightAlertCallbackUrl(
       alerts.baseUrl(), secret, ref.id);
     const subject = reserved.flightAlertFlightNumber;
-    const wanted = wantsAlerts(reserved, now) && !!subject &&
+    const wanted = alerts.allowed !== false &&
+      wantsAlerts(reserved, now) && !!subject &&
       subject === normalizeFlightNumber(reserved.flightNumber ?? "");
     const subscriptions = await alerts.listSubscriptions({
       apiKey, fetchImpl: alerts.fetchImpl,
@@ -218,7 +222,7 @@ export async function syncLegAlertSubscription(
       const current = (await tx.get(ref)).data() as
         ProgramTravelLegDocument | undefined;
       if (!current || current.flightAlertLease?.token !== token) return;
-      const stillWanted = wantsAlerts(current, alerts.now().getTime());
+      const stillWanted = alerts.allowed !== false && wantsAlerts(current, alerts.now().getTime());
       const aligned = !!keep && stillWanted && subject ===
         normalizeFlightNumber(current.flightNumber ?? "");
       tx.update(ref, {

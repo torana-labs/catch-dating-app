@@ -45,6 +45,8 @@ test("disabled legacy Meta params remain visibly unconfigured", () => {
     'CATCH_WHATSAPP_HOST_LEAD_WELCOME_ENABLED="false"',
     'CATCH_WHATSAPP_HOST_LEAD_WELCOME_META_ENABLED="false"',
     'CATCH_WHATSAPP_WALKTHROUGH_BOOKED_ENABLED="false"',
+    'CATCH_WHATSAPP_DRAFTS_LINK_ENABLED="false"',
+    'CATCH_WHATSAPP_DRAFTS_REMINDER_ENABLED="false"',
     'CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION=" "',
     'CATCH_WHATSAPP_REPLY_GRAPH_VERSION=" "',
     'CATCH_WHATSAPP_WABA_ID=" "',
@@ -68,6 +70,7 @@ test("disabled legacy Meta params remain visibly unconfigured", () => {
     'EVENT_ASSISTANCE_RCS_WEBHOOK_KEY_VERSION=" "',
     'PROGRAM_ASSISTANT_ENABLED="false"',
     'PROGRAM_ASSISTANT_FEDERATION_RULE_ID=" "',
+    'PROGRAM_TICKET_READING_ENABLED="false"',
     'ANTHROPIC_ORGANIZATION_ID=" "',
     'AD_CONVERSIONS_MODE="off"',
     'AD_CONVERSIONS_META_TOKEN_VERSION=" "',
@@ -84,6 +87,10 @@ test("disabled legacy Meta params remain visibly unconfigured", () => {
     'HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED="false"',
     'EVENT_RUN_UPDATES_ENABLED="false"',
     'EVENT_RUN_UPDATE_EMAIL_ENABLED="false"',
+    'EVENT_NOTICE_EMAIL_ENABLED="false"',
+    'EVENT_NOTICE_WHATSAPP_ENABLED="false"',
+    'EVENT_REMINDER_WHATSAPP_ENABLED="false"',
+    'CITY_OPENING_WHATSAPP_ENABLED="false"',
     'PAYMENT_REQUEST_EMAIL_ENABLED="false"',
     'PAYMENT_REQUEST_WHATSAPP_ENABLED="false"',
     'CUSTOM_DOMAINS_ENABLED="false"',
@@ -124,6 +131,8 @@ test("empty GitHub repository variables default Meta to disabled", () => {
     'CATCH_WHATSAPP_HOST_LEAD_WELCOME_ENABLED="false"',
     'CATCH_WHATSAPP_HOST_LEAD_WELCOME_META_ENABLED="false"',
     'CATCH_WHATSAPP_WALKTHROUGH_BOOKED_ENABLED="false"',
+    'CATCH_WHATSAPP_DRAFTS_LINK_ENABLED="false"',
+    'CATCH_WHATSAPP_DRAFTS_REMINDER_ENABLED="false"',
     'CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION=" "',
     'CATCH_WHATSAPP_REPLY_GRAPH_VERSION=" "',
     'CATCH_WHATSAPP_WABA_ID=" "',
@@ -147,6 +156,7 @@ test("empty GitHub repository variables default Meta to disabled", () => {
     'EVENT_ASSISTANCE_RCS_WEBHOOK_KEY_VERSION=" "',
     'PROGRAM_ASSISTANT_ENABLED="false"',
     'PROGRAM_ASSISTANT_FEDERATION_RULE_ID=" "',
+    'PROGRAM_TICKET_READING_ENABLED="false"',
     'ANTHROPIC_ORGANIZATION_ID=" "',
     'AD_CONVERSIONS_MODE="off"',
     'AD_CONVERSIONS_META_TOKEN_VERSION=" "',
@@ -163,6 +173,10 @@ test("empty GitHub repository variables default Meta to disabled", () => {
     'HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED="false"',
     'EVENT_RUN_UPDATES_ENABLED="false"',
     'EVENT_RUN_UPDATE_EMAIL_ENABLED="false"',
+    'EVENT_NOTICE_EMAIL_ENABLED="false"',
+    'EVENT_NOTICE_WHATSAPP_ENABLED="false"',
+    'EVENT_REMINDER_WHATSAPP_ENABLED="false"',
+    'CITY_OPENING_WHATSAPP_ENABLED="false"',
     'PAYMENT_REQUEST_EMAIL_ENABLED="false"',
     'PAYMENT_REQUEST_WHATSAPP_ENABLED="false"',
     'CUSTOM_DOMAINS_ENABLED="false"',
@@ -751,6 +765,13 @@ test("the automatic welcome and walkthrough messages stay off by default and nee
   rejectsCatchConfig({...catchSender, ...sender, ...gates, CATCH_WHATSAPP_WALKTHROUGH_BOOKED_ENABLED: "yes"});
 });
 
+test("the drafts reminder needs the drafts link, and the link needs replies", () => {
+  const on = {CATCH_WHATSAPP_DRAFTS_LINK_ENABLED: "true", CATCH_WHATSAPP_DRAFTS_REMINDER_ENABLED: "true"};
+  rejectsCatchConfig({...catchSender, CATCH_WHATSAPP_DRAFTS_LINK_ENABLED: "true"});
+  rejectsCatchConfig({...catchSender, CATCH_WHATSAPP_DRAFTS_REMINDER_ENABLED: "true"});
+  rejectsCatchConfig({...catchSender, ...on, CATCH_WHATSAPP_REPLIES_ENABLED: "false"});
+});
+
 test("malformed reply senders reject foreign credentials and versions", () => {
   const credential = catchReplySender.CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION;
   const invalid = {
@@ -842,6 +863,13 @@ test("the wedding assistant switches on only with an Anthropic federation rule a
       /must be an Anthropic organization UUID/);
   }
   assert.throws(() => materialize({PROGRAM_ASSISTANT_ENABLED: "yes"}), /must be true or false/);
+  // Reading tickets is a second yes on top of the assistant's.
+  assert.match(on, /^PROGRAM_TICKET_READING_ENABLED="false"$/m);
+  assert.throws(() => materialize({PROGRAM_TICKET_READING_ENABLED: "true"}),
+    /PROGRAM_TICKET_READING_ENABLED requires PROGRAM_ASSISTANT_ENABLED/);
+  assert.match(materialize({PROGRAM_ASSISTANT_FEDERATION_RULE_ID: rule, ANTHROPIC_ORGANIZATION_ID: organization,
+    PROGRAM_ASSISTANT_ENABLED: "true", PROGRAM_TICKET_READING_ENABLED: "true"}),
+  /^PROGRAM_TICKET_READING_ENABLED="true"$/m);
 });
 
 test("ad conversions stay off unless a mode and both credentials are set", () => {
@@ -971,6 +999,13 @@ test("bridge message lanes are switches; WhatsApp needs the platform replies", (
     "EVENT_RUN_UPDATE_EMAIL_ENABLED"]) {
     assert.match(materialize({[name]: "true"}),
       new RegExp(`^${name}="true"$`, "mu"));
+  }
+  assert.match(materialize({EVENT_NOTICE_EMAIL_ENABLED: "true"}),
+    /^EVENT_NOTICE_EMAIL_ENABLED="true"$/m);
+  for (const name of ["EVENT_NOTICE_WHATSAPP_ENABLED",
+    "EVENT_REMINDER_WHATSAPP_ENABLED", "CITY_OPENING_WHATSAPP_ENABLED"]) {
+    assert.throws(() => materialize({[name]: "true"}),
+      new RegExp(`${name} requires CATCH_WHATSAPP_REPLIES_ENABLED`, "u"));
   }
   assert.match(materialize({PAYMENT_REQUEST_EMAIL_ENABLED: "true"}),
     /^PAYMENT_REQUEST_EMAIL_ENABLED="true"$/m);

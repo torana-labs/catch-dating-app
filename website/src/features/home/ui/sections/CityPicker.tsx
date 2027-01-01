@@ -4,7 +4,7 @@ import {CatchAdaptiveSheet, CatchButton, CatchIcon, CatchMenu, CatchNotice, Catc
 import {homePageCopy as copy} from "@content/homePage";
 import {interpolateContent as fill} from "@content/interpolate";
 import {countryName, websiteCities} from "@content/markets";
-import {rememberCityChoice, type CityChoice} from "../../model/cityChoice";
+import {rememberCityChoice, type CityChoice} from "../../../marketing/model/cityChoice";
 import {citiesHref, cityGroups, cityPickerSublabel, citySearchThreshold, filterCityGroups, type CityGroup} from "../../model/homeModel";
 import type {HomeCity} from "../../model/homeTypes";
 import {locateCity} from "../../model/locateCity";

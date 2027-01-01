@@ -74,6 +74,7 @@ export async function persistProgramInboundMessage(params: {
   const messageId = programWhatsappInboundMessageId(target.programId,
     event.providerMessageId);
   const media = !event.inboundBody;
+  const {mediaId, mimeType} = event.inboundMedia ?? {};
   const text = event.inboundBody ? event.inboundBody.slice(0, 4096) : null;
   const threadRef = db.collection(PROGRAM_WHATSAPP_THREADS)
     .doc(target.threadId);
@@ -125,6 +126,7 @@ export async function persistProgramInboundMessage(params: {
       unknownSenderReplySentAtMillis:
         existing?.unknownSenderReplySentAtMillis ?? null,
       takenOverByUid: existing?.takenOverByUid ?? null,
+      ...(existing?.ticketAsks ? {ticketAsks: existing.ticketAsks} : {}),
       createdAtMillis: existing?.createdAtMillis ?? nowMillis,
       updatedAtMillis: nowMillis,
       revision: (existing?.revision ?? 0) + 1,
@@ -138,6 +140,8 @@ export async function persistProgramInboundMessage(params: {
       householdId: target.householdId,
       direction: "inbound",
       kind: media ? "mediaRef" : "text",
+      ...(media && mediaId && mimeType ?
+        {mediaRef: {mediaId, mimeType}} : {}),
       text,
       author: "guest",
       authorUid: null,

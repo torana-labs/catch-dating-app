@@ -199,6 +199,7 @@ import 'entries/event_success_companion_first_hello_assigned.dart';
 import 'entries/event_success_companion_micro_pod_assignment.dart';
 import 'entries/guest_after_event.dart';
 import 'entries/guest_book_sheet.dart';
+import 'entries/guest_checked_in_quiz.dart';
 import 'entries/guest_follow_host.dart';
 import 'entries/guest_follow_host_follow_fragment.dart';
 import 'entries/guest_follow_host_followers_fragment.dart';
@@ -644,22 +645,26 @@ class _EventDetailBookingMutationCaptureState
       _resetEventDetailBookingMutations();
       switch (widget.mode) {
         case _EventDetailBookingMutationCaptureMode.bookPending:
-          _runPending(EventBookingController.bookMutation);
+          _runPending(EventBookingController.bookMutation, true);
           break;
         case _EventDetailBookingMutationCaptureMode.bookSuccess:
-          _runSuccess(EventBookingController.bookMutation);
+          _runSuccess(EventBookingController.bookMutation, true);
           break;
         case _EventDetailBookingMutationCaptureMode.bookError:
-          _runError(EventBookingController.bookMutation, 'booking failed');
+          unawaited(
+            _runError(EventBookingController.bookMutation, 'booking failed'),
+          );
           break;
         case _EventDetailBookingMutationCaptureMode.cancelPending:
-          _runPending(EventBookingController.cancelMutation);
+          _runPending<void>(EventBookingController.cancelMutation, null);
           break;
         case _EventDetailBookingMutationCaptureMode.cancelSuccess:
-          _runSuccess(EventBookingController.cancelMutation);
+          _runSuccess<void>(EventBookingController.cancelMutation, null);
           break;
         case _EventDetailBookingMutationCaptureMode.cancelError:
-          _runError(EventBookingController.cancelMutation, 'cancel failed');
+          unawaited(
+            _runError(EventBookingController.cancelMutation, 'cancel failed'),
+          );
           break;
       }
     });
@@ -670,29 +675,36 @@ class _EventDetailBookingMutationCaptureState
     EventBookingController.cancelMutation.reset(ref);
   }
 
-  void _runPending(Mutation<void> mutation) {
+  // A mutation runs only with a callback of its own result type.
+  void _runPending<T>(Mutation<T> mutation, T result) {
     final completer = Completer<void>();
     _eventDetailBookingMutationPendingCompleter = completer;
-    unawaited(mutation.run(ref, (_) => completer.future));
-  }
-
-  void _runSuccess(Mutation<void> mutation) {
     unawaited(
       mutation.run(ref, (_) async {
-        await Future<void>.delayed(const Duration(milliseconds: 50));
+        await completer.future;
+        return result;
       }),
     );
   }
 
-  void _runError(Mutation<void> mutation, String message) {
+  void _runSuccess<T>(Mutation<T> mutation, T result) {
     unawaited(
-      mutation
-          .run(ref, (_) async {
-            await Future<void>.delayed(const Duration(milliseconds: 50));
-            throw StateError(message);
-          })
-          .catchError((_) {}),
+      mutation.run(ref, (_) async {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        return result;
+      }),
     );
+  }
+
+  Future<void> _runError<T>(Mutation<T> mutation, String message) async {
+    try {
+      await mutation.run(ref, (_) async {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        throw StateError(message);
+      });
+    } on StateError {
+      // The screen shows it.
+    }
   }
 
   @override
@@ -5100,6 +5112,7 @@ final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
       guestFollowHostFollowFragmentCapture,
   'guest_group_chat': () => guestGroupChatCapture,
   'guest_reminder': () => guestReminderCapture,
+  'guest_checked_in_quiz': () => guestCheckedInQuizCapture,
   'event_success_companion_micro_pod_assignment': () =>
       eventSuccessCompanionMicroPodAssignmentCapture,
   'match_chat_context': () => matchChatContextCapture,
@@ -5409,6 +5422,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: _onboardingProviderOverrides(),
     builder: (context) => const _OnboardingCapture(),
     drive: _driveOnboardingContinueValidation,
+    // The form's own timer ends before the test does.
+    cleanup: (tester) => pumpFeatureUiFor(tester, const Duration(seconds: 5)),
   ),
   ScreenCaptureEntry(
     id: 'onboarding_setup_you_expanded',
@@ -7922,6 +7937,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       eventSuccessLiveEffectsControllerProvider.overrideWith(
         (ref) => NoopEventSuccessLiveEffectsController(),
       ),
+      eventTicketCodeCapture,
     ],
     builder: (context) => EventSuccessCompanionScreen(
       onSaveCompatibilityAnswers: (_) async {},
@@ -8104,6 +8120,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
   ),
   eventSuccessCompanionMicroPodAssignmentCapture,
+  guestCheckedInQuizCapture,
   ScreenCaptureEntry(
     id: 'event_success_companion_micro_pod_loading_peers',
     routeIds: const <String>['eventSuccessCompanionScreen'],
@@ -8732,6 +8749,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['chatScreen'],
     device: CaptureDevice.iphone17Pro,
     providerOverrides: _matchChatProviderOverrides(),
+    includeOverlays: true,
     builder: (context) =>
         _MatchChatBlockDialogCapture(child: _matchChatCapture()),
   ),
@@ -8925,6 +8943,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['hostChatScreen'],
     device: CaptureDevice.iphone17Pro,
     providerOverrides: _hostChatProviderOverrides(),
+    includeOverlays: true,
     builder: (context) =>
         _HostChatBlockDialogCapture(child: _hostChatCapture()),
   ),
@@ -9065,6 +9084,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'public_profile_block_confirmation',
     routeIds: const <String>['publicProfileScreen'],
     device: CaptureDevice.reviewPhone,
+    includeOverlays: true,
     builder: (context) => const _PublicProfileBlockDialogCapture(),
   ),
   ScreenCaptureEntry(

@@ -15,20 +15,35 @@ import 'package:flutter/widgets.dart';
 
 /// The kind of event and its name: the page's one heading.
 class EventPageHeader extends StatelessWidget {
-  const EventPageHeader({super.key, required this.kicker, required this.title});
+  const EventPageHeader({
+    super.key,
+    required this.kicker,
+    required this.title,
+    this.womenLed = false,
+  });
 
   final String? kicker;
   final String title;
 
+  /// The event is run by women: a badge under the name.
+  final bool womenLed;
+
   @override
   Widget build(BuildContext context) => CatchStack(
     gap: CatchStackGap.g8,
+    // The badge is as wide as its words, not the page.
+    align: CatchStackAlign.start,
     children: [
       if (kicker case final kicker?)
         CatchText(kicker, variant: CatchTextVariant.labelKicker),
       CatchScreenTitleMarker(
         child: CatchText(title, variant: CatchTextVariant.pageTitle),
       ),
+      if (womenLed)
+        CatchBadge(
+          label: context.l10n.organizerPageWomenLed,
+          tone: CatchBadgeTone.brand,
+        ),
     ],
   );
 }
@@ -43,6 +58,7 @@ class EventHeroImage extends StatelessWidget {
     required this.format,
     required this.photoUrl,
     required this.framed,
+    this.womenLed = false,
   });
 
   final String title;
@@ -51,6 +67,9 @@ class EventHeroImage extends StatelessWidget {
   final String? photoUrl;
   final bool framed;
 
+  /// Said in the heading, when there is no photo to put it under.
+  final bool womenLed;
+
   @override
   Widget build(BuildContext context) {
     final photo = photoUrl;
@@ -58,7 +77,11 @@ class EventHeroImage extends StatelessWidget {
       final color = CatchSurfaceColor.values.firstWhere(
         (color) => color.format == format,
       );
-      final heading = EventPageHeader(kicker: kicker, title: title);
+      final heading = EventPageHeader(
+        kicker: kicker,
+        title: title,
+        womenLed: womenLed,
+      );
       if (framed) {
         return CatchSurface(
           block: CatchSurfaceBlock.spotlight,
@@ -389,10 +412,12 @@ class EventYourBookingSection extends StatelessWidget {
 class EventWelcomeSection extends StatelessWidget {
   const EventWelcomeSection({
     super.key,
+    required this.title,
     required this.welcome,
     this.quiet = false,
   });
 
+  final String title;
   final List<EventPageWelcome> welcome;
   final bool quiet;
 
@@ -407,10 +432,7 @@ class EventWelcomeSection extends StatelessWidget {
           variant: CatchTextVariant.labelKicker,
           tone: CatchTextTone.info,
         ),
-        CatchText(
-          l10n.eventPageWelcomeTitle,
-          variant: CatchTextVariant.sectionTitle,
-        ),
+        CatchText(title, variant: CatchTextVariant.sectionTitle),
         CatchSection(
           children: [
             for (final item in welcome)

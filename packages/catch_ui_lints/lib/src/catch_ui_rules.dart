@@ -1026,7 +1026,8 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
       );
     }
 
-    if (catchRawControlConstructors.contains(typeName)) {
+    if (catchRawControlConstructors.contains(typeName) &&
+        !_isAllowedPrimitiveRawControl(typeName)) {
       _reportAtNode(
         node,
         CatchUiLayoutRules.noRawMaterialControl,
@@ -1712,6 +1713,13 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
         _roundedAffordanceNameFragments.any(typeName.contains);
   }
 
+  bool _isAllowedPrimitiveRawControl(String typeName) {
+    return (_isCatchCheckboxInputImplementationPath &&
+            typeName == 'CheckboxListTile') ||
+        (_isCatchLoadingIndicatorImplementationPath &&
+            typeName == 'CircularProgressIndicator');
+  }
+
   bool _isAllowedPrimitiveRawButtonControl(String typeName) {
     return (_isCatchFieldImplementationPath &&
             (typeName == 'TextField' || typeName == 'TextFormField')) ||
@@ -1719,6 +1727,8 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
         (_isCatchTextInputImplementationPath && typeName == 'TextField') ||
         (_isCatchRangeInputImplementationPath && typeName == 'RangeSlider') ||
         (_isCatchSliderInputImplementationPath && typeName == 'Slider') ||
+        (_isCatchToggleInputImplementationPath &&
+            (typeName == 'Switch' || typeName == 'CupertinoSwitch')) ||
         (_isCatchButtonImplementationPath && typeName == 'TextButton');
   }
 
@@ -2135,6 +2145,18 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
     );
   }
 
+  bool get _isCatchCheckboxInputImplementationPath {
+    return path.endsWith(
+      '/packages/catch_ui/lib/src/components/catch_checkbox_input.dart',
+    );
+  }
+
+  bool get _isCatchLoadingIndicatorImplementationPath {
+    return path.endsWith(
+      '/packages/catch_ui/lib/src/primitives/catch_loading_indicator.dart',
+    );
+  }
+
   bool get _isCatchTextInputImplementationPath {
     return path.endsWith(
       '/packages/catch_ui/lib/src/primitives/catch_text_input.dart',
@@ -2150,6 +2172,12 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
   bool get _isCatchSliderInputImplementationPath {
     return path.endsWith(
       '/packages/catch_ui/lib/src/components/catch_slider_input.dart',
+    );
+  }
+
+  bool get _isCatchToggleInputImplementationPath {
+    return path.endsWith(
+      '/packages/catch_ui/lib/src/components/catch_toggle_input.dart',
     );
   }
 

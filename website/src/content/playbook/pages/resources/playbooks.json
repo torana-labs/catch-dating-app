@@ -29,7 +29,7 @@
     {
       "type": "hero",
       "id": "top",
-      "ground": "paper",
+      "ground": "mint",
       "kicker": "Host playbooks",
       "title": "Guides for the people who bring others together.",
       "lead": "Short, practical guides for people who bring others together around an activity: a Sunday run, a long-table dinner, a quiz in a café, a few courts of pickleball. Each guide covers the same four stages: getting ready before the first event, running the night, following up afterwards, and a checklist to finish on.",
@@ -42,7 +42,41 @@
           "emphasis": "primary"
         }
       ],
-      "note": "Each one is written for someone running their first few events, but regulars may find a useful idea or two. Where {{brand.name}} can take a job off your hands, the guide says so plainly. Everything else works with or without it."
+      "note": "Each one is written for someone running their first few events, but regulars may find a useful idea or two. Where {{brand.name}} can take a job off your hands, the guide says so plainly. Everything else works with or without it.",
+      "media": {
+        "kind": "links",
+        "title": "The playbooks",
+        "items": [
+          {
+            "title": "How to start a run club",
+            "note": "3 minute read",
+            "to": {
+              "page": "playbook_guide/run-club"
+            }
+          },
+          {
+            "title": "How to host a supper club",
+            "note": "3 minute read",
+            "to": {
+              "page": "playbook_guide/supper-club"
+            }
+          },
+          {
+            "title": "How to run a quiz or game night",
+            "note": "2 minute read",
+            "to": {
+              "page": "playbook_guide/quiz-night"
+            }
+          },
+          {
+            "title": "How to run a racket sports social",
+            "note": "2 minute read",
+            "to": {
+              "page": "playbook_guide/racket-sports"
+            }
+          }
+        ]
+      }
     },
     {
       "type": "tiles",
@@ -59,7 +93,8 @@
           "link": {
             "to": {
               "page": "playbook_guide/run-club"
-            }
+            },
+            "label": "Read the guide"
           }
         },
         {
@@ -69,7 +104,8 @@
           "link": {
             "to": {
               "page": "playbook_guide/supper-club"
-            }
+            },
+            "label": "Read the guide"
           }
         },
         {
@@ -79,7 +115,8 @@
           "link": {
             "to": {
               "page": "playbook_guide/quiz-night"
-            }
+            },
+            "label": "Read the guide"
           }
         },
         {
@@ -89,7 +126,8 @@
           "link": {
             "to": {
               "page": "playbook_guide/racket-sports"
-            }
+            },
+            "label": "Read the guide"
           }
         }
       ]
@@ -116,7 +154,11 @@
           },
           "emphasis": "secondary"
         }
-      ]
+      ],
+      "media": {
+        "kind": "capture",
+        "slot": "host-door-arriving"
+      }
     }
   ]
 }

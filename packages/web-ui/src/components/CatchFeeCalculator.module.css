@@ -81,6 +81,9 @@
   background: var(--catch-website-color-fill-on-ink);
 }
 
+/* An odd last tile, such as what is left after the fees, runs the full width. */
+.tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
 .tileValue.tileValue {
   margin: var(--catch-space-micro6) 0 var(--catch-space-micro2);
   font-size: var(--catch-website-calculator-tile-size);

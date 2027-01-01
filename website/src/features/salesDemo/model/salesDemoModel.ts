@@ -52,7 +52,9 @@ export interface SalesDemoSession {
   actionCount: number;
   step: "application" | "reply" | "admission" | "complete";
   application: {applicantName: string; request: string;
-    review: "pending" | "approved" | "needs_info"};
+    review: "pending" | "approved" | "needs_info";
+    /** Absent on sessions started before the sample answered questions. */
+    answers?: {question: string; answer: string}[]};
   reply: {status: "none" | "prepared";
     template: "none" | "welcome" | "clarify"};
   guest: {status: "not_admitted" | "admitted"; displayName: string};
@@ -100,6 +102,14 @@ export function grantFromSalesDemoFragment(hash: string): string | null {
   const parameters = new URLSearchParams(hash.slice(1));
   const grant = parameters.get("grant");
   return grant && /^[A-Za-z0-9_-]{43}$/u.test(grant) ? grant : null;
+}
+
+/** Where the sample stands: one key of salesDemoFlowCopy.standing. */
+export function salesDemoStanding({application, guest, step}: SalesDemoSession) {
+  if (guest.status === "admitted") return "admitted";
+  if (step === "application") return "waiting";
+  if (application.review === "needs_info") return step === "reply" ? "askedMore" : "askedDone";
+  return step === "reply" ? "approved" : "replied";
 }
 
 export function salesDemoActionTitle(action: SalesDemoAction,

@@ -102,6 +102,7 @@ export {
   eventSuccessMomentPresentationFor,
   eventSuccessSocialMissionPromptFor,
   resolveEventSuccessCeremonyTimeline,
+  eventRuntimeTimestampMillis,
   getEventRuntimeBootstrap,
   claimEventRuntimeAccess,
   submitEventRuntimeProfile,
@@ -223,12 +224,31 @@ export {
   readTryItCaller,
   invokeTryItCommand,
   createTryItRehearsal,
+  readTryItDrafts,
+  sendTryItDraftsLink,
 } from "./tryIt";
 export type {
+  TryItDrafts,
+  TryItDraftsLinkStatus,
   TryItCommandCallables,
   TryItCaller,
   TryItRehearsalPayload,
 } from "./tryIt";
+export {
+  askOutmoreQuestion,
+} from "./askOutmore";
+export type {
+  AskOutmoreAnswer,
+  AskOutmoreQuestion,
+} from "./askOutmore";
+export {
+  readDemoNight,
+  controlDemoNight,
+} from "./demoNight";
+export type {
+  DemoNightControl,
+  DemoNightSession,
+} from "./demoNight";
 export {
   invokeSalesDemoCallable,
 } from "./salesDemo";
@@ -272,3 +292,5 @@ export {
   searchPlaces,
 } from "./eventReview";
 export type {PlaceDetails, PlacePrediction} from "./eventReview";
+export {manageOrganizerPaymentConnection} from "./hostPayments";
+export type {OrganizerPaymentConnections} from "./hostPayments";

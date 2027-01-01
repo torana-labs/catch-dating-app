@@ -13,6 +13,9 @@ import type {OwnerViewController} from "../../controllers/useOwnerViewController
 
 const copy = ownerViewCopy;
 
+/** The bar's id, which "Message followers" on the page scrolls to. */
+export const ownerToolsId = "owner-tools";
+
 /**
  * The owner bar at the top of a claimed organizer's own page, for the team:
  * who they are on the page, and the tools their role allows behind one
@@ -33,11 +36,12 @@ export function OwnerView({controller, displayUrl, events, name, readAt}: {
   if (!visible || !controller.role) return null;
   const {tab, tabs, open} = controller;
   return (
-    <CatchSurface aria-label={copy.bar.label} as="section" block="tile">
+    <CatchSurface aria-label={copy.bar.label} as="section" block="tile" id={ownerToolsId}>
       <CatchStack align="center" direction="row" gap={12} justify="between">
         <CatchStack gap={2}>
           <CatchText variant="label-kicker">{`${copy.bar.kicker} · ${copy.bar.roles[controller.role]}`}</CatchText>
           <CatchText as="h2" variant="title-row">{copy.bar.title(name)}</CatchText>
+          <CatchText as="p" tone="secondary" variant="body-small">{copy.bar.onlyYou}</CatchText>
         </CatchStack>
         <CatchButton label={open ? copy.bar.close : copy.bar.open} onPressed={controller.toggle} size="sm"
           variant={open ? "secondary" : "primary"} />

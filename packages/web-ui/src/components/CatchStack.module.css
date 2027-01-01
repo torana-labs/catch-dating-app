@@ -12,6 +12,9 @@
   gap: var(--catch-space-s3);
 }
 
+/* A hidden stack, such as a tab's panel that is not chosen, takes no room. */
+.stack[hidden] { display: none; }
+
 .stack[data-direction="row"] { flex-direction: row; }
 
 /* An equal row is a grid, so padding inside a child never widens its share. */
@@ -21,7 +24,7 @@
   grid-auto-columns: minmax(0, 1fr);
 }
 
-.stack[data-equal] > * { flex: 1 1 0; min-width: 0; }
+.stack[data-equal]:where(:not([data-collapse-below])) > * { flex: 1 1 0; min-width: 0; }
 
 /*
  * minShare: an equal row that breaks into full lines when a share gets too
@@ -33,7 +36,7 @@
   flex-wrap: wrap;
 }
 
-.stack[data-min-share] > * { flex-basis: var(--catch-stack-share); }
+.stack[data-min-share]:where(:not([data-collapse-below])) > * { flex-basis: var(--catch-stack-share); }
 
 /*
  * columns: rows stay even. The grid steps from all children in one row to
@@ -105,10 +108,10 @@
 .stack[data-rail="narrow"][data-rail-side="start"] { grid-template-columns: 380px minmax(0, 1fr); }
 .stack[data-rail="wide"][data-rail-side="start"] { grid-template-columns: 420px minmax(0, 1fr); }
 .stack[data-rail="sidebar"][data-rail-side="start"] { grid-template-columns: var(--catch-layout-sidebar) minmax(0, 1fr); }
-.stack[data-rail] > * { min-width: 0; }
+.stack[data-rail]:where(:not([data-collapse-below])) > * { min-width: 0; }
 .stack[data-sticky-rail] { align-items: start; }
-.stack[data-sticky-rail][data-rail-side="end"] > :last-child,
-.stack[data-sticky-rail][data-rail-side="start"] > :first-child {
+.stack[data-sticky-rail][data-rail-side="end"]:where(:not([data-collapse-below])) > :last-child,
+.stack[data-sticky-rail][data-rail-side="start"]:where(:not([data-collapse-below])) > :first-child {
   position: sticky;
   top: var(--catch-space-s6);
 }
@@ -134,6 +137,11 @@
 .stack[data-gap="profile"] { gap: var(--catch-website-profile-section-gap); }
 :global([data-size="compact"]) .stack[data-gap="profile"] { gap: var(--catch-website-profile-compact-section-gap); }
 
+/* The same before the root has measured itself (CatchRoot data-size auto). */
+@container catch-site (width < 600px) {
+  :global([data-size="auto"]) .stack[data-gap="profile"] { gap: var(--catch-website-profile-compact-section-gap); }
+}
+
 /* A hairline above the stack (web only), as the organizer board's closing row. */
 .stack[data-divider-above] {
   padding-top: var(--catch-space-s6);
@@ -152,6 +160,88 @@
 .stack[data-justify="between"] { justify-content: space-between; }
 
 .stack[data-wrap] { flex-wrap: wrap; }
+
+/* A row that scrolls on a phone: one line, its children at their own width. The padding keeps focus rings whole. */
+:global([data-size="compact"]) .stack[data-scroll-on-compact] {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  margin-block: calc(-1 * var(--catch-space-s1));
+  padding-block: var(--catch-space-s1);
+  scrollbar-width: none;
+}
+
+:global([data-size="compact"]) .stack[data-scroll-on-compact] > * { flex: none; }
+
+/* The same before the root has measured itself. */
+@container catch-site (width < 600px) {
+  :global([data-size="auto"]) .stack[data-scroll-on-compact] {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-block: calc(-1 * var(--catch-space-s1));
+    padding-block: var(--catch-space-s1);
+    scrollbar-width: none;
+  }
+
+  :global([data-size="auto"]) .stack[data-scroll-on-compact] > * { flex: none; }
+}
+
+/*
+ * data-collapse-below: a row whose root has not measured itself yet, as in
+ * the server's HTML. CatchStack draws the whole row and the window's width
+ * decides whether it stacks, so nothing moves once the root knows its size.
+ * At and above the breakpoint the children take the row's rules (kept off
+ * them above, so a stacked child keeps its own); below it the row is the
+ * plain column CatchStack draws on a phone.
+ */
+@container catch-site (width >= 600px) {
+  .stack[data-equal]:where([data-collapse-below="medium"]) > * { flex: 1 1 0; min-width: 0; }
+  .stack[data-min-share]:where([data-collapse-below="medium"]) > * { flex-basis: var(--catch-stack-share); }
+  .stack[data-rail]:where([data-collapse-below="medium"]) > * { min-width: 0; }
+
+  .stack[data-sticky-rail][data-rail-side="end"]:where([data-collapse-below="medium"]) > :last-child,
+  .stack[data-sticky-rail][data-rail-side="start"]:where([data-collapse-below="medium"]) > :first-child {
+    position: sticky;
+    top: var(--catch-space-s6);
+  }
+}
+
+@container catch-site (width >= 840px) {
+  .stack[data-equal]:where([data-collapse-below="expanded"]) > * { flex: 1 1 0; min-width: 0; }
+  .stack[data-min-share]:where([data-collapse-below="expanded"]) > * { flex-basis: var(--catch-stack-share); }
+  .stack[data-rail]:where([data-collapse-below="expanded"]) > * { min-width: 0; }
+
+  .stack[data-sticky-rail][data-rail-side="end"]:where([data-collapse-below="expanded"]) > :last-child,
+  .stack[data-sticky-rail][data-rail-side="start"]:where([data-collapse-below="expanded"]) > :first-child {
+    position: sticky;
+    top: var(--catch-space-s6);
+  }
+}
+
+/* The doubled class outweighs the row's own rules: equal, minShare and rail. */
+@container catch-site (width < 600px) {
+  .stack.stack.stack.stack[data-collapse-below="medium"][data-direction="row"] {
+    display: flex;
+    flex-flow: column nowrap;
+    align-items: var(--catch-stack-collapsed-align, normal);
+  }
+
+  .stack.stack.stack.stack[data-collapse-below="medium"][data-wrap] { flex-wrap: wrap; }
+}
+
+@container catch-site (width < 840px) {
+  .stack.stack.stack.stack[data-collapse-below="expanded"][data-direction="row"] {
+    display: flex;
+    flex-flow: column nowrap;
+    align-items: var(--catch-stack-collapsed-align, normal);
+  }
+
+  .stack.stack.stack.stack[data-collapse-below="expanded"][data-wrap] { flex-wrap: wrap; }
+}
+
+/* A stacked row keeps only a center or end alignment. The first rule stops a row inside from taking its parent's. */
+.stack[data-collapse-below] { --catch-stack-collapsed-align: normal; }
+.stack[data-collapse-below][data-align="center"] { --catch-stack-collapsed-align: center; }
+.stack[data-collapse-below][data-align="end"] { --catch-stack-collapsed-align: flex-end; }
 
 ul.stack,
 ol.stack {

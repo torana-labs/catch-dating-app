@@ -53,7 +53,7 @@ async function harness({organizers = {} as Record<string, Record<string, unknown
     const requestId = `nom-listing-${index}`;
     const at = `2026-10-24T${String(8 + index).padStart(2, "0")}:00:00.000Z`;
     db.write(`${supplyIntakeCollections.requests}/${requestId}`, {schemaVersion: 1, requestId,
-      request: {schemaVersion: 1, requestId, kind: "nomination", market: index === 2 ? "bengaluru" : "mumbai",
+      request: {schemaVersion: 1, requestId, kind: "nomination", market: index === 2 ? "kathmandu" : "mumbai",
         seed: {name, urls: [`https://lu.ma/listing-${index}`], notes: null, categories: ["social"]},
         submittedBy: {role: "associate", uid: "associate-1", partnerId: null}, submittedAt: at, origin: null},
       status: "queued", attempts: 0, leaseUntil: null, result: null, failure: null, approval: null,
@@ -89,7 +89,7 @@ test("a listing awaiting approval comes with what a reviewer needs", async () =>
   assert.equal(row.listing.fetchedPageCount, 0);
   // A market Catch has not opened cannot take an approval until it opens.
   const unopened = (await h.get("nom-listing-2")).review.market;
-  assert.deepEqual([unopened.slug, unopened.marketId, unopened.open], ["bengaluru", "in-ka-bengaluru", false]);
+  assert.deepEqual([unopened.slug, unopened.marketId, unopened.open], ["kathmandu", "np-p3-kathmandu", false]);
 });
 
 test("a listing shows how it compares with the organizers Catch already lists", async () => {

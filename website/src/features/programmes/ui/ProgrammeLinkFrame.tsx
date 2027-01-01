@@ -11,6 +11,7 @@ import {
   CatchTopBar,
 } from "@catch/web-ui";
 import type {ReactNode} from "react";
+import {useLinkPageElement} from "../../../shared/site/embeddedLinkPage";
 import {programmeLinkCopy as copy} from "../../../content/programmes";
 import {programmeFormat, programmeMadeWith, type ProgrammeBranding} from "../model/programmeBrandingModel";
 import type {ProgrammeLinkScreen} from "../model/programmeLinkModel";
@@ -42,6 +43,7 @@ export function ProgrammeLinkFrame<T>({
   wide?: boolean;
   children: (view: T) => ReactNode;
 }) {
+  const element = useLinkPageElement();
   let body: ReactNode;
   if (screen.kind === "loading") {
     body = (
@@ -76,7 +78,7 @@ export function ProgrammeLinkFrame<T>({
   return (
     <CatchRoot format={programmeFormat(branding)} theme="day">
       <CatchTopBar actions={actions} title={title ?? copy.brand} variant="site" />
-      <CatchPageBody aria-label={copy.mainLabel} as="main" gutter={false} pb="s0" pt="s4">
+      <CatchPageBody aria-label={element === "main" ? copy.mainLabel : undefined} as={element} gutter={false} pb="s0" pt="s4">
         <CatchPaneLayout
           main={
             <CatchStack gap="section">

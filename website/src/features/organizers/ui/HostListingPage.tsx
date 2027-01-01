@@ -1,8 +1,8 @@
 import {CatchRoot} from "@catch/web-ui";
 import {useMemo} from "react";
-import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../../shared/site";
+import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain, type SiteCityLinks} from "../../../shared/site";
 import type {OrganizerPageRecord} from "../model/organizerPage";
-import {OwnerSignInPrompt, OwnerView} from "./owner/OwnerView";
+import {OwnerSignInPrompt, OwnerView, ownerToolsId} from "./owner/OwnerView";
 import {ownerViewBackends, type OwnerViewBackends} from "../model/ownerViewBackends";
 import {useOwnerViewController} from "../controllers/useOwnerViewController";
 import type {OwnerReview} from "../model/ownerViewTypes";
@@ -16,9 +16,11 @@ import {organizerPageBackends, useOrganizerPageController, type OrganizerPageBac
  * footer (owner decision, 14 Nov 2026). It renders the organizer's
  * `organizerPublicPage` read model.
  */
-export function HostListingPage({backends = organizerPageBackends, listing, ownerBackends = ownerViewBackends, ownerUid, page,
+export function HostListingPage({backends = organizerPageBackends, cityLinks, listing, ownerBackends = ownerViewBackends, ownerUid, page,
   readAt}: {
   backends?: OrganizerPageBackends;
+  /** The organizer's city's pages, for the header and footer. */
+  cityLinks?: SiteCityLinks;
   listing: HostListing;
   /** The owner view's reads and writes (#1109); stories pass fakes. */
   ownerBackends?: OwnerViewBackends;
@@ -33,18 +35,25 @@ export function HostListingPage({backends = organizerPageBackends, listing, owne
   const owner = useOwnerViewController({backends: ownerBackends, claimed: controller.view.kind === "claimed",
     initialUid: ownerUid, organizerId: listing.id, replyName: controller.view.name ?? listing.name, reviews: ownerReviews});
 
+  // The team's main button is theirs, not a Follow of their own club.
+  const messageFollowers = !owner.hidden && owner.can("messageFollowers") ? () => {
+    owner.show("audience");
+    window.requestAnimationFrame(() => document.getElementById(ownerToolsId)?.scrollIntoView({block: "start"}));
+  } : undefined;
+
   return (
     <CatchRoot theme="day">
-      <PublicSiteHeader />
+      <PublicSiteHeader newToCity={cityLinks?.newToCity} whatsOnHref={cityLinks?.whatsOnHref} />
       <WebsitePageMain id="profile">
         <HostListingSections
           controller={controller}
+          messageFollowers={messageFollowers}
           owner={owner.hidden || !owner.data ? undefined : <OwnerView controller={owner} displayUrl={controller.share.displayUrl} events={controller.view.upcoming}
             name={controller.view.name} readAt={at} />}
           ownerFooter={owner.signedOut ? <OwnerSignInPrompt controller={owner} /> : undefined}
         />
       </WebsitePageMain>
-      <PublicSiteFooter />
+      <PublicSiteFooter cityFormats={cityLinks?.cityFormats} exploreHref={cityLinks?.whatsOnHref} />
     </CatchRoot>
   );
 }

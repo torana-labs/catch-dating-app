@@ -20,6 +20,8 @@
           "description": "The organizer's brand name. Used only when the workspace is created; an existing workspace keeps its name."},
         "marketId": {"$ref": "../shared/event_common.schema.json#/definitions/marketId"}
       }
-    }
+    },
+    "source": {"$ref": "../shared/try_it_source.schema.json#/definitions/source",
+      "description": "Where the website visitor was and what the phone step told them. Recorded only; it never changes the preview or the replay check."}
   }
 }

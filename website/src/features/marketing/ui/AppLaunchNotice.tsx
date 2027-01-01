@@ -1,10 +1,11 @@
-import {useState} from "react";
+import {useId, useState} from "react";
 import {
   catchBandColor,
   type CatchBandGround,
   CatchBandHeader,
   CatchButton,
   CatchCheckboxInput,
+  CatchChip,
   CatchConsentNote,
   CatchField,
   CatchForm,
@@ -34,7 +35,7 @@ export interface AppLaunchNoticeProps {
   readonly kicker?: string;
   readonly title?: string;
   readonly lead?: string;
-  /** The words only this page has, by key: `city`, the city field's label. */
+  /** The words only this page has, by key: `city`, the city field's label, and `interests`, the question over the plan chips. */
   readonly labels: Readonly<Record<string, string>>;
 }
 
@@ -44,12 +45,14 @@ export interface AppLaunchNoticeProps {
  * the stores, and new plans in that city only if ticked. It sends the same
  * request as the homepage's app band, through the same controller
  * (useAppNoticeController: joinWaitlist with notice appLaunch), with the
- * homepage's consent line and version; nothing else is sent.
+ * homepage's consent line and version. Ticking new plans asks what they
+ * would go to, with the homepage's chips; what they pick goes along.
  */
 export function AppLaunchNotice({id, ground, kicker, title, lead, labels}: AppLaunchNoticeProps) {
   const [picked, setPicked] = useState<MarketCity | null>(null);
   const city = picked ?? firstCity;
   const notice = useAppNoticeController(city.label, undefined, {slug: city.slug, ...(picked ? {source: "picked" as const} : {})});
+  const interestsLabelId = useId();
   const notify = homePageCopy.app.notify;
   return (
     <CatchSurface as="section" block="band" color={catchBandColor(ground)} id={id}>
@@ -66,6 +69,17 @@ export function AppLaunchNotice({id, ground, kicker, title, lead, labels}: AppLa
                   <CatchField itemLabelBuilder={(item: MarketCity) => item.label} itemValueBuilder={(item: MarketCity) => item.slug}
                     onChanged={(item: MarketCity | null) => { if (item) setPicked(item); }} recipe="select" title={labels.city ?? ""} value={city} values={noticeCities} />
                   <CatchCheckboxInput label={fill(notify.newPlans, {city: city.label})} onChanged={notice.sending ? null : notice.setNewPlans} value={notice.newPlans} />
+                  {notice.newPlans && labels.interests ? (
+                    <CatchStack aria-labelledby={interestsLabelId} gap={8} role="group">
+                      <CatchText as="p" id={interestsLabelId} variant="label-action">{labels.interests}</CatchText>
+                      <CatchStack direction="row" gap={8} wrap>
+                        {homePageCopy.notice.interestOptions.map((option) => (
+                          <CatchChip disabled={notice.sending} key={option.id} kind="filter" label={option.label} onPressed={() => notice.toggleInterest(option.id)}
+                            selected={notice.interests.includes(option.id)} />
+                        ))}
+                      </CatchStack>
+                    </CatchStack>
+                  ) : null}
                   <CatchStack align="start">
                     <CatchButton label={notify.action} onPressed={() => undefined} size="lg" status={notice.sending ? "loading" : "idle"} type="submit" />
                   </CatchStack>

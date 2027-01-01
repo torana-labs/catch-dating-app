@@ -129,9 +129,6 @@ class EventShareCard extends StatelessWidget {
                         backgroundColor: t.primaryInk.withValues(
                           alpha: CatchOpacity.scrimFill,
                         ),
-                        borderColor: visual.accent.withValues(
-                          alpha: CatchOpacity.subtleBorder,
-                        ),
                         size: CatchLayout.richShareCardHeaderIconExtent,
                         iconSize: CatchIconSize.md,
                         radius: CatchRadius.pill,

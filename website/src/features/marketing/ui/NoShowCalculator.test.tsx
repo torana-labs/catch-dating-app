@@ -31,12 +31,12 @@ describe("NoShowCalculator", () => {
 
   it("shows what no-shows cost per event and per month, and the host's own what-if", () => {
     render(<NoShowCalculator ground="white" id="calculator" labels={labels} title="Work it out" />);
-    expect(screen.getByRole("status").textContent).toBe("At 20%, no-shows cost you ₹16,000 a month.");
+    expect(screen.getByRole("status").textContent).toBe("At 20%, no-shows cost you ₹16,000 a month. That’s ₹1,92,000 a year.");
     expect(screen.getByText("₹4,000")).toBeTruthy();
     expect(screen.getAllByText("₹8,000").length).toBe(2);
     expect(screen.getByText(hostPricingLines.body)).toBeTruthy();
     fireEvent.change(screen.getByRole("textbox", {name: labels.places}), {target: {value: "100"}});
-    expect(screen.getByRole("status").textContent).toBe("At 20%, no-shows cost you ₹40,000 a month.");
+    expect(screen.getByRole("status").textContent).toBe("At 20%, no-shows cost you ₹40,000 a month. That’s ₹4,80,000 a year.");
     fireEvent.change(screen.getByRole("slider", {name: labels.target}), {target: {value: "5"}});
     expect(screen.getByText("If your no-show rate fell to 5%")).toBeTruthy();
     expect(screen.getByText("₹30,000")).toBeTruthy();
@@ -48,7 +48,7 @@ describe("NoShowCalculator", () => {
     fireEvent.change(screen.getByRole("textbox", {name: labels.price}), {target: {value: "0"}});
     expect(screen.getAllByText(labels.costPerHeadMissing).length).toBeGreaterThan(0);
     fireEvent.change(screen.getByRole("textbox", {name: labels.costPerHead}), {target: {value: "300"}});
-    expect(screen.getByRole("status").textContent).toBe("At 20%, no-shows cost you ₹9,600 a month.");
+    expect(screen.getByRole("status").textContent).toBe("At 20%, no-shows cost you ₹9,600 a month. That’s ₹1,15,200 a year.");
     expect(screen.getByText(labels.freeNote)).toBeTruthy();
   });
 

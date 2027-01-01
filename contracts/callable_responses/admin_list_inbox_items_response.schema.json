@@ -26,7 +26,8 @@
         "mine",
         "snoozed",
         "done",
-        "working"
+        "working",
+        "followUps"
       ]
     },
     "type": {
@@ -317,6 +318,81 @@
                 "type": "null"
               }
             ]
+          },
+          "assigneeName": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who has it, by name; null for nobody, or a teammate without a name on the team list."
+          },
+          "replyDueAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When someone still waiting for a first reply should have had it."
+          },
+          "firstReply": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "at",
+                  "workingMinutes",
+                  "byName"
+                ],
+                "properties": {
+                  "at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "workingMinutes": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "byName": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "followUpAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The day staff said they would come back to this lead."
           }
         }
       }
@@ -434,6 +510,41 @@
           "type": "null"
         }
       ]
+    },
+    "searchTruncated": {
+      "type": "boolean",
+      "description": "A search matched more items than were read, so some may be missing."
+    },
+    "replies": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "First replies to people who wrote to us. Optional so a server that predates it still matches.",
+      "required": [
+        "overdue",
+        "weekCount",
+        "weekMedianMinutes"
+      ],
+      "properties": {
+        "overdue": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "weekCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "weekMedianMinutes": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
     }
   }
 }

@@ -32,9 +32,12 @@ single-page app with its own security headers, App Check settings and Firebase
 Auth origin, so a script injected into a public page cannot reach an operator
 session. Everything above the deployable is shared rather than duplicated:
 styled components and layout primitives in `@catch/web-ui` (UI blueprint Phase
-7e), tokens and one stylelint and ESLint preset in `@catch/web-config`, and a
-planned `@catch/web-data` for the Firebase bootstrap, the contract-validated
-callable client and query helpers. Each app owns only its routes, screens and
+7e), tokens and one stylelint and ESLint preset in `@catch/web-config`, and
+money, error words and phone wording in `@catch/web-data`
+([its README](../packages/web-data/README.md)), where the Firebase bootstrap,
+the contract-validated callable client and query helpers are still to move.
+Every screen that asks for a phone code draws `CatchPhoneCodeStep` from
+`@catch/web-ui`; only the page's own words and what a right code does differ. Each app owns only its routes, screens and
 feature controllers. Raw values and component placement are enforced by
 stylelint and ESLint rules with shrink-only debt lists; each hand-written web
 scanner retires in the same change that lands the rule replacing it.
@@ -466,7 +469,8 @@ The public website reads Firestore only on the server, through these layers:
 - A new public query uses equality filters only, or an index already deployed
   to production. Equality-only filters need no composite index.
 - Public routes read only the public page read models (`organizerPublicPage`,
-  `eventPublicPage`, `cityPlans`, `organizerDirectory`), never `organizers`,
+  `eventPublicPage`, `cityPlans`, `organizerDirectory`), and host pages the
+  public founding-place counters (`publicFoundingHostOffers`), never `organizers`,
   `events`, `externalEvents` or `reviews`. `website/src/server/publicCatalog.test.ts`
   records every read and enforces that.
 
@@ -477,6 +481,7 @@ The public website reads Firestore only on the server, through these layers:
 | Sitemap | `assembleOrganizerDirectory` | The same documents, for the indexed organizers' page and event addresses |
 | `/organizers/<slug>/` and legacy aliases | `assembleOrganizerDetailCatalog` | One `organizerPublicPage` read by `path` (a second by `legacyPaths` for an alias) |
 | `/events/<id>/` | `assembleEventDetailCatalog` | One `eventPublicPage` document get |
+| `/host/`, `/pricing/` and the pages under `/host/` whose content sets `header.foundingPlaces` | `foundingPlacesFor` (`website/src/server/foundingPlaces.ts`) | One bounded read of `publicFoundingHostOffers`, shared for a minute per instance |
 
 Every public route reads Functions-maintained read models
 (`functions/src/surfaces/website/publicPages`, CAT-250), and publication is decided only where
@@ -844,7 +849,7 @@ Each area owns its addresses in `admin/src/app/areas/`: its root, its detail
 pages and the redirects its retired addresses need. `/now` is the first page;
 its siblings are `/inbox`, `/requests`, `/support`, `/people`, `/organizers`,
 `/events`, `/safety`, `/money`, `/finance`, `/growth`, `/marketplace`,
-`/marketing`, `/city-interest`, `/walkthroughs`, `/system`, `/settings` and the
+`/marketing`, `/city-interest`, `/ask-outmore`, `/walkthroughs`, `/system`, `/settings` and the
 Sales pages under `/sales/`. Read the area's file for the rest, not a list here.
 
 A record's own page carries its id in the address, such as `/inbox/{itemId}`,
@@ -857,8 +862,8 @@ explicit selected ids and navigation callbacks, while repositories keep remote
 sources independent where partial results are useful. A page therefore keeps
 the data that loaded when another query fails, says what did not load, and
 offers a retry at the smallest truthful source boundary: a failure never reads
-as an empty list. `admin/src/shared/errors/errorText.ts` turns an error into
-words for every screen.
+as an empty list. `staffErrorText` in `@catch/web-data/errors`
+(Admin's `errorText`) turns an error into words for every screen.
 
 Loaded lists must disclose their scope. A returned preview, local search result,
 or 50-row assignment register is not a complete directory. Dates and ranges
@@ -883,12 +888,23 @@ behavior. The UI must not imply direct social publishing, money movement,
 canonical intake promotion, rollback, scheduler execution history, or broad
 member/Auth search without dedicated contracts.
 
+## Admin Loading, Failed And Empty
+
+Every Admin list and page load goes through `CatchAdminLoadBoundary`
+(`@catch/web-ui`): grey rows while it loads, what failed with Try again, and the
+empty state only once it has loaded with nothing in it. Inbox, Money, Growth
+and Marketplace use it; adopt it when changing another screen.
+
 ## Admin Inbox
 
 The Inbox is one queue of everything waiting on a person: listings, imported
 events, claims, enquiries, launch access and stuck nominations, oldest first. It
 reads the `adminInboxItems` read model, and each item carries the journey that
-brought it there. Decisions happen in the inspector beside the queue. The old
+brought it there. Decisions happen in the inspector beside the queue. Sales'
+Website leads (`/sales/leads`) is the same list held to host leads and
+walkthroughs; the server holds a sales associate to those, and says what each
+person may do for a lead (reply, link, follow up). A lead's follow-up day shows
+in Sales Today, and linking the lead opens a deal and a task due that day. The old
 Event, Organizer and Automation Intake tabs retired on 2026-11-02. Candidates
 from command-line discovery runs have no review screen until discovery is built
 into Admin.

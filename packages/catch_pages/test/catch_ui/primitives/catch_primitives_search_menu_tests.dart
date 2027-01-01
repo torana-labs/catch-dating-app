@@ -218,7 +218,7 @@ void _registerCatchPrimitivesSearchMenuTests() {
       find.byType(CatchPaintSurface),
     );
     expect(surface.width, 220);
-    expect(surface.radius, CatchRadius.md);
+    expect(surface.radius, CatchRadius.xl);
     expect(surface.emphasis, CatchSurfaceEmphasis.floating);
     expect(find.text('Owner club'), findsOneWidget);
     expect(find.text('OWNER'), findsOneWidget);

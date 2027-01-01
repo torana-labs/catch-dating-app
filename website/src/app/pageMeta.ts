@@ -30,8 +30,10 @@ export type PageKey =
   | "household_rsvp"
   | "programme_link"
   | "account"
+  | "host_home"
   | "host_billing"
   | "host_agents"
+  | "host_drafts"
   | "event_review"
   | "agent_connect"
   | "walkthrough_manage"
@@ -91,10 +93,12 @@ export function pageMetaForListingRequestsPath(pathname: string): PageMeta | nul
     path === "/listings/notice-and-takedown/" ? websiteMeta.routes.takedown_policy : null;
 }
 
-/** Catch for weddings' application page shares the landing's page key, with its own metadata. */
+/** The weddings pages under the landing share its page key, each with its own metadata. */
 export function pageMetaForWeddingsPath(pathname: string): PageMeta | null {
   const path = pathname.replace(/\/+$/, "") + "/";
-  return path === "/weddings/apply/" ? websiteMeta.routes.weddings_apply : null;
+  const {weddings_apply, weddings_guests, weddings_transport, weddings_on_the_day, weddings_privacy, weddings_sample} = websiteMeta.routes;
+  return [weddings_apply, weddings_guests, weddings_transport, weddings_on_the_day, weddings_privacy, weddings_sample]
+    .find((meta) => meta.canonicalPath === path) ?? null;
 }
 
 export function pageMetaForListing(listing: HostListing): PageMeta {

@@ -99,15 +99,11 @@ class CatchSurface extends StatelessWidget {
       color: color,
       ground: ground,
       inside: _insideBox(context),
+      tileCorners: tileCornersOf(context),
       tokens: tokens,
       brightness: Theme.of(context).brightness,
     );
-    // Android's boxes are a step tighter than Apple's.
-    final radius =
-        corners ??
-        (block == CatchSurfaceBlock.tile
-            ? tileCornersOf(context)
-            : look.radius);
+    final radius = corners ?? look.radius;
 
     final vertical = (padding ?? look.padding).extent;
     final horizontal = block == CatchSurfaceBlock.band
@@ -251,6 +247,7 @@ class _SurfaceLook {
     required CatchSurfaceColor? color,
     required CatchGround ground,
     required bool inside,
+    required BorderRadius tileCorners,
     required CatchTokens tokens,
     required Brightness brightness,
   }) {
@@ -264,9 +261,6 @@ class _SurfaceLook {
           padding: CatchSurfacePadding.none,
         );
       case CatchSurfaceBlock.tile:
-        final radius = BorderRadius.circular(
-          inside ? CatchRadius.md : CatchRadius.lg,
-        );
         final padding = inside
             ? CatchSurfacePadding.sm
             : CatchSurfacePadding.md;
@@ -281,7 +275,7 @@ class _SurfaceLook {
                     alpha: GeneratedCatchOpacityTokens.onColour,
                   )
                 : tokens.nested,
-            radius: radius,
+            radius: tileCorners,
             childGround: ground.isNight
                 ? CatchGround.night
                 : CatchGround.nested,
@@ -290,7 +284,7 @@ class _SurfaceLook {
         }
         return _SurfaceLook(
           fill: tokens.tile,
-          radius: radius,
+          radius: tileCorners,
           childGround: ground.isNight
               ? CatchGround.nightTile
               : CatchGround.tile,

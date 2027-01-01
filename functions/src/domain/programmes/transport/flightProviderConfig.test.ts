@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {readFlightProviderConfig} from "./flightProviderConfig";
-import {refreshProgramFlightStatuses} from "./programFlightRefresh";
+import {refreshProgramFlightStatuses, sweepFlightStatuses} from
+  "./programFlightRefresh";
+import {FakeFirestore} from "../../../platform/testing/programFirestore";
 import {flightAlertWebhookHandler, FlightAlertAuthError} from "./flightAlerts";
 
 const projectId = "catchdates-dev";
@@ -81,9 +83,11 @@ test("a pinned secret reference alone cannot activate any entry point",
     try {
       for (const policy of ["", "{}", JSON.stringify({mode: "alerts"})]) {
         process.env.FLIGHT_PROVIDER_POLICY = policy;
-        await refreshProgramFlightStatuses.run({
-          scheduleTime: "2026-10-03T00:00:00Z",
-        });
+        // Reading the secret or calling a provider would throw here.
+        await sweepFlightStatuses(() => new FakeFirestore({
+          "programTravelLegs/leg-1": {programId: "p1", flightNumber: "AI847",
+            flightAlertFlightNumber: null},
+        }) as unknown as FirebaseFirestore.Firestore);
         await assert.rejects(flightAlertWebhookHandler({key: "guess"}, {}),
           FlightAlertAuthError);
       }

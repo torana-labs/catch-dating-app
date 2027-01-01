@@ -10,9 +10,10 @@
   },
   "header": {
     "variant": "host",
+    "foundingPlaces": true,
     "breadcrumbs": {"links": [{"label": "For hosts", "to": {"route": "host"}}], "current": "Treks, rides and outdoors"}
   },
-  "footer": {"variant": "host"},
+  "footer": {"variant": "host", "phoneBar": true},
   "sections": [
     {
       "type": "hero",
@@ -33,8 +34,7 @@
         "label": "Running treks for a company? Ask for a walkthrough",
         "to": {"route": "host_walkthrough"}
       },
-      "fragments": ["host-formats-pods-chatty", "host-formats-pods-needs-pod"],
-      "media": {"kind": "capture", "slot": "host-formats-pods"}
+      "media": {"kind": "capture", "slot": "host-groups-back-trek"}
     },
     {
       "type": "tiles",
@@ -63,7 +63,7 @@
         "Emergency details only you and your leads see",
         "Paid by UPI or card"
       ],
-      "media": {"kind": "capture", "slot": "host-form-response"}
+      "media": {"kind": "capture", "slot": "host-response-trek"}
     },
     {
       "type": "timeline",
@@ -78,7 +78,7 @@
         {"time": "Summit", "title": "Count at every regroup", "body": "Leads mark who’s with them. Anyone not marked stays on your list."},
         {"time": "Evening", "title": "Everyone back, then the photos", "body": "Leads mark everyone back at the end. Anyone not marked stays on your list until you close the trek, and the photos follow."}
       ],
-      "media": {"kind": "capture", "slot": "host-live-tablet-outdoors"}
+      "media": {"kind": "capture", "slot": "host-live-phone-outdoors"}
     },
     {
       "type": "checklist",
@@ -96,6 +96,9 @@
         {"title": "A waitlist", "body": "For the treks that sell out."},
         {"title": "Help for beginners", "body": "An easy group and a first hello."},
         {"title": "One record per person", "body": "Every trek they’ve done with you."}
+      ],
+      "actions": [
+        {"label": "Compare {{brand.name}} with the alternatives", "to": {"route": "pricing", "anchor": "compare"}, "emphasis": "secondary"}
       ]
     },
     {
@@ -141,7 +144,8 @@
       "actions": [
         {"label": "Start free trial", "to": {"route": "host_start"}, "emphasis": "primary"}
       ],
-      "leadForm": {"id": "outdoor_group_setup_guide", "requestKind": "guide", "format": "outdoors", "label": "Your WhatsApp number", "submitLabel": "Message me"}
+      "leadForm": {"id": "outdoor_group_setup_guide", "requestKind": "guide", "format": "outdoors", "label": "Your WhatsApp number", "submitLabel": "Message me"},
+      "media": {"kind": "capture", "slot": "host-today"}
     }
   ]
 }

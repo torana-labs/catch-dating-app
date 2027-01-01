@@ -38,9 +38,7 @@ class CatchSheetHeader extends StatelessWidget {
           DecoratedBox(
             decoration: BoxDecoration(
               color: t.ink,
-              borderRadius: BorderRadius.circular(
-                CatchLayout.sheetGlyphTileRadius,
-              ),
+              borderRadius: BorderRadius.circular(CatchRadius.sm),
             ),
             child: SizedBox.square(
               dimension: CatchLayout.sheetGlyphTileSize,

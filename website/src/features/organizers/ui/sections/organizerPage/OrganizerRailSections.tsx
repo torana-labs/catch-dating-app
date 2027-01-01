@@ -1,5 +1,6 @@
 import {
   CatchButton,
+  CatchIcon,
   CatchIndexRow,
   CatchSection,
   CatchStack,
@@ -40,21 +41,42 @@ export function OrganizerNextUpSection({controller}: {controller: OrganizerPageC
   );
 }
 
-/** Where else to find them: the links they chose, pinned first, a row each, under the first one that is a video. */
+/** Where else to find them: a video if they linked one, the link they pinned as a tile in the page's color, then a row for each of the rest. */
 export function OrganizerLinksSection({controller}: {controller: OrganizerPageController}) {
-  const {links, name, video} = controller.view;
+  const {name, video} = controller.view;
+  const pinned = controller.view.links.find((link) => link.pinned);
+  const links = controller.view.links.filter((link) => link !== pinned);
   return (
     <CatchStack aria-label={copy.linksLabel} as="nav" gap={14}>
       {video ? (
         <CatchVideoEmbed caption={video.link.subtitle} embedSrc={video.embedSrc} onPlay={() => controller.openLink(video.link)}
           source={video.host} still={video.stillUrl ? {src: video.stillUrl, alt: name} : undefined} title={video.link.title} />
       ) : null}
+      {pinned ? (
+        <CatchSurface block="spotlight" color={pinned.pinned} href={pinned.href} onClick={() => controller.openLink(pinned)} padding="md">
+          <CatchStack align="center" direction="row" gap={12} justify="between">
+            <CatchStack align="center" direction="row" gap={12}>
+              <CatchIcon name={pinned.icon} size={20} />
+              <CatchStack gap={2}>
+                <CatchText variant="title-row">{pinned.title}</CatchText>
+                {pinned.subtitle ? <CatchText tone="secondary" variant="body-small">{pinned.subtitle}</CatchText> : null}
+              </CatchStack>
+            </CatchStack>
+            <LeavesSiteIcon href={pinned.href} />
+          </CatchStack>
+        </CatchSurface>
+      ) : null}
       {links.length ? <CatchSection>
         {links.map((link) => (
           <CatchIndexRow density="regular" href={link.href} icon={link.icon} key={link.key} onTap={() => controller.openLink(link)}
-            subtitle={link.subtitle} title={link.title} wrap />
+            subtitle={link.subtitle} title={link.title} trailing={<LeavesSiteIcon href={link.href} />} wrap />
         ))}
       </CatchSection> : null}
     </CatchStack>
   );
+}
+
+/** The arrow on a link that opens another site; an email or phone link opens an app and has none. */
+function LeavesSiteIcon({href}: {href: string}) {
+  return href.startsWith("http") ? <CatchIcon name="openExternal" size={16} /> : null;
 }

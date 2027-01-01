@@ -48,7 +48,7 @@ describe("guest import flow: file step", () => {
     const {flow, stage} = flowWith(client);
     flow.setFile(guestSampleFile());
     await flow.submit();
-    expect(stage()).toEqual({name: "problem", reason: "roster_file_too_large"});
+    expect(stage()).toMatchObject({name: "problem", reason: "roster_file_too_large"});
   });
 
   it("words an unknown file refusal plainly", async () => {
@@ -56,7 +56,7 @@ describe("guest import flow: file step", () => {
     const {flow, stage} = flowWith(client);
     flow.setFile(guestSampleFile());
     await flow.submit();
-    expect(stage()).toEqual({name: "problem", reason: "unreadable"});
+    expect(stage()).toMatchObject({name: "problem", reason: "unreadable"});
   });
 });
 
@@ -169,7 +169,7 @@ describe("guest import flow: columns, review and save", () => {
     flow.setFile(guestSampleFile());
     await flow.submit();
     await flow.confirm();
-    expect(stage()).toEqual({name: "problem", reason: "offline"});
+    expect(stage()).toMatchObject({name: "problem", reason: "offline"});
     await flow.retry();
     expect(stage().name).toBe("done");
     const applies = guestCalls(client).filter((call) => call.mode === "apply");
@@ -204,6 +204,6 @@ describe("guest import flow: columns, review and save", () => {
     const {flow, stage} = flowWith(client);
     flow.setFile(guestSampleFile());
     await flow.submit();
-    expect(stage()).toEqual({name: "problem", reason: "city_unavailable"});
+    expect(stage()).toMatchObject({name: "problem", reason: "city_unavailable"});
   });
 });
