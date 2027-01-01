@@ -185,6 +185,27 @@ Future<void> _pumpRouted(
 }
 
 void main() {
+  for (final (size, variant) in [
+    (const Size(390, 844), CatchTopBarVariant.subject),
+    (const Size(1024, 1366), CatchTopBarVariant.tool),
+  ]) {
+    for (final loading in [true, false]) {
+      testWidgets('the bar is ${variant.name} at ${size.width.toInt()}'
+          '${loading ? ' while it loads' : ''}', (tester) async {
+        await _pumpScreen(
+          tester,
+          size: size,
+          overrides: _overrides(
+            organizerId: 'club-1',
+            viewModel: loading ? const AsyncLoading() : AsyncData(_viewModel()),
+          ),
+        );
+        final bar = tester.widget<CatchTopBar>(find.byType(CatchTopBar));
+        expect(bar.variant, variant);
+      });
+    }
+  }
+
   testWidgets('a page that is not there is empty, not failed', (tester) async {
     await _pumpScreen(
       tester,

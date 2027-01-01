@@ -193,8 +193,10 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
         share: ref.read(externalShareControllerProvider),
       );
       final claimPath = page.claimPath;
-      final compact =
-          CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact;
+      // The page's own root is below this, so the window says how wide it is.
+      final compact = CatchWindowSize.fromWidth(
+        MediaQuery.sizeOf(context).width,
+      ).isCompact;
       final followState = bodyState.followState;
       final followMutating = followState?.isMutating ?? false;
       return CatchRoot(
@@ -306,8 +308,10 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
 
     final loading = screenState is HostOrganizerDetailLoading;
     final opening = loading ? screenState.opening : null;
-    final compact =
-        CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact;
+    // The page's own root is below this, so the window says how wide it is.
+    final compact = CatchWindowSize.fromWidth(
+      MediaQuery.sizeOf(context).width,
+    ).isCompact;
     return CatchRoot(
       // The page it opens speaks in the guests' voice, so its name does too.
       register: loading ? CatchRegister.app : null,
