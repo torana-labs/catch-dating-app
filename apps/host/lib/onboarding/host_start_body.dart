@@ -63,7 +63,6 @@ class HostStartBody extends StatelessWidget {
               onPressed: retry,
             ),
           ),
-        CatchText(l10n.hostStartLead, tone: CatchTextTone.secondary),
         CatchSection(
           children: [
             CatchIndexRow(
