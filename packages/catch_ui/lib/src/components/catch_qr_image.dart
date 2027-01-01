@@ -6,7 +6,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 /// phone up to the screen.
 enum CatchQrImageSize {
   md(CatchLayout.guestTicketQrExtent, CatchSpacing.s2),
-  lg(CatchLayout.eventSuccessVenueQrExtent + CatchSpacing.s8, CatchSpacing.s4);
+  lg(CatchLayout.qrImageExtent, CatchSpacing.s4);
 
   const CatchQrImageSize(this.extent, this.quietZone);
 

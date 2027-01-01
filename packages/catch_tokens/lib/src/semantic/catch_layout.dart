@@ -124,7 +124,10 @@ abstract final class CatchLayout {
   static const double journeyStepsNodeExtent = 11.0;
   // CoverStory (design-system components/explore/CoverStory).
   // "Your hosts" HostCard (design-system components/events/HostCard).
-  static const double eventSuccessVenueQrExtent = 168.0;
+
+  /// The white square of a QR code someone holds a phone up to: the code is
+  /// 168 wide and its empty edge 16.
+  static const double qrImageExtent = 200.0;
 
   /// The QR code on a guest's ticket, as `@catch/web-ui` draws it.
   static const double guestTicketQrExtent =
