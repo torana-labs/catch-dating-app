@@ -7,11 +7,12 @@ import {describe, expect, it} from "vitest";
 // read its sources so the web button cannot drift from its sizes, feedback or
 // variants.
 const read = (relative: string) => fs.readFileSync(fileURLToPath(new URL(relative, import.meta.url)), "utf8");
-// The button library, the values it takes, and its part with the size and
-// color tables.
+// The button library and its parts: the values it takes, the room its words
+// need, and the size and color tables.
 const button =
   read("../../../catch_ui/lib/src/components/catch_button.dart") +
   read("../../../catch_ui/lib/src/components/catch_button_kinds.dart") +
+  read("../../../catch_ui/lib/src/components/catch_button_measures.dart") +
   read("../../../catch_ui/lib/src/components/catch_button_specs.dart");
 const tokens = read("../../../catch_tokens/lib/src/components/catch_button_tokens.dart");
 const css = read("./CatchButton.module.css");
@@ -60,7 +61,7 @@ describe("CatchButton parity", () => {
   });
 
   it("lets a long label come to 12 of the edge of a button that fills its width", () => {
-    expect(button).toMatch(/_leastPadding => fullWidth\s*\? math\.min\(_spec\.padding, CatchButtonTokens\.leastPaddingX\)/);
+    expect(button).toMatch(/_leastPadding =>[^;]*\bfullWidth\s*\? math\.min\(_spec\.padding, CatchButtonTokens\.leastPaddingX\)/);
     const least = tokenSpacing("leastPaddingX") ?? "";
     expect(spacingPx(least)).toBe(12);
     expect(css.match(/\.button\[data-full-width\] \{([^}]+)\}/)?.[1]).toContain(`padding-inline: var(--catch-space-${least});`);

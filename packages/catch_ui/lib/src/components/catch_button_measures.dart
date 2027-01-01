@@ -1,0 +1,54 @@
+part of 'catch_button.dart';
+
+// How much room a button's words need, at the reader's text size.
+
+extension _ButtonMeasures on CatchButton {
+  _ButtonSizeSpec get _spec =>
+      _row ? _ButtonSizeSpec.row : _ButtonSizeSpec.from(size);
+
+  /// What stays clear on each side of the label. A button that fills its width
+  /// centers its label, so only a long one comes this near the edge.
+  double get _leastPadding => fullWidth
+      ? math.min(_spec.padding, CatchButtonTokens.leastPaddingX)
+      : _spec.padding;
+
+  double _lineWidth(BuildContext context, double side) {
+    final (style, sides, gap) = _text
+        ? (
+            textStyle ?? CatchTextStyles.titleS(context),
+            padding.resolve(Directionality.of(context)).horizontal,
+            leadingGap,
+          )
+        : _command
+        ? (CatchTextStyles.control(context), 0.0, CatchSpacing.s2)
+        : (_spec.textStyle(context), side * 2, CatchSpacing.micro6);
+    final icons = [
+      for (final icon in [?leading, ?trailing])
+        gap +
+            switch (icon) {
+              CatchIcon(:final size) || Icon(:final size?) => size,
+              _ => CatchIconSize.md,
+            },
+    ];
+    return math.max(
+      CatchPlatformTokens.minimumInteractiveExtent,
+      icons.fold(_textWidth(context, label, style) + sides, (a, b) => a + b),
+    );
+  }
+}
+
+double _textWidth(BuildContext context, String text, TextStyle style) =>
+    _textSize(context, text, style).width.ceilToDouble();
+
+/// The size of [text] on one line at the reader's text size.
+Size _textSize(BuildContext context, String text, TextStyle style) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: style),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    locale: Localizations.maybeLocaleOf(context),
+  )..layout();
+  final size = painter.size;
+  painter.dispose();
+  return size;
+}

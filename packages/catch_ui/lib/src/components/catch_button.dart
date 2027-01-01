@@ -14,6 +14,7 @@ import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
 part 'catch_button_kinds.dart';
+part 'catch_button_measures.dart';
 part 'catch_button_specs.dart';
 
 /// Canonical labelled action with command, row, text and floating recipes.
@@ -253,13 +254,8 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
   /// puts it. Larger text fills the target and leaves none.
   static double rowTargetSlackOf(BuildContext context) {
     const spec = _ButtonSizeSpec.row;
-    final painter = TextPainter(
-      text: TextSpan(text: ' ', style: spec.textStyle(context)),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-    )..layout();
-    final face = math.max(spec.height, painter.height + spec.paddingY * 2);
-    painter.dispose();
+    final label = _textSize(context, ' ', spec.textStyle(context));
+    final face = math.max(spec.height, label.height + spec.paddingY * 2);
     return math.max(
       0,
       (CatchPlatformTokens.minimumInteractiveExtent - face) / 2,
@@ -279,27 +275,6 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
     );
   }
 
-  static double _textWidth(BuildContext context, String text, TextStyle style) {
-    final painter = TextPainter(
-      text: TextSpan(text: text, style: style),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      locale: Localizations.maybeLocaleOf(context),
-    )..layout();
-    final width = painter.width.ceilToDouble();
-    painter.dispose();
-    return width;
-  }
-
-  _ButtonSizeSpec get _spec =>
-      _row ? _ButtonSizeSpec.row : _ButtonSizeSpec.from(size);
-
-  /// What stays clear on each side of the label. A button that fills its width
-  /// centers its label, so only a long one comes this near the edge.
-  double get _leastPadding => fullWidth
-      ? math.min(_spec.padding, CatchButtonTokens.leastPaddingX)
-      : _spec.padding;
-
   /// This button's width with its icons and its label on one line.
   @override
   double lineWidthOf(BuildContext context) =>
@@ -308,30 +283,6 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
   @override
   double leastLineWidthOf(BuildContext context) =>
       _lineWidth(context, _leastPadding);
-
-  double _lineWidth(BuildContext context, double side) {
-    final (style, sides, gap) = _text
-        ? (
-            textStyle ?? CatchTextStyles.titleS(context),
-            padding.resolve(Directionality.of(context)).horizontal,
-            leadingGap,
-          )
-        : _command
-        ? (CatchTextStyles.control(context), 0.0, CatchSpacing.s2)
-        : (_spec.textStyle(context), side * 2, CatchSpacing.micro6);
-    final icons = [
-      for (final icon in [?leading, ?trailing])
-        gap +
-            switch (icon) {
-              CatchIcon(:final size) || Icon(:final size?) => size,
-              _ => CatchIconSize.md,
-            },
-    ];
-    return math.max(
-      CatchPlatformTokens.minimumInteractiveExtent,
-      icons.fold(_textWidth(context, label, style) + sides, (a, b) => a + b),
-    );
-  }
 
   final String label;
   final VoidCallback? onPressed;
@@ -418,46 +369,12 @@ class _CatchButtonState extends State<CatchButton> {
       return TextButton(
         onPressed: widget.isLoading ? null : widget.onPressed,
         focusNode: widget.focusNode,
-        style:
-            TextButton.styleFrom(
-              foregroundColor: color,
-              backgroundColor: widget.backgroundColor,
-              disabledForegroundColor: effectiveDisabledColor,
-              disabledBackgroundColor: widget.disabledBackgroundColor,
-              minimumSize: Size(
-                math.max(
-                  widget.minimumSize.width,
-                  CatchPlatformTokens.minimumInteractiveExtent,
-                ),
-                math.max(
-                  widget.minimumSize.height,
-                  CatchPlatformTokens.minimumInteractiveExtent,
-                ),
-              ),
-              // Compact density must not subtract pixels from the platform floor.
-              visualDensity: VisualDensity.standard,
-              padding: widget.padding,
-              alignment: widget.alignment,
-              tapTargetSize: widget.tapTargetSize,
-              side: widget.side,
-              shape:
-                  widget.shape ??
-                  RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(
-                      CatchButtonTokens.radius,
-                    ),
-                  ),
-              textStyle: effectiveTextStyle,
-            ).copyWith(
-              overlayColor: WidgetStateProperty<Color?>.fromMap({
-                WidgetState.pressed: color.withValues(
-                  alpha: CatchOpacity.controlOverlayPressed,
-                ),
-                WidgetState.hovered | WidgetState.focused: color.withValues(
-                  alpha: CatchOpacity.controlOverlayHover,
-                ),
-              }),
-            ),
+        style: _textActionStyle(
+          widget,
+          color: color,
+          disabledColor: effectiveDisabledColor,
+          textStyle: effectiveTextStyle,
+        ),
         child: widget.isLoading
             // The spinner stands in the label's place and color, no fill.
             ? Semantics(

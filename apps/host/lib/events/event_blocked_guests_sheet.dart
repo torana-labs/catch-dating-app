@@ -77,7 +77,6 @@ Future<void> showHostBlockedGuestsSheet(
                     ref.invalidate(organizerGuestBlocksProvider(organizerId)),
               ),
               loading: () => CatchSkeleton.content(
-                enabled: true,
                 child: CatchSection(
                   children: [
                     for (var row = 0; row < 2; row += 1)
