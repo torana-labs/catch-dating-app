@@ -133,6 +133,10 @@ void main() {
       expect(find.text('8:00 PM · on this device'), findsOneWidget);
       expect(find.text('Untitled event'), findsOneWidget);
       expect(find.text('On this device'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Untitled event')).dx,
+        tester.getTopLeft(find.text('Rooftop Supper')).dx,
+      );
       await tester.tap(find.text('Rooftop Supper'));
       expect(calls.single, draft);
     });
@@ -446,8 +450,6 @@ void main() {
           onList: calls.add,
           onLetIn: (guest) => calls.add('let in ${guest.id}'),
           onOffer: (guest) => calls.add('offer ${guest.id}'),
-          onMessageAll: () => calls.add('message'),
-          onDownload: () => calls.add('download'),
           onRetry: () => calls.add('retry'),
         ),
       );
@@ -467,10 +469,10 @@ void main() {
       // New says it; the line under the name does not count to nothing.
       expect(find.text('0 events with you'), findsNothing);
       expect(find.text('New'), findsOneWidget);
-      expect(find.text('Message all 2'), findsOneWidget);
-      await tester.tap(find.text('Download the list'));
+      // Message and the list's file belong to the event's top bar and menu.
+      expect(find.byType(CatchButton), findsNothing);
       await tester.tap(find.text('Asked'));
-      expect(calls, ['download', HostEventGuestList.asked]);
+      expect(calls, [HostEventGuestList.asked]);
     });
 
     testWidgets('asked lets in and waitlist offers', (tester) async {
@@ -493,31 +495,6 @@ void main() {
     testWidgets('an empty list says so', (tester) async {
       await pumpGuests(tester, guestsReady(), HostEventGuestList.cancelled);
       expect(find.text('Nobody here yet.'), findsOneWidget);
-    });
-
-    testWidgets('Blocked from your events shows only with a callback and '
-        'opens the list', (tester) async {
-      await pumpGuests(tester, guestsReady(), HostEventGuestList.booked);
-      expect(find.text('Blocked from your events'), findsNothing);
-
-      var opened = 0;
-      await _pump(
-        tester,
-        HostEventGuestsBody(
-          state: guestsReady(),
-          list: HostEventGuestList.booked,
-          onList: (_) {},
-          onLetIn: (_) {},
-          onOffer: (_) {},
-          onMessageAll: () {},
-          onDownload: () {},
-          onRetry: () {},
-          onBlocked: () => opened++,
-        ),
-      );
-      await tester.ensureVisible(find.text('Blocked from your events'));
-      await tester.tap(find.text('Blocked from your events'));
-      expect(opened, 1);
     });
   });
 

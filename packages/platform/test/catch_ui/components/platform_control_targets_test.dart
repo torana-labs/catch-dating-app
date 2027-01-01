@@ -72,7 +72,7 @@ void main() {
     'top-bar button': (activate) => CatchTopBar(
       variant: CatchTopBarVariant.tool,
       title: 'Title',
-      button: CatchTopBarButton(
+      button: CatchTopBarAction(
         key: _controlKey,
         label: 'Go',
         onPressed: activate,

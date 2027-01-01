@@ -62,10 +62,7 @@ class _HostPeopleDuplicatesScreenState
           variant: CatchTopBarVariant.tool,
           title: l10n.hostPeopleDuplicatesTitle,
           kicker: l10n.hostPeopleTitle,
-          back: CatchTopBarBack(
-            label: l10n.hostPeopleBackToPeople,
-            onPressed: () => Navigator.of(context).maybePop(),
-          ),
+          back: CatchTopBarBack(label: l10n.hostPeopleBackToPeople),
         ),
         body: HostPeopleDuplicatesBody(
           state: state,

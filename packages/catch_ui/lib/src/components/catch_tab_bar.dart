@@ -73,6 +73,13 @@ class CatchTabBar<T> extends StatefulWidget {
     );
   }
 
+  /// How much of the window's end the bottom bar takes, the device inset
+  /// included: over the screen where it floats, below it where it does not.
+  static double bottomExtentOf(BuildContext context) => floatsFor(context)
+      ? reservedBottomInset(context)
+      : CatchNavigationButton.barExtentOf(context) +
+            MediaQuery.paddingOf(context).bottom;
+
   /// [layout] resolved against the CatchRoot size class.
   CatchTabBarPlacement placementOf(BuildContext context) =>
       layout != CatchTabBarPlacement.auto

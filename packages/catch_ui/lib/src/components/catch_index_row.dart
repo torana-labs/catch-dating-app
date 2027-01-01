@@ -8,6 +8,7 @@ import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:catch_ui/src/components/catch_row_end_layout.dart';
 import 'package:catch_ui/src/components/catch_row_text_layout.dart';
 import 'package:catch_ui/src/components/catch_section_surface.dart';
+import 'package:catch_ui/src/components/catch_timeline_step_scope.dart';
 import 'package:catch_ui/src/foundations/catch_adaptive_platform.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
@@ -698,12 +699,20 @@ class CatchIndexRow extends StatelessWidget {
                 // One word each: at large text they shrink to the tile
                 // instead of breaking ("Se / p").
                 for (final part in [
-                  CatchText(date.day, variant: CatchTextVariant.labelBadge),
-                  CatchText(
-                    date.date,
-                    variant: CatchTextVariant.displaySm,
-                    numeric: true,
-                  ),
+                  if (date.icon case final icon?)
+                    Icon(
+                      icon,
+                      size: CatchIconSize.control,
+                      color: format?.ink ?? t.ink,
+                    )
+                  else ...[
+                    CatchText(date.day, variant: CatchTextVariant.labelBadge),
+                    CatchText(
+                      date.date,
+                      variant: CatchTextVariant.displaySm,
+                      numeric: true,
+                    ),
+                  ],
                 ])
                   FittedBox(fit: BoxFit.scaleDown, child: part),
               ],
@@ -767,31 +776,4 @@ class CatchIndexRow extends StatelessWidget {
     }
     return null;
   }
-}
-
-/// Marks its child as one step of a timeline, so the [CatchIndexRow] inside
-/// lines its marker up with its title and, when [joinsNext], draws the 2 px
-/// line from its marker down to the next step's. A timeline `CatchSection`
-/// puts one on every row; the row places the line from its own time, density
-/// and title size, so the line joins the markers even when a feature widget
-/// wraps the row.
-class CatchTimelineStepScope extends InheritedWidget {
-  const CatchTimelineStepScope({
-    super.key,
-    required this.joinsNext,
-    required super.child,
-  });
-
-  /// Whether a line runs on from this step to the next one.
-  final bool joinsNext;
-
-  /// Whether a line runs on from the nearest step, or null outside a
-  /// timeline.
-  static bool? joinsNextOf(BuildContext context) => context
-      .dependOnInheritedWidgetOfExactType<CatchTimelineStepScope>()
-      ?.joinsNext;
-
-  @override
-  bool updateShouldNotify(CatchTimelineStepScope oldWidget) =>
-      joinsNext != oldWidget.joinsNext;
 }

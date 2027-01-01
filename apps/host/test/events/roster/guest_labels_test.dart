@@ -50,8 +50,6 @@ class _GuestsState extends State<_Guests> {
     onLetIn: (_) {},
     onOffer: (_) {},
     onOfferAll: () {},
-    onMessageAll: () {},
-    onDownload: () {},
     onRetry: widget.onRetry ?? () {},
   );
 }

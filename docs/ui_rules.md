@@ -123,7 +123,12 @@ scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart` a
   the page moves, and with reduced motion the title changes size at once.
 - A chat uses `CatchScreen.thread`, so its messages run under the pieces, and
   passes `identity`: the avatar and the name are one button that opens the
-  person. No separate profile icon.
+  person. No separate profile icon. The avatar is always a circle, for an event
+  or a group too: it fits the round end of its capsule.
+- A bar or a pane's header has one "…" menu, last of its small actions. The
+  menu has sections of up to five: what is the reader's own, then what changes
+  the page for everyone, with the action that cannot be undone last and red.
+  What only some people may do is a section of it, never a second menu.
 - A `step`, `live` or `moment` bar stays still with the small title, and so does
   the bar over a body that scrolls itself and the one-row bar of a wide window.
 - The bar has six kinds, chosen by what the screen is: `tabHome` (a tab's
@@ -144,7 +149,8 @@ scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart` a
   line, and only then is the title shortened.
 - `design/components/guidelines/catch.top_bar.md` describes each kind.
 
-Check: audit `header` and `bar20`; the top bar contract check;
+Check: audit `header` and `bar20`; the top bar contract check; a debug build
+and every test and capture fail on a header with two "…" menus;
 `packages/catch_ui/test/patterns/catch_screen_title_test.dart`.
 
 ## R4. Text
@@ -298,10 +304,13 @@ question, not a new mix.
   loading and a failure to load show. Never a button under the list.
 - One list, one row kind and one density. A list does not mix a tall,
   featured form of a row with a compact one.
+- Titles in one list start at the same place. An event without a date keeps the
+  date tile, with an icon in it (`CatchIndexRowDate.none`).
 - The last row of a list may act on the list itself: bring more of it, or add to
   it. A link that opens the whole list on another page goes beside the heading.
 
 Check: `CatchIndexRow` requires `end:`, so a row without one does not compile;
+the `catch_index_row_keeps_its_date_tile` lint;
 audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
 
 ## R7. Controls
@@ -311,17 +320,27 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
   fill, no outline, never primary. A top bar draws its own (R3). Corners 10.
   Kinds: primary (filled), secondary, quiet (text), danger, and light for use
   on color.
+- **A button's label never shrinks.** One too long for its button takes a second
+  line. Buttons side by side stack instead, as soon as one label would not fit
+  on one line, each the full width. `CatchStack` does it: an `equal` row, or a
+  `fit` rail for a short button beside a long one. The `catch_button_row_measures_labels` lint rejects
+  a button stretched by hand.
 - **The dock** has no surface and no line on a phone. The page scrolls under it
   and fades into its own ground above the buttons. One action is full width.
   With two, the secondary is text on the page's start edge and the primary
   sits at the end edge at its label's width. A sheet ends in the same buttons.
 - **One bar at the bottom.** On a phone, a Host page with back or close and its
-  own dock hides the tab bar until you leave it. A tab's first screen keeps the
-  tab bar, and the rail and sidebar never hide.
+  own dock, or a chat with its message box, hides the tab bar until you leave
+  it. A tab's first screen keeps the tab bar, and the rail and sidebar never
+  hide.
+- **The message box** is the last thing in a chat, and nothing sits on it as a
+  card. A choice about the next message is an icon in the box. While it is on, a
+  line above the box says what will happen, with a close to take it back, and it
+  is over once the message is sent.
 - One primary button per block, and none in a row.
 - The action that makes something names it: "New event", "Add person", never
   "New" or "Add" alone. An action few people need, such as an export, goes in
-  the bar's "…" menu.
+  the bar's "…" menu (R3). "…" always opens that menu, never anything else.
 - **Chips.** 38 tall pill, `label-action`, no shadow. A chip filters a list or
   picks several, and does nothing else.
 - **Answers.** An answer about one person or thing, such as Came or Didn't come,
@@ -377,7 +396,10 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
 
 Check: audit `btnH`, `chipH`, `corner`, `primary2`, `primaryScreen`,
 `switchers` and `controlSize`; the
-hand-built control lints; the type of the frame's `floatingAction` slot; peer
+hand-built control lints, with `catch_more_icon_uses_action_menu` for "…"; the
+type of the frame's `floatingAction` slot; the tab bar by
+`apps/host/test/routing/host_shell_dock_test.dart`; a chat in any frame but
+`CatchScreen.thread` fails in debug builds and tests; peer
 views by `packages/catch_ui/test/patterns/catch_view_screen_test.dart`; where search and
 Filter go, by eye.
 

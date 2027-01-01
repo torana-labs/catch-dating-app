@@ -1,23 +1,6 @@
 part of 'catch_button.dart';
 
-// What a button can be, and its sizes and colours by size and by variant.
-
-/// D20 variants. `quiet` is the unboxed action; `light` is primary on a dark
-/// ground until dark scopes carry their own primary.
-enum CatchButtonVariant { primary, secondary, quiet, danger, light }
-
-enum CatchButtonSize { sm, md, lg }
-
-/// Retiring: both modes draw the button's 10 px corners; the D20 rename
-/// removes it.
-enum CatchButtonMode { pill, rounded }
-
-enum CatchButtonStatus { idle, loading }
-
-enum CatchButtonTone { primary, neutral, danger }
-
-/// Meaning determines footer emphasis; features do not choose its paint.
-enum CatchButtonEmphasis { dismiss, alternative, commit }
+// The button's sizes and colours, by size and by variant.
 
 class _ButtonSizeSpec {
   const _ButtonSizeSpec({
@@ -34,19 +17,6 @@ class _ButtonSizeSpec {
   /// Space above and below the label. A two-line label still grows the
   /// button past [height].
   final double paddingY;
-
-  /// The size of [label] on one line at the reader's text size.
-  Size labelSize(BuildContext context, String label) {
-    final painter = TextPainter(
-      text: TextSpan(text: label, style: textStyle(context)),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      locale: Localizations.maybeLocaleOf(context),
-    )..layout();
-    final size = painter.size;
-    painter.dispose();
-    return size;
-  }
 
   /// The chip a list row ends in ([CatchButton.row]).
   static const _ButtonSizeSpec row = _ButtonSizeSpec(
