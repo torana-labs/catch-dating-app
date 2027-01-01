@@ -66,71 +66,80 @@ class StaffDeparturesBody extends StatelessWidget {
             title: l10n.hostStaffDeparturesLeavingNext,
             empty: l10n.hostStaffDeparturesEmpty,
             children: [
-              for (final row in roster.leaving)
-                StaffDepartureRow(
-                  key: ValueKey<String>('staff-departure-${row.legId}'),
-                  row: row,
-                  now: now,
-                  nextCar: row == next,
+              if (roster.leaving.any((row) => row.leaveBy != null))
+                CatchTimelineList(
+                  copy: CatchTimelineListCopy(
+                    done: l10n.hostStaffDeparturesStateOut,
+                    current: l10n.hostStaffDeparturesNextCar,
+                    next: l10n.hostStaffDeparturesStateRoom,
+                  ),
+                  steps: [
+                    for (final row in roster.leaving)
+                      if (row.leaveBy case final leaveBy?)
+                        _step(l10n, row, leaveBy, nextCar: row == next),
+                  ],
                 ),
             ],
           ),
+          if (roster.leaving.any((row) => row.leaveBy == null))
+            CatchSection(
+              title: l10n.hostStaffArrivalsNoEstimate,
+              children: [
+                for (final row in roster.leaving)
+                  if (row.leaveBy == null)
+                    CatchPersonRow(
+                      key: ValueKey<String>('staff-departure-${row.legId}'),
+                      name: row.partyLabel ?? row.guestDisplayName,
+                      support: _about(l10n, row),
+                      value: _state(l10n, row.state),
+                    ),
+              ],
+            ),
         ];
       },
     );
   }
-}
 
-/// One departing guest: when their car leaves, who, their flight and room,
-/// and where they are.
-class StaffDepartureRow extends StatelessWidget {
-  const StaffDepartureRow({
-    super.key,
-    required this.row,
-    required this.now,
-    this.nextCar = false,
-  });
-
-  final ProgramDepartureRow row;
-  final DateTime now;
-
-  /// Theirs is the next car to leave.
-  final bool nextCar;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
+  /// When their car leaves, who, their flight and room, and where they are.
+  CatchSectionStep _step(
+    AppLocalizations l10n,
+    ProgramDepartureRow row,
+    DateTime leaveBy, {
+    required bool nextCar,
+  }) {
     final late =
-        row.state == ProgramDepartureState.inRoom &&
-        row.leaveBy != null &&
-        row.leaveBy!.isBefore(now);
-    return CatchIndexRow(
+        row.state == ProgramDepartureState.inRoom && leaveBy.isBefore(now);
+    return CatchSectionStep(
       title: row.partyLabel ?? row.guestDisplayName,
-      onTap: null,
-      time: row.leaveBy == null ? null : AppTimeFormatters.time(row.leaveBy!),
+      time: AppTimeFormatters.time(leaveBy),
       subtitle: [
-        ?row.flightNumber,
-        if (row.roomLabel case final room?)
-          l10n.hostStaffDeparturesRoom(room: room),
-        l10n.hostStaffDeparturesPeople(count: row.passengers),
+        if (nextCar) l10n.hostStaffDeparturesNextCar,
+        if (late) l10n.hostStaffArrivalsLate,
+        _about(l10n, row),
       ].join(' · '),
-      meta: nextCar ? l10n.hostStaffDeparturesNextCar : null,
-      end: CatchRowEnd.value(
-        switch (row.state) {
-          ProgramDepartureState.checkedOut => l10n.hostStaffDeparturesStateOut,
-          ProgramDepartureState.carNotNeeded =>
-            l10n.hostStaffDeparturesStateNoCar,
-          ProgramDepartureState.left => l10n.hostStaffDeparturesStateLeft,
-          ProgramDepartureState.inRoom => l10n.hostStaffDeparturesStateRoom,
-        },
-        tone: late
-            ? CatchIndexRowTone.warning
-            : row.state == ProgramDepartureState.checkedOut
-            ? CatchIndexRowTone.success
-            : CatchIndexRowTone.neutral,
-      ),
+      meta: _state(l10n, row.state),
+      status: nextCar
+          ? CatchSectionStepStatus.current
+          : CatchSectionStepStatus.next,
+      tone: late ? CatchSectionStepTone.warning : CatchSectionStepTone.neutral,
     );
   }
+
+  static String _about(AppLocalizations l10n, ProgramDepartureRow row) => [
+    ?row.flightNumber,
+    if (row.roomLabel case final room?)
+      l10n.hostStaffDeparturesRoom(room: room),
+    l10n.hostStaffDeparturesPeople(count: row.passengers),
+  ].join(' · ');
+
+  static String _state(AppLocalizations l10n, ProgramDepartureState state) =>
+      switch (state) {
+        ProgramDepartureState.checkedOut => l10n.hostStaffDeparturesStateOut,
+        ProgramDepartureState.carNotNeeded =>
+          l10n.hostStaffDeparturesStateNoCar,
+        ProgramDepartureState.left => l10n.hostStaffDeparturesStateLeft,
+        ProgramDepartureState.inRoom => l10n.hostStaffDeparturesStateRoom,
+      };
 }
 
 /// A roster of the usual shape, drawn grey while the real one loads.

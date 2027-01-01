@@ -20,8 +20,12 @@ class StaffDispatchParty {
   final bool ready;
 }
 
+/// Where a suggested car stands: still to send, sent and waiting on this phone,
+/// sent, or no longer suggested this way.
+enum StaffDispatchCarStage { open, saved, sent, changed }
+
 /// A car the plan suggests: the vehicle and its seats, where it goes, how
-/// full it is, the parties in it and Dispatch, or Waiting for N more while
+/// full it is, the parties in it and Send it, or Waiting for N more while
 /// someone in it is still inside the terminal.
 class StaffDispatchCarCard extends StatelessWidget {
   const StaffDispatchCarCard({
@@ -30,6 +34,8 @@ class StaffDispatchCarCard extends StatelessWidget {
     required this.parties,
     required this.onDispatch,
     this.seats,
+    this.stage = StaffDispatchCarStage.open,
+    this.next = false,
   });
 
   final TransportGroupSuggestion group;
@@ -38,9 +44,11 @@ class StaffDispatchCarCard extends StatelessWidget {
   /// The vehicle's passenger seats, when the class is known.
   final int? seats;
 
-  /// Null disables Dispatch: the car is waiting, already sent or the
-  /// phone is busy.
-  final VoidCallback? onDispatch;
+  final StaffDispatchCarStage stage;
+
+  /// The first car that can leave, whose button stands out.
+  final bool next;
+  final VoidCallback onDispatch;
 
   @override
   Widget build(BuildContext context) {
@@ -50,103 +58,62 @@ class StaffDispatchCarCard extends StatelessWidget {
         if (!party.ready) party.passengers,
     ].fold(0, (sum, count) => sum + count);
     final ready = group.readiness == TransportGroupReadiness.ready;
-    final dispatchBy = group.dispatchBy;
-    return CatchSurface(
+    return CatchSection(
       key: ValueKey<String>('staff-dispatch-car-${group.legIds.join('-')}'),
-      child: CatchStack(
-        children: [
-          CatchStack(
-            direction: CatchStackDirection.row,
-            justify: CatchStackJustify.between,
-            align: CatchStackAlign.start,
-            gap: CatchStackGap.g8,
-            children: [
-              Flexible(
-                child: CatchStack(
-                  gap: CatchStackGap.g2,
-                  children: [
-                    CatchText(
-                      seats == null
-                          ? group.vehicleClassLabel
-                          : l10n.hostStaffDispatchCarTitle(
-                              vehicle: group.vehicleClassLabel,
-                              seats: seats!,
-                            ),
-                      variant: CatchTextVariant.titleBar,
-                    ),
-                    CatchText(
-                      [
-                        l10n.hostStaffDispatchTo(
-                          destination: group.destinationLabel,
-                        ),
-                        if (dispatchBy != null)
-                          group.waitOverdue
-                              ? l10n.hostStaffDispatchOverdue(
-                                  time: AppTimeFormatters.time(
-                                    dispatchBy.toLocal(),
-                                  ),
-                                )
-                              : l10n.hostStaffDispatchBy(
-                                  time: AppTimeFormatters.time(
-                                    dispatchBy.toLocal(),
-                                  ),
-                                ),
-                      ].join(' · '),
-                      variant: CatchTextVariant.bodySmall,
-                      tone: group.waitOverdue
-                          ? CatchTextTone.warning
-                          : CatchTextTone.secondary,
-                    ),
-                  ],
-                ),
-              ),
-              CatchText(
-                seats == null
-                    ? '${group.passengers}'
-                    : l10n.hostStaffDispatchSeats(
-                        taken: group.passengers,
-                        seats: seats!,
-                      ),
-                variant: CatchTextVariant.displaySm,
-                numeric: true,
-              ),
-            ],
+      title: seats == null
+          ? group.vehicleClassLabel
+          : l10n.hostStaffDispatchCarTitle(
+              vehicle: group.vehicleClassLabel,
+              seats: seats!,
+            ),
+      note: seats == null
+          ? '${group.passengers}'
+          : l10n.hostStaffDispatchSeats(taken: group.passengers, seats: seats!),
+      // A car that is gone keeps a button's place, so the next car's button
+      // never slides under the finger that sent this one.
+      footer: CatchButton(
+        label: switch (stage) {
+          StaffDispatchCarStage.saved => l10n.hostStaffDispatchSaved,
+          StaffDispatchCarStage.sent => l10n.hostStaffDispatchSent,
+          StaffDispatchCarStage.changed => l10n.hostStaffDispatchChanged,
+          StaffDispatchCarStage.open when ready || waiting == 0 =>
+            l10n.hostStaffDispatchAction,
+          StaffDispatchCarStage.open => l10n.hostStaffDispatchWaiting(
+            count: waiting,
           ),
-          CatchStack(
-            gap: CatchStackGap.none,
-            children: [
-              for (final party in parties)
-                CatchIndexRow(
-                  title: l10n.hostStaffDispatchParty(
-                    party: party.title,
-                    count: party.passengers,
-                  ),
-                  density: CatchIndexRowSize.compact,
-                  onTap: null,
-                  end: CatchRowEnd.value(
-                    party.ready
-                        ? l10n.hostStaffDispatchAtCurb
-                        : l10n.hostStaffDispatchNotOut,
-                    tone: party.ready
-                        ? CatchIndexRowTone.success
-                        : CatchIndexRowTone.warning,
-                  ),
-                ),
-            ],
-          ),
-          CatchButton(
-            label: ready || waiting == 0
-                ? l10n.hostStaffDispatchAction
-                : l10n.hostStaffDispatchWaiting(count: waiting),
-            variant: ready
-                ? CatchButtonVariant.primary
-                : CatchButtonVariant.secondary,
-            size: CatchButtonSize.md,
-            fullWidth: true,
-            onPressed: ready ? onDispatch : null,
-          ),
-        ],
+        },
+        variant: next
+            ? CatchButtonVariant.primary
+            : CatchButtonVariant.secondary,
+        fullWidth: true,
+        onPressed: ready && stage == StaffDispatchCarStage.open
+            ? onDispatch
+            : null,
       ),
+      children: [
+        CatchFactRow(
+          label: l10n.hostStaffDispatchTo(destination: group.destinationLabel),
+          value: switch (group.dispatchBy) {
+            final at? when group.waitOverdue => l10n.hostStaffDispatchOverdue(
+              time: AppTimeFormatters.time(at.toLocal()),
+            ),
+            final at? => l10n.hostStaffDispatchBy(
+              time: AppTimeFormatters.time(at.toLocal()),
+            ),
+            null => null,
+          },
+        ),
+        for (final party in parties)
+          CatchFactRow(
+            label: l10n.hostStaffDispatchParty(
+              party: party.title,
+              count: party.passengers,
+            ),
+            value: party.ready
+                ? l10n.hostStaffDispatchAtCurb
+                : l10n.hostStaffDispatchNotOut,
+          ),
+      ],
     );
   }
 }

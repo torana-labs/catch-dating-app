@@ -43,7 +43,11 @@ AsyncValue<ProgramOperationsState> programOperationsState(
 
 @riverpod
 class ProgramOperationsController extends _$ProgramOperationsController {
-  bool _syncRequested = false;
+  /// The last command asked for, which the next one waits for.
+  Future<void> _last = Future.value();
+
+  /// The commands that have not come through yet.
+  final _waiting = <String>{};
 
   @override
   Future<ProgramOperationsState> build(
@@ -52,11 +56,7 @@ class ProgramOperationsController extends _$ProgramOperationsController {
   ) async {
     ref.listen(isObviouslyOfflineProvider, (previous, offline) {
       if (previous == true && !offline && state.asData != null) {
-        if (state.asData!.value.busy) {
-          _syncRequested = true;
-        } else {
-          unawaited(sync());
-        }
+        unawaited(sync());
       }
     });
     ref.listen(uidProvider, (_, next) {
@@ -105,7 +105,28 @@ class ProgramOperationsController extends _$ProgramOperationsController {
     ref.invalidate(programTransportPlanProvider);
   }
 
+  /// Runs [action] once every command asked for before it is through: at a
+  /// busy door the next guest is checked in while the last one is still being
+  /// saved, and neither tap may be lost. A second tap for the same [command]
+  /// is not another one.
   Future<bool> _run(
+    Future<ProgramOperationOutboxSummary> Function(
+      ProgramOperationOutboxSummary current,
+    )
+    action, {
+    String? command,
+  }) async {
+    if (command != null && !_waiting.add(command)) return false;
+    final turn = _last.then((_) => _runNow(action));
+    _last = turn;
+    try {
+      return await turn;
+    } finally {
+      _waiting.remove(command);
+    }
+  }
+
+  Future<bool> _runNow(
     Future<ProgramOperationOutboxSummary> Function(
       ProgramOperationOutboxSummary current,
     )
@@ -113,7 +134,7 @@ class ProgramOperationsController extends _$ProgramOperationsController {
   ) async {
     if (!_current) return false;
     final current = state.asData?.value;
-    if (current == null || current.busy) return false;
+    if (current == null) return false;
     state = AsyncData(
       ProgramOperationsState(outbox: current.outbox, busy: true),
     );
@@ -133,11 +154,6 @@ class ProgramOperationsController extends _$ProgramOperationsController {
         _refreshReads();
       }
       return false;
-    } finally {
-      if (_syncRequested && _current) {
-        _syncRequested = false;
-        unawaited(sync());
-      }
     }
   }
 
@@ -218,7 +234,7 @@ class ProgramOperationsController extends _$ProgramOperationsController {
         manualCurbNote: manualCurbNote,
       ),
     );
-  });
+  }, command: '$action ${row.legId}');
 
   Future<bool> dispatch({
     required ProgramArrivalsRoster roster,
@@ -253,7 +269,7 @@ class ProgramOperationsController extends _$ProgramOperationsController {
         createdAt: now,
       ),
     );
-  });
+  }, command: 'dispatch ${legIds.join(' ')}');
 
   /// Queues one door journal action. The server folds it through the durable
   /// journal, so a retry of this entry reports `duplicate` harmlessly.
@@ -286,7 +302,7 @@ class ProgramOperationsController extends _$ProgramOperationsController {
         createdAt: now,
       ),
     );
-  });
+  }, command: '$action $functionId $guestId');
 
   /// Queues a walk-in registration; the guest id derives from the operation
   /// id server-side, so replays return the original guest.
@@ -308,5 +324,5 @@ class ProgramOperationsController extends _$ProgramOperationsController {
         createdAt: now,
       ),
     );
-  });
+  }, command: 'walkIn $functionId $displayName');
 }

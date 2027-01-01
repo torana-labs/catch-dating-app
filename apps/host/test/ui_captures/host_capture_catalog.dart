@@ -300,6 +300,7 @@ import 'entries/host_sheets.dart';
 import 'entries/host_staff_arrivals_phone.dart';
 import 'entries/host_staff_departures_phone.dart';
 import 'entries/host_staff_door_phone.dart';
+import 'entries/host_staff_pages.dart';
 import 'entries/host_state_pages.dart';
 import 'entries/host_today_needs_you_fragment.dart';
 import 'entries/host_waitlist_phone.dart';
@@ -2556,6 +2557,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
   ...hostWorkPageCaptures,
   ...hostProgramSheetCaptures,
   ...hostLodgingPageCaptures,
+  ...hostStaffPageCaptures,
   ScreenCaptureEntry(
     id: 'host_programme_phone',
     routeIds: const <String>['hostProgramWorkspaceScreen'],

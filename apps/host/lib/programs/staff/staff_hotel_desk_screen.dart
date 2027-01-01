@@ -4,6 +4,7 @@ import 'package:catch_host_app/programs/program_stay_actions_controller.dart';
 import 'package:catch_host_app/programs/program_trip_actions_controller.dart';
 import 'package:catch_host_app/programs/staff/staff_hotel_desk_body.dart';
 import 'package:catch_host_app/programs/staff/staff_hotel_desk_state.dart';
+import 'package:catch_host_app/programs/staff/staff_kept_rows.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
@@ -58,6 +59,13 @@ class _StaffHotelDeskScreenState extends ConsumerState<StaffHotelDeskScreen> {
   int _expectedShown = _step;
   final Set<String> _busy = {};
   Object? _error;
+  final _keptCars = StaffKeptRows<ProgramTripSummary>();
+  final _keptGuests = StaffKeptRows<ProgramStay>();
+
+  void _askAgain() {
+    _keptCars.clear();
+    _keptGuests.clear();
+  }
 
   ProgramHotelInboundStreamProvider get _inbound =>
       programHotelInboundStreamProvider(widget.programId, widget.hotelId);
@@ -69,6 +77,7 @@ class _StaffHotelDeskScreenState extends ConsumerState<StaffHotelDeskScreen> {
         oldWidget.hotelId != widget.hotelId) {
       _carsShown = _step;
       _expectedShown = _step;
+      _askAgain();
     }
   }
 
@@ -87,7 +96,8 @@ class _StaffHotelDeskScreenState extends ConsumerState<StaffHotelDeskScreen> {
           rooms: rooms,
           carsShown: _carsShown,
           expectedShown: _expectedShown,
-          paged: _carsShown > _step || _expectedShown > _step,
+          keptCars: _keptCars,
+          keptGuests: _keptGuests,
         ),
       CatchAsyncState(hasError: true) => const StaffHotelDeskState.error(),
       _ => const StaffHotelDeskState.loading(),
@@ -134,10 +144,6 @@ class _StaffHotelDeskScreenState extends ConsumerState<StaffHotelDeskScreen> {
           state: state,
           now: now,
           busy: _busy,
-          error: switch (_error) {
-            final error? => appErrorMessage(error, l10n: l10n),
-            null => null,
-          },
           onArrived: (trip) => unawaited(_arrived(trip)),
           onGiveKeys: (stay) => unawaited(_giveKeys(stay)),
           onRooms: () => context.pushNamed(
@@ -157,12 +163,19 @@ class _StaffHotelDeskScreenState extends ConsumerState<StaffHotelDeskScreen> {
           ),
           onMoreCars: () => setState(() => _carsShown += _step),
           onMoreExpected: () => setState(() => _expectedShown += _step),
-          onFirstPage: () => setState(() {
-            _carsShown = _step;
-            _expectedShown = _step;
-          }),
+          onUpdate: () => setState(_askAgain),
           onRetry: () => ref.invalidate(_inbound),
         ),
+        // Over the page's foot, where it moves nothing as it comes.
+        dock: switch (_error) {
+          final error? => CatchDock.custom(
+            child: CatchNotice.inline(
+              tone: CatchNoticeTone.danger,
+              body: appErrorMessage(error, l10n: l10n),
+            ),
+          ),
+          null => null,
+        },
       ),
     );
   }

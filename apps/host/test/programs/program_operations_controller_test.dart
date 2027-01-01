@@ -157,6 +157,25 @@ void main() {
     },
   );
 
+  test('a second tap while the first is being saved waits its turn', () async {
+    await container.read(provider.future);
+    final controller = container.read(provider.notifier);
+    final first = controller.doorAction(
+      functionId: 'function-1',
+      guestId: 'guest-1',
+      action: 'checkIn',
+    );
+    final second = controller.doorAction(
+      functionId: 'function-1',
+      guestId: 'guest-2',
+      action: 'checkIn',
+    );
+    expect(await Future.wait([first, second]), [true, true]);
+    final outbox = container.read(provider).requireValue.outbox;
+    expect(outbox.forDoorGuest('function-1', 'guest-1'), isNotNull);
+    expect(outbox.forDoorGuest('function-1', 'guest-2'), isNotNull);
+  });
+
   test(
     'account switch hides saved work and blocks callbacks from the old screen',
     () async {
@@ -240,7 +259,9 @@ void main() {
       release.complete();
       expect(await pending, isTrue);
       await waitUntil(
-        () => container.read(provider).asData?.value.busy == false,
+        () =>
+            container.read(provider).asData?.value.outbox.entries.isEmpty ??
+            false,
       );
       expect(container.read(provider).requireValue.outbox.entries, isEmpty);
       expect(mutator.calls.length, 1);

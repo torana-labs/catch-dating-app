@@ -1,3 +1,4 @@
+import 'package:catch_host_app/programs/staff/staff_kept_rows.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
@@ -12,7 +13,8 @@ class StaffHotelDeskState {
   const StaffHotelDeskState({
     required this.status,
     this.hotelName,
-    this.onTheWay = const <ProgramTripSummary>[],
+    this.cars = const <ProgramTripSummary>[],
+    this.carsOnTheWay = const <String>{},
     this.atDesk = const <ProgramStay>[],
     this.stillToLeave = const <HotelExpectedLeg>[],
     this.rooms = const <String, String>{},
@@ -21,8 +23,9 @@ class StaffHotelDeskState {
     this.generatedAt,
     this.moreCars = false,
     this.moreExpected = false,
-    this.paged = false,
     this.stillToCome = 0,
+    this.moved = false,
+    this.waiting = 0,
   });
 
   const StaffHotelDeskState.loading()
@@ -44,30 +47,52 @@ class StaffHotelDeskState {
   /// keys, the room numbers and the check-in and free-room counts. Both
   /// lists are live and whole; the desk shows [carsShown] cars and
   /// [expectedShown] parties and offers the rest on More, while the counts
-  /// cover every row.
+  /// cover every row. Cars and guests in [keptCars] and [keptGuests] stay
+  /// where they are, and new ones wait until the desk asks for them.
   factory StaffHotelDeskState.fromInbound(
     ProgramHotelInbound inbound, {
     ProgramHotelRooms? rooms,
     int carsShown = 1 << 30,
     int expectedShown = 1 << 30,
-    bool paged = false,
+    StaffKeptRows<ProgramTripSummary>? keptCars,
+    StaffKeptRows<ProgramStay>? keptGuests,
   }) {
-    final cars = [
+    final cars = {
       for (final trip in inbound.trips)
-        if (trip.status == TransportTripStatus.enRoute) trip,
-    ];
+        if (trip.status == TransportTripStatus.enRoute) trip.tripId: trip,
+    };
     final stays = rooms?.stays ?? const <ProgramStay>[];
+    final guests = {
+      for (final stay in stays)
+        if (stay.hotelArrivedAt != null &&
+            (stay.status == ProgramStayStatus.held ||
+                stay.status == ProgramStayStatus.confirmed))
+          stay.stayId: stay,
+    };
+    keptCars?.show(cars, join: false);
+    if (rooms != null) keptGuests?.show(guests, join: false);
+    final trips = {for (final trip in inbound.trips) trip.tripId: trip};
+    final byStay = {for (final stay in stays) stay.stayId: stay};
+    final shownCars = [
+      for (final MapEntry(:key, :value) in (keptCars?.places ?? cars).entries)
+        trips[key] ?? value,
+    ];
+    final shownGuests = [
+      for (final MapEntry(:key, :value)
+          in (keptGuests?.places ?? guests).entries)
+        byStay[key] ?? value,
+    ];
+    final shown = {
+      for (final trip in shownCars) trip.tripId,
+      for (final stay in shownGuests) stay.stayId,
+    };
+    final now = {...cars.keys, ...guests.keys};
     return StaffHotelDeskState(
       status: StaffHotelDeskStatus.content,
       hotelName: inbound.hotelName,
-      onTheWay: cars.take(carsShown).toList(growable: false),
-      atDesk: [
-        for (final stay in stays)
-          if (stay.hotelArrivedAt != null &&
-              (stay.status == ProgramStayStatus.held ||
-                  stay.status == ProgramStayStatus.confirmed))
-            stay,
-      ],
+      cars: shownCars.take(carsShown).toList(growable: false),
+      carsOnTheWay: cars.keys.toSet(),
+      atDesk: shownGuests,
       stillToLeave: inbound.expectedLegs
           .take(expectedShown)
           .toList(growable: false),
@@ -82,18 +107,26 @@ class StaffHotelDeskState {
         (sum, block) => sum + block.remainingRooms,
       ),
       generatedAt: inbound.generatedAt,
-      moreCars: cars.length > carsShown,
+      moreCars: shownCars.length > carsShown,
       moreExpected: inbound.expectedLegs.length > expectedShown,
-      paged: paged,
+      moved: !setEquals(shown, now),
+      waiting: now.difference(shown).length,
       stillToCome:
-          cars.fold(0, (sum, trip) => sum + trip.passengerCount) +
+          cars.values.fold(0, (sum, trip) => sum + trip.passengerCount) +
           inbound.expectedLegs.fold(0, (sum, leg) => sum + leg.passengers),
     );
   }
 
   final StaffHotelDeskStatus status;
   final String? hotelName;
-  final List<ProgramTripSummary> onTheWay;
+
+  /// The cars the desk shows, the ones that just came included.
+  final List<ProgramTripSummary> cars;
+
+  /// Every car still on its way, by trip.
+  final Set<String> carsOnTheWay;
+
+  /// The guests the desk shows, the ones who just got their keys included.
   final List<ProgramStay> atDesk;
   final List<HotelExpectedLeg> stillToLeave;
 
@@ -112,8 +145,11 @@ class StaffHotelDeskState {
   final bool moreCars;
   final bool moreExpected;
 
-  /// The desk shows more than its first rows; Back to the first returns.
-  final bool paged;
+  /// Cars or guests have come or gone since the desk drew its lists.
+  final bool moved;
+
+  /// How many of them the desk doesn't show yet.
+  final int waiting;
 
   /// People in cars on the way and still at the airport, over every row.
   final int stillToCome;

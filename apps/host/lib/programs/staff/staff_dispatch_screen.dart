@@ -4,9 +4,9 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/programs/program_operations_controller.dart';
 import 'package:catch_host_app/programs/staff/staff_dispatch_body.dart';
 import 'package:catch_host_app/programs/staff/staff_dispatch_state.dart';
+import 'package:catch_host_app/programs/staff/staff_kept_rows.dart';
 import 'package:catch_host_app/programs/staff/staff_operations.dart';
 import 'package:catch_host_app/programs/staff/widgets/staff_dispatch_sheet.dart';
-import 'package:catch_host_app/programs/staff/widgets/staff_operations_notice_list.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
@@ -64,6 +64,10 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
   String? _classId;
   String? _vendorId;
   final Set<String> _held = {};
+  final _kept = StaffKeptRows<TransportGroupSuggestion>();
+
+  /// The suggested cars sent from here.
+  final Set<String> _sent = {};
   bool _busy = false;
   Object? _error;
   bool _openCarUsed = false;
@@ -107,12 +111,14 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
           outbox: operations.outbox,
           vehicleClasses: vehicleClasses,
           roster: roster,
+          kept: _kept,
+          sent: _sent,
           savedAt: value.snapshotAt,
         ),
       CatchAsyncState(hasError: true) => const StaffDispatchState.error(),
       _ => const StaffDispatchState.loading(),
     };
-    final errorMessage = operationsErrorMessage(operations);
+    final notices = operationsNotices(operations, savedAt: state.savedAt);
     final suggested =
         plan.value?.value.groups ?? const <TransportGroupSuggestion>[];
     final openCar = widget.openCar;
@@ -207,8 +213,7 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
         canDispatch:
             _plate.trim().isNotEmpty &&
             roster != null &&
-            operations.accountId != null &&
-            !operations.busy,
+            operations.accountId != null,
         busy: _busy,
         error: switch (_error) {
           final error? => appErrorMessage(error, l10n: l10n),
@@ -242,23 +247,7 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
         ),
         body: StaffDispatchBody(
           state: state,
-          busy: operations.busy,
-          notices:
-              StaffOperationsNoticeList.shows(
-                outbox: operations.outbox,
-                savedAt: state.savedAt,
-                errorMessage: errorMessage,
-              )
-              ? StaffOperationsNoticeList(
-                  savedAt: state.savedAt,
-                  outbox: operations.outbox,
-                  busy: operations.busy,
-                  errorMessage: errorMessage,
-                  onSync: () => syncOperations(operations),
-                  onReview: () => reviewOperations(operations),
-                  onSaveCopy: saveCopyOf(operations),
-                )
-              : null,
+          onUpdate: () => setState(_kept.clear),
           onDispatch: (group) => setState(() {
             _openCarUsed = true;
             _sending = group;
@@ -276,6 +265,7 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
           ),
         ),
         overlay: sheet,
+        dock: notices == null ? null : CatchDock.custom(child: notices),
       ),
     );
   }
@@ -354,6 +344,9 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
         setState(() {
           _sending = null;
           _openCarUsed = true;
+          _sent.addAll([
+            for (final left in [group, ...held]) left.legIds.join('-'),
+          ]);
         });
       } else {
         final current = ref

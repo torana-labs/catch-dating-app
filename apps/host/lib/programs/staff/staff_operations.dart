@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/programs/program_operations_controller.dart';
 import 'package:catch_host_app/programs/program_operations_notice.dart';
+import 'package:catch_host_app/programs/staff/widgets/staff_operations_notice_list.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
@@ -71,12 +72,52 @@ mixin StaffOperationsScreen<T extends ConsumerStatefulWidget>
           ).notifier,
         );
 
+  /// The rows whose last tap is still being saved.
+  Set<String> get acting => _acting;
+  final _acting = <String>{};
+
+  /// Runs what was tapped for [id]. Until it is through the row says so, and
+  /// takes no second tap; other rows do.
+  Future<bool> act(
+    String id,
+    String? accountId,
+    Future<bool> Function(ProgramOperationsController controller) command,
+  ) async {
+    final controller = operationsController(accountId);
+    if (controller == null || _acting.contains(id)) return false;
+    setState(() => _acting.add(id));
+    try {
+      return await command(controller);
+    } finally {
+      if (mounted) setState(() => _acting.remove(id));
+    }
+  }
+
   /// What went wrong, in the words the person reads.
   String? operationsErrorMessage(StaffOperations operations) =>
       switch (operations.error) {
         final error? => appErrorMessage(error, l10n: context.l10n),
         null => null,
       };
+
+  /// What the page says when it is not plainly live, for its dock: a notice that
+  /// comes or goes there moves nothing on the page. Null when there is nothing.
+  Widget? operationsNotices(StaffOperations operations, {DateTime? savedAt}) {
+    final errorMessage = operationsErrorMessage(operations);
+    return savedAt == null &&
+            operations.outbox.entries.isEmpty &&
+            errorMessage == null
+        ? null
+        : StaffOperationsNoticeList(
+            savedAt: savedAt,
+            outbox: operations.outbox,
+            busy: operations.busy,
+            errorMessage: errorMessage,
+            onSync: () => syncOperations(operations),
+            onReview: () => reviewOperations(operations),
+            onSaveCopy: saveCopyOf(operations),
+          );
+  }
 
   /// Sends what the phone holds now, or reloads the outbox if it never
   /// loaded.

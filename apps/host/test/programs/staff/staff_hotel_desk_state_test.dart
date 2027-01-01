@@ -1,4 +1,5 @@
 import 'package:catch_host_app/programs/staff/staff_hotel_desk_state.dart';
+import 'package:catch_host_app/programs/staff/staff_kept_rows.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -34,23 +35,66 @@ void main() {
     expect(first.stillToLeave, hasLength(25));
     expect(first.moreExpected, isTrue);
     expect(first.moreCars, isFalse);
-    final more = StaffHotelDeskState.fromInbound(
-      board,
-      expectedShown: 50,
-      paged: true,
-    );
+    final more = StaffHotelDeskState.fromInbound(board, expectedShown: 50);
     expect(more.stillToLeave, hasLength(50));
-    expect(more.paged, isTrue);
+    expect(more.moreExpected, isTrue);
     final all = StaffHotelDeskState.fromInbound(board, expectedShown: 75);
     expect(all.stillToLeave, hasLength(60));
     expect(all.moreExpected, isFalse);
+  });
+
+  test('a guest with keys and a car that came stay; new ones wait', () {
+    final cars = StaffKeptRows<ProgramTripSummary>();
+    final guests = StaffKeptRows<ProgramStay>();
+    StaffHotelDeskState desk(
+      List<ProgramTripSummary> trips,
+      List<ProgramStay> stays,
+    ) => StaffHotelDeskState.fromInbound(
+      ProgramHotelInbound(
+        programId: staffInbound().programId,
+        hotelId: staffInbound().hotelId,
+        accessExpiresAt: null,
+        hotelName: staffInbound().hotelName,
+        generatedAt: staffInbound().generatedAt,
+        trips: trips,
+        expectedLegs: const [],
+      ),
+      rooms: ProgramHotelRooms(
+        programId: staffRooms().programId,
+        hotelId: staffRooms().hotelId,
+        hotelName: staffRooms().hotelName,
+        accessExpiresAt: null,
+        unplacedGuests: const [],
+        generatedAt: staffRooms().generatedAt,
+        roomBlocks: const [],
+        stays: stays,
+      ),
+      keptCars: cars,
+      keptGuests: guests,
+    );
+    final trips = staffInbound().trips;
+    final waiting = desk(trips, staffRooms().stays).atDesk;
+    cars.clear();
+    guests.clear();
+
+    expect(desk(trips, const []).moved, isFalse);
+    final after = desk(trips.skip(1).toList(), waiting);
+    expect(after.cars, trips);
+    expect(after.carsOnTheWay, isNot(contains(trips.first.tripId)));
+    expect(after.atDesk, isEmpty);
+    expect(after.waiting, waiting.length);
+    cars.clear();
+    guests.clear();
+    final asked = desk(trips.skip(1).toList(), waiting);
+    expect(asked.atDesk, waiting);
+    expect(asked.moved, isFalse);
   });
 
   test('the people still to come count every row, shown or not', () {
     final board = inbound(60);
     final cars = StaffHotelDeskState.fromInbound(
       board,
-    ).onTheWay.fold(0, (sum, trip) => sum + trip.passengerCount);
+    ).cars.fold(0, (sum, trip) => sum + trip.passengerCount);
     expect(
       StaffHotelDeskState.fromInbound(board, expectedShown: 5).stillToCome,
       cars + 120,

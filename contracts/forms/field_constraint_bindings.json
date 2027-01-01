@@ -106,7 +106,11 @@
       "data.comment"
     ],
     "createProgramWalkInCallablePayload": [
-      "displayName"
+      "displayName",
+      "partySize"
+    ],
+    "dispatchProgramTripCallablePayload": [
+      "plateDisplay"
     ],
     "eventAssistanceLateJoinInput": [
       "policy.destination.permittedCheckpointIds",

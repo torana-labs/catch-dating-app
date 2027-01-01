@@ -14,6 +14,7 @@ class StaffHotelTripCard extends StatelessWidget {
     required this.rooms,
     required this.onArrived,
     this.busy = false,
+    this.here = false,
   });
 
   final ProgramTripSummary trip;
@@ -22,64 +23,58 @@ class StaffHotelTripCard extends StatelessWidget {
   /// Room labels by guest name, from the hotel's room board.
   final Map<String, String> rooms;
 
-  /// Null hides Arrived, for a car that is no longer on its way.
-  final VoidCallback? onArrived;
+  final VoidCallback onArrived;
 
   /// The arrival is on its way to the server.
   final bool busy;
+
+  /// The car has come, though the trip read last still had it on its way.
+  final bool here;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final eta = trip.estimatedArriveAt;
     final minutes = eta?.difference(now).inMinutes;
-    final (status, tone) = switch (trip.status) {
-      TransportTripStatus.enRoute => (
-        switch (minutes) {
-          null => l10n.hostStaffHotelOnTheWay,
-          <= 1 => l10n.hostStaffHotelAlmostHere,
-          final left => l10n.hostStaffHotelMinutesAway(count: left),
-        },
-        CatchIndexRowTone.success,
-      ),
-      TransportTripStatus.arrived => (
-        l10n.hostStaffHotelArrived,
-        CatchIndexRowTone.neutral,
-      ),
-      TransportTripStatus.cancelled || TransportTripStatus.voided => (
-        l10n.hostStaffHotelCancelled,
-        CatchIndexRowTone.danger,
-      ),
+    final onTheWay = !here && trip.status == TransportTripStatus.enRoute;
+    final status = switch (trip.status) {
+      TransportTripStatus.enRoute when here => l10n.hostStaffHotelArrived,
+      TransportTripStatus.enRoute => switch (minutes) {
+        null => l10n.hostStaffHotelOnTheWay,
+        <= 1 => l10n.hostStaffHotelAlmostHere,
+        final left => l10n.hostStaffHotelMinutesAway(count: left),
+      },
+      TransportTripStatus.arrived => l10n.hostStaffHotelArrived,
+      TransportTripStatus.cancelled ||
+      TransportTripStatus.voided => l10n.hostStaffHotelCancelled,
     };
-    return CatchSurface(
-      key: ValueKey<String>('staff-hotel-trip-${trip.tripId}'),
-      child: CatchStack(
-        gap: CatchStackGap.none,
-        children: [
-          CatchIndexRow(
-            icon: CatchIcons.route,
-            title: trip.plateDisplay,
-            subtitle: [?trip.vehicleClassLabel, ?trip.vendorName].join(' · '),
-            meta: status,
-            metaTone: tone,
-            density: CatchIndexRowSize.compact,
-            onTap: null,
-            end: onArrived == null
-                ? const CatchRowEnd.none()
-                : CatchRowEnd.action(
-                    label: l10n.hostStaffHotelMarkArrived,
-                    onPressed: busy ? null : onArrived,
-                  ),
+    return CatchSection(
+      children: [
+        CatchFactRow(
+          label: trip.plateDisplay,
+          value: [
+            status,
+            ?trip.vehicleClassLabel,
+            ?trip.vendorName,
+          ].join(' · '),
+          action: onTheWay
+              ? CatchRowEndAction(
+                  label: busy
+                      ? l10n.coreCatchFieldLabelSaving
+                      : l10n.hostStaffHotelMarkArrived,
+                  onPressed: busy ? null : onArrived,
+                )
+              : null,
+        ),
+        for (final name in trip.guestNames)
+          CatchFactRow(
+            label: name,
+            value: switch (rooms[name]) {
+              final room? => l10n.hostStaffHotelRoom(room: room),
+              null => null,
+            },
           ),
-          for (final name in trip.guestNames)
-            CatchIndexRow(
-              title: name,
-              density: CatchIndexRowSize.compact,
-              onTap: null,
-              end: CatchRowEnd.value(rooms[name]),
-            ),
-        ],
-      ),
+      ],
     );
   }
 }

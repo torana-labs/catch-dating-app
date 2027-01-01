@@ -1,3 +1,4 @@
+import 'package:catch_host_app/programs/staff/staff_kept_rows.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/domain/program_operation_projection.dart';
 import 'package:catch_programmes/domain/program_operations.dart';
@@ -8,9 +9,17 @@ import 'package:flutter/foundation.dart';
 /// in.
 @immutable
 class StaffArrival {
-  const StaffArrival({required this.row, required this.blocked, this.queued});
+  const StaffArrival({
+    required this.row,
+    required this.blocked,
+    required this.place,
+    this.queued,
+  });
 
   final ArrivalsRosterRow row;
+
+  /// The list the party belongs in now; null once it has left.
+  final StaffArrivalPlace? place;
 
   /// A refused change or a dispatch holds the party; no new move.
   final bool blocked;
@@ -19,19 +28,21 @@ class StaffArrival {
   final ProgramOperationOutboxStatus? queued;
 }
 
+/// The greeter's lists: parties that need someone, those at the curb, and those
+/// still to land.
+enum StaffArrivalPlace { needsYou, atCurb, landing }
+
 /// Where the arrivals roster is: reading, showing, or unable to read.
 enum StaffArrivalsStatus { loading, content, error }
 
-/// The greeter's roster as plain values: parties that need someone, those
-/// at the curb by curb time, those still landing, and the counts above.
+/// The greeter's roster as plain values: every party in its list, by curb
+/// time, and the counts above.
 @immutable
 class StaffArrivalsState {
   const StaffArrivalsState({
     required this.status,
-    this.needsYou = const <StaffArrival>[],
-    this.atCurb = const <StaffArrival>[],
-    this.landing = const <StaffArrival>[],
-    this.sent = 0,
+    this.arrivals = const <StaffArrival>[],
+    this._kept,
     this.generatedAt,
     this.savedAt,
   });
@@ -39,76 +50,60 @@ class StaffArrivalsState {
   const StaffArrivalsState.loading()
     : this(status: StaffArrivalsStatus.loading);
 
-  /// A roster of the usual shape, drawn grey while the real one loads.
-  static final sample = StaffArrivalsState(
-    status: StaffArrivalsStatus.content,
-    atCurb: [_sampleArrival(1), _sampleArrival(2)],
-    landing: [_sampleArrival(3), _sampleArrival(4), _sampleArrival(5)],
-  );
-
   const StaffArrivalsState.error() : this(status: StaffArrivalsStatus.error);
 
+  /// A curb of the usual shape, drawn grey while the real one loads.
+  static final sample = StaffArrivalsState(
+    status: StaffArrivalsStatus.content,
+    arrivals: [for (var index = 1; index <= 4; index++) _sampleArrival(index)],
+  );
+
   /// Sorts [roster] with [outbox] folded in: every saved change shows as
-  /// the party's state until the server answers.
+  /// the party's state until the server answers. A party that [kept] already
+  /// showed stays in its list and its place there.
   factory StaffArrivalsState.fromRoster(
     ProgramArrivalsRoster roster, {
     required ProgramOperationOutboxSummary outbox,
+    StaffKeptRows<StaffArrivalPlace>? kept,
     DateTime? savedAt,
   }) {
-    final arrivals = <StaffArrival>[];
-    for (final source in roster.rows) {
-      final projection = projectProgramArrival(source, outbox);
-      arrivals.add(
-        StaffArrival(
-          row: projection.row,
-          blocked: projection.blocked,
-          queued: outbox.forLeg(source.legId)?.status,
-        ),
-      );
-    }
-    int byCurb(StaffArrival a, StaffArrival b) {
-      final epoch = DateTime.fromMillisecondsSinceEpoch(0);
-      return (a.row.curbAt ?? epoch).compareTo(b.row.curbAt ?? epoch);
-    }
-
-    final needsYou = [
+    final epoch = DateTime.fromMillisecondsSinceEpoch(0);
+    final arrivals = [
+      for (final source in roster.rows)
+        if (projectProgramArrival(source, outbox) case final projection)
+          StaffArrival(
+            row: projection.row,
+            blocked: projection.blocked,
+            queued: outbox.forLeg(source.legId)?.status,
+            place: projection.row.needsAttention
+                ? StaffArrivalPlace.needsYou
+                : switch (projection.row.readiness) {
+                    TravelLegReadiness.ready => StaffArrivalPlace.atCurb,
+                    TravelLegReadiness.expected => StaffArrivalPlace.landing,
+                    _ => null,
+                  },
+          ),
+    ]..sort((a, b) => (a.row.curbAt ?? epoch).compareTo(b.row.curbAt ?? epoch));
+    kept?.show({
       for (final arrival in arrivals)
-        if (arrival.row.needsAttention) arrival,
-    ];
+        arrival.row.legId: ?arrival.place,
+    });
     return StaffArrivalsState(
       status: StaffArrivalsStatus.content,
-      needsYou: needsYou,
-      atCurb: [
-        for (final arrival in arrivals)
-          if (!arrival.row.needsAttention &&
-              arrival.row.readiness == TravelLegReadiness.ready)
-            arrival,
-      ]..sort(byCurb),
-      landing: [
-        for (final arrival in arrivals)
-          if (!arrival.row.needsAttention &&
-              arrival.row.readiness == TravelLegReadiness.expected)
-            arrival,
-      ]..sort(byCurb),
-      sent: arrivals
-          .where(
-            (arrival) =>
-                arrival.row.readiness == TravelLegReadiness.dispatched ||
-                arrival.row.readiness == TravelLegReadiness.arrived,
-          )
-          .fold(0, (sum, arrival) => sum + arrival.row.passengers),
+      arrivals: arrivals,
+      kept: kept?.places,
       generatedAt: roster.generatedAt,
       savedAt: savedAt,
     );
   }
 
   final StaffArrivalsStatus status;
-  final List<StaffArrival> needsYou;
-  final List<StaffArrival> atCurb;
-  final List<StaffArrival> landing;
 
-  /// People already sent on to their hotels.
-  final int sent;
+  /// Every party, by curb time.
+  final List<StaffArrival> arrivals;
+
+  /// The list each party was first shown in, in that order.
+  final Map<String, StaffArrivalPlace>? _kept;
 
   /// When the server built the roster.
   final DateTime? generatedAt;
@@ -116,16 +111,54 @@ class StaffArrivalsState {
   /// When this phone saved the roster it shows, while offline.
   final DateTime? savedAt;
 
+  List<StaffArrival> _now(StaffArrivalPlace place) => [
+    for (final arrival in arrivals)
+      if (arrival.place == place) arrival,
+  ];
+
+  /// The parties the page shows under [place].
+  List<StaffArrival> shownIn(StaffArrivalPlace place) {
+    final kept = _kept;
+    if (kept == null) return _now(place);
+    final byId = {for (final arrival in arrivals) arrival.row.legId: arrival};
+    return [
+      for (final MapEntry(:key, :value) in kept.entries)
+        if (value == place) ?byId[key],
+    ];
+  }
+
+  /// A party has moved on from where the page still shows it.
+  bool get moved => StaffArrivalPlace.values.any(
+    (place) => !listEquals(
+      [for (final arrival in shownIn(place)) arrival.row.legId],
+      [for (final arrival in _now(place)) arrival.row.legId],
+    ),
+  );
+
   /// Nobody is out, landing or in need of someone.
-  bool get nobodyDue => needsYou.isEmpty && atCurb.isEmpty && landing.isEmpty;
+  bool get nobodyDue =>
+      StaffArrivalPlace.values.every((place) => shownIn(place).isEmpty);
+
+  /// Parties out at the curb.
+  int get curbParties => _now(StaffArrivalPlace.atCurb).length;
+
+  static int _people(Iterable<StaffArrival> arrivals) =>
+      arrivals.fold(0, (sum, arrival) => sum + arrival.row.passengers);
 
   /// People out at the curb.
-  int get curbPeople =>
-      atCurb.fold(0, (sum, arrival) => sum + arrival.row.passengers);
+  int get curbPeople => _people(_now(StaffArrivalPlace.atCurb));
 
   /// People still to land.
-  int get landingPeople =>
-      landing.fold(0, (sum, arrival) => sum + arrival.row.passengers);
+  int get landingPeople => _people(_now(StaffArrivalPlace.landing));
+
+  /// People already sent on to their hotels.
+  int get sent => _people(
+    arrivals.where(
+      (arrival) =>
+          arrival.row.readiness == TravelLegReadiness.dispatched ||
+          arrival.row.readiness == TravelLegReadiness.arrived,
+    ),
+  );
 }
 
 // Each row needs its own id: the page builds its keys from them.
@@ -146,7 +179,9 @@ StaffArrival _sampleArrival(int index) => StaffArrival(
     curbAt: null,
     curbSource: null,
     unavailableReason: null,
-    readiness: TravelLegReadiness.expected,
+    readiness: index.isEven
+        ? TravelLegReadiness.ready
+        : TravelLegReadiness.expected,
     claimedByDisplay: null,
     claimedByMe: false,
     destinationHotelId: null,
@@ -156,4 +191,5 @@ StaffArrival _sampleArrival(int index) => StaffArrival(
     revision: 0,
   ),
   blocked: false,
+  place: index.isEven ? StaffArrivalPlace.atCurb : StaffArrivalPlace.landing,
 );
