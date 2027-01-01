@@ -59,7 +59,7 @@ class StaffDispatchScreen extends ConsumerStatefulWidget {
 
 class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
     with StaffOperationsScreen<StaffDispatchScreen> {
-  final _plate = TextEditingController();
+  String _plate = '';
   TransportGroupSuggestion? _sending;
   String? _classId;
   String? _vendorId;
@@ -76,7 +76,6 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
 
   @override
   void dispose() {
-    _plate.dispose();
     super.dispose();
   }
 
@@ -173,7 +172,7 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
           ),
         ].join(' · '),
         plate: _plate,
-        onPlateChanged: (_) => setState(() {}),
+        onPlateChanged: (plate) => setState(() => _plate = plate),
         classes: [
           for (final vehicle in vehicleClasses)
             StaffDispatchChoice(id: vehicle.id, label: vehicle.label),
@@ -211,7 +210,7 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
           if (!_held.remove(id)) _held.add(id);
         }),
         canDispatch:
-            _plate.text.trim().isNotEmpty &&
+            _plate.trim().isNotEmpty &&
             roster != null &&
             operations.accountId != null &&
             !operations.busy,
@@ -272,7 +271,7 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
             _classId = group.vehicleClassId;
             _vendorId = null;
             _held.clear();
-            _plate.clear();
+            _plate = '';
             _error = null;
           }),
           onRetry: () => ref.invalidate(
@@ -346,7 +345,7 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
             roster: view.value,
             pickupPointId: widget.pickupPointId,
             vehicleClassId: _classId ?? group.vehicleClassId,
-            plateDisplay: _plate.text.trim(),
+            plateDisplay: _plate.trim(),
             legIds: [
               ...group.legIds,
               for (final candidate in held) ...candidate.legIds,

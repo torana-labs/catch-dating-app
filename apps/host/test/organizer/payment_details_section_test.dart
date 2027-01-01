@@ -3,8 +3,8 @@ import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_host_app/organizer/payment_details_section.dart';
 import 'package:catch_kernel/country_markets.dart';
-import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
+import 'package:catch_platform/forms/currency_field.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -159,21 +159,9 @@ void main() {
     expect(saved.single.localTransfer, LocalTransferMethod.off);
   });
 
-  testWidgets('text defaults save trimmed, and a bad currency is refused', (
-    tester,
-  ) async {
+  testWidgets('text defaults save trimmed', (tester) async {
     final saved = <ManagerEventSetupPreferences>[];
     await _pump(tester, onChange: saved.add);
-    final currency = await _entry(tester, 'event-defaults-currency-null');
-    await tester.enterText(currency, 'R1');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await pumpFeatureUi(tester);
-    expect(saved, isEmpty);
-    await tester.enterText(currency, 'inr');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await pumpFeatureUi(tester);
-    expect(saved.last.currency, 'INR');
-
     final instructions = await _entry(
       tester,
       'event-defaults-instructions-null',
@@ -184,39 +172,31 @@ void main() {
     expect(saved.last.paymentInstructions, 'Pay at the door');
   });
 
-  testWidgets('the currency field suggests the market currency', (
-    tester,
-  ) async {
-    final l10n = AppLocalizationsEn();
-    await _pump(tester, marketCurrency: 'NPR');
-    expect(_currencyHint('NPR'), findsOneWidget);
-    expect(_currencyHint('INR'), findsNothing);
-    expect(find.text(l10n.hostsEventDefaultsCurrency), findsOneWidget);
+  testWidgets('the currency is the market’s until one is picked from the '
+      'list', (tester) async {
+    final saved = <ManagerEventSetupPreferences>[];
+    await _pump(tester, marketCurrency: 'NPR', onChange: saved.add);
+    final field = find.byType(CurrencyField);
+    expect(tester.widget<CurrencyField>(field).value, 'NPR');
 
-    await _pump(tester);
-    expect(_currencyHint('INR'), findsOneWidget);
+    await tester.ensureVisible(field);
+    await tester.tap(field);
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Indian Rupee'));
+    await pumpFeatureUi(tester);
+    expect(saved.single.currency, 'INR');
   });
 
-  testWidgets('a saved currency fills the field over the market', (
-    tester,
-  ) async {
-    final saved = <ManagerEventSetupPreferences>[];
+  testWidgets('a saved currency shows over the market', (tester) async {
     await _pump(
       tester,
       marketCurrency: 'NPR',
       preferences: const ManagerEventSetupPreferences(currency: 'USD'),
-      onChange: saved.add,
     );
-    final currency = await _entry(tester, 'event-defaults-currency-USD');
     expect(
-      tester.widget<EditableText>(_editable(currency)).controller.text,
+      tester.widget<CurrencyField>(find.byType(CurrencyField)).value,
       'USD',
     );
-    // Emptied, the defaults go back to the market currency, unsaved.
-    await tester.enterText(currency, '');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await pumpFeatureUi(tester);
-    expect(saved.single.currency, isNull);
   });
 
   testWidgets('where guests scan the host’s own QR, it says whose it is and '
@@ -364,12 +344,3 @@ Future<Finder> _entry(WidgetTester tester, String key) async {
     matching: find.byKey(const ValueKey('catch-field-text-entry')),
   );
 }
-
-Finder _editable(Finder entry) =>
-    find.descendant(of: entry, matching: find.byType(EditableText));
-
-/// The empty currency field, showing [hint].
-Finder _currencyHint(String hint) => find.descendant(
-  of: find.byKey(const ValueKey<String>('event-defaults-currency-null')),
-  matching: find.text(hint),
-);

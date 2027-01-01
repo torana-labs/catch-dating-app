@@ -2,14 +2,15 @@ import 'dart:async';
 
 import 'package:catch_audience/domain/guest_list_import_preview.dart';
 import 'package:catch_audience/domain/host_roster_import.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_host_app/events/roster/host_roster_mapping_field.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/forms/currency_field.dart';
+import 'package:catch_platform/forms/field_currency.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Reads the file again on the server with the host's choices.
@@ -62,10 +63,8 @@ class HostGuestListColumnsSheet extends StatefulWidget {
 class _HostGuestListColumnsSheetState extends State<HostGuestListColumnsSheet> {
   late GuestListImportPreview _preview = widget.initial;
   late final Map<HostRosterField, int?> _mapping = {...widget.initial.mapping};
-  final _fallbackRevenueController = TextEditingController();
-  late final _revenueCurrencyController = TextEditingController(
-    text: widget.defaultRevenueCurrency,
-  );
+  int? _revenueMinor;
+  late String _revenueCurrency = widget.defaultRevenueCurrency;
   Timer? _debounce;
   int _generation = 0;
   bool _checking = false;
@@ -74,30 +73,18 @@ class _HostGuestListColumnsSheetState extends State<HostGuestListColumnsSheet> {
   @override
   void dispose() {
     _debounce?.cancel();
-    _fallbackRevenueController.dispose();
-    _revenueCurrencyController.dispose();
     super.dispose();
   }
 
-  GuestListFallbackRevenue? get _fallback {
-    final text = _fallbackRevenueController.text.trim();
-    if (text.isEmpty) return null;
-    final amountMinor = parseHostRosterRevenueAmountMinor(text);
-    final currency = _revenueCurrencyController.text.trim().toUpperCase();
-    if (amountMinor == null || !RegExp(r'^[A-Z]{3}$').hasMatch(currency)) {
-      return null;
-    }
-    return (amountMinor: amountMinor, currency: currency);
-  }
-
-  bool get _invalidFallback =>
-      _fallbackRevenueController.text.trim().isNotEmpty && _fallback == null;
+  GuestListFallbackRevenue? get _fallback => switch (_revenueMinor) {
+    null => null,
+    final amount => (amountMinor: amount, currency: _revenueCurrency),
+  };
 
   /// Asks the server again once the host stops changing choices.
   void _choicesChanged() {
     setState(() {});
     _debounce?.cancel();
-    if (_invalidFallback) return;
     _debounce = Timer(CatchMotion.searchDebounce, _repreview);
   }
 
@@ -146,7 +133,6 @@ class _HostGuestListColumnsSheetState extends State<HostGuestListColumnsSheet> {
         preview.canReview &&
         !_checking &&
         _error == null &&
-        !_invalidFallback &&
         _debounce?.isActive != true;
     final hints = [
       for (final shape in preview.columnShapes) _shapeHint(context, shape),
@@ -208,44 +194,36 @@ class _HostGuestListColumnsSheetState extends State<HostGuestListColumnsSheet> {
             ],
           ),
           gapH12,
-          CatchFieldLanes.divided(
+          CatchStack(
             children: [
-              CatchField.input(
-                copy: catchFieldCopy(context.l10n),
+              CatchMoneyField(
                 key: const ValueKey('host-guest-list-revenue-fallback'),
-                title: context.l10n.hostsOperationalRosterRevenueFallbackAmount,
-                contractExemption:
-                    'Major-unit organizer estimate is converted to the '
-                    'callable minor-unit revenue contract before import.',
-                controller: _fallbackRevenueController,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                labelMode: CatchFieldLabelTextMode.optional,
-                helperText: widget.suggestedRevenueAmountMinor == null
+                label: context.l10n.hostsOperationalRosterRevenueFallbackAmount,
+                currency: fieldCurrency(_revenueCurrency),
+                amount: _revenueMinor,
+                optional: true,
+                help: widget.suggestedRevenueAmountMinor == null
                     ? context.l10n.hostsOperationalRosterRevenueFallbackHelp
                     : context.l10n
                           .hostsOperationalRosterRevenueFallbackEventPrice(
-                            amount: NumberFormat.simpleCurrency(
-                              name: widget.defaultRevenueCurrency,
-                            ).format(widget.suggestedRevenueAmountMinor! / 100),
+                            amount: EventFormatters.priceInPaise(
+                              widget.suggestedRevenueAmountMinor!,
+                              currencyCode: widget.defaultRevenueCurrency,
+                            ),
                           ),
-                errorText: _invalidFallback
-                    ? context.l10n.hostsOperationalRosterRevenueFallbackInvalid
-                    : null,
-                onChanged: (_) => _choicesChanged(),
+                onChanged: (amount) {
+                  _revenueMinor = amount;
+                  _choicesChanged();
+                },
               ),
-              CatchField.input(
-                copy: catchFieldCopy(context.l10n),
+              CurrencyField(
                 key: const ValueKey('host-guest-list-revenue-currency'),
-                title: context.l10n.hostsOperationalRosterFieldCurrency,
-                contractExemption:
-                    'Three-letter currency is copied into each row that '
-                    'uses the explicit organizer estimate.',
-                controller: _revenueCurrencyController,
-                maxLength: 3,
-                textCapitalization: TextCapitalization.characters,
-                onChanged: (_) => _choicesChanged(),
+                label: context.l10n.hostsOperationalRosterFieldCurrency,
+                value: _revenueCurrency,
+                onChanged: (currency) {
+                  _revenueCurrency = currency;
+                  _choicesChanged();
+                },
               ),
             ],
           ),

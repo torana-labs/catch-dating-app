@@ -13,6 +13,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_payments/domain/transfer_rails.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/forms/currency_field.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -106,7 +107,7 @@ class OrganizerPaymentDetailsSectionList extends StatelessWidget {
   final bool saving;
 
   /// The currency of the organizer's market: which transfer method it
-  /// offers, and what the currency field suggests.
+  /// offers, and the currency shown until one is chosen.
   final String marketCurrency;
 
   @override
@@ -272,39 +273,14 @@ class OrganizerPaymentDetailsSectionList extends StatelessWidget {
                       );
                     },
             ),
-            CatchField.input(
-              copy: copy,
-              key: ValueKey<String>(
-                'event-defaults-currency-${preferences.currency}',
-              ),
-              title: l10n.hostsEventDefaultsCurrency,
-              contractExemption:
-                  'Organizer event default saved by its command.',
-              initialValue: preferences.currency ?? '',
-              inputHint: marketCurrency,
-              inputMode: _inputMode,
-              maxLength: 3,
-              textCapitalization: TextCapitalization.characters,
-              onValidate: (value) {
-                final normalized = value?.trim().toUpperCase() ?? '';
-                return normalized.isEmpty || _currency.hasMatch(normalized)
-                    ? null
-                    : l10n.hostsEventDefaultsInvalidCurrency;
-              },
-              onSubmitted: change == null
+            CurrencyField(
+              key: const ValueKey<String>('event-defaults-currency'),
+              label: l10n.hostsEventDefaultsCurrency,
+              value: preferences.currency ?? marketCurrency,
+              onChanged: change == null
                   ? null
-                  : (value) {
-                      final normalized = value.trim().toUpperCase();
-                      if (normalized.isNotEmpty &&
-                          !_currency.hasMatch(normalized)) {
-                        return;
-                      }
-                      change(
-                        preferences.copyWith(
-                          currency: normalized.isEmpty ? null : normalized,
-                        ),
-                      );
-                    },
+                  : (currency) =>
+                        change(preferences.copyWith(currency: currency)),
             ),
           ],
         ),
@@ -462,8 +438,6 @@ class OrganizerPaymentDetailsSectionList extends StatelessWidget {
   CatchTextInputMode get _inputMode => onChange == null
       ? CatchTextInputMode.inactive
       : CatchTextInputMode.editable;
-
-  static final _currency = RegExp(r'^[A-Z]{3}$');
 
   static String? _tooLong(AppLocalizations l10n, String? value) =>
       value != null && value.trim().length > 1000
