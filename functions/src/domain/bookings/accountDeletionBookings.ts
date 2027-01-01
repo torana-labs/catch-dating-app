@@ -205,12 +205,13 @@ async function cancelOwnRows(input: DeletionBookingInput, eventId: string,
 async function showToStaff(input: DeletionBookingInput,
   eventIds: Set<string>): Promise<void> {
   const {db, uid, nowMillis} = input;
-  const [inApp, onWebsite] = await Promise.all([
-    bookingPayments(db).where("userId", "==", uid).get(),
-    db.collection(GUEST_PAYMENTS).where("recipientUid", "==", uid).get(),
-  ]);
-  for (const {ref} of [...inApp.docs, ...onWebsite.docs].filter((doc) =>
-    eventIds.has(doc.data().eventId))) {
+  const found = await Promise.all([...eventIds].flatMap((eventId) => [
+    bookingPayments(db).where("userId", "==", uid)
+      .where("eventId", "==", eventId).limit(20).get(),
+    db.collection(GUEST_PAYMENTS).where("recipientUid", "==", uid)
+      .where("eventId", "==", eventId).limit(20).get(),
+  ]));
+  for (const {ref} of found.flatMap((payments) => payments.docs)) {
     await db.runTransaction(async (tx) => {
       const payment = (await tx.get(ref)).data();
       if (!payment || payment.deletionBlockedAtMillis ||
