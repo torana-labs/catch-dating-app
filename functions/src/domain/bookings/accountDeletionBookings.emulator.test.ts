@@ -385,7 +385,8 @@ emulated("an event that started, or where they are checked in, keeps its " +
   assert.equal((await paymentOf(here.paymentId))?.status, "admitted");
 });
 
-emulated("an event the host canceled still pays back in full", async () => {
+emulated("a paid website booking of an event the host canceled no longer " +
+  "keeps the account forever", async () => {
   const h = await paidOnWebsite();
   h.store.get(`events/${eventId}`)!.status = "cancelled";
   await start(h.store);
@@ -431,6 +432,33 @@ emulated("a booking that can't be canceled keeps the account until it can",
     await job.run();
     await assertGone(job);
     assert.equal((await paymentOf(h.paymentId))?.status, "refundPending");
+  });
+
+emulated("a booking only staff can cancel reaches them by itself",
+  async () => {
+    const h = await bookedInApp({paid: true});
+    h.store.put("guestPayments/pay_second", {
+      ...h.store.get("guestPayments/pay_native")!, paymentId: "pay_second",
+      orderId: "order_second"});
+    await start(h.store);
+    const job = deletion();
+    await assert.rejects(job.run(), /couldn’t cancel your booking/u);
+    await assertUntouched(job);
+    const blocked = now + 30;
+    for (const id of ["pay_native", "pay_second"]) {
+      assert.equal((await paymentOf(id))?.deletionBlockedAtMillis, blocked);
+    }
+    // Trying again keeps the day it began.
+    await assert.rejects(deletion({at: blocked + 5}).run(), HttpsError);
+    assert.equal((await paymentOf("pay_native"))?.deletionBlockedAtMillis,
+      blocked);
+
+    // Staff settle the second payment; the mark does not get in the way.
+    await db.doc("guestPayments/pay_second").update({status: "refunded"});
+    await job.run();
+    await assertGone(job);
+    assert.equal((await paymentOf("pay_native"))?.cancellationRefund.state,
+      "pending");
   });
 
 emulated("a cancellation whose answer is lost is refunded once", async () => {

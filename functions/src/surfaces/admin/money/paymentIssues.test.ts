@@ -128,10 +128,10 @@ test("checking a membership payment applies the period and closes the issue",
 
 test("native and bill issues", () => {
   assert.equal(nativeIssue("pay_9", {signUpFailed: true, amount: 30_000,
-    status: "completed", eventId: "ev"})?.kind, "payment");
-  assert.equal(nativeIssue("pay_9", {status: "refundFailed"})?.kind,
+    status: "completed", eventId: "ev"}, now)?.kind, "payment");
+  assert.equal(nativeIssue("pay_9", {status: "refundFailed"}, now)?.kind,
     "refund");
-  assert.equal(nativeIssue("pay_9", {status: "completed"}), null);
+  assert.equal(nativeIssue("pay_9", {status: "completed"}, now), null);
   const bill = {status: "sent", dueAtMillis: now - 1, billId: "lantern_2026-10",
     organizerId: "lantern", organizerName: "Lantern Lane Social",
     month: "2026-10", totalMinor: 640_000, invoiceNumber: "2026-27/031"};
@@ -139,6 +139,41 @@ test("native and bill issues", () => {
   assert.equal(issue?.subtitle, "2026-10 · ₹6,400 · 2026-27/031");
   assert.equal(billIssue({...bill, dueAtMillis: now + 1} as never, now), null);
   assert.match(resolutionId("publicEvent:pp_1"), /^[A-Za-z0-9_-]+$/u);
+});
+
+test("an app refund that is stuck ends with a person", () => {
+  const refund = {state: "pending", requestedAtMillis: now - 60_000,
+    targetAmountMinor: 30_000, confirmedAmountMinor: 0, lastErrorCode: null};
+  const paid = {status: "completed", amount: 40_000, userDeleted: true};
+  const issue = (change: object) => nativeIssue("pay_9", {...paid,
+    cancellationRefund: {...refund, ...change}}, now);
+  assert.equal(issue({}), null);
+  assert.equal(issue({state: "complete", requestedAtMillis: 1}), null);
+  const late = issue({requestedAtMillis: now - 86_400_000});
+  assert.equal(late?.title, "Refund asked, not sent");
+  assert.equal(late?.amountMinor, 30_000);
+  // The provider said no, for example because the payment is too old.
+  const refused = issue({state: "reviewRequired",
+    lastErrorCode: "providerAuthorityMismatch"});
+  assert.equal(refused?.title, "Refund failed");
+  assert.notEqual(refused?.status, late?.status);
+  assert.equal(refused?.lastErrorCode, "providerAuthorityMismatch");
+});
+
+test("a payment that keeps an account from being deleted is an issue", () => {
+  const blocked = {deletionBlockedAtMillis: now - 5};
+  const inApp = nativeIssue("pay_9", {...blocked, status: "completed"}, now);
+  assert.equal(inApp?.kind, "review");
+  assert.equal(inApp?.waitingSinceMillis, now - 5);
+  assert.equal(nativeIssue("pay_9", {...blocked, status: "completed",
+    userDeleted: true}, now), null);
+  const website = checkoutIssue("publicEvent", "pp_1", {...blocked,
+    status: "admitted", amountPaise: 100, refundedAmountPaise: 0,
+    providerPaymentId: "pay_1"}, now);
+  assert.equal(website?.title, inApp?.title);
+  assert.equal(website?.canRecordRefund, false);
+  assert.equal(checkoutIssue("publicEvent", "pp_1", {...blocked,
+    status: "admitted", cancellation: {}}, now), null);
 });
 
 test("withholding over the cap is an issue until it is returned", () => {

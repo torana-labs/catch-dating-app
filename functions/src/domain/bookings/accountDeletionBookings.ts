@@ -6,6 +6,7 @@ import type {EventAttendeeDocument} from
 import {logHiddenCause} from "../../platform/callables/hiddenCause";
 import {eventParticipationId} from
   "../../platform/access/relationshipDocuments";
+import {bookingPayments} from "../payments/bookingPayments";
 import {GUEST_PAYMENTS} from "../payments/guestPayments";
 import {cancelFutureBookingsForSafety, type SafetyBookingDeps} from
   "../safety/accountActionBookings";
@@ -72,7 +73,10 @@ export async function cancelBookingsBeforeDeletion(
     if (booking?.status === "signedUp") failed.add(eventId);
     else if (!failed.has(eventId)) await cancelOwnRows(input, eventId, failed);
   }
-  if (failed.size > 0) await refuse(db, [...failed][0]);
+  if (failed.size > 0) {
+    await showToStaff(input, failed);
+    await refuse(db, [...failed][0]);
+  }
 }
 
 /** A checkout that still holds a place may yet take the person's money. */
@@ -189,6 +193,32 @@ async function cancelOwnRows(input: DeletionBookingInput, eventId: string,
         error);
       failed.add(eventId);
     }
+  }
+}
+
+/**
+ * Some bookings can never be cancelled by trying again: one paid for twice,
+ * or a payment that no longer matches its order. Marking the payment puts it
+ * among Admin's payment issues, where it stays until the booking is
+ * cancelled. A payment in review is listed there already.
+ */
+async function showToStaff(input: DeletionBookingInput,
+  eventIds: Set<string>): Promise<void> {
+  const {db, uid, nowMillis} = input;
+  const [inApp, onWebsite] = await Promise.all([
+    bookingPayments(db).where("userId", "==", uid).get(),
+    db.collection(GUEST_PAYMENTS).where("recipientUid", "==", uid).get(),
+  ]);
+  for (const {ref} of [...inApp.docs, ...onWebsite.docs].filter((doc) =>
+    eventIds.has(doc.data().eventId))) {
+    await db.runTransaction(async (tx) => {
+      const payment = (await tx.get(ref)).data();
+      if (!payment || payment.deletionBlockedAtMillis ||
+          payment.status !== "completed" && payment.status !== "admitted") {
+        return;
+      }
+      tx.update(ref, {deletionBlockedAtMillis: nowMillis});
+    });
   }
 }
 

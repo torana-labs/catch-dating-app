@@ -44,6 +44,12 @@
     "purpose"
   ],
   "properties": {
+    "deletionBlockedAtMillis": {
+      "description": "When the guest first asked to delete their account and this payment's booking could not be cancelled, so the deletion waits. Admin lists it among the payment issues until the booking is cancelled.",
+      "type": "integer",
+      "minimum": 1,
+      "x-catch-ownership": "server-only"
+    },
     "purpose": {
       "type": "string",
       "const": "offer",
