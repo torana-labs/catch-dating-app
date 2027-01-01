@@ -129,6 +129,16 @@ void main() {
         expect(reported(), isEmpty);
       });
     });
+
+    test('leave out nobody being signed in', () {
+      reading(const SignInRequiredException('see your plans'), (
+        _,
+        reported,
+        _,
+      ) {
+        expect(reported(), isEmpty);
+      });
+    });
   });
 
   testWidgets(
