@@ -1,8 +1,16 @@
 {
   "id": "catch.confirm_dialog",
-  "verification": {
-    "vehicle": "widgetbook-contract",
-    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  "enforcement": {
+    "code": "catch_no_raw_material_control",
+    "vehicle": "plugin",
+    "replaces": [
+      "AlertDialog",
+      "CupertinoAlertDialog"
+    ],
+    "replacement": "CatchDialog or showCatchAdaptiveDialog",
+    "steeringGroup": "control",
+    "steeringCode": "catch_no_raw_material_control",
+    "probeSeed": "AlertDialog()"
   },
   "name": "CatchDialog",
   "status": "active",
