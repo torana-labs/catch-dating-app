@@ -252,7 +252,7 @@ class _OrganizerMomentsScreenState
   String _momentSummary(BuildContext context, OrganizerMoment moment) {
     final l = context.l10n;
     return [
-      _initiationSummary(l, moment.initiation),
+      _initiationSummary(context, moment.initiation, widget.scope.kind),
       _audienceLabel(l, moment.audience.kind),
       _actionLabel(l, moment.action.kind),
     ].join(' · ');
@@ -284,43 +284,61 @@ String _initiationLabel(
 };
 
 String _initiationSummary(
-  AppLocalizations l,
+  BuildContext context,
   OrganizerMomentInitiation initiation,
+  OrganizerMomentScopeKind scope,
 ) => switch (initiation.kind) {
-  OrganizerMomentInitiationKind.manual => l.hostMomentInitiationManual,
-  OrganizerMomentInitiationKind.scheduled => l.hostMomentInitiationScheduled(
-    time: initiation.atMillis == null
-        ? '—'
-        : AppTimeFormatters.dateTime(
-            DateTime.fromMillisecondsSinceEpoch(initiation.atMillis!),
-          ),
-  ),
-  OrganizerMomentInitiationKind.anchored =>
-    '${_offsetSummary(l, initiation.offsetMinutes)} '
-        '${_anchorLabel(l, initiation.anchorKind)}',
-  OrganizerMomentInitiationKind.triggered => l.hostMomentInitiationTriggered(
-    trigger: _triggerLabel(l, initiation.triggerKind),
+  OrganizerMomentInitiationKind.manual =>
+    context.l10n.hostMomentInitiationManual,
+  OrganizerMomentInitiationKind.scheduled =>
+    context.l10n.hostMomentInitiationScheduled(
+      time: initiation.atMillis == null
+          ? '—'
+          : AppTimeFormatters.dateTime(
+              DateTime.fromMillisecondsSinceEpoch(initiation.atMillis!),
+            ),
+    ),
+  OrganizerMomentInitiationKind.anchored => [
+    _anchorLabel(context.l10n, initiation.anchorKind, scope),
+    ?_offsetSummary(context, initiation.offsetMinutes ?? 0),
+  ].join(', '),
+  OrganizerMomentInitiationKind.triggered => _triggerLabel(
+    context.l10n,
+    initiation.triggerKind,
   ),
 };
 
-String _offsetSummary(AppLocalizations l, int? offsetMinutes) {
-  final offset = offsetMinutes ?? 0;
-  if (offset < 0) return l.hostMomentOffsetBefore(minutes: -offset);
-  if (offset > 0) return l.hostMomentOffsetAfter(minutes: offset);
-  return l.hostMomentOffsetAt;
+/// How long before or after something a message goes, in minutes.
+const _leads = [
+  ...[-10080, -4320, -2880, -1440, -360, -180, -120, -60, -30, 0],
+  ...[30, 60, 180, 1440],
+];
+
+/// "30 min before"; nothing when it goes out at that very time.
+String? _offsetSummary(BuildContext context, int offset) {
+  final length = CatchCopyScope.of(context).duration(offset.abs());
+  if (offset < 0) return context.l10n.hostMomentOffsetBefore(length: length);
+  if (offset > 0) return context.l10n.hostMomentOffsetAfter(length: length);
+  return null;
 }
 
-String _anchorLabel(AppLocalizations l, OrganizerMomentAnchorKind? anchor) =>
-    switch (anchor) {
-      OrganizerMomentAnchorKind.scopeStart => l.hostMomentAnchorScopeStart,
-      OrganizerMomentAnchorKind.scopeEnd => l.hostMomentAnchorScopeEnd,
-      OrganizerMomentAnchorKind.functionStart =>
-        l.hostMomentAnchorFunctionStart,
-      OrganizerMomentAnchorKind.functionEnd => l.hostMomentAnchorFunctionEnd,
-      OrganizerMomentAnchorKind.rsvpDeadline => l.hostMomentAnchorRsvpDeadline,
-      OrganizerMomentAnchorKind.travelLegTime => l.hostMomentAnchorTravelLeg,
-      null => '—',
-    };
+String _anchorLabel(
+  AppLocalizations l,
+  OrganizerMomentAnchorKind? anchor,
+  OrganizerMomentScopeKind scope,
+) => switch (anchor) {
+  OrganizerMomentAnchorKind.scopeStart => l.hostMomentAnchorScopeStart(
+    scope: scope.name,
+  ),
+  OrganizerMomentAnchorKind.scopeEnd => l.hostMomentAnchorScopeEnd(
+    scope: scope.name,
+  ),
+  OrganizerMomentAnchorKind.functionStart => l.hostMomentAnchorFunctionStart,
+  OrganizerMomentAnchorKind.functionEnd => l.hostMomentAnchorFunctionEnd,
+  OrganizerMomentAnchorKind.rsvpDeadline => l.hostMomentAnchorRsvpDeadline,
+  OrganizerMomentAnchorKind.travelLegTime => l.hostMomentAnchorTravelLeg,
+  null => '—',
+};
 
 String _triggerLabel(AppLocalizations l, OrganizerMomentTriggerKind? trigger) =>
     switch (trigger) {

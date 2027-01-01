@@ -288,10 +288,14 @@ void main() {
 
     await _choose(tester, 'moment-anchor-function', 'Wedding');
     await _choose(tester, 'moment-template', 'Your car is ready');
+    await _choose(tester, 'moment-offset', '1 day before');
+    await tester.tap(find.text('Maybe'));
     await _save(tester);
     expect(moments.begins.single.anchorId, 'wedding');
+    expect(moments.begins.single.offsetMinutes, -1440);
     final (audience, action) = moments.saved.single;
     expect(audience.functionId, 'sangeet');
+    expect(audience.rsvp, OrganizerMomentRsvpState.values);
     expect(action.connectionId, 'number-1');
     expect(action.templateId, ProgramMessageTemplate.transportReady.key);
   });
@@ -324,5 +328,21 @@ void main() {
     final action = moments.saved.last.$2;
     expect(action.notificationType, 'organizerUpdate');
     expect(action.preferenceKey, 'organizerUpdates');
+  });
+
+  testWidgets('what a message is timed from reads as a person would say it', (
+    tester,
+  ) async {
+    await _pump(tester, _moment(_program, duty: 'hotelDesk'));
+    await _pick(tester, 'moment-initiation', 'Around something');
+    await _pick(tester, 'moment-anchor', 'The start of the program');
+    await _pick(tester, 'moment-anchor', 'The last day to reply');
+    await _pick(tester, 'moment-initiation', 'When something happens');
+    await _pick(
+      tester,
+      'moment-trigger',
+      'A guest’s flight is canceled or diverted',
+    );
+    expect(tester.takeException(), isNull);
   });
 }

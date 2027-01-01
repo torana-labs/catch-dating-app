@@ -10406,7 +10406,7 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_conversation_cue_copy"
   },
-  "eventSuccessEventSuccessConversationCueCopyBodyAskWhatAnswerFrom": "Ask what answer from tonight surprised them.",
+  "eventSuccessEventSuccessConversationCueCopyBodyAskWhatAnswerFrom": "Ask what answer from today surprised them.",
   "@eventSuccessEventSuccessConversationCueCopyBodyAskWhatAnswerFrom": {
     "description": "Product copy used by packages/catch_pages/lib/live_room/event_success_conversation_cue_copy.dart (body).",
     "x-audience": "consumer",
@@ -15728,87 +15728,74 @@
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments"
   },
-  "hostMomentInitiationTriggered": "On {trigger}",
-  "@hostMomentInitiationTriggered": {
-    "description": "Initiation summary for a triggered moment.",
-    "placeholders": {"trigger": {"type": "String", "example": "flight disruption"}},
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.events.presentation.moments"
-  },
-  "hostMomentOffsetBefore": "{minutes} min before",
+  "hostMomentOffsetBefore": "{length} before",
   "@hostMomentOffsetBefore": {
     "description": "Anchor offset summary when the moment fires before the anchor.",
-    "placeholders": {"minutes": {"type": "int", "example": "15"}},
+    "placeholders": {"length": {"type": "String", "example": "15 min"}},
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments"
   },
-  "hostMomentOffsetAfter": "{minutes} min after",
+  "hostMomentOffsetAfter": "{length} after",
   "@hostMomentOffsetAfter": {
     "description": "Anchor offset summary when the moment fires after the anchor.",
-    "placeholders": {"minutes": {"type": "int", "example": "15"}},
+    "placeholders": {"length": {"type": "String", "example": "15 min"}},
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments"
   },
-  "hostMomentOffsetAt": "At",
-  "@hostMomentOffsetAt": {
-    "description": "Anchor offset summary when the moment fires at the anchor.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.events.presentation.moments"
-  },
-  "hostMomentAnchorScopeStart": "event start",
+  "hostMomentAnchorScopeStart": "{scope, select, program{The start of the program} other{The start of the event}}",
   "@hostMomentAnchorScopeStart": {
-    "description": "Anchor kind label: scope start.",
+    "description": "What a moment is timed from: the start of its event or program.",
+    "placeholders": {"scope": {"type": "String"}},
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments"
   },
-  "hostMomentAnchorScopeEnd": "event end",
+  "hostMomentAnchorScopeEnd": "{scope, select, program{The end of the program} other{The end of the event}}",
   "@hostMomentAnchorScopeEnd": {
-    "description": "Anchor kind label: scope end.",
+    "description": "What a moment is timed from: the end of its event or program.",
+    "placeholders": {"scope": {"type": "String"}},
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments"
   },
-  "hostMomentAnchorFunctionStart": "function start",
+  "hostMomentAnchorFunctionStart": "The start of a function",
   "@hostMomentAnchorFunctionStart": {
     "description": "Anchor kind label: function start.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments"
   },
-  "hostMomentAnchorFunctionEnd": "function end",
+  "hostMomentAnchorFunctionEnd": "The end of a function",
   "@hostMomentAnchorFunctionEnd": {
     "description": "Anchor kind label: function end.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments"
   },
-  "hostMomentAnchorRsvpDeadline": "RSVP deadline",
+  "hostMomentAnchorRsvpDeadline": "The last day to reply",
   "@hostMomentAnchorRsvpDeadline": {
     "description": "Anchor kind label: RSVP deadline.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments"
   },
-  "hostMomentAnchorTravelLeg": "part of a journey",
+  "hostMomentAnchorTravelLeg": "The time of a guest’s journey",
   "@hostMomentAnchorTravelLeg": {
     "description": "Anchor kind label: travel leg time.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments"
   },
-  "hostMomentTriggerLateArrival": "late hotel arrival",
+  "hostMomentTriggerLateArrival": "A guest reaches the hotel after a function starts",
   "@hostMomentTriggerLateArrival": {
     "description": "Trigger kind label: late arrival at hotel.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments"
   },
-  "hostMomentTriggerFlightDisrupted": "flight disruption",
+  "hostMomentTriggerFlightDisrupted": "A guest’s flight is canceled or diverted",
   "@hostMomentTriggerFlightDisrupted": {
     "description": "Trigger kind label: flight disruption.",
     "x-audience": "host",
@@ -15956,17 +15943,17 @@
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 24
   },
-  "hostMomentOffset": "Minutes before or after",
+  "hostMomentOffset": "How long before or after",
   "@hostMomentOffset": {
-    "description": "Anchor offset field label; negative fires before.",
+    "description": "Anchor offset field label: how long before or after the anchor it fires, picked from a list.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 32
   },
-  "hostMomentOffsetInvalid": "Enter a number of minutes.",
-  "@hostMomentOffsetInvalid": {
-    "description": "Validation copy when the offset is not an integer.",
+  "hostMomentOffsetNow": "At that time",
+  "@hostMomentOffsetNow": {
+    "description": "Anchor offset choice: the moment fires right at the anchor.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments"
