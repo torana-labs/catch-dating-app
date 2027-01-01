@@ -40,28 +40,21 @@ class CatchCheckboxInput extends StatelessWidget {
     final t = CatchTokens.of(context);
     final onChanged = this.onChanged;
     final label = this.label;
-    return Opacity(
+    final control = Opacity(
       opacity: enabled ? CatchOpacity.visible : CatchOpacity.disabledControl,
       child: Material(
         color: Colors.transparent,
         child: label == null
-            // Only the drawn box: no press, no focus and nothing to read.
-            ? IgnorePointer(
-                child: ExcludeFocus(
-                  child: ExcludeSemantics(
-                    child: SizedBox.square(
-                      dimension: Checkbox.width,
-                      child: OverflowBox(
-                        maxWidth: double.infinity,
-                        maxHeight: double.infinity,
-                        child: Checkbox(
-                          value: value,
-                          activeColor: t.primary,
-                          checkColor: t.primaryInk,
-                          onChanged: enabled ? (_) {} : null,
-                        ),
-                      ),
-                    ),
+            ? SizedBox.square(
+                dimension: Checkbox.width,
+                child: OverflowBox(
+                  maxWidth: double.infinity,
+                  maxHeight: double.infinity,
+                  child: Checkbox(
+                    value: value,
+                    activeColor: t.primary,
+                    checkColor: t.primaryInk,
+                    onChanged: enabled ? (_) {} : null,
                   ),
                 ),
               )
@@ -92,6 +85,12 @@ class CatchCheckboxInput extends StatelessWidget {
                     : Text(description!, style: CatchTextStyles.bodyS(context)),
               ),
       ),
+    );
+    if (label != null) return control;
+    // Only the drawn box: no press, no focus and nothing to read. The press
+    // has to pass the Material too, or the row never hears it.
+    return IgnorePointer(
+      child: ExcludeFocus(child: ExcludeSemantics(child: control)),
     );
   }
 }
