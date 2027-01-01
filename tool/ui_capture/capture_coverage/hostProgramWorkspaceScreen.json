@@ -21,6 +21,17 @@
     "host_programme_assistant_phone",
     "host_programme_loading",
     "host_programme_error",
-    "host_programme_empty"
+    "host_programme_empty",
+    "host_program_function_sheet",
+    "host_program_starter_schedule_sheet",
+    "host_program_arrival_sheet",
+    "host_program_departure_sheet",
+    "host_program_arrivals_day_sheet",
+    "host_program_departures_day_sheet",
+    "host_program_vendor_sheet",
+    "host_program_invite_sheet",
+    "host_program_pending_invite_sheet",
+    "host_program_saved_replies_sheet",
+    "host_program_saved_reply_sheet"
   ]
 }

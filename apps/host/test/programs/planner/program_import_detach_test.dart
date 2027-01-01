@@ -109,7 +109,7 @@ void main() {
 
       await tester.tap(find.text('Take out of their group'));
       await pumpFeatureUi(tester);
-      await tester.tap(find.text('Detach'));
+      await tester.tap(find.text('Take them out'));
       await pumpFeatureUi(tester);
 
       expect(functions.detachPayloads, [
@@ -128,7 +128,7 @@ void main() {
       await _check(tester);
       await tester.tap(find.text('Take out of their group'));
       await pumpFeatureUi(tester);
-      await tester.tap(find.text('Detach'));
+      await tester.tap(find.text('Take them out'));
       await pumpFeatureUi(tester);
 
       expect(functions.detachPayloads, hasLength(1));
@@ -159,9 +159,9 @@ void main() {
 
       await tester.tap(find.text('Rohan Mehta'));
       await pumpFeatureUi(tester);
-      expect(find.text('+919900001111'), findsOneWidget);
+      expect(find.text('+91 99000 01111'), findsOneWidget);
       expect(find.textContaining('In use · Typed in'), findsOneWidget);
-      await tester.tap(find.text('+919900002222'));
+      await tester.tap(find.text('+91 99000 02222'));
       await tester.pump();
       await tester.tap(find.text('Save'));
       await pumpFeatureUi(tester);
@@ -188,12 +188,12 @@ void main() {
       final container = await _pumpScreen(tester, functions, canDetach: true);
       await tester.tap(find.text('Rohan Mehta'));
       await pumpFeatureUi(tester);
-      await tester.tap(find.text('+919900002222'));
+      await tester.tap(find.text('+91 99000 02222'));
       await tester.pump();
       await tester.tap(find.text('Save'));
       await pumpFeatureUi(tester);
 
-      expect(find.text('+919900002222'), findsOneWidget);
+      expect(find.text('+91 99000 02222'), findsOneWidget);
       expect(container.read(catchNoticeControllerProvider).notices, isNotEmpty);
 
       functions.settleFails = false;

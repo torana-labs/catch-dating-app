@@ -3,6 +3,7 @@ import 'package:catch_insights/parts/host_analytics_source_meter.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
 
 /// Where the page's visitors came from; nothing before the first one.
 class HostInsightsSourcesSection extends StatelessWidget {
@@ -24,20 +25,23 @@ class HostInsightsSourcesSection extends StatelessWidget {
             shares: state.sources,
             label: l10n.hostInsightsSourcesTitle,
           ),
-        if (state.hasVisits)
+        for (final (key, title, count) in [
+          if (state.hasVisits) ...[
+            ('visits', l10n.hostInsightsVisits, state.visits),
+            ('link-clicks', l10n.hostInsightsLinkClicks, state.linkClicks),
+          ],
+          if (state.hasSearches)
+            ('searches', l10n.hostInsightsSearches, state.searchAppearances),
+        ])
           CatchIndexRow(
-            key: const ValueKey<String>('host-insights-visits'),
-            title: l10n.hostInsightsVisits(count: state.visits),
-            subtitle: l10n.hostInsightsLinkClicks(count: state.linkClicks),
+            key: ValueKey<String>('host-insights-$key'),
+            title: title,
             onTap: null,
-            end: const CatchRowEnd.none(),
-          ),
-        if (state.hasSearches)
-          CatchIndexRow(
-            key: const ValueKey<String>('host-insights-searches'),
-            title: l10n.hostInsightsSearches(count: state.searchAppearances),
-            onTap: null,
-            end: const CatchRowEnd.none(),
+            end: CatchRowEnd.value(
+              NumberFormat.decimalPattern(
+                Localizations.localeOf(context).toLanguageTag(),
+              ).format(count),
+            ),
           ),
       ],
     );

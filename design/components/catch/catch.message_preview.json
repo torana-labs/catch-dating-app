@@ -65,6 +65,14 @@
         "notes": "When it goes out, or what happens next."
       },
       {
+        "name": "error",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "Why the last try to send it failed, and what to do. A danger notice above the buttons."
+      },
+      {
         "name": "actions",
         "type": "list",
         "required": false,
@@ -75,7 +83,8 @@
     ],
     "states": [
       "plain",
-      "with-actions"
+      "with-actions",
+      "with-error"
     ],
     "slots": [
       "actions"
@@ -102,7 +111,8 @@
       "catch.surface",
       "catch.text",
       "catch.stack",
-      "catch.button"
+      "catch.button",
+      "catch.notice"
     ],
     "notes": [
       "Use it before a message goes out. A sent or received message is catch.chat_bubble."

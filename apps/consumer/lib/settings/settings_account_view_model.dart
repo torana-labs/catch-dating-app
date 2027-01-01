@@ -8,16 +8,12 @@ SettingsAccountState buildSettingsAccountState({
   required AsyncValue<UserProfile?> profile,
   required SettingsPreferenceValues preferences,
   required AsyncValue<List<BlockedUser>> blockedUsers,
-  required AsyncValue<Map<String, PublicProfile>> blockedProfiles,
   required SettingsMutationState mutations,
 }) {
   return SettingsAccountState(
     profile: buildSettingsProfileState(profile),
     preferences: preferences,
-    blockedAccounts: buildSettingsBlockedAccountsState(
-      blockedUsers: blockedUsers,
-      blockedProfiles: blockedProfiles,
-    ),
+    blockedCount: blockedUsers.asData?.value.length,
     mutations: mutations,
   );
 }
@@ -28,27 +24,16 @@ SettingsProfileState buildSettingsProfileState(
   return switch (profile) {
     AsyncData(:final value) =>
       value == null
-          ? const SettingsProfileState(
-              status: SettingsProfileStatus.missing,
-              phoneNumber: 'Unavailable',
-              email: 'Unavailable',
-            )
+          ? const SettingsProfileState(status: SettingsProfileStatus.missing)
           : SettingsProfileState(
               status: SettingsProfileStatus.loaded,
               phoneNumber: settingsFormatPhoneForDisplay(value.phoneNumber),
-              email: settingsEmailForDisplay(value.email),
             ),
     AsyncError(:final error) => SettingsProfileState(
       status: SettingsProfileStatus.error,
-      phoneNumber: 'Unavailable',
-      email: 'Unavailable',
       error: error,
     ),
-    _ => const SettingsProfileState(
-      status: SettingsProfileStatus.loading,
-      phoneNumber: 'Loading',
-      email: 'Loading',
-    ),
+    _ => const SettingsProfileState(status: SettingsProfileStatus.loading),
   };
 }
 

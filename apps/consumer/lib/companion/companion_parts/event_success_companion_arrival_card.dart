@@ -6,11 +6,15 @@ class FirstHelloActionState {
     this.startPending = false,
     this.completePending = false,
     this.skipPending = false,
+    this.error,
   });
 
   final bool startPending;
   final bool completePending;
   final bool skipPending;
+
+  /// Why the last of these did not go through.
+  final Object? error;
 }
 
 class FirstHelloCheckInCard extends StatefulWidget {
@@ -74,33 +78,8 @@ class _FirstHelloCheckInCardState extends State<FirstHelloCheckInCard>
       return CompanionStageSurface(
         child: CatchStack(
           children: [
-            StageSectionHeader(
-              icon: CatchIcons.wave,
-              label: l10n
-                  .eventSuccessEventSuccessCompanionArrivalMissionLabelFirstHello,
-              trailing: CatchPrivacyBadge(
-                copy: catchPrivacyBadgeCopy(l10n),
-                variant: CatchPrivacyBadgeVariant.catchPrivate,
-              ),
-            ),
-            CatchStack(
-              gap: CatchStackGap.g6,
-              children: [
-                CatchText(
-                  l10n.eventSuccessEventSuccessCompanionArrivalMissionTextStartYourFirstHello,
-                  variant: CatchTextVariant.displaySm,
-                ),
-                CatchText(
-                  l10n.eventSuccessEventSuccessCompanionArrivalMissionTextWeWillConfirmYou,
-                  tone: CatchTextTone.secondary,
-                ),
-              ],
-            ),
-            CatchNotice.inline(
-              body: l10n
-                  .eventSuccessEventSuccessCompanionArrivalMissionTextThisIsAPrivate,
-              icon: CatchIcons.nearMe,
-            ),
+            if (widget.actionState.error case final error?)
+              CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
             CatchButton(
               label: l10n
                   .eventSuccessEventSuccessCompanionArrivalMissionLabelStartFirstHello,
@@ -134,6 +113,7 @@ class _FirstHelloCheckInCardState extends State<FirstHelloCheckInCard>
         selectedAnswerId: selectedAnswerId,
         saving: saving,
         skipping: skipping,
+        error: widget.actionState.error,
         onAnswerSelected: (answerId) => setState(() => _answerId = answerId),
         onComplete: widget.onComplete == null ? null : _complete,
         onSkip: widget.onSkip,
@@ -158,6 +138,8 @@ class _FirstHelloCheckInCardState extends State<FirstHelloCheckInCard>
     setState(() => _starting = true);
     try {
       await onStart();
+    } on Object {
+      // The notice over the button says why.
     } finally {
       if (mounted) setState(() => _starting = false);
     }
@@ -183,6 +165,8 @@ class _FirstHelloCheckInCardState extends State<FirstHelloCheckInCard>
       // Both must complete before we hand off to the next moment, otherwise
       // the gradient sweep snaps off mid-animation when the moment changes.
       await Future.wait([celebrationFuture, onComplete(mission, answerId)]);
+    } on Object {
+      // The notice over the button says why.
     } finally {
       if (mounted) {
         setState(() {
@@ -205,6 +189,7 @@ class FirstHelloMissionEditor extends StatelessWidget {
     required this.onAnswerSelected,
     required this.onComplete,
     required this.onSkip,
+    this.error,
   });
 
   final EventSuccessArrivalMission mission;
@@ -215,46 +200,17 @@ class FirstHelloMissionEditor extends StatelessWidget {
   final ValueChanged<String>? onComplete;
   final VoidCallback? onSkip;
 
+  /// Why completing or skipping did not go through.
+  final Object? error;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CatchStack(
       children: [
-        StageSectionHeader(
-          icon: CatchIcons.wave,
-          label: l10n
-              .eventSuccessEventSuccessCompanionArrivalMissionLabelFirstHello,
-          trailing: CatchPrivacyBadge(
-            copy: catchPrivacyBadgeCopy(l10n),
-            variant: CatchPrivacyBadgeVariant.catchPrivate,
-          ),
-        ),
-        CatchStack(
-          gap: CatchStackGap.g6,
-          children: [
-            CatchText(
-              l10n.eventSuccessEventSuccessCompanionArrivalMissionTextFindTargetdisplayname(
-                targetDisplayName: mission.targetDisplayName,
-              ),
-              variant: CatchTextVariant.displaySm,
-            ),
-            CatchText(mission.targetContext, tone: CatchTextTone.secondary),
-          ],
-        ),
-        CompanionStageBanner(
-          child: CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g8,
-            children: [
-              CatchIcon(CatchIcons.conversations),
-              Expanded(
-                child: CatchText(
-                  mission.question,
-                  variant: CatchTextVariant.titleRow,
-                ),
-              ),
-            ],
-          ),
+        CatchText(
+          l10n.companionFirstHelloAnswer,
+          variant: CatchTextVariant.titleRow,
         ),
         CatchStack(
           direction: CatchStackDirection.row,
@@ -269,11 +225,8 @@ class FirstHelloMissionEditor extends StatelessWidget {
               ),
           ],
         ),
-        CatchText(
-          l10n.eventSuccessEventSuccessCompanionArrivalMissionTextCompleteThisTinyMission,
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
-        ),
+        if (error case final error?)
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
         CatchButton(
           label: l10n
               .eventSuccessEventSuccessCompanionArrivalMissionLabelCompleteCheckIn,

@@ -86,7 +86,7 @@ void main() {
       // The screen header owns the switcher; the body draws one view.
       expect(find.text('Upcoming'), findsNothing);
       // The heading alone says it is tonight.
-      expect(find.text('Tonight'), findsOneWidget);
+      expect(find.text('Today'), findsOneWidget);
       expect(find.text('Tuesday Trivia Night'), findsOneWidget);
       expect(find.text('7:30 PM · 26 booked · 4 waiting'), findsOneWidget);
       expect(find.text('Programs'), findsOneWidget);
@@ -141,23 +141,23 @@ void main() {
       expect(calls.single, draft);
     });
 
-    testWidgets('with no program the section still offers a new one', (
-      tester,
-    ) async {
+    testWidgets('with no program a row still offers a new one', (tester) async {
       final calls = await pumpEvents(tester, eventsReady(programs: false));
-      expect(find.text('No programs yet.'), findsOneWidget);
+      expect(find.text('Programs'), findsNothing);
       await tester.tap(find.text('New program'));
       expect(calls, ['new programme']);
     });
 
-    testWidgets('programs that were never read are not called none', (
+    testWidgets('with nothing at all the tab says it once, under no heading', (
       tester,
     ) async {
       await pumpEvents(
         tester,
         const HostEventsState(status: HostEventsStatus.ready),
       );
-      expect(find.text('No programs yet.'), findsNothing);
+      expect(find.text('Nothing coming up yet.'), findsOneWidget);
+      expect(find.text('This week'), findsNothing);
+      expect(find.text('Programs'), findsNothing);
       expect(find.text('New program'), findsOneWidget);
     });
 
@@ -247,8 +247,9 @@ void main() {
     ) async {
       final calls = await pumpEvents(tester, eventsReady());
       double top(String text) => tester.getTopLeft(find.text(text)).dy;
-      expect(top('Tonight'), lessThan(top('Drafts')));
-      expect(top('Drafts'), lessThan(top('Programs')));
+      expect(top('Today'), lessThan(top('Drafts')));
+      expect(top('Drafts'), lessThan(top('This week')));
+      expect(top('Later in December'), lessThan(top('Programs')));
       await tester.tap(find.text('Diwali Quiz'));
       expect(calls, hasLength(1));
 
@@ -335,15 +336,15 @@ void main() {
     testWidgets('ready shows the poster, the checklist, the links, '
         'the stats and cancel', (tester) async {
       final calls = await pumpWorkspace(tester, workspaceReady());
-      expect(find.text('Ready for tonight'), findsOneWidget);
+      expect(find.text('Ready for the event'), findsOneWidget);
       expect(find.text('2 of 3 done'), findsOneWidget);
       expect(find.text('The plan is set'), findsOneWidget);
       expect(find.text('5 steps, from doors at 7:30 PM'), findsOneWidget);
       expect(find.text('Kabir is on the door'), findsOneWidget);
       expect(find.text('Practice the live screens'), findsOneWidget);
-      expect(find.text('Plan for the night'), findsOneWidget);
+      expect(find.text('Plan for the event'), findsOneWidget);
       expect(find.text('Who can see and book'), findsOneWidget);
-      expect(find.text('After the night'), findsOneWidget);
+      expect(find.text('After the event'), findsOneWidget);
       expect(find.text('26/30'), findsOneWidget);
       expect(find.text('4 on the waitlist'), findsOneWidget);
       expect(find.text('Ticket sales'), findsOneWidget);
@@ -389,7 +390,7 @@ void main() {
         HostEventWorkspaceState(status: ready.status, event: ready.event),
       );
       expect(find.text('No plan yet'), findsNothing);
-      expect(find.text('Plan for the night'), findsWidgets);
+      expect(find.text('Plan for the event'), findsWidgets);
       expect(find.text('Still loading'), findsOneWidget);
       expect(find.text('Checking your team'), findsOneWidget);
       expect(find.text('Nobody is on the door yet'), findsNothing);
@@ -405,7 +406,7 @@ void main() {
       );
       expect(find.text('No plan yet'), findsNothing);
       expect(find.text('Nobody is on the door yet'), findsNothing);
-      expect(find.text('Your team tonight'), findsWidgets);
+      expect(find.text('Your team for the event'), findsWidgets);
       expect(
         find.text('Check your connection and try again.'),
         findsNWidgets(2),
@@ -464,9 +465,9 @@ void main() {
       );
       expect(find.text('places left'), findsOneWidget);
       expect(find.text('Aanya Sharma'), findsOneWidget);
-      expect(find.text('10 nights with you'), findsOneWidget);
+      expect(find.text('10 events with you'), findsOneWidget);
       // New says it; the line under the name does not count to nothing.
-      expect(find.text('0 nights with you'), findsNothing);
+      expect(find.text('0 events with you'), findsNothing);
       expect(find.text('New'), findsOneWidget);
       // Message and the list's file belong to the event's top bar and menu.
       expect(find.byType(CatchButton), findsNothing);
@@ -642,7 +643,7 @@ void main() {
       expect(find.text('Trivia · ${Brand.name} prepares'), findsOneWidget);
       expect(find.text('Run of show'), findsOneWidget);
       expect(find.text(state.steps.first.step.title), findsOneWidget);
-      expect(find.text('On the night'), findsOneWidget);
+      expect(find.text('During the event'), findsOneWidget);
       await tester.tap(
         find.descendant(
           of: find.byKey(
@@ -664,7 +665,7 @@ void main() {
           onRetry: () {},
         ),
       );
-      expect(find.text('No plan for this night yet'), findsOneWidget);
+      expect(find.text('No plan for this event yet'), findsOneWidget);
     });
   });
 
@@ -743,7 +744,7 @@ void main() {
         find.text('Practice · nothing is sent or charged'),
         findsOneWidget,
       );
-      expect(find.text('Run tonight before it happens.'), findsOneWidget);
+      expect(find.text('Run the event before it happens.'), findsOneWidget);
       expect(find.text(state.steps[1].step.title), findsOneWidget);
       await tester.tap(find.text('Open the practice door'));
       await tester.tap(find.text('End rehearsal'));

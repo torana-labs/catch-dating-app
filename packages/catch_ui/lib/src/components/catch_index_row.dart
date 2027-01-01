@@ -460,14 +460,7 @@ class CatchIndexRow extends StatelessWidget {
         } else if (end is CatchRowEndControl) {
           side = Listener(
             onPointerDown: CatchRowPressSurface.shieldPress,
-            child: switch (end.controls) {
-              [final control] => control,
-              final chips => Wrap(
-                spacing: CatchSpacing.s2,
-                runSpacing: CatchSpacing.s2,
-                children: chips,
-              ),
-            },
+            child: end.control,
           );
         } else {
           side = android ? titleEnd : null;
