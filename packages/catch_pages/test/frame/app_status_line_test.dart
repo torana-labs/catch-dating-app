@@ -64,11 +64,11 @@ void main() {
       await tester.pump();
       await tester.pump();
       final offline = find.byKey(
-        const ValueKey('status_strip.connectivity.offline'),
+        const ValueKey('status_line.connectivity.offline'),
       );
       expect(offline, findsOneWidget);
       expect(find.byType(CatchNotice), findsNothing);
-      expect(find.text("You're offline"), findsOneWidget);
+      expect(find.text('Offline'), findsOneWidget);
       expect(
         tester
             .widget<CatchBanner>(
@@ -78,16 +78,16 @@ void main() {
             )
             .statuses
             .single
-            .actions,
-        isEmpty,
+            .action,
+        isNull,
       );
 
       unawaited(router.push<void>('/detail'));
       await pumpFeatureUi(tester);
       expect(offline, findsOneWidget);
       expect(
-        tester.getTopLeft(offline).dy,
-        tester.getBottomLeft(find.byType(CatchTopBar)).dy,
+        find.descendant(of: find.byType(CatchTopBar), matching: offline),
+        findsOneWidget,
       );
       connectivity.add([ConnectivityResult.wifi]);
       await tester.pump();

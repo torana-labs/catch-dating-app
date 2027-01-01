@@ -125,6 +125,11 @@ scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart` a
   passes `identity`: the avatar and the name are one button that opens the
   person. No separate profile icon. The avatar is always a circle, for an event
   or a group too: it fits the round end of its capsule.
+- **What holds for the whole app is the bar's last line**, such as being
+  offline: an icon and a word or two in the color of its tone, then a few words
+  or one link. It is text on the bar's own ground, never a box or a strip of its
+  own, under the title or the pages and in line with them. Over a photo the bar
+  takes its ground from the start, so the words stay easy to read.
 - A bar or a pane's header has one "…" menu, last of its small actions. The
   menu has sections of up to five: what is the reader's own, then what changes
   the page for everyone, with the action that cannot be undone last and red.
@@ -136,14 +141,15 @@ scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart` a
   form), `step` (one step of a flow), `live` (during an event, on ink) and
   `moment` (welcome, done, published).
 - A tab root has nothing at its start. A pushed screen starts with back; a
-  covering one with close. No outlined back or close button.
+  covering one with close.
 - The small context line above the title names the parent record, or the step
   ("Step 2 of 3") with the progress line under the bar. No context line on a
   tab root or a moment.
-- On a phone's tab and pushed pages the small actions share one capsule, and the
-  main action (`button`) after it is the bar's one solid control. Everywhere
-  else a labeled action is ink text in `label-action`, last in the bar, ending
-  on the page's edge, with bare glyphs before it. Never an outlined button.
+- Every control in a bar is the same see-through capsule with a thin line, 48
+  tall: back, close, icons and labels, on every bar and window. One icon is a
+  circle. Icons share a capsule with the label after them, and a second label
+  has its own. The bar draws them all and fills none: the one solid button on a
+  page is its dock's.
 - The title gives way last. When it and the labels do not both fit on a phone,
   a labeled action with a glyph shows the glyph, then a label takes a second
   line, and only then is the title shortened.
@@ -170,9 +176,9 @@ builds a text style.
 | `title-row` | 16 / 600 | The first line of a row |
 | `body-input` | 16 / 400 | Typed and picked values in fields, what a menu offers |
 | `body` | 15 / 400 | Sentences, values at the end of a row |
-| `body-small` | 14 / 400 | Dense secondary text, the sentence under the title of a sheet, a question or a message |
+| `body-small` | 14 / 400 | Dense secondary text, the sentence under the title of a sheet, a question or a message, the line in the top bar about the whole app |
 | `body-meta` | 13 / 400 | Second line of a row, hints, captions, field support text |
-| `label-button` | 15 / 600 | Large buttons, the title of a message over the page and of the strip |
+| `label-button` | 15 / 600 | Large buttons, the title of a message over the page |
 | `label-action` | 14 / 600 | Small buttons, chips, field labels, text links |
 | `label-kicker` | 13 / 600 | Kickers, tile labels |
 | `label-top-bar-context` | 13 / 600 | The context line above the bar title |
@@ -473,8 +479,8 @@ Check: audit fit pass at 390, 320 and `--text-scale 1.3`.
 - **What went wrong shows where it happened.** A whole page: the failed page. One
   list or section: its last row, with Try again. A save or a send: a danger
   notice above the button. One field: the line under it. The whole app, such as
-  being offline: the strip under the top bar. It is said once: while a failed
-  read shows on the screen, the strip doesn't repeat it.
+  being offline: the last line of the top bar (R3). It is said once: while a
+  failed read shows on the screen, the line doesn't repeat it.
 - **While something saves, only its button changes.** The spinner stands where
   the label was, so the button keeps its size. Everything else keeps its look
   and waits: it takes no taps, but the page still scrolls and the back button
@@ -484,8 +490,8 @@ Check: audit fit pass at 390, 320 and `--text-scale 1.3`.
 - A message over the page (`CatchNotice`) tells what just happened, such as
   "Link copied", and leaves by itself after a few seconds. So nothing that
   someone still has to do is said only there.
-- The notice, the message over the page and the strip take the same colors,
-  icons and buttons from their tone (`CatchNoticeTone`).
+- The notice, the message over the page and the line in the top bar take the
+  same colors and icons from their tone (`CatchNoticeTone`).
 - A detail screen whose title loads late is handed the known name when it
   opens, so loading and error never show the parent list's title.
 

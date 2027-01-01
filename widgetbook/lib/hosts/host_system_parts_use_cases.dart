@@ -227,6 +227,18 @@ Widget hostProgramStateBodyUseCase(BuildContext context) => CatchStack(
         ),
         child: HostProgramStateBody(status: status, onRetry: widgetbookNoop),
       ),
+    const WidgetbookViewportFrame.constrainedDevice(
+      size: Size(
+        WidgetbookPreviewLayout.phoneChromeWidth,
+        WidgetbookPreviewLayout.compactPreviewExtent,
+      ),
+      child: HostProgramStateBody.pane(
+        title: 'Rooms',
+        status: HostProgramStatus.loading,
+        onBack: widgetbookNoop,
+        onRetry: widgetbookNoop,
+      ),
+    ),
   ],
 );
 
