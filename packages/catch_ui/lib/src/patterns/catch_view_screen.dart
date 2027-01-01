@@ -447,7 +447,19 @@ class _CatchViewScreenState<V> extends State<CatchViewScreen<V>> {
         step: topBar.step,
         live: topBar.live,
         search: topBar.search,
-        navigation: switcher,
+        // As wide as its views need on a wide window, from the page's edge.
+        navigation: compact
+            ? switcher
+            : Align(
+                alignment: AlignmentDirectional.centerStart,
+                heightFactor: 1,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: widget.views.length * CatchLayout.viewTabMaxWidth,
+                  ),
+                  child: switcher,
+                ),
+              ),
       ),
       dock: current.dock,
       overlay: widget.overlay,

@@ -673,6 +673,18 @@ void main() {
     });
   });
 
+  testWidgets('a wide window\'s switcher is as wide as its views need', (
+    tester,
+  ) async {
+    await _pump(tester, size: _tablet);
+    final switcher = tester.getRect(
+      find.byKey(const ValueKey<String>('catch_view_screen.switcher')),
+    );
+    final title = tester.getRect(find.text('People').first);
+    expect(switcher.width, 3 * CatchLayout.viewTabMaxWidth);
+    expect(switcher.left, title.left);
+  });
+
   testWidgets('on a wide window a drag does nothing and a switch is instant', (
     tester,
   ) async {
