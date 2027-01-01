@@ -281,8 +281,10 @@ class CatchTopBar extends StatelessWidget {
 
     // Under enlarged text a title takes more lines and the bar grows to fit it.
     // The live console's keeps one, as do the wordmark and the title of a bar
-    // over a title card, which already shows it whole.
+    // over a title card, which already shows it whole. A title still hidden
+    // over a hero makes no room.
     final titleWraps =
+        !titleWaits &&
         !(carded && collapse != null) &&
         variant != CatchTopBarVariant.live &&
         subBrand == null &&
