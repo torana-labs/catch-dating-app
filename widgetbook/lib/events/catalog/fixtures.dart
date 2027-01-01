@@ -7,7 +7,6 @@ import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_reviews/domain/review.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 const widgetbookEventsViewerUid = 'widgetbook-event-viewer';

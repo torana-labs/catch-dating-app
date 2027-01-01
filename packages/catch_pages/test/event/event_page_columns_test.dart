@@ -4,7 +4,6 @@ import 'package:catch_bookings/domain/event_entry.dart';
 import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_bookings/domain/event_viewer_state.dart';
 import 'package:catch_connections/data/cross_paths_repository.dart';
-import 'package:catch_events/domain/event.dart';
 import 'package:catch_kernel/event_entry_kind.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_messaging/data/event_chat_repository.dart';
@@ -38,8 +37,6 @@ class _FakeEntries extends Fake implements EventEntryRepository {
         kind: EventEntryKind.team,
         holdsPlace: true,
         open: true,
-        mine: null,
-        invited: null,
       );
 
   @override
@@ -54,7 +51,7 @@ class _FakeEntries extends Fake implements EventEntryRepository {
 void main() {
   final start = DateTime(2030, 6, 6, 7);
   final now = start.subtract(const Duration(days: 2));
-  final event = buildEvent(startTime: start, priceInPaise: 0);
+  final event = buildEvent(startTime: start);
 
   Future<void> open(
     WidgetTester tester, {
@@ -150,11 +147,7 @@ void main() {
       tester,
       width: 1200,
       viewer: viewerFixture(admission: 'nativeParticipation'),
-      participation: buildEventParticipation(
-        event: event,
-        uid: 'runner-1',
-        status: EventParticipationStatus.signedUp,
-      ),
+      participation: buildEventParticipation(event: event, uid: 'runner-1'),
       entries: entries,
     );
     final row = find.widgetWithText(CatchLinkRow, _l10n.eventEntryTeamStart);

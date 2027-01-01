@@ -222,7 +222,17 @@ void main() {
     );
     expect(card('friday'), findsOneWidget);
 
+    // Another list has not failed, so it does not say so.
     server.failure = null;
+    final filters = ProviderScope.containerOf(
+      tester.element(find.byType(ExploreScreen)),
+    ).read(exploreFiltersProvider.notifier);
+    filters.setTimeFilter(ExploreTimeFilter.nextWeek);
+    await pumpFeatureUi(tester);
+    expect(find.text('Something went wrong. Try again.'), findsNothing);
+    filters.setTimeFilter(defaultExploreTimeFilter);
+    await pumpFeatureUi(tester);
+
     await tapMore();
     expect(card('later'), findsOneWidget);
     expect(more, findsNothing);
