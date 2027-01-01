@@ -271,7 +271,7 @@ class EventChatPageBody extends StatelessWidget {
         if (reacting == null)
           ChatInput(
             controller: draft,
-            sending: state.busy,
+            sending: state.sending,
             showImageButton: false,
             placeholder: announcing || access.announcementsOnly
                 ? l.eventChatAnnouncePlaceholder

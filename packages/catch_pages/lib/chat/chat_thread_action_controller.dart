@@ -62,7 +62,7 @@ class ChatThreadActionController {
       case HostChatActionIntentType.shareCard:
         if (uid == null) return;
         if (!hasShareableChatMessages(messages)) {
-          ui.showFeedback('Send a message before sharing a card.');
+          ui.showNothingToShare();
           return;
         }
 
@@ -86,7 +86,7 @@ class ChatThreadActionController {
         )) {
           return;
         }
-        ui.showFeedback('Report submitted for $targetName.');
+        ui.showReported(targetName);
         return;
       case HostChatActionIntentType.blockUser:
         final targetUserId = intent.targetUserId;
@@ -129,13 +129,15 @@ class ChatShareCardRequest {
 
 class ChatThreadActionUi {
   const ChatThreadActionUi({
-    required this.showFeedback,
+    required this.showNothingToShare,
+    required this.showReported,
     required this.showShareCard,
     required this.confirmBlock,
     required this.closeAfterBlock,
   });
 
-  final void Function(String message) showFeedback;
+  final void Function() showNothingToShare;
+  final void Function(String targetName) showReported;
   final void Function(ChatShareCardRequest request) showShareCard;
   final Future<bool> Function(String targetName) confirmBlock;
   final void Function() closeAfterBlock;

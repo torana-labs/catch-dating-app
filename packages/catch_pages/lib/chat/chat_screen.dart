@@ -190,9 +190,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   ChatThreadActionUi _threadActionUi() {
     return ChatThreadActionUi(
-      showFeedback: (message) {
+      showNothingToShare: () {
         if (!mounted) return;
-        showCatchNotice(context, message);
+        showCatchNotice(context, context.l10n.chatShareNothing);
+      },
+      showReported: (name) {
+        if (!mounted) return;
+        showCatchNotice(context, context.l10n.chatReported(name: name));
       },
       showShareCard: (request) {
         if (!mounted) return;

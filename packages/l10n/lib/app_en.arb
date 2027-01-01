@@ -26984,6 +26984,10 @@
   },
   "chatGone": "This chat is no longer here",
   "@chatGone": {"description": "A chat that was opened from an old link or notification.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats"},
+  "chatShareNothing": "Send a message before sharing a card.",
+  "@chatShareNothing": {"description": "Chat: said when someone wants to share a card of a chat that has no message yet.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.chat_screen"},
+  "chatReported": "Report submitted for {name}.",
+  "@chatReported": {"description": "Chat: said after a person was reported from the chat menu.", "placeholders": {"name": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.chat_screen"},
   "chatEmptyPlan": "Make a plan for the event.",
   "@chatEmptyPlan": {
     "description": "Empty chat between two people planning to go to the same event.",

@@ -75,6 +75,7 @@ class _Room extends RoomFixtureController {
       nextBeforeSequence: null,
       receivedAt: base.receivedAt,
       serverTimeMillis: 0,
+      failure: sends ? null : StateError('connection lost'),
     );
   }
 
@@ -248,6 +249,11 @@ void main() {
     await pumpFeatureUi(tester);
     await _write(tester, 'Doors open at eight');
     expect(room.sent.single, ('Doors open at eight', true));
+    // The room stays, and what went wrong stands over the words still there.
+    expect(
+      tester.getTopLeft(find.byType(CatchNotice)).dy,
+      lessThan(tester.getTopLeft(find.text('Doors open at eight')).dy),
+    );
     expect(_announcing, findsOneWidget);
     expect(find.text('Doors open at eight'), findsOneWidget);
 

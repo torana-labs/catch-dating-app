@@ -520,7 +520,8 @@ void main() {
         ChatShareCardRequest? shareRequest;
         var closedAfterBlock = false;
         final ui = ChatThreadActionUi(
-          showFeedback: feedback.add,
+          showNothingToShare: () => feedback.add('nothing to share'),
+          showReported: (name) => feedback.add('reported $name'),
           showShareCard: (request) => shareRequest = request,
           confirmBlock: (targetName) async {
             confirmedBlocks.add(targetName);
@@ -538,7 +539,7 @@ void main() {
           share: share,
           ui: ui,
         );
-        expect(feedback, ['Send a message before sharing a card.']);
+        expect(feedback, ['nothing to share']);
 
         await controller.runThreadAction(
           action: ChatThreadAction.shareCard,
@@ -562,7 +563,7 @@ void main() {
           ui: ui,
         );
         expect(runner.reportCalls, ['runner-2']);
-        expect(feedback.last, 'Report submitted for Taylor.');
+        expect(feedback.last, 'reported Taylor');
 
         await controller.runThreadAction(
           action: ChatThreadAction.block,
@@ -598,7 +599,8 @@ void main() {
       final feedback = <String>[];
       var closedAfterBlock = false;
       final ui = ChatThreadActionUi(
-        showFeedback: feedback.add,
+        showNothingToShare: () => feedback.add('nothing to share'),
+        showReported: (name) => feedback.add('reported $name'),
         showShareCard: (_) {},
         confirmBlock: (_) async => true,
         closeAfterBlock: () => closedAfterBlock = true,

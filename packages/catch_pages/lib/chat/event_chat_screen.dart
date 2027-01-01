@@ -432,7 +432,15 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
         replyId: _replyId,
         reactionId: _reactionId,
         announcement: _announcement,
-        notice: _scheduleRefused ? l.eventChatInvalidSchedule : null,
+        notice: switch (state.failure) {
+          _ when _scheduleRefused => l.eventChatInvalidSchedule,
+          final failure? => appErrorMessage(
+            failure,
+            l10n: l,
+            context: AppErrorContext.chat,
+          ),
+          null => null,
+        },
         onAnnouncementChanged: (value) => setState(() => _announcement = value),
         onSend: () => unawaited(_send(state.uid)),
         onMessageAction: (message, action) =>
