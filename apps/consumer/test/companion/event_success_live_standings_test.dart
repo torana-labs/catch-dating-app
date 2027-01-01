@@ -49,7 +49,7 @@ void main() {
       ),
     );
     expect(find.text('Team A'), findsNothing);
-    expect(find.textContaining('table unlocks'), findsOneWidget);
+    expect(find.textContaining('Everyone sees the standings together'), findsOneWidget);
 
     await pump(
       basePlan.copyWith(

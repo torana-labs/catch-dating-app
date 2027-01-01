@@ -61,16 +61,16 @@ void main() {
 
     await _pumpInvitation(tester, fixture.invitation, fixture);
     await tester.scrollUntilVisible(
-      find.text('We’re holding your place. You’re not booked yet'),
+      find.text('We’re holding a place. It isn’t booked yet'),
       180,
     );
     await tester.pump();
 
     expect(
-      find.text('We’re holding your place. You’re not booked yet'),
+      find.text('We’re holding a place. It isn’t booked yet'),
       findsWidgets,
     );
-    expect(find.textContaining('you are not booked yet'), findsWidgets);
+    expect(find.textContaining('It isn’t booked yet'), findsWidgets);
     expect(
       find.text('Your booking: Held, not booked · Their booking: Confirmed'),
       findsOneWidget,
@@ -102,13 +102,13 @@ void main() {
 
     await _pumpInvitation(tester, fixture.invitation, fixture);
     await tester.scrollUntilVisible(
-      find.textContaining('waiting for the person who sent'),
+      find.textContaining('waiting for the person who invited'),
       180,
     );
     await tester.pump();
 
     expect(
-      find.textContaining('waiting for the person who sent'),
+      find.textContaining('waiting for the person who invited'),
       findsOneWidget,
     );
     expect(find.text('Finish booking'), findsNothing);

@@ -206,7 +206,7 @@ void main() {
       expect(find.byType(PaymentReceiptSheet), findsNothing);
       expect(
         find.text(
-          'Contact ${Brand.name} support and include the payment and order IDs shown on this receipt.',
+          'Contact ${Brand.name} support and give them the payment ID and order ID on this receipt.',
         ),
         findsOneWidget,
       );

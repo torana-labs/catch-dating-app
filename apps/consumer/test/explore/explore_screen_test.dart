@@ -424,12 +424,12 @@ void main() {
       );
     });
 
-    testWidgets('a city that is not live says it is launching soon', (
+    testWidgets('a city that is not live says it opens soon', (
       tester,
     ) async {
       await _pumpExplore(tester, city: _city('delhi'));
 
-      expect(find.text('Delhi NCR is launching soon'), findsOneWidget);
+      expect(find.text('Delhi NCR opens soon'), findsOneWidget);
       expect(find.byKey(const ValueKey('explore-format-all')), findsNothing);
       // Nothing to filter and nothing to map yet.
       expect(find.byKey(const ValueKey('explore-search')), findsOneWidget);

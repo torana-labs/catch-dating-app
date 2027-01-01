@@ -89,7 +89,7 @@ void _registerEventSuccessCompanionProfilesTests() {
         scrollable: scroll,
       );
       final safetyConcernToggle = _toggle(
-        'I want ${Brand.name} to review a safety or comfort concern',
+        'I want ${Brand.name} to look into something that felt unsafe or uncomfortable',
       );
       await tester.ensureVisible(safetyConcernToggle);
       await tester.pump();
@@ -450,7 +450,7 @@ void _registerEventSuccessCompanionProfilesTests() {
     expect(find.text('Ready'), findsOneWidget);
     expect(find.text('Now showing'), findsOneWidget);
     expect(find.textContaining('Rhea'), findsOneWidget);
-    expect(find.textContaining('stronger interest'), findsOneWidget);
+    expect(find.textContaining('A good match for both of you'), findsOneWidget);
   });
 
   testWidgets('companion reveal dispatches a single stable reveal effect', (

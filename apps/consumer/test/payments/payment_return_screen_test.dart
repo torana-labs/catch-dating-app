@@ -176,7 +176,7 @@ void main() {
         tester,
         payment: () async => _data(PaymentStatus.pending, provider: provider),
       );
-      expect(find.textContaining('Finish payment in $name'), findsOneWidget);
+      expect(find.textContaining('Finish paying in $name'), findsOneWidget);
     });
   }
 
@@ -188,7 +188,7 @@ void main() {
       payment: () async => _data(PaymentStatus.pending),
     );
     expect(find.text('Your payment isn’t finished'), findsOneWidget);
-    expect(find.textContaining('Finish payment in Khalti'), findsOneWidget);
+    expect(find.textContaining('Finish paying in Khalti'), findsOneWidget);
     expect(find.text('Pending'), findsOneWidget);
     expect(find.text("You're in."), findsNothing);
     expect(find.text('View payment history'), findsOneWidget);
