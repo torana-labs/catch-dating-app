@@ -20297,6 +20297,13 @@
     "x-owner": "product",
     "x-surface": "host.forms.payments"
   },
+  "hostFormPaymentsMore": "Show more payments",
+  "@hostFormPaymentsMore": {
+    "description": "Shows the next page of a form's payments.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "host.forms.payments"
+  },
   "hostFormPaymentsPending": "Pending",
   "@hostFormPaymentsPending": {
     "description": "Host form payment history and verified payment details.",
