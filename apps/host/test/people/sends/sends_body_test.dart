@@ -80,13 +80,13 @@ void main() {
     );
     await pumpFeatureUi(tester);
     expect(find.text('Tuesday Trivia Night'), findsOneWidget);
-    expect(find.text('Some deliveries need attention'), findsOneWidget);
+    expect(find.text('Some messages didn’t arrive'), findsOneWidget);
     expect(find.text('Rhea Kapoor'), findsOneWidget);
     expect(find.text('Load more'), findsOneWidget);
     // Unknown setup keeps WhatsApp settings on offer.
     expect(find.text('WhatsApp'), findsOneWidget);
     await tester.tap(find.text('Tuesday Trivia Night'));
-    await tester.tap(find.text('Check options'));
+    await tester.tap(find.text('Check again'));
     expect(opened.single, same(_announcement));
     expect(replanned.single.single.taskId, 'task-1');
   });
@@ -144,9 +144,7 @@ void main() {
     final title = tester.getTopLeft(find.text('Ishaan Mehta'));
     expect(status.dy, greaterThan(title.dy));
     expect(status.dx, title.dx);
-    final partial = tester.getTopLeft(
-      find.text('Some deliveries need attention'),
-    );
+    final partial = tester.getTopLeft(find.text('Some messages didn’t arrive'));
     expect(partial.dx, tester.getTopLeft(find.text('Tuesday Trivia Night')).dx);
   });
 
@@ -207,9 +205,6 @@ void main() {
     await pumpFeatureUi(tester);
     expect(find.text('Tuesday Trivia Night'), findsOneWidget);
     expect(find.textContaining('24 people'), findsOneWidget);
-    expect(
-      find.textContaining('Some deliveries need attention'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Some messages didn’t arrive'), findsOneWidget);
   });
 }

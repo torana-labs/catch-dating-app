@@ -119,8 +119,8 @@ void main() {
     await pumpFeatureUi(tester);
 
     expect(find.bySubtype<CatchErrorState>(), findsOneWidget);
-    expect(find.text('Profile unavailable'), findsOneWidget);
-    expect(find.text('Reload profile'), findsOneWidget);
+    expect(find.text('This profile didn’t load'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
   });
 
   testWidgets('PublicProfileScreen scrolls the page in one vertical scroll', (
