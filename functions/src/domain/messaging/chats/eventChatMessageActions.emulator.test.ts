@@ -10,8 +10,9 @@ import {sendEventChatMessageHandler as send} from "./eventChatMessages";
 import {actOnEventChatMessageHandler as act} from "./eventChatMessageActions";
 import {chatHash} from "./eventChatMessageShared";
 import {listEventChatMessagesHandler as list} from "./listEventChatMessages";
+import {checkRateLimit} from "../../../platform/callables/rateLimit";
 import {blockDocId} from "../../safety/blocking";
-import {type ReportingDeps, restrictAfterReport} from
+import {reportRateLimit, type ReportingDeps, restrictAfterReport} from
   "../../safety/reporting";
 import {DEFAULT_SAFETY_REASONS, DEFAULT_SAFETY_SETTINGS} from
   "../../safety/safetyPolicy";
@@ -205,6 +206,34 @@ test("message safety actions enforce authority and replay boundaries",
             ...req.data as object, reasonCode: "spam"}}, deps),
           {code: "already-exists"});
         });
+      await t.test("the sixth report in a minute files nothing", async () => {
+        // The real counter, over a day: a minute could end mid-test.
+        const perDay: typeof checkRateLimit = (store, uid, action, limit) =>
+          checkRateLimit(store, uid, action,
+            {...limit, windowMs: 24 * 3600_000});
+        const limited = {...deps, rateLimit: perDay};
+        const filed = async () => (await db.collection("reports")
+          .where("reporterUserId", "==", person).get()).size;
+        const before = await filed();
+        // Two about a person, then three from the chat.
+        for (let i = 0; i < 2; i++) {
+          await perDay(db, person, "reportUser", reportRateLimit);
+        }
+        for (let i = 0; i < 3; i++) {
+          await act(command(person, welcome.messageId, "report", "spam"),
+            limited);
+        }
+        const sixth = command(person, welcome.messageId, "report", "spam");
+        await assert.rejects(act(sixth, limited),
+          {code: "resource-exhausted"});
+        assert.equal(await filed(), before + 3);
+        assert.equal((await report(person, sixth).get()).exists, false);
+        // Blocking still works: it has a limit of its own.
+        const block = ref("blocks", blockDocId(person, host));
+        await act(command(person, welcome.messageId, "block"), limited);
+        assert.equal((await block.get()).exists, true);
+        await block.delete();
+      });
       await t.test("blocks hide both ways", async () => {
         const req = command(person, welcome.messageId, "block");
         await act(req, deps);

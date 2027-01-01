@@ -51,6 +51,9 @@ export interface ReportingDeps {
   accountActions: AccountActionDeps;
 }
 
+/** How often one person may report someone, from a profile or a chat. */
+export const reportRateLimit = {maxRequests: 5, windowMs: 60 * 1000};
+
 /** Everything but the account actions a report can take at once. */
 export const reportingPlatformDeps: Omit<ReportingDeps, "accountActions"> = {
   firestore: () => admin.firestore(),
@@ -356,7 +359,7 @@ export async function reportUserEndpoint(
       admin.firestore(),
       request.auth.uid,
       "reportUser",
-      {maxRequests: 5, windowMs: 60 * 1000}
+      reportRateLimit
     );
   }
   return reportUserHandler(request, deps);

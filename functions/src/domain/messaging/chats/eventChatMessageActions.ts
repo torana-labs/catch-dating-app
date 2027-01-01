@@ -20,7 +20,8 @@ import {validateActOnEventChatMessageCallablePayload} from
 import type {ActOnEventChatMessageCallableResponse as Result} from
   "../../../platform/generated/actOnEventChatMessageCallableResponse";
 import {prepareUserBlock} from "../../safety/safetyRecordWrites";
-import {stageSafetyReport} from "../../safety/reporting";
+import {reportRateLimit, stageSafetyReport} from
+  "../../safety/reporting";
 import {readSafetySettings} from "../../safety/safetyPolicy";
 import {eventGuestsAndTeam} from "../../../platform/callables/policies";
 import type {HandlerSpec} from "../../../platform/callables/callable";
@@ -44,9 +45,11 @@ export async function actOnEventChatMessageHandler(
     throw new HttpsError("invalid-argument", "Choose a reason for the report.");
   }
   const db = deps.db();
-  await deps.rateLimit(db, uid, "actOnEventChatMessage", {
-    maxRequests: 20, windowMs: 60 * 1000,
-  });
+  // A report counts with the ones about a person: five a minute together.
+  await (data.action === "report" ?
+    deps.rateLimit(db, uid, "reportUser", reportRateLimit) :
+    deps.rateLimit(db, uid, "actOnEventChatMessage", {
+      maxRequests: 20, windowMs: 60 * 1000}));
   // The same hash names the report a "report" action files, so a retry past
   // the receipt's retention hits that report and fails rather than duplicating.
   const requestKey = chatHash(["messageAction", uid, data.requestId]);
