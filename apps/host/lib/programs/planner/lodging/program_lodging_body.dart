@@ -237,7 +237,6 @@ class _HostProgramLodgingBodyState extends State<HostProgramLodgingBody> {
     };
     final listPane = CatchPageBody.sections([
       CatchStack(
-        gap: CatchStackGap.g16,
         children: [
           CatchPaneHeader(
             title: l10n.hostProgramLodgingTitle,

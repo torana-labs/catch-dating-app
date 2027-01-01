@@ -179,7 +179,6 @@ class _StaffJobSpotlight extends StatelessWidget {
             direction: CatchStackDirection.row,
             justify: CatchStackJustify.between,
             align: CatchStackAlign.center,
-            gap: CatchStackGap.g8,
             children: [
               CatchBadge(
                 label: function == null

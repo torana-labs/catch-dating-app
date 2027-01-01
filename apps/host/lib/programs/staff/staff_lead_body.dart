@@ -65,7 +65,6 @@ class StaffLeadBody extends StatelessWidget {
                 CatchStack(
                   direction: CatchStackDirection.row,
                   justify: CatchStackJustify.between,
-                  gap: CatchStackGap.g8,
                   children: [
                     Flexible(
                       child: CatchText(

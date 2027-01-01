@@ -30,7 +30,6 @@ class StaffOperationsNoticeList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CatchStack(
-      gap: CatchStackGap.g8,
       children: [
         if (savedAt case final saved?) StaffSnapshotNotice(savedAt: saved),
         if (outbox.entries.isNotEmpty)
