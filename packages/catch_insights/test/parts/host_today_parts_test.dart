@@ -203,7 +203,7 @@ void main() {
       );
       expect(
         hostAttentionTone(item(HostAttentionUrgency.upcoming)),
-        CatchIndexRowTone.success,
+        CatchIndexRowTone.neutral,
       );
     });
   });

@@ -164,12 +164,12 @@ class HostAttentionCopy {
 }
 
 /// The marker tone of an item: now is a warning, soon is information, and
-/// work that is only coming up is on track.
+/// work that only comes up later is a plain fact. Green would say it is done.
 CatchIndexRowTone hostAttentionTone(HostAttentionItem item) =>
     switch (item.urgency) {
       HostAttentionUrgency.immediate => CatchIndexRowTone.warning,
       HostAttentionUrgency.soon => CatchIndexRowTone.info,
-      HostAttentionUrgency.upcoming => CatchIndexRowTone.success,
+      HostAttentionUrgency.upcoming => CatchIndexRowTone.neutral,
     };
 
 /// One thing to do as a system list row: what it is and the line under it,
