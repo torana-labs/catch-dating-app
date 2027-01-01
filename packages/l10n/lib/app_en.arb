@@ -26800,6 +26800,8 @@
   "@exploreMapTitle": {"description": "Explore map: top bar title.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation", "placeholders": {"when": {"type": "String"}, "city": {"type": "String"}}},
   "exploreMapBack": "Back to Explore",
   "@exploreMapBack": {"description": "Explore map: back button.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreMapList": "List",
+  "@exploreMapList": {"description": "Explore map: button that goes back to the list of events.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
   "exploreMapShowList": "Show as a list",
   "@exploreMapShowList": {"description": "Explore map: tooltip of the list button.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
   "exploreMapSeeEvent": "See the event",
