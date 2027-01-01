@@ -165,7 +165,7 @@ IconData _linkIcon(StaffJobLink link) => switch (link) {
   StaffJobLink.guests => CatchIcons.people,
   StaffJobLink.importList => CatchIcons.upload,
   StaffJobLink.phoneImport => CatchIcons.addPerson,
-  StaffJobLink.trips => CatchIcons.route,
+  StaffJobLink.trips => CatchIcons.taxi,
   StaffJobLink.counts => CatchIcons.review,
   StaffJobLink.attendance => CatchIcons.review,
 };

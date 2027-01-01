@@ -245,7 +245,6 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
               fallback: Routes.hostWorkScreen.path,
             ),
           ),
-          live: l10n.hostStaffDispatchLive,
         ),
         body: StaffDispatchBody(
           state: state,

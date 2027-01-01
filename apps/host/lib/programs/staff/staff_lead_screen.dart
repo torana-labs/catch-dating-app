@@ -57,7 +57,6 @@ class StaffLeadScreen extends ConsumerWidget {
               fallback: Routes.hostWorkScreen.path,
             ),
           ),
-          live: l10n.hostStaffLeadLive,
         ),
         body: StaffLeadBody(
           state: state,

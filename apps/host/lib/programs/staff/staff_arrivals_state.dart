@@ -1,6 +1,7 @@
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/domain/program_operation_projection.dart';
 import 'package:catch_programmes/domain/program_operations.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 
 /// One party as the greeter sees it, with this phone's unsent change folded
@@ -37,6 +38,13 @@ class StaffArrivalsState {
 
   const StaffArrivalsState.loading()
     : this(status: StaffArrivalsStatus.loading);
+
+  /// A roster of the usual shape, drawn grey while the real one loads.
+  static const sample = StaffArrivalsState(
+    status: StaffArrivalsStatus.content,
+    atCurb: [_sampleArrival, _sampleArrival],
+    landing: [_sampleArrival, _sampleArrival, _sampleArrival],
+  );
 
   const StaffArrivalsState.error() : this(status: StaffArrivalsStatus.error);
 
@@ -108,6 +116,9 @@ class StaffArrivalsState {
   /// When this phone saved the roster it shows, while offline.
   final DateTime? savedAt;
 
+  /// Nobody is out, landing or in need of someone.
+  bool get nobodyDue => needsYou.isEmpty && atCurb.isEmpty && landing.isEmpty;
+
   /// People out at the curb.
   int get curbPeople =>
       atCurb.fold(0, (sum, arrival) => sum + arrival.row.passengers);
@@ -116,3 +127,32 @@ class StaffArrivalsState {
   int get landingPeople =>
       landing.fold(0, (sum, arrival) => sum + arrival.row.passengers);
 }
+
+const _sampleArrival = StaffArrival(
+  row: ArrivalsRosterRow(
+    legId: 'loading',
+    guestId: 'loading',
+    partyId: null,
+    guestDisplayName: CatchSkeleton.samplePersonName,
+    partyLabel: null,
+    partyGuestIds: [],
+    passengers: 2,
+    luggageUnits: 0,
+    flightNumber: null,
+    originIata: null,
+    arrivalTerminal: null,
+    flightStatus: TravelLegFlightStatus.scheduled,
+    curbAt: null,
+    curbSource: null,
+    unavailableReason: null,
+    readiness: TravelLegReadiness.expected,
+    claimedByDisplay: null,
+    claimedByMe: false,
+    destinationHotelId: null,
+    destinationLabel: CatchSkeleton.sampleLocationText,
+    requiredCapabilities: {},
+    dedicatedVehicle: false,
+    revision: 0,
+  ),
+  blocked: false,
+);

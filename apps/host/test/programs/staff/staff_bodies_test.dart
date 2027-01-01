@@ -116,8 +116,17 @@ void main() {
           onRetry: () {},
         ),
       );
-      expect(find.text('7 at the curb'), findsOneWidget);
-      expect(find.text('The Sharma family, 5 people'), findsOneWidget);
+      expect(
+        find.text('7 at the curb · 7 still landing · 0 sent to hotels'),
+        findsOneWidget,
+      );
+      // A diverted family is taken by someone first, not called out.
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey<String>('staff-arrival-sharma')),
+          matching: find.text('Take'),
+        ),
+      );
       await tester.tap(find.text('Hand back'));
       await tester.tap(
         find.descendant(
@@ -126,6 +135,7 @@ void main() {
         ),
       );
       expect(moves, [
+        ('sharma', StaffArrivalMove.claim),
         ('mehra', StaffArrivalMove.release),
         ('kapoor', StaffArrivalMove.claim),
       ]);
@@ -393,10 +403,11 @@ void main() {
         ),
       );
       expect(find.text('14 leave in the next 3 hours'), findsOneWidget);
-      expect(find.text('The Mehra family'), findsNWidgets(2));
+      expect(find.text('The Mehra family'), findsOneWidget);
       expect(find.text('Still in room'), findsOneWidget);
       expect(find.text('Sana Khan'), findsNothing);
-      expect(find.text('Next car · 9:30 AM'), findsOneWidget);
+      expect(find.text('Next car'), findsOneWidget);
+      expect(find.textContaining('3 late checkouts'), findsOneWidget);
     });
   });
 }
