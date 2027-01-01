@@ -25,8 +25,9 @@ Widget catchSettingsBodyContractStates(BuildContext context) =>
             label: label,
             child: CatchSettingsBody(
               header: failed
-                  ? const CatchBanner.error(
-                      message: 'Your account didn’t load.',
+                  ? const CatchNotice.inline(
+                      tone: CatchNoticeTone.danger,
+                      body: 'Your account didn’t load.',
                     )
                   : null,
               groups: [
