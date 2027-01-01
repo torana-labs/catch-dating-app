@@ -133,6 +133,36 @@ void main() {
     }
   });
 
+  testWidgets('a title that waits for its heading makes the bar no taller', (
+    tester,
+  ) async {
+    Future<double> height(String title) async {
+      await _pump(
+        tester,
+        textScale: 2,
+        variant: CatchTopBarVariant.subject,
+        bar: CatchTopBar(
+          variant: CatchTopBarVariant.subject,
+          title: title,
+          back: const CatchTopBarBack(),
+          actions: [
+            CatchIconAction.toolbar(
+              icon: CatchIcons.share,
+              tooltip: 'Share',
+              onPressed: () {},
+            ),
+          ],
+        ),
+      );
+      return tester.getSize(find.byType(CatchTopBar)).height;
+    }
+
+    expect(
+      await height('Wednesday morning run along the harbor'),
+      await height('Wednesday morning run'),
+    );
+  });
+
   testWidgets('a wide title is whole, and what stands beside it gives way', (
     tester,
   ) async {
