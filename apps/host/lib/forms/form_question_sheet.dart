@@ -62,18 +62,16 @@ Future<void> showHostFormQuestionSheet(
 
 enum _QuestionField { label, helpText, option }
 
-typedef _Limits = CatchContractConstraints;
-
 /// The limits of a question's fields, by their names in its sheet.
 final hostFormQuestionLimits = <Object, CatchFieldLimits>{
-  _QuestionField.label: _Limits
+  _QuestionField.label: CatchContractConstraints
       .organizerFormDraftDocumentDefinitionSectionsItemsQuestionsItemsLabel
       .limits,
-  _QuestionField.helpText: _Limits
+  _QuestionField.helpText: CatchContractConstraints
       .organizerFormDraftDocumentDefinitionSectionsItemsQuestionsItemsHelpText
       .limits
       .whenGiven,
-  _QuestionField.option: _Limits
+  _QuestionField.option: CatchContractConstraints
       .organizerFormDraftDocumentDefinitionSectionsItemsQuestionsItemsOptionsItemsLabel
       .limits,
 };

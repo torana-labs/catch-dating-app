@@ -14,12 +14,11 @@ import 'package:flutter/widgets.dart';
 
 enum HostFormAutomationField { name, webhookUrl }
 
-typedef _Limits = CatchContractConstraints;
-
 final hostFormAutomationLimits = <Object, CatchFieldLimits>{
-  HostFormAutomationField.name:
-      _Limits.createOrganizerFormAutomationCallablePayloadName.limits,
-  HostFormAutomationField.webhookUrl: _Limits
+  HostFormAutomationField.name: CatchContractConstraints
+      .createOrganizerFormAutomationCallablePayloadName
+      .limits,
+  HostFormAutomationField.webhookUrl: CatchContractConstraints
       .createOrganizerFormAutomationCallablePayloadActionsItemsWebhookUrl
       .limits
       .needed,
