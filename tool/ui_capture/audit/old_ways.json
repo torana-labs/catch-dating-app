@@ -22,11 +22,6 @@
       "new": ["CatchChoiceField"],
       "most": 13, "instead": "A chip filters a list or picks several. Pick one from two or three short words in a segmented control, from cards when each needs a sentence, and from a CatchChoiceField otherwise."
     },
-    {
-      "id": "rowAnswer", "what": "A row that is answered with chips",
-      "old": ["CatchRowEnd.choice"], "new": ["CatchAnswerInput"],
-      "most": 0, "instead": "Answer about one person or thing with the answer buttons."
-    },
     {"id": "buttonSize", "what": "A button picks its own size", "old": ["CatchButton*"], "with": ["size"], "new": []},
     {
       "id": "leavingErrors", "what": "A failure said in a message that leaves by itself after a few seconds",

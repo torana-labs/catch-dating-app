@@ -123,16 +123,7 @@ extension _CatchFieldRendering on _CatchFieldState {
               ? CatchSpacing.micro2
               : _rowTrailingTopPadding;
           final Widget? rawTrailingSlot;
-          if (widget._rowConfig?.secondaryAction case final secondary?) {
-            rawTrailingSlot = Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                secondary._build(context),
-                if (_isNavigation && _shouldShowChevron)
-                  CatchFieldTrailingRow.fixedChevron(),
-              ],
-            );
-          } else if (_isToggle) {
+          if (_isToggle) {
             rawTrailingSlot = CatchFieldTrailingRow.toggle(
               copy: _copy,
               value: widget.toggled,

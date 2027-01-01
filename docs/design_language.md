@@ -714,9 +714,8 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
 - Titles, field headings and labels are sentence case. Small capitals appear
   only on the organizer share card and the Explore photo card (`CatchPolaroid`).
 - `CatchField` owns row interaction, states, navigation disclosure and semantics.
-  `CatchFieldSecondaryAction` is one quiet icon command with its own target,
-  such as copying a reference. `CatchFieldLanes` remains for headerless
-  editors. A native text or choice control, message bubble, map canvas, media,
+  A value with one action of its own, such as copying a reference, is a
+  `CatchFactRow`. `CatchFieldLanes` remains for headerless editors. A native text or choice control, message bubble, map canvas, media,
   chart or global navigation rail is not an ordinary row; those keep their own
   primitive and can still be a section's child.
 - Loading keeps the loaded section and wraps its real rows in

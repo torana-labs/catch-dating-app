@@ -11,13 +11,11 @@ class HostPersonNotesSection extends StatefulWidget {
   const HostPersonNotesSection({
     super.key,
     required this.state,
-    required this.pane,
     required this.onAddTag,
     required this.onEditNote,
   });
 
   final HostPersonState state;
-  final bool pane;
   final VoidCallback onAddTag;
   final ValueChanged<HostCustomerNote>? onEditNote;
 

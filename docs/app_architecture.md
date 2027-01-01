@@ -1104,7 +1104,8 @@ page or pane interaction plane; `.containedRows` explicitly owns an inset
 rounded group. Section alone owns headers and between-row rules. `CatchField`
 owns interaction and takes sealed `CatchRecordLayout` or
 `CatchPersonLayout` data. These layouts cannot be arbitrary Widgets and
-cannot accept callbacks. Secondary targets belong to `CatchFieldSecondaryAction`.
+cannot accept callbacks. A value with an action of its own, such as Copy, is a
+`CatchFactRow`.
 
 `CatchPageBody` remains the semantic inset owner for non-row content and legacy
 form flows. Never wrap full-width row sections with an additional horizontal

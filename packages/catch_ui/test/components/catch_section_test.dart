@@ -150,33 +150,6 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
-
-  testWidgets('a copy button beside a value is a separate target', (
-    tester,
-  ) async {
-    var copied = 0;
-    await pump(
-      tester,
-      CatchSection(
-        children: [
-          CatchField.read(
-            copy: _copy,
-            title: 'Reference',
-            body: 'pay_123',
-            secondaryAction: CatchFieldSecondaryAction.command(
-              label: 'Copy',
-              icon: CatchIcons.copy,
-              onActivate: () => copied++,
-            ),
-          ),
-        ],
-      ),
-    );
-    await tester.tap(find.text('pay_123'));
-    expect(copied, 0);
-    await tester.tap(find.byIcon(CatchIcons.copy));
-    expect(copied, 1);
-  });
 }
 
 String _label(String value) => value;

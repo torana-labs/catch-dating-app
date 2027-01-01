@@ -18,7 +18,6 @@ Rest, hover, pressed (scale 0.97), focus, selected (fill eases 160 ms), disabled
 ## Flutter
 
 `catch.chip`:
-- `CatchChip.tag`
 - `CatchChip.selectable`
 - `CatchChip.choice`
 - `CatchChip.removable`

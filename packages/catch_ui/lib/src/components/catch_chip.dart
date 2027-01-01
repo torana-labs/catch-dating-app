@@ -6,16 +6,16 @@ import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _CatchChipVariant { tag, selectable, choice, removable, filter }
+enum _CatchChipVariant { selectable, choice, removable, filter }
 
 /// A choice chip's height: md 38 by default, sm 32 with 13 px type.
 enum CatchChipSize { md, sm }
 
-/// Canonical compact-label primitive for facts, choices and removable values.
+/// Canonical compact-label primitive for choices and removable values. Words that
+/// only say something are text, or a badge for a status.
 ///
 /// Choose the constructor that matches the chip's interaction contract:
 ///
-/// - [CatchChip.tag] is passive metadata.
 /// - [CatchChip.filter] is a plain action chip with no selected state, such
 ///   as "Add a tag". The system toggling filter chip is [CatchChip.choice]
 ///   with [CatchChipMode.multiple].
@@ -25,29 +25,6 @@ enum CatchChipSize { md, sm }
 /// - [CatchChip.choice] is a checked member of a form or disclosure input.
 /// - [CatchChip.removable] exposes one removal action across the whole chip.
 class CatchChip extends StatefulWidget {
-  /// A [dot] puts an event format colour before the label; [size] sm is the
-  /// 32 px chip.
-  const CatchChip.tag({
-    Key? key,
-    required String label,
-    Widget? leading,
-    Color? tintColor,
-    Color? inkColor,
-    String? semanticsLabel,
-    CatchChipSize size = CatchChipSize.md,
-    CatchFormat? dot,
-  }) : this._(
-         key: key,
-         variant: _CatchChipVariant.tag,
-         label: label,
-         leading: leading,
-         tintColor: tintColor,
-         inkColor: inkColor,
-         semanticsLabel: semanticsLabel,
-         size: size,
-         dot: dot,
-       );
-
   /// A plain action chip with no selected state: "Add a tag", "Short answer".
   const CatchChip.filter({
     Key? key,
@@ -138,8 +115,6 @@ class CatchChip extends StatefulWidget {
     required VoidCallback onRemove,
     bool enabled = true,
     Widget? leading,
-    Color? tintColor,
-    Color? inkColor,
     String? semanticsLabel,
   }) : this._(
          key: key,
@@ -148,8 +123,6 @@ class CatchChip extends StatefulWidget {
          leading: leading,
          onRemove: onRemove,
          enabled: enabled,
-         tintColor: tintColor,
-         inkColor: inkColor,
          semanticsLabel: semanticsLabel,
        );
 
@@ -161,8 +134,6 @@ class CatchChip extends StatefulWidget {
     this.selected = false,
     this.enabled = true,
     this.accent,
-    this._tintColor,
-    this._inkColor,
     this.mode,
     this._onChanged,
     this.onTap,
@@ -187,8 +158,6 @@ class CatchChip extends StatefulWidget {
   final bool selected;
   final bool enabled;
   final Color? accent;
-  final Color? _tintColor;
-  final Color? _inkColor;
   final ValueChanged<bool>? _onChanged;
   final VoidCallback? onTap;
   final VoidCallback? _onRemove;
@@ -207,39 +176,28 @@ class _CatchChipState extends State<CatchChip> {
   bool _focused = false;
   bool _hovered = false;
 
-  bool get _hasControlRole => switch (widget._variant) {
-    _CatchChipVariant.selectable ||
-    _CatchChipVariant.choice ||
-    _CatchChipVariant.removable ||
-    _CatchChipVariant.filter => true,
-    _CatchChipVariant.tag => false,
-  };
-
-  bool get _interactive => _hasControlRole && widget.enabled;
-
   VoidCallback? get _onPressed {
-    if (!_interactive) return null;
+    if (!widget.enabled) return null;
     return switch (widget._variant) {
       _CatchChipVariant.selectable => () => widget._onChanged!(
         !widget.selected,
       ),
       _CatchChipVariant.choice || _CatchChipVariant.filter => widget.onTap,
       _CatchChipVariant.removable => widget._onRemove,
-      _CatchChipVariant.tag => null,
     };
   }
 
   @override
   void didUpdateWidget(CatchChip oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!_interactive) {
+    if (!widget.enabled) {
       _pressed = false;
       _focused = false;
     }
   }
 
   void _setPressed(bool value) {
-    if (!_interactive || value == _pressed) return;
+    if (!widget.enabled || value == _pressed) return;
     setState(() => _pressed = value);
   }
 
@@ -277,15 +235,12 @@ class _CatchChipState extends State<CatchChip> {
 
     final small = widget._size == CatchChipSize.sm;
     switch (widget._variant) {
-      case _CatchChipVariant.tag:
       case _CatchChipVariant.removable:
       case _CatchChipVariant.filter:
-        final hasTint = widget._tintColor != null;
-        final dot = widget._dot;
-        background = widget._tintColor ?? t.surface;
-        foreground = widget._inkColor ?? t.ink;
-        border = hasTint ? Colors.transparent : t.line2;
-        leading = dot != null ? _ChipDot(color: dot.accent) : widget.leading;
+        background = t.surface;
+        foreground = t.ink;
+        border = t.line2;
+        leading = widget.leading;
         textStyle = small
             ? _smallLabel(foreground)
             : CatchTextStyles.titleS(context, color: foreground);
@@ -347,7 +302,7 @@ class _CatchChipState extends State<CatchChip> {
                 ? widget._dot?.accent ?? widget.accent
                 : widget.accent,
           )
-        : _hasControlRole && border != Colors.transparent
+        : border != Colors.transparent
         ? CatchBorder.interactive(
             t,
             !widget.enabled
@@ -396,7 +351,7 @@ class _CatchChipState extends State<CatchChip> {
       curve: CatchMotion.standardCurve,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: _interactive && (_pressed || _hovered)
+        color: widget.enabled && (_pressed || _hovered)
             ? Color.alphaBlend(
                 foreground.withValues(
                   alpha: _pressed
@@ -420,13 +375,13 @@ class _CatchChipState extends State<CatchChip> {
     );
 
     final chip = AnimatedScale(
-      scale: _interactive && _pressed ? _pressedScale : 1,
+      scale: widget.enabled && _pressed ? _pressedScale : 1,
       duration: duration,
       curve: CatchMotion.standardCurve,
       child: AnimatedOpacity(
-        opacity: _hasControlRole && !widget.enabled
-            ? CatchOpacity.disabledControl
-            : CatchOpacity.visible,
+        opacity: widget.enabled
+            ? CatchOpacity.visible
+            : CatchOpacity.disabledControl,
         duration: duration,
         curve: CatchMotion.standardCurve,
         child: surface,
@@ -440,7 +395,7 @@ class _CatchChipState extends State<CatchChip> {
     return Semantics(
       container: true,
       excludeSemantics: true,
-      button: _hasControlRole ? true : null,
+      button: true,
       selected: widget._variant == _CatchChipVariant.selectable
           ? widget.selected
           : null,
@@ -450,39 +405,37 @@ class _CatchChipState extends State<CatchChip> {
       inMutuallyExclusiveGroup: widget._variant == _CatchChipVariant.choice
           ? widget.mode == CatchChipMode.single
           : null,
-      enabled: _hasControlRole ? widget.enabled : null,
+      enabled: widget.enabled,
       label:
           widget._semanticsLabel ??
           (widget._count == null
               ? defaultSemanticsLabel
               : '$defaultSemanticsLabel, ${widget._count}'),
       onTap: _onPressed,
-      child: _hasControlRole
-          ? Material(
-              color: Colors.transparent,
-              child: InkWell(
-                excludeFromSemantics: true,
-                onTap: _onPressed,
-                onHover: (hovered) => setState(() => _hovered = hovered),
-                onHighlightChanged: _setPressed,
-                onFocusChange: (focused) {
-                  if (_focused != focused) setState(() => _focused = focused);
-                },
-                borderRadius: radius,
-                splashFactory: NoSplash.splashFactory,
-                hoverColor: Colors.transparent,
-                focusColor: Colors.transparent,
-                highlightColor: Colors.transparent,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: CatchPlatformTokens.minimumInteractiveExtent,
-                    minWidth: CatchPlatformTokens.minimumInteractiveExtent,
-                  ),
-                  child: Align(widthFactor: 1, heightFactor: 1, child: chip),
-                ),
-              ),
-            )
-          : chip,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          excludeFromSemantics: true,
+          onTap: _onPressed,
+          onHover: (hovered) => setState(() => _hovered = hovered),
+          onHighlightChanged: _setPressed,
+          onFocusChange: (focused) {
+            if (_focused != focused) setState(() => _focused = focused);
+          },
+          borderRadius: radius,
+          splashFactory: NoSplash.splashFactory,
+          hoverColor: Colors.transparent,
+          focusColor: Colors.transparent,
+          highlightColor: Colors.transparent,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: CatchPlatformTokens.minimumInteractiveExtent,
+              minWidth: CatchPlatformTokens.minimumInteractiveExtent,
+            ),
+            child: Align(widthFactor: 1, heightFactor: 1, child: chip),
+          ),
+        ),
+      ),
     );
   }
 }
