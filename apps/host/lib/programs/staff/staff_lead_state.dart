@@ -84,6 +84,14 @@ class StaffLeadState {
   /// is the last. Null when every function is over.
   ProgramFunction? get lead => next ?? current;
 
+  /// How long until the next function starts.
+  int get minutesToNext {
+    final minutes = next?.startsAt
+        .difference(now ?? DateTime.now())
+        .inMinutes;
+    return minutes == null || minutes < 0 ? 0 : minutes;
+  }
+
   /// The day's functions in start order.
   final List<ProgramFunction> runOfShow;
 }

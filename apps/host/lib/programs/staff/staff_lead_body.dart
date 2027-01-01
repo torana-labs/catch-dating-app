@@ -55,7 +55,56 @@ class StaffLeadBody extends StatelessWidget {
       },
       sample: StaffLeadState.sample,
       sectionsBuilder: (state) => [
-        _StaffLeadSpotlight(state: state, onOpenDoor: onOpenDoor),
+        if (state.lead case final lead?)
+        CatchSurface(
+          key: const ValueKey<String>('staff-lead-spotlight'),
+          block: CatchSurfaceBlock.spotlight,
+          color: CatchSurfaceColor.nightsOut,
+          child: CatchStack(
+            children: [
+              CatchStack(
+                direction: CatchStackDirection.row,
+                justify: CatchStackJustify.between,
+                gap: CatchStackGap.g8,
+                children: [
+                  Flexible(
+                    child: CatchText(
+                      state.next != null
+                          ? l10n.hostStaffLeadNext(
+                              time: AppTimeFormatters.time(
+                                lead.startsAt.toLocal(),
+                              ),
+                            )
+                          : l10n.hostStaffLeadNow(
+                              time: AppTimeFormatters.time(
+                                lead.endsAt.toLocal(),
+                              ),
+                            ),
+                      variant: CatchTextVariant.labelKicker,
+                      maxLines: 1,
+                    ),
+                  ),
+                  if state.next != null
+                    CatchText(
+                      l10n.hostStaffLeadIn(count: state.minutesToNext),
+                      variant: CatchTextVariant.labelKicker,
+                      numeric: true,
+                    ),
+                ],
+              ),
+              CatchText(lead.name, variant: CatchTextVariant.displayLg),
+              CatchText(staffFunctionWhen(l10n, lead)),
+              CatchButton(
+                key: const ValueKey<String>('staff-lead-door'),
+                label: l10n.hostStaffLeadOpenDoor,
+                variant: CatchButtonVariant.secondary,
+                size: CatchButtonSize.md,
+                fullWidth: true,
+                onPressed: () => onOpenDoor(lead),
+              ),
+            ],
+          ),
+        ),
         CatchSection(
           children: [
             CatchLinkRow(
@@ -99,72 +148,5 @@ class StaffLeadBody extends StatelessWidget {
         ),
       ],
     );
-  }
-}
-
-/// The next function, or the one on now, with its door.
-class _StaffLeadSpotlight extends StatelessWidget {
-  const _StaffLeadSpotlight({required this.state, required this.onOpenDoor});
-
-  final StaffLeadState state;
-  final ValueChanged<ProgramFunction> onOpenDoor;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final lead = state.lead!;
-    final isNext = lead == state.next;
-    final minutes = lead.startsAt
-        .difference(state.now ?? DateTime.now())
-        .inMinutes;
-    return CatchSurface(
-          key: const ValueKey<String>('staff-lead-spotlight'),
-          block: CatchSurfaceBlock.spotlight,
-          color: CatchSurfaceColor.nightsOut,
-          child: CatchStack(
-            children: [
-              CatchStack(
-                direction: CatchStackDirection.row,
-                justify: CatchStackJustify.between,
-                gap: CatchStackGap.g8,
-                children: [
-                  Flexible(
-                    child: CatchText(
-                      isNext
-                          ? l10n.hostStaffLeadNext(
-                              time: AppTimeFormatters.time(
-                                lead.startsAt.toLocal(),
-                              ),
-                            )
-                          : l10n.hostStaffLeadNow(
-                              time: AppTimeFormatters.time(
-                                lead.endsAt.toLocal(),
-                              ),
-                            ),
-                      variant: CatchTextVariant.labelKicker,
-                      maxLines: 1,
-                    ),
-                  ),
-                  if (isNext)
-                    CatchText(
-                      l10n.hostStaffLeadIn(count: minutes < 0 ? 0 : minutes),
-                      variant: CatchTextVariant.labelKicker,
-                      numeric: true,
-                    ),
-                ],
-              ),
-              CatchText(lead.name, variant: CatchTextVariant.displayLg),
-              CatchText(staffFunctionWhen(l10n, lead)),
-              CatchButton(
-                key: const ValueKey<String>('staff-lead-door'),
-                label: l10n.hostStaffLeadOpenDoor,
-                variant: CatchButtonVariant.secondary,
-                size: CatchButtonSize.md,
-                fullWidth: true,
-                onPressed: () => onOpenDoor(lead),
-              ),
-            ],
-          ),
-        );
   }
 }
