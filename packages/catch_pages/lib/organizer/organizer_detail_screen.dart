@@ -64,6 +64,36 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
         );
   }
 
+  Future<void> _messageHost(
+    BuildContext buttonContext,
+    OrganizerHostProfile host,
+  ) async {
+    setState(() => _messaged = host.uid);
+    final String matchId;
+    try {
+      matchId = await OrganizerHostContactController.startConversationMutation
+          .run(
+            ref,
+            (tx) => tx
+                .get(organizerHostContactControllerProvider.notifier)
+                .startConversation(
+                  organizerId: widget.organizerId,
+                  hostUid: host.uid,
+                ),
+          );
+    } on Object {
+      // The notice over their row says why.
+      return;
+    }
+    if (!buttonContext.mounted) return;
+    unawaited(
+      buttonContext.pushNamed(
+        Routes.chatScreen.name,
+        pathParameters: {'matchId': matchId},
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final OrganizerDetailScreen(:organizerId, :initialOrganizer) = widget;
@@ -142,37 +172,6 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
         } else {
           await links.open(action.uri);
         }
-      }
-
-      Future<void> messageHost(
-        BuildContext buttonContext,
-        OrganizerHostProfile host,
-      ) async {
-        setState(() => _messaged = host.uid);
-        final String matchId;
-        try {
-          matchId = await OrganizerHostContactController
-              .startConversationMutation
-              .run(
-                ref,
-                (tx) => tx
-                    .get(organizerHostContactControllerProvider.notifier)
-                    .startConversation(
-                      organizerId: organizerId,
-                      hostUid: host.uid,
-                    ),
-              );
-        } on Object {
-          // The notice over their row says why.
-          return;
-        }
-        if (!buttonContext.mounted) return;
-        unawaited(
-          buttonContext.pushNamed(
-            Routes.chatScreen.name,
-            pathParameters: {'matchId': matchId},
-          ),
-        );
       }
 
       // A failed follow, or a failed change to its alerts, is said under its
@@ -307,7 +306,7 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
                 context.l10n.organizersOrganizerDetailScreenBodyUid: hostUid,
               },
             ),
-            onMessageHost: messageHost,
+            onMessageHost: _messageHost,
             onLinkSelected: (link) => openPage(link.url),
             onContactSelected: openOrganizerContact,
           ),

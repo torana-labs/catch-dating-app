@@ -567,23 +567,6 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
       EventSuccessController.guidedRotationsOptOutMutation,
     );
 
-    // A failure stands in the card that caused it, until the guest tries
-    // that or something else.
-    void forgetFailures() {
-      for (final mutation in <Mutation<dynamic>>[
-        EventSuccessController.feedbackMutation,
-        EventSuccessController.compatibilityResponseMutation,
-        EventSuccessController.wingmanRequestMutation,
-        EventSuccessController.firstHelloStartMutation,
-        EventSuccessController.firstHelloCompleteMutation,
-        EventBookingController.selfCheckInMutation,
-        EventSuccessController.microPodsOptOutMutation,
-        EventSuccessController.guidedRotationsOptOutMutation,
-      ]) {
-        if (ref.read(mutation).hasError) mutation.reset(ref);
-      }
-    }
-
     return EventSuccessCompanionScreen(
       event: event,
       plan: plan,
@@ -638,7 +621,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
         error: failedMutationError(feedbackMutation),
       ),
       onSaveCompatibilityAnswers: (answerIds) async {
-        forgetFailures();
+        _forgetCompanionFailures(ref);
         await EventSuccessController.compatibilityResponseMutation.run(
           ref,
           (tx) => tx
@@ -656,7 +639,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
           builder: (context) => EventCheckInQrScannerSheet(eventId: event.id),
         );
         if (venueSessionToken == null || !context.mounted) return;
-        forgetFailures();
+        _forgetCompanionFailures(ref);
         await EventSuccessController.firstHelloStartMutation.run(
           ref,
           (tx) => tx
@@ -668,7 +651,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
         );
       },
       onCompleteArrivalMission: (mission, answerId) async {
-        forgetFailures();
+        _forgetCompanionFailures(ref);
         await EventSuccessController.firstHelloCompleteMutation.run(
           ref,
           (tx) => tx
@@ -686,7 +669,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
           builder: (context) => EventCheckInQrScannerSheet(eventId: event.id),
         );
         if (venueSessionToken == null || !context.mounted) return;
-        forgetFailures();
+        _forgetCompanionFailures(ref);
         EventBookingController.selfCheckInMutation
             .run(
               ref,
@@ -700,7 +683,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
             .ignore();
       },
       onSetMicroPodsIncluded: (include) {
-        forgetFailures();
+        _forgetCompanionFailures(ref);
         EventSuccessController.microPodsOptOutMutation
             .run(
               ref,
@@ -711,7 +694,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
             .ignore();
       },
       onSetGuidedRotationsIncluded: (include) {
-        forgetFailures();
+        _forgetCompanionFailures(ref);
         EventSuccessController.guidedRotationsOptOutMutation
             .run(
               ref,
@@ -722,7 +705,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
             .ignore();
       },
       onSaveWingmanRequest: (target, note) async {
-        forgetFailures();
+        _forgetCompanionFailures(ref);
         await EventSuccessController.wingmanRequestMutation.run(
           ref,
           (tx) => tx
@@ -731,7 +714,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
         );
       },
       onWithdrawWingmanRequest: () async {
-        forgetFailures();
+        _forgetCompanionFailures(ref);
         await EventSuccessController.wingmanRequestMutation.run(
           ref,
           (tx) => tx
@@ -740,7 +723,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
         );
       },
       onSubmitFeedback: (feedback) async {
-        forgetFailures();
+        _forgetCompanionFailures(ref);
         await EventSuccessController.feedbackMutation.run(
           ref,
           (tx) => tx
@@ -754,7 +737,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
               .read(eventSuccessLiveEffectsControllerProvider)
               .play(EventSuccessLiveEffectKind.liveEntry),
         );
-        forgetFailures();
+        _forgetCompanionFailures(ref);
         await EventBookingController.selfCheckInMutation.run(
           ref,
           (tx) => tx
@@ -772,4 +755,35 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
           .playAmbientBed(bed),
     );
   }
+}
+
+class _CompanionRouteGate extends StatelessWidget {
+  const _CompanionRouteGate({required this.state, required this.onRetry});
+
+  final EventSuccessCompanionRouteState state;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => switch (state.status) {
+    EventSuccessCompanionRouteStatus.loading => CompanionSkeleton(
+      event: state.event,
+    ),
+    EventSuccessCompanionRouteStatus.message => CompanionEmptyState(
+      reason: state.message!.reason,
+      title: state.message!.title,
+      message: state.message!.message,
+      onContinue: () =>
+          continueFromCompanion(context, state.message!.reason, state.event),
+      event: state.event,
+    ),
+    EventSuccessCompanionRouteStatus.error => CompanionErrorState(
+      error: state.error!,
+      errorContext: state.retryIntent == EventSuccessCompanionRetryIntent.uid
+          ? AppErrorContext.auth
+          : AppErrorContext.event,
+      onRetry: onRetry,
+      event: state.event,
+    ),
+    EventSuccessCompanionRouteStatus.ready => const SizedBox.shrink(),
+  };
 }
