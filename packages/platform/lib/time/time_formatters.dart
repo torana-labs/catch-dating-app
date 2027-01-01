@@ -8,7 +8,7 @@ abstract final class AppTimeFormatters {
   static final DateFormat _weekdayDayMonth = DateFormat('EEE d MMM');
   static final DateFormat _shortDate = DateFormat('E, d MMM');
   static final DateFormat _longDate = DateFormat('EEEE, d MMM');
-  static final DateFormat _monthDay = DateFormat.MMMd();
+  static final DateFormat _monthDay = DateFormat('d MMM');
   static final DateFormat _timeOfDay = DateFormat('h:mm a');
   static final DateFormat _dateTime = DateFormat('d MMM yyyy · h:mm a');
 

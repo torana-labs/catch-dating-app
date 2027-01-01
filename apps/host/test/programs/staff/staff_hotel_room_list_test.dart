@@ -145,7 +145,7 @@ void main() {
       expect(find.text('Room 101'), findsOneWidget);
       expect(find.text('Exact room pending'), findsOneWidget);
       expect(find.textContaining('Deluxe twin'), findsOneWidget);
-      expect(find.textContaining('Dec 11 to Dec 14'), findsNWidgets(4));
+      expect(find.textContaining('11 Dec to 14 Dec'), findsNWidgets(4));
       expect(find.byType(CatchButton), findsNothing);
       for (final row in tester.widgetList<CatchIndexRow>(
         find.byType(CatchIndexRow),
