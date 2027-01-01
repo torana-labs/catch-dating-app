@@ -132,13 +132,8 @@ class HostReviewsBody extends StatelessWidget {
                     key: ValueKey<String>('host-review-${review.id}'),
                     name: review.reviewerName,
                     rating: review.rating,
-                    comment: switch (review.ownerResponse) {
-                      null => review.comment,
-                      final reply => l10n.hostEventReviewsWithReply(
-                        comment: review.comment,
-                        reply: reply.message,
-                      ),
-                    },
+                    comment: review.comment,
+                    reply: review.ownerResponse?.message,
                     anonymous: review.isAnonymous,
                     bookedOnCatch: review.source == 'catchEvent',
                     onTap: switch (onReview) {
