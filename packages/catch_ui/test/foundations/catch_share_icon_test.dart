@@ -1,4 +1,4 @@
-import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
