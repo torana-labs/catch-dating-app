@@ -34,11 +34,6 @@ mixin InlineSaveState<T extends StatefulWidget> on State<T> {
   bool get isSaving => _isSaving;
   Object? get saveError => _saveError;
 
-  void clearSaveError() {
-    if (_saveError == null) return;
-    setState(() => _saveError = null);
-  }
-
   /// Runs [save] through the editor's field-local pending and error state.
   Future<bool> saveWith(Future<void> Function() save) async {
     if (_isSaving) return false;
