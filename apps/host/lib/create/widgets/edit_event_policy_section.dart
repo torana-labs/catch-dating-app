@@ -274,6 +274,8 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
             contract: CatchContractConstraints
                 .mobileFormStateEventDynamicPricingEnabled,
             body: l10n.hostsEditHostedEventScreenBodyIncreasePriceForThe,
+            // Who pays more, and how much, is never cut off.
+            bodyMaxLines: 12,
             value: draft.dynamicPricingEnabled,
             onChanged: frozen ? null : handlers.onDemandPricing,
           ),
