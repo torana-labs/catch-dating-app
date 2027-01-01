@@ -222,36 +222,34 @@ class SignInBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        CatchText(
-          l10n.authPhoneFieldLabel,
-          variant: CatchTextVariant.labelAction,
-        ),
-        gapH8,
-        // The number, read-only on the grey block, at the field's height.
-        CatchSurface(
-          padding: CatchSurfacePadding.none,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: CatchField.mdControlHeight,
-            ),
-            child: Padding(
-              padding: CatchInsets.signInSentToRow,
-              child: reflow
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [number, change],
-                    )
-                  : Row(
-                      children: [
-                        Expanded(child: number),
-                        change,
-                      ],
-                    ),
+        // The number, read-only on the grey block, where its field stood.
+        CatchControlField(
+          label: l10n.authPhoneFieldLabel,
+          child: CatchSurface(
+            padding: CatchSurfacePadding.none,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minHeight: CatchField.mdControlHeight,
+              ),
+              child: Padding(
+                padding: CatchInsets.signInSentToRow,
+                child: reflow
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [number, change],
+                      )
+                    : Row(
+                        children: [
+                          Expanded(child: number),
+                          change,
+                        ],
+                      ),
+              ),
             ),
           ),
         ),
-        gapH16,
+        gapH8,
         CatchCodeInput(
           semanticsLabel: l10n.coreCatchOtpCodeFieldSemanticLabel,
           inputKey: AuthFormKeys.otpField,
