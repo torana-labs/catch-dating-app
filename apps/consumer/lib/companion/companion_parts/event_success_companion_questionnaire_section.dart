@@ -111,7 +111,9 @@ class _CompatibilityQuestionnaireSectionState
                   width: double.infinity,
                   child: question.options.length > _mostButtons
                       ? CatchChoiceField<String>(
-                          label: question.prompt,
+                          // The question is the title above.
+                          label: l10n.companionQuestionAnswer,
+                          placeholder: l10n.companionQuestionChoose,
                           value: given,
                           options: [
                             for (final option in question.options)

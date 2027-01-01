@@ -88,7 +88,10 @@ class FormProfileValueField extends StatelessWidget with CatchOutlinedField {
         text: date == null ? null : AppTimeFormatters.monthDayYear(date),
         icon: CatchIcons.date,
         help: l10n.formProfileDateHint,
-        error: missing,
+        // A date that is there is too late: say the age, not that it is missing.
+        error: missing == null || date == null
+            ? missing
+            : l10n.formProfileDateHint,
         onOpen: () => _pickBirthDate(context, date),
       );
     }
@@ -98,6 +101,10 @@ class FormProfileValueField extends StatelessWidget with CatchOutlinedField {
             ? 'claimParticipantFormProfileCallablePayload.reviewedLinkedinUrl'
             : 'claimParticipantFormProfileCallablePayload.profile.$key'];
     final limits = contract?.limits ?? const CatchFieldLimits();
+    // The label is the form's question, so "{label} is required" would not read.
+    final error = showMissing && (missing != null || _breaks(limits, value))
+        ? l10n.formProfileRequired
+        : null;
     return CatchFormScope(
       limits: {key: draft.needs(key) ? limits.needed : limits.whenGiven},
       child: key == 'height'
@@ -107,6 +114,7 @@ class FormProfileValueField extends StatelessWidget with CatchOutlinedField {
               field: key,
               label: label,
               value: value is num ? value : null,
+              error: error,
               onChanged: (height) => onChanged(height?.toInt()),
             )
           : CatchTextField(
@@ -115,6 +123,7 @@ class FormProfileValueField extends StatelessWidget with CatchOutlinedField {
               field: key,
               label: label,
               value: value is String ? value : '',
+              error: error,
               mode: switch (key) {
                 'displayName' || 'firstName' => CatchTextFieldMode.name,
                 'email' => CatchTextFieldMode.email,
@@ -126,13 +135,29 @@ class FormProfileValueField extends StatelessWidget with CatchOutlinedField {
     );
   }
 
+  static bool _breaks(CatchFieldLimits limits, Object? value) =>
+      switch (value) {
+        final String text when text.trim().isNotEmpty =>
+          limits.pattern != null &&
+              !RegExp(limits.pattern!).hasMatch(text.trim()),
+        final num number =>
+          number < (limits.min ?? number) || number > (limits.max ?? number),
+        _ => false,
+      };
+
   Future<void> _pickBirthDate(BuildContext context, DateTime? date) async {
     final newest = FormProfileDraft.latestBirthDate(DateTime.now());
+    // The server takes ages up to 120.
+    final oldest = DateTime(newest.year - 102);
     final picked = await showCatchDatePicker(
       copy: catchDatePickerCopy(context.l10n),
       context: context,
-      initialDate: date == null || date.isAfter(newest) ? newest : date,
-      firstDate: DateTime(newest.year - 82),
+      initialDate: date == null || date.isAfter(newest)
+          ? newest
+          : date.isBefore(oldest)
+          ? oldest
+          : date,
+      firstDate: oldest,
       lastDate: newest,
       title: label,
     );

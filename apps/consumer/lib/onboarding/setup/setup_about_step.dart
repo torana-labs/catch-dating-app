@@ -166,21 +166,25 @@ class _SetupAboutStepBodyState extends ConsumerState<SetupAboutStepBody> {
         ),
       ),
       children: [
-        CatchChoiceField<Gender>(
-          key: OnboardingFormKeys.gender,
-          label: l10n.onboardingSetupAboutLabelGender,
-          help: l10n.onboardingSetupAboutHelpGender,
-          value: state.gender,
-          options: [
-            for (final gender in SetupAboutState.genderOrder)
-              CatchSelectionMenuItem(
-                value: gender,
-                label: _genderLabel(l10n, gender),
-              ),
-          ],
-          onChanged: (gender) {
-            if (gender != null) _pickGender(gender);
-          },
+        // Its list would be in the way when the step closes after its save.
+        AbsorbPointer(
+          absorbing: state.isSaving,
+          child: CatchChoiceField<Gender>(
+            key: OnboardingFormKeys.gender,
+            label: l10n.onboardingSetupAboutLabelGender,
+            help: l10n.onboardingSetupAboutHelpGender,
+            value: state.gender,
+            options: [
+              for (final gender in SetupAboutState.genderOrder)
+                CatchSelectionMenuItem(
+                  value: gender,
+                  label: _genderLabel(l10n, gender),
+                ),
+            ],
+            onChanged: (gender) {
+              if (gender != null) _pickGender(gender);
+            },
+          ),
         ),
         CatchControlField(
           label: l10n.onboardingSetupAboutLabelInterest,
