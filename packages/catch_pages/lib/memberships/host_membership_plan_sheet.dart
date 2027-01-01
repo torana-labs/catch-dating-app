@@ -255,6 +255,11 @@ class _HostMembershipJoinSheetState
                   label: l10n.membershipsJoinBillingTitle,
                   value: intervalPrice(price, _interval),
                 ),
+            ],
+          ),
+          // What the plan gives, apart from what it costs.
+          CatchSection(
+            children: [
               for (final benefit in plan.benefits)
                 CatchIndexRow(
                   title: hostMembershipBenefitLabel(l10n, benefit),
