@@ -853,6 +853,13 @@ final _exploreCrossPathsSuggestion = CrossPathsSuggestion(
       ).copyWith(
         relationshipGoal: RelationshipGoal.relationship,
         activityPreferences: const ActivityPreferences(),
+        profilePhotos: [
+          ProfileSurfaceFixtures.targetPublicProfile.profilePhotos.first
+              .copyWith(
+                url: _profilePortraitAssetPath,
+                thumbnailUrl: _profilePortraitAssetPath,
+              ),
+        ],
       ),
   event: CrossPathsSuggestionEvent(
     eventId: memberDiscoveryEvents[2].id,

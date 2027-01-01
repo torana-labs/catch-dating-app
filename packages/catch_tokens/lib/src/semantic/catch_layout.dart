@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:catch_tokens/generated/catch_design_tokens.g.dart';
 import 'package:catch_tokens/src/components/catch_field_tokens.dart';
 import 'package:catch_tokens/src/primitives/catch_icon_size.dart';
+import 'package:catch_tokens/src/primitives/catch_radius.dart';
 import 'package:catch_tokens/src/primitives/catch_spacing.dart';
 import 'package:catch_tokens/src/primitives/catch_stroke.dart';
 import 'package:material_ui/material_ui.dart';
@@ -82,8 +83,8 @@ abstract final class CatchLayout {
 
   static const double countPillIconSize =
       CatchIconSize.sm + CatchSpacing.micro2;
-  static const double personPolaroidRadius = CatchSpacing.micro6;
-  static const double personPolaroidMediaRadius = CatchSpacing.micro3;
+  static const double personPolaroidRadius = CatchRadius.sm;
+  static const double personPolaroidMediaRadius = CatchRadius.xs;
   static const double photoSlotDeleteExtent = CatchSpacing.s7;
   static const double photoSlotDeleteControlInset = 34.0;
   // Shared roster board (design-system components/hosting/RosterBoard).

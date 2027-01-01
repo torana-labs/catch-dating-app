@@ -64,7 +64,7 @@ class CatchPolaroid extends StatelessWidget {
               ),
             ),
           ),
-          gapH10,
+          gapH12,
           if (kickerText != null && kickerText.isNotEmpty) ...[
             Text(
               kickerText.toUpperCase(),
@@ -89,13 +89,13 @@ class CatchPolaroid extends StatelessWidget {
                 ),
               ),
               if (showArrow) ...[
-                gapW10,
+                gapW8,
                 Icon(CatchIcons.forward, size: CatchIconSize.sm, color: t.ink2),
               ],
             ],
           ),
           if (metaText != null && metaText.isNotEmpty) ...[
-            gapH6,
+            gapH4,
             Text(
               metaText.toUpperCase(),
               maxLines: 2,
