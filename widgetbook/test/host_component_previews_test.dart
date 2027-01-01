@@ -1,4 +1,5 @@
 import 'package:catch_host_app/events/roster/host_operational_roster_section.dart';
+import 'package:catch_host_app/events/roster/host_runtime_claim_section.dart';
 import 'package:catch_host_app/live/formats/host_event_live_location_field.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
