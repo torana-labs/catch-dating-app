@@ -4,7 +4,7 @@ import fs from "node:fs";
 import {fileURLToPath} from "node:url";
 import {ghRead} from "../lib/gh_read_retry.mjs";
 import {sourceCiPasses} from "./required_ci_floor.mjs";
-import {NIGHTLY_TITLE} from "./ci_nightly.mjs";
+import {NIGHTLY_TITLE, WEBSITE_VALIDATION_TITLE} from "./ci_nightly.mjs";
 import {CAPTURE_PRODUCER_JOBS, selectCaptureProducerJob, verifyArtifactMetadata} from "../marketing/import_hosted_captures.mjs";
 
 const workflowPath = ".github/workflows/ci.yml";
@@ -34,8 +34,8 @@ export function selectSameSourceRun({runs, canonical, repository, sourceSha, eve
   for (const run of candidates) {
     assert.ok(positive(run.id) && positive(run.run_attempt) && positive(run.run_number) &&
       run.workflow_id === canonical.id && run.path?.split("@")[0] === workflowPath &&
-      // CI's run-name: "CI", or "CI nightly" for the dispatched nightly (26 Nov 2026).
-      (run.name === "CI" || (run.event === "workflow_dispatch" && run.name === NIGHTLY_TITLE)) &&
+      // CI's run-name: "CI", or its title for the dispatched nightly or website validation.
+      (run.name === "CI" || (run.event === "workflow_dispatch" && [NIGHTLY_TITLE, WEBSITE_VALIDATION_TITLE].includes(run.name))) &&
       run.repository?.full_name === repository && run.head_repository?.full_name === repository &&
       positive(run.repository?.id) && run.head_repository?.id === run.repository.id,
     "Same-source CI run has an invalid workflow, repository, or attempt identity.");
@@ -80,16 +80,16 @@ export function inspectMarketingValidation({run, jobs, sourceSha,
   assert.ok(!(marketing && skipped), "Marketing has conflicting executed and skipped job records.");
   // The capture plan runs one producer, rendering or reusing; the other is
   // skipped. A failed plan fails its own record before any producer exists.
-  named("capture-freshness / Plan canonical iPhone captures");
+  const capturePlan = named("capture-freshness / Plan canonical iPhone captures");
   const records = CAPTURE_PRODUCER_JOBS.map(name => named(`capture-freshness / ${name}`)).filter(Boolean);
   const producers = records.filter(job => job.conclusion !== "skipped");
   assert.ok(producers.length <= 1, "Both capture producers ran in one attempt.");
-  // With no producer run, a skipped record is the capture that did not execute.
-  // The merge queue never renders (owner decision, #2357): a render it planned
-  // and skipped is no capture evidence from that run, not a failed capture.
-  // Main's push run or a full run of main renders the commit instead.
-  const queueSkippedRender = run.event === "merge_group" && producers.length === 0;
-  const capture = producers[0] ?? (queueSkippedRender ? null : records[0] ?? null);
+  // Only the website train's own validation, or a run by hand with `mac`, renders on
+  // a Mac. A render another run planned and skipped is no capture evidence from
+  // that run, not a failed capture: the train then validates the commit itself.
+  const deferredRender = producers.length === 0 && capturePlan?.conclusion === "success" &&
+    records.length > 0 && records.every(job => job.conclusion === "skipped");
+  const capture = producers[0] ?? (deferredRender ? null : records[0] ?? null);
   const captureSkipped = named("capture-freshness");
   assert.ok(!(capture && captureSkipped), "Capture has conflicting executed and skipped job records.");
   if (marketing?.status === "completed") {
