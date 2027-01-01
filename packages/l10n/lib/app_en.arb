@@ -19886,6 +19886,8 @@
   "@messagingPermissionsCatchMarketing": {"description": "Participant Outmore marketing WhatsApp purpose.", "x-audience": "consumer", "x-owner": "legal", "x-surface": "safety.presentation.messaging_permissions"},
   "messagingPermissionsStopPurpose": "Stop these messages",
   "@messagingPermissionsStopPurpose": {"description": "Withdraw one WhatsApp purpose while leaving other purposes unchanged.", "x-audience": "consumer", "x-owner": "legal", "x-surface": "safety.presentation.messaging_permissions"},
+  "messagingPermissionsStopShort": "Stop",
+  "@messagingPermissionsStopShort": {"description": "WhatsApp permissions: the small button at the end of one kind of message. A screen reader hears messagingPermissionsStopPurpose.", "x-audience": "consumer", "x-owner": "product", "x-surface": "safety.presentation.messaging_permissions"},
   "messagingPermissionsRefresh": "Refresh permissions",
   "@messagingPermissionsRefresh": {"description": "Participant-owned WhatsApp permission controls.", "x-audience": "consumer", "x-owner": "product", "x-surface": "safety.presentation.messaging_permissions"},
   "messagingPermissionsSettingsHelp": "Manage Outmore and organizer WhatsApp updates separately.",
@@ -20124,7 +20126,7 @@
     "x-owner": "product",
     "x-surface": "user_profile.presentation.form_profiles"
   },
-  "formProfileDateHint": "YYYY-MM-DD · You must be 18 or older.",
+  "formProfileDateHint": "You must be 18 or older.",
   "@formProfileDateHint": {
     "description": "Participant form profile review copy.",
     "x-audience": "consumer",

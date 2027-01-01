@@ -120,6 +120,7 @@ class _ProfilePhotoEditorScreenState
   }
 
   Future<void> _replaceImage() async {
+    if (_saving || _deleting || _loadingImage) return;
     await _pickReplacementImage();
   }
 
@@ -280,9 +281,11 @@ class _ProfilePhotoEditorScreenState
                   optional: true,
                   value: _promptId,
                   options: promptOptions,
-                  onChanged: _saving || _deleting
-                      ? null
-                      : (promptId) => setState(() => _promptId = promptId),
+                  onChanged: (promptId) {
+                    // The save took the prompt as it was.
+                    if (_saving || _deleting) return;
+                    setState(() => _promptId = promptId);
+                  },
                 ),
               ),
               gapH20,
@@ -320,7 +323,7 @@ class _ProfilePhotoEditorScreenState
                     : context
                           .l10n
                           .imageUploadsProfilePhotoEditorScreenLabelChangePhoto,
-                onPressed: _saving || _deleting ? null : _replaceImage,
+                onPressed: _replaceImage,
                 leading: CatchIcon(CatchIcons.photos, size: CatchIconSize.md),
                 variant: CatchButtonVariant.secondary,
                 fullWidth: true,

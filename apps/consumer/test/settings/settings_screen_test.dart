@@ -303,68 +303,62 @@ void main() {
     expect(notice, findsNothing);
   });
 
-  testWidgets('pending settings write freezes the whole settings surface', (
-    tester,
-  ) async {
-    final pendingWrite = Completer<void>();
-    final container = _settingsContainer(
-      user: buildUser(),
-      blockedUsers: [
-        BlockedUser(
-          uid: 'blocked-1',
-          source: 'chat',
-          createdAt: DateTime(2026, 5),
+  testWidgets(
+    'nothing else starts while a setting saves, and nothing else changes',
+    (tester) async {
+      final pendingWrite = Completer<void>();
+      final container = _settingsContainer(
+        user: buildUser(),
+        blockedUsers: [
+          BlockedUser(
+            uid: 'blocked-1',
+            source: 'chat',
+            createdAt: DateTime(2026, 5),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await _pumpSettings(tester, container);
+      final write = SettingsController.savePreferenceMutation.run(
+        container,
+        (_) => pendingWrite.future,
+      );
+      await tester.pump();
+
+      // Everything keeps its look; a tap that would cross the save is ignored.
+      final reminders = find.byKey(SettingsKeys.eventRemindersSwitch);
+      final before = tester.widget<CatchSettingRow>(reminders);
+      expect(before.onChanged, isNotNull);
+      await tester.tap(reminders);
+      await tester.pump();
+      expect(tester.widget<CatchSettingRow>(reminders).value, before.value);
+      for (final row in [
+        SettingsKeys.launchAccessRow,
+        SettingsKeys.deleteAccountRow,
+        SettingsKeys.blockedRow,
+      ]) {
+        final link = find.byKey(row);
+        expect(tester.widget<CatchLinkRow>(link).onTap, isNotNull);
+        await tester.ensureVisible(link);
+        await tester.tap(link);
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(find.byType(SettingsScreen).hitTestable(), findsOneWidget);
+      }
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is PopScope && !widget.canPop,
         ),
-      ],
-    );
-    addTearDown(container.dispose);
+        findsOneWidget,
+      );
 
-    await _pumpSettings(tester, container);
-    final write = SettingsController.savePreferenceMutation.run(
-      container,
-      (_) => pendingWrite.future,
-    );
-    await tester.pump();
-
-    expect(
-      tester
-          .widget<CatchSettingRow>(
-            find.byKey(SettingsKeys.eventRemindersSwitch),
-          )
-          .onChanged,
-      isNull,
-    );
-    expect(
-      tester
-          .widget<CatchLinkRow>(find.byKey(SettingsKeys.launchAccessRow))
-          .onTap,
-      isNull,
-    );
-    expect(
-      tester
-          .widget<CatchLinkRow>(find.byKey(SettingsKeys.deleteAccountRow))
-          .onTap,
-      isNull,
-    );
-    expect(
-      tester
-          .widget<CatchButton>(find.byKey(SettingsKeys.signOutButton))
-          .onPressed,
-      isNull,
-    );
-    expect(
-      tester.widget<CatchLinkRow>(find.byKey(SettingsKeys.blockedRow)).onTap,
-      isNull,
-    );
-    expect(
-      find.byWidgetPredicate((widget) => widget is PopScope && !widget.canPop),
-      findsOneWidget,
-    );
-
-    pendingWrite.complete();
-    await write;
-    await tester.pump();
-  });
+      pendingWrite.complete();
+      await write;
+      await tester.pump();
+    },
+  );
 
   testWidgets('blocked account rows use profile data and unblock controller', (
     tester,

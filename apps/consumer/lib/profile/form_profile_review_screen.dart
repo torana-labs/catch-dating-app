@@ -7,7 +7,6 @@ import 'package:catch_consumer_app/profile/form_profiles_controller.dart';
 import 'package:catch_consumer_app/profile/widgets/form_profile_value_field.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
@@ -114,12 +113,7 @@ class FormProfileReviewSkeleton extends StatelessWidget {
             l10n.formProfileBirthDate,
             l10n.formProfileGender,
           ])
-            CatchIndexRow(
-              title: label,
-              subtitle: label,
-              onTap: null,
-              end: const CatchRowEnd.none(),
-            ),
+            CatchFactRow(label: label, value: label),
         ],
       ),
     );
@@ -154,7 +148,6 @@ class FormProfileReviewPageBody extends StatefulWidget {
 
 class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
   final _form = GlobalKey<FormState>();
-  final _controllers = <String, TextEditingController>{};
   late final FormProfileDraft _draft;
   String? _requestId;
   bool _showErrors = false;
@@ -165,15 +158,9 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
     _draft = FormProfileDraft(widget.review);
   }
 
-  @override
-  void dispose() {
-    for (final controller in _controllers.values) {
-      controller.dispose();
-    }
-    super.dispose();
-  }
-
   void _changed(VoidCallback change) {
+    // What is being saved is fixed, so a change now would be lost.
+    if (widget.busy) return;
     setState(() {
       change();
       _requestId = null;
@@ -182,17 +169,15 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
     widget.onEdit?.call();
   }
 
-  void _select(FormProfileField field, bool keep) => _changed(() {
-    _draft.select(field, keep);
-    final key = field.definition?.privateProfilePath ?? field.canonicalFieldId;
-    if (_controllers[key] case final controller?) {
-      controller.text =
-          '${key == 'linkedinUrl' ? _draft.linkedinUrl ?? '' : _draft.profile[key] ?? ''}';
-    }
-  });
+  void _select(FormProfileField field, bool keep) =>
+      _changed(() => _draft.select(field, keep));
+
+  void _edit(String key, Object? value) =>
+      _changed(() => _draft.edit(key, value));
 
   void _save() {
-    final valid = _form.currentState!.validate();
+    if (widget.busy) return;
+    final valid = _form.currentState!.validate() && _draft.missing(now: DateTime.now()).isEmpty;
     setState(() => _showErrors = !valid);
     if (!valid) return;
     // Retain the key on retry. Any edit starts a new payload-bound request.
@@ -229,11 +214,13 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
           key: const ValueKey<String>('save-form-profile'),
           label: l10n.formProfileSave,
           loading: widget.busy,
-          onPressed: !_draft.confirmed || widget.busy ? null : _save,
+          onPressed: _draft.confirmed ? _save : null,
         ),
         secondary: CatchDockAction(
           label: l10n.formProfileReload,
-          onPressed: widget.busy ? null : widget.onReload,
+          onPressed: () {
+            if (!widget.busy) widget.onReload();
+          },
         ),
         footer: _draft.confirmed
             ? null
@@ -288,36 +275,28 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
                       CatchStack(
                         gap: CatchStackGap.none,
                         children: [
-                          CatchField.toggle(
-                            copy: catchFieldCopy(l10n),
+                          CatchSettingRow(
                             key: ValueKey('use-${field.questionId}'),
                             title: field.label,
-                            body: _answer(field),
-                            helperText: l10n.formProfileUseAnswer,
-                            titleMaxLines: 3,
-                            bodyMaxLines: 12,
+                            support:
+                                '${_answer(field)}\n${l10n.formProfileUseAnswer}',
                             contractExemption:
                                 'Explicit selection is validated against the owned immutable form proposal.',
                             value: _draft.selected.contains(field.questionId),
-                            onChanged: widget.busy
-                                ? null
-                                : (value) => _select(field, value),
+                            onChanged: (value) => _select(field, value),
                           ),
                           if (_draft.selected.contains(field.questionId) &&
                               !FormProfileDraft.requiredKeys.contains(
                                 field.definition?.privateProfilePath,
                               ))
-                            for (final key in [
-                              field.definition?.privateProfilePath ??
-                                  field.canonicalFieldId!,
-                            ])
-                              FormProfileValueField(
-                                fieldKey: key,
-                                label: field.label,
-                                draft: _draft,
-                                controller: _controllerFor(key),
-                                onChanged: (value) => _edit(key, value),
-                              ),
+                            FormProfileValueField(
+                              fieldKey: FormProfileDraft.keyOf(field),
+                              label: field.label,
+                              draft: _draft,
+                              showMissing: _showErrors,
+                              onChanged: (value) =>
+                                  _edit(FormProfileDraft.keyOf(field), value),
+                            ),
                         ],
                       )
                     else
@@ -332,30 +311,24 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
               ),
             CatchSection(
               title: l10n.formProfileBasicsTitle,
-              // Fields have edges of their own, so no lines stand between them.
               children: [
-                CatchStack(
-                  gap: CatchStackGap.g16,
-                  children: [
-                    CatchText(
-                      l10n.formProfileBasicsDescription,
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.secondary,
-                    ),
-                    for (final entry in {
-                      'displayName': l10n.formProfileDisplayName,
-                      'dateOfBirth': l10n.formProfileBirthDate,
-                      'gender': l10n.formProfileGender,
-                    }.entries)
-                      FormProfileValueField(
-                        fieldKey: entry.key,
-                        label: entry.value,
-                        draft: _draft,
-                        controller: _controllerFor(entry.key),
-                        onChanged: (value) => _edit(entry.key, value),
-                      ),
-                  ],
+                CatchText(
+                  l10n.formProfileBasicsDescription,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
                 ),
+                for (final MapEntry(:key, value: label) in {
+                  'displayName': l10n.formProfileDisplayName,
+                  'dateOfBirth': l10n.formProfileBirthDate,
+                  'gender': l10n.formProfileGender,
+                }.entries)
+                  FormProfileValueField(
+                    fieldKey: key,
+                    label: label,
+                    draft: _draft,
+                    showMissing: _showErrors,
+                    onChanged: (value) => _edit(key, value),
+                  ),
               ],
             ),
             if (card.isNotEmpty)
@@ -368,42 +341,31 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
                     tone: CatchTextTone.secondary,
                   ),
                   for (final field in card)
-                    CatchField.toggle(
-                      copy: catchFieldCopy(l10n),
+                    CatchSettingRow(
                       key: ValueKey('keep-${field.questionId}'),
                       title: field.label,
-                      body: _answer(field),
-                      helperText: l10n.formProfileKeepAnswer,
-                      titleMaxLines: 3,
-                      bodyMaxLines: 16,
+                      support:
+                          '${_answer(field)}\n${l10n.formProfileKeepAnswer}',
                       contractExemption:
                           'Card selection is constrained by the source proposal on the server.',
                       value: _draft.selected.contains(field.questionId),
-                      onChanged: widget.busy
-                          ? null
-                          : (value) => _select(field, value),
+                      onChanged: (value) => _select(field, value),
                     ),
                 ],
               ),
             CatchSection(
               children: [
-                CatchText(
-                  l10n.formProfileConfirmationBody,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                ),
-                CatchField.toggle(
-                  copy: catchFieldCopy(l10n),
+                CatchSettingRow(
                   key: const ValueKey('confirm-form-profile'),
                   title: l10n.formProfileConfirmation,
-                  titleMaxLines: 3,
-                  bodyMaxLines: 12,
+                  support: l10n.formProfileConfirmationBody,
                   contractExemption:
                       'Review acknowledgement gates an explicit participant claim; not messaging consent.',
                   value: _draft.confirmed,
-                  onChanged: widget.busy
-                      ? null
-                      : (value) => setState(() => _draft.confirmed = value),
+                  onChanged: (value) {
+                    if (widget.busy) return;
+                    setState(() => _draft.confirmed = value);
+                  },
                 ),
               ],
             ),
@@ -425,20 +387,4 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
     empty: context.l10n.formProfileEmptyAnswer,
     attachment: context.l10n.formProfileAttachment,
   );
-
-  TextEditingController _controllerFor(String key) => _controllers.putIfAbsent(
-    key,
-    () => TextEditingController(
-      text:
-          '${key == 'linkedinUrl' ? _draft.linkedinUrl ?? '' : _draft.profile[key] ?? ''}',
-    ),
-  );
-
-  void _edit(String key, Object? value) => _changed(() {
-    if (key == 'linkedinUrl') {
-      _draft.linkedinUrl = value as String?;
-    } else {
-      _draft.edit(key, value);
-    }
-  });
 }

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:catch_consumer_app/profile/widgets/inline_editor_save.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/account/settings_controller.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -31,6 +30,21 @@ class ProfileAnswerVisibilitySection extends StatefulWidget {
 class _ProfileAnswerVisibilitySectionState
     extends State<ProfileAnswerVisibilitySection>
     with InlineSaveState<ProfileAnswerVisibilitySection> {
+  /// The switch that is saving, and what it was set to.
+  (String, bool)? _flipped;
+
+  Future<void> _flip(
+    String id,
+    SettingsPreference preference,
+    bool value,
+  ) async {
+    // One at a time: a second would be dropped while the first saves.
+    if (isSaving) return;
+    _flipped = (id, value);
+    await saveWith(() => widget.saver.saveFields(preference.patch(value)));
+    if (mounted) setState(() => _flipped = null);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -82,24 +96,19 @@ class _ProfileAnswerVisibilitySectionState
             !user.prefsHideChildren,
           ),
         ];
-    final copy = catchFieldCopy(l10n);
     return CatchSection(
       title: l10n.safetySettingsScreenTitleProfileAnswers,
       children: [
         for (final (id, contract, title, preference, shown) in answers)
-          CatchField.toggle(
+          CatchSettingRow(
             key: ValueKey<String>('profile-answer-visibility-$id'),
-            copy: copy,
             title: title,
             contract: contract,
-            value: shown,
-            onChanged: isSaving
-                ? null
-                : (value) => unawaited(
-                    saveWith(
-                      () => widget.saver.saveFields(preference.patch(value)),
-                    ),
-                  ),
+            value: switch (_flipped) {
+              (final flipped, final value) when flipped == id => value,
+              _ => shown,
+            },
+            onChanged: (value) => unawaited(_flip(id, preference, value)),
           ),
         ?buildSaveError(),
         CatchText(

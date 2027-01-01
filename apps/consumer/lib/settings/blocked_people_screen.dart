@@ -15,11 +15,20 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The people a guest blocked, each with the way to unblock them.
-class BlockedPeopleScreen extends ConsumerWidget {
+class BlockedPeopleScreen extends ConsumerStatefulWidget {
   const BlockedPeopleScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BlockedPeopleScreen> createState() =>
+      _BlockedPeopleScreenState();
+}
+
+class _BlockedPeopleScreenState extends ConsumerState<BlockedPeopleScreen> {
+  /// Who was unblocked last; a failure stands over their row.
+  String? _pressedUid;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final blocked = ref.watch(watchBlockedUsersProvider);
     final people =
@@ -44,7 +53,7 @@ class BlockedPeopleScreen extends ConsumerWidget {
 
     void unblock(String uid) {
       if (ref.read(SettingsController.unblockUserMutation).isPending) return;
-      // A failure shows above the list, from the mutation.
+      setState(() => _pressedUid = uid);
       SettingsController.unblockUserMutation
           .run(
             ref,
@@ -93,36 +102,42 @@ class BlockedPeopleScreen extends ConsumerWidget {
             SettingsBlockedAccountRow.sample(),
           ],
           sectionsBuilder: (rows) => [
-            if (unblocking.hasError)
+            // Whoever it was about may be gone from the list, or the page may
+            // have been left and opened again.
+            if (unblocking.hasError &&
+                !rows.any((row) => row.uid == _pressedUid))
               CatchNotice.inline(
                 tone: CatchNoticeTone.danger,
                 body: mutationErrorMessage(unblocking, l10n: l10n),
               ),
             CatchSection(
               children: [
-                for (final row in rows)
-                  CatchIndexRow(
+                for (final row in rows) ...[
+                  if (unblocking.hasError && row.uid == _pressedUid)
+                    CatchNotice.inline(
+                      tone: CatchNoticeTone.danger,
+                      body: mutationErrorMessage(unblocking, l10n: l10n),
+                    ),
+                  CatchPersonRow(
                     key: row.uid.isEmpty
                         ? null
                         : SettingsKeys.unblockButton(row.uid),
-                    leading: CatchAvatar.system(
-                      size: CatchAvatarSize.md,
-                      name: row.name,
-                      imageUrl: row.imageUrl,
-                    ),
-                    title: row.name,
-                    subtitle: switch (row.source) {
+                    name: row.name,
+                    imageUrl: row.imageUrl,
+                    support: switch (row.source) {
                       'chat' => l10n.settingsBlockedFromChat,
                       'profile' ||
                       'cross_paths_profile' => l10n.settingsBlockedFromProfile,
                       _ => null,
                     },
-                    onTap: null,
-                    end: CatchRowEnd.action(
+                    action: CatchRowEndAction(
                       label: l10n.safetySettingsScreenLabelUnblock,
-                      onPressed: () => unblock(row.uid),
+                      onPressed: unblocking.isPending && row.uid == _pressedUid
+                          ? null
+                          : () => unblock(row.uid),
                     ),
                   ),
+                ],
               ],
             ),
           ],

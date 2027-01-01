@@ -168,6 +168,31 @@ void main() {
       expect(saved.last.selectedQuestionIds, ['occupation']);
     },
   );
+  testWidgets('a missing basic is named where it is, and nothing is sent', (
+    tester,
+  ) async {
+    final saved = <ClaimParticipantFormProfileCallableRequest>[];
+    await _pump(
+      tester,
+      FormProfileReviewPageBody(
+        review: reviewFixture(
+          current: {'displayName': 'Sara Demo', 'dateOfBirth': '1994-06-15'},
+          fields: const [],
+        ),
+        onSave: saved.add,
+        onReload: () {},
+      ),
+    );
+    expect(find.textContaining('15 Jun 1994'), findsOneWidget);
+    await _toggle(tester, 'confirm-form-profile');
+    await tester.tap(find.text('Save these details'));
+    await pumpFeatureUi(tester);
+    expect(saved, isEmpty);
+    final gender = tester.widget<CatchChoiceField<String>>(
+      find.byKey(const ValueKey('edit-gender')),
+    );
+    expect(gender.error, isNotNull);
+  });
   testWidgets('rows show who each form went to and whether it is reviewed', (
     tester,
   ) async {
