@@ -121,8 +121,6 @@ class EventLocationMapLoadingBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-
     return Stack(
       children: [
         const Positioned.fill(child: EventMapLoadingBody()),
@@ -147,7 +145,6 @@ class EventLocationMapLoadingBody extends StatelessWidget {
                         width: CatchLayout.eventInfoTileExtent,
                         height: CatchLayout.eventInfoTileExtent,
                         radius: CatchRadius.interactiveTile,
-                        borderColor: t.line,
                       ),
                       gapW12,
                       Expanded(
@@ -170,7 +167,6 @@ class EventLocationMapLoadingBody extends StatelessWidget {
                     width: double.infinity,
                     height: CatchButtonTokens.largeHeight,
                     radius: CatchRadius.pill,
-                    borderColor: t.line,
                   ),
                 ],
               ),

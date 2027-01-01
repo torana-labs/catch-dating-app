@@ -1,8 +1,17 @@
 {
   "id": "catch.checkbox",
-  "verification": {
-    "vehicle": "widgetbook-contract",
-    "reason": "The Widgetbook contract and the React Contract story cover checked, unchecked, disabled checked/unchecked, description, semantic label and long copy; focused tests in both twins exercise label activation, Space, caller updates and disabled values."
+  "enforcement": {
+    "code": "catch_no_raw_material_control",
+    "vehicle": "plugin",
+    "replaces": [
+      "Checkbox",
+      "CheckboxListTile",
+      "CupertinoCheckbox"
+    ],
+    "replacement": "CatchCheckboxInput",
+    "steeringGroup": "control",
+    "steeringCode": "catch_no_raw_material_control",
+    "probeSeed": "Checkbox(value: false, onChanged: (_) {})"
   },
   "name": "CatchCheckboxInput",
   "status": "active",

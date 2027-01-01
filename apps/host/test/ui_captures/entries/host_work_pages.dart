@@ -847,6 +847,7 @@ final hostWorkPageCaptures = <ScreenCaptureEntry>[
     providerOverrides: [
       ..._staff(),
       ...plannerProgramReads,
+      _coordinatorAccess,
       hostRosterFileServiceProvider.overrideWithValue(
         const _GuestListFile(readable: true),
       ),

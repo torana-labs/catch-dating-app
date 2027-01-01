@@ -3,7 +3,14 @@
   "enforcement": {
     "code": "catch_no_raw_motion",
     "vehicle": "plugin",
-    "probeSeed": "Duration(milliseconds: 175)"
+    "replaces": [
+      "CircularProgressIndicator",
+      "CupertinoActivityIndicator"
+    ],
+    "replacement": "CatchLoadingIndicator",
+    "steeringGroup": "control",
+    "steeringCode": "catch_no_raw_material_control",
+    "probeSeed": "CircularProgressIndicator()"
   },
   "name": "CatchLoadingIndicator",
   "status": "active",

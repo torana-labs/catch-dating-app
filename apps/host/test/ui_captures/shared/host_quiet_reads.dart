@@ -102,8 +102,8 @@ List<Override> _quietReads() => [
   watchPendingEventRuntimeClaimsProvider.overrideWith(
     (ref, eventId) => Stream.value(const []),
   ),
-  hostAttendanceOutboxStoreProvider.overrideWithValue(
-    CaptureHostAttendanceOutboxStore(),
+  hostAttendanceOutboxProvider.overrideWithValue(
+    HostAttendanceOutbox(CaptureHostAttendanceOutboxStore(), _NoAttendance()),
   ),
   eventStaffPresenceRepositoryProvider.overrideWithValue(_NoHelpers()),
   watchOrganizersHostedByProvider.overrideWith(
@@ -193,6 +193,9 @@ final class _NoDeliveries extends Fake
     EventAssistanceDeliveryQuery query,
   ) => Stream.value(deliveryPage(query: query, rows: const []));
 }
+
+/// Nobody is checked in from this phone.
+final class _NoAttendance extends Fake implements HostAttendanceMutator {}
 
 final class _NoDuplicates extends HostDuplicateReviewPages {
   @override
