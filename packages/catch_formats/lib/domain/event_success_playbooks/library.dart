@@ -387,7 +387,7 @@ abstract final class EventSuccessPlaybookLibrary {
         hostInstruction:
             'Check guests in and send each one to say hello to someone they have not met.',
         attendeeExperience:
-            'Meet one person, check each other in, and start the night in a mixed group.',
+            'Meet one person, check each other in, and start the event in a mixed group.',
         moduleIds: ['qr_check_in'],
       ),
       EventRunOfShowStep(
@@ -424,7 +424,7 @@ abstract final class EventSuccessPlaybookLibrary {
         hostInstruction:
             'Offer one introduction, then mark every guest returned or departed before the group scatters.',
         attendeeExperience:
-            'Ask the host for help with one introduction before the night ends.',
+            'Ask the host for help with one introduction before the event ends.',
         moduleIds: ['wingman_requests'],
       ),
     ],
@@ -440,7 +440,7 @@ abstract final class EventSuccessPlaybookLibrary {
       'Did the prompts between stops feel natural?',
     ],
     wiringNotes: [
-      'Departures, returned and departed marking and the end-of-night sweep use the movement layer and the event itinerary.',
+      'Departures, returned and departed marking and the end-of-event sweep use the movement layer and the event itinerary.',
     ],
   );
 

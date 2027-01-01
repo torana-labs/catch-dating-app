@@ -331,8 +331,9 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
 - The action that makes something names it: "New event", "Add person", never
   "New" or "Add" alone. An action few people need, such as an export, goes in
   the bar's "…" menu (R3). "…" always opens that menu, never anything else.
-- **Chips.** 38 tall pill, `label-action`, no shadow. Chips filter or pick
-  several.
+- **Chips.** 38 tall pill, `label-action`, no shadow. Chips only filter a list
+  or pick several. An answer is a choice row or a button, and an action is a
+  button.
 - **Switches.** The phone's own, in ink: 51 × 31 on iPhone, 52 × 32 on Android
   and the web. There is no other size.
 - **Fields.** An outlined box with 10 corners. The label sits above in
@@ -446,6 +447,8 @@ to fit a role.
   empty page says what will be here and offers the one thing that starts it.
 - **A button says what will happen**, and the same act has the same words
   everywhere.
+- **An event is "the event", never "the night".** It can be a morning run.
+  "Night" is only a time of day, or part of a kind of event's name: quiz night.
 - **Values read as a person says them**: ₹12,499, 1 day, 10 to 15 Dec. Never a
   code, an ID or a list of raw tags.
 - **Confirmed or verified.** A phone or an email is confirmed when somebody typed

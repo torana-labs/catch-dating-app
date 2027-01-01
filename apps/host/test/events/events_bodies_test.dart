@@ -341,9 +341,9 @@ void main() {
       expect(find.text('5 steps, from doors at 7:30 PM'), findsOneWidget);
       expect(find.text('Kabir is on the door'), findsOneWidget);
       expect(find.text('Practice the live screens'), findsOneWidget);
-      expect(find.text('Plan for the night'), findsOneWidget);
+      expect(find.text('Plan for the event'), findsOneWidget);
       expect(find.text('Who can see and book'), findsOneWidget);
-      expect(find.text('After the night'), findsOneWidget);
+      expect(find.text('After the event'), findsOneWidget);
       expect(find.text('26/30'), findsOneWidget);
       expect(find.text('4 on the waitlist'), findsOneWidget);
       expect(find.text('Ticket sales'), findsOneWidget);
@@ -389,7 +389,7 @@ void main() {
         HostEventWorkspaceState(status: ready.status, event: ready.event),
       );
       expect(find.text('No plan yet'), findsNothing);
-      expect(find.text('Plan for the night'), findsWidgets);
+      expect(find.text('Plan for the event'), findsWidgets);
       expect(find.text('Still loading'), findsOneWidget);
       expect(find.text('Checking your team'), findsOneWidget);
       expect(find.text('Nobody is on the door yet'), findsNothing);
@@ -464,9 +464,9 @@ void main() {
       );
       expect(find.text('places left'), findsOneWidget);
       expect(find.text('Aanya Sharma'), findsOneWidget);
-      expect(find.text('10 nights with you'), findsOneWidget);
+      expect(find.text('10 events with you'), findsOneWidget);
       // New says it; the line under the name does not count to nothing.
-      expect(find.text('0 nights with you'), findsNothing);
+      expect(find.text('0 events with you'), findsNothing);
       expect(find.text('New'), findsOneWidget);
       // Message and the list's file belong to the event's top bar and menu.
       expect(find.byType(CatchButton), findsNothing);
@@ -629,7 +629,7 @@ void main() {
       expect(find.text('Trivia · ${Brand.name} prepares'), findsOneWidget);
       expect(find.text('Run of show'), findsOneWidget);
       expect(find.text(state.steps.first.step.title), findsOneWidget);
-      expect(find.text('On the night'), findsOneWidget);
+      expect(find.text('During the event'), findsOneWidget);
       await tester.tap(
         find.descendant(
           of: find.byKey(
@@ -651,7 +651,7 @@ void main() {
           onRetry: () {},
         ),
       );
-      expect(find.text('No plan for this night yet'), findsOneWidget);
+      expect(find.text('No plan for this event yet'), findsOneWidget);
     });
   });
 

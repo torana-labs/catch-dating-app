@@ -184,7 +184,7 @@ void main() {
       expect(find.text('Already on the page'), findsOneWidget);
       expect(find.text('You add once it is yours'), findsOneWidget);
       expect(find.text('Name · City'), findsOneWidget);
-      expect(find.text('A line about your nights'), findsOneWidget);
+      expect(find.text('A line about your events'), findsOneWidget);
       await tester.tap(find.text('Verify on the website now'));
       expect(verified, 1);
     });

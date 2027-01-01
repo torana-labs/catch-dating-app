@@ -101,7 +101,7 @@ Future<_Calls> _pump(
 
 void main() {
   testWidgets('thirty days shows the stats, weekly bookings, sources and the '
-      'fullest nights in board order', (tester) async {
+      'fullest events in board order', (tester) async {
     final calls = await _pump(tester, _content(HostInsightsRange.thirtyDays));
 
     expect(find.text('312'), findsOneWidget);
@@ -123,7 +123,7 @@ void main() {
     expect(top('30 days'), lessThan(top('312')));
     expect(top('312'), lessThan(top('Bookings each week')));
     expect(top('Bookings each week'), lessThan(top('How people find you')));
-    expect(top('How people find you'), lessThan(top('Your fullest nights')));
+    expect(top('How people find you'), lessThan(top('Your fullest events')));
 
     await tester.tap(find.text('90 days'));
     expect(calls.ranges, [HostInsightsRange.ninetyDays]);
@@ -286,7 +286,7 @@ void main() {
     // The second column starts past the first and level with its top.
     final bookings = tester.getRect(find.text('Bookings each week'));
     expect(
-      tester.getTopLeft(find.text('Your fullest nights')).dx,
+      tester.getTopLeft(find.text('Your fullest events')).dx,
       greaterThan(bookings.right),
     );
     expect(

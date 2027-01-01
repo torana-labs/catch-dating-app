@@ -607,7 +607,7 @@
       "description": "Event Success library copy for barCrawl.hostInstruction."
     },
     "library.barCrawl.attendeeExperience.1": {
-      "value": "Meet one person, check each other in, and start the night in a mixed group.",
+      "value": "Meet one person, check each other in, and start the event in a mixed group.",
       "description": "Event Success library copy for barCrawl.attendeeExperience."
     },
     "library.barCrawl.title.3": {
@@ -655,7 +655,7 @@
       "description": "Event Success library copy for barCrawl.hostInstruction."
     },
     "library.barCrawl.attendeeExperience.5": {
-      "value": "Ask the host for help with one introduction before the night ends.",
+      "value": "Ask the host for help with one introduction before the event ends.",
       "description": "Event Success library copy for barCrawl.attendeeExperience."
     },
     "library.barCrawl.antiPatterns.1": {
@@ -683,7 +683,7 @@
       "description": "Event Success library copy for barCrawl.iterationQuestions."
     },
     "library.barCrawl.wiringNotes.1": {
-      "value": "Departures, returned and departed marking and the end-of-night sweep use the movement layer and the event itinerary.",
+      "value": "Departures, returned and departed marking and the end-of-event sweep use the movement layer and the event itinerary.",
       "description": "Event Success library copy for barCrawl.wiringNotes."
     },
     "library.hostLedSocial.title.1": {

@@ -165,7 +165,7 @@ void main() {
   ) async {
     await pumpBody(tester, youActivityStateOf(range: range, report: report()));
 
-    expect(find.text('Nights out'), findsOneWidget);
+    expect(find.text('Events'), findsOneWidget);
     expect(find.text('4'), findsWidgets);
     expect(find.text('Profile views'), findsOneWidget);
     expect(find.text('14'), findsOneWidget);
@@ -204,7 +204,7 @@ void main() {
     );
 
     expect(find.byKey(const ValueKey('you-activity-empty')), findsOneWidget);
-    expect(find.text('No nights out to show'), findsOneWidget);
+    expect(find.text('No events to show'), findsOneWidget);
     expect(find.byKey(const ValueKey('you-activity-ranges')), findsOneWidget);
   });
 
