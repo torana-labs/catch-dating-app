@@ -4,21 +4,31 @@ import 'package:catch_ui/src/components/catch_menu_item.dart';
 import 'package:catch_ui/src/components/catch_row_text_layout.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/primitives/catch_box_scope.dart';
+import 'package:catch_ui/src/primitives/catch_marker.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CatchMenuRow<T> extends StatelessWidget {
-  const CatchMenuRow({super.key, required this.item, required this.onSelected})
-    : _sheet = false;
+  const CatchMenuRow({
+    super.key,
+    required this.item,
+    required this.onSelected,
+    this.besideDots = false,
+  }) : _sheet = false;
 
   /// Sheet rows align with their heading and wrap at large text sizes.
   const CatchMenuRow.sheet({
     super.key,
     required this.item,
     required this.onSelected,
+    this.besideDots = false,
   }) : _sheet = true;
+
+  /// Whether other rows of the list start with a format's dot. One without
+  /// keeps the dot's room, so every label starts on one line.
+  final bool besideDots;
 
   final bool _sheet;
 
@@ -84,6 +94,17 @@ class CatchMenuRow<T> extends StatelessWidget {
             ),
             child: Row(
               children: [
+                if (item.format case final format?) ...[
+                  CatchMarker(
+                    size: CatchMarkerSize.lg,
+                    tone: CatchMarkerTone.format,
+                    format: format,
+                  ),
+                  const SizedBox(width: CatchLayout.menuRowGap),
+                ] else if (besideDots)
+                  SizedBox(
+                    width: CatchMarkerSize.lg.extent + CatchLayout.menuRowGap,
+                  ),
                 if (item.icon != null) ...[
                   Icon(
                     item.icon,

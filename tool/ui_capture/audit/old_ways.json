@@ -13,7 +13,7 @@
     {
       "id": "handLabel", "what": "A label drawn by hand over a control",
       "old": ["CatchText"], "says": {"CatchText": "\\bvariant\\s*:\\s*CatchTextVariant\\.labelAction\\b"}, "new": ["CatchControlField"],
-      "most": 17, "instead": "Put the control in a CatchControlField: it draws the label, the help and the error where every field has them."
+      "most": 15, "instead": "Put the control in a CatchControlField: it draws the label, the help and the error where every field has them."
     },
     {
       "id": "pickOneChip", "what": "Chips used to pick exactly one",

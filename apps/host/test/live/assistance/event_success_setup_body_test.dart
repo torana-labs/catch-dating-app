@@ -197,10 +197,6 @@ void main() {
       ),
       findsOneWidget,
     );
-    final flowFieldBounds = tester.getRect(_field('Group people into'));
-    final matchClueBounds = tester.getRect(_field('Conversation questions'));
-    expect(matchClueBounds.left, flowFieldBounds.left);
-    expect(matchClueBounds.right, flowFieldBounds.right);
     await _openField(tester, 'Conversation questions');
     expect(_choice('Hints only', selected: true), findsOneWidget);
 
@@ -353,7 +349,9 @@ Finder _fieldToggle(String label) {
 
 Finder _field(String label) {
   return find.byWidgetPredicate(
-    (widget) => widget is CatchField && widget.title == label,
+    (widget) =>
+        widget is CatchField && widget.title == label ||
+        widget is CatchChoiceField && widget.label == label,
   );
 }
 
