@@ -174,3 +174,17 @@ test("one kind of button in two sizes is found; two kinds and a row's button are
   assert.equal(found(buttons([["primary", 48], ["quiet", 36]]), "controlSize").length, 0);
   assert.equal(found(buttons([["secondary", 48], ["secondary", 36, "CatchIndexRow"]]), "controlSize").length, 0);
 });
+
+test("the layer the app draws its messages in does not make the page under it float", () => {
+  const inside = (between) => {
+    const p = page();
+    const layer = p.add("CatchNoticeOverlay", -1, [0, 0, 390, 812]);
+    const owner = between.reduce((parent, name) => p.add(name, parent, [0, 0, 390, 3000]), layer);
+    [[28, 600], [20, 600], [17, 600], [17, 400], [15, 600], [15, 400], [13, 600], [13, 400], [12, 700]]
+      .forEach(([s, w], i) => p.text(owner, [20, 900 + i * 30, 200, 20], s, w, `T${i}`));
+    return found(p.m, "styles").length;
+  };
+  assert.equal(inside(["CatchBannerStatusScope", "CatchScreen"]), 0, "a page's text far below the first screen");
+  assert.equal(inside(["CatchBannerStatusScope", "CatchScreen", "CatchNotice"]), 0, "a message in the page");
+  assert.equal(inside(["CatchNotice"]), 1, "a message over the page");
+});

@@ -9,7 +9,6 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_invite_link.dart';
 import 'package:catch_events/domain/event_private_access.dart';
 import 'package:catch_events/domain/event_venue_session.dart';
-import 'package:catch_host_app/events/access/door_poster_sheet.dart';
 import 'package:catch_host_app/events/access/event_door_screen.dart';
 import 'package:catch_host_app/events/access/event_guest_sources_screen.dart';
 import 'package:catch_host_app/events/access/event_share_screen.dart';
@@ -241,7 +240,7 @@ Future<void> _openDoorPoster(WidgetTester tester) async {
 }
 
 Future<void> _closeSheet(WidgetTester tester) async {
-  Navigator.of(tester.element(find.byType(HostDoorPoster))).pop();
+  Navigator.of(tester.element(find.byType(CatchSheet))).pop();
   await pumpFeatureUi(tester);
 }
 

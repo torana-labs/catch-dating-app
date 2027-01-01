@@ -49,13 +49,20 @@ export function indexMeasurement(m) {
   return {...m, texts: m.texts ?? [], boxes: m.boxes ?? [], pieces: m.pieces ?? [], byId, kids};
 }
 
-/** Catch ancestors of piece `o`, innermost first (load.py chain). */
+/** The layer the app draws its messages in. It also wraps every page. */
+const MESSAGE_LAYER = "CatchNoticeOverlay";
+
+/**
+ * Catch ancestors of piece `o`, innermost first (load.py chain). The message
+ * layer is an ancestor only of the message right inside it: a page it wraps
+ * lies under that layer and doesn't float.
+ */
 export function chain(d, o) {
   const out = [];
   while (o !== null && o !== undefined && o >= 0) {
     const p = d.byId.get(o);
     if (!p) break;
-    out.push(p);
+    if (p.n !== MESSAGE_LAYER || !out.length || out.at(-1).n === "CatchNotice") out.push(p);
     o = p.p;
   }
   return out;
