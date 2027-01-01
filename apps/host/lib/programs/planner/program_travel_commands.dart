@@ -347,6 +347,7 @@ Future<void> editHostProgramRoomBlock(
   required OrganizerProgramSettings program,
   required List<ProgramGuestGroupRow> groups,
   ProgramRoomBlock? block,
+  ValueChanged<String?>? onFailed,
 }) async {
   // Captured before any await: the screen may close while the write runs.
   final container = ProviderScope.containerOf(context, listen: false);
@@ -364,6 +365,7 @@ Future<void> editHostProgramRoomBlock(
     context,
     programId: programId,
     reason: 'save rooms held at a hotel',
+    onFailed: onFailed,
     run: (_) => container
         .read(programStayActionsProvider.notifier)
         .saveRoomBlock(

@@ -6,11 +6,14 @@ import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// Rooms as a list beside its detail. The list: the pane header, three
-/// numbers, the hotels, the guests waiting for a room, and the stay
-/// planner for those allowed to plan room sharing. The detail: the
-/// hotel with Suggest for all, the block meter, each room block as a grid
-/// of rooms, and the suggestion notice.
+/// Where on the rooms page something was pressed, so what went wrong stands
+/// there until the next try.
+enum HostProgramRoomsPart { blocks, waiting, hotel, links }
+
+/// Rooms as a list beside its detail. The list: three numbers, the hotel, the
+/// guests waiting for a room, the rooms held, and the stay planner for those
+/// allowed to plan room sharing. The detail: each group of held rooms with who
+/// is in them, and, for the waiting guest picked, where to put them.
 class HostProgramRoomsBody extends StatelessWidget {
   const HostProgramRoomsBody({
     super.key,
@@ -27,8 +30,12 @@ class HostProgramRoomsBody extends StatelessWidget {
     this.onPlanStays,
     this.onEditBlock,
     this.onShareHampers,
-    this.busy = false,
+    this.placing,
+    this.failure,
   });
+
+  /// What [placing] holds while every suggested guest is being placed.
+  static const everyone = 'everyone';
 
   /// Adds rooms held at the hotel (null) or changes a block; null hides both
   /// (the account cannot change rooms).
@@ -45,11 +52,13 @@ class HostProgramRoomsBody extends StatelessWidget {
 
   final HostProgramRoomsState state;
 
-  /// The waiting guest a room tap places.
+  /// The waiting guest who is being given a room.
   final String? selectedGuestId;
   final VoidCallback onBack;
   final ValueChanged<String> onHotel;
-  final ValueChanged<ProgramUnplacedGuest> onSelectGuest;
+
+  /// Picks a waiting guest, or leaves the one picked (null).
+  final ValueChanged<ProgramUnplacedGuest?> onSelectGuest;
 
   /// Places the selected guest in a room block.
   final ValueChanged<ProgramRoomBlock> onPlace;
@@ -57,8 +66,9 @@ class HostProgramRoomsBody extends StatelessWidget {
   final VoidCallback onHotelDetails;
   final VoidCallback onRetry;
 
-  /// A placement is on its way.
-  final bool busy;
+  /// The block a guest is being placed in, or [everyone].
+  final String? placing;
+  final ({HostProgramRoomsPart part, String message})? failure;
 
   @override
   Widget build(BuildContext context) {
@@ -71,247 +81,188 @@ class HostProgramRoomsBody extends StatelessWidget {
         onRetry: onRetry,
       );
     }
-    final hotelId = state.hotelId;
-    final hotel = state.hotels.where((h) => h.hotelId == hotelId).firstOrNull;
-    final list = CatchPane(
-      child: CatchPageBody(
-        child: CatchStack(
-          gap: CatchStackGap.g16,
+    final hotel = state.hotels
+        .where((hotel) => hotel.hotelId == state.hotelId)
+        .firstOrNull;
+    final guest = state.waiting
+        .where((guest) => guest.guestId == selectedGuestId)
+        .firstOrNull;
+    final suggested = state.suggested.length;
+    final links = failure?.part == HostProgramRoomsPart.links;
+    final list = CatchPageBody.sections([
+      CatchPaneHeader(
+        title: l10n.hostProgramRoomsTitle,
+        back: CatchTopBarBack(
+          label: l10n.hostProgramBackToProgram,
+          onPressed: onBack,
+        ),
+      ),
+      if (hotel == null)
+        CatchEmptyState(
+          icon: CatchIcons.hotel,
+          title: l10n.hostProgramRoomsNoHotel,
+        )
+      else ...[
+        CatchMetricSection(
           children: [
-            CatchPaneHeader(
-              title: l10n.hostProgramRoomsTitle,
-              back: CatchTopBarBack(
-                label: l10n.hostProgramBackToProgram,
-                onPressed: onBack,
-              ),
-              trailing: hotel == null
-                  ? null
-                  : CatchButton(
-                      label: l10n.hostProgramRoomsHotelDetails,
-                      variant: CatchButtonVariant.secondary,
-                      size: CatchButtonSize.sm,
-                      onPressed: onHotelDetails,
-                    ),
+            CatchMetricTile.stat(
+              label: l10n.hostProgramRoomsHeld,
+              value: '${state.held}',
             ),
-            if (hotel == null)
-              CatchEmptyState(
-                icon: CatchIcons.hotel,
-                title: l10n.hostProgramRoomsNoHotel,
-              )
-            else ...[
-              CatchStack(
-                direction: CatchStackDirection.row,
-                equal: true,
-                minShare: 96,
-                children: [
-                  CatchMetricTile.stat(
-                    label: l10n.hostProgramRoomsHeld,
-                    value: '${state.held}',
-                  ),
-                  CatchMetricTile.stat(
-                    label: l10n.hostProgramRoomsPlacedStat,
-                    value: '${state.placed}',
-                  ),
-                  CatchMetricTile.stat(
-                    label: l10n.hostProgramRoomsWaiting,
-                    value: '${state.waiting.length}',
-                  ),
-                ],
-              ),
-              if (state.hotels.length > 1)
-                CatchPageTabBar<String>.segmented(
-                  selected: hotel.hotelId,
-                  label: l10n.hostProgramRoomsHotels,
-                  size: CatchPageTabBarSize.sm,
-                  onChanged: onHotel,
-                  options: [
-                    for (final option in state.hotels)
-                      CatchOption<String>(
-                        value: option.hotelId,
-                        label: option.name,
-                      ),
-                  ],
+            CatchMetricTile.stat(
+              label: l10n.hostProgramRoomsPlacedStat,
+              value: '${state.placed}',
+            ),
+            CatchMetricTile.stat(
+              label: l10n.hostProgramRoomsWaiting,
+              value: '${state.waiting.length}',
+            ),
+          ],
+        ),
+        if (state.hotels.length > 1)
+          CatchChoiceField<String>(
+            key: const ValueKey<String>('host-programme-rooms-hotel'),
+            label: l10n.hostProgramSetupHotel,
+            value: hotel.hotelId,
+            options: [
+              for (final option in state.hotels)
+                CatchSelectionMenuItem(
+                  value: option.hotelId,
+                  label: option.name,
                 ),
-              // Here rather than beside the rooms, which a phone shows only
-              // once a waiting guest is picked.
-              if (onEditBlock case final edit?)
-                CatchSection(
-                  title: l10n.hostProgramRoomsHeld,
-                  action: CatchSectionAction(
-                    label: l10n.hostProgramAdd,
-                    onPressed: () => edit(null),
-                  ),
-                  empty: l10n.hostProgramRoomsNoBlocks,
-                  children: [
-                    for (final block in state.blocks)
-                      CatchIndexRow(
-                        key: ValueKey<String>(
-                          'host-program-rooms-edit-${block.roomBlockId}',
-                        ),
-                        title: block.label,
-                        subtitle: l10n.hostProgramRoomsBlockNote(
-                          placed: block.assignedCount,
-                          total: block.totalRooms,
-                        ),
-                        // Without its revision a save would be refused.
-                        end: block.revision == null
-                            ? const CatchRowEnd.none()
-                            : const CatchRowEnd.opens(),
-                        onTap: block.revision == null
-                            ? null
-                            : () => edit(block),
-                      ),
-                  ],
-                ),
-              CatchSection(
-                title: l10n.hostProgramRoomsWaitingTitle,
-                empty: l10n.hostProgramRoomsWaitingEmpty,
-                children: [
-                  for (final guest in state.waiting)
-                    CatchIndexRow(
-                      key: ValueKey<String>(
-                        'host-programme-waiting-${guest.guestId}',
-                      ),
-                      title: guest.displayName,
-                      subtitle: state.block(guest.suggestedRoomBlockId)?.label,
-                      leading: CatchAvatar.system(
-                        size: CatchAvatarSize.sm,
-                        name: guest.displayName,
-                      ),
-                      selected: guest.guestId == selectedGuestId,
-                      onTap: () => onSelectGuest(guest),
-                      end: const CatchRowEnd.opens(),
-                    ),
-                ],
-              ),
-              CatchNotice.inline(
-                tone: CatchNoticeTone.neutral,
-                icon: CatchIcons.info,
-                body: l10n.hostProgramRoomsHowTo,
-              ),
             ],
-            if (onPlanStays != null || onShareHampers != null)
-              CatchSection(
-                children: [
-                  if (hotel != null)
-                    if (onShareHampers case final share?)
-                      CatchIndexRow(
-                        key: const ValueKey<String>(
-                          'host-program-rooms-hampers',
-                        ),
-                        icon: CatchIcons.share,
-                        title: l10n.hostProgramRoomsHampers,
-                        subtitle: l10n.hostProgramRoomsHampersBody,
-                        end: const CatchRowEnd.opens(),
-                        onTap: share,
-                      ),
-                  if (onPlanStays case final plan?)
-                    CatchIndexRow(
-                      key: const ValueKey<String>(
-                        'host-programme-rooms-stay-planner',
-                      ),
-                      icon: CatchIcons.hotel,
-                      title: l10n.hostProgramLodgingTitle,
-                      subtitle: l10n.hostProgramLodgingSubtitle,
-                      end: const CatchRowEnd.opens(),
-                      onTap: plan,
-                    ),
-                ],
+            onChanged: (id) => onHotel(id!),
+          ),
+        CatchSection(
+          title: l10n.hostProgramRoomsWaitingTitle,
+          empty: l10n.hostProgramRoomsWaitingEmpty,
+          footer: state.waiting.isEmpty
+              ? null
+              : CatchText(
+                  l10n.hostProgramRoomsHowTo,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
+          children: [
+            if (failure case (
+              part: HostProgramRoomsPart.waiting,
+              :final message,
+            ))
+              CatchNotice.inline(tone: CatchNoticeTone.danger, body: message),
+            if (suggested > 0)
+              CatchTaskRow.action(
+                title: l10n.hostProgramRoomsSuggestionBody(count: suggested),
+                action: CatchRowEndAction(
+                  key: const ValueKey<String>('host-programme-rooms-suggest'),
+                  label: placing == everyone
+                      ? l10n.coreCatchFieldLabelSaving
+                      : l10n.hostProgramRoomsPlaceThem,
+                  onPressed: placing == everyone ? null : onSuggestAll,
+                ),
+              ),
+            for (final waiting in state.waiting)
+              CatchPersonRow(
+                key: ValueKey<String>(
+                  'host-programme-waiting-${waiting.guestId}',
+                ),
+                name: waiting.displayName,
+                support: state.block(waiting.suggestedRoomBlockId)?.label,
+                selected: waiting.guestId == selectedGuestId,
+                onTap: () => onSelectGuest(
+                  waiting.guestId == selectedGuestId ? null : waiting,
+                ),
               ),
           ],
         ),
-      ),
-    );
-    final detail = CatchPane(
-      child: CatchPageBody(
-        child: hotel == null
-            ? const CatchStack(children: [])
-            : _HostProgramRoomsDetail(
-                state: state,
-                hotel: hotel,
-                placing: selectedGuestId != null && !busy,
-                busy: busy,
-                onPlace: onPlace,
-                onSuggestAll: onSuggestAll,
-                onOpenGuest: onOpenGuest,
-                onEditBlock: onEditBlock,
-              ),
-      ),
-    );
-    return CatchPaneLayout(
-      pattern: CatchPaneLayoutMode.listDetail,
-      detailOpen: selectedGuestId != null,
-      children: [list, detail],
-    );
-  }
-}
-
-class _HostProgramRoomsDetail extends StatelessWidget {
-  const _HostProgramRoomsDetail({
-    required this.state,
-    required this.hotel,
-    required this.placing,
-    required this.busy,
-    required this.onPlace,
-    required this.onSuggestAll,
-    required this.onOpenGuest,
-    required this.onEditBlock,
-  });
-
-  final ValueChanged<String> onOpenGuest;
-  final ValueChanged<ProgramRoomBlock?>? onEditBlock;
-
-  final HostProgramRoomsState state;
-  final ProgramHotel hotel;
-
-  /// A waiting guest is selected, so a block tap places them.
-  final bool placing;
-  final bool busy;
-  final ValueChanged<ProgramRoomBlock> onPlace;
-  final VoidCallback onSuggestAll;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final suggested = state.suggested;
-    final held = state.held;
-    return CatchStack(
-      gap: CatchStackGap.g28,
-      children: [
-        CatchPaneHeader(
-          title: hotel.name,
-          kicker: l10n.hostProgramSetupHotel,
-          trailing: suggested.isEmpty
-              ? null
-              : CatchButton(
-                  key: const ValueKey<String>('host-programme-rooms-suggest'),
-                  label: l10n.hostProgramRoomsSuggestAll(
-                    count: suggested.length,
+        // Here rather than beside the rooms, which a phone shows only once a
+        // waiting guest is picked.
+        if (onEditBlock case final edit?)
+          CatchSection(
+            title: l10n.hostProgramRoomsHeld,
+            action: CatchSectionAction(
+              label: l10n.hostProgramRoomBlockNew,
+              onPressed: () => edit(null),
+            ),
+            empty: l10n.hostProgramRoomsNoBlocks,
+            children: [
+              if (failure case (
+                part: HostProgramRoomsPart.blocks,
+                :final message,
+              ))
+                CatchNotice.inline(tone: CatchNoticeTone.danger, body: message),
+              for (final block in state.blocks)
+                // Without its revision a save would be refused.
+                if (block.revision == null)
+                  CatchFactRow(
+                    label: block.label,
+                    value: l10n.hostProgramRoomsBlockNote(
+                      placed: block.assignedCount,
+                      total: block.totalRooms,
+                    ),
+                  )
+                else
+                  CatchLinkRow(
+                    key: ValueKey<String>(
+                      'host-program-rooms-edit-${block.roomBlockId}',
+                    ),
+                    title: block.label,
+                    support: l10n.hostProgramRoomsBlockNote(
+                      placed: block.assignedCount,
+                      total: block.totalRooms,
+                    ),
+                    onTap: () => edit(block),
                   ),
-                  leading: CatchIcon(CatchIcons.magic),
-                  size: CatchButtonSize.sm,
-                  onPressed: busy ? null : onSuggestAll,
-                ),
-        ),
-        if (held > 0)
-          CatchMeter(
-            variant: CatchMeterVariant.stack,
-            value: state.placed,
-            max: held,
-            label: l10n.hostProgramRoomsMeter,
-            showLabel: true,
-            parts: [
-              CatchMeterPart(
-                label: l10n.hostProgramRoomsPlacedStat,
-                value: state.placed,
-              ),
-              CatchMeterPart(
-                label: l10n.hostProgramRoomsFree,
-                value: held - state.placed < 0 ? 0 : held - state.placed,
-                color: CatchMeterPartColor.muted,
-              ),
             ],
           ),
+      ],
+      if (hotel != null || onPlanStays != null)
+        CatchSection(
+          children: [
+            if (links)
+              CatchNotice.inline(
+                tone: CatchNoticeTone.danger,
+                body: failure!.message,
+              ),
+            if (hotel != null)
+              CatchLinkRow(
+                key: const ValueKey<String>('host-program-rooms-hotel-details'),
+                title: l10n.hostProgramRoomsHotelDetails,
+                onTap: onHotelDetails,
+              ),
+            if (hotel != null)
+              if (onShareHampers case final share?)
+                CatchLinkRow(
+                  key: const ValueKey<String>('host-program-rooms-hampers'),
+                  title: l10n.hostProgramRoomsHampers,
+                  support: l10n.hostProgramRoomsHampersBody,
+                  onTap: share,
+                ),
+            if (onPlanStays case final plan?)
+              CatchLinkRow(
+                key: const ValueKey<String>(
+                  'host-programme-rooms-stay-planner',
+                ),
+                title: l10n.hostProgramLodgingTitle,
+                support: l10n.hostProgramLodgingSubtitle,
+                onTap: plan,
+              ),
+          ],
+        ),
+    ]);
+    final detail = CatchPageBody.sections([
+      if (hotel != null) ...[
+        CatchPaneHeader(
+          title: hotel.name,
+          kicker: guest?.displayName,
+          back: guest == null
+              ? null
+              : CatchTopBarBack(
+                  label: l10n.hostProgramRoomsTitle,
+                  onPressed: () => onSelectGuest(null),
+                ),
+        ),
+        if (failure case (part: HostProgramRoomsPart.hotel, :final message))
+          CatchNotice.inline(tone: CatchNoticeTone.danger, body: message),
         if (state.blocks.isEmpty)
           CatchEmptyState(
             icon: CatchIcons.hotel,
@@ -326,104 +277,55 @@ class _HostProgramRoomsDetail extends StatelessWidget {
             ],
           ),
         for (final block in state.blocks)
-          _HostProgramRoomBlock(
+          CatchSection(
             key: ValueKey<String>('host-programme-block-${block.roomBlockId}'),
-            state: state,
-            block: block,
-            onPlace: placing && block.remainingRooms > 0
-                ? () => onPlace(block)
-                : null,
-            onOpenGuest: onOpenGuest,
-          ),
-        if (suggested.isNotEmpty)
-          CatchNotice.inline(
-            tone: CatchNoticeTone.warning,
-            icon: CatchIcons.magic,
-            title: l10n.hostProgramRoomsSuggestion,
-            body: l10n.hostProgramRoomsSuggestionBody(count: suggested.length),
-            actions: [
-              CatchNoticeAction(
-                label: l10n.hostProgramRoomsPlaceThem,
-                onPressed: busy ? null : onSuggestAll,
+            title: block.label,
+            kicker: block.roomType,
+            note: l10n.hostProgramRoomsBlockNote(
+              placed: block.assignedCount,
+              total: block.totalRooms,
+            ),
+            children: [
+              CatchFactRow(
+                key: ValueKey<String>(
+                  'host-programme-free-${block.roomBlockId}',
+                ),
+                label: l10n.hostProgramRoomsFree,
+                value: '${block.remainingRooms}',
+                action: guest == null || block.remainingRooms < 1
+                    ? null
+                    : CatchRowEndAction(
+                        label: placing == block.roomBlockId
+                            ? l10n.coreCatchFieldLabelSaving
+                            : l10n.hostProgramRoomsPlaceHere,
+                        onPressed: placing == block.roomBlockId
+                            ? null
+                            : () => onPlace(block),
+                      ),
               ),
+              for (final stay in state.staysIn(block))
+                CatchPersonRow(
+                  key: ValueKey<String>('host-programme-stay-${stay.stayId}'),
+                  name: stay.guestDisplayName,
+                  support: [
+                    if (stay.roomLabel case final room?)
+                      l10n.hostProgramIdsRoom(room: room),
+                    if (stay.status == ProgramStayStatus.checkedIn)
+                      l10n.hostStaffHotelStatCheckedIn,
+                  ].join(' · '),
+                  onTap: () => onOpenGuest(stay.guestId),
+                ),
             ],
           ),
       ],
-    );
-  }
-}
-
-/// One room block as a grid: a tile per placed guest and a tile per free
-/// room. A free room places the selected guest.
-class _HostProgramRoomBlock extends StatelessWidget {
-  const _HostProgramRoomBlock({
-    super.key,
-    required this.state,
-    required this.block,
-    required this.onPlace,
-    required this.onOpenGuest,
-  });
-
-  final HostProgramRoomsState state;
-  final ProgramRoomBlock block;
-  final VoidCallback? onPlace;
-  final ValueChanged<String> onOpenGuest;
-
-  static const _perRow = 4;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final stays = state.staysIn(block);
-    final tiles = <Widget>[
-      for (final stay in stays)
-        CatchChoiceTile(
-          key: ValueKey<String>('host-programme-stay-${stay.stayId}'),
-          variant: CatchChoiceTileVariant.tile,
-          contractExemption: 'A placed guest in a room block.',
-          title: stay.roomLabel ?? stay.guestDisplayName,
-          subtitle: stay.roomLabel == null ? null : stay.guestDisplayName,
-          meta: stay.status == ProgramStayStatus.checkedIn
-              ? l10n.hostProgramRoomsCheckedIn
-              : null,
-          onTap: () => onOpenGuest(stay.guestId),
-        ),
-      for (var free = 0; free < block.remainingRooms; free++)
-        CatchChoiceTile(
-          key: ValueKey<String>(
-            'host-programme-free-${block.roomBlockId}-$free',
-          ),
-          variant: CatchChoiceTileVariant.tile,
-          emphasis: onPlace == null
-              ? CatchChoiceTileEmphasis.vacant
-              : CatchChoiceTileEmphasis.attention,
-          contractExemption: 'A free room in a room block.',
-          title: l10n.hostProgramRoomsFree,
-          onTap: onPlace,
-        ),
-    ];
-    final rows = <Widget>[
-      for (var start = 0; start < tiles.length; start += _perRow)
-        CatchStack.gridLine(
-          gap: CatchStackGap.g8,
-          children: [
-            for (var index = start; index < start + _perRow; index++)
-              if (index < tiles.length)
-                tiles[index]
-              else
-                const SizedBox.shrink(),
-          ],
-        ),
-    ];
-    return CatchSection(
-      title: block.label,
-      kicker: block.roomType,
-      note: l10n.hostProgramRoomsBlockNote(
-        placed: block.assignedCount,
-        total: block.totalRooms,
-      ),
-      dividers: CatchSectionPlacement.none,
-      children: rows,
+    ]);
+    return CatchPaneLayout(
+      pattern: CatchPaneLayoutMode.listDetail,
+      detailOpen: guest != null,
+      children: [
+        CatchPane(child: list),
+        CatchPane(child: detail),
+      ],
     );
   }
 }

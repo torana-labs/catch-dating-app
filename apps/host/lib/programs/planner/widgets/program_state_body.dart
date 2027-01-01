@@ -46,21 +46,28 @@ class HostProgramStateBody extends StatelessWidget {
     final title = this.title;
     if (title == null) return CatchPageBody.screen(child: state);
     return CatchPane(
-      child: CatchPageBody(
-        child: CatchStack(
-          gap: CatchStackGap.g16,
-          children: [
-            CatchPaneHeader(
-              title: title,
-              back: CatchTopBarBack(
-                label: l10n.hostProgramBackToProgram,
-                onPressed: onBack,
-              ),
-            ),
-            state,
-          ],
+      child: CatchPageBody.sections([
+        CatchPaneHeader(
+          title: title,
+          back: CatchTopBarBack(
+            label: l10n.hostProgramBackToProgram,
+            onPressed: onBack,
+          ),
         ),
-      ),
+        if (status == HostProgramStatus.error)
+          state
+        else
+          const CatchSkeleton.content(
+            child: CatchSection(
+              title: CatchSkeleton.sampleRecordTitle,
+              children: [
+                CatchPersonRow(name: CatchSkeleton.samplePersonName),
+                CatchPersonRow(name: CatchSkeleton.samplePersonName),
+                CatchPersonRow(name: CatchSkeleton.samplePersonName),
+              ],
+            ),
+          ),
+      ]),
     );
   }
 }

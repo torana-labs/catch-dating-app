@@ -46,7 +46,20 @@ class _HostProgramIdTrackerScreenState
   String? _hotelId;
   HostProgramIdFilter _filter = HostProgramIdFilter.all;
   late String? _guestId = widget.initialGuestId;
-  bool _busy = false;
+  ({String guestId, ProgramGuestIdDecision decision})? _deciding;
+  ({HostProgramIdTrackerPart part, String message})? _failure;
+
+  /// Hears what went wrong at [part], and null as a new try there starts.
+  void _failed(HostProgramIdTrackerPart part, String? message) {
+    if (!mounted) return;
+    setState(() {
+      if (message != null) {
+        _failure = (part: part, message: message);
+      } else if (_failure?.part == part) {
+        _failure = null;
+      }
+    });
+  }
 
   Future<void> _decide(
     ProgramIdTrackerRow row,
@@ -54,7 +67,9 @@ class _HostProgramIdTrackerScreenState
   ) async {
     final l10n = context.l10n;
     final container = ProviderScope.containerOf(context, listen: false);
-    setState(() => _busy = true);
+    if (_deciding != null) return;
+    _failed(HostProgramIdTrackerPart.decision, null);
+    setState(() => _deciding = (guestId: row.guestId, decision: decision));
     var ok = true;
     try {
       await ref
@@ -72,12 +87,14 @@ class _HostProgramIdTrackerScreenState
     }
     container.invalidate(programIdTrackerProvider(widget.programId, _hotelId));
     if (!mounted) return;
-    setState(() => _busy = false);
+    setState(() => _deciding = null);
     if (!ok) {
-      showCatchNotice(
-        context,
+      // Beside the ID it is about, or in the list once that one is closed.
+      _failed(
+        _guestId == row.guestId
+            ? HostProgramIdTrackerPart.decision
+            : HostProgramIdTrackerPart.links,
         l10n.hostProgramIdsDecisionFailed,
-        tone: CatchNoticeTone.danger,
       );
     }
   }
@@ -90,6 +107,7 @@ class _HostProgramIdTrackerScreenState
         subjectId: hotelId,
         subject: context.l10n.hostProgramIdsLinkSubject(hotel: hotelName),
         failed: context.l10n.hostProgramIdsSendFailed,
+        onFailed: (message) => _failed(HostProgramIdTrackerPart.links, message),
       );
 
   @override
@@ -112,16 +130,21 @@ class _HostProgramIdTrackerScreenState
           tracker: tracker,
           filter: _filter,
           selectedGuestId: _guestId,
-          busy: _busy,
+          deciding: _deciding,
+          failure: _failure,
           onBack: () => hostWorkspaceBack(context),
           onHotel: (hotelId) => setState(() {
             _hotelId = hotelId;
             _guestId = null;
+            _failure = null;
           }),
           onFilter: (filter) => setState(() => _filter = filter),
-          onSelect: (row) => setState(
-            () => _guestId = _guestId == row.guestId ? null : row.guestId,
-          ),
+          onSelect: (row) => setState(() {
+            _guestId = row?.guestId;
+            if (_failure?.part == HostProgramIdTrackerPart.decision) {
+              _failure = null;
+            }
+          }),
           onDecide: (row, decision) => unawaited(_decide(row, decision)),
           onSendToHotels: sendTo == null
               ? null

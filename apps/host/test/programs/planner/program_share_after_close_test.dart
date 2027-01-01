@@ -29,7 +29,10 @@ void main() {
       'ID tracker send to hotels',
       plannerIdTrackerCapture,
       // With two hotels, sending waits for one to be chosen.
-      find.text('Lakeview Haveli 162'),
+      [
+        find.byKey(const ValueKey<String>('host-programme-ids-hotel')),
+        find.text('Lakeview Haveli 162'),
+      ],
       find.byKey(const ValueKey<String>('host-programme-ids-send')),
       plannerDesktopSize,
     ),
@@ -40,7 +43,7 @@ void main() {
       (
         'share with family on $window',
         plannerGuestsCapture,
-        find.byKey(const ValueKey<String>('host-programme-more')),
+        [find.byKey(const ValueKey<String>('host-programme-more'))],
         find.text('Share with the family'),
         size,
       ),
@@ -96,7 +99,7 @@ class _Probe {
   static Future<_Probe> open(
     WidgetTester tester,
     Widget screen,
-    Finder? choose,
+    List<Finder> choose,
     Size size,
   ) async {
     tester.view.physicalSize = size;
@@ -131,8 +134,8 @@ class _Probe {
       ),
     );
     await pumpFeatureUi(tester);
-    if (choose != null) {
-      await tester.tap(choose);
+    for (final step in choose) {
+      await tester.tap(step);
       await pumpFeatureUi(tester);
     }
     return probe;

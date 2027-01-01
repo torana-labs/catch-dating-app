@@ -60,7 +60,7 @@ void main() {
     await pumpPlannerBody(tester, body('kamla'), size: plannerDesktop);
     expect(find.text('IDs for the hotels'), findsOneWidget);
     expect(find.text('Remind the 38 missing'), findsOneWidget);
-    expect(find.text('XXXX XXXX 4821'), findsOneWidget);
+    expect(find.textContaining('XXXX XXXX 4821'), findsOneWidget);
     expect(find.text('Passport and visa'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('host-programme-ids-missing')));
@@ -72,10 +72,39 @@ void main() {
 
     // An accepted ID cannot be decided again; the hotel's look is listed.
     await pumpPlannerBody(tester, body('rajiv'), size: plannerDesktop);
-    decided = null;
-    await tester.tap(find.byKey(const ValueKey('host-programme-id-ask')));
-    expect(decided, isNull);
-    expect(find.text('Front desk'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('host-programme-id-accept')),
+      findsNothing,
+    );
+    expect(find.byKey(const ValueKey('host-programme-id-ask')), findsNothing);
+    expect(find.textContaining('Front desk'), findsOneWidget);
+  });
+
+  testWidgets('a decision that fails says so beside the ID', (tester) async {
+    await pumpPlannerBody(
+      tester,
+      HostProgramIdTrackerBody(
+        status: HostProgramStatus.ready,
+        tracker: plannerIdTracker,
+        filter: HostProgramIdFilter.all,
+        selectedGuestId: 'kamla',
+        onBack: () {},
+        onHotel: (_) {},
+        onFilter: (_) {},
+        onSelect: (_) {},
+        onDecide: (_, _) {},
+        onSendToHotels: null,
+        onRemind: () {},
+        onRetry: () {},
+        failure: (
+          part: HostProgramIdTrackerPart.decision,
+          message: 'Not saved',
+        ),
+      ),
+      size: plannerDesktop,
+    );
+    expect(find.text('Not saved'), findsOneWidget);
+    expect(find.text('Pick one hotel above first.'), findsOneWidget);
   });
 
   test('pasted bill lines parse the reference and the rupee amount', () {

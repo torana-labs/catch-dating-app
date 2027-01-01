@@ -50,7 +50,22 @@ class _HostProgramRoomsScreenState
     extends ConsumerState<HostProgramRoomsScreen> {
   late String? _hotelId = widget.initialHotelId;
   String? _guestId;
-  bool _busy = false;
+
+  /// The block a guest is being placed in, or [HostProgramRoomsBody.everyone].
+  String? _placing;
+  ({HostProgramRoomsPart part, String message})? _failure;
+
+  /// Hears what went wrong at [part], and null as a new try there starts.
+  ValueChanged<String?> _failedAt(HostProgramRoomsPart part) => (message) {
+    if (!mounted) return;
+    setState(() {
+      if (message != null) {
+        _failure = (part: part, message: message);
+      } else if (_failure?.part == part) {
+        _failure = null;
+      }
+    });
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -76,20 +91,24 @@ class _HostProgramRoomsScreenState
         body: HostProgramRoomsBody(
           state: state,
           selectedGuestId: _guestId,
-          busy: _busy,
+          placing: _placing,
+          failure: _failure,
           onBack: () => hostWorkspaceBack(context),
           onHotel: (hotelId) => setState(() {
             _hotelId = hotelId;
             _guestId = null;
+            _failure = null;
           }),
-          onSelectGuest: (guest) => setState(
-            () => _guestId = _guestId == guest.guestId ? null : guest.guestId,
-          ),
+          onSelectGuest: (guest) => setState(() => _guestId = guest?.guestId),
           onPlace: (block) {
             final guestId = _guestId;
             final hotelId = state.hotelId;
             if (guestId == null || hotelId == null) return;
-            unawaited(_place(hotelId, [(guestId, block.roomBlockId)]));
+            unawaited(
+              _place(hotelId, [
+                (guestId, block.roomBlockId),
+              ], placing: block.roomBlockId),
+            );
           },
           onSuggestAll: () {
             final hotelId = state.hotelId;
@@ -98,7 +117,7 @@ class _HostProgramRoomsScreenState
               _place(hotelId, [
                 for (final guest in state.suggested)
                   (guest.guestId, guest.suggestedRoomBlockId!),
-              ]),
+              ], placing: HostProgramRoomsBody.everyone),
             );
           },
           onPlanStays: canPlanStays
@@ -121,6 +140,7 @@ class _HostProgramRoomsScreenState
                       program: program,
                       groups: groups,
                       block: block,
+                      onFailed: _failedAt(HostProgramRoomsPart.blocks),
                     ),
                   );
                 }
@@ -141,6 +161,7 @@ class _HostProgramRoomsScreenState
                         hotel: hotel.name,
                       ),
                       failed: context.l10n.hostProgramLinkFailed,
+                      onFailed: _failedAt(HostProgramRoomsPart.links),
                     ),
                   );
                 }
@@ -172,15 +193,28 @@ class _HostProgramRoomsScreenState
     );
   }
 
-  Future<void> _place(String hotelId, List<(String, String)> placements) async {
-    if (placements.isEmpty) return;
+  /// Places each guest in the block beside them. [placing] is what the page
+  /// shows as being saved.
+  Future<void> _place(
+    String hotelId,
+    List<(String, String)> placements, {
+    required String placing,
+  }) async {
+    if (placements.isEmpty || _placing != null) return;
+    final failed = _failedAt(
+      placing == HostProgramRoomsBody.everyone
+          ? HostProgramRoomsPart.waiting
+          : HostProgramRoomsPart.hotel,
+    );
+    failed(null);
     final l10n = context.l10n;
     // Captured before the first write: placing continues, and the board
     // still refreshes, if the screen closes mid-way.
     final logger = ref.read(errorLoggerProvider);
     final container = ProviderScope.containerOf(context, listen: false);
-    setState(() => _busy = true);
+    setState(() => _placing = placing);
     var placed = 0;
+    var left = false;
     try {
       for (final (guestId, roomBlockId) in placements) {
         await container
@@ -196,19 +230,17 @@ class _HostProgramRoomsScreenState
       }
     } on Object catch (error, stackTrace) {
       logger.logError(error, stackTrace, reason: 'place a guest in a room');
-      if (mounted) {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.event,
-        );
-      }
+      left = true;
+      failed(
+        appErrorMessage(error, l10n: l10n, context: AppErrorContext.event),
+      );
     }
     refreshHostProgramRoomsIn(container, widget.programId, hotelId);
     if (!mounted) return;
     setState(() {
-      _busy = false;
-      _guestId = null;
+      _placing = null;
+      // The guest stays picked until they have a room.
+      if (!left) _guestId = null;
     });
     if (placed > 0) {
       showCatchNotice(context, l10n.hostProgramRoomsPlaced(count: placed));
