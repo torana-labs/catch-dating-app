@@ -1571,7 +1571,8 @@ async function withoutRefunds(db: FirebaseFirestore.Firestore,
   const left = new Map<string, number>();
   for (let index = 0; index < orders.length; index += 30) {
     const payments = await db.collection(GUEST_PAYMENTS)
-      .where("providerOrderId", "in", orders.slice(index, index + 30)).get();
+      .where("providerOrderId", "in", orders.slice(index, index + 30))
+      .limit(60).get();
     for (const doc of payments.docs) {
       const payment = doc.data();
       const amount = retainedCheckoutAmount(payment);
