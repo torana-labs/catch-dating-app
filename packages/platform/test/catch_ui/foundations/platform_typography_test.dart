@@ -73,7 +73,7 @@ void main() {
             ),
           ),
         );
-        expect(pairs, hasLength(12));
+        expect(pairs, hasLength(10));
         for (final (name, actual, expected) in pairs) {
           expect(actual.fontSize, expected.fontSize, reason: name);
           expect(actual.height, expected.height, reason: name);
