@@ -2477,7 +2477,6 @@ Widget _organizerDetailMutationCapture({
               reviews: _organizerDetailReviews,
             ),
             organizer: _organizerDetailOrganizer,
-            userProfile: isAuthenticated ? captureViewer : null,
             uid: isAuthenticated ? captureViewerUid : null,
             isMember: isMember,
             isMutating: isMutating,

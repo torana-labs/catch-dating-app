@@ -51,7 +51,6 @@ import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/routing/app_deep_links.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
-import 'package:catch_profiles/domain/profile_readiness.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_tokens/catch_tokens.dart';

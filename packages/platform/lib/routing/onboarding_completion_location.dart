@@ -1,4 +1,7 @@
+import 'package:catch_platform/profile_completion_reason.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+
+export 'package:catch_platform/profile_completion_reason.dart';
 
 /// Query parameter holding the in-app location to return to after a detour.
 const routeFromQueryParam = 'from';
@@ -9,10 +12,6 @@ const completeProfileIntent = 'complete-profile';
 
 /// Query parameter naming what the finished profile is for.
 const profileCompletionReasonQueryParam = 'for';
-
-/// What someone was about to do when their unfinished profile opened first.
-/// The page names it. Without one, they were about to pick someone.
-enum ProfileCompletionReason { review, message }
 
 /// The reason in [uri], or null when it names none.
 ProfileCompletionReason? profileCompletionReasonFromUri(Uri uri) =>

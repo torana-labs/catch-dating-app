@@ -3,6 +3,7 @@ import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_connections/data/cross_paths_repository.dart';
 import 'package:catch_messaging/data/event_chat_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_pages/event/event_detail_body.dart';
 import 'package:catch_pages/event/event_detail_screen.dart';
 import 'package:catch_pages/event/event_detail_view_model.dart';
 import 'package:catch_pages/reviews/review_keys.dart';
@@ -97,11 +98,13 @@ void main() {
       );
       await pumpFeatureUi(tester);
 
-      await tester.scrollUntilVisible(
+      await tester.dragUntilVisible(
         control,
-        300,
-        scrollable: find.byType(Scrollable).first,
+        find.byType(EventDetailBody),
+        const Offset(0, -300),
       );
+      await tester.ensureVisible(control);
+      await pumpFeatureUi(tester);
       await tester.tap(control);
       await pumpFeatureUi(tester);
 

@@ -1,7 +1,7 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/onboarding/onboarding_controller.dart';
 import 'package:catch_pages/onboarding/onboarding_step.dart';
-import 'package:catch_platform/routing/onboarding_completion_location.dart';
+import 'package:catch_platform/profile_completion_reason.dart';
 
 enum OnboardingEntryMode {
   standard,
