@@ -1,3 +1,5 @@
+import {weekdayDayMonthTime} from "@catch/web-data/dates";
+
 const HOUR = 60 * 60 * 1000;
 
 export interface ReplyDeadline {
@@ -14,7 +16,6 @@ export function replyDeadline(item: {replyDueAt?: string | null}, now: number = 
   if (!item.replyDueAt) return null;
   const at = Date.parse(item.replyDueAt);
   const overdue = now > at;
-  const when = new Intl.DateTimeFormat("en-IN", {weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit",
-    timeZone: "Asia/Kolkata"}).format(new Date(at));
+  const when = weekdayDayMonthTime(at, "Asia/Kolkata");
   return {at, overdue, soon: !overdue && at - now < 2 * HOUR, text: when};
 }

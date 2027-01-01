@@ -1,3 +1,4 @@
+import {monthDay, readerTimeZone} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import type {SalesImportBatch, SalesImportPreview} from "./salesTypes";
 
@@ -69,7 +70,7 @@ export function salesImportSummary(group: SalesImportGroup, currentUserUid: stri
     ...(group.skipped ? [`${group.skipped} skipped`] : []),
   ].join(", ");
   const who = group.appliedBy === currentUserUid ? "you" : "a teammate";
-  const when = new Date(group.appliedAt).toLocaleDateString(undefined, {day: "numeric", month: "short"});
+  const when = monthDay(group.appliedAt, readerTimeZone);
   const files = group.batches.filter((batch) => !batch.fromHeldLead).length;
   return [changes, ...(files ? [count(files, "batch", "batches")] : []), `applied by ${who} on ${when}`].join(" · ");
 }
