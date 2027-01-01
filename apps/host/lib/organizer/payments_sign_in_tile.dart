@@ -139,11 +139,12 @@ class PaymentsSignInTile extends StatelessWidget {
     return HostConnectionCard(
       key: ValueKey<String>('$keyPrefix-card'),
       title: l10n.hostPaymentConnectionAccountTitle(providerLabel: name),
-      status: paymentsConnectionStatus(connection),
-      statusLabel: paymentsConnectionLabel(l10n, connection),
-      accountDetail: connection == HostPaymentConnectionState.ready
-          ? state.readyConnection?.accountId
-          : null,
+      status: pending
+          ? HostConnectionStatus.checking
+          : paymentsConnectionStatus(connection),
+      statusLabel: pending
+          ? l10n.hostPaymentConnectionWorking
+          : paymentsConnectionLabel(l10n, connection),
       lines: setup.available
           ? [
               ...card.lines,

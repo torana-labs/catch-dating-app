@@ -190,7 +190,7 @@ class HostApplicationSortBody extends StatelessWidget {
                   ),
                   name: hostFormEntryName(entry) ?? l10n.hostFormsAnonymous,
                   support: switch (hostFormEntryAnswers(entry)) {
-                    '' => hostFormAgo(entry.submittedAt, now),
+                    '' => hostFormAgo(l10n, entry.submittedAt, now),
                     final answers => answers,
                   },
                   selected: picked.contains(entry.application!.applicationId),

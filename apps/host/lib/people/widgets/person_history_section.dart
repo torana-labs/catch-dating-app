@@ -65,29 +65,19 @@ class _HostPersonMessagesSectionState extends State<HostPersonMessagesSection> {
           ),
         ],
       ),
-      HostPersonHistoryStatus.ready => CatchStack(
-        gap: CatchStackGap.g8,
-        align: CatchStackAlign.start,
+      HostPersonHistoryStatus.ready => CatchSection(
+        title: l10n.hostPeopleViewMessages,
+        note: history.messagesPartial ? l10n.hostPeopleMessagesPartial : null,
+        empty: l10n.hostPeopleMessagesEmpty,
+        more: messages.length > shown.length
+            ? CatchSectionMore(
+                key: const ValueKey<String>('host-person-more-messages'),
+                label: l10n.hostPeopleShowMore,
+                onPressed: () => setState(() => _all = true),
+              )
+            : null,
         children: [
-          CatchSection(
-            title: l10n.hostPeopleViewMessages,
-            note: history.messagesPartial
-                ? l10n.hostPeopleMessagesPartial
-                : null,
-            empty: l10n.hostPeopleMessagesEmpty,
-            children: [
-              for (final message in shown)
-                HostPersonMessageRow(message: message),
-            ],
-          ),
-          if (messages.length > shown.length)
-            CatchButton(
-              key: const ValueKey<String>('host-person-more-messages'),
-              label: l10n.hostPeopleShowMore,
-              variant: CatchButtonVariant.secondary,
-              size: CatchButtonSize.sm,
-              onPressed: () => setState(() => _all = true),
-            ),
+          for (final message in shown) HostPersonMessageRow(message: message),
         ],
       ),
     };

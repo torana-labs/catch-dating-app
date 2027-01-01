@@ -138,6 +138,45 @@ class _Pager implements LivePager<HostAudienceContact> {
   }
 }
 
+/// Six people, four with the count and the rest behind a cursor.
+class _PagedGroups extends Fake implements HostSavedAudienceRepository {
+  /// People from here on do not load.
+  int? failsPast;
+
+  @override
+  Future<HostSavedAudiencePreview> previewSavedAudience({
+    required String organizerId,
+    required HostSavedAudience audience,
+    int sampleLimit = 10,
+    String? cursor,
+  }) async {
+    final from = cursor == null ? 0 : int.parse(cursor);
+    if (failsPast case final past? when from >= past) {
+      throw StateError('The group changed.');
+    }
+    final to = (from + sampleLimit).clamp(0, 6);
+    return HostSavedAudiencePreview(
+      audience: audience,
+      nextCursor: to < 6 ? '$to' : null,
+      matchCount: 6,
+      reachSummary: const HostAudienceReachSummary(
+        inCatch: 0,
+        automatic: 0,
+        byHand: 0,
+        unavailable: 0,
+      ),
+      sample: [
+        for (var i = from; i < to; i++)
+          HostSavedAudiencePreviewContact(
+            contactId: 'p$i',
+            displayName: 'Guest $i',
+          ),
+      ],
+      evaluatedAt: DateTime(2026),
+    );
+  }
+}
+
 class _Groups extends Fake implements HostSavedAudienceRepository {
   HostSavedAudienceDefinition? saved;
 
@@ -797,6 +836,73 @@ void main() {
         5,
       );
       expect(predicates.last, isA<HostSavedAudienceLastSeenWithinDays>());
+    },
+  );
+
+  test('a group of rules goes on past the first few people', () async {
+    final groups = _PagedGroups();
+    final container = ProviderContainer.test(
+      overrides: [
+        hostSavedAudienceRepositoryProvider.overrideWithValue(groups),
+        hostSavedAudienceDetailProvider(
+          _org,
+          'rules',
+        ).overrideWith((ref) => Stream.value(savedGroupAudience)),
+      ],
+    );
+    final one = hostSavedGroupControllerProvider(_org, 'rules');
+    final two = hostSavedGroupControllerProvider(_org, 'rules', memberPages: 2);
+    container.listen(one, (_, _) {});
+    await _settle(container);
+    expect(container.read(one).preview!.sample, hasLength(4));
+    expect(container.read(one).moreMembers, isTrue);
+
+    container.listen(two, (_, _) {});
+    expect(container.read(two).loadingMore, isTrue);
+    await _settle(container);
+    expect(container.read(two).preview!.matchCount, 6);
+    expect(
+      [
+        for (final person in container.read(two).preview!.sample)
+          person.contactId,
+      ],
+      ['p0', 'p1', 'p2', 'p3', 'p4', 'p5'],
+    );
+    expect(container.read(two).moreMembers, isFalse);
+    expect(container.read(two).loadingMore, isFalse);
+  });
+
+  test(
+    'the next people of a group that do not load can be tried again',
+    () async {
+      final groups = _PagedGroups();
+      final container = ProviderContainer.test(
+        overrides: [
+          hostSavedAudienceRepositoryProvider.overrideWithValue(groups),
+          hostSavedAudienceDetailProvider(
+            _org,
+            'rules',
+          ).overrideWith((ref) => Stream.value(savedGroupAudience)),
+        ],
+      );
+      final two = hostSavedGroupControllerProvider(
+        _org,
+        'rules',
+        memberPages: 2,
+      );
+      groups.failsPast = 4;
+      container.listen(two, (_, _) {});
+      await _settle(container);
+      expect(container.read(two).membersFailed, isTrue);
+      expect(container.read(two).preview!.sample, hasLength(4));
+
+      groups.failsPast = null;
+      container
+          .read(hostSavedGroupReadActionsProvider)
+          .refreshHostSavedGroup(_org, 'rules');
+      await _settle(container);
+      expect(container.read(two).membersFailed, isFalse);
+      expect(container.read(two).preview!.sample, hasLength(6));
     },
   );
 

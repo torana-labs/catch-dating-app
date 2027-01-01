@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/forms/event_offer_preferences_controller.dart';
 import 'package:catch_host_app/forms/offer_settings_editor.dart';
+import 'package:catch_host_app/forms/offer_settings_section.dart';
 import 'package:catch_host_app/forms/offer_settings_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
@@ -93,23 +94,21 @@ class _HostOfferSettingsScreenState
             onPressed: widget.onBack,
           ),
         ),
-        body: CatchPageBody.screen(
-          child: auth.isLoading
-              ? const CatchLoadingIndicator()
-              : CatchErrorState(
-                  title: l10n.hostsEventPreferenceError,
-                  message: appErrorMessage(
-                    auth.error ??
-                        const SignInRequiredException(
-                          'edit event offer settings',
-                        ),
-                    l10n: l10n,
-                    context: AppErrorContext.event,
-                  ),
-                  retryLabel: l10n.hostsPrivateEventRetryDefaultsRead,
-                  onRetry: () => ref.invalidate(uidProvider),
+        body: auth.isLoading
+            ? const HostOfferSettingsLoadingBody()
+            : CatchErrorState(
+                title: l10n.hostsEventPreferenceError,
+                message: appErrorMessage(
+                  auth.error ??
+                      const SignInRequiredException(
+                        'edit event offer settings',
+                      ),
+                  l10n: l10n,
+                  context: AppErrorContext.event,
                 ),
-        ),
+                retryLabel: l10n.hostsPrivateEventRetryDefaultsRead,
+                onRetry: () => ref.invalidate(uidProvider),
+              ),
       ),
     );
   }

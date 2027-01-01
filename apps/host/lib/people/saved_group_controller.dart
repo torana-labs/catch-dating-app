@@ -33,6 +33,36 @@ Future<HostSavedAudiencePreview> hostSavedGroupPreview(
       );
 }
 
+/// Page [page] of the people a group of rules holds. The first is the few
+/// the preview came with; each later one goes on where the page before ended,
+/// and is null past the last of them.
+@riverpod
+Future<HostSavedAudiencePreview?> hostSavedGroupPreviewPage(
+  Ref ref,
+  String organizerId,
+  String audienceId,
+  int page,
+) async {
+  if (page == 0) {
+    return ref.watch(
+      hostSavedGroupPreviewProvider(organizerId, audienceId).future,
+    );
+  }
+  final before = await ref.watch(
+    hostSavedGroupPreviewPageProvider(organizerId, audienceId, page - 1).future,
+  );
+  final cursor = before?.nextCursor;
+  if (before == null || cursor == null) return null;
+  return ref
+      .watch(hostSavedAudienceRepositoryProvider)
+      .previewSavedAudience(
+        organizerId: organizerId,
+        audience: before.audience,
+        sampleLimit: HostSavedGroupCommands.morePeople,
+        cursor: cursor,
+      );
+}
+
 /// One page of a hand-picked group's people: page [page] of the group's
 /// chosen contact ids, [hostSavedGroupMemberPage] at a time, each with its
 /// `hostContactSummaries` row, or no name when the contact has none (merged
@@ -96,11 +126,33 @@ HostSavedGroupState hostSavedGroupController(
   final preview = catchAsyncStateFromAsyncValue(
     ref.watch(hostSavedGroupPreviewProvider(organizerId, audienceId)),
   );
+  final people = <HostSavedAudiencePreviewContact>[];
+  HostSavedAudiencePreview? last;
+  var loadingMore = false;
+  var moreFailed = false;
+  for (var page = 0; preview.value != null && page < memberPages; page++) {
+    final read = catchAsyncStateFromAsyncValue(
+      ref.watch(
+        hostSavedGroupPreviewPageProvider(organizerId, audienceId, page),
+      ),
+    );
+    final rows = page == 0 ? preview.value : read.value;
+    if (rows == null) {
+      moreFailed = read.hasError;
+      loadingMore = !read.hasError && !read.isSettledData;
+      break;
+    }
+    last = rows;
+    people.addAll(rows.sample);
+  }
   final state = HostSavedGroupState(
     status: HostSavedGroupStatus.ready,
     audience: audience,
-    preview: preview.value,
+    preview: preview.value?.withPeople(people),
     previewFailed: preview.hasError && preview.value == null,
+    membersFailed: moreFailed,
+    loadingMore: loadingMore,
+    moreMembers: last?.nextCursor != null,
   );
   final eventId = state.attendedEventId;
   final namesTags = state.filterRules.any((rule) => rule.tagIds.isNotEmpty);
@@ -120,6 +172,9 @@ HostSavedGroupState hostSavedGroupController(
     audience: audience,
     preview: state.preview,
     previewFailed: state.previewFailed,
+    membersFailed: state.membersFailed,
+    loadingMore: state.loadingMore,
+    moreMembers: state.moreMembers,
     eventTitle: events
         ?.where((event) => event.id == eventId)
         .firstOrNull
@@ -163,7 +218,8 @@ HostSavedGroupState _handPicked(
     audience: audience,
     members: members.isEmpty && (loading || failed) ? null : members,
     membersFailed: failed,
-    moreMembers: !loading && !failed && members.length < total,
+    loadingMore: loading && members.isNotEmpty,
+    moreMembers: members.length < total,
   );
 }
 
@@ -186,6 +242,9 @@ class HostSavedGroupCommands {
 
   /// People shown under the match count.
   static const int sample = 4;
+
+  /// The people each Show more adds: the most one preview returns.
+  static const int morePeople = 25;
 
   final HostSavedAudienceRepository _groups;
 
