@@ -6046,6 +6046,34 @@
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
+  "settingsBlockedEmptyTitle": "You haven’t blocked anyone",
+  "@settingsBlockedEmptyTitle": {
+    "description": "Settings: The blocked people page with nobody on it.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "settings"
+  },
+  "settingsBlockedEmptyBody": "To block someone, open their profile or your chat with them.",
+  "@settingsBlockedEmptyBody": {
+    "description": "Settings: Under \"You haven’t blocked anyone\".",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "settings"
+  },
+  "settingsBlockedFailed": "We couldn’t load the people you blocked",
+  "@settingsBlockedFailed": {
+    "description": "Settings: The blocked people page did not load.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "settings"
+  },
+  "settingsAccountFailed": "We couldn’t load your account",
+  "@settingsAccountFailed": {
+    "description": "Settings: Over the settings, beside Try again.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "settings"
+  },
   "settingsBlockedFromChat": "Blocked from a chat",
   "@settingsBlockedFromChat": {
     "description": "Under a blocked person: they were blocked from a chat.",

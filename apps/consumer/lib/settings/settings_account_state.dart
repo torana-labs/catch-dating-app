@@ -2,19 +2,22 @@ import 'package:catch_pages/account/settings_controller.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_safety/domain/blocked_user.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:country_code_picker/country_code_picker.dart';
 
 final class SettingsAccountState {
   const SettingsAccountState({
     required this.profile,
     required this.preferences,
-    required this.blockedAccounts,
+    required this.blockedCount,
     required this.mutations,
   });
 
   final SettingsProfileState profile;
   final SettingsPreferenceValues preferences;
-  final SettingsBlockedAccountsState blockedAccounts;
+
+  /// How many people are blocked; null until it is known.
+  final int? blockedCount;
   final SettingsMutationState mutations;
 }
 
@@ -23,14 +26,14 @@ enum SettingsProfileStatus { loading, error, missing, loaded }
 final class SettingsProfileState {
   const SettingsProfileState({
     required this.status,
-    required this.phoneNumber,
-    required this.email,
+    this.phoneNumber,
     this.error,
   });
 
   final SettingsProfileStatus status;
-  final String phoneNumber;
-  final String email;
+
+  /// Null until the account is known.
+  final String? phoneNumber;
   final Object? error;
 
   bool get isError => status == SettingsProfileStatus.error;
@@ -181,14 +184,6 @@ final class SettingsBlockedAccountsState {
   final SettingsBlockedAccountsStatus status;
   final List<SettingsBlockedAccountRow> rows;
   final Object? error;
-
-  int? get count {
-    return switch (status) {
-      SettingsBlockedAccountsStatus.empty => 0,
-      SettingsBlockedAccountsStatus.content => rows.length,
-      _ => null,
-    };
-  }
 }
 
 final class SettingsBlockedAccountRow {
@@ -197,8 +192,14 @@ final class SettingsBlockedAccountRow {
     required this.name,
     required this.imageUrl,
     required this.source,
-    required this.seed,
   });
+
+  /// Stand-in data for the loading shapes.
+  const SettingsBlockedAccountRow.sample()
+    : uid = '',
+      name = CatchSkeleton.samplePersonName,
+      imageUrl = null,
+      source = 'chat';
 
   factory SettingsBlockedAccountRow.fromBlockedUser(
     BlockedUser blockedUser, {
@@ -209,7 +210,6 @@ final class SettingsBlockedAccountRow {
       name: profile?.name ?? 'Someone you blocked',
       imageUrl: profile?.primaryPhotoThumbnailUrl,
       source: blockedUser.source,
-      seed: blockedUser.uid,
     );
   }
 
@@ -219,7 +219,6 @@ final class SettingsBlockedAccountRow {
 
   /// Where the person was when they blocked them: `chat`, `profile` and so on.
   final String source;
-  final String seed;
 }
 
 final class SettingsMutationState {
@@ -227,21 +226,14 @@ final class SettingsMutationState {
     required this.savingPreference,
     required this.deletingAccount,
     required this.signingOut,
-    required this.unblocking,
   });
 
   final bool savingPreference;
   final bool deletingAccount;
   final bool signingOut;
-  final bool unblocking;
 
   bool get operationPending =>
-      savingPreference || deletingAccount || signingOut || unblocking;
-}
-
-String settingsEmailForDisplay(String email) {
-  final trimmed = email.trim();
-  return trimmed.isEmpty ? 'Not added' : trimmed;
+      savingPreference || deletingAccount || signingOut;
 }
 
 String settingsFormatPhoneForDisplay(String phoneNumber) {
