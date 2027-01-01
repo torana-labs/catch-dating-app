@@ -5,13 +5,18 @@ import 'package:catch_consumer_app/launch_access/launch_access_controller.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
+import 'package:catch_platform/routing/onboarding_completion_location.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LaunchAccessApplicationScreen extends ConsumerWidget {
@@ -19,68 +24,83 @@ class LaunchAccessApplicationScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final uidAsync = ref.watch(uidProvider);
+    final uid = catchAsyncStateFromAsyncValue(uidAsync).value ?? '';
+    final application = uid.isEmpty
+        ? null
+        : catchAsyncStateFromAsyncValue(
+            ref.watch(watchLaunchAccessApplicationProvider(uid)),
+          ).value;
+    final decided =
+        application != null && !application.status.canEditApplication;
 
     return CatchRoot(
       child: CatchScreen(
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
-          title: context
-              .l10n
-              .launchAccessLaunchAccessApplicationScreenTitleApplyForAccess,
+          title: decided
+              ? l10n.launchAccessDecidedTitle
+              : l10n.launchAccessLaunchAccessApplicationScreenTitleApplyForAccess,
           back: const CatchTopBarBack(),
         ),
-        body: CatchPageBody.screen(
-          child: CatchAsyncBoundary<String?>(
-            value: uidAsync,
-            builder: (context, uid) {
-              if (uid == null || uid.isEmpty) {
-                return Center(
-                  child: CatchEmptyState(
-                    icon: CatchIcons.mobile,
-                    title: context
-                        .l10n
-                        .launchAccessLaunchAccessApplicationScreenTitleVerifyYourPhone,
-                    message: context
-                        .l10n
-                        .launchAccessLaunchAccessApplicationScreenMessagePhoneVerificationIsRequired,
-                  ),
-                );
-              }
-              final applicationAsync = ref.watch(
-                watchLaunchAccessApplicationProvider(uid),
-              );
-              return CatchAsyncBoundary<LaunchAccessApplication?>(
-                value: applicationAsync,
-                loadingBuilder: (_) => const LaunchAccessLoadingBody(),
-                errorContext: AppErrorContext.auth,
-                onRetry: () =>
-                    ref.invalidate(watchLaunchAccessApplicationProvider(uid)),
-                builder: (context, application) {
-                  if (application != null &&
-                      !application.status.canEditApplication) {
-                    return Center(
-                      child: CatchEmptyState(
-                        icon: application.status.unlocksProfileCreation
-                            ? CatchIcons.success
-                            : CatchIcons.pending,
-                        title: application.status.label,
-                        message: application.status.unlocksProfileCreation
-                            ? context
-                                  .l10n
-                                  .launchAccessLaunchAccessApplicationScreenMessageAccessIsApprovedProfile
-                            : context
-                                  .l10n
-                                  .launchAccessLaunchAccessApplicationScreenMessageYourApplicationIsSaved,
+        body: CatchAsyncBoundary<String?>(
+          value: uidAsync,
+          builder: (context, uid) {
+            if (uid == null || uid.isEmpty) {
+              return CatchPageBody.sections([
+                CatchEmptyState(
+                  icon: CatchIcons.mobile,
+                  title: l10n
+                      .launchAccessLaunchAccessApplicationScreenTitleVerifyYourPhone,
+                  message: l10n
+                      .launchAccessLaunchAccessApplicationScreenMessagePhoneVerificationIsRequired,
+                  actions: [
+                    CatchButton(
+                      label: l10n.sharedActionSignIn,
+                      onPressed: () => context.go(
+                        signInLocation(from: Routes.launchAccessScreen.path),
                       ),
-                    );
-                  }
+                    ),
+                  ],
+                ),
+              ]);
+            }
+            return CatchAsyncBoundary<LaunchAccessApplication?>(
+              value: ref.watch(watchLaunchAccessApplicationProvider(uid)),
+              loadingBuilder: (_) => const LaunchAccessLoadingBody(),
+              errorContext: AppErrorContext.auth,
+              onRetry: () =>
+                  ref.invalidate(watchLaunchAccessApplicationProvider(uid)),
+              builder: (context, application) {
+                if (application == null ||
+                    application.status.canEditApplication) {
                   return LaunchAccessApplicationForm(application: application);
-                },
-              );
-            },
-            onRetry: () => ref.invalidate(uidProvider),
-          ),
+                }
+                final approved = application.status.unlocksProfileCreation;
+                return CatchPageBody.sections([
+                  CatchEmptyState(
+                    icon: approved ? CatchIcons.success : CatchIcons.pending,
+                    title: approved
+                        ? l10n.launchAccessApprovedTitle
+                        : application.status.label,
+                    message: approved
+                        ? l10n.launchAccessLaunchAccessApplicationScreenMessageAccessIsApprovedProfile
+                        : l10n.launchAccessLaunchAccessApplicationScreenMessageYourApplicationIsSaved,
+                    actions: [
+                      if (approved)
+                        CatchButton(
+                          label: l10n.sharedActionFindEvents,
+                          onPressed: () =>
+                              context.go(Routes.exploreScreen.path),
+                        ),
+                    ],
+                  ),
+                ]);
+              },
+            );
+          },
+          onRetry: () => ref.invalidate(uidProvider),
         ),
       ),
     );
@@ -91,45 +111,20 @@ class LaunchAccessLoadingBody extends StatelessWidget {
   const LaunchAccessLoadingBody({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) => CatchPageBody.sections([
+    CatchSkeleton.textBlock(lines: 2),
+    CatchSkeleton.card(height: CatchLayout.controlMdMinHeight),
+    const LaunchAccessChoiceSkeleton(rows: 1),
+    const LaunchAccessChoiceSkeleton(rows: 2),
+    const LaunchAccessChoiceSkeleton(rows: 3),
+    CatchStack(
+      align: CatchStackAlign.stretch,
       children: [
-        CatchSkeleton.text(width: CatchLayout.skeletonTextTitleWidth),
-        gapH8,
-        CatchSkeleton.textBlock(lines: 2),
-        gapH24,
-        CatchSkeleton.card(height: CatchLayout.controlMdMinHeight),
-        gapH24,
-        const LaunchAccessChoiceSkeleton(rows: 1),
-        gapH24,
-        const LaunchAccessChoiceSkeleton(rows: 2),
-        gapH24,
-        const LaunchAccessChoiceSkeleton(rows: 2),
-        gapH24,
-        Row(
-          children: [
-            Expanded(child: CatchSkeleton.textBlock(lines: 2)),
-            gapW12,
-            CatchSkeleton.box(
-              width: CatchSpacing.s12,
-              height: CatchSpacing.s8,
-              radius: CatchRadius.pill,
-            ),
-          ],
-        ),
-        gapH24,
-        for (var index = 0; index < 3; index++) ...[
+        for (var index = 0; index < 3; index++)
           CatchSkeleton.card(height: CatchLayout.controlMdMinHeight),
-          gapH16,
-        ],
-        CatchSkeleton.card(height: CatchSpacing.s16),
-        gapH32,
-        CatchSkeleton.card(height: CatchButtonTokens.largeHeight),
-        gapH32,
       ],
-    );
-  }
+    ),
+  ], lane: CatchPageBodySize.reading);
 }
 
 class LaunchAccessChoiceSkeleton extends StatelessWidget {
@@ -248,26 +243,15 @@ class _LaunchAccessApplicationFormState
 
     return Form(
       key: _formKey,
-      child: CatchFieldLanes.custom(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: CatchPageBody.sections([
+        CatchText(
+          context
+              .l10n
+              .launchAccessLaunchAccessApplicationScreenTextTellUsWhereYou,
+          tone: CatchTextTone.secondary,
+        ),
+        CatchSection(
           children: [
-            CatchText(
-              context
-                  .l10n
-                  .launchAccessLaunchAccessApplicationScreenTextJoinTheNextCity,
-              variant: CatchTextVariant.displaySm,
-              tone: CatchTextTone.primary,
-            ),
-            gapH8,
-            CatchText(
-              context
-                  .l10n
-                  .launchAccessLaunchAccessApplicationScreenTextTellUsWhereYou,
-              variant: CatchTextVariant.bodyLead,
-              tone: CatchTextTone.secondary,
-            ),
-            gapH24,
             CatchField<CityOption>.select(
               copy: catchFieldCopy(context.l10n),
               title: context
@@ -291,91 +275,72 @@ class _LaunchAccessApplicationFormState
                 ref.read(launchAccessControllerProvider.notifier).setCity(next);
               },
             ),
-            gapH24,
-            CatchChoiceInput<LaunchAccessRole>.form(
-              copy: catchFieldLabelTextCopy(context.l10n),
-              label: context
-                  .l10n
-                  .launchAccessLaunchAccessApplicationScreenLabelJoiningAs,
-              contract: CatchContractConstraints.accessApplicationDocumentRole,
-              values: LaunchAccessRole.values,
-              selected: {draft.role},
-              onChanged: (next) {
-                LaunchAccessController.submitMutation.reset(ref);
-                ref
-                    .read(launchAccessControllerProvider.notifier)
-                    .setRole(next.firstOrNull ?? LaunchAccessRole.member);
-              },
-              mode: CatchChipMode.single,
-              itemLabelBuilder: (value) => value.label,
-              contractValueBuilder: (value) => value.name,
-            ),
-            gapH24,
-            CatchChoiceInput<LaunchAccessEventType>.form(
-              copy: catchFieldLabelTextCopy(context.l10n),
-              label: context
-                  .l10n
-                  .launchAccessLaunchAccessApplicationScreenLabelEventsYouWouldShow,
-              contract:
-                  CatchContractConstraints.accessApplicationDocumentEventTypes,
-              values: LaunchAccessEventType.values,
-              selected: draft.eventTypes,
-              onValidate: (_) => draft.eventTypes.isEmpty
-                  ? context.l10n.launchAccessValidationChooseEventType
-                  : null,
-              onChanged: (next) {
-                LaunchAccessController.submitMutation.reset(ref);
-                ref
-                    .read(launchAccessControllerProvider.notifier)
-                    .setEventTypes(next);
-              },
-              mode: CatchChipMode.multiple,
-              itemLabelBuilder: (value) => value.label,
-              contractValueBuilder: (value) => value.name,
-            ),
-            gapH24,
-            CatchChoiceInput<LaunchAccessAvailabilityWindow>.form(
-              copy: catchFieldLabelTextCopy(context.l10n),
-              label: context
-                  .l10n
-                  .launchAccessLaunchAccessApplicationScreenLabelBestTimes,
-              contract: CatchContractConstraints
-                  .accessApplicationDocumentAvailabilityWindows,
-              values: LaunchAccessAvailabilityWindow.values,
-              selected: draft.availabilityWindows,
-              onValidate: (_) => draft.availabilityWindows.isEmpty
-                  ? context.l10n.launchAccessValidationChooseTime
-                  : null,
-              onChanged: (next) {
-                LaunchAccessController.submitMutation.reset(ref);
-                ref
-                    .read(launchAccessControllerProvider.notifier)
-                    .setAvailabilityWindows(next);
-              },
-              mode: CatchChipMode.multiple,
-              itemLabelBuilder: (value) => value.label,
-              contractValueBuilder: (value) => value.name,
-            ),
-            gapH24,
-            CatchField.toggle(
-              copy: catchFieldCopy(context.l10n),
-              title: context
-                  .l10n
-                  .launchAccessLaunchAccessApplicationScreenTitleIMightHost,
-              contract:
-                  CatchContractConstraints.accessApplicationDocumentWantsToHost,
-              body: context
-                  .l10n
-                  .launchAccessLaunchAccessApplicationScreenBodyUsefulIfYouAlready,
-              value: draft.wantsToHost,
-              onChanged: (value) {
-                LaunchAccessController.submitMutation.reset(ref);
-                ref
-                    .read(launchAccessControllerProvider.notifier)
-                    .setWantsToHost(value);
-              },
-            ),
-            gapH24,
+          ],
+        ),
+        CatchChoiceInput<LaunchAccessRole>.form(
+          copy: catchFieldLabelTextCopy(context.l10n),
+          label: context
+              .l10n
+              .launchAccessLaunchAccessApplicationScreenLabelJoiningAs,
+          contract: CatchContractConstraints.accessApplicationDocumentRole,
+          values: LaunchAccessRole.values,
+          selected: {draft.role},
+          onChanged: (next) {
+            LaunchAccessController.submitMutation.reset(ref);
+            ref
+                .read(launchAccessControllerProvider.notifier)
+                .setRole(next.firstOrNull ?? LaunchAccessRole.member);
+          },
+          mode: CatchChipMode.single,
+          itemLabelBuilder: (value) => value.label,
+          contractValueBuilder: (value) => value.name,
+        ),
+        CatchChoiceInput<LaunchAccessEventType>.form(
+          copy: catchFieldLabelTextCopy(context.l10n),
+          label: context
+              .l10n
+              .launchAccessLaunchAccessApplicationScreenLabelEventsYouWouldShow,
+          contract:
+              CatchContractConstraints.accessApplicationDocumentEventTypes,
+          values: LaunchAccessEventType.values,
+          selected: draft.eventTypes,
+          onValidate: (_) => draft.eventTypes.isEmpty
+              ? context.l10n.launchAccessValidationChooseEventType
+              : null,
+          onChanged: (next) {
+            LaunchAccessController.submitMutation.reset(ref);
+            ref
+                .read(launchAccessControllerProvider.notifier)
+                .setEventTypes(next);
+          },
+          mode: CatchChipMode.multiple,
+          itemLabelBuilder: (value) => value.label,
+          contractValueBuilder: (value) => value.name,
+        ),
+        CatchChoiceInput<LaunchAccessAvailabilityWindow>.form(
+          copy: catchFieldLabelTextCopy(context.l10n),
+          label: context
+              .l10n
+              .launchAccessLaunchAccessApplicationScreenLabelBestTimes,
+          contract: CatchContractConstraints
+              .accessApplicationDocumentAvailabilityWindows,
+          values: LaunchAccessAvailabilityWindow.values,
+          selected: draft.availabilityWindows,
+          onValidate: (_) => draft.availabilityWindows.isEmpty
+              ? context.l10n.launchAccessValidationChooseTime
+              : null,
+          onChanged: (next) {
+            LaunchAccessController.submitMutation.reset(ref);
+            ref
+                .read(launchAccessControllerProvider.notifier)
+                .setAvailabilityWindows(next);
+          },
+          mode: CatchChipMode.multiple,
+          itemLabelBuilder: (value) => value.label,
+          contractValueBuilder: (value) => value.name,
+        ),
+        CatchSection(
+          children: [
             CatchField.input(
               copy: catchFieldCopy(context.l10n),
               title: context
@@ -394,7 +359,6 @@ class _LaunchAccessApplicationFormState
                     .setInviteCode(value);
               },
             ),
-            gapH16,
             CatchField.input(
               copy: catchFieldCopy(context.l10n),
               title: context
@@ -413,7 +377,6 @@ class _LaunchAccessApplicationFormState
                     .setInstagramHandle(value);
               },
             ),
-            gapH16,
             CatchField.input(
               copy: catchFieldCopy(context.l10n),
               title: context
@@ -431,14 +394,17 @@ class _LaunchAccessApplicationFormState
                     .setReferralSource(value);
               },
             ),
-            gapH16,
             CatchField.input(
               copy: catchFieldCopy(context.l10n),
               title: context
                   .l10n
                   .launchAccessLaunchAccessApplicationScreenTitleWhyDoYouWant,
-              contract:
-                  CatchContractConstraints.accessApplicationDocumentWhyCatch,
+              // The form needs an answer; the stored document may hold none.
+              contract: CatchContractConstraints
+                  .accessApplicationDocumentWhyCatch
+                  .limits
+                  .needed
+                  .constraints,
               controller: _whyController,
               maxLines: 4,
               minLines: 3,
@@ -457,32 +423,28 @@ class _LaunchAccessApplicationFormState
                     .setWhyCatch(value);
               },
             ),
-            if (mutation.hasError) ...[
-              gapH16,
-              CatchNotice.inline(
-                tone: CatchNoticeTone.danger,
-                body: mutationErrorMessage(mutation, l10n: context.l10n),
-              ),
-            ],
-            gapH32,
-            CatchButton(
-              label: widget.application == null
-                  ? context
-                        .l10n
-                        .launchAccessLaunchAccessApplicationScreenLabelSubmitApplication
-                  : context
-                        .l10n
-                        .launchAccessLaunchAccessApplicationScreenLabelUpdateApplication,
-              onPressed: mutation.isPending ? null : _submit,
-              status: (mutation.isPending)
-                  ? CatchButtonStatus.loading
-                  : CatchButtonStatus.idle,
-              fullWidth: true,
-            ),
-            gapH32,
           ],
         ),
-      ),
+        if (mutation.hasError)
+          CatchNotice.inline(
+            tone: CatchNoticeTone.danger,
+            body: mutationErrorMessage(mutation, l10n: context.l10n),
+          ),
+        CatchButton(
+          label: widget.application == null
+              ? context
+                    .l10n
+                    .launchAccessLaunchAccessApplicationScreenLabelSubmitApplication
+              : context
+                    .l10n
+                    .launchAccessLaunchAccessApplicationScreenLabelUpdateApplication,
+          onPressed: mutation.isPending ? null : _submit,
+          status: (mutation.isPending)
+              ? CatchButtonStatus.loading
+              : CatchButtonStatus.idle,
+          fullWidth: true,
+        ),
+      ], lane: CatchPageBodySize.reading),
     );
   }
 }

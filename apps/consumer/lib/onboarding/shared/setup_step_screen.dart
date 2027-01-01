@@ -16,9 +16,9 @@ class SetupStepFrame {
 }
 
 /// One setup step, framed like sign-in: a step bar with the question and the
-/// progress meter, the step's controls in one reading lane, and the step's
-/// action docked above the keyboard. White ground on every width; setup has
-/// no navigation, so wider windows centre the same lane.
+/// progress meter, the step's controls, and the step's action docked above the
+/// keyboard. Setup has no navigation, so a wide window shows the phone's one
+/// column in its middle: bar, controls and action share their edges.
 class SetupStepScreen extends StatelessWidget {
   const SetupStepScreen({
     super.key,
@@ -38,39 +38,35 @@ class SetupStepScreen extends StatelessWidget {
     final topBar = frame.topBar;
     final subtitle = topBar.subtitle;
     return CatchRoot(
-      child: CatchScreen(
-        topBar: CatchTopBar(
-          variant: CatchTopBarVariant.step,
-          title: topBar.title,
-          back: frame.onBack == null
-              ? null
-              : CatchTopBarBack(onPressed: frame.onBack),
-          step: CatchTopBarStep(
-            index: topBar.stepNumber,
-            total: topBar.stepTotal,
-            label: catchStepHeaderLabelBuilder(context.l10n)(
-              topBar.stepNumber,
-              topBar.stepTotal,
-            ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: CatchLayout.stepColumnWidth,
           ),
-        ),
-        dock: dock,
-        body: CatchPageBody.formStep(
-          key: bodyKey,
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: CatchLayout.maxContentWidth,
+          child: CatchRoot(
+            size: CatchWindowSize.compact,
+            child: CatchScreen(
+              topBar: CatchTopBar(
+                variant: CatchTopBarVariant.step,
+                title: topBar.title,
+                back: frame.onBack == null
+                    ? null
+                    : CatchTopBarBack(onPressed: frame.onBack),
+                step: CatchTopBarStep(
+                  index: topBar.stepNumber,
+                  total: topBar.stepTotal,
+                  label: catchStepHeaderLabelBuilder(context.l10n)(
+                    topBar.stepNumber,
+                    topBar.stepTotal,
+                  ),
+                ),
               ),
-              child: CatchStack(
-                gap: CatchStackGap.section,
-                align: CatchStackAlign.stretch,
-                children: [
-                  if (subtitle != null)
-                    CatchText(subtitle, tone: CatchTextTone.secondary),
-                  ...children,
-                ],
-              ),
+              dock: dock,
+              body: CatchPageBody.sections([
+                if (subtitle != null)
+                  CatchText(subtitle, tone: CatchTextTone.secondary),
+                ...children,
+              ], key: bodyKey),
             ),
           ),
         ),
@@ -80,7 +76,7 @@ class SetupStepScreen extends StatelessWidget {
 }
 
 /// A labelled group inside a setup step: the label over its controls, then
-/// an optional note under them.
+/// an optional sentence under them, such as who sees the answer.
 class SetupStepSection extends StatelessWidget {
   const SetupStepSection({
     super.key,
@@ -91,9 +87,7 @@ class SetupStepSection extends StatelessWidget {
 
   final String label;
   final Widget child;
-
-  /// A line under the controls, such as who sees the answer.
-  final Widget? note;
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -105,7 +99,12 @@ class SetupStepSection extends StatelessWidget {
           child: CatchText(label, variant: CatchTextVariant.labelAction),
         ),
         child,
-        ?note,
+        if (note case final note?)
+          CatchText(
+            note,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
       ],
     );
   }

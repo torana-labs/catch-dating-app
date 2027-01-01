@@ -90,12 +90,10 @@ class _SetupLikesStepBodyState extends ConsumerState<SetupLikesStepBody> {
         ),
       ),
       children: [
-        // Reads the shell's size class below the screen's own root: two
-        // tiles a row on a compact window, three wider.
-        Builder(
-          builder: (context) {
-            final columns =
-                CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact
+        // Two tiles a row on a phone, three once the column has the room.
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final columns = constraints.maxWidth < CatchLayout.maxContentWidth
                 ? 2
                 : 3;
             final formatRows = <List<SetupFormat>>[
@@ -116,6 +114,7 @@ class _SetupLikesStepBodyState extends ConsumerState<SetupLikesStepBody> {
                       for (final format in row)
                         CatchChoiceTile(
                           variant: CatchChoiceTileVariant.tile,
+                          icon: _formatIcon(format),
                           title: _formatLabel(l10n, format),
                           format: _formatColour(format),
                           contractExemption:
@@ -164,6 +163,15 @@ CatchFormat? _formatColour(SetupFormat format) => switch (format) {
   SetupFormat.racketSports => CatchFormat.courts,
   SetupFormat.parties => CatchFormat.nightsOut,
   SetupFormat.workshops => null,
+};
+
+IconData _formatIcon(SetupFormat format) => switch (format) {
+  SetupFormat.quizzes => CatchIcons.activityPubQuiz,
+  SetupFormat.socialRuns => CatchIcons.activitySocialRun,
+  SetupFormat.suppers => CatchIcons.activityDinner,
+  SetupFormat.racketSports => CatchIcons.activityPadel,
+  SetupFormat.parties => CatchIcons.activityBarCrawl,
+  SetupFormat.workshops => CatchIcons.activityOpenActivity,
 };
 
 String _formatLabel(AppLocalizations l10n, SetupFormat format) =>

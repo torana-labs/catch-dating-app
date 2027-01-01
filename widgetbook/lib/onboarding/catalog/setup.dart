@@ -221,11 +221,7 @@ Widget setupStepScreenStates(BuildContext context) {
               children: const [
                 SetupStepSection(
                   label: 'When are you usually free?',
-                  note: CatchText(
-                    'Pick any that fit.',
-                    variant: CatchTextVariant.bodySmall,
-                    tone: CatchTextTone.secondary,
-                  ),
+                  note: 'Pick any that fit.',
                   child: CatchText('Chips go here.'),
                 ),
               ],
@@ -257,11 +253,7 @@ Widget setupStepSectionStates(BuildContext context) {
         label: 'with a note',
         child: SetupStepSection(
           label: 'When are you usually free?',
-          note: CatchText(
-            'Pick any that fit.',
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
+          note: 'Pick any that fit.',
           child: CatchText('Choice chips go here.'),
         ),
       ),

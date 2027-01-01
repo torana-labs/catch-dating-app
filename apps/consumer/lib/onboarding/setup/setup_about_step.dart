@@ -8,7 +8,6 @@ import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -172,11 +171,7 @@ class _SetupAboutStepBodyState extends ConsumerState<SetupAboutStepBody> {
       children: [
         SetupStepSection(
           label: l10n.onboardingSetupAboutLabelGender,
-          note: CatchText(
-            l10n.onboardingSetupAboutHelpGender,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
+          note: l10n.onboardingSetupAboutHelpGender,
           child: CatchStack(
             key: OnboardingFormKeys.gender,
             direction: CatchStackDirection.row,
@@ -195,21 +190,7 @@ class _SetupAboutStepBodyState extends ConsumerState<SetupAboutStepBody> {
         ),
         SetupStepSection(
           label: l10n.onboardingSetupAboutLabelInterest,
-          note: CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g6,
-            align: CatchStackAlign.center,
-            children: [
-              CatchIcon(CatchIcons.locked, size: CatchIconSize.xs),
-              Flexible(
-                child: CatchText(
-                  l10n.onboardingSetupAboutHelpInterest,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.success,
-                ),
-              ),
-            ],
-          ),
+          note: l10n.onboardingSetupAboutHelpInterest,
           child: CatchStack(
             key: OnboardingFormKeys.interestedIn,
             direction: CatchStackDirection.row,
