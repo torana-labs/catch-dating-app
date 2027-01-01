@@ -37,7 +37,7 @@ class CatchPersonRow extends StatelessWidget {
     super.key,
     required this.name,
     required this.selected,
-    required ValueChanged<bool>? this.onChanged,
+    required this.onChanged,
     this.imageUrl,
     this.support,
     this.badge,
