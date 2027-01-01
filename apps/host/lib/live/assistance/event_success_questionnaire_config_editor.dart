@@ -49,7 +49,6 @@ class _EventSuccessQuestionnaireConfigEditorState
               .eventSuccessEventSuccessQuestionnaireConfigEditorLabelLengthQuestions(
                 length: questions.length,
               ),
-          dividers: CatchSectionPlacement.spaced,
           children: [
             for (final (id, title, subtitle) in [
               for (final template
@@ -63,14 +62,13 @@ class _EventSuccessQuestionnaireConfigEditorState
                 ).subtitle,
               ),
             ])
-              CatchChoiceTile(
+              CatchChoiceRow(
                 key: ValueKey('questionnaire-set-$id'),
-                variant: CatchChoiceTileVariant.row,
                 contract: CatchContractConstraints
                     .eventSuccessPlanDocumentQuestionnaireConfigTemplateId,
                 contractValue: id,
                 title: title,
-                subtitle: subtitle,
+                support: subtitle,
                 selected: id == selected,
                 onTap: widget.enabled
                     ? () => widget.onChanged(

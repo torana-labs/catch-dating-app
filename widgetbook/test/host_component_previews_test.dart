@@ -11,8 +11,8 @@ import 'package:widgetbook_workspace/hosts/operations/manage_components.dart';
 // Each case renders offline: stateful owners read only their preview overrides.
 void main() {
   final cases = <(WidgetBuilder, Type, int)>[
-    (hostGuestIntakeSectionStates, HostGuestIntakeSection, 4),
-    (hostOperationalRosterSectionState, HostGuestIntakeSection, 1),
+    (hostAddGuestsSectionListStates, HostAddGuestsSectionList, 4),
+    (hostOperationalRosterSectionState, HostAddGuestsSectionList, 1),
     (hostRuntimeClaimListState, HostRuntimeClaimList, 1),
     (hostEventLiveLocationFieldStates, CatchField, 1),
   ];
@@ -29,9 +29,9 @@ void main() {
           home: Builder(builder: builder),
         ),
       );
-      // One preview shows a row at work, whose spinner never settles. This is
-      // time enough for the overridden streams and futures behind stateful owners.
-      await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+      // Settle the overridden streams and futures behind stateful owners. The
+      // import that is running spins for as long as it runs.
+      await pumpFeatureUiFor(tester, const Duration(seconds: 2));
       expect(tester.takeException(), isNull);
       expect(
         find.byType(type, skipOffstage: false),

@@ -2548,6 +2548,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
   ...hostSeriesDatesCaptures,
   ...hostChatPageCaptures,
   ...hostEventPageCaptures,
+  hostCampaignFormCapture,
   hostDoorPaymentQrCapture,
   hostFormatsCrawlChangePhoneCapture,
   ...hostOrganizerAgentCaptures,

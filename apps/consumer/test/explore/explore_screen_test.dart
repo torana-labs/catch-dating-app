@@ -815,7 +815,7 @@ void main() {
       );
 
       expect(find.byType(CatchErrorState), findsOneWidget);
-      expect(find.byKey(const ValueKey('explore-search')), findsNothing);
+      expect(find.byKey(const ValueKey('explore-search')), findsOneWidget);
     });
 
     testWidgets('shows a skeleton while the feed loads', (tester) async {

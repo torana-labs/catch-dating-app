@@ -93,10 +93,7 @@ class HostProgramTeamBody extends StatelessWidget {
     }
     return CatchPageBody.screen(
       children: [
-        CatchStack(
-          direction: CatchStackDirection.row,
-          equal: true,
-          minShare: 96,
+        CatchMetricSection(
           children: [
             CatchMetricTile.stat(
               label: l10n.hostProgramTeamPeople,
@@ -168,7 +165,7 @@ class HostProgramTeamBody extends StatelessWidget {
                       ),
                       ProgramStaffStatus.approvalRequired => CatchIndexRowBadge(
                         label: l10n.hostProgramTeamInvitedBadge,
-                        tone: CatchBadgeTone.warning,
+                        emphasis: CatchBadgeEmphasis.outline,
                       ),
                       ProgramStaffStatus.expired => CatchIndexRowBadge(
                         label: l10n.hostProgramTeamExpiredBadge,
@@ -202,7 +199,7 @@ class HostProgramTeamBody extends StatelessWidget {
                     ].join(' · '),
                     badge: CatchIndexRowBadge(
                       label: l10n.hostProgramTeamInvitedBadge,
-                      tone: CatchBadgeTone.warning,
+                      emphasis: CatchBadgeEmphasis.outline,
                     ),
                     end: onInvite == null
                         ? const CatchRowEnd.none()

@@ -74,12 +74,10 @@ class EventRunSettingsEditor extends StatelessWidget {
           ),
         CatchSection(
           title: l10n.hostRunTitle,
-          dividers: CatchSectionPlacement.spaced,
           children: [
             for (final style in EventRunStyle.values)
-              CatchChoiceTile(
+              CatchChoiceRow(
                 key: ValueKey<String>('event-run-style-${style.name}'),
-                variant: CatchChoiceTileVariant.row,
                 contractExemption:
                     'Picks which progression to save; the choice itself is not a stored field.',
                 title: switch (style) {
@@ -89,7 +87,7 @@ class EventRunSettingsEditor extends StatelessWidget {
                   EventRunStyle.poolsThenKnockout => l10n.hostRunBoth,
                   EventRunStyle.turns => l10n.hostRunTurns,
                 },
-                subtitle: switch (style) {
+                support: switch (style) {
                   EventRunStyle.usual => l10n.hostRunUsualBody,
                   EventRunStyle.pools => l10n.hostRunPoolsBody,
                   EventRunStyle.knockout => l10n.hostRunKnockoutBody,

@@ -141,7 +141,7 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
     final booked = event == null ? 0 : guests?.booked ?? 0;
     final deniedBody = CatchPageBody.screen(
       child: CatchEmptyState(
-        icon: CatchIcons.block,
+        icon: CatchIcons.locked,
         title: l10n.hostEventsDeniedTitle,
         message: l10n.hostEventsDeniedBody,
       ),

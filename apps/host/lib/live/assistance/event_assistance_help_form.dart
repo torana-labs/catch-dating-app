@@ -120,13 +120,11 @@ class _EventAssistanceHelpFormState extends State<EventAssistanceHelpForm> {
           ),
         if (widget.onDecide != null && !saved)
           CatchSection(
-            dividers: CatchSectionPlacement.spaced,
             children: [
               for (final action in _HelpAction.values)
                 if (action != _HelpAction.take || !mine || _action == action)
-                  CatchChoiceTile(
+                  CatchChoiceRow(
                     key: ValueKey('help.choose.${action.name}'),
-                    variant: CatchChoiceTileVariant.row,
                     contractExemption:
                         'One decision of the help command, which the server '
                         'checks whole.',
@@ -136,7 +134,7 @@ class _EventAssistanceHelpFormState extends State<EventAssistanceHelpForm> {
                       _HelpAction.resolve => l10n.eventAssistanceHelpResolve,
                       _HelpAction.decline => l10n.eventAssistanceHelpDecline,
                     },
-                    subtitle: switch (action) {
+                    support: switch (action) {
                       _HelpAction.take => l10n.eventAssistanceHelpTakeBody,
                       _HelpAction.transfer =>
                         l10n.eventAssistanceHelpTransferBody,

@@ -53,7 +53,6 @@ class HostBalanceSection extends StatelessWidget {
                             ? l10n.hostBalanceChoose
                             : l10n.hostBalanceChange,
                         variant: CatchButtonVariant.quiet,
-                        size: CatchButtonSize.sm,
                         onPressed: onChoose,
                       ),
                   ],

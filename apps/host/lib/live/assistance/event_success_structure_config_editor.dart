@@ -39,17 +39,15 @@ class EventSuccessStructureConfigEditor extends StatelessWidget {
           title:
               sectionTitle ??
               l10n.eventSuccessEventSuccessStructureConfigEditorTextGroupPeopleInto,
-          dividers: CatchSectionPlacement.spaced,
           children: [
             for (final kind in EventSuccessUnitKind.values)
-              CatchChoiceTile(
+              CatchChoiceRow(
                 key: ValueKey('structure.kind.${kind.name}'),
-                variant: CatchChoiceTileVariant.row,
                 contract: CatchContractConstraints
                     .eventSuccessPlanDocumentStructureConfigUnitKind,
                 contractValue: kind.name,
                 title: kind.label,
-                subtitle: kind.setupHint,
+                support: kind.setupHint,
                 selected: kind == value.unitKind,
                 onTap: enabled ? () => onChanged(_withUnitKind(kind)) : null,
               ),

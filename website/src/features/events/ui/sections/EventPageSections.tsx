@@ -46,7 +46,6 @@ export function EventPageMain({view, mapImageUrl, onOutboundClick, onShare}: {
     plan: view.plan ? <EventPlan format={view.format} plan={view.plan} /> : null,
     gettingThere: <EventGettingThere mapImageUrl={mapImageUrl} onMapsClick={() => onOutboundClick?.("maps")} place={view.gettingThere} />,
     goodToKnow: view.goodToKnow.length ? <EventGoodToKnow items={view.goodToKnow} /> : null,
-    going: view.going === null ? null : <EventGoing count={view.going} />,
     reviews: view.reviews.length ? <EventReviews note={view.reviewsNote} reviews={view.reviews} /> : null,
     more: <EventMore events={view.more} follow={view.follow} />,
     report: (
@@ -109,7 +108,7 @@ function EventDescription({paragraphs}: {paragraphs: EventPageView["description"
   );
 }
 
-/** Who hosts it, when and where: a row each. */
+/** Who hosts it, when, where, and how many are going: a row each. The places left sit with the booking. */
 function EventFacts({view}: {view: EventPageView}) {
   const {organizer, when, where} = view;
   return (
@@ -125,6 +124,9 @@ function EventFacts({view}: {view: EventPageView}) {
       />
       <CatchIndexRow density="regular" icon="event" subtitle={when.note} title={when.value} wrap />
       <CatchIndexRow density="regular" icon="location" subtitle={where.note} title={where.value} wrap />
+      {view.going === null || view.status ? null : (
+        <CatchIndexRow density="regular" icon="people" subtitle={copy.goingNote} title={copy.going(view.going)} wrap />
+      )}
     </CatchSection>
   );
 }
@@ -195,15 +197,6 @@ function EventGoodToKnow({items}: {items: EventPageView["goodToKnow"]}) {
   return (
     <CatchSection size="lg" title={headings.goodToKnow}>
       {items.map((item) => <CatchIndexRow body={item.body} density="regular" key={item.key} title={item.label} wrap />)}
-    </CatchSection>
-  );
-}
-
-/** How many are going; the places left sit with the booking. */
-function EventGoing({count}: {count: number}) {
-  return (
-    <CatchSection size="lg" title={headings.going.replace("{count}", String(count))}>
-      <CatchText as="p" tone="secondary" variant="body">{copy.goingNote}</CatchText>
     </CatchSection>
   );
 }

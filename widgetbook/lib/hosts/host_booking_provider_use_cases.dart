@@ -164,13 +164,13 @@ Widget hostManualAttendeeSheetState(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'Intake source states',
-  type: HostGuestIntakeSection,
+  type: HostAddGuestsSectionList,
   path: '[P1 product surfaces]/Host/Roster',
 )
-Widget hostGuestIntakeSectionStates(BuildContext context) =>
+Widget hostAddGuestsSectionListStates(BuildContext context) =>
     WidgetbookScrollCatalogFrame(
-      title: 'HostGuestIntakeSection',
-      catalogId: 'host.guest_intake_settings',
+      title: 'HostAddGuestsSectionList',
+      catalogId: 'host.add_guests',
       children: [
         for (final (label, provider, setup, importing)
             in <
@@ -199,13 +199,13 @@ Widget hostGuestIntakeSectionStates(BuildContext context) =>
           WidgetbookPageStateCard(
             label: label,
             child: WidgetbookContentFrame(
-              child: HostGuestIntakeSection(
+                child: HostAddGuestsSectionList(
                 busy: importing ? HostGuestIntakeAction.importing : null,
                 failure: null,
                 providerSetup: setup,
                 bookingProvider: provider,
                 onImport: _noop,
-                onResume: null,
+                onResume: provider != null && !importing ? _noop : null,
                 onAddGuest: _noop,
                 onForward: _noop,
                 onRetryProvider: _noop,

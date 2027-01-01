@@ -111,12 +111,10 @@ class _EventAssistanceVisitFormState extends State<EventAssistanceVisitForm> {
           )
         else
           CatchSection(
-            dividers: CatchSectionPlacement.spaced,
             children: [
               for (final option in AssistanceVisitDisposition.values)
-                CatchChoiceTile(
+                CatchChoiceRow(
                   key: ValueKey('visit.resolve.${option.name}'),
-                  variant: CatchChoiceTileVariant.row,
                   contractExemption:
                       'One outcome of the visit command, which the server '
                       'checks whole.',
@@ -137,7 +135,7 @@ class _EventAssistanceVisitFormState extends State<EventAssistanceVisitForm> {
           ),
       ],
       title: widget.guestName,
-      subtitle: l10n.eventAssistanceVisitBody,
+      support: l10n.eventAssistanceVisitBody,
       phase: widget.phase,
       readOnly: widget.readOnly,
       save: CatchDockAction(

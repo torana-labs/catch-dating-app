@@ -149,11 +149,9 @@ class _EventSuccessSetupBodyState extends State<EventSuccessSetupBody> {
           key: const ValueKey('eventSuccessConversationGraphConsentMode'),
           title: l10n
               .eventSuccessEventSuccessSetupBodyTitleConversationCheckDefaults,
-          dividers: CatchSectionPlacement.spaced,
           children: [
             for (final mode in EventSuccessConversationGraphConsentMode.values)
-              CatchChoiceTile(
-                variant: CatchChoiceTileVariant.row,
+              CatchChoiceRow(
                 contract: CatchContractConstraints
                     .eventSuccessPlanDocumentConversationGraphConsentMode,
                 contractValue: mode.name,
@@ -163,7 +161,7 @@ class _EventSuccessSetupBodyState extends State<EventSuccessSetupBody> {
                   EventSuccessConversationGraphConsentMode.optOut =>
                     l10n.eventSuccessEventSuccessSetupBodyLabelPreselectAssignedPeople,
                 },
-                subtitle: switch (mode) {
+                support: switch (mode) {
                   EventSuccessConversationGraphConsentMode.optIn =>
                     l10n.eventSuccessEventSuccessSetupBodyTextAssignedPeopleAppearFirstButNobodyIsSelected,
                   EventSuccessConversationGraphConsentMode.optOut =>
@@ -331,11 +329,9 @@ class EventSuccessStageSection extends StatelessWidget {
             key: ValueKey('eventSuccessModule-$questions'),
             kicker: tools.isEmpty ? title : null,
             title: l10n.eventSuccessEventSuccessSetupBodyTextMatchClueQuestions,
-            dividers: CatchSectionPlacement.spaced,
             children: [
               for (final mode in _QuestionnaireMode.values)
-                CatchChoiceTile(
-                  variant: CatchChoiceTileVariant.row,
+                CatchChoiceRow(
                   contract: CatchContractConstraints
                       .mobileFormStateEventSuccessQuestionnaireMode,
                   contractValue: mode.name,
@@ -347,7 +343,7 @@ class EventSuccessStageSection extends StatelessWidget {
                     _QuestionnaireMode.cluesAndPairing =>
                       l10n.eventSuccessEventSuccessSetupBodyLabelCluesSoftPairing,
                   },
-                  subtitle: switch (mode) {
+                  support: switch (mode) {
                     _QuestionnaireMode.off =>
                       l10n.eventSuccessEventSuccessSetupBodyTextOptionalPromptsAreOff,
                     _QuestionnaireMode.cluesOnly =>

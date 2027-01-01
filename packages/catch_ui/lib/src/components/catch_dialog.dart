@@ -105,19 +105,27 @@ class CatchDialog<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final confirmation = _confirmation;
+    // One answer is filled: the default one, or else the first that destroys
+    // something. Another that does is outlined, in red words.
+    final answers = confirmation?.actions ?? const [];
+    final filled =
+        answers.where((answer) => answer.isDefault).firstOrNull ??
+        answers.where((answer) => answer.isDestructive).firstOrNull;
     final actionButtons = [
-      if (confirmation != null)
-        for (final action in confirmation.actions)
-          CatchButton(
-            label: action.label,
-            variant: action.isDestructive
-                ? CatchButtonVariant.danger
-                : action.isDefault
-                ? CatchButtonVariant.primary
-                : CatchButtonVariant.secondary,
-            fullWidth: true,
-            onPressed: () => Navigator.of(context).pop(action.value),
-          ),
+      for (final answer in answers)
+        CatchButton(
+          label: answer.label,
+          variant: answer != filled
+              ? CatchButtonVariant.secondary
+              : answer.isDestructive
+              ? CatchButtonVariant.danger
+              : CatchButtonVariant.primary,
+          foregroundColor: answer != filled && answer.isDestructive
+              ? CatchTokens.of(context).danger
+              : null,
+          fullWidth: true,
+          onPressed: () => Navigator.of(context).pop(answer.value),
+        ),
     ];
     return Dialog(
       elevation: 0,

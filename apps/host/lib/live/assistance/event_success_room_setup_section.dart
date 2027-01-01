@@ -59,7 +59,6 @@ class EventSuccessRoomSetupSection extends StatelessWidget {
     }
     return CatchSection(
       title: title,
-      dividers: CatchSectionPlacement.spaced,
       footer: CatchText(
         l10n.hostsEventSuccessStepRoomLayoutSubtitle,
         variant: CatchTextVariant.bodySmall,
@@ -69,23 +68,20 @@ class EventSuccessRoomSetupSection extends StatelessWidget {
         if (saveError ?? layoutsState.error case final error?)
           CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
         for (final layout in layouts ?? const <EventSuccessLayout>[])
-          CatchChoiceTile(
+          CatchChoiceRow(
             key: ValueKey('room.layout.${layout.layoutId}'),
-            variant: CatchChoiceTileVariant.row,
             contractExemption:
                 'One of the saved layouts, which the server checks by its id.',
             title: layout.label,
-            subtitle: l10n.hostsEventSuccessStepRoomLayoutUnitCount(
+            support: l10n.hostsEventSuccessStepRoomLayoutUnitCount(
               count: layout.units.length,
             ),
             selected: layout.layoutId == selectedLayoutId,
             onTap: enabled ? () => onSelected(layout.layoutId) : null,
           ),
         if (enabled)
-          CatchChoiceTile(
+          CatchLinkRow(
             key: const ValueKey('room.layout.add'),
-            variant: CatchChoiceTileVariant.add,
-            contractExemption: 'Opens the layout sheet; it saves nothing.',
             title: l10n.hostsEventSuccessStepRoomLayoutCreate,
             onTap: () {
               if (!isSavingLayout) unawaited(_createLayout(context));

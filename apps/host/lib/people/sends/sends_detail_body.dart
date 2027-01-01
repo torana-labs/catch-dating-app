@@ -2,6 +2,8 @@ import 'package:catch_audience/domain/crm/host_campaign.dart';
 import 'package:catch_audience/domain/crm/host_campaign_policy.dart';
 import 'package:catch_audience/domain/crm/host_send_summary.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -55,6 +57,9 @@ class HostSendsReportBody extends StatelessWidget {
   }
 }
 
+/// What a host can do with a saved campaign.
+enum HostCampaignAction { approve, send, refresh, cancel, newCampaign }
+
 /// A campaign's report: its status and audience counts, what blocks it,
 /// how delivery went, and Approve, Send now, Refresh, Cancel and New
 /// campaign.
@@ -62,28 +67,27 @@ class HostSendsCampaignSection extends StatelessWidget {
   const HostSendsCampaignSection({
     super.key,
     required this.campaign,
-    required this.onRefresh,
-    required this.onNew,
-    this.onApprove,
-    this.onSend,
-    this.onCancel,
-    this.busy = false,
+    required this.onAction,
+    this.running,
+    this.error,
+    this.canCancel = false,
   });
 
   final HostCampaign campaign;
-  final VoidCallback? onApprove;
-  final VoidCallback? onSend;
-  final VoidCallback? onCancel;
-  final VoidCallback onRefresh;
-  final VoidCallback onNew;
-  final bool busy;
+  final ValueChanged<HostCampaignAction> onAction;
+
+  /// The action on its way; no other starts until it ends.
+  final HostCampaignAction? running;
+
+  /// Why the last action did not go through.
+  final Object? error;
+  final bool canCancel;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final counts = campaign.audienceCounts;
     final delivery = campaign.deliveryCounts;
-    final status = busy ? CatchButtonStatus.loading : CatchButtonStatus.idle;
     return CatchStack(
       key: ValueKey<String>('host-campaign-report-${campaign.campaignId}'),
       children: [
@@ -94,70 +98,71 @@ class HostSendsCampaignSection extends StatelessWidget {
           title: l10n.hostsHostAudienceCampaignStatus(
             status: l10n.hostSendsCampaignStatus(status: campaign.status),
           ),
-          body: l10n.hostsHostAudienceCampaignCounts(
-            total: counts['total'],
-            reachable: counts['reachable'],
-            optedOut: counts['optedOut'],
-            unknown: counts['unknown'],
-          ),
-        ),
-        if (campaign.blockers.isNotEmpty)
-          CatchText(
-            campaign.blockers
-                .map((value) => hostCampaignBlockerLabel(l10n, value))
-                .join(' · '),
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.warning,
-          ),
-        if (delivery.values.values.any((value) => value > 0))
-          CatchText(
-            l10n.hostsHostAudienceDeliveryCounts(
-              sent: delivery['sent'],
-              delivered: delivery['delivered'],
-              read: delivery['read'],
-              failed: delivery['failed'],
+          body: [
+            l10n.hostsHostAudienceCampaignCounts(
+              total: counts['total'],
+              reachable: counts['reachable'],
+              optedOut: counts['optedOut'],
+              unknown: counts['unknown'],
             ),
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
+            for (final blocker in campaign.blockers)
+              hostCampaignBlockerLabel(l10n, blocker),
+            if (delivery.values.values.any((value) => value > 0))
+              l10n.hostsHostAudienceDeliveryCounts(
+                sent: delivery['sent'],
+                delivered: delivery['delivered'],
+                read: delivery['read'],
+                failed: delivery['failed'],
+              ),
+          ].join('\n'),
+        ),
+        if (error case final error?)
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.organizer),
         CatchStack(
           direction: CatchStackDirection.row,
-          gap: CatchStackGap.g8,
           wrap: true,
           children: [
-            if (onApprove != null)
-              CatchButton(
-                key: const ValueKey<String>('host-campaign-approve'),
-                label: l10n.hostsHostAudienceApprove,
-                status: status,
-                onPressed: busy ? null : onApprove,
+            for (final (action, label, variant) in [
+              if (campaign.canApprove)
+                (
+                  HostCampaignAction.approve,
+                  l10n.hostsHostAudienceApprove,
+                  CatchButtonVariant.primary,
+                ),
+              if (campaign.canDispatch)
+                (
+                  HostCampaignAction.send,
+                  l10n.hostsHostAudienceSendNow,
+                  CatchButtonVariant.primary,
+                ),
+              (
+                HostCampaignAction.refresh,
+                l10n.hostsHostAudienceRefresh,
+                CatchButtonVariant.secondary,
               ),
-            if (onSend != null)
-              CatchButton(
-                key: const ValueKey<String>('host-campaign-send'),
-                label: l10n.hostsHostAudienceSendNow,
-                status: status,
-                onPressed: busy ? null : onSend,
+              if (canCancel)
+                (
+                  HostCampaignAction.cancel,
+                  l10n.hostsHostAudienceCancel,
+                  CatchButtonVariant.quiet,
+                ),
+              (
+                HostCampaignAction.newCampaign,
+                l10n.hostsHostAudienceNewCampaign,
+                CatchButtonVariant.quiet,
               ),
-            CatchButton(
-              key: const ValueKey<String>('host-campaign-refresh'),
-              label: l10n.hostsHostAudienceRefresh,
-              variant: CatchButtonVariant.secondary,
-              onPressed: busy ? null : onRefresh,
-            ),
-            if (onCancel != null)
+            ])
               CatchButton(
-                key: const ValueKey<String>('host-campaign-cancel'),
-                label: l10n.hostsHostAudienceCancel,
-                variant: CatchButtonVariant.quiet,
-                onPressed: busy ? null : onCancel,
+                key: ValueKey<String>('host-campaign-${action.name}'),
+                label: label,
+                variant: variant,
+                status: action == running
+                    ? CatchButtonStatus.loading
+                    : CatchButtonStatus.idle,
+                onPressed: () {
+                  if (running == null) onAction(action);
+                },
               ),
-            CatchButton(
-              key: const ValueKey<String>('host-campaign-new'),
-              label: l10n.hostsHostAudienceNewCampaign,
-              variant: CatchButtonVariant.quiet,
-              onPressed: busy ? null : onNew,
-            ),
           ],
         ),
       ],

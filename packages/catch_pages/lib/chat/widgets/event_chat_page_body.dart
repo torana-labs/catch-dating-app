@@ -170,7 +170,6 @@ class EventChatPageBody extends StatelessWidget {
                       : CatchButton(
                           label: l.eventChatEarlier,
                           variant: CatchButtonVariant.quiet,
-                          size: CatchButtonSize.sm,
                           onPressed: state.busy ? null : onLoadEarlier,
                         ),
                   itemBuilder: (context, message, older, newer) {

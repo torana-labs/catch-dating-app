@@ -67,7 +67,7 @@ HostProviderSetup _setup({
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('guest sources listen to the booking site while they show', (
+  testWidgets('the booking source is read once, and kept up to date', (
     tester,
   ) async {
     final setups = StreamController<HostProviderSetup>.broadcast();
@@ -99,7 +99,7 @@ void main() {
     await pumpFeatureUi(tester);
     expect(find.text('Sunday Club'), findsOneWidget);
 
-    // A later delivery updates the open door without another read.
+    // A later delivery updates the rows without another read.
     setups.add(_setup(coverage: HostProviderSetupCoverage.missing));
     await pumpFeatureUi(tester);
     expect(find.text('Sunday Club'), findsNothing);

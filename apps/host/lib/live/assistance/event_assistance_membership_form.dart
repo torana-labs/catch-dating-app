@@ -159,18 +159,16 @@ class _EventAssistanceMembershipFormState
         ),
         if (!saved && (facts.actions.isNotEmpty || action != null))
           CatchSection(
-            dividers: CatchSectionPlacement.spaced,
             children: [
               for (final choice in AssistanceMembershipAction.values)
                 if (facts.actions.contains(choice) || choice == action)
-                  CatchChoiceTile(
+                  CatchChoiceRow(
                     key: ValueKey('membership.choose.${choice.name}'),
-                    variant: CatchChoiceTileVariant.row,
                     contractExemption:
                         'One decision of the group command, which the server '
                         'checks whole.',
                     title: assistanceMembershipActionLabel(l10n, choice),
-                    subtitle:
+                    support:
                         choice == AssistanceMembershipAction.propose &&
                             nobodyToAsk
                         ? l10n.eventAssistanceGroupNoReceivers

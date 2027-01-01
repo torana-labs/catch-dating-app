@@ -1,0 +1,26 @@
+{
+  "id": "catch.button.tool_menu",
+  "symbol": "CatchToolMenu",
+  "summary": "The tool that names the view a list shows and opens the others.",
+  "states": [
+    "closed"
+  ],
+  "file": "packages/catch_ui/lib/src/patterns/catch_tool_row.dart",
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.button",
+    "parentConceptId": "catch.button",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.button"
+  },
+  "level": "L4",
+  "roleNoun": "Menu",
+  "naming": {
+    "useCase": "Tool",
+    "comparedWith": [
+      "catch.button",
+      "catch.menu"
+    ],
+    "reason": "For a page whose tabs already stand above the list: a second switcher under them would be one too many, so the other views open from a button that names the one in view."
+  }
+}

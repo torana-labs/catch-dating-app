@@ -1,4 +1,3 @@
-import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_host_app/create/create_field_limits.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/forms/field_currency.dart';
@@ -69,14 +68,6 @@ class _HostEventDefaultPriceFieldState
               ? null
               : (amount) => setState(() => _amount = amount),
           help: widget.help,
-          error: _tooHigh
-              ? l10n.hostCreatePriceTooHigh(
-                  price: EventFormatters.priceInPaise(
-                    createHighestPriceMinor,
-                    currencyCode: widget.currency,
-                  ),
-                )
-              : null,
         ),
       ),
     );

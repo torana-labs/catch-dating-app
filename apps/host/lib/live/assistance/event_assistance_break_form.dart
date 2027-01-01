@@ -48,12 +48,10 @@ class EventAssistanceBreakForm extends StatelessWidget {
     return EventAssistanceDecisionSheet(
       [
         CatchSection(
-          dividers: CatchSectionPlacement.spaced,
           children: [
             for (final option in EventParticipationChoice.values)
-              CatchChoiceTile(
+              CatchChoiceRow(
                 key: ValueKey<String>('event-break-${option.name}'),
-                variant: CatchChoiceTileVariant.row,
                 contractExemption:
                     'One state of the setParticipation command, which the '
                     'server checks whole.',
@@ -63,7 +61,7 @@ class EventAssistanceBreakForm extends StatelessWidget {
                     l10n.eventBreakOnBreak,
                   EventParticipationChoice.departed => l10n.eventBreakGone,
                 },
-                subtitle: switch (option) {
+                support: switch (option) {
                   EventParticipationChoice.active => l10n.eventBreakHereBody,
                   EventParticipationChoice.temporaryBreak =>
                     l10n.eventBreakOnBreakBody,

@@ -63,10 +63,10 @@ enum HostGuestIntakeAction {
 /// Why an action failed, kept beside that action.
 typedef HostGuestIntakeFailure = ({HostGuestIntakeAction action, Object error});
 
-/// The ways to bring guests in from elsewhere: a spreadsheet, one guest
-/// by hand, a forwarded file, and the booking site of this event.
-class HostGuestIntakeSection extends StatelessWidget {
-  const HostGuestIntakeSection({
+/// The ways to add guests, as rows that each open one, and the booking source
+/// for an event that has one.
+class HostAddGuestsSectionList extends StatelessWidget {
+  const HostAddGuestsSectionList({
     super.key,
     required this.busy,
     required this.failure,
@@ -108,41 +108,49 @@ class HostGuestIntakeSection extends StatelessWidget {
       children: [
         CatchSection(
           key: const ValueKey<String>('host_event_guest_intake_field'),
-          title: l10n.hostsOperationalRosterGuestIntakeTitle,
+          title: l10n.hostEventsSourcesAddTitle,
+          footer: failure == null || failure.action.onBookingSite
+              ? null
+              : switch (failure.error) {
+                  HostRosterImportException(:final issue) => CatchNotice.inline(
+                    tone: CatchNoticeTone.danger,
+                    body: hostRosterImportIssueCopy(context, issue),
+                  ),
+                  final error => CatchLocalizedErrorBanner(
+                    error,
+                    context: AppErrorContext.event,
+                  ),
+                },
           children: [
-            if (failure != null && !failure.action.onBookingSite)
-              if (failure.error case HostRosterImportException(:final issue))
-                CatchNotice.inline(
-                  tone: CatchNoticeTone.danger,
-                  body: hostRosterImportIssueCopy(context, issue),
-                )
-              else
-                CatchLocalizedErrorBanner(
-                  failure.error,
-                  context: AppErrorContext.event,
-                ),
-            if (onResume != null)
+            if (onResume case final onResume?)
               CatchLinkRow(
                 key: const ValueKey<String>('host-roster-intake-resume'),
-                title: l10n.hostsOperationalRosterIntakeResume,
-                icon: CatchIcons.refresh,
+                title: l10n.hostEventsSourcesResume,
+                support: l10n.hostEventsSourcesResumeBody,
+                icon: CatchIcons.play,
                 busy: busy == HostGuestIntakeAction.resuming,
                 onTap: onResume,
               ),
             CatchLinkRow(
-              title: l10n.hostsOperationalRosterImport,
+              key: const ValueKey<String>('host-guests-import'),
+              title: l10n.hostEventsSourcesImport,
+              support: l10n.hostEventsSourcesImportBody,
               icon: CatchIcons.upload,
               busy: busy == HostGuestIntakeAction.importing,
               onTap: onImport,
             ),
             CatchLinkRow(
-              title: l10n.hostsOperationalRosterAddGuest,
+              key: const ValueKey<String>('host-guests-add-one'),
+              title: l10n.hostEventsSourcesAddOne,
+              support: l10n.hostEventsSourcesAddOneBody,
               icon: CatchIcons.addPerson,
               busy: busy == HostGuestIntakeAction.addingGuest,
               onTap: onAddGuest,
             ),
             CatchLinkRow(
-              title: l10n.hostsOperationalRosterForwardCsv,
+              key: const ValueKey<String>('host-guests-forward'),
+              title: l10n.hostEventsSourcesForward,
+              support: l10n.hostEventsSourcesForwardBody,
               icon: CatchIcons.send,
               busy: busy == HostGuestIntakeAction.forwarding,
               onTap: onForward,
@@ -171,7 +179,7 @@ class HostGuestIntakeSection extends StatelessWidget {
 }
 
 /// Runs the imports, the connected booking site and the hand-off that
-/// [HostGuestIntakeSection] shows.
+/// [HostAddGuestsSectionList] shows.
 class HostOperationalRosterSection extends ConsumerStatefulWidget {
   const HostOperationalRosterSection({
     super.key,
@@ -246,7 +254,7 @@ class _HostOperationalRosterSectionState
   }
 
   @override
-  Widget build(BuildContext context) => HostGuestIntakeSection(
+  Widget build(BuildContext context) => HostAddGuestsSectionList(
     busy: _busy,
     failure: _failure,
     providerSetup: _watchProviderSetup(),
