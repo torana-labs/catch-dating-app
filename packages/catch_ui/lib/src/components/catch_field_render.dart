@@ -315,8 +315,8 @@ extension _CatchFieldRendering on _CatchFieldState {
               child: Text.rich(
                 _inlineAddTextSpan(t),
                 style: CatchTextStyles.fieldRowValue(context, color: t.ink3),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                maxLines: catchFieldTextLines(context, 1).maxLines,
+                overflow: catchFieldTextLines(context, 1).overflow,
               ),
             );
           } else if (widget._explicitSaveInput) {

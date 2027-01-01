@@ -88,8 +88,8 @@ class CatchFieldInput extends StatelessWidget {
         ? Text.rich(
             addTextSpan,
             style: CatchTextStyles.fieldRowValue(context, color: t.ink3),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            maxLines: catchFieldTextLines(context, 1).maxLines,
+            overflow: catchFieldTextLines(context, 1).overflow,
           )
         : null;
     final addSemanticLabel = emptyValueText == null
@@ -142,8 +142,8 @@ class CatchFieldInput extends StatelessWidget {
             ? Text.rich(
                 addTextSpan,
                 style: CatchTextStyles.fieldRowValue(context, color: t.ink3),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                maxLines: catchFieldTextLines(context, 1).maxLines,
+                overflow: catchFieldTextLines(context, 1).overflow,
               )
             : null;
         final semanticLabel = !rowBody
