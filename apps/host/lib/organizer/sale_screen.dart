@@ -6,9 +6,9 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Opens one payment: what the guest paid, what was refunded, the provider's
@@ -90,9 +90,7 @@ class HostSaleScreen extends StatelessWidget {
                 CatchField.read(
                   copy: fieldCopy,
                   title: l10n.hostSalePaidAt,
-                  valueText: DateFormat.yMMMd(
-                    locale,
-                  ).add_jm().format(sale.capturedAt),
+                  valueText: AppTimeFormatters.dateTime(sale.capturedAt),
                   valueMaxLines: 2,
                 ),
                 if (paymentId != null)

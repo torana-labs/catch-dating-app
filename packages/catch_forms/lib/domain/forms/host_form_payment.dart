@@ -43,21 +43,6 @@ class HostFormPayment {
   String get amountText =>
       formatMinorCurrency(amountPaise, currencyCode: currency);
 
-  /// The fee as the editor's amount field holds it: 499.00.
-  String get rupees =>
-      '${amountPaise ~/ 100}.${(amountPaise % 100).toString().padLeft(2, '0')}';
-
-  /// Decimal input is converted exactly; no floating point money arithmetic.
-  static int? parseRupees(String value) {
-    final text = value.trim();
-    if (!RegExp(r'^\d{1,6}(?:\.\d{1,2})?$').hasMatch(text)) return null;
-    final parts = text.split('.');
-    final paise =
-        int.parse(parts.first) * 100 +
-        (parts.length == 2 ? int.parse(parts.last.padRight(2, '0')) : 0);
-    return paise >= 100 && paise <= 10000000 ? paise : null;
-  }
-
   Map<String, Object?> toJson() => {
     'connectionId': connectionId,
     'amountPaise': amountPaise,

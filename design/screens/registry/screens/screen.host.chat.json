@@ -219,11 +219,6 @@
       "notes": "Host Chat populated-thread variant covers date separators, image attachments, grouped bubbles, and mixed sender alignment."
     },
     {
-      "id": "host_chat_report_failure_snackbar",
-      "status": "captured",
-      "notes": "Host Chat report-failure capture covers the shared snackbar styling for report error feedback; listener wiring remains covered by focused Host Chat tests."
-    },
-    {
       "id": "host_chat_block_confirm_dialog",
       "status": "captured",
       "notes": "Host Chat block confirmation capture covers the professional safety dialog surface."
@@ -528,14 +523,10 @@
       "id": "report_user_mutation",
       "kind": "mutation",
       "status": "captured",
-      "source": "Report action is selected through typed ChatThreadAction.report, disables while ChatController.reportUserMutation is pending, runs the mutation through ChatController, shows Report submitted snackbar on success, and surfaces failures through the shared chat mutation listener. Focused widget coverage verifies success, pending disabled state, and failure feedback.",
+      "source": "Report opens PersonReportSheet: a reason, then Send report. ChatController sends it, the chat shows Report submitted, and a failure stays in the sheet.",
       "nextAction": "Move report side-effect execution from ChatScreen into an adapter/controller seam when Host Chat action handling is extracted.",
       "previewIds": [
         "ChatScreen/Host chat states"
-      ],
-      "captureIds": [
-        "host_chat_report_failure_snackbar",
-        "host_chat_safety_pending_menu"
       ]
     },
     {
@@ -560,9 +551,6 @@
       "nextAction": "Add send/image-specific failure captures only if host conversations retain image attachment support.",
       "previewIds": [
         "ChatScreen/Host chat states"
-      ],
-      "captureIds": [
-        "host_chat_report_failure_snackbar"
       ]
     },
     {

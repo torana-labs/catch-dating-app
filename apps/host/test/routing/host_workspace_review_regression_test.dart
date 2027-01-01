@@ -79,16 +79,16 @@ void main() {
           ),
         );
         await pumpFeatureUi(tester);
-        // The chat's name opens who is in it; the profile is an icon.
-        await tester.tap(
-          destination == Routes.eventChatParticipantsScreen
-              ? _chatName
-              : find.byWidgetPredicate(
-                  (widget) =>
-                      widget is CatchIconAction &&
-                      widget.tooltip == 'My event profile',
-                ),
-        );
+        // The chat's name opens who is in it; the profile is in its menu.
+        if (destination == Routes.eventChatParticipantsScreen) {
+          await tester.tap(_chatName);
+        } else {
+          await tester.tap(
+            find.byKey(const ValueKey<String>('event-chat-menu')),
+          );
+          await pumpFeatureUi(tester);
+          await tester.tap(find.text('My event profile'));
+        }
         await pumpFeatureUi(tester);
         expect(router.state.uri.queryParameters['organizerId'], 'organizer');
         expect(find.text('Manage draft'), findsOneWidget);

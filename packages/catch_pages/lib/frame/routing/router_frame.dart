@@ -314,6 +314,8 @@ String? appRedirect({
             if (pendingOnboardingIntent == _completeProfileIntent &&
                 eventRequirementsFromUri(uri) != null)
               'eventRequirements': eventRequirementsFromUri(uri)!.join(','),
+            if (profileCompletionReasonFromUri(uri) case final reason?)
+              profileCompletionReasonQueryParam: reason.name,
           },
         )
         .toString();
@@ -364,6 +366,7 @@ String? appRedirect({
     return profileCompletionLocation(
       from: from,
       eventRequirements: eventRequirementsFromUri(uri),
+      reason: profileCompletionReasonFromUri(uri),
     );
   }
 

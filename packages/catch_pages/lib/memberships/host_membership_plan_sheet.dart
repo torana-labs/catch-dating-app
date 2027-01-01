@@ -6,7 +6,6 @@ import 'package:catch_payments/domain/host_membership.dart';
 import 'package:catch_payments/domain/host_membership_checkout.dart';
 import 'package:catch_payments/domain/host_membership_plan.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
@@ -232,54 +231,70 @@ class _HostMembershipJoinSheetState
           CatchSection(
             children: [
               if (plan.intervals.length > 1)
-                CatchField<HostMembershipInterval>.choices(
-                  copy: catchFieldCopy(l10n),
-                  title: l10n.membershipsJoinBillingTitle,
-                  contract: CatchContractConstraints
-                      .manageHostMembershipCheckoutCallablePayloadInterval,
-                  contractValueBuilder: (interval) => interval.name,
-                  values: plan.intervals,
-                  itemLabelBuilder: (interval) =>
-                      intervalPrice(plan.priceFor(interval)!, interval),
-                  selected: {_interval},
-                  onSelectionChanged: checkout == null
-                      ? (selection) {
-                          if (selection.isEmpty) return;
-                          setState(() => _interval = selection.first);
-                        }
-                      : null,
-                  icon: CatchIcons.payment,
+                CatchControlField(
+                  label: l10n.membershipsJoinBillingTitle,
+                  child: CatchStack(
+                    gap: CatchStackGap.g8,
+                    children: [
+                      for (final interval in plan.intervals)
+                        CatchChoiceTile(
+                          variant: CatchChoiceTileVariant.row,
+                          title: intervalPrice(
+                            plan.priceFor(interval)!,
+                            interval,
+                          ),
+                          contract: CatchContractConstraints
+                              .manageHostMembershipCheckoutCallablePayloadInterval,
+                          contractValue: interval.name,
+                          selected: _interval == interval,
+                          onTap: checkout == null
+                              ? () => setState(() => _interval = interval)
+                              : null,
+                        ),
+                    ],
+                  ),
                 )
               else
-                CatchField.read(
-                  copy: catchFieldCopy(l10n),
-                  title: l10n.membershipsJoinBillingTitle,
-                  valueText: intervalPrice(price, _interval),
-                  icon: CatchIcons.payment,
+                CatchFactRow(
+                  label: l10n.membershipsJoinBillingTitle,
+                  value: intervalPrice(price, _interval),
                 ),
+            ],
+          ),
+          // What the plan gives, apart from what it costs.
+          CatchSection(
+            children: [
               for (final benefit in plan.benefits)
-                CatchField.read(
-                  copy: catchFieldCopy(l10n),
+                CatchIndexRow(
                   title: hostMembershipBenefitLabel(l10n, benefit),
                   icon: CatchIcons.check,
+                  titleMaxLines: 3,
+                  onTap: null,
+                  end: const CatchRowEnd.none(),
                 ),
               for (final perk in plan.perks)
-                CatchField.read(
-                  copy: catchFieldCopy(l10n),
+                CatchIndexRow(
                   title: perk,
                   icon: CatchIcons.spark,
+                  titleMaxLines: 3,
+                  onTap: null,
+                  end: const CatchRowEnd.none(),
                 ),
               if (plan.trialDays > 0)
-                CatchField.read(
-                  copy: catchFieldCopy(l10n),
+                CatchIndexRow(
                   title: l10n.membershipsJoinTrial(days: plan.trialDays),
                   icon: CatchIcons.time,
+                  titleMaxLines: 3,
+                  onTap: null,
+                  end: const CatchRowEnd.none(),
                 ),
               if (plan.isFull)
-                CatchField.read(
-                  copy: catchFieldCopy(l10n),
+                CatchIndexRow(
                   title: l10n.membershipsPlanFull,
                   icon: CatchIcons.warning,
+                  titleMaxLines: 3,
+                  onTap: null,
+                  end: const CatchRowEnd.none(),
                 ),
             ],
           ),

@@ -1,6 +1,5 @@
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
-import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_host_app/people/compose_state.dart';
 import 'package:catch_host_app/people/people_samples.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -165,12 +164,10 @@ class HostComposeTargetSection extends StatelessWidget {
               key: const ValueKey<String>('host-compose-event'),
               title: event.title,
               titleMaxLines: 2,
-              subtitle: hostComposeEventLine(event),
-              date: CatchIndexRowDate(
-                day: AppTimeFormatters.shortWeekday(event.localStartTime),
-                date: '${event.localStartTime.day}',
-                format: catchFormatForActivity(event.activityKind),
-              ),
+              subtitle:
+                  '${AppTimeFormatters.weekdayDayMonth(event.localStartTime)}'
+                  ' · ${hostComposeEventLine(event)}',
+              icon: CatchIcons.event,
               end: state.events.length < 2
                   ? const CatchRowEnd.none()
                   : CatchRowEnd.action(

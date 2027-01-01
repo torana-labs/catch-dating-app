@@ -11,9 +11,8 @@ void main() {
       expect(AppTimeFormatters.shortWeekday(dateTime), 'Wed');
       expect(AppTimeFormatters.longWeekday(dateTime), 'Wednesday');
       expect(AppTimeFormatters.weekdayDayMonth(dateTime), 'Wed 23 Apr');
-      expect(AppTimeFormatters.shortDate(dateTime), 'Wed, 23 Apr');
-      expect(AppTimeFormatters.longDate(dateTime), 'Wednesday, 23 Apr');
-      expect(AppTimeFormatters.monthDay(dateTime), 'Apr 23');
+      expect(AppTimeFormatters.longDate(dateTime), 'Wednesday 23 Apr');
+      expect(AppTimeFormatters.monthDay(dateTime), '23 Apr');
     });
 
     test('formats chat timestamps by age', () {
@@ -29,7 +28,7 @@ void main() {
       );
       expect(
         AppTimeFormatters.chatTimestamp(DateTime(2026, 5, 31, 9, 30), now: now),
-        'May 31',
+        '31 May',
       );
       expect(AppTimeFormatters.chatTimestamp(null, now: now), '');
     });

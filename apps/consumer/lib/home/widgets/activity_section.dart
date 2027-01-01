@@ -9,7 +9,9 @@ import 'package:flutter/widgets.dart';
 
 /// Activity for a guest who is not signed in.
 class ActivitySignedOutEmptyState extends StatelessWidget {
-  const ActivitySignedOutEmptyState({super.key});
+  const ActivitySignedOutEmptyState({super.key, required this.onSignIn});
+
+  final VoidCallback onSignIn;
 
   @override
   Widget build(BuildContext context) {
@@ -17,6 +19,12 @@ class ActivitySignedOutEmptyState extends StatelessWidget {
       icon: CatchIcons.notifications,
       title: context.l10n.dashboardActivitySectionTitleNoActivityYet,
       message: context.l10n.dashboardActivitySectionMessageSignInAndBook,
+      actions: [
+        CatchButton(
+          label: context.l10n.sharedActionSignIn,
+          onPressed: onSignIn,
+        ),
+      ],
     );
   }
 }
@@ -45,21 +53,20 @@ class ActivitySection extends StatelessWidget {
       NotificationsAccessLoading() => const ActivitySectionSkeleton(count: 2),
       NotificationsAccessError(:final error) => CatchLocalizedErrorState(
         error,
+        title: l10n.dashboardActivitySectionTitleActivityUnavailable,
         context: AppErrorContext.auth,
-        mode: CatchErrorStateMode.compact,
         onRetry: onRetry,
       ),
       NotificationsActivityError(:final error?) => CatchLocalizedErrorState(
         error,
+        title: l10n.dashboardActivitySectionTitleActivityUnavailable,
         context: AppErrorContext.dashboard,
-        mode: CatchErrorStateMode.compact,
         onRetry: onRetry,
       ),
       NotificationsActivityError() => CatchErrorState(
         retryLabel: l10n.sharedActionTryAgain,
         title: l10n.dashboardActivitySectionTitleActivityUnavailable,
         message: l10n.dashboardActivitySectionMessageCouldNotLoadActivity,
-        mode: CatchErrorStateMode.compact,
         onRetry: onRetry,
       ),
       NotificationsEmpty() || NotificationsSignedOut() =>
@@ -200,11 +207,16 @@ class NotificationRow extends StatelessWidget {
     CatchIndexRowTone.neutral,
   ),
   ActivityNotificationType.message => (CatchIcons.chat, CatchIndexRowTone.info),
-  ActivityNotificationType.eventReminder ||
-  ActivityNotificationType.organizerUpdate ||
+  ActivityNotificationType.eventReminder => (
+    CatchIcons.event,
+    CatchIndexRowTone.neutral,
+  ),
+  ActivityNotificationType.organizerUpdate => (
+    CatchIcons.organizer,
+    CatchIndexRowTone.neutral,
+  ),
   // Never listed (see ActivityNotification.isVisibleInActivity).
-  ActivityNotificationType.formResponse ||
-  ActivityNotificationType.unknown => (
+  ActivityNotificationType.formResponse || ActivityNotificationType.unknown => (
     CatchIcons.notifications,
     CatchIndexRowTone.neutral,
   ),

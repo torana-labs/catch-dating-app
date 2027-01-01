@@ -2,6 +2,8 @@ import 'package:catch_formats/formats.dart';
 import 'package:catch_host_app/live/live_scores_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/parts/live_score_row.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
@@ -24,6 +26,8 @@ class HostLiveScoresBody extends StatelessWidget {
     required this.onRetry,
     this.saving = false,
     this.revealing = false,
+    this.saveError,
+    this.revealError,
   });
 
   final HostLiveScoresState state;
@@ -40,6 +44,11 @@ class HostLiveScoresBody extends StatelessWidget {
   final VoidCallback onRetry;
   final bool saving;
   final bool revealing;
+
+  /// Why the last save, and the last reveal or stop, did not go through. Each
+  /// stays over its button.
+  final Object? saveError;
+  final Object? revealError;
 
   /// The most points a team takes in one round.
   static const int maxPoints = 99;
@@ -134,6 +143,8 @@ class HostLiveScoresBody extends StatelessWidget {
           state: state,
           saving: saving,
           revealing: revealing,
+          saveError: saveError,
+          revealError: revealError,
           onSave: onSave,
           onReveal: onReveal,
           onStopCountdown: onStopCountdown,
@@ -231,6 +242,8 @@ class HostLiveScoreActionsSection extends StatelessWidget {
     required this.onSave,
     required this.onReveal,
     this.onStopCountdown,
+    this.saveError,
+    this.revealError,
   });
 
   final HostLiveScoresState state;
@@ -239,6 +252,10 @@ class HostLiveScoreActionsSection extends StatelessWidget {
   final VoidCallback onSave;
   final VoidCallback onReveal;
   final VoidCallback? onStopCountdown;
+
+  /// What did not go through, over the button that failed.
+  final Object? saveError;
+  final Object? revealError;
 
   @override
   Widget build(BuildContext context) {
@@ -251,6 +268,8 @@ class HostLiveScoreActionsSection extends StatelessWidget {
     return CatchStack(
       gap: CatchStackGap.g8,
       children: [
+        if (saveError case final error? when entering)
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
         if (entering)
           CatchButton(
             label: l10n.hostLiveScoresSave(round: state.roundIndex + 1),
@@ -258,6 +277,8 @@ class HostLiveScoreActionsSection extends StatelessWidget {
             status: saving ? CatchButtonStatus.loading : CatchButtonStatus.idle,
             onPressed: busy ? null : onSave,
           ),
+        if (revealError case final error? when !finishes)
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
         if (!finishes)
           CatchButton(
             label: state.countingDown

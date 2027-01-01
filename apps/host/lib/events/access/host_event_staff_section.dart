@@ -10,6 +10,7 @@ import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/app_deep_links.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -49,12 +50,18 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final copyError = failedMutationError(
+      ref.watch(HostEventStaffController.copyLinkMutation),
+    );
     final staff = catchAsyncStateFromAsyncValue(_staff);
     final error = staff.error;
     final loading = !staff.hasData && error == null;
-    final members = loading ? _sample : staff.value?.members ?? const [];
+    final members = loading
+        ? _sample
+        : _activeFirst(staff.value?.members ?? const []);
     return CatchStack(
       children: [
+        if (copyError != null) CatchLocalizedErrorBanner(copyError),
         CatchSection(
           title: l10n.hostsEventStaffTitle,
           action: CatchSectionAction(
@@ -84,11 +91,12 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
                       l10n.hostsEventStaffPhoneEnding(
                         digits: member.phoneLastFour,
                       ),
-                      l10n.hostsEventStaffExpires(
-                        date:
-                            '${AppTimeFormatters.weekdayDayMonth(member.expiresAt)}, '
-                            '${AppTimeFormatters.time(member.expiresAt)}',
-                      ),
+                      if (member.status != HostEventStaffStatus.revoked)
+                        l10n.hostsEventStaffExpires(
+                          date:
+                              '${AppTimeFormatters.weekdayDayMonth(member.expiresAt)}, '
+                              '${AppTimeFormatters.time(member.expiresAt)}',
+                        ),
                     ].join(' · '),
                     action: member.status == HostEventStaffStatus.active
                         ? CatchRowEndAction(
@@ -166,7 +174,7 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
     final confirmed = await showCatchConfirmDialog(
       copy: catchDialogCopy(context.l10n),
       context: context,
-      title: context.l10n.hostsEventStaffRevokeTitle,
+      title: context.l10n.hostsEventStaffRevokeTitle(name: member.displayName),
       message: context.l10n.hostsEventStaffRevokeMessage(
         name: member.displayName,
       ),
@@ -192,22 +200,35 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
   }
 
   Future<void> _copyLink() async {
+    final link = AppDeepLinks.hostOperatorEvent(widget.eventId).toString();
     try {
-      await ref
-          .read(clipboardControllerProvider)
-          .copyText(AppDeepLinks.hostOperatorEvent(widget.eventId).toString());
-      if (mounted) {
-        showCatchNotice(
-          context,
-          context.l10n.hostsEventStaffLinkCopied,
-          tone: CatchNoticeTone.success,
-        );
-      }
-    } catch (error) {
-      if (mounted) showCatchNoticeError(context, error);
+      await HostEventStaffController.copyLinkMutation.run(
+        ref,
+        (tx) => tx.get(clipboardControllerProvider).copyText(link),
+      );
+    } on Object {
+      // The section says why, over the link.
+      return;
     }
+    if (!mounted) return;
+    showCatchNotice(
+      context,
+      context.l10n.hostsEventStaffLinkCopied,
+      tone: CatchNoticeTone.success,
+    );
   }
 }
+
+/// Who has the door now, then those whose time is up, then those removed.
+List<HostEventStaffMember> _activeFirst(List<HostEventStaffMember> members) => [
+  for (final status in const [
+    HostEventStaffStatus.active,
+    HostEventStaffStatus.expired,
+    HostEventStaffStatus.revoked,
+  ])
+    for (final member in members)
+      if (member.status == status) member,
+];
 
 /// Three people of the usual shape, drawn grey while the list loads.
 final _sample = [

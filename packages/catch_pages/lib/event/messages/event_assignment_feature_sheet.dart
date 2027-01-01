@@ -15,9 +15,8 @@ class EventAssignmentFeatureSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(authenticatedSessionProvider);
-    return CatchSheet.standard(
-      title: context.l10n.eventMatchingTitle,
-      child: switch (session) {
+    return CatchSheet.sections([
+      switch (session) {
         AsyncData(:final value) => EventAssignmentFeatureChoicesSection(
           key: ValueKey((eventId, value)),
           eventId: eventId,
@@ -26,6 +25,6 @@ class EventAssignmentFeatureSheet extends ConsumerWidget {
         AsyncError(:final error) => CatchLocalizedErrorBanner(error),
         AsyncLoading() => const CatchLoadingIndicator(),
       },
-    );
+    ], title: context.l10n.eventMatchingTitle);
   }
 }

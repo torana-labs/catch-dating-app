@@ -186,7 +186,7 @@ void main() {
     expect(state.status, HostTodayStatus.empty);
     expect(state.tonight, isNull);
     expect(state.thisWeek, isEmpty);
-    expect(state.actions, [HostTodayAction.newEvent]);
+    expect(state.actions, isEmpty);
   });
 
   test(

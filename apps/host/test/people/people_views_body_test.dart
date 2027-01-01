@@ -145,7 +145,7 @@ void main() {
     for (final label in [
       'All messages',
       'Unread · 3',
-      'Tonight’s guests',
+      'Today’s guests',
       'All events',
       'General inquiries',
     ]) {
@@ -165,7 +165,7 @@ void main() {
     expect(selected('host-messages-filter-all'), isFalse);
     expect(selected('host-messages-scope-all'), isTrue);
 
-    await tester.tap(find.text('Tonight’s guests'));
+    await tester.tap(find.text('Today’s guests'));
     await tester.tap(
       find.byKey(ValueKey('host-messages-scope-event:${composeEvent.id}')),
     );
@@ -195,7 +195,7 @@ void main() {
         onRetry: () {},
       ),
     );
-    expect(find.text('No messages about tonight.'), findsOneWidget);
+    expect(find.text('No messages about today.'), findsOneWidget);
   });
 
   testWidgets('Messages with none yet says who can write, with nothing to '

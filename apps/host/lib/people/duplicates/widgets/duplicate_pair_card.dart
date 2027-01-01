@@ -90,18 +90,13 @@ class HostDuplicatePairCard extends StatelessWidget {
                 ),
             ],
           ),
-          CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g6,
-            wrap: true,
-            children: [
+          CatchText(
+            [
               for (final kind in HostContactMergeMatchKind.values)
                 if (pair.matchKinds.contains(kind))
-                  CatchChip.tag(
-                    label: hostDuplicateEvidenceLabel(l10n, kind),
-                    size: CatchChipSize.sm,
-                  ),
-            ],
+                  hostDuplicateEvidenceLabel(l10n, kind),
+            ].join(' · '),
+            variant: CatchTextVariant.labelAction,
           ),
           CatchText(
             l10n.hostPeopleDuplicatesSharedNights(count: pair.sharedEventCount),

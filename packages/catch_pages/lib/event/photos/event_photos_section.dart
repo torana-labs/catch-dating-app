@@ -1,6 +1,8 @@
 import 'package:catch_events/domain/event_host_photos.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/event/photos/event_photos_state.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -20,6 +22,7 @@ class EventPhotosSection extends StatelessWidget {
     required this.onDismiss,
     this.online = true,
     this.extra = const [],
+    this.error,
   });
 
   /// Null while the album loads.
@@ -32,6 +35,9 @@ class EventPhotosSection extends StatelessWidget {
 
   /// Rows after the photos, such as telling guests they are ready.
   final List<Widget> extra;
+
+  /// Why no photo could be picked, under Add photos.
+  final Object? error;
 
   static const double thumbnailWidth = 120;
 
@@ -102,6 +108,8 @@ class EventPhotosSection extends StatelessWidget {
             )
           : null,
       children: [
+        if (error case final error?)
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
         if (state.waitingForHost > 0)
           CatchText(
             l10n.eventPhotosWaiting(count: state.waitingForHost),

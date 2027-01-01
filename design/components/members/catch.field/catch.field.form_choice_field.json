@@ -2,7 +2,7 @@
   "id": "catch.field.form_choice_field",
   "symbol": "CatchFormChoiceField",
   "file": "packages/catch_ui/lib/src/patterns/catch_form_choice_field.dart",
-  "summary": "Typed single or multiple choice drafts share one explicit-save lifecycle through named constructors.",
+  "summary": "Several choices drafted in a form row, saved with Done and left with Cancel.",
   "states": [
     "ready",
     "editing",
@@ -22,8 +22,9 @@
     "useCase": "FormChoice",
     "comparedWith": [
       "catch.field",
-      "catch.field.form_text_field"
+      "catch.field.form_text_field",
+      "catch.field.form_single_choice_field"
     ],
-    "reason": "Coordinates typed selection drafts, cancellation and patch saves for the parent field concept. Single and multiple cardinality share one lifecycle through named constructors. Unlike FormTextField it has no text controller or parsing."
+    "reason": "Coordinates a draft of several choices, its cancellation and its patch save for the parent field concept. Unlike FormTextField it has no text controller or parsing; FormSingleChoiceField has no draft, as a pick saves at once."
   }
 }

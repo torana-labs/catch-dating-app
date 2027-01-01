@@ -10,6 +10,7 @@
     "notifications_activity_loading",
     "notifications_activity_error",
     "notifications_empty",
+    "notifications_appeal_sheet",
     "notifications_mark_all_read_pending",
     "notifications_mark_all_read_error",
     "notifications_deep_link_error",

@@ -61,15 +61,11 @@ class _Board extends StatelessWidget {
         size: CatchChipSize.sm,
         count: 1284,
       ),
-      CatchChip.link(
-        label: 'Trivia regulars',
+      CatchChip.choice(
+        label: 'Trivia',
+        selected: false,
+        mode: CatchChipMode.single,
         onPressed: _noop,
-        leading: Icon(CatchIcons.people),
-        count: 61,
-        size: CatchChipSize.sm,
-      ),
-      CatchChip.tag(
-        label: 'Trivia regular',
         size: CatchChipSize.sm,
         dot: CatchFormat.games,
       ),

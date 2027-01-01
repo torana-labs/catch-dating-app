@@ -10,9 +10,22 @@ class HostProgramStateBody extends StatelessWidget {
     required this.status,
     required this.onRetry,
     this.errorTitle,
-  });
+  }) : title = null,
+       onBack = null;
 
+  /// For a page made of panes, which has no top bar: its heading and Back stay,
+  /// so a program that will not load can still be left.
+  const HostProgramStateBody.pane({
+    super.key,
+    required String this.title,
+    required this.status,
+    required VoidCallback this.onBack,
+    required this.onRetry,
+  }) : errorTitle = null;
+
+  final String? title;
   final HostProgramStatus status;
+  final VoidCallback? onBack;
   final VoidCallback onRetry;
 
   /// What failed, where it is the program itself; the page otherwise, since a
@@ -22,16 +35,32 @@ class HostProgramStateBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (status == HostProgramStatus.error) {
-      return CatchPageBody.screen(
-        child: CatchErrorState(
-          title: errorTitle ?? l10n.hostProgramPageErrorTitle,
-          message: l10n.hostProgramErrorBody,
-          retryLabel: l10n.hostProgramRetry,
-          onRetry: onRetry,
+    final state = status == HostProgramStatus.error
+        ? CatchErrorState(
+            title: errorTitle ?? l10n.hostProgramPageErrorTitle,
+            message: l10n.hostProgramErrorBody,
+            retryLabel: l10n.hostProgramRetry,
+            onRetry: onRetry,
+          )
+        : const CatchLoadingIndicator();
+    final title = this.title;
+    if (title == null) return CatchPageBody.screen(child: state);
+    return CatchPane(
+      child: CatchPageBody(
+        child: CatchStack(
+          gap: CatchStackGap.g16,
+          children: [
+            CatchPaneHeader(
+              title: title,
+              back: CatchTopBarBack(
+                label: l10n.hostProgramBackToProgram,
+                onPressed: onBack,
+              ),
+            ),
+            state,
+          ],
         ),
-      );
-    }
-    return const CatchPageBody.screen(child: CatchLoadingIndicator());
+      ),
+    );
   }
 }

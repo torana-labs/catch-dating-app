@@ -122,13 +122,9 @@ class _CompatibilityQuestionnaireSectionState
                 ),
               ),
               if (error != null)
-                CatchNotice.inline(
-                  tone: CatchNoticeTone.danger,
-                  body: appErrorMessage(
-                    error,
-                    l10n: l10n,
-                    context: AppErrorContext.event,
-                  ),
+                CatchLocalizedErrorBanner(
+                  error,
+                  context: AppErrorContext.event,
                 ),
               if (last)
                 CatchButton(
@@ -168,6 +164,8 @@ class _CompatibilityQuestionnaireSectionState
     try {
       // provider-graph: ownership-widget-async-callback:_CompatibilityQuestionnaireSectionState._save:await:widget.onSaveAnswers watch CAT156 -- Existing bounded review signal at _CompatibilityQuestionnaireSectionState._save (await:widget.onSaveAnswers). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
       await widget.onSaveAnswers(_answerIds);
+    } on Object {
+      // The notice over the button says why.
     } finally {
       if (mounted) setState(() => _fixtureSavePending = false);
     }

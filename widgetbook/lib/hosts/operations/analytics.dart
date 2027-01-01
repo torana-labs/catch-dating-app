@@ -1,4 +1,5 @@
 import 'package:catch_host_app/organizer/tracking/host_tracking_settings_input_section.dart';
+import 'package:catch_host_app/organizer/tracking/host_tracking_settings_loading_section.dart';
 import 'package:catch_host_app/organizer/tracking/host_tracking_settings_screen.dart';
 import 'package:catch_host_app/organizer/tracking/host_tracking_settings_section.dart';
 import 'package:catch_organizers/data/host_tracking_settings_repository.dart';
@@ -61,6 +62,16 @@ Widget hostTrackingSettingsSectionState(BuildContext context) =>
       child: HostTrackingSettingsSection(
         organizerId: HostOperationsFixtures.primaryOrganizer.id,
       ),
+    );
+
+@widgetbook.UseCase(
+  name: 'Loading',
+  type: HostTrackingSettingsLoadingSection,
+  path: '[P1 product surfaces]/Host operations/Analytics',
+)
+Widget hostTrackingSettingsLoadingSectionState(BuildContext context) =>
+    const WidgetbookHostComponentFrame(
+      child: HostTrackingSettingsLoadingSection(),
     );
 
 @widgetbook.UseCase(

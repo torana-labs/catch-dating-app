@@ -67,7 +67,7 @@ class CreateEditorScreen extends StatelessWidget {
             close: true,
             onPressed: state.working ? null : handlers.onBack,
           ),
-          button: CatchTopBarButton(
+          button: CatchTopBarAction(
             key: const ValueKey<String>('edit-event-save'),
             label: context.l10n.hostEditReview(
               count: state.edit!.changed.length,
@@ -123,7 +123,7 @@ class CreateEditorScreen extends StatelessWidget {
           label: context.l10n.hostCreateFinishLater,
           onPressed: busy ? null : handlers.onFinishLater,
         ),
-        button: CatchTopBarButton(
+        button: CatchTopBarAction(
           key: const ValueKey<String>('create-editor-next'),
           label: nextLabel,
           status: state.working
