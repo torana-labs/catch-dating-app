@@ -161,6 +161,7 @@ test("captures with one picture are listed, and large text is judged on fit alon
   const r = buildReport({runDir: dir, rules, rulesInfo: {path: "", sha256, version: rules.version}, app: "host", runId: "t", options: {ids: null}, coverage: null});
   fs.rmSync(dir, {recursive: true, force: true});
   assert.deepEqual(r.samePictures, [{variant: "390", ids: ["page", "page_booking_failure"]}]);
+  assert.deepEqual([r.summary[0].fit.cut, r.summary[0].largeTextFit.cut], [3, 1]);
   const checks = id => r.screens.find(s => s.id === id).issues.map(i => i.check);
   assert.deepEqual([checks("page"), checks("page_text_scale_2")], [["gap", "fit"], ["fit"]]);
 });

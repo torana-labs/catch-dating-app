@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {CHECKS, CHECK_IDS, findingKey, scoreMeasurement} from "./score.mjs";
+import {missingError, unexpectedError} from "./error_state.mjs";
 import {loadCopy} from "./repeat.mjs";
 import {samePictures} from "./same_pictures.mjs";
 import {dedupeFit, fitIssues, kitFindings, screenIssues} from "./rank.mjs";
@@ -28,6 +29,14 @@ export function scoreScreen(entry, runDir, rules, {app, copy} = {}) {
     const fit = dedupeFit(fs.existsSync(fitFile) ? readJson(fitFile) : {});
     const png = fs.existsSync(path.join(dir, `${label}.png`)) ? `screens/${entry.id}/${label}.png` : null;
     if (m.threw) failures.push({id: entry.id, variant: label, reason: m.threw});
+    if (m.cutOff) failures.push({id: entry.id, variant: label, reason: "opens a dialog, sheet or page that its picture leaves out (set includeOverlays)"});
+    // Anything else thrown while drawing leaves a hole in the picture.
+    const broke = fit.errors.find(e => e.kind !== "overflow");
+    if (broke && !m.threw) failures.push({id: entry.id, variant: label, reason: `stopped drawing a part: ${broke.t}`});
+    const error = unexpectedError(entry.id, m, rules) ?? missingError(entry.id, m, rules);
+    if (error) failures.push({id: entry.id, variant: label, reason: error});
+    const known = rules.errorState.known[entry.id];
+    if (known) for (const x of failures) if (x.variant === label) x.reason += ` (known: ${known})`;
     // Heights and gaps grow with the text, and the rules are for normal text. A
     // capture that draws large text is there to show what does not fit.
     const scored = m.texts && !m.largeText ? scoreMeasurement(m, rules, {app, copy}) : {findings: Object.fromEntries(CHECK_IDS.map(k => [k, []])), stats: {}};
@@ -40,6 +49,7 @@ export function scoreScreen(entry, runDir, rules, {app, copy} = {}) {
       fullPageStop: m.fullPageStop ?? null,
       threw: m.threw ?? null,
       png,
+      largeText: m.largeText === true,
       byCheck: scored.findings,
       findings: Object.values(scored.findings).flat(),
       fit,
@@ -76,6 +86,20 @@ export function scoreScreen(entry, runDir, rules, {app, copy} = {}) {
   };
 }
 
+/** What does not fit on `variants`, in numbers. */
+function fitTotals(variants) {
+  const fit = {cut: 0, broken: 0, overflow: 0, errors: 0, screens: 0};
+  for (const v of variants) {
+    const overflow = v.fit.errors.filter(e => e.kind === "overflow").length;
+    fit.cut += v.fit.cut.length;
+    fit.broken += v.fit.broken.length;
+    fit.overflow += overflow;
+    fit.errors += v.fit.errors.length - overflow;
+    if (v.fit.cut.length || v.fit.broken.length || v.fit.errors.length) fit.screens += 1;
+  }
+  return fit;
+}
+
 /** Per-check rows for one variant label across screens. */
 export function summarize(screens, label) {
   const withVariant = screens.map(s => s.variants.find(v => v.label === label)).filter(Boolean);
@@ -94,15 +118,6 @@ export function summarize(screens, label) {
     }
     return {check, title, breaks, screens: n, mostly: [...mostly].sort((a, b) => b[1] - a[1]).slice(0, 5)};
   });
-  const fit = {cut: 0, broken: 0, overflow: 0, errors: 0, screens: 0};
-  for (const v of withVariant) {
-    const overflow = v.fit.errors.filter(e => e.kind === "overflow").length;
-    fit.cut += v.fit.cut.length;
-    fit.broken += v.fit.broken.length;
-    fit.overflow += overflow;
-    fit.errors += v.fit.errors.length - overflow;
-    if (v.fit.cut.length || v.fit.broken.length || v.fit.errors.length) fit.screens += 1;
-  }
   const count = values => [...values.reduce((m, k) => m.set(k, (m.get(k) ?? 0) + 1), new Map())].sort((a, b) => b[1] - a[1]);
   const stats = {
     bars: count(withVariant.map(v => String(v.stats.bar ?? "unknown"))),
@@ -115,7 +130,15 @@ export function summarize(screens, label) {
       stopped: count(withVariant.filter(v => v.fullPageStop).map(v => v.fullPageStop)),
     },
   };
-  return {label, screens: withVariant.length, checks: rows, fit, stats};
+  return {
+    label,
+    screens: withVariant.length,
+    checks: rows,
+    fit: fitTotals(withVariant.filter(v => !v.largeText)),
+    // Counted apart: these were hidden while such captures drew normal text.
+    largeTextFit: fitTotals(withVariant.filter(v => v.largeText)),
+    stats,
+  };
 }
 
 /** report.json for a run directory. */

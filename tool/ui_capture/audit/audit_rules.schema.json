@@ -5,7 +5,7 @@
   "description": "Thresholds and piece lists the UI audit scores captures against. tool/ui_capture/audit/lib/rules.mjs validates audit_rules.json against this schema before every run.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["comment", "version", "pieces", "text", "corners", "heights", "outline", "primary", "spotlight", "nesting", "header", "brandFont", "sections", "badgeSentence", "looseRow", "repeat", "samePictures", "textMix", "rowLook", "switchers", "styles", "boxEdge", "controlSize", "ranking"],
+  "required": ["comment", "version", "pieces", "text", "corners", "heights", "outline", "primary", "spotlight", "nesting", "header", "brandFont", "sections", "badgeSentence", "looseRow", "repeat", "samePictures", "errorState", "textMix", "rowLook", "switchers", "styles", "boxEdge", "controlSize", "ranking"],
   "properties": {
     "$schema": {"type": "string"},
     "comment": {"type": "string", "minLength": 1},
@@ -168,6 +168,23 @@
       "additionalProperties": false,
       "required": ["comment", "mayMatch"],
       "properties": {"comment": {"type": "string", "minLength": 1}, "mayMatch": {"$ref": "#/$defs/names"}}
+    },
+    "errorState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["comment", "idWords", "phrases", "showsError", "failurePhrases", "fieldMessage", "dangerColors", "silent", "known", "expected"],
+      "properties": {
+        "comment": {"type": "string", "minLength": 1},
+        "idWords": {"$ref": "#/$defs/names"},
+        "phrases": {"$ref": "#/$defs/names"},
+        "showsError": {"$ref": "#/$defs/names"},
+        "failurePhrases": {"$ref": "#/$defs/names"},
+        "fieldMessage": {"type": "string", "minLength": 1},
+        "dangerColors": {"$ref": "#/$defs/colors"},
+        "silent": {"type": "object", "additionalProperties": {"type": "string", "minLength": 12}},
+        "known": {"type": "object", "additionalProperties": {"type": "string", "minLength": 12}},
+        "expected": {"type": "object", "additionalProperties": {"type": "string", "minLength": 12}}
+      }
     },
     "textMix": {
       "type": "object",

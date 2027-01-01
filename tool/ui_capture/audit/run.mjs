@@ -191,7 +191,9 @@ export function printSummary(report, runDir) {
     const label = s.label;
     lines.push("", `Checks at ${label === "wide" ? "own wide size" : label + " wide"} (${s.screens} screens): breaks / screens`);
     for (const c of s.checks) if (c.breaks) lines.push(`  ${c.check.padEnd(14)} ${String(c.breaks).padStart(5)} ${String(c.screens).padStart(5)}   ${c.mostly.slice(0, 3).map(m => `${m[0]} (${m[1]})`).join("; ")}`);
-    lines.push(`  ${"fit".padEnd(14)} ${String(s.fit.cut + s.fit.broken + s.fit.overflow).padStart(5)} ${String(s.fit.screens).padStart(5)}   cut ${s.fit.cut}; broken ${s.fit.broken}; overflow ${s.fit.overflow}; other errors ${s.fit.errors}`);
+    for (const [name, fit] of [["fit", s.fit], ["fitLargeText", s.largeTextFit]]) {
+      lines.push(`  ${name.padEnd(14)} ${String(fit.cut + fit.broken + fit.overflow).padStart(5)} ${String(fit.screens).padStart(5)}   cut ${fit.cut}; broken ${fit.broken}; overflow ${fit.overflow}; other errors ${fit.errors}`);
+    }
   }
   lines.push("", "Kit-wide findings (screens):");
   for (const k of report.kitWide.slice(0, 12)) lines.push(`  ${String(k.screens.length).padStart(4)}  ${k.text}`);
