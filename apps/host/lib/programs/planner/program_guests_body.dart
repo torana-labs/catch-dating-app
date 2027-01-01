@@ -222,7 +222,7 @@ class HostProgramGuestFilterTabBar extends StatelessWidget {
             semanticsLabel: l10n.hostProgramGuestsShow(view: view(layout)),
             variant: CatchButtonVariant.secondary,
             size: CatchButtonSize.sm,
-            trailing: CatchIcon(CatchIcons.expand, size: CatchIconSize.sm),
+            trailing: CatchIcon(CatchIcons.expand, size: CatchIconSize.xs),
             onPressed: () => menu.isOpen ? menu.close() : menu.open(),
           ),
         ),
