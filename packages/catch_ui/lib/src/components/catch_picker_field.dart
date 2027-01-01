@@ -102,13 +102,11 @@ class _CatchPickerFieldState extends State<CatchPickerField> {
           ? CatchFieldTrailingRow.clear(
               tooltip: copy.clearTooltip(widget.label),
               onPressed: onClear,
-              topPadding: 0,
             )
           : icon == null
           ? CatchFieldTrailingRow.rotatingChevron(
               open: widget.open,
               color: t.ink3,
-              topPadding: 0,
             )
           : Icon(icon, size: CatchIconSize.control, color: t.ink3),
       supportText: error.isEmpty ? widget.help : error,

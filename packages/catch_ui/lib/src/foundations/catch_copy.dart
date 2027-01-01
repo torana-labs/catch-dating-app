@@ -29,6 +29,7 @@ class CatchCopy {
     required this.chooseTime,
     required this.chooseSeveral,
     required this.keepOne,
+    required this.pickUpTo,
     required this.outsideLimits,
   });
 
@@ -64,6 +65,9 @@ class CatchCopy {
   /// Why the last of several choices can't be taken out.
   final String keepOne;
 
+  /// Why one more can't be picked, given how many may be.
+  final String Function(int max) pickUpTo;
+
   /// What a number field says about a number outside its limits, given the
   /// limits as it writes them. At least one of them is set.
   final String Function(String? min, String? max) outsideLimits;
@@ -95,7 +99,6 @@ class CatchCopy {
     search: CatchSearchFieldCopy(
       searchLabel: 'Search',
       clearTooltip: _clearTooltip,
-      closeSearchLabel: 'Close search',
       filterLabel: 'Filter',
       filterCountLabel: _filterCountLabel,
     ),
@@ -120,11 +123,13 @@ class CatchCopy {
     chooseTime: 'Choose a time',
     chooseSeveral: 'Choose one or more',
     keepOne: 'Keep at least one.',
+    pickUpTo: _pickUpTo,
     outsideLimits: _outsideLimits,
   );
 }
 
 String _fewer(String label) => 'Fewer ${label.toLowerCase()}';
+String _pickUpTo(int max) => 'Pick up to $max.';
 String _more(String label) => 'More ${label.toLowerCase()}';
 String _duration(int minutes) {
   if (minutes > 0 && minutes % Duration.minutesPerDay == 0) {

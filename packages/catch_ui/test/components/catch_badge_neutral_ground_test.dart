@@ -63,6 +63,7 @@ void main() {
       CatchGround.night: (t.tile, t.ink2),
       CatchGround.tile: (t.nested, t.ink2),
       CatchGround.nightTile: (t.nested, t.ink2),
+      CatchGround.nightNested: (t.tile, t.ink2),
       CatchGround.colour: (wash, t.onFormat),
     };
     for (final entry in expected.entries) {

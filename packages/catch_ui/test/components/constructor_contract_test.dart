@@ -35,20 +35,11 @@ const constraint = CatchContractFieldConstraints(
 const key = ValueKey('identity');
 const slot = SizedBox(width: 44);
 void main() {
-  test('row constructors reject hidden label modes', () {
+  test('a control rejects hidden label modes', () {
     for (final mode in [
       CatchFieldLabelTextMode.hidden,
       CatchFieldLabelTextMode.hiddenOptional,
     ]) {
-      expect(
-        () => CatchField.content(
-          copy: copy,
-          title: 'Title',
-          body: 'Body',
-          labelMode: mode,
-        ),
-        throwsAssertionError,
-      );
       expect(
         () => CatchField.control(
           copy: copy,

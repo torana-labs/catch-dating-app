@@ -449,6 +449,7 @@ class _HostProgramLodgingSetupBodyState
       _error = null;
     });
     try {
+      // provider-graph: ownership-widget-async-callback:_HostProgramLodgingSetupBodyState._save:await:widget.onSave watch CAT156 -- The screen's commands own the write. The page keeps the draft it edits, its busy flag and why the last save failed, said over Save.
       await widget.onSave(_draft, _adoptions.values.toList(growable: false));
     } on Object catch (error) {
       if (mounted) setState(() => _error = error);

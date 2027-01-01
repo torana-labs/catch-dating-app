@@ -39,10 +39,10 @@ class CatchPersonRow extends StatelessWidget {
     required this.name,
     required this.selected,
     required this.onChanged,
-    this.imageUrl,
     this.support,
     this.badge,
-  }) : onTap = null,
+  }) : imageUrl = null,
+       onTap = null,
        value = null,
        action = null,
        _picks = true;

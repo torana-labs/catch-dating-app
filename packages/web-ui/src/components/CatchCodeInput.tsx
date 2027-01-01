@@ -54,7 +54,6 @@ export function CatchCodeInput({
   }, [status]);
   const code = digitsOnly(value ?? own);
   const done = code.length >= cells;
-  const activeIndex = Math.min(code.length, cells - 1);
   const geometry = height === undefined ? undefined : {"--catch-code-height": `${height}px`} as CSSProperties;
   const change = (next: string) => {
     if (value === undefined) setOwn(next);
@@ -64,7 +63,7 @@ export function CatchCodeInput({
     <div className={styles.code} data-status={status} style={geometry}>
       <div aria-hidden="true" className={styles.cells}>
         {Array.from({length: cells}, (_, index) => {
-          const isActive = !done && index === activeIndex;
+          const isActive = !done && index === code.length;
           return (
             <span className={styles.cell} data-active={isActive || undefined} key={index}>
               {code[index] ?? (isActive ? <span className={styles.caret} /> : null)}

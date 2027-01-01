@@ -31,7 +31,7 @@ Widget fieldDividerGeometryStates(BuildContext context) =>
                   onTap: () {},
                 )
               else
-                CatchField.read(
+                CatchField.action(
                   copy: catchFieldCopy(context.l10n),
                   title: 'Detail',
                   body: 'Leading text lane',
@@ -42,6 +42,7 @@ Widget fieldDividerGeometryStates(BuildContext context) =>
                   leadingExtent: geometry == 'Custom leading'
                       ? CatchSpacing.s8
                       : null,
+                  onTap: null,
                 ),
               CatchField.read(
                 copy: catchFieldCopy(context.l10n),

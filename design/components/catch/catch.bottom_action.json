@@ -39,7 +39,7 @@
         "required": true,
         "dartType": "CatchDockAction",
         "tsType": "CatchDockAction",
-        "notes": "label, onPressed (null disables), icon, loading, emphasis (CatchDockActionEmphasis primary or accent: the event colour of the nearest CatchRoot), accentColor (a fill the caller resolved, such as an activity colour), key. Null only in CatchDock.custom."
+        "notes": "label, onPressed (null disables), icon, loading, emphasis (CatchDockActionEmphasis primary or accent: the event colour of the nearest CatchRoot), key. Null only in CatchDock.custom."
       },
       {
         "name": "secondary",

@@ -80,7 +80,7 @@ class StaffGroupsScreen extends ConsumerWidget {
           errorContext: AppErrorContext.event,
           initialLoadTimeout: CachePolicies.liveOperations.firstLoad,
           onRetry: () => ref.invalidate(board ?? authenticatedSessionProvider),
-          loadingBuilder: (_) => const StaffEventLoadingBody(),
+          loadingBuilder: (_) => const StaffEventWaitBody(),
           builder: (context, read) => CatchPageBody.sections([
             if (read.data.groups.any(
               (group) => group.guests.any((guest) => guest.visit != null),
@@ -119,21 +119,24 @@ class StaffGroupsScreen extends ConsumerWidget {
 }
 
 /// The guests of an event while they load, in the shape of its groups and its
-/// door.
-class StaffEventLoadingBody extends StatelessWidget {
-  const StaffEventLoadingBody({super.key});
+/// door, or what keeps them from opening.
+class StaffEventWaitBody extends StatelessWidget {
+  const StaffEventWaitBody({super.key, this.data = const CatchData.loading()});
+
+  final CatchData<int> data;
 
   @override
-  Widget build(BuildContext context) => const CatchPageBody.sections([
-    CatchSkeleton.content(
-      child: CatchSection(
+  Widget build(BuildContext context) => CatchDataBody<int>(
+    data: data,
+    sample: 3,
+    sectionsBuilder: (guests) => [
+      CatchSection(
         title: CatchSkeleton.sampleRecordTitle,
         children: [
-          CatchPersonRow(name: CatchSkeleton.samplePersonName),
-          CatchPersonRow(name: CatchSkeleton.samplePersonName),
-          CatchPersonRow(name: CatchSkeleton.samplePersonName),
+          for (var guest = 0; guest < guests; guest++)
+            const CatchPersonRow(name: CatchSkeleton.samplePersonName),
         ],
       ),
-    ),
-  ]);
+    ],
+  );
 }

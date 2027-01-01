@@ -1,26 +1,3 @@
-/* Native checked/described/segmented recipes, using existing token families. */
-.field { display: grid; gap: var(--catch-space-s2); min-width: 0; }
+/* Native checked and described recipes, using existing token families. */
 .choices { display: flex; flex-wrap: wrap; gap: var(--catch-space-s2); min-width: 0; }
 .described { display: grid; gap: var(--catch-space-s2); min-width: 0; }
-.segmented { display: flex; align-items: center; min-width: 0; position: relative; color: var(--catch-theme-ink); border-bottom: var(--catch-stroke-hairline) solid var(--catch-theme-line); }
-.rail { display: flex; align-items: stretch; flex: 1; min-width: 0; overflow-x: auto; gap: var(--catch-space-micro18); }
-.option {
-  position: relative; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
-  min-width: var(--catch-interaction-ios-minimum-extent); min-height: var(--catch-interaction-ios-minimum-extent);
-  box-sizing: border-box; margin: 0; padding: var(--catch-space-s2) var(--catch-space-s1);
-  border: 0; border-bottom: var(--catch-space-micro2) solid transparent; border-radius: var(--catch-radius-sm);
-  background: transparent; color: var(--catch-theme-ink2); font: inherit; cursor: pointer;
-  transition: background-color var(--catch-motion-fast) var(--catch-motion-standard-curve);
-}
-.option[data-selected] { color: var(--catch-theme-ink); border-bottom-color: var(--catch-theme-ink); }
-.option .label { font-family: var(--catch-font-function); font-size: var(--catch-typography-web-control-size); font-weight: 500; line-height: var(--catch-typography-web-control-line-height); white-space: nowrap; }
-.option[data-selected] .label { font-weight: 600; }
-.option::before { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; content: ""; }
-@media (hover: hover) { .option:enabled:hover::before { background: currentColor; opacity: 0.05; } }
-.option:enabled:active::before { background: currentColor; opacity: 0.14; }
-.option:focus-visible { outline: var(--catch-stroke-focus-ring) solid var(--catch-theme-ink); outline-offset: calc(-1 * var(--catch-stroke-focus-ring)); }
-.rail:focus-visible { outline: var(--catch-stroke-focus-ring) solid var(--catch-theme-ink); outline-offset: calc(-1 * var(--catch-stroke-focus-ring)); }
-.option:disabled { cursor: default; opacity: 0.40; }
-.option .icon { display: inline-flex; flex: none; width: 14px; height: 14px; margin-inline-end: var(--catch-space-s2); }
-.option .icon svg { width: 100%; height: 100%; }
-@media (prefers-reduced-motion: reduce) { .option { transition: none; } }

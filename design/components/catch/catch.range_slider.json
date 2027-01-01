@@ -127,13 +127,6 @@
         "required": false,
         "dartType": "CatchContractFieldConstraints?",
         "tsType": "CatchContractFieldConstraints"
-      },
-      {
-        "name": "contractExemption",
-        "type": "string",
-        "required": false,
-        "dartType": "String?",
-        "tsType": "string"
       }
     ],
     "states": [

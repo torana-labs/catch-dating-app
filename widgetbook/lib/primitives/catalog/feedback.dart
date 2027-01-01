@@ -299,10 +299,12 @@ class _NoticeQueuePreviewController extends CatchNoticeController {
       title: 'Preferences saved',
       message: 'Your changes are ready.',
       tone: CatchNoticeTone.success,
-      person: CatchPersonAvatarItem(name: 'Ananya Rao'),
-      duration: null,
     ),
   ]);
+
+  /// The preview stays: nothing sends the notice away.
+  @override
+  void dismiss(String id) {}
 }
 
 @widgetbook.UseCase(

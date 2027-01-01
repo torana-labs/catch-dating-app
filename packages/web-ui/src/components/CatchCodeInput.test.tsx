@@ -66,10 +66,8 @@ describe("CatchCodeInput", () => {
     expect([input.selectionStart, input.selectionEnd]).toEqual([0, 6]);
   });
 
-  it("takes its height from the page", () => {
+  it("takes lower cells where there is less room", () => {
     const {container} = render(<CatchCodeInput {...base} height={48} />);
-    expect(container.querySelector("[aria-hidden='true'] span span")).not.toBeNull();
-    const root = container.firstElementChild as HTMLElement;
-    expect(root.style.getPropertyValue("--catch-code-height")).toBe("48px");
+    expect((container.firstElementChild as HTMLElement).style.getPropertyValue("--catch-code-height")).toBe("48px");
   });
 });

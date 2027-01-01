@@ -25,7 +25,6 @@ describe("SearchField Dart-owned interim geometry", () => {
   }
   it("retains the field corner, raised compact field and target minimum", () => {
     expect(dart).toContain("CatchControlSurfaceSize.compact");
-    expect(dart).toContain("BorderRadius.circular(CatchControlMetrics.radius)");
     expect(control).toContain("static const double radius = CatchRadius.interactiveTile;");
     expect(control).not.toContain("CatchControlSurfaceVariant");
     expect(dart).toContain("CatchControlSurfaceTone.raised");
@@ -42,14 +41,13 @@ describe("SearchField Dart-owned interim geometry", () => {
     expect(border).toContain("Color.lerp(tokens.ink3, tokens.ink, 0.10)");
     expect(styles).toContain("var(--catch-theme-ink3) 90%, var(--catch-theme-ink)");
   });
-  it("retains the native motion family and skips it for reduced motion", () => {
-    expect(dart).toContain("CatchMotion.standardCurve");
+  it("changes its outline in the kit's time and skips it for reduced motion", () => {
     expect(styles).toContain("var(--catch-motion-fast) var(--catch-motion-standard-curve)");
     expect(styles).toMatch(/prefers-reduced-motion: reduce[\s\S]*transition: none/);
   });
   it("keeps the fixed field only, without accepting raw geometry or colour props", () => {
-    // Apps only: no web page collapses, closes or disables its search.
-    expect(dart).toContain("CatchSearchField.expanding(");
+    // As in the apps, a search is always open. No web page disables its own.
+    expect(dart).not.toContain("CatchSearchField.expanding(");
     expect(source).not.toMatch(/recipe|onOpenSearch|onCloseSearch|enabled/);
     for (const name of ["backgroundColor", "foregroundColor", "borderColor", "maxWidth", "borderRadius"]) {
       expect(source).not.toMatch(new RegExp(`${name}\\??:`));

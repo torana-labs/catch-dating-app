@@ -30,7 +30,7 @@ void main() {
             label: 'Ticket sales',
             value: 1297400,
             currencyCode: 'INR',
-            figure: HostAnalyticsFigure.moneyExact,
+            figure: HostAnalyticsFigure.money,
             previousValue: 1000000,
             note: 'from 24 payments',
           ),
@@ -50,7 +50,7 @@ void main() {
     );
 
     expect(find.text('₹12,974'), findsOneWidget);
-    expect(find.text('₹1.48L'), findsOneWidget);
+    expect(find.text('₹1,48,000'), findsOneWidget);
     expect(find.text('from 24 payments'), findsOneWidget);
     expect(find.textContaining('Up'), findsNothing);
     expect(find.text('4.8'), findsOneWidget);
@@ -73,14 +73,14 @@ void main() {
             label: 'Bookings',
             value: 12974,
             currencyCode: 'JPY',
-            figure: HostAnalyticsFigure.moneyExact,
+            figure: HostAnalyticsFigure.money,
           ),
         ],
       ),
     );
 
     // Nepal rupees keep the reader's grouping; yen have no minor unit.
-    expect(find.text('Rs148K'), findsOneWidget);
+    expect(find.text('Rs148,000'), findsOneWidget);
     expect(find.text('¥12,974'), findsOneWidget);
     expect(find.textContaining('L'), findsNothing);
   });

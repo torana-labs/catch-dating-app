@@ -216,12 +216,12 @@ void main() {
               actions: [
                 if (!moment)
                   // A size and colors of the screen's own change nothing.
-                  CatchIconAction.icon(
-                    icon: CatchIcons.share,
+                  CatchIconAction(
                     tooltip: 'Share',
-                    onPressed: () {},
                     size: GeneratedCatchSizeTokens.controlSm,
                     backgroundColor: const Color(0xFF123456),
+                    onPressed: () {},
+                    child: Icon(CatchIcons.share),
                   ),
               ],
             ),
@@ -664,12 +664,10 @@ void main() {
         copy: CatchSearchFieldCopy(
           searchLabel: 'Search',
           clearTooltip: (placeholder) => 'Clear $placeholder',
-          closeSearchLabel: 'Close search',
           filterLabel: 'Filter',
           filterCountLabel: (count) => 'Filter, $count on',
         ),
         placeholder: 'Find a guest or an event',
-        tooltip: 'Search',
       ),
     );
     await _pumpScreen(tester, bar, width: 390);

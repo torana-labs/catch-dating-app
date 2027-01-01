@@ -45,14 +45,12 @@ Rest, focus (2 px ink ring), filled, error (coral ring and message), disabled.
 - `CatchField.input`
 - `CatchField.inputActions`
 - `CatchField.control`
-- `CatchField.choices`
 - `CatchField.optionCards`
-- `CatchField.stepper`
 - `CatchField.add`
 - `CatchField.select`
 `catch.search_field`:
 - `CatchSearchField`
-- `CatchSearchField.expanding`
+- `CatchSearchField.bar`
 <!-- generated:flutter:end -->
 
 ## Replaces

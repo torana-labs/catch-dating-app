@@ -19,7 +19,7 @@ Widget _app(Widget child) => MaterialApp(
 
 Future<void> _pumpFieldMotion(WidgetTester tester) async {
   await tester.pump();
-  await tester.pump(CatchFieldTokens.reveal);
+  await tester.pump(CatchMotion.base);
   await tester.pump();
 }
 

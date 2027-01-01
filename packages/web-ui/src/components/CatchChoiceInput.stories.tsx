@@ -20,14 +20,6 @@ function States() {
     <CatchChoiceInput values={values} itemLabelBuilder={itemLabelBuilder} selected={new Set(["Morning"])} mode="single" onChanged={null} />
     <CatchChoiceInput recipe="described" values={values} itemLabelBuilder={itemLabelBuilder} selected={new Set(["Morning"])}
       itemSubtitleBuilder={(value) => `${value} activities include the complete supporting explanation, including changes to the venue.`} onChanged={noop} />
-    <CatchChoiceInput recipe="segmented" options={values.map((value) => ({value, label: `${value} activities`}))}
-      selected="Morning" onChanged={noop} />
-    <CatchChoiceInput recipe="segmented" selected="Morning" onChanged={noop}
-      options={[{value: "Morning", label: "Morning"}, {value: "Afternoon", label: "Afternoon", enabled: false, disabledReason: "Full"}]} />
-    <CatchChoiceInput recipe="form" label="Preferred time" values={values} itemLabelBuilder={itemLabelBuilder}
-      selected={new Set<string>()} mode="single" onChanged={noop} />
-    <CatchChoiceInput recipe="form" label={null} values={values} itemLabelBuilder={itemLabelBuilder}
-      selected={new Set(["Evening"])} mode="single" onChanged={noop} />
     <CatchChoiceInput recipe="described" values={values.slice(0, 1)} itemLabelBuilder={itemLabelBuilder} selected={new Set<string>()}
       itemSubtitleBuilder={() => "Not offered this week"} onChanged={null} />
   </CatchStack>;
@@ -37,8 +29,6 @@ export const Single: Story = {};
 export const Multiple: Story = {args: {mode: "multiple", selected: new Set(["Morning", "Evening"])}};
 export const Disabled: Story = {args: {onChanged: null}};
 export const Described: Story = {args: {recipe: "described", itemSubtitleBuilder: (value) => `${value}: full supporting copy stays inside this target`}};
-export const Segmented: Story = {render: () => <CatchChoiceInput recipe="segmented" options={values.map((value) => ({value, label: value}))} selected="Afternoon" onChanged={noop} />};
-export const LongCopy: Story = {render: () => <CatchChoiceInput recipe="segmented" options={values.map((value) => ({value, label: `${value} activities with a long and complete explanation`}))} selected="Evening" onChanged={noop} />};
 function InteractiveChoices() {
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(["Morning"]));
   return <CatchChoiceInput values={values} selected={selected} mode="single" itemLabelBuilder={itemLabelBuilder} onChanged={setSelected} />;

@@ -29,7 +29,6 @@ CatchFormTextRow<String?> _row(
   String id,
   String value, {
   bool required = false,
-  bool multiline = false,
   bool nullOnClear = true,
 }) => CatchFormTextRow(
   id: id,
@@ -39,7 +38,6 @@ CatchFormTextRow<String?> _row(
   currentFieldValue: value,
   validationCopy: _copy.validation,
   contract: required ? _required : _optional,
-  maxLines: multiline ? 3 : 1,
   toFieldValue: (value) => value.isEmpty && nullOnClear ? null : value,
   patchForValue: (value) => value as String?,
 );
@@ -272,51 +270,20 @@ void main() {
     expect(saves, 0);
     await _end(t);
   });
-  testWidgets('multiline uses newline, long errors wrap at large text', (
-    t,
-  ) async {
+  testWidgets('long errors wrap at large text', (t) async {
     await _boot(
       t,
-      rows: [_row('Description', 'Hello', required: true, multiline: true)],
+      rows: [_row('Description', 'Hello', required: true)],
       scale: 2,
       save: (_) => Future.error(StateError('offline')),
     );
     await _open(t, 'Description');
-    await t.enterText(_input('Description'), 'Line one\nLine two');
-    expect(
-      t.widget<TextField>(_input('Description')).textInputAction,
-      TextInputAction.newline,
-    );
+    await t.enterText(_input('Description'), 'Line one');
     await t.tap(find.text('Done'));
     await pumpFeatureUi(t);
     final error = find.text('Could not save. Your draft is kept. Try again.');
     expect(error, findsOneWidget);
     expect(t.widget<Text>(error).maxLines, isNull);
-    await _end(t);
-  });
-  testWidgets('floating hints inherit entered typography', (t) async {
-    final c = TextEditingController();
-    addTearDown(c.dispose);
-    await t.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        home: Scaffold(
-          body: CatchField.input(
-            copy: _copy,
-            title: 'Phone',
-            controller: c,
-            placeholder: '98765 43210',
-            keyboardType: TextInputType.phone,
-            variant: CatchFieldVariant.underline,
-            size: CatchFieldSize.floating,
-          ),
-        ),
-      ),
-    );
-    final field = t.widget<TextField>(find.byType(TextField));
-    expect(field.decoration!.hintStyle!.fontSize, field.style!.fontSize);
-    expect(field.decoration!.hintStyle!.fontWeight, field.style!.fontWeight);
-    expect(field.decoration!.hintStyle!.height, field.style!.height);
     await _end(t);
   });
 }

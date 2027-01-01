@@ -165,7 +165,7 @@ function RequestSections(props: AgentConnectController & {connection: AgentConne
         {scopes.length ? <CatchGroundCard>
           <CatchStack gap={16}>
             {scopes.map((scope) => <CatchCheckboxInput description={scope.description} key={scope.id}
-              label={scope.title} semanticLabel={scope.title} onChanged={deciding ? null : (value) => props.tick(scope.id, value)}
+              label={scope.title} onChanged={deciding ? null : (value) => props.tick(scope.id, value)}
               value={props.ticked.includes(scope.id)} />)}
           </CatchStack>
         </CatchGroundCard> : null}

@@ -213,7 +213,7 @@ void main() {
           (p) => CatchSurface(child: CatchSurface(child: p)),
           theme: CatchThemeMode.night,
         )).ground,
-        CatchGround.night,
+        CatchGround.nightNested,
       );
       final spotlight = await under(
         (p) => CatchSurface(

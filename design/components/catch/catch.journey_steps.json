@@ -62,14 +62,14 @@
         "type": "list",
         "required": true,
         "dartType": "List<CatchStepRowData>",
-        "tsType": "CatchStepRowData[]"
+        "tsType": "CatchStepRowData[]",
+        "notes": "Each step has a title and a body. Marker and tag are web only."
       }
     ],
     "states": [
       "numbered-trace",
       "titles-only",
-      "long-copy",
-      "timed"
+      "long-copy"
     ],
     "slots": [],
     "tokens": [
@@ -85,7 +85,6 @@
       "CatchLayout.journeyStepsRailColumnWidth",
       "CatchLayout.journeyStepsNodeExtent",
       "CatchTextStyles.mono",
-      "CatchTextStyles.bodyInput",
       "CatchTextStyles.supporting"
     ],
     "goldens": [],

@@ -31,8 +31,7 @@
     "file": "packages/catch_ui/lib/src/components/catch_badge.dart",
     "constructors": [
       "CatchBadge",
-      "CatchBadge.live",
-      "CatchBadge.optional"
+      "CatchBadge.live"
     ]
   },
   "react": {
@@ -59,7 +58,6 @@
             "solid",
             "live",
             "privacy",
-            "optional-field",
             "system-solid",
             "system-format",
             "system-dot",
@@ -230,7 +228,6 @@
       "live",
       "privacy",
       "truncated",
-      "optional-field",
       "system-tones",
       "system-solid",
       "system-format",

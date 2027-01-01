@@ -161,7 +161,7 @@ Widget timestampedMessageTextState(BuildContext context) {
     child: CatchTimestampedMessageText(
       text: 'That final kilometer was harder than advertised.',
       timestamp: '7:42 PM',
-      textStyle: CatchTextStyles.bodyL(context, color: t.ink),
+      textStyle: CatchTextStyles.bodyInput(context, color: t.ink),
       timestampStyle: CatchTextStyles.meta(context, color: t.ink3),
     ),
   );

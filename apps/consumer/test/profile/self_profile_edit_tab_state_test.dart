@@ -4,6 +4,7 @@ import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_profiles/domain/photo_upload_state.dart';
 import 'package:catch_profiles/domain/profile_photo_policy.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
+import 'package:catch_profiles/domain/profile_validation.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/photo_uploads.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -153,7 +154,6 @@ void main() {
               as CatchFormTextRow;
       expect(instagram.currentValue, 'suvrat_events');
       expect(instagram.currentFieldValue, 'suvrat_events');
-      expect(instagram.leadingUnit, isNull);
       final handle = 'a' * 30;
       var draft = TextEditingValue(text: '@$handle');
       for (final formatter in instagram.effectiveInputFormatters!) {
@@ -163,11 +163,17 @@ void main() {
       expect(instagram.validate(instagram.normalizeInput!(draft.text)), isNull);
       expect(instagram.toFieldValue!(''), isNull);
 
-      final languages =
-          state.aboutRows.singleWhere((row) => row.id == 'languages')
-              as CatchFormMultiChoiceRow;
-      expect(languages.allowEmptySelection, isTrue);
-      expect(languages.showOptionalLabel, isTrue);
+      final height =
+          state.basicRows.singleWhere((row) => row.id == 'height')
+              as CatchFormSingleChoiceRow;
+      expect(height.values.first, minimumHeightCm);
+      expect(height.values.last, maximumHeightCm);
+      expect(height.opensOn, defaultHeightCm);
+
+      expect(
+        state.aboutRows.singleWhere((row) => row.id == 'languages'),
+        isA<CatchFormMultiChoiceRow>(),
+      );
 
       for (final id in ['city', 'education', 'religion', 'relationshipGoal']) {
         expect(

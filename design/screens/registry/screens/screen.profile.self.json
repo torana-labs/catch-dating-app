@@ -328,7 +328,7 @@
       "id": "inline_prompt_edit",
       "kind": "mutation",
       "status": "tested",
-      "source": "ProfileInlinePromptEntryEditor renders each prompt as one CatchSection tile holding the question and its answer. CatchField.choices stages the question behind Cancel/Done, while a separate multiline CatchField.input saves the answer on blur through serialized profile patches. The focused field owns the focus chrome; the tile stays neutral.",
+      "source": "ProfileInlinePromptEntryEditor renders each prompt as one CatchSection tile holding the question and its answer. A CatchField.control with its choices stages the question behind Cancel/Done, while a separate multiline CatchField.input saves the answer on blur through serialized profile patches. The focused field owns the focus chrome; the tile stays neutral.",
       "tests": [
         "apps/consumer/test/profile/profile_widgets_test.dart"
       ],

@@ -26,22 +26,24 @@ function WalkthroughSlotGrid({slots, day, slotStartAt, timeZone, onDay, onSlot}:
     slots.slotMinutes ? fill(copy.length, {minutes: String(slots.slotMinutes)}) : "";
   return (
     <CatchStack gap={16}>
-      <CatchChoiceInput<string>
-        itemLabelBuilder={(date) => slots.days.find((entry) => entry.date === date)?.label ?? date}
-        label={copy.day}
-        mode="single"
-        onChanged={(next) => {const [first] = next; if (first) onDay(first);}}
-        recipe="form"
-        selected={new Set([current.date])}
-        values={slots.days.map((entry) => entry.date)}
-      />
       <CatchStack gap={8}>
+        <CatchText tone="secondary" variant="label-action">{copy.day}</CatchText>
+        <CatchChoiceInput<string>
+          itemLabelBuilder={(date) => slots.days.find((entry) => entry.date === date)?.label ?? date}
+          label={copy.day}
+          mode="single"
+          onChanged={(next) => {const [first] = next; if (first) onDay(first);}}
+          selected={new Set([current.date])}
+          values={slots.days.map((entry) => entry.date)}
+        />
+      </CatchStack>
+      <CatchStack gap={8}>
+        <CatchText tone="secondary" variant="label-action">{copy.time}</CatchText>
         <CatchChoiceInput<string>
           itemLabelBuilder={walkthroughIndiaTime}
           label={copy.time}
           mode="single"
           onChanged={(next) => {const [first] = next; if (first) onSlot(first);}}
-          recipe="form"
           selected={new Set(chosen ? [chosen] : [])}
           values={current.slots.map((slot) => slot.startAt)}
         />

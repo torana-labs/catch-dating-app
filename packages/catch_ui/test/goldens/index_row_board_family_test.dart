@@ -136,7 +136,6 @@ class _Rows extends StatelessWidget {
                     tooltip: 'Edit Round one',
                     onPressed: _noop,
                     variant: CatchIconActionVariant.plain,
-                    size: GeneratedCatchSizeTokens.controlSm,
                   ),
                 ),
               ),

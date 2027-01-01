@@ -106,7 +106,7 @@ Widget catchMetricStripCellContractStates(BuildContext context) {
                 label: 'No-shows',
                 value: '9%',
                 note: 'Up 3%',
-                noteTone: CatchMetricTileTone.danger,
+                noteTone: CatchMetricTileTone.warning,
               ),
             ],
           ),

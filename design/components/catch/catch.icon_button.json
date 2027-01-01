@@ -116,19 +116,6 @@
         "notes": "Apps only: no web page sets it."
       },
       {
-        "name": "emphasis",
-        "type": "enum",
-        "required": false,
-        "default": "adaptive",
-        "dartType": "CatchIconActionEmphasis",
-        "tsType": "CatchIconActionEmphasis",
-        "values": [
-          "adaptive",
-          "filled",
-          "outline"
-        ]
-      },
-      {
         "name": "icon",
         "type": "object",
         "required": false,
@@ -151,13 +138,6 @@
       },
       {
         "name": "foregroundColor",
-        "type": "color",
-        "required": false,
-        "dartType": "Color?",
-        "tsType": "string"
-      },
-      {
-        "name": "accent",
         "type": "color",
         "required": false,
         "dartType": "Color?",
@@ -194,8 +174,7 @@
       "float",
       "plain",
       "counted",
-      "toolbar",
-      "glyph-emphasis"
+      "toolbar"
     ],
     "slots": [
       {
@@ -244,8 +223,6 @@
         "onPressed",
         "variant",
         "active",
-        "emphasis",
-        "accent",
         "status",
         "backgroundColor",
         "borderColor",
@@ -259,31 +236,14 @@
         "onPressed",
         "variant",
         "active",
-        "emphasis",
-        "accent",
         "status",
-        "backgroundColor",
-        "borderColor",
-        "size",
-        "borderRadius",
-        "tooltip",
-        "liveRegion"
+        "tooltip"
       ],
       "CatchIconAction.counted": [
         "icon",
         "count",
         "onPressed",
-        "variant",
-        "active",
-        "emphasis",
-        "accent",
-        "status",
-        "backgroundColor",
-        "borderColor",
-        "size",
-        "borderRadius",
-        "tooltip",
-        "liveRegion"
+        "tooltip"
       ],
       "CatchIconAction.toolbar": [
         "icon",
@@ -336,6 +296,12 @@
       "flutterStates": [
         {
           "states": [
+            "focused"
+          ],
+          "reason": "The browser moves focus and the pointer, so hover, press and focus are live states a reader triggers, not stills of the story."
+        },
+        {
+          "states": [
             "default",
             "bordered"
           ],
@@ -356,14 +322,7 @@
         },
         {
           "states": [
-            "focused"
-          ],
-          "reason": "The browser moves focus and the pointer, so hover, press and focus are live states a reader triggers, not stills of the story."
-        },
-        {
-          "states": [
-            "active",
-            "glyph-emphasis"
+            "active"
           ],
           "reason": "Apps only: no web page draws an icon button that stays pressed."
         },

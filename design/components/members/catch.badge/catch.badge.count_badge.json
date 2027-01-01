@@ -1,14 +1,13 @@
 {
   "id": "catch.badge.count_badge",
   "symbol": "CatchCountBadge",
-  "summary": "Anchored or standalone integer marker with zero hiding, 99+ clamping and optional caller-resolved spoken copy. Forward the child constraints unchanged so adding a count cannot shrink its painted control or detach the marker. The navigationIcon recipe preserves the shared icon box, glyph sizing and badge clearance for bottom and side navigation.",
+  "summary": "Anchored or standalone integer marker with zero hiding and 99+ clamping. Forward the child constraints unchanged so adding a count cannot shrink its painted control or detach the marker. The navigationIcon recipe preserves the shared icon box, glyph sizing and badge clearance for bottom and side navigation.",
   "states": [
     "hidden",
     "count",
     "99-boundary",
     "overflow-count",
     "standalone",
-    "spoken-count",
     "tight-constraints",
     "navigation-plain",
     "navigation-badge",
@@ -29,6 +28,6 @@
     "comparedWith": [
       "catch.badge"
     ],
-    "reason": "Typed integer overlays and standalone markers hide zero and clamp at 99+. This numeric contract is separate from arbitrary metadata strings; spoken copy can be supplied without another renderer."
+    "reason": "Typed integer overlays and standalone markers hide zero and clamp at 99+. This numeric contract is separate from arbitrary metadata strings."
   }
 }

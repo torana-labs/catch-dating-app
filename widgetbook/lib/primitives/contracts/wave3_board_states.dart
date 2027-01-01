@@ -132,14 +132,14 @@ Widget catchTableWave3States(BuildContext context) {
             CatchTableRow.cells(
               cells: [
                 CatchTableCell.text('Airport to Haveli, 11:40'),
-                CatchTableCell.number(1284, text: '1,284'),
+                CatchTableCell.number(1284),
               ],
             ),
             CatchTableRow.cells(
               cells: [
                 CatchTableCell.text(
-                  'Two guests missing',
-                  tone: CatchTableCellTone.warning,
+                  'Haveli to airport, 16:20',
+                  tone: CatchTableCellTone.secondary,
                 ),
                 CatchTableCell.number(7),
               ],
@@ -290,40 +290,6 @@ Widget catchDockWave3States(BuildContext context) {
             label: 'Reveal the tables',
             onPressed: widgetbookNoop,
             emphasis: CatchDockActionEmphasis.accent,
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Wave 3 board states',
-  type: CatchTabBarIdentity,
-  path: '[Core primitives]/Navigation',
-)
-Widget catchTabBarIdentityWave3States(BuildContext context) {
-  return WidgetbookContractFrame(
-    title: 'CatchTabBarIdentity',
-    contractId: 'catch.tab_bar.identity',
-    states: const ['leading-avatar'],
-    children: [
-      _state(
-        context,
-        label: 'leading-avatar',
-        description: 'A square organisation avatar in the leading slot.',
-        child: SizedBox(
-          width: WidgetbookShellLayout.sidebarSlot,
-          child: CatchTabBarIdentity(
-            name: 'Torana Weddings',
-            note: 'Switch planner',
-            switcher: true,
-            leading: CatchAvatar.system(
-              size: CatchAvatarSize.sm,
-              name: 'Torana Weddings',
-              color: CatchAvatarColor.nightsOut,
-              variant: CatchAvatarVariant.square,
-            ),
           ),
         ),
       ),
