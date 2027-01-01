@@ -44,7 +44,7 @@ export function hostPausedOf(program: HostMembershipProgramDocument | null):
 }
 
 function formatDate(millis: number, timeZone: string): string {
-  return new Intl.DateTimeFormat("en-US", {timeZone, day: "numeric",
+  return new Intl.DateTimeFormat("en-GB", {timeZone, day: "numeric",
     month: "long", year: "numeric"}).format(new Date(millis));
 }
 

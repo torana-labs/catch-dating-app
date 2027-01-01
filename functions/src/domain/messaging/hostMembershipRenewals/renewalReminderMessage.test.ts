@@ -139,7 +139,7 @@ test("a reminder speaks of a renewal and links a fresh renewal checkout",
       assert.ok(text.includes("Sunday Runners"));
       assert.ok(text.includes("Rs 1,500 for one more month"));
       assert.ok(text.includes(link));
-      assert.ok(text.includes("December 24, 2026"));
+      assert.ok(text.includes("24 December 2026"));
       assert.doesNotMatch(text + rendered.email!.subject,
         /past[ _]due|overdue|late/iu);
       assert.equal(rendered.whatsapp!.template,
@@ -153,7 +153,7 @@ test("a reminder speaks of a renewal and links a fresh renewal checkout",
       organizerName: null, name: null});
     assert.equal(due.email!.subject,
       "Your membership renewal with your organizer is due");
-    assert.ok(due.email!.text.includes("Renew by December 27, 2026"));
+    assert.ok(due.email!.text.includes("Renew by 27 December 2026"));
   });
 
 test("a reminder is enqueued and sent once in each lane", async () => {
