@@ -133,6 +133,12 @@ class HostEventDefaultsBody extends StatelessWidget {
         final duration = preferences.usualDurationMinutes;
         final validity = preferences.offerValidityMinutes;
         final change = saving || onRetryUpdate != null ? null : onChange;
+        // A list keeps its look while something saves; a pick then is dropped.
+        final pick = onRetryUpdate != null || onChange == null
+            ? null
+            : (ManagerEventSetupPreferences next) {
+                if (!saving) onChange!(next);
+              };
         // The starting price is in the defaults' currency; the organizer's market
         // currency stands in until one is set.
         final currency = preferences.currency ?? marketCurrency;
@@ -255,9 +261,9 @@ class HostEventDefaultsBody extends StatelessWidget {
                       label: EventFormatters.durationMinutes(minutes),
                     ),
                 ],
-                onChanged: change == null
+                onChanged: pick == null
                     ? null
-                    : (minutes) => change(
+                    : (minutes) => pick(
                         preferences.copyWith(usualDurationMinutes: minutes),
                       ),
               ),
@@ -268,9 +274,9 @@ class HostEventDefaultsBody extends StatelessWidget {
                 value: preferences.timezone,
                 placeholder: timeZonePlace(marketTimeZone),
                 on: DateTime.now(),
-                onChanged: change == null
+                onChanged: pick == null
                     ? null
-                    : (zone) => change(preferences.copyWith(timezone: zone)),
+                    : (zone) => pick(preferences.copyWith(timezone: zone)),
               ),
               if (places.isEmpty && venueId == null)
                 CatchField.read(
@@ -301,10 +307,10 @@ class HostEventDefaultsBody extends StatelessWidget {
                         label: l10n.hostEventsDefaultsVenueSet,
                       ),
                   ],
-                  onChanged: change == null
+                  onChanged: pick == null
                       ? null
                       : (id) =>
-                            change(preferences.copyWith(preferredVenueId: id)),
+                            pick(preferences.copyWith(preferredVenueId: id)),
                 ),
             ],
           ),
@@ -369,9 +375,9 @@ class HostEventDefaultsBody extends StatelessWidget {
                       label: hostOfferValidityText(l10n, minutes),
                     ),
                 ],
-                onChanged: change == null
+                onChanged: pick == null
                     ? null
-                    : (minutes) => change(
+                    : (minutes) => pick(
                         preferences.copyWith(offerValidityMinutes: minutes),
                       ),
               ),

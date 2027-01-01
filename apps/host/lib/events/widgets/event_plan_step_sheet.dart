@@ -82,7 +82,8 @@ class _HostEventPlanStepSheetState extends State<HostEventPlanStepSheet> {
               key: const ValueKey<String>('host-event-plan-step-minutes'),
               label: l10n.hostCreateStepLength,
               minutes: _minutes,
-              steps: planStepLengths,
+              // The length it came with stays in reach after another is tried.
+              steps: [...planStepLengths, widget.step.durationMinutes],
               onChanged: (minutes) =>
                   setState(() => _minutes = minutes ?? _minutes),
             ),

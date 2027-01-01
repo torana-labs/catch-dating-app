@@ -104,7 +104,8 @@ class _CreatePlanStepSheetState extends State<CreatePlanStepSheet> {
               key: const ValueKey<String>('create-plan-step-length'),
               label: context.l10n.hostCreateStepLength,
               minutes: _step.durationMinutes ?? 30,
-              steps: planStepLengths,
+              // The length it came with stays in reach after another is tried.
+              steps: [...planStepLengths, ?widget.step.durationMinutes],
               onChanged: (minutes) => setState(
                 () => _step = _step.copyWith(durationMinutes: minutes),
               ),

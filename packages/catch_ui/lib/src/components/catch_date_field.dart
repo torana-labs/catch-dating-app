@@ -81,7 +81,7 @@ class CatchDateField extends StatelessWidget with CatchOutlinedField {
                 firstDate: first,
                 lastDate: last,
               );
-              if (picked != null) onChanged(picked);
+              if (picked != null && context.mounted) onChanged(picked);
             },
     );
   }

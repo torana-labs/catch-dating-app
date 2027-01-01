@@ -391,6 +391,9 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
                     ? l10n.hostProgramDepartureDay
                     : l10n.hostProgramJourneyDay,
                 optional: true,
+                help: _day == null && _time != null
+                    ? l10n.hostProgramJourneyDayToo
+                    : null,
                 value: _day,
                 opensOn: widget.firstDay,
                 first: widget.firstDay.subtract(const Duration(days: 60)),
@@ -401,6 +404,9 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
                 key: const ValueKey<String>('host-program-journey-time'),
                 label: l10n.hostProgramJourneyTime,
                 optional: true,
+                help: _time == null && _day != null
+                    ? l10n.hostProgramJourneyTimeToo
+                    : null,
                 value: _time,
                 opensOn: const TimeOfDay(hour: 12, minute: 0),
                 onChanged: (time) => setState(() => _time = time),

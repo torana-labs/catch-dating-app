@@ -56,7 +56,7 @@ class CatchTimeField extends StatelessWidget with CatchOutlinedField {
                 title: label,
                 initialTime: value ?? opensOn,
               );
-              if (picked != null) onChanged(picked);
+              if (picked != null && context.mounted) onChanged(picked);
             },
     );
   }
