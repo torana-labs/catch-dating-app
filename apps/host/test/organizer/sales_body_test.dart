@@ -58,7 +58,9 @@ HostSalesState _state({
   HostSalesPage? page,
   HostSalesMonth month = _december,
   List<HostMembershipSales>? memberships,
+  List<HostSalesSummary> otherSales = const [],
 }) => HostSalesState(
+  otherSales: otherSales,
   memberships: memberships,
   currencyCode: 'INR',
   month: month,
@@ -511,6 +513,41 @@ void main() {
     expect(find.text('₹971.68'), findsOneWidget);
     expect(find.text('pay_test_1'), findsOneWidget);
     expect(find.byKey(const ValueKey('host-sale-copy-id')), findsOneWidget);
+  });
+
+  testWidgets('sales in a second currency have their own lines and net', (
+    tester,
+  ) async {
+    await pumpOrganizerPage(
+      tester,
+      HostSalesBody(
+        state: _state(
+          page: const HostSalesPage(sales: [], hasMore: false),
+          otherSales: const [
+            HostSalesSummary(
+              month: _december,
+              currency: 'USD',
+              paymentCount: 1,
+              placeCount: 1,
+              amountMinor: 4000,
+              refundedMinor: 0,
+              providerFeeMinor: 100,
+            ),
+          ],
+        ),
+        onAction: (_) {},
+        onOpenSale: (_) {},
+      ),
+    );
+    expect(find.text('₹3,000'), findsOneWidget);
+    final other = find.byKey(const ValueKey('host-sales-breakdown-USD'));
+    for (final text in [r'$40', r'−$1', r'$39']) {
+      expect(
+        find.descendant(of: other, matching: find.text(text)),
+        findsOneWidget,
+        reason: text,
+      );
+    }
   });
 
   testWidgets('a refund still owed to the guest says so', (tester) async {

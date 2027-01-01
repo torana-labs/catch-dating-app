@@ -27,6 +27,7 @@ class HostSalesState {
     required this.filter,
     this.summary,
     this.history = const [],
+    this.otherSales = const [],
     this.memberships,
     this.page,
     this.error,
@@ -39,6 +40,8 @@ class HostSalesState {
     this.ownerName = '',
   });
 
+  /// What [summary] and [history] are in: the market's currency, or the one
+  /// the month sold in when it sold nothing in the market's.
   final String currencyCode;
 
   /// The month on screen.
@@ -54,6 +57,9 @@ class HostSalesState {
   /// Up to six months ending with [month], oldest first; a month still
   /// being read is null.
   final List<HostSalesSummary?> history;
+
+  /// The month's totals in currencies other than [currencyCode].
+  final List<HostSalesSummary> otherSales;
 
   /// What members paid in the month, one total per currency, apart from the
   /// sales above; null while first read.
