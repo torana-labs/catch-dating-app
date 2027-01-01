@@ -1502,7 +1502,7 @@ Future<void> _driveProfileInlineSavePending(WidgetTester tester) async {
   _profileInlineSavePendingRepository.holdNextUpdate();
   await _openProfileCaptureField(tester, 'Education');
   // The choices open over a moment; a press before that hits nothing.
-  await tester.pump(const Duration(milliseconds: 600));
+  await pumpFeatureUiFor(tester, const Duration(milliseconds: 600));
   final choice = _profileCaptureChip(EducationLevel.values.first.label);
   await Scrollable.ensureVisible(tester.element(choice), alignment: 0.5);
   await tester.tap(choice);
