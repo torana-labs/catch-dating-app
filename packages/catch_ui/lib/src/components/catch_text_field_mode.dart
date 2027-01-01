@@ -9,6 +9,13 @@ enum CatchTextFieldMode {
   /// The name of a person or a place. Every word starts with a capital.
   name,
 
+  /// The person's own first name, which the phone can fill in. Its keyboard
+  /// goes on to the next field.
+  firstName,
+
+  /// The person's own last name, the same way.
+  lastName,
+
   /// An email address.
   email,
 

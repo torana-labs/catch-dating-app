@@ -17,6 +17,7 @@ import 'package:catch_pages/onboarding/onboarding_controller.dart';
 import 'package:catch_pages/onboarding/onboarding_step.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/error_logger.dart';
+import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/image_upload_repository.dart';
 import 'package:catch_profiles/data/onboarding_draft_repository.dart';
@@ -116,6 +117,56 @@ void main() {
       await pumpOnboardingUi(tester);
       expect(drafts.draft!.step, OnboardingStep.likes.index);
       expect(drafts.draft!.formats, ['suppers']);
+    });
+
+    testWidgets('only the last name is optional, and Next says what is '
+        'missing', (tester) async {
+      final container = createOnboardingTestContainer(
+        overrides: [
+          uidProvider.overrideWith((ref) => Stream.value('guest-1')),
+          onboardingDraftRepositoryProvider.overrideWithValue(
+            FakeOnboardingDraftRepository(),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(uidProvider, (_, _) {});
+      await pumpOnboardingScreen(
+        tester,
+        container: container,
+        child: const OnboardingScreen(),
+      );
+      container
+          .read(onboardingControllerProvider.notifier)
+          .goToStep(OnboardingStep.you);
+      await pumpOnboardingUi(tester);
+
+      final optional = find.text(catchCopy(_l10n).field.label.optionalSuffix);
+      expect(optional, findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(OnboardingFormKeys.lastName),
+          matching: optional,
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(OnboardingFormKeys.next));
+      await pumpOnboardingUi(tester);
+      expect(find.text('First name is required'), findsOneWidget);
+      expect(
+        container.read(onboardingControllerProvider).step,
+        OnboardingStep.you,
+      );
+
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(OnboardingFormKeys.firstName),
+          matching: find.byType(EditableText),
+        ),
+        'Asha',
+      );
+      await pumpOnboardingUi(tester);
+      expect(find.text('First name is required'), findsNothing);
     });
   });
 

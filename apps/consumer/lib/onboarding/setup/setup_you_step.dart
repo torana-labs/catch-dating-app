@@ -3,6 +3,7 @@ import 'package:catch_consumer_app/onboarding/setup/setup_you_step_state.dart';
 import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/onboarding/onboarding_controller.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
@@ -31,8 +32,8 @@ class SetupYouStepBody extends ConsumerStatefulWidget {
 
 class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
   final _formKey = GlobalKey<FormState>();
-  final _firstNameController = TextEditingController();
-  final _lastNameController = TextEditingController();
+  var _firstName = '';
+  var _lastName = '';
   final _dateController = TextEditingController();
   DateTime? _selectedDate;
   bool _submitted = false;
@@ -41,8 +42,8 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
   void initState() {
     super.initState();
     final data = ref.read(onboardingControllerProvider);
-    _firstNameController.text = data.firstName;
-    _lastNameController.text = data.lastName;
+    _firstName = data.firstName;
+    _lastName = data.lastName;
     _selectedDate = data.dateOfBirth;
     _dateController.text = data.dateOfBirth == null
         ? ''
@@ -51,8 +52,6 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
 
   @override
   void dispose() {
-    _firstNameController.dispose();
-    _lastNameController.dispose();
     _dateController.dispose();
     super.dispose();
   }
@@ -98,8 +97,8 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
     final controller = ref.read(onboardingControllerProvider.notifier);
     if (!widget.completionOnly) {
       controller.advanceToAbout(
-        firstName: _firstNameController.text.trim(),
-        lastName: _lastNameController.text.trim(),
+        firstName: _firstName.trim(),
+        lastName: _lastName.trim(),
         dateOfBirth: _selectedDate,
       );
       return;
@@ -145,78 +144,89 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
       autovalidateMode: _submitted
           ? AutovalidateMode.onUserInteraction
           : AutovalidateMode.disabled,
-      child: SetupStepScreen(
-        frame: widget.frame,
-        dock: CatchDock(
-          primary: CatchDockAction(
-            key: OnboardingFormKeys.next,
-            label: widget.completionOnly
-                ? l10n.onboardingSetupActionSave
-                : l10n.onboardingSetupActionNext,
-            loading: state.isSaving,
-            onPressed: state.isSaving ? null : _submit,
+      child: CatchFormScope(
+        limits: _youLimits,
+        child: SetupStepScreen(
+          frame: widget.frame,
+          dock: CatchDock(
+            primary: CatchDockAction(
+              key: OnboardingFormKeys.next,
+              label: widget.completionOnly
+                  ? l10n.onboardingSetupActionSave
+                  : l10n.onboardingSetupActionNext,
+              loading: state.isSaving,
+              onPressed: state.isSaving ? null : _submit,
+            ),
           ),
+          children: [
+            CatchSection(
+              children: [
+                if (state.asksName)
+                  CatchTextField(
+                    key: OnboardingFormKeys.firstName,
+                    field: _YouField.firstName,
+                    label: l10n.onboardingSetupYouLabelFirstName,
+                    help: l10n.onboardingSetupYouHelpFirstName,
+                    mode: CatchTextFieldMode.firstName,
+                    autofocus: _firstName.isEmpty,
+                    value: _firstName,
+                    onChanged: state.isSaving
+                        ? null
+                        : (name) => setState(() => _firstName = name),
+                  ),
+                if (state.asksName)
+                  CatchTextField(
+                    key: OnboardingFormKeys.lastName,
+                    field: _YouField.lastName,
+                    label: l10n.onboardingSetupYouLabelLastName,
+                    help: l10n.onboardingSetupYouHelpLastName,
+                    optional: true,
+                    mode: CatchTextFieldMode.lastName,
+                    value: _lastName,
+                    onChanged: state.isSaving
+                        ? null
+                        : (name) => setState(() => _lastName = name),
+                  ),
+                CatchField.input(
+                  copy: fieldCopy,
+                  key: OnboardingFormKeys.dateOfBirth,
+                  states: disabled,
+                  labelMode: state.birthdayRequired
+                      ? CatchFieldLabelTextMode.visible
+                      : CatchFieldLabelTextMode.optional,
+                  title: l10n.onboardingSetupYouLabelBirthday,
+                  // The page says whether it needs a birthday, not the draft.
+                  contract: CatchContractConstraints
+                      .mobileFormStateOnboardingDateOfBirthText
+                      .limits
+                      .constraints,
+                  controller: _dateController,
+                  inputMode: CatchTextInputMode.readOnly,
+                  onTap: () => _pickDate(state.datePickerRequest),
+                  icon: CatchIcons.date,
+                  suffixText: state.age == null
+                      ? null
+                      : l10n.onboardingSetupYouAge(age: state.age!),
+                  helperText: l10n.onboardingSetupYouHelpBirthday,
+                  onValidate: (_) => state.validateDateOfBirth(),
+                ),
+              ],
+            ),
+            if (state.saveErrorMessage case final message?)
+              CatchBanner.error(message: message),
+          ],
         ),
-        children: [
-          CatchSection(
-            children: [
-              if (state.asksName)
-                CatchField.input(
-                  copy: fieldCopy,
-                  key: OnboardingFormKeys.firstName,
-                  states: disabled,
-                  title: l10n.onboardingSetupYouLabelFirstName,
-                  contract:
-                      CatchContractConstraints.onboardingDraftDocumentFirstName,
-                  controller: _firstNameController,
-                  autofocus: _firstNameController.text.isEmpty,
-                  textCapitalization: TextCapitalization.words,
-                  textInputAction: TextInputAction.next,
-                  autofillHints: const [AutofillHints.givenName],
-                  helperText: l10n.onboardingSetupYouHelpFirstName,
-                  onValidate: state.validateFirstName,
-                ),
-              if (state.asksName)
-                CatchField.input(
-                  copy: fieldCopy,
-                  key: OnboardingFormKeys.lastName,
-                  states: disabled,
-                  labelMode: CatchFieldLabelTextMode.optional,
-                  title: l10n.onboardingSetupYouLabelLastName,
-                  contract:
-                      CatchContractConstraints.onboardingDraftDocumentLastName,
-                  controller: _lastNameController,
-                  textCapitalization: TextCapitalization.words,
-                  textInputAction: TextInputAction.next,
-                  autofillHints: const [AutofillHints.familyName],
-                  helperText: l10n.onboardingSetupYouHelpLastName,
-                ),
-              CatchField.input(
-                copy: fieldCopy,
-                key: OnboardingFormKeys.dateOfBirth,
-                states: disabled,
-                labelMode: state.birthdayRequired
-                    ? CatchFieldLabelTextMode.visible
-                    : CatchFieldLabelTextMode.optional,
-                title: l10n.onboardingSetupYouLabelBirthday,
-                contract: CatchContractConstraints
-                    .mobileFormStateOnboardingDateOfBirthText,
-                controller: _dateController,
-                inputMode: CatchTextInputMode.readOnly,
-                onTap: () => _pickDate(state.datePickerRequest),
-                icon: CatchIcons.date,
-                suffixText: state.age == null
-                    ? null
-                    : l10n.onboardingSetupYouAge(age: state.age!),
-                helperText: l10n.onboardingSetupYouHelpBirthday,
-                onValidate: (_) => state.validateDateOfBirth(),
-              ),
-            ],
-          ),
-          if (state.saveErrorMessage case final message?)
-            CatchBanner.error(message: message),
-        ],
       ),
     );
   }
 }
+
+enum _YouField { firstName, lastName }
+
+/// The draft may hold an empty first name; the page can't go on without one.
+final _youLimits = <_YouField, CatchFieldLimits>{
+  _YouField.firstName:
+      CatchContractConstraints.onboardingDraftDocumentFirstName.limits.needed,
+  _YouField.lastName:
+      CatchContractConstraints.onboardingDraftDocumentLastName.limits,
+};
