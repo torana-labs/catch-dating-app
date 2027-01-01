@@ -169,35 +169,42 @@ class _CatchPhoneFieldState extends State<CatchPhoneField> {
         onSubmitted: widget.onDone,
       ),
     );
-    return CatchFieldBoxLayout(
-      copy: copy.label,
-      label: widget.label,
-      labelMaxLines: 3,
-      labelMode: CatchFormScope.labelModeOf(
-        context,
-        field: widget.field,
-        optional: widget.optional,
-        empty: widget.number.isEmpty,
-        error: error.isEmpty ? null : error,
+    // The space a text field keeps above and below itself, so the two line up
+    // in any list.
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        vertical: CatchFieldTokens.boxRowVerticalPadding,
       ),
-      supportText: error.isEmpty ? widget.help : error,
-      states: {
-        if (error.isNotEmpty) WidgetState.error,
-        if (!enabled) WidgetState.disabled,
-        if (_focusNode.hasFocus) WidgetState.focused,
-      },
-      child: ownLine
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [chip, input],
-            )
-          : Row(
-              children: [
-                chip,
-                Expanded(child: input),
-              ],
-            ),
+      child: CatchFieldBoxLayout(
+        copy: copy.label,
+        label: widget.label,
+        labelMaxLines: 3,
+        labelMode: CatchFormScope.labelModeOf(
+          context,
+          field: widget.field,
+          optional: widget.optional,
+          empty: widget.number.isEmpty,
+          error: error.isEmpty ? null : error,
+        ),
+        supportText: error.isEmpty ? widget.help : error,
+        states: {
+          if (error.isNotEmpty) WidgetState.error,
+          if (!enabled) WidgetState.disabled,
+          if (_focusNode.hasFocus) WidgetState.focused,
+        },
+        child: ownLine
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [chip, input],
+              )
+            : Row(
+                children: [
+                  chip,
+                  Expanded(child: input),
+                ],
+              ),
+      ),
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/components/catch_section_surface.dart';
 import 'package:flutter/rendering.dart';
@@ -495,6 +496,12 @@ void main() {
         );
     await tester.pumpWidget(field());
     final chip = find.byType(CatchFieldCountryCodePicker);
+    // It keeps the room round itself that a text field does.
+    expect(
+      tester.getTopLeft(find.text('Phone')).dy -
+          tester.getTopLeft(find.byType(CatchPhoneField)).dy,
+      CatchFieldTokens.boxRowVerticalPadding,
+    );
     expect(
       tester.getCenter(chip).dy,
       closeTo(tester.getCenter(find.byType(TextField)).dy, 1),

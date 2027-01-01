@@ -190,10 +190,8 @@ class SignInBody extends StatelessWidget {
             onDone: onPhoneSubmitted,
           ),
         ),
-        if (sendError case final error?) ...[
-          gapH8,
+        if (sendError case final error?)
           CatchNotice.inline(body: error, tone: CatchNoticeTone.danger),
-        ],
       ],
     );
 
