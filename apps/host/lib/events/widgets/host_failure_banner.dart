@@ -2,10 +2,10 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:flutter/widgets.dart';
 
-/// What did not go through at the door. The button behind it may be far down
-/// the list, so a new failure comes into view.
-class DoorFailureBanner extends StatefulWidget {
-  const DoorFailureBanner({super.key, required this.error, this.name});
+/// What did not go through on a page. The button or menu behind it may be far
+/// from here, so a new failure comes into view.
+class HostFailureBanner extends StatefulWidget {
+  const HostFailureBanner({super.key, required this.error, this.name});
 
   final Object error;
 
@@ -13,10 +13,10 @@ class DoorFailureBanner extends StatefulWidget {
   final String? name;
 
   @override
-  State<DoorFailureBanner> createState() => _DoorFailureBannerState();
+  State<HostFailureBanner> createState() => _HostFailureBannerState();
 }
 
-class _DoorFailureBannerState extends State<DoorFailureBanner> {
+class _HostFailureBannerState extends State<HostFailureBanner> {
   @override
   void initState() {
     super.initState();
@@ -24,7 +24,7 @@ class _DoorFailureBannerState extends State<DoorFailureBanner> {
   }
 
   @override
-  void didUpdateWidget(DoorFailureBanner oldWidget) {
+  void didUpdateWidget(HostFailureBanner oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!identical(oldWidget.error, widget.error)) _show();
   }

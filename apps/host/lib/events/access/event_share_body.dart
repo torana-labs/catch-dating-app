@@ -23,6 +23,7 @@ class HostEventShareBody extends StatelessWidget {
     required this.inviteOnly,
     required this.onCopy,
     required this.onShare,
+    this.onPoster,
     this.linkError,
     this.codeMissing = false,
     this.inviteLinks,
@@ -53,6 +54,10 @@ class HostEventShareBody extends StatelessWidget {
   final bool inviteOnly;
   final VoidCallback onCopy;
   final VoidCallback onShare;
+
+  /// Opens a poster whose QR opens the link, for walk-ins at the door; null
+  /// when they can't book with it.
+  final VoidCallback? onPoster;
 
   /// Named invite links, newest first; null while they are read.
   final List<EventInviteLink>? inviteLinks;
@@ -135,6 +140,17 @@ class HostEventShareBody extends StatelessWidget {
             ),
         ],
       ),
+      if (onPoster case final onPoster?)
+        CatchSection(
+          children: [
+            CatchLinkRow(
+              key: const ValueKey<String>('host-event-share-poster'),
+              title: l10n.hostCreateQrTitle,
+              support: l10n.hostCreateQrNote,
+              onTap: onPoster,
+            ),
+          ],
+        ),
       if (inviteOnly)
         CatchSection(
           title: l10n.hostEventsShareNamedTitle,

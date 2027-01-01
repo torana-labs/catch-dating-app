@@ -66,7 +66,7 @@ class _OrganizerMomentEditScreenState
   late OrganizerMomentTriggerKind _triggerKind;
   late OrganizerMomentSense _sense;
   late OrganizerMomentAudienceKind _audienceKind;
-  late bool _participantsSignedUp;
+  late bool _participantsCame;
   late Set<OrganizerMomentRsvpState> _audienceRsvp;
   late bool _householdDedupe;
   late bool _travelTimeLead;
@@ -101,8 +101,7 @@ class _OrganizerMomentEditScreenState
     _audienceKind =
         moment?.audience.kind ??
         momentAudiences(widget.scope, _initiationKind).first;
-    _participantsSignedUp =
-        moment?.audience.statuses.contains('signedUp') ?? true;
+    _participantsCame = moment?.audience.statuses.contains('attended') ?? false;
     _audienceFunctionId = moment?.audience.functionId;
     _audienceRsvp =
         (moment?.audience.rsvp ?? const [OrganizerMomentRsvpState.attending])
@@ -112,7 +111,7 @@ class _OrganizerMomentEditScreenState
     _rsvpPendingOnly = moment?.audience.rsvpPendingOnly ?? false;
     _audienceDuty = _duties.known(moment?.audience.duty);
     _audienceScopeIds = {...?moment?.audience.scopeIds};
-    _actionKind = moment?.action.kind ?? OrganizerMomentActionKind.push;
+    _actionKind = moment?.action.kind ?? _actions.first;
     _connectionId = moment?.action.connectionId;
     _templateId = ProgramMessageTemplate.fromKey(
       moment?.action.templateId,
@@ -154,6 +153,17 @@ class _OrganizerMomentEditScreenState
     keepDraft();
   }
 
+  /// What the message can do for who gets it now. What it was saved doing for
+  /// them stays on offer.
+  List<OrganizerMomentActionKind> get _actions => momentActions(
+    _audienceKind,
+    kept: switch (widget.initialMoment) {
+      final saved? when saved.audience.kind == _audienceKind =>
+        saved.action.kind,
+      _ => null,
+    },
+  );
+
   /// Moves a choice the server would refuse beside the others to one it takes:
   /// what starts a message limits who gets it, and who gets it limits what it
   /// does.
@@ -166,10 +176,7 @@ class _OrganizerMomentEditScreenState
       momentAudiences(widget.scope, _initiationKind),
     );
     _sense = fitting(_sense, momentSenses(_initiationKind, _audienceKind));
-    _actionKind = fitting(
-      _actionKind,
-      momentActions(widget.scope, _audienceKind),
-    );
+    _actionKind = fitting(_actionKind, _actions);
   }
 
   @override
@@ -509,12 +516,12 @@ class _OrganizerMomentEditScreenState
                         if (_audienceKind ==
                             OrganizerMomentAudienceKind.eventParticipants)
                           CatchSettingRow(
-                            title: l.hostMomentSignedUpOnly,
+                            title: l.hostMomentCameOnly,
                             contractExemption:
-                                'Toggle derives the eventParticipants statuses array; signedUp is the only supported status today.',
-                            value: _participantsSignedUp,
+                                'Picks between the two participant statuses the server knows.',
+                            value: _participantsCame,
                             onChanged: (on) =>
-                                _edit(() => _participantsSignedUp = on),
+                                _edit(() => _participantsCame = on),
                           ),
                         if (_audienceKind ==
                             OrganizerMomentAudienceKind.functionGuests) ...[
@@ -556,10 +563,7 @@ class _OrganizerMomentEditScreenState
                         label: l.hostMomentAction,
                         value: _actionKind,
                         options: [
-                          for (final kind in momentActions(
-                            widget.scope,
-                            _audienceKind,
-                          ))
+                          for (final kind in _actions)
                             CatchSelectionMenuItem(
                               value: kind,
                               label: _actionLabel(l, kind),
@@ -714,6 +718,10 @@ class _OrganizerMomentEditScreenState
     if (_audienceKind == OrganizerMomentAudienceKind.staffDuty &&
         _audienceDuty == null) {
       return l.hostMomentDutyRequired;
+    }
+    if (_actionKind == OrganizerMomentActionKind.staffAttention &&
+        _titleTemplate.text.trim().isEmpty) {
+      return l.hostMomentTitleRequired;
     }
     if (_actionKind == OrganizerMomentActionKind.staffAttention &&
         _actionDuty == null) {

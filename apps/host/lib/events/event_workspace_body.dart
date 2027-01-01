@@ -2,11 +2,10 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/parts/host_event_poster.dart';
 import 'package:catch_host_app/events/event_workspace_state.dart';
+import 'package:catch_host_app/events/widgets/host_failure_banner.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -102,6 +101,7 @@ class HostEventWorkspaceBody extends StatelessWidget {
         final event = state.event!;
         final over = !event.endTime.isAfter(now);
         final cancelled = event.status == EventLifecycleStatus.cancelled;
+        final canCancel = !over && !cancelled;
         final door = state.doorNames;
         final plan = _readyRowText(
           read: state.plan,
@@ -277,11 +277,11 @@ class HostEventWorkspaceBody extends StatelessWidget {
         );
 
         return [
-          if (actionError case final error?)
-            CatchLocalizedErrorBanner(
-              error,
+          // Without the button, a failed cancel is said where the rest is.
+          if (actionError ?? (canCancel ? null : cancelError) case final error?)
+            HostFailureBanner(
               key: const ValueKey<String>('host-event-action-error'),
-              context: AppErrorContext.event,
+              error: error,
             ),
           HostEventPoster(event: event, now: now, newFaces: state.newFaces),
           if (unpublished > 0 && !over && !cancelled)
@@ -300,14 +300,13 @@ class HostEventWorkspaceBody extends StatelessWidget {
           links,
           stats,
           manage,
-          if (!over && !cancelled)
+          if (canCancel)
             CatchStack(
               children: [
                 if (cancelError case final error?)
-                  CatchLocalizedErrorBanner(
-                    error,
+                  HostFailureBanner(
                     key: const ValueKey<String>('host-event-cancel-error'),
-                    context: AppErrorContext.event,
+                    error: error,
                   ),
                 CatchButton(
                   label: l10n.hostEventsCancelEvent,

@@ -55,6 +55,9 @@ class HostRehearsalPracticeScreen extends ConsumerStatefulWidget {
 
 class _HostRehearsalPracticeScreenState
     extends ConsumerState<HostRehearsalPracticeScreen> {
+  /// The last step command was pressed here, not in Tools.
+  bool _stepped = false;
+
   /// The late guest last placed, whose row says it when that fails.
   String? _arriving;
 
@@ -77,8 +80,11 @@ class _HostRehearsalPracticeScreenState
       EventRehearsalController.behaviorMutation,
     ];
     keepNewestMutationFailure(ref, failures);
-    final stepError = failedMutationError(ref.watch(failures.first));
-    final guestError = failedMutationError(ref.watch(failures.last));
+    final controlled = ref.watch(failures.first);
+    final behaved = ref.watch(failures.last);
+    // Tools runs the same commands and says by itself what failed there.
+    final stepError = _stepped ? failedMutationError(controlled) : null;
+    final guestError = _arriving == null ? null : failedMutationError(behaved);
     final actions = HostRehearsalPracticeActions(
       context: context,
       ref: ref,
@@ -89,18 +95,27 @@ class _HostRehearsalPracticeScreenState
     // While it loads the console draws its sample, whose step starts then.
     final consoleNow = state.now ?? HostLiveState.sample.steps.first.startsAt;
     final session = state.rehearsal?.session;
-    void tools() => openHostRehearsalPracticeTools(
-      context,
-      organizerId: widget.organizerId,
-      sessionId: widget.sessionId,
-    );
+    void tools() {
+      setState(() {
+        _stepped = false;
+        _arriving = null;
+      });
+      openHostRehearsalPracticeTools(
+        context,
+        organizerId: widget.organizerId,
+        sessionId: widget.sessionId,
+      );
+    }
+
     final crawl = state.crawl;
     final next = crawl.status == HostFormatsCrawlStatus.running
         ? crawl.nextStop(now)
         : null;
     final current = next == null ? -1 : crawl.currentIndex(now);
     void control(EventRehearsalControlAction action) {
-      if (session != null) actions.control(session, action);
+      if (session == null) return;
+      setState(() => _stepped = true);
+      actions.control(session, action);
     }
 
     void arrive(String need, String actorId) {
@@ -132,7 +147,9 @@ class _HostRehearsalPracticeScreenState
           stepError: stepError,
           placeErrors: {?_arriving: ?guestError},
           onNext: () {
-            if (session != null) actions.next(session);
+            if (session == null) return;
+            setState(() => _stepped = true);
+            actions.next(session);
           },
           onBack: () => control(EventRehearsalControlAction.previous),
           onPause: session?.status == EventRehearsalStatus.running

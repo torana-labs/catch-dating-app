@@ -780,6 +780,23 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     builder: (context) => const HostEventShareScreen(request: _request),
   ),
   ScreenCaptureEntry(
+    id: 'host_event_share_link_sheet',
+    routeIds: const <String>['hostEventShareScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _share(
+      AsyncData<Event?>(_invitedEvent),
+      links: _inviteLinks,
+    ),
+    builder: (context) => const HostEventShareScreen(request: _request),
+    drive: (tester) => _press(
+      tester,
+      find.byKey(
+        ValueKey<String>('host-event-invite-${_inviteLinks.first.id}'),
+      ),
+    ),
+  ),
+  ScreenCaptureEntry(
     id: 'host_event_share_copy_failed',
     routeIds: const <String>['hostEventShareScreen'],
     device: CaptureDevice.claudePhone390,

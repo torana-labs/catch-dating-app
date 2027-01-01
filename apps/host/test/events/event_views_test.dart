@@ -178,6 +178,17 @@ void main() {
         lessThanOrEqualTo(tester.getTopLeft(row('b')).dy),
       );
 
+      // Away from their row it still says so, and who it is about.
+      await tester.tap(find.text('Booked'));
+      await pumpFeatureUi(tester);
+      expect(row('b'), findsNothing);
+      expect(
+        find.descendant(of: why, matching: find.text('Dev Patel')),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Asked'));
+      await pumpFeatureUi(tester);
+
       calls.fail = false;
       await tester.tap(letIn);
       await pumpFeatureUi(tester);

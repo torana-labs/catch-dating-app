@@ -152,17 +152,29 @@ List<OrganizerMomentSense> momentSenses(
     OrganizerMomentSense.audience,
 ];
 
-/// What a message about [scope] can do. WhatsApp needs an audience with phone
-/// numbers, which a program's guests have.
+/// What a message to [audience] can do and still reach them: guests of an event
+/// have the app, a program's guests have a phone number, and only staff get
+/// alerts. [kept] is what the saved message does.
 List<OrganizerMomentActionKind> momentActions(
-  OrganizerMomentScope scope,
-  OrganizerMomentAudienceKind audience,
-) => [
-  OrganizerMomentActionKind.push,
-  if (_isProgram(scope) && audience != OrganizerMomentAudienceKind.staffDuty)
-    OrganizerMomentActionKind.sendTemplate,
-  OrganizerMomentActionKind.staffAttention,
-];
+  OrganizerMomentAudienceKind audience, {
+  OrganizerMomentActionKind? kept,
+}) {
+  final reaching = switch (audience) {
+    OrganizerMomentAudienceKind.eventParticipants => const [
+      OrganizerMomentActionKind.push,
+    ],
+    OrganizerMomentAudienceKind.staffDuty => const [
+      OrganizerMomentActionKind.push,
+      OrganizerMomentActionKind.staffAttention,
+    ],
+    OrganizerMomentAudienceKind.functionGuests ||
+    OrganizerMomentAudienceKind.households ||
+    OrganizerMomentAudienceKind.subject => const [
+      OrganizerMomentActionKind.sendTemplate,
+    ],
+  };
+  return [...reaching, if (!reaching.contains(kept)) ?kept];
+}
 
 bool _isProgram(OrganizerMomentScope scope) =>
     scope.kind == OrganizerMomentScopeKind.program;

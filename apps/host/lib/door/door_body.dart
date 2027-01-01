@@ -1,9 +1,9 @@
 import 'package:catch_audience/parts/host_door_guest_row.dart';
 import 'package:catch_events/domain/event_extensions.dart';
-import 'package:catch_host_app/door/door_failure_banner.dart';
 import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_host_app/events/roster/host_roster_insight_filter.dart';
 import 'package:catch_host_app/events/roster/host_roster_label_choice.dart';
+import 'package:catch_host_app/events/widgets/host_failure_banner.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -241,7 +241,7 @@ class DoorBody extends StatelessWidget {
             state.shown.any((guest) => guest.attendeeId == failure.attendeeId);
         final failed = failure == null
             ? null
-            : DoorFailureBanner(
+            : HostFailureBanner(
                 key: const ValueKey<String>('door-failure'),
                 error: failure.error,
                 // Away from their row, the message says who it is about.

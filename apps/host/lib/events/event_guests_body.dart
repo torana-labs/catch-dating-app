@@ -7,6 +7,7 @@ import 'package:catch_host_app/events/event_guests_state.dart';
 import 'package:catch_host_app/events/roster/host_roster_insight_filter.dart';
 import 'package:catch_host_app/events/roster/host_roster_label_choice.dart';
 import 'package:catch_host_app/events/widgets/guest_labels_notice.dart';
+import 'package:catch_host_app/events/widgets/host_failure_banner.dart';
 import 'package:catch_host_app/forms/sort/application_sort_copy.dart';
 import 'package:catch_host_app/forms/sort/application_sort_state.dart';
 import 'package:catch_host_app/forms/sort/widgets/application_sort_row.dart';
@@ -188,11 +189,22 @@ class HostEventGuestsBody extends StatelessWidget {
             : 0;
         return [
           if (menuError case final error?)
-            CatchLocalizedErrorBanner(
-              error,
+            HostFailureBanner(
               key: const ValueKey<String>('host-event-action-error'),
-              context: AppErrorContext.event,
+              error: error,
             ),
+          // Away from their row, the message says who it is about.
+          for (final MapEntry(key: id, value: error) in failures.entries)
+            if (picked != null || !shown.any((guest) => guest.id == id))
+              HostFailureBanner(
+                key: ValueKey<String>('host-event-guest-error-$id'),
+                error: error,
+                name: [
+                  for (final list in state.lists.values)
+                    for (final guest in list)
+                      if (guest.id == id) guest.name,
+                ].firstOrNull,
+              ),
           CatchStack(
             children: [
               CatchMetricPicker<HostEventGuestList>(

@@ -6,12 +6,11 @@ import 'package:catch_host_app/events/access/outmore_booking_section.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
 import 'package:catch_host_app/events/host_event_booking_controller.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_section.dart';
+import 'package:catch_host_app/events/widgets/host_awaited_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/cache/app_clock.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_awaited_body.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -89,10 +88,17 @@ class HostEventGuestSourcesScreen extends ConsumerWidget {
           title: l10n.hostEventsGuestSourcesTitle,
         ),
         body: event == null || organizer == null
-            ? CatchAwaitedBody([
-                eventRead,
-                organizerRead,
-              ], errorContext: AppErrorContext.event)
+            ? HostAwaitedBody(
+                error: eventRead.error ?? organizerRead.error,
+                missing:
+                    catchAsyncStateFromAsyncValue(eventRead).hasData &&
+                    catchAsyncStateFromAsyncValue(organizerRead).hasData,
+                onRetry: () => ref
+                  ..invalidate(watchEventProvider(request.eventId))
+                  ..invalidate(watchOrganizerProvider(request.organizerId)),
+                failed: l10n.hostEventsWorkspaceErrorTitle,
+                gone: l10n.hostEventsMissingTitle,
+              )
             : HostOperationalRosterBody(
                 leading: [
                   OutmoreBookingSection(

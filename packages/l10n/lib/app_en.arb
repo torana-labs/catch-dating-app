@@ -14774,13 +14774,6 @@
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments"
   },
-  "hostMomentActions": "Moment actions",
-  "@hostMomentActions": {
-    "description": "Accessibility label for the per-moment actions menu.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.events.presentation.moments"
-  },
   "hostMomentArm": "Turn on",
   "@hostMomentArm": {
     "description": "Arm a draft moment so it can fire.",
@@ -15185,13 +15178,12 @@
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 32
   },
-  "hostMomentSignedUpOnly": "Only people who signed up",
-  "@hostMomentSignedUpOnly": {
-    "description": "Toggle limiting participants to signed-up status.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.events.presentation.moments"
-  },
+  "hostMomentCameOnly": "Only people who came",
+  "@hostMomentCameOnly": {"description": "Planned message: limits an event's guests to those who were checked in.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.presentation.moments"},
+  "hostMomentTitleRequired": "Write what the alert says.",
+  "@hostMomentTitleRequired": {"description": "Planned staff alert saved without its text.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.presentation.moments"},
+  "hostMomentRunDone": "{name} is on its way",
+  "@hostMomentRunDone": {"description": "A planned message was sent by hand.", "placeholders": {"name": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.presentation.moments"},
   "hostMomentRsvp": "Replies",
   "@hostMomentRsvp": {
     "description": "RSVP inclusion field label.",
@@ -15307,14 +15299,6 @@
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments"
-  },
-  "hostMomentVariables": "Variables",
-  "@hostMomentVariables": {
-    "description": "Template variables field label.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.events.presentation.moments",
-    "x-max-chars": 24
   },
   "hostMomentNotificationType": "What kind of notification",
   "@hostMomentNotificationType": {
@@ -21232,6 +21216,8 @@
   "@hostsOperationalRosterClaimAnswer": {"description": "Door: opens a waiting guest who could be several names on the list, or none.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.door"},
   "hostsOperationalRosterClaimNoMatch": "Nobody on the list matches. Add them as a walk-in instead.",
   "@hostsOperationalRosterClaimNoMatch": {"description": "Door: a waiting guest who matches no name on the list.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.door"},
+  "hostEventsRehearsalGone": "This rehearsal is not here any more",
+  "@hostEventsRehearsalGone": {"description": "Practice tools when the rehearsal is gone, as a title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
   "hostEventsShareCopyLink": "Copy link",
   "@hostEventsShareCopyLink": {"description": "Copies one named invite link.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
   "doorErrorTitle": "The guest list didn’t load",

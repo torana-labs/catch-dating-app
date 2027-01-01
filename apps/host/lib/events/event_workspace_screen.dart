@@ -463,16 +463,24 @@ class _HostEventWorkspaceActions {
     if (event == null) return;
     switch (action) {
       case HostEventWorkspaceAction.live || HostEventWorkspaceAction.report:
-        context.pushNamed(
-          Routes.hostAppEventManageScreen.name,
-          pathParameters: _path,
-          queryParameters: {
-            'section': action == HostEventWorkspaceAction.live
-                ? HostEventManageSection.live.name
-                : HostEventManageSection.report.name,
-          },
-          extra: event,
-        );
+        context
+            .pushNamed(
+              Routes.hostAppEventManageScreen.name,
+              pathParameters: _path,
+              queryParameters: {
+                'section': action == HostEventWorkspaceAction.live
+                    ? HostEventManageSection.live.name
+                    : HostEventManageSection.report.name,
+              },
+              extra: event,
+            )
+            .then((_) {
+              // The report downloads the guest list too, and says by itself what
+              // went wrong there.
+              if (context.mounted) {
+                HostEventManageController.shareOpsReportMutation.reset(ref);
+              }
+            });
       case HostEventWorkspaceAction.plan:
         context.pushNamed(
           Routes.hostEventPlanScreen.name,

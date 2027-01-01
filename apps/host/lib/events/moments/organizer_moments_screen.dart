@@ -54,10 +54,18 @@ class _OrganizerMomentsScreenState
   /// The moment whose last command did not go through, and why.
   (String, Object)? _actionError;
 
+  /// The message on its way to people now.
+  String? _sending;
+
+  /// One key per send, kept until it is known to have gone, so that trying
+  /// again can't send it twice.
+  final _sendKeys = <String, String>{};
+
   OrganizerMomentsControllerProvider get _provider =>
       organizerMomentsControllerProvider(widget.scope);
 
   void _startEdit(OrganizerMoment? moment) => setState(() {
+    _actionError = null;
     _selected = moment;
     _editing = true;
   });
@@ -120,16 +128,28 @@ class _OrganizerMomentsScreenState
                     final error,
                   ) when id == moment.momentId)
                     CatchLocalizedErrorBanner(error),
-                  CatchLinkRow(
-                    key: ValueKey('moment-${moment.momentId}'),
-                    title: moment.name,
-                    support: [
-                      _momentMetadata(context, moment),
-                      _momentSummary(context, moment),
-                    ].join('\n'),
-                    busy: state.mutatingMomentIds.contains(moment.momentId),
-                    onTap: () => unawaited(_open(moment)),
-                  ),
+                  if (!moment.canRevise)
+                    CatchFactRow(
+                      key: ValueKey('moment-${moment.momentId}'),
+                      label: moment.name,
+                      value: [
+                        _momentMetadata(context, moment),
+                        _momentSummary(context, moment),
+                      ].join('\n'),
+                    )
+                  else
+                    CatchLinkRow(
+                      key: ValueKey('moment-${moment.momentId}'),
+                      title: moment.name,
+                      support: [
+                        _momentMetadata(context, moment),
+                        _momentSummary(context, moment),
+                      ].join('\n'),
+                      busy:
+                          _sending == moment.momentId ||
+                          state.mutatingMomentIds.contains(moment.momentId),
+                      onTap: () => unawaited(_open(moment)),
+                    ),
                 ],
               ],
             ),
@@ -141,6 +161,7 @@ class _OrganizerMomentsScreenState
 
   /// What can be done with [moment]. One that can only be edited opens at once.
   Future<void> _open(OrganizerMoment moment) async {
+    if (_sending == moment.momentId) return;
     final l = context.l10n;
     final commands = [
       if (moment.canArm) (_MomentCommand.arm, l.hostMomentArm),
@@ -194,10 +215,7 @@ class _OrganizerMomentsScreenState
         case _MomentCommand.resume:
           await controller.resume(moment.momentId);
         case _MomentCommand.run:
-          await controller.run(
-            moment.momentId,
-            requestKey: 'moment_run_${DateTime.now().microsecondsSinceEpoch}',
-          );
+          await _send(moment);
         case _MomentCommand.edit:
           break;
       }
@@ -205,6 +223,27 @@ class _OrganizerMomentsScreenState
       if (mounted) {
         setState(() => _actionError = (moment.momentId, writeFailure(error)));
       }
+    }
+  }
+
+  /// Sends [moment] now, once, and says that it is on its way.
+  Future<void> _send(OrganizerMoment moment) async {
+    final id = moment.momentId;
+    if (_sending != null) return;
+    final sent = context.l10n.hostMomentRunDone(name: moment.name);
+    setState(() => _sending = id);
+    try {
+      await ref
+          .read(_provider.notifier)
+          .run(
+            id,
+            requestKey: _sendKeys[id] ??=
+                'moment_run_${DateTime.now().microsecondsSinceEpoch}',
+          );
+      _sendKeys.remove(id);
+      if (mounted) showCatchNotice(context, sent);
+    } finally {
+      if (mounted) setState(() => _sending = null);
     }
   }
 

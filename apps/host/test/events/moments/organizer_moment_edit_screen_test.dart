@@ -4,6 +4,7 @@ import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
 import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
 import 'package:catch_events/data/organizer_moments_repository.dart';
 import 'package:catch_events/domain/organizer_moment.dart';
+import 'package:catch_host_app/events/moments/moment_choices.dart';
 import 'package:catch_host_app/events/moments/organizer_moments_controller.dart';
 import 'package:catch_host_app/events/moments/organizer_moments_screen.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
@@ -406,5 +407,57 @@ void main() {
     final (audience, action) = moments.saved.single;
     expect(audience.kind, OrganizerMomentAudienceKind.staffDuty);
     expect(action.kind, OrganizerMomentActionKind.push);
+  });
+
+  testWidgets('a feedback request saved again still goes to who came', (
+    tester,
+  ) async {
+    final moments = await _pump(
+      tester,
+      OrganizerMoment.fromCallableData({
+        'momentId': 'moment-4',
+        'scope': _event.toJson(),
+        'name': 'How was it?',
+        'initiation': const {
+          'kind': 'anchored',
+          'anchorKind': 'scopeEnd',
+          'offsetMinutes': 120,
+        },
+        'sense': 'audience',
+        'audience': const {
+          'kind': 'eventParticipants',
+          'statuses': ['attended'],
+        },
+        'action': const {
+          'kind': 'push',
+          'notificationType': 'eventReminder',
+          'preferenceKey': 'matches',
+        },
+        'status': 'draft',
+        'origin': 'systemDefault',
+        'revision': 1,
+      }),
+    );
+    await _save(tester);
+    expect(moments.saved.last.$1.statuses, ['attended']);
+    await tester.tap(find.text('Only people who came'));
+    await _save(tester);
+    expect(moments.saved.last.$1.statuses, ['signedUp']);
+  });
+
+  test('an action is offered only to people it can reach', () {
+    for (final audience in OrganizerMomentAudienceKind.values) {
+      final offered = momentActions(audience);
+      expect(offered, isNotEmpty);
+      expect(
+        offered.contains(OrganizerMomentActionKind.staffAttention),
+        audience == OrganizerMomentAudienceKind.staffDuty,
+      );
+      expect(
+        momentActions(audience, kept: OrganizerMomentActionKind.push),
+        contains(OrganizerMomentActionKind.push),
+        reason: 'a saved message keeps what it does',
+      );
+    }
   });
 }
