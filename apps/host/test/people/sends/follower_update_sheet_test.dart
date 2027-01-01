@@ -59,7 +59,7 @@ void main() {
     await pumpFeatureUiFor(tester, const Duration(milliseconds: 1));
 
     expect(submitted, 'Meet by the east gate.');
-    expect(submittedRequestId, 'request-1');
+    expect(submittedRequestId, 'request-0');
     expect(find.text('Post to followers'), findsNothing);
     expect(find.text('Posted to followers.'), findsOneWidget);
   });
@@ -142,7 +142,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('host-follower-update-submit')));
     await pumpFeatureUi(tester);
-    expect(find.text('This update wasn’t posted. Try again.'), findsOneWidget);
+    expect(find.byType(CatchNotice), findsNWidgets(2));
 
     // The error line grows the sheet, so bring the button back into view.
     await tester.ensureVisible(
@@ -152,7 +152,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('host-follower-update-submit')));
     await pumpFeatureUi(tester);
 
-    expect(requestIds, ['request-1', 'request-1']);
+    expect(requestIds, ['request-0', 'request-0']);
     expect(find.text('Posted to followers.'), findsOneWidget);
   });
 

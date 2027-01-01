@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_audience/data/crm/host_saved_audience_repository.dart';
 import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
 import 'package:catch_audience/domain/crm/host_campaign.dart';
@@ -6,20 +8,23 @@ import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/people/host_audience_controller.dart';
-import 'package:catch_host_app/people/sends/campaign_loading_section.dart';
 import 'package:catch_host_app/people/sends/sends_detail_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/errors/write_outcome.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum _HostCampaignMessageClass {
@@ -45,8 +50,9 @@ enum _HostInviteDestination {
 /// A saved-audience WhatsApp Business campaign: name, message type, send
 /// now or at a time, the saved audience, the approved template, the linked
 /// event and invite destination when the template carries an invite, the
-/// template's values, then Preview campaign and the report with Approve,
-/// Send now, Refresh, Cancel and New campaign.
+/// template's values, then Preview campaign. Once saved, the report with
+/// Approve, Send now, Refresh, Cancel and New campaign stands over what it
+/// says.
 ///
 /// It reads [hostMessagingSetupProvider], the saved audiences and the
 /// organizer's events, and runs the existing campaign commands on
@@ -57,11 +63,15 @@ class HostCampaignScreen extends ConsumerStatefulWidget {
     required this.organizer,
     this.initialSavedAudienceId,
     this.onBusyChanged,
+    this.header,
   });
 
   final Organizer organizer;
   final String? initialSavedAudienceId;
   final ValueChanged<bool>? onBusyChanged;
+
+  /// The pane's header, beside the list of sends.
+  final Widget? header;
 
   @override
   ConsumerState<HostCampaignScreen> createState() => _HostCampaignScreenState();
@@ -69,8 +79,10 @@ class HostCampaignScreen extends ConsumerStatefulWidget {
 
 class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
     with FormDraftKeeping {
-  final _campaignNameController = TextEditingController();
-  final Map<String, TextEditingController> _variableControllers = {};
+  String _name = '';
+
+  /// What was typed for each of the template's blanks, by its name.
+  final Map<String, String> _variables = {};
   HostSavedAudienceSummary? _selectedAudience;
   _HostCampaignMessageClass _messageClass =
       _HostCampaignMessageClass.organizerPromotion;
@@ -80,7 +92,18 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
   HostCampaign? _campaign;
   DateTime? _scheduledAt;
   String? _scheduleError;
-  bool _busy = false;
+
+  /// The draft is being saved and counted.
+  bool _previewing = false;
+
+  /// What runs on the saved campaign.
+  HostCampaignAction? _running;
+  Object? _error;
+
+  /// Something the campaign needs is still empty.
+  bool _incomplete = false;
+
+  bool get _busy => _previewing || _running != null;
 
   /// Picked last time, until the lists they are in have loaded.
   String? _keptTemplateId;
@@ -89,16 +112,15 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
   @override
   Map<String, Object?>? get draftValues {
     final variables = {
-      for (final MapEntry(:key, :value) in _variableControllers.entries)
-        if (value.text.trim().isNotEmpty) key: value.text,
+      for (final MapEntry(:key, :value) in _variables.entries)
+        if (value.trim().isNotEmpty) key: value,
     };
     // Preview keeps it with the organizer from then on.
-    if (_campaign != null ||
-        (_campaignNameController.text.trim().isEmpty && variables.isEmpty)) {
+    if (_campaign != null || (_name.trim().isEmpty && variables.isEmpty)) {
       return null;
     }
     return {
-      'name': _campaignNameController.text,
+      'name': _name,
       'type': _messageClass.wireValue,
       'templateId': ?(_selectedTemplate?.templateId ?? _keptTemplateId),
       'audienceId': ?(_selectedAudience?.audienceId ?? _keptAudienceId),
@@ -109,9 +131,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
 
   @override
   void restoreDraft(Map<String, Object?> values) => setState(() {
-    if (values['name'] case final String name) {
-      _campaignNameController.text = name;
-    }
+    if (values['name'] case final String name) _name = name;
     _messageClass = _HostCampaignMessageClass.values.firstWhere(
       (type) => type.wireValue == values['type'],
       orElse: () => _messageClass,
@@ -127,21 +147,19 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
     }
     if (values['variables'] case final Map<String, Object?> variables) {
       for (final MapEntry(:key, :value) in variables.entries) {
-        if (value is String) _controllerForVariable(key).text = value;
+        if (value is String) _variables[key] = value;
       }
     }
   });
 
-  /// A choice made in the form, which is part of the draft too.
-  void _pick(VoidCallback change) {
-    setState(change);
+  /// A change in the form, which is part of the draft too.
+  void _edit(VoidCallback change) {
+    setState(() {
+      change();
+      _incomplete = false;
+      _error = null;
+    });
     keepDraft();
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _campaignNameController.addListener(keepDraft);
   }
 
   @override
@@ -157,15 +175,8 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
       _keptTemplateId = null;
       _keptAudienceId = null;
       leaveDraft();
-      _disposeVariableControllers();
+      _variables.clear();
     }
-  }
-
-  @override
-  void dispose() {
-    _campaignNameController.dispose();
-    _disposeVariableControllers();
-    super.dispose();
   }
 
   @override
@@ -178,367 +189,420 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
     final savedAudiences = catchAsyncStateFromAsyncValue(
       ref.watch(hostAllSavedAudienceSummariesProvider(widget.organizer.id)),
     );
-    final setup = messaging.value;
-    if (setup == null) {
-      return messaging.hasError
-          ? CatchErrorState(
-              title: l10n.hostsHostAudienceCampaign,
-              message: l10n.hostPeopleMessagesErrorBody,
-              retryLabel: l10n.hostPeopleRetry,
-              onRetry: () => ref.invalidate(
-                hostMessagingSetupProvider(widget.organizer.id),
-              ),
-              mode: CatchErrorStateMode.inline,
-            )
-          : const HostCampaignLoadingSection();
-    }
-    final connection = setup.connection;
-    final approved = setup.approvedTemplates;
     final events =
         catchAsyncStateFromAsyncValue(
           ref.watch(watchEventsForOrganizerProvider(widget.organizer.id)),
         ).value?.where((event) => !event.isCancelled).toList(growable: false) ??
         const <Event>[];
-    if (connection == null || !connection.isActive) {
-      return CatchText(
-        l10n.hostsHostAudienceCampaignNeedsActiveSender,
-        key: const ValueKey<String>('host-campaign-needs-sender'),
-        variant: CatchTextVariant.bodySmall,
-        tone: CatchTextTone.secondary,
-      );
-    }
-    if (approved.isEmpty) {
-      return CatchText(
-        l10n.hostsHostAudienceCampaignNeedsTemplate,
-        key: const ValueKey<String>('host-campaign-needs-template'),
-        variant: CatchTextVariant.bodySmall,
-        tone: CatchTextTone.secondary,
-      );
-    }
-    if (savedAudiences.status == CatchAsyncStatus.error) {
-      return CatchErrorState(
-        title: l10n.hostSavedAudienceFieldLabel,
-        message: l10n.hostPeopleMessagesErrorBody,
-        retryLabel: l10n.hostPeopleRetry,
-        onRetry: () => ref.invalidate(
+    final setup = messaging.value;
+    final connection = setup?.connection;
+    final templates = setup?.approvedTemplates ?? const [];
+    final audiences = savedAudiences.value?.audiences ?? const [];
+    final failed = CatchErrorState(
+      title: l10n.hostPeopleMessagesErrorTitle,
+      message: l10n.hostPeopleMessagesErrorBody,
+      retryLabel: l10n.hostPeopleRetry,
+      onRetry: () => ref
+        ..invalidate(hostMessagingSetupProvider(widget.organizer.id))
+        ..invalidate(
           hostAllSavedAudienceSummariesProvider(widget.organizer.id),
         ),
-        mode: CatchErrorStateMode.inline,
-      );
-    }
-    if (savedAudiences.status == CatchAsyncStatus.loading) {
-      return const HostCampaignLoadingSection();
-    }
-    final audiences = savedAudiences.value?.audiences ?? const [];
-    if (audiences.isEmpty) {
-      return CatchNotice.inline(
-        key: const ValueKey<String>('host-campaign-no-audience'),
-        title: l10n.hostSavedAudiencesEmptyTitle,
-        body: l10n.hostSavedAudiencesEmptyBody,
-      );
-    }
+    );
+    final settings = [
+      CatchButton(
+        label: l10n.hostSendsSettings,
+        onPressed: () => context.pushNamed(
+          Routes.hostOrganizerMessagingScreen.name,
+          pathParameters: {'organizerId': widget.organizer.id},
+        ),
+      ),
+    ];
+    return CatchFormScope(
+      limits: {
+        HostCampaignScreen: CatchContractConstraints
+            .upsertOrganizerCampaignCallablePayloadName
+            .limits,
+        // No contract: the template names its own blanks, and the contract
+        // limits the set of them, not each one.
+        HostWhatsappTemplate: const CatchFieldLimits(maxLength: 240),
+      },
+      child: CatchDataBody<_CampaignChoices>(
+        header: widget.header,
+        lane: CatchPageBodySize.reading,
+        data: setup == null
+            ? messaging.hasError
+                  ? CatchData.failed(failed)
+                  : const CatchData.loading()
+            : connection == null || !connection.isActive
+            ? CatchData.empty(
+                CatchEmptyState(
+                  key: const ValueKey<String>('host-campaign-needs-sender'),
+                  icon: CatchIcons.chat,
+                  message: l10n.hostsHostAudienceCampaignNeedsActiveSender,
+                  actions: settings,
+                ),
+              )
+            : templates.isEmpty
+            ? CatchData.empty(
+                CatchEmptyState(
+                  key: const ValueKey<String>('host-campaign-needs-template'),
+                  icon: CatchIcons.chat,
+                  message: l10n.hostsHostAudienceCampaignNeedsTemplate,
+                  actions: settings,
+                ),
+              )
+            : savedAudiences.status == CatchAsyncStatus.error
+            ? CatchData.failed(failed)
+            : savedAudiences.status == CatchAsyncStatus.loading
+            ? const CatchData.loading()
+            : audiences.isEmpty
+            ? CatchData.empty(
+                CatchEmptyState(
+                  key: const ValueKey<String>('host-campaign-no-audience'),
+                  icon: CatchIcons.people,
+                  title: l10n.hostSavedAudiencesEmptyTitle,
+                  message: l10n.hostSavedAudiencesEmptyBody,
+                ),
+              )
+            : CatchData.ready((templates: templates, audiences: audiences)),
+        sample: _campaignSample,
+        sectionsBuilder: (choices) =>
+            _sections(l10n, connection, choices, events),
+      ),
+    );
+  }
+
+  List<Widget> _sections(
+    AppLocalizations l10n,
+    HostWhatsappConnection? connection,
+    _CampaignChoices choices,
+    List<Event> events,
+  ) {
+    final (:templates, :audiences) = choices;
     final template =
         _selectedTemplate ??
-        approved.firstWhere(
+        templates.firstWhere(
           (template) => template.templateId == _keptTemplateId,
-          orElse: () => approved.first,
+          orElse: () => templates.first,
         );
-    final selectedAudience = _audienceIn(
+    final audience = _audienceIn(
       audiences,
       _selectedAudience,
       widget.initialSavedAudienceId ?? _keptAudienceId,
     );
-    final locked = _campaign != null;
-    final lockedStates = <WidgetState>{if (locked) WidgetState.disabled};
-    final event = _eventIn(events, _selectedEvent);
-    return CatchStack(
-      children: [
-        CatchFieldLanes.single(
-          child: CatchField.input(
+    final event = events
+        .where((event) => event.id == _selectedEvent?.id)
+        .firstOrNull;
+    final invites = hostCampaignTemplateUsesInvite(template);
+    final destination = event == null
+        ? null
+        : _inviteDestination ?? _destinationsFor(event).first;
+    final blanks = [
+      for (final name in template.variableNames)
+        if (!hostCampaignIsInviteVariable(name)) name,
+    ];
+    final delivery = switch (_scheduledAt) {
+      final at? => AppTimeFormatters.dateTime(at),
+      null => l10n.hostSendsSendNow,
+    };
+    String templateName(HostWhatsappTemplate template) =>
+        '${template.name} · ${template.language}';
+    String eventName(Event event) =>
+        '${event.title} · ${AppTimeFormatters.weekdayDayMonth(event.startTime)}';
+    if (_campaign case final campaign?) {
+      // Saved and counted: what it says can't change any more.
+      return [
+        HostSendsCampaignSection(
+          campaign: campaign,
+          running: _running,
+          error: _error,
+          canCancel: !const {
+            'cancelled',
+            'completed',
+            'partiallyFailed',
+          }.contains(campaign.status),
+          onAction: (action) => unawaited(_act(action, campaign)),
+        ),
+        CatchSection(
+          children: [
+            for (final (label, value) in [
+              (l10n.hostsHostAudienceCampaignName, _name.trim()),
+              (
+                l10n.hostsHostAudienceMessageType,
+                _messageClassLabel(context, _messageClass),
+              ),
+              (l10n.hostSendsDeliveryTime, delivery),
+              (l10n.hostsHostAudienceRecipients, audience?.name),
+              (l10n.hostsHostAudienceTemplate, templateName(template)),
+              if (invites && event != null) ...[
+                (l10n.hostsHostAudienceLinkedEvent, eventName(event)),
+                (
+                  l10n.hostsHostAudienceInviteDestination,
+                  _inviteDestinationLabel(context, destination!),
+                ),
+              ],
+              for (final name in blanks) (name, _variables[name]?.trim()),
+            ])
+              CatchFactRow(label: label, value: value),
+          ],
+        ),
+      ];
+    }
+    return [
+      CatchSection(
+        children: [
+          CatchTextField(
             key: const ValueKey<String>('host-campaign-name'),
-            copy: catchFieldCopy(l10n),
-            title: l10n.hostsHostAudienceCampaignName,
-            contract: CatchContractConstraints
-                .upsertOrganizerCampaignCallablePayloadName,
-            controller: _campaignNameController,
-            placeholder: l10n.hostsHostAudienceCampaignNameExample,
-            states: lockedStates,
+            field: HostCampaignScreen,
+            label: l10n.hostsHostAudienceCampaignName,
+            example: l10n.hostsHostAudienceCampaignNameExample,
+            value: _name,
+            onChanged: (name) => _edit(() => _name = name),
           ),
-        ),
-        CatchFieldLanes.single(
-          child: CatchField<_HostCampaignMessageClass>.select(
-            copy: catchFieldCopy(l10n),
-            title: l10n.hostsHostAudienceMessageType,
-            contract: CatchContractConstraints
-                .upsertOrganizerCampaignCallablePayloadMessageClass,
-            contractValueBuilder: (value) => value.wireValue,
-            values: _HostCampaignMessageClass.values,
-            itemLabelBuilder: (value) => _messageClassLabel(context, value),
+          CatchChoiceField<_HostCampaignMessageClass>(
+            label: l10n.hostsHostAudienceMessageType,
             value: _messageClass,
-            states: lockedStates,
-            onChanged: (value) {
-              if (value != null) _pick(() => _messageClass = value);
-            },
+            options: [
+              for (final value in _HostCampaignMessageClass.values)
+                CatchSelectionMenuItem(
+                  value: value,
+                  label: _messageClassLabel(context, value),
+                ),
+            ],
+            onChanged: (value) => _edit(() => _messageClass = value!),
           ),
-        ),
-        CatchIndexRow(
-          key: const ValueKey<String>('host-campaign-schedule'),
-          title: l10n.hostSendsDeliveryTime,
-          subtitle: _scheduledAt == null
-              ? l10n.hostSendsSendNow
-              : AppTimeFormatters.dateTime(_scheduledAt!),
-          icon: CatchIcons.event,
-          end: CatchRowEnd.action(
-            label: l10n.hostSendsSchedule,
-            onPressed: locked || _busy ? null : _pickSchedule,
+          CatchPickerField(
+            key: const ValueKey<String>('host-campaign-schedule'),
+            label: l10n.hostSendsDeliveryTime,
+            text: _scheduledAt == null ? null : delivery,
+            placeholder: delivery,
+            icon: CatchIcons.event,
+            error: _scheduleError,
+            onOpen: _pickSchedule,
+            onClear: () => _edit(() {
+              _scheduledAt = null;
+              _scheduleError = null;
+            }),
           ),
-          onTap: null,
-        ),
-        if (_scheduledAt != null)
-          CatchButton(
-            key: const ValueKey<String>('host-campaign-clear-schedule'),
-            label: l10n.hostSendsClearSchedule,
-            variant: CatchButtonVariant.quiet,
-            size: CatchButtonSize.sm,
-            onPressed: locked || _busy
-                ? null
-                : () => _pick(() {
-                    _scheduledAt = null;
-                    _scheduleError = null;
-                  }),
-          ),
-        if (_scheduleError case final error?)
-          CatchText(
-            error,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.warning,
-          ),
-        CatchText(
-          l10n.hostsHostAudienceRecipients,
-          variant: CatchTextVariant.labelAction,
-        ),
-        CatchFieldLanes.single(
-          child: CatchField<HostSavedAudienceSummary>.select(
+          CatchChoiceField<String>(
             key: const ValueKey<String>('host-campaign-audience'),
-            copy: catchFieldCopy(l10n),
-            title: l10n.hostSavedAudienceFieldLabel,
-            contract: CatchContractConstraints
-                .upsertOrganizerCampaignCallablePayloadSavedAudienceId,
-            contractValueBuilder: (audience) => audience.audienceId,
-            values: audiences,
-            itemLabelBuilder: (audience) =>
-                _savedAudienceLabel(context, audience),
-            value: selectedAudience,
-            states: lockedStates,
-            onChanged: (value) => _pick(() => _selectedAudience = value),
+            label: l10n.hostsHostAudienceRecipients,
+            value: audience?.audienceId,
+            help: audience == null ? null : _audienceSize(audience),
+            options: [
+              for (final audience in audiences)
+                CatchSelectionMenuItem(
+                  value: audience.audienceId,
+                  label: audience.name,
+                  sublabel: _audienceSize(audience),
+                ),
+            ],
+            onChanged: (id) => _edit(
+              () => _selectedAudience = audiences.firstWhere(
+                (audience) => audience.audienceId == id,
+              ),
+            ),
           ),
-        ),
-        CatchFieldLanes.single(
-          child: CatchField<HostWhatsappTemplate>.select(
-            copy: catchFieldCopy(l10n),
-            title: l10n.hostsHostAudienceTemplate,
-            contract: CatchContractConstraints
-                .upsertOrganizerCampaignCallablePayloadTemplateId,
-            contractValueBuilder: (value) => value.templateId,
-            values: approved,
-            itemLabelBuilder: (value) => '${value.name} · ${value.language}',
-            value: template,
-            states: lockedStates,
-            onChanged: (value) {
-              if (value == null) return;
-              _pick(() {
-                _selectedTemplate = value;
-                _syncVariableControllers(value);
-              });
-            },
+          CatchChoiceField<String>(
+            label: l10n.hostsHostAudienceTemplate,
+            value: template.templateId,
+            options: [
+              for (final template in templates)
+                CatchSelectionMenuItem(
+                  value: template.templateId,
+                  label: templateName(template),
+                ),
+            ],
+            onChanged: (id) => _edit(() {
+              final picked = templates.firstWhere(
+                (template) => template.templateId == id,
+              );
+              _selectedTemplate = picked;
+              _variables.removeWhere(
+                (name, _) => !picked.variableNames.contains(name),
+              );
+              if (!hostCampaignTemplateUsesInvite(picked)) {
+                _selectedEvent = null;
+                _inviteDestination = null;
+              }
+            }),
           ),
-        ),
-        if (hostCampaignTemplateUsesInvite(template)) ...[
-          CatchFieldLanes.single(
-            child: CatchField<Event>.select(
-              copy: catchFieldCopy(l10n),
-              title: l10n.hostsHostAudienceLinkedEvent,
-              contract: CatchContractConstraints
-                  .upsertOrganizerCampaignCallablePayloadEventId,
-              contractValueBuilder: (event) => event.id,
-              values: events,
-              itemLabelBuilder: (event) =>
-                  '${event.title} · ${AppTimeFormatters.weekdayDayMonth(event.startTime)}',
-              value: event,
-              hintText: l10n.hostsHostAudienceChooseEvent,
-              helperText: l10n.hostsHostAudienceLinkedEventHelp,
-              states: lockedStates,
-              onChanged: (value) => setState(() {
-                _selectedEvent = value;
-                _inviteDestination = value == null
-                    ? null
-                    : _destinationsFor(value).first;
+          if (invites) ...[
+            CatchChoiceField<String>(
+              label: l10n.hostsHostAudienceLinkedEvent,
+              value: event?.id,
+              placeholder: l10n.hostsHostAudienceChooseEvent,
+              help: l10n.hostsHostAudienceLinkedEventHelp,
+              options: [
+                for (final event in events)
+                  CatchSelectionMenuItem(
+                    value: event.id,
+                    label: eventName(event),
+                  ),
+              ],
+              onChanged: (id) => _edit(() {
+                final picked = events.firstWhere((event) => event.id == id);
+                _selectedEvent = picked;
+                _inviteDestination = _destinationsFor(picked).first;
               }),
             ),
-          ),
-          if (event != null)
-            CatchFieldLanes.single(
-              child: CatchField<_HostInviteDestination>.select(
-                copy: catchFieldCopy(l10n),
-                title: l10n.hostsHostAudienceInviteDestination,
-                contract: CatchContractConstraints
-                    .upsertOrganizerCampaignCallablePayloadInviteDestinationKind,
-                contractValueBuilder: (value) => value.wireValue,
-                values: _destinationsFor(event),
-                itemLabelBuilder: (value) =>
-                    _inviteDestinationLabel(context, value),
-                value: _inviteDestination ?? _destinationsFor(event).first,
-                helperText: event.isExternalCompanion
+            if (event != null)
+              CatchChoiceField<_HostInviteDestination>(
+                label: l10n.hostsHostAudienceInviteDestination,
+                value: destination,
+                help: event.isExternalCompanion
                     ? l10n.hostsHostAudienceExternalAttributionExplanation
                     : l10n.hostsHostAudienceCatchAttributionExplanation,
-                states: lockedStates,
-                onChanged: (value) =>
-                    setState(() => _inviteDestination = value),
+                options: [
+                  for (final value in _destinationsFor(event))
+                    CatchSelectionMenuItem(
+                      value: value,
+                      label: _inviteDestinationLabel(context, value),
+                    ),
+                ],
+                onChanged: (value) => _edit(() => _inviteDestination = value),
               ),
+          ],
+          for (final name in blanks)
+            CatchTextField(
+              key: ValueKey<String>('host-campaign-blank-$name'),
+              field: HostWhatsappTemplate,
+              label: name,
+              value: _variables[name] ?? '',
+              onChanged: (value) => _edit(() => _variables[name] = value),
             ),
         ],
-        for (final variable in template.variableNames)
-          if (!hostCampaignIsInviteVariable(variable))
-            CatchFieldLanes.single(
-              child: CatchField.input(
-                copy: catchFieldCopy(l10n),
-                title: variable,
-                contractExemption:
-                    'Template-variable keys are provider-defined; the generated contract constrains the map, not each dynamic value field.',
-                controller: _controllerForVariable(variable),
-                maxLength: 240,
-                states: lockedStates,
-              ),
+      ),
+      CatchStack(
+        children: [
+          if (_incomplete)
+            CatchNotice.inline(
+              tone: CatchNoticeTone.danger,
+              body: l10n.hostsHostAudienceCompleteCampaign,
+            )
+          else if (_error case final error?)
+            CatchLocalizedErrorBanner(
+              error,
+              context: AppErrorContext.organizer,
             ),
-        if (_campaign case final campaign?)
-          HostSendsCampaignSection(
-            campaign: campaign,
-            busy: _busy,
-            onApprove: campaign.canApprove ? _approveCampaign : null,
-            onSend: campaign.canDispatch ? _dispatchCampaign : null,
-            onCancel:
-                campaign.status == 'cancelled' ||
-                    campaign.status == 'completed' ||
-                    campaign.status == 'partiallyFailed'
-                ? null
-                : _cancelCampaign,
-            onRefresh: _refreshCampaign,
-            onNew: _newCampaign,
-          )
-        else
           CatchButton(
             key: const ValueKey<String>('host-campaign-preview'),
             label: l10n.hostsHostAudiencePreviewCampaign,
-            status: _busy ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-            onPressed: _busy
-                ? null
-                : () => _saveAndPreview(connection, template, selectedAudience),
+            fullWidth: true,
+            status: _previewing
+                ? CatchButtonStatus.loading
+                : CatchButtonStatus.idle,
+            onPressed: () =>
+                unawaited(_saveAndPreview(connection!, template, audience)),
           ),
-      ],
-    );
+        ],
+      ),
+    ];
   }
+
+  String? _audienceSize(HostSavedAudienceSummary audience) =>
+      switch (audience.lastPreviewMatchCount) {
+        final count? => context.l10n.hostSavedAudienceSize(count: count),
+        null => null,
+      };
 
   Future<void> _saveAndPreview(
     HostWhatsappConnection connection,
     HostWhatsappTemplate template,
-    HostSavedAudienceSummary? selectedAudience,
-  ) => _run(() async {
+    HostSavedAudienceSummary? audience,
+  ) async {
+    if (_busy) return;
     final variables = {
-      for (final entry in _variableControllers.entries)
-        if (template.variableNames.contains(entry.key) &&
-            !hostCampaignIsInviteVariable(entry.key))
-          entry.key: entry.value.text.trim(),
+      for (final name in template.variableNames)
+        if (!hostCampaignIsInviteVariable(name))
+          name: _variables[name]?.trim() ?? '',
     };
-    final needsInvite = hostCampaignTemplateUsesInvite(template);
-    if (_scheduledAt != null && !_scheduledAt!.isAfter(DateTime.now())) {
-      setState(() {
-        _scheduleError = context.l10n.hostsHostAudienceBlockerSchedule;
-      });
-      return;
-    }
-    if (_campaignNameController.text.trim().isEmpty ||
-        selectedAudience == null ||
+    final event = hostCampaignTemplateUsesInvite(template)
+        ? _selectedEvent
+        : null;
+    final late = !(_scheduledAt?.isAfter(DateTime.now()) ?? true);
+    final incomplete =
+        _name.trim().isEmpty ||
+        audience == null ||
         variables.values.any((value) => value.isEmpty) ||
-        (needsInvite && _selectedEvent == null)) {
-      throw StateError(context.l10n.hostsHostAudienceCompleteCampaign);
-    }
-    // provider-graph: ownership-widget-async:_HostCampaignScreenState._saveAndPreview:await:hostAudienceControllerProvider.saveAndPreviewCampaign watch CAT156 -- Existing bounded review signal at _HostCampaignScreenState._saveAndPreview (await:hostAudienceControllerProvider.saveAndPreviewCampaign). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
-    final drop = dropDraft;
-    final preview = await ref
-        .read(hostAudienceControllerProvider)
-        .saveAndPreviewCampaign(
-          organizerId: widget.organizer.id,
-          draft: HostCampaignDraft(
-            requestId: '${DateTime.now().microsecondsSinceEpoch}-host',
-            name: _campaignNameController.text.trim(),
-            messageClass: _messageClass.wireValue,
-            savedAudienceId: selectedAudience.audienceId,
-            connectionId: connection.connectionId,
-            templateId: template.templateId,
-            templateVariables: variables,
-            eventId: needsInvite ? _selectedEvent!.id : null,
-            inviteDestinationKind: needsInvite
-                ? (_inviteDestination ??
-                          _destinationsFor(_selectedEvent!).first)
-                      .wireValue
-                : null,
-            scheduledAt: _scheduledAt,
-          ),
-        );
-    await drop();
-    if (mounted) setState(() => _campaign = preview);
-  });
-
-  Future<void> _approveCampaign() => _run(() async {
-    // provider-graph: ownership-widget-async:_HostCampaignScreenState._approveCampaign:await:hostAudienceControllerProvider.approveCampaign watch CAT156 -- Existing bounded review signal at _HostCampaignScreenState._approveCampaign (await:hostAudienceControllerProvider.approveCampaign). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
-    final campaign = await ref
-        .read(hostAudienceControllerProvider)
-        .approveCampaign(
-          organizerId: widget.organizer.id,
-          campaign: _campaign!,
-        );
-    if (mounted) setState(() => _campaign = campaign);
-  });
-
-  Future<void> _dispatchCampaign() => _run(() async {
-    // provider-graph: ownership-widget-async:_HostCampaignScreenState._dispatchCampaign:await:hostAudienceControllerProvider.dispatchCampaign watch CAT156 -- Existing bounded review signal at _HostCampaignScreenState._dispatchCampaign (await:hostAudienceControllerProvider.dispatchCampaign). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
-    final campaign = await ref
-        .read(hostAudienceControllerProvider)
-        .dispatchCampaign(
-          organizerId: widget.organizer.id,
-          campaign: _campaign!,
-        );
-    if (mounted) setState(() => _campaign = campaign);
-  });
-
-  Future<void> _cancelCampaign() => _run(() async {
-    // provider-graph: ownership-widget-async:_HostCampaignScreenState._cancelCampaign:await:hostAudienceControllerProvider.cancelCampaign watch CAT156 -- Existing bounded review signal at _HostCampaignScreenState._cancelCampaign (await:hostAudienceControllerProvider.cancelCampaign). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
-    final campaign = await ref
-        .read(hostAudienceControllerProvider)
-        .cancelCampaign(organizerId: widget.organizer.id, campaign: _campaign!);
-    if (mounted) setState(() => _campaign = campaign);
-  });
-
-  Future<void> _refreshCampaign() => _run(() async {
-    // provider-graph: ownership-widget-async:_HostCampaignScreenState._refreshCampaign:await:hostAudienceControllerProvider.getCampaignReport watch CAT156 -- Existing bounded review signal at _HostCampaignScreenState._refreshCampaign (await:hostAudienceControllerProvider.getCampaignReport). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
-    final campaign = await ref
-        .read(hostAudienceControllerProvider)
-        .getCampaignReport(
-          organizerId: widget.organizer.id,
-          campaignId: _campaign!.campaignId,
-        );
-    if (mounted) setState(() => _campaign = campaign);
-  });
-
-  void _newCampaign() {
+        (hostCampaignTemplateUsesInvite(template) && event == null);
     setState(() {
-      _campaign = null;
-      _campaignNameController.clear();
-      _selectedEvent = null;
-      _inviteDestination = null;
-      _scheduledAt = null;
-      _scheduleError = null;
+      _scheduleError = late
+          ? context.l10n.hostsHostAudienceBlockerSchedule
+          : null;
+      _incomplete = incomplete;
     });
+    if (late || incomplete) return;
+    final drop = dropDraft;
+    await _run((commands) async {
+      final campaign = await commands.saveAndPreviewCampaign(
+        organizerId: widget.organizer.id,
+        draft: HostCampaignDraft(
+          requestId: '${DateTime.now().microsecondsSinceEpoch}-host',
+          name: _name.trim(),
+          messageClass: _messageClass.wireValue,
+          savedAudienceId: audience.audienceId,
+          connectionId: connection.connectionId,
+          templateId: template.templateId,
+          templateVariables: variables,
+          eventId: event?.id,
+          inviteDestinationKind: event == null
+              ? null
+              : (_inviteDestination ?? _destinationsFor(event).first).wireValue,
+          scheduledAt: _scheduledAt,
+        ),
+      );
+      await drop();
+      return campaign;
+    });
+  }
+
+  Future<void> _act(HostCampaignAction action, HostCampaign campaign) async {
+    final organizerId = widget.organizer.id;
+    switch (action) {
+      case HostCampaignAction.approve:
+        await _run(
+          (commands) => commands.approveCampaign(
+            organizerId: organizerId,
+            campaign: campaign,
+          ),
+          action: action,
+        );
+      case HostCampaignAction.send:
+        await _run(
+          (commands) => commands.dispatchCampaign(
+            organizerId: organizerId,
+            campaign: campaign,
+          ),
+          action: action,
+        );
+      case HostCampaignAction.cancel:
+        await _run(
+          (commands) => commands.cancelCampaign(
+            organizerId: organizerId,
+            campaign: campaign,
+          ),
+          action: action,
+        );
+      case HostCampaignAction.refresh:
+        await _run(
+          (commands) => commands.getCampaignReport(
+            organizerId: organizerId,
+            campaignId: campaign.campaignId,
+          ),
+          action: action,
+        );
+      case HostCampaignAction.newCampaign:
+        setState(() {
+          _campaign = null;
+          _error = null;
+          _name = '';
+          _selectedEvent = null;
+          _inviteDestination = null;
+          _scheduledAt = null;
+          _scheduleError = null;
+        });
+    }
   }
 
   Future<void> _pickSchedule() async {
@@ -567,7 +631,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
       time.hour,
       time.minute,
     );
-    _pick(() {
+    _edit(() {
       _scheduledAt = scheduledAt;
       _scheduleError = scheduledAt.isAfter(DateTime.now())
           ? null
@@ -575,59 +639,72 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
     });
   }
 
-  Future<void> _run(Future<void> Function() action) async {
+  /// Runs one command and shows the campaign it gives back: [action] on the
+  /// saved one, or the first save. Why it failed stays over the buttons.
+  Future<void> _run(
+    Future<HostCampaign> Function(HostAudienceController commands) command, {
+    HostCampaignAction? action,
+  }) async {
     if (_busy) return;
-    setState(() => _busy = true);
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() {
+      _previewing = action == null;
+      _running = action;
+      _error = null;
+    });
     widget.onBusyChanged?.call(true);
     try {
-      // provider-graph: ownership-widget-async-callback:_HostCampaignScreenState._run:await:action watch CAT156 -- Existing bounded review signal at _HostCampaignScreenState._run (await:action). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
-      await action();
+      // provider-graph: ownership-widget-async-callback:_HostCampaignScreenState._run:await:command watch CAT156 -- Each command is a hostAudienceControllerProvider campaign command; this method holds only the local busy flag, why it failed, and the campaign the report shows.
+      final campaign = await command(ref.read(hostAudienceControllerProvider));
+      if (mounted) setState(() => _campaign = campaign);
     } on Object catch (error) {
-      if (mounted) {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.organizer,
-        );
-      }
+      if (mounted) setState(() => _error = writeFailure(error));
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() {
+          _previewing = false;
+          _running = null;
+        });
+      }
       widget.onBusyChanged?.call(false);
     }
   }
-
-  void _syncVariableControllers(HostWhatsappTemplate template) {
-    final retained = template.variableNames.where(
-      (name) => !hostCampaignIsInviteVariable(name),
-    );
-    final removed = _variableControllers.keys
-        .where((name) => !retained.contains(name))
-        .toList();
-    for (final name in removed) {
-      _variableControllers.remove(name)?.dispose();
-    }
-    for (final name in retained) {
-      _controllerForVariable(name);
-    }
-    if (!hostCampaignTemplateUsesInvite(template)) {
-      _selectedEvent = null;
-      _inviteDestination = null;
-    }
-  }
-
-  TextEditingController _controllerForVariable(String name) =>
-      _variableControllers.putIfAbsent(
-        name,
-        () => TextEditingController()..addListener(keepDraft),
-      );
-
-  void _disposeVariableControllers() {
-    for (final controller in _variableControllers.values) {
-      controller.dispose();
-    }
-    _variableControllers.clear();
-  }
 }
+
+/// What the lists of a campaign's form hold.
+typedef _CampaignChoices = ({
+  List<HostWhatsappTemplate> templates,
+  List<HostSavedAudienceSummary> audiences,
+});
+
+/// What a campaign's form loads as; nobody ever reads it.
+final _CampaignChoices _campaignSample = (
+  templates: [
+    const HostWhatsappTemplate(
+      templateId: 'sample',
+      name: CatchSkeleton.sampleRecordTitle,
+      language: 'en',
+      category: 'MARKETING',
+      status: 'APPROVED',
+      variableNames: [],
+      hasMediaHeader: false,
+      buttonKinds: [],
+    ),
+  ],
+  audiences: [
+    HostSavedAudienceSummary(
+      organizerId: 'sample',
+      audienceId: 'sample',
+      name: CatchSkeleton.sampleRecordTitle,
+      status: 'active',
+      isStatic: false,
+      revision: 0,
+      lastPreviewMatchCount: 20,
+      lastPreviewAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    ),
+  ],
+);
 
 HostSavedAudienceSummary? _audienceIn(
   List<HostSavedAudienceSummary> audiences,
@@ -643,16 +720,6 @@ HostSavedAudienceSummary? _audienceIn(
   return audiences.isEmpty ? null : audiences.first;
 }
 
-String _savedAudienceLabel(
-  BuildContext context,
-  HostSavedAudienceSummary audience,
-) => audience.lastPreviewMatchCount == null
-    ? audience.name
-    : context.l10n.hostSavedAudienceOption(
-        name: audience.name,
-        count: audience.lastPreviewMatchCount!,
-      );
-
 String _messageClassLabel(
   BuildContext context,
   _HostCampaignMessageClass value,
@@ -664,14 +731,6 @@ String _messageClassLabel(
   _HostCampaignMessageClass.organizerPromotion =>
     context.l10n.hostsHostAudienceMessagePromotion,
 };
-
-Event? _eventIn(List<Event> events, Event? selected) {
-  if (selected == null) return null;
-  for (final event in events) {
-    if (event.id == selected.id) return event;
-  }
-  return null;
-}
 
 List<_HostInviteDestination> _destinationsFor(Event event) {
   final destinations = <_HostInviteDestination>[];

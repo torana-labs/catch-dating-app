@@ -50,7 +50,7 @@ class _HostPeopleTextSheetState extends State<HostPeopleTextSheet>
   void _save() {
     final text = _text.trim();
     if (text.isEmpty || text == widget.initialValue) return;
-    unawaited(save(() async => widget.onSave?.call(text), result: text));
+    unawaited(save(() async => widget.onSave?.call(text), result: (_) => text));
   }
 
   @override

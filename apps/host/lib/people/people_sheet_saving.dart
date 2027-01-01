@@ -23,8 +23,11 @@ mixin HostPeopleSheetSaving<W extends StatefulWidget> on State<W> {
     null => null,
   };
 
-  /// Runs [write], then closes the sheet with [result].
-  Future<void> save(Future<void> Function() write, {Object? result}) async {
+  /// Runs [write], then closes the sheet with the [result] of what it saved.
+  Future<void> save<T>(
+    Future<T> Function() write, {
+    Object? Function(T saved)? result,
+  }) async {
     if (_saving) return;
     final navigator = Navigator.of(context);
     final route = ModalRoute.of(context);
@@ -33,16 +36,17 @@ mixin HostPeopleSheetSaving<W extends StatefulWidget> on State<W> {
       _failure = null;
     });
     Object? failure;
+    Object? closeWith;
     try {
       // provider-graph: ownership-widget-async-callback:HostPeopleSheetSaving.save:await:write watch CAT156 -- The page runs the write as a mutation; the sheet holds only its busy flag and why it failed.
-      await write();
+      closeWith = result?.call(await write());
     } on Object catch (error) {
       failure = writeFailure(error);
     }
     // Swiped away meanwhile, so a pop would take the page under it.
     final open = mounted && (route?.isCurrent ?? true);
     if (failure == null) {
-      if (open) navigator.pop(result);
+      if (open) navigator.pop(closeWith);
     } else if (open) {
       setState(() {
         _saving = false;

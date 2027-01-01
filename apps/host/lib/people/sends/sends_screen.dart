@@ -24,8 +24,7 @@ import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/drafts/form_draft_controller.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -88,20 +87,39 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
 
   /// Opened from Messages on one thing, so there is no history behind it.
   bool get _alone => widget.startOnChooser || widget.initialCampaignId != null;
-  bool _busy = false;
 
-  /// The last campaign read or command failed.
-  bool _campaignFailed = false;
+  /// A new campaign's form is sending something.
+  bool _composing = false;
+
+  /// The campaign whose report is being read, and what runs on the open one.
+  String? _opening;
+  HostCampaignAction? _running;
+
+  /// The campaign the last read or command was about, and why it failed.
+  ({String campaignId, Object error})? _failed;
   bool _replanning = false;
+
+  /// Why the handoffs' other routes could not be checked.
+  Object? _replanError;
   String? _organizerId;
   late final DateTime _openedAt =
       widget.now ?? ref.read(appClockProvider).now();
 
+  /// Leaving while it sends would hide whether it went out.
+  bool get _busy => _composing || _running != null;
+
+  /// A page opened from this screen's own, which back closes first.
+  bool get _inner => switch (_flow) {
+    final flow? => !_atEntry(flow),
+    null => false,
+  };
+
   @override
   Widget build(BuildContext context) => PopScope(
-    // Leaving while it sends would hide whether it went out. With nothing open
-    // it is only reading.
-    canPop: !_busy || _flow == null,
+    canPop: !_busy && !_inner,
+    onPopInvokedWithResult: (popped, _) {
+      if (!popped) _closeFlow();
+    },
     child: CatchRoot(
       // The size class is read below the root that measures the window.
       child: Builder(
@@ -148,9 +166,10 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
             );
             final list = HostSendsBody(
               state: state,
-              busy: _busy,
-              replanning: _replanning,
-              onChoose: () => setState(() => _flow = const HostSendsChoose()),
+              opening: _opening,
+              failed: flow == null || split ? _failed : null,
+              replanError: _replanError,
+              onChoose: _choose,
               onSettings: () => _openSettings(organizer.id),
               onOpen: (send) => unawaited(_open(organizer, send)),
               onLoadMore: () => ref
@@ -165,128 +184,107 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
                   .read(hostSendsReadActionsProvider)
                   .retryHostSendsReads(organizer.id),
             );
-            final detail = flow == null
-                ? CatchPageBody(
-                    child: !_alone
-                        ? CatchEmptyState(
-                            icon: CatchIcons.send,
-                            title: l10n.coreCatchFieldVisiblecopySelect,
-                          )
-                        : _busy || !_campaignFailed
-                        ? const CatchLoadingIndicator()
-                        : CatchErrorState(
-                            title: l10n.hostSendsCampaignType,
-                            message: l10n.hostPeopleMessagesErrorBody,
-                            retryLabel: l10n.hostPeopleRetry,
-                            onRetry: () => unawaited(
-                              _openCampaign(
-                                organizer.id,
-                                widget.initialCampaignId!,
-                              ),
-                            ),
-                          ),
-                  )
-                : CatchPageBody(
-                    child: CatchStack(
-                      gap: CatchStackGap.g16,
-                      children: [
-                        // Alone, the first page's title and back are the top
-                        // bar's.
-                        if (!_alone || !_atEntry(flow))
-                          CatchPaneHeader(
-                            title: hostSendsFlowTitle(l10n, flow),
-                            back: CatchTopBarBack(
-                              label: _alone
-                                  ? l10n.hostPeopleBack
-                                  : l10n.hostMessagingWorkspaceSends,
-                              onPressed: _busy ? null : _closeFlow,
-                            ),
-                          ),
-                        switch (flow) {
-                          HostSendsChoose() => HostNewMessageBody(
-                            state: state,
-                            onConversation: () => hostWorkspaceBack(context),
-                            onGroup: () => setState(
-                              () => _flow = const HostSendsCompose(),
-                            ),
-                            onEvent: () =>
-                                unawaited(_announce(organizer, state)),
-                            onFollowers: () => unawaited(
-                              _followerUpdate(organizer, state.quota ?? 0),
-                            ),
-                            onSetUpWhatsapp: () => _openSettings(organizer.id),
-                            // The list shows the handoffs itself.
-                            queue: !_alone || state.activeTasks.isEmpty
-                                ? null
-                                : HostSendsQueueSection(
-                                    state: state,
-                                    explained: false,
-                                    replanning: _replanning,
-                                    onOpenTask: (task) =>
-                                        unawaited(_openTask(task)),
-                                    onReplan: (tasks) =>
-                                        unawaited(_replan(organizer.id, tasks)),
-                                    onLoadMore: () => ref
-                                        .read(
-                                          hostManualSendTaskPagesProvider(
-                                            organizer.id,
-                                          ).notifier,
-                                        )
-                                        .loadMore(),
-                                    onRetry: () => ref
-                                        .read(hostSendsReadActionsProvider)
-                                        .retryHostSendsReads(organizer.id),
-                                  ),
-                          ),
-                          HostSendsCompose(:final savedAudienceId) =>
-                            HostCampaignScreen(
-                              key: ValueKey<String?>(
-                                '${organizer.id}/$savedAudienceId',
-                              ),
-                              organizer: organizer,
-                              initialSavedAudienceId: savedAudienceId,
-                              onBusyChanged: _setBusy,
-                            ),
-                          HostSendsCampaignReport(:final campaign) =>
-                            HostSendsCampaignSection(
-                              campaign: campaign,
-                              busy: _busy,
-                              onApprove: campaign.canApprove
-                                  ? () => unawaited(
-                                      _campaignAction(
-                                        (commands) => commands.approveCampaign(
-                                          organizerId: organizer.id,
-                                          campaign: campaign,
-                                        ),
-                                      ),
-                                    )
-                                  : null,
-                              onSend: campaign.canDispatch
-                                  ? () => unawaited(
-                                      _campaignAction(
-                                        (commands) => commands.dispatchCampaign(
-                                          organizerId: organizer.id,
-                                          campaign: campaign,
-                                        ),
-                                      ),
-                                    )
-                                  : null,
-                              onRefresh: () => unawaited(
-                                _openCampaign(
-                                  organizer.id,
-                                  campaign.campaignId,
-                                ),
-                              ),
-                              onNew: () => setState(
-                                () => _flow = const HostSendsChoose(),
-                              ),
-                            ),
-                          HostSendsSummaryReport(:final send) =>
-                            HostSendsReportBody(send: send),
-                        },
-                      ],
+            // Beside the list the open send has its own header; alone on the
+            // screen it has the top bar.
+            final header = split && flow != null
+                ? CatchPaneHeader(
+                    title: hostSendsFlowTitle(l10n, flow),
+                    back: CatchTopBarBack(
+                      label: l10n.hostMessagingWorkspaceSends,
+                      onPressed: _closeFlow,
                     ),
-                  );
+                  )
+                : null;
+            final detail = switch (flow) {
+              null when !_alone => CatchPageBody.sections([
+                CatchEmptyState(
+                  icon: CatchIcons.conversations,
+                  title: l10n.hostSendsNoneSelected,
+                ),
+              ]),
+              // The one campaign this screen was opened on.
+              null => CatchDataBody<HostCampaign>(
+                data: _failed == null
+                    ? const CatchData.loading()
+                    : CatchData.failed(
+                        CatchErrorState(
+                          title: l10n.hostPeopleMessagesErrorTitle,
+                          message: l10n.hostPeopleMessagesErrorBody,
+                          retryLabel: l10n.hostPeopleRetry,
+                          onRetry: () => unawaited(
+                            _openCampaign(
+                              organizer.id,
+                              widget.initialCampaignId!,
+                            ),
+                          ),
+                        ),
+                      ),
+                sample: _campaignSample,
+                sectionsBuilder: (campaign) => [
+                  HostSendsCampaignSection(
+                    campaign: campaign,
+                    onAction: (_) {},
+                  ),
+                ],
+              ),
+              HostSendsChoose() => HostNewMessageBody(
+                header: header,
+                state: state,
+                onConversation: () => hostWorkspaceBack(context),
+                onGroup: () => setState(() => _flow = const HostSendsCompose()),
+                onEvent: () => unawaited(_announce(organizer, state)),
+                onFollowers: () =>
+                    unawaited(_followerUpdate(organizer, state.quota ?? 0)),
+                onSetUpWhatsapp: () => _openSettings(organizer.id),
+                // The list shows the handoffs itself.
+                queue: !_alone || state.activeTasks.isEmpty
+                    ? null
+                    : HostSendsQueueSection(
+                        state: state,
+                        explained: false,
+                        error: _replanError,
+                        onOpenTask: (task) => unawaited(_openTask(task)),
+                        onReplan: (tasks) =>
+                            unawaited(_replan(organizer.id, tasks)),
+                        onLoadMore: () => ref
+                            .read(
+                              hostManualSendTaskPagesProvider(
+                                organizer.id,
+                              ).notifier,
+                            )
+                            .loadMore(),
+                        onRetry: () => ref
+                            .read(hostSendsReadActionsProvider)
+                            .retryHostSendsReads(organizer.id),
+                      ),
+              ),
+              HostSendsCompose(:final savedAudienceId) => HostCampaignScreen(
+                key: ValueKey<String?>('${organizer.id}/$savedAudienceId'),
+                header: header,
+                organizer: organizer,
+                initialSavedAudienceId: savedAudienceId,
+                onBusyChanged: (composing) {
+                  if (mounted) setState(() => _composing = composing);
+                },
+              ),
+              HostSendsCampaignReport(:final campaign) =>
+                CatchPageBody.sections([
+                  ?header,
+                  HostSendsCampaignSection(
+                    campaign: campaign,
+                    running: _running,
+                    error: _failed?.campaignId == campaign.campaignId
+                        ? _failed?.error
+                        : null,
+                    onAction: (action) =>
+                        unawaited(_act(action, organizer.id, campaign)),
+                  ),
+                ]),
+              HostSendsSummaryReport(:final send) => CatchPageBody.sections([
+                ?header,
+                HostSendsReportBody(send: send),
+              ]),
+            };
             body = split
                 ? CatchPaneLayout(
                     pattern: CatchPaneLayoutMode.listDetail,
@@ -303,12 +301,24 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
           const key = ValueKey<String>('host-sends-screen');
           final topBar = CatchTopBar(
             variant: CatchTopBarVariant.tool,
-            title: widget.startOnChooser
+            title: !split && flow != null && !(_alone && _atEntry(flow))
+                ? hostSendsFlowTitle(l10n, flow)
+                : widget.startOnChooser
                 ? l10n.hostInboxNewMessage
                 : widget.initialCampaignId != null
                 ? l10n.hostSendsCampaignType
                 : l10n.hostMessagingWorkspaceSends,
-            back: CatchTopBarBack(label: l10n.hostPeopleBack),
+            back: CatchTopBarBack(
+              label: l10n.hostPeopleBack,
+              onPressed: !split && _inner ? _closeFlow : null,
+            ),
+            action: organizer == null || _alone || (!split && flow != null)
+                ? null
+                : CatchTopBarAction(
+                    key: const ValueKey<String>('host-sends-new-message'),
+                    label: l10n.hostSendsChooseIntent,
+                    onPressed: _choose,
+                  ),
           );
           // Split, the list and the open send are panes that scroll on their
           // own.
@@ -321,9 +331,18 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
   );
 
   /// The page this screen opened on, when it opened on one thing.
-  bool _atEntry(HostSendsFlow flow) => widget.startOnChooser
-      ? flow is HostSendsChoose
-      : flow is HostSendsCampaignReport;
+  bool _atEntry(HostSendsFlow flow) => switch (flow) {
+    HostSendsChoose() => widget.startOnChooser,
+    HostSendsCampaignReport() => widget.initialCampaignId != null,
+    HostSendsCompose(:final savedAudienceId) =>
+      savedAudienceId != null &&
+          savedAudienceId == widget.initialSavedAudienceId,
+    HostSendsSummaryReport() => false,
+  };
+
+  void _choose() {
+    if (!_busy) setState(() => _flow = const HostSendsChoose());
+  }
 
   void _closeFlow() {
     if (_busy) return;
@@ -331,9 +350,10 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
       hostWorkspaceBack(context);
       return;
     }
-    setState(
-      () => _flow = widget.startOnChooser ? const HostSendsChoose() : null,
-    );
+    setState(() {
+      _flow = widget.startOnChooser ? const HostSendsChoose() : null;
+      _failed = null;
+    });
   }
 
   /// Something went out: the history shows it, or Messages does.
@@ -343,11 +363,6 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
     } else {
       setState(() => _flow = null);
     }
-  }
-
-  void _setBusy(bool value) {
-    if (!mounted || _busy == value) return;
-    setState(() => _busy = value);
   }
 
   void _openSettings(String organizerId) => context.pushNamed(
@@ -364,38 +379,85 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
     }
   }
 
-  Future<void> _openCampaign(String organizerId, String campaignId) =>
-      _campaignAction(
-        (commands) => commands.getCampaignReport(
-          organizerId: organizerId,
-          campaignId: campaignId,
-        ),
-      );
+  Future<void> _openCampaign(
+    String organizerId,
+    String campaignId, {
+    HostCampaignAction? action,
+  }) => _campaignCommand(
+    campaignId,
+    action,
+    (commands) => commands.getCampaignReport(
+      organizerId: organizerId,
+      campaignId: campaignId,
+    ),
+  );
 
-  Future<void> _campaignAction(
-    Future<HostCampaign> Function(HostAudienceController commands) action,
+  Future<void> _act(
+    HostCampaignAction action,
+    String organizerId,
+    HostCampaign campaign,
   ) async {
-    if (_busy) return;
+    switch (action) {
+      case HostCampaignAction.approve:
+        await _campaignCommand(
+          campaign.campaignId,
+          action,
+          (commands) => commands.approveCampaign(
+            organizerId: organizerId,
+            campaign: campaign,
+          ),
+        );
+      case HostCampaignAction.send:
+        await _campaignCommand(
+          campaign.campaignId,
+          action,
+          (commands) => commands.dispatchCampaign(
+            organizerId: organizerId,
+            campaign: campaign,
+          ),
+        );
+      case HostCampaignAction.refresh:
+        await _openCampaign(organizerId, campaign.campaignId, action: action);
+      case HostCampaignAction.newCampaign:
+        _choose();
+      case HostCampaignAction.cancel:
+        break; // Only a campaign being written offers it.
+    }
+  }
+
+  /// Reads a campaign's report, or runs [action] on the open one, and shows
+  /// what comes back. Why it failed stays at its row, or over its buttons.
+  Future<void> _campaignCommand(
+    String campaignId,
+    HostCampaignAction? action,
+    Future<HostCampaign> Function(HostAudienceController commands) command,
+  ) async {
+    if (_busy || _opening != null) return;
     final organizerId = _organizerId;
-    _campaignFailed = false;
-    _setBusy(true);
+    setState(() {
+      _opening = action == null ? campaignId : null;
+      _running = action;
+      _failed = null;
+    });
     try {
-      // provider-graph: ownership-widget-async-callback:_HostSendsScreenState._campaignAction:await:action watch CAT156 -- Carried from the Sends workspace: each action is a hostAudienceControllerProvider campaign command; this method holds only the local busy flag and the campaign the report shows.
-      final campaign = await action(ref.read(hostAudienceControllerProvider));
+      // provider-graph: ownership-widget-async-callback:_HostSendsScreenState._campaignCommand:await:command watch CAT156 -- Carried from the Sends workspace: each command is a hostAudienceControllerProvider campaign command; this method holds only what runs, why it failed and the campaign the report shows.
+      final campaign = await command(ref.read(hostAudienceControllerProvider));
       if (mounted && organizerId == _organizerId) {
         setState(() => _flow = HostSendsCampaignReport(campaign));
       }
     } on Object catch (error) {
-      _campaignFailed = true;
       if (mounted) {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.organizer,
+        setState(
+          () => _failed = (campaignId: campaignId, error: writeFailure(error)),
         );
       }
     } finally {
-      _setBusy(false);
+      if (mounted) {
+        setState(() {
+          _opening = null;
+          _running = null;
+        });
+      }
     }
   }
 
@@ -457,7 +519,10 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
     List<HostManualSendTask> tasks,
   ) async {
     if (_replanning) return;
-    setState(() => _replanning = true);
+    setState(() {
+      _replanning = true;
+      _replanError = null;
+    });
     try {
       // provider-graph: ownership-widget-async:_HostSendsScreenState._replan:await:hostAudienceControllerProvider.replanManualSendTasks watch CAT156 -- Carried from the manual send list: the audience controller checks the routes; this method holds only the local flag and shows the results sheet.
       final result = await ref
@@ -475,20 +540,29 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
         ),
       );
     } on Object catch (error) {
-      if (mounted) {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.organizer,
-        );
-      }
+      if (mounted) setState(() => _replanError = error);
     } finally {
       if (mounted) setState(() => _replanning = false);
     }
   }
 }
 
-/// The detail pane's title.
+/// What a campaign's report loads as; nobody ever reads it.
+const _campaignSample = HostCampaign(
+  organizerId: 'sample',
+  campaignId: 'sample',
+  status: 'completed',
+  revision: 0,
+  audienceCounts: HostCampaignCounts({'total': 20, 'reachable': 20}),
+  deliveryCounts: HostCampaignCounts({}),
+  senderStatus: '',
+  templateStatus: '',
+  canApprove: false,
+  canDispatch: false,
+  blockers: {},
+);
+
+/// The open send's title.
 String hostSendsFlowTitle(AppLocalizations l10n, HostSendsFlow flow) =>
     switch (flow) {
       HostSendsChoose() => l10n.hostSendsChooseIntent,

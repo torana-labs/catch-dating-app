@@ -54,7 +54,7 @@ class _HostPersonCallSheetState extends State<HostPersonCallSheet>
       save(
         () =>
             widget.onSave((outcome: outcome, note: note.isEmpty ? null : note)),
-        result: true,
+        result: (_) => true,
       ),
     );
   }

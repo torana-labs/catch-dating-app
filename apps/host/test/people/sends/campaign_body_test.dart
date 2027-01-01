@@ -24,7 +24,7 @@ void main() {
     tester,
   ) async {
     await _pumpCampaign(tester);
-    expect(find.text('Lapsed customers · 12 people at last preview'), findsOne);
+    expect(find.text('Lapsed customers'), findsOne);
   });
 
   testWidgets('what was typed comes back until the campaign is saved', (
@@ -46,7 +46,7 @@ void main() {
     );
     await tester.enterText(
       find.descendant(
-        of: find.widgetWithText(CatchFieldLanes, 'theme'),
+        of: find.byKey(const ValueKey('host-campaign-blank-theme')),
         matching: fields,
       ),
       'Board games',

@@ -2,15 +2,17 @@ import 'package:catch_audience/domain/crm/host_manual_send_task.dart';
 import 'package:catch_audience/domain/crm/host_send_summary.dart';
 import 'package:catch_host_app/people/sends/sends_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The Sends history in order: Choose what to send and WhatsApp Business
-/// settings, the handoffs that need the host's own send, then every
-/// campaign, announcement and follower update, newest first.
+/// The Sends history in order: WhatsApp settings, the handoffs that need the
+/// host's own send, then every campaign, announcement and follower update,
+/// newest first.
 class HostSendsBody extends StatelessWidget {
   const HostSendsBody({
     super.key,
@@ -23,8 +25,9 @@ class HostSendsBody extends StatelessWidget {
     required this.onReplan,
     required this.onLoadMoreTasks,
     required this.onRetry,
-    this.busy = false,
-    this.replanning = false,
+    this.opening,
+    this.failed,
+    this.replanError,
   });
 
   final HostSendsState state;
@@ -37,20 +40,30 @@ class HostSendsBody extends StatelessWidget {
   final VoidCallback onLoadMoreTasks;
   final VoidCallback onRetry;
 
-  /// A campaign is opening or a command is running.
-  final bool busy;
+  /// The campaign whose report is being read.
+  final String? opening;
 
-  /// The handoff route check is running.
-  final bool replanning;
+  /// The campaign whose report could not be read, and why.
+  final ({String campaignId, Object error})? failed;
+
+  /// Why the handoffs' other routes could not be checked.
+  final Object? replanError;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final history = state.history;
     final loading = state.historyStatus == HostSendsReadStatus.loading;
+    final broken = state.historyStatus == HostSendsReadStatus.error;
     final sent = CatchSection(
       title: l10n.hostSendsSentTitle,
-      more: loading || history == null
+      more: broken
+          ? CatchSectionMore(
+              label: l10n.hostPeopleRetry,
+              error: l10n.hostSendsErrorTitle,
+              onPressed: onRetry,
+            )
+          : loading || history == null
           ? null
           : hostSendsMore(
               l10n,
@@ -60,66 +73,56 @@ class HostSendsBody extends StatelessWidget {
             ),
       children: [
         for (final send
-            in loading ? _sample : history?.items ?? const <HostSendSummary>[])
+            in loading
+                ? _sample
+                : history?.items ?? const <HostSendSummary>[]) ...[
+          if (failed case (:final campaignId, :final error)
+              when send is HostCampaignSendSummary &&
+                  send.campaignId == campaignId)
+            CatchLocalizedErrorBanner(
+              error,
+              context: AppErrorContext.organizer,
+            ),
           CatchLinkRow(
             key: ValueKey<String>('host-send-${hostSendKey(send)}'),
             title: hostSendTitle(l10n, send),
             support: hostSendSupport(l10n, send),
-            onTap: busy ? null : () => onOpen(send),
+            busy: send is HostCampaignSendSummary && send.campaignId == opening,
+            onTap: () => onOpen(send),
           ),
+        ],
       ],
     );
-    final Widget sends = switch (state.historyStatus) {
-      HostSendsReadStatus.loading => CatchSkeleton.content(child: sent),
-      HostSendsReadStatus.error => CatchErrorState(
-        title: l10n.hostSendsErrorTitle,
-        message: l10n.hostPeopleMessagesErrorBody,
-        retryLabel: l10n.hostPeopleRetry,
+    return CatchPageBody.sections([
+      if (state.showWhatsappSetup)
+        CatchLinkRow(
+          key: const ValueKey<String>('host-sends-settings'),
+          title: l10n.hostSendsSettings,
+          onTap: onSettings,
+        ),
+      HostSendsQueueSection(
+        state: state,
+        error: replanError,
+        onOpenTask: onOpenTask,
+        onReplan: onReplan,
+        onLoadMore: onLoadMoreTasks,
         onRetry: onRetry,
-        mode: CatchErrorStateMode.inline,
       ),
-      HostSendsReadStatus.ready when history!.items.isEmpty => CatchEmptyState(
-        key: const ValueKey<String>('host-sends-empty'),
-        icon: CatchIcons.send,
-        title: l10n.hostSendsEmpty,
-        message: l10n.hostSendsEmptyHelp,
-      ),
-      HostSendsReadStatus.ready => sent,
-    };
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
-        CatchStack(
-          direction: CatchStackDirection.row,
-          gap: CatchStackGap.g8,
-          wrap: true,
-          children: [
-            CatchButton(
-              key: const ValueKey<String>('host-sends-new-message'),
-              label: l10n.hostSendsChooseIntent,
-              leading: CatchIcon(CatchIcons.add, size: CatchIconSize.md),
-              onPressed: busy ? null : onChoose,
-            ),
-            if (state.showWhatsappSetup)
-              CatchButton(
-                key: const ValueKey<String>('host-sends-settings'),
-                label: l10n.hostSendsSettings,
-                variant: CatchButtonVariant.secondary,
-                onPressed: busy ? null : onSettings,
-              ),
+      if (loading)
+        CatchSkeleton.content(child: sent)
+      else if (!broken && history!.items.isEmpty)
+        CatchEmptyState(
+          key: const ValueKey<String>('host-sends-empty'),
+          icon: CatchIcons.send,
+          title: l10n.hostSendsEmpty,
+          message: l10n.hostSendsEmptyHelp,
+          actions: [
+            CatchButton(label: l10n.hostSendsChooseIntent, onPressed: onChoose),
           ],
-        ),
-        HostSendsQueueSection(
-          state: state,
-          replanning: replanning,
-          onOpenTask: onOpenTask,
-          onReplan: onReplan,
-          onLoadMore: onLoadMoreTasks,
-          onRetry: onRetry,
-        ),
-        sends,
-      ],
-    );
+        )
+      else
+        sent,
+    ]);
   }
 
   static final _sample = [
@@ -170,7 +173,7 @@ class HostSendsQueueSection extends StatelessWidget {
     required this.onReplan,
     required this.onLoadMore,
     required this.onRetry,
-    this.replanning = false,
+    this.error,
     this.explained = true,
   });
 
@@ -179,7 +182,9 @@ class HostSendsQueueSection extends StatelessWidget {
   final ValueChanged<List<HostManualSendTask>> onReplan;
   final VoidCallback onLoadMore;
   final VoidCallback onRetry;
-  final bool replanning;
+
+  /// Why [onReplan] did not go through.
+  final Object? error;
 
   /// Says under the list how long a draft is kept and that only the host
   /// sends it. New message leaves that to the list of sends.
@@ -190,12 +195,17 @@ class HostSendsQueueSection extends StatelessWidget {
     final l10n = context.l10n;
     switch (state.tasksStatus) {
       case HostSendsReadStatus.loading:
-        return CatchIndexRow(
-          key: const ValueKey<String>('host-manual-send-queue-loading'),
-          title: l10n.hostManualSendQueueTitle,
-          subtitle: l10n.hostManualSendQueueLoading,
-          onTap: null,
-          end: const CatchRowEnd.none(),
+        return CatchSkeleton.content(
+          child: CatchSection(
+            title: l10n.hostManualSendQueueTitle,
+            children: [
+              CatchTaskRow(
+                title: CatchSkeleton.samplePersonName,
+                support: l10n.hostManualSendTaskQueuedBody,
+                onTap: null,
+              ),
+            ],
+          ),
         );
       case HostSendsReadStatus.error:
         return CatchNotice.inline(
@@ -234,9 +244,11 @@ class HostSendsQueueSection extends StatelessWidget {
       ),
       action: CatchSectionAction(
         label: l10n.hostManualSendQueueReplan,
-        onPressed: replanning ? null : () => onReplan(tasks),
+        onPressed: () => onReplan(tasks),
       ),
       children: [
+        if (error case final error?)
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.organizer),
         for (final task in tasks)
           CatchTaskRow(
             key: ValueKey<String>('host-manual-send-${task.taskId}'),

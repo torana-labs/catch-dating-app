@@ -85,7 +85,7 @@ class _HostPersonDetailsSheetState extends State<HostPersonDetailsSheet>
         )) {
       return Navigator.of(context).pop(true);
     }
-    unawaited(save(() => widget.onSave(details), result: true));
+    unawaited(save(() => widget.onSave(details), result: (_) => true));
   }
 
   @override
