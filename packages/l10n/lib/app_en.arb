@@ -6746,13 +6746,13 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_structure_config_editor"
   },
-  "eventSuccessEventSuccessStructureConfigEditorTextAutoAboutEstimatedunitcountTolowercase": "About {estimatedUnitCount} {toLowerCase} for {targetAttendeeCount} guests.",
+  "eventSuccessEventSuccessStructureConfigEditorTextAutoAboutEstimatedunitcountTolowercase": "About {estimatedUnitCount} {toLowerCase} for {targetAttendeeCount, plural, =1{1 guest} other{{targetAttendeeCount} guests}}.",
   "@eventSuccessEventSuccessStructureConfigEditorTextAutoAboutEstimatedunitcountTolowercase": {
     "description": "Product copy used by apps/host/lib/live/assistance/event_success_structure_config_editor.dart (Text).",
     "placeholders": {
       "estimatedUnitCount": {},
       "toLowerCase": {},
-      "targetAttendeeCount": {}
+      "targetAttendeeCount": {"type": "int"}
     },
     "x-audience": "consumer",
     "x-owner": "product",
