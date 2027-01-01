@@ -28,7 +28,6 @@ class CreateNeedsSection extends StatelessWidget {
     return CatchSection(
       key: const ValueKey<String>('create-still-to-set'),
       title: title ?? l10n.hostCreateStillToSet,
-      container: CatchSectionVariant.menu,
       footer: state.publishRefused
           ? CatchText(
               l10n.hostCreatePublishRefused,

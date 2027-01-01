@@ -73,11 +73,10 @@ export function useWebsiteAccountController(scope: {organizerId?: string; eventI
   const rowsError = listens ? rows.error : null;
   const ready = Boolean(account?.accountReady && (!account.eventAge || account.eventAge.eligible));
   // Every read rebuilds `account`; only a new person or a saved change may replace what is typed.
+  // A new account has neither yet, so it clears nothing: its answer may come after the typing.
   const showSavedDetails = useEffectEvent(() => {
-    if (account) {
-      setDisplayName(account.displayName);
-      setDateOfBirth(account.dateOfBirth ?? "");
-    }
+    if (account?.displayName) setDisplayName(account.displayName);
+    if (account?.dateOfBirth) setDateOfBirth(account.dateOfBirth);
   });
   useEffect(() => {showSavedDetails();}, [account?.uid, account?.profileRevision]);
 
