@@ -198,13 +198,15 @@ class HostProgramBrandingBody extends StatelessWidget {
   }
 }
 
+/// What [color] looks like. Three stored words name another color than the one
+/// drawn; guests already have pages in those colors, so the names follow them.
 String hostProgramBrandColorLabel(
   AppLocalizations l10n,
   ProgramBrandColor color,
 ) => switch (color) {
   ProgramBrandColor.rani => l10n.hostProgramBrandingRani,
-  ProgramBrandColor.marigold => l10n.hostProgramBrandingMarigold,
+  ProgramBrandColor.marigold => l10n.hostProgramBrandingRose,
   ProgramBrandColor.mehendi => l10n.hostProgramBrandingMehendi,
-  ProgramBrandColor.rose => l10n.hostProgramBrandingRose,
-  ProgramBrandColor.haldi => l10n.hostProgramBrandingHaldi,
+  ProgramBrandColor.rose => l10n.hostProgramBrandingHaldi,
+  ProgramBrandColor.haldi => l10n.hostProgramBrandingMarigold,
 };
