@@ -53,9 +53,10 @@ EventDraft createDraftFromSaved(
     capacity: terms?.capacityLimit.toString() ?? draft.capacity,
     price: terms == null
         ? draft.price
-        : (terms.priceInPaise ~/
-                  currencyDefinitionForCode(terms.currency).minorUnitFactor)
-              .toString(),
+        : minorCurrencyAmountInputText(
+            terms.priceInPaise,
+            currencyCode: terms.currency,
+          ),
     cancellationPolicy:
         terms == null || terms.cancellationPolicyId == 'notApplicable'
         ? draft.cancellationPolicy
