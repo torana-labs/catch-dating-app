@@ -1,10 +1,9 @@
-import 'dart:math' as math;
-
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_action_row.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
+import 'package:catch_ui/src/components/catch_dock_action.dart';
 import 'package:catch_ui/src/foundations/catch_after_layout.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
-import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/patterns/catch_screen.dart';
 import 'package:catch_ui/src/primitives/catch_surface.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,44 +12,6 @@ import 'package:material_ui/material_ui.dart';
 /// medium windows and a floating card on expanded ones; `pane` is the
 /// decision bar at the foot of a detail pane.
 enum CatchDockPlacement { auto, bar, card, pane }
-
-/// How the primary dock action is filled: [primary] ink, or [accent] the
-/// event colour of the nearest CatchRoot (games when it has none), for the
-/// one moment that belongs to the format (reveal the tables).
-enum CatchDockActionEmphasis { primary, accent }
-
-/// One dock action.
-@immutable
-class CatchDockAction {
-  const CatchDockAction({
-    required this.label,
-    this.onPressed,
-    this.icon,
-    this.loading = false,
-    this.emphasis = CatchDockActionEmphasis.primary,
-    this.accentColor,
-    this.key,
-  });
-
-  final String label;
-
-  /// Null disables the action.
-  final VoidCallback? onPressed;
-
-  /// A leading icon.
-  final IconData? icon;
-  final bool loading;
-
-  /// The primary action only.
-  final CatchDockActionEmphasis emphasis;
-
-  /// The primary action only: a fill the caller resolved, such as an event's
-  /// activity colour, in place of [emphasis].
-  final Color? accentColor;
-
-  /// The action's button, for tests and analytics.
-  final Key? key;
-}
 
 /// The bottom action bar: one primary action, with a secondary action or a
 /// summary beside it, in the system's four placements.
@@ -231,31 +192,16 @@ class _CatchDockState extends State<CatchDock> {
                 ),
               ),
     ];
-    final accent =
-        primary?.accentColor == null &&
-            primary?.emphasis == CatchDockActionEmphasis.accent
-        ? CatchRootScope.maybeOf(context)?.format ?? CatchFormat.games
-        : null;
+    final pane = place == CatchDockPlacement.pane;
     final primaryButton = primary == null
         ? null
-        : CatchButton(
-            key: primary.key,
-            label: primary.label,
-            onPressed: primary.onPressed,
-            size: place == CatchDockPlacement.pane
-                ? CatchButtonSize.md
-                : CatchButtonSize.lg,
-            fullWidth: place != CatchDockPlacement.pane,
-            accentColor: primary.accentColor,
-            backgroundColor: accent?.accent,
-            foregroundColor: accent?.ink,
-            status: primary.loading
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            leading: primary.icon == null ? null : Icon(primary.icon),
+        : CatchPrimaryActionButton(
+            primary,
+            size: pane ? CatchButtonSize.md : CatchButtonSize.lg,
+            fullWidth: !pane,
           );
 
-    if (place == CatchDockPlacement.pane) {
+    if (pane) {
       return DecoratedBox(
         key: const ValueKey<String>('catch_dock.pane'),
         decoration: BoxDecoration(
@@ -307,6 +253,9 @@ class _CatchDockState extends State<CatchDock> {
                             onPressed: secondary.onPressed,
                             variant: CatchButtonVariant.secondary,
                             size: CatchButtonSize.md,
+                            foregroundColor: secondary.destructive
+                                ? tokens.danger
+                                : null,
                           ),
                         primaryButton,
                       ],
@@ -354,6 +303,9 @@ class _CatchDockState extends State<CatchDock> {
                     onPressed: secondary.onPressed,
                     variant: CatchButtonVariant.quiet,
                     size: CatchButtonSize.lg,
+                    foregroundColor: secondary.destructive
+                        ? tokens.danger
+                        : null,
                   ),
                 primaryButton,
               ],
@@ -384,58 +336,8 @@ class _CatchDockState extends State<CatchDock> {
           ],
         ),
       );
-    } else if (secondary != null) {
-      final secondaryButton = CatchButton.text(
-        key: secondary.key,
-        label: secondary.label,
-        onPressed: secondary.onPressed,
-        foregroundColor: tokens.ink,
-        textStyle: CatchTextStyles.buttonMd(context),
-        // No padding before the label, so it starts on the page's content
-        // edge.
-        padding: const EdgeInsetsDirectional.only(end: CatchSpacing.s2),
-        alignment: AlignmentDirectional.centerStart,
-        minimumSize: const Size(0, CatchButtonTokens.largeHeight),
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      );
-      final primaryWidth = math.max(
-        CatchDockTokens.primaryMinWidth,
-        CatchButton.minimumLabelWidth(context, primary.label) +
-            (primary.icon == null ? 0 : CatchDockTokens.primaryIconReserve),
-      );
-      final secondaryWidth =
-          CatchButton.minimumLabelWidth(context, secondary.label) -
-          CatchButtonTokens.largePaddingX * 2;
-      actions = LayoutBuilder(
-        builder: (context, constraints) {
-          final row = constraints.maxWidth;
-          final fits =
-              primaryWidth <= row * CatchDockTokens.primaryMaxWidthRatio &&
-              secondaryWidth + CatchDockTokens.actionGap + primaryWidth <= row;
-          return fits
-              ? Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    secondaryButton,
-                    SizedBox(width: primaryWidth, child: primaryButton),
-                  ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: CatchDockTokens.stackedGap,
-                  children: [
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: secondaryButton,
-                    ),
-                    primaryButton,
-                  ],
-                );
-        },
-      );
     } else {
-      actions = primaryButton;
+      actions = CatchActionRow(primary: primary, secondary: secondary);
     }
     return DecoratedBox(
       key: const ValueKey<String>('catch_dock.bar'),

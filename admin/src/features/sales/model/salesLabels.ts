@@ -184,7 +184,7 @@ export const isoFrom = (local: string): string | null => {
 
 /** A deal's pilot, quote and collection, in the words on the host page. */
 export const pilotStatusLabels: Record<CommercialStatus, string> = {
-  draft: "Draft", reviewed: "Reviewed", active: "Running", completed: "Finished", cancelled: "Cancelled",
+  draft: "Draft", reviewed: "Reviewed", active: "Running", completed: "Finished", cancelled: "Canceled",
 };
 export const quoteStatusLabels: Record<CommercialQuote["status"], string> = {
   draft: "Draft", approved: "Approved", accepted_reviewed: "Accepted",

@@ -74,7 +74,6 @@ class SettingsNotificationsSection extends StatelessWidget {
           ),
         ];
     return CatchSection(
-      container: CatchSectionVariant.menu,
       title: l10n.settingsNotificationsTitle,
       children: [
         CatchLinkRow(
