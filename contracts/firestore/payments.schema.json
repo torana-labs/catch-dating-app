@@ -161,6 +161,15 @@
       "type": "boolean",
       "x-catch-ownership": "callable-owned"
     },
+    "userDeleted": {
+      "const": true,
+      "description": "Set when the guest deletes their account. The payment stays, and a refund that is still due is paid all the same.",
+      "x-catch-ownership": "server-only"
+    },
+    "userDeletedAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp",
+      "x-catch-ownership": "server-only"
+    },
     "createdAt": {
       "$ref": "../shared/event_common.schema.json#/definitions/timestamp",
       "x-catch-ownership": "callable-owned"

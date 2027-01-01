@@ -12,6 +12,9 @@ import {
   FirestoreSeatTransaction,
   prepareFirestoreSeat,
 } from "./seatAuthority/firestoreAdapter";
+import {UNFINISHED_PAYMENT_MESSAGE} from "./accountDeletionBookings";
+import {isPublicPaymentBooking} from
+  "./publicRegistration/catchBookingBridge";
 import {deriveEventSeatPolicy} from "../events/eventSeatPolicy";
 import {type EventBookingCountersPatch, updateEventBookingCounters} from
   "../events/eventDocumentWrites";
@@ -99,8 +102,7 @@ export async function deleteAccountEventParticipations(params: {
         const held = await new FirestoreSeatTransaction(db, tx)
           .reservation(eventId, alias.canonicalKey);
         if (held?.checkoutHold || held?.temporaryHold) {
-          unavailable("Finish payment reconciliation before deleting " +
-            "account.");
+          unavailable(UNFINISHED_PAYMENT_MESSAGE);
         }
       }
       const status = current?.status;
@@ -221,9 +223,14 @@ export async function deleteAccountEventParticipations(params: {
       assertCurrentReadySeatSnapshot({event, eventId,
         organizerId: event.organizerId, identity, ledger, reservation});
       if (reservation?.checkoutHold || reservation?.temporaryHold) {
-        unavailable("Finish payment reconciliation before deleting account.");
+        unavailable(UNFINISHED_PAYMENT_MESSAGE);
       }
-      if (active || retainHostSeat) {
+      // The organizer's cancellation of a paid website booking gives back the
+      // seat and keeps the booking in the guest's history.
+      const seatGivenBack = active && !retainHostSeat &&
+        event.status === "cancelled" && !reservation?.active &&
+        isPublicPaymentBooking(current?.paymentId);
+      if (active && !seatGivenBack || retainHostSeat) {
         if (!reservation?.active ||
             reservation.identityRevision !== identity.revision) {
           unavailable("Current occupied reservation is unavailable.");
@@ -235,7 +242,7 @@ export async function deleteAccountEventParticipations(params: {
         unavailable("Catch attendee has no active participation.");
       }
       if (active) {
-        if (!retainHostSeat) {
+        if (!retainHostSeat && !seatGivenBack) {
           const requestId = "delete_" + createHash("sha256")
             .update(`${eventId}\u001f${uid}\u001f${reservation!.revision}`)
             .digest("hex").slice(0, 48);
@@ -252,7 +259,8 @@ export async function deleteAccountEventParticipations(params: {
       }
       const patch: EventBookingCountersPatch = {};
       if (active) {
-        const expected = ledger.occupied - (retainHostSeat ? 0 : 1);
+        const expected = ledger.occupied -
+          (retainHostSeat || seatGivenBack ? 0 : 1);
         if (expected < 0) unavailable("Seat count needs reconciliation.");
         patch.bookedCount = expected;
         if (current?.genderAtSignup) {
