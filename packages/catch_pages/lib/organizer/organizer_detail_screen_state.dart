@@ -106,7 +106,6 @@ class OrganizerDetailBodyState {
     page: content.page,
     organizer: content.organizer,
     upcomingEvents: content.upcomingEvents,
-    userProfile: content.userProfile,
     uid: content.uid,
     isHost: content.isHost,
     isMember: content.isMember,
@@ -127,7 +126,6 @@ class OrganizerDetailBodyState {
     required OrganizerPage page,
     Organizer? organizer,
     List<PageEvent>? upcomingEvents,
-    UserProfile? userProfile,
     String? uid,
     bool isHost = false,
     bool isMember = false,
@@ -147,11 +145,7 @@ class OrganizerDetailBodyState {
     final canReachHosts =
         organizer?.supplyCapabilities.hostContactEnabled ?? false;
     final hosts = organizer?.displayHostProfiles ?? const [];
-    final canMessageHosts =
-        isGuest &&
-        isAuthenticated &&
-        canReachHosts &&
-        userProfile?.hasSocialReadyProfileOn(readAt) == true;
+    final canMessageHosts = isGuest && isAuthenticated && canReachHosts;
     return OrganizerDetailBodyState(
       page: page,
       hosts: hosts,

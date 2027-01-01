@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_bookings/actions/event_booking_controller.dart';
 import 'package:catch_bookings/domain/event_arrival_action.dart';
 import 'package:catch_bookings/domain/event_participation.dart';
@@ -239,11 +240,10 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       final organizer = organizerState.value;
       final hostState = eventDetailHostStateFrom(
         organizerState: organizerState,
-        currentUid: vm.userProfile?.uid,
+        currentUid: catchAsyncStateFromAsyncValue(ref.watch(uidProvider)).value,
         canMessageHost:
             sectionVisibility.showConsumerActions &&
-            (organizer?.supplyCapabilities.hostContactEnabled ?? false) &&
-            vm.userProfile?.hasSocialReadyProfileOn(now) == true,
+            (organizer?.supplyCapabilities.hostContactEnabled ?? false),
       );
       final socialState = eventDetailSocialStateFrom(
         event: event,
@@ -398,6 +398,9 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         ),
       );
       final reviewer = vm.userProfile;
+      // Writing to a host or reviewing an event needs a finished profile, and
+      // pressing either one opens what is left of it.
+      final profileReady = reviewer?.hasSocialReadyProfileOn(now) ?? false;
       final hostUid = hostState.hostUid;
       final hostOrganizerId = hostState.organizerId;
 
@@ -481,29 +484,33 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
           extra: event,
         ),
         onInvite: shareEvent,
-        onWriteReview: socialState.reviews.canWrite && reviewer != null
-            ? () => showWriteReviewSheet(
+        onWriteReview: !socialState.reviews.canWrite
+            ? null
+            : reviewer == null || !profileReady
+            ? _openSocialProfileCompletion
+            : () => showWriteReviewSheet(
                 context: context,
                 organizerId: event.organizerId,
                 eventId: event.id,
                 reviewer: reviewer,
                 existingReview: _ownReview(vm.reviews, reviewer.uid),
-              )
-            : null,
+              ),
         onRespondToReview: socialState.reviews.canRespond
             ? (Review review) => unawaited(openReviewReply(context, review))
             : null,
         onMessageHost:
-            hostState.canMessage && hostUid != null && hostOrganizerId != null
-            ? () => unawaited(
+            !hostState.canMessage || hostUid == null || hostOrganizerId == null
+            ? null
+            : !profileReady
+            ? _openSocialProfileCompletion
+            : () => unawaited(
                 _messageHost(
                   context,
                   organizerId: hostOrganizerId,
                   hostUid: hostUid,
                   eventId: widget.eventId,
                 ),
-              )
-            : null,
+              ),
       );
     } else if (vmState.isLoading) {
       title = opening?.title;

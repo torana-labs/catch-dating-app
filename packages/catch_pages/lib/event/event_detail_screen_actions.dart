@@ -11,6 +11,10 @@ mixin _EventDetailScreenActions on ConsumerState<EventDetailScreen> {
     entryId: widget.invitedTo,
   );
 
+  /// What a message or a review still needs of the profile, then back here.
+  void _openSocialProfileCompletion() =>
+      unawaited(context.push(profileCompletionLocation(from: _ownLocation)));
+
   void _toggleSavedEvent(
     BuildContext context, {
     required Event event,

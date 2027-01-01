@@ -26,7 +26,9 @@ import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
+import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_profiles/domain/profile_readiness.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -146,6 +148,22 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
         BuildContext buttonContext,
         OrganizerHostProfile host,
       ) async {
+        // A host hears from someone with a finished profile: what is left of
+        // it opens first, then this page again.
+        final profile = screenState.userProfile;
+        if (profile == null || !profile.hasSocialReadyProfileOn(now)) {
+          unawaited(
+            buttonContext.push(
+              profileCompletionLocation(
+                from: Routes.organizerDetailScreen.path.replaceFirst(
+                  ':organizerId',
+                  organizerId,
+                ),
+              ),
+            ),
+          );
+          return;
+        }
         final matchId = await OrganizerHostContactController
             .startConversationMutation
             .run(
