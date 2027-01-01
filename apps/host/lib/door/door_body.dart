@@ -1,5 +1,6 @@
 import 'package:catch_audience/parts/host_door_guest_row.dart';
 import 'package:catch_events/domain/event_extensions.dart';
+import 'package:catch_host_app/door/door_failure_banner.dart';
 import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_host_app/events/roster/host_roster_insight_filter.dart';
 import 'package:catch_host_app/events/roster/host_roster_label_choice.dart';
@@ -34,7 +35,9 @@ class DoorBody extends StatelessWidget {
     required this.onDiscardRefused,
     this.onLabel,
     this.onRetryReads,
-    this.onGuestPayment,
+    this.onOpenGuest,
+    this.onHideDone,
+    this.failure,
     this.claims,
     this.format,
     this.access = const DoorAccess(),
@@ -49,9 +52,16 @@ class DoorBody extends StatelessWidget {
   final ValueChanged<HostDoorGuest> onGuestAction;
   final VoidCallback onScan;
 
-  /// Opens recording a payment from a guest who is coming or in; null when
-  /// this phone may not record one.
-  final ValueChanged<HostDoorGuest>? onGuestPayment;
+  /// Opens a guest who is coming or in: a payment, and Undo for who is in.
+  /// Null when this phone may do neither.
+  final ValueChanged<HostDoorGuest>? onOpenGuest;
+
+  /// Takes the rows that are done out of the list.
+  final VoidCallback? onHideDone;
+
+  /// What last did not go through. It stands over the guest it is about, or
+  /// over the list, until the next thing the host does.
+  final DoorFailure? failure;
 
   /// Sends the attendance changes this phone holds again.
   final VoidCallback onRetrySync;
@@ -72,9 +82,9 @@ class DoorBody extends StatelessWidget {
   /// What this phone may do at the door.
   final DoorAccess access;
 
-  /// Whether tapping [guest] records a payment: they have a place tonight.
-  bool _mayPay(HostDoorGuest guest) =>
-      onGuestPayment != null &&
+  /// Whether [guest] opens: they have a place at the event.
+  bool _mayOpen(HostDoorGuest guest) =>
+      onOpenGuest != null &&
       (guest.status == HostDoorGuestStatus.arriving ||
           guest.status == HostDoorGuestStatus.checkedIn);
 
@@ -86,16 +96,28 @@ class DoorBody extends StatelessWidget {
   };
 
   /// Whether the body for [status] is the two live panes, which scroll
-  /// themselves: loaded content on an expanded window. Otherwise the screen
-  /// scrolls the body as one page.
+  /// themselves: the door, or its outlines while it loads, on an expanded
+  /// window. Otherwise the screen scrolls the body as one page.
   static bool panesFor(BuildContext context, DoorStatus status) =>
-      status == DoorStatus.content &&
+      status != DoorStatus.error &&
       CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
 
   @override
   Widget build(BuildContext context) {
     if (state.status == DoorStatus.loading) {
-      return const CatchPageBody.screen(child: _DoorLoading());
+      // The door itself with stand-in guests, so nothing moves when they come.
+      return CatchSkeleton.content(
+        child: DoorBody(
+          state: DoorState.sample,
+          onFilter: onFilter,
+          onSearch: onSearch,
+          onGuestAction: onGuestAction,
+          onScan: onScan,
+          onRetrySync: onRetrySync,
+          onDiscardRefused: onDiscardRefused,
+          access: access,
+        ),
+      );
     }
     final l10n = context.l10n;
     final headline = CatchText(
@@ -118,26 +140,21 @@ class DoorBody extends StatelessWidget {
             tone: CatchTextTone.secondary,
           );
     final event = state.event;
-    final accessLine = switch (access.role) {
-      null => null,
-      final role => CatchNotice.inline(
-        key: const ValueKey<String>('door-access'),
-        tone: CatchNoticeTone.neutral,
-        title: role == DoorRole.manager
-            ? l10n.hostsEventOperatorRoleManager
-            : l10n.hostsEventOperatorRoleStaff,
-        body: [
-          if (role == DoorRole.staff) l10n.hostsEventOperatorAccessSubtitle,
-          [
-            if (event != null) AppTimeFormatters.dateTime(event.startTime),
-            if (access.until case final until?)
-              l10n.hostsEventOperatorExpires(
-                date: AppTimeFormatters.dateTime(until),
-              ),
-          ].join(' · '),
-        ].where((line) => line.isNotEmpty).join('\n'),
-      ),
-    };
+    final until = access.until;
+    final accessLine = access.role != DoorRole.staff || until == null
+        ? null
+        : CatchText(
+            access.checkIn
+                ? l10n.doorStaffCheckInUntil(
+                    time: AppTimeFormatters.dateTime(until),
+                  )
+                : l10n.doorStaffSeeUntil(
+                    time: AppTimeFormatters.dateTime(until),
+                  ),
+            key: const ValueKey<String>('door-access'),
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          );
     final search = CatchSearchField(
       key: const ValueKey<String>('door-search'),
       copy: catchSearchFieldCopy(l10n),
@@ -213,7 +230,7 @@ class DoorBody extends StatelessWidget {
           );
     // Said once, and only where guests pay: the row does not show that it
     // opens anything.
-    final paymentHint = event == null || event.isFree || onGuestPayment == null
+    final paymentHint = event == null || event.isFree || onOpenGuest == null
         ? null
         : CatchText(
             l10n.doorPaymentHint,
@@ -221,12 +238,35 @@ class DoorBody extends StatelessWidget {
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           );
+    final failure = this.failure;
+    final failedInList =
+        failure != null &&
+        state.shown.any((guest) => guest.attendeeId == failure.attendeeId);
+    final failed = failure == null
+        ? null
+        : DoorFailureBanner(
+            key: const ValueKey<String>('door-failure'),
+            error: failure.error,
+            // Away from their row, the message says who it is about.
+            name: failedInList
+                ? null
+                : state.guests
+                      .where((guest) => guest.attendeeId == failure.attendeeId)
+                      .firstOrNull
+                      ?.name,
+          );
     final requestsShown = state.filtersRequests
         ? requests
         : const CatchAsyncState<void>.data(null);
     final guests = CatchSection(
       title: nameOf(state.filter),
-      action: labels,
+      // Guests who are done are put away first; then the labels are back.
+      action: state.done == 0 || onHideDone == null
+          ? labels
+          : CatchSectionAction(
+              label: l10n.doorHideDone(count: state.done),
+              onPressed: onHideDone,
+            ),
       footer: paymentHint,
       empty: !requestsShown.hasData
           ? null
@@ -252,16 +292,35 @@ class DoorBody extends StatelessWidget {
             context: AppErrorContext.event,
             onRetry: onRetryReads,
           ),
-        for (final guest in state.shown)
+        for (final guest in state.shown) ...[
+          if (guest.attendeeId == failure?.attendeeId) ?failed,
           HostDoorGuestRow(
             key: ValueKey<String>('door-guest-${guest.attendeeId}'),
             guest: guest,
             format: format,
             onAction: _mayAct(guest) ? () => onGuestAction(guest) : null,
-            onTap: _mayPay(guest) ? () => onGuestPayment!(guest) : null,
+            onTap: _mayOpen(guest) ? () => onOpenGuest!(guest) : null,
           ),
+        ],
       ],
     );
+
+    // No zeros, search or tabs for a list with nobody on it.
+    if (state.guests.isEmpty &&
+        requests.hasData &&
+        refused == null &&
+        failed == null &&
+        claims == null) {
+      final nobody = CatchEmptyState(
+        key: const ValueKey<String>('door-nobody'),
+        icon: CatchIcons.people,
+        title: l10n.doorNobodyBooked,
+        message: access.manage ? l10n.doorNobodyBookedBody : null,
+      );
+      return team == null && accessLine == null
+          ? nobody
+          : CatchPageBody.sections([?team, ?accessLine, nobody]);
+    }
 
     if (!panesFor(context, state.status)) {
       return CatchPageBody.screen(
@@ -270,26 +329,11 @@ class DoorBody extends StatelessWidget {
           children: [
             CatchStack(
               gap: CatchStackGap.g8,
-              children: [headline, meter, ?team],
+              children: [headline, meter, ?team, ?accessLine],
             ),
-            ?accessLine,
-            if (access.checkIn)
-              CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                align: CatchStackAlign.center,
-                children: [
-                  Expanded(child: search),
-                  CatchIconAction.icon(
-                    key: const ValueKey<String>('door-scan'),
-                    icon: CatchIcons.scanQr,
-                    tooltip: l10n.doorScanTicket,
-                    onPressed: onScan,
-                  ),
-                ],
-              )
-            else
-              search,
+            // Scanning is the button at the bottom.
+            search,
+            if (!failedInList) ?failed,
             ?refused,
             ?claims,
             filters,
@@ -298,13 +342,7 @@ class DoorBody extends StatelessWidget {
         ),
       );
     }
-    final latest = state.guests
-        .where(
-          (guest) =>
-              guest.status == HostDoorGuestStatus.checkedIn &&
-              guest.checkedInAt != null,
-        )
-        .firstOrNull;
+    final latest = state.latest;
     return CatchPageBody.screen(
       child: CatchPaneLayout(
         pattern: CatchPaneLayoutMode.operations,
@@ -319,6 +357,7 @@ class DoorBody extends StatelessWidget {
                   meter,
                   ?accessLine,
                   search,
+                  if (!failedInList) ?failed,
                   ?refused,
                   ?claims,
                   filters,
@@ -369,38 +408,6 @@ class DoorBody extends StatelessWidget {
               ),
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The loading shape: the headline, the filters and rows, drawn from the
-/// real components.
-class _DoorLoading extends StatelessWidget {
-  const _DoorLoading();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final row = HostDoorGuestRow(
-      guest: HostDoorGuest(
-        attendeeId: '',
-        name: l10n.doorFilterArriving,
-        status: HostDoorGuestStatus.arriving,
-      ),
-      onAction: () {},
-    );
-    return CatchSkeleton.content(
-      child: CatchStack(
-        gap: CatchStackGap.g20,
-        children: [
-          CatchText(
-            l10n.doorHeadline(checkedIn: 0, expected: 0),
-            variant: CatchTextVariant.displayTitle,
-          ),
-          CatchMeter(value: 0, label: l10n.doorMeterLabel),
-          CatchSection(children: [row, row, row]),
         ],
       ),
     );

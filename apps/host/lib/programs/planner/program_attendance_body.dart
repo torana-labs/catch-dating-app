@@ -1,13 +1,13 @@
 import 'package:catch_host_app/programs/planner/program_reports_state.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
-import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_function_attendance_row.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// Attendance in board order: who came to what, three numbers, each
-/// function as a bar of check-ins against replies, and Wrapping up.
+/// Attendance: how many came and how many said they would, each function with
+/// who came, and Wrapping up. A number that is still zero is left out.
 class HostProgramAttendanceBody extends StatelessWidget {
   const HostProgramAttendanceBody({
     super.key,
@@ -32,95 +32,84 @@ class HostProgramAttendanceBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final report = state.value;
-    if (state.status != HostProgramStatus.ready || report == null) {
-      return HostProgramStateBody(status: state.status, onRetry: onRetry);
-    }
-    final checkIns = report.functions.fold(
-      0,
-      (sum, f) => sum + f.checkedInHeads,
-    );
-    final walkIns = report.functions.fold(0, (sum, f) => sum + f.walkInHeads);
-    final cameShare = report.programAttendingGuests == 0
-        ? 0
-        : (report.programCheckedInGuests * 100 / report.programAttendingGuests)
-              .round();
-    return CatchPageBody.screen(
-      children: [
-        CatchText(
-          l10n.hostProgramAttendanceTitle,
-          variant: CatchTextVariant.pageTitle,
+    return CatchDataBody<ProgramAttendanceReport>(
+      data: switch (state.status) {
+        HostProgramStatus.error => CatchData.failed(
+          CatchErrorState(
+            title: l10n.hostProgramPageErrorTitle,
+            message: l10n.hostProgramErrorBody,
+            retryLabel: l10n.hostProgramRetry,
+            onRetry: onRetry,
+          ),
         ),
-        CatchMetricSection(
-          children: [
-            CatchMetricTile.stat(
-              label: l10n.hostProgramAttendanceCheckIns,
-              value: '$checkIns',
-            ),
-            CatchMetricTile.stat(
-              label: l10n.hostProgramAttendanceCame,
-              value: l10n.hostProgramPercent(value: cameShare),
-            ),
-            CatchMetricTile.stat(
-              label: l10n.hostProgramAttendanceWalkIns,
-              value: '$walkIns',
-            ),
-          ],
-        ),
-        CatchSection(
-          title: l10n.hostProgramAttendanceByFunction,
-          empty: l10n.hostProgramScheduleEmpty,
-          children: [
-            for (final function in report.functions)
-              CatchIndexRow(
-                key: ValueKey<String>(
-                  'host-programme-attendance-${function.functionId}',
+        HostProgramStatus.ready when report != null => CatchData.ready(report),
+        _ => const CatchData.loading(),
+      },
+      sample: hostProgramAttendanceSample,
+      sectionsBuilder: (report) => [
+        if (report.functions.isEmpty)
+          CatchEmptyState(
+            icon: CatchIcons.people,
+            title: l10n.hostProgramAttendanceEmptyTitle,
+            message: l10n.hostProgramAttendanceEmptyBody,
+          )
+        else ...[
+          if (report.programCheckedInGuests > 0)
+            CatchMetricSection(
+              children: [
+                CatchMetricTile.stat(
+                  label: l10n.hostProgramAttendanceCheckIns,
+                  value: '${report.programCheckedInGuests}',
                 ),
-                title: state.functionName(function.functionId),
-                subtitle: l10n.hostProgramAttendanceLine(
-                  came: function.checkedInGuests,
-                  coming: function.attendingGuests,
-                  missed: function.noShowGuests,
+                CatchMetricTile.stat(
+                  label: l10n.hostProgramAttendanceCame,
+                  value: '${report.programAttendingGuests}',
                 ),
-                end: CatchRowEnd.value(
-                  l10n.hostProgramPercent(
-                    value: function.attendingGuests == 0
-                        ? 0
-                        : (function.checkedInGuests *
-                                  100 /
-                                  function.attendingGuests)
-                              .round(),
+              ],
+            ),
+          CatchSection(
+            title: l10n.hostProgramAttendanceByFunction,
+            note: report.programCheckedInGuests == 0
+                ? l10n.hostProgramAttendanceNobody
+                : null,
+            children: [
+              for (final function in report.functions)
+                ProgramFunctionAttendanceRow(
+                  key: ValueKey<String>(
+                    'host-programme-attendance-${function.functionId}',
                   ),
+                  name: state.functionName(function.functionId),
+                  attendance: function,
                 ),
-                progress: function.attendingGuests == 0
-                    ? null
-                    : CatchIndexRowProgress(
-                        value: function.checkedInGuests,
-                        max: function.attendingGuests,
-                        label: state.functionName(function.functionId),
-                      ),
-                onTap: null,
-              ),
-          ],
-        ),
+            ],
+          ),
+        ],
         CatchSection(
           title: l10n.hostProgramAttendanceWrapUp,
+          footer: CatchText(
+            l10n.hostProgramAttendanceArchiveBody,
+            variant: CatchTextVariant.bodyMeta,
+            tone: CatchTextTone.secondary,
+          ),
           children: [
-            CatchIndexRow(
-              key: const ValueKey<String>('host-programme-attendance-export'),
-              icon: CatchIcons.download,
-              title: l10n.hostProgramAttendanceExport,
-              subtitle: l10n.hostProgramAttendanceExportBody,
-              end: CatchRowEnd.action(
-                label: l10n.hostProgramAttendanceExportAction,
-                onPressed: exporting ? null : onExport,
+            if (report.functions.isNotEmpty)
+              CatchIndexRow(
+                key: const ValueKey<String>('host-programme-attendance-export'),
+                icon: CatchIcons.download,
+                title: l10n.hostProgramAttendanceExport,
+                titleMaxLines: 2,
+                subtitle: l10n.hostProgramAttendanceExportBody,
+                end: CatchRowEnd.action(
+                  label: l10n.hostProgramAttendanceExportAction,
+                  onPressed: exporting ? null : onExport,
+                ),
+                onTap: null,
               ),
-              onTap: null,
-            ),
             CatchIndexRow(
               key: const ValueKey<String>('host-programme-attendance-archive'),
               icon: CatchIcons.archive,
               title: l10n.hostProgramAttendanceArchive,
-              subtitle: l10n.hostProgramAttendanceArchiveBody,
+              titleMaxLines: 2,
               end: CatchRowEnd.action(
                 label: l10n.hostProgramAttendanceArchiveAction,
                 onPressed: archiving ? null : onArchive,

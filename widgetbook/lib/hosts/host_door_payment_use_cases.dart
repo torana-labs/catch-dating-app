@@ -1,3 +1,6 @@
+import 'package:catch_audience/parts/host_door_guest_row.dart';
+import 'package:catch_host_app/door/door_failure_banner.dart';
+import 'package:catch_host_app/door/door_guest_sheet.dart';
 import 'package:catch_host_app/door/door_payment_payee_section.dart';
 import 'package:catch_host_app/door/door_payment_sheet.dart';
 import 'package:catch_host_app/door/door_state.dart';
@@ -81,3 +84,31 @@ Widget doorPaymentPayeeSectionOwnQrUseCase(BuildContext context) => hostPreview(
     ),
   ),
 );
+
+@widgetbook.UseCase(
+  name: 'A guest who is in',
+  type: DoorGuestSheet,
+  path: _path,
+)
+Widget doorGuestSheetUseCase(BuildContext context) => DoorGuestSheet(
+  guest: HostDoorGuest(
+    attendeeId: 'dev',
+    name: 'Dev Patel',
+    status: HostDoorGuestStatus.checkedIn,
+    checkedInAt: DateTime(2026, 10, 27, 19, 30),
+    paidMinor: 99800,
+    paidCurrency: 'INR',
+    partySize: 2,
+  ),
+  mayPay: true,
+);
+
+@widgetbook.UseCase(
+  name: 'A check-in that failed, away from the guest',
+  type: DoorFailureBanner,
+  path: _path,
+)
+Widget doorFailureBannerUseCase(BuildContext context) =>
+    const CatchPageBody.screen(
+      child: DoorFailureBanner(error: 'preview', name: 'Dev Patel'),
+    );

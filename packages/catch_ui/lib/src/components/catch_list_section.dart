@@ -81,8 +81,8 @@ class CatchListSection extends StatelessWidget {
   /// Without a title, the section's small label.
   final String? kicker;
 
-  /// A fact at the end of the title, as [CatchSectionAction.fact] says it; an
-  /// [action] wins over it.
+  /// A fact at the end of the title, as [CatchSectionAction.fact] says it, or
+  /// under the title where an [action] stands at its end.
   final String? note;
   final CatchSectionAction? action;
   final CatchSectionPlacement dividers;
@@ -138,7 +138,8 @@ class CatchListSection extends StatelessWidget {
               (null, null) => null,
             },
           );
-          header = kicker == null
+          final under = action == null ? null : note;
+          header = kicker == null && under == null
               ? titleLine
               : CatchOverhangStack(
                   direction: Axis.vertical,
@@ -146,12 +147,19 @@ class CatchListSection extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   spacing: CatchSpacing.s1,
                   children: [
-                    CatchText(
-                      kicker,
-                      variant: CatchTextVariant.labelKicker,
-                      tone: CatchTextTone.secondary,
-                    ),
+                    if (kicker != null)
+                      CatchText(
+                        kicker,
+                        variant: CatchTextVariant.labelKicker,
+                        tone: CatchTextTone.secondary,
+                      ),
                     titleLine,
+                    if (under != null)
+                      CatchText(
+                        under,
+                        variant: CatchTextVariant.bodySmall,
+                        tone: CatchTextTone.secondary,
+                      ),
                   ],
                 );
         }

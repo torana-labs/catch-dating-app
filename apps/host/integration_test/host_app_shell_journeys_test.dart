@@ -479,7 +479,13 @@ void main() {
     expect(checkIn.input, containsPair('attendeeId', 'door-asha'));
     expect(checkIn.input, containsPair('desiredCheckedIn', true));
     expect(find.text('1 of 2 in'), findsOneWidget);
+    // Her row keeps its place, so nothing moves under a finger, until the host
+    // takes the finished rows away.
+    expect(find.text('Asha Rao'), findsOneWidget);
+    await tester.tap(find.text('Hide 1 done'));
+    await pumpAppShellFrames(tester);
     expect(find.text('Asha Rao'), findsNothing);
+    expect(find.text('Dev Mehta'), findsOneWidget);
     expectHostSurfaceLoaded(tester, backend, surface: 'door');
     await unmountHostAppShell(tester);
   });

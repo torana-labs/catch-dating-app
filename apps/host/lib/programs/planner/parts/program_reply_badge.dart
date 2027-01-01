@@ -4,7 +4,8 @@ import 'package:catch_ui/catch_ui.dart';
 
 /// A household's answer for one function as the grid's badge: "4/4" when
 /// everyone invited is coming, "3/4" when some are, "Maybe", "?" for no
-/// reply and "–" when nobody there was invited.
+/// reply and "–" when nobody there was invited. Only a missing reply is in a
+/// strong color: it is the one the host still has to ask for.
 CatchBadge programCellBadge(AppLocalizations l10n, HostProgramCell cell) {
   final count = l10n.hostProgramCellCount(
     coming: cell.coming,
@@ -14,7 +15,6 @@ CatchBadge programCellBadge(AppLocalizations l10n, HostProgramCell cell) {
     HostProgramCellKind.everyone => CatchBadge(
       label: count,
       tone: CatchBadgeTone.success,
-      emphasis: CatchBadgeEmphasis.solid,
       semanticLabel: l10n.hostProgramKeyEveryone,
     ),
     HostProgramCellKind.some => CatchBadge(
@@ -28,7 +28,8 @@ CatchBadge programCellBadge(AppLocalizations l10n, HostProgramCell cell) {
     ),
     HostProgramCellKind.noReply => CatchBadge(
       label: l10n.hostProgramCellNoReply,
-      emphasis: CatchBadgeEmphasis.outline,
+      tone: CatchBadgeTone.warning,
+      emphasis: CatchBadgeEmphasis.solid,
       semanticLabel: l10n.hostProgramKeyNoReply,
     ),
     HostProgramCellKind.none => CatchBadge(
@@ -49,13 +50,13 @@ CatchBadge programReplyBadge(AppLocalizations l10n, HostProgramReply reply) =>
       HostProgramReply.coming => CatchBadge(
         label: l10n.hostProgramReplyYes,
         tone: CatchBadgeTone.success,
-        emphasis: CatchBadgeEmphasis.solid,
       ),
       HostProgramReply.maybe => CatchBadge(label: l10n.hostProgramCellMaybe),
       HostProgramReply.declined => CatchBadge(label: l10n.hostProgramReplyNo),
       HostProgramReply.noReply => CatchBadge(
         label: l10n.hostProgramCellNoReply,
-        emphasis: CatchBadgeEmphasis.outline,
+        tone: CatchBadgeTone.warning,
+        emphasis: CatchBadgeEmphasis.solid,
         semanticLabel: l10n.hostProgramKeyNoReply,
       ),
       HostProgramReply.notInvited => CatchBadge(

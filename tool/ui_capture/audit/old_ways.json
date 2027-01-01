@@ -26,13 +26,13 @@
     {
       "id": "leavingErrors", "what": "A failure said in a message that leaves by itself after a few seconds",
       "old": ["showCatchNoticeError", "listenToCatchMutationErrors", "showCatchNotice"], "danger": ["showCatchNotice"], "new": [],
-      "most": 131, "instead": "Say it where it happened and let it stay: a CatchNotice.inline in the danger tone above the button that failed."
+      "most": 129, "instead": "Say it where it happened and let it stay: a CatchNotice.inline in the danger tone above the button that failed."
     },
     {
       "id": "handBusy", "what": "A screen switches a control off by hand while something saves",
       "old": [], "new": [],
       "text": ["\\bon[A-Z]\\w*\\s*:\\s*[^;{}?,]*?\\b(?:busy|isBusy|saving|isSaving|pending|isPending|submitting|isSubmitting)\\b[^;{}?,]*\\?\\s*null\\s*:", "\\benabled\\s*:\\s*[^;{},]*?!\\s*(?:\\w+\\.)*(?:busy|isBusy|saving|isSaving|pending|isPending|submitting|isSubmitting)\\b"],
-      "most": 222, "instead": "Only the button that saves changes while it saves. Leave the other controls alone."
+      "most": 221, "instead": "Only the button that saves changes while it saves. Leave the other controls alone."
     },
     {
       "id": "drawnPages", "what": "A capture draws its own copy of a page, so its picture can be wrong without anyone seeing it",
