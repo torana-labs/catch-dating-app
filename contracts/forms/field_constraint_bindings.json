@@ -188,6 +188,9 @@
       "rows.items.partySize",
       "rows.items.phone"
     ],
+    "inviteProgramStaffCallablePayload": [
+      "displayName"
+    ],
     "listOrganizerFormResponsesCallablePayload": [
       "answerFilters",
       "answerFilters.items.values"
@@ -317,6 +320,9 @@
     "programTransportPlanCallableResponse": [
       "groups.items.readiness",
       "unassigned.items.reason"
+    ],
+    "programTripActionCallablePayload": [
+      "reason"
     ],
     "programTripViewDocument": [
       "manifestSource",
@@ -519,7 +525,9 @@
     "upsertProgramFunctionCallablePayload": [
       "checkInEnabled",
       "dressCode",
-      "instructions"
+      "instructions",
+      "name",
+      "venueName"
     ],
     "upsertProgramGuestCallablePayload": [
       "displayName",
@@ -532,8 +540,19 @@
     "upsertProgramHouseholdCallablePayload": [
       "label"
     ],
+    "upsertProgramRoomBlockCallablePayload": [
+      "label",
+      "roomType"
+    ],
     "upsertProgramStayCallablePayload": [
       "roomLabel"
+    ],
+    "upsertProgramTravelLegCallablePayload": [
+      "destinationLabel"
+    ],
+    "upsertProgramWhatsappCannedReplyCallablePayload": [
+      "label",
+      "variants.items.text"
     ]
   }
 }

@@ -5,6 +5,8 @@ import 'package:catch_ui/src/components/catch_section.dart';
 import 'package:catch_ui/src/components/catch_settings_entry.dart';
 import 'package:catch_ui/src/patterns/catch_page_body.dart';
 import 'package:catch_ui/src/patterns/catch_page_body_size.dart';
+import 'package:catch_ui/src/primitives/catch_text.dart';
+import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:flutter/widgets.dart';
 
 /// One group of a [CatchSettingsBody]: a title and its settings. A group with
@@ -27,6 +29,7 @@ class CatchSettingsLeave {
     this.buttonKey,
     required this.label,
     required this.onPressed,
+    this.busy = false,
   });
 
   final Key? buttonKey;
@@ -34,6 +37,9 @@ class CatchSettingsLeave {
 
   /// Null while something is being saved.
   final VoidCallback? onPressed;
+
+  /// It is leaving: the button loads.
+  final bool busy;
 }
 
 /// A settings page: groups of rows, then the one button that [leave]s.
@@ -46,6 +52,7 @@ class CatchSettingsBody extends StatelessWidget {
     required this.groups,
     this.header,
     this.leave,
+    this.footnote,
   });
 
   final List<CatchSettingsGroup> groups;
@@ -53,6 +60,9 @@ class CatchSettingsBody extends StatelessWidget {
   /// A banner over the groups, such as an account that didn't load.
   final Widget? header;
   final CatchSettingsLeave? leave;
+
+  /// One quiet line at the very end: the app's version.
+  final String? footnote;
 
   static bool _deletes(CatchSettingsEntry row) =>
       row is CatchLinkRow && row.destructive;
@@ -66,6 +76,7 @@ class CatchSettingsBody extends StatelessWidget {
       'A row that deletes is the last of its group.',
     );
     final leave = this.leave;
+    final footnote = this.footnote;
     return CatchPageBody.sections([
       ?header,
       for (final group in groups)
@@ -78,7 +89,17 @@ class CatchSettingsBody extends StatelessWidget {
           variant: CatchButtonVariant.secondary,
           foregroundColor: CatchTokens.of(context).danger,
           fullWidth: true,
+          status: leave.busy
+              ? CatchButtonStatus.loading
+              : CatchButtonStatus.idle,
           onPressed: leave.onPressed,
+        ),
+      if (footnote != null)
+        CatchText(
+          footnote,
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.tertiary,
+          align: TextAlign.center,
         ),
     ], lane: CatchPageBodySize.reading);
   }

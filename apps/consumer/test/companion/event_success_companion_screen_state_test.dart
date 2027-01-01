@@ -132,23 +132,6 @@ void main() {
     });
   });
 
-  group('AssignmentOptOutActionState', () {
-    test('derives included from opt-out preference', () {
-      expect(const AssignmentOptOutActionState(optedOut: false).included, true);
-      expect(const AssignmentOptOutActionState(optedOut: true).included, false);
-    });
-
-    test('keeps pending state separate from preference state', () {
-      const state = AssignmentOptOutActionState(
-        optedOut: false,
-        isSaving: true,
-      );
-
-      expect(state.included, true);
-      expect(state.isSaving, true);
-    });
-  });
-
   group('SelfCheckInActionState', () {
     test('defaults to idle and can represent check-in pending', () {
       expect(const SelfCheckInActionState().isCheckingIn, false);
