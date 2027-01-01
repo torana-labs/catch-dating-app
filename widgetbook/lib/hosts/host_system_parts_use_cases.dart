@@ -301,7 +301,10 @@ Widget hostEventGuestRowUseCase(BuildContext context) => CatchStack(
     HostEventGuestRow(
       name: 'Zoya Merchant',
       note: 'asked to join',
-      end: const CatchRowEndAction(label: 'Let in', onPressed: widgetbookNoop),
+      end: const CatchRowEndAction(
+        label: 'Let in',
+        onPressed: widgetbookNoop,
+      ),
       onTap: widgetbookNoop,
     ),
   ],
