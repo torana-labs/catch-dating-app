@@ -489,7 +489,7 @@ Widget programHouseholdSuggestionsSectionStates(BuildContext context) {
       WidgetbookPageStateCard(
         label: 'a shared last name',
         child: ProgramHouseholdSuggestionsSection(
-          state: const HostProgramState(
+          suggestions: const HostProgramState(
             status: HostProgramStatus.ready,
             guests: ProgramGuestListPage(
               programId: 'programme',
@@ -515,8 +515,8 @@ Widget programHouseholdSuggestionsSectionStates(BuildContext context) {
                 ),
               ],
             ),
-          ),
-          onNewHousehold: (_) {},
+          ).householdSuggestions,
+          onCreate: (_) {},
         ),
       ),
     ],
