@@ -152,7 +152,7 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsOneWidget);
     expect(bindings, isEmpty);
     accounts.add(uid);
     await pumpFeatureUi(tester);

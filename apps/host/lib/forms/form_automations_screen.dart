@@ -80,7 +80,15 @@ class _HostFormAutomationsScreenState
               l10n.hostAudienceThisForm;
     final state = value.value;
     final Widget body;
-    if (state != null) {
+    if (state == null && value.hasError) {
+      body = CatchPageBody.screen(
+        child: CatchLocalizedErrorState(
+          value.error!,
+          context: AppErrorContext.forms,
+          onRetry: () => ref.invalidate(provider),
+        ),
+      );
+    } else {
       body = HostFormAutomationsBody(
         formId: widget.formId,
         state: state,
@@ -90,16 +98,6 @@ class _HostFormAutomationsScreenState
         onLoadMore: ref.read(provider.notifier).loadMore,
         onRetry: () => ref.invalidate(provider),
       );
-    } else if (value.hasError) {
-      body = CatchPageBody.screen(
-        child: CatchLocalizedErrorState(
-          value.error!,
-          context: AppErrorContext.forms,
-          onRetry: () => ref.invalidate(provider),
-        ),
-      );
-    } else {
-      body = const CatchPageBody.screen(child: CatchLoadingIndicator());
     }
     return CatchRoot(
       child: CatchScreen(

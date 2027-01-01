@@ -2,6 +2,7 @@ import 'package:catch_audience/domain/crm/host_contact_merge.dart';
 import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_host_app/people/parts/people_call_row.dart';
 import 'package:catch_host_app/people/parts/people_night_row.dart';
+import 'package:catch_host_app/people/people_samples.dart';
 import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_host_app/people/widgets/person_history_section.dart';
 import 'package:catch_host_app/people/widgets/person_notes_section.dart';
@@ -68,7 +69,16 @@ class HostPersonBody extends StatelessWidget {
     final l10n = context.l10n;
     switch (state.status) {
       case HostPersonStatus.loading:
-        return const CatchLoadingIndicator();
+        return CatchSkeleton.content(
+          child: HostPersonBody(
+            state: hostPersonSample,
+            pane: pane,
+            onMessage: onMessage,
+            onAddTag: onAddTag,
+            onRetry: onRetry,
+            onRetryHistory: onRetryHistory,
+          ),
+        );
       case HostPersonStatus.error:
         return CatchErrorState(
           title: l10n.hostPeoplePersonErrorTitle,

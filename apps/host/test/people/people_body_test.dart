@@ -114,7 +114,7 @@ void main() {
     expect(calls.retry, 1);
 
     await _pumpPhone(tester, peopleState(status: HostPeopleStatus.loading));
-    expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsOneWidget);
 
     await _pumpPhone(tester, peopleState(people: const []));
     expect(find.text('Nobody here yet.'), findsOneWidget);

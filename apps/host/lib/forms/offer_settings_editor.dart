@@ -341,7 +341,7 @@ class _HostOfferSettingsEditorState
           ),
         ),
         body: loading
-            ? const CatchPageBody.screen(child: CatchLoadingIndicator())
+            ? const HostOfferSettingsLoadingBody()
             : CatchPageBody.screen(
                 child: CatchStack(
                   gap: CatchStackGap.g24,
