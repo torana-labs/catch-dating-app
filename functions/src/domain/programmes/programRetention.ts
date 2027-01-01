@@ -2,6 +2,7 @@
   status:ASCENDING,
   anonymizeAt:ASCENDING
 ) */
+import {askExistingProgramsToConfirm} from "./programWhatsappAsking";
 import {randomUUID} from "node:crypto";
 import * as admin from "firebase-admin";
 import {FieldPath} from "firebase-admin/firestore";
@@ -712,6 +713,13 @@ export const anonymizeDueProgramsSweep = onSchedule(
       await deleteUnsentGuestIdFiles(idDeps);
     } catch (error) {
       logger.error("Guest ID deletion did not run", error);
+    }
+    try {
+      const asked = await askExistingProgramsToConfirm(admin.firestore(),
+        defaultRetentionDeps.now);
+      if (asked > 0) logger.info("Programs now ask their host", {asked});
+    } catch (error) {
+      logger.error("Programs could not start asking their host", {error});
     }
     const summary = await anonymizeDuePrograms(
       admin.firestore(), defaultRetentionDeps,

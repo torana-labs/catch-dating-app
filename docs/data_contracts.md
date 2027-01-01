@@ -6017,8 +6017,9 @@ tried again every 5 minutes. Ten minutes before its run expires it gives up:
 the send is recorded as not sent with the reason `hostConfirmation`, and
 `organizerMomentViews.plan.unconfirmedCount` counts it for the host. An
 announcement leaves the household out with the reason `unknownPermission`.
-Programmes without the field don't wait. Nothing sets `required` yet: that
-comes once the app that asks is out. The app reads `whatsappConfirmation` from
+New programmes are made with `required` set. The nightly programme job sets it
+on earlier ones too, except those that start within a week or have started;
+those, without the field, don't wait. The app reads `whatsappConfirmation` from
 `organizerProgramViews`.
 
 ### Programme WhatsApp Threads

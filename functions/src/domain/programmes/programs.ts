@@ -63,6 +63,7 @@ import {
 import {organizerManagers, programManagers, programTeam} from
   "../../platform/callables/policies";
 import {callableWithLimits} from "../../platform/callables/callable";
+import {unconfirmedProgram} from "./programWhatsappAsking";
 import {programWhatsappConfirmationView} from
   "./programWhatsappConfirmationView";
 import {
@@ -210,6 +211,7 @@ export async function createOrganizerProgramHandler(
       status: "active",
       capabilities: data.capabilities,
       transportSettings: settings,
+      whatsappConfirmation: unconfirmedProgram,
       createdBy: actorUid,
       createdAt: now,
       updatedAt: now,
