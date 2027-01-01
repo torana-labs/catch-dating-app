@@ -16,11 +16,15 @@ class StaffArrivalsBody extends StatelessWidget {
     required this.onUpdate,
     this.saving = const {},
     required this.onRetry,
+    this.now,
   });
 
   final StaffArrivalsState state;
   final void Function(ArrivalsRosterRow row, StaffArrivalMove move) onMove;
   final ValueChanged<ArrivalsRosterRow> onOpen;
+
+  /// Replaces the phone's clock, which says who is due.
+  final DateTime? now;
 
   /// Puts every party where it belongs now.
   final VoidCallback onUpdate;
@@ -86,6 +90,7 @@ class StaffArrivalsBody extends StatelessWidget {
                   StaffArrivalRow(
                     key: ValueKey<String>('staff-arrival-${arrival.row.legId}'),
                     row: arrival.row,
+                    now: now,
                     queued: arrival.queued,
                     blocked: arrival.blocked,
                     busy: saving.contains(arrival.row.legId),

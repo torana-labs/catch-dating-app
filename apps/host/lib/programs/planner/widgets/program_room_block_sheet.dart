@@ -174,7 +174,6 @@ class _HostProgramRoomBlockSheetState extends State<HostProgramRoomBlockSheet> {
                   help: l10n.hostProgramRoomBlockGroupsHelp,
                   child: CatchStack(
                     direction: CatchStackDirection.row,
-                    gap: CatchStackGap.g6,
                     wrap: true,
                     children: [
                       for (final group in widget.groups)
