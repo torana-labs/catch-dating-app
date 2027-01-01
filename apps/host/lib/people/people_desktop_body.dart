@@ -2,21 +2,17 @@ import 'package:catch_audience/domain/crm/host_audience_contact.dart';
 import 'package:catch_audience/domain/crm/host_contact_merge.dart';
 import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_state.dart';
-import 'package:catch_host_app/people/parts/people_duplicates_row.dart';
-import 'package:catch_host_app/people/people_filter_labels.dart';
+import 'package:catch_host_app/people/people_body.dart';
 import 'package:catch_host_app/people/people_state.dart';
 import 'package:catch_host_app/people/person_body.dart';
 import 'package:catch_host_app/people/person_state.dart';
-import 'package:catch_host_app/people/widgets/people_list.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 
-/// The People view on an expanded window: the list pane (search with
-/// its Filter button, the kicker and selectable rows) beside the person it selects. The People
-/// screen's header carries the title, Export and Add.
+/// The People view on an expanded window: the list beside the person it
+/// selects. The People screen's header carries the title, Export and Add.
 class HostPeopleDesktopBody extends StatelessWidget {
   const HostPeopleDesktopBody({
     super.key,
@@ -39,6 +35,7 @@ class HostPeopleDesktopBody extends StatelessWidget {
     this.onUndoMerge,
     this.duplicates,
     this.onOpenDuplicates,
+    this.onOpenRemoved,
   });
 
   final HostPeopleState state;
@@ -77,41 +74,38 @@ class HostPeopleDesktopBody extends StatelessWidget {
   final HostPeopleDuplicateSummary? duplicates;
   final VoidCallback? onOpenDuplicates;
 
+  /// Opens the people removed from an empty list.
+  final VoidCallback? onOpenRemoved;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final numbers = NumberFormat.decimalPattern(
-      Localizations.localeOf(context).toLanguageTag(),
+    final root = CatchRootScope.dataOn(
+      context,
+      CatchRootScope.groundOf(context),
     );
     final list = CatchPane(
-      child: CatchPageBody(
-        child: CatchStack(
-          gap: CatchStackGap.g16,
-          children: [
-            CatchSearchField(
-              copy: catchSearchFieldCopy(l10n),
-              value: state.search,
-              contractExemption: 'Local People directory search query.',
-              placeholder: l10n.hostPeopleSearchPlain,
-              semanticLabel: l10n.hostPeopleSearchLabel,
-              onChanged: onSearch,
-              filterCount: state.filtersOn,
-              onFilter: onFilters,
-            ),
-            if ((duplicates, onOpenDuplicates) case (
-              final summary?,
-              final open?,
-            ) when summary.visible)
-              PeopleDuplicatesRow(summary: summary, onTap: open),
-            HostPeopleList(
-              state: state,
-              kicker: hostPeopleKicker(l10n, numbers, state),
-              selectedContactId: selectedContactId,
-              onOpenPerson: onSelectPerson,
-              onLoadMore: onLoadMore,
-              onRetry: onRetry,
-            ),
-          ],
+      // A pane this narrow has a phone's margins.
+      child: CatchRootScope(
+        data: CatchRootScopeData(
+          theme: root.theme,
+          sizeClass: CatchWindowSize.compact,
+          format: root.format,
+          register: root.register,
+          ground: root.ground,
+          reducedMotion: root.reducedMotion,
+        ),
+        child: HostPeopleBody(
+          state: state,
+          selectedContactId: selectedContactId,
+          duplicates: duplicates,
+          onOpenDuplicates: onOpenDuplicates,
+          onOpenRemoved: onOpenRemoved,
+          onSearch: onSearch,
+          onFilters: onFilters,
+          onOpenPerson: onSelectPerson,
+          onLoadMore: onLoadMore,
+          onRetry: onRetry,
         ),
       ),
     );

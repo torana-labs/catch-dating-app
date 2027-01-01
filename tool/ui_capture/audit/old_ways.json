@@ -13,7 +13,7 @@
     {
       "id": "handLabel", "what": "A label drawn by hand over a control",
       "old": ["CatchText"], "says": {"CatchText": "\\bvariant\\s*:\\s*CatchTextVariant\\.labelAction\\b"}, "new": ["CatchControlField"],
-      "most": 15, "instead": "Put the control in a CatchControlField: it draws the label, the help and the error where every field has them."
+      "most": 13, "instead": "Put the control in a CatchControlField: it draws the label, the help and the error where every field has them."
     },
     {
       "id": "pickOneChip", "what": "Chips used to pick exactly one",
@@ -23,17 +23,17 @@
       "most": 9, "instead": "A chip filters a list or picks several. Pick one from two or three short words in a segmented control, from cards when each needs a sentence, and from a CatchChoiceField otherwise."
     },
     {"id": "buttonSize", "what": "A button picks its own size", "old": ["CatchButton*"], "with": ["size"], "new": ["CatchToolRow", "CatchToolButton", "CatchToolMenu"],
-      "most": 36, "instead": "Leave the size out: the place decides it. At the end of a row use the row's action, in a message CatchNotice.inline, above a list a CatchToolRow. Anywhere else a button is 48 tall, and words without a box are a quiet button."},
+      "most": 32, "instead": "Leave the size out: the place decides it. At the end of a row use the row's action, in a message CatchNotice.inline, above a list a CatchToolRow. Anywhere else a button is 48 tall, and words without a box are a quiet button."},
     {
       "id": "leavingErrors", "what": "A failure said in a message that leaves by itself after a few seconds",
       "old": ["showCatchNoticeError", "listenToCatchMutationErrors", "showCatchNotice"], "danger": ["showCatchNotice"], "new": [],
-      "most": 128, "instead": "Say it where it happened and let it stay: a CatchNotice.inline in the danger tone above the button that failed."
+      "most": 119, "instead": "Say it where it happened and let it stay: a CatchNotice.inline in the danger tone above the button that failed."
     },
     {
       "id": "handBusy", "what": "A screen switches a control off by hand while something saves",
       "old": [], "new": [],
       "text": ["\\bon[A-Z]\\w*\\s*:\\s*[^;{}?,]*?\\b(?:busy|isBusy|saving|isSaving|pending|isPending|submitting|isSubmitting)\\b[^;{}?,]*\\?\\s*null\\s*:", "\\benabled\\s*:\\s*[^;{},]*?!\\s*(?:\\w+\\.)*(?:busy|isBusy|saving|isSaving|pending|isPending|submitting|isSubmitting)\\b"],
-      "most": 220, "instead": "Only the button that saves changes while it saves. Leave the other controls alone."
+      "most": 207, "instead": "Only the button that saves changes while it saves. Leave the other controls alone."
     },
     {
       "id": "drawnPages", "what": "A capture draws its own copy of a page, so its picture can be wrong without anyone seeing it",

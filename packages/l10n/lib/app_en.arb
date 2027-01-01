@@ -4863,13 +4863,6 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.widgets.host_organizer_tools"
   },
-  "hostsHostOrganizerToolsLabelPosting": "Posting...",
-  "@hostsHostOrganizerToolsLabelPosting": {
-    "description": "Product copy used by apps/host/lib/presentation/widgets/host_club_tools.dart (label).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.widgets.host_organizer_tools"
-  },
   "hostsHostOrganizerToolsCatchbuttonPostedToFollowers": "Posted to followers.",
   "@hostsHostOrganizerToolsCatchbuttonPostedToFollowers": {
     "description": "Product copy used by apps/host/lib/presentation/widgets/host_club_tools.dart (CatchButton).",
@@ -4887,13 +4880,6 @@
   "hostsHostOrganizerToolsPlaceholderShareARouteNote": "Share a route note, meetup detail, or organizer update.",
   "@hostsHostOrganizerToolsPlaceholderShareARouteNote": {
     "description": "Product copy used by apps/host/lib/presentation/widgets/host_club_tools.dart (placeholder).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.widgets.host_organizer_tools"
-  },
-  "hostsHostOrganizerToolsTextCouldNotPostThis": "This update wasn’t posted. Try again.",
-  "@hostsHostOrganizerToolsTextCouldNotPostThis": {
-    "description": "Product copy used by apps/host/lib/presentation/widgets/host_club_tools.dart (Text).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.widgets.host_organizer_tools"
@@ -6702,16 +6688,6 @@
     "placeholders": {
       "remainingQuota": {},
       "weeklyQuota": {}
-    },
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.widgets.host_organizer_tools"
-  },
-  "hostsHostOrganizerToolsHelpertextValue1CharactersLeft": "{value1} characters left",
-  "@hostsHostOrganizerToolsHelpertextValue1CharactersLeft": {
-    "description": "Product copy used by apps/host/lib/presentation/widgets/host_club_tools.dart (helperText).",
-    "placeholders": {
-      "value1": {}
     },
     "x-audience": "host",
     "x-owner": "product",
@@ -14459,8 +14435,6 @@
   "@hostManualSendQueueTitle": {"description": "Sends-owned queue of external handoffs that require the host’s final action.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostManualSendQueueDisclosure": "We keep your draft for up to 30 days and open it in WhatsApp for you. Only you can press Send, and we can’t see whether you did.",
   "@hostManualSendQueueDisclosure": {"description": "Manual-send queue observability and ownership boundary.", "x-audience": "host", "x-owner": "legal", "x-surface": "hosts.presentation.inbox"},
-  "hostManualSendQueueLoading": "Checking what’s waiting",
-  "@hostManualSendQueueLoading": {"description": "Manual-send queue loading state.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostManualSendQueueReplan": "Can we send them?",
   "@hostManualSendQueueReplan": {"description": "Explicitly rechecks current routes without changing manual work.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostManualSendTaskTitle": "Send to {name}",
@@ -14517,6 +14491,14 @@
   "@hostSendsErrorTitle": {"description": "Sent messages could not be read.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostSendsMoreError": "We couldn’t load more.",
   "@hostSendsMoreError": {"description": "Sent messages: the next page failed.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
+  "hostSendsCampaignErrorTitle": "We couldn’t load this campaign",
+  "@hostSendsCampaignErrorTitle": {"description": "A campaign report that could not be read.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
+  "hostSendsCampaignFormErrorTitle": "We couldn’t load your WhatsApp setup and groups",
+  "@hostSendsCampaignFormErrorTitle": {"description": "The form of a campaign could not be read.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
+  "hostFollowerUpdateFailed": "This update wasn’t posted. Try again.",
+  "@hostFollowerUpdateFailed": {"description": "Over the button when a follower update could not be posted.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
+  "hostSendsNoneSelected": "Pick a message to see how it went.",
+  "@hostSendsNoneSelected": {"description": "Beside the list of sent messages while none is open.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostSendsEmpty": "Nothing sent yet.",
   "@hostSendsEmpty": {"description": "Empty Sends history title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostSendsEmptyHelp": "Messages to groups, event guests and followers show here once you send them.",
@@ -14541,10 +14523,6 @@
   "@hostSendsSendNow": {"description": "Immediate campaign delivery choice.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostSendsSchedule": "Schedule",
   "@hostSendsSchedule": {"description": "Campaign schedule picker action.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
-  "hostSendsClearSchedule": "Send after approval",
-  "@hostSendsClearSchedule": {"description": "Clears a campaign schedule.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
-  "hostCustomersContactDetails": "Details",
-  "@hostCustomersContactDetails": {"description": "Customer detail section for organizer-visible phone and email evidence.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.customers"},
   "hostCustomersAdd": "Add person",
   "@hostCustomersAdd": {"description": "Adds an organizer CRM contact with a name, at least one contact method, and an optional private note.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.customers"},
   "hostCustomersAddTitle": "Add person",
@@ -14579,10 +14557,8 @@
   "@hostSavedAudiencesEmptyTitle": {"description": "Empty saved-audience directory or campaign picker title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.customers"},
   "hostSavedAudiencesEmptyBody": "Create a group to keep the right people together. Use it in Inbox when you are ready to send.",
   "@hostSavedAudiencesEmptyBody": {"description": "Explains that audience authoring belongs to Customers.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.customers"},
-  "hostSavedAudienceFieldLabel": "Saved group",
-  "@hostSavedAudienceFieldLabel": {"description": "Saved-audience picker label in campaign composition.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
-  "hostSavedAudienceOption": "{count, plural, =1{{name} \u00b7 1 person at last preview} other{{name} \u00b7 {count} people at last preview}}",
-  "@hostSavedAudienceOption": {"description": "Saved-audience picker option with the explicitly stale last exact preview count.", "placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
+  "hostSavedAudienceSize": "{count, plural, =1{1 person at the last count} other{{count} people at the last count}}",
+  "@hostSavedAudienceSize": {"description": "How many people a saved group held when it was last counted, under its name in campaign composition.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostSavedAudiencesManage": "Groups",
   "@hostSavedAudiencesManage": {"description": "Customers-owned saved-audience directory heading.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.customers"},
   "hostFiltersResetAll": "Reset all",
@@ -23181,8 +23157,6 @@
   "@hostPeopleComposeEveryone": {"description": "Compose audience: booked guests and the waitlist.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleComposePeople": "{count, plural, =0{Nobody yet} =1{1 person} other{{count} people}}",
   "@hostPeopleComposePeople": {"description": "Compose audience size.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
-  "hostPeopleChange": "Change",
-  "@hostPeopleChange": {"description": "Row action that changes a choice.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleComposeMessage": "Message",
   "@hostPeopleComposeMessage": {"description": "Compose message field label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleComposePlaceholder": "Write what everyone needs to know",
@@ -23195,10 +23169,6 @@
   "@hostPeopleComposeNoEventTitle": {"description": "Compose when there is no upcoming event.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleComposeEvent": "Event",
   "@hostPeopleComposeEvent": {"description": "Heading over the events in the Messages filter.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
-  "hostPeopleComposeChangeEvent": "Choose another event",
-  "@hostPeopleComposeChangeEvent": {"description": "Read aloud for Change beside the event of a new message.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
-  "hostPeopleComposeChangeAudience": "Change who gets it",
-  "@hostPeopleComposeChangeAudience": {"description": "Read aloud for Change beside who gets a new message.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleComposeReadyText": "Start from a ready text",
   "@hostPeopleComposeReadyText": {"description": "New message: opens the ready texts, and titles that list.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleComposeNoEventBody": "Messages go to the guests of an event.",
@@ -23251,8 +23221,6 @@
   "@hostPeopleGroupMemberGoneBody": {"description": "Why a hand-picked group row has no person.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleGroupCountError": "We couldn’t count this group",
   "@hostPeopleGroupCountError": {"description": "Saved group preview failure title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
-  "hostPeopleGroupCountErrorBody": "Check your connection and try again.",
-  "@hostPeopleGroupCountErrorBody": {"description": "Saved group preview failure body.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleGroupName": "Name",
   "@hostPeopleGroupName": {"description": "Saved group name field label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleGroupNamePlaceholder": "Trivia regulars",

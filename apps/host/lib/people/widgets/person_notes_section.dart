@@ -1,12 +1,12 @@
 import 'package:catch_audience/domain/crm/host_customer_memory.dart';
+import 'package:catch_host_app/people/parts/people_call_row.dart';
 import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The team's tags, with Add a tag in the header, the latest note in a tile, and
-/// the notes before it behind one button.
+/// The team's tags, with Add a tag in the header, the latest note, and the
+/// notes before it behind the last row.
 class HostPersonNotesSection extends StatefulWidget {
   const HostPersonNotesSection({
     super.key,
@@ -39,103 +39,52 @@ class _HostPersonNotesSectionState extends State<HostPersonNotesSection> {
         label: l10n.hostPeopleAddTag,
         onPressed: widget.onAddTag,
       ),
-      dividers: CatchSectionPlacement.spaced,
+      more: !_older && notes.length > 1
+          ? CatchSectionMore(
+              key: const ValueKey<String>('host-person-older-notes'),
+              label: l10n.hostPeopleOlderNotes(count: notes.length - 1),
+              onPressed: () => setState(() => _older = true),
+            )
+          : null,
+      footer: CatchText(
+        [
+          if (_older && (detail?.notesTruncated ?? false))
+            l10n.hostPeopleNotesLimit(count: notes.length),
+          l10n.hostPeopleNotesNote,
+        ].join('\n'),
+        variant: CatchTextVariant.bodyMeta,
+        tone: CatchTextTone.secondary,
+      ),
       children: [
         if (tags.isNotEmpty)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g6,
-            wrap: true,
-            children: [
-              for (final tag in tags)
-                CatchBadge(
-                  key: ValueKey<String>('host-person-tag-${tag.tagId}'),
-                  label: tag.label,
-                ),
-            ],
+          CatchFactRow(
+            key: const ValueKey<String>('host-person-tags'),
+            label: l10n.hostPeopleFilterTags,
+            value: [for (final tag in tags) tag.label].join(' · '),
           ),
         for (final (index, note) in shown.indexed)
-          HostPersonNoteTile(
-            note: note,
-            newest: index == 0,
-            onEdit: widget.onEditNote,
-          ),
-        if (!_older && notes.length > 1)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            children: [
-              CatchButton(
-                key: const ValueKey<String>('host-person-older-notes'),
-                label: l10n.hostPeopleOlderNotes(count: notes.length - 1),
-                variant: CatchButtonVariant.secondary,
-                size: CatchButtonSize.sm,
-                onPressed: () => setState(() => _older = true),
-              ),
-            ],
-          ),
-        if (_older && (detail?.notesTruncated ?? false))
-          CatchText(
-            l10n.hostPeopleNotesLimit(count: notes.length),
-            variant: CatchTextVariant.bodyMeta,
-            tone: CatchTextTone.secondary,
-          ),
-        CatchText(
-          l10n.hostPeopleNotesNote,
-          variant: CatchTextVariant.bodyMeta,
-          tone: CatchTextTone.secondary,
-        ),
-      ],
-    );
-  }
-}
-
-/// One of the team's notes, with its date and Edit note.
-class HostPersonNoteTile extends StatelessWidget {
-  const HostPersonNoteTile({
-    super.key,
-    required this.note,
-    required this.newest,
-    required this.onEdit,
-  });
-
-  final HostCustomerNote note;
-  final bool newest;
-  final ValueChanged<HostCustomerNote>? onEdit;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final edit = onEdit;
-    return CatchSurface(
-      key: ValueKey<String>('host-person-note-${note.noteId}'),
-      child: CatchStack(
-        gap: CatchStackGap.g4,
-        align: CatchStackAlign.start,
-        children: [
-          CatchText(note.body),
-          CatchText(
-            note.wasEdited
+          CatchFactRow(
+            key: ValueKey<String>('host-person-note-${note.noteId}'),
+            label: note.wasEdited
                 ? l10n.hostPeopleNoteEdited(
-                    date: AppTimeFormatters.weekdayDayMonth(note.updatedAt),
+                    date: peopleHistoryDate(note.updatedAt),
                   )
-                : AppTimeFormatters.weekdayDayMonth(note.updatedAt),
-            variant: CatchTextVariant.bodyMeta,
-            tone: CatchTextTone.secondary,
-          ),
-          if (edit != null)
-            CatchButton(
-              key: ValueKey<String>(
-                newest
-                    ? 'host-person-edit-note'
-                    : 'host-person-edit-note-${note.noteId}',
+                : peopleHistoryDate(note.updatedAt),
+            value: note.body,
+            action: switch (widget.onEditNote) {
+              final edit? => CatchRowEndAction(
+                key: ValueKey<String>(
+                  index == 0
+                      ? 'host-person-edit-note'
+                      : 'host-person-edit-note-${note.noteId}',
+                ),
+                label: l10n.hostPeopleEditNote,
+                onPressed: () => edit(note),
               ),
-              label: l10n.hostPeopleEditNote,
-              variant: CatchButtonVariant.secondary,
-              size: CatchButtonSize.sm,
-              onPressed: () => edit(note),
-            ),
-        ],
-      ),
+              null => null,
+            },
+          ),
+      ],
     );
   }
 }
