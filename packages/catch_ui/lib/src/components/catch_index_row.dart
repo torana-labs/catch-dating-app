@@ -24,30 +24,27 @@ import 'package:material_ui/material_ui.dart';
 
 /// The one row for lists: events, people, payments, the doors of a menu.
 ///
-/// A [subtitle] and a [footer] stack under the title for browse rows that
-/// carry a second fact line and badges, such as an organiser's event list.
-///
-/// The row can lead with a [marker] dot, a [date] tile, an [icon]
-/// or a [rank], with a [time] ahead of any of them. It takes a
-/// [badge] on the title line; [body] copy, a [meta] line and a
-/// [progress] meter under it; and exactly one [end]. [leading] (an avatar, a
-/// CatchMarker for a ring, a number or a live step) wins over [date], then
-/// [icon], [marker] and [rank].
+/// A [subtitle] and a [footer] stack under the title for browse rows with a
+/// second line of facts and badges, such as an organiser's event list.
+/// The row can lead with a [marker] dot, a [date] tile, an [icon] or a [rank],
+/// with a [time] ahead of any of them. It takes a [badge] on the title line;
+/// [body] copy, a [meta] line and a [progress] meter under it; and exactly one
+/// [end]. [leading] (an avatar, or a CatchMarker for a ring, a number or a live
+/// step) wins over [date], then [icon], [marker] and [rank].
 ///
 /// A tappable row's hover, pressed and selected states paint one band whose
 /// text stays in line with its neighbours. Inside a contained section the
 /// section's clip shapes it. When the row's interaction plane is proven to
 /// span its page or pane, the band runs square to both edges, like a field
 /// row. Otherwise it is a tile that bleeds 12 px past the row's edges with
-/// rounded corners. The [density] leaves 10, 12 or 14 above
-/// and below. A row draws no line of its own, because the enclosing
-/// [CatchSection] owns the lines between rows.
+/// rounded corners. The [density] leaves 10, 12 or 14 above and below. The
+/// enclosing [CatchSection] owns the lines between rows.
 ///
 /// Three sizes and no more: the title and the value at its end are 17, the
 /// lines under them 15 in the secondary ink. The value and the chevron sit on
 /// the title's line, so the lines under it run the row's whole width; a
-/// value's own detail and an unread dot end the second line. An action, a
-/// switch or a stepper centers on the row instead.
+/// value's own detail and an unread dot end the second line. An action, an
+/// answer, a switch or a stepper centers on the row instead.
 ///
 /// The [end] never squeezes the text: it drops under it when it would take
 /// more than half the width (a quarter at large text), and the title may take
@@ -134,8 +131,7 @@ class CatchIndexRow extends StatelessWidget {
   /// The width a [rank] takes.
   static const double rankWidth = CatchSpacing.s7;
 
-  /// How far a row's rounded tile reaches past each edge when its plane
-  /// does not span the page or pane.
+  /// How far a row's tile reaches past each edge when its plane does not span.
   static const double selectedBleed = CatchSpacing.s3;
 
   /// The band a row paints for hover, press and selection.
@@ -441,14 +437,27 @@ class CatchIndexRow extends StatelessWidget {
         } else if (end is CatchRowEndControl) {
           side = Listener(
             onPointerDown: CatchRowPressSurface.shieldPress,
-            child: switch (end.controls) {
-              [final control] => control,
-              final chips => Wrap(
-                spacing: CatchSpacing.s2,
-                runSpacing: CatchSpacing.s2,
-                children: chips,
-              ),
-            },
+            child: end.control,
+          );
+        } else if (end is CatchRowEndAnswers) {
+          side = Listener(
+            onPointerDown: CatchRowPressSurface.shieldPress,
+            child: Wrap(
+              spacing: CatchSpacing.s2,
+              children: [
+                for (final answer in end.answers)
+                  Semantics(
+                    selected: answer.chosen,
+                    child: CatchButton.row(
+                      key: answer.key,
+                      label: answer.label,
+                      semanticsLabel: answer.semanticLabel,
+                      chosen: answer.chosen,
+                      onPressed: answer.onPressed,
+                    ),
+                  ),
+              ],
+            ),
           );
         } else if (end is CatchRowEndRing) {
           side = SizedBox.square(
@@ -567,7 +576,9 @@ class CatchIndexRow extends StatelessWidget {
               ?endValue?.badge?.label,
               if (endDetail.isNotEmpty) endDetail,
             ].join(', ');
-        final separateEnd = chip != null || end is CatchRowEndControl;
+        // A row button's tap target reaches past its face.
+        final buttons = chip != null || end is CatchRowEndAnswers;
+        final separateEnd = buttons || end is CatchRowEndControl;
         // The row reads as one node; a chip or a control keeps its own beside it.
         final row = Row(
           crossAxisAlignment: hasBody || (onTimeline && lead != null)
@@ -593,9 +604,7 @@ class CatchIndexRow extends StatelessWidget {
                           (time == null || main != null
                               ? 0
                               : CatchRowTimeLayout.widthOnTitle(context, time)),
-                endSlack: chip != null
-                    ? CatchButton.rowTargetSlackOf(context)
-                    : 0,
+                endSlack: buttons ? CatchButton.rowTargetSlackOf(context) : 0,
                 endShare: endShare,
                 leading: lead == null || !separateEnd
                     ? lead

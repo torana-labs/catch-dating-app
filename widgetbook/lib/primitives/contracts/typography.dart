@@ -25,6 +25,7 @@ Widget catchIndexRowContractStates(BuildContext context) {
       'date',
       'progress',
       'action',
+      'answers',
     ],
     children: [
       WidgetbookContractStateCard(
@@ -127,6 +128,28 @@ Widget catchIndexRowContractStates(BuildContext context) {
           density: CatchIndexRowSize.roomy,
           onTap: null,
           end: CatchRowEnd.action(label: 'Review', onPressed: widgetbookNoop),
+        ),
+      ),
+      const WidgetbookContractStateCard(
+        label: 'answers',
+        description: 'Small buttons that answer the row; the one given is ink.',
+        child: CatchIndexRow(
+          title: 'Leela Shah',
+          subtitle: 'Booked, not checked in',
+          density: CatchIndexRowSize.compact,
+          onTap: null,
+          end: CatchRowEnd.answers([
+            CatchRowAnswer(
+              label: 'Came',
+              chosen: true,
+              onPressed: widgetbookNoop,
+            ),
+            CatchRowAnswer(
+              label: 'Didn’t come',
+              chosen: false,
+              onPressed: widgetbookNoop,
+            ),
+          ]),
         ),
       ),
     ],

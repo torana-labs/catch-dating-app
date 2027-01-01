@@ -34,19 +34,15 @@ class HostEventCloseOutRow extends StatelessWidget {
       ),
       density: CatchIndexRowSize.compact,
       onTap: null,
-      end: CatchRowEnd.choice([
-        CatchChip.choice(
+      end: CatchRowEnd.answers([
+        CatchRowAnswer(
           label: l10n.hostEventsCloseOutCame,
-          selected: came == true,
-          mode: CatchChipMode.single,
-          size: CatchChipSize.sm,
+          chosen: came == true,
           onPressed: onCame,
         ),
-        CatchChip.choice(
+        CatchRowAnswer(
           label: l10n.hostEventsCloseOutNoShow,
-          selected: came == false,
-          mode: CatchChipMode.single,
-          size: CatchChipSize.sm,
+          chosen: came == false,
           onPressed: onNoShow,
         ),
       ]),

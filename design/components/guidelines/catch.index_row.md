@@ -14,7 +14,7 @@ A row has named parts in fixed places: an optional leading part, the text, and e
 | `value` | A count, an amount, a time or a status, then a chevron if the row also opens. It sits on the title's line at the title's size, in the quieter ink | The row says one short thing |
 | `action` | One small button, no chevron | Something other than opening the row: check in, let in, collect |
 | `control` | A kit switch, checkbox or stepper, or one plain icon: a menu or a clearing cross | The row is a setting, or has a menu of its own |
-| `choice` | Small chips | The row is answered in place: came or didn't, required or not |
+| `answers` | Small buttons side by side; the answer given is ink | The row is answered in place: came or didn't, in, maybe or not now |
 
 A button that does what tapping the row does is not an action: the row `opens`. The end never squeezes the text; it drops under it when it would take more than half the width, or when a value would wrap the title. A second line is one size smaller; color, not size, says what matters most. The line between two rows starts where their text starts. A `progress` meter runs the full width of the text under both, so the meters of a list line up. A row that signs someone out opens nothing: use a button.
 

@@ -57,17 +57,15 @@ class HostFormQuestionTile extends StatelessWidget {
             icon: CatchIcons.dragHandle,
             onTap: onOpen,
             density: CatchIndexRowSize.compact,
-            end: CatchRowEnd.choice([
-              CatchChip.choice(
+            end: CatchRowEnd.answers([
+              CatchRowAnswer(
                 key: ValueKey<String>(
                   'host-forms-question-required-${question.questionId}',
                 ),
                 label: question.required
                     ? l10n.hostFormsQuestionRequired
                     : l10n.hostFormsQuestionOptional,
-                selected: question.required,
-                mode: CatchChipMode.multiple,
-                size: CatchChipSize.sm,
+                chosen: question.required,
                 onPressed: () => onRequiredChanged(!question.required),
               ),
             ]),

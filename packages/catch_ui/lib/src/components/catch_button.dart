@@ -120,14 +120,15 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
        borderColor = null;
 
   /// The button a list row ends in, and the one under an in-page notice: a
-  /// filled 36 px face, no outline. Only `CatchIndexRow` and `CatchNotice`
-  /// build one, from the action a screen hands them.
+  /// filled 36 px face, no outline; the [chosen] answer of a row is ink. Only
+  /// `CatchIndexRow` and `CatchNotice` build one, from what a screen hands them.
   const CatchButton.row({
     super.key,
     required this.label,
     required this.onPressed,
     this.semanticsLabel,
     this.status = CatchButtonStatus.idle,
+    bool chosen = false,
   }) : _text = false,
        _command = false,
        _row = true,
@@ -148,7 +149,7 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
        trailing = null,
        value = null,
        count = null,
-       variant = CatchButtonVariant.quiet,
+       variant = chosen ? CatchButtonVariant.primary : CatchButtonVariant.quiet,
        size = CatchButtonSize.sm,
        mode = CatchButtonMode.rounded,
        fullWidth = false,
@@ -633,7 +634,9 @@ class _CatchButtonState extends State<CatchButton> {
             ground == CatchGround.colour ||
             ground == CatchGround.nightTile);
     if (filledSecondary) palette = palette.secondaryOn(ground, t);
-    if (widget._row) palette = _ButtonPalette.row(ground, t);
+    if (widget._row && widget.variant == CatchButtonVariant.quiet) {
+      palette = _ButtonPalette.row(ground, t);
+    }
     palette = palette.copyWith(
       background: widget.backgroundColor,
       foreground: widget.foregroundColor,

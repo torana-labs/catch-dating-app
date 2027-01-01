@@ -57,18 +57,16 @@ CatchRowEnd hostPileRowEnd(
   required String name,
   required HostApplicationPile? pile,
   required ValueChanged<HostApplicationPile?> onMove,
-}) => CatchRowEnd.choice([
+}) => CatchRowEnd.answers([
   for (final choice in hostSortChoices)
-    CatchChip.selectable(
+    CatchRowAnswer(
       key: ValueKey<String>('host-sort-$id-${choice.name}'),
       label: hostPileText(l10n, choice),
-      selected: pile == choice,
-      contractExemption:
-          'Goes out as the pile of a sort callable, which validates it.',
-      semanticsLabel: l10n.hostSortMovePerson(
+      chosen: pile == choice,
+      semanticLabel: l10n.hostSortMovePerson(
         name: name,
         pile: hostPileText(l10n, choice),
       ),
-      onChanged: (chosen) => onMove(chosen ? choice : null),
+      onPressed: () => onMove(pile == choice ? null : choice),
     ),
 ]);
