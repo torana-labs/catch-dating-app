@@ -62,6 +62,8 @@ HostOrganizerBill organizerBill({
   int refundCreditAppliedMinor = 0,
   int refundCreditCarriedMinor = 0,
   bool hasMessageCharges = false,
+  bool toolsOnly = false,
+  int trialWaivedMinor = 0,
 }) => HostOrganizerBill(
   billId: id,
   month: month ?? DateTime(2026, 10),
@@ -74,7 +76,8 @@ HostOrganizerBill organizerBill({
   commissionMinor: commissionMinor,
   capMinor: capMinor,
   capped: capped,
-  trialWaivedMinor: 0,
+  trialWaivedMinor: trialWaivedMinor,
+  toolsOnly: toolsOnly,
   gstRegistered: false,
   gstMinor: 0,
   totalMinor: commissionMinor,

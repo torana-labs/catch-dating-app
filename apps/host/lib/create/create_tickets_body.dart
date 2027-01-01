@@ -287,7 +287,8 @@ class CreateTicketsBody extends StatelessWidget {
                 ],
               ),
             ),
-          if (!elsewhere)
+          // Ticket sales cost nothing on a flat fee, nor in rupees of Nepal.
+          if (!elsewhere && !state.flatFee && createCurrencyOf(state) != 'NPR')
             CatchNotice.inline(body: _payoutNotice(context, state.trial)),
         ],
       ),

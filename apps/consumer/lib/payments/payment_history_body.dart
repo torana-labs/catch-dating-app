@@ -145,11 +145,13 @@ class PaymentHistoryBody extends StatelessWidget {
   }
   return (
     title: l10n.paymentsHistoryRefundOnItsWay(amount: amount),
-    body: l10n.paymentsHistoryRefundOnItsWayBody(
-      eventTitle:
-          refunds.first.eventTitle ??
-          l10n.coreAppErrorMessageVisiblecopyEventUnavailable,
-    ),
+    body: refunds.first.payment.signUpFailed
+        ? l10n.paymentsPaymentHistoryScreenDetailNoSpotWasReservedd0a580
+        : l10n.paymentsHistoryRefundOnItsWayBody(
+            eventTitle:
+                refunds.first.eventTitle ??
+                l10n.coreAppErrorMessageVisiblecopyEventUnavailable,
+          ),
   );
 }
 
@@ -210,6 +212,26 @@ class PaymentHistoryRowTile extends StatelessWidget {
   AppLocalizations l10n,
 ) {
   final refund = payment.cancellationRefund;
+  // There was no booking to cancel, only money to give back.
+  if (payment.signUpFailed && refund != null) {
+    return switch (refund.state) {
+      PaymentCancellationRefundState.reviewRequired => (
+        label: l10n.paymentsCancellationRefundReview,
+        tone: CatchBadgeTone.danger,
+        detail: l10n.paymentsPaymentHistoryScreenDetailNoSpotWasReserved,
+      ),
+      PaymentCancellationRefundState.pending => (
+        label: l10n.paymentsPaymentHistoryScreenLabelRefundPending,
+        tone: CatchBadgeTone.warning,
+        detail: l10n.paymentsPaymentHistoryScreenDetailNoSpotWasReservedd0a580,
+      ),
+      PaymentCancellationRefundState.complete => (
+        label: l10n.paymentsPaymentHistoryScreenLabelRefunded,
+        tone: CatchBadgeTone.neutral,
+        detail: l10n.paymentsPaymentHistoryScreenDetailBookingFailedButYour,
+      ),
+    };
+  }
   if (refund != null) {
     final returned = EventFormatters.priceInPaise(
       refund.confirmedAmountMinor,

@@ -219,7 +219,6 @@ class HostSalesBody extends StatelessWidget {
                 HostSaleRow(
                   key: ValueKey<String>('host-sale-${sale.paymentId}'),
                   sale: sale,
-                  currencyCode: state.currencyCode,
                   onOpen: () => onOpenSale(sale),
                 ),
             ],
@@ -297,15 +296,9 @@ class HostSalesBody extends StatelessWidget {
 /// One payment's row: who paid, what for, when and whether any of it was
 /// refunded, with the amount at its end.
 class HostSaleRow extends StatelessWidget {
-  const HostSaleRow({
-    super.key,
-    required this.sale,
-    required this.currencyCode,
-    required this.onOpen,
-  });
+  const HostSaleRow({super.key, required this.sale, required this.onOpen});
 
   final HostSale sale;
-  final String currencyCode;
   final VoidCallback onOpen;
 
   @override
@@ -326,7 +319,7 @@ class HostSaleRow extends StatelessWidget {
           ? date
           : l10n.hostSalesRowRefund(date: date, status: refund.label),
       end: CatchRowEnd.value(
-        hostSalesMoney(locale, currencyCode, sale.amountMinor),
+        hostSalesMoney(locale, sale.currency, sale.amountMinor),
       ),
       onTap: onOpen,
     );

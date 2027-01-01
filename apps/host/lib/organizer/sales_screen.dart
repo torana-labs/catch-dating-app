@@ -161,9 +161,7 @@ class _HostSalesScreenState extends ConsumerState<HostSalesScreen> {
               .read(organizerRefundsControllerProvider(organizerId).notifier)
               .confirm(refund),
         ),
-        onOpenSale: (sale) => unawaited(
-          openHostSale(context, sale: sale, currencyCode: currencyCode),
-        ),
+        onOpenSale: (sale) => unawaited(openHostSale(context, sale: sale)),
       );
     }
     return CatchRoot(

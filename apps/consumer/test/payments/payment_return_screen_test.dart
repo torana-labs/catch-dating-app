@@ -84,7 +84,7 @@ Future<void> _pumpReturn(
 }
 
 /// The ledger as the server answers for a guest who came back from paying.
-PaymentRepository _ledger({required bool admitted}) {
+PaymentRepository _ledger({required bool admitted, String? status}) {
   final functions = TestFirebaseFunctions();
   functions.callables['managePublicEventCheckout'] =
       TestHttpsCallable('managePublicEventCheckout')
@@ -92,7 +92,7 @@ PaymentRepository _ledger({required bool admitted}) {
           'quote': null,
           'payment': {
             'paymentId': _paymentId,
-            'status': admitted ? 'admitted' : 'checkoutReady',
+            'status': status ?? (admitted ? 'admitted' : 'checkoutReady'),
             'amountPaise': 60000,
             'currency': 'NPR',
             'mode': 'test',
@@ -122,6 +122,41 @@ PaymentRepository _ledger({required bool admitted}) {
 }
 
 void main() {
+  for (final (status, title, message) in [
+    (
+      'refundPending',
+      'Refund pending',
+      'You don’t have a place. Your refund may still be on its way.',
+    ),
+    ('refunded', 'Refunded', null),
+    (
+      'cancelled',
+      'Booking canceled',
+      'Your booking is canceled. No refund applies under its cancellation '
+          'policy.',
+    ),
+    (
+      'reviewRequired',
+      'We couldn’t check your payment',
+      'We couldn’t confirm your payment. Contact support.',
+    ),
+  ]) {
+    testWidgets('a return link says what became of a $status payment', (
+      tester,
+    ) async {
+      final data = await _ledger(
+        admitted: false,
+        status: status,
+      ).organizerPaymentReturn(eventId: 'event-1', paymentId: _paymentId);
+      await _pumpReturn(tester, payment: () async => data);
+      expect(find.text(title), findsWidgets);
+      if (message != null) expect(find.text(message), findsOneWidget);
+      // That history has no payments to organizers.
+      expect(find.text('View payment history'), findsNothing);
+      expect(find.textContaining('payment history'), findsNothing);
+    });
+  }
+
   for (final (admitted, steps) in [
     (true, [AnalyticsEvents.eventBooked]),
     (false, <String>[]),
