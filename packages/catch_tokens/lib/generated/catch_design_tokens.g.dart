@@ -835,8 +835,6 @@ abstract final class GeneratedCatchLayoutTokens {
   static const double guestTicketQrExtent = 104.0;
   static const double selectionHorizontalPadding = 12.0;
   static const double selectionVerticalPadding = 6.0;
-  static const double statusHorizontalPadding = 8.0;
-  static const double statusVerticalPadding = 2.0;
   static const double pageGutter = 20.0;
   static const double pageBodyStart = 16.0;
   static const double pageBodyEnd = 20.0;

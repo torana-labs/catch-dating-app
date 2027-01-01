@@ -31,12 +31,6 @@ abstract final class CatchLayout {
 
   static const double badgeMdDotExtent =
       CatchSpacing.micro6 + CatchStroke.hairline;
-
-  /// @public The website's badge, until it is drawn this way too.
-  static const double badgeActionHeight = 33.0;
-
-  /// @public The website's badge, until it is drawn this way too.
-  static const double badgeActionIconSize = 15.0;
   static const double personAvatarInitialsScale = 0.34;
   static const double avatarCountFontScale = 0.30;
   static const double avatarObscuringBlurSigma = 3.5;

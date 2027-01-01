@@ -3,129 +3,52 @@ import fs from "node:fs";
 import {fileURLToPath} from "node:url";
 import {describe, expect, it} from "vitest";
 
-// CatchBadge's interim values must equal the Dart values Flutter's CatchBadge
-// reads (blueprint D11). A constant that the token generator later owns
-// (`GeneratedCatch*Tokens.x`) is followed into the generated Dart file, so the
-// test keeps passing when a value is promoted.
-const read = (relative: string) =>
-  fs.readFileSync(fileURLToPath(new URL(relative, import.meta.url)), "utf8");
+// One badge in the apps and on the web: the same size, text, tones and fills.
+const read = (relative: string) => fs.readFileSync(fileURLToPath(new URL(relative, import.meta.url)), "utf8");
+const dart = read("../../../catch_ui/lib/src/components/catch_badge.dart");
+const css = read("./CatchBadge.module.css");
+const tsx = read("./CatchBadge.tsx");
 
-const tokensRoot = "../../../catch_tokens/lib";
-const generatedDart = read(`${tokensRoot}/generated/catch_design_tokens.g.dart`);
-const opacityDart = read(`${tokensRoot}/src/semantic/catch_opacity.dart`);
-const layoutDart = read(`${tokensRoot}/src/semantic/catch_layout.dart`);
-const iconDart = read(`${tokensRoot}/src/primitives/catch_icon_size.dart`);
-const spacingDart = read(`${tokensRoot}/src/primitives/catch_spacing.dart`);
-const strokeDart = read(`${tokensRoot}/src/primitives/catch_stroke.dart`);
-const tokensDart = read(`${tokensRoot}/src/semantic/catch_tokens.dart`);
-const badgeDart = read("../../../catch_ui/lib/src/components/catch_badge.dart");
-const badgeCss = read("./CatchBadge.module.css");
-const generatedCss = read("../../../web-config/generated/catch-tokens.css");
-
-function dartValue(source: string, name: string): string {
-  const match = source.match(new RegExp(`static const (?:double |Color )?${name}\\s*=\\s*([^;]+);`));
-  expect(match, `missing Dart constant ${name}`).not.toBeNull();
-  const value = match![1].replace(/\s+/g, " ").trim();
-  const generated = value.match(/^Generated\w+Tokens\.(\w+)$/);
-  return generated ? dartValue(generatedDart, generated[1]) : value;
-}
-
-function dartNumber(source: string, name: string): number {
-  const value = Number(dartValue(source, name));
-  expect(Number.isFinite(value), `${name} is not a number literal`).toBe(true);
-  return value;
-}
-
-function cssValue(property: string): string {
-  const match = badgeCss.match(new RegExp(`${property}:\\s*([^;]+);`));
-  expect(match, `missing CSS ${property}`).not.toBeNull();
-  return match![1].replace(/\s+/g, " ").trim();
-}
+const kebab = (name: string) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+const rule = (selector: string) => {
+  const start = css.indexOf(`${selector} {`);
+  expect(start, selector).toBeGreaterThanOrEqual(0);
+  return css.slice(start, css.indexOf("}", start));
+};
 
 describe("CatchBadge parity", () => {
-  it("fills and outlines tones with CatchOpacity's badge alphas", () => {
-    const alphas: Array<[string, string]> = [
-      ["--catch-badge-subtle-fill-alpha", "subtleFill"],
-      ["--catch-badge-subtle-border-alpha", "subtleBorder"],
-      ["--catch-badge-on-dark-fill-alpha", "badgeOnDarkFill"],
-      ["--catch-badge-on-dark-border-alpha", "badgeOnDarkBorder"],
-    ];
-    for (const [property, name] of alphas) {
-      expect(Number(cssValue(property)), property).toBe(dartNumber(opacityDart, name));
+  it("has the same tones", () => {
+    const tones = dart.match(/enum CatchBadgeTone \{([^}]+)\}/)![1].split(",").map((tone) => tone.trim());
+    const web = tsx.match(/type CatchBadgeTone = ([^;]+);/)![1].split("|").map((tone) => tone.trim().replaceAll("\"", ""));
+    expect(web).toEqual(tones);
+  });
+
+  it("is as tall, as wide around its label and as round", () => {
+    expect(dart).toContain("minHeight: GeneratedCatchSizeTokens.badgeSm,");
+    expect(dart).toMatch(/horizontal: CatchSpacing\.micro10,\s+vertical: CatchSpacing\.micro3,/);
+    expect(dart).toContain("gap = CatchSpacing.s1;");
+    const badge = rule(".badge[data-tone]");
+    expect(badge).toContain("min-height: var(--catch-size-badge-sm);");
+    expect(badge).toContain("padding: var(--catch-space-micro3) var(--catch-space-micro10);");
+    expect(badge).toContain("gap: var(--catch-space-s1);");
+    expect(badge).toContain("border-radius: var(--catch-radius-pill);");
+    expect(tsx).toContain('variant="label-badge"');
+  });
+
+  it("draws each tone in the same pair, with no outline", () => {
+    const pairs = [...dart.matchAll(/CatchBadgeTone\.(\w+) => _BadgePalette\(t\.(tint\w+), t\.(deep\w+)\)/g)];
+    expect(pairs.map(([, tone]) => tone)).toEqual(["success", "warning", "danger", "info", "social"]);
+    for (const [, tone, fill, ink] of pairs) {
+      const drawn = rule(`.badge[data-tone="${tone}"]`);
+      expect(drawn).toContain(`background: var(--catch-theme-${kebab(fill)});`);
+      expect(drawn).toContain(`color: var(--catch-theme-${kebab(ink)});`);
     }
+    expect(css).not.toMatch(/box-shadow:|outline:/);
   });
 
-  it("reads CatchTokens' editorial white and black from the palette tokens", () => {
-    const hex = (name: string) => {
-      const literal = dartValue(tokensDart, name).match(/Color\(0x[fF]{2}([0-9a-fA-F]{6})\)/)?.[1];
-      expect(literal, `${name} is not an opaque Color literal`).toBeDefined();
-      return literal!.toLowerCase();
-    };
-    const expand = (value: string) => value.replace(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i, "#$1$1$2$2$3$3")
-      .slice(1).toLowerCase();
-    const token = (property: string, name: string) => {
-      expect(cssValue(property)).toBe(`var(--catch-palette-${name})`);
-      const value = generatedCss.match(new RegExp(`--catch-palette-${name}:\\s*([^;]+);`))?.[1];
-      expect(value, `missing generated --catch-palette-${name}`).toBeDefined();
-      return value!.trim();
-    };
-    expect(expand(token("--catch-badge-editorial-white", "white"))).toBe(hex("editorialWhite"));
+  it("takes the neutral fill from what it sits on", () => {
+    expect(rule(".badge[data-tone]")).toContain("background: var(--catch-theme-tile);");
+    expect(rule('.badge[data-tone="neutral"]:is([data-on="tile"], [data-on="night-tile"])')).toContain("background: var(--catch-theme-nested);");
+    expect(rule('.badge[data-tone="neutral"][data-on="colour"]')).toContain("var(--catch-opacity-on-colour)");
   });
-
-  it("sizes the action badge and its icons as CatchLayout and CatchIconSize", () => {
-    expect(cssValue("--catch-badge-action-height")).toBe(`${dartNumber(layoutDart, "badgeActionHeight")}px`);
-    expect(cssValue("--catch-badge-action-icon-size"))
-      .toBe(`${dartNumber(layoutDart, "badgeActionIconSize")}px`);
-    expect(cssValue("--catch-badge-icon-sm")).toBe(`${dartNumber(iconDart, "sm")}px`);
-    expect(cssValue("--catch-badge-icon-micro")).toBe(`${dartNumber(iconDart, "micro")}px`);
-    // D21: sizes take literals, not spacing tokens, even where Dart aliases one.
-    expect(dartValue(iconDart, "badge")).toBe("CatchSpacing.s3");
-    expect(cssValue("--catch-badge-icon-badge")).toBe(`${dartNumber(spacingDart, "s3")}px`);
-    expect(cssValue("--catch-badge-icon-size")).toBe("var(--catch-badge-icon-badge)");
-  });
-
-  it("draws the dot at CatchSpacing.micro6, and at CatchLayout.badgeMdDotExtent for md", () => {
-    expect(badgeDart).toContain("dotSize = CatchSpacing.micro6;");
-    expect(cssValue("--catch-badge-dot")).toBe(`${dartNumber(spacingDart, "micro6")}px`);
-    expect(cssValue("--catch-badge-dot-size")).toBe("var(--catch-badge-dot)");
-    expect(dartValue(layoutDart, "badgeMdDotExtent")).toBe("CatchSpacing.micro6 + CatchStroke.hairline");
-    expect(cssValue("--catch-badge-md-dot-extent"))
-      .toBe(`${dartNumber(spacingDart, "micro6") + dartNumber(strokeDart, "hairline")}px`);
-    expect(badgeCss).toContain('.badge[data-size="md"] {');
-    expect(badgeCss).toContain("--catch-badge-dot-size: var(--catch-badge-md-dot-extent);");
-  });
-
-  it("pads the md badge by micro6 and a hairline", () => {
-    expect(badgeCss).toContain(
-      "--catch-badge-padding: calc(var(--catch-space-micro6) + var(--catch-stroke-hairline))",
-    );
-  });
-
-  it("keeps every Flutter constructor as a recipe", () => {
-    const constructors = [...badgeDart.matchAll(/const CatchBadge\.(\w+)\(/g)].map((match) => match[1]);
-    const source = read("./CatchBadge.tsx");
-    for (const name of constructors) expect(source, `recipe ${name}`).toContain(`"${name}"`);
-  });
-});
-
-it("shares the system's tint fills and quiet inks with Flutter", () => {
-  for (const [tone, fill, ink] of [
-    ["success", "tintMint", "deepMint"],
-    ["warning", "tintYellow", "deepYellow"],
-    ["danger", "tintCoral", "deepCoral"],
-    ["gold", "tintYellow", "deepYellow"],
-    ["affinity", "tintPink", "deepPink"],
-  ]) {
-    expect(badgeDart).toContain(`_BadgePalette(t.${fill}, t.${ink})`);
-    const selector = `.badge[data-tone="${tone}"] {`;
-    const start = badgeCss.indexOf(selector);
-    expect(start).toBeGreaterThanOrEqual(0);
-    const rule = badgeCss.slice(start, badgeCss.indexOf("}", start));
-    const kebab = (name: string) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
-    expect(rule).toContain(`--catch-badge-ink: var(--catch-theme-${kebab(ink)});`);
-    expect(rule).toContain(`--catch-badge-fill: var(--catch-theme-${kebab(fill)});`);
-  }
-  expect(badgeDart).toContain("error ? t.deepCoral : t.ink2,");
-  expect(badgeDart).not.toMatch(/_BadgePalette\([^)]*t\.ink3/);
-  expect(badgeCss).not.toContain("--catch-badge-ink: var(--catch-theme-ink3)");
 });

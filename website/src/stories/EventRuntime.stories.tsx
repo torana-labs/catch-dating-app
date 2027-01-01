@@ -115,7 +115,7 @@ export const Join: Story = {
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", {level: 1, name: eventRuntimeCopy.joinTitle(demoEventName)})).toBeVisible();
-    await expect(canvas.getByText(eventRuntimeCopy.joinBadge(venue))).toBeVisible();
+    await expect(canvas.getByText(eventRuntimeCopy.joinKicker(venue))).toBeVisible();
   },
 };
 

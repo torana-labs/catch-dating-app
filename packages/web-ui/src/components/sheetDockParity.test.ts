@@ -60,7 +60,7 @@ describe("CatchSheet parity", () => {
     expect(sheet).toContain("CatchButton.sheet(\n            label: _filterCloseLabel,");
     expect(sheetTs).toContain('recipe="sheet" role="dismiss"');
     expect(sheet).toContain("CatchBadge(label: badge!, tone: badgeTone)");
-    expect(sheetTs).toContain('<CatchBadge label={badge} recipe="functional" tone={badgeTone} />');
+    expect(sheetTs).toContain('<CatchBadge label={badge} tone={badgeTone} />');
   });
 });
 
