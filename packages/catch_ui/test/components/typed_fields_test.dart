@@ -117,6 +117,47 @@ void main() {
     });
   });
 
+  for (final (width, dropped) in [(390.0, false), (200.0, true)]) {
+    testWidgets('"Optional" on a line of its own starts with the word, at '
+        '$width wide', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CatchTheme.light,
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: width,
+                child: CatchTextField(
+                  label: 'Where they park',
+                  value: '',
+                  optional: true,
+                  onChanged: (_) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final name = tester.getRect(find.text('Where they park'));
+      final suffix = tester.getRect(find.text(' · Optional'));
+      if (dropped) {
+        expect(suffix.top, greaterThanOrEqualTo(name.bottom));
+        final word = tester.renderObject<RenderParagraph>(
+          find.text(' · Optional'),
+        );
+        final start = word.getOffsetForCaret(
+          const TextPosition(offset: 3),
+          Rect.zero,
+        );
+        expect(suffix.left + start.dx, moreOrLessEquals(name.left));
+      } else {
+        expect(suffix.top, name.top);
+        expect(suffix.left, name.right);
+      }
+    });
+  }
+
   group('CatchTextField', () {
     testWidgets('a two-line box shows all of its example and its text at large '
         'text', (tester) async {

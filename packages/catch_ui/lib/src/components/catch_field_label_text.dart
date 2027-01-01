@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_badge.dart';
+import 'package:catch_ui/src/components/catch_field_label_layout.dart';
 import 'package:catch_ui/src/components/catch_field_label_text_mode.dart';
 import 'package:catch_ui/src/components/catch_field_label_text_size.dart';
 import 'package:catch_ui/src/components/catch_field_text_lines.dart';
@@ -87,15 +88,15 @@ class CatchFieldLabelText extends StatelessWidget {
 
       // Keep the visible label as its own text node so clients can target the
       // field name without folding the optional qualifier into that name.
+      // Regular weight, so the suffix recedes beside the label.
+      final suffixStyle = effectiveStyle.copyWith(
+        color: hasError ? t.danger : t.ink3,
+        fontWeight: FontWeight.w400,
+      );
       final suffixText = Text(
-        // Large text puts the word on a line of its own, which would start with
-        // the dot.
+        // Large text nearly always puts the word on a line of its own.
         largeText ? copy.optionalLabel : copy.optionalSuffix,
-        // Regular weight, so the suffix recedes beside the label.
-        style: effectiveStyle.copyWith(
-          color: hasError ? t.danger : t.ink3,
-          fontWeight: FontWeight.w400,
-        ),
+        style: suffixStyle,
         maxLines: suffixLines.maxLines,
         overflow: suffixLines.overflow,
       );
@@ -104,10 +105,13 @@ class CatchFieldLabelText extends StatelessWidget {
       return Semantics(
         label: copy.optionalSemantics(label),
         excludeSemantics: true,
-        child: Wrap(
-          spacing: largeText ? CatchSpacing.s3 : 0,
-          children: [labelText, suffixText],
-        ),
+        child: largeText
+            ? Wrap(spacing: CatchSpacing.s3, children: [labelText, suffixText])
+            : CatchFieldLabelLayout(
+                label: labelText,
+                suffix: suffixText,
+                separatorWidth: _separatorWidth(context, suffixStyle),
+              ),
       );
     }
 
@@ -130,5 +134,22 @@ class CatchFieldLabelText extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  /// What [copy]'s suffix holds before the word itself: " · ".
+  double _separatorWidth(BuildContext context, TextStyle style) {
+    final word = copy.optionalSuffix.indexOf(copy.optionalLabel);
+    if (word <= 0) return 0;
+    final separator = TextPainter(
+      text: TextSpan(
+        text: copy.optionalSuffix.substring(0, word),
+        style: DefaultTextStyle.of(context).style.merge(style),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final width = separator.width;
+    separator.dispose();
+    return width;
   }
 }
