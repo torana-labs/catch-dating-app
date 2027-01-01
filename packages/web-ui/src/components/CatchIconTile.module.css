@@ -19,7 +19,7 @@
   width: var(--catch-icon-tile-box);
   height: var(--catch-icon-tile-box);
   border-radius: var(--catch-radius-sm);
-  background: var(--catch-theme-primary-soft);
+  background: var(--catch-icon-tile-fill, var(--catch-theme-primary-soft));
 }
 .root[data-variant="bubble"] .material,
 .root[data-variant="error"] .material {

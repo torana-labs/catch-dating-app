@@ -3,8 +3,8 @@
  * centered in at most 420px, a 28px ink2 icon in a 64px grey circle, 20px to
  * the title, 4px to the message, 20px to the actions, wrapping 12px by 8px.
  * Inline: start-aligned, an 18px ink3 icon 8px before the title, the message
- * 8px under it, actions 16px below. 24px side padding; the surface recipe adds
- * a separator boundary.
+ * 8px under it, actions 16px below. 24px side padding; the surface
+ * recipe is the grey box, with a group's 16px on every side.
  */
 .empty {
   display: flex;
@@ -20,10 +20,12 @@
   text-align: start;
 }
 
+/* The grey box a group stands in. In it the icon's circle takes the next step. */
 .empty[data-surface] {
-  border: var(--catch-stroke-hairline) solid var(--catch-theme-line);
-  border-radius: var(--catch-radius-md);
-  background: var(--catch-theme-surface);
+  --catch-icon-tile-fill: var(--catch-theme-nested);
+  padding: var(--catch-space-s4);
+  border-radius: var(--catch-radius-lg);
+  background: var(--catch-theme-tile);
 }
 
 .empty > p { margin: 0; }
