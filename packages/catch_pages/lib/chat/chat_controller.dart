@@ -19,7 +19,6 @@ class ChatController extends _$ChatController {
   static final sendMessageMutation = Mutation<void>();
   static final sendImageMutation = Mutation<void>();
   static final blockUserMutation = Mutation<void>();
-  static final reportUserMutation = Mutation<void>();
 
   @override
   void build() {}

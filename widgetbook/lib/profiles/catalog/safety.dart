@@ -33,8 +33,9 @@ Widget publicProfileSafetyActionStates(BuildContext context) {
           height: WidgetbookPreviewLayout.profileWidePreviewExtent,
           child: Align(
             alignment: Alignment.bottomCenter,
-            child: PublicProfileReportSheet(
-              profileName: widgetbookProfileTargetProfile.name,
+            child: PersonReportSheet(
+              name: widgetbookProfileTargetProfile.name,
+              onSend: (_) async {},
             ),
           ),
         ),
@@ -47,45 +48,10 @@ Widget publicProfileSafetyActionStates(BuildContext context) {
         ),
       ),
       WidgetbookProfileStateCard(
-        label: 'report mutation failure',
-        child: const WidgetbookProfileDeviceFrame(
-          child: WidgetbookProfilePublicProfileRouteScope(
-            mutationMode:
-                WidgetbookProfilePublicProfileMutationMode.reportError,
-          ),
-        ),
-      ),
-      WidgetbookProfileStateCard(
         label: 'block mutation failure',
         child: const WidgetbookProfileDeviceFrame(
           child: WidgetbookProfilePublicProfileRouteScope(
             mutationMode: WidgetbookProfilePublicProfileMutationMode.blockError,
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Report sheet',
-  type: PublicProfileReportSheet,
-  path: '[P1 product surfaces]/Profiles',
-)
-Widget publicProfileReportSheetStates(BuildContext context) {
-  return WidgetbookProfileProfileCatalog(
-    title: 'PublicProfileReportSheet',
-    contractId: 'component.profile.public_report_sheet',
-    children: [
-      WidgetbookProfileStateCard(
-        label: 'reason picker',
-        child: WidgetbookProfileSectionFrame(
-          height: WidgetbookPreviewLayout.profileWidePreviewExtent,
-          child: Align(
-            alignment: Alignment.bottomCenter,
-            child: PublicProfileReportSheet(
-              profileName: widgetbookProfileTargetProfile.name,
-            ),
           ),
         ),
       ),

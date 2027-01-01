@@ -15,6 +15,7 @@ import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_safety/parts/person_report_sheet.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -97,7 +98,6 @@ class _HostEventGuestsSectionState
         ...guestMutations.values.expand((list) => list),
         offerAllMutation,
         shareMutation,
-        HostGuestSafetyCommands.reportMutation,
         HostGuestSafetyCommands.blockMutation,
         HostGuestSafetyCommands.letBackMutation,
       ],
@@ -304,32 +304,13 @@ class _HostEventGuestsSectionState
     }
   }
 
-  /// Asks why, then reports the guest to Catch from this event.
+  /// Opens the sheet that reports a person, for this guest of this event.
   Future<void> _report(HostEventGuest guest, String uid) async {
-    final l10n = context.l10n;
-    final reason = await showCatchAdaptiveDialog<OrganizerGuestReportReason>(
-      context: context,
-      title: l10n.hostEventsGuestsReportTitle(name: guest.name),
-      message: l10n.hostEventsGuestsReportBody,
-      actions: [
-        for (final reason in OrganizerGuestReportReason.values)
-          CatchDialogAction(
-            label: switch (reason) {
-              OrganizerGuestReportReason.unsafeBehaviour =>
-                l10n.hostEventsGuestsReportUnsafe,
-              OrganizerGuestReportReason.harassment =>
-                l10n.hostEventsGuestsReportHarassment,
-              OrganizerGuestReportReason.other =>
-                l10n.hostEventsGuestsReportOther,
-            },
-            value: reason,
-          ),
-      ],
-    );
-    if (reason == null || !mounted) return;
     final request = widget.request;
-    try {
-      await HostGuestSafetyCommands.reportMutation.run(
+    final sent = await showPersonReportSheet(
+      context,
+      name: guest.name,
+      onSend: (reason) => HostGuestSafetyCommands.reportMutation.run(
         ref,
         (tx) => tx
             .get(hostGuestSafetyCommandsProvider.notifier)
@@ -339,12 +320,11 @@ class _HostEventGuestsSectionState
               uid: uid,
               reason: reason,
             ),
-      );
-    } on Object {
-      // The error notice for this mutation, set up in build, says why.
-      return;
+      ),
+    );
+    if (sent && mounted) {
+      showCatchNotice(context, context.l10n.hostEventsGuestsReported);
     }
-    if (mounted) showCatchNotice(context, l10n.hostEventsGuestsReported);
   }
 
   /// Confirms, then stops the guest booking the organiser events.

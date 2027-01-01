@@ -5495,34 +5495,6 @@
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
-  "publicProfilePublicProfileScreenLabelHarassmentOrAbuse": "Harassment or abuse",
-  "@publicProfilePublicProfileScreenLabelHarassmentOrAbuse": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "public_profile.presentation.public_profile_screen"
-  },
-  "publicProfilePublicProfileScreenLabelFakeOrMisleadingProfile": "Fake or misleading profile",
-  "@publicProfilePublicProfileScreenLabelFakeOrMisleadingProfile": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "public_profile.presentation.public_profile_screen"
-  },
-  "publicProfilePublicProfileScreenLabelInappropriateContent": "Inappropriate content",
-  "@publicProfilePublicProfileScreenLabelInappropriateContent": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "public_profile.presentation.public_profile_screen"
-  },
-  "publicProfilePublicProfileScreenLabelOtherSafetyConcern": "Something else that worries me",
-  "@publicProfilePublicProfileScreenLabelOtherSafetyConcern": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "public_profile.presentation.public_profile_screen"
-  },
   "reviewsReviewsSectionLabelEditYourReview": "Edit your review",
   "@reviewsReviewsSectionLabelEditYourReview": {
     "description": "Product copy used by packages/catch_pages/lib/reviews/reviews_section.dart (label).",
@@ -7185,16 +7157,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
-  },
-  "publicProfilePublicProfileScreenTitleReportProfilename": "Report {profileName}",
-  "@publicProfilePublicProfileScreenTitleReportProfilename": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (title).",
-    "placeholders": {
-      "profileName": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "public_profile.presentation.public_profile_screen"
   },
   "reviewsReviewsHistoryScreenTitleSignInToSee": "Sign in to see your reviews",
   "@reviewsReviewsHistoryScreenTitleSignInToSee": {
@@ -26645,16 +26607,6 @@
   "@hostEventsGuestsReport": {"description": "Guests: reports the guest to Outmore.", "x-audience": "host", "x-owner": "safety", "x-surface": "hosts.events.series"},
   "hostEventsGuestsBlock": "Block from your events",
   "@hostEventsGuestsBlock": {"description": "Guests: stops the guest booking this organizer's events.", "x-audience": "host", "x-owner": "safety", "x-surface": "hosts.events.series"},
-  "hostEventsGuestsReportTitle": "Why are you reporting {name}?",
-  "@hostEventsGuestsReportTitle": {"description": "Guests: title of the report reasons.", "placeholders": {"name": {"type": "String"}}, "x-audience": "host", "x-owner": "safety", "x-surface": "hosts.events.series"},
-  "hostEventsGuestsReportBody": "Pick the closest reason. Outmore’s team reads every report.",
-  "@hostEventsGuestsReportBody": {"description": "Guests: under the report reasons.", "x-audience": "host", "x-owner": "safety", "x-surface": "hosts.events.series"},
-  "hostEventsGuestsReportUnsafe": "Made people feel unsafe",
-  "@hostEventsGuestsReportUnsafe": {"description": "Guests: report reason unsafe_behaviour.", "x-audience": "host", "x-owner": "safety", "x-surface": "hosts.events.series"},
-  "hostEventsGuestsReportHarassment": "Harassed someone",
-  "@hostEventsGuestsReportHarassment": {"description": "Guests: report reason harassment.", "x-audience": "host", "x-owner": "safety", "x-surface": "hosts.events.series"},
-  "hostEventsGuestsReportOther": "Something else",
-  "@hostEventsGuestsReportOther": {"description": "Guests: report reason other.", "x-audience": "host", "x-owner": "safety", "x-surface": "hosts.events.series"},
   "hostEventsGuestsReported": "Thanks. Outmore’s team will look into it.",
   "@hostEventsGuestsReported": {"description": "Guests: notice after a report is sent.", "x-audience": "host", "x-owner": "safety", "x-surface": "hosts.events.series"},
   "hostEventsGuestsBlockTitle": "Block {name} from your events?",

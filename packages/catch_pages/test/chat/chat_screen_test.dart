@@ -331,7 +331,6 @@ HostChatScreenState _hostChatState({
   required AsyncValue<List<SuvbotActionItem>> suvbotActionsAsync,
   required PublicProfile? profile,
   required OrganizerHostProfile? hostProfile,
-  bool reportUserPending = false,
   bool blockUserPending = false,
   DateTime? now,
 }) {
@@ -343,7 +342,6 @@ HostChatScreenState _hostChatState({
     suvbotActionsAsync: _catchAsyncState(suvbotActionsAsync),
     profile: profile,
     hostProfile: hostProfile,
-    reportUserPending: reportUserPending,
     blockUserPending: blockUserPending,
     now: now,
   );
@@ -867,7 +865,7 @@ void main() {
       expect(state.composerDisabledReason, 'This chat is closed.');
     });
 
-    test('marks safety actions disabled while their mutations are pending', () {
+    test('marks Block disabled while it is pending', () {
       final match = buildMatch(
         user1Id: 'guest-1',
         user2Id: 'host-1',
@@ -883,14 +881,10 @@ void main() {
         suvbotActionsAsync: _emptySuvbotActionsAsync,
         profile: buildPublicProfile(uid: 'guest-1', name: 'Aarav'),
         hostProfile: null,
-        reportUserPending: true,
         blockUserPending: true,
       );
 
-      expect(state.disabledThreadActions, {
-        ChatThreadAction.report,
-        ChatThreadAction.block,
-      });
+      expect(state.disabledThreadActions, {ChatThreadAction.block});
     });
 
     test('resolves typed top-bar action intents', () {
@@ -906,7 +900,7 @@ void main() {
         profile: profile,
         hostProfile: null,
       );
-      final disabledReport = _hostChatState(
+      final disabledBlock = _hostChatState(
         matchId: match.id,
         uid: 'runner-1',
         matchAsync: AsyncData<Match?>(match),
@@ -914,7 +908,7 @@ void main() {
         suvbotActionsAsync: _emptySuvbotActionsAsync,
         profile: profile,
         hostProfile: null,
-        reportUserPending: true,
+        blockUserPending: true,
       );
 
       expect(
@@ -930,12 +924,12 @@ void main() {
       expect(blockIntent?.targetUserId, 'runner-2');
       expect(blockIntent?.targetName, 'Taylor');
       expect(
-        disabledReport.intentForThreadAction(ChatThreadAction.report),
+        disabledBlock.intentForThreadAction(ChatThreadAction.block),
         isNull,
       );
       expect(
-        disabledReport.intentForThreadAction(ChatThreadAction.block)?.type,
-        HostChatActionIntentType.blockUser,
+        disabledBlock.intentForThreadAction(ChatThreadAction.report)?.type,
+        HostChatActionIntentType.reportUser,
       );
     });
 
