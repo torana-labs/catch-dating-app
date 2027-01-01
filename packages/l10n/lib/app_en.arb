@@ -3181,20 +3181,6 @@
     "x-owner": "product",
     "x-surface": "pages.event"
   },
-  "eventPageFactWhen": "When",
-  "@eventPageFactWhen": {
-    "description": "Event page fact label: the day and time.",
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "pages.event"
-  },
-  "eventPageFactWhere": "Where",
-  "@eventPageFactWhere": {
-    "description": "Event page fact label: the place.",
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "pages.event"
-  },
   "eventPageCancelledNote": "The organizer called it off.",
   "@eventPageCancelledNote": {
     "description": "Event page note under a cancelled event.",
@@ -3823,13 +3809,6 @@
     "x-owner": "product",
     "x-surface": "pages.event"
   },
-  "eventPageOpenMap": "Open the map",
-  "@eventPageOpenMap": {
-    "description": "Event page: the action under the meeting point that opens the full map.",
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "pages.event"
-  },
   "eventPageRouteDistance": "About {distance} km route",
   "@eventPageRouteDistance": {
     "description": "Event page: the length of the host's drawn route in kilometres, one decimal, under the meeting point.",
@@ -3906,18 +3885,6 @@
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "pages.organizer"
-  },
-  "eventPageReviewReply": "{month} · {host} replied: {reply}",
-  "@eventPageReviewReply": {
-    "description": "Event page: a review's month and the organizer's reply under it.",
-    "placeholders": {
-      "month": {},
-      "host": {},
-      "reply": {}
-    },
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "pages.event"
   },
   "eventPageSave": "Save",
   "@eventPageSave": {
