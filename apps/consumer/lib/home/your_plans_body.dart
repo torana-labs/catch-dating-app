@@ -61,7 +61,7 @@ class YourPlansBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (state.status == YourPlansStatus.loading) {
-      return const CatchPageBody(child: YourPlansSkeleton());
+      return const CatchPageBody.sections([YourPlansSkeleton()]);
     }
     final l10n = context.l10n;
     // Nothing booked, saved or gone to: one centred empty state, not an empty
@@ -98,7 +98,11 @@ class YourPlansBody extends StatelessWidget {
     // seven equal days, then the key to the marks. A booked day carries a
     // filled mark, a saved one a ring; days gone by with nothing booked
     // cannot be picked.
-    final weekday = DateFormat.E(locale);
+    // Seven days keep to one line at any text size: large text names them by
+    // one letter.
+    final weekday = MediaQuery.textScalerOf(context).scale(1) >= 1.6
+        ? DateFormat('EEEEE', locale)
+        : DateFormat.E(locale);
     final focus = month ?? day ?? state.next?.localStartTime ?? today;
     final onMonthChanged = this.onMonthChanged;
     final days = monthView && focus != null
@@ -160,33 +164,33 @@ class YourPlansBody extends StatelessWidget {
             ],
           ),
         for (var start = 0; start < days.length; start += 7)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g4,
-            equal: true,
+          Row(
+            spacing: CatchSpacing.s1,
             children: [
               for (final stripDay in days.skip(start).take(7))
-                CatchChoiceTile(
-                  key: ValueKey<String>(
-                    'your-plans-day-${stripDay.date.month}-${stripDay.date.day}',
+                Expanded(
+                  child: CatchChoiceTile(
+                    key: ValueKey<String>(
+                      'your-plans-day-${stripDay.date.month}-${stripDay.date.day}',
+                    ),
+                    variant: CatchChoiceTileVariant.day,
+                    contractExemption:
+                        'Narrows Your plans to one day; nothing is saved.',
+                    title: weekday.format(stripDay.date),
+                    subtitle: '${stripDay.date.day}',
+                    trailing: stripDay.booked
+                        ? const CatchMarker(size: CatchMarkerSize.sm)
+                        : stripDay.saved
+                        ? const CatchMarker(
+                            variant: CatchMarkerVariant.ring,
+                            size: CatchMarkerSize.sm,
+                          )
+                        : null,
+                    selected: day != null && _sameDay(day, stripDay.date),
+                    onTap: stripDay.past
+                        ? null
+                        : () => onSelectDay(stripDay.date),
                   ),
-                  variant: CatchChoiceTileVariant.day,
-                  contractExemption:
-                      'Narrows Your plans to one day; nothing is saved.',
-                  title: weekday.format(stripDay.date),
-                  subtitle: '${stripDay.date.day}',
-                  trailing: stripDay.booked
-                      ? const CatchMarker(size: CatchMarkerSize.sm)
-                      : stripDay.saved
-                      ? const CatchMarker(
-                          variant: CatchMarkerVariant.ring,
-                          size: CatchMarkerSize.sm,
-                        )
-                      : null,
-                  selected: day != null && _sameDay(day, stripDay.date),
-                  onTap: stripDay.past
-                      ? null
-                      : () => onSelectDay(stripDay.date),
                 ),
             ],
           ),
@@ -310,23 +314,7 @@ class YourPlansBody extends StatelessWidget {
             ],
           );
 
-    if (CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded) {
-      return CatchPageBody(
-        child: CatchPaneLayout(
-          pattern: CatchPaneLayoutMode.feed,
-          children: [
-            CatchStack(gap: CatchStackGap.g28, children: plans),
-            CatchStack(gap: CatchStackGap.g28, children: [?insight]),
-          ],
-        ),
-      );
-    }
-    return CatchPageBody(
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [...plans, ?insight],
-      ),
-    );
+    return CatchPageBody.sections(plans, aside: [?insight]);
   }
 }
 
