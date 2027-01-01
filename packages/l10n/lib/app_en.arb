@@ -5773,6 +5773,8 @@
     "x-owner": "product",
     "x-surface": "cross_paths.presentation.invitation_detail"
   },
+  "crossPathsInvitationScreenFailedTitle": "Your invitation didn’t load",
+  "@crossPathsInvitationScreenFailedTitle": {"description": "Cross Paths invitation page: heads the error when it could not be read.", "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths"},
   "crossPathsInvitationScreenUnavailableTitle": "This invitation isn’t open anymore",
   "@crossPathsInvitationScreenUnavailableTitle": {
     "description": "Title when an invitation cannot be read or no longer exists.",

@@ -38,6 +38,42 @@ void main() {
     expect(find.text('Decline'), findsOneWidget);
   });
 
+  testWidgets(
+    'nothing says the invitation is gone before the account is known',
+    (tester) async {
+      final fixture = _fixture();
+      final account = StreamController<String?>();
+      addTearDown(account.close);
+
+      await _pumpInvitation(
+        tester,
+        fixture.invitation,
+        fixture,
+        account: account.stream,
+      );
+      expect(find.text('This invitation isn’t open anymore'), findsNothing);
+      expect(find.byType(CatchPolaroid), findsOneWidget);
+
+      account.add('viewer-1');
+      await pumpFeatureUi(tester);
+      expect(find.text('Rhea Kapoor, 29'), findsOneWidget);
+    },
+  );
+
+  testWidgets('an invitation that did not load says so, with a retry', (
+    tester,
+  ) async {
+    final fixture = _fixture();
+    await _pumpInvitation(
+      tester,
+      fixture.invitation,
+      fixture,
+      invitationRead: Stream.error(StateError('offline')),
+    );
+    expect(find.text('Your invitation didn’t load'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
+  });
+
   testWidgets('only the answer that was pressed shows it is saving', (
     tester,
   ) async {
@@ -282,18 +318,20 @@ Future<void> _pumpInvitation(
   _InvitationFixture fixture, {
   GoRouter? router,
   ValueChanged<bool>? onAnswer,
+  Stream<String?>? account,
+  Stream<CrossPathsInvitation?>? invitationRead,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        uidProvider.overrideWith((ref) => Stream.value('viewer-1')),
+        uidProvider.overrideWith((ref) => account ?? Stream.value('viewer-1')),
         if (onAnswer != null)
           crossPathsInvitationControllerProvider.overrideWith(
             () => _SavingController(onAnswer),
           ),
         watchCrossPathsInvitationProvider(
           invitation.id,
-        ).overrideWith((ref) => Stream.value(invitation)),
+        ).overrideWith((ref) => invitationRead ?? Stream.value(invitation)),
         watchPublicProfileProvider(
           fixture.suggestion.profile.uid,
         ).overrideWith((ref) => Stream.value(fixture.suggestion.profile)),
