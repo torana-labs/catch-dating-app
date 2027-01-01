@@ -2479,6 +2479,8 @@
     "x-owner": "product",
     "x-surface": "dashboard.presentation.your_plans"
   },
+  "dashboardPlansDays": "Days",
+  "@dashboardPlansDays": {"description": "What a screen reader calls the strip of days in Your plans at large text.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard"},
   "dashboardPlansBookedEmpty": "Nothing booked yet",
   "@dashboardPlansBookedEmpty": {
     "description": "Your plans copy when the guest has no coming bookings.",
