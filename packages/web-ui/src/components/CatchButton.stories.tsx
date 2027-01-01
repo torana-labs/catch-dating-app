@@ -204,7 +204,7 @@ export const System: Story = {
   },
 };
 
-function RowEnds() {
+function RowEnds({name}: {name: string}) {
   const row = <CatchIndexRow action={{label: "Copy", onPressed: noop}} density="regular" subtitle="outmore.example/night-owls" title="Web address" />;
   return (
     <CatchStack gap={24}>
@@ -212,8 +212,8 @@ function RowEnds() {
       <CatchSurface>{row}</CatchSurface>
       <CatchNotice actions={[{label: "Try again", onPressed: noop}]} body="Check your connection." recipe="inline" title="This didn't load" tone="danger" />
       <CatchTable
-        columns={[{key: "name", kind: "title", label: "Host"}, {align: "end", key: "id", label: "", render: () => <CatchButton label="Open" onPressed={noop} variant="secondary" />}]}
-        label="Hosts"
+        columns={[{key: "name", kind: "title", label: "Host"}, {align: "end", key: "id", label: "Actions", render: () => <CatchButton label="Open" onPressed={noop} variant="secondary" />}]}
+        label={name}
         rows={[{id: "a", name: {title: "Night Owls", subtitle: "Mumbai"}}]}
       />
     </CatchStack>
@@ -226,7 +226,7 @@ export const RowEnd: Story = {
     <>
       {(["day", "night"] as const).map((theme) => (
         <CatchRoot key={theme} size="expanded" theme={theme}>
-          <CatchSurface block="plain" padding="lg"><RowEnds /></CatchSurface>
+          <CatchSurface block="plain" padding="lg"><RowEnds name={theme === "day" ? "Hosts by day" : "Hosts at night"} /></CatchSurface>
         </CatchRoot>
       ))}
     </>
