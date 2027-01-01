@@ -9,6 +9,7 @@ import 'package:catch_audience/domain/crm/host_removed_person.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_host_app/people/host_audience_controller.dart';
 import 'package:catch_host_app/people/host_customers_controller.dart';
+import 'package:catch_host_app/people/people_sheet_saving.dart';
 import 'package:catch_host_app/people/person_controller.dart';
 import 'package:catch_host_app/people/sends/manual_send_handoff.dart';
 import 'package:catch_host_app/people/widgets/people_text_sheet.dart';
@@ -18,7 +19,6 @@ import 'package:catch_host_app/people/widgets/removed_people_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -273,7 +273,7 @@ Future<void> removeHostPerson(
     danger: true,
   );
   if (confirmed != true || !context.mounted) return;
-  final root = Navigator.of(context, rootNavigator: true).context;
+  final root = Navigator.of(context, rootNavigator: true);
   final uid = catchAsyncStateFromAsyncValue(container.read(uidProvider)).value;
   if (uid == null) return;
   try {
@@ -289,14 +289,17 @@ Future<void> removeHostPerson(
         expectedRevision: detail.revision,
       ),
     );
-  } on Object {
+  } on Object catch (error) {
     // Their page shows why, from the mutation.
+    if (!context.mounted) {
+      sayHostPeopleFailure(root, error, AppErrorContext.organizer);
+    }
     return;
   }
   if (root.mounted) {
     showCatchNotice(
-      root,
-      context.l10n.hostPeopleRemoved(name: detail.displayName),
+      root.context,
+      l10n.hostPeopleRemoved(name: detail.displayName),
       tone: CatchNoticeTone.success,
     );
   }
@@ -308,7 +311,7 @@ Future<void> removeHostPerson(
 Future<void> showHostRemovedPeople(BuildContext context, String organizerId) {
   final l10n = context.l10n;
   // The sheet may be closed by the time a person is back, or is not.
-  final page = Navigator.of(context, rootNavigator: true).context;
+  final page = Navigator.of(context, rootNavigator: true);
   return showCatchBottomSheet<void>(
     context: context,
     builder: (_) => Consumer(
@@ -331,7 +334,7 @@ Future<void> showHostRemovedPeople(BuildContext context, String organizerId) {
           if (!page.mounted) return;
           final name = person.displayName?.trim() ?? '';
           showCatchNotice(
-            page,
+            page.context,
             name.isEmpty
                 ? l10n.hostPeopleRestoredNoName
                 : l10n.hostPeopleRestored(name: name),
@@ -353,12 +356,8 @@ Future<void> showHostRemovedPeople(BuildContext context, String organizerId) {
           // A failure shows in the sheet, from the mutation.
           onRestore: (person) => unawaited(
             restore(person).onError((Object error, _) {
-              if (context.mounted || !page.mounted) return;
-              showCatchNoticeError(
-                page,
-                writeFailure(error),
-                errorContext: AppErrorContext.organizer,
-              );
+              if (context.mounted) return;
+              sayHostPeopleFailure(page, error, AppErrorContext.organizer);
             }),
           ),
         );

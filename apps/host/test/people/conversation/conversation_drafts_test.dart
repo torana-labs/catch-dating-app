@@ -69,6 +69,16 @@ void main() {
     expect(drafts.failure('a'), isNull);
   });
 
+  test('what was typed while a reply failed follows its words', () {
+    final drafts = HostReplyDrafts();
+    addTearDown(drafts.dispose);
+    final operation = drafts.begin('a', 'See you there', route: 'app')!;
+    drafts
+      ..setText('a', 'Also, bring cash')
+      ..finish('a', operation, failure: StateError('offline'));
+    expect(drafts.text('a'), 'See you there\nAlso, bring cash');
+  });
+
   test('a failed reply is tried again where it went, until it is changed', () {
     final drafts = HostReplyDrafts();
     addTearDown(drafts.dispose);

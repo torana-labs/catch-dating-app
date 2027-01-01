@@ -5,6 +5,7 @@ import 'package:catch_host_app/people/automations_state.dart';
 import 'package:catch_host_app/people/people_samples.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -96,7 +97,8 @@ class HostAutomationsBody extends StatelessWidget {
           HostEventDefaultsPendingNotice(
             key: const ValueKey<String>('host-automations-unresolved'),
             onRetry: saving ? null : retry,
-            error: error,
+            // The notice already says that it may have gone through.
+            error: error == null || isUnconfirmedWrite(error) ? null : error,
           )
         else if (error != null)
           CatchLocalizedErrorBanner(error, context: AppErrorContext.organizer),

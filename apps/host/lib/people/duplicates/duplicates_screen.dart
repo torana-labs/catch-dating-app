@@ -5,7 +5,9 @@ import 'package:catch_host_app/people/duplicates/duplicates_body.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_controller.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_state.dart';
 import 'package:catch_host_app/people/duplicates/widgets/merge_confirm_sheet.dart';
+import 'package:catch_host_app/people/people_sheet_saving.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -225,6 +227,8 @@ Future<void> undoHostMerge(
 }) async {
   // Captured before any await: the screen may close while the write runs.
   final container = ProviderScope.containerOf(context, listen: false);
+  final root = Navigator.of(context, rootNavigator: true);
+  final done = context.l10n.hostPeopleUndoneNotice;
   try {
     await HostDuplicateCommands.undoMutation(mergeReceiptId).run(
       container,
@@ -232,13 +236,12 @@ Future<void> undoHostMerge(
           .get(hostDuplicateCommandsProvider)
           .undo(organizerId: organizerId, mergeReceiptId: mergeReceiptId),
     );
-    if (!context.mounted) return;
-    showCatchNotice(
-      context,
-      context.l10n.hostPeopleUndoneNotice,
-      tone: CatchNoticeTone.success,
-    );
-  } on Object {
+    if (!root.mounted) return;
+    showCatchNotice(root.context, done, tone: CatchNoticeTone.success);
+  } on Object catch (error) {
     // The page it was pressed on says why, from the mutation.
+    if (!context.mounted) {
+      sayHostPeopleFailure(root, error, AppErrorContext.organizer);
+    }
   }
 }

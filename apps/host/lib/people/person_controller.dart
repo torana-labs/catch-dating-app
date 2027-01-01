@@ -132,8 +132,10 @@ class HostPeopleCommands {
   static final noteMutation = Mutation<HostCustomerNote>();
   static final tagsMutation = Mutation<void>();
 
-  /// Keyed by the person's contact.
-  static final messageMutation = Mutation<String>();
+  /// Keyed by the person's contact: the conversation, and the event it is
+  /// about.
+  static final messageMutation =
+      Mutation<({String threadId, String? eventId})>();
 
   final HostContactsRepository _contacts;
 

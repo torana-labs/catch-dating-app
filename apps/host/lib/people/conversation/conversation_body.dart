@@ -292,7 +292,15 @@ class HostConversationThreadSection extends StatelessWidget {
                 variant: CatchTextVariant.bodyMeta,
                 tone: CatchTextTone.secondary,
               ),
-              for (final failure in failures)
+              // A reply and a photo that failed alike are said once.
+              for (final failure in {
+                for (final failure in failures)
+                  appErrorMessage(
+                    failure,
+                    l10n: l10n,
+                    context: AppErrorContext.chat,
+                  ): failure,
+              }.values)
                 CatchLocalizedErrorBanner(
                   failure,
                   context: AppErrorContext.chat,

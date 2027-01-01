@@ -6,12 +6,15 @@ import 'package:catch_host_app/people/conversation/conversation_controller.dart'
 import 'package:catch_host_app/people/conversation/conversation_drafts.dart';
 import 'package:catch_host_app/people/conversation/conversation_history_controller.dart';
 import 'package:catch_host_app/people/conversation/conversation_state.dart';
+import 'package:catch_host_app/people/people_sheet_saving.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/chat/chat_controller.dart';
 import 'package:catch_pages/chat/widgets/chat_share_card.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/external_share.dart';
+import 'package:catch_platform/drafts/form_draft_controller.dart';
 import 'package:catch_platform/drafts/form_draft_keeping.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -344,7 +347,9 @@ class _HostConversationScreenState extends ConsumerState<HostConversationScreen>
     final key = _draftKey(state);
     final operation = drafts.begin(key, body, route: route.key);
     if (operation == null) return;
-    setState(() => _failure = null);
+    // The phone's copy and the app outlive this screen.
+    final root = Navigator.of(context, rootNavigator: true);
+    final kept = ref.read(formDraftControllerProvider('reply/$key').notifier);
     Object? failure;
     try {
       switch (route.channel) {
@@ -373,6 +378,10 @@ class _HostConversationScreenState extends ConsumerState<HostConversationScreen>
       }
     } on Object catch (error) {
       failure = error;
+      if (!mounted) {
+        kept.keep({'text': body});
+        sayHostPeopleFailure(root, error, AppErrorContext.chat);
+      }
     } finally {
       drafts.finish(key, operation, failure: failure);
     }
@@ -382,6 +391,7 @@ class _HostConversationScreenState extends ConsumerState<HostConversationScreen>
     final route = state.photoRoute;
     final uid = catchAsyncStateFromAsyncValue(ref.read(uidProvider)).value;
     if (_sendingPhoto || route == null || uid == null) return;
+    final root = Navigator.of(context, rootNavigator: true);
     setState(() {
       _sendingPhoto = true;
       _failure = null;
@@ -392,7 +402,10 @@ class _HostConversationScreenState extends ConsumerState<HostConversationScreen>
           .read(chatControllerProvider.notifier)
           .sendImage(matchId: route.sourceId, senderId: uid);
     } on Object catch (error) {
-      if (mounted) setState(() => _failure = writeFailure(error));
+      if (!mounted) {
+        return sayHostPeopleFailure(root, error, AppErrorContext.chat);
+      }
+      setState(() => _failure = writeFailure(error));
     } finally {
       if (mounted) setState(() => _sendingPhoto = false);
     }
@@ -442,6 +455,7 @@ class _HostConversationScreenState extends ConsumerState<HostConversationScreen>
       }
       return;
     }
+    final root = Navigator.of(context, rootNavigator: true);
     setState(() => _acting = true);
     try {
       if (await showBlockUserDialog(context: context, name: name) != true ||
@@ -455,7 +469,10 @@ class _HostConversationScreenState extends ConsumerState<HostConversationScreen>
           .blockUser(targetUserId: personUid);
       if (mounted) widget.onBack();
     } on Object catch (error) {
-      if (mounted) setState(() => _failure = writeFailure(error));
+      if (!mounted) {
+        return sayHostPeopleFailure(root, error, AppErrorContext.chat);
+      }
+      setState(() => _failure = writeFailure(error));
     } finally {
       if (mounted) setState(() => _acting = false);
     }

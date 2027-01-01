@@ -212,6 +212,7 @@ Future<_Contacts> _openPerson(
   HostAudienceContact contact = _addedByHand,
   bool linkedAccount = false,
   Object? readError,
+  Object? Function()? readAgain,
   Size size = peoplePhone,
   double textScale = 1,
   Stream<HostContactCalls>? calls,
@@ -238,9 +239,13 @@ Future<_Contacts> _openPerson(
       hostContactsRepositoryProvider.overrideWithValue(contacts),
       uidProvider.overrideWithValue(const AsyncData('manager-1')),
       hostContactSummaryRowProvider(_org, 'rk').overrideWith(
-        (ref) => readError == null
-            ? Stream.value((contact: contact, linkedAccount: linkedAccount))
-            : Stream.error(readError),
+        (ref) => switch (readAgain == null ? readError : readAgain()) {
+          null => Stream.value((
+            contact: contact,
+            linkedAccount: linkedAccount,
+          )),
+          final error => Stream.error(error),
+        },
       ),
       hostContactDetailFactsProvider(_org, 'rk').overrideWith(
         (ref) => Stream.value(
@@ -751,6 +756,32 @@ void main() {
     expect(_key('host-person-edit-note'), findsNothing);
   });
 
+  testWidgets('a person who could not be read is read again', (tester) async {
+    var reads = 0;
+    await _openPerson(
+      tester,
+      readAgain: () => reads++ == 0 ? StateError('offline') : null,
+    );
+    expect(find.text('Rhea Kapoor'), findsNothing);
+    await tester.tap(find.text('Try again'));
+    await pumpFeatureUi(tester);
+    expect(tester.takeException(), isNull);
+    expect(find.text('Rhea Kapoor'), findsWidgets);
+  });
+
+  testWidgets('a refused removal is in view wherever the page was scrolled', (
+    tester,
+  ) async {
+    final contacts = await _openPerson(tester, size: const Size(390, 500));
+    contacts.failure = _refusal('permission-denied', 'denied');
+    await tester.drag(find.text('Coming since March'), const Offset(0, -700));
+    await pumpFeatureUi(tester);
+    await _pick(tester, 'Remove');
+    await tester.tap(_confirmRemove);
+    await pumpFeatureUi(tester);
+    expect(_failure.hitTestable(), findsOneWidget);
+  });
+
   testWidgets('a conversation that could not open says why until the next '
       'try', (tester) async {
     final contacts = await _openPerson(tester);
@@ -779,8 +810,12 @@ void main() {
       overrides: [
         ...hostPeopleCaptureOverrides(),
         hostPersonControllerProvider(
-          _org,
+          peopleOrganizer.id,
           'as',
+        ).overrideWithValue(personState()),
+        hostPersonControllerProvider(
+          peopleOrganizer.id,
+          'dp',
         ).overrideWithValue(personState()),
         appClockProvider.overrideWithValue(AppClock.custom(() => peopleNow)),
         hostContactsRepositoryProvider.overrideWithValue(contacts),
@@ -795,5 +830,17 @@ void main() {
     await tester.tap(find.text('Aanya Sharma'));
     await pumpFeatureUi(tester);
     expect(_failure, findsNothing);
+    expect(find.byType(CatchNotice), findsNothing);
+
+    // One that fails after the host went on is said over the app instead.
+    contacts.gate = Completer();
+    await tester.tap(find.text('Message'));
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 100));
+    await tester.tap(find.text('Dev Patel'));
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 500));
+    contacts.gate!.complete();
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 500));
+    expect(_failure, findsNothing);
+    expect(find.byType(CatchNotice), findsOneWidget);
   });
 }

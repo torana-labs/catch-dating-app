@@ -7,6 +7,7 @@ import 'package:catch_host_app/people/duplicates/duplicates_controller.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_screen.dart';
 import 'package:catch_host_app/people/host_customers_controller.dart';
 import 'package:catch_host_app/people/messages_screen.dart';
+import 'package:catch_host_app/people/people_sheet_saving.dart';
 import 'package:catch_host_app/people/person_actions.dart';
 import 'package:catch_host_app/people/person_body.dart';
 import 'package:catch_host_app/people/person_controller.dart';
@@ -15,6 +16,7 @@ import 'package:catch_host_app/people/widgets/person_menu.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/first_value_read.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -108,7 +110,6 @@ class HostPersonPageBody extends ConsumerWidget {
       for (final merge in state.merges)
         HostDuplicateCommands.undoMutation(merge.mergeReceiptId),
     ]);
-    final reads = ref.read(hostPersonReadActionsProvider);
     return HostPersonBody(
       state: state,
       pane: onRemoved != null,
@@ -138,9 +139,12 @@ class HostPersonPageBody extends ConsumerWidget {
         if (detail == null) return;
         unawaited(addHostPersonTag(context, detail));
       },
-      onRetryHistory: () =>
-          reads.retryHostPersonHistory(organizerId, contactId),
-      onRetry: () => reads.refreshHostPerson(organizerId, contactId),
+      onRetryHistory: () => ref
+          .read(hostPersonReadActionsProvider)
+          .retryHostPersonHistory(organizerId, contactId),
+      onRetry: () => ref
+          .read(hostPersonReadActionsProvider)
+          .refreshHostPerson(organizerId, contactId),
     );
   }
 }
@@ -184,28 +188,36 @@ Future<void> messageHostPerson(
 }) async {
   // Captured before any await: the screen may close while the write runs.
   final container = ProviderScope.containerOf(context, listen: false);
+  final root = Navigator.maybeOf(context, rootNavigator: true);
   try {
-    final matchId = await HostPeopleCommands.messageMutation(contactId).run(
-      container,
-      (tx) => tx
+    final (
+      :threadId,
+      :eventId,
+    ) = await HostPeopleCommands.messageMutation(contactId).run(container, (
+      tx,
+    ) async {
+      final threadId = await tx
           .get(hostPeopleCommandsProvider)
-          .startConversation(organizerId: organizerId, contactId: contactId),
-    );
-    final match = await container.readFirstValue(
-      matchStreamProvider(matchId).future,
-    );
+          .startConversation(organizerId: organizerId, contactId: contactId);
+      final match = await container.readFirstValue(
+        matchStreamProvider(threadId).future,
+      );
+      return (threadId: threadId, eventId: match?.eventIds.lastOrNull);
+    });
     if (!context.mounted) return;
-    final eventIds = match?.eventIds ?? const <String>[];
     openHostConversation(
       context,
       organizerId: organizerId,
-      threadId: matchId,
+      threadId: threadId,
       beside: hostOpensBeside(context),
-      scope: eventIds.isEmpty
+      scope: eventId == null
           ? const HostInboxScope.general()
-          : HostInboxScope.event(eventIds.last),
+          : HostInboxScope.event(eventId),
     );
-  } on Object {
+  } on Object catch (error) {
     // Their page shows why, from the mutation.
+    if (!context.mounted) {
+      sayHostPeopleFailure(root, error, AppErrorContext.chat);
+    }
   }
 }

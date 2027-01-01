@@ -152,6 +152,48 @@ void main() {
     expect(done, 1);
   });
 
+  testWidgets('the filters keep their name and Clear while there is no list', (
+    tester,
+  ) async {
+    for (final state in [
+      const HostMessagesState(
+        status: HostMessagesStatus.error,
+        filter: HostMessagesFilter.unread,
+      ),
+      const HostMessagesState(
+        status: HostMessagesStatus.loading,
+        filter: HostMessagesFilter.unread,
+      ),
+      const HostMessagesState(
+        status: HostMessagesStatus.ready,
+        scope: HostInboxScope.program('p-1'),
+        program: HostMessagesProgram(title: 'Aditi and Kabir'),
+      ),
+    ]) {
+      var cleared = 0;
+      await pumpPeopleBody(
+        tester,
+        HostMessagesBody(
+          state: state,
+          now: peopleNow,
+          onFilters: () {},
+          onClearFilters: () => cleared++,
+          onOpenThread: (_) {},
+          onSearch: (_) {},
+          onRetry: () {},
+          onMore: () {},
+        ),
+      );
+      expect(
+        find.text(state.program?.title ?? 'Unread'),
+        findsOneWidget,
+        reason: '${state.status}',
+      );
+      await tester.tap(find.text('Clear'));
+      expect(cleared, 1, reason: '${state.status}');
+    }
+  });
+
   testWidgets('one row loads more from every source, and says when that '
       'failed', (tester) async {
     var more = 0;

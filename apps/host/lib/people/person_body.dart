@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_audience/domain/crm/host_contact_merge.dart';
 import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_host_app/people/parts/people_call_row.dart';
@@ -69,7 +71,7 @@ class HostPersonBody extends StatelessWidget {
       if (attempts.messageError case final error?)
         CatchLocalizedErrorBanner(error, context: AppErrorContext.chat),
       if (attempts.removeError case final error?)
-        CatchLocalizedErrorBanner(error, context: AppErrorContext.organizer),
+        HostPersonRemoveNotice(error: error),
     ];
     return CatchDataBody<HostPersonState>(
       data: switch (state.status) {
@@ -212,6 +214,35 @@ class HostPersonBody extends StatelessWidget {
       },
     );
   }
+}
+
+/// Why the person was not removed. The menu it was picked from stays in view
+/// while the page scrolls, so the page comes back up to this.
+class HostPersonRemoveNotice extends StatefulWidget {
+  const HostPersonRemoveNotice({super.key, required this.error});
+
+  final Object error;
+
+  @override
+  State<HostPersonRemoveNotice> createState() => _HostPersonRemoveNoticeState();
+}
+
+class _HostPersonRemoveNoticeState extends State<HostPersonRemoveNotice> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        unawaited(Scrollable.ensureVisible(context, alignment: 0.5));
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => CatchLocalizedErrorBanner(
+    widget.error,
+    context: AppErrorContext.organizer,
+  );
 }
 
 /// A person's name, and since when they come.

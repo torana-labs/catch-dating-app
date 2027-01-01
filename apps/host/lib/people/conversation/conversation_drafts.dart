@@ -55,8 +55,7 @@ class HostReplyDrafts extends ChangeNotifier {
     return draft.operationId;
   }
 
-  /// Ends the send; after a [failure] the words come back to be tried again,
-  /// wherever the host is by then.
+  /// Ends the send; after a [failure] the words come back to be tried again.
   void finish(String key, String operation, {Object? failure}) {
     if (_disposed) return;
     final draft = _drafts[key];
@@ -64,7 +63,14 @@ class HostReplyDrafts extends ChangeNotifier {
     draft.sending = false;
     draft.failure = failure;
     if (failure != null) {
-      if (draft.text.trim().isEmpty) draft.text = draft.operationBody ?? '';
+      // What was typed meanwhile follows it.
+      final body = draft.operationBody ?? '';
+      if (!draft.text.startsWith(body)) {
+        draft.text = [
+          body,
+          ?draft.text.trim().isEmpty ? null : draft.text,
+        ].join('\n');
+      }
     } else {
       if (draft.text.trim() == draft.operationBody) draft.text = '';
       draft.operationId = null;

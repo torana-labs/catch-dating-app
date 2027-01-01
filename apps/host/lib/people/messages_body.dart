@@ -64,6 +64,31 @@ class HostMessagesBody extends StatelessWidget {
     final ready = state.status == HostMessagesStatus.ready;
     // One event's conversations split by who is coming.
     final segmented = scope?.eventId != null && onSegment != null;
+    // The filters that are on head the list; while there is none, they stand
+    // under the search, so Clear works all the same.
+    final filters = state.filtersOn == 0
+        ? null
+        : [
+            ?switch (state.filter) {
+              HostMessagesFilter.all => null,
+              HostMessagesFilter.unread => l10n.hostPeopleMessagesUnread,
+              HostMessagesFilter.tonight => l10n.hostMessagesFilterTonight,
+            },
+            if (scope != null) hostMessagesScopeLabel(l10n, state),
+            if (segmented)
+              switch (state.segment) {
+                HostInboxAudienceSegment.booked => l10n.hostInboxBookedStatus,
+                HostInboxAudienceSegment.prospective =>
+                  l10n.hostInboxProspectiveStatus,
+              },
+          ].join(' · ');
+    final clear = filters == null
+        ? null
+        : CatchSectionAction(
+            label: l10n.hostMessagesFilterClear,
+            onPressed: onClearFilters,
+          );
+    final listed = ready && program == null;
     final failed = CatchErrorState(
       title: program?.error == null
           ? l10n.hostPeopleMessagesErrorTitle
@@ -73,21 +98,31 @@ class HostMessagesBody extends StatelessWidget {
       onRetry: onRetry,
     );
     return CatchDataBody<HostMessagesState>(
-      header: switch (onSearch) {
-        final search? when !state.neverWritten => CatchSearchField(
-          key: const ValueKey<String>('host-messages-search'),
-          copy: catchSearchFieldCopy(l10n),
-          value: state.query,
-          placeholder: l10n.sharedSearchByNameHint,
-          semanticLabel: l10n.sharedSearchByNameHint,
-          contractExemption:
-              'Client-side name filter over the loaded conversations; never persisted.',
-          onChanged: search,
-          filterCount: state.filtersOn,
-          onFilter: onFilters,
-        ),
-        _ => null,
-      },
+      header: state.neverWritten || (onSearch == null && filters == null)
+          ? null
+          : CatchStack(
+              children: [
+                if (onSearch case final search?)
+                  CatchSearchField(
+                    key: const ValueKey<String>('host-messages-search'),
+                    copy: catchSearchFieldCopy(l10n),
+                    value: state.query,
+                    placeholder: l10n.sharedSearchByNameHint,
+                    semanticLabel: l10n.sharedSearchByNameHint,
+                    contractExemption:
+                        'Client-side name filter over the loaded conversations; never persisted.',
+                    onChanged: search,
+                    filterCount: state.filtersOn,
+                    onFilter: onFilters,
+                  ),
+                if (!listed && filters != null)
+                  CatchSection(
+                    title: filters,
+                    action: clear,
+                    children: const [],
+                  ),
+              ],
+            ),
       data: switch (state.status) {
         HostMessagesStatus.error => CatchData.failed(failed),
         HostMessagesStatus.loading => const CatchData.loading(),
@@ -99,13 +134,6 @@ class HostMessagesBody extends StatelessWidget {
             icon: CatchIcons.chat,
             title: l10n.hostInboxProgramPurposeUnresolvedTitle,
             message: l10n.hostInboxProgramPurposeUnresolvedBody,
-            actions: [
-              CatchButton(
-                label: l10n.hostMessagesFilterAll,
-                variant: CatchButtonVariant.secondary,
-                onPressed: onClearFilters,
-              ),
-            ],
           ),
         ),
         _ when state.neverWritten => CatchData.empty(
@@ -154,30 +182,8 @@ class HostMessagesBody extends StatelessWidget {
             ],
           ),
         CatchSection(
-          title: state.filtersOn == 0
-              ? null
-              : [
-                  ?switch (state.filter) {
-                    HostMessagesFilter.all => null,
-                    HostMessagesFilter.unread => l10n.hostPeopleMessagesUnread,
-                    HostMessagesFilter.tonight =>
-                      l10n.hostMessagesFilterTonight,
-                  },
-                  if (scope != null) hostMessagesScopeLabel(l10n, state),
-                  if (segmented)
-                    switch (state.segment) {
-                      HostInboxAudienceSegment.booked =>
-                        l10n.hostInboxBookedStatus,
-                      HostInboxAudienceSegment.prospective =>
-                        l10n.hostInboxProspectiveStatus,
-                    },
-                ].join(' · '),
-          action: state.filtersOn == 0
-              ? null
-              : CatchSectionAction(
-                  label: l10n.hostMessagesFilterClear,
-                  onPressed: onClearFilters,
-                ),
+          title: listed ? filters : null,
+          action: listed ? clear : null,
           empty: hostMessagesEmpty(l10n, shown),
           footer: state.unclassifiedCount == 0
               ? null

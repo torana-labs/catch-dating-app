@@ -56,6 +56,7 @@ class _Conversations extends Fake implements ConversationRepository {
 class _Whatsapp extends Fake implements HostWhatsappRepository {
   final sent = <String>[];
   Object? failure;
+  Completer<void>? gate;
   @override
   Future<void> sendWhatsappReply({
     required String organizerId,
@@ -64,6 +65,7 @@ class _Whatsapp extends Fake implements HostWhatsappRepository {
     required String idempotencyKey,
   }) async {
     sent.add(thread.threadId);
+    if (gate case final gate?) await gate.future;
     if (failure case final failure?) throw failure;
   }
 }
@@ -263,6 +265,30 @@ void main() {
     expect(whatsapp.sent, hasLength(2));
     expect(find.byType(CatchLocalizedErrorBanner), findsNothing);
     expect(composer(tester).controller!.text, isEmpty);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('a reply that fails after the page was left is still there', (
+    tester,
+  ) async {
+    final phone = MemoryCommandJournalStorage();
+    final whatsapp = _Whatsapp()
+      ..failure = StateError('offline')
+      ..gate = Completer();
+    await tester.pumpWidget(screen(_Conversations(), whatsapp, phone: phone));
+    await pumpFeatureUi(tester);
+    await tester.enterText(find.byType(EditableText), 'See you there');
+    await tester.pump();
+    await tester.tap(findByTooltip('Send message'));
+    await tester.pump(CatchMotion.searchDebounce);
+    await tester.pumpWidget(const SizedBox.shrink());
+    whatsapp.gate!.complete();
+    await tester.pump();
+    await tester.pump(CatchMotion.searchDebounce);
+
+    await tester.pumpWidget(screen(_Conversations(), whatsapp, phone: phone));
+    await pumpFeatureUi(tester);
+    expect(composer(tester).controller!.text, 'See you there');
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
