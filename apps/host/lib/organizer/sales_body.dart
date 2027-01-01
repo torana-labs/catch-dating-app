@@ -244,7 +244,7 @@ class HostSalesBody extends StatelessWidget {
             body: l10n.hostOrganizerRefundsFailed,
             tone: CatchNoticeTone.warning,
             actions: [
-              CatchNoticeAction(
+              CatchNoticeAction.reload(
                 label: l10n.hostOrganizerRetry,
                 onPressed: () => onAction(HostSalesAction.retryRefunds),
               ),
@@ -276,7 +276,7 @@ class HostSalesBody extends StatelessWidget {
               body: l10n.hostSalesFailedBody,
               tone: CatchNoticeTone.warning,
               actions: [
-                CatchNoticeAction(
+                CatchNoticeAction.reload(
                   label: l10n.hostOrganizerRetry,
                   onPressed: () => onAction(HostSalesAction.retry),
                 ),

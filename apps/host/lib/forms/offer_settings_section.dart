@@ -8,9 +8,9 @@ import 'package:catch_platform/forms/currency_field.dart';
 import 'package:catch_platform/forms/field_currency.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 
 /// How guests pay: every mode while the host chooses, then the chosen
 /// mode alone with Change. Catch checkout stays visible but cannot be
@@ -235,7 +235,7 @@ class HostOfferSettingsDetailsSection extends StatelessWidget {
             CatchIndexRow(
               key: const ValueKey('offer-payment-expires'),
               title: l10n.hostOfferPaymentExpires,
-              subtitle: DateFormat.yMMMd().add_jm().format(
+              subtitle: AppTimeFormatters.dateTime(
                 DateTime.fromMillisecondsSinceEpoch(millis),
               ),
               icon: CatchIcons.time,

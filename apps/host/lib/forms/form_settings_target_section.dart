@@ -243,7 +243,7 @@ class HostFormTargetNotice extends StatelessWidget {
     body: context.l10n.hostFormTargetLoadFailed,
     tone: CatchNoticeTone.danger,
     actions: [
-      CatchNoticeAction(
+      CatchNoticeAction.reload(
         label: context.l10n.sharedActionTryAgain,
         onPressed: targets.canLoadMore ? targets.loadMore : targets.refresh,
       ),

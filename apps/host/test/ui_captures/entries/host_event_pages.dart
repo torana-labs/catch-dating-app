@@ -43,7 +43,6 @@ import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -324,20 +323,12 @@ List<Object> _runDoor() {
   ];
 }
 
-final _doorStaffField = find.byKey(
-  const ValueKey<String>('host_event_staff_access_field'),
-);
-
-/// The staff list loads only once its field is open.
-Future<void> _openDoorStaff(WidgetTester tester) async {
-  await tester.tap(_doorStaffField);
+Future<void> _openAdd(WidgetTester tester, String key) async {
+  final add = find.byKey(ValueKey<String>(key));
+  await tester.ensureVisible(add);
   await pumpFeatureUi(tester);
-}
-
-/// The same with the list still waiting, whose spinner never settles.
-Future<void> _openWaitingDoorStaff(WidgetTester tester) async {
-  await tester.tap(_doorStaffField);
-  await pumpUntilFound(tester, find.byType(CatchLoadingIndicator));
+  await tester.tap(add);
+  await pumpFeatureUi(tester);
 }
 
 // ---- Close-out ------------------------------------------------------------
@@ -617,12 +608,25 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     builder: (context) => const HostEventDoorScreen(request: _request),
   ),
   ScreenCaptureEntry(
-    id: 'host_event_door_access_staff',
+    id: 'host_event_door_access_add',
     routeIds: const <String>['hostEventDoorAccessScreen'],
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
+    includeOverlays: true,
     providerOverrides: _door(() async => _doorStaff()),
-    drive: _openDoorStaff,
+    drive: (tester) => _openAdd(tester, 'host-event-staff-add'),
+    cleanup: _closeSheet,
+    builder: (context) => const HostEventDoorScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_door_access_add_group',
+    routeIds: const <String>['hostEventDoorAccessScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    includeOverlays: true,
+    providerOverrides: _runDoor(),
+    drive: (tester) => _openAdd(tester, 'group-duty.add'),
+    cleanup: _closeSheet,
     builder: (context) => const HostEventDoorScreen(request: _request),
   ),
   ScreenCaptureEntry(
@@ -634,7 +638,6 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
       () async =>
           HostEventStaffList(eventId: _request.eventId, members: const []),
     ),
-    drive: _openDoorStaff,
     builder: (context) => const HostEventDoorScreen(request: _request),
   ),
   ScreenCaptureEntry(
@@ -643,7 +646,6 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
     providerOverrides: _door(() => Completer<HostEventStaffList>().future),
-    drive: _openWaitingDoorStaff,
     builder: (context) => const HostEventDoorScreen(request: _request),
   ),
   ScreenCaptureEntry(
@@ -654,7 +656,6 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     providerOverrides: _door(
       () async => throw StateError('Door staff could not load'),
     ),
-    drive: _openDoorStaff,
     builder: (context) => const HostEventDoorScreen(request: _request),
   ),
   ScreenCaptureEntry(

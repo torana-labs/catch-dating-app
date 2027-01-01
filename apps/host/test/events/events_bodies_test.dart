@@ -137,23 +137,23 @@ void main() {
       expect(calls.single, draft);
     });
 
-    testWidgets('with no program the section still offers a new one', (
-      tester,
-    ) async {
+    testWidgets('with no program a row still offers a new one', (tester) async {
       final calls = await pumpEvents(tester, eventsReady(programs: false));
-      expect(find.text('No programs yet.'), findsOneWidget);
+      expect(find.text('Programs'), findsNothing);
       await tester.tap(find.text('New program'));
       expect(calls, ['new programme']);
     });
 
-    testWidgets('programs that were never read are not called none', (
+    testWidgets('with nothing at all the tab says it once, under no heading', (
       tester,
     ) async {
       await pumpEvents(
         tester,
         const HostEventsState(status: HostEventsStatus.ready),
       );
-      expect(find.text('No programs yet.'), findsNothing);
+      expect(find.text('Nothing coming up yet.'), findsOneWidget);
+      expect(find.text('This week'), findsNothing);
+      expect(find.text('Programs'), findsNothing);
       expect(find.text('New program'), findsOneWidget);
     });
 
@@ -244,7 +244,8 @@ void main() {
       final calls = await pumpEvents(tester, eventsReady());
       double top(String text) => tester.getTopLeft(find.text(text)).dy;
       expect(top('Tonight'), lessThan(top('Drafts')));
-      expect(top('Drafts'), lessThan(top('Programs')));
+      expect(top('Drafts'), lessThan(top('This week')));
+      expect(top('Later in December'), lessThan(top('Programs')));
       await tester.tap(find.text('Diwali Quiz'));
       expect(calls, hasLength(1));
 

@@ -28,10 +28,12 @@
   border-radius: var(--catch-radius-interactive-tile);
   background: var(--catch-theme-surface);
   color: var(--catch-theme-ink);
-  font-family: var(--catch-font-mono), ui-monospace, monospace;
-  font-size: 26px;
-  font-weight: 600;
-  line-height: 1;
+  font-family: var(--catch-typography-role-display-sm-family), var(--catch-font-stack-display);
+  font-size: var(--catch-typography-role-display-sm-size);
+  font-stretch: 78%;
+  font-weight: var(--catch-typography-role-display-sm-weight);
+  line-height: var(--catch-typography-role-display-sm-line-height);
+  letter-spacing: var(--catch-typography-role-display-sm-tracking);
   transition: border-color var(--catch-motion-fast) var(--catch-motion-standard-curve);
 }
 

@@ -49,6 +49,7 @@ void main() {
       collectionMethods: methods,
       onCollectionMethods: saved.add,
     );
+    await _showAll(tester);
     expect(find.text('Payment link'), findsOneWidget);
     final input = await _entry(tester, 'event-defaults-payment-link-null');
     await tester.enterText(input, 'https://example.com/pay');
@@ -162,6 +163,7 @@ void main() {
   testWidgets('text defaults save trimmed', (tester) async {
     final saved = <ManagerEventSetupPreferences>[];
     await _pump(tester, onChange: saved.add);
+    await _showAll(tester);
     final instructions = await _entry(
       tester,
       'event-defaults-instructions-null',
@@ -256,6 +258,42 @@ void main() {
     ]);
   });
 
+  testWidgets('only the details the chosen way needs, or that are filled in, '
+      'show until the host asks for the others', (tester) async {
+    Future<void> pump(
+      EventCollectionPreference? chosen, {
+      String? instructions,
+    }) => _pump(
+      tester,
+      preferences: ManagerEventSetupPreferences(
+        collectionPreference: chosen,
+        paymentInstructions: instructions,
+      ),
+    );
+    final link = find.text('Payment link');
+    final words = find.text('Payment instructions');
+
+    await pump(EventCollectionPreference.reusablePage);
+    expect(link, findsOneWidget);
+    expect(words, findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    await pump(EventCollectionPreference.manualInstructions);
+    expect(link, findsNothing);
+    expect(words, findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await pump(
+      EventCollectionPreference.catchCheckout,
+      instructions: 'Pay at the door',
+    );
+    expect(link, findsNothing);
+    expect(words, findsOneWidget);
+    await _showAll(tester);
+    expect(link, findsOneWidget);
+    expect(find.byKey(const ValueKey('payment-details-all')), findsNothing);
+  });
+
   testWidgets('a save that was not confirmed offers Retry, and nothing else '
       'changes until it goes through', (tester) async {
     var retries = 0;
@@ -298,6 +336,7 @@ void main() {
 
   testWidgets('the details stay readable at 360px and 2x text', (tester) async {
     await _pump(tester, textScale: 2, size: const Size(360, 800));
+    await _showAll(tester);
     await tester.ensureVisible(find.text('Payment link'));
     await pumpFeatureUi(tester);
     expect(tester.takeException(), isNull);
@@ -335,6 +374,15 @@ Future<void> _pump(
   size: size,
   textScale: textScale,
 );
+
+/// Brings the ways to be paid that the chosen one doesn't need.
+Future<void> _showAll(WidgetTester tester) async {
+  final more = find.byKey(const ValueKey('payment-details-all'));
+  await tester.ensureVisible(more);
+  await pumpFeatureUi(tester);
+  await tester.tap(more);
+  await pumpFeatureUi(tester);
+}
 
 Future<Finder> _entry(WidgetTester tester, String key) async {
   final field = find.byKey(ValueKey<String>(key));

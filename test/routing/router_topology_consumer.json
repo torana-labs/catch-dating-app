@@ -26,6 +26,7 @@
     {"name":"eventProfileSharingScreen","path":"/events/:eventId/chat/profile","parent":null,"shell":null},
     {"name":"settingsScreen","path":"/settings","parent":null,"shell":null},
     {"name":"messagingPermissionsScreen","path":"/settings/whatsapp","parent":null,"shell":null},
+    {"name":"blockedPeopleScreen","path":"/settings/blocked","parent":null,"shell":null},
     {"name":"launchAccessScreen","path":"/settings/launch-access","parent":null,"shell":null},
     {"name":"reviewReplyScreen","path":"/reviews/:reviewId/reply","parent":null,"shell":null},
     {"name":"publicProfileScreen","path":"/profiles/:uid","parent":null,"shell":null},

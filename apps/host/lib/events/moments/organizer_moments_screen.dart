@@ -8,9 +8,11 @@ import 'package:catch_host_app/events/moments/organizer_moments_controller.dart'
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
@@ -47,6 +49,9 @@ class _OrganizerMomentsScreenState
     extends ConsumerState<OrganizerMomentsScreen> {
   bool _editing = false;
   OrganizerMoment? _selected;
+
+  /// Why the last menu action did not go through.
+  Object? _actionError;
 
   OrganizerMomentsControllerProvider get _provider =>
       organizerMomentsControllerProvider(widget.scope);
@@ -121,7 +126,8 @@ class _OrganizerMomentsScreenState
                   message: l.hostMomentsEmptyBody,
                 );
               }
-              return CatchSection(
+              final failed = _actionError;
+              final moments = CatchSection(
                 title: l.hostMomentsTitle,
                 children: [
                   for (final moment in state.moments)
@@ -137,6 +143,11 @@ class _OrganizerMomentsScreenState
                     ),
                 ],
               );
+              return failed == null
+                  ? moments
+                  : CatchStack(
+                      children: [CatchLocalizedErrorBanner(failed), moments],
+                    );
             },
           ),
         ),
@@ -202,6 +213,7 @@ class _OrganizerMomentsScreenState
       return;
     }
     final controller = ref.read(_provider.notifier);
+    setState(() => _actionError = null);
     try {
       switch (action) {
         case _MomentMenuAction.arm:
@@ -219,7 +231,7 @@ class _OrganizerMomentsScreenState
           break;
       }
     } on Object catch (error) {
-      if (mounted) showCatchNoticeError(context, error);
+      if (mounted) setState(() => _actionError = writeFailure(error));
     }
   }
 

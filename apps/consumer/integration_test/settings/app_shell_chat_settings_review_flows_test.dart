@@ -341,8 +341,11 @@ void main() {
         'prefsEventReminders': true,
       });
 
-      await tester.scrollUntilVisible(find.text('Riya'), 240);
+      await tester.scrollUntilVisible(find.byKey(SettingsKeys.blockedRow), 240);
       await pumpAppShellFrames(tester);
+      await tester.tap(find.byKey(SettingsKeys.blockedRow));
+      await pumpAppShellFrames(tester);
+      expect(find.text('Riya'), findsOneWidget);
       await tester.tap(
         find.descendant(
           of: find.byKey(SettingsKeys.unblockButton('blocked-1')),

@@ -3,13 +3,14 @@ import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/forms/phone_number_field.dart';
 import 'package:catch_platform/phone/phone_dial_codes.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// A phone number with its country picker, India first, under a title. It
 /// reports the whole number, or nothing while it is empty, and says when a
 /// number left behind is not a whole one ([programPhoneReady]). It opens on
 /// [initialPhone] and reports nothing until that is changed.
-class ProgramPhoneField extends StatefulWidget {
+class ProgramPhoneField extends StatefulWidget with CatchOutlinedField {
   const ProgramPhoneField({
     super.key,
     required this.title,

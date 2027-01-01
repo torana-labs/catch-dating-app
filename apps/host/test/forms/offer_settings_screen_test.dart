@@ -152,11 +152,18 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsOneWidget);
     expect(bindings, isEmpty);
     accounts.add(uid);
     await pumpFeatureUi(tester);
     expect(bindings, ['host-1/club-1/event-1']);
+    // Nothing can be changed yet, so the page only says so, and reads again.
+    expect(find.text('These settings didn’t load'), findsOneWidget);
+    expect(find.text('Save payment settings'), findsNothing);
+    await tester.tap(find.text('Try again'));
+    await pumpFeatureUi(tester);
+    expect(bindings, hasLength(2));
+    bindings.removeLast();
     updateRoute(() {
       organizerId = 'club-2';
       eventId = 'event-2';

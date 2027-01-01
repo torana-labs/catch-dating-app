@@ -19,8 +19,10 @@ import 'package:catch_host_app/forms/host_manual_payment_review_controller.dart'
 import 'package:catch_host_app/forms/offer_body.dart';
 import 'package:catch_host_app/forms/offer_payment_request_controller.dart';
 import 'package:catch_host_app/forms/offer_state.dart';
+import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -676,6 +678,7 @@ class _HostOfferFrameState extends ConsumerState<_HostOfferFrame> {
     id: target.eventId,
     name: target.name,
     startsAt: target.startTime,
+    timezone: target.timezone,
   );
 
   /// The payment request for [version], or null where there is nothing to

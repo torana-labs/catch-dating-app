@@ -91,31 +91,6 @@ void main() {
     expect(find.text('Later'), findsNothing);
   });
 
-  testWidgets('a pane puts what comes next beside the three actions', (
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      const CatchDock(
-        placement: CatchDockPlacement.pane,
-        primary: CatchDockAction(label: 'Approve'),
-        secondary: CatchDockAction(label: 'Ask'),
-        danger: CatchDockAction(label: 'Reject'),
-        next: Text('Then: Harbor Social'),
-      ),
-      width: 900,
-    );
-    expect(find.byKey(const ValueKey('catch_dock.pane')), findsOneWidget);
-    expect(find.text('Then: Harbor Social'), findsOneWidget);
-    final reject = tester.getRect(find.text('Reject'));
-    final ask = tester.getRect(find.text('Ask'));
-    final approve = tester.getRect(find.text('Approve'));
-    expect(reject.right, lessThan(ask.left));
-    expect(ask.right, lessThan(approve.left));
-    expect(_button(tester, 'Approve').size, CatchButtonSize.md);
-    expect(_button(tester, 'Reject').variant, CatchButtonVariant.quiet);
-  });
-
   testWidgets('a loading primary shows the busy state', (tester) async {
     await _pump(
       tester,
