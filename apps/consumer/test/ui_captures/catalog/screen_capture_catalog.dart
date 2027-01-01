@@ -8690,6 +8690,9 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewTall,
     providerOverrides: [
       ..._matchesListProviderOverrides(),
+      watchUserProfileProvider.overrideWith(
+        (ref) => Stream.value(ProfileSurfaceFixtures.viewer),
+      ),
       celebrationEffectsControllerProvider.overrideWithValue(
         _NoopCelebrationEffectsController(),
       ),

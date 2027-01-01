@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/chat_message.dart';
@@ -45,9 +46,9 @@ bool hasShareableChatMessages(List<ChatMessage> messages) {
   return messages.any((message) => _shareableText(message).isNotEmpty);
 }
 
-/// The picture a person can share of their chat: how they met, the latest
-/// messages as plain bubbles with no names, photos or times, and the brand
-/// line. Public for Widgetbook.
+/// The picture a person can share of their chat, in the event's color: how they
+/// met and the event, the latest messages as plain bubbles with no names,
+/// photos or times, and the brand line. Public for Widgetbook.
 class ChatShareCard extends StatelessWidget {
   const ChatShareCard({
     super.key,
@@ -69,7 +70,8 @@ class ChatShareCard extends StatelessWidget {
     return AspectRatio(
       aspectRatio: CatchLayout.chatShareCardAspectRatio,
       child: CatchSurface(
-        block: CatchSurfaceBlock.floating,
+        block: CatchSurfaceBlock.spotlight,
+        color: _surfaceColor(event),
         padding: CatchSurfacePadding.lg,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -81,19 +83,18 @@ class ChatShareCard extends StatelessWidget {
                 CatchText(
                   stamp,
                   variant: CatchTextVariant.labelKicker,
-                  tone: CatchTextTone.secondary,
                   maxLines: 1,
                 ),
                 CatchText(
-                  chatShareCardTitleFor(event),
-                  variant: CatchTextVariant.titleRow,
-                  maxLines: 1,
+                  event?.title ?? context.l10n.chatShareCardTitle,
+                  variant: CatchTextVariant.displaySection,
+                  maxLines: 2,
                 ),
               ],
             ),
             Expanded(
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.end,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   for (var i = 0; i < cardMessages.length; i++)
                     CatchChatBubble(
@@ -116,6 +117,16 @@ class ChatShareCard extends StatelessWidget {
     );
   }
 }
+
+CatchSurfaceColor _surfaceColor(Event? event) => event == null
+    ? CatchSurfaceColor.ink
+    : switch (catchFormatForActivity(event.activityKind)) {
+        CatchFormat.run => CatchSurfaceColor.run,
+        CatchFormat.dinner => CatchSurfaceColor.dinner,
+        CatchFormat.games => CatchSurfaceColor.games,
+        CatchFormat.courts => CatchSurfaceColor.courts,
+        CatchFormat.nightsOut => CatchSurfaceColor.nightsOut,
+      };
 
 List<ChatMessage> _visibleShareMessages(List<ChatMessage> messages) {
   final textMessages = messages

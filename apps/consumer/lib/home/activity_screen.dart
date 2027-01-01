@@ -18,9 +18,12 @@ import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/routing/onboarding_completion_location.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_safety/data/safety_notice_repository.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -66,15 +69,15 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
     );
     final markAllRead = state.showMarkAllReadAction
         ? CatchTopBarAction(
-            label: state.markAllReadLabel(context.l10n),
-            onPressed: state.canMarkAllRead
-                ? () => unawaited(
-                    _markAllRead(
-                      uid: state.uid!,
-                      notifications: state.unreadNotifications,
-                    ),
-                  )
-                : null,
+            label: context
+                .l10n
+                .dashboardNotificationsListStateVisiblecopyMarkAllRead,
+            onPressed: () => unawaited(
+              _markAllRead(
+                uid: state.uid!,
+                notifications: state.unreadNotifications,
+              ),
+            ),
           )
         : null;
     return CatchRoot(
@@ -98,7 +101,11 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
           ),
           builder: (context, uid) {
             if (uid == null) {
-              return const CatchPageBody(child: ActivitySignedOutEmptyState());
+              return ActivitySignedOutEmptyState(
+                onSignIn: () => context.go(
+                  signInLocation(from: Routes.notificationsScreen.path),
+                ),
+              );
             }
             return CatchAsyncBoundary<List<ActivityNotification>>(
               value:
@@ -309,6 +316,13 @@ class ActivityScreenBody extends StatelessWidget {
       Localizations.localeOf(context).toLanguageTag(),
     );
     final appeal = onAppeal;
+    final section = ActivitySection.fromState(
+      state: state,
+      onRetry: onRetry,
+      onOpenRoute: onOpenRoute,
+    );
+    // A page with nothing but one message shows it in the middle.
+    if (notices.isEmpty && state is! NotificationsContent) return section;
     return CatchPageBody(
       child: CatchStack(
         gap: CatchStackGap.section,
@@ -342,11 +356,7 @@ class ActivityScreenBody extends StatelessWidget {
                   ),
               ],
             ),
-          ActivitySection.fromState(
-            state: state,
-            onRetry: onRetry,
-            onOpenRoute: onOpenRoute,
-          ),
+          section,
         ],
       ),
     );
