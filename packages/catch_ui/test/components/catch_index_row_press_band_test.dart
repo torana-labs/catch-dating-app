@@ -72,7 +72,7 @@ void main() {
     await gesture.up();
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
-  testWidgets('a selected row paints the same band as a pressed one', (
+  testWidgets('a selected row is a tile inside its box, whose corners stay', (
     tester,
   ) async {
     await _pump(
@@ -92,13 +92,12 @@ void main() {
             (widget.decoration as BoxDecoration?)?.color ==
                 CatchTokens.of(
                   tester.element(find.byType(CatchIndexRow)),
-                ).ink.withValues(alpha: CatchOpacity.controlOverlayPressed),
+                ).nested,
       ),
     );
     expect(tile, findsOneWidget);
     final box = tester.getRect(find.byType(CatchSectionSurface));
-    expect(tester.getRect(tile).left, box.left);
-    expect(tester.getRect(tile).right, box.right);
+    expect(tester.getRect(tile), box.deflate(CatchSpacing.s1));
   });
 
   testWidgets('a row in a tile of its own is a rounded band', (tester) async {

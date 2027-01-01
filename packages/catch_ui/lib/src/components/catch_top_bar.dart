@@ -392,19 +392,29 @@ class CatchTopBar extends StatelessWidget {
           // beside it is left out.
           const gap = CatchTopBarTokens.breadcrumbGap;
           const crumb = CatchTextVariant.labelTopBarContext;
-          final room = constraints.maxWidth - (statusText == null ? 0 : gap);
+          final room = math.max(
+            0.0,
+            constraints.maxWidth - (statusText == null ? 0 : gap),
+          );
           final separator = trailing.textWidth('/', crumb) + gap * 2;
+          final crumbWidth = contextLine == null
+              ? 0.0
+              : trailing.textWidth(contextLine, crumb);
           final crumbed =
               contextLine != null &&
-              room -
-                      separator -
-                      (title == null
-                          ? 0
-                          : trailing.textWidth(title, titleRole)) >=
-                  math.min(
-                    trailing.textWidth(contextLine, crumb),
-                    CatchTopBarTokens.breadcrumbMinWidth,
-                  );
+                  // A step's position stands nowhere else on a wide window.
+                  step != null ||
+              contextLine != null &&
+                  room -
+                          separator -
+                          (title == null
+                              ? 0
+                              : trailing.textWidth(title, titleRole)) >=
+                      math.min(
+                            crumbWidth,
+                            CatchTopBarTokens.breadcrumbMinWidth,
+                          ) *
+                          (statusText == null ? 1 : 2);
           final row = Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
@@ -423,7 +433,12 @@ class CatchTopBar extends StatelessWidget {
               if (titleText != null)
                 ConstrainedBox(
                   constraints: BoxConstraints(
-                    maxWidth: crumbed ? room - separator : room,
+                    maxWidth: math.max(
+                      0,
+                      room -
+                          (crumbed ? separator : 0) -
+                          (step == null ? 0 : crumbWidth),
+                    ),
                   ),
                   child: titleText,
                 ),
@@ -608,6 +623,7 @@ class CatchTopBar extends StatelessWidget {
               final beside =
                   constraints.maxWidth - extentOf(trailing.fits.last, 0);
               if (!titleWraps ||
+                  leading == null && trailingRows.last.isEmpty ||
                   trailing.linesOf(title, titleRole, beside) <= 2) {
                 return rows[trailingRows.length - 1];
               }

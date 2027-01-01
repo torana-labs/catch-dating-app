@@ -2,7 +2,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_chip_mode.dart';
 import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
-import 'package:catch_ui/src/foundations/catch_text_styles.dart';
+import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -257,7 +257,9 @@ class _CatchChipState extends State<CatchChip> {
         break;
     }
 
-    final textStyle = CatchTextStyles.titleS(context, color: foreground);
+    final textStyle = CatchTextVariant.labelAction
+        .style(CatchRootScope.sizeClassOf(context))
+        .copyWith(color: foreground);
     final trailing = widget._variant == _CatchChipVariant.removable
         ? Icon(CatchIcons.close, color: foreground, size: CatchIconSize.sm)
         : null;

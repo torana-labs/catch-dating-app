@@ -309,8 +309,8 @@ question, not a new mix.
   loading and a failure to load show. Never a button under the list.
 - One list, one row kind and one density. A list does not mix a tall,
   featured form of a row with a compact one.
-- The chosen row of a list beside its detail is a step darker than its box,
-  never the page's white, so the box keeps its corners.
+- The chosen row of a list beside its detail is a nested tile, 4 in from the
+  sides of its box, so the box keeps its corners.
 - Titles in one list start at the same place. An event without a date keeps the
   date tile, with an icon in it (`CatchIndexRowDate.none`).
 - The last row of a list may act on the list itself: bring more of it, or add to

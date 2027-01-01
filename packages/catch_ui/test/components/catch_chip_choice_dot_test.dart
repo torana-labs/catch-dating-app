@@ -28,23 +28,34 @@ Future<void> _pump(
 );
 
 void main() {
-  for (final format in CatchFormat.values) {
-    {
-      testWidgets('${format.name}: a check takes the dot\'s place '
-          'at the same width', (tester) async {
-        await _pump(tester, format: format, selected: false);
-        final resting = tester.getSize(find.byKey(_chip));
-        final label = tester.getRect(find.text('Quiz or trivia')).left;
-        expect(find.byIcon(CatchIcons.check), findsNothing);
+  testWidgets('a chip is as tall as a tool beside it, in the same words', (
+    tester,
+  ) async {
+    await _pump(tester, format: CatchFormat.games, selected: false);
+    final face = find.descendant(
+      of: find.byKey(_chip),
+      matching: find.byType(AnimatedContainer),
+    );
+    expect(tester.getSize(face).height, CatchButtonTokens.rowHeight);
+    final label = tester.widget<Text>(find.text('Quiz or trivia')).style!;
+    expect((label.fontSize, label.fontWeight), (14, FontWeight.w600));
+  });
 
-        await _pump(tester, format: format, selected: true);
-        expect(tester.getSize(find.byKey(_chip)), resting);
-        expect(tester.getRect(find.text('Quiz or trivia')).left, label);
-        final check = find.byIcon(CatchIcons.check);
-        expect(check, findsOneWidget);
-        expect(IconTheme.of(tester.element(check)).color, format.ink);
-      });
-    }
+  for (final format in CatchFormat.values) {
+    testWidgets('${format.name}: a check takes the dot\'s place '
+        'at the same width', (tester) async {
+      await _pump(tester, format: format, selected: false);
+      final resting = tester.getSize(find.byKey(_chip));
+      final label = tester.getRect(find.text('Quiz or trivia')).left;
+      expect(find.byIcon(CatchIcons.check), findsNothing);
+
+      await _pump(tester, format: format, selected: true);
+      expect(tester.getSize(find.byKey(_chip)), resting);
+      expect(tester.getRect(find.text('Quiz or trivia')).left, label);
+      final check = find.byIcon(CatchIcons.check);
+      expect(check, findsOneWidget);
+      expect(IconTheme.of(tester.element(check)).color, format.ink);
+    });
 
     test('${format.name}: the check and label read on the fill', () {
       final light = format.accent.computeLuminance();

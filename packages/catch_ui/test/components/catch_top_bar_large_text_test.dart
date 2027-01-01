@@ -133,6 +133,26 @@ void main() {
     }
   });
 
+  testWidgets('a long title alone in its bar starts at the top of it', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      textScale: 2,
+      variant: CatchTopBarVariant.tabHome,
+      bar: const CatchTopBar(
+        variant: CatchTopBarVariant.tabHome,
+        title: 'Everything that you and your whole team planned',
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    final bar = tester.getRect(find.byType(CatchTopBar));
+    final title = tester.getRect(
+      find.text('Everything that you and your whole team planned'),
+    );
+    expect(title.top - bar.top, lessThan(CatchTopBarTokens.controlExtent));
+  });
+
   testWidgets('a title that waits for its heading makes the bar no taller', (
     tester,
   ) async {
@@ -196,6 +216,21 @@ void main() {
         expect(shown.didExceedMaxLines, isFalse, reason: reason);
       }
     }
+    // A step keeps its position, which stands nowhere else on a wide window.
+    await _pump(
+      tester,
+      textScale: 1,
+      variant: CatchTopBarVariant.step,
+      size: const Size(620, 800),
+      bar: const CatchTopBar(
+        variant: CatchTopBarVariant.step,
+        title: '$title by the old pier of the harbor',
+        back: CatchTopBarBack(),
+        step: CatchTopBarStep(index: 2, total: 5, label: 'Step 2 of 5'),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.text('Step 2 of 5'), findsOneWidget);
     // With no room for a word of it, the breadcrumb goes, with its "/".
     await _pump(
       tester,

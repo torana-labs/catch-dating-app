@@ -636,7 +636,8 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
               ),
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: t.surface.withValues(
+                  // Lighter than the page at night, when a shadow says little.
+                  color: t.raised.withValues(
                     alpha: CatchOpacity.tabBarGlassFill,
                   ),
                   borderRadius: floatingChromeRadius,

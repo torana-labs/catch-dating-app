@@ -1,4 +1,6 @@
 // catch_ui: internal
+import 'dart:math' as math;
+
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/primitives/catch_row_band_marker.dart';
 import 'package:catch_ui/src/primitives/catch_row_lines_layout.dart';
@@ -106,8 +108,9 @@ class _CatchRowPressSurfaceState extends State<CatchRowPressSurface> {
         Widget bandLayer(Widget layer) => Positioned(
           left: -band.outsets.left,
           right: -band.outsets.right,
-          top: 0,
-          bottom: 0,
+          // A band can stand in from the row's top and bottom, never reach past.
+          top: math.max(0, -band.outsets.top),
+          bottom: math.max(0, -band.outsets.bottom),
           child: IgnorePointer(child: layer),
         );
         final selected = widget.selectedColor;
