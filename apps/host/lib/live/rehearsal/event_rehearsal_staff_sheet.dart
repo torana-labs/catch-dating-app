@@ -21,21 +21,39 @@ import 'package:material_ui/material_ui.dart';
 /// One helper's job in the practice: who, which group, what they do and until
 /// when. The controller keeps a save that got no answer, so closing the sheet
 /// loses nothing.
-class EventRehearsalStaffSheet extends ConsumerWidget {
+class EventRehearsalStaffSheet extends ConsumerStatefulWidget {
   const EventRehearsalStaffSheet({super.key, required this.sessionId});
   final String sessionId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<EventRehearsalStaffSheet> createState() =>
+      _EventRehearsalStaffSheetState();
+}
+
+class _EventRehearsalStaffSheetState
+    extends ConsumerState<EventRehearsalStaffSheet> {
+  /// Stays in view while the sheet closes, when the controller is done with it.
+  RehearsalStaffForm? _shown;
+
+  @override
+  Widget build(BuildContext context) {
+    final sessionId = widget.sessionId;
     final owner = eventRehearsalStaffControllerProvider(sessionId);
     final controller = ref.read(owner.notifier);
     final l10n = context.l10n;
     void done() => Navigator.of(context).pop();
-    final form = ref.watch(owner);
-    if (form is! RehearsalStaffForm) {
+    final state = ref.watch(owner);
+    // The review can go out of date while this is open.
+    ref.watch(eventRehearsalAssistanceProvider(sessionId));
+    final form = switch (state) {
+      RehearsalStaffForm() => _shown = state,
+      RehearsalStaffIdle() => _shown,
+      RehearsalStaffUnavailable() => null,
+    };
+    if (form == null) {
       return EventAssistanceMissingSheet(
         title: l10n.hostEventRehearsalStaffTitle,
-        message: l10n.eventAssistanceVisitChanged,
+        message: l10n.hostEventRehearsalStaffReviewChanged,
         onReload: null,
       );
     }

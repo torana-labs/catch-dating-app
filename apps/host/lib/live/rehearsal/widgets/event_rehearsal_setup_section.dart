@@ -2,6 +2,8 @@ import 'package:catch_host_app/live/rehearsal/event_rehearsal_copy.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_setup_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,10 +14,14 @@ class EventRehearsalSetupSection extends StatelessWidget {
     super.key,
     required this.session,
     required this.onSave,
+    this.error,
   });
 
   final EventRehearsalSession session;
   final EventRehearsalSetupSave onSave;
+
+  /// Why the last save failed, for a sheet closed before the answer came.
+  final Object? error;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +32,13 @@ class EventRehearsalSetupSection extends StatelessWidget {
     return CatchSection(
       title: l10n.hostEventRehearsalSetupTitle,
       footer: session.canEditSetup
-          ? null
+          ? switch (error) {
+              null => null,
+              final error => CatchLocalizedErrorBanner(
+                error,
+                context: AppErrorContext.event,
+              ),
+            }
           : CatchText(
               l10n.hostEventRehearsalSetupFrozen,
               variant: CatchTextVariant.bodySmall,

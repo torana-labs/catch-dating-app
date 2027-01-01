@@ -195,8 +195,8 @@ List<Widget> hostRehearsalPracticeTools(
     ),
     EventRehearsalSetupSection(
       session: session,
-      onSave: (setup, scenario, actorCount) =>
-          actions.saveSetup(session, setup, scenario, actorCount),
+      onSave: actions.saveSetup,
+      error: failures[EventRehearsalController.setupMutation],
     ),
     EventRehearsalRosterSection(rehearsal: rehearsal),
     EventRehearsalRecapSection(

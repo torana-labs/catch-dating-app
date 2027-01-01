@@ -84,7 +84,7 @@ Widget rehearsalCommandsRow(BuildContext context) => EventRehearsalCommandsRow(
 Widget rehearsalSetupSection(BuildContext context) => _RehearsalPreview(
   builder: (rehearsal) => EventRehearsalSetupSection(
     session: rehearsal.session,
-    onSave: (_, _, _) async => true,
+    onSave: (_, _, _, _) async => true,
   ),
 );
 
@@ -97,7 +97,7 @@ Widget rehearsalSetupSheet(BuildContext context) => ProviderScope(
   child: _RehearsalPreview(
     builder: (rehearsal) => EventRehearsalSetupSheet(
       session: rehearsal.session,
-      onSave: (_, _, _) async => true,
+      onSave: (_, _, _, _) async => true,
     ),
   ),
 );

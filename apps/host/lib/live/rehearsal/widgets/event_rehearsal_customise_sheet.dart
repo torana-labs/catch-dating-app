@@ -92,9 +92,11 @@ class _EventRehearsalCustomiseSheetState
               CatchSettingRow(
                 key: const ValueKey('rehearsal.customise.simulated'),
                 title: l10n.hostRehearsalSimulatedGuests,
-                support: l10n.hostRehearsalCopiedGuests(
-                  count: _draft.sourceGuestCount ?? event.signedUpCount,
-                ),
+                support: _draft.useSimulatedGuests
+                    ? null
+                    : l10n.hostRehearsalCopiedGuests(
+                        count: _draft.sourceGuestCount ?? event.signedUpCount,
+                      ),
                 contractExemption:
                     'Rehearsal-only guest source choice; production roster remains read-only.',
                 value: _draft.useSimulatedGuests,

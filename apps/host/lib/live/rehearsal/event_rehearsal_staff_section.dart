@@ -12,6 +12,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_group_staff_change.dart';
 import 'package:catch_live/domain/event_rehearsal_staff.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -42,14 +43,28 @@ class _EventRehearsalStaffSectionState
     final sessionId = widget.sessionId;
     final query = eventRehearsalAssistanceProvider(sessionId);
     final state = ref.watch(eventRehearsalStaffControllerProvider(sessionId));
+    // On its way, unanswered, or refused after its sheet was closed.
     final waiting =
         state is RehearsalStaffForm &&
         {
           EventAssistancePhase.submitting,
           EventAssistancePhase.retryRequired,
+          EventAssistancePhase.refreshRequired,
         }.contains(state.phase);
+    final value = ref.watch(query);
+    final pending = CatchLinkRow(
+      key: const ValueKey('practice.staff.waiting'),
+      title: l10n.eventAssistanceRuntimePending,
+      onTap: () => unawaited(_show()),
+    );
+    if (waiting && catchAsyncStateFromAsyncValue(value).value == null) {
+      return CatchSection(
+        title: l10n.hostEventRehearsalStaffTitle,
+        children: [pending],
+      );
+    }
     return CatchAsyncBoundary<RehearsalAssistanceReview>(
-      value: ref.watch(query),
+      value: value,
       initialLoadTimeout: null,
       onRetry: () => ref.read(query.notifier).reload(),
       loadingBuilder: (_) => EventAssistanceLoadingSection(
@@ -84,12 +99,7 @@ class _EventRehearsalStaffSectionState
             },
           ),
           children: [
-            if (waiting)
-              CatchLinkRow(
-                key: const ValueKey('practice.staff.waiting'),
-                title: l10n.eventAssistanceRuntimePending,
-                onTap: () => unawaited(_show()),
-              ),
+            if (waiting) pending,
             for (final operator
                 in staff?.operators.values ?? const <RehearsalStaffOperator>[])
               for (final String? groupId in <String?>[
@@ -139,8 +149,8 @@ class _EventRehearsalStaffSectionState
     return '$where · ${assistanceGroupDutyLabel(l10n, duty.duty)}\n$until';
   }
 
-  /// Opens one duty, or a new helper. Where no job can be given anymore, the
-  /// duty can only be taken away.
+  /// Opens one duty, or a new helper. Where no job can be given anymore, or not
+  /// in that group, the duty can only be taken away.
   Future<void> _open(
     RehearsalAssistanceReview review, {
     String? operatorId,
@@ -151,7 +161,8 @@ class _EventRehearsalStaffSectionState
     );
     final staff = review.snapshot.staffReview!;
     try {
-      if (staff.canAssign) {
+      if (staff.canAssign &&
+          (groupId == null || staff.groups.containsKey(groupId))) {
         controller.configure(
           review,
           defaultName: context.l10n.hostEventRehearsalStaffDefaultName(

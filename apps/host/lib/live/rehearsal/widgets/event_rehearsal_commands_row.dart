@@ -29,13 +29,22 @@ class EventRehearsalCommandsRow extends StatefulWidget {
 }
 
 class _EventRehearsalCommandsRowState extends State<EventRehearsalCommandsRow> {
-  String? _pressed;
+  /// The press that came last, in whichever row. A press that ran nothing, such
+  /// as one cancelled in a dialog, gives way to the next one elsewhere.
+  static Object? _lastPress;
+
+  ({String id, Object press})? _pressed;
 
   @override
   void didUpdateWidget(covariant EventRehearsalCommandsRow oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.busy && !widget.busy) _pressed = null;
   }
+
+  bool _running(EventRehearsalCommand command) =>
+      widget.busy &&
+      _pressed?.id == command.id &&
+      identical(_pressed?.press, _lastPress);
 
   @override
   Widget build(BuildContext context) => CatchStack(
@@ -49,14 +58,14 @@ class _EventRehearsalCommandsRowState extends State<EventRehearsalCommandsRow> {
           label: command.label,
           size: CatchButtonSize.md,
           variant: command.variant,
-          status: widget.busy && _pressed == command.id
+          status: _running(command)
               ? CatchButtonStatus.loading
               : CatchButtonStatus.idle,
           onPressed: switch (command.onPressed) {
             null => null,
             final run => () {
               if (widget.busy) return;
-              _pressed = command.id;
+              _pressed = (id: command.id, press: _lastPress = Object());
               run();
             },
           },

@@ -260,7 +260,7 @@ void main() {
         Scaffold(
           body: EventRehearsalSetupSection(
             session: _bootstrap(status: EventRehearsalStatus.ready).session,
-            onSave: (setup, _, _) async {
+            onSave: (_, setup, _, _) async {
               saved.add(setup);
               return works;
             },
