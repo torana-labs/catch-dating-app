@@ -103,7 +103,7 @@ export function ClaimGuidance() {
         <CatchAccordion items={claimGuidance.items.map((item) => ({title: item.question, body: item.answer}))} size="md" />
       </CatchSection>
       <CatchStack align="start">
-        <CatchButton href="/help/" label={claimGuidance.help} size="sm" variant="secondary" />
+        <CatchButton href="/help/" label={claimGuidance.help} variant="secondary" />
       </CatchStack>
     </CatchStack>
   );

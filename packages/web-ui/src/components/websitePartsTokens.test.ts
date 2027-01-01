@@ -52,7 +52,7 @@ const known = new Set([
 ]);
 
 // CatchStoreButton draws as a button, so its heights are Flutter's 48 on the
-// page and the web button's own middle height.
+// page; the smaller badge has a height of its own.
 const buttonTokens = read("../../../catch_tokens/lib/src/components/catch_button_tokens.dart");
 const spacingPx = (step: string) => Number(tokens.match(new RegExp(`--catch-space-${step}:\\s*([\\d.]+)px`))?.[1]);
 const buttonHeight = (name: string) => spacingPx(buttonTokens.match(new RegExp(`${name} = CatchSpacing\\.(\\w+);`))?.[1] ?? "");

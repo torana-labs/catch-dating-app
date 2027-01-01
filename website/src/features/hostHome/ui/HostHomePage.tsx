@@ -57,10 +57,10 @@ export function HostHomeView({webAppOrigin = hostWebAppOrigin, ...props}: HostHo
         >
           {phase === "loading" ? <CatchSkeleton count={4} label={copy.loading} shape="rows" /> : null}
           {phase === "signedOut" ? <CatchGroundCard ground="white" outlined>
-            <CatchStack align="start"><SignInButton label={copy.signedOut.action} size="md" variant="primary" /></CatchStack>
+            <CatchStack align="start"><SignInButton label={copy.signedOut.action} variant="primary" /></CatchStack>
           </CatchGroundCard> : null}
           {phase === "none" ? <CatchStack align="start"><CatchButton href={copy.none.href} label={copy.none.action} /></CatchStack> : null}
-          {phase === "failed" ? <CatchEmptyState actions={<CatchButton label={copy.retry} onPressed={props.retry} size="md" variant="secondary" />}
+          {phase === "failed" ? <CatchEmptyState actions={<CatchButton label={copy.retry} onPressed={props.retry} variant="secondary" />}
             message={copy.failed} /> : null}
           {phase === "ready" && organizer ? <>
             <Events {...props} organizer={organizer} webAppOrigin={webAppOrigin} />
@@ -103,7 +103,7 @@ function Events({organizer, webAppOrigin, ...props}: Ready) {
           <CatchStack align="start" gap={12} role="status">
             <CatchText as="p" variant="body">{fill(copy.created.title, {name: created.name})}</CatchText>
             {created.imported ? <CatchText as="p" variant="body-small">{hostStartCopy.done.keep}</CatchText> : null}
-            <CatchButton href={draftReviewHref(created.eventId)} label={copy.created.finish} size="md" />
+            <CatchButton href={draftReviewHref(created.eventId)} label={copy.created.finish} />
           </CatchStack>
         </CatchGroundCard>
       ) : null}
@@ -149,7 +149,7 @@ function Manage({organizer, webAppOrigin, pageHref, payments, billDue, trial}: R
           <CatchText as="p" tone="secondary" variant="body-small">{copy.app.lead}</CatchText>
           <CatchStack align="center" direction="row" gap={12} wrap>
             {stores.map((store) => <CatchStoreButton {...store} key={store.store} size="m" />)}
-            {browser ? <CatchButton href={browser} label={copy.app.open} size="md" variant="quiet" /> : null}
+            {browser ? <CatchButton href={browser} label={copy.app.open} variant="quiet" /> : null}
           </CatchStack>
         </CatchStack>
       </CatchGroundCard>

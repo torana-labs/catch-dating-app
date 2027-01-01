@@ -16,8 +16,8 @@ export function HostAppHandoff({title, body, stores, web}: {
       <CatchText as="h2" variant="title-row">{title}</CatchText>
       <CatchText as="p" variant="body">{body}</CatchText>
       <CatchStack align="start" direction="row" gap={8} wrap>
-        {stores.map((link) => <CatchButton href={link.href} key={link.label} label={link.label} size="md" />)}
-        {web ? <CatchButton href={web.href} label={web.label} size="md" variant="quiet" /> : null}
+        {stores.map((link) => <CatchButton href={link.href} key={link.label} label={link.label} />)}
+        {web ? <CatchButton href={web.href} label={web.label} variant="quiet" /> : null}
       </CatchStack>
     </CatchStack>
   </CatchGroundCard>;
