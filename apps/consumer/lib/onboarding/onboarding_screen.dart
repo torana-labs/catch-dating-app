@@ -116,6 +116,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         frame: frame,
         profileCompletionOnly: widget.profileCompletionOnly,
         eventRequirements: widget.eventRequirements,
+        hasCompletionReason: widget.completionReason != null,
       ),
     );
   }
@@ -130,6 +131,7 @@ class OnboardingStepBody extends StatelessWidget {
     required this.frame,
     required this.profileCompletionOnly,
     this.eventRequirements,
+    this.hasCompletionReason = false,
   });
 
   final OnboardingStep step;
@@ -138,6 +140,9 @@ class OnboardingStepBody extends StatelessWidget {
   final SetupStepFrame? frame;
   final bool profileCompletionOnly;
   final List<String>? eventRequirements;
+
+  /// Whether the frame's header says what a completion visit is for.
+  final bool hasCompletionReason;
 
   @override
   Widget build(BuildContext context) {
@@ -163,6 +168,7 @@ class OnboardingStepBody extends StatelessWidget {
       OnboardingStep.photos => OnboardingPhotosBody(
         frame: frame,
         profileCompletionOnly: profileCompletionOnly,
+        hasCompletionReason: hasCompletionReason,
       ),
       OnboardingStep.prompts => OnboardingProfilePromptsBody(frame: frame),
     };

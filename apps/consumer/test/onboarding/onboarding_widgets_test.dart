@@ -216,6 +216,15 @@ void main() {
         'You only need photos to stay in touch after events.',
       );
 
+      // A visit for a review says in its header what the photos are for.
+      final forReview = OnboardingPhotosState.from(
+        profilePhotos: const [],
+        loadingIndices: const {},
+        profileCompletionOnly: true,
+        hasCompletionReason: true,
+      );
+      expect(forReview.supportingCopy(_l10n), isNull);
+
       final ready = OnboardingPhotosState.from(
         profilePhotos: readyPhotos,
         loadingIndices: const {},
