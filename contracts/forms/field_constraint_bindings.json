@@ -29,7 +29,6 @@
       "rules.items.questionId"
     ],
     "configureEventOfferPreferencesCallablePayload": [
-      "intents.currency.value",
       "intents.expectedAmountMinor.value",
       "intents.offerValidityMinutes.value",
       "intents.paymentInstructions.value",
@@ -257,6 +256,7 @@
       "definition.messagingConsent.organizerMarketingWhatsapp",
       "definition.messagingConsent.organizerOperationsWhatsapp",
       "definition.messagingConsent.organizerWhatsapp",
+      "definition.payment.amountPaise",
       "definition.payment.connectionId",
       "definition.payment.description",
       "definition.payment.refundPolicy",
