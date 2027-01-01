@@ -243,6 +243,31 @@ void main() {
       expect(loaded, true);
     },
   );
+  testWidgets('a failed next page keeps the forms and says so in its row', (
+    tester,
+  ) async {
+    var tries = 0;
+    await _pump(
+      tester,
+      _formsScreen(
+        CatchAsyncState.data(
+          FormProfilesState(
+            page: FormProfilePage(items: const [], nextCursor: 'next'),
+            error: StateError('synthetic'),
+          ),
+        ),
+        onLoadMore: () => tries++,
+      ),
+    );
+    expect(find.byType(CatchErrorState), findsNothing);
+    expect(find.text('Load more'), findsNothing);
+    expect(
+      find.text('Something went wrong. Please try again.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Try again'));
+    expect(tries, 1);
+  });
   testWidgets('an empty list says so', (tester) async {
     await _pump(
       tester,
