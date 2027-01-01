@@ -20,17 +20,12 @@ Widget catchControlShellContractStates(BuildContext context) {
     CatchControlSurfaceSize size = CatchControlSurfaceSize.md,
     CatchControlSurfaceTone tone = CatchControlSurfaceTone.surface,
     bool enabled = true,
-    bool hasError = false,
     bool focused = false,
-    VoidCallback? onTap,
-    bool semanticButton = false,
   }) {
     return SizedBox(
       width: WidgetbookPreviewLayout.controlShellWidth,
       child: CatchControlSurface(
-        status: hasError
-            ? CatchControlSurfaceStatus.error
-            : focused
+        status: focused
             ? CatchControlSurfaceStatus.focused
             : CatchControlSurfaceStatus.resting,
 
@@ -38,8 +33,6 @@ Widget catchControlShellContractStates(BuildContext context) {
         tone: tone,
         enabled: enabled,
 
-        onTap: onTap,
-        semanticButton: semanticButton,
         child: Text(
           label,
           style: CatchTextStyles.fieldLabel(context, color: t.ink),
@@ -51,14 +44,7 @@ Widget catchControlShellContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchControlSurface',
     contractId: 'catch.control_shell',
-    states: const [
-      'surface-md',
-      'raised-compact',
-      'focused',
-      'error',
-      'disabled',
-      'semantic-button',
-    ],
+    states: const ['surface-md', 'raised-compact', 'focused', 'disabled'],
     children: [
       WidgetbookContractStateCard(
         label: 'surface-md',
@@ -77,20 +63,8 @@ Widget catchControlShellContractStates(BuildContext context) {
         child: shell(label: 'Focused', focused: true),
       ),
       WidgetbookContractStateCard(
-        label: 'error',
-        child: shell(label: 'Error', hasError: true),
-      ),
-      WidgetbookContractStateCard(
         label: 'disabled',
         child: shell(label: 'Disabled', enabled: false),
-      ),
-      WidgetbookContractStateCard(
-        label: 'semantic-button',
-        child: shell(
-          label: 'Open picker',
-          onTap: widgetbookNoop,
-          semanticButton: true,
-        ),
       ),
     ],
   );

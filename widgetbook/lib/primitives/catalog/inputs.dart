@@ -130,15 +130,12 @@ Widget catchControlShellCatalogStates(BuildContext context) {
     CatchControlSurfaceSize size = CatchControlSurfaceSize.md,
     CatchControlSurfaceTone tone = CatchControlSurfaceTone.surface,
     bool enabled = true,
-    bool hasError = false,
     bool focused = false,
   }) {
     return SizedBox(
       width: WidgetbookPreviewLayout.controlShellWidth,
       child: CatchControlSurface(
-        status: hasError
-            ? CatchControlSurfaceStatus.error
-            : focused
+        status: focused
             ? CatchControlSurfaceStatus.focused
             : CatchControlSurfaceStatus.resting,
 
@@ -159,7 +156,7 @@ Widget catchControlShellCatalogStates(BuildContext context) {
     catalogId: 'core.widgets.catch_control_shell',
     children: [
       WidgetbookCatalogStateCard(
-        label: 'size / tone / error / disabled',
+        label: 'size / tone / focused / disabled',
         child: WidgetbookContractWrap(
           children: [
             shell(label: 'Regular field'),
@@ -169,7 +166,6 @@ Widget catchControlShellCatalogStates(BuildContext context) {
               tone: CatchControlSurfaceTone.raised,
             ),
             shell(label: 'Focused', focused: true),
-            shell(label: 'Error', hasError: true),
             shell(label: 'Disabled', enabled: false),
           ],
         ),

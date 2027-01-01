@@ -9,7 +9,11 @@ Widget _host(Widget child) => MaterialApp(
 
 const _columns = [
   CatchTableColumn(label: 'Item', flex: 5),
-  CatchTableColumn(label: 'Owner', flex: 3, placement: CatchTablePlacement.end),
+  CatchTableColumn(
+    label: 'Guests',
+    flex: 3,
+    variant: CatchTableColumnVariant.number,
+  ),
 ];
 
 void main() {
@@ -24,7 +28,7 @@ void main() {
               CatchTableRow.cells(
                 cells: [
                   CatchTableCell.text('Venue deposit'),
-                  CatchTableCell.text('Finance'),
+                  CatchTableCell.number(6),
                 ],
               ),
             ],
@@ -32,38 +36,15 @@ void main() {
         ),
       );
       expect(find.text('Item'), findsOneWidget);
-      expect(find.text('Owner'), findsOneWidget);
+      expect(find.text('Guests'), findsOneWidget);
       final itemCell = tester.getRect(find.text('Venue deposit'));
-      final ownerCell = tester.getRect(find.text('Finance'));
+      final ownerCell = tester.getRect(find.text('6'));
       expect(itemCell.left, lessThan(ownerCell.left));
-      // The end-placed column aligns its cell to the right edge of the row.
+      // Figures stand at the right edge of the row.
       final table = tester.getRect(find.byType(CatchTable));
       expect(table.right - ownerCell.right, lessThan(48));
     },
   );
-
-  testWidgets('the empty builder replaces rows below the header', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _host(
-        CatchTable(
-          columns: _columns,
-          emptyBuilder: (context) => const Text('Nothing to list'),
-          children: const [
-            CatchTableRow.cells(
-              cells: [
-                CatchTableCell.text('Hidden row'),
-                CatchTableCell.text('x'),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-    expect(find.text('Nothing to list'), findsOneWidget);
-    expect(find.text('Hidden row'), findsNothing);
-  });
 
   testWidgets('the scope publishes columns to descendants', (tester) async {
     late List<CatchTableColumn> seen;

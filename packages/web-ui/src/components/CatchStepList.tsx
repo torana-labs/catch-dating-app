@@ -18,9 +18,9 @@ export interface CatchStepListProps {
 }
 
 /**
- * Flutter's CatchStepList: ordered rows with automatic numbers or markers, a
- * node on a connecting trace, and the step's title, body and tag. The final
- * row has no trailing connector.
+ * Ordered rows with automatic numbers or markers, a node on a connecting
+ * trace, and the step's title, body and tag. The final row has no trailing
+ * connector. Flutter's CatchStepList has the numbers and titles only.
  */
 export function CatchStepList({steps, accent}: CatchStepListProps) {
   if (steps.length === 0) return null;

@@ -39,10 +39,10 @@ class CatchPersonRow extends StatelessWidget {
     required this.name,
     required this.selected,
     required this.onChanged,
-    this.imageUrl,
     this.support,
-    this.badge,
-  }) : onTap = null,
+  }) : imageUrl = null,
+       badge = null,
+       onTap = null,
        value = null,
        action = null,
        _picks = true;
@@ -120,7 +120,7 @@ class CatchPersonRow extends StatelessWidget {
       container: true,
       checked: selected,
       enabled: pick != null,
-      label: [shown, ?badge?.label, ?support].join(', '),
+      label: [shown, ?support].join(', '),
       onTap: pick,
       child: ExcludeSemantics(child: row),
     );

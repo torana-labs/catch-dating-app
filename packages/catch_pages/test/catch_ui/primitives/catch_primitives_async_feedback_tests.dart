@@ -97,8 +97,8 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
       _wrap(
         const CatchStepList(
           steps: [
-            CatchStepRowData(title: 'Arrive', body: 'Check in with the host.'),
-            CatchStepRowData(title: 'Meet', body: 'Start the first round.'),
+            CatchStepRowData(title: 'Arrive'),
+            CatchStepRowData(title: 'Meet'),
           ],
         ),
       ),
