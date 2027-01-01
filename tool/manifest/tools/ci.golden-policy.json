@@ -5,7 +5,7 @@
   "command": "node tool/ci/golden_policy.mjs",
   "surface": "remote-write",
   "guard": "none",
-  "guardReason": "Opens, comments on and closes the golden and capture issues, and dispatches the dispatch-only baseline workflows, with gh; meant to run only from main-red-alert.yml.",
+  "guardReason": "Opens, comments on and closes the golden issues, and dispatches the dispatch-only baseline workflows, with gh; meant to run only from main-red-alert.yml and mac-release-checks.yml.",
   "status": "active",
   "ciRequirements": {
     "repositoryView": "full",
@@ -15,8 +15,9 @@
     ]
   },
   "impactPaths": [
+    ".github/workflows/_mac-release-checks.yml",
+    ".github/workflows/mac-release-checks.yml",
     ".github/workflows/main-red-alert.yml",
-    ".github/workflows/marketing-captures.yml",
     ".github/workflows/package-golden-baselines.yml",
     ".github/workflows/visual-integration-ci.yml",
     ".github/workflows/widgetbook-golden-baselines.yml",
@@ -25,7 +26,7 @@
     "tool/lib/github_issues.mjs",
     "tool/lib/github_issues.test.mjs"
   ],
-  "description": "Keeps two GitHub issues in step with main's macOS goldens and capture render (push and nightly runs): 'Golden or capture failure', labelled release-block:mobile so Release Readiness fails while it is open, when either job failed; and the report-only 'Golden baselines drifted', which dispatches the drifted suite's baseline workflow at that commit for a person to review and commit. No auto-revert.",
+  "description": "Keeps two GitHub issues in step: 'Golden or capture failure', labelled release-block:mobile so Release Readiness fails while it is open, from the nightly's Linux render of every golden suite; and the report-only 'Golden baselines drifted' (--drift), from the Mac release checks of main's head, which dispatches the drifted suite's baseline workflow at that commit for a person to review and commit. No auto-revert.",
   "checks": [
     "node --check tool/ci/golden_policy.mjs",
     "node --test tool/ci/golden_policy.test.mjs"

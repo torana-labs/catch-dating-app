@@ -15,16 +15,13 @@ import {
 import {collectLocalReadonlyCheckIds, planAffectedToolChecks, supportedToolSetupRequirements}
   from "../lib/tool_impact.mjs";
 import {planPreCommitActions} from "../git/pre_commit_generated_artifacts.mjs";
-import {iosBuildInput} from "../ci/ios_build_inputs.mjs";
 import {loadToolsManifest} from "../lib/tools_manifest.mjs";
 
 const graph = JSON.parse(
   fs.readFileSync(new URL("./component_graph.json", import.meta.url), "utf8"),
 );
-// Every lane, except that the merge queue builds iOS only when a native or
-// build input changed (tool/ci/ios_build_inputs.mjs, owner decision 15 Nov).
-const everyTarget = (mode, paths) => [...graph.targets].sort().filter((target) =>
-  target !== "flutter_build_ios" || mode !== "merge_group" || paths.some(iosBuildInput));
+// Every lane but iOS, which needs a Mac: no routine mode selects it.
+const everyTarget = [...graph.targets].sort().filter((target) => target !== "flutter_build_ios");
 const graphSchema = JSON.parse(
   fs.readFileSync(new URL("./component_graph.schema.json", import.meta.url), "utf8"),
 );
@@ -103,27 +100,19 @@ test("Admin pending routing proof rejects the former Admin-only selection", () =
   }
 });
 
-test("iOS policy inputs and outputs retain native builds and generated freshness", () => {
+test("iOS policy inputs and outputs keep their generated freshness and record the iOS build they leave out", () => {
   const generator = graph.compileCodegen.find((entry) => entry.id === "platform.ios-pod-policy");
   assert.ok(generator);
   assert.equal(generator.checkCommand, "node tool/platform/sync_ios_pod_policy.mjs --check");
   for (const file of [...generator.inputs, ...generator.outputs]) {
-    const toolingOnly = generator.inputs.includes(file);
-    const expectedRole = file.startsWith("apps/host/") ? "host"
-      : file.startsWith("apps/consumer/") ? "consumer" : null;
     for (const mode of ["pr", "merge_group", "main", "nightly"]) {
       const result = plan(file, mode);
       assert.equal(result.complete, true, file);
-      assert.deepEqual(result.operations.ciTargets, ["flutter_build_ios", "tools"], file);
+      assert.deepEqual(result.operations.ciTargets, ["tools"], file);
+      assert.deepEqual(result.macDeferredCiTargets, ["flutter_build_ios"], file);
       assert.deepEqual(result.operations.checkIds, ["platform:ios-pod-policy"], file);
       assert.deepEqual(result.operations.codegenIds, [generator.id], file);
-      // Main keeps each changed native output's own role; other modes and
-      // the policy inputs build both roles.
-      const mainRoleTargets = mode === "main" && !toolingOnly && expectedRole;
-      assert.deepEqual(result.operations.buildTargets, toolingOnly ? ["consumer-ios", "host-ios"]
-        : mainRoleTargets ? [`${expectedRole}-ios`]
-          : mode === "main" ? ["consumer-ios", "host-ios"] : [], file);
-      assert.deepEqual(deriveAppRoles(result), mainRoleTargets ? [expectedRole] : ["consumer", "host"], file);
+      assert.deepEqual(result.operations.buildTargets, [], file);
       const tools = planAffectedToolChecks({changedPaths: [file],
         manifest: toolsManifest, componentGraph: graph, mode});
       assert.equal(tools.mode, "affected", file);
@@ -138,8 +127,8 @@ test("iOS policy inputs and outputs retain native builds and generated freshness
   assert.deepEqual(testOnly.operations.ciTargets, ["tools"]);
   const changedConsumerOutput = planAffected({graph, mode: "main",
     changedPaths: ["apps/consumer/ios/Podfile"]});
-  assert.deepEqual(changedConsumerOutput.operations.buildTargets, ["consumer-ios"]);
-  assert.deepEqual(deriveAppRoles(changedConsumerOutput), ["consumer"]);
+  assert.deepEqual(changedConsumerOutput.operations.buildTargets, []);
+  assert.deepEqual(changedConsumerOutput.macDeferredCiTargets, ["flutter_build_ios"]);
   // The native profiles also cover ordinary app metadata. Their freshness gate
   // must not turn an unrelated iOS edit into the full Tools setup/matrix.
   for (const file of ["apps/host/ios/Runner/Info.plist",
@@ -379,7 +368,7 @@ test("Hosting promotion controls select only their React callers and affected To
     }
     const combined = planAffected({changedPaths: [file, "apps/host/lib/main.dart",
       "functions/src/domain/payments/razorpay.ts"], graph, mode: "main"});
-    assert.deepEqual(combined.operations.buildTargets, ["host-android", "host-ios"]);
+    assert.deepEqual(combined.operations.buildTargets, ["host-android"]);
     assert.deepEqual(deriveAppRoles(combined), ["host"]);
   }
 });
@@ -438,7 +427,7 @@ test("Hosting promotion exceptions leave shared and unknown controls full", () =
       for (const mode of ["pr", "merge_group", "main", "nightly"]) {
         const changedPaths = [control, companion];
         const result = planAffected({changedPaths, graph, mode});
-        assert.deepEqual(result.operations.ciTargets, everyTarget(mode, changedPaths), companion);
+        assert.deepEqual(result.operations.ciTargets, everyTarget, companion);
         const tools = planAffectedToolChecks({changedPaths,
           manifest: toolsManifest, componentGraph: graph, mode});
         assert.equal(tools.mode, "full", companion);
@@ -455,16 +444,16 @@ test("Hosting promotion exceptions leave shared and unknown controls full", () =
 test("native build controls validate their callers with Node-only toolchain setup", () => {
   const cases = [
     [".github/workflows/app-build-matrix.yml", ["flutter_build_android",
-      "flutter_build_ios", "flutter_build_web", "flutter_web_smoke", "policy_docs", "tools"]],
-    [".github/actions/cache-cocoapods/action.yml", ["flutter_build_ios",
-      "policy_docs", "tools", "visual_integration"]],
+      "flutter_build_web", "flutter_web_smoke", "policy_docs", "tools"], ["consumer", "host"]],
+    // Only the iOS build uses it, and no routine run builds iOS.
+    [".github/actions/cache-cocoapods/action.yml", ["policy_docs", "tools", "visual_integration"], []],
   ];
-  for (const [file, targets] of cases) {
+  for (const [file, targets, roles] of cases) {
     for (const mode of ["pr", "merge_group", "main", "nightly"]) {
       const result = plan(file, mode);
       assert.equal(result.complete, true);
       assert.deepEqual(result.operations.ciTargets, targets);
-      assert.deepEqual(deriveAppRoles(result), ["consumer", "host"]);
+      assert.deepEqual(deriveAppRoles(result), roles);
       const tools = planAffectedToolChecks({changedPaths: [file],
         manifest: toolsManifest, componentGraph: graph, mode});
       assert.equal(tools.mode, "affected");
@@ -475,39 +464,39 @@ test("native build controls validate their callers with Node-only toolchain setu
   }
 });
 
-test("native cache ownership retains both callers when mixed with one app role", () => {
+test("native cache ownership keeps the other lanes of a mixed change, and names the iOS build it leaves out", () => {
   const result = planAffected({changedPaths: [
     ".github/actions/cache-cocoapods/action.yml",
     "apps/host/ios/Runner/Info.plist", "functions/src/domain/payments/razorpay.ts",
   ], graph, mode: "main"});
-  assert.deepEqual(deriveAppRoles(result), ["consumer", "host"]);
+  assert.deepEqual(result.macDeferredCiTargets, ["flutter_build_ios"]);
   assert.ok(result.operations.ciTargets.includes("functions"));
-  assert.deepEqual(result.operations.buildTargets, ["consumer-ios", "host-ios"]);
+  assert.deepEqual(result.operations.buildTargets, []);
   const shared = planAffected({changedPaths: [
     ".github/actions/cache-cocoapods/action.yml", ".github/actions/setup-flutter/action.yml",
   ], graph, mode: "pr"});
-  assert.deepEqual(shared.operations.ciTargets, [...graph.targets].sort());
+  assert.deepEqual(shared.operations.ciTargets, everyTarget);
 });
 
 test("React workflow routing preserves mixed native and backend ownership", () => {
   const result = planAffected({changedPaths: [
     ".github/workflows/react-surface-validation.yml",
-    "functions/src/domain/payments/razorpay.ts", "apps/host/ios/Runner/Info.plist",
+    "functions/src/domain/payments/razorpay.ts", "apps/host/android/app/build.gradle.kts",
   ], graph, mode: "main"});
-  for (const target of ["admin", "capture_freshness", "marketing", "functions", "flutter_build_ios"]) {
+  for (const target of ["admin", "capture_freshness", "marketing", "functions", "flutter_build_android"]) {
     assert.ok(result.operations.ciTargets.includes(target), target);
   }
-  assert.deepEqual(result.operations.buildTargets, ["host-ios"]);
+  assert.deepEqual(result.operations.buildTargets, ["host-android"]);
   assert.deepEqual(deriveAppRoles(result), ["host"]);
 });
 
 test("backend control routing cannot suppress a changed native app or its build role", () => {
   const result = planAffected({changedPaths: [
-    ".github/workflows/_backend-deploy.yml", "apps/host/ios/Runner/Info.plist",
+    ".github/workflows/_backend-deploy.yml", "apps/host/android/app/build.gradle.kts",
   ], graph, mode: "main"});
-  assert.ok(result.operations.ciTargets.includes("flutter_build_ios"));
+  assert.ok(result.operations.ciTargets.includes("flutter_build_android"));
   assert.ok(result.operations.ciTargets.includes("functions"));
-  assert.deepEqual(result.operations.buildTargets, ["host-ios"]);
+  assert.deepEqual(result.operations.buildTargets, ["host-android"]);
   assert.deepEqual(deriveAppRoles(result), ["host"]);
 });
 
@@ -519,7 +508,7 @@ test("shared CI controls and unknown workflow or verifier files retain full vali
     "tool/ci/package_web_hosting.mjs", "tool/ci/new_backend_verifier.mjs",
     "tool/harness/component_graph.json", "tool/ci/toolchain.env",
   ]) {
-    assert.deepEqual(plan(file).operations.ciTargets, [...graph.targets].sort(), file);
+    assert.deepEqual(plan(file).operations.ciTargets, everyTarget, file);
   }
 });
 
@@ -550,7 +539,6 @@ test("CI checkout requirements keep planner and docs narrow with a full fallback
       "/tool/ci/toolchain.env",
       "/tool/ci/main_push_base.mjs",
       "/tool/ci/main_push_queue_proof.mjs",
-      "/tool/ci/main_macos_selection.mjs",
       "/tool/ci/ios_build_inputs.mjs",
       "/tool/harness/component_graph.json",
       "/tool/harness/lib/component_graph.mjs",
@@ -699,19 +687,14 @@ test("full mode is nightly-only", () => {
   }
 });
 
-test("mobile build contracts build every installable target", () => {
+test("mobile build contracts build every installable target a Linux machine can", () => {
   for (const path of [
     "tool/app_targets.json",
     "tool/platform/mobile_package_policy.json",
   ]) {
     const result = plan(path, "main");
     assert.deepEqual(result.directComponents, ["app.build-control"], path);
-    assert.deepEqual(result.operations.buildTargets, [
-      "consumer-android",
-      "consumer-ios",
-      "host-android",
-      "host-ios",
-    ], path);
+    assert.deepEqual(result.operations.buildTargets, ["consumer-android", "host-android"], path);
     assert.deepEqual(deriveAppRoles(result), ["consumer", "host"], path);
   }
 });
@@ -781,15 +764,14 @@ test("retired native shell paths retain validation for deletions", () => {
     for (const mode of ["pr", "merge_group", "main", "nightly"]) {
       const result = plan(file, mode);
       assert.equal(result.complete, true, `${file} ${mode}`);
-      assert.deepEqual(result.operations.ciTargets, everyTarget(mode, [file]), `${file} ${mode}`);
+      assert.deepEqual(result.operations.ciTargets, everyTarget, `${file} ${mode}`);
     }
   }
 });
 
 test("platform builds without explicit role metadata conservatively compile both apps", () => {
-  const result = plan("tool/platform/ios/Podfile.template");
-  assert.deepEqual(result.operations.ciTargets, ["flutter_build_ios", "tools"]);
-  assert.deepEqual(deriveAppRoles(result), ["consumer", "host"]);
+  assert.deepEqual(deriveAppRoles({operations: {ciTargets: ["flutter_build_android"], buildTargets: []}}), ["consumer", "host"]);
+  assert.deepEqual(deriveAppRoles({operations: {ciTargets: ["tools"], buildTargets: []}}), []);
 });
 
 test("native and Firebase role fixtures retain platform-specific validation", () => {
@@ -810,9 +792,9 @@ test("native and Firebase role fixtures retain platform-specific validation", ()
 
   const packageIos = plan("apps/host/ios/Runner/Info.plist", "main");
   assert.deepEqual(packageIos.directComponents, ["app.host.native.ios"]);
-  assert.deepEqual(packageIos.operations.ciTargets, ["flutter_build_ios", "tools"]);
-  assert.deepEqual(packageIos.operations.buildTargets, ["host-ios"]);
-  assert.deepEqual(deriveAppRoles(packageIos), ["host"]);
+  assert.deepEqual(packageIos.operations.ciTargets, ["tools"]);
+  assert.deepEqual(packageIos.operations.buildTargets, []);
+  assert.deepEqual(packageIos.macDeferredCiTargets, ["flutter_build_ios"]);
 
   const packageAndroid = plan(
     "apps/consumer/android/app/src/main/AndroidManifest.xml",
@@ -828,7 +810,6 @@ test("native and Firebase role fixtures retain platform-specific validation", ()
   assert.deepEqual(packageBoundary.operations.ciTargets, [
     "flutter",
     "flutter_build_android",
-    "flutter_build_ios",
     "flutter_build_web",
     "visual_integration",
   ]);
@@ -837,8 +818,8 @@ test("native and Firebase role fixtures retain platform-specific validation", ()
 test("signed mobile authority preserves platform ownership instead of widening roles", () => {
   const fixtures = [
     {
-      path: "apps/host/ios/Runner/Info.plist",
-      targets: ["host-ios"],
+      path: "apps/host/android/app/build.gradle.kts",
+      targets: ["host-android"],
       roles: ["host"],
     },
     {
@@ -856,13 +837,13 @@ test("signed mobile authority preserves platform ownership instead of widening r
 
   const mixed = planAffected({
     changedPaths: [
-      "apps/host/ios/Runner/Info.plist",
+      "apps/host/android/app/build.gradle.kts",
       "apps/consumer/android/app/src/main/AndroidManifest.xml",
     ],
     graph,
     mode: "main",
   });
-  assert.deepEqual(mixed.operations.buildTargets, ["consumer-android", "host-ios"]);
+  assert.deepEqual(mixed.operations.buildTargets, ["consumer-android", "host-android"]);
   assert.deepEqual(deriveAppRoles(mixed), ["consumer", "host"]);
 });
 
@@ -1095,7 +1076,8 @@ test("generator scripts and generated outputs select their declared freshness ch
 
   const nativeCatalog = plan("copy/native_en.json");
   assert.deepEqual(nativeCatalog.directComponents, ["content.native"]);
-  assert.deepEqual(nativeCatalog.operations.ciTargets, ["flutter_build_ios"]);
+  assert.deepEqual(nativeCatalog.operations.ciTargets, []);
+  assert.deepEqual(nativeCatalog.macDeferredCiTargets, ["flutter_build_ios"]);
   assert.deepEqual(nativeCatalog.operations.codegenIds, ["copy.native"]);
 
   const generatedNotification = plan(
@@ -1208,7 +1190,7 @@ test("Flutter token package preserves app and visual checks and selects no captu
   for (const owner of ["app.shared", "app.consumer", "app.host", "app.design"]) {
     assert.ok(result.affectedComponents.includes(owner), owner);
   }
-  for (const target of ["flutter", "flutter_build_android", "flutter_build_ios", "flutter_build_web", "visual_integration"]) {
+  for (const target of ["flutter", "flutter_build_android", "flutter_build_web", "visual_integration"]) {
     assert.ok(result.operations.ciTargets.includes(target), target);
   }
   for (const target of ["admin", "capture_freshness", "functions"]) {
@@ -1222,7 +1204,7 @@ test("Flutter UI package preserves app and visual checks and selects no captures
   for (const owner of ["app.shared", "app.consumer", "app.host", "app.design"]) {
     assert.ok(result.affectedComponents.includes(owner), owner);
   }
-  for (const target of ["flutter", "flutter_build_android", "flutter_build_ios", "flutter_build_web", "visual_integration"]) {
+  for (const target of ["flutter", "flutter_build_android", "flutter_build_web", "visual_integration"]) {
     assert.ok(result.operations.ciTargets.includes(target), target);
   }
   for (const target of ["admin", "capture_freshness", "functions"]) {
@@ -1432,7 +1414,7 @@ test("every selector control input routes to full validation before comparison",
     for (const mode of ["pr", "merge_group", "main", "nightly"]) {
       const result = plan(file, mode);
       assert.equal(result.complete, true, `${file} ${mode}`);
-      assert.deepEqual(result.operations.ciTargets, everyTarget(mode, [file]), `${file} ${mode}`);
+      assert.deepEqual(result.operations.ciTargets, everyTarget, `${file} ${mode}`);
     }
   }
 });
