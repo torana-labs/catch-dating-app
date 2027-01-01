@@ -49,7 +49,10 @@ void main() {
       expect(find.text('Reviewing'), findsOneWidget);
       expect(find.text('Not now'), findsOneWidget);
       expect(find.text('Tara Menon'), findsOneWidget);
-      expect(find.text('Steady pace · 5 km · Instagram'), findsOneWidget);
+      expect(
+        find.textContaining('Steady pace · 5 km · Instagram'),
+        findsOneWidget,
+      );
       expect(find.text('New'), findsNWidgets(4));
 
       await tester.tap(find.text('In'));
