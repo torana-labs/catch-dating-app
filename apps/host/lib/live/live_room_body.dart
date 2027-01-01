@@ -25,53 +25,43 @@ class HostLiveRoomBody extends StatelessWidget {
     final seated = state.units.fold<int>(0, (sum, unit) => sum + unit.seated);
     final coming = state.booked - state.checkedIn;
     final waiting = state.needs.whereType<HostLiveArrivalNeed>().length;
-    return CatchPageBody(
-      child: CatchStack(
-        gap: CatchStackGap.section,
+    return CatchPageBody.sections([
+      CatchMetricSection(
         children: [
-          CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
-            minShare: 96,
-            children: [
-              CatchMetricTile.stat(
-                label: l10n.hostLiveRoomSeated,
-                value: numbers.format(seated),
-              ),
-              CatchMetricTile.stat(
-                label: l10n.hostLiveRoomComing,
-                value: numbers.format(coming < 0 ? 0 : coming),
-              ),
-              CatchMetricTile.stat(
-                label: l10n.hostLiveRoomWaiting,
-                value: numbers.format(waiting),
-              ),
-            ],
+          CatchMetricTile.stat(
+            label: l10n.hostLiveRoomSeated,
+            value: numbers.format(seated),
           ),
-          CatchSection(
-            title: l10n.hostLiveRoomTitle,
-            columns: 2,
-            empty: l10n.hostLiveRoomEmpty,
-            children: [
-              for (final unit in state.units)
-                CatchIndexRow(
-                  key: ValueKey<String>('host-live-room-${unit.label}'),
-                  title: unit.label,
-                  onTap: null,
-                  density: CatchIndexRowSize.compact,
-                  end: CatchRowEnd.value(switch (unit.size) {
-                    final size? => l10n.hostLiveRoomPlaces(
-                      seated: unit.seated,
-                      size: size,
-                    ),
-                    null => numbers.format(unit.seated),
-                  }),
-                ),
-            ],
+          CatchMetricTile.stat(
+            label: l10n.hostLiveRoomComing,
+            value: numbers.format(coming < 0 ? 0 : coming),
           ),
-          ?seatMap,
+          CatchMetricTile.stat(
+            label: l10n.hostLiveRoomWaiting,
+            value: numbers.format(waiting),
+          ),
         ],
       ),
-    );
+      CatchSection(
+        title: l10n.hostLiveRoomTitle,
+        columns: 2,
+        empty: l10n.hostLiveRoomEmpty,
+        children: [
+          for (final unit in state.units)
+            CatchFactRow(
+              key: ValueKey<String>('host-live-room-${unit.label}'),
+              label: unit.label,
+              value: switch (unit.size) {
+                final size? => l10n.hostLiveRoomPlaces(
+                  seated: unit.seated,
+                  size: size,
+                ),
+                null => numbers.format(unit.seated),
+              },
+            ),
+        ],
+      ),
+      ?seatMap,
+    ]);
   }
 }

@@ -6,6 +6,7 @@ import 'package:catch_host_app/live/live_night_alerts_controller.dart';
 import 'package:catch_host_app/live/live_night_alerts_state.dart';
 import 'package:catch_host_app/live/live_screen.dart';
 import 'package:catch_host_app/live/live_state.dart';
+import 'package:catch_host_app/live/matches/matches_body.dart';
 import 'package:catch_host_app/live/matches/matches_controller.dart';
 import 'package:catch_host_app/live/matches/matches_state.dart';
 import 'package:catch_host_app/live/matches/widgets/matches_score_sheet.dart';
@@ -16,6 +17,7 @@ import 'package:catch_live/domain/event_contest_board.dart';
 import 'package:catch_live/domain/event_contest_unsent.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
+import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
@@ -35,6 +37,9 @@ class _Contests extends Fake implements EventContestRepository {
   final calls = <String>[];
   int leftOut = 0;
   String? token;
+
+  /// What the server answers instead of saving; null saves.
+  Object? refuses;
 
   @override
   Future<EventContestsSaved> manage(
@@ -58,6 +63,7 @@ class _Contests extends Fake implements EventContestRepository {
         if (withoutAllMarks ?? false) 'without all marks',
       ].join(' '),
     );
+    if (refuses case final error?) throw error;
     return EventContestsSaved(minutesOver: 0, leftOut: leftOut);
   }
 
@@ -305,6 +311,41 @@ void main() {
       expect(key('host-matches-dock'), findsNothing, reason: status.name);
       await tester.pumpWidget(const SizedBox());
     }
+  });
+
+  testWidgets('what the server refused is said where it was asked for, until '
+      'the next try', (tester) async {
+    contests.refuses = const NetworkException('unavailable', 'offline');
+    await pump(tester, matchesBoardState());
+    final failure = find.textContaining('Something went wrong');
+
+    await tap(tester, key('host-matches-dock'));
+    await pumpFeatureUiFor(tester, const Duration(seconds: 30));
+    expect(
+      find.ancestor(of: failure, matching: find.byType(CatchDock)),
+      findsOneWidget,
+    );
+
+    // A no-show asked for on the board answers there, and only there.
+    await tap(
+      tester,
+      find.descendant(
+        of: key('host-matches-missing-otters'),
+        matching: find.text('No-show'),
+      ),
+    );
+    await tap(tester, dialogButton('Mark no-show'));
+    expect(
+      find.ancestor(
+        of: failure,
+        matching: find.byType(HostMatchesMissingSection),
+      ),
+      findsOneWidget,
+    );
+
+    contests.refuses = null;
+    await tap(tester, key('host-matches-dock'));
+    expect(failure, findsNothing);
   });
 
   testWidgets('results wait for a yes that names the missing marks', (

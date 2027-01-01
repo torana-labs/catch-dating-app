@@ -25,9 +25,7 @@ import 'package:catch_host_app/live/matches/matches_controller.dart';
 import 'package:catch_host_app/live/matches/matches_standings_body.dart';
 import 'package:catch_host_app/live/matches/matches_state.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_live/actions/event_contest_scores.dart';
 import 'package:catch_live/actions/event_success_controller.dart';
-import 'package:catch_live/actions/formats_plan_actions.dart';
 import 'package:catch_live/domain/event_assistance_case_scope.dart';
 import 'package:catch_live/domain/event_assistance_delivery_scope.dart';
 import 'package:catch_organizers/domain/organizer.dart';
@@ -35,6 +33,7 @@ import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/routing/route_view.dart';
@@ -146,12 +145,10 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
       ref,
       mutations: [
         EventSuccessController.updateStepMutation,
-        EventSuccessController.completePlanMutation,
+        // A board of matches says over its dock why it could not finish.
+        if (!state.contests) EventSuccessController.completePlanMutation,
         EventSuccessController.resolveLateArrivalMutation,
         HostLiveStepCommands.pauseMutation,
-        HostMatchesCommands.manageMutation,
-        HostFormatsCommands.saveCourtsMutation,
-        EventContestScores.sendMutation,
       ],
       errorContext: AppErrorContext.event,
     );
@@ -299,10 +296,7 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
   ) {
     final event = widget.event;
     final matches = ref.watch(hostMatchesControllerProvider(event));
-    final busy =
-        ref.watch(HostMatchesCommands.manageMutation).isPending ||
-        ref.watch(HostFormatsCommands.saveCourtsMutation).isPending ||
-        ref.watch(EventSuccessController.completePlanMutation).isPending;
+    final change = hostMatchesChange(ref);
     final online = !ref.watch(isObviouslyOfflineProvider);
     if (online && matches.board != null) _boardAsOf = _now;
     final live = HostMatchesLiveActions(
@@ -316,24 +310,41 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
     final board = live.board;
     final step = state.status == HostLiveStatus.running
         ? live.nextStep(
-            busy: busy,
+            running: change.running,
             onFinish: () => unawaited(_finish(context, state, actions)),
           )
         : null;
+    final failure = switch (change.failure) {
+      final failure?
+          when failure.spot == HostMatchesSpot.step ||
+              (failure.spot == HostMatchesSpot.draw &&
+                  !(matches.board?.shown ?? false)) =>
+        failure.error,
+      _ => null,
+    };
     return (
       state: matches,
       onRetry: board.onRetry,
       dock: step == null
           ? null
           : CatchDock(
-              header: switch (step.caption) {
-                final caption? => CatchText(
-                  caption,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                ),
-                null => null,
-              },
+              header: failure == null && step.caption == null
+                  ? null
+                  : CatchStack(
+                      children: [
+                        if (failure != null)
+                          CatchLocalizedErrorBanner(
+                            failure,
+                            context: AppErrorContext.event,
+                          ),
+                        if (step.caption case final caption?)
+                          CatchText(
+                            caption,
+                            variant: CatchTextVariant.bodySmall,
+                            tone: CatchTextTone.secondary,
+                          ),
+                      ],
+                    ),
               primary: step.primary,
               secondary: step.secondary,
             ),
@@ -343,7 +354,7 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
         startsAt: event.startTime,
         endsAt: event.endTime,
         actions: board,
-        busy: busy,
+        change: change,
         online: online,
         asOf: _boardAsOf,
         needs: (rows) => HostLiveNeedsSection(

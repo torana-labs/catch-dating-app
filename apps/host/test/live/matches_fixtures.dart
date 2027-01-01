@@ -2,6 +2,8 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_formats/formats.dart';
 import 'package:catch_host_app/live/live_body.dart';
 import 'package:catch_host_app/live/live_controller.dart';
+import 'package:catch_host_app/live/live_night_alerts_controller.dart';
+import 'package:catch_host_app/live/live_night_alerts_state.dart';
 import 'package:catch_host_app/live/live_screen.dart';
 import 'package:catch_host_app/live/live_state.dart';
 import 'package:catch_host_app/live/matches/matches_controller.dart';
@@ -10,9 +12,14 @@ import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_live/domain/event_contest_board.dart';
 import 'package:catch_live/domain/event_contest_unsent.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
+import 'package:catch_platform/app_config.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/event_success/event_contest_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
+import 'package:catch_test_support/ui_captures/shared/app_role_capture.dart';
+import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
+import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:flutter/widgets.dart';
 import 'package:riverpod/misc.dart' show Override;
 
@@ -139,3 +146,59 @@ Widget contestsScreen(Event event, {HostLiveView view = HostLiveView.now}) =>
     );
 
 final checkedInGuest = eventsAttendee('a-1', 'Asha Rao');
+
+/// The board of matches or turns as the live page shows it, and its table.
+final matchesCaptures = <ScreenCaptureEntry>[
+  for (final (id, event, state, view) in [
+    ('host_matches_board', matchesEvent, matchesBoardState(), HostLiveView.now),
+    (
+      'host_matches_standings',
+      matchesEvent,
+      matchesBoardState(),
+      HostLiveView.scores,
+    ),
+    ('host_matches_turns', turnsEvent, turnsBoardState(), HostLiveView.now),
+    (
+      'host_matches_turns_marks',
+      turnsEvent,
+      turnsBoardState(),
+      HostLiveView.scores,
+    ),
+    (
+      'host_matches_no_courts',
+      matchesEvent,
+      matchesBefore(HostMatchesStatus.noCourts),
+      HostLiveView.now,
+    ),
+    (
+      'host_matches_loading',
+      matchesEvent,
+      const HostMatchesState.loading(),
+      HostLiveView.now,
+    ),
+    (
+      'host_matches_error',
+      matchesEvent,
+      matchesBefore(HostMatchesStatus.error),
+      HostLiveView.now,
+    ),
+  ])
+    ScreenCaptureEntry(
+      id: id,
+      routeIds: const <String>['hostAppEventManageScreen'],
+      device: CaptureDevice.claudePhone390,
+      disableAnimations: true,
+      providerOverrides: [
+        ...hostShellCaptureOverrides(HostOperationsFixtures.hostUid),
+        ...contestsOverrides(event, state),
+        hostLiveNightAlertsProvider(
+          event,
+          hostLiveAlertMinute(contestFixtureNow),
+        ).overrideWithValue(const HostLiveNightAlerts()),
+      ],
+      builder: (context) => AppRoleCapture(
+        role: AppRole.host,
+        child: contestsScreen(event, view: view),
+      ),
+    ),
+];

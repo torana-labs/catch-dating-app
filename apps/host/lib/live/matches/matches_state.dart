@@ -1,3 +1,4 @@
+import 'package:catch_formats/formats.dart';
 import 'package:catch_live/domain/event_contest_board.dart';
 import 'package:catch_live/domain/event_contest_unsent.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
@@ -22,6 +23,33 @@ enum HostMatchesStatus {
   ready,
   board,
 }
+
+/// Where on the board the host asked for a change, so what it is doing and why
+/// it failed show there.
+enum HostMatchesSpot {
+  /// The dock's next step.
+  step,
+
+  /// Drawing who plays when, for the first time or again.
+  draw,
+  courts,
+  needs,
+  places,
+  upNext,
+  missing,
+  finish,
+  done,
+}
+
+/// What the board's last change is doing: where it runs, or where and why it
+/// did not go through.
+typedef HostMatchesChange = ({
+  HostMatchesSpot? running,
+  ({HostMatchesSpot spot, Object error})? failure,
+
+  /// People the draw left out, as they are on no team.
+  int leftOut,
+});
 
 /// Something about a match or turn only the host can settle.
 @immutable
@@ -74,6 +102,45 @@ class HostMatchesState {
   });
 
   const HostMatchesState.loading() : this(status: HostMatchesStatus.loading);
+
+  /// Two courts with a match each and two to come, whose shape the board loads
+  /// in.
+  static final sample = HostMatchesState(
+    status: HostMatchesStatus.board,
+    board: EventContestBoard(
+      eventId: '',
+      revision: 0,
+      shown: true,
+      progression: const EventProgression(kind: EventProgressionKind.knockout),
+      result: const EventResultSettings(kind: EventResultKind.match),
+      startsAt: DateTime(2026),
+      endsAt: DateTime(2026),
+      entries: const [
+        EventContestEntry(entryId: 'a', name: 'Lantern Lane'),
+        EventContestEntry(entryId: 'b', name: 'Harbour Lights'),
+      ],
+      resources: const [
+        EventContestResource(id: '1', label: 'Court 1'),
+        EventContestResource(id: '2', label: 'Court 2'),
+      ],
+      contests: [
+        for (var index = 0; index < 4; index += 1)
+          EventContest(
+            id: '$index',
+            stage: EventContestStage.knockout,
+            sides: const [
+              EventContestSide(entryId: 'a'),
+              EventContestSide(entryId: 'b'),
+            ],
+            status: index < 2
+                ? EventContestStatus.called
+                : EventContestStatus.scheduled,
+            resourceUnitId: '${index % 2 + 1}',
+            startsAt: DateTime(2026),
+          ),
+      ],
+    ),
+  );
 
   final HostMatchesStatus status;
   final EventSuccessPlan? plan;

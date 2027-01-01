@@ -166,6 +166,7 @@ import '../support/events/events_fixtures.dart' as events_fixtures;
 import '../support/forms/forms_captures.dart';
 import '../support/forms/forms_fixtures.dart' show formAnalytics;
 import '../support/live/formats_captures.dart';
+import '../live/matches_fixtures.dart';
 import '../support/live/live_captures.dart';
 import '../support/onboarding/onboarding_captures.dart';
 import '../support/organizer/organizer_captures.dart';
@@ -2551,6 +2552,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
   ...hostOrganizerTabStateCaptures,
   ...hostOrganizerPageCaptures,
   ...hostOnboardingStateCaptures,
+  ...matchesCaptures,
   ...hostPeopleOfferPageCaptures,
   ...hostStatePageCaptures,
   ...hostWorkPageCaptures,

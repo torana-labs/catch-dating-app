@@ -14,6 +14,7 @@ import 'package:catch_host_app/live/matches/widgets/matches_plan_sheet.dart';
 import 'package:catch_host_app/live/matches/widgets/matches_score_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/actions/event_contest_scores.dart';
+import 'package:catch_live/actions/event_success_controller.dart';
 import 'package:catch_live/actions/formats_plan_actions.dart';
 import 'package:catch_live/data/event_contest_repository.dart';
 import 'package:catch_live/domain/event_contest_board.dart';
@@ -22,9 +23,11 @@ import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -35,9 +38,43 @@ typedef HostMatchesStep = ({
   String? caption,
 });
 
+/// What the board's changes are doing, for the build that shows them: a new one
+/// takes down why an older one failed.
+HostMatchesChange hostMatchesChange(WidgetRef ref) {
+  final changes = <(HostMatchesSpot, Mutation<dynamic>)>[
+    for (final spot in HostMatchesSpot.values) ...[
+      (spot, HostMatchesCommands.manageMutation(spot)),
+      (spot, EventContestScores.sendMutation(spot)),
+    ],
+    (HostMatchesSpot.courts, HostFormatsCommands.saveCourtsMutation),
+    (HostMatchesSpot.step, EventSuccessController.completePlanMutation),
+  ];
+  keepNewestMutationFailure(ref, [for (final (_, change) in changes) change]);
+  HostMatchesSpot? running;
+  ({HostMatchesSpot spot, Object error})? failure;
+  for (final (spot, change) in changes) {
+    final state = ref.watch(change);
+    if (state.isPending) running = spot;
+    if (failedMutationError(state) case final error?) {
+      failure = (spot: spot, error: error);
+    }
+  }
+  final drawn = ref.watch(
+    HostMatchesCommands.manageMutation(HostMatchesSpot.draw),
+  );
+  return (
+    running: running,
+    failure: failure,
+    leftOut: drawn is MutationSuccess<EventContestsSaved>
+        ? drawn.value.leftOut
+        : 0,
+  );
+}
+
 /// What the live board does: each change is one `manageEventContests` action,
-/// and a score can wait on this device for a connection. Whatever the server
-/// refuses shows as a notice through its mutation.
+/// and a score can wait on this device for a connection. Each is run for the
+/// [HostMatchesSpot] it was asked for at, where [hostMatchesChange] finds why it
+/// did not go through.
 class HostMatchesLiveActions {
   const HostMatchesLiveActions({
     required this.context,
@@ -70,10 +107,17 @@ class HostMatchesLiveActions {
     ),
     onCheck: (contest) => unawaited(_check(contest)),
     onPlan: (contest) => unawaited(_plan(contest)),
-    onNoShow: (entry) => unawaited(_noShow(entry)),
-    onRestore: (entry) =>
-        unawaited(_manage(EventContestAction.restore, entryId: entry.entryId)),
-    onBringForward: () => unawaited(_manage(EventContestAction.bringForward)),
+    onNoShow: (entry) => unawaited(_noShow(HostMatchesSpot.missing, entry)),
+    onRestore: (entry) => unawaited(
+      _manage(
+        HostMatchesSpot.missing,
+        EventContestAction.restore,
+        entryId: entry.entryId,
+      ),
+    ),
+    onBringForward: () => unawaited(
+      _manage(HostMatchesSpot.finish, EventContestAction.bringForward),
+    ),
     onRedraw: () => unawaited(_redraw()),
     onLinks: () => unawaited(
       showCatchBottomSheet<void>(
@@ -87,16 +131,20 @@ class HostMatchesLiveActions {
   );
 
   /// The one thing to do next: plan, show, call, end the last turn, show the
-  /// results, then finish the event.
+  /// results, then finish the event. While a change runs, the one that was
+  /// pressed says so and the other waits.
   HostMatchesStep? nextStep({
-    required bool busy,
+    required HostMatchesSpot? running,
     required VoidCallback onFinish,
   }) {
     final l10n = context.l10n;
     final board = state.board;
+    VoidCallback unlessBusy(VoidCallback action) => () {
+      if (running == null) action();
+    };
     HostMatchesStep one(
       String label,
-      VoidCallback? onPressed, {
+      VoidCallback onPressed, {
       CatchDockAction? secondary,
       String? caption,
     }) => (
@@ -104,8 +152,10 @@ class HostMatchesLiveActions {
       primary: CatchDockAction(
         key: const ValueKey<String>('host-matches-dock'),
         label: label,
-        loading: busy,
-        onPressed: busy ? null : onPressed,
+        loading:
+            running == HostMatchesSpot.step ||
+            (running == HostMatchesSpot.draw && board == null),
+        onPressed: unlessBusy(onPressed),
       ),
       secondary: secondary,
     );
@@ -120,10 +170,11 @@ class HostMatchesLiveActions {
     if (!board.shown) {
       return one(
         l10n.hostMatchesShow,
-        () => unawaited(_manage(EventContestAction.show)),
+        () => unawaited(_manage(HostMatchesSpot.step, EventContestAction.show)),
         secondary: CatchDockAction(
           label: l10n.hostMatchesShuffle,
-          onPressed: busy ? null : () => unawaited(_shuffle(board)),
+          loading: running == HostMatchesSpot.draw,
+          onPressed: unlessBusy(() => unawaited(_shuffle(board))),
         ),
       );
     }
@@ -132,6 +183,7 @@ class HostMatchesLiveActions {
         board.hasTurns ? l10n.hostMatchesCallTurn : l10n.hostMatchesCallMatch,
         () => unawaited(
           _manage(
+            HostMatchesSpot.step,
             EventContestAction.call,
             contest: contest,
             resourceUnitId: place.id,
@@ -147,7 +199,13 @@ class HostMatchesLiveActions {
       if (board.onNow.firstOrNull case final last?) {
         return one(
           l10n.hostMatchesFinishTurn,
-          () => unawaited(_manage(EventContestAction.finish, contest: last)),
+          () => unawaited(
+            _manage(
+              HostMatchesSpot.step,
+              EventContestAction.finish,
+              contest: last,
+            ),
+          ),
           caption: contestName(l10n, board, last),
         );
       }
@@ -158,7 +216,8 @@ class HostMatchesLiveActions {
     return state.allPlayed ? one(l10n.hostMatchesFinishEvent, onFinish) : null;
   }
 
-  Future<EventContestsSaved?> _manage(
+  Future<void> _manage(
+    HostMatchesSpot spot,
     EventContestAction action, {
     EventContest? contest,
     String? entryId,
@@ -168,7 +227,7 @@ class HostMatchesLiveActions {
     bool? withoutAllMarks,
   }) async {
     try {
-      return await HostMatchesCommands.manageMutation.run(
+      await HostMatchesCommands.manageMutation(spot).run(
         ref,
         (tx) => tx
             .get(hostMatchesCommandsProvider.notifier)
@@ -184,24 +243,16 @@ class HostMatchesLiveActions {
             ),
       );
     } on Object {
-      // The mutation's error shows as a notice.
-      return null;
+      // The board says it at its spot.
     }
   }
 
-  Future<void> _draw({List<String>? entryIds, DateTime? startsAt}) async {
-    final saved = await _manage(
-      EventContestAction.draw,
-      entryIds: entryIds,
-      startsAt: startsAt,
-    );
-    if (saved == null || saved.leftOut == 0 || !context.mounted) return;
-    showCatchNotice(
-      context,
-      context.l10n.hostMatchesLeftOut(count: saved.leftOut),
-      tone: CatchNoticeTone.warning,
-    );
-  }
+  Future<void> _draw({List<String>? entryIds, DateTime? startsAt}) => _manage(
+    HostMatchesSpot.draw,
+    EventContestAction.draw,
+    entryIds: entryIds,
+    startsAt: startsAt,
+  );
 
   Future<void> _shuffle(EventContestBoard board) => _draw(
     entryIds: [for (final entry in board.entries) entry.entryId]..shuffle(),
@@ -229,13 +280,14 @@ class HostMatchesLiveActions {
       l10n.hostMatchesReveal,
     )) {
       await _manage(
+        HostMatchesSpot.step,
         EventContestAction.reveal,
         withoutAllMarks: missing > 0 ? true : null,
       );
     }
   }
 
-  Future<void> _noShow(EventContestEntry entry) async {
+  Future<void> _noShow(HostMatchesSpot spot, EventContestEntry entry) async {
     final l10n = context.l10n;
     if (await _sure(
       l10n.hostMatchesNoShowTitle(name: entry.name),
@@ -246,7 +298,7 @@ class HostMatchesLiveActions {
       cancel: l10n.hostMatchesNoShowKeep,
       danger: true,
     )) {
-      await _manage(EventContestAction.withdraw, entryId: entry.entryId);
+      await _manage(spot, EventContestAction.withdraw, entryId: entry.entryId);
     }
   }
 
@@ -305,33 +357,50 @@ class HostMatchesLiveActions {
     if (decision != null && context.mounted) await _decide(contest, decision);
   }
 
-  Future<void> _decide(EventContest contest, HostMatchesDecision decision) =>
-      switch (decision) {
-        HostMatchesScored(:final scores) => _score(contest, scores),
-        HostMatchesNoShow(:final entry) => _noShow(entry),
-        HostMatchesReopened() => _manage(
-          EventContestAction.reopen,
-          contest: contest,
-        ),
-        HostMatchesForgot(:final send) =>
-          ref.read(eventContestScoresProvider(event.id).notifier).dismiss(send),
-        HostMatchesTurnEnded() => _manage(
-          EventContestAction.finish,
-          contest: contest,
-        ),
-        HostMatchesCalled(:final resourceUnitId) => _manage(
-          EventContestAction.call,
-          contest: contest,
-          resourceUnitId: resourceUnitId,
-        ),
-        HostMatchesMoved(:final resourceUnitId, :final startsAt) => _manage(
-          EventContestAction.move,
-          contest: contest,
-          resourceUnitId: resourceUnitId,
-          startsAt: startsAt,
-        ),
-        HostMatchesReordered(:final later) => _reorder(contest, later: later),
-      };
+  /// Where the board shows [contest], so what was decided about it is
+  /// answered there.
+  HostMatchesSpot _spotOf(EventContest contest) =>
+      state.needs.any((need) => need.contest.id == contest.id)
+      ? HostMatchesSpot.needs
+      : contest.status == EventContestStatus.called
+      ? HostMatchesSpot.places
+      : contest.status.isAhead
+      ? HostMatchesSpot.upNext
+      : HostMatchesSpot.done;
+
+  Future<void> _decide(EventContest contest, HostMatchesDecision decision) {
+    final spot = _spotOf(contest);
+    return switch (decision) {
+      HostMatchesScored(:final scores) => _score(spot, contest, scores),
+      HostMatchesNoShow(:final entry) => _noShow(spot, entry),
+      HostMatchesReopened() => _manage(
+        spot,
+        EventContestAction.reopen,
+        contest: contest,
+      ),
+      HostMatchesForgot(:final send) =>
+        ref.read(eventContestScoresProvider(event.id).notifier).dismiss(send),
+      HostMatchesTurnEnded() => _manage(
+        spot,
+        EventContestAction.finish,
+        contest: contest,
+      ),
+      HostMatchesCalled(:final resourceUnitId) => _manage(
+        spot,
+        EventContestAction.call,
+        contest: contest,
+        resourceUnitId: resourceUnitId,
+      ),
+      HostMatchesMoved(:final resourceUnitId, :final startsAt) => _manage(
+        spot,
+        EventContestAction.move,
+        contest: contest,
+        resourceUnitId: resourceUnitId,
+        startsAt: startsAt,
+      ),
+      HostMatchesReordered(:final later) => _reorder(contest, later: later),
+    };
+  }
 
   Future<void> _reorder(EventContest contest, {required bool later}) async {
     final board = state.board;
@@ -345,19 +414,28 @@ class HostMatchesLiveActions {
     order
       ..removeAt(from)
       ..insert(to, entryId);
-    await _draw(entryIds: order, startsAt: board.startsAt);
+    await _manage(
+      HostMatchesSpot.upNext,
+      EventContestAction.draw,
+      entryIds: order,
+      startsAt: board.startsAt,
+    );
   }
 
-  Future<void> _score(EventContest contest, List<int> scores) async {
+  Future<void> _score(
+    HostMatchesSpot spot,
+    EventContest contest,
+    List<int> scores,
+  ) async {
     try {
-      await EventContestScores.sendMutation.run(
+      await EventContestScores.sendMutation(spot).run(
         ref,
         (tx) => tx
             .get(eventContestScoresProvider(event.id).notifier)
             .send(contest, scores, asHost: true),
       );
     } on Object {
-      // The mutation's error shows as a notice.
+      // The board says it at its spot.
       return;
     }
     if (context.mounted && ref.read(isObviouslyOfflineProvider)) {
