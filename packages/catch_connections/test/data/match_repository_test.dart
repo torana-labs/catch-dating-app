@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:catch_connections/data/match_repository.dart';
 import 'package:catch_connections/domain/match.dart';
+import 'package:catch_platform/cache/app_clock.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -57,7 +58,7 @@ void main() {
 
     setUp(() {
       firestore = FakeFirebaseFirestore();
-      repository = MatchRepository(firestore);
+      repository = MatchRepository(firestore, const AppClock());
     });
 
     test(

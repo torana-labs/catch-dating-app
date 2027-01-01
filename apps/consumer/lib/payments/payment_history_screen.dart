@@ -113,7 +113,7 @@ class PaymentHistoryScreen extends ConsumerWidget {
   }) => showCatchBottomSheet<void>(
     context: context,
     builder: (_) {
-      var helpFailed = false;
+      var helpFailed = false, helpOpening = false;
       return StatefulBuilder(
         builder: (sheetContext, setSheetState) => PaymentReceiptSheet(
           payment: row.payment,
@@ -121,6 +121,10 @@ class PaymentHistoryScreen extends ConsumerWidget {
           eventTime: row.card?.startTime,
           helpFailed: helpFailed,
           onHelp: () async {
+            // Opening it closes this sheet, which a second tap would do again
+            // to the page under it.
+            if (helpOpening) return;
+            helpOpening = true;
             var opened = false;
             try {
               opened = await openHelpPage?.call() ?? false;
@@ -131,6 +135,7 @@ class PaymentHistoryScreen extends ConsumerWidget {
             if (opened) {
               Navigator.of(sheetContext).pop();
             } else {
+              helpOpening = false;
               setSheetState(() => helpFailed = true);
             }
           },

@@ -36,12 +36,14 @@ class EventEntrySurface extends ConsumerWidget {
       invitedTo: invitedTo,
     );
     final entry = catchAsyncStateFromAsyncValue(ref.watch(provider));
-    final change = ref.watch(EventEntryController.changeMutation);
-    final sharing = ref.watch(EventEntryController.shareMutation);
+    final changeMutation = EventEntryController.changeMutation(event.id);
+    final shareMutation = EventEntryController.shareMutation(event.id);
+    final change = ref.watch(changeMutation);
+    final sharing = ref.watch(shareMutation);
 
     void run(Future<void> Function(EventEntryController entry) action) {
-      if (sharing.hasError) EventEntryController.shareMutation.reset(ref);
-      EventEntryController.changeMutation
+      if (sharing.hasError) shareMutation.reset(ref);
+      changeMutation
           .run(ref, (tx) => action(tx.get(provider.notifier)))
           .ignore();
     }
@@ -64,7 +66,7 @@ class EventEntrySurface extends ConsumerWidget {
         eventId: event.id,
         entryId: mine.entryId,
       );
-      EventEntryController.shareMutation
+      shareMutation
           .run(
             ref,
             (tx) => tx

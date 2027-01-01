@@ -147,6 +147,7 @@ mixin _EventDetailScreenActions on ConsumerState<EventDetailScreen> {
     EventCalendarController calendar,
   ) async {
     final l10n = context.l10n;
+    final logError = ref.read(errorLoggerProvider);
     setState(() => _calendarFailed = false);
     var opened = false;
     try {
@@ -164,7 +165,7 @@ mixin _EventDetailScreenActions on ConsumerState<EventDetailScreen> {
           action: l10n.eventsEventDetailScreenVisiblecopyAddEventToCalendar,
           resource: l10n.eventsEventDetailScreenVisiblecopyCalendarLink,
         ),
-        logError: ref.read(errorLoggerProvider),
+        logError: logError,
       );
     }
     if (mounted && !opened) setState(() => _calendarFailed = true);
