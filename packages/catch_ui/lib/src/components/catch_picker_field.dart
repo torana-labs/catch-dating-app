@@ -10,8 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// A field whose value is picked, never typed: a label over the same box a
 /// text field has, showing [text], that opens something on a tap.
 ///
-/// `CatchDateField`, `CatchTimeField` and `CatchChoiceField` are made of it and
-/// open their own pickers. Use it directly for a value with a picker of its
+/// `CatchChoiceField` is made of it and opens its own list. Use it directly for a value with a picker of its
 /// own, such as a place on a map. A screen reader hears one button with the
 /// label and the value.
 class CatchPickerField extends StatefulWidget with CatchOutlinedField {

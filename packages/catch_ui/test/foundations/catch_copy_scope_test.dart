@@ -26,7 +26,6 @@ final _french = CatchCopy(
   fewer: CatchCopy.english.fewer,
   more: CatchCopy.english.more,
   noMatches: CatchCopy.english.noMatches,
-  date: CatchCopy.english.date,
   duration: CatchCopy.english.duration,
 );
 

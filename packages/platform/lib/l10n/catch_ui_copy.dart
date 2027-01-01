@@ -1,7 +1,6 @@
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:intl/intl.dart';
 
 /// The kit's standard words in [l10n]'s language. The app's root gives them to
 /// every screen through one [CatchCopyScope].
@@ -16,8 +15,6 @@ CatchCopy catchCopy(AppLocalizations l10n) => _copies[l10n] ??= CatchCopy(
   fewer: (label) => l10n.coreCatchStepperFewer(label: label.toLowerCase()),
   more: (label) => l10n.coreCatchStepperMore(label: label.toLowerCase()),
   noMatches: l10n.coreCatchSearchNoMatches,
-  // Made when a date is shown: a root builds before the dates' words load.
-  date: (day) => DateFormat('EEE d MMM y', l10n.localeName).format(day),
   duration: (length) {
     final minutes = length.inMinutes;
     if (minutes > 0 && minutes % Duration.minutesPerDay == 0) {
