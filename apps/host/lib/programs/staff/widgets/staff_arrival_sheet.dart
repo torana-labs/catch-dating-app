@@ -1,4 +1,5 @@
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/parts/staff_arrival_row.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -38,7 +39,7 @@ class StaffArrivalSheet extends StatelessWidget {
                 label: staffArrivalMoveLabel(l10n, move),
                 variant: move == StaffArrivalMove.disrupted
                     ? CatchButtonVariant.danger
-                    : move == moves.first
+                    : move == moves.first && move != StaffArrivalMove.release
                     ? CatchButtonVariant.primary
                     : CatchButtonVariant.secondary,
                 fullWidth: true,
@@ -48,7 +49,14 @@ class StaffArrivalSheet extends StatelessWidget {
         ),
       ],
       title: row.partyTitle,
-      subtitle: [?flight, staffArrivalSummary(l10n, row)].join(' · '),
+      subtitle: [
+        if (row.readiness != TravelLegReadiness.ready) ...[
+          if (row.curbAt case final at?) AppTimeFormatters.time(at.toLocal()),
+          staffArrivalFlightStatus(l10n, row),
+        ],
+        ?flight,
+        staffArrivalSummary(l10n, row),
+      ].join(' · '),
       secondary: CatchDockAction(
         label: l10n.hostStaffClose,
         onPressed: onClose,

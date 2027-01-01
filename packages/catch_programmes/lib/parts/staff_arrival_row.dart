@@ -51,11 +51,18 @@ String staffArrivalSummary(AppLocalizations l10n, ArrivalsRosterRow row) => [
   l10n.hostStaffArrivalsPeople(count: row.passengers),
   l10n.hostStaffArrivalsFor(destination: row.destinationLabel),
   if (row.luggageUnits > 0) l10n.hostStaffArrivalsBags(count: row.luggageUnits),
-  if (row.claimedByMe)
-    l10n.hostStaffArrivalsYours
-  else if (row.claimedByDisplay case final name? when name.isNotEmpty)
-    l10n.hostStaffArrivalsWith(name: name),
+  ?_who(l10n, row),
 ].join(' · ');
+
+/// Who has the party: "yours", or "with" a colleague.
+String? _who(AppLocalizations l10n, ArrivalsRosterRow row) => row.claimedByMe
+    ? l10n.hostStaffArrivalsYours
+    : switch (row.claimedByDisplay) {
+        final name? when name.isNotEmpty => l10n.hostStaffArrivalsWith(
+          name: name,
+        ),
+        _ => null,
+      };
 
 /// The flight and terminal a party comes in on: "6E 2134 from DEL · T1".
 String? staffArrivalFlight(AppLocalizations l10n, ArrivalsRosterRow row) {
@@ -129,9 +136,11 @@ class StaffArrivalRow extends StatelessWidget {
           ? [
               if (row.curbAt case final at?)
                 AppTimeFormatters.time(at.toLocal()),
-              ?staffArrivalFlight(l10n, row),
+              ?row.flightNumber,
+              l10n.hostStaffArrivalsPeople(count: row.passengers),
               if (!wrong) status,
-              staffArrivalSummary(l10n, row),
+              ?_who(l10n, row),
+              l10n.hostStaffArrivalsFor(destination: row.destinationLabel),
             ].join(' · ')
           : staffArrivalSummary(l10n, row),
       badge:

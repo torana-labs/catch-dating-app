@@ -85,8 +85,7 @@ class StaffArrivalsState {
           ),
     ]..sort((a, b) => (a.row.curbAt ?? epoch).compareTo(b.row.curbAt ?? epoch));
     kept?.show({
-      for (final arrival in arrivals)
-        arrival.row.legId: ?arrival.place,
+      for (final arrival in arrivals) arrival.row.legId: ?arrival.place,
     });
     return StaffArrivalsState(
       status: StaffArrivalsStatus.content,
