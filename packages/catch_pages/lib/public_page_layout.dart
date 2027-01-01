@@ -75,8 +75,8 @@ class EventPageLayout {
     ],
     body: [
       EventPageSection.yourBooking,
-      EventPageSection.more,
       EventPageSection.description,
+      EventPageSection.more,
       EventPageSection.reviews,
     ],
   );

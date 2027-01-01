@@ -182,9 +182,10 @@ class EventDetailSection extends StatelessWidget {
   }
 }
 
-/// The page's loading shape, drawn from the real components: the poster,
-/// the head and two sections of rows. The event the guest tapped keeps its
-/// photo and name, so opening it never starts from a blank page.
+/// The page while it loads, drawn from its own sections: the photo or the
+/// color band, who and when and where, a paragraph and what to know, each where
+/// it will stay. The event the guest tapped keeps its photo and name, so
+/// opening it never starts from a blank page.
 class EventDetailLoadingBody extends StatelessWidget {
   const EventDetailLoadingBody({super.key, this.opening, this.heroTag});
 
@@ -195,57 +196,88 @@ class EventDetailLoadingBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final opening = this.opening;
-    final row = CatchIndexRow(
-      title: l10n.eventPageWhereTitle,
-      subtitle: l10n.eventPageOpenMap,
-      onTap: null,
-      end: const CatchRowEnd.none(),
-      density: CatchIndexRowSize.roomy,
-    );
-    final sections = CatchSkeleton.content(
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [
-          if (opening == null)
-            CatchEventCard(
-              title: l10n.eventPageWhereTitle,
-              format: CatchFormat.games,
-              when: l10n.eventPageFactWhen,
-              place: l10n.eventPageFactWhere,
-            ),
-          CatchSection(title: l10n.eventPageWhereTitle, children: [row, row]),
-          CatchSection(title: l10n.eventPageReviewsTitle, children: [row, row]),
-        ],
-      ),
-    );
-    if (opening == null) return CatchPageBody(child: sections);
-
     final compact =
         CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact;
-    final photo = EventHeroImage(
-      title: opening.title,
-      format: catchFormatForActivity(opening.activityKind),
-      photoUrl: opening.photoUrl,
-      kicker: opening.activityKind.label,
-      framed: !compact,
+    final state = _sample(opening);
+    final photo = CatchSkeleton.content(
+      enabled: opening == null,
+      child: EventHeroImage(
+        title: state.title,
+        format: state.format,
+        photoUrl: state.photoUrl,
+        kicker: state.kicker,
+        framed: !compact,
+      ),
     );
     final tag = heroTag;
-    final hero = tag == null
-        ? photo
-        : CatchHeroViewport(tag: tag, child: photo);
     return EventDetailLayout(
-      hero: hero,
+      hero: tag == null ? photo : CatchHeroViewport(tag: tag, child: photo),
       compact: compact,
       children: [
-        if (CatchHeroImage.hasImage(opening.photoUrl))
-          EventPageHeader(
-            kicker: opening.activityKind.label,
-            title: opening.title,
-          ),
-        sections,
+        CatchStack(
+          gap: CatchStackGap.g20,
+          children: [
+            if (state.shows(EventPageSection.heading))
+              EventPageHeader(kicker: state.kicker, title: state.title),
+            CatchSkeleton.content(
+              child: EventFactsSection(
+                state: state,
+                showsPrice: false,
+                onOpenOrganizer: () {},
+                onOpenMap: () {},
+                onMessage: null,
+              ),
+            ),
+          ],
+        ),
+        CatchSkeleton.content(child: CatchText(state.description!)),
+        CatchSkeleton.content(
+          child: EventGoodToKnowSection(notes: state.goodToKnow),
+        ),
       ],
+    );
+  }
+
+  static EventPageState _sample(Event? opening) {
+    const note = EventPageNote(
+      label: CatchSkeleton.sampleMetadataText,
+      body: CatchSkeleton.sampleSupportingText,
+    );
+    const fact = EventPageFact(
+      value: CatchSkeleton.sampleDateText,
+      note: CatchSkeleton.sampleTimestampText,
+    );
+    return EventPageState(
+      eventId: '',
+      title: opening?.title ?? CatchSkeleton.sampleRecordTitle,
+      kicker: opening?.activityKind.label ?? CatchSkeleton.sampleMetadataText,
+      welcomeTitle: '',
+      format: opening == null
+          ? CatchFormat.games
+          : catchFormatForActivity(opening.activityKind),
+      photoUrl: opening?.photoUrl,
+      organizer: const EventPageOrganizer(
+        id: '',
+        name: CatchSkeleton.samplePersonName,
+        logoUrl: null,
+        verified: false,
+        detail: CatchSkeleton.sampleContextText,
+      ),
+      when: fact,
+      where: fact,
+      price: const EventPagePrice(label: ''),
+      description: List.filled(
+        5,
+        CatchSkeleton.sampleDescriptionText,
+      ).join(' '),
+      plan: null,
+      welcome: const [],
+      place: const EventPagePlace(note: null, coordinate: null),
+      goodToKnow: const [note, note, note],
+      goingCount: null,
+      reviews: const [],
+      more: const [],
     );
   }
 }

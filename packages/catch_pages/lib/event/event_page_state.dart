@@ -370,6 +370,7 @@ class EventPageReview {
     required this.meta,
     required this.badge,
     required this.verified,
+    this.reply,
   });
 
   /// The review itself, when the viewer may edit or answer it.
@@ -380,8 +381,11 @@ class EventPageReview {
   final String rating;
   final String body;
 
-  /// The month, and the organizer's reply when there is one.
+  /// The month.
   final String meta;
+
+  /// "Mira replied: See you Sunday", or null before a reply.
+  final String? reply;
   final String badge;
   final bool verified;
 }
@@ -718,13 +722,13 @@ EventPageReview _reviewItem({
   name: name,
   rating: l10n.eventPageReviewStars(rating: rating),
   body: comment,
-  meta: switch (reply) {
-    (final host, final message) => l10n.eventPageReviewReply(
-      month: _month(createdAt),
-      host: host,
-      reply: message,
+  meta: _month(createdAt),
+  reply: switch (reply) {
+    (final host, final message) => l10n.reviewsHistoryHostReplied(
+      hostName: host,
+      message: message,
     ),
-    null => _month(createdAt),
+    null => null,
   },
   verified: verified,
   badge: verified
