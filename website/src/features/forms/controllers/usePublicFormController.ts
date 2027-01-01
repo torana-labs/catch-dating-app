@@ -116,8 +116,11 @@ export function usePublicFormController(publicFormId: string) {
   /** Why the last answers aren't saved; empty once a later save worked. */
   const [saveError, setSaveError] = useState("");
   const [consentMissing, setConsentMissing] = useState(false);
-  /** The form could not be read, which says nothing about whether it is open. */
-  const [loadFailed, setLoadFailed] = useState(false);
+  /**
+   * Why the page can't go on although the form may be open: it could not be
+   * read, or the draft this browser started is spent.
+   */
+  const [blocked, setBlocked] = useState<"load" | "used" | null>(null);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [uploads, setUploads] = useState<
     Record<string, PublicFormUploadState>
@@ -134,9 +137,13 @@ export function usePublicFormController(publicFormId: string) {
   const reuseOperationRef = useRef(0);
   const reuseFlightRef = useRef<number | null>(null);
   const verificationRef = useRef<PublicEventPhoneVerification | null>(null);
+  /** The answers of a save whose reply never came. */
+  const unconfirmedSaveRef = useRef<PublicFormAnswers | null>(null);
   const saveChainRef = useRef<Promise<void>>(Promise.resolve());
   const startPromiseRef = useRef<Promise<void> | null>(null);
   const submitRequestIdRef = useRef(randomId());
+  /** Send was asked for before, so a locked draft may mean that it arrived. */
+  const askedToSendRef = useRef(false);
   const startRequestIdRef = useRef(randomId());
   const showPayment = useCallback(() => setStage("payment"), []);
   const acceptReceipt = useCallback((submitted: PublicOrganizerFormReceipt) => {
@@ -168,25 +175,28 @@ export function usePublicFormController(publicFormId: string) {
   )] ?? null;
   const guarded = useGuardedRequest();
 
+  /** The form as it is now, after a refusal that a closed or changed form explains. */
+  const readAgain = useCallback(async (error: unknown) =>
+    formRef.current && ["functions/failed-precondition", "functions/not-found"].includes(errorCode(error)) ?
+      getPublicOrganizerForm({publicFormId, sourceToken}).catch(() => null) : null,
+  [publicFormId, sourceToken]);
+
   /**
-   * Whether the form closed since it was opened. The answers stay, and the
-   * page shows the organizer's closing message as they wrote it.
+   * Whether [latest] is closed. The answers stay, and the page shows the
+   * organizer's closing message as they wrote it.
    */
-  const closedMeanwhile = useCallback(async (error: unknown) => {
+  const showIfClosed = useCallback((latest: PublicOrganizerForm | null) => {
     const known = formRef.current;
-    if (errorCode(error) !== "functions/failed-precondition" || !known) return false;
-    const generation = authGenerationRef.current;
-    const latest = await getPublicOrganizerForm({publicFormId, sourceToken}).catch(() => null);
-    if (generation !== authGenerationRef.current) return true;
-    if (!latest || latest.availabilityStatus === "active") return false;
+    if (!latest || !known || latest.availabilityStatus === "active") return false;
     // The draft belongs to the version they answered.
     formRef.current = {...known, availabilityStatus: latest.availabilityStatus,
       availabilityMessage: latest.availabilityMessage};
     setForm(formRef.current);
     setStatus({message: "", tone: ""});
+    setSaveError("");
     setStage(Object.keys(answersRef.current).length > 0 ? "notSent" : "unavailable");
     return true;
-  }, [publicFormId, sourceToken]);
+  }, []);
   const actionMutation = useMutation<void, unknown, () => Promise<void>>({
     mutationFn: (action) => action(),
     onError: (error) => {
@@ -327,6 +337,16 @@ export function usePublicFormController(publicFormId: string) {
     setStatus({message: publicFormsCopy.reuseSelected, tone: ""});
   }
 
+  /** The next draft is a new one, not the one this browser started before. */
+  const forgetDraft = useCallback(() => {
+    removeFormStorage("session", `catch:form:${publicFormId}:start`);
+    startRequestIdRef.current = randomId();
+    submitRequestIdRef.current = randomId();
+    askedToSendRef.current = false;
+    draftRef.current = null;
+    setDraft(null);
+  }, [publicFormId]);
+
   const startDraft = useCallback(async (nextForm: PublicOrganizerForm) => {
     if (startPromiseRef.current) return startPromiseRef.current;
     const generation = authGenerationRef.current;
@@ -352,9 +372,15 @@ export function usePublicFormController(publicFormId: string) {
             publicFormsCopy.paymentRecoveryEmpty});
           return;
         }
-        const startId = stableStartRequestId(publicFormId, startRequestIdRef.current);
-        const started = await beginOrganizerFormResponse({
-          publicFormId, sourceToken, requestId: startId,
+        let startId = stableStartRequestId(publicFormId, startRequestIdRef.current);
+        const begin = () => beginOrganizerFormResponse({publicFormId, sourceToken, requestId: startId});
+        const started = await begin().catch((error: unknown) => {
+          // That draft expired, or belongs to an earlier version of the form.
+          if (generation !== authGenerationRef.current ||
+              !(draftExpired(error) || errorCode(error) === "functions/already-exists")) throw error;
+          forgetDraft();
+          startId = stableStartRequestId(publicFormId, startRequestIdRef.current);
+          return begin();
         });
         if (generation !== authGenerationRef.current) return;
         const localAnswers = answersRef.current;
@@ -390,12 +416,16 @@ export function usePublicFormController(publicFormId: string) {
         setStatus({message: "", tone: ""});
         setStage("form");
       } catch (error) {
-        if (generation !== authGenerationRef.current || await closedMeanwhile(error)) return;
+        if (generation !== authGenerationRef.current) return;
+        const latest = await readAgain(error);
+        if (generation !== authGenerationRef.current || showIfClosed(latest)) return;
         setStatus({message: publicFormError(error), tone: "is-error"});
         const policy = nextForm.definition.identityPolicy;
-        const failed = (checkingPayment && userRef.current !== null) || policy === "anonymous";
-        setLoadFailed(failed);
-        setStage(failed ? "unavailable" : policy === "phoneVerified" ? "form" : "identity");
+        // A spent draft: sent already, or withdrawn.
+        const used = !checkingPayment && error instanceof Error && /no longer editable/u.test(error.message);
+        const stopped = used || (checkingPayment && userRef.current !== null) || policy === "anonymous";
+        setBlocked(used ? "used" : stopped && unknownOutcome(error) ? "load" : null);
+        setStage(stopped ? "unavailable" : policy === "phoneVerified" ? "form" : "identity");
       }
     })();
     startPromiseRef.current = operation;
@@ -404,7 +434,7 @@ export function usePublicFormController(publicFormId: string) {
     } finally {
       if (startPromiseRef.current === operation) startPromiseRef.current = null;
     }
-  }, [closedMeanwhile, publicFormId, resumePayment, sourceToken]);
+  }, [forgetDraft, publicFormId, readAgain, resumePayment, showIfClosed, sourceToken]);
 
   useEffect(() => {
     let cancelled = false;
@@ -433,7 +463,8 @@ export function usePublicFormController(publicFormId: string) {
     setUploads({});
     setSaveError("");
     setConsentMissing(false);
-    setLoadFailed(false);
+    setBlocked(null);
+    askedToSendRef.current = false;
     setReceipt(null);
     receiptRef.current = null;
     setConsentActivationResponseId(null);
@@ -468,6 +499,10 @@ export function usePublicFormController(publicFormId: string) {
             groupingRef.current = untouchedGrouping;
             setGroupingChoices(untouchedGrouping);
           }
+          setSaveError("");
+          setConsentMissing(false);
+          setBlocked(null);
+          askedToSendRef.current = false;
           resetPaymentSession();
           draftRef.current = null;
           setDraft(null);
@@ -523,7 +558,7 @@ export function usePublicFormController(publicFormId: string) {
       .catch((error) => {
         if (cancelled) return;
         setStatus({message: publicFormError(error), tone: "is-error"});
-        setLoadFailed(!["functions/not-found", "functions/invalid-argument"].includes(errorCode(error)));
+        setBlocked(unknownOutcome(error) ? "load" : null);
         setStage("unavailable");
       });
     return () => {
@@ -552,15 +587,27 @@ export function usePublicFormController(publicFormId: string) {
       // guest was never told.
       const tellsGrouping = current.form.definition.sections.some((section) =>
         section.questions.some(shapesGroups));
+      const save = (expectedRevision: number) => saveOrganizerFormResponseDraft({
+        draftId: current.draftId,
+        draftToken: current.draftToken,
+        expectedRevision,
+        answers: savedAnswers,
+        consentAccepted: savedConsent,
+        ...(current.form.messagingOffer ? {messagingChoices: savedMessaging} : {}),
+        ...(tellsGrouping ? {groupingChoices: savedGrouping} : {}),
+      });
+      const unconfirmed = unconfirmedSaveRef.current;
+      unconfirmedSaveRef.current = null;
       try {
-        const saved = await saveOrganizerFormResponseDraft({
-          draftId: current.draftId,
-          draftToken: current.draftToken,
-          expectedRevision: current.revision,
-          answers: savedAnswers,
-          consentAccepted: savedConsent,
-          ...(current.form.messagingOffer ? {messagingChoices: savedMessaging} : {}),
-          ...(tellsGrouping ? {groupingChoices: savedGrouping} : {}),
+        const saved = await save(current.revision).catch(async (error: unknown) => {
+          const requestId = draftStartRequestIdRef.current;
+          if (unknownOutcome(error)) unconfirmedSaveRef.current = savedAnswers;
+          if (!unconfirmed || !requestId || errorCode(error) !== "functions/aborted") throw error;
+          // The reply to the last save was lost, not the save: go on from it,
+          // unless another tab has changed the answers since.
+          const stored = await beginOrganizerFormResponse({publicFormId, sourceToken, requestId});
+          if (stored.draftId !== current.draftId || !sameAnswers(stored.answers, unconfirmed)) throw error;
+          return save(stored.revision);
         });
         if (generation !== authGenerationRef.current ||
             draftRef.current?.draftId !== current.draftId) return;
@@ -584,14 +631,26 @@ export function usePublicFormController(publicFormId: string) {
     const next = saveChainRef.current.then(operation, operation);
     saveChainRef.current = next.catch(() => undefined);
     return next;
-  }, []);
+  }, [publicFormId, sourceToken]);
+
+  /** Saves as the guest goes on; false once that shows the form is closed. */
+  const autosave = useCallback(async () => {
+    const generation = authGenerationRef.current;
+    try {
+      await flushSave();
+    } catch (error) {
+      const latest = await readAgain(error);
+      if (generation !== authGenerationRef.current || showIfClosed(latest)) return false;
+    }
+    return true;
+  }, [flushSave, readAgain, showIfClosed]);
 
   useEffect(() => {
     if (dirtyRevision === 0 || stage !== "form") return undefined;
     setSaveState("saving");
-    const timer = window.setTimeout(() => void flushSave().catch(() => undefined), 700);
+    const timer = window.setTimeout(() => void autosave(), 700);
     return () => window.clearTimeout(timer);
-  }, [dirtyRevision, flushSave, stage]);
+  }, [autosave, dirtyRevision, stage]);
 
   function updateAnswer(questionId: string, value: PublicFormAnswer) {
     setAnswers((current) => {
@@ -814,7 +873,7 @@ export function usePublicFormController(publicFormId: string) {
     const nextErrors = validatePublicFormAnswers(activeSection.questions, answers);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
-    await flushSave().catch(() => undefined);
+    if (!await autosave()) return;
     if (sectionIndex >= visibleSections.length - 1) {
       setStage("review");
     } else {
@@ -828,17 +887,18 @@ export function usePublicFormController(publicFormId: string) {
     files: Array<{blob: Blob; name: string}>
   ) {
     const current = draftRef.current;
-    if (!current || files.length === 0) return;
+    if (files.length === 0) return;
     const generation = authGenerationRef.current;
     const stillOwnsDraft = () => generation === authGenerationRef.current &&
-      draftRef.current?.draftId === current.draftId;
+      draftRef.current?.draftId === current?.draftId;
     const failed = (reason: string) => setUploads((value) => ({
       ...value,
       [question.questionId]: {status: "error", label: reason},
     }));
     const problem = question.kind === "signature" ? null : uploadProblem(question, files);
-    if (problem) {
-      failed(problem);
+    if (problem || !current) {
+      failed(problem ?? (form?.definition.identityPolicy === "phoneVerified" && !verifiedPhone ?
+        publicFormsCopy.uploadNeedsPhone : publicFormsCopy.uploadFailed));
       return;
     }
     setUploads((value) => ({
@@ -937,8 +997,13 @@ export function usePublicFormController(publicFormId: string) {
     }
     const generation = authGenerationRef.current;
     setStatus({message: "", tone: ""});
+    const paid = formRef.current?.definition.payment ? userRef.current?.uid : undefined;
+    let asked = false;
     const send = async () => {
-      await flushSave();
+      await flushSave().catch((error: unknown) => {
+        // Sent before without an answer: asking again returns what became of it.
+        if (!askedToSendRef.current || errorCode(error) !== "functions/failed-precondition") throw error;
+      });
       if (generation !== authGenerationRef.current) return;
       const current = draftRef.current;
       if (!current) throw new Error(publicFormsCopy.genericError);
@@ -956,6 +1021,8 @@ export function usePublicFormController(publicFormId: string) {
       } else {
         removeFormStorage("local", consentIntentHintKey(publicFormId));
       }
+      asked = true;
+      askedToSendRef.current = true;
       if (current.form.definition.payment) {
         const uid = userRef.current?.uid;
         if (!uid) throw new Error(publicFormsCopy.identityTitle);
@@ -966,18 +1033,71 @@ export function usePublicFormController(publicFormId: string) {
       }
     };
     await actionMutation.mutateAsync(() => send().catch(async (error: unknown) => {
-      if (generation !== authGenerationRef.current || await closedMeanwhile(error)) return;
-      setStatus({message: publicFormError(error, publicFormsCopy.sendFailed), tone: "is-error"});
+      if (generation !== authGenerationRef.current) return;
+      const unknown = asked && unknownOutcome(error);
+      if (paid && unknown) {
+        // The payment page checks on it.
+        payments.report(error);
+        return;
+      }
+      if (paid && asked) {
+        payments.forget();
+        setStage("review");
+        // A payment that exists decides, whatever became of the form.
+        if (await resumePayment(paid)) return;
+      }
+      const latest = await readAgain(error);
+      if (generation !== authGenerationRef.current || showIfClosed(latest)) return;
+      if (latest && latest.versionId !== draftRef.current?.form.versionId) {
+        await moveToVersion(latest);
+        return;
+      }
+      setStatus({message: unknown ? publicFormsCopy.sendUnconfirmed :
+        publicFormError(error, publicFormsCopy.sendFailed), tone: "is-error"});
     })).catch(() => undefined);
+  }
+
+  /** Starts over on the form as it is now, with every answer it still asks for. */
+  async function moveToVersion(latest: PublicOrganizerForm) {
+    const changed = formRef.current?.versionId !== latest.versionId;
+    forgetDraft();
+    const kinds = new Map(latest.definition.sections.flatMap((section) => section.questions)
+      .map((question) => [question.questionId, question.kind]));
+    const before = new Map((formRef.current?.definition.sections ?? []).flatMap((section) => section.questions)
+      .map((question) => [question.questionId, question.kind]));
+    // Files belong to the draft they were sent with.
+    answersRef.current = Object.fromEntries(Object.entries(answersRef.current).filter(([id]) => {
+      const kind = kinds.get(id);
+      return kind === before.get(id) && kind !== "file" && kind !== "signature";
+    }));
+    setAnswers(answersRef.current);
+    setUploads({});
+    // They agreed to the earlier version's words.
+    if (changed) {
+      consentRef.current = false;
+      setConsentAccepted(false);
+      groupingRef.current = untouchedGrouping;
+    }
+    formRef.current = latest;
+    setForm(latest);
+    setSectionIndex(0);
+    await startDraft(latest);
+    if (changed && draftRef.current) setStatus({message: publicFormsCopy.formChanged, tone: ""});
   }
 
   /** Reads a form that didn't load again; answers typed before signing in stay. */
   function retryLoading() {
     setStatus({message: "", tone: ""});
-    setLoadFailed(false);
+    setBlocked(null);
     setStage("loading");
     if (formRef.current) void startDraft(formRef.current);
     else setLoadAttempt((attempt) => attempt + 1);
+  }
+
+  /** Starts an empty form after one this browser has used up. */
+  function startAgain() {
+    forgetDraft();
+    retryLoading();
   }
 
   /** From the closed page back to the answers, once the form takes them again. */
@@ -985,18 +1105,24 @@ export function usePublicFormController(publicFormId: string) {
     setStatus({message: "", tone: ""});
     await actionMutation.mutateAsync(async () => {
       const latest = await getPublicOrganizerForm({publicFormId, sourceToken});
-      const known = formRef.current;
-      if (latest.availabilityStatus !== "active" || !known) {
+      if (latest.availabilityStatus !== "active") {
         setStatus({message: publicFormsCopy.stillClosed, tone: ""});
         return;
       }
-      const open = draftRef.current ? {...known, availabilityStatus: latest.availabilityStatus,
-        availabilityMessage: latest.availabilityMessage} : latest;
-      formRef.current = open;
-      setForm(open);
-      if (draftRef.current) setStage("review");
-      else await startDraft(open);
+      const started = draftRef.current;
+      if (!started || started.form.versionId !== latest.versionId) {
+        await moveToVersion(latest);
+        return;
+      }
+      formRef.current = latest;
+      setForm(latest);
+      setStage("review");
     }).catch(() => undefined);
+  }
+
+  function backToAnswers() {
+    setStatus({message: "", tone: ""});
+    setStage("review");
   }
 
   async function withdraw() {
@@ -1008,6 +1134,7 @@ export function usePublicFormController(publicFormId: string) {
         requestId: randomId(),
       });
       clearReceipt(publicFormId);
+      forgetDraft();
       setConsentActivationResponseId(null);
       setStage("withdrawn");
     }).catch(() => undefined);
@@ -1056,13 +1183,11 @@ export function usePublicFormController(publicFormId: string) {
   async function restartAfterPayment() {
     await actionMutation.mutateAsync(async () => {
       if (!await payments.restart()) return;
-      removeFormStorage("session", `catch:form:${publicFormId}:start`);
-      startRequestIdRef.current = randomId();
+      forgetDraft();
       recoveringPaymentRef.current = false;
       setRecoveringPayment(false);
       clearReceipt(publicFormId);
       setConsentActivationResponseId(null);
-      submitRequestIdRef.current = randomId();
       const current = await getPublicOrganizerForm({publicFormId, sourceToken});
       formRef.current = current;
       setForm(current);
@@ -1106,7 +1231,9 @@ export function usePublicFormController(publicFormId: string) {
     consentAccepted,
     consentMissing,
     hasDraft: draft !== null,
-    loadFailed,
+    blocked,
+    startAgain,
+    backToAnswers,
     retryLoading,
     retryClosed,
     removeUpload,
@@ -1292,6 +1419,22 @@ function sectionForFirstError(
   const index = sections.findIndex((section) =>
     section.questions.some((question) => question.questionId in errors));
   return index < 0 ? 0 : index;
+}
+
+/** The server's own refusal, which shares its code with a call that took too long. */
+function draftExpired(error: unknown): boolean {
+  return errorCode(error) === "functions/deadline-exceeded" && error instanceof Error && /expired/u.test(error.message);
+}
+
+/** Whether the server may have done it all the same: no reply, or none that says. */
+function unknownOutcome(error: unknown): boolean {
+  return !draftExpired(error) && /^(?:|functions\/(?:internal|unknown|unavailable|cancelled|data-loss|deadline-exceeded))$/u.test(errorCode(error));
+}
+
+function sameAnswers(one: Record<string, unknown>, other: Record<string, unknown>): boolean {
+  const ordered = (answers: Record<string, unknown>) =>
+    JSON.stringify(Object.entries(answers).sort(([a], [b]) => a < b ? -1 : 1));
+  return ordered(one) === ordered(other);
 }
 
 function publicFormError(error: unknown, fallback: string = publicFormsCopy.genericError) {

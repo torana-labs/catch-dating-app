@@ -145,10 +145,10 @@ function OrganizerRow({controller}: {controller: Controller}) {
   );
 }
 
-/** A stage's opening: an optional kicker, the page title and its lead. */
-function FormHead({kicker, title, body}: {kicker?: ReactNode; title: ReactNode; body?: ReactNode}) {
+/** A stage's opening: an optional kicker, the page title and its lead. [alert] reads it out when it takes the page's place. */
+function FormHead({alert, kicker, title, body}: {alert?: boolean; kicker?: ReactNode; title: ReactNode; body?: ReactNode}) {
   return (
-    <CatchStack gap={8}>
+    <CatchStack gap={8} role={alert ? "alert" : undefined}>
       {kicker ? <CatchText tone="secondary" variant="label-kicker">{kicker}</CatchText> : null}
       <CatchText as="h1" id={titleId} variant="page-title">{title}</CatchText>
       {body ? <CatchText tone="secondary" variant="body">{body}</CatchText> : null}
@@ -185,12 +185,19 @@ function PublicFormStage({controller}: {controller: Controller}) {
   if (controller.stage === "loading") {
     return <FormLoading />;
   }
-  if (controller.stage === "unavailable" && controller.loadFailed) {
+  const checkPayment = controller.form ? (
+    <CatchButton label={publicFormsCopy.paymentRecoveryAction} onPressed={controller.recoverPayment} variant="secondary" />
+  ) : null;
+  if (controller.stage === "unavailable" && controller.blocked) {
+    const used = controller.blocked === "used";
     return (
       <>
-        <FormHead body={publicFormsCopy.loadFailedBody} title={publicFormsCopy.loadFailedTitle} />
+        <FormHead alert body={used ? publicFormsCopy.alreadyUsedBody : publicFormsCopy.loadFailedBody}
+          title={used ? publicFormsCopy.alreadyUsedTitle : publicFormsCopy.loadFailedTitle} />
         <Actions>
-          <CatchButton label={publicFormsCopy.tryAgain} onPressed={controller.retryLoading} />
+          {controller.form?.definition.payment ? checkPayment : null}
+          <CatchButton label={used ? publicFormsCopy.paymentRestart : publicFormsCopy.tryAgain}
+            onPressed={used ? controller.startAgain : controller.retryLoading} />
         </Actions>
       </>
     );
@@ -198,12 +205,12 @@ function PublicFormStage({controller}: {controller: Controller}) {
   if (controller.stage === "notSent") {
     return (
       <>
-        <FormHead body={controller.form?.availabilityMessage ?? publicFormsCopy.unavailableBody} title={publicFormsCopy.notSentTitle} />
+        <FormHead alert body={controller.form?.availabilityMessage ?? publicFormsCopy.unavailableBody} title={publicFormsCopy.notSentTitle} />
         <Note>{publicFormsCopy.notSentKept}</Note>
         <Actions>
           {controller.hasDraft ? (
             <CatchButton label={publicFormsCopy.backToAnswers}
-              onPressed={controller.pending ? null : () => controller.setStage("review")} variant="secondary" />
+              onPressed={controller.pending ? null : controller.backToAnswers} variant="secondary" />
           ) : null}
           <CatchButton label={publicFormsCopy.tryAgain} onPressed={() => void controller.retryClosed()}
             status={controller.pending ? "loading" : "idle"} />
@@ -218,11 +225,7 @@ function PublicFormStage({controller}: {controller: Controller}) {
         <FormHead body={controller.form?.availabilityMessage ?? publicFormsCopy.unavailableBody}
           kicker={controller.form?.organizer.name ?? publicFormsCopy.brand} title={publicFormsCopy.unavailableTitle} />
         <StatusLine status={controller.status} />
-        {controller.form ? (
-          <Actions>
-            <CatchButton label={publicFormsCopy.paymentRecoveryAction} onPressed={controller.recoverPayment} variant="secondary" />
-          </Actions>
-        ) : null}
+        {checkPayment ? <Actions>{checkPayment}</Actions> : null}
       </>
     );
   }

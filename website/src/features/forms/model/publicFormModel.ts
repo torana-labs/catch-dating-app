@@ -160,7 +160,8 @@ export function uploadProblem(question: PublicFormQuestion,
     files.some(({blob}) => !types.includes(blob.type)) ? fill(publicFormsCopy.uploadTypeWrong, {types: typesText}) :
       files.some(({blob}) => blob.size > maxBytes) ? fill(publicFormsCopy.uploadTooLarge, {size: sizeText}) : null;
   // The organizer's own words first; the reason still follows.
-  return problem && [question.validation.customError, problem].filter(Boolean).join(" ");
+  const own = question.validation.customError?.trim();
+  return problem && own ? `${own}${/[.!?]$/u.test(own) ? "" : "."} ${problem}` : problem;
 }
 
 /** As long as an answer typed under "Other" can be. */

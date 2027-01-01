@@ -255,7 +255,71 @@ describe("form consent and authenticated draft ownership", () => {
       await act(async () => {await result.current.submit();});
       expect(result.current.stage).toBe("review");
       expect(result.current.status).toEqual({tone: "is-error",
-        message: "Your answers weren’t sent. They’re still here. Try again."});
+        message: "We couldn’t confirm that your answers were sent. They’re still here. Try again: they can’t be sent twice."});
+    });
+
+    it("finds out that an unanswered Send arrived, without saving over it", async () => {
+      const result = await filled();
+      submitOrganizerFormResponse.mockRejectedValueOnce(refusal("functions/internal", "internal"));
+      await act(async () => {await result.current.submit();});
+      expect(result.current.stage).toBe("review");
+      saveOrganizerFormResponseDraft.mockRejectedValueOnce(
+        refusal("functions/failed-precondition", "This response draft is no longer editable."));
+      await act(async () => {await result.current.submit();});
+      expect(result.current.stage).toBe("complete");
+      const [first, second] = submitOrganizerFormResponse.mock.calls.map(([payload]) => payload.requestId);
+      expect(second).toBe(first);
+    });
+
+    it("carries the answers to the form's new version when that is what opened again", async () => {
+      const result = await filled();
+      submitOrganizerFormResponse.mockRejectedValueOnce(refusal("functions/failed-precondition", "Closed"));
+      getPublicOrganizerForm.mockResolvedValue({...named, availabilityStatus: "closed", availabilityMessage: "Closed"});
+      await act(async () => {await result.current.submit();});
+      const next = {...named, versionId: "version-2"};
+      getPublicOrganizerForm.mockResolvedValue(next);
+      beginOrganizerFormResponse.mockResolvedValue({...draft, draftId: "draft-2", form: next});
+      await act(async () => {await result.current.retryClosed();});
+      const [before, after] = beginOrganizerFormResponse.mock.calls.map(([payload]) => payload.requestId);
+      expect(after).not.toBe(before);
+      expect(result.current.stage).toBe("form");
+      expect(result.current.answers).toEqual({name: "Tara"});
+      expect(result.current.consentAccepted).toBe(false);
+      expect(result.current.status.message).toMatch(/changed this form/u);
+    });
+
+    it("goes on from a save whose reply was lost", async () => {
+      saveOrganizerFormResponseDraft.mockRejectedValueOnce(refusal("functions/internal", "internal"));
+      const result = await filled();
+      saveOrganizerFormResponseDraft.mockRejectedValueOnce(
+        refusal("functions/aborted", "This response changed on another tab. Reload and try again."));
+      beginOrganizerFormResponse.mockResolvedValue({...draft, form: named, revision: 2, answers: {name: "Tara"}});
+      await act(async () => {await result.current.submit();});
+      expect(saveOrganizerFormResponseDraft).toHaveBeenLastCalledWith(expect.objectContaining({expectedRevision: 2}));
+      expect(result.current.stage).toBe("complete");
+    });
+
+    it("never saves over another tab's answers", async () => {
+      saveOrganizerFormResponseDraft.mockRejectedValueOnce(refusal("functions/internal", "internal"));
+      const result = await filled();
+      saveOrganizerFormResponseDraft.mockRejectedValueOnce(
+        refusal("functions/aborted", "This response changed on another tab. Reload and try again."));
+      beginOrganizerFormResponse.mockResolvedValue({...draft, form: named, revision: 2, answers: {name: "Meera"}});
+      await act(async () => {await result.current.submit();});
+      expect(saveOrganizerFormResponseDraft).toHaveBeenCalledTimes(2);
+      expect(result.current.status.message).toMatch(/another tab/u);
+    });
+
+    it("offers a new response when this browser's draft is spent", async () => {
+      getPublicOrganizerForm.mockResolvedValue(named);
+      beginOrganizerFormResponse.mockRejectedValueOnce(
+        refusal("functions/failed-precondition", "This response draft is no longer editable."));
+      const {result} = renderHook(() => usePublicFormController("public-form-1"), {wrapper: wrapper()});
+      await waitFor(() => expect(result.current.blocked).toBe("used"));
+      act(() => result.current.startAgain());
+      await waitFor(() => expect(result.current.stage).toBe("form"));
+      const [first, second] = beginOrganizerFormResponse.mock.calls.map(([payload]) => payload.requestId);
+      expect(second).not.toBe(first);
     });
 
     it("says by the box that consent is missing until it is given", async () => {
@@ -301,10 +365,10 @@ describe("form consent and authenticated draft ownership", () => {
   it("reads a form that didn't load again", async () => {
     getPublicOrganizerForm.mockRejectedValueOnce(new TypeError("Failed to fetch"));
     const {result} = renderHook(() => usePublicFormController("public-form-1"), {wrapper: wrapper()});
-    await waitFor(() => expect(result.current.loadFailed).toBe(true));
+    await waitFor(() => expect(result.current.blocked).toBe("load"));
     act(() => result.current.retryLoading());
     await waitFor(() => expect(result.current.stage).toBe("form"));
-    expect(result.current.loadFailed).toBe(false);
+    expect(result.current.blocked).toBeNull();
   });
 
   it("submits with an in-memory draft id when browser storage is unavailable", async () => {

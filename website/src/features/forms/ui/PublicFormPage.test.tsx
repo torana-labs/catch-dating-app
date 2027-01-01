@@ -224,22 +224,22 @@ describe("public form that can't go on", () => {
     definition: {title: "Join the Sunday run", sections: [], appearance: {preset: "minimal"}}};
 
   it("says the answers weren't sent, in the organizer's words, and leads back to them", () => {
-    const setStage = vi.fn();
+    const backToAnswers = vi.fn();
     const retryClosed = vi.fn();
-    usePublicFormController.mockReturnValue({stage: "notSent", form, hasDraft: true, setStage, retryClosed,
+    usePublicFormController.mockReturnValue({stage: "notSent", form, hasDraft: true, backToAnswers, retryClosed,
       status: {message: "", tone: ""}});
     render(<MemoryRouter><PublicFormPage /></MemoryRouter>);
     expect(screen.getByRole("heading", {name: "Your answers weren’t sent"})).not.toBeNull();
     expect(screen.getByText("We're full, see you next month")).not.toBeNull();
     fireEvent.click(screen.getByRole("button", {name: "Back to your answers"}));
-    expect(setStage).toHaveBeenCalledWith("review");
+    expect(backToAnswers).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByRole("button", {name: "Try again"}));
     expect(retryClosed).toHaveBeenCalledOnce();
   });
 
   it("offers another try when the form didn't load, and blames nobody", () => {
     const retryLoading = vi.fn();
-    usePublicFormController.mockReturnValue({stage: "unavailable", loadFailed: true, form: null, retryLoading,
+    usePublicFormController.mockReturnValue({stage: "unavailable", blocked: "load", form: null, retryLoading,
       status: {message: "Something went wrong. Please try again.", tone: "is-error"}});
     render(<MemoryRouter><PublicFormPage /></MemoryRouter>);
     expect(screen.getByRole("heading", {name: "This form didn’t load"})).not.toBeNull();
