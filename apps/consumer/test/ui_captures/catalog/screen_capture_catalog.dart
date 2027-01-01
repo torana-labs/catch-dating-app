@@ -5947,7 +5947,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewTall,
     providerOverrides: _eventDetailCaptureProviderOverrides(
       viewModel: AsyncError<EventDetailViewModel?>(
-        StateError('No network connection for Event Detail'),
+        obviousOfflineException(),
         StackTrace.empty,
       ),
     ),
@@ -6715,7 +6715,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewTall,
     providerOverrides: _organizerDetailProviderOverrides(
       viewModel: AsyncError<OrganizerDetailViewModel?>(
-        StateError('No network connection for Club Detail'),
+        obviousOfflineException(),
         StackTrace.empty,
       ),
     ),
