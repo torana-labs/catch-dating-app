@@ -73,92 +73,10 @@ class CatchNotice extends StatefulWidget {
 
   @override
   State<CatchNotice> createState() => _CatchNoticeState();
-}
 
-class _CatchNoticeState extends State<CatchNotice> with CatchShownFailure {
-  @override
-  bool get showsFailure => widget._actions.any((action) => action.reloads);
-
-  @override
+  /// What the state draws.
   Widget build(BuildContext context) {
-    final notice = widget.notice;
-    if (widget._inline) {
-      final t = CatchTokens.of(context);
-      final tone = notice.tone.colors(t, on: CatchRootScope.groundOf(context));
-      final actions = widget._actions;
-      // The clear part of a button's tap target counts as space around it.
-      final slack = CatchButton.rowTargetSlackOf(context);
-      final message = notice.message;
-      final title = message == null ? null : notice.title;
-      final body = message ?? notice.title;
-      return Semantics(
-        container: true,
-        liveRegion: notice.tone == CatchNoticeTone.danger,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: tone.fill,
-            borderRadius: BorderRadius.circular(CatchRadius.md),
-          ),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              CatchSpacing.s4,
-              CatchSpacing.s3,
-              CatchSpacing.s4,
-              actions.isEmpty ? CatchSpacing.s3 : CatchSpacing.s4 - slack,
-            ),
-            child: DefaultTextStyle.merge(
-              style: TextStyle(color: t.ink),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: CatchSpacing.s3,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: CatchStroke.hairline),
-                    child: Icon(
-                      notice.icon,
-                      size: CatchIconSize.control,
-                      color: tone.icon,
-                    ),
-                  ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (title != null) ...[
-                          CatchText(title, variant: CatchTextVariant.titleRow),
-                          const SizedBox(height: CatchSpacing.micro2),
-                        ],
-                        CatchText(body, variant: CatchTextVariant.bodySmall),
-                        if (actions.isNotEmpty) ...[
-                          SizedBox(height: CatchSpacing.s3 - slack),
-                          CatchRootScope(
-                            data: CatchRootScope.dataOn(context, tone.ground),
-                            child: Wrap(
-                              spacing: CatchSpacing.s2,
-                              children: [
-                                for (final action in actions)
-                                  CatchButton.row(
-                                    key: action.key,
-                                    label: action.label,
-                                    onPressed: action.onPressed,
-                                    status: action.status,
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-    final onDismiss = widget.onDismiss;
+    if (_inline) return _inlineNotice(context);
     final person = notice.person;
     final message = notice.message;
     final actionLabel = notice.actionLabel;
@@ -171,7 +89,7 @@ class _CatchNoticeState extends State<CatchNotice> with CatchShownFailure {
         : CatchIconAction(
             variant: CatchIconActionVariant.plain,
             size: CatchSpacing.s12,
-            tooltip: widget.dismissLabel,
+            tooltip: dismissLabel,
             onPressed: onDismiss,
             child: Icon(
               CatchIcons.close,
@@ -205,7 +123,7 @@ class _CatchNoticeState extends State<CatchNotice> with CatchShownFailure {
             final actionBelow =
                 action != null &&
                 CatchComponentLayout.noticeCopyInset +
-                        CatchText.lineWidth(context, notice.title, CatchNotice._titleRole) +
+                        CatchText.lineWidth(context, notice.title, _titleRole) +
                         CatchSpacing.s2 +
                         math.max(
                           CatchPlatformTokens.minimumInteractiveExtent,
@@ -222,12 +140,12 @@ class _CatchNoticeState extends State<CatchNotice> with CatchShownFailure {
                                   CatchIconAction.targetExtentFor(
                                     CatchSpacing.s12,
                                   )) >
-                    constraints.deflate(CatchNotice._floatingInset).maxWidth;
+                    constraints.deflate(_floatingInset).maxWidth;
             final slack = actionBelow
                 ? CatchButton.rowTargetSlackOf(context)
                 : 0.0;
             return Padding(
-              padding: CatchNotice._floatingInset - EdgeInsets.only(bottom: slack),
+              padding: _floatingInset - EdgeInsets.only(bottom: slack),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -266,7 +184,7 @@ class _CatchNoticeState extends State<CatchNotice> with CatchShownFailure {
                           children: [
                             CatchText(
                               notice.title,
-                              variant: CatchNotice._titleRole,
+                              variant: _titleRole,
                               tone: CatchTextTone.primary,
                             ),
                             if (message != null) ...[
@@ -308,4 +226,90 @@ class _CatchNoticeState extends State<CatchNotice> with CatchShownFailure {
       ),
     );
   }
+
+  Widget _inlineNotice(BuildContext context) {
+    final t = CatchTokens.of(context);
+    final tone = notice.tone.colors(t, on: CatchRootScope.groundOf(context));
+    final actions = _actions;
+    // The clear part of a button's tap target counts as space around it.
+    final slack = CatchButton.rowTargetSlackOf(context);
+    final message = notice.message;
+    final title = message == null ? null : notice.title;
+    final body = message ?? notice.title;
+    return Semantics(
+      container: true,
+      liveRegion: notice.tone == CatchNoticeTone.danger,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: tone.fill,
+          borderRadius: BorderRadius.circular(CatchRadius.md),
+        ),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            CatchSpacing.s4,
+            CatchSpacing.s3,
+            CatchSpacing.s4,
+            actions.isEmpty ? CatchSpacing.s3 : CatchSpacing.s4 - slack,
+          ),
+          child: DefaultTextStyle.merge(
+            style: TextStyle(color: t.ink),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: CatchSpacing.s3,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: CatchStroke.hairline),
+                  child: Icon(
+                    notice.icon,
+                    size: CatchIconSize.control,
+                    color: tone.icon,
+                  ),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (title != null) ...[
+                        CatchText(title, variant: CatchTextVariant.titleRow),
+                        const SizedBox(height: CatchSpacing.micro2),
+                      ],
+                      CatchText(body, variant: CatchTextVariant.bodySmall),
+                      if (actions.isNotEmpty) ...[
+                        SizedBox(height: CatchSpacing.s3 - slack),
+                        CatchRootScope(
+                          data: CatchRootScope.dataOn(context, tone.ground),
+                          child: Wrap(
+                            spacing: CatchSpacing.s2,
+                            children: [
+                              for (final action in actions)
+                                CatchButton.row(
+                                  key: action.key,
+                                  label: action.label,
+                                  onPressed: action.onPressed,
+                                  status: action.status,
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tells the app's frame while the notice shows a failed read.
+class _CatchNoticeState extends State<CatchNotice> with CatchShownFailure {
+  @override
+  bool get showsFailure => widget._actions.any((action) => action.reloads);
+
+  @override
+  Widget build(BuildContext context) => widget.build(context);
 }
