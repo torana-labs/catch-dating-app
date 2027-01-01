@@ -6,6 +6,7 @@ import 'package:catch_host_app/people/compose_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -172,6 +173,9 @@ void main() {
     await _review(tester);
     await _approve(tester);
     expect(find.text('Send to 79'), findsOneWidget);
+    // Why stays over the button until the next try.
+    await tester.pump(const Duration(minutes: 1));
+    expect(find.byType(CatchNotice), findsOneWidget);
 
     await _review(tester);
     await _approve(tester);

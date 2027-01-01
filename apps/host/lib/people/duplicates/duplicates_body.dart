@@ -1,8 +1,10 @@
 import 'package:catch_audience/domain/crm/host_contact_merge.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_state.dart';
-import 'package:catch_host_app/people/duplicates/widgets/duplicate_pair_card.dart';
+import 'package:catch_host_app/people/duplicates/widgets/duplicate_pair_section.dart';
 import 'package:catch_host_app/people/people_samples.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -14,29 +16,34 @@ class HostPeopleDuplicatesBody extends StatelessWidget {
     super.key,
     required this.state,
     required this.onView,
-    required this.onMerge,
-    required this.onDifferent,
-    required this.onReopen,
+    required this.onDecide,
     required this.onLoadMore,
     required this.onRetry,
-    this.pendingPairId,
+    this.attempt,
+    this.undoError,
   });
 
   final HostDuplicatesState state;
   final ValueChanged<HostDuplicatesFilter> onView;
-  final ValueChanged<HostContactMergeCandidate> onMerge;
-  final ValueChanged<HostContactMergeCandidate> onDifferent;
-  final ValueChanged<HostContactMergeCandidate> onReopen;
+  final void Function(
+    HostContactMergeCandidate pair,
+    HostDuplicateDecision decision,
+  )
+  onDecide;
   final VoidCallback onLoadMore;
   final VoidCallback onRetry;
 
-  /// The pair a running command acts on; every action waits until it ends.
-  final String? pendingPairId;
+  /// The last decision, until the next one; no other starts while it runs.
+  final HostDuplicateAttempt? attempt;
+
+  /// Why the last merge could not be undone.
+  final Object? undoError;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final busy = pendingPairId != null;
+    final attempt = this.attempt;
+    final busy = attempt != null && attempt.error == null;
     final open = state.view == HostDuplicatesFilter.open;
     final nothing = CatchEmptyState(
       icon: CatchIcons.people,
@@ -68,7 +75,6 @@ class HostPeopleDuplicatesBody extends StatelessWidget {
               state.markedCount == 0
           ? null
           : CatchStack(
-              gap: CatchStackGap.g16,
               children: [
                 CatchText(
                   l10n.hostPeopleDuplicatesIntro,
@@ -104,47 +110,43 @@ class HostPeopleDuplicatesBody extends StatelessWidget {
               ],
             ),
       sectionsBuilder: (state) => [
-        CatchStack(
-          children: [
-            if (state.truncated)
-              CatchText(
-                l10n.hostPeopleDuplicatesTruncated,
-                variant: CatchTextVariant.bodyMeta,
-                tone: CatchTextTone.secondary,
-              ),
-            if (state.pairs.isEmpty) nothing,
-            for (final pair in state.pairs)
-              HostDuplicatePairCard(
-                key: ValueKey<String>(
-                  'host-duplicate-pair-${pair.candidateId}',
-                ),
-                pair: pair,
-                busy: busy,
-                pending: pair.candidateId == pendingPairId,
-                onMerge: open ? () => onMerge(pair) : null,
-                onDifferent: open ? () => onDifferent(pair) : null,
-                onReopen: open ? null : () => onReopen(pair),
-              ),
-            if (state.canLoadMore)
-              // The pairs are cards, so the next page's row has its own box.
-              CatchSection(
-                more: CatchSectionMore(
-                  key: const ValueKey<String>('host-duplicates-show-more'),
-                  label: state.loadMoreError == null
-                      ? l10n.hostPeopleShowMore
-                      : l10n.hostPeopleRetry,
-                  status: state.loadingMore
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  error: state.loadMoreError == null
-                      ? null
-                      : l10n.hostPeopleDuplicatesMoreError,
-                  onPressed: onLoadMore,
-                ),
-                children: const [],
-              ),
-          ],
-        ),
+        if (undoError case final error?)
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.organizer),
+        if (state.truncated)
+          CatchText(
+            l10n.hostPeopleDuplicatesTruncated,
+            variant: CatchTextVariant.bodyMeta,
+            tone: CatchTextTone.secondary,
+          ),
+        if (state.pairs.isEmpty) nothing,
+        for (final pair in state.pairs)
+          HostDuplicatePairSection(
+            key: ValueKey<String>('host-duplicate-pair-${pair.candidateId}'),
+            pair: pair,
+            marked: !open,
+            attempt: attempt?.pairId == pair.candidateId ? attempt : null,
+            onDecide: (decision) {
+              if (!busy) onDecide(pair, decision);
+            },
+          ),
+        if (state.canLoadMore)
+          // Each pair is a section, so the next page's row has its own box.
+          CatchSection(
+            more: CatchSectionMore(
+              key: const ValueKey<String>('host-duplicates-show-more'),
+              label: state.loadMoreError == null
+                  ? l10n.hostPeopleShowMore
+                  : l10n.hostPeopleRetry,
+              status: state.loadingMore
+                  ? CatchButtonStatus.loading
+                  : CatchButtonStatus.idle,
+              error: state.loadMoreError == null
+                  ? null
+                  : l10n.hostPeopleDuplicatesMoreError,
+              onPressed: onLoadMore,
+            ),
+            children: const [],
+          ),
       ],
     );
   }

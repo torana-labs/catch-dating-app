@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_events/data/manager_event_setup_defaults_journal.dart';
+import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_host_app/events/event_commands_controller.dart';
 import 'package:catch_host_app/events/event_defaults_saving.dart';
@@ -8,8 +9,8 @@ import 'package:catch_host_app/people/automations_body.dart';
 import 'package:catch_host_app/people/automations_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/errors/write_outcome.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,7 +53,11 @@ class _HostAutomationsScreenState extends ConsumerState<HostAutomationsScreen>
   @override
   ManagerEventSetupDefaultsJournal get defaultsJournal => widget.journal;
 
-  final Set<String> _changing = <String>{};
+  final _changing = <String, bool>{};
+  ({String ruleId, Object error})? _failed;
+
+  /// What the last save of the two built-in messages sets them to.
+  EventAutoMessages? _sent;
 
   @override
   Widget build(BuildContext context) {
@@ -64,15 +69,7 @@ class _HostAutomationsScreenState extends ConsumerState<HostAutomationsScreen>
         DateTime(now.year, now.month),
       ),
     );
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [
-        HostAutomationsCommands.switchMutation,
-        HostEventCommands.defaultsMutation,
-      ],
-      errorContext: AppErrorContext.organizer,
-    );
+    final defaults = ref.watch(HostEventCommands.defaultsMutation);
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('host-automations-screen'),
@@ -87,10 +84,14 @@ class _HostAutomationsScreenState extends ConsumerState<HostAutomationsScreen>
           eventMessages: ref.watch(
             hostEventMessagesProvider(widget.organizerId),
           ),
-          onEventMessages: saveDefaults,
+          onEventMessages: (next) {
+            if (saveDefaults(next)) setState(() => _sent = next.autoMessages);
+          },
           onRetryUpdate: retryDefaultsSave,
-          saving: ref.watch(HostEventCommands.defaultsMutation).isPending,
+          sending: defaults.isPending ? _sent : null,
+          saveError: failedMutationError(defaults),
           changing: _changing,
+          failed: _failed,
           onWhatsapp: () => context.pushNamed(
             Routes.hostOrganizerMessagingScreen.name,
             pathParameters: {'organizerId': widget.organizerId},
@@ -109,7 +110,11 @@ class _HostAutomationsScreenState extends ConsumerState<HostAutomationsScreen>
   }
 
   Future<void> _switch(HostFormAutomationRule rule, bool enabled) async {
-    setState(() => _changing.add(rule.ruleId));
+    if (_changing.containsKey(rule.ruleId)) return;
+    setState(() {
+      _changing[rule.ruleId] = enabled;
+      _failed = null;
+    });
     try {
       await HostAutomationsCommands.switchMutation.run(
         ref,
@@ -119,8 +124,12 @@ class _HostAutomationsScreenState extends ConsumerState<HostAutomationsScreen>
       );
       // The rule listener shows the switch; the command's rule shows until
       // the listener reaches its revision.
-    } on Object {
-      // The mutation is watched for errors, which the screen shows.
+    } on Object catch (error) {
+      if (mounted) {
+        setState(
+          () => _failed = (ruleId: rule.ruleId, error: writeFailure(error)),
+        );
+      }
     } finally {
       if (mounted) setState(() => _changing.remove(rule.ruleId));
     }

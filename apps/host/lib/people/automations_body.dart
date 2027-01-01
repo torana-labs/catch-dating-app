@@ -4,6 +4,8 @@ import 'package:catch_host_app/events/event_defaults_pending_notice.dart';
 import 'package:catch_host_app/people/automations_state.dart';
 import 'package:catch_host_app/people/people_samples.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -26,8 +28,10 @@ class HostAutomationsBody extends StatelessWidget {
     this.eventMessages = const HostEventMessagesHidden(),
     this.onEventMessages,
     this.onRetryUpdate,
-    this.saving = false,
-    this.changing = const <String>{},
+    this.saveError,
+    this.sending,
+    this.changing = const {},
+    this.failed,
   });
 
   final HostAutomationsState state;
@@ -41,8 +45,12 @@ class HostAutomationsBody extends StatelessWidget {
   /// Sends an unconfirmed defaults save again; null while there is none.
   final VoidCallback? onRetryUpdate;
 
-  /// A defaults save is on its way.
-  final bool saving;
+  /// Why the last defaults save did not even leave the phone; one that did
+  /// offers [onRetryUpdate].
+  final Object? saveError;
+
+  /// The messages as a defaults save on its way sets them; null otherwise.
+  final EventAutoMessages? sending;
 
   /// Opens the WhatsApp setup, which connects or disconnects the sender.
   final VoidCallback onWhatsapp;
@@ -50,13 +58,17 @@ class HostAutomationsBody extends StatelessWidget {
   final VoidCallback onAdd;
   final VoidCallback onRetry;
 
-  /// Rules with an on or off change on its way.
-  final Set<String> changing;
+  /// What the rules with a change on its way are switched to.
+  final Map<String, bool> changing;
+
+  /// The rule whose last change did not go through, and why.
+  final ({String ruleId, Object error})? failed;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final save = saving || onRetryUpdate != null ? null : onEventMessages;
+    final retry = sending == null ? onRetryUpdate : null;
+    final save = retry != null ? null : onEventMessages;
     return CatchDataBody<HostAutomationsState>(
       data: switch ((state.status, eventMessages)) {
         (HostAutomationsStatus.error, _) ||
@@ -74,22 +86,27 @@ class HostAutomationsBody extends StatelessWidget {
       },
       sample: hostAutomationsSample,
       sectionsBuilder: (state) => [
-        if (onRetryUpdate case final retry?)
+        if (retry != null)
           HostEventDefaultsPendingNotice(
             key: const ValueKey<String>('host-automations-unresolved'),
-            onRetry: saving ? null : retry,
+            onRetry: retry,
           ),
         CatchSection(
           title: l10n.hostPeopleAutomationsAroundTitle,
           empty: l10n.hostPeopleAutomationsEmpty,
           children: [
             if (eventMessages case final HostEventMessagesReady messages) ...[
+              if (saveError case final error? when retry == null)
+                CatchLocalizedErrorBanner(
+                  error,
+                  context: AppErrorContext.organizer,
+                ),
               CatchSettingRow(
                 key: const ValueKey<String>('host-automations-reminder'),
                 title: l10n.hostEventSettingsArrival,
                 support: l10n.hostEventSettingsArrivalBody,
                 contractExemption: _exemption,
-                value: messages.reminder,
+                value: sending?.arrival ?? messages.reminder,
                 onChanged: save == null
                     ? null
                     : (on) => save(messages.withMessages(reminder: on)),
@@ -99,18 +116,27 @@ class HostAutomationsBody extends StatelessWidget {
                 title: l10n.hostEventSettingsThankYou,
                 support: l10n.hostEventSettingsThankYouBody,
                 contractExemption: _exemption,
-                value: messages.thanks,
+                value: sending?.thankYou ?? messages.thanks,
                 onChanged: save == null
                     ? null
                     : (on) => save(messages.withMessages(thanks: on)),
               ),
             ],
-            for (final rule in state.aroundEvents)
+            for (final rule in state.aroundEvents) ...[
+              if (failed case (
+                :final ruleId,
+                :final error,
+              ) when ruleId == rule.ruleId)
+                CatchLocalizedErrorBanner(
+                  error,
+                  context: AppErrorContext.organizer,
+                ),
               HostAutomationRuleRow(
                 rule: rule,
-                changing: changing.contains(rule.ruleId),
+                changing: changing[rule.ruleId],
                 onSwitch: onSwitch,
               ),
+            ],
           ],
         ),
         CatchSection(
@@ -124,15 +150,24 @@ class HostAutomationsBody extends StatelessWidget {
                 support: l10n.hostPeopleAutomationsKeepingKicker,
                 onTap: onAdd,
               ),
-            for (final rule in state.keepingPeople)
+            for (final rule in state.keepingPeople) ...[
+              if (failed case (
+                :final ruleId,
+                :final error,
+              ) when ruleId == rule.ruleId)
+                CatchLocalizedErrorBanner(
+                  error,
+                  context: AppErrorContext.organizer,
+                ),
               HostAutomationRuleRow(
                 rule: rule,
                 // The heading already says it.
                 saysWhen:
                     rule.trigger != HostFormAutomationTrigger.responseSubmitted,
-                changing: changing.contains(rule.ruleId),
+                changing: changing[rule.ruleId],
                 onSwitch: onSwitch,
               ),
+            ],
           ],
         ),
         if (state.keepingPeople.isNotEmpty)
@@ -192,7 +227,9 @@ class HostAutomationRuleRow extends StatelessWidget {
 
   /// Whether the row says when its message goes.
   final bool saysWhen;
-  final bool changing;
+
+  /// What a change on its way switches it to.
+  final bool? changing;
   final void Function(HostFormAutomationRule rule, bool enabled) onSwitch;
 
   @override
@@ -203,8 +240,8 @@ class HostAutomationRuleRow extends StatelessWidget {
         ? hostAutomationTrigger(context.l10n, rule.trigger)
         : null,
     contractExemption: _exemption,
-    value: rule.enabled,
-    onChanged: changing ? null : (enabled) => onSwitch(rule, enabled),
+    value: changing ?? rule.enabled,
+    onChanged: (enabled) => onSwitch(rule, enabled),
   );
 }
 

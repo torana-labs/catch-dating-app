@@ -37,8 +37,6 @@ class _HostMergeConfirmSheetState extends State<HostMergeConfirmSheet> {
         CatchControlField(
           label: l10n.hostPeopleMergeKeep,
           child: CatchStack(
-            gap: CatchStackGap.g8,
-            align: CatchStackAlign.stretch,
             children: [
               for (final contact in contacts)
                 CatchChoiceTile(

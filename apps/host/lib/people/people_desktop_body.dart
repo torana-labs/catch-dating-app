@@ -76,7 +76,10 @@ class HostPeopleDesktopBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final root = CatchRootScope.of(context);
+    final root = CatchRootScope.dataOn(
+      context,
+      CatchRootScope.groundOf(context),
+    );
     final list = CatchPane(
       // A pane this narrow has a phone's margins.
       child: CatchRootScope(
