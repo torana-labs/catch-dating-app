@@ -1024,7 +1024,11 @@ names them.
 `node tool/ui_capture/audit/old_ways.mjs` says, per folder of screens, how much
 still uses a kit piece or option that a new piece replaces, and `--folder
 <path>` says it per file. It reads the source and draws nothing. The list is
-`tool/ui_capture/audit/old_ways.json`.
+`tool/ui_capture/audit/old_ways.json`. With `--check`, a way with a limit
+(`most`) fails above it. Two ways have one. A failure said in a message that
+leaves by itself belongs in a notice that stays above the button. And a screen
+does not switch its controls off by hand while something saves. Lower `most`
+when a count goes down.
 
 ## Marketing App Screenshot Context
 

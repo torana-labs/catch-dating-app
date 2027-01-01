@@ -93,7 +93,7 @@ export function OperatorSessionScreen() {
     setStatus("Cancellation requested. Checking the local helper’s save status.");
     try {
       const receipt = await transport.post("/cancel", {}, initial.csrf) as {state: unknown};
-      setStatus(receipt.state === "saved" ? "The session was already saved. Check its receipt." : receipt.state === "cancelled" ? "Cancelled. The helper confirmed no session save after cancellation." : "Cancellation unconfirmed. Check the helper/session file before restarting.");
+      setStatus(receipt.state === "saved" ? "The session was already saved. Check its receipt." : receipt.state === "cancelled" ? "Canceled. The helper confirmed no session save after cancellation." : "Cancellation unconfirmed. Check the helper/session file before restarting.");
     } catch {setStatus("Cancellation unconfirmed. Check the helper/session file before restarting.");}
   };
   return <CatchAdminEntryLayout>
