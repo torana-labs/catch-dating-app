@@ -6240,13 +6240,6 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.edit_hosted_event_screen"
   },
-  "hostsEditHostedEventScreenLabelEventPolicy": "Tickets and guests",
-  "@hostsEditHostedEventScreenLabelEventPolicy": {
-    "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (label).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.edit_hosted_event_screen"
-  },
   "hostsEditHostedEventScreenLabelAdmissionFormat": "How people get in",
   "@hostsEditHostedEventScreenLabelAdmissionFormat": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (label).",

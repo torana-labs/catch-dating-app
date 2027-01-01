@@ -678,6 +678,14 @@ final _createHandlers = CreateHandlers(
 
 Widget _createCapture(Widget screen) => CatchRoot(child: screen);
 
+Future<void> _pressCreateControl(WidgetTester tester, String key) async {
+  final control = find.byKey(ValueKey<String>(key));
+  await tester.ensureVisible(control);
+  await tester.pump();
+  await tester.tap(control);
+  await pumpFeatureUi(tester);
+}
+
 // The organiser tab, Your page, Payments, Team and Settings on the fixture
 // organizer, live on the web with a bill and Razorpay connected.
 List<Object> _organizerCaptureOverrides() => [
@@ -2797,6 +2805,19 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
   ),
   ScreenCaptureEntry(
+    id: 'host_create_step_basics_formats',
+    routeIds: const <String>['hostCreateEventScreen'],
+    device: CaptureDevice.claudePhone390,
+    includeOverlays: true,
+    builder: (context) => _createCapture(
+      CreateBasicsScreen(
+        state: _createState(CreateStep.basics),
+        handlers: _createHandlers,
+      ),
+    ),
+    drive: (tester) => _pressCreateControl(tester, 'create-format'),
+  ),
+  ScreenCaptureEntry(
     id: 'host_create_step_basics_new',
     routeIds: const <String>['hostCreateEventScreen'],
     device: CaptureDevice.claudePhone390,
@@ -2904,6 +2925,19 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         handlers: _createHandlers,
       ),
     ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_create_step_plan_clear',
+    routeIds: const <String>['hostCreateEventScreen'],
+    device: CaptureDevice.claudePhone390,
+    includeOverlays: true,
+    builder: (context) => _createCapture(
+      CreatePlanScreen(
+        state: _createState(CreateStep.plan),
+        handlers: _createHandlers,
+      ),
+    ),
+    drive: (tester) => _pressCreateControl(tester, 'create-plan-clear'),
   ),
   ScreenCaptureEntry(
     id: 'host_create_step_plan_still_to_set',
