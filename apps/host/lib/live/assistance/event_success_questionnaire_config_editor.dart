@@ -136,9 +136,13 @@ class CustomQuestionnaireSection extends StatelessWidget {
               ? CatchSectionAction(
                   label: l10n
                       .eventSuccessEventSuccessQuestionnaireConfigEditorLabelReset,
-                  onPressed: () => onChanged(
-                    const EventSuccessQuestionnaireConfig.customTemplate(),
-                  ),
+                  onPressed: () {
+                    // A name just emptied comes back with the rest.
+                    FocusManager.instance.primaryFocus?.unfocus();
+                    onChanged(
+                      const EventSuccessQuestionnaireConfig.customTemplate(),
+                    );
+                  },
                 )
               : null,
           children: [

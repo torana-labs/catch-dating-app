@@ -24,7 +24,7 @@ class EventAssistanceRuntimeLimitsSection extends StatelessWidget {
     this.note,
   });
 
-  /// When messages stop; null where that is always the end of the event.
+  /// When messages stop. Without [onExpiry] nobody can change that.
   final int? expiresAt;
   final int? responseDeadline;
   final AssistanceDeliveryPolicy deliveryPolicy;

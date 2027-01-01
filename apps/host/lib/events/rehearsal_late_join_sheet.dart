@@ -170,11 +170,11 @@ class _HostRehearsalLateJoinSheetState
       void choose(HostRehearsalLateJoinChoices next) =>
           setState(() => _choices = next);
       final message = actor.assistanceMessage;
-      final settled =
-          fresh != null &&
-          (form == null ||
-              form.phase == RehearsalAssistancePhase.choosing ||
-              form.phase == RehearsalAssistancePhase.applied);
+      final sending = form?.phase == RehearsalAssistancePhase.submitting;
+      // A change without a clear answer comes first; the directions say so.
+      final unanswered =
+          form?.phase == RehearsalAssistancePhase.retryRequired ||
+          form?.phase == RehearsalAssistancePhase.refreshRequired;
       final directions = HostRehearsalLateJoinForm(
         view: plan.view,
         onGroup: (id) => choose(choices.copyWith(groupId: id)),
@@ -240,8 +240,8 @@ class _HostRehearsalLateJoinSheetState
             attempts: actor.assistanceDelivery?.attempts ?? const [],
             conflicting: actor.assistanceDelivery?.conflictingEvidence ?? false,
             held: _held(form),
-            busy: !settled,
-            onSend: fresh != null
+            busy: sending,
+            onSend: fresh != null && !unanswered
                 ? (outcome) => _command(
                     fresh,
                     (editor) => editor.select(
@@ -253,7 +253,7 @@ class _HostRehearsalLateJoinSheetState
                     ),
                   )
                 : null,
-            onReport: fresh != null
+            onReport: fresh != null && !unanswered
                 ? (attemptId, outcome) => _command(
                     fresh,
                     (editor) => editor.select(

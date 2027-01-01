@@ -76,6 +76,7 @@ class _EventRehearsalStepsSectionState
         ? _target
         : null;
     // While one of them is on its way the rest keep their look and wait.
+    final unanswered = !open && !operation.isSubmitting;
     void step(RehearsalOperationChange Function(String clientActionId) change) {
       if (open) unawaited(_apply(change));
     }
@@ -120,12 +121,14 @@ class _EventRehearsalStepsSectionState
                     id: 'rehearsal-list-confirm',
                     label: l10n.hostPracticeListConfirm,
                     variant: CatchButtonVariant.secondary,
-                    onPressed: () => step(
-                      (id) => RehearsalRosterChange(
-                        snapshot: _rehearsal,
-                        clientActionId: id,
-                      ),
-                    ),
+                    onPressed: unanswered
+                        ? null
+                        : () => step(
+                            (id) => RehearsalRosterChange(
+                              snapshot: _rehearsal,
+                              clientActionId: id,
+                            ),
+                          ),
                   ),
               ],
             ),
@@ -212,9 +215,11 @@ class _EventRehearsalStepsSectionState
                       id: 'rehearsal-suggest-change',
                       label: l10n.hostPracticeGroupsSuggest,
                       variant: CatchButtonVariant.secondary,
-                      onPressed: () {
-                        if (open) unawaited(_suggest(moving, target));
-                      },
+                      onPressed: unanswered
+                          ? null
+                          : () {
+                              if (open) unawaited(_suggest(moving, target));
+                            },
                     ),
                 ],
               ),

@@ -110,6 +110,11 @@ class _EventAssistanceCheckpointRequestFormState
             footer: CatchText(
               [
                 ?assistanceCheckpointRequestCopy(l10n, request),
+                if (request?.state ==
+                    AssistanceCheckpointRequestState.discrepancy)
+                  l10n.eventAssistanceCheckpointDue(
+                    deadline: assistanceCheckpointDeadline(request!),
+                  ),
                 l10n.eventAssistanceCheckpointRequestBody,
               ].join(' '),
               variant: CatchTextVariant.bodySmall,
@@ -150,6 +155,12 @@ class _EventAssistanceCheckpointRequestFormState
             )
           else if (deciding && !saved)
             CatchSection(
+              // What is sent again, once nobody knows whether it was saved.
+              title: ready || _reassigning
+                  ? null
+                  : reopening
+                  ? l10n.eventAssistanceCheckpointRequestReopen
+                  : l10n.eventAssistanceCheckpointRequestClose,
               footer: ready && widget.canClose && !_reassigning
                   ? CatchText(
                       l10n.eventAssistanceCheckpointRequestReady,

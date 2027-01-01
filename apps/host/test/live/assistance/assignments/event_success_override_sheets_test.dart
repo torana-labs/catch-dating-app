@@ -95,7 +95,12 @@ void main() {
       for (final pair in saved!.single.pairings) {pair.uidA, pair.uidB},
     ];
     expect(pairs, hasLength(3));
-    expect(pairs, contains(equals({formatsUid(2), formatsUid(4)})));
+    // The place in the list is the court, so the new pair stays on the first.
+    expect(pairs, [
+      {formatsUid(2), formatsUid(4)},
+      {formatsUid(6), formatsUid(7)},
+      {formatsUid(8), formatsUid(9)},
+    ]);
     final paired = {for (final pair in pairs) ...pair};
     expect(paired, isNot(contains(formatsUid(3))));
     expect(paired, isNot(contains(formatsUid(5))));

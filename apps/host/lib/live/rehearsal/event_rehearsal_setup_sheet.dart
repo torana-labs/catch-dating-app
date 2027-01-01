@@ -4,17 +4,20 @@ import 'package:catch_host_app/live/rehearsal/event_rehearsal_controller.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_copy.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_details_section.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/data/event_rehearsal_repository.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Saves a practice event's setup; the answer is whether it went through.
+/// Saves the setup of the practice event as it stands now; the answer is whether it went through.
 typedef EventRehearsalSetupSave =
     Future<bool> Function(
+      EventRehearsalSession session,
       EventRehearsalSetup setup,
       EventRehearsalScenario scenario,
       int actorCount,
@@ -137,7 +140,14 @@ class _EventRehearsalSetupSheetState
       return;
     }
     setState(() => _sent = true);
+    // Someone else, or a save from here without an answer, may have changed it.
+    final session =
+        catchAsyncStateFromAsyncValue(
+          ref.read(eventRehearsalProvider(widget.session.id)),
+        ).value?.session ??
+        widget.session;
     final saved = await widget.onSave(
+      session,
       EventRehearsalSetup(
         title: _texts[EventRehearsalDetail.title]!.trim(),
         locationName: _texts[EventRehearsalDetail.venue]!.trim(),
@@ -148,12 +158,14 @@ class _EventRehearsalSetupSheetState
           for (final module in EventRehearsalModule.values)
             if (_modules.contains(module)) module,
         ],
-        unitOutcome: _before.unitOutcome,
-        movementSimulation: _before.movementSimulation,
+        unitOutcome: session.setup.unitOutcome,
+        movementSimulation: session.setup.movementSimulation,
       ),
       _scenario,
       _guests,
     );
-    if (saved && mounted) Navigator.of(context).pop();
+    // Dismissed meanwhile, it must not take the page below with it.
+    if (!saved || !mounted) return;
+    if (ModalRoute.of(context)?.isCurrent ?? false) Navigator.of(context).pop();
   }
 }

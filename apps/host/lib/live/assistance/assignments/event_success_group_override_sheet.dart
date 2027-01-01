@@ -46,7 +46,6 @@ class _EventSuccessGroupOverrideSheetState
             round: round,
             titled: _rounds.length > 1,
             guests: _guests,
-            checked: _tried,
             onChanged: () {
               if (!_isSaving) setState(() => _saveError = null);
             },

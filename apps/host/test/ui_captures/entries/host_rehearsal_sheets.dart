@@ -129,7 +129,7 @@ final hostRehearsalSheetCaptures = <ScreenCaptureEntry>[
     providerOverrides: [_signedIn],
     builder: (_) => EventRehearsalSetupSheet(
       session: _team.session,
-      onSave: (_, _, _) async => true,
+      onSave: (_, _, _, _) async => true,
     ),
   ),
   ScreenCaptureEntry(
