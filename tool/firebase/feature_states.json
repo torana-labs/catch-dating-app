@@ -1025,6 +1025,20 @@
       "for": "hosts",
       "state": "on",
       "code": "apps/host/lib/live/matches"
+    },
+    {
+      "id": "close-organizer",
+      "title": "An owner closes an organizer, and reads before deleting an account what closes with it",
+      "for": "hosts",
+      "state": "unfinished",
+      "gates": [
+        "callable:closeOrganizer",
+        "callable:previewAccountDeletion"
+      ],
+      "why": "The server comes first, so that no app asks for something it doesn't have. Deleting an account already follows the new rules.",
+      "next": "Release the settings screens of both apps that call them, and take this entry out in that change.",
+      "waitingOn": "engineering",
+      "review": "2027-02-01"
     }
   ]
 }
