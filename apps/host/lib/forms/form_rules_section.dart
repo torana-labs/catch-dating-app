@@ -19,34 +19,32 @@ enum _Rule {
   customError,
 }
 
-typedef _Limits = CatchContractConstraints;
-
 /// Every rule may be left out.
 final _ruleLimits = <Object, CatchFieldLimits>{
-  _Rule.minLength: _Limits
+  _Rule.minLength: CatchContractConstraints
       .organizerFormDraftDocumentDefinitionSectionsItemsQuestionsItemsValidationMinLength
       .limits,
-  _Rule.maxLength: _Limits
+  _Rule.maxLength: CatchContractConstraints
       .organizerFormDraftDocumentDefinitionSectionsItemsQuestionsItemsValidationMaxLength
       .limits,
-  _Rule.minNumber: _Limits
+  _Rule.minNumber: CatchContractConstraints
       .organizerFormDraftDocumentDefinitionSectionsItemsQuestionsItemsValidationMinNumber
       .limits,
-  _Rule.maxNumber: _Limits
+  _Rule.maxNumber: CatchContractConstraints
       .organizerFormDraftDocumentDefinitionSectionsItemsQuestionsItemsValidationMaxNumber
       .limits,
-  _Rule.minSelections: _Limits
+  _Rule.minSelections: CatchContractConstraints
       .organizerFormDraftDocumentDefinitionSectionsItemsQuestionsItemsValidationMinSelections
       .limits,
-  _Rule.maxSelections: _Limits
+  _Rule.maxSelections: CatchContractConstraints
       .organizerFormDraftDocumentDefinitionSectionsItemsQuestionsItemsValidationMaxSelections
       .limits,
-  _Rule.maxFiles: _Limits
+  _Rule.maxFiles: CatchContractConstraints
       .organizerFormDraftDocumentDefinitionSectionsItemsQuestionsItemsValidationMaxFileCount
       .limits,
   // The contract counts bytes: at most 25 MB.
   _Rule.maxFileSize: const CatchFieldLimits(min: 1, max: 25),
-  _Rule.customError: _Limits
+  _Rule.customError: CatchContractConstraints
       .organizerFormDraftDocumentDefinitionSectionsItemsQuestionsItemsValidationCustomError
       .limits,
 };

@@ -32,42 +32,47 @@ enum _FormField {
   completionUrl,
 }
 
-typedef _Limits = CatchContractConstraints;
-
 final _formLimits = <Object, CatchFieldLimits>{
-  _FormField.title: _Limits.organizerFormDraftDocumentDefinitionTitle.limits,
-  _FormField.description:
-      _Limits.organizerFormDraftDocumentDefinitionDescription.limits.whenGiven,
-  _FormField.activityKind: _Limits
+  _FormField.title:
+      CatchContractConstraints.organizerFormDraftDocumentDefinitionTitle.limits,
+  _FormField.description: CatchContractConstraints
+      .organizerFormDraftDocumentDefinitionDescription
+      .limits
+      .whenGiven,
+  _FormField.activityKind: CatchContractConstraints
       .organizerFormDraftDocumentDefinitionAppearanceActivityKind
       .limits
       .whenGiven,
-  _FormField.responseLimit: _Limits
+  _FormField.responseLimit: CatchContractConstraints
       .organizerFormDraftDocumentDefinitionAvailabilityResponseLimit
       .limits
       .whenGiven,
-  _FormField.closedMessage: _Limits
+  _FormField.closedMessage: CatchContractConstraints
       .organizerFormDraftDocumentDefinitionAvailabilityClosedMessage
       .limits
       .whenGiven,
-  _FormField.consentCopy:
-      _Limits.organizerFormDraftDocumentDefinitionConsentConsentCopy.limits,
-  _FormField.consentVersion:
-      _Limits.organizerFormDraftDocumentDefinitionConsentConsentVersion.limits,
-  _FormField.retentionCopy:
-      _Limits.organizerFormDraftDocumentDefinitionConsentRetentionCopy.limits,
-  _FormField.completionTitle:
-      _Limits.organizerFormDraftDocumentDefinitionCompletionTitle.limits,
-  _FormField.completionMessage: _Limits
+  _FormField.consentCopy: CatchContractConstraints
+      .organizerFormDraftDocumentDefinitionConsentConsentCopy
+      .limits,
+  _FormField.consentVersion: CatchContractConstraints
+      .organizerFormDraftDocumentDefinitionConsentConsentVersion
+      .limits,
+  _FormField.retentionCopy: CatchContractConstraints
+      .organizerFormDraftDocumentDefinitionConsentRetentionCopy
+      .limits,
+  _FormField.completionTitle: CatchContractConstraints
+      .organizerFormDraftDocumentDefinitionCompletionTitle
+      .limits,
+  _FormField.completionMessage: CatchContractConstraints
       .organizerFormDraftDocumentDefinitionCompletionMessage
       .limits
       .whenGiven,
   // The form can't be published while its button has no words or no address.
-  _FormField.completionButton: _Limits
+  _FormField.completionButton: CatchContractConstraints
       .organizerFormDraftDocumentDefinitionCompletionActionLabel
       .limits
       .needed,
-  _FormField.completionUrl: _Limits
+  _FormField.completionUrl: CatchContractConstraints
       .organizerFormDraftDocumentDefinitionCompletionActionUrl
       .limits
       .needed,
