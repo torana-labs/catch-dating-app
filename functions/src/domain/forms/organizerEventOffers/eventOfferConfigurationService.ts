@@ -166,7 +166,7 @@ export async function configureEventOfferPreferences(params:
     }
     if (event.status !== "active") {
       throw new HttpsError("failed-precondition",
-        "This event was canceled, so you can't change its offers.");
+        "Cancelled events cannot change offer settings.");
     }
     const currentSourceRevision = eventSourceRevision(event);
     const saved = projectEventPreferences(preferencesSnap.data(),

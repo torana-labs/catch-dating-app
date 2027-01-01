@@ -107,8 +107,7 @@ export async function selfCheckInAttendanceHandler(
     if (event.status === "cancelled") {
       throw new HttpsError(
         "failed-precondition",
-        "This event was canceled, so you can't check in. " +
-        "Ask the host if you have questions."
+        "This event has been cancelled."
       );
     }
     const participation = participationSnap.exists ?

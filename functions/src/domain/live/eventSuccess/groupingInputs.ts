@@ -103,7 +103,7 @@ export async function loadGroupingContext<Plan extends GroupingPlan>(params: {
   const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
   if (event.status === "cancelled") {
     throw new HttpsError("failed-precondition",
-      "This event was canceled, so you can't make groups.");
+      "This event has been cancelled.");
   }
   if (managerUid !== undefined) {
     const organizerSnap = await eventOrganizerRef(db, event).get();

@@ -1169,8 +1169,7 @@ function buildAssignments(params: {
       uid,
       moduleId: ROTATIONS_KIND.moduleId,
       label: "Guided rotations",
-      displayTitle: `${slots.length} ${slots.length === 1 ?
-        "round" : "rounds"} with a partner`,
+      displayTitle: `${slots.length} guided rotations`,
       displaySubtitle: `${params.rotationIntervalMinutes} min each · ` +
         `${peerUids.length} ${peerUids.length === 1 ? "person" : "people"}` +
         breakLabel,
