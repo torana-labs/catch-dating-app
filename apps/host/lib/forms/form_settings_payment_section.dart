@@ -472,18 +472,6 @@ class _HostFormFeeSheetState extends State<HostFormFeeSheet> {
                 label: l10n.hostFormPaymentAmount,
                 currency: fieldCurrency(currency),
                 amount: amount,
-                error: inRange
-                    ? null
-                    : l10n.hostFormPaymentAmountRange(
-                        min: formatMinorCurrency(
-                          min.toInt(),
-                          currencyCode: currency,
-                        ),
-                        max: formatMinorCurrency(
-                          max.toInt(),
-                          currencyCode: currency,
-                        ),
-                      ),
                 onChanged: (amount) => setState(() => _amount = amount),
               ),
               CatchField.input(

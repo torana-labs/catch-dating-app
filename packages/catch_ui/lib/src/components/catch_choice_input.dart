@@ -84,6 +84,7 @@ class CatchChoiceInput<T> extends StatefulWidget {
     this.itemAccentBuilder,
     this.itemKeyBuilder,
   }) : _segmented = null,
+       itemFormatBuilder = null,
        autoClose = false,
        _itemSubtitleBuilder = null,
        _constraints = null,
@@ -173,6 +174,7 @@ class CatchChoiceInput<T> extends StatefulWidget {
        mode = CatchChipMode.single,
        allowEmptySelection = false,
        autoClose = false,
+       itemFormatBuilder = null,
        itemAccentBuilder = null,
        itemKeyBuilder = null;
 

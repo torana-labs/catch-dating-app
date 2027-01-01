@@ -19485,8 +19485,6 @@
   "@hostFormPaymentConnectionRequired": {"description": "Form payment setup: ConnectionRequired.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms", "placeholders": {"providerLabel": {"type": "String", "example": "Khalti"}}},
   "hostFormPaymentAmount": "Amount",
   "@hostFormPaymentAmount": {"description": "Form payment setup: Amount.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
-  "hostFormPaymentAmountRange": "Enter between {min} and {max}.",
-  "@hostFormPaymentAmountRange": {"description": "Form fee: the typed amount is too small or too large.", "placeholders": {"min": {"type": "String"}, "max": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
   "hostFormPaymentDescription": "What is the fee for?",
   "@hostFormPaymentDescription": {"description": "Form payment setup: Description.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
   "hostFormPaymentDescriptionDefault": "Application fee",
