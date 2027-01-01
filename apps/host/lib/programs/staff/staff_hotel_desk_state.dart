@@ -24,8 +24,11 @@ class StaffHotelDeskState {
     this.moreCars = false,
     this.moreExpected = false,
     this.stillToCome = 0,
-    this.moved = false,
-    this.waiting = 0,
+    this.carsMoved = false,
+    this.newCars = 0,
+    this.guestsWaiting = const <String>{},
+    this.guestsMoved = false,
+    this.newGuests = 0,
   });
 
   const StaffHotelDeskState.loading()
@@ -82,11 +85,8 @@ class StaffHotelDeskState {
           in (keptGuests?.places ?? guests).entries)
         byStay[key] ?? value,
     ];
-    final shown = {
-      for (final trip in shownCars) trip.tripId,
-      for (final stay in shownGuests) stay.stayId,
-    };
-    final now = {...cars.keys, ...guests.keys};
+    final carIds = {for (final trip in shownCars) trip.tripId};
+    final guestIds = {for (final stay in shownGuests) stay.stayId};
     return StaffHotelDeskState(
       status: StaffHotelDeskStatus.content,
       hotelName: inbound.hotelName,
@@ -109,8 +109,11 @@ class StaffHotelDeskState {
       generatedAt: inbound.generatedAt,
       moreCars: shownCars.length > carsShown,
       moreExpected: inbound.expectedLegs.length > expectedShown,
-      moved: !setEquals(shown, now),
-      waiting: now.difference(shown).length,
+      carsMoved: !setEquals(carIds, cars.keys.toSet()),
+      newCars: cars.keys.toSet().difference(carIds).length,
+      guestsWaiting: guests.keys.toSet(),
+      guestsMoved: !setEquals(guestIds, guests.keys.toSet()),
+      newGuests: guests.keys.toSet().difference(guestIds).length,
       stillToCome:
           cars.values.fold(0, (sum, trip) => sum + trip.passengerCount) +
           inbound.expectedLegs.fold(0, (sum, leg) => sum + leg.passengers),
@@ -145,11 +148,18 @@ class StaffHotelDeskState {
   final bool moreCars;
   final bool moreExpected;
 
-  /// Cars or guests have come or gone since the desk drew its lists.
-  final bool moved;
+  /// Cars have come or gone since the desk drew them, and how many it doesn't
+  /// show yet.
+  final bool carsMoved;
+  final int newCars;
 
-  /// How many of them the desk doesn't show yet.
-  final int waiting;
+  /// Every guest still waiting for keys, by stay.
+  final Set<String> guestsWaiting;
+
+  /// Guests have come or gone since the desk drew them, and how many it
+  /// doesn't show yet.
+  final bool guestsMoved;
+  final int newGuests;
 
   /// People in cars on the way and still at the airport, over every row.
   final int stillToCome;

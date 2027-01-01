@@ -5,6 +5,7 @@ import 'package:catch_host_app/programs/program_trip_actions_controller.dart';
 import 'package:catch_host_app/programs/staff/staff_hotel_desk_body.dart';
 import 'package:catch_host_app/programs/staff/staff_hotel_desk_state.dart';
 import 'package:catch_host_app/programs/staff/staff_kept_rows.dart';
+import 'package:catch_host_app/programs/staff/staff_saving_rows.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
@@ -57,15 +58,15 @@ class _StaffHotelDeskScreenState extends ConsumerState<StaffHotelDeskScreen> {
   static const _step = 25;
   int _carsShown = _step;
   int _expectedShown = _step;
-  final Set<String> _busy = {};
-  Object? _error;
+  final _saving = StaffSavingRows();
+
+  /// What went wrong, by the car or the guest, until that one is tried again.
+  final _errors = <String, Object>{};
+
+  /// The cars marked Arrived from here.
+  final _arrivedHere = <String>{};
   final _keptCars = StaffKeptRows<ProgramTripSummary>();
   final _keptGuests = StaffKeptRows<ProgramStay>();
-
-  void _askAgain() {
-    _keptCars.clear();
-    _keptGuests.clear();
-  }
 
   ProgramHotelInboundStreamProvider get _inbound =>
       programHotelInboundStreamProvider(widget.programId, widget.hotelId);
@@ -77,7 +78,8 @@ class _StaffHotelDeskScreenState extends ConsumerState<StaffHotelDeskScreen> {
         oldWidget.hotelId != widget.hotelId) {
       _carsShown = _step;
       _expectedShown = _step;
-      _askAgain();
+      _keptCars.clear();
+      _keptGuests.clear();
     }
   }
 
@@ -102,6 +104,15 @@ class _StaffHotelDeskScreenState extends ConsumerState<StaffHotelDeskScreen> {
       CatchAsyncState(hasError: true) => const StaffHotelDeskState.error(),
       _ => const StaffHotelDeskState.loading(),
     };
+    final revisions = {
+      for (final trip in state.cars)
+        if (state.carsOnTheWay.contains(trip.tripId))
+          trip.tripId: trip.revision,
+      for (final stay in state.atDesk)
+        if (state.guestsWaiting.contains(stay.stayId))
+          stay.stayId: stay.revision,
+    };
+    _saving.settle((id) => revisions[id]);
     return CatchRoot(
       theme: CatchThemeMode.night,
       format: CatchFormat.nightsOut,
@@ -143,7 +154,7 @@ class _StaffHotelDeskScreenState extends ConsumerState<StaffHotelDeskScreen> {
         body: StaffHotelDeskBody(
           state: state,
           now: now,
-          busy: _busy,
+          busy: _saving.ids,
           onArrived: (trip) => unawaited(_arrived(trip)),
           onGiveKeys: (stay) => unawaited(_giveKeys(stay)),
           onRooms: () => context.pushNamed(
@@ -163,11 +174,13 @@ class _StaffHotelDeskScreenState extends ConsumerState<StaffHotelDeskScreen> {
           ),
           onMoreCars: () => setState(() => _carsShown += _step),
           onMoreExpected: () => setState(() => _expectedShown += _step),
-          onUpdate: () => setState(_askAgain),
+          arrived: _arrivedHere,
+          onUpdateGuests: () => setState(_keptGuests.clear),
+          onUpdateCars: () => setState(_keptCars.clear),
           onRetry: () => ref.invalidate(_inbound),
         ),
         // Over the page's foot, where it moves nothing as it comes.
-        dock: switch (_error) {
+        dock: switch (_errors.values.lastOrNull) {
           final error? => CatchDock.custom(
             child: CatchNotice.inline(
               tone: CatchNoticeTone.danger,
@@ -180,22 +193,27 @@ class _StaffHotelDeskScreenState extends ConsumerState<StaffHotelDeskScreen> {
     );
   }
 
-  Future<void> _arrived(ProgramTripSummary trip) => _run(
-    trip.tripId,
-    () => ref
-        .read(programTripActionsProvider.notifier)
-        .markArrived(
-          programId: widget.programId,
-          tripId: trip.tripId,
-          expectedRevision: trip.revision,
-          clientOperationId:
-              'arrive_${trip.tripId.hashCode.abs().toRadixString(36)}_'
-              '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}',
-        ),
-  );
+  Future<void> _arrived(ProgramTripSummary trip) async {
+    final arrived = await _run(
+      trip.tripId,
+      trip.revision,
+      () => ref
+          .read(programTripActionsProvider.notifier)
+          .markArrived(
+            programId: widget.programId,
+            tripId: trip.tripId,
+            expectedRevision: trip.revision,
+            clientOperationId:
+                'arrive_${trip.tripId.hashCode.abs().toRadixString(36)}_'
+                '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}',
+          ),
+    );
+    if (arrived && mounted) setState(() => _arrivedHere.add(trip.tripId));
+  }
 
   Future<void> _giveKeys(ProgramStay stay) => _run(
     stay.stayId,
+    stay.revision,
     () => ref
         .read(programStayActionsProvider.notifier)
         .saveStay(
@@ -208,21 +226,26 @@ class _StaffHotelDeskScreenState extends ConsumerState<StaffHotelDeskScreen> {
         ),
   );
 
-  /// Runs one desk command for [id], then reads the room board again.
-  Future<void> _run(String id, Future<Object?> Function() command) async {
-    if (_busy.contains(id)) return;
-    setState(() {
-      _busy.add(id);
-      _error = null;
-    });
+  /// Runs one desk command for [id], which is at [revision]. The inbound and
+  /// room boards are listeners and deliver the change.
+  Future<bool> _run(
+    String id,
+    int revision,
+    Future<Object?> Function() command,
+  ) async {
+    if (!_saving.start(id, revision)) return false;
+    setState(() => _errors.remove(id));
+    var saved = false;
     try {
       // provider-graph: ownership-widget-async-callback:_StaffHotelDeskScreenState._run:await:command watch CAT156 -- Each desk command is a program operations controller call passed in by the row; the widget tracks which row is busy and the last error for display only. Lift busy/error into the operations controller in the CAT156 migration.
       await command();
-      // The inbound and room boards are listeners and deliver the change.
+      return saved = true;
     } on Object catch (error) {
-      if (mounted) setState(() => _error = error);
+      if (mounted) setState(() => _errors[id] = error);
+      return false;
     } finally {
-      if (mounted) setState(() => _busy.remove(id));
+      _saving.finish(id, saved: saved);
+      if (mounted) setState(() {});
     }
   }
 }

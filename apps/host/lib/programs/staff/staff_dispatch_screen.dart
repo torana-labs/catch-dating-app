@@ -68,7 +68,9 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
 
   /// The suggested cars sent from here.
   final Set<String> _sent = {};
-  bool _busy = false;
+
+  /// The car that is being sent; another one's sheet may be open by then.
+  TransportGroupSuggestion? _saving;
   Object? _error;
   bool _openCarUsed = false;
 
@@ -90,21 +92,28 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
         ),
       ),
     );
-    final roster = catchAsyncStateFromAsyncValue(
+    final arrivals = catchAsyncStateFromAsyncValue(
       ref.watch(
         programArrivalsRosterViewProvider(
           widget.programId,
           widget.pickupPointId,
         ),
       ),
-    ).value?.value;
+    );
+    final roster = arrivals.value?.value;
     final access = catchAsyncStateFromAsyncValue(
       ref.watch(programWorkEntryProvider(widget.programId, null)),
     ).value?.value;
     final vehicleClasses = [
       ...(access?.vehicleClasses ?? const <ProgramVehicleClass>[]),
     ]..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    _sent.removeWhere(
+      (car) => staffRefusedLegs(operations.outbox).any(car.split('-').contains),
+    );
     final state = switch (plan) {
+      // A car without its parties would grow as they come.
+      _ when roster == null && arrivals.isLoading =>
+        const StaffDispatchState.loading(),
       CatchAsyncState(hasData: true, :final value?) =>
         StaffDispatchState.fromPlan(
           value.value,
@@ -218,7 +227,7 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
             _plate.trim().isNotEmpty &&
             roster != null &&
             operations.accountId != null,
-        busy: _busy,
+        busy: identical(_saving, sending),
         error: switch (_error) {
           final error? => appErrorMessage(error, l10n: l10n),
           null => null,
@@ -251,7 +260,10 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
         ),
         body: StaffDispatchBody(
           state: state,
-          onUpdate: () => setState(_kept.clear),
+          onUpdate: () => setState(() {
+            _kept.clear();
+            _sent.clear();
+          }),
           onDispatch: (group) => setState(() {
             _openCarUsed = true;
             _sending = group;
@@ -269,7 +281,20 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
           ),
         ),
         overlay: sheet,
-        dock: notices == null ? null : CatchDock.custom(child: notices),
+        dock: notices == null && state.unplaced.isEmpty
+            ? null
+            : CatchDock.custom(
+                child: CatchStack(
+                  children: [
+                    if (state.unplaced.isNotEmpty)
+                      StaffUnplacedNotice(
+                        key: const ValueKey<String>('staff-dispatch-unplaced'),
+                        reasons: state.unplaced,
+                      ),
+                    ?notices,
+                  ],
+                ),
+              ),
       ),
     );
   }
@@ -280,9 +305,9 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
     ProgramWorkAccess access,
     String? accountId,
   ) async {
-    if (_busy || accountId == null) return;
+    if (_saving != null || accountId == null) return;
     setState(() {
-      _busy = true;
+      _saving = group;
       _error = null;
     });
     try {
@@ -346,7 +371,7 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
       if (!mounted) return;
       if (accepted) {
         setState(() {
-          _sending = null;
+          if (identical(_sending, group)) _sending = null;
           _openCarUsed = true;
           _sent.addAll([
             for (final left in [group, ...held]) left.legIds.join('-'),
@@ -357,12 +382,16 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
             .read(programOperationsStateProvider(widget.programId))
             .asData
             ?.value;
-        setState(() => _error = current?.error);
+        if (identical(_sending, group)) {
+          setState(() => _error = current?.error);
+        }
       }
     } on Object catch (error) {
-      if (mounted) setState(() => _error = error);
+      if (mounted && identical(_sending, group)) {
+        setState(() => _error = error);
+      }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) setState(() => _saving = null);
     }
   }
 

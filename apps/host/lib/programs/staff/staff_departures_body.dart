@@ -62,25 +62,27 @@ class StaffDeparturesBody extends StatelessWidget {
             ].join(' · '),
             tone: CatchTextTone.secondary,
           ),
-          CatchSection(
-            title: l10n.hostStaffDeparturesLeavingNext,
-            empty: l10n.hostStaffDeparturesEmpty,
-            children: [
-              if (roster.leaving.any((row) => row.leaveBy != null))
-                CatchTimelineList(
-                  copy: CatchTimelineListCopy(
-                    done: l10n.hostStaffDeparturesStateOut,
-                    current: l10n.hostStaffDeparturesNextCar,
-                    next: l10n.hostStaffDeparturesStateRoom,
+          if (roster.leaving.isEmpty ||
+              roster.leaving.any((row) => row.leaveBy != null))
+            CatchSection(
+              title: l10n.hostStaffDeparturesLeavingNext,
+              empty: l10n.hostStaffDeparturesEmpty,
+              children: [
+                if (roster.leaving.isNotEmpty)
+                  CatchTimelineList(
+                    copy: CatchTimelineListCopy(
+                      done: l10n.hostRequestsStepDone,
+                      current: l10n.hostStaffDeparturesNextCar,
+                      next: l10n.hostRequestsStepNext,
+                    ),
+                    steps: [
+                      for (final row in roster.leaving)
+                        if (row.leaveBy case final leaveBy?)
+                          _step(l10n, row, leaveBy, nextCar: row == next),
+                    ],
                   ),
-                  steps: [
-                    for (final row in roster.leaving)
-                      if (row.leaveBy case final leaveBy?)
-                        _step(l10n, row, leaveBy, nextCar: row == next),
-                  ],
-                ),
-            ],
-          ),
+              ],
+            ),
           if (roster.leaving.any((row) => row.leaveBy == null))
             CatchSection(
               title: l10n.hostStaffArrivalsNoEstimate,
@@ -113,8 +115,8 @@ class StaffDeparturesBody extends StatelessWidget {
       title: row.partyLabel ?? row.guestDisplayName,
       time: AppTimeFormatters.time(leaveBy),
       subtitle: [
-        if (nextCar) l10n.hostStaffDeparturesNextCar,
         if (late) l10n.hostStaffArrivalsLate,
+        if (nextCar) l10n.hostStaffDeparturesNextCar,
         _about(l10n, row),
       ].join(' · '),
       meta: _state(l10n, row.state),

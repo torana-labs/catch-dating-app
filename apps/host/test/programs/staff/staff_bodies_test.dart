@@ -14,12 +14,18 @@ import 'package:catch_host_app/programs/staff/staff_jobs_state.dart';
 import 'package:catch_host_app/programs/staff/staff_kept_rows.dart';
 import 'package:catch_host_app/programs/staff/staff_lead_body.dart';
 import 'package:catch_host_app/programs/staff/staff_lead_state.dart';
+import 'package:catch_host_app/programs/staff/staff_saving_rows.dart';
+import 'package:catch_host_app/programs/staff/widgets/staff_arrival_sheet.dart';
 import 'package:catch_host_app/programs/staff/widgets/staff_door_guest_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_programmes/domain/program_live_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/domain/program_operations.dart';
+import 'package:catch_programmes/domain/travel_leg_revision.dart';
 import 'package:catch_programmes/parts/staff_arrival_row.dart';
 import 'package:catch_programmes/parts/staff_dispatch_car_card.dart';
+import 'package:catch_programmes/parts/staff_hotel_trip_card.dart';
+import 'package:catch_test_support/programs/program_operations_fixture.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -133,7 +139,8 @@ void main() {
           onRooms: () {},
           onMoreCars: () {},
           onMoreExpected: () {},
-          onUpdate: () {},
+          onUpdateGuests: () {},
+          onUpdateCars: () {},
           onRetry: () {},
         ),
       ),
@@ -317,6 +324,44 @@ void main() {
       expect(sent.single.vehicleClassId, 'innova');
     });
 
+    test('a refused car is not sent, and can be sent once looked at', () {
+      final group = staffPlan().groups.first;
+      StaffDispatchState cars(ProgramOperationOutboxStatus? status) =>
+          StaffDispatchState.fromPlan(
+            staffPlan(),
+            outbox: ProgramOperationOutboxSummary([
+              if (status != null)
+                ProgramOperationOutboxEntry.fromJson({
+                  ...ProgramOperationOutboxEntry.dispatch(
+                    programId: staffProgramId,
+                    pickupPointId: staffStationId,
+                    vehicleClassId: group.vehicleClassId,
+                    plateDisplay: 'RJ 27 TA 4471',
+                    legIds: group.legIds,
+                    destinationHotelId: group.destinationHotelId,
+                    destinationLabel: group.destinationLabel,
+                    expectedLegRevisions: [
+                      for (final id in group.legIds)
+                        DispatchLegRevision(legId: id, revision: 1),
+                    ],
+                    clientOperationId: 'dispatch_1',
+                    createdAt: staffDayNow,
+                  ).toJson(),
+                  'status': status.name,
+                }),
+            ]),
+            vehicleClasses: staffVehicles,
+          );
+      expect(
+        cars(ProgramOperationOutboxStatus.pending).cars.first.stage,
+        StaffDispatchCarStage.saved,
+      );
+      final refused = cars(ProgramOperationOutboxStatus.needsReview);
+      expect(refused.cars.first.stage, StaffDispatchCarStage.refused);
+      expect(refused.toSend, staffPlan().groups.length);
+      expect(cars(null).cars.first.stage, StaffDispatchCarStage.open);
+    });
+
     test('a car that left keeps its place, with nothing to tap', () {
       final kept = StaffKeptRows<TransportGroupSuggestion>();
       StaffDispatchState cars(
@@ -369,7 +414,8 @@ void main() {
           onRooms: () {},
           onMoreCars: () {},
           onMoreExpected: () {},
-          onUpdate: () {},
+          onUpdateGuests: () {},
+          onUpdateCars: () {},
           onRetry: () {},
         ),
       );
@@ -392,6 +438,67 @@ void main() {
       expect(arrived, ['t1']);
       expect(keys, ['bansal']);
     });
+  });
+
+  testWidgets('a car that goes from the list has not arrived', (tester) async {
+    final trip = staffInbound().trips.first;
+    Widget card({bool here = false}) => StaffHotelTripCard(
+      trip: trip,
+      now: staffDayNow,
+      rooms: const {},
+      gone: true,
+      here: here,
+      onArrived: () {},
+    );
+    await _pump(tester, card());
+    expect(find.textContaining('No longer on the way'), findsOneWidget);
+    expect(find.textContaining('Arrived'), findsNothing);
+    await _pump(tester, card(here: true));
+    expect(find.textContaining('Arrived'), findsOneWidget);
+  });
+
+  testWidgets('a party that left says so, with nothing to tap', (tester) async {
+    await _pump(
+      tester,
+      StaffArrivalRow(
+        row: arrivalRow(readiness: TravelLegReadiness.dispatched),
+        onMove: (_) {},
+        onOpen: () {},
+      ),
+    );
+    expect(find.text('Sent'), findsOneWidget);
+    expect(find.text('Take'), findsNothing);
+  });
+
+  testWidgets('handing a party back is in its sheet', (tester) async {
+    final moves = <StaffArrivalMove>[];
+    await _pump(
+      tester,
+      StaffArrivalSheet(
+        row: staffRoster().rows.singleWhere((row) => row.legId == 'mehra'),
+        blocked: false,
+        onMove: moves.add,
+        onClose: () {},
+      ),
+    );
+    await tester.tap(find.text('Hand back'));
+    expect(moves, [StaffArrivalMove.release]);
+  });
+
+  test('a saved row waits until the page shows its change', () {
+    final saving = StaffSavingRows();
+    expect(saving.start('a', 1), isTrue);
+    expect(saving.start('a', 1), isFalse);
+    saving
+      ..finish('a', saved: true)
+      ..settle((_) => 1);
+    expect(saving.ids, {'a'});
+    saving.settle((_) => 2);
+    expect(saving.ids, isEmpty);
+    saving
+      ..start('b', 1)
+      ..finish('b', saved: false);
+    expect(saving.ids, isEmpty);
   });
 
   group('door', () {
@@ -441,8 +548,35 @@ void main() {
       await tester.pump();
       await tester.tap(find.text('Check in 3'));
       expect(parties, [3]);
-      expect(find.text('Did not come'), findsOneWidget);
       expect(find.text('Undo check-in'), findsNothing);
+    });
+
+    testWidgets('a guest opens to undo, or to mark who did not come', (
+      tester,
+    ) async {
+      final pressed = <String>[];
+      final guests = staffDoorView().guests;
+      for (final guest in [
+        guests.firstWhere((guest) => guest.isCheckedIn),
+        guests.singleWhere((guest) => guest.guestId == 'shah'),
+      ]) {
+        await _pump(
+          tester,
+          StaffDoorGuestSheet(
+            key: ValueKey<String>(guest.guestId),
+            guest: guest,
+            saving: false,
+            onCheckIn: (_) {},
+            onUndo: () => pressed.add('undo'),
+            onNoShow: () => pressed.add('noShow'),
+            onClose: () {},
+          ),
+        );
+        await tester.tap(
+          find.text(guest.isCheckedIn ? 'Undo check-in' : 'Did not come'),
+        );
+      }
+      expect(pressed, ['undo', 'noShow']);
     });
 
     test('a guest who is let in stays where they were, and reads as in '
@@ -593,6 +727,29 @@ void main() {
       await tester.tap(find.text('Reopen'));
       expect(actions.last, 'r2_transportDispatcher:reopen');
       expect(find.text('When you get an alert'), findsOneWidget);
+    });
+
+    testWidgets('an alert just taken says so, and the list can be asked for', (
+      tester,
+    ) async {
+      var asked = 0;
+      await _pump(
+        tester,
+        StaffAlertsBody(
+          status: StaffAlertsStatus.content,
+          board: staffLiveBoard(),
+          acted: const {'flight_leg-1': ProgramAlertAction.claim},
+          filter: StaffAlertsFilter.open,
+          onFilter: (_) {},
+          onAction: (_, _) {},
+          onUpdate: () => asked++,
+          onRetry: () {},
+        ),
+      );
+      expect(find.text('Yours'), findsOneWidget);
+      expect(find.text('I’ll take it'), findsNothing);
+      await tester.tap(find.text('Update list'));
+      expect(asked, 1);
     });
 
     testWidgets('departures list who leaves next and who is late', (

@@ -1,3 +1,4 @@
+import 'package:catch_host_app/programs/program_hotel_rooms_screen.dart';
 import 'package:catch_host_app/programs/staff/staff_hotel_desk_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
@@ -23,7 +24,9 @@ class StaffHotelDeskBody extends StatelessWidget {
     required this.onRooms,
     required this.onMoreCars,
     required this.onMoreExpected,
-    required this.onUpdate,
+    required this.onUpdateGuests,
+    required this.onUpdateCars,
+    this.arrived = const {},
     required this.onRetry,
     this.onRoomList,
   });
@@ -39,8 +42,12 @@ class StaffHotelDeskBody extends StatelessWidget {
   final VoidCallback onMoreCars;
   final VoidCallback onMoreExpected;
 
-  /// Puts the guests and cars of this moment in the lists.
-  final VoidCallback onUpdate;
+  /// Puts the guests, or the cars, of this moment in their list.
+  final VoidCallback onUpdateGuests;
+  final VoidCallback onUpdateCars;
+
+  /// The cars marked Arrived from here.
+  final Set<String> arrived;
   final VoidCallback onRetry;
 
   /// Opens the hotel's read-only room list; null leaves the link out.
@@ -64,26 +71,37 @@ class StaffHotelDeskBody extends StatelessWidget {
       },
       sample: StaffHotelDeskState.sample,
       sectionsBuilder: (state) {
-        final update = CatchSectionAction(
-          label: state.waiting > 0
-              ? l10n.hostStaffHotelNew(count: state.waiting)
-              : l10n.hostStaffListUpdate,
-          onPressed: state.moved ? onUpdate : null,
-        );
+        CatchSectionAction update(int count, VoidCallback? onPressed) =>
+            CatchSectionAction(
+              label: count > 0
+                  ? l10n.hostStaffHotelNew(count: count)
+                  : l10n.hostStaffListUpdate,
+              onPressed: onPressed,
+            );
         return [
           // Without the room board nobody knows who is waiting, or how many
           // rooms are free.
           if (state.checkedIn != null) ...[
             CatchSection(
               title: l10n.hostStaffHotelAtDeskTitle,
-              action: update,
+              action: update(
+                state.newGuests,
+                state.guestsMoved ? onUpdateGuests : null,
+              ),
               empty: l10n.hostStaffHotelAtDeskEmpty,
               children: [
+                // As tall as the sentence it replaces.
+                if (state.atDesk.isEmpty && state.newGuests > 0)
+                  CatchLinkRow(
+                    title: l10n.hostStaffHotelNew(count: state.newGuests),
+                    onTap: onUpdateGuests,
+                  ),
                 for (final stay in state.atDesk)
                   _StaffHotelGuestRow(
                     key: ValueKey<String>('staff-hotel-stay-${stay.stayId}'),
                     stay: stay,
                     busy: busy.contains(stay.stayId),
+                    waiting: state.guestsWaiting.contains(stay.stayId),
                     onGiveKeys: () => onGiveKeys(stay),
                   ),
               ],
@@ -127,7 +145,10 @@ class StaffHotelDeskBody extends StatelessWidget {
               count: state.carsOnTheWay.length,
             ),
             dividers: CatchSectionPlacement.spaced,
-            action: state.checkedIn == null ? update : null,
+            action: update(
+              state.newCars,
+              state.carsMoved ? onUpdateCars : null,
+            ),
             more: state.moreCars
                 ? CatchSectionMore(
                     label: l10n.hostStaffHotelMore,
@@ -142,7 +163,8 @@ class StaffHotelDeskBody extends StatelessWidget {
                   now: now,
                   rooms: state.rooms,
                   busy: busy.contains(trip.tripId),
-                  here: !state.carsOnTheWay.contains(trip.tripId),
+                  here: arrived.contains(trip.tripId),
+                  gone: !state.carsOnTheWay.contains(trip.tripId),
                   onArrived: () => onArrived(trip),
                 ),
             ],
@@ -192,26 +214,29 @@ class _StaffHotelGuestRow extends StatelessWidget {
     super.key,
     required this.stay,
     required this.busy,
+    required this.waiting,
     required this.onGiveKeys,
   });
 
   final ProgramStay stay;
   final bool busy;
+
+  /// Still waiting for the keys, as far as the room board knows.
+  final bool waiting;
   final VoidCallback onGiveKeys;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final done = stay.status == ProgramStayStatus.checkedIn;
     return CatchPersonRow(
       name: stay.guestDisplayName,
       support: [
         if (stay.roomLabel case final room?)
           l10n.hostStaffHotelRoom(room: room),
-        if (!done && stay.roomReadyAt != null) l10n.hostStaffHotelRoomReady,
+        if (waiting && stay.roomReadyAt != null) l10n.hostStaffHotelRoomReady,
       ].join(' · '),
-      value: done ? l10n.hostStaffHotelStatCheckedIn : null,
-      action: done
+      value: waiting ? null : programStayStatusLabel(l10n, stay.status),
+      action: !waiting
           ? null
           : CatchRowEndAction(
               label: busy

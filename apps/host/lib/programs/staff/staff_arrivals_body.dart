@@ -72,7 +72,9 @@ class StaffArrivalsBody extends StatelessWidget {
               },
               action: place == StaffArrivalPlace.atCurb
                   ? CatchSectionAction(
-                      label: l10n.hostStaffListUpdate,
+                      label: state.waiting > 0
+                          ? l10n.hostStaffHotelNew(count: state.waiting)
+                          : l10n.hostStaffListUpdate,
                       onPressed: state.moved ? onUpdate : null,
                     )
                   : null,

@@ -67,11 +67,8 @@ class StaffDispatchState {
       for (final row in roster?.rows ?? const <ArrivalsRosterRow>[])
         row.legId: row,
     };
-    final queuedLegs = {
-      for (final entry in outbox.entries)
-        if (entry.kind == ProgramOperationKind.dispatch)
-          ...(entry.payload['legIds']! as List).cast<String>(),
-    };
+    final queued = _legsIn(outbox, ProgramOperationOutboxStatus.pending);
+    final refused = staffRefusedLegs(outbox);
     final seats = {
       for (final vehicle in vehicleClasses)
         vehicle.id: vehicle.passengerCapacity,
@@ -88,7 +85,9 @@ class StaffDispatchState {
           StaffDispatchCarState(
             group: group,
             seats: seats[group.vehicleClassId],
-            stage: group.legIds.any(queuedLegs.contains)
+            stage: group.legIds.any(refused.contains)
+                ? StaffDispatchCarStage.refused
+                : group.legIds.any(queued.contains)
                 ? StaffDispatchCarStage.saved
                 : sent.contains(id)
                 ? StaffDispatchCarStage.sent
@@ -108,7 +107,7 @@ class StaffDispatchState {
       ],
       toSend: [
         for (final MapEntry(key: id, value: group) in now.entries)
-          if (!sent.contains(id) && !group.legIds.any(queuedLegs.contains)) id,
+          if (!sent.contains(id) && !group.legIds.any(queued.contains)) id,
       ].length,
       moved: !listEquals([...shown.keys], [...now.keys]),
       unplaced: [for (final item in plan.unassigned) item.reason],
@@ -131,6 +130,19 @@ class StaffDispatchState {
   /// When this phone saved the plan it shows, while offline.
   final DateTime? savedAt;
 }
+
+/// The parties of the cars the server refused, until someone looks at them.
+Set<String> staffRefusedLegs(ProgramOperationOutboxSummary outbox) =>
+    _legsIn(outbox, ProgramOperationOutboxStatus.needsReview);
+
+Set<String> _legsIn(
+  ProgramOperationOutboxSummary outbox,
+  ProgramOperationOutboxStatus status,
+) => {
+  for (final entry in outbox.entries)
+    if (entry.kind == ProgramOperationKind.dispatch && entry.status == status)
+      ...(entry.payload['legIds']! as List).cast<String>(),
+};
 
 const _sampleParty = StaffDispatchParty(
   title: CatchSkeleton.samplePersonName,

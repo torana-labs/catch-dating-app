@@ -77,17 +77,19 @@ void main() {
     cars.clear();
     guests.clear();
 
-    expect(desk(trips, const []).moved, isFalse);
+    expect(desk(trips, const []).carsMoved, isFalse);
     final after = desk(trips.skip(1).toList(), waiting);
     expect(after.cars, trips);
     expect(after.carsOnTheWay, isNot(contains(trips.first.tripId)));
     expect(after.atDesk, isEmpty);
-    expect(after.waiting, waiting.length);
+    expect(after.carsMoved, isTrue);
+    expect(after.newCars, 0);
+    expect(after.newGuests, waiting.length);
     cars.clear();
     guests.clear();
     final asked = desk(trips.skip(1).toList(), waiting);
     expect(asked.atDesk, waiting);
-    expect(asked.moved, isFalse);
+    expect(asked.carsMoved || asked.guestsMoved, isFalse);
   });
 
   test('the people still to come count every row, shown or not', () {

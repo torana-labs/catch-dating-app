@@ -43,6 +43,7 @@ class StaffArrivalsState {
     required this.status,
     this.arrivals = const <StaffArrival>[],
     this._kept,
+    this.waiting = 0,
     this.generatedAt,
     this.savedAt,
   });
@@ -84,13 +85,16 @@ class StaffArrivalsState {
                   },
           ),
     ]..sort((a, b) => (a.row.curbAt ?? epoch).compareTo(b.row.curbAt ?? epoch));
-    kept?.show({
+    final places = {
       for (final arrival in arrivals) arrival.row.legId: ?arrival.place,
-    });
+    };
+    kept?.show(places, join: kept.places.isEmpty);
+    final shown = kept?.places.keys.toSet() ?? places.keys.toSet();
     return StaffArrivalsState(
       status: StaffArrivalsStatus.content,
       arrivals: arrivals,
       kept: kept?.places,
+      waiting: places.keys.where((id) => !shown.contains(id)).length,
       generatedAt: roster.generatedAt,
       savedAt: savedAt,
     );
@@ -103,6 +107,9 @@ class StaffArrivalsState {
 
   /// The list each party was first shown in, in that order.
   final Map<String, StaffArrivalPlace>? _kept;
+
+  /// How many parties have joined since the page drew its lists.
+  final int waiting;
 
   /// When the server built the roster.
   final DateTime? generatedAt;

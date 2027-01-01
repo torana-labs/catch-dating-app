@@ -127,7 +127,10 @@ class StaffArrivalRow extends StatelessWidget {
     final l10n = context.l10n;
     final move = staffArrivalMoves(row).firstOrNull;
     final status = staffArrivalFlightStatus(l10n, row);
-    final landing = row.readiness != TravelLegReadiness.ready;
+    final left =
+        row.readiness == TravelLegReadiness.dispatched ||
+        row.readiness == TravelLegReadiness.arrived;
+    final landing = !left && row.readiness != TravelLegReadiness.ready;
     final wrong =
         row.needsAttention || row.flightStatus == TravelLegFlightStatus.delayed;
     return CatchPersonRow(
@@ -154,7 +157,10 @@ class StaffArrivalRow extends StatelessWidget {
                 )
               : null),
       onTap: onOpen,
-      action: move != StaffArrivalMove.claim && move != StaffArrivalMove.ready
+      value: left ? l10n.hostStaffDispatchSent : null,
+      action:
+          left ||
+              move != StaffArrivalMove.claim && move != StaffArrivalMove.ready
           ? null
           : CatchRowEndAction(
               label: busy

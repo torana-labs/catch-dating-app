@@ -47,7 +47,23 @@ class StaffDoorGuestSheet extends StatefulWidget {
   State<StaffDoorGuestSheet> createState() => _StaffDoorGuestSheetState();
 }
 
+/// What was pressed last in the sheet, which shows the wait.
+enum _Press { checkIn, undo, noShow }
+
 class _StaffDoorGuestSheetState extends State<StaffDoorGuestSheet> {
+  _Press? _pressed;
+
+  void _press(_Press press, VoidCallback run) {
+    if (widget.saving) return;
+    setState(() => _pressed = press);
+    run();
+  }
+
+  CatchButtonStatus _statusOf(_Press press) =>
+      widget.saving && _pressed == press
+      ? CatchButtonStatus.loading
+      : CatchButtonStatus.idle;
+
   late int _party = widget.guest.partySize ?? 1;
 
   @override
@@ -86,7 +102,8 @@ class _StaffDoorGuestSheetState extends State<StaffDoorGuestSheet> {
                   label: l10n.hostStaffDoorUndoCheckIn,
                   variant: CatchButtonVariant.secondary,
                   fullWidth: true,
-                  onPressed: widget.onUndo,
+                  status: _statusOf(_Press.undo),
+                  onPressed: () => _press(_Press.undo, widget.onUndo),
                 )
               else if (guest.attendanceStatus ==
                   ProgramFunctionAttendanceStatus.expected)
@@ -95,7 +112,8 @@ class _StaffDoorGuestSheetState extends State<StaffDoorGuestSheet> {
                   label: l10n.hostStaffDoorMarkNoShow,
                   variant: CatchButtonVariant.secondary,
                   fullWidth: true,
-                  onPressed: widget.onNoShow,
+                  status: _statusOf(_Press.noShow),
+                  onPressed: () => _press(_Press.noShow, widget.onNoShow),
                 ),
             ],
           ),
@@ -114,12 +132,12 @@ class _StaffDoorGuestSheetState extends State<StaffDoorGuestSheet> {
             : CatchDockAction(
                 key: const ValueKey<String>('staff-door-check-in'),
                 label: l10n.hostStaffDoorCheckInCount(count: _party),
-                loading: widget.saving,
-                onPressed: () => widget.onCheckIn(_party),
+                loading: widget.saving && _pressed == _Press.checkIn,
+                onPressed: () =>
+                    _press(_Press.checkIn, () => widget.onCheckIn(_party)),
               ),
         secondary: CatchDockAction(
           label: l10n.hostStaffClose,
-          loading: isIn && widget.saving,
           onPressed: widget.onClose,
         ),
       ),

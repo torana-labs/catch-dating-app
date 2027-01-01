@@ -21,8 +21,8 @@ class StaffDispatchParty {
 }
 
 /// Where a suggested car stands: still to send, sent and waiting on this phone,
-/// sent, or no longer suggested this way.
-enum StaffDispatchCarStage { open, saved, sent, changed }
+/// refused by the server, sent, or no longer suggested this way.
+enum StaffDispatchCarStage { open, saved, refused, sent, changed }
 
 /// A car the plan suggests: the vehicle and its seats, where it goes, how
 /// full it is, the parties in it and Send it, or Waiting for N more while
@@ -74,6 +74,7 @@ class StaffDispatchCarCard extends StatelessWidget {
       footer: CatchButton(
         label: switch (stage) {
           StaffDispatchCarStage.saved => l10n.hostStaffDispatchSaved,
+          StaffDispatchCarStage.refused => l10n.hostStaffRefused,
           StaffDispatchCarStage.sent => l10n.hostStaffDispatchSent,
           StaffDispatchCarStage.changed => l10n.hostStaffDispatchChanged,
           StaffDispatchCarStage.open when ready || waiting == 0 =>

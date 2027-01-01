@@ -58,10 +58,14 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
   var _filter = StaffDoorFilter.expected;
   var _query = '';
   String? _selected;
-  var _addingWalkIn = false;
 
-  /// The open sheet's last try failed.
-  var _sheetFailed = false;
+  /// The walk-in being added; null while none is. Each has a name of its own,
+  /// so one still being saved never closes the next.
+  String? _walkIn;
+  var _walkIns = 0;
+
+  /// The guest or walk-in whose last try failed.
+  String? _failed;
 
   /// What this phone recorded per guest. The roster does not say who paid,
   /// so this is what warns before a second payment.
@@ -96,12 +100,22 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
     final view = state.view;
     final currency = _currency(view?.organizerId);
     final selected = state.doorOpen ? state.selected : null;
+    final openSheet = _walkIn ?? selected?.guestId;
+    final failedHere = openSheet != null && _failed == openSheet;
+    final sheetError = failedHere ? operationsErrorMessage(operations) : null;
     final notices = operationsNotices(
       operations,
       savedAt: state.savedAt,
-      errorInSheet: _sheetFailed && (_addingWalkIn || selected != null),
+      errorInSheet: failedHere,
     );
-    final sheetError = _sheetFailed ? operationsErrorMessage(operations) : null;
+    saving.settle(
+      (id) => switch (state.guests
+          .where((guest) => guest.guestId == id)
+          .firstOrNull) {
+        final guest? => _look(guest),
+        null => null,
+      },
+    );
     return CatchRoot(
       theme: CatchThemeMode.night,
       format: CatchFormat.nightsOut,
@@ -130,7 +144,7 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
         ),
         body: StaffDoorBody(
           state: state,
-          saving: acting,
+          saving: saving.ids,
           onFilter: (filter) => setState(() {
             _filter = filter;
             _kept.clear();
@@ -142,27 +156,28 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
           onUpdate: () => setState(_kept.clear),
           onSelect: (guest) => setState(() {
             _selected = guest.guestId;
-            _sheetFailed = false;
+            _failed = null;
           }),
           onCheckIn: (guest) => unawaited(_checkIn(operations, guest)),
           onRetry: () => ref.invalidate(
             programDoorViewStreamProvider(widget.programId, widget.functionId),
           ),
         ),
-        overlay: _addingWalkIn
+        overlay: _walkIn != null
             ? StaffWalkInSheet(
-                saving: acting.contains(_walkIn),
+                key: ValueKey<String>(_walkIn!),
+                saving: saving.ids.contains(_walkIn),
                 error: sheetError,
                 onAdd: (name, party) =>
                     unawaited(_addWalkIn(operations, name, party)),
-                onClose: () => setState(() => _addingWalkIn = false),
+                onClose: () => setState(() => _walkIn = null),
               )
             : selected == null
             ? null
             : StaffDoorGuestSheet(
                 key: ValueKey<String>(selected.guestId),
                 guest: selected,
-                saving: acting.contains(selected.guestId),
+                saving: saving.ids.contains(selected.guestId),
                 error: sheetError,
                 onCheckIn: (party) =>
                     unawaited(_checkIn(operations, selected, party)),
@@ -183,8 +198,8 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
                   label: l10n.hostStaffDoorAddWalkIn,
                   icon: CatchIcons.addPerson,
                   onPressed: () => setState(() {
-                    _sheetFailed = false;
-                    _addingWalkIn = true;
+                    _failed = null;
+                    _walkIn = 'walk-in-${_walkIns++}';
                   }),
                 ),
               )
@@ -239,22 +254,23 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
     StaffOperations operations,
     ProgramDoorGuest guest, [
     int? party,
-  ]) => _run(operations, guest.guestId, (controller) async {
-    if (party != null && party != (guest.partySize ?? 1)) {
-      final adjusted = await controller.doorAction(
-        functionId: widget.functionId,
-        guestId: guest.guestId,
-        action: 'partySizeAdjust',
-        partySize: party,
-      );
-      if (!adjusted) return false;
-    }
-    return controller.doorAction(
-      functionId: widget.functionId,
-      guestId: guest.guestId,
-      action: 'checkIn',
-    );
-  });
+  ]) =>
+      _run(operations, guest.guestId, before: _look(guest), (controller) async {
+        if (party != null && party != (guest.partySize ?? 1)) {
+          final adjusted = await controller.doorAction(
+            functionId: widget.functionId,
+            guestId: guest.guestId,
+            action: 'partySizeAdjust',
+            partySize: party,
+          );
+          if (!adjusted) return false;
+        }
+        return controller.doorAction(
+          functionId: widget.functionId,
+          guestId: guest.guestId,
+          action: 'checkIn',
+        );
+      });
 
   Future<void> _door(
     StaffOperations operations,
@@ -263,6 +279,7 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
   ) => _run(
     operations,
     guest.guestId,
+    before: _look(guest),
     (controller) => controller.doorAction(
       functionId: widget.functionId,
       guestId: guest.guestId,
@@ -275,18 +292,20 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
     String name,
     int party,
   ) async {
+    final walkIn = _walkIn!;
     final added = await _run(
       operations,
-      _walkIn,
+      walkIn,
       (controller) => controller.walkIn(
         functionId: widget.functionId,
         displayName: name,
         partySize: party,
       ),
     );
-    if (added && mounted) {
+    // With the sheet closed by hand the list stays as it is.
+    if (added && mounted && _walkIn == walkIn) {
       setState(() {
-        _addingWalkIn = false;
+        _walkIn = null;
         _filter = StaffDoorFilter.walkIns;
         _kept.clear();
       });
@@ -297,18 +316,20 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
   Future<bool> _run(
     StaffOperations operations,
     String id,
-    Future<bool> Function(ProgramOperationsController controller) command,
-  ) async {
-    setState(() => _sheetFailed = false);
-    final done = await act(id, operations.accountId, command);
+    Future<bool> Function(ProgramOperationsController controller) command, {
+    Object? before,
+  }) async {
+    if (_failed == id) setState(() => _failed = null);
+    final done = await act(id, operations.accountId, command, before: before);
     if (!mounted) return done;
     setState(() {
-      _sheetFailed = !done;
+      if (!done) _failed = id;
       if (done && _selected == id) _selected = null;
     });
     return done;
   }
 
-  /// What is being saved while a walk-in is added.
-  static const _walkIn = 'walk-in';
+  /// What a tap at the door changes about a guest.
+  static Object _look(ProgramDoorGuest guest) =>
+      (guest.attendanceStatus, guest.partySize);
 }

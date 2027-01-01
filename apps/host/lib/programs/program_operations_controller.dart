@@ -116,13 +116,20 @@ class ProgramOperationsController extends _$ProgramOperationsController {
     action, {
     String? command,
   }) async {
+    if (!_current) return false;
     if (command != null && !_waiting.add(command)) return false;
-    final turn = _last.then((_) => _runNow(action));
+    // What is asked for is saved, also when its page is left meanwhile.
+    final alive = ref.keepAlive();
+    // An error that showed as this was asked for has been seen. One that comes
+    // while this waits has not, so this does not take it away.
+    final seen = state.asData?.value.error;
+    final turn = _last.then((_) => _runNow(action, seen: seen));
     _last = turn;
     try {
       return await turn;
     } finally {
       _waiting.remove(command);
+      alive.close();
     }
   }
 
@@ -130,8 +137,9 @@ class ProgramOperationsController extends _$ProgramOperationsController {
     Future<ProgramOperationOutboxSummary> Function(
       ProgramOperationOutboxSummary current,
     )
-    action,
-  ) async {
+    action, {
+    required Object? seen,
+  }) async {
     if (!_current) return false;
     if (state.asData == null && state.isLoading) {
       // Tapped before the phone has read its saved work.
@@ -143,13 +151,14 @@ class ProgramOperationsController extends _$ProgramOperationsController {
     }
     final current = state.asData?.value;
     if (!_current || current == null) return false;
+    final unseen = identical(current.error, seen) ? null : current.error;
     state = AsyncData(
-      ProgramOperationsState(outbox: current.outbox, busy: true),
+      ProgramOperationsState(outbox: current.outbox, busy: true, error: unseen),
     );
     try {
       final result = await action(current.outbox);
       _requireAccount();
-      state = AsyncData(ProgramOperationsState(outbox: result));
+      state = AsyncData(ProgramOperationsState(outbox: result, error: unseen));
       _refreshReads();
       return true;
     } on Object catch (error) {

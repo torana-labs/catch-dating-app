@@ -109,7 +109,7 @@ class StaffAlertsBody extends StatelessWidget {
             title: l10n.hostStaffAlertsTitle,
             action: CatchSectionAction(
               label: l10n.hostStaffListUpdate,
-              onPressed: moved ? onUpdate : null,
+              onPressed: moved || acted.isNotEmpty ? onUpdate : null,
             ),
             note: board.truncated ? l10n.hostStaffAlertsTruncated : null,
             empty: l10n.hostStaffAlertsEmpty,
@@ -199,7 +199,7 @@ class StaffLiveAlertRow extends StatelessWidget {
             ? l10n.coreCatchFieldLabelSaving
             : switch (acted) {
                 ProgramAlertAction.claim => l10n.hostStaffAlertsYours,
-                ProgramAlertAction.done => l10n.hostStaffAlertsMarkDone,
+                ProgramAlertAction.done => l10n.hostStaffAlertsFinished,
                 ProgramAlertAction.reopen => l10n.hostStaffAlertsOpened,
                 null => switch (action) {
                   ProgramAlertAction.claim => l10n.hostStaffAlertsTake,

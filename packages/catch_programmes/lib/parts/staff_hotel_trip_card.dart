@@ -15,6 +15,7 @@ class StaffHotelTripCard extends StatelessWidget {
     required this.onArrived,
     this.busy = false,
     this.here = false,
+    this.gone = false,
   });
 
   final ProgramTripSummary trip;
@@ -31,14 +32,19 @@ class StaffHotelTripCard extends StatelessWidget {
   /// The car has come, though the trip read last still had it on its way.
   final bool here;
 
+  /// It is no longer among the cars on the way, and nobody here saw it come.
+  final bool gone;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final eta = trip.estimatedArriveAt;
     final minutes = eta?.difference(now).inMinutes;
-    final onTheWay = !here && trip.status == TransportTripStatus.enRoute;
+    final onTheWay =
+        !here && !gone && trip.status == TransportTripStatus.enRoute;
     final status = switch (trip.status) {
       TransportTripStatus.enRoute when here => l10n.hostStaffHotelArrived,
+      TransportTripStatus.enRoute when gone => l10n.hostStaffHotelGone,
       TransportTripStatus.enRoute => switch (minutes) {
         null => l10n.hostStaffHotelOnTheWay,
         <= 1 => l10n.hostStaffHotelAlmostHere,

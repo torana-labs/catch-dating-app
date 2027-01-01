@@ -33,7 +33,9 @@ class StaffAlertsScreen extends ConsumerStatefulWidget {
 class _StaffAlertsScreenState extends ConsumerState<StaffAlertsScreen> {
   StaffAlertsFilter _filter = StaffAlertsFilter.open;
   final _saving = <String>{};
-  bool _failed = false;
+
+  /// The alerts whose last action was refused.
+  final _failed = <String>{};
   final _kept = StaffKeptRows<ProgramLiveAlert>();
   final _acted = <String, ProgramAlertAction>{};
 
@@ -45,7 +47,7 @@ class _StaffAlertsScreenState extends ConsumerState<StaffAlertsScreen> {
   Future<void> _act(ProgramLiveAlert alert, ProgramAlertAction action) async {
     setState(() {
       _saving.add(alert.alertId);
-      _failed = false;
+      _failed.remove(alert.alertId);
     });
     final ok = await ref
         .read(hostStaffAlertActionsProvider)
@@ -53,8 +55,11 @@ class _StaffAlertsScreenState extends ConsumerState<StaffAlertsScreen> {
     if (!mounted) return;
     setState(() {
       _saving.remove(alert.alertId);
-      _failed = !ok;
-      if (ok) _acted[alert.alertId] = action;
+      if (ok) {
+        _acted[alert.alertId] = action;
+      } else {
+        _failed.add(alert.alertId);
+      }
     });
   }
 
@@ -119,7 +124,7 @@ class _StaffAlertsScreenState extends ConsumerState<StaffAlertsScreen> {
           onRetry: () =>
               ref.invalidate(programLiveBoardStreamProvider(programId)),
         ),
-        dock: _failed
+        dock: _failed.isNotEmpty
             ? CatchDock.custom(
                 child: CatchNotice.inline(
                   tone: CatchNoticeTone.danger,

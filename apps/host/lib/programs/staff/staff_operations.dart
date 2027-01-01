@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/programs/program_operations_controller.dart';
 import 'package:catch_host_app/programs/program_operations_notice.dart';
+import 'package:catch_host_app/programs/staff/staff_saving_rows.dart';
 import 'package:catch_host_app/programs/staff/widgets/staff_operations_notice_list.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -73,23 +74,25 @@ mixin StaffOperationsScreen<T extends ConsumerStatefulWidget>
         );
 
   /// The rows whose last tap is still being saved.
-  Set<String> get acting => _acting;
-  final _acting = <String>{};
+  final saving = StaffSavingRows();
 
-  /// Runs what was tapped for [id]. Until it is through the row says so, and
-  /// takes no second tap; other rows do.
+  /// Runs what was tapped for row [id], which looks like [before]. Until it is
+  /// through the row says so, and takes no second tap; other rows do.
   Future<bool> act(
     String id,
     String? accountId,
-    Future<bool> Function(ProgramOperationsController controller) command,
-  ) async {
+    Future<bool> Function(ProgramOperationsController controller) command, {
+    Object? before,
+  }) async {
     final controller = operationsController(accountId);
-    if (controller == null || _acting.contains(id)) return false;
-    setState(() => _acting.add(id));
+    if (controller == null || !saving.start(id, before)) return false;
+    setState(() {});
+    var saved = false;
     try {
-      return await command(controller);
+      return saved = await command(controller);
     } finally {
-      if (mounted) setState(() => _acting.remove(id));
+      saving.finish(id, saved: saved);
+      if (mounted) setState(() {});
     }
   }
 

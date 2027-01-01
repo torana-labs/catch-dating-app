@@ -98,6 +98,14 @@ class _StaffArrivalsScreenState extends ConsumerState<StaffArrivalsScreen>
           dispatch: true,
           now: ref.read(programProjectionClockProvider)(),
         );
+    saving.settle(
+      (id) => switch (state.arrivals
+          .where((arrival) => arrival.row.legId == id)
+          .firstOrNull) {
+        final arrival? => _look(arrival.row),
+        null => null,
+      },
+    );
     final open = state.arrivals
         .where((arrival) => arrival.row.legId == _openLegId)
         .firstOrNull;
@@ -128,7 +136,7 @@ class _StaffArrivalsScreenState extends ConsumerState<StaffArrivalsScreen>
           onMove: (row, move) => unawaited(_move(operations, row, move)),
           onOpen: (row) => setState(() => _openLegId = row.legId),
           onUpdate: () => setState(_kept.clear),
-          saving: acting,
+          saving: saving.ids,
           onRetry: () => ref.invalidate(
             programArrivalsStreamProvider(
               widget.programId,
@@ -140,7 +148,7 @@ class _StaffArrivalsScreenState extends ConsumerState<StaffArrivalsScreen>
             ? null
             : StaffArrivalSheet(
                 row: open.row,
-                blocked: open.blocked,
+                blocked: open.blocked || saving.ids.contains(open.row.legId),
                 onMove: (move) {
                   setState(() => _openLegId = null);
                   unawaited(_move(operations, open.row, move));
@@ -181,5 +189,10 @@ class _StaffArrivalsScreenState extends ConsumerState<StaffArrivalsScreen>
     row.legId,
     operations.accountId,
     (controller) => controller.observe(row, staffArrivalWireAction(move)),
+    before: _look(row),
   );
+
+  /// What a move changes about a party.
+  static Object _look(ArrivalsRosterRow row) =>
+      (row.revision, row.readiness, row.claimedByMe, row.claimedByDisplay);
 }
