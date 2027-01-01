@@ -109,6 +109,7 @@
     ],
     "catch_no_raw_material_control": [
       "catch.badge",
+      "catch.checkbox",
       "catch.chip",
       "catch.top_bar"
     ],
@@ -218,7 +219,7 @@
   },
   "generatedProbeMinimums": {
     "catch_no_raw_button_control": 5,
-    "catch_no_raw_material_control": 4
+    "catch_no_raw_material_control": 6
   },
   "generatedProbeComponents": [
     {
@@ -230,12 +231,20 @@
       "code": "catch_no_raw_button_control"
     },
     {
+      "component": "catch.checkbox",
+      "code": "catch_no_raw_material_control"
+    },
+    {
       "component": "catch.chip",
       "code": "catch_no_raw_material_control"
     },
     {
       "component": "catch.field",
       "code": "catch_no_raw_button_control"
+    },
+    {
+      "component": "catch.loading_indicator",
+      "code": "catch_no_raw_material_control"
     },
     {
       "component": "catch.menu",
