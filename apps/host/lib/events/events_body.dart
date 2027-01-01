@@ -268,21 +268,24 @@ class _HostEventsLoading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final row = CatchIndexRow(
+    const row = CatchIndexRow(
       title: CatchSkeleton.sampleRecordTitle,
       meta: CatchSkeleton.sampleMetadataText,
-      date: const CatchIndexRowDate(day: 'Sat', date: '12'),
+      date: CatchIndexRowDate(day: 'Sat', date: '12'),
       onTap: null,
-      end: const CatchRowEnd.none(),
+      end: CatchRowEnd.none(),
     );
     return CatchSkeleton.content(
       child: CatchStack(
         gap: CatchStackGap.section,
         children: [
-          CatchSection(title: l10n.hostEventsTonightTitle, children: [row]),
+          CatchSection(
+            title: l10n.hostEventsTonightTitle,
+            children: const [row],
+          ),
           CatchSection(
             title: l10n.hostEventsThisWeekTitle,
-            children: [row, row],
+            children: const [row, row],
           ),
         ],
       ),

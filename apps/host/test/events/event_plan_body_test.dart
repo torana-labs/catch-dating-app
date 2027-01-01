@@ -5,6 +5,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_live/domain/event_success_runtime.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -147,7 +148,7 @@ void main() {
       const SizedBox.shrink(),
       overlay: sheet(StateError('not saved')),
     );
-    await tester.pump(const Duration(seconds: 10));
+    await pumpFeatureUiFor(tester, const Duration(seconds: 10));
     expect(find.text('Doors'), findsOneWidget);
     expect(
       tester.getBottomLeft(find.byType(CatchNotice)).dy,

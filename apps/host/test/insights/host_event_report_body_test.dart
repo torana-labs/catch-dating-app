@@ -6,6 +6,7 @@ import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_test_support/event_success_samples.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/today/host_today_fixtures.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -140,8 +141,14 @@ void main() {
     await tester.tap(find.text('Invite all 26'));
     await tester.tap(find.text('Choose'));
     // The row ends in its button: no arrow, since no page opens.
-    await tester.tap(find.text('Download').first);
-    await tester.tap(find.text('Download').last);
+    await tester.tap(
+      find.byKey(
+        const ValueKey<String>('host-event-report-download-guestList'),
+      ),
+    );
+    await tester.tap(
+      find.byKey(const ValueKey<String>('host-event-report-download-payments')),
+    );
     expect(calls.allReviews, 1);
     expect(calls.inviteAll, 1);
     expect(calls.choose, 1);
@@ -265,7 +272,7 @@ void main() {
 
   testWidgets('a failed download stays above the downloads', (tester) async {
     await _pump(tester, _content(), downloadError: StateError('no file'));
-    await tester.pump(const Duration(seconds: 10));
+    await pumpFeatureUiFor(tester, const Duration(seconds: 10));
     final notice = find.byKey(
       const ValueKey<String>('host-event-report-download-error'),
     );

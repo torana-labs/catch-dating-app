@@ -1,7 +1,6 @@
 import 'package:catch_events/domain/event_host_photos.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/event/photos/event_photos_state.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -83,6 +82,25 @@ class EventPhotosSection extends StatelessWidget {
           ? l10n.eventPhotosCount(count: album.used, max: album.maxPhotos)
           : null,
       empty: host ? l10n.eventPhotosHostEmpty : l10n.eventPhotosGuestEmpty,
+      footer: !online && state.canAdd
+          ? CatchText(
+              l10n.eventPhotosOffline,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            )
+          : photos.isNotEmpty || state.uploads.isNotEmpty
+          ? CatchText(
+              state.isFull
+                  ? l10n.eventPhotosFull
+                  : host
+                  ? l10n.eventPhotosHostNote
+                  : album.guestPhotos
+                  ? l10n.eventPhotosGuestNote
+                  : l10n.eventPhotosFromHostNote,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            )
+          : null,
       children: [
         if (state.waitingForHost > 0)
           CatchText(
@@ -92,7 +110,7 @@ class EventPhotosSection extends StatelessWidget {
         if (photos.isNotEmpty)
           // Neither the line above nor the captions' line may touch the photos.
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: CatchSpacing.s3),
+            padding: CatchInsets.railBesideText,
             child: CatchRail(
               key: const ValueKey<String>('event-photos-rail'),
               label: title,
@@ -128,25 +146,6 @@ class EventPhotosSection extends StatelessWidget {
           ),
         ...extra,
       ],
-      footer: !online && state.canAdd
-          ? CatchText(
-              l10n.eventPhotosOffline,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            )
-          : photos.isNotEmpty || state.uploads.isNotEmpty
-          ? CatchText(
-              state.isFull
-                  ? l10n.eventPhotosFull
-                  : host
-                  ? l10n.eventPhotosHostNote
-                  : album.guestPhotos
-                  ? l10n.eventPhotosGuestNote
-                  : l10n.eventPhotosFromHostNote,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            )
-          : null,
     );
   }
 }
