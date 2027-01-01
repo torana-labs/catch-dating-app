@@ -252,7 +252,7 @@ question, not a new mix.
 | Person | Avatar | Name and one badge, support | Chevron or one action |
 | Event | Date tile | Title, support, an optional meter as wide as the text | Status word, chevron |
 | Setting | None | Title, support | Switch, stepper or small chips |
-| Task | Status dot | Title, support | Chevron or one action |
+| Task | Optional status dot | Title, support | Chevron or one action |
 | Fact | None | Label | Value; no tap. With one action (copy, export, open file), the value goes under the label |
 
 - The title is `title-row` and the support line `body-meta`; Host has its own
@@ -264,6 +264,9 @@ question, not a new mix.
 - A fact about a row goes in its support text ("26 booked · 4 waiting"). The end
   holds one short status or count.
 - Several tasks of one kind are one row with a count that opens the list.
+- The dot of a task row says where it stands: neutral a plain fact, success
+  done, warning needs a look, danger failed or stopped, info on its way. In one
+  list every row has a dot or none has.
 - A list that has more ends in one row that brings it, inside the list's box:
   `CatchSection.more`. It says what comes ("Show 12 more"), and it is where
   loading and a failure to load show. Never a button under the list.
