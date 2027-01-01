@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/profile/profile_surface/profile_surface.dart';
 import 'package:catch_pages/profile/public_profile_controller.dart';
@@ -21,11 +23,16 @@ class PublicProfileScreen extends ConsumerStatefulWidget {
     required this.uid,
     this.initialProfile,
     this.sharedRunTitle,
+    this.onEditOwn,
   });
 
   final String uid;
   final PublicProfile? initialProfile;
   final String? sharedRunTitle;
+
+  /// Opens profile editing from the viewer's own profile; null where the app
+  /// has no such page.
+  final VoidCallback? onEditOwn;
 
   @override
   ConsumerState<PublicProfileScreen> createState() =>
@@ -139,7 +146,12 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
               screenState.title(context.l10n) ??
               (_headerPassed ? profile?.name : null),
           back: const CatchTopBarBack(),
-          action: screenState.showSafetyActions
+          action: screenState.isOwn && widget.onEditOwn != null
+              ? CatchTopBarAction(
+                  label: context.l10n.publicProfileOwnEdit,
+                  onPressed: widget.onEditOwn,
+                )
+              : screenState.showSafetyActions
               ? CatchTopBarAction(
                   label:
                       context.l10n.publicProfilePublicProfileScreenLabelReport,
@@ -163,6 +175,7 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
           child: PublicProfileScreenBody(
             state: screenState,
             headerKey: _headerKey,
+            onBack: () => unawaited(Navigator.of(context).maybePop()),
             onRetry:
                 screenState.retryIntent ==
                     PublicProfileRetryIntent.reloadProfile
@@ -183,11 +196,15 @@ class PublicProfileScreenBody extends StatelessWidget {
     required this.state,
     this.headerKey,
     this.onRetry,
+    this.onBack,
   });
 
   final PublicProfileScreenState state;
   final Key? headerKey;
   final VoidCallback? onRetry;
+
+  /// Leaves a profile that is gone.
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
@@ -205,13 +222,16 @@ class PublicProfileScreenBody extends StatelessWidget {
       case PublicProfileRouteStatus.unavailable:
         return CatchPane(
           child: CatchEmptyState(
-            icon: CatchIcons.personRemoved,
+            icon: CatchIcons.noResults,
             title: context
                 .l10n
                 .publicProfilePublicProfileScreenTitleProfileUnavailable,
-            message: context
-                .l10n
-                .publicProfilePublicProfileScreenMessageThisProfileIsNo,
+            actions: [
+              CatchButton(
+                label: context.l10n.publicProfileGoBack,
+                onPressed: onBack,
+              ),
+            ],
           ),
         );
       case PublicProfileRouteStatus.ready:

@@ -91,6 +91,25 @@ void main() {
     expect(barName, findsNothing);
   });
 
+  testWidgets('your own profile opens editing, and cannot be blocked', (
+    tester,
+  ) async {
+    var edits = 0;
+    await _pumpPublicProfile(
+      tester,
+      targetStream: Stream.value(buildPublicProfile(name: 'Riya')),
+      viewerUid: 'runner-1',
+      onEditOwn: () => edits++,
+    );
+    await pumpFeatureUi(tester);
+
+    expect(find.text('Profile preview'), findsOneWidget);
+    expect(find.byKey(const ValueKey('public-profile-block')), findsNothing);
+    expect(find.text('Report'), findsNothing);
+    await tester.tap(find.text('Edit'));
+    expect(edits, 1);
+  });
+
   testWidgets(
     'PublicProfileScreen shows branded empty state when unavailable',
     (tester) async {
@@ -101,10 +120,25 @@ void main() {
       await pumpFeatureUi(tester);
 
       expect(find.byType(CatchEmptyState), findsOneWidget);
-      expect(find.text('This profile isn’t here'), findsOneWidget);
-      expect(find.text('It’s no longer on ${Brand.name}.'), findsOneWidget);
+      expect(
+        find.text('This profile is no longer on ${Brand.name}'),
+        findsOneWidget,
+      );
     },
   );
+
+  testWidgets('a profile that is gone leads back', (tester) async {
+    await _pumpPublicProfile(
+      tester,
+      targetStream: Stream<PublicProfile?>.value(null),
+      includePreviousRoute: true,
+    );
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Go back'));
+    await pumpFeatureUi(tester);
+
+    expect(find.text('Previous route'), findsOneWidget);
+  });
 
   testWidgets('PublicProfileScreen shows branded error state on load failure', (
     tester,
@@ -292,8 +326,10 @@ Future<void> _pumpPublicProfile(
   PublicProfile? initialProfile,
   SafetyRepository? safetyRepository,
   bool includePreviousRoute = false,
+  String viewerUid = 'viewer-1',
+  VoidCallback? onEditOwn,
 }) async {
-  final viewer = buildUser(uid: 'viewer-1', name: 'Viewer');
+  final viewer = buildUser(uid: viewerUid, name: 'Viewer');
   final container = ProviderContainer(
     overrides: [
       watchUserProfileProvider.overrideWith((ref) => Stream.value(viewer)),
@@ -320,6 +356,7 @@ Future<void> _pumpPublicProfile(
             : PublicProfileScreen(
                 uid: 'runner-1',
                 initialProfile: initialProfile,
+                onEditOwn: onEditOwn,
               ),
         initialRoute: includePreviousRoute ? '/profile' : null,
         routes: includePreviousRoute

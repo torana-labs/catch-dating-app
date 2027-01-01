@@ -83,15 +83,10 @@ class FormProfilesBody extends StatelessWidget {
     }
     final page = state.page;
     if (page.items.isEmpty && page.nextCursor == null) {
-      return CatchPageBody.screen(
-        lane: CatchPageBodySize.reading,
-        children: [
-          CatchEmptyState(
-            icon: CatchIcons.person,
-            title: l10n.formProfilesEmptyTitle,
-            message: l10n.formProfilesEmptyBody,
-          ),
-        ],
+      return CatchEmptyState(
+        icon: CatchIcons.forms,
+        title: l10n.formProfilesEmptyTitle,
+        message: l10n.formProfilesEmptyBody,
       );
     }
     final rows = [...page.items]

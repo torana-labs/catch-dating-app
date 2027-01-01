@@ -5,9 +5,8 @@ import 'package:catch_programmes/parts/staff_arrival_row.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The greeter's curb in board order: how many are out, the three counts,
-/// the parties that need someone as notices with their moves, the parties
-/// at the curb and the flights still landing.
+/// The greeter's curb: one line of counts, the parties that need someone,
+/// the parties at the curb and the flights still landing.
 class StaffArrivalsBody extends StatelessWidget {
   const StaffArrivalsBody({
     super.key,
@@ -29,57 +28,49 @@ class StaffArrivalsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    switch (state.status) {
-      case StaffArrivalsStatus.loading:
-        return const CatchPageBody.screen(child: CatchLoadingIndicator());
-      case StaffArrivalsStatus.error:
-        return CatchPageBody.screen(
-          child: CatchErrorState(
+    return CatchDataBody<StaffArrivalsState>(
+      data: switch (state.status) {
+        StaffArrivalsStatus.loading => const CatchData.loading(),
+        StaffArrivalsStatus.error => CatchData.failed(
+          CatchErrorState(
             title: l10n.hostStaffArrivalsErrorTitle,
             message: l10n.hostStaffJobsErrorBody,
             retryLabel: l10n.hostStaffTryAgain,
             onRetry: onRetry,
           ),
-        );
-      case StaffArrivalsStatus.content:
-        break;
-    }
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
+        ),
+        StaffArrivalsStatus.content when state.nobodyDue => CatchData.empty(
+          CatchEmptyState(
+            icon: CatchIcons.people,
+            title: l10n.hostStaffArrivalsNobodyDue,
+          ),
+        ),
+        StaffArrivalsStatus.content => CatchData.ready(state),
+      },
+      sample: StaffArrivalsState.sample,
+      header: notices,
+      sectionsBuilder: (state) => [
         CatchText(
-          l10n.hostStaffArrivalsHeadline(count: state.curbPeople),
-          variant: CatchTextVariant.pageTitle,
+          l10n.hostStaffArrivalsCounts(
+            curb: state.curbPeople,
+            landing: state.landingPeople,
+            sent: state.sent,
+          ),
+          tone: CatchTextTone.secondary,
         ),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          equal: true,
-          children: [
-            CatchMetricTile.stat(
-              label: l10n.hostStaffArrivalsStatLanding,
-              value: '${state.landingPeople}',
-            ),
-            CatchMetricTile.stat(
-              label: l10n.hostStaffArrivalsStatSent,
-              value: '${state.sent}',
-            ),
-            CatchMetricTile.stat(
-              label: l10n.hostStaffArrivalsStatNeedsYou,
-              value: '${state.needsYou.length}',
-              noteTone: CatchMetricTileTone.warning,
-            ),
-          ],
-        ),
-        ?notices,
         if (state.needsYou.isNotEmpty)
           CatchSection(
             title: l10n.hostStaffArrivalsNeedsYou,
-            dividers: CatchSectionPlacement.spaced,
             children: [
               for (final arrival in state.needsYou)
-                _StaffArrivalNotice(
-                  arrival: arrival,
+                StaffArrivalRow(
+                  key: ValueKey<String>('staff-arrival-${arrival.row.legId}'),
+                  row: arrival.row,
+                  queued: arrival.queued,
+                  blocked: arrival.blocked,
+                  landing: true,
                   onMove: (move) => onMove(arrival.row, move),
+                  onOpen: () => onOpen(arrival.row),
                 ),
             ],
           ),
@@ -114,43 +105,6 @@ class StaffArrivalsBody extends StatelessWidget {
               ),
           ],
         ),
-      ],
-    );
-  }
-}
-
-/// A party that needs someone: who and how many, what happened to their
-/// flight, and their first two moves as buttons.
-class _StaffArrivalNotice extends StatelessWidget {
-  const _StaffArrivalNotice({required this.arrival, required this.onMove});
-
-  final StaffArrival arrival;
-  final ValueChanged<StaffArrivalMove> onMove;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final row = arrival.row;
-    final (status, _) = staffArrivalFlightStatus(l10n, row);
-    return CatchNotice.inline(
-      key: ValueKey<String>('staff-arrival-notice-${row.legId}'),
-      tone: CatchNoticeTone.warning,
-      icon: CatchIcons.safetyAlert,
-      title: l10n.hostStaffArrivalsNoticeTitle(
-        party: row.partyTitle,
-        count: row.passengers,
-      ),
-      body: [
-        ?staffArrivalFlight(l10n, row),
-        status,
-        l10n.hostStaffArrivalsFor(destination: row.destinationLabel),
-      ].join(' · '),
-      actions: [
-        for (final move in staffArrivalMoves(row).take(2))
-          CatchNoticeAction(
-            label: staffArrivalMoveLabel(l10n, move),
-            onPressed: arrival.blocked ? null : () => onMove(move),
-          ),
       ],
     );
   }

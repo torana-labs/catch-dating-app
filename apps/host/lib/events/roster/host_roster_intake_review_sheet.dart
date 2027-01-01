@@ -1,6 +1,8 @@
 import 'package:catch_audience/data/host_roster_intake_repository.dart';
 import 'package:catch_audience/domain/host_roster_import.dart';
 import 'package:catch_host_app/events/roster/host_roster_import_copy.dart';
+import 'package:catch_kernel/city_catalog.dart';
+import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -151,23 +153,33 @@ class _HostRosterIntakeReviewSheetState
             spacing: CatchSpacing.s2,
             runSpacing: CatchSpacing.s2,
             children: [
-              for (final kind in const [
-                'add',
-                'update',
-                'unchanged',
-                'excluded',
-                'needsReview',
-                'identityConflict',
-              ])
-                CatchBadge(
-                  label: context.l10n.hostsOperationalRosterIntakeCount(
-                    kind: _kindLabel(context, kind, null),
-                    count: _review.counts[kind] ?? 0,
+              for (final (label, count, tone) in [
+                for (final kind in const [
+                  'add',
+                  'update',
+                  'unchanged',
+                  'excluded',
+                ])
+                  (
+                    _kindLabel(context, kind),
+                    _review.counts[kind] ?? 0,
+                    CatchBadgeTone.neutral,
                   ),
-                  tone: {'needsReview', 'identityConflict'}.contains(kind)
-                      ? CatchBadgeTone.warning
-                      : CatchBadgeTone.neutral,
+                (
+                  _kindLabel(context, 'needsReview'),
+                  (_review.counts['needsReview'] ?? 0) +
+                      (_review.counts['identityConflict'] ?? 0),
+                  CatchBadgeTone.warning,
                 ),
+              ])
+                if (count > 0)
+                  CatchBadge(
+                    label: context.l10n.hostsOperationalRosterIntakeCount(
+                      kind: label,
+                      count: count,
+                    ),
+                    tone: tone,
+                  ),
             ],
           ),
         ),
@@ -240,35 +252,110 @@ class _HostRosterIntakeReviewSheetState
   }
 }
 
-String _kindLabel(BuildContext context, String kind, String? issue) =>
-    switch (kind) {
-      'add' => context.l10n.hostsOperationalRosterIntakeKindAdd,
-      'update' => context.l10n.hostsOperationalRosterIntakeKindUpdate,
-      'unchanged' => context.l10n.hostsOperationalRosterIntakeKindUnchanged,
-      'excluded' => context.l10n.hostsOperationalRosterIntakeKindExcluded,
-      'needsReview' => context.l10n.hostsOperationalRosterIntakeKindNeedsReview,
-      'identityConflict' =>
-        context.l10n.hostsOperationalRosterIntakeKindIdentityConflict,
-      _ => kind,
-    };
+String _kindLabel(BuildContext context, String kind) => switch (kind) {
+  'add' => context.l10n.hostsOperationalRosterIntakeKindAdd,
+  'update' => context.l10n.hostsOperationalRosterIntakeKindUpdate,
+  'unchanged' => context.l10n.hostsOperationalRosterIntakeKindUnchanged,
+  'excluded' => context.l10n.hostsOperationalRosterIntakeKindExcluded,
+  _ => context.l10n.hostsOperationalRosterIntakeKindNeedsReview,
+};
 
-String _rowBody(BuildContext context, HostRosterIntakePreviewRow row) => [
-  _kindLabel(context, row.kind, row.issueCode),
-  if (row.issueCode != null) _issueCopy(context, row.issueCode!),
-  if (row.externalReference case final reference?)
-    context.l10n.hostsOperationalRosterIntakeReference(reference: reference),
-  for (final change in row.fieldChanges)
-    context.l10n.hostsOperationalRosterIntakeFieldChange(
-      field: _fieldCopy(context, change.field),
-      before:
-          change.currentValue ??
-          context.l10n.hostsOperationalRosterIntakeValueMissing,
-      after:
-          change.proposedValue ??
-          context.l10n.hostsOperationalRosterIntakeValueMissing,
-      source: _originCopy(context, change.origin),
-    ),
-].join('\n');
+String _rowBody(BuildContext context, HostRosterIntakePreviewRow row) {
+  final changes = {for (final change in row.fieldChanges) change.field: change};
+  final reference = row.externalReference;
+  return [
+    if (row.issueCode case final issue?)
+      _issueCopy(context, issue)
+    else
+      _kindLabel(context, row.kind),
+    if (reference != null && !changes.containsKey('externalReference'))
+      context.l10n.hostsOperationalRosterIntakeReference(reference: reference),
+    for (final change in row.fieldChanges)
+      // The row's title already has a new guest's name, and the amount already
+      // has its currency.
+      if (!(change.field == 'displayName' && change.currentValue == null) &&
+          !(change.field == 'revenueCurrency' &&
+              changes.containsKey('revenueAmountMinor')))
+        _changeCopy(context, change, changes['revenueCurrency']),
+  ].join('\n');
+}
+
+/// One value the file brings, as a person reads it, with what it was.
+String _changeCopy(
+  BuildContext context,
+  HostRosterIntakeFieldChange change,
+  HostRosterIntakeFieldChange? currency,
+) {
+  final l10n = context.l10n;
+  final field = _fieldCopy(context, change.field);
+  final before = _valueCopy(
+    context,
+    change.field,
+    change.currentValue,
+    currency?.currentValue,
+  );
+  final after = _valueCopy(
+    context,
+    change.field,
+    change.proposedValue,
+    currency?.proposedValue,
+  );
+  final line = before == null
+      ? l10n.hostsOperationalRosterIntakeFieldNew(
+          field: field,
+          after: after ?? '',
+        )
+      : after == null
+      ? l10n.hostsOperationalRosterIntakeFieldRemoved(
+          field: field,
+          before: before,
+        )
+      : l10n.hostsOperationalRosterIntakeFieldChange(
+          field: field,
+          before: before,
+          after: after,
+        );
+  final note = switch (change.origin) {
+    'hostCorrection' => l10n.hostsOperationalRosterIntakeOriginHostCorrection,
+    'modelProposal' => l10n.hostsOperationalRosterIntakeOriginModelProposal,
+    _ => null,
+  };
+  return note == null ? line : '$line · $note';
+}
+
+/// A stored value in a person's words: never a code or an amount in paise.
+String? _valueCopy(
+  BuildContext context,
+  String field,
+  String? value,
+  String? currency,
+) {
+  if (value == null) return null;
+  final l10n = context.l10n;
+  return switch (field) {
+    'revenueAmountMinor' => switch (int.tryParse(value)) {
+      null => value,
+      // The file may change only the figure; then we don't know its currency.
+      final minor when currency == null => minorCurrencyAmountInputText(minor),
+      final minor => formatMinorCurrency(minor, currencyCode: currency),
+    },
+    'cityMarketId' => cityLabel(value),
+    'revenueSource' => switch (value) {
+      'hostImport' => l10n.hostsOperationalRosterIntakeAmountFromFile,
+      'providerOrder' => l10n.hostsOperationalRosterIntakeAmountBookingSite,
+      _ => l10n.hostsOperationalRosterIntakeAmountEstimate,
+    },
+    'status' => switch (value) {
+      'registered' => l10n.hostEventsGuestsBooked,
+      'waitlisted' => l10n.hostEventsGuestsWaitlist,
+      'checkedIn' => l10n.doorMeterLabel,
+      'cancelled' => l10n.hostEventsGuestsCancelled,
+      'invited' => l10n.hostProgramTeamInvitedBadge,
+      _ => value,
+    },
+    _ => value,
+  };
+}
 
 String _fieldCopy(BuildContext context, String field) => switch (field) {
   'displayName' => hostRosterFieldCopy(context, HostRosterField.displayName),
@@ -292,16 +379,6 @@ String _fieldCopy(BuildContext context, String field) => switch (field) {
   'revenueSource' => context.l10n.hostsOperationalRosterIntakeRevenueSource,
   'status' => hostRosterFieldCopy(context, HostRosterField.status),
   _ => field,
-};
-
-String _originCopy(BuildContext context, String? origin) => switch (origin) {
-  'upload' => context.l10n.hostsOperationalRosterIntakeOriginUpload,
-  'hostCorrection' =>
-    context.l10n.hostsOperationalRosterIntakeOriginHostCorrection,
-  'modelProposal' =>
-    context.l10n.hostsOperationalRosterIntakeOriginModelProposal,
-  'default' => context.l10n.hostsOperationalRosterIntakeOriginDefault,
-  _ => context.l10n.hostsOperationalRosterIntakeOriginExisting,
 };
 
 String _issueCopy(BuildContext context, String code) => switch (code) {

@@ -136,7 +136,8 @@ void main() {
       filter: HostReviewsFilter.all,
       onReview: (_) {},
     );
-    expect(find.textContaining('Your reply: Thank you.'), findsNWidgets(2));
+    expect(find.text('Your reply'), findsNWidgets(2));
+    expect(find.textContaining('Thank you.'), findsNWidgets(2));
     expect(find.text('On your page'), findsOneWidget);
   });
 
