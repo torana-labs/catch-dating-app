@@ -6,7 +6,6 @@ import 'package:catch_ui/src/components/catch_field_emphasis.dart';
 import 'package:catch_ui/src/components/catch_field_label_text.dart';
 import 'package:catch_ui/src/components/catch_field_label_text_mode.dart';
 import 'package:catch_ui/src/components/catch_field_support_row.dart';
-import 'package:catch_ui/src/components/catch_field_support_row_tone.dart';
 import 'package:catch_ui/src/components/catch_field_text_lines.dart';
 import 'package:catch_ui/src/components/catch_field_tone.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
@@ -24,7 +23,6 @@ class CatchFieldContentRow extends StatelessWidget {
     int bodyMaxLines = 3,
     this.isOptional = false,
     Color? titleColor,
-    Color? bodyColor,
   }) : _value = null,
        _content = (
          title: title,
@@ -32,7 +30,6 @@ class CatchFieldContentRow extends StatelessWidget {
          titleMaxLines: titleMaxLines,
          bodyMaxLines: bodyMaxLines,
          titleColor: titleColor,
-         bodyColor: bodyColor,
        );
 
   const CatchFieldContentRow.value({
@@ -50,13 +47,10 @@ class CatchFieldContentRow extends StatelessWidget {
     int valueMaxLines = 1,
     int titleMaxLines = 1,
     TextStyle? labelStyle,
-    TextStyle? valueStyle,
     CatchFieldTone tone = CatchFieldTone.normal,
-    CatchFieldSupportRowTone helperTone = CatchFieldSupportRowTone.neutral,
     double headerTrailingReserve = 0,
     this.isOptional = false,
     String? badgeLabel,
-    CatchBadgeTone? badgeTone,
   }) : _content = null,
        _value = (
          label: label,
@@ -71,12 +65,9 @@ class CatchFieldContentRow extends StatelessWidget {
          valueMaxLines: valueMaxLines,
          titleMaxLines: titleMaxLines,
          labelStyle: labelStyle,
-         valueStyle: valueStyle,
          tone: tone,
-         helperTone: helperTone,
          headerTrailingReserve: headerTrailingReserve,
          badgeLabel: badgeLabel,
-         badgeTone: badgeTone,
        );
 
   final CatchFieldLabelTextCopy labelCopy;
@@ -99,7 +90,6 @@ class CatchFieldContentRow extends StatelessWidget {
       final titleMaxLines = description.titleMaxLines;
       final bodyLines = catchFieldTextLines(context, description.bodyMaxLines);
       final titleColor = description.titleColor;
-      final bodyColor = description.bodyColor;
       final normalizedBody = body.trim();
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -124,11 +114,8 @@ class CatchFieldContentRow extends StatelessWidget {
               key: const ValueKey('catch-field-content-body'),
               maxLines: bodyLines.maxLines,
               overflow: bodyLines.overflow,
-              style:
-                  CatchTextStyles.supporting(
-                    context,
-                    color: bodyColor ?? t.ink2,
-                  ).copyWith(
+              style: CatchTextStyles.supporting(context, color: t.ink2)
+                  .copyWith(
                     fontSize: CatchFieldTokens.contentBodyFontSize,
                     fontWeight: FontWeight.w400,
                     height: CatchFieldTokens.contentBodyLineHeight,
@@ -150,12 +137,9 @@ class CatchFieldContentRow extends StatelessWidget {
     final valueLines = catchFieldTextLines(context, content.valueMaxLines);
     final titleMaxLines = content.titleMaxLines;
     final labelStyle = content.labelStyle;
-    final valueStyle = content.valueStyle;
     final tone = content.tone;
-    final helperTone = content.helperTone;
     final headerTrailingReserve = content.headerTrailingReserve;
     final badgeLabel = content.badgeLabel;
-    final badgeTone = content.badgeTone;
     final hasError = status == CatchFieldContentRowStatus.error;
     final active = status == CatchFieldContentRowStatus.active;
     final labelEmphasized = emphasis == CatchFieldEmphasis.title;
@@ -165,7 +149,6 @@ class CatchFieldContentRow extends StatelessWidget {
       CatchFieldTone.danger => t.danger,
       CatchFieldTone.normal => t.ink,
     };
-    final supportColor = CatchFieldSupportRow.resolveColor(context, helperTone);
     final labelError = content.labelError?.trim();
     final hasLabelError = labelError?.isNotEmpty == true;
     final labelText = label?.trim();
@@ -199,14 +182,12 @@ class CatchFieldContentRow extends StatelessWidget {
           ? t.ink
           : baseLabelStyle.color ?? t.ink2,
     );
-    final effectiveValueStyle =
-        valueStyle ??
-        (labelEmphasized
-            ? CatchTextStyles.supporting(context, color: t.ink2)
-            : CatchTextStyles.fieldRowValue(
-                context,
-                color: valueIsPlaceholder ? t.ink2 : toneColor,
-              ));
+    final effectiveValueStyle = labelEmphasized
+        ? CatchTextStyles.supporting(context, color: t.ink2)
+        : CatchTextStyles.fieldRowValue(
+            context,
+            color: valueIsPlaceholder ? t.ink2 : toneColor,
+          );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -244,10 +225,7 @@ class CatchFieldContentRow extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: CatchSpacing.s2),
-                          CatchBadge(
-                            label: badgeLabel!.trim(),
-                            tone: badgeTone ?? CatchBadgeTone.neutral,
-                          ),
+                          CatchBadge(label: badgeLabel!.trim()),
                         ],
                       )
                     : CatchFieldLabelText(
@@ -290,7 +268,7 @@ class CatchFieldContentRow extends StatelessWidget {
           CatchFieldSupportRow(
             text: support,
             counter: hasCounter ? counter : null,
-            color: hasError ? t.danger : supportColor,
+            color: hasError ? t.danger : t.ink2,
             showErrorIcon: hasError,
           ),
         ],
@@ -305,7 +283,6 @@ typedef _FieldDescriptionContent = ({
   int titleMaxLines,
   int bodyMaxLines,
   Color? titleColor,
-  Color? bodyColor,
 });
 
 typedef _FieldValueContent = ({
@@ -321,10 +298,7 @@ typedef _FieldValueContent = ({
   int valueMaxLines,
   int titleMaxLines,
   TextStyle? labelStyle,
-  TextStyle? valueStyle,
   CatchFieldTone tone,
-  CatchFieldSupportRowTone helperTone,
   double headerTrailingReserve,
   String? badgeLabel,
-  CatchBadgeTone? badgeTone,
 });

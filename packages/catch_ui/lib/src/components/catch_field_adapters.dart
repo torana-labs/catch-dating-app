@@ -5,7 +5,6 @@ CatchField<T> _catchFieldOptionCards<T>({
   required CatchFieldCopy? copy,
   Key? key,
   required String title,
-  String? body,
   CatchContractFieldConstraints? contract,
   String Function(T value)? contractValueBuilder,
   required List<T> values,
@@ -17,14 +16,9 @@ CatchField<T> _catchFieldOptionCards<T>({
   ValueChanged<bool>? onOpenChanged,
   VoidCallback? onCancel,
   VoidCallback? onSubmit,
-  CatchFieldStatus status = CatchFieldStatus.idle,
   Set<WidgetState> states = const <WidgetState>{},
   String? helperText,
   IconData? icon,
-  Color? iconColor,
-  CatchFieldTone tone = CatchFieldTone.normal,
-  String? error,
-  String? errorText,
 }) {
   final supportedValues = CatchContractFieldPolicy.supportedChoiceValues(
     contract,
@@ -46,27 +40,19 @@ CatchField<T> _catchFieldOptionCards<T>({
     key: key,
     title: title,
     contract: contract,
-    body: body ?? itemTitleBuilder(selected),
+    body: itemTitleBuilder(selected),
     disclosureMode: disclosureMode,
     onOpenChanged: onOpenChanged,
     onCancel: onCancel,
     onSubmit: onSubmit,
-    status: status,
     states: states,
     helperText: helperText,
     icon: icon,
-    iconColor: iconColor,
-    tone: tone,
-    error: error,
-    errorText: errorText,
     child: CatchChoiceInput<T>.described(
       values: supportedValues,
       selected: {selected},
       autoClose: onSubmit == null,
-      onChanged:
-          !states.contains(WidgetState.disabled) &&
-              status != CatchFieldStatus.saving &&
-              onChanged != null
+      onChanged: !states.contains(WidgetState.disabled) && onChanged != null
           ? (selection) => onChanged(selection.single)
           : null,
       itemLabelBuilder: itemTitleBuilder,
@@ -91,9 +77,7 @@ CatchField<T> _catchFieldSelect<T>({
   FormFieldValidator<T>? onValidate,
   Set<WidgetState> states = const <WidgetState>{},
   bool showLabel = true,
-  CatchFieldSize size = CatchFieldSize.md,
   String? helperText,
-  CatchFieldSupportRowTone helperTone = CatchFieldSupportRowTone.neutral,
 }) {
   final supportedValues = CatchContractFieldPolicy.supportedChoiceValues(
     contract,
@@ -121,9 +105,7 @@ CatchField<T> _catchFieldSelect<T>({
     placeholder: hintText,
     leading: leading,
     showLabel: showLabel,
-    size: size,
     helperText: helperText,
-    helperTone: helperTone,
     states: states,
   );
 }

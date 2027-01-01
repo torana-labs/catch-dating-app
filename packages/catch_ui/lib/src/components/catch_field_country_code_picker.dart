@@ -22,8 +22,6 @@ class CatchFieldCountryCodePicker extends StatelessWidget {
     required this.dialCode,
     required this.country,
     required this.countries,
-    this.searchHint,
-    this.noMatches,
     required this.onChanged,
     this.pinned = const [],
   });
@@ -37,8 +35,6 @@ class CatchFieldCountryCodePicker extends StatelessWidget {
   /// The chosen country, one of [countries], by the caller's own code for it.
   final String? country;
   final List<CatchSelectionMenuItem<String>> countries;
-  final String? searchHint;
-  final String? noMatches;
 
   /// Receives the picked country's code. Null disables the chip.
   final ValueChanged<String>? onChanged;
@@ -50,8 +46,6 @@ class CatchFieldCountryCodePicker extends StatelessWidget {
     final picked = await showCatchSearchSheet<String>(
       context: context,
       title: title,
-      searchHint: searchHint,
-      noMatches: noMatches,
       items: countries,
       value: country,
       pinned: pinned,

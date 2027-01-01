@@ -32,8 +32,8 @@ class CatchStepperRepeatButton extends StatefulWidget {
     required this.semanticLabel,
     required this.enabled,
     required this.onStep,
-    this.visualAlignment = Alignment.center,
-  }) : _chip = true;
+  }) : visualAlignment = Alignment.center,
+       _chip = true;
 
   final IconData icon;
   final String semanticLabel;

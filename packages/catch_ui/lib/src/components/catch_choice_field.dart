@@ -122,7 +122,6 @@ class _CatchChoiceFieldState<T extends Object>
               sublabel: option.sublabel,
               icon: option.icon,
               format: option.format,
-              enabled: option.enabled,
               selected: option.value == widget.value,
               variant: CatchMenuItemVariant.choice,
             ),

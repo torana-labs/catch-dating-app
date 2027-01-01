@@ -160,11 +160,10 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
           ],
         ),
       );
-      final pressable = option.enabled && onChanged != null;
       return Semantics(
         selected: on,
         button: true,
-        enabled: pressable,
+        enabled: onChanged != null,
         label: [
           option.semanticLabel ?? option.label,
           ?count?.toString(),
@@ -172,7 +171,7 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
         excludeSemantics: true,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: pressable ? () => onChanged!(option.value) : null,
+          onTap: onChanged != null ? () => onChanged!(option.value) : null,
           child: AnimatedDefaultTextStyle(
             duration: duration,
             style: TextStyle(color: color),

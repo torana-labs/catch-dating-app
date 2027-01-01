@@ -87,7 +87,7 @@ class _CatchFormChoiceFieldState<P, T>
   Widget build(BuildContext context) {
     final descriptor = widget.descriptor;
     final error = _saveState.error;
-    final addable = _selected.isEmpty && descriptor.isAddAffordanceWhenEmpty;
+    final addable = _selected.isEmpty;
     final values = CatchContractFieldPolicy.supportedChoiceValues(
       descriptor.contract,
       descriptor.values,
@@ -96,22 +96,15 @@ class _CatchFormChoiceFieldState<P, T>
     );
     final chosen = [...values.where(_selected.contains)];
     return CatchField<T>.control(
-      copy:
-          descriptor.allowEmptySelection &&
-              _selected.isEmpty &&
-              _savedSelection.isNotEmpty
+      copy: _selected.isEmpty && _savedSelection.isNotEmpty
           ? widget.scope.fieldCopy.copyWith(
               doneLabel: widget.scope.fieldCopy.clearLabel,
             )
           : widget.scope.fieldCopy,
       icon: descriptor.icon,
       title: descriptor.label,
-      emptyValueText: descriptor.emptyValueText,
-      helperText: descriptor.helperText,
       addable: addable,
-      labelMode: descriptor.showOptionalLabel
-          ? CatchFieldLabelTextMode.optional
-          : CatchFieldLabelTextMode.visible,
+      labelMode: CatchFieldLabelTextMode.optional,
       tone: addable ? CatchFieldTone.primary : CatchFieldTone.normal,
       disclosureMode: widget.scope.isExpanded
           ? CatchFieldMode.controlledExpanded
@@ -130,8 +123,7 @@ class _CatchFormChoiceFieldState<P, T>
         itemLabelBuilder: descriptor.itemLabel,
         selected: chosen.toSet(),
         mode: CatchChipMode.multiple,
-        allowEmptySelection: descriptor.allowEmptySelection,
-        itemAccentBuilder: descriptor.itemAccent,
+        allowEmptySelection: true,
         onChanged: _saveState.saving
             ? null
             : (selection) => setState(() {

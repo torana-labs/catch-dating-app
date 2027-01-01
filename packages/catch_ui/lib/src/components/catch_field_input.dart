@@ -1,21 +1,12 @@
 part of 'catch_field.dart';
 
-/// The most lines of an example that large text shows whole. Without a number
-/// it would be cut after its first.
-const _hintLines = 12;
-
-/// Placement of a field's native input inside its existing row or underline.
-enum CatchFieldInputMode { standalone, row, explicitSave }
-
 /// A one-line field counts only its last characters before the limit: nobody
 /// needs a count for a name. Longer text counts from the start.
 const _countedEnd = 20;
 
 /// Native input, validation, and text-entry chrome owned by a CatchField.
 ///
-/// The owner supplies immutable configuration and keeps controller, focus,
-/// dismissal and save orchestration. Product callers use CatchField's named
-/// constructors; this member moves with that facade into the shared package.
+/// The field keeps the controller, focus, dismissal and save orchestration.
 class CatchFieldInput extends StatelessWidget {
   const CatchFieldInput({
     super.key,
@@ -27,19 +18,18 @@ class CatchFieldInput extends StatelessWidget {
     required this.tapRegionGroupId,
     required this.onValidationErrorChanged,
     required this.onSubmitted,
-    required this.mode,
+    required this.explicitSave,
     required this.states,
     required this.emptyValueText,
     required this.inputHintText,
     required this.addTextSpan,
-    required this.headerTrailingReserve,
     this.expanded = false,
     this.inlineAddAtRest = false,
     this.leading,
     this.trailing,
   });
 
-  final CatchFieldInputConfiguration configuration;
+  final CatchField configuration;
   final CatchFieldCopy copy;
   final GlobalKey<FormFieldState<String>> formFieldKey;
   final TextEditingController controller;
@@ -47,12 +37,13 @@ class CatchFieldInput extends StatelessWidget {
   final Object tapRegionGroupId;
   final ValueChanged<bool> onValidationErrorChanged;
   final ValueChanged<String> onSubmitted;
-  final CatchFieldInputMode mode;
+
+  /// A row that opens to be edited and keeps its value until Done.
+  final bool explicitSave;
   final Set<WidgetState> states;
   final String? emptyValueText;
   final String? inputHintText;
   final TextSpan addTextSpan;
-  final double headerTrailingReserve;
   final bool expanded;
   final bool inlineAddAtRest;
 
@@ -60,8 +51,6 @@ class CatchFieldInput extends StatelessWidget {
   final Widget? leading;
   final Widget? trailing;
 
-  bool get _explicitSave => mode == CatchFieldInputMode.explicitSave;
-  bool get _hasRowActions => !_explicitSave && configuration.actions != null;
   bool get _obscured =>
       configuration.inputVariant == CatchTextInputVariant.obscured;
   bool get _enabled => !configuration.states.contains(WidgetState.disabled);
@@ -69,22 +58,10 @@ class CatchFieldInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
-    final rowBody = mode == CatchFieldInputMode.row;
-    final explicitSave = mode == CatchFieldInputMode.explicitSave;
-    final valueEmphasis = mode != CatchFieldInputMode.standalone;
-    final effectiveVariant = valueEmphasis
-        ? CatchFieldVariant.bare
-        : configuration.variant;
-    final effectiveShowLabel = valueEmphasis
-        ? false
-        : configuration.labelMode.showsLabel;
-    final includeSupport = !explicitSave;
-    final inputHintOverride = explicitSave && !inlineAddAtRest
-        ? expanded
-              ? inputHintText
-              : emptyValueText
-        : null;
-    final inputHintWidgetOverride = explicitSave && inlineAddAtRest
+    final hintText = explicitSave && !inlineAddAtRest && !expanded
+        ? emptyValueText ?? inputHintText
+        : inputHintText;
+    final addHint = explicitSave && inlineAddAtRest
         ? Text.rich(
             addTextSpan,
             style: CatchTextStyles.fieldRowValue(context, color: t.ink3),
@@ -98,7 +75,7 @@ class CatchFieldInput extends StatelessWidget {
               CatchFormScope.saysOptional(context)
         ? copy.label.optionalSemantics(emptyValueText!)
         : emptyValueText;
-    final semanticLabelOverride = explicitSave && inlineAddAtRest
+    final semanticLabel = explicitSave && inlineAddAtRest
         ? addSemanticLabel ?? configuration.title
         : configuration.title;
 
@@ -122,35 +99,10 @@ class CatchFieldInput extends StatelessWidget {
             : null;
         final hasError = error != null;
         onValidationErrorChanged(state.hasError);
-        final supportText = includeSupport
-            ? error ?? configuration.helperText
-            : null;
-
-        final inlineAddAtRest =
-            rowBody && _inlineTextAddAtRestWith(hasError: hasError);
-        final addText = rowBody ? emptyValueText : null;
-        final effectiveInputHint = !rowBody
-            ? inputHintOverride
-            : inlineAddAtRest
+        final supportText = explicitSave
             ? null
-            : _textEntryExpandedWith(hasError: hasError)
-            ? inputHintOverride
-            : emptyValueText;
-        final effectiveHintWidget = !rowBody
-            ? inputHintWidgetOverride
-            : inlineAddAtRest
-            ? Text.rich(
-                addTextSpan,
-                style: CatchTextStyles.fieldRowValue(context, color: t.ink3),
-                maxLines: catchFieldTextLines(context, 1).maxLines,
-                overflow: catchFieldTextLines(context, 1).overflow,
-              )
-            : null;
-        final semanticLabel = !rowBody
-            ? semanticLabelOverride
-            : inlineAddAtRest && addText != null
-            ? addSemanticLabel!
-            : _title;
+            : error ?? configuration.helperText;
+
         // An outlined box keeps its visible label out of the semantics tree,
         // so the native input names the field and its optional state once.
         final announcesOptional = _outlined
@@ -166,9 +118,8 @@ class CatchFieldInput extends StatelessWidget {
         final effectiveFocused =
             focusNode.hasFocus ||
             configuration.states.contains(WidgetState.focused);
-        final inlineAddHint = effectiveHintWidget != null;
         final multiline =
-            !inlineAddHint &&
+            addHint == null &&
             !_obscured &&
             (configuration.maxLines != 1 || (configuration.minLines ?? 1) > 1);
         final multilineValueStyle =
@@ -183,22 +134,15 @@ class CatchFieldInput extends StatelessWidget {
                   : CatchFieldTokens.multilineValueLineHeight /
                         CatchFieldTokens.valueLineHeight,
             );
-        final inputStyle = valueEmphasis
-            ? multiline
-                  ? multilineValueStyle
-                  : CatchTextStyles.fieldRowValue(
-                      context,
-                      color: _enabled ? t.ink : t.ink3,
-                    )
-            : _textStyle(context, color: _enabled ? t.ink : t.ink3);
+        final inputStyle = multiline
+            ? multilineValueStyle
+            : CatchTextStyles.fieldRowValue(
+                context,
+                color: _enabled ? t.ink : t.ink3,
+              );
         // The hint, prefix and suffix read as one line with the value, so they
-        // inherit every typography attribute from it. Only the color differs,
-        // including floating and phone configurations.
+        // inherit every typography attribute from it. Only the color differs.
         final affixStyle = inputStyle.copyWith(color: t.ink2);
-        final resolvedHintText = effectiveHintWidget == null
-            ? effectiveInputHint ?? inputHintText
-            : null;
-        final visualOnlyHint = !effectiveShowLabel && resolvedHintText != null;
         // Large text makes the box as tall as its words, so no line is cut.
         final textLines = catchFieldTextLines(context, configuration.maxLines);
         final textField = CatchTextInput(
@@ -226,34 +170,30 @@ class CatchFieldInput extends StatelessWidget {
           ),
           autofillHints: configuration.autofillHints,
           variant: configuration.inputVariant,
-          maxLines: _obscured || inlineAddHint
+          maxLines: _obscured || addHint != null
               ? 1
               : multiline
               ? textLines.maxLines
               : configuration.maxLines,
-          minLines: inlineAddHint ? null : configuration.minLines,
+          minLines: addHint != null ? null : configuration.minLines,
           maxLength: configuration.maxLength,
           textAlign: configuration.textAlign,
-          textAlignVertical: inlineAddHint
+          textAlignVertical: addHint != null
               ? TextAlignVertical.center
               : _textAlignVertical,
           onTap: configuration.onTap,
-          onTapOutside: _explicitSave ? null : (_) => focusNode.unfocus(),
+          onTapOutside: explicitSave ? null : (_) => focusNode.unfocus(),
           onChanged: (value) {
             state.didChange(value);
             configuration.onChanged?.call(value);
           },
-          onEditingComplete: configuration.onEditingComplete,
           onSubmitted: onSubmitted,
           style: inputStyle,
           cursorColor: t.primary,
           decoration: InputDecoration(
             counterText: '',
             isDense: true,
-            isCollapsed: effectiveVariant == CatchFieldVariant.bare,
-            hintMaxLines: multiline && textLines.maxLines == null
-                ? _hintLines
-                : null,
+            isCollapsed: true,
             filled: false,
             border: InputBorder.none,
             enabledBorder: InputBorder.none,
@@ -261,41 +201,16 @@ class CatchFieldInput extends StatelessWidget {
             disabledBorder: InputBorder.none,
             errorBorder: InputBorder.none,
             focusedErrorBorder: InputBorder.none,
-            contentPadding: _contentPadding(effectiveVariant),
-            labelText: _useFloatingLabel(effectiveVariant, effectiveShowLabel)
-                ? _title
-                : null,
-            labelStyle: _useFloatingLabel(effectiveVariant, effectiveShowLabel)
-                ? CatchTextStyles.bodyL(
-                    context,
-                    color: _fieldLabelColor(t, hasError: hasError),
-                  )
-                : null,
-            floatingLabelStyle:
-                _useFloatingLabel(effectiveVariant, effectiveShowLabel)
-                ? CatchFieldContentRow.captionStyle(
-                    context,
-                    color: _fieldLabelColor(t, hasError: hasError),
-                  )
-                : null,
+            contentPadding: EdgeInsets.zero,
             // With the title above the box there is no label to float, and
             // `always` keeps a prefix such as ₹ or @ in front of the hint
             // instead of an empty gap where the prefix would be.
-            floatingLabelBehavior:
-                _useFloatingLabel(effectiveVariant, effectiveShowLabel)
-                ? FloatingLabelBehavior.auto
-                : FloatingLabelBehavior.always,
-            hint: effectiveHintWidget != null
-                ? ExcludeSemantics(child: effectiveHintWidget)
-                : visualOnlyHint
-                ? ExcludeSemantics(
-                    child: Text(resolvedHintText, style: affixStyle),
-                  )
+            floatingLabelBehavior: FloatingLabelBehavior.always,
+            hint: addHint != null
+                ? ExcludeSemantics(child: addHint)
+                : hintText != null
+                ? ExcludeSemantics(child: Text(hintText, style: affixStyle))
                 : null,
-            hintText: effectiveHintWidget != null || visualOnlyHint
-                ? null
-                : resolvedHintText,
-            hintStyle: affixStyle,
             prefixText: configuration.prefixText,
             prefixStyle: affixStyle,
             suffixText: configuration.suffixText,
@@ -307,113 +222,42 @@ class CatchFieldInput extends StatelessWidget {
                     data: IconThemeData(color: t.ink3, size: CatchIconSize.md),
                     child: configuration.leading!,
                   ),
-            suffixIconConstraints: _suffixIconConstraints,
+            suffixIconConstraints: _iconConstraints,
             suffixIcon:
                 _usesRowTextEntryTrailing ||
                     (!configuration.showClearButton &&
-                        !_hasRowActions &&
                         configuration.trailing == null)
                 ? null
                 : CatchFieldTrailingRow.inputSuffix(
                     controller: controller,
                     clearTooltip: copy.clearTooltip(_title),
-                    actions: configuration.actions,
                     trailing: configuration.trailing,
                     showClearButton: configuration.showClearButton,
                     onChanged: configuration.onChanged,
                   ),
           ),
         );
-        final Widget inputShell;
-        if (effectiveVariant == CatchFieldVariant.bare ||
-            effectiveVariant == CatchFieldVariant.row) {
-          inputShell = textField;
-        } else {
-          final active = effectiveFocused || hasError;
-          final baselineColor = hasError
-              ? t.danger
-              : _enabled
-              ? t.line2
-              : t.line;
-          final sweepColor = hasError ? t.danger : t.ink;
-          inputShell = ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: CatchControlMetrics.minHeight(_controlSize),
-            ),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                DecoratedBox(
-                  key: const ValueKey('catch-field-underline-baseline'),
-                  decoration: BoxDecoration(
-                    border: Border(bottom: BorderSide(color: baselineColor)),
-                  ),
-                  child: textField,
-                ),
-                PositionedDirectional(
-                  start: 0,
-                  end: 0,
-                  bottom: -CatchFieldTokens.underlineSweepBottomOffset,
-                  height: CatchStroke.underline,
-                  child: LayoutBuilder(
-                    builder: (context, constraints) =>
-                        TweenAnimationBuilder<double>(
-                          key: const ValueKey('catch-field-underline-sweep'),
-                          duration: catchFieldMotionDuration(
-                            context,
-                            CatchFieldTokens.reveal,
-                          ),
-                          curve: CatchFieldTokens.curve,
-                          tween: Tween<double>(end: active ? 1 : 0),
-                          builder: (context, progress, _) => Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: SizedBox(
-                              key: const ValueKey(
-                                'catch-field-underline-sweep-bar',
-                              ),
-                              width: constraints.maxWidth * progress,
-                              height: CatchStroke.underline,
-                              child: ColoredBox(color: sweepColor),
-                            ),
-                          ),
-                        ),
-                  ),
-                ),
-              ],
-            ),
-          );
-        }
-        final singleLineControlHeight = _singleLineControlHeight(
-          effectiveVariant,
+        // Keep the label separate from neighboring row captions while letting
+        // the native input manage its descendant semantics.
+        final input = Semantics(
+          container: true,
+          label: effectiveSemanticLabel ?? _title,
+          child: textField,
         );
-        final sizedInputShell = singleLineControlHeight == null
-            ? inputShell
-            : SizedBox(height: singleLineControlHeight, child: inputShell);
-
-        final input = effectiveShowLabel
-            ? sizedInputShell
-            : Semantics(
-                // Keep the label separate from neighboring row captions while
-                // letting the native input manage its descendant semantics.
-                container: true,
-                label: effectiveSemanticLabel ?? _title,
-                child: sizedInputShell,
-              );
+        if (explicitSave) return input;
 
         final length = controller.text.characters.length;
         final counterText = switch (configuration.maxLength) {
           final limit?
-              when configuration.counter == CatchFieldSupportRowMode.always ||
-                  ((_focused ||
-                          configuration.states.contains(WidgetState.focused) ||
-                          hasError) &&
-                      (multiline || limit - length <= _countedEnd)) =>
+              when (_focused ||
+                      configuration.states.contains(WidgetState.focused) ||
+                      hasError) &&
+                  (multiline || limit - length <= _countedEnd) =>
             '$length / $limit',
           _ => null,
         };
 
         if (_outlined) {
-          final unit = configuration.leadingUnit;
           return CatchFieldBoxLayout(
             copy: copy.label,
             label: configuration.labelMode.showsLabel ? _title : null,
@@ -423,7 +267,6 @@ class CatchFieldInput extends StatelessWidget {
             trailing: trailing,
             supportText: supportText,
             counterText: counterText,
-            helperTone: configuration.helperTone,
             states: {
               if (hasError) WidgetState.error,
               if (!_enabled) WidgetState.disabled,
@@ -435,142 +278,29 @@ class CatchFieldInput extends StatelessWidget {
             crossAxisAlignment: multiline
                 ? CrossAxisAlignment.start
                 : CrossAxisAlignment.center,
-            child: unit == null
-                ? input
-                : Row(
-                    crossAxisAlignment: multiline
-                        ? CrossAxisAlignment.start
-                        : CrossAxisAlignment.center,
-                    children: [
-                      Text(
-                        unit,
-                        style: CatchTextStyles.fieldRowValue(
-                          context,
-                          color: t.ink2,
-                        ),
-                      ),
-                      const SizedBox(width: CatchSpacing.s1),
-                      Expanded(child: input),
-                    ],
-                  ),
+            child: input,
           );
         }
 
-        if (rowBody) {
-          final body = CatchFieldContentRow.value(
-            labelCopy: copy.label,
-            titleMaxLines: configuration.titleMaxLines,
-            isOptional:
-                configuration.labelMode.isOptional &&
-                configuration.labelMode.showsLabel,
-            badgeLabel: configuration.badgeLabel,
-            badgeTone: configuration.badgeTone,
-            tone: configuration.tone,
-            helperTone: configuration.helperTone,
-            headerTrailingReserve: headerTrailingReserve,
-            label: configuration.labelMode.showsLabel && !inlineAddAtRest
-                ? _title
-                : null,
-            supportText: supportText,
-            counterText: counterText,
-            status: hasError
-                ? CatchFieldContentRowStatus.error
-                : _active
-                ? CatchFieldContentRowStatus.active
-                : CatchFieldContentRowStatus.idle,
-            labelStyle: CatchFieldContentRow.captionStyle(
-              context,
-              color: hasError
-                  ? t.danger
-                  : _active
-                  ? t.ink
-                  : t.ink2,
-            ),
-            body: Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                if (!inlineAddAtRest && configuration.leadingUnit != null) ...[
-                  Text(
-                    configuration.leadingUnit!,
-                    style: CatchTextStyles.fieldRowValue(
-                      context,
-                      color: t.ink2,
-                    ),
-                  ),
-                  const SizedBox(width: CatchSpacing.s1),
-                ],
-                Expanded(
-                  key: const ValueKey<String>('catch-field-text-input'),
-                  child: input,
-                ),
-              ],
-            ),
-          );
-
-          if (MediaQuery.maybeOf(context)?.disableAnimations == true) {
-            return body;
-          }
-          return AnimatedSize(
-            duration: catchFieldMotionDuration(context, CatchMotion.base),
-            curve: CatchMotion.standardCurve,
-            alignment: Alignment.topCenter,
-            child: body,
-          );
+        final body = CatchFieldContentRow.value(
+          labelCopy: copy.label,
+          supportText: supportText,
+          counterText: counterText,
+          status: hasError
+              ? CatchFieldContentRowStatus.error
+              : _active
+              ? CatchFieldContentRowStatus.active
+              : CatchFieldContentRowStatus.idle,
+          body: input,
+        );
+        if (MediaQuery.maybeOf(context)?.disableAnimations == true) {
+          return body;
         }
-
-        final standaloneCounterText =
-            effectiveVariant == CatchFieldVariant.underline &&
-                configuration.maxLength != null &&
-                (_focused ||
-                    configuration.counter == CatchFieldSupportRowMode.always ||
-                    configuration.states.contains(WidgetState.focused))
-            ? '${controller.text.characters.length} / ${configuration.maxLength}'
-            : null;
-        final hasMeta = supportText != null || standaloneCounterText != null;
-
-        if (!effectiveShowLabel && !hasMeta) {
-          return input;
-        }
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (effectiveShowLabel &&
-                !_useFloatingLabel(effectiveVariant, effectiveShowLabel)) ...[
-              CatchFieldLabelText(
-                copy: copy.label,
-                label: _title ?? '',
-                style: CatchFieldContentRow.captionStyle(
-                  context,
-                  color: _fieldLabelColor(t, hasError: hasError),
-                ),
-                mode:
-                    configuration.labelMode.isOptional &&
-                        configuration.labelMode.showsLabel
-                    ? CatchFieldLabelTextMode.optional
-                    : CatchFieldLabelTextMode.visible,
-              ),
-              const SizedBox(height: CatchSpacing.s2),
-            ],
-            input,
-            if (hasMeta) ...[
-              const SizedBox(height: CatchFieldTokens.supportingTopGap),
-              CatchFieldSupportRow(
-                text: supportText,
-                counter: standaloneCounterText,
-                color: hasError
-                    ? t.danger
-                    : CatchFieldSupportRow.resolveColor(
-                        context,
-                        configuration.helperTone,
-                      ),
-                showErrorIcon:
-                    hasError && effectiveVariant != CatchFieldVariant.underline,
-              ),
-            ],
-          ],
+        return AnimatedSize(
+          duration: catchFieldMotionDuration(context, CatchMotion.base),
+          curve: CatchMotion.standardCurve,
+          alignment: Alignment.topCenter,
+          child: body,
         );
       },
     );
@@ -579,86 +309,20 @@ class CatchFieldInput extends StatelessWidget {
   bool get _active => states.contains(WidgetState.selected);
   bool get _focused => states.contains(WidgetState.focused);
   String? get _title => configuration.title;
-  bool get _hasInputValue => controller.text.isNotEmpty;
-  bool get _textEntryCanCollapse =>
-      !_outlined &&
-      configuration.labelMode.showsLabel &&
-      (_title?.isNotEmpty ?? false);
 
-  /// Always-editable row entry draws the canvas form box; explicit-save rows,
-  /// bare and underline inputs and the floating search entry keep theirs.
-  bool get _outlined =>
-      mode == CatchFieldInputMode.row &&
-      configuration.variant == CatchFieldVariant.row &&
-      !_compactTextEntry;
-  bool _textEntryExpandedWith({required bool hasError}) =>
-      !_textEntryCanCollapse ||
-      _hasInputValue ||
-      _active ||
-      hasError ||
-      configuration.autofocus;
-  bool _inlineTextAddAtRestWith({required bool hasError}) =>
-      !configuration.inputMode.readOnlyText &&
-      _textEntryCanCollapse &&
-      !_hasInputValue &&
-      !_active &&
-      !hasError &&
-      !configuration.autofocus &&
-      emptyValueText != null;
+  /// Always-editable entry draws the canvas form box; explicit-save rows and
+  /// the floating search entry keep theirs.
+  bool get _outlined => !explicitSave && !_compactTextEntry;
   bool get _compactTextEntry =>
       configuration.size == CatchFieldSize.floating &&
       !configuration.labelMode.showsLabel;
   bool get _usesRowPrefixIcon =>
-      configuration.variant != CatchFieldVariant.underline &&
       !_compactTextEntry &&
       configuration.labelMode.showsLabel &&
       configuration.leading != null;
   bool get _usesRowTextEntryTrailing =>
-      configuration.variant != CatchFieldVariant.underline &&
       !_compactTextEntry &&
-      (configuration.showClearButton ||
-          configuration.trailing != null ||
-          _hasRowActions);
-  Color _fieldLabelColor(CatchTokens t, {required bool hasError}) => hasError
-      ? t.danger
-      : _active
-      ? t.ink
-      : t.ink2;
-
-  bool _useFloatingLabel(CatchFieldVariant variant, bool showLabel) {
-    return !_explicitSave &&
-        showLabel &&
-        !configuration.labelMode.isOptional &&
-        variant == CatchFieldVariant.underline;
-  }
-
-  EdgeInsets _contentPadding(CatchFieldVariant variant) {
-    if (variant == CatchFieldVariant.bare || variant == CatchFieldVariant.row) {
-      return EdgeInsets.zero;
-    }
-    if (variant == CatchFieldVariant.underline) {
-      return const EdgeInsets.fromLTRB(
-        0,
-        CatchSpacing.micro2,
-        0,
-        CatchSpacing.s2,
-      );
-    }
-    return CatchControlMetrics.textFieldContentPadding(_controlSize);
-  }
-
-  TextStyle _textStyle(BuildContext context, {required Color color}) {
-    final style = configuration.size == CatchFieldSize.floating
-        ? CatchTextStyles.bodyInput(context, color: color)
-        : CatchTextStyles.bodyL(context, color: color);
-
-    if (configuration.fontFeatures == null) return style;
-
-    return style.copyWith(
-      fontFeatures: [...?style.fontFeatures, ...configuration.fontFeatures!],
-    );
-  }
-
+      (configuration.showClearButton || configuration.trailing != null);
   BoxConstraints? get _iconConstraints {
     if (configuration.maxLines != 1 || configuration.minLines != null) {
       return null;
@@ -668,15 +332,9 @@ class CatchFieldInput extends StatelessWidget {
     return CatchControlMetrics.squareConstraints(extent);
   }
 
-  BoxConstraints? get _suffixIconConstraints {
-    if (!_hasRowActions) return _iconConstraints;
-    return const BoxConstraints();
-  }
-
   CatchControlSurfaceSize get _controlSize {
     return switch (configuration.size) {
       CatchFieldSize.floating => CatchControlSurfaceSize.floating,
-      CatchFieldSize.compact => CatchControlSurfaceSize.compact,
       CatchFieldSize.md => CatchControlSurfaceSize.md,
     };
   }
@@ -686,15 +344,5 @@ class CatchFieldInput extends StatelessWidget {
       return null;
     }
     return TextAlignVertical.center;
-  }
-
-  double? _singleLineControlHeight(CatchFieldVariant variant) {
-    if (variant == CatchFieldVariant.bare || variant == CatchFieldVariant.row) {
-      return null;
-    }
-    if (configuration.maxLines != 1 || configuration.minLines != null) {
-      return null;
-    }
-    return CatchControlMetrics.minHeight(_controlSize);
   }
 }

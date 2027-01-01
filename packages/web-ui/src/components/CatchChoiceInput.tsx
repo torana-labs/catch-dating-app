@@ -1,7 +1,7 @@
 "use client";
 
 import type {KeyboardEvent} from "react";
-import {CatchChip, type CatchChipAccent, type CatchChipMode} from "./CatchChip";
+import {CatchChip, type CatchChipMode} from "./CatchChip";
 import {CatchChoiceTile} from "./CatchChoiceTile";
 import styles from "./CatchChoiceInput.module.css";
 
@@ -14,11 +14,10 @@ interface CheckedProps<T> {
   onChanged: ((value: ReadonlySet<T>) => void) | null;
   mode: CatchChipMode;
   allowEmptySelection?: boolean;
-  itemAccentBuilder?: (value: T) => CatchChipAccent | undefined;
 }
 export type CatchChoiceInputProps<T> =
   | (CheckedProps<T> & {recipe?: "choice"})
-  | (Omit<CheckedProps<T>, "mode" | "allowEmptySelection" | "itemAccentBuilder"> & {
+  | (Omit<CheckedProps<T>, "mode" | "allowEmptySelection"> & {
       recipe: "described"; itemSubtitleBuilder: (value: T) => string});
 
 /** Shared caller-owned cardinality. Schema projection, item keys and Flutter
@@ -57,6 +56,6 @@ export function CatchChoiceInput<T>(props: CatchChoiceInputProps<T>) {
       ? <CatchChoiceTile key={index} title={props.itemLabelBuilder(value)} subtitle={props.itemSubtitleBuilder(value)}
           selected={selected.has(value)} onTap={props.onChanged === null ? null : () => pick(value)} />
       : <CatchChip key={index} recipe="choice" label={props.itemLabelBuilder(value)} mode={mode}
-          selected={selected.has(value)} accent={props.itemAccentBuilder?.(value)} onPressed={props.onChanged === null ? null : () => pick(value)} />)}
+          selected={selected.has(value)} onPressed={props.onChanged === null ? null : () => pick(value)} />)}
   </div>;
 }

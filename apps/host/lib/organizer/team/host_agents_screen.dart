@@ -125,8 +125,6 @@ class _OrganizerHostAgentsFormState
                   CatchChoiceInput<AgentLimit>.described(
                     values: state.choices,
                     selected: {state.limit},
-                    contract: CatchContractConstraints
-                        .setOrganizerHostPermissionsCallablePayloadAgentPermissions,
                     itemKeyBuilder: (value) =>
                         ValueKey<String>('agent-limit-${value.name}'),
                     itemLabelBuilder: (value) => switch (value) {

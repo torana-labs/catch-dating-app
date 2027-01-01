@@ -104,7 +104,7 @@ Widget catchCodeInputRowContractStates(BuildContext context) {
         label: 'partial',
         child: SizedBox(
           width: WidgetbookPreviewLayout.codeInputWidth,
-          child: CatchCodeInputRow(value: '421', active: 3),
+          child: CatchCodeInputRow(value: '421'),
         ),
       ),
       WidgetbookContractStateCard(

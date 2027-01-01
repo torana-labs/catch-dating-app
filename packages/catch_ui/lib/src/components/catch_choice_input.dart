@@ -22,7 +22,6 @@ class CatchChoiceInput<T> extends StatelessWidget {
     required this.onChanged,
     this.allowEmptySelection = false,
     this.autoClose = false,
-    this.itemAccentBuilder,
     this.itemFormatBuilder,
     this.itemKeyBuilder,
   }) : _itemSubtitleBuilder = null;
@@ -35,11 +34,10 @@ class CatchChoiceInput<T> extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     this.autoClose = false,
+    this.itemKeyBuilder,
   }) : mode = CatchChipMode.single,
        allowEmptySelection = false,
-       itemAccentBuilder = null,
-       itemFormatBuilder = null,
-       itemKeyBuilder = null;
+       itemFormatBuilder = null;
 
   final List<T> values;
   final String Function(T value) itemLabelBuilder;
@@ -52,7 +50,6 @@ class CatchChoiceInput<T> extends StatelessWidget {
   /// Requests the nearest field's existing close protocol after a single
   /// choice callback completes. Multiple selection never requests closure.
   final bool autoClose;
-  final Color? Function(T value)? itemAccentBuilder;
 
   /// The event format a chip stands for: its dot, and its fill once picked.
   final CatchFormat? Function(T value)? itemFormatBuilder;
@@ -86,7 +83,6 @@ class CatchChoiceInput<T> extends StatelessWidget {
                   label: label,
                   selected: selected.contains(value),
                   mode: mode,
-                  accent: itemAccentBuilder?.call(value),
                   dot: itemFormatBuilder?.call(value),
                   colourWhenSelected: itemFormatBuilder != null,
                   onPressed: action,

@@ -36,11 +36,9 @@ final class CatchFormReadRow<P> extends CatchFormRowDescriptor<P> {
     required super.icon,
     required super.label,
     required this.body,
-    this.bodyMaxLines = 4,
   });
 
   final String body;
-  final int bodyMaxLines;
 
   @override
   R accept<R>(CatchFormRowVisitor<P, R> visitor) => visitor.read(this);
@@ -57,20 +55,13 @@ final class CatchFormTextRow<P> extends CatchFormRowDescriptor<P> {
     this.fieldName,
     this.currentFieldValue,
     this.emptyValueText,
-    this.placeholder,
-    this.inputHint,
-    this.leadingUnit,
-    this.showClearButton = true,
     this.keyboardType,
     this.textCapitalization = TextCapitalization.sentences,
     this.autofillHints,
     this.validator,
     this.toFieldValue,
     this.contract,
-    this.maxLength,
     this.inputFormatters,
-    this.maxLines = 1,
-    this.minLines,
     this.normalizeInput,
   });
 
@@ -79,31 +70,23 @@ final class CatchFormTextRow<P> extends CatchFormRowDescriptor<P> {
   final Object? currentFieldValue;
   final String? fieldName;
   final String? emptyValueText;
-  final String? placeholder;
-  final String? inputHint;
-  final String? leadingUnit;
-  final bool showClearButton;
   final TextInputType? keyboardType;
   final TextCapitalization textCapitalization;
   final Iterable<String>? autofillHints;
   final FormFieldValidator<String>? validator;
   final Object? Function(String value)? toFieldValue;
   final CatchContractFieldConstraints? contract;
-  final int? maxLength;
   final List<TextInputFormatter>? inputFormatters;
-  final int? maxLines;
-  final int? minLines;
   final String Function(String value)? normalizeInput;
   final P Function(Object? value) patchForValue;
 
   int? get effectiveMaxLength =>
-      CatchContractFieldPolicy.effectiveMaxLength(contract, maxLength);
+      CatchContractFieldPolicy.effectiveMaxLength(contract, null);
 
   List<TextInputFormatter>? get effectiveInputFormatters =>
       CatchContractFieldPolicy.effectiveInputFormatters(
         contract,
         inputFormatters,
-        explicitMaxLength: maxLength,
       );
 
   String? validate(String value) => CatchContractFieldPolicy.validateText(
@@ -168,27 +151,15 @@ final class CatchFormMultiChoiceRow<P, T> extends CatchFormRowDescriptor<P> {
     required this.selected,
     required this.patchForValues,
     this.fieldName,
-    this.emptyValueText,
-    this.helperText,
-    this.itemAccent,
     this.contractValue,
-    this.isAddAffordanceWhenEmpty = true,
-    this.allowEmptySelection = true,
-    bool? showOptionalLabel,
     this.contract,
-  }) : showOptionalLabel = showOptionalLabel ?? allowEmptySelection;
+  });
 
   final List<T> values;
   final String Function(T value) itemLabel;
   final List<T> selected;
   final String? fieldName;
-  final String? emptyValueText;
-  final String? helperText;
-  final Color? Function(T item)? itemAccent;
   final String Function(T value)? contractValue;
-  final bool isAddAffordanceWhenEmpty;
-  final bool allowEmptySelection;
-  final bool showOptionalLabel;
   final CatchContractFieldConstraints? contract;
   final P Function(List<T> values) patchForValues;
 
