@@ -2088,6 +2088,20 @@
     "x-owner": "product",
     "x-surface": "core.widgets.catch_field"
   },
+  "coreCatchFieldChooseDate": "Choose a date",
+  "@coreCatchFieldChooseDate": {
+    "description": "Empty box of a field for a day.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.widgets.catch_field"
+  },
+  "coreCatchFieldChooseTime": "Choose a time",
+  "@coreCatchFieldChooseTime": {
+    "description": "Empty box of a field for a time of day.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.widgets.catch_field"
+  },
   "coreCatchFieldChooseSeveral": "Choose one or more",
   "@coreCatchFieldChooseSeveral": {
     "description": "Empty box of a field that takes several values from a list.",
@@ -15045,10 +15059,6 @@
   "@hostFormOpensAt": {"description": "Optional form opening date.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
   "hostFormClosesAt": "Closes on",
   "@hostFormClosesAt": {"description": "Optional form closing date.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
-  "hostFormDateNotSet": "No date set",
-  "@hostFormDateNotSet": {"description": "Empty optional form availability date.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
-  "hostFormClearDate": "Clear date",
-  "@hostFormClearDate": {"description": "Clears an optional form availability date.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
   "hostFormResponseLimit": "Stop after this many answers",
   "@hostFormResponseLimit": {"description": "Optional form response capacity.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
   "hostFormClosedMessage": "Closed-form message",
@@ -20110,7 +20120,7 @@
     "x-owner": "product",
     "x-surface": "user_profile.presentation.form_profiles"
   },
-  "formProfileDateHint": "YYYY-MM-DD · You must be 18 or older.",
+  "formProfileDateHint": "You must be 18 or older.",
   "@formProfileDateHint": {
     "description": "Participant form profile review copy.",
     "x-audience": "consumer",
@@ -21133,7 +21143,7 @@
   "@eventMatchingCoverageNote": {"description": "Participant reminder about event-local answer permission.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success.presentation"},
   "hostsOperationalRosterFieldCity": "City",
   "@hostsOperationalRosterFieldCity": {"description": "Optional Host roster import city mapping field.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_roster_import"},
-  "hostsPrivateEventTimezone": "Timezone",
+  "hostsPrivateEventTimezone": "Time zone",
   "@hostsPrivateEventTimezone": {"description": "Copy for the progressive private event setup flow.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management"},
   "hostResponseQueryLoading": "Loading answers…",
   "@hostResponseQueryLoading": {"description": "Host response query Loading label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},

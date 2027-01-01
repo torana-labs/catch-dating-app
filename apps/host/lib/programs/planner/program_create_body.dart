@@ -1,8 +1,8 @@
 import 'package:catch_host_app/programs/program_create_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/forms/time_zone_field.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/time/time_formatters.dart';
-import 'package:catch_platform/time/time_zone_catalog.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -169,25 +169,14 @@ class HostProgramCreateBody extends StatelessWidget {
         CatchSection(
           dividers: CatchSectionPlacement.none,
           children: [
-            CatchField.select(
+            TimeZoneField(
               key: const ValueKey<String>('host-programme-create-timezone'),
-              copy: copy,
-              title: l10n.hostProgramCreateTimezone,
-              contractExemption: 'IANA time zone for createOrganizerProgram.',
-              values: ianaTimeZoneOptions(selected: timezone),
+              label: l10n.hostProgramCreateTimezone,
               value: timezone.isEmpty ? null : timezone,
-              itemLabelBuilder: (identifier) => [
-                timeZonePlace(identifier),
-                timeZoneUtcOffset(identifier, start ?? DateTime.now()),
-              ].join(' · '),
-              helperText:
-                  message(ProgramCreateField.timezone) ??
-                  l10n.hostProgramCreateTimezoneHelp,
-              onChanged: locked
-                  ? null
-                  : (String? value) {
-                      if (value != null) onTimezone(value);
-                    },
+              on: start ?? DateTime.now(),
+              help: l10n.hostProgramCreateTimezoneHelp,
+              error: message(ProgramCreateField.timezone),
+              onChanged: locked ? null : (zone) => onTimezone(zone!),
             ),
           ],
         ),

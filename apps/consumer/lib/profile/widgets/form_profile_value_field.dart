@@ -3,6 +3,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_profiles/domain/form_profile_draft.dart';
+import 'package:catch_profiles/domain/profile_validation.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -92,7 +93,37 @@ class FormProfileValueField extends StatelessWidget {
         ),
       );
     }
-    final isBirthDate = key == 'dateOfBirth';
+    if (key == 'dateOfBirth') {
+      final birthday = value is String ? DateTime.tryParse(value) : null;
+      final latest = latestAllowedDateOfBirth(today: DateTime.now());
+      return CatchFieldLanes.single(
+        child: FormField<String>(
+          key: ValueKey('check-$key'),
+          initialValue: value is String ? value : null,
+          validator: (_) => birthday == null
+              ? l10n.formProfileRequired
+              : birthday.isAfter(latest)
+              ? l10n.formProfileDateHint
+              : null,
+          builder: (check) => CatchDateField(
+            key: ValueKey('edit-$key'),
+            label: label,
+            value: birthday,
+            weekday: false,
+            opensOn: DateTime(2000),
+            first: DateTime(1920),
+            last: latest,
+            help: l10n.formProfileDateHint,
+            error: check.errorText,
+            onChanged: (day) {
+              final picked = day!.toIso8601String().split('T').first;
+              check.didChange(picked);
+              onChanged(picked);
+            },
+          ),
+        ),
+      );
+    }
     return CatchFieldLanes.single(
       child: CatchField.input(
         copy: catchFieldCopy(l10n),
@@ -100,12 +131,10 @@ class FormProfileValueField extends StatelessWidget {
         title: label,
         contract: contract,
         controller: controller,
-        helperText: isBirthDate ? l10n.formProfileDateHint : null,
         keyboardType: switch (key) {
           'height' => TextInputType.number,
           'email' => TextInputType.emailAddress,
           'linkedinUrl' => TextInputType.url,
-          'dateOfBirth' => TextInputType.datetime,
           _ => TextInputType.text,
         },
         onValidate: (value) {
@@ -113,15 +142,6 @@ class FormProfileValueField extends StatelessWidget {
           if ((FormProfileDraft.requiredKeys.contains(key) || selectedKey) &&
               text.isEmpty) {
             return l10n.formProfileRequired;
-          }
-          if (isBirthDate) {
-            final date = DateTime.tryParse(text);
-            final now = DateTime.now();
-            if (date == null ||
-                date.toIso8601String().split('T').first != text ||
-                date.isAfter(DateTime(now.year - 18, now.month, now.day))) {
-              return l10n.formProfileDateHint;
-            }
           }
           return null;
         },
