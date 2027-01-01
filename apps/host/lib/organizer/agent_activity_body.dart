@@ -1,5 +1,7 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/agent_activity.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -12,11 +14,16 @@ class OrganizerAgentActivityBody extends StatelessWidget {
     super.key,
     required this.log,
     required this.loadingMore,
+    this.moreError,
     required this.onMore,
   });
 
   final AgentActivityLog log;
+
   final bool loadingMore;
+
+  /// Why the next page did not load.
+  final Object? moreError;
   final VoidCallback onMore;
 
   @override
@@ -51,7 +58,12 @@ class OrganizerAgentActivityBody extends StatelessWidget {
               ),
           ],
         ),
-        if (log.nextCursor != null)
+        if (log.nextCursor != null) ...[
+          if (moreError case final error?)
+            CatchLocalizedErrorBanner(
+              error,
+              context: AppErrorContext.organizer,
+            ),
           CatchButton(
             key: const ValueKey<String>('organizer-agent-activity-more'),
             label: l10n.hostOrganizerAgentsActivityMore,
@@ -59,8 +71,9 @@ class OrganizerAgentActivityBody extends StatelessWidget {
             status: loadingMore
                 ? CatchButtonStatus.loading
                 : CatchButtonStatus.idle,
-            onPressed: loadingMore ? null : onMore,
+            onPressed: onMore,
           ),
+        ],
       ],
     );
   }

@@ -56,7 +56,9 @@ class OrganizerPageProofBody extends StatelessWidget {
                           calendar: way.target.replaceFirst(_scheme, ''),
                         ),
                     },
-                    onTap: state.pending ? null : () => onStart(way.method),
+                    onTap: () {
+                      if (!state.pending) onStart(way.method);
+                    },
                   ),
               ],
             )

@@ -62,7 +62,12 @@ class OrganizerPageEditBody extends StatelessWidget {
     final copy = catchFieldCopy(l10n);
     final draft = state.draft;
     final organizer = state.organizer;
-    final busy = state.saving || state.mediaPending;
+    // A second change would start from the page the first is still changing,
+    // so a tap meanwhile does nothing; what is tapped keeps its look.
+    void whenFree(VoidCallback change) {
+      if (!state.saving && !state.mediaPending) change();
+    }
+
     final kind = HostOrganizerPublicationState.fromOrganizer(organizer).kind;
     final cities = _cityOptions(draft.city);
     final photos = state.photoUrls;
@@ -72,7 +77,9 @@ class OrganizerPageEditBody extends StatelessWidget {
           key: ValueKey<String>('page-edit-photo-$index'),
           block: CatchSurfaceBlock.plain,
           semanticLabel: l10n.coreOrderedPhotoPickerActionPhotoOptions,
-          onPress: busy || !state.canEditPage ? null : () => onPhoto(index),
+          onPress: state.canEditPage
+              ? () => whenFree(() => onPhoto(index))
+              : null,
           child: CatchNetworkImage(
             url,
             aspect: 1,
@@ -106,18 +113,14 @@ class OrganizerPageEditBody extends StatelessWidget {
                   label: l10n.coreOrderedPhotoPickerActionRetry,
                   variant: CatchButtonVariant.secondary,
                   size: CatchButtonSize.sm,
-                  onPressed: state.mediaPending
-                      ? null
-                      : () => onRetryUpload(upload.id),
+                  onPressed: () => whenFree(() => onRetryUpload(upload.id)),
                 ),
                 CatchButton(
                   key: ValueKey<String>('page-edit-drop-${upload.id}'),
                   label: l10n.coreOrderedPhotoPickerActionRemove,
                   variant: CatchButtonVariant.quiet,
                   size: CatchButtonSize.sm,
-                  onPressed: state.mediaPending
-                      ? null
-                      : () => onDropUpload(upload.id),
+                  onPressed: () => whenFree(() => onDropUpload(upload.id)),
                 ),
               ] else
                 CatchMeter(
@@ -136,7 +139,7 @@ class OrganizerPageEditBody extends StatelessWidget {
           title: l10n.hostOrganizerPagePhotoAdd,
           contract: CatchContractConstraints
               .updateOrganizerCallablePayloadFieldsOrganizerPhotos,
-          onTap: busy || !state.canEditPage ? null : onAddPhotos,
+          onTap: state.canEditPage ? () => whenFree(onAddPhotos) : null,
         ),
       ),
     ];
@@ -213,7 +216,9 @@ class OrganizerPageEditBody extends StatelessWidget {
                 value: draft.listed,
                 contract: CatchContractConstraints
                     .updateOrganizerCallablePayloadFieldsPublicListingEnabled,
-                onChanged: busy || !state.canList ? null : onListed,
+                onChanged: state.canList
+                    ? (listed) => whenFree(() => onListed(listed))
+                    : null,
               ),
             ],
           ),
@@ -232,7 +237,7 @@ class OrganizerPageEditBody extends StatelessWidget {
               editLabel: organizer.logoPhotoUrl == null
                   ? l10n.hostOrganizerPageAddLogo
                   : l10n.hostOrganizerPageChangeLogo,
-              onEdit: busy || !state.canEditPage ? null : onLogo,
+              onEdit: state.canEditPage ? () => whenFree(onLogo) : null,
             ),
             Expanded(
               child: CatchText(
@@ -262,6 +267,12 @@ class OrganizerPageEditBody extends StatelessWidget {
                   for (var gap = tiles.length - start; gap < 3; gap += 1)
                     const CatchStack(children: []),
                 ],
+              ),
+            if (state.mediaProblem case final problem?)
+              CatchNotice.inline(
+                key: const ValueKey<String>('page-edit-media-problem'),
+                tone: CatchNoticeTone.danger,
+                body: problem,
               ),
             CatchText(
               l10n.hostOrganizerPagePhotosNote,
@@ -346,9 +357,9 @@ class OrganizerPageEditBody extends StatelessWidget {
                     mode: CatchChipMode.multiple,
                     dot: format,
                     colourWhenSelected: true,
-                    onPressed: busy || !state.canEditFormats
-                        ? null
-                        : () => onFormat(format),
+                    onPressed: state.canEditFormats
+                        ? () => whenFree(() => onFormat(format))
+                        : null,
                   ),
               ],
             ),

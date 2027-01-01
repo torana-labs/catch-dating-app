@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Resolves app errors and retry copy at the caller's localization boundary.
 class CatchLocalizedErrorBanner extends StatelessWidget
-    implements CatchSectionNotice {
+    implements CatchSectionNotice, CatchSettingsEntry {
   const CatchLocalizedErrorBanner(
     Object error, {
     super.key,

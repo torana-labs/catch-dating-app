@@ -147,7 +147,7 @@ class _HostProfileEditScreenState extends ConsumerState<HostProfileEditScreen>
               key: const ValueKey<String>('settings-profile-save'),
               label: l10n.hostOrganizerProfileSave,
               loading: saving.isPending,
-              onPressed: saving.isPending || _name.text.trim().isEmpty
+              onPressed: _name.text.trim().isEmpty
                   ? null
                   : () => unawaited(_save()),
             ),

@@ -14,7 +14,6 @@ import 'package:catch_messaging/data/host_whatsapp_embedded_signup.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -56,6 +55,9 @@ class _OrganizerMessagingScreenState
   bool _sendingTest = false;
   Timer? _nextCheck;
   int _checksLeft = hostWhatsappTestChecks;
+
+  /// What the last command failed with, until the next one runs.
+  ({Object error, bool test})? _failure;
 
   @override
   void initState() {
@@ -110,6 +112,7 @@ class _OrganizerMessagingScreenState
             AppConfig.hostWebAppUrl != null,
         running: _running,
         sendingTest: _sendingTest,
+        failure: _failure,
       );
       if (state.stage == OrganizerMessagingStage.checking) _checkSoon();
       body = OrganizerMessagingBody(
@@ -246,17 +249,14 @@ class _OrganizerMessagingScreenState
     setState(() {
       _running = action;
       _sendingTest = action == null;
+      _failure = null;
     });
     try {
-      // provider-graph: ownership-widget-async-callback:_OrganizerMessagingScreenState._run:await:command watch CAT156 -- Carried from the WhatsApp setup section: each action is a hostAudienceControllerProvider sender command that refreshes the setup read itself; _run only holds the local running flag and shows a failure notice.
+      // provider-graph: ownership-widget-async-callback:_OrganizerMessagingScreenState._run:await:command watch CAT156 -- Carried from the WhatsApp setup section: each action is a hostAudienceControllerProvider sender command that refreshes the setup read itself; _run only holds the local running flag and the failure it shows.
       await command();
     } on Object catch (error) {
       if (mounted) {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.organizer,
-        );
+        setState(() => _failure = (error: error, test: action == null));
       }
     } finally {
       if (mounted) {

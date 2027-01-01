@@ -106,7 +106,7 @@ class _OrganizerPageNoteScreenState
               key: const ValueKey<String>('page-note-save'),
               label: l10n.hostOrganizerPageNoteSave,
               loading: adding.isPending,
-              onPressed: adding.isPending || _text.text.trim().isEmpty
+              onPressed: _text.text.trim().isEmpty
                   ? null
                   : () => unawaited(_add()),
             ),

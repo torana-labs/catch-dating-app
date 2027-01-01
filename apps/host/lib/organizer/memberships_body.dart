@@ -5,6 +5,8 @@ import 'package:catch_payments/domain/host_membership_admin.dart';
 import 'package:catch_payments/domain/host_membership_plan.dart';
 import 'package:catch_payments/domain/payment_markets.dart';
 import 'package:catch_payments/parts/host_membership_plan_row.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -74,7 +76,14 @@ class OrganizerMembershipsBody extends StatelessWidget {
           pending: pending,
         );
         return [
-          if (!program.enabled) about,
+          if (!program.enabled) ...[
+            if (state.failure case final error?)
+              CatchLocalizedErrorBanner(
+                error,
+                context: AppErrorContext.payments,
+              ),
+            about,
+          ],
           if (unavailable != null || !program.feeConfigured)
             CatchNotice.inline(
               key: const ValueKey<String>('host-memberships-unavailable'),
@@ -143,6 +152,12 @@ class OrganizerMembershipsBody extends StatelessWidget {
                   label: l10n.hostMembershipsMemberCount,
                   value: '${program.memberCount}',
                 ),
+              if (program.enabled)
+                if (state.failure case final error?)
+                  CatchLocalizedErrorBanner(
+                    error,
+                    context: AppErrorContext.payments,
+                  ),
               if (running)
                 CatchLinkRow(
                   key: const ValueKey<String>('host-memberships-billing-pause'),

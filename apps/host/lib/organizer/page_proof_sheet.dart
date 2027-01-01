@@ -9,6 +9,7 @@ import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,19 +18,31 @@ import 'package:material_ui/material_ui.dart';
 /// Proving that the Instagram or Luma page this one was filled from is the
 /// owner's, which publishing waits for: the ways that work for this page, then
 /// a code and what to do with it. Closes with true once it is proven.
-class OrganizerPageProofSheet extends ConsumerWidget {
+class OrganizerPageProofSheet extends ConsumerStatefulWidget {
   const OrganizerPageProofSheet({super.key, required this.organizerId});
 
   final String organizerId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<OrganizerPageProofSheet> createState() =>
+      _OrganizerPageProofSheetState();
+}
+
+class _OrganizerPageProofSheetState
+    extends ConsumerState<OrganizerPageProofSheet> {
+  /// Why the code could not be copied.
+  Object? _copyFailure;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final provider = organizerPageProofControllerProvider(organizerId);
+    final provider = organizerPageProofControllerProvider(widget.organizerId);
     final controller = ref.read(provider.notifier);
 
     Future<void> copy(BuildContext context, String code) async {
+      setState(() => _copyFailure = null);
       try {
+        // provider-graph: ownership-widget-async:_OrganizerPageProofSheetState.build:await:clipboardControllerProvider.copyText watch CAT156 -- Copying through the platform clipboard controller; the widget holds only why the last copy failed, to show it beside the button until the next try.
         await ref.read(clipboardControllerProvider).copyText(code);
         if (context.mounted) {
           showCatchNotice(
@@ -39,13 +52,14 @@ class OrganizerPageProofSheet extends ConsumerWidget {
           );
         }
       } on Object catch (error) {
-        if (context.mounted) showCatchNoticeError(context, error);
+        if (mounted) setState(() => _copyFailure = error);
       }
     }
 
     Future<void> openInstagram(BuildContext context, String handle) async {
       var opened = false;
       try {
+        // provider-graph: ownership-widget-async:_OrganizerPageProofSheetState.build:await:externalLinkControllerProvider.openExternal watch CAT156 -- Opening the chat through the platform link controller; the widget holds only whether it opened, for the notice below.
         opened = await ref
             .read(externalLinkControllerProvider)
             .openExternal(Uri.https('ig.me', '/m/$handle'));
@@ -87,6 +101,7 @@ class OrganizerPageProofSheet extends ConsumerWidget {
             onCopy: (code) => unawaited(copy(context, code)),
           ),
         ),
+        if (_copyFailure case final error?) CatchLocalizedErrorBanner(error),
       ],
       title: l10n.hostPageProofTitle,
       subtitle: l10n.hostPageProofBody,

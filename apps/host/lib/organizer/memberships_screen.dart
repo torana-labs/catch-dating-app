@@ -12,9 +12,8 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_payments/data/host_membership_admin_repository.dart';
 import 'package:catch_payments/domain/host_membership_plan.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,7 +40,7 @@ class OrganizerMembershipsScreen extends ConsumerWidget {
         HostMembershipsController.programMutation
             .run(ref, (tx) => tx.get(provider.notifier).runProgram(command))
             .catchError((Object _) {
-              // The mutation listener shows the error.
+              // The page says why, over what was tapped.
             }),
       );
       switch (action) {
@@ -75,15 +74,7 @@ class OrganizerMembershipsScreen extends ConsumerWidget {
     );
     final scope = read.scope;
     final organizer = scope?.organizer;
-    final pending = ref
-        .watch(HostMembershipsController.programMutation)
-        .isPending;
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [HostMembershipsController.programMutation],
-      errorContext: AppErrorContext.payments,
-    );
+    final change = ref.watch(HostMembershipsController.programMutation);
     final member = scope == null || organizer == null
         ? null
         : ref.watch(
@@ -111,7 +102,8 @@ class OrganizerMembershipsScreen extends ConsumerWidget {
         state: OrganizerMembershipsState(
           program: value.value?.program,
           plans: value.value?.plans ?? const <HostMembershipPlan>[],
-          pending: pending,
+          pending: change.isPending,
+          failure: failedMutationError(change),
           error: value.error,
         ),
         currency: currencyCode,

@@ -21,6 +21,7 @@ class OrganizerMembershipsState {
     this.plans = const <HostMembershipPlan>[],
     this.pending = false,
     this.error,
+    this.failure,
   });
 
   /// Null while the programme is first read.
@@ -31,6 +32,9 @@ class OrganizerMembershipsState {
 
   /// The programme could not be read.
   final Object? error;
+
+  /// Why the last command did not go through.
+  final Object? failure;
 
   List<HostMembershipPlan> get activePlans => [
     for (final plan in plans)

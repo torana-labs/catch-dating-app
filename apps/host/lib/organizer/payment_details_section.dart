@@ -13,9 +13,11 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_payments/domain/transfer_rails.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/forms/currency_field.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -52,16 +54,14 @@ class _OrganizerPaymentDetailsSectionState
 
   @override
   Widget build(BuildContext context) {
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [HostEventCommands.defaultsMutation],
-      errorContext: AppErrorContext.organizer,
-    );
+    final saving = ref.watch(HostEventCommands.defaultsMutation);
+    final failure = failedMutationError(saving);
     return OrganizerPaymentDetailsSectionList(
       state: ref.watch(hostEventDefaultsControllerProvider(widget.organizerId)),
       marketCurrency: widget.marketCurrency,
-      saving: ref.watch(HostEventCommands.defaultsMutation).isPending,
+      saving: saving.isPending,
+      // One that may have gone through has its own notice, with Retry.
+      failure: failure == null || isUnconfirmedWrite(failure) ? null : failure,
       onChange: saveDefaults,
       onCollectionMethods: saveCollectionMethods,
       onRetryUpdate: retryDefaultsSave,
@@ -90,6 +90,7 @@ class OrganizerPaymentDetailsSectionList extends StatefulWidget {
     ValueChanged<OrganizerCollectionMethods>? onCollectionMethods,
     this.onRetryUpdate,
     this.saving = false,
+    this.failure,
     this.marketCurrency = defaultCurrencyCode,
   }) : onChange = saving || onRetryUpdate != null ? null : onChange,
        onCollectionMethods = saving || onRetryUpdate != null
@@ -107,6 +108,9 @@ class OrganizerPaymentDetailsSectionList extends StatefulWidget {
   /// is none.
   final VoidCallback? onRetryUpdate;
   final bool saving;
+
+  /// Why the last change was not saved.
+  final Object? failure;
 
   /// The currency of the organizer's market: which transfer method it
   /// offers, and the currency shown until one is chosen.
@@ -196,7 +200,9 @@ class _OrganizerPaymentDetailsSectionListState
           HostEventDefaultsPendingNotice(
             key: const ValueKey<String>('payment-details-unresolved'),
             onRetry: widget.saving ? null : retry,
-          ),
+          )
+        else if (widget.failure case final error?)
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.organizer),
         CatchSection(
           title: l10n.hostEventsDefaultsHowGuestsPay,
           dividers: CatchSectionPlacement.spaced,

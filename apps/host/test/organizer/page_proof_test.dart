@@ -11,6 +11,7 @@ import 'package:catch_organizers/domain/organizer_page_proof.dart';
 import 'package:catch_organizers/domain/update_organizer_patch.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/external_links.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -119,7 +120,7 @@ void main() {
     });
 
     testWidgets('any other refusal still shows as an error', (tester) async {
-      final container = await _pumpEditor(
+      await _pumpEditor(
         tester,
         proof: _Proof(options: const [_instagram]),
         edits: _Edits(refusals: 1, reason: 'something_else'),
@@ -127,10 +128,7 @@ void main() {
       await _switchOnAndSave(tester);
 
       expect(find.byType(OrganizerPageProofSheet), findsNothing);
-      expect(
-        container.read(catchNoticeControllerProvider).current?.tone,
-        CatchNoticeTone.danger,
-      );
+      expect(find.byType(CatchLocalizedErrorBanner), findsOneWidget);
     });
   });
 

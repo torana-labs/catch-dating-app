@@ -63,6 +63,8 @@ class OrganizerAgentsState {
     required this.agents,
     required this.now,
     this.disconnectingId,
+    this.stillConnected,
+    this.copyFailure,
     this.approvals = const OrganizerAgentApprovalsState(),
     this.limits,
   });
@@ -72,6 +74,12 @@ class OrganizerAgentsState {
 
   /// The connection being ended; null when none is. One ends at a time.
   final String? disconnectingId;
+
+  /// The agent that could not be disconnected, and why.
+  final ({String id, Object error})? stillConnected;
+
+  /// Why the address could not be copied.
+  final Object? copyFailure;
   final OrganizerAgentApprovalsState approvals;
 
   /// What the owner set for agents; null when it could not be read.

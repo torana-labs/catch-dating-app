@@ -39,6 +39,9 @@ class _OrganizerWebAddressScreenState
   final _hostname = TextEditingController();
   WebAddressTask? _task;
 
+  /// Why a record could not be copied.
+  Object? _copyFailure;
+
   @override
   void dispose() {
     _hostname.dispose();
@@ -82,11 +85,13 @@ class _OrganizerWebAddressScreenState
   }
 
   Future<void> _copy(String text) async {
+    setState(() => _copyFailure = null);
     try {
+      // provider-graph: ownership-widget-async:_OrganizerWebAddressScreenState._copy:await:clipboardControllerProvider.copyText watch CAT156 -- Copying through the platform clipboard controller; the widget holds only why the last copy failed, to show it beside the button until the next try.
       await ref.read(clipboardControllerProvider).copyText(text);
       if (mounted) showCatchNotice(context, context.l10n.hostWebAddressCopied);
     } on Object catch (error) {
-      if (mounted) showCatchNoticeError(context, error);
+      if (mounted) setState(() => _copyFailure = error);
     }
   }
 
@@ -135,14 +140,17 @@ class _OrganizerWebAddressScreenState
     } else {
       final provider = organizerWebAddressStandingProvider(organizer.id);
       final standing = ref.watch(provider);
-      final error = switch (ref.watch(organizerWebAddressMutation)) {
-        MutationError(:final error) => appErrorMessage(
-          error,
-          l10n: l10n,
-          context: AppErrorContext.organizer,
-        ),
-        _ => null,
+      final failure = switch (ref.watch(organizerWebAddressMutation)) {
+        MutationError(:final error) => error,
+        _ => _copyFailure,
       };
+      final error = failure == null
+          ? null
+          : appErrorMessage(
+              failure,
+              l10n: l10n,
+              context: AppErrorContext.organizer,
+            );
       body = CatchAsyncBoundary<WebAddressStanding>(
         value: standing,
         onRetry: () => ref.invalidate(provider),

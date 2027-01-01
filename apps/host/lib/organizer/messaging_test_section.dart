@@ -21,8 +21,7 @@ class OrganizerMessagingTestSection extends StatefulWidget {
   final String sendLabel;
   final bool sending;
 
-  /// Null while another command runs.
-  final ValueChanged<String>? onSend;
+  final ValueChanged<String> onSend;
 
   @override
   State<OrganizerMessagingTestSection> createState() =>
@@ -49,7 +48,7 @@ class _OrganizerMessagingTestSectionState
 
   void _send() {
     final number = _number;
-    if (number != null) widget.onSend?.call(number);
+    if (number != null) widget.onSend(number);
   }
 
   @override
@@ -91,9 +90,7 @@ class _OrganizerMessagingTestSectionState
                 status: widget.sending
                     ? CatchButtonStatus.loading
                     : CatchButtonStatus.idle,
-                onPressed: widget.onSend == null || _number == null
-                    ? null
-                    : _send,
+                onPressed: _number == null ? null : _send,
               ),
             ],
           ),

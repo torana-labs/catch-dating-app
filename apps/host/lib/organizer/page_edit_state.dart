@@ -288,6 +288,7 @@ class OrganizerPageEditState {
     this.ownerName = '',
     this.saving = false,
     this.mediaPending = false,
+    this.mediaProblem,
     this.logoPending = false,
     this.pageLink,
     this.uploads = const <PageEditUpload>[],
@@ -310,6 +311,9 @@ class OrganizerPageEditState {
 
   /// A logo or photo is uploading.
   final bool mediaPending;
+
+  /// Why the last picture was not picked or saved, in words.
+  final String? mediaProblem;
 
   /// The logo is what is uploading.
   final bool logoPending;

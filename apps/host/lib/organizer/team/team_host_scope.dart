@@ -1,4 +1,5 @@
 import 'package:catch_host_app/organizer/organizer_controller.dart';
+import 'package:catch_host_app/organizer/organizer_loading_body.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_host_app/organizer/team/access_state.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -76,7 +77,7 @@ class OrganizerTeamOwnerScope extends ConsumerWidget {
               context: AppErrorContext.organizer,
               onRetry: () => ref.invalidate(provider),
             )
-          : const CatchPageBody(child: CatchLoadingIndicator()),
+          : const OrganizerLoadingBody(),
     );
   }
 }

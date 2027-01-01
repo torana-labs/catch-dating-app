@@ -180,7 +180,9 @@ class _HostTrackingSettingsInputSectionState
                       CatchButton(
                         label: l10n.hostsTrackingSettingsReload,
                         variant: CatchButtonVariant.secondary,
-                        onPressed: widget.pending ? null : widget.onReload,
+                        onPressed: () {
+                          if (!widget.pending) widget.onReload();
+                        },
                       ),
                     ],
                   ),

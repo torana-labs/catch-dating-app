@@ -11,7 +11,9 @@ import 'package:catch_organizers/domain/organizer_access.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
@@ -82,21 +84,15 @@ class _OrganizerHostAccessFormState
     final name = organizerFirstName(host.displayName);
     final can = _picked ?? _stored;
     final changed = !setEquals(can, _stored);
-    final moving =
-        ref.watch(HostTeamManagementController.removeHostMutation).isPending ||
-        ref
-            .watch(HostTeamManagementController.transferOwnershipMutation)
-            .isPending;
-    final busy = _saving || moving;
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [
-        HostTeamManagementController.removeHostMutation,
-        HostTeamManagementController.transferOwnershipMutation,
-      ],
-      errorContext: AppErrorContext.organizer,
+    final removing = ref.watch(HostTeamManagementController.removeHostMutation);
+    final handingOver = ref.watch(
+      HostTeamManagementController.transferOwnershipMutation,
     );
+    keepNewestMutationFailure(ref, [
+      HostTeamManagementController.removeHostMutation,
+      HostTeamManagementController.transferOwnershipMutation,
+    ]);
+    final busy = _saving || removing.isPending || handingOver.isPending;
     return OrganizerAccessScope(
       unsaved: changed && !busy,
       child: CatchRoot(
@@ -170,6 +166,13 @@ class _OrganizerHostAccessFormState
               CatchSection(
                 title: host.displayName,
                 children: [
+                  if (failedMutationError(handingOver) ??
+                          failedMutationError(removing)
+                      case final error?)
+                    CatchLocalizedErrorBanner(
+                      error,
+                      context: AppErrorContext.organizer,
+                    ),
                   CatchLinkRow(
                     key: const ValueKey<String>('organizer-access-make-owner'),
                     title: l10n.hostOrganizerTeamMakeOwner,
@@ -319,7 +322,7 @@ class _OrganizerHostAccessFormState
     try {
       await change();
     } on Object {
-      // The mutation listener shows the error.
+      // The notice over the two rows says why.
       return;
     }
     if (!mounted) return;

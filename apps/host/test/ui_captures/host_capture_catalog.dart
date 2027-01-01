@@ -1244,9 +1244,6 @@ List<Object> _hostEditEventProviderOverrides({
 }
 
 enum _HostProfileMutationCaptureMode {
-  createPending,
-  createError,
-  createOffline,
   savePending,
   saveError,
   saveOffline,
@@ -1306,28 +1303,12 @@ class _HostProfileMutationCaptureState
   }
 
   void _resetMutations() {
-    HostProfileController.ensureProfileMutation.reset(ref);
     HostProfileController.saveProfileMutation.reset(ref);
     AuthSessionController.signOutMutation.reset(ref);
   }
 
   void _seed() {
     switch (widget.mode) {
-      case _HostProfileMutationCaptureMode.createPending:
-        _runPending(HostProfileController.ensureProfileMutation);
-        break;
-      case _HostProfileMutationCaptureMode.createError:
-        _runError(
-          HostProfileController.ensureProfileMutation,
-          StateError('Capture host profile create failed'),
-        );
-        break;
-      case _HostProfileMutationCaptureMode.createOffline:
-        _runError(
-          HostProfileController.ensureProfileMutation,
-          obviousOfflineException(),
-        );
-        break;
       case _HostProfileMutationCaptureMode.savePending:
         _runPending(HostProfileController.saveProfileMutation);
         break;
