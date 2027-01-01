@@ -6,7 +6,7 @@ import 'package:intl/intl.dart';
 
 /// The days of Your plans, whole weeks at a time. A booked day carries a
 /// filled mark, a saved one a ring; a day gone by with nothing booked cannot
-/// be picked.
+/// be picked. Today says so in place of its weekday.
 ///
 /// Seven days stand in a row. Once large text no longer fits seven, all of
 /// them are one strip that scrolls sideways, and it opens at the picked day or
@@ -77,7 +77,12 @@ class _YourPlansDayGridState extends State<YourPlansDayGrid> {
             variant: CatchChoiceTileVariant.day,
             contractExemption:
                 'Narrows Your plans to one day; nothing is saved.',
-            title: weekday.format(day.date),
+            // At 1.3 to 1.6 times the text the word is wider than a day.
+            title:
+                _sameDay(day.date, widget.today) &&
+                    (textScale <= 1.3 || textScale >= 1.6)
+                ? context.l10n.dashboardPlansToday
+                : weekday.format(day.date),
             subtitle: '${day.date.day}',
             trailing: day.booked
                 ? const CatchMarker(size: CatchMarkerSize.sm)
@@ -102,7 +107,6 @@ class _YourPlansDayGridState extends State<YourPlansDayGrid> {
       );
     }
     return CatchStack(
-      gap: CatchStackGap.g8,
       children: [
         for (var start = 0; start < tiles.length; start += 7)
           Row(

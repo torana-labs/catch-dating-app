@@ -2347,6 +2347,8 @@
     "x-owner": "product",
     "x-surface": "dashboard.presentation.home"
   },
+  "dashboardHomeFailed": "Home didn’t load",
+  "@dashboardHomeFailed": {"description": "Title when the whole Home tab failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.home"},
   "dashboardHomeEventsFailed": "These events didn’t load",
   "@dashboardHomeEventsFailed": {"description": "Title when one list of events on Home failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.home"},
   "dashboardHomeHoursLeft": "{hours, plural, =0{Closing now} =1{1 hour left} other{{hours} hours left}}",

@@ -73,7 +73,7 @@ Widget dashboardHomeBodyReview(BuildContext context) {
             child: WidgetbookDashboardScope(
               child: SingleChildScrollView(
                 child: DashboardHomeBody(
-                  viewModel: _viewModel(booked: booked),
+                  data: CatchData.ready(_viewModel(booked: booked)),
                   now: _now,
                   actions: _actions,
                   organizerNames: _organizerNames,
@@ -82,24 +82,6 @@ Widget dashboardHomeBodyReview(BuildContext context) {
             ),
           ),
         ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Home loading',
-  type: DashboardHomeSkeleton,
-  path: '[P1 product surfaces]/Dashboard home',
-)
-Widget dashboardHomeSkeletonReview(BuildContext context) {
-  return const WidgetbookPageCatalogFrame(
-    title: 'DashboardHomeSkeleton',
-    contractId: 'dashboard.home.skeleton',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'loading',
-        child: WidgetbookDashboardDeviceFrame(child: DashboardHomeSkeleton()),
-      ),
     ],
   );
 }
@@ -127,7 +109,7 @@ Widget yourPlansBodyReview(BuildContext context) {
         child: WidgetbookDashboardDeviceFrame(
           child: SingleChildScrollView(
             child: YourPlansBody(
-              state: state,
+              data: CatchData.ready(state),
               onSelectDay: _ignore,
               onOpenEvent: _ignore,
               onAllSaved: () {},
@@ -140,11 +122,13 @@ Widget yourPlansBodyReview(BuildContext context) {
         label: 'nothing planned',
         child: WidgetbookDashboardDeviceFrame(
           child: YourPlansBody(
-            state: buildYourPlansState(
-              signedUp: const <GuestEventCard>[],
-              savedCards: const <GuestEventCard>[],
-              attended: null,
-              now: _now,
+            data: CatchData.ready(
+              buildYourPlansState(
+                signedUp: const <GuestEventCard>[],
+                savedCards: const <GuestEventCard>[],
+                attended: null,
+                now: _now,
+              ),
             ),
             onSelectDay: _ignore,
             onOpenEvent: _ignore,
@@ -191,24 +175,6 @@ Widget yourPlansDayGridReview(BuildContext context) {
             child: grid(),
           ),
         ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Your plans loading',
-  type: YourPlansSkeleton,
-  path: '[P1 product surfaces]/Dashboard home',
-)
-Widget yourPlansSkeletonReview(BuildContext context) {
-  return const WidgetbookPageCatalogFrame(
-    title: 'YourPlansSkeleton',
-    contractId: 'dashboard.plans.skeleton',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'loading',
-        child: WidgetbookDashboardDeviceFrame(child: YourPlansSkeleton()),
       ),
     ],
   );

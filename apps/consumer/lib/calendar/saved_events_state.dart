@@ -1,7 +1,5 @@
-import 'package:catch_events/domain/event.dart';
+import 'package:catch_consumer_app/calendar/sample_event_card.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
-import 'package:catch_kernel/activity_taxonomy.dart';
-import 'package:catch_ui/catch_ui.dart';
 
 /// The guest's saves, split the way Saved shows them: the next one to come,
 /// the rest still to come, and the ones that have gone by.
@@ -38,35 +36,7 @@ class SavedEventsListState {
 
   /// A next save and two later ones, whose shape the page loads in.
   static final sample = SavedEventsListState.from([
-    for (var day = 1; day <= 3; day += 1)
-      GuestEventCard(
-        eventId: '$day',
-        organizerId: '',
-        name: CatchSkeleton.sampleDateText,
-        published: true,
-        status: EventLifecycleStatus.active,
-        startTime: DateTime(2030, 1, day),
-        endTime: null,
-        eventTimezone: null,
-        eventFormat: EventFormatSnapshot.fromActivityKind(
-          ActivityKind.values.first,
-        ),
-        distanceKm: null,
-        pace: null,
-        meetingPoint: CatchSkeleton.sampleTimestampText,
-        meetingLocation: null,
-        startingPointLat: null,
-        startingPointLng: null,
-        locationDetails: null,
-        description: '',
-        capacityLimit: 1,
-        priceInPaise: null,
-        currency: null,
-        priceHiddenUntilBookingOpens: true,
-        publicRegistrationEnabled: true,
-        demandPricing: false,
-        synthetic: true,
-      ),
+    for (var day = 1; day <= 3; day += 1) sampleEventCard(day),
   ], now: DateTime(2029));
 
   /// Saves still to come, soonest first.

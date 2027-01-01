@@ -20,7 +20,7 @@ import 'package:intl/intl.dart';
 class YourPlansBody extends StatelessWidget {
   const YourPlansBody({
     super.key,
-    required this.state,
+    required this.data,
     required this.onSelectDay,
     required this.onOpenEvent,
     required this.onAllSaved,
@@ -33,7 +33,7 @@ class YourPlansBody extends StatelessWidget {
     this.onMonthChanged,
   });
 
-  final YourPlansState state;
+  final CatchData<YourPlansState> data;
 
   /// The day the lists are narrowed to; null shows every plan.
   final DateTime? selectedDay;
@@ -61,259 +61,235 @@ class YourPlansBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (state.status == YourPlansStatus.loading) {
-      return const CatchPageBody.sections([YourPlansSkeleton()]);
-    }
     final l10n = context.l10n;
-    // Nothing booked, saved or gone to: one centred empty state, not an empty
-    // calendar over two empty sections.
-    if (state.isEmpty) {
-      final onExplore = this.onExplore;
-      return CatchEmptyState(
-        key: const ValueKey<String>('your-plans-empty'),
-        icon: CatchIcons.event,
-        title: l10n.dashboardPlansEmptyTitle,
-        message: l10n.dashboardPlansEmptyBody,
-        actions: [
-          if (onExplore != null)
-            CatchButton(
-              key: const ValueKey<String>('your-plans-explore'),
-              label: l10n.dashboardHomeFindSomething,
-              onPressed: onExplore,
-            ),
-        ],
-      );
-    }
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final day = selectedDay;
-    bool onDay(GuestEventCard event) =>
-        day == null || _sameDay(event.localStartTime, day);
-    final today = state.today;
-    final lookingBack = day != null && today != null && day.isBefore(today);
-    final booked = (lookingBack ? state.history : state.booked)
-        .where(onDay)
-        .toList();
-    final saved = state.saved.where(onDay).toList();
-
-    // The two weeks (or the weeks of the picked day's month) as rows of
-    // seven equal days, then the key to the marks. A booked day carries a
-    // filled mark, a saved one a ring; days gone by with nothing booked
-    // cannot be picked.
-    final focus = month ?? day ?? state.next?.localStartTime ?? today;
-    final onMonthChanged = this.onMonthChanged;
-    final days = monthView && focus != null
-        ? state.monthDays(focus)
-        : state.days;
-    final onMonthViewChanged = this.onMonthViewChanged;
-    final dayStrip = CatchStack(
-      key: const ValueKey<String>('your-plans-days'),
-      gap: CatchStackGap.g8,
-      children: [
-        if (onMonthViewChanged != null)
-          CatchPageTabBar<bool>.segmented(
-            key: const ValueKey<String>('your-plans-range'),
-            options: [
-              CatchOption(value: false, label: l10n.dashboardPlansTwoWeeks),
-              CatchOption(value: true, label: l10n.dashboardPlansMonth),
-            ],
-            selected: monthView,
-            onChanged: onMonthViewChanged,
-          ),
-        if (monthView && focus != null)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            justify: CatchStackJustify.between,
-            align: CatchStackAlign.center,
-            children: [
-              Flexible(
-                child: CatchText(
-                  DateFormat.yMMMM(locale).format(focus),
-                  key: const ValueKey<String>('your-plans-month'),
-                  variant: CatchTextVariant.titleRow,
-                ),
-              ),
-              if (onMonthChanged != null)
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  gap: CatchStackGap.g8,
-                  children: [
-                    CatchIconAction(
-                      key: const ValueKey<String>('your-plans-previous-month'),
-                      tooltip: l10n.dashboardPlansPreviousMonth,
-                      size: GeneratedCatchSizeTokens.controlMd,
-                      onPressed: () =>
-                          onMonthChanged(DateTime(focus.year, focus.month - 1)),
-                      child: CatchIcon(CatchIcons.previous),
-                    ),
-                    CatchIconAction(
-                      key: const ValueKey<String>('your-plans-next-month'),
-                      tooltip: l10n.dashboardPlansNextMonth,
-                      size: GeneratedCatchSizeTokens.controlMd,
-                      onPressed: () =>
-                          onMonthChanged(DateTime(focus.year, focus.month + 1)),
-                      child: CatchIcon(CatchIcons.next),
-                    ),
-                  ],
+    return CatchDataBody<YourPlansState>(
+      data: switch (data) {
+        // Nothing booked, saved or gone to: one centred empty state, not an
+        // empty calendar over two empty sections.
+        CatchDataReady(:final value) when value.isEmpty => CatchData.empty(
+          CatchEmptyState(
+            key: const ValueKey<String>('your-plans-empty'),
+            icon: CatchIcons.event,
+            title: l10n.dashboardPlansEmptyTitle,
+            message: l10n.dashboardPlansEmptyBody,
+            actions: [
+              if (onExplore case final onExplore?)
+                CatchButton(
+                  key: const ValueKey<String>('your-plans-explore'),
+                  label: l10n.dashboardHomeFindSomething,
+                  onPressed: onExplore,
                 ),
             ],
           ),
-        YourPlansDayGrid(
-          days: days,
-          selectedDay: day,
-          today: today,
-          onSelectDay: onSelectDay,
         ),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          gap: CatchStackGap.g6,
-          align: CatchStackAlign.center,
+        final data => data,
+      },
+      sample: YourPlansState.sample,
+      sectionsBuilder: (state) {
+        final day = selectedDay;
+        bool onDay(GuestEventCard event) =>
+            day == null || _sameDay(event.localStartTime, day);
+        final today = state.today;
+        final lookingBack = day != null && today != null && day.isBefore(today);
+        final booked = (lookingBack ? state.history : state.booked)
+            .where(onDay)
+            .toList();
+        final saved = state.saved.where(onDay).toList();
+
+        // The two weeks (or the weeks of the picked day's month) as rows of
+        // seven equal days, then the key to the marks. A booked day carries a
+        // filled mark, a saved one a ring; days gone by with nothing booked
+        // cannot be picked.
+        final focus = month ?? day ?? state.next?.localStartTime ?? today;
+        final onMonthChanged = this.onMonthChanged;
+        final days = monthView && focus != null
+            ? state.monthDays(focus)
+            : state.days;
+        final onMonthViewChanged = this.onMonthViewChanged;
+        final dayStrip = CatchStack(
+          key: const ValueKey<String>('your-plans-days'),
           children: [
-            const CatchMarker(size: CatchMarkerSize.sm),
-            CatchText(
-              l10n.dashboardPlansBookedTitle,
-              variant: CatchTextVariant.bodyMeta,
-              tone: CatchTextTone.secondary,
+            if (onMonthViewChanged != null)
+              CatchPageTabBar<bool>.segmented(
+                key: const ValueKey<String>('your-plans-range'),
+                options: [
+                  CatchOption(value: false, label: l10n.dashboardPlansTwoWeeks),
+                  CatchOption(value: true, label: l10n.dashboardPlansMonth),
+                ],
+                selected: monthView,
+                onChanged: onMonthViewChanged,
+              ),
+            if (monthView && focus != null)
+              CatchStack(
+                direction: CatchStackDirection.row,
+                justify: CatchStackJustify.between,
+                align: CatchStackAlign.center,
+                children: [
+                  Flexible(
+                    child: CatchText(
+                      DateFormat.yMMMM(locale).format(focus),
+                      key: const ValueKey<String>('your-plans-month'),
+                      variant: CatchTextVariant.titleRow,
+                    ),
+                  ),
+                  if (onMonthChanged != null)
+                    CatchStack(
+                      direction: CatchStackDirection.row,
+                      children: [
+                        CatchIconAction(
+                          key: const ValueKey<String>(
+                            'your-plans-previous-month',
+                          ),
+                          tooltip: l10n.dashboardPlansPreviousMonth,
+                          size: GeneratedCatchSizeTokens.controlMd,
+                          onPressed: () => onMonthChanged(
+                            DateTime(focus.year, focus.month - 1),
+                          ),
+                          child: CatchIcon(CatchIcons.previous),
+                        ),
+                        CatchIconAction(
+                          key: const ValueKey<String>('your-plans-next-month'),
+                          tooltip: l10n.dashboardPlansNextMonth,
+                          size: GeneratedCatchSizeTokens.controlMd,
+                          onPressed: () => onMonthChanged(
+                            DateTime(focus.year, focus.month + 1),
+                          ),
+                          child: CatchIcon(CatchIcons.next),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+            YourPlansDayGrid(
+              days: days,
+              selectedDay: day,
+              today: today,
+              onSelectDay: onSelectDay,
             ),
-            const CatchMarker(
-              variant: CatchMarkerVariant.ring,
-              size: CatchMarkerSize.sm,
-            ),
-            CatchText(
-              l10n.dashboardPlansSavedKey,
-              variant: CatchTextVariant.bodyMeta,
-              tone: CatchTextTone.secondary,
+            CatchStack(
+              direction: CatchStackDirection.row,
+              children: [
+                for (final (variant, label) in [
+                  (CatchMarkerVariant.dot, l10n.dashboardPlansBookedTitle),
+                  (CatchMarkerVariant.ring, l10n.dashboardPlansSavedKey),
+                ])
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: CatchSpacing.micro6,
+                    children: [
+                      CatchMarker(variant: variant, size: CatchMarkerSize.sm),
+                      CatchText(
+                        label,
+                        variant: CatchTextVariant.bodyMeta,
+                        tone: CatchTextTone.secondary,
+                      ),
+                    ],
+                  ),
+              ],
             ),
           ],
-        ),
-      ],
-    );
+        );
 
-    // A booked or saved event: the date tile, the title, then the time and
-    // the organizer.
-    final rows = <List<Widget>>[
-      for (final events in [booked, saved])
-        [
-          for (final event in events)
-            CatchEventRow(
-              key: ValueKey<String>('your-plans-event-${event.eventId}'),
-              date: CatchIndexRowDate(
-                day: EventFormatters.shortWeekday(event.localStartTime),
-                date: '${event.localStartTime.day}',
-                format: catchFormatForActivity(event.activityKind),
-              ),
-              title: event.title,
-              support: [
-                EventFormatters.time(event.localStartTime),
-                ?organizerNames[event.organizerId],
-                if (event.isCancelled) l10n.dashboardPlansCancelled,
-              ].join(' · '),
-              onTap: () => onOpenEvent(event),
-            ),
-        ],
-    ];
-
-    final dayLabel = day == null
-        ? null
-        : '${EventFormatters.shortWeekday(day)} ${day.day} '
-              '${EventFormatters.shortMonth(day)}';
-    final plans = <Widget>[
-      dayStrip,
-      CatchSection(
-        key: const ValueKey<String>('your-plans-booked'),
-        // With a day picked the first list says which.
-        title: [l10n.dashboardPlansBookedTitle, ?dayLabel].join(' · '),
-        empty: day == null
-            ? l10n.dashboardPlansBookedEmpty
-            : l10n.dashboardPlansNothingThatDay,
-        children: rows[0],
-      ),
-      // "All saved" is the section's own link, beside its title, and only
-      // when there is something saved to see.
-      CatchSection(
-        key: const ValueKey<String>('your-plans-saved'),
-        title: l10n.dashboardPlansSavedTitle,
-        action: state.saved.isEmpty
-            ? null
-            : CatchSectionAction.opens(
-                label: l10n.dashboardPlansAllSaved,
-                onPressed: onAllSaved,
-              ),
-        empty: day == null
-            ? l10n.dashboardPlansSavedEmpty
-            : l10n.dashboardPlansNothingThatDay,
-        children: rows[1],
-      ),
-    ];
-
-    // "14 events since July", with the formats the guest went to most and
-    // what is still to come. It opens nothing, so it carries no picture.
-    final nightsOut = state.nightsOut;
-    final Widget? insight = nightsOut == null
-        ? null
-        : CatchSection(
-            key: const ValueKey<String>('your-plans-nights-out'),
-            children: [
-              CatchFactRow(
-                label: l10n.dashboardPlansNightsOut(
-                  count: nightsOut.count,
-                  month: DateFormat.MMMM(locale).format(nightsOut.since),
+        // A booked or saved event: the date tile, the title, then the time and
+        // the organizer.
+        final rows = <List<Widget>>[
+          for (final events in [booked, saved])
+            [
+              for (final event in events)
+                CatchEventRow(
+                  key: ValueKey<String>('your-plans-event-${event.eventId}'),
+                  date: CatchIndexRowDate(
+                    day: EventFormatters.shortWeekday(event.localStartTime),
+                    date: '${event.localStartTime.day}',
+                    format: catchFormatForActivity(event.activityKind),
+                  ),
+                  title: event.title,
+                  support: [
+                    EventFormatters.time(event.localStartTime),
+                    ?organizerNames[event.organizerId],
+                    if (event.isCancelled) l10n.dashboardPlansCancelled,
+                  ].join(' · '),
+                  onTap: () => onOpenEvent(event),
                 ),
-                value: [
-                  for (final line in [
-                    [
-                      for (final format in nightsOut.formats.take(3))
-                        l10n.dashboardPlansFormatCount(
-                          format: format.label,
-                          count: format.count,
-                        ),
-                    ],
-                    [
-                      if (state.bookedCount > 0)
-                        l10n.dashboardPlansBookedCount(
-                          count: state.bookedCount,
-                        ),
-                      if (state.saved.isNotEmpty)
-                        l10n.youPlansSavedCount(count: state.saved.length),
-                    ],
-                  ])
-                    if (line.isNotEmpty) line.join(' · '),
-                ].join('\n'),
-              ),
             ],
-          );
+        ];
 
-    return CatchPageBody.sections(plans, aside: [?insight]);
+        final dayLabel = day == null
+            ? null
+            : '${EventFormatters.shortWeekday(day)} ${day.day} '
+                  '${EventFormatters.shortMonth(day)}';
+        return [
+          dayStrip,
+          CatchSection(
+            key: const ValueKey<String>('your-plans-booked'),
+            // With a day picked the first list says which.
+            title: [l10n.dashboardPlansBookedTitle, ?dayLabel].join(' · '),
+            empty: day == null
+                ? l10n.dashboardPlansBookedEmpty
+                : l10n.dashboardPlansNothingThatDay,
+            children: rows[0],
+          ),
+          // "All saved" is the section's own link, beside its title, and only
+          // when there is something saved to see.
+          CatchSection(
+            key: const ValueKey<String>('your-plans-saved'),
+            title: l10n.dashboardPlansSavedTitle,
+            action: state.saved.isEmpty
+                ? null
+                : CatchSectionAction.opens(
+                    label: l10n.dashboardPlansAllSaved,
+                    onPressed: onAllSaved,
+                  ),
+            empty: day == null
+                ? l10n.dashboardPlansSavedEmpty
+                : l10n.dashboardPlansNothingThatDay,
+            children: rows[1],
+          ),
+        ];
+      },
+      // "14 events since July", with the formats the guest went to most and
+      // what is still to come. It opens nothing, so it carries no picture.
+      asideBuilder: (state) {
+        final nightsOut = state.nightsOut;
+        return [
+          if (nightsOut != null)
+            CatchSection(
+              key: const ValueKey<String>('your-plans-nights-out'),
+              children: [
+                CatchFactRow(
+                  label: l10n.dashboardPlansNightsOut(
+                    count: nightsOut.count,
+                    month: DateFormat.MMMM(locale).format(nightsOut.since),
+                  ),
+                  value: [
+                    for (final line in [
+                      [
+                        for (final format in nightsOut.formats.take(3))
+                          l10n.dashboardPlansFormatCount(
+                            format: format.label,
+                            count: format.count,
+                          ),
+                      ],
+                      [
+                        if (state.bookedCount > 0)
+                          l10n.dashboardPlansBookedCount(
+                            count: state.bookedCount,
+                          ),
+                        if (state.saved.isNotEmpty)
+                          l10n.youPlansSavedCount(count: state.saved.length),
+                      ],
+                    ])
+                      if (line.isNotEmpty) line.join(' · '),
+                  ].join('\n'),
+                ),
+              ],
+            ),
+        ];
+      },
+    );
   }
 }
 
 bool _sameDay(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;
-
-/// Your plans' loading shape: the strip's rows and two plan rows, from the
-/// real components.
-class YourPlansSkeleton extends StatelessWidget {
-  const YourPlansSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final row = CatchEventRow(
-      title: l10n.dashboardPlansBookedTitle,
-      support: l10n.dashboardPlansSavedTitle,
-      date: const CatchIndexRowDate(day: '', date: ''),
-      onTap: null,
-    );
-    return CatchSkeleton.content(
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [
-          CatchSection(
-            title: l10n.dashboardPlansBookedTitle,
-            children: [row, row],
-          ),
-          CatchSection(title: l10n.dashboardPlansSavedTitle, children: [row]),
-        ],
-      ),
-    );
-  }
-}

@@ -145,7 +145,7 @@ void main() {
 
       await tester.pump();
 
-      expect(find.byType(DashboardHomeSkeleton), findsOneWidget);
+      expect(find.byKey(const ValueKey('dashboard-home-next')), findsOneWidget);
       expect(find.byType(CatchSkeleton), findsWidgets);
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(find.text('Nothing booked yet'), findsNothing);
@@ -210,9 +210,8 @@ void main() {
         ),
       );
 
-      await pumpUntilFound(tester, find.text('We can’t connect'));
+      await pumpUntilFound(tester, find.text('Home didn’t load'));
 
-      expect(find.text('We can’t connect'), findsOneWidget);
       expect(find.text('Check your internet and try again.'), findsOneWidget);
       expect(find.text('This didn’t load'), findsNothing);
       expect(find.text('Try again'), findsOneWidget);
