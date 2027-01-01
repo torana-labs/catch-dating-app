@@ -188,12 +188,17 @@ class CompanionPaperTicket extends StatelessWidget {
               final code = catchAsyncStateFromAsyncValue(
                 ref.watch(eventTicketCodeProvider(event.id)),
               );
-              if (code.hasError) {
+              if (code.error case final error? when code.hasError) {
                 void retryCode() =>
                     ref.invalidate(eventTicketCodeProvider(event.id));
                 return CatchNotice.inline(
                   tone: CatchNoticeTone.danger,
-                  body: l10n.companionTicketCodeFailed,
+                  title: l10n.companionTicketCodeFailed,
+                  body: appErrorMessage(
+                    error,
+                    l10n: l10n,
+                    context: AppErrorContext.event,
+                  ),
                   actions: [
                     CatchNoticeAction(
                       label: l10n.coreCatchErrorBannerLabelTryAgain,

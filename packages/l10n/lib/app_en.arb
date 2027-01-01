@@ -7503,7 +7503,7 @@
     "x-owner": "product",
     "x-surface": "event_success"
   },
-  "companionTicketCodeFailed": "We couldn’t load your entry code.",
+  "companionTicketCodeFailed": "We couldn’t load your entry code",
   "@companionTicketCodeFailed": {
     "description": "Event companion: On the ticket, when the code to show at the door did not load.",
     "x-audience": "consumer",
