@@ -56,10 +56,12 @@ const matches = (name, pattern) => {
   return stem.endsWith(".") ? name.startsWith(stem) : name === stem || name.startsWith(`${stem}.`);
 };
 
-/** How many calls use the old and the new form of each way. */
-export function countWays(calls, ways) {
+/** How many calls in Dart `source` use the old and the new form of each way. */
+export function countWays(source, ways) {
+  const calls = catchCalls(source);
+  const {code} = scanDartSource(source);
   return Object.fromEntries(ways.map(way => [way.id, {
-    old: calls.filter(c => way.old.some(p => matches(c.name, p)) && (!way.with || way.with.some(o => c.options.includes(o))) && (!way.danger?.includes(c.name) || c.danger)).length,
+    old: way.text ? way.text.reduce((n, t) => n + [...code.matchAll(new RegExp(t, "gu"))].length, 0) : calls.filter(c => way.old.some(p => matches(c.name, p)) && (!way.with || way.with.some(o => c.options.includes(o))) && (!way.danger?.includes(c.name) || c.danger)).length,
     new: calls.filter(c => way.new.some(p => matches(c.name, p))).length,
   }]));
 }
@@ -92,7 +94,7 @@ export function readFolders(config, {root = repoRoot, only = null} = {}) {
     if (only && !`${folder.name}/`.startsWith(`${only.replace(/\/+$/u, "")}/`)) continue;
     const dir = path.join(root, folder.name);
     const files = folder.deep ? dartFiles(dir) : dartFiles(dir).filter(f => path.dirname(f) === dir);
-    const perFile = files.map(f => ({file: path.relative(root, f).split(path.sep).join("/"), counts: countWays(catchCalls(fs.readFileSync(f, "utf8")), config.ways)}));
+    const perFile = files.map(f => ({file: path.relative(root, f).split(path.sep).join("/"), counts: countWays(fs.readFileSync(f, "utf8"), config.ways)}));
     const counts = Object.fromEntries(config.ways.map(({id}) => [id, {
       old: perFile.reduce((n, f) => n + f.counts[id].old, 0),
       new: perFile.reduce((n, f) => n + f.counts[id].new, 0),

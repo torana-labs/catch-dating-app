@@ -6,7 +6,7 @@ import test from "node:test";
 import {catchCalls, checkLimits, countWays, defaultWaysPath, expandFolders, readFolders, table} from "./lib/old_ways.mjs";
 
 const config = JSON.parse(fs.readFileSync(defaultWaysPath, "utf8"));
-const count = (source, id) => countWays(catchCalls(source), config.ways)[id].old;
+const count = (source, id) => countWays(source, config.ways)[id].old;
 
 test("a call is read with its own options, not those of what it holds", () => {
   const calls = catchCalls(`
@@ -48,6 +48,14 @@ test("a failure said in a message that leaves counts, a success does not", () =>
   assert.equal(count("showCatchNotice(context, copied, tone: CatchNoticeTone.success); f(CatchNoticeTone.danger);", "leavingErrors"), 0);
 });
 
+test("a control switched off by hand while something saves counts, one that waits for an answer does not", () => {
+  assert.equal(count("CatchButton(onPressed: state.busy ? null : save);", "handBusy"), 1);
+  assert.equal(count("row(onTap: saving || locked ? null : () => open(x));", "handBusy"), 1);
+  assert.equal(count("CatchField.input(enabled: !state.isPending);", "handBusy"), 1);
+  assert.equal(count("CatchButton(onPressed: name.isEmpty ? null : save);", "handBusy"), 0);
+  assert.equal(count("CatchButton(onPressed: save, status: busy ? a : b);", "handBusy"), 0);
+});
+
 test("a way with a limit fails above it and asks to lower it below", () => {
   const way = {id: "x", what: "Old", instead: "Use new", most: 2};
   const at = old => checkLimits([{counts: {x: {old, new: 0}}}], [way, {id: "free", what: "No limit"}]);
@@ -87,5 +95,5 @@ test("the kept list names folders that exist and ways that are whole", () => {
   assert.ok(expandFolders(config.folders).length > config.folders.length);
   for (const folder of config.folders) assert.ok(expandFolders([folder]).length, folder);
   assert.equal(new Set(config.ways.map(w => w.id)).size, config.ways.length);
-  for (const way of config.ways) assert.ok(way.what && way.old.length && Array.isArray(way.new), way.id);
+  for (const way of config.ways) assert.ok(way.what && (way.old.length || way.text?.length) && Array.isArray(way.new), way.id);
 });
