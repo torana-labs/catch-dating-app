@@ -34,19 +34,17 @@ test("a selector file selects every lane; a workflow selects the lanes that run 
   assert.equal(isControlPlane("tool/nx/catch_projects.mjs"), true);
   // The manifest selects by semantic diff; without a readable diff it selects every lane.
   assert.equal(isControlPlane(toolsManifestPath), false);
-  // Every lane but iOS: the queue (compare's default mode) builds iOS only for
-  // a native or build input, and the manifest is not one.
+  // Every lane but iOS, which no routine run builds.
   assert.deepEqual(compare({plannerLanes: [], nxTasks: [], changedFiles: [toolsManifestPath]}).nxLanes,
     comparedLanes.filter((lane) => lane !== "flutter_build_ios"));
   assert.equal(compare({plannerLanes: [], nxTasks: [], changedFiles: [toolsManifestPath], mode: "main"})
-    .nxLanes.length, comparedLanes.length);
+    .nxLanes.length, comparedLanes.length - 1);
   assert.equal(isControlPlane(".github/workflows/flutter-ci.yml"), false);
-  // A selector file selects every lane; in the queue (compare's default mode)
-  // iOS still needs a native or build input on both sides.
+  // A selector file selects every Linux lane on both sides.
   const queueLanes = comparedLanes.filter((lane) => lane !== "flutter_build_ios");
   const selector = compare({plannerLanes: queueLanes, nxTasks: [], changedFiles: ["tool/harness/component_graph.json"]});
   assert.equal(selector.agree, true);
-  assert.equal(compare({plannerLanes: comparedLanes, nxTasks: [], changedFiles: ["tool/harness/component_graph.json"],
+  assert.equal(compare({plannerLanes: queueLanes, nxTasks: [], changedFiles: ["tool/harness/component_graph.json"],
     mode: "main"}).agree, true);
   const flutter = compare({plannerLanes: [], nxTasks: [], changedFiles: [".github/workflows/flutter-ci.yml"]});
   assert.ok(flutter.nxLanes.includes("flutter"));
@@ -66,8 +64,8 @@ test("a narrowed manifest edit compares with the planner's narrowed lanes and pr
   assert.ok(!sources.some((entry) => entry.component === "repo.harness"), "the manifest no longer reads as the planner's control plane");
 });
 
-test("pull requests leave the queue-only lanes to the merge queue", () => {
-  const result = compare({plannerLanes: ["flutter"], mode: "pr", tagsByProject: dart,
+test("pull requests leave every lane to the merge queue", () => {
+  const result = compare({plannerLanes: [], mode: "pr", tagsByProject: dart,
     nxTasks: ["catch_dating_app:analyze", "lane-visual:lane", "lane-build-web:lane"]});
   assert.equal(result.agree, true);
 });
@@ -94,7 +92,7 @@ test("a lane only Nx selects is flagged as a planner gap", () => {
 test("the lane plan asks Nx for affected tasks without their dependencies", () => {
   // nxAffected (lanes.mjs) passes --excludeTaskDependencies; lanes.test.mjs pins it.
   const nxTasks = ["catch-marketing:build", "catch-marketing:typecheck", "lane-capture-freshness:lane"];
-  const result = compare({plannerLanes: ["capture_freshness", "marketing"], mode: "pr", nxTasks});
+  const result = compare({plannerLanes: ["capture_freshness", "marketing"], mode: "merge_group", nxTasks});
   assert.deepEqual(result.nxLanes, ["capture_freshness", "marketing"]);
   assert.equal(result.agree, true);
 });

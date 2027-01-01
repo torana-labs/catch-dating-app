@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
-import {laneForTask, queueOnlyLanes, selectNxLanes} from "./lanes.mjs";
+import {comparedLanes, laneForTask, macLanes, queueOnlyLanes, selectNxLanes} from "./lanes.mjs";
 import {compare} from "./shadow_plan.mjs";
 
 const select = (input) => {
@@ -31,16 +31,23 @@ test("app render inputs select capture freshness in the merge queue only", () =>
   assert.deepEqual(select({nxTasks: [], mode: "merge_group", changedFiles: ["packages/catch_pages/lib/README.md"]}).lanes, []);
 });
 
-test("the queue builds iOS only for a native or build input, and pull requests leave the slow lanes to the queue", () => {
-  const ios = ["lane-build-ios:lane"];
-  assert.deepEqual(select({nxTasks: ios, mode: "merge_group", changedFiles: ["functions/src/index.ts"]}).lanes, []);
-  assert.deepEqual(select({nxTasks: ios, mode: "merge_group", changedFiles: ["apps/consumer/ios/Podfile"]}).lanes,
-    ["flutter_build_ios"]);
-  // An unknown file list keeps it.
-  assert.deepEqual(select({nxTasks: ios, mode: "merge_group", changedFiles: []}).lanes, ["flutter_build_ios"]);
+test("pull requests leave every lane to the queue, and no mode selects a lane that needs a Mac", () => {
+  assert.deepEqual(macLanes, ["flutter_build_ios"]);
+  for (const mode of ["pr", "merge_group", "main", "nightly"]) {
+    for (const changedFiles of [["functions/src/index.ts"], ["apps/consumer/ios/Podfile"], [], ["tool/nx/lanes.mjs"]]) {
+      const {lanes} = select({nxTasks: ["lane-build-ios:lane"], mode, changedFiles});
+      assert.ok(!lanes.includes("flutter_build_ios"), `${mode} ${changedFiles}`);
+    }
+  }
+  assert.deepEqual([...queueOnlyLanes].sort(), [...comparedLanes].sort());
+  // A selector edit selects every Linux lane in the queue and none on the pull request.
+  assert.deepEqual(select({nxTasks: [], mode: "pr", changedFiles: ["tool/nx/lanes.mjs"]}).lanes, []);
+  assert.deepEqual(select({nxTasks: [], mode: "merge_group", changedFiles: ["tool/nx/lanes.mjs"]}).lanes,
+    comparedLanes.filter((lane) => !macLanes.includes(lane)).sort());
   const slow = ["lane-build-android:lane", "lane-build-ios:lane", "lane-build-web:lane", "lane-web-smoke:lane", "lane-visual:lane"];
   assert.deepEqual(select({nxTasks: slow, mode: "pr", changedFiles: ["functions/src/index.ts"]}).lanes, []);
-  assert.deepEqual(select({nxTasks: slow, mode: "main", changedFiles: ["functions/src/index.ts"]}).lanes, [...queueOnlyLanes].sort());
+  assert.deepEqual(select({nxTasks: slow, mode: "main", changedFiles: ["functions/src/index.ts"]}).lanes,
+    ["flutter_build_android", "flutter_build_web", "flutter_web_smoke", "visual_integration"]);
 });
 
 test("the planner comparison reports exactly the lanes selectNxLanes chose", () => {
