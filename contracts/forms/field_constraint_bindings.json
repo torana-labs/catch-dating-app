@@ -99,6 +99,9 @@
       "basics.localDate",
       "basics.name"
     ],
+    "createProfileDecisionClientWrite": [
+      "data.comment"
+    ],
     "createProgramWalkInCallablePayload": [
       "displayName"
     ],

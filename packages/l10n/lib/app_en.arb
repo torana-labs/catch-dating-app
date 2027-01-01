@@ -5987,6 +5987,41 @@
     "x-owner": "product",
     "x-surface": "swipes.presentation.filters_screen"
   },
+  "swipesProfileReactionControlsSubtitleSendACommentWith": "Send a comment with your like.",
+  "@swipesProfileReactionControlsSubtitleSendACommentWith": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (subtitle).",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
+  },
+  "swipesProfileReactionControlsLabelCancel": "Cancel",
+  "@swipesProfileReactionControlsLabelCancel": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (label).",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
+  },
+  "swipesProfileReactionControlsLabelSendLike": "Send like",
+  "@swipesProfileReactionControlsLabelSendLike": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (label).",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
+  },
+  "swipesProfileReactionControlsTitleComment": "Comment",
+  "@swipesProfileReactionControlsTitleComment": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (title).",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
+  },
+  "swipesProfileReactionControlsPlaceholderWriteSomethingSpecific": "Write something specific...",
+  "@swipesProfileReactionControlsPlaceholderWriteSomethingSpecific": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (placeholder).",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
+  },
   "userProfileProfileScreenTitleProfileNotAvailable": "Your profile isn’t set up yet",
   "@userProfileProfileScreenTitleProfileNotAvailable": {
     "description": "Product copy used by apps/consumer/lib/profile/profile_screen.dart (title).",
@@ -6976,6 +7011,47 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.catch_profile_view"
+  },
+  "swipesProfileReactionControlsTooltipLikeLabel": "Like {label}",
+  "@swipesProfileReactionControlsTooltipLikeLabel": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (tooltip).",
+    "placeholders": {
+      "label": {}
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
+  },
+  "swipesProfileReactionControlsTooltipCommentOnLabel": "Comment on {label}",
+  "@swipesProfileReactionControlsTooltipCommentOnLabel": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (tooltip).",
+    "placeholders": {
+      "label": {}
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
+  },
+  "swipesProfileReactionControlsTitleStartWithLabel": "Start with {label}",
+  "@swipesProfileReactionControlsTitleStartWithLabel": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (title).",
+    "placeholders": {
+      "label": {}
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
+  },
+  "swipesProfileReactionControlsHelpertextLengthMaxswipereactioncommentlengthCharacters": "{length} / {maxSwipeReactionCommentLength} characters",
+  "@swipesProfileReactionControlsHelpertextLengthMaxswipereactioncommentlengthCharacters": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (helperText).",
+    "placeholders": {
+      "length": {},
+      "maxSwipeReactionCommentLength": {}
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
   },
   "swipesProfileSurfaceLabelProfileOfNameAge": "Profile of {name}, {age}",
   "@swipesProfileSurfaceLabelProfileOfNameAge": {
@@ -11126,6 +11202,72 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.presentation.filters_screen"
+  },
+  "swipesProfileViewMapperVisiblecopyCompatibility": "compatibility",
+  "@swipesProfileViewMapperVisiblecopyCompatibility": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
+  },
+  "swipesProfileViewMapperVisiblecopyProfilePromptPromptid": "profile-prompt-{promptId}",
+  "@swipesProfileViewMapperVisiblecopyProfilePromptPromptid": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "placeholders": {
+      "promptId": {}
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
+  },
+  "swipesProfileViewMapperVisiblecopyDetails": "details",
+  "@swipesProfileViewMapperVisiblecopyDetails": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
+  },
+  "swipesProfileViewMapperVisiblecopyDetails4d7b56": "Details",
+  "@swipesProfileViewMapperVisiblecopyDetails4d7b56": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
+  },
+  "swipesProfileViewMapperVisiblecopyLifestyle": "lifestyle",
+  "@swipesProfileViewMapperVisiblecopyLifestyle": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
+  },
+  "swipesProfileViewMapperVisiblecopyLifestyle900024": "Lifestyle",
+  "@swipesProfileViewMapperVisiblecopyLifestyle900024": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
+  },
+  "swipesProfileViewMapperVisiblecopyHeroPhoto": "hero-photo",
+  "@swipesProfileViewMapperVisiblecopyHeroPhoto": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
+  },
+  "swipesProfileViewMapperVisiblecopyMainPhoto": "Main photo",
+  "@swipesProfileViewMapperVisiblecopyMainPhoto": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
+  },
+  "swipesProfileViewMapperVisiblecopyMainProfilePhoto": "main profile photo",
+  "@swipesProfileViewMapperVisiblecopyMainProfilePhoto": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
   },
   "userProfileInlineEditorHeightBodyHeightcmCm": "{heightCm} cm",
   "@userProfileInlineEditorHeightBodyHeightcmCm": {
