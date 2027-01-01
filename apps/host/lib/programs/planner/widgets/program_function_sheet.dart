@@ -331,7 +331,7 @@ class _HostProgramFunctionSheetState extends State<HostProgramFunctionSheet>
                       checkInEnabled: _checkIn,
                     ),
                   );
-                  unawaited(save(draft, () => widget.onSave(draft)));
+                  unawaited(save(() => widget.onSave(draft)));
                 }
               : null,
         ),

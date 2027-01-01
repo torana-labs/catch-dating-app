@@ -85,12 +85,11 @@ class HostProgramGuestsDesktopBody extends StatelessWidget {
             filter: filter,
             onFilter: onFilter,
           ),
-          if (byHousehold &&
-              onNewHousehold != null &&
-              state.householdSuggestions.isNotEmpty)
+          if (onNewHousehold case final create?
+              when byHousehold && state.householdSuggestions.isNotEmpty)
             ProgramHouseholdSuggestionsSection(
-              state: state,
-              onNewHousehold: onNewHousehold,
+              suggestions: state.householdSuggestions,
+              onCreate: create,
             ),
           if (byHousehold && onNewHousehold != null)
             CatchButton(

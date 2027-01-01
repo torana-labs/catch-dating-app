@@ -131,6 +131,11 @@ class HostProgramLiveBoardBody extends StatelessWidget {
               // What is over is no longer the host's to run.
               if (coming(board).isNotEmpty)
                 CatchTimelineList(
+                  copy: CatchTimelineListCopy(
+                    done: l10n.hostLiveStepDone,
+                    current: l10n.hostLiveStepNow,
+                    next: l10n.hostLiveStepNext,
+                  ),
                   steps: [
                     for (final function in coming(board))
                       CatchSectionStep(

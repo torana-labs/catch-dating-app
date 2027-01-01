@@ -101,7 +101,7 @@ class _HostProgramInviteSheetState extends State<HostProgramInviteSheet>
                     phone: _phone,
                     duty: duty,
                   );
-                  unawaited(save(invite, () => widget.onSave(invite)));
+                  unawaited(save(() => widget.onSave(invite)));
                 }
               : null,
         ),

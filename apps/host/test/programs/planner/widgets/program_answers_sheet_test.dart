@@ -113,6 +113,7 @@ void main() {
     );
     await tester.tap(maybe);
     await tester.pump();
+    expect(find.text('That wasn’t saved.'), findsOneWidget);
     // The failed answer was not kept, so choosing it again writes again;
     // once it is saved, choosing it again does nothing.
     succeed = true;
@@ -121,6 +122,7 @@ void main() {
     await tester.tap(maybe);
     await tester.pump();
     expect(calls, 2);
+    expect(find.text('That wasn’t saved.'), findsNothing);
   });
 
   test('every choice maps to a recordProgramFunctionRsvp status', () {

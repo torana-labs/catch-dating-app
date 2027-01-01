@@ -111,12 +111,11 @@ class HostProgramGuestsBody extends StatelessWidget {
               ),
             ],
           ),
-          if (byHousehold &&
-              onNewHousehold != null &&
-              state.householdSuggestions.isNotEmpty)
+          if (onNewHousehold case final create?
+              when byHousehold && state.householdSuggestions.isNotEmpty)
             ProgramHouseholdSuggestionsSection(
-              state: state,
-              onNewHousehold: onNewHousehold,
+              suggestions: state.householdSuggestions,
+              onCreate: create,
             ),
           if (byHousehold) ...[
             CatchSection(
@@ -331,25 +330,21 @@ class HostProgramGuestFilterTabBar extends StatelessWidget {
 class ProgramHouseholdSuggestionsSection extends StatelessWidget {
   const ProgramHouseholdSuggestionsSection({
     super.key,
-    required this.state,
-    required this.onNewHousehold,
+    required this.suggestions,
+    required this.onCreate,
   });
 
-  final HostProgramState state;
-  final ValueChanged<HostProgramHouseholdSuggestion?>? onNewHousehold;
+  final List<HostProgramHouseholdSuggestion> suggestions;
+  final ValueChanged<HostProgramHouseholdSuggestion> onCreate;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final create = onNewHousehold;
-    final suggestions = create == null
-        ? const <HostProgramHouseholdSuggestion>[]
-        : state.householdSuggestions.take(5).toList();
     return CatchSection(
       title: l10n.hostProgramHouseholdSuggestions,
       note: l10n.hostProgramHouseholdSuggestionsNote,
       children: [
-        for (final suggestion in suggestions)
+        for (final suggestion in suggestions.take(5))
           CatchLinkRow(
             key: ValueKey<String>(
               'host-program-suggestion-${suggestion.guests.first.guestId}',
@@ -361,7 +356,7 @@ class ProgramHouseholdSuggestionsSection extends StatelessWidget {
             support: [
               for (final guest in suggestion.guests) guest.displayName,
             ].join(', '),
-            onTap: () => create!(suggestion),
+            onTap: () => onCreate(suggestion),
           ),
       ],
     );

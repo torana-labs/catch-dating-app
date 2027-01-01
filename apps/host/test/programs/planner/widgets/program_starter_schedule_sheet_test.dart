@@ -28,15 +28,16 @@ void main() {
             builder: (context) => CatchScreen(
               body: CatchButton(
                 label: 'Open',
-                onPressed: () async => drafts =
-                    await showCatchBottomSheet<List<HostProgramFunctionDraft>>(
-                      context: context,
-                      builder: (_) => HostProgramStarterScheduleSheet(
-                        program: plannerState.program!,
-                        onAdd: (drafts) async =>
-                            (added: drafts.length, error: null),
-                      ),
-                    ),
+                onPressed: () => showCatchBottomSheet<void>(
+                  context: context,
+                  builder: (_) => HostProgramStarterScheduleSheet(
+                    program: plannerState.program!,
+                    onAdd: (chosen) async {
+                      drafts = chosen;
+                      return (added: chosen.length, error: null);
+                    },
+                  ),
+                ),
               ),
             ),
           ),

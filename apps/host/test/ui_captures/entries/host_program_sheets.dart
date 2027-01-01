@@ -90,6 +90,7 @@ final hostProgramSheetCaptures = <ScreenCaptureEntry>[
       hotels: plannerState.detail!.hotels,
       group: plannerGuests.groups.first,
       onSave: (_) async => null,
+      onDelete: () async => null,
     ),
   ),
   ScreenCaptureEntry(
@@ -195,7 +196,11 @@ final hostProgramSheetCaptures = <ScreenCaptureEntry>[
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
     providerOverrides: plannerCaptureOverrides(),
-    builder: (_) => HostProgramPendingInviteSheet(invite: staffInvite()),
+    builder: (_) => HostProgramPendingInviteSheet(
+      invite: staffInvite(),
+      onShare: () {},
+      onCancel: () async => null,
+    ),
   ),
   ScreenCaptureEntry(
     id: 'host_program_saved_replies_sheet',

@@ -386,6 +386,7 @@ Widget hostProgramGroupSheetStates(BuildContext context) {
           child: HostProgramGroupSheet(
             hotels: _hotels,
             onSave: (_) async => null,
+            onDelete: () async => null,
           ),
         ),
       ),
@@ -397,6 +398,7 @@ Widget hostProgramGroupSheetStates(BuildContext context) {
               hotels: _hotels,
               group: _guestPage.groups.first,
               onSave: (_) async => null,
+              onDelete: () async => null,
             ),
           ),
         ),

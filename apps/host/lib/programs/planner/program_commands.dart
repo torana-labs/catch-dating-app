@@ -26,7 +26,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// A page that shows the failure where it was pressed passes [onFailed]: it
 /// hears null as the command starts, and what went wrong if it fails. A write
-/// that may start after [context] is gone brings its [container].
+/// that may start after [context] is gone brings its [container] and [words].
 Future<bool> runHostProgramCommand(
   BuildContext context, {
   required String programId,
@@ -52,6 +52,8 @@ Future<bool> runHostProgramCommand(
     // Someone, or an earlier save, changed it after this planner opened it.
     // The server keeps the newer one, which is an answer and not a fault.
     if (backendCallableErrorIdentity(error)?.code == 'aborted') {
+      // So opening it again shows the newer one.
+      refreshHostProgramIn(scope, programId);
       if (onFailed != null) {
         onFailed(l10n.hostProgramChangedMeanwhile);
       } else if (context.mounted) {
@@ -80,39 +82,48 @@ Future<bool> runHostProgramCommand(
   return true;
 }
 
-/// The same for a sheet that stays open while it saves: null once it worked,
-/// else why not. A write that may start once the page is gone brings its own
-/// [container] and [words]. Once the sheet is gone the app's own message says it, because
-/// nothing else is left to say it in.
-Future<String?> runHostProgramSheetCommand(
-  BuildContext page,
-  BuildContext sheet, {
+/// Runs one write of a sheet and answers null, or why it failed. [done] is
+/// what the app says once it worked.
+typedef HostProgramSheetSave =
+    Future<String?> Function(
+      String reason,
+      Future<Object?> Function(ProgramWorkspaceController controller) run, {
+      String Function()? done,
+    });
+
+/// Opens a sheet that stays open while it saves. [builder] hands it the way to
+/// do that, which also works once the page is gone. Once the sheet is gone the
+/// app's own message says what failed, because nothing else is left to say it
+/// in.
+Future<T?> showHostProgramSheet<T>(
+  BuildContext page, {
   required String programId,
-  required String reason,
-  required Future<Object?> Function(ProgramWorkspaceController controller) run,
-  ProviderContainer? container,
-  AppLocalizations? words,
-  String? done,
-}) async {
-  String? failure;
-  final saved = await runHostProgramCommand(
-    page,
-    container: container,
-    words: words,
-    programId: programId,
-    reason: reason,
-    run: run,
-    done: done,
-    onFailed: (message) => failure = message,
+  required Widget Function(BuildContext sheet, HostProgramSheetSave save)
+  builder,
+}) {
+  final container = ProviderScope.containerOf(page, listen: false);
+  final words = page.l10n;
+  return showCatchBottomSheet<T>(
+    context: page,
+    builder: (sheet) => builder(sheet, (reason, run, {done}) async {
+      String? failure;
+      final saved = await runHostProgramCommand(
+        page,
+        container: container,
+        words: words,
+        programId: programId,
+        reason: reason,
+        run: run,
+        onFailed: (message) => failure = message,
+      );
+      if (!page.mounted) return failure;
+      if (saved && done != null) showCatchNotice(page, done());
+      if (failure case final why? when !sheet.mounted) {
+        showCatchNotice(page, why, tone: CatchNoticeTone.danger);
+      }
+      return failure;
+    }),
   );
-  if (saved) return null;
-  final said = failure;
-  if (said != null && !sheet.mounted) {
-    if (page.mounted) {
-      showCatchNotice(page, said, tone: CatchNoticeTone.danger);
-    }
-  }
-  return failure;
 }
 
 /// Opens the phone's share sheet with how [name]'s invite is used: the app,
@@ -154,75 +165,54 @@ Future<void> openHostProgramStaffMember(
   BuildContext context, {
   required String programId,
   required ProgramStaffMember member,
-}) async {
-  final container = ProviderScope.containerOf(context, listen: false);
-  await showCatchBottomSheet<bool>(
-    context: context,
-    builder: (sheet) => HostProgramStaffMemberSheet(
-      member: member,
-      onRemove: () => runHostProgramSheetCommand(
-        context,
-        sheet,
-        container: container,
-        programId: programId,
-        reason: 'remove programme staff',
-        run: (controller) =>
-            controller.revokeStaff(programId: programId, member: member),
-      ),
+}) => showHostProgramSheet<void>(
+  context,
+  programId: programId,
+  builder: (_, save) => HostProgramStaffMemberSheet(
+    member: member,
+    onRemove: () => save(
+      'remove programme staff',
+      (controller) =>
+          controller.revokeStaff(programId: programId, member: member),
     ),
-  );
-}
+  ),
+);
 
-/// Opens one pending invite and does what the planner picks: share it again,
-/// or cancel it so it can no longer be used. Someone who joined meanwhile
-/// stays on the team, and the notice says so. [onFailed] hears what went wrong,
-/// for the person's row.
+/// Opens one pending invite, to share it again or cancel it so it can no
+/// longer be used. Someone who joined meanwhile stays on the team, and the
+/// notice says so.
 Future<void> openHostProgramInvite(
   BuildContext context, {
   required String programId,
-  required String programTitle,
   required ProgramStaffInvite invite,
-  required ValueChanged<String?> onFailed,
-}) async {
-  final action = await showCatchBottomSheet<HostProgramPendingInviteAction>(
-    context: context,
-    builder: (_) => HostProgramPendingInviteSheet(invite: invite),
+  required VoidCallback onShare,
+}) {
+  final l10n = context.l10n;
+  return showHostProgramSheet<void>(
+    context,
+    programId: programId,
+    builder: (_, save) => HostProgramPendingInviteSheet(
+      invite: invite,
+      onShare: onShare,
+      onCancel: () {
+        var used = false;
+        return save(
+          'cancel a programme staff invite',
+          (controller) async {
+            final result = await controller.cancelStaffInvite(
+              programId: programId,
+              inviteId: invite.id,
+            );
+            used = result.alreadyApplied;
+            return result;
+          },
+          done: () => used
+              ? l10n.hostProgramTeamInviteUsed(name: invite.name)
+              : l10n.hostProgramTeamInviteCanceled(name: invite.name),
+        );
+      },
+    ),
   );
-  if (!context.mounted) return;
-  switch (action) {
-    case null:
-      return;
-    case HostProgramPendingInviteAction.share:
-      return shareHostProgramInvite(
-        context,
-        programTitle: programTitle,
-        phone: invite.phone,
-        onFailed: onFailed,
-      );
-    case HostProgramPendingInviteAction.cancel:
-      var changed = true;
-      final ok = await runHostProgramCommand(
-        context,
-        programId: programId,
-        reason: 'cancel a programme staff invite',
-        onFailed: onFailed,
-        run: (controller) async {
-          final result = await controller.cancelStaffInvite(
-            programId: programId,
-            inviteId: invite.id,
-          );
-          changed = !result.alreadyApplied;
-          return result;
-        },
-      );
-      if (!ok || !context.mounted) return;
-      showCatchNotice(
-        context,
-        changed
-            ? context.l10n.hostProgramTeamInviteCanceled(name: invite.name)
-            : context.l10n.hostProgramTeamInviteUsed(name: invite.name),
-      );
-  }
 }
 
 /// Opens the function sheet, which saves through `upsertProgramFunction`,
@@ -231,25 +221,19 @@ Future<void> editHostProgramFunction(
   BuildContext context, {
   required OrganizerProgramSettings program,
   OrganizerFunctionDetail? function,
-}) async {
+}) {
   final saved = context.l10n.hostProgramFunctionSaved;
-  // The save goes through the page's own reads, also once the page is gone.
-  final container = ProviderScope.containerOf(context, listen: false);
-  await showCatchBottomSheet<HostProgramFunctionDraft>(
-    context: context,
-    builder: (sheet) => HostProgramFunctionSheet(
+  return showHostProgramSheet<void>(
+    context,
+    programId: program.programId,
+    builder: (sheet, save) => HostProgramFunctionSheet(
       program: program,
       function: function,
       onPickVenue: ({current, label}) =>
           pickHostProgramPlace(sheet, current: current, label: label),
-      onSave: (draft) => runHostProgramSheetCommand(
-        context,
-        sheet,
-        container: container,
-        programId: program.programId,
-        reason: 'save a programme function',
-        done: saved,
-        run: (controller) => controller.upsertFunction(
+      onSave: (draft) => save(
+        'save a programme function',
+        (controller) => controller.upsertFunction(
           programId: program.programId,
           functionId: function?.functionId,
           expectedRevision: function?.revision,
@@ -259,6 +243,7 @@ Future<void> editHostProgramFunction(
           endsAt: draft.endsAt,
           details: draft.details,
         ),
+        done: () => saved,
       ),
     ),
   );
@@ -301,41 +286,44 @@ Future<bool> addHostProgramStarterSchedule(
   final container = ProviderScope.containerOf(context, listen: false);
   final l10n = context.l10n;
   var total = 0;
-  await showCatchBottomSheet<List<HostProgramFunctionDraft>>(
-    context: context,
-    builder: (sheet) => HostProgramStarterScheduleSheet(
-      program: program,
-      onAdd: (drafts) async {
-        var added = 0;
-        final error = await runHostProgramSheetCommand(
-          context,
-          sheet,
-          container: container,
-          programId: program.programId,
-          reason: 'add a programme starter schedule',
-          done: l10n.hostProgramStarterAdded(count: total + drafts.length),
-          run: (controller) async {
-            for (final draft in drafts) {
-              await controller.upsertFunction(
-                programId: program.programId,
-                name: draft.name,
-                venueName: draft.venue,
-                startsAt: draft.startsAt,
-                endsAt: draft.endsAt,
-                details: draft.details,
-              );
-              added++;
-            }
-            return null;
-          },
-        );
-        total += added;
-        if (error != null && added > 0) {
+  Future<Object?>? adding;
+  await showHostProgramSheet<void>(
+    context,
+    programId: program.programId,
+    builder: (_, save) {
+      Future<({int added, String? error})> add(
+        List<HostProgramFunctionDraft> drafts,
+      ) async {
+        final before = total;
+        final error = await save('add a programme starter schedule', (
+          controller,
+        ) async {
+          for (final draft in drafts) {
+            await controller.upsertFunction(
+              programId: program.programId,
+              name: draft.name,
+              venueName: draft.venue,
+              startsAt: draft.startsAt,
+              endsAt: draft.endsAt,
+              details: draft.details,
+            );
+            total++;
+          }
+          return null;
+        }, done: () => l10n.hostProgramStarterAdded(count: total));
+        if (error != null && total > before) {
           refreshHostProgramIn(container, program.programId);
         }
-        return (added: added, error: error);
-      },
-    ),
+        return (added: total - before, error: error);
+      }
+
+      return HostProgramStarterScheduleSheet(
+        program: program,
+        onAdd: (drafts) => adding = add(drafts),
+      );
+    },
   );
+  // Swiped away while it adds, the rest still goes in.
+  await adding;
   return total > 0;
 }

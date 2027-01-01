@@ -45,16 +45,18 @@ void main() {
             builder: (context) => CatchScreen(
               body: CatchButton(
                 label: 'Open',
-                onPressed: () async => saved =
-                    await showCatchBottomSheet<HostProgramFunctionDraft>(
-                      context: context,
-                      builder: (_) => HostProgramFunctionSheet(
-                        program: plannerState.program!,
-                        function: function,
-                        onPickVenue: onPickVenue,
-                        onSave: (_) async => null,
-                      ),
-                    ),
+                onPressed: () => showCatchBottomSheet<void>(
+                  context: context,
+                  builder: (_) => HostProgramFunctionSheet(
+                    program: plannerState.program!,
+                    function: function,
+                    onPickVenue: onPickVenue,
+                    onSave: (draft) async {
+                      saved = draft;
+                      return null;
+                    },
+                  ),
+                ),
               ),
             ),
           ),

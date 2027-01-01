@@ -40,7 +40,7 @@ class _HostProgramStaffMemberSheetState
       confirmLabel: l10n.hostProgramTeamRemove,
       danger: true,
     );
-    if (confirmed == true && mounted) unawaited(save(true, widget.onRemove));
+    if (confirmed == true && mounted) unawaited(save(widget.onRemove));
   }
 
   @override
@@ -51,13 +51,14 @@ class _HostProgramStaffMemberSheetState
       [
         CatchSection(
           children: [
-            CatchFactRow(
-              label: l10n.hostProgramTeamJob,
-              value: [
-                for (final duty in member.duties)
-                  programDutyLabel(l10n, duty.duty),
-              ].join(', '),
-            ),
+            if (member.duties.isNotEmpty)
+              CatchFactRow(
+                label: l10n.hostProgramTeamJob,
+                value: [
+                  for (final duty in member.duties)
+                    programDutyLabel(l10n, duty.duty),
+                ].join(', '),
+              ),
             CatchFactRow(
               label: l10n.hostProgramTeamAccessUntil,
               value: AppTimeFormatters.weekdayDayMonth(member.expiresAt),
@@ -67,6 +68,9 @@ class _HostProgramStaffMemberSheetState
       ],
       key: const ValueKey<String>('host-programme-staff-sheet'),
       title: member.displayName,
+      subtitle: member.status == ProgramStaffStatus.expired
+          ? l10n.hostProgramTeamExpiredBadge
+          : null,
       error: saveError,
       secondary: CatchDockAction(
         key: const ValueKey<String>('host-programme-staff-remove'),

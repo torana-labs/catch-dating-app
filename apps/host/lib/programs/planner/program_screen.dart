@@ -187,54 +187,54 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
         : latest;
     final programId = _programId;
     final l10n = context.l10n;
-    // Kept: the invite goes out even if the page is closed by then.
-    final container = ProviderScope.containerOf(context, listen: false);
-    final invite = await showCatchBottomSheet<HostProgramInvite>(
-      context: context,
-      builder: (sheet) => HostProgramInviteSheet(
-        onSave: (invite) => runHostProgramSheetCommand(
-          context,
-          sheet,
-          container: container,
-          programId: programId,
-          reason: 'invite programme staff',
-          done: l10n.hostProgramTeamInvited(name: invite.name),
-          run: (controller) => controller.inviteStaff(
-            programId: programId,
-            phoneNumber: invite.phone,
-            displayName: invite.name,
-            expiresAt: expiresAt,
-            duties: [
-              ProgramDutyAssignment(
-                duty: invite.duty,
-                pickupPointIds: const {},
-                hotelIds: const {},
-                functionIds: const {},
-                expiresAt: expiresAt,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-    if (invite == null || !mounted) return;
-    // Nothing else tells them: the planner sends it from their own phone.
-    await shareHostProgramInvite(
+    await showHostProgramSheet<void>(
       context,
-      programTitle: program.title,
-      phone: invite.phone,
-      onFailed: _reportInvite(invite.phone),
+      programId: programId,
+      builder: (_, save) => HostProgramInviteSheet(
+        onSave: (invite) async {
+          final error = await save(
+            'invite programme staff',
+            (controller) => controller.inviteStaff(
+              programId: programId,
+              phoneNumber: invite.phone,
+              displayName: invite.name,
+              expiresAt: expiresAt,
+              duties: [
+                ProgramDutyAssignment(
+                  duty: invite.duty,
+                  pickupPointIds: const {},
+                  hotelIds: const {},
+                  functionIds: const {},
+                  expiresAt: expiresAt,
+                ),
+              ],
+            ),
+            done: () => l10n.hostProgramTeamInvited(name: invite.name),
+          );
+          // Nothing else tells them: the planner sends it from their own phone.
+          if (error == null) {
+            unawaited(_shareInvite(program.title, invite.phone));
+          }
+          return error;
+        },
+      ),
     );
   }
 
-  /// Keeps why sharing or canceling an invite failed, for its row in Team.
-  ({String phone, String why})? _inviteFailed;
-  ValueChanged<String?> _reportInvite(String phone) => (why) {
+  /// Why the last invite could not be shared, for the top of Team.
+  String? _shareFailed;
+
+  Future<void> _shareInvite(String programTitle, String phone) async {
     if (!mounted) return;
-    setState(
-      () => _inviteFailed = why == null ? null : (phone: phone, why: why),
+    await shareHostProgramInvite(
+      context,
+      programTitle: programTitle,
+      phone: phone,
+      onFailed: (why) {
+        if (mounted) setState(() => _shareFailed = why);
+      },
     );
-  };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -367,8 +367,8 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
                 ),
                 body: HostProgramTeamViewBody(
                   programId: programId,
-                  failed: _inviteFailed,
-                  onInviteFailed: _reportInvite,
+                  shareFailed: _shareFailed,
+                  onShareInvite: _shareInvite,
                 ),
               ),
             ],
@@ -578,17 +578,15 @@ class HostProgramTeamViewBody extends ConsumerWidget {
   const HostProgramTeamViewBody({
     super.key,
     required this.programId,
-    required this.failed,
-    required this.onInviteFailed,
+    required this.shareFailed,
+    required this.onShareInvite,
   });
 
   final String programId;
 
-  /// The invite whose sharing or canceling failed, and why.
-  final ({String phone, String why})? failed;
-
-  /// Where the failures of one invite, by its phone number, are kept.
-  final ValueChanged<String?> Function(String phone) onInviteFailed;
+  /// Why the last invite could not be shared.
+  final String? shareFailed;
+  final Future<void> Function(String programTitle, String phone) onShareInvite;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -596,7 +594,7 @@ class HostProgramTeamViewBody extends ConsumerWidget {
     final archived = state.program.program?.status == ProgramStatus.archived;
     return HostProgramTeamBody(
       state: state,
-      failed: failed,
+      shareFailed: shareFailed,
       onMember: archived
           ? null
           : (member) => unawaited(
@@ -612,9 +610,13 @@ class HostProgramTeamViewBody extends ConsumerWidget {
               openHostProgramInvite(
                 context,
                 programId: programId,
-                programTitle: state.program.program?.title ?? '',
                 invite: invite,
-                onFailed: onInviteFailed(invite.phone),
+                onShare: () => unawaited(
+                  onShareInvite(
+                    state.program.program?.title ?? '',
+                    invite.phone,
+                  ),
+                ),
               ),
             ),
       onRetry: () => ref

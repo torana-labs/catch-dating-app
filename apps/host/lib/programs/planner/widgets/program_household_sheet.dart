@@ -106,7 +106,7 @@ class _HostProgramHouseholdSheetState extends State<HostProgramHouseholdSheet>
       memberGuestIds: [for (final guest in _chosen) guest.guestId],
       contactGuestId: _contactId,
     );
-    unawaited(save(draft, () => widget.onSave(draft)));
+    unawaited(save(() => widget.onSave(draft)));
   }
 
   @override

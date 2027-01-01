@@ -11,6 +11,7 @@ class HostProgramStateBody extends StatelessWidget {
     required this.status,
     required this.onRetry,
     this.errorTitle,
+    this.form = true,
   }) : title = null,
        onBack = null;
 
@@ -23,7 +24,8 @@ class HostProgramStateBody extends StatelessWidget {
     required this.status,
     required VoidCallback this.onBack,
     required this.onRetry,
-  }) : errorTitle = null;
+  }) : errorTitle = null,
+       form = false;
 
   final String? title;
   final HostProgramStatus status;
@@ -33,6 +35,9 @@ class HostProgramStateBody extends StatelessWidget {
   /// What failed, where it is the program itself; the page otherwise, since a
   /// loaded program can have a guest list or trips that fail.
   final String? errorTitle;
+
+  /// The page is a form, and not a list of people.
+  final bool form;
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +67,17 @@ class HostProgramStateBody extends StatelessWidget {
       sectionsBuilder: (names) => [
         CatchSection(
           title: CatchSkeleton.sampleRecordTitle,
-          children: [for (final name in names) CatchPersonRow(name: name)],
+          children: [
+            for (final name in names)
+              form
+                  ? CatchPickerField(
+                      label: name,
+                      text: null,
+                      placeholder: name,
+                      onOpen: null,
+                    )
+                  : CatchPersonRow(name: name),
+          ],
         ),
       ],
     );

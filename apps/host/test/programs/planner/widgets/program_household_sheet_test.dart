@@ -12,7 +12,7 @@ import '../../../support/programs/planner_fixtures.dart';
 import '../planner_test_pump.dart';
 
 void main() {
-  Future<List<HostProgramHouseholdDraft?>> open(
+  Future<List<HostProgramHouseholdDraft>> open(
     WidgetTester tester, {
     ProgramHouseholdRow? household,
     List<String> members = const [],
@@ -21,7 +21,7 @@ void main() {
     tester.view.physicalSize = plannerPhone;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final saved = <HostProgramHouseholdDraft?>[];
+    final saved = <HostProgramHouseholdDraft>[];
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -30,16 +30,17 @@ void main() {
           child: Builder(
             builder: (context) => CatchButton(
               label: 'Open',
-              onPressed: () async => saved.add(
-                await showCatchBottomSheet<HostProgramHouseholdDraft>(
-                  context: context,
-                  builder: (_) => HostProgramHouseholdSheet(
-                    guests: plannerGuests.guests,
-                    households: plannerGuests.households,
-                    household: household,
-                    memberGuestIds: members,
-                    onSave: onSave ?? (_) async => null,
-                  ),
+              onPressed: () => showCatchBottomSheet<void>(
+                context: context,
+                builder: (_) => HostProgramHouseholdSheet(
+                  guests: plannerGuests.guests,
+                  households: plannerGuests.households,
+                  household: household,
+                  memberGuestIds: members,
+                  onSave: (draft) {
+                    saved.add(draft);
+                    return onSave?.call(draft) ?? Future.value();
+                  },
                 ),
               ),
             ),
@@ -82,9 +83,9 @@ void main() {
     await tap(tester, key('household-member-neha'));
     expect(find.text('Now in The Mehra family'), findsWidgets);
     await tap(tester, save);
-    expect(saved.single!.label, 'Cousins');
-    expect(saved.single!.memberGuestIds, ['neha', 'raj']);
-    expect(saved.single!.contactGuestId, 'neha');
+    expect(saved.single.label, 'Cousins');
+    expect(saved.single.memberGuestIds, ['neha', 'raj']);
+    expect(saved.single.contactGuestId, 'neha');
   });
 
   testWidgets('a save that failed stays open with what was typed, and can '
@@ -99,21 +100,16 @@ void main() {
     await tap(tester, key('household-save'));
     expect(find.text('That wasn’t saved.'), findsOneWidget);
     expect(find.text('Cousins'), findsOneWidget);
-    expect(saved, isEmpty);
 
     await tap(tester, key('household-save'));
-    expect(saved.single!.label, 'Cousins');
-    expect(writes, 2);
+    expect([for (final draft in saved) draft.label], ['Cousins', 'Cousins']);
+    expect(key('household-save'), findsNothing);
   });
 
   testWidgets('a sheet swiped away while it saves leaves the page under it '
       'open', (tester) async {
     final write = Completer<String?>();
-    final saved = await open(
-      tester,
-      members: const ['raj'],
-      onSave: (_) => write.future,
-    );
+    await open(tester, members: const ['raj'], onSave: (_) => write.future);
     await name(tester, 'Cousins');
     await tester.ensureVisible(key('household-save'));
     await tester.tap(key('household-save'));
@@ -123,7 +119,6 @@ void main() {
     write.complete(null);
     await pumpFeatureUi(tester);
     expect(find.text('Open'), findsOneWidget);
-    expect(saved, [null]);
   });
 
   testWidgets('a household keeps a contact the app cannot name', (
@@ -133,8 +128,8 @@ void main() {
     expect(find.text('Choose a person'), findsOneWidget);
     await name(tester, 'The Mehras');
     await tap(tester, key('household-save'));
-    expect(saved.single!.label, 'The Mehras');
-    expect(saved.single!.contactGuestId, isNull);
+    expect(saved.single.label, 'The Mehras');
+    expect(saved.single.contactGuestId, isNull);
   });
 
   testWidgets('a contact taken out hands the link to another member', (
@@ -150,8 +145,8 @@ void main() {
     final saved = await open(tester, household: kapoor);
     await tap(tester, key('household-member-vikram'));
     await tap(tester, key('household-save'));
-    expect(saved.single!.memberGuestIds, ['anita', 'dev']);
-    expect(saved.single!.contactGuestId, 'anita');
+    expect(saved.single.memberGuestIds, ['anita', 'dev']);
+    expect(saved.single.contactGuestId, 'anita');
   });
 
   testWidgets('a household shows its own people, and search finds others', (

@@ -182,7 +182,11 @@ class HostProgramInboxBody extends StatelessWidget {
                 title: l10n.hostProgramInboxPick,
               )
             : threadStatus != HostProgramStatus.ready || thread == null
-            ? HostProgramStateBody(status: threadStatus, onRetry: onRetry)
+            ? HostProgramStateBody(
+                status: threadStatus,
+                onRetry: onRetry,
+                form: false,
+              )
             : HostProgramInboxThreadSection(
                 thread: thread,
                 cannedReplies: cannedReplies,

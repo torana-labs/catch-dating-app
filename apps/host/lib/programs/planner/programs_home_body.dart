@@ -147,8 +147,8 @@ class HostProgramsHomeRow extends StatelessWidget {
     final endsAt = program.endsAt;
     final today = DateTime(now.year, now.month, now.day);
     final days = startsAt?.difference(today).inDays;
-    final restorable = onRestore != null;
-    final support = [
+    final restore = onRestore;
+    final guests = [
       if (program.guestCount case final guests? when guests > 0)
         l10n.hostEventsProgramGuests(count: guests),
       if (program.repliedShare case final replied? when replied > 0)
@@ -162,39 +162,39 @@ class HostProgramsHomeRow extends StatelessWidget {
             day: AppTimeFormatters.shortMonth(startsAt),
             date: '${startsAt.day}',
           );
-    if (!restorable) {
-      return CatchEventRow(
-        title: program.title,
-        date: date,
-        support: support.isEmpty ? null : support,
-        status: program.isArchived
-            ? null
-            : endsAt != null && endsAt.isBefore(today)
-            ? l10n.hostProgramsHomeEnded
-            : days != null && days > 0
-            ? l10n.hostProgramsHomeLiveIn(count: days)
-            : l10n.hostProgramsHomeLiveNow,
-        onTap: onTap,
-      );
-    }
-    return CatchTaskRow.action(
-      title: program.title,
-      support: [
+    final support = [
+      if (restore != null)
         if (program.anonymizeAt case final until?)
           l10n.hostProgramsHomeRestoreBy(
             date: AppTimeFormatters.weekdayDayMonth(until),
           ),
-        if (support.isNotEmpty) support,
-      ].join('\n'),
-      action: CatchRowEndAction(
-        key: ValueKey<String>(
-          'host-programmes-home-restore-${program.programId}',
-        ),
-        label: l10n.hostProgramsHomeRestore,
-        semanticLabel: l10n.hostProgramsHomeRestoreNamed(name: program.title),
-        busy: restoring,
-        onPressed: onRestore,
-      ),
+      if (guests.isNotEmpty) guests,
+    ].join('\n');
+    return CatchEventRow(
+      title: program.title,
+      date: date,
+      support: support.isEmpty ? null : support,
+      status: program.isArchived
+          ? null
+          : endsAt != null && endsAt.isBefore(today)
+          ? l10n.hostProgramsHomeEnded
+          : days != null && days > 0
+          ? l10n.hostProgramsHomeLiveIn(count: days)
+          : l10n.hostProgramsHomeLiveNow,
+      action: restore == null
+          ? null
+          : CatchRowEndAction(
+              key: ValueKey<String>(
+                'host-programmes-home-restore-${program.programId}',
+              ),
+              label: l10n.hostProgramsHomeRestore,
+              semanticLabel: l10n.hostProgramsHomeRestoreNamed(
+                name: program.title,
+              ),
+              busy: restoring,
+              onPressed: restore,
+            ),
+      onTap: onTap,
     );
   }
 }

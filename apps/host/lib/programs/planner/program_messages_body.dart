@@ -81,7 +81,7 @@ class _HostProgramMessagesBodyState extends State<HostProgramMessagesBody> {
         value: loaded,
         onRetry: widget.onRetry,
       ),
-      sample: hostProgramMessagesSample,
+      sample: _sample,
       sectionsBuilder: (loaded) {
         final ready = programReadyMessages(
           loaded,
@@ -107,7 +107,7 @@ class _HostProgramMessagesBodyState extends State<HostProgramMessagesBody> {
                 CatchTimelineList(
                   steps: [
                     for (final message in loaded.messages)
-                      hostProgramMessageStep(
+                      _step(
                         l10n,
                         message,
                         functions,
@@ -176,7 +176,7 @@ class _HostProgramMessagesBodyState extends State<HostProgramMessagesBody> {
 
 /// One planned message: its name, when it goes and to whom, and in a word how
 /// it stands.
-CatchSectionStep hostProgramMessageStep(
+CatchSectionStep _step(
   AppLocalizations l10n,
   ProgramPlannedMessage message,
   List<OrganizerFunctionDetail> functions, {
@@ -210,7 +210,7 @@ CatchSectionStep hostProgramMessageStep(
 );
 
 /// The shape of the page while it loads, never shown as text.
-final hostProgramMessagesSample = ProgramPlannedMessages(
+final _sample = ProgramPlannedMessages(
   messages: [
     for (var index = 0; index < 4; index++)
       ProgramPlannedMessage(

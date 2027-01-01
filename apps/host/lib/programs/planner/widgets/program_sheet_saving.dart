@@ -1,8 +1,7 @@
 import 'package:flutter/widgets.dart';
 
-/// A planner sheet that stays open while it saves. It closes with what it saved
-/// once that worked, and else says why over its button, with everything typed
-/// still there.
+/// A planner sheet that stays open while it saves. It closes once that worked,
+/// and else says why over its button, with everything typed still there.
 mixin HostProgramSheetSaving<W extends StatefulWidget> on State<W> {
   /// The save is on its way.
   bool get saving => _saving;
@@ -12,9 +11,8 @@ mixin HostProgramSheetSaving<W extends StatefulWidget> on State<W> {
   String? get saveError => _saveError;
   String? _saveError;
 
-  /// Runs [write], which answers null or why it failed, then closes the sheet
-  /// with [result].
-  Future<void> save<T>(T result, Future<String?> Function() write) async {
+  /// Runs [write], which answers null or why it failed, then closes the sheet.
+  Future<void> save(Future<String?> Function() write) async {
     if (_saving) return;
     final navigator = Navigator.of(context);
     final route = ModalRoute.of(context);
@@ -31,6 +29,6 @@ mixin HostProgramSheetSaving<W extends StatefulWidget> on State<W> {
         _saveError = error;
       });
     }
-    if (open && error == null) navigator.pop(result);
+    if (open && error == null) navigator.pop();
   }
 }

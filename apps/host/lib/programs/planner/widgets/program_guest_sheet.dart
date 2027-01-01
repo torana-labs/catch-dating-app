@@ -110,7 +110,7 @@ class _HostProgramGuestSheetState extends State<HostProgramGuestSheet>
       Navigator.of(context).pop();
       return;
     }
-    unawaited(save(draft, () => widget.onSave(draft)));
+    unawaited(save(() => widget.onSave(draft)));
   }
 
   @override

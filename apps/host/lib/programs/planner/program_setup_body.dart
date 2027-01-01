@@ -1,5 +1,6 @@
 import 'package:catch_host_app/programs/planner/program_setup_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_phone_field.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_save_failure.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
@@ -216,8 +217,7 @@ class HostProgramSetupBody extends StatelessWidget {
       limits: _setupLimits,
       child: CatchPageBody.screen(
         children: [
-          if (error case final error?)
-            CatchNotice.inline(tone: CatchNoticeTone.danger, body: error),
+          if (error case final error?) HostProgramSaveFailureNotice(error),
           CatchSection(dividers: CatchSectionPlacement.none, children: fields),
           if (vendors case final vendors?
               when kind == HostProgramSetupKind.vendor)

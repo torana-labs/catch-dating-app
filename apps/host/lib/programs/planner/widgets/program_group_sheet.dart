@@ -9,38 +9,22 @@ import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// What the group sheet asks for: save the group with its label, kind and
-/// hotel, or delete it.
-@immutable
-class HostProgramGroupDecision {
-  const HostProgramGroupDecision.save({
-    required String this.label,
-    required String this.dimension,
-    this.hotelId,
-  }) : delete = false;
-
-  const HostProgramGroupDecision.delete()
-    : label = null,
-      dimension = null,
-      hotelId = null,
-      delete = true;
-
-  final String? label;
-  final String? dimension;
-
-  /// Null leaves the group without a hotel.
-  final String? hotelId;
-  final bool delete;
-}
+/// What the group sheet saves. Without a [hotelId] the group has no hotel.
+typedef HostProgramGroupDraft = ({
+  String label,
+  String dimension,
+  String? hotelId,
+});
 
 /// A guest group, new or existing: its label, what kind of group it is
-/// (side, family, friends) and the hotel its guests stay at. [onSave] writes
-/// either while the sheet stays open.
+/// (side, family, friends) and the hotel its guests stay at. It stays
+/// open while it saves or deletes.
 class HostProgramGroupSheet extends StatefulWidget {
   const HostProgramGroupSheet({
     super.key,
     required this.hotels,
     required this.onSave,
+    required this.onDelete,
     this.group,
   });
 
@@ -50,7 +34,10 @@ class HostProgramGroupSheet extends StatefulWidget {
   final ProgramGuestGroupRow? group;
 
   /// Saves what the sheet holds, and answers null or why it failed.
-  final Future<String?> Function(HostProgramGroupDecision decision) onSave;
+  final Future<String?> Function(HostProgramGroupDraft draft) onSave;
+
+  /// Deletes [group], and answers the same.
+  final Future<String?> Function() onDelete;
 
   @override
   State<HostProgramGroupSheet> createState() => _HostProgramGroupSheetState();
@@ -75,11 +62,6 @@ class _HostProgramGroupSheetState extends State<HostProgramGroupSheet>
 
   bool _deleting = false;
 
-  void _save(HostProgramGroupDecision decision) {
-    _deleting = decision.delete;
-    unawaited(save(decision, () => widget.onSave(decision)));
-  }
-
   Future<void> _delete(ProgramGuestGroupRow group) async {
     final l10n = context.l10n;
     final confirmed = await showCatchConfirmDialog(
@@ -90,9 +72,9 @@ class _HostProgramGroupSheetState extends State<HostProgramGroupSheet>
       confirmLabel: l10n.programsGuestsGroupDelete,
       danger: true,
     );
-    if (confirmed == true && mounted) {
-      _save(const HostProgramGroupDecision.delete());
-    }
+    if (confirmed != true || !mounted) return;
+    _deleting = true;
+    unawaited(save(widget.onDelete));
   }
 
   @override
@@ -163,13 +145,15 @@ class _HostProgramGroupSheetState extends State<HostProgramGroupSheet>
           label: l10n.programsWorkspaceFunctionSave,
           loading: saving && !_deleting,
           onPressed: valid
-              ? () => _save(
-                  HostProgramGroupDecision.save(
+              ? () {
+                  final draft = (
                     label: _label.trim(),
                     dimension: _dimension.trim(),
                     hotelId: _hotelId,
-                  ),
-                )
+                  );
+                  _deleting = false;
+                  unawaited(save(() => widget.onSave(draft)));
+                }
               : null,
         ),
         secondary: group == null

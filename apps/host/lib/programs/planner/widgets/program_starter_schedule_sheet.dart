@@ -69,17 +69,18 @@ class _HostProgramStarterScheduleSheetState
     final (:added, :error) = await widget.onAdd(drafts);
     if (error == null || added == 0 || !mounted) return error;
     // The ones that went in leave the list, so trying again adds the rest.
-    final chosen = [
-      for (final function in _schedule)
-        if (!_left.contains(function.choice)) function,
-    ];
+    var gone = added;
     setState(() {
       _schedule = [
         for (final function in _schedule)
-          if (!chosen.take(added).contains(function)) function,
+          if (_left.contains(function.choice) || gone-- <= 0) function,
       ];
     });
-    return l10n.hostProgramStarterPartial(count: added, total: drafts.length);
+    return l10n.hostProgramStarterPartial(
+      count: added,
+      total: drafts.length,
+      why: error,
+    );
   }
 
   @override
@@ -136,7 +137,7 @@ class _HostProgramStarterScheduleSheetState
           loading: saving,
           onPressed: drafts.isEmpty || _venue.trim().isEmpty
               ? null
-              : () => unawaited(save(drafts, () => _add(drafts))),
+              : () => unawaited(save(() => _add(drafts))),
         ),
       ),
     );

@@ -47,7 +47,7 @@ class HostProgramTeamBody extends StatelessWidget {
     required this.onMember,
     required this.onInvite,
     required this.onRetry,
-    this.failed,
+    this.shareFailed,
   });
 
   final HostProgramReport<HostProgramTeam> state;
@@ -58,8 +58,9 @@ class HostProgramTeamBody extends StatelessWidget {
   /// Opens a pending invite; null on an archived program.
   final ValueChanged<ProgramStaffInvite>? onInvite;
 
-  /// The phone number of the invite whose sharing or canceling failed, and why.
-  final ({String phone, String why})? failed;
+  /// Why the last invite could not be shared. It also shows where the team
+  /// itself could not be read.
+  final String? shareFailed;
   final VoidCallback onRetry;
 
   @override
@@ -72,7 +73,14 @@ class HostProgramTeamBody extends StatelessWidget {
         value: state.value,
         onRetry: onRetry,
       ),
-      sample: hostProgramTeamSample,
+      sample: _sample,
+      header: switch (shareFailed) {
+        final why? => CatchNotice.inline(
+          tone: CatchNoticeTone.danger,
+          body: why,
+        ),
+        null => null,
+      },
       sectionsBuilder: (team) {
         final members = team.staff.members;
         final invites = team.invites ?? const <ProgramStaffInvite>[];
@@ -164,14 +172,7 @@ class HostProgramTeamBody extends StatelessWidget {
                       },
                     ),
                   for (final invite
-                      in invitesByGroup[group] ??
-                          const <ProgramStaffInvite>[]) ...[
-                    if (failed case final failed?
-                        when failed.phone == invite.phone)
-                      CatchNotice.inline(
-                        tone: CatchNoticeTone.danger,
-                        body: failed.why,
-                      ),
+                      in invitesByGroup[group] ?? const <ProgramStaffInvite>[])
                     CatchPersonRow(
                       key: ValueKey<String>(
                         'host-programme-invite-${invite.id}',
@@ -187,7 +188,6 @@ class HostProgramTeamBody extends StatelessWidget {
                       ),
                       onTap: onInvite == null ? null : () => onInvite!(invite),
                     ),
-                  ],
                 ],
               ),
         ];
@@ -197,7 +197,7 @@ class HostProgramTeamBody extends StatelessWidget {
 }
 
 /// The shape of the page while it loads, never shown as text.
-final HostProgramTeam hostProgramTeamSample = (
+final HostProgramTeam _sample = (
   staff: ProgramStaffList(
     programId: '',
     members: [
