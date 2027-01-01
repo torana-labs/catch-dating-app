@@ -340,7 +340,6 @@ CatchIndexRowBadge? hostSaleBadge(
   HostSaleStatus.paid => null,
   HostSaleStatus.partRefunded => CatchIndexRowBadge(
     label: l10n.hostSalesPartRefunded,
-    tone: CatchBadgeTone.warning,
   ),
   HostSaleStatus.refunded => CatchIndexRowBadge(
     label: l10n.hostSalesRefunded,
