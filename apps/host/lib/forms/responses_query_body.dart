@@ -76,7 +76,7 @@ class HostResponsesQueryBody extends StatelessWidget {
       label: l10n.hostResponseQueryRefresh,
       onPressed: onRefresh,
     );
-    CatchData<List<HostResponseQueryRow>> failed(String why) =>
+    CatchData<List<HostResponseQueryRow>> failed([String? why]) =>
         CatchData.failed(
           CatchErrorState(
             key: const ValueKey<String>('response-query-problem'),
@@ -127,6 +127,7 @@ class HostResponsesQueryBody extends StatelessWidget {
                       ? l10n.hostSortPickDone
                       : l10n.hostSortPickSeveral,
                   icon: picking ? CatchIcons.close : CatchIcons.checklist,
+                  count: picking ? 0 : view.selectedIds.length,
                   onPressed: onPicking,
                 ),
             ],
@@ -163,7 +164,7 @@ class HostResponsesQueryBody extends StatelessWidget {
         HostResponseQueryStatus.budgetExceeded => failed(
           l10n.hostResponseQueryBudgetExceeded,
         ),
-        HostResponseQueryStatus.failure => failed(l10n.hostResponseQueryFailed),
+        HostResponseQueryStatus.failure => failed(),
       },
       sample: hostResponseQuerySample,
       sectionsBuilder: (rows) => [
@@ -177,7 +178,12 @@ class HostResponsesQueryBody extends StatelessWidget {
               ? null
               : CatchSectionMore(
                   key: const ValueKey<String>('response-query-more'),
-                  label: l10n.hostFormsResponsesMore,
+                  label: view.error == null
+                      ? l10n.hostFormsResponsesMore
+                      : l10n.sharedActionTryAgain,
+                  error: view.error == null
+                      ? null
+                      : l10n.hostFormsLoadMoreFailed,
                   status: view.loadingMore
                       ? CatchButtonStatus.loading
                       : CatchButtonStatus.idle,
@@ -202,6 +208,7 @@ class HostResponsesQueryBody extends StatelessWidget {
         name: name,
         badge: badge,
         value: sent,
+        selected: view.selectedIds.contains(row.responseId),
         onTap: () => onOpen(row.responseId),
       );
     }
@@ -252,16 +259,18 @@ class HostResponsesQueryBody extends StatelessWidget {
         onRetryExport,
       ),
       HostResponseExportStatus.stale => (
-        l10n.hostResponseQueryStale,
+        l10n.hostFormExportStale,
         CatchNoticeTone.warning,
         l10n.hostResponseQueryRefresh,
         onRefresh,
       ),
-      HostResponseExportStatus.failure => (
+      // Without a format nobody asked for a file: only the look for an
+      // earlier one failed.
+      HostResponseExportStatus.failure when format != null => (
         l10n.hostFormExportFailed,
         CatchNoticeTone.danger,
         l10n.sharedActionTryAgain,
-        format == null || onExport == null ? null : () => onExport(format),
+        onExport == null ? null : () => onExport(format),
       ),
       HostResponseExportStatus.ready
           when export!.receipt?.downloadUrl != null =>

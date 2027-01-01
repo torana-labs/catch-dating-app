@@ -4,6 +4,8 @@ import 'package:catch_forms/domain/forms/host_form_export.dart';
 import 'package:catch_forms/domain/forms/host_form_response.dart';
 import 'package:catch_forms/domain/forms/host_response_query.dart';
 import 'package:catch_host_app/forms/host_form_response_query_controller.dart';
+import 'package:catch_host_app/forms/host_response_export_controller.dart';
+import 'package:catch_host_app/forms/responses_query_body.dart';
 import 'package:catch_host_app/forms/responses_query_editor.dart';
 import 'package:catch_host_app/forms/responses_query_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -105,7 +107,13 @@ void main() {
       await tester.tap(find.byKey(offer));
       expect(calls.offered.single.selectionIntent?.ids, ['response-0']);
 
+      // Who is picked stays while an answer is read in between.
       await tester.tap(find.byKey(pick));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.byKey(row));
+      expect(calls.opened, ['response-0', 'response-0']);
+      expect(calls.offered.single.view.selectedIds, {'response-0'});
+      await tester.tap(find.byKey(const ValueKey('response-query-unpick')));
       await pumpFeatureUi(tester);
       expect(find.byKey(offer), findsNothing);
       expect(calls.offered.single.view.selectedIds, isEmpty);
@@ -210,6 +218,182 @@ void main() {
       await tester.tap(find.text('Open file'));
       await pumpFeatureUi(tester);
       expect(calls.downloads, [file, file]);
+
+      // That file is done: another order starts over with nothing waiting.
+      await tester.tap(find.byKey(const ValueKey('response-query-sort')));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Oldest first'));
+      await pumpFeatureUi(tester);
+      expect(
+        find.byKey(const ValueKey('response-export-status')),
+        findsNothing,
+      );
+    });
+  });
+
+  group('what the page says', () {
+    Future<void> show(
+      WidgetTester tester, {
+      HostResponseQueryStatus status = HostResponseQueryStatus.ready,
+      Object? error,
+      HostResponseExportView? export,
+      int people = 2,
+      Set<String> picked = const {},
+      bool picking = false,
+      ValueChanged<String>? onToggle,
+      ValueChanged<HostFormExportFormat>? onExport,
+    }) {
+      final ids = [for (var i = 0; i < people; i++) 'response-$i'];
+      final row = _page(0).items.first;
+      return pumpFormsBody(
+        tester,
+        HostResponsesQueryBody(
+          view: HostResponseQueryView(
+            status: status,
+            request: null,
+            rows: [
+              for (final id in ids)
+                HostResponseQueryRow(
+                  responseId: id,
+                  formId: row.formId,
+                  formTitle: row.formTitle,
+                  versionId: row.versionId,
+                  version: row.version,
+                  status: row.status,
+                  identityKind: row.identityKind,
+                  identity: row.identity,
+                  sourceLinkId: null,
+                  submittedAt: row.submittedAt,
+                  withdrawnAt: null,
+                ),
+            ],
+            total: people,
+            nextCursor: 'more',
+            availableIds: ids.toSet(),
+            selectedIds: picked,
+            error: error,
+          ),
+          version: 1,
+          sortLabel: 'Newest first',
+          filterCount: 0,
+          now: formsNow,
+          onSort: () {},
+          onFilter: () {},
+          onRefresh: () {},
+          onOpen: (_) {},
+          onToggle: onToggle ?? (_) {},
+          onLoadMore: () {},
+          picking: picking,
+          onPicking: () {},
+          export: export,
+          onExport: onExport,
+          onRetryExport: () {},
+          onOpenExport: () {},
+        ),
+      );
+    }
+
+    for (final (status, says, button) in [
+      (
+        HostResponseQueryStatus.failure,
+        'These answers didn’t load',
+        'Try again',
+      ),
+      (
+        HostResponseQueryStatus.budgetExceeded,
+        'Wait a minute and try again, or look through the answers in the list.',
+        'Try again',
+      ),
+      (
+        HostResponseQueryStatus.stale,
+        'The answers changed. Refresh, then check who you picked.',
+        'Refresh',
+      ),
+      (HostResponseQueryStatus.empty, 'No answers match', 'Refresh'),
+      (
+        HostResponseQueryStatus.permissionLost,
+        'You can’t see these answers any more.',
+        null,
+      ),
+    ]) {
+      testWidgets('${status.name} says what to do next', (tester) async {
+        await show(tester, status: status);
+        expect(find.text(says), findsOneWidget);
+        expect(find.text('Maya Kapoor'), findsNothing);
+        if (button != null) expect(find.text(button), findsOneWidget);
+      });
+    }
+
+    testWidgets('a next page that fails keeps the list', (tester) async {
+      await show(tester, error: StateError('offline'));
+      expect(find.text('Maya Kapoor'), findsNWidgets(2));
+      expect(find.text('Try again'), findsOneWidget);
+    });
+
+    testWidgets('a 26th person cannot be picked', (tester) async {
+      final toggled = <String>[];
+      await show(
+        tester,
+        people: 26,
+        picking: true,
+        picked: {for (var i = 0; i < 25; i++) 'response-$i'},
+        onToggle: toggled.add,
+      );
+      for (final id in ['response-25', 'response-24']) {
+        final row = find.byKey(ValueKey('query-response-$id'));
+        await tester.ensureVisible(row);
+        await tester.tap(row);
+      }
+      expect(toggled, ['response-24']);
+    });
+
+    testWidgets('an export says how it went', (tester) async {
+      HostResponseExportView export(
+        HostResponseExportStatus status, {
+        HostFormExportStatus? receipt,
+      }) => HostResponseExportView(
+        status,
+        receipt: receipt == null
+            ? null
+            : HostFormExportReceipt(
+                exportId: 'export',
+                status: receipt,
+                format: HostFormExportFormat.xlsx,
+                rowCount: 2,
+                downloadUrl: null,
+                expiresAt: formsNow,
+                errorMessage: null,
+              ),
+      );
+      final again = <HostFormExportFormat>[];
+
+      await show(
+        tester,
+        export: export(
+          HostResponseExportStatus.failure,
+          receipt: HostFormExportStatus.failed,
+        ),
+        onExport: again.add,
+      );
+      expect(find.text('Your file wasn’t made. Try again.'), findsOneWidget);
+      await tester.tap(find.text('Try again'));
+      expect(again, [HostFormExportFormat.xlsx]);
+
+      // Nobody asked for a file: only the look for an earlier one failed.
+      await show(tester, export: export(HostResponseExportStatus.failure));
+      expect(find.text('Your file wasn’t made. Try again.'), findsNothing);
+
+      await show(tester, export: export(HostResponseExportStatus.stale));
+      expect(
+        find.text(
+          'The answers changed, so no file was made. '
+          'Refresh, then export again.',
+        ),
+        findsOneWidget,
+      );
+
+      await show(tester, export: export(HostResponseExportStatus.pending));
+      expect(find.textContaining('still making your file'), findsOneWidget);
     });
   });
 

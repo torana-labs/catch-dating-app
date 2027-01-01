@@ -101,6 +101,7 @@ class HostResponsesBody extends StatelessWidget {
                       : l10n.hostApplicationsSortNewest,
                   onPressed: onSort,
                 ),
+          empty: l10n.hostSortNobodySoFar,
           more: state.canLoadMore || state.loadingMore || failed
               ? CatchSectionMore(
                   label: failed

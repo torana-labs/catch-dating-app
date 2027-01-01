@@ -294,28 +294,6 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
         ),
       );
     }
-    if (_queryOpen && versionId != null && uid != null) {
-      return HostResponsesQueryWorkspace(
-        organizerId: widget.organizerId,
-        formId: formId,
-        formTitle: form?.title,
-        versionId: versionId,
-        accountId: uid,
-        now: widget.now,
-        onExit: () => setState(() => _queryOpen = false),
-        onOpenResponse: (responseId) => context.pushNamed(
-          Routes.hostFormResponseDetailScreen.name,
-          pathParameters: {'responseId': responseId},
-          queryParameters: {'organizerId': widget.organizerId},
-        ),
-        onOffer: (query) => context.pushNamed<void>(
-          Routes.hostResponseQueryOfferScreen.name,
-          pathParameters: {'formId': formId},
-          queryParameters: {'organizerId': widget.organizerId},
-          extra: query,
-        ),
-      );
-    }
     final Widget responses;
     // A form's answers wait for the form, so its failure is theirs.
     final formError = waitingForForm ? editorRead.error : null;
@@ -367,7 +345,7 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
     final sort = sortRequest == null
         ? null
         : ref.watch(hostApplicationSortControllerProvider(sortRequest));
-    return CatchRoot(
+    final views = CatchRoot(
       child: CatchViewScreen<HostResponsesView>(
         topBar: topBar,
         label: l10n.hostFormsResponsesViews,
@@ -398,6 +376,40 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
           ),
         ],
       ),
+    );
+    // The views keep their place and what they read while the query is over
+    // them.
+    final query = _queryOpen && versionId != null && uid != null
+        ? HostResponsesQueryWorkspace(
+            organizerId: widget.organizerId,
+            formId: formId,
+            formTitle: form?.title,
+            versionId: versionId,
+            accountId: uid,
+            now: widget.now,
+            onExit: () => setState(() => _queryOpen = false),
+            onOpenResponse: (responseId) => context.pushNamed(
+              Routes.hostFormResponseDetailScreen.name,
+              pathParameters: {'responseId': responseId},
+              queryParameters: {'organizerId': widget.organizerId},
+            ),
+            onOffer: (query) => context.pushNamed<void>(
+              Routes.hostResponseQueryOfferScreen.name,
+              pathParameters: {'formId': formId},
+              queryParameters: {'organizerId': widget.organizerId},
+              extra: query,
+            ),
+          )
+        : null;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Offstage(
+          offstage: query != null,
+          child: ExcludeFocus(excluding: query != null, child: views),
+        ),
+        ?query,
+      ],
     );
   }
 

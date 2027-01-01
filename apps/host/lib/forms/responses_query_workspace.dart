@@ -223,7 +223,9 @@ class _HostResponsesQueryWorkspaceState
       HostResponseExportStatus.stale => l10n.hostFormExportWaits,
       _ => null,
     },
-    _ => l10n.hostResponseQueryFailed,
+    HostResponseQueryStatus.permissionLost =>
+      l10n.hostResponseQueryPermissionLost,
+    _ => l10n.hostFormsResponsesLoadFailed,
   };
 
   @override
@@ -270,7 +272,8 @@ class _HostResponsesQueryWorkspaceState
                 ),
             ],
           ),
-          dock: !_picking || onOffer == null
+          // The picks stay while an answer is read in between.
+          dock: onOffer == null || !_picking && view.selectedIds.isEmpty
               ? null
               : CatchDock(
                   header: CatchText(
@@ -281,6 +284,13 @@ class _HostResponsesQueryWorkspaceState
                     variant: CatchTextVariant.bodySmall,
                     tone: CatchTextTone.secondary,
                   ),
+                  secondary: view.selectedIds.isEmpty
+                      ? null
+                      : CatchDockAction(
+                          key: const ValueKey<String>('response-query-unpick'),
+                          label: l10n.hostMessagesFilterClear,
+                          onPressed: _query.clearSelection,
+                        ),
                   primary: CatchDockAction(
                     key: const ValueKey<String>('response-query-offer'),
                     label: l10n.hostResponseOfferEvent,
@@ -304,10 +314,7 @@ class _HostResponsesQueryWorkspaceState
             picking: _picking,
             onPicking: onOffer == null
                 ? null
-                : () {
-                    _query.clearSelection();
-                    setState(() => _picking = !_picking);
-                  },
+                : () => setState(() => _picking = !_picking),
             export: exports ? _export.view : null,
             onExport: _export.start,
             onRetryExport: _export.retryPending,

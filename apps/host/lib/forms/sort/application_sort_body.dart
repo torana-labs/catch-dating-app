@@ -102,6 +102,7 @@ class HostApplicationSortBody extends StatelessWidget {
         : null;
     final pile = hostPileFilterText(l10n, tab);
     final nobody = switch (tab) {
+      _ when more != null => l10n.hostSortNobodySoFar,
       HostPileFilter.toSort when state.entries.isEmpty =>
         l10n.hostSortNobodyTitle,
       HostPileFilter.toSort => l10n.hostSortAllSortedTitle,

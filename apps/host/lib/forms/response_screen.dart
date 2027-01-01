@@ -663,10 +663,17 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
   ) async {
     final application = detail.application;
     final membership = detail.communityMembership;
-    if (application == null || membership == null) return;
+    if (application == null ||
+        membership == null ||
+        // The sheet was swiped away while this saved.
+        ref
+            .read(hostFormMembershipMutation(application.applicationId))
+            .isPending) {
+      return;
+    }
     final l10n = context.l10n;
     final grant = action == HostCommunityMembershipAction.grant;
-    final saved = await showCatchBottomSheet<String>(
+    await showCatchBottomSheet<String>(
       context: context,
       builder: (_) => HostPeopleTextSheet(
         title: grant
@@ -679,30 +686,32 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
             : l10n.hostFormsMembershipRevokeSave,
         maxLength: 2000,
         lines: 3,
-        onSave: (reason) =>
-            hostFormMembershipMutation(application.applicationId).run(
-              ref,
-              (tx) => tx
-                  .get(hostApplicationsControllerProvider)
-                  .decideCommunityMembership(
-                    organizerId: widget.organizerId,
-                    application: application,
-                    membership: membership,
-                    action: action,
-                    reason: reason,
-                    requestId:
-                        'membership_${DateTime.now().microsecondsSinceEpoch}',
-                  ),
-            ),
+        onSave: (reason) async {
+          await hostFormMembershipMutation(application.applicationId).run(
+            ref,
+            (tx) => tx
+                .get(hostApplicationsControllerProvider)
+                .decideCommunityMembership(
+                  organizerId: widget.organizerId,
+                  application: application,
+                  membership: membership,
+                  action: action,
+                  reason: reason,
+                  requestId:
+                      'membership_${DateTime.now().microsecondsSinceEpoch}',
+                ),
+          );
+          // Said even when the sheet was swiped away meanwhile.
+          if (!mounted) return;
+          _reload();
+          showCatchNotice(
+            context,
+            grant
+                ? l10n.hostFormsMembershipGranted
+                : l10n.hostFormsMembershipRevokedNotice,
+          );
+        },
       ),
-    );
-    if (saved == null || !mounted) return;
-    _reload();
-    showCatchNotice(
-      context,
-      grant
-          ? l10n.hostFormsMembershipGranted
-          : l10n.hostFormsMembershipRevokedNotice,
     );
   }
 
