@@ -115,6 +115,12 @@ class _OrganizerMessagingScreenState
                   setup.value?.connection?.status != failed.status
           ? null
           : (error: failed.error, test: failed.test);
+      if (failed != null && failure == null) {
+        // For good: the same status later is another story.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _failure == failed) setState(() => _failure = null);
+        });
+      }
       _status = setup.value?.connection?.status;
       final state = OrganizerMessagingState(
         setup: setup.value,

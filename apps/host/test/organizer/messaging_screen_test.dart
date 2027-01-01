@@ -261,6 +261,33 @@ void main() {
     expect(failure, findsOneWidget, reason: 'nobody has answered it yet');
   });
 
+  testWidgets('a failure is over once the connection has moved on', (
+    tester,
+  ) async {
+    var connection = _connection();
+    final commands = await pump(tester, () => _setup(connection: connection));
+    commands.error = StateError('offline');
+    await tester.tap(_button('disconnect'));
+    await pumpFeatureUi(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.text('Disconnect'),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    final failure = find.byType(CatchLocalizedErrorBanner);
+    expect(failure, findsOneWidget);
+    for (final status in ['tokenRevoked', 'active']) {
+      connection = _connection(status: status);
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await pumpFeatureUi(tester);
+      expect(failure, findsNothing);
+    }
+  });
+
   testWidgets('a new number needs a card, and a test proves it was added', (
     tester,
   ) async {

@@ -313,6 +313,22 @@ void main() {
     expect(find.text('gate.nine@okbank'), findsOneWidget);
     expect(find.text('Save'), findsOneWidget);
 
+    // One of the other ways shows too, or nobody would know what came back.
+    await press(tester, 'Show other ways to be paid');
+    await tester.enterText(
+      find.byKey(const ValueKey('event-defaults-instructions')),
+      'Pay at the gate',
+    );
+    await close();
+    await openPaid();
+    defaults.add(snapshot(0));
+    await _settle(tester);
+    expect(find.text('Pay at the gate'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const ValueKey('event-defaults-instructions')),
+      '',
+    );
+
     // Emptied again it is what is saved, so nothing is left to keep.
     await tester.enterText(box, '');
     await close();

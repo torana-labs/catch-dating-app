@@ -132,6 +132,7 @@ class _HostProgramGuestSheetState extends State<HostProgramGuestSheet> {
                   ),
                   label: l10n.hostProgramSetupBackupPhone,
                   phone: widget.guest.backupPhoneE164 ?? '',
+                  mayStay: true,
                   onChanged: (value) => setState(() => _backup = value),
                 ),
               CatchTextField(

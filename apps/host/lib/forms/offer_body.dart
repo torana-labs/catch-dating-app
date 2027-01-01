@@ -101,10 +101,7 @@ class HostOfferBody extends StatelessWidget {
         ? CatchButtonStatus.loading
         : CatchButtonStatus.idle;
     // Until there is an event to choose, the page says only that.
-    if (state.events.isEmpty &&
-        event == null &&
-        !state.stale &&
-        state.createError == null) {
+    if (state.withoutEvents && state.createError == null) {
       return CatchDataBody<List<HostOfferEvent>>(
         data: state.failed
             ? CatchData.failed(

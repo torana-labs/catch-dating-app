@@ -56,8 +56,18 @@ class _OrganizerPaymentDetailsSectionState
   /// The details typed and not saved yet, by their name.
   Map<String, String> _typed = const {};
 
+  /// The names of those on their way, which need no draft: a save that goes
+  /// through after the page has closed must not come back as unsaved.
+  Set<String> _sending = const {};
+
   @override
-  Map<String, Object?>? get draftValues => _typed.isEmpty ? null : _typed;
+  Map<String, Object?>? get draftValues {
+    final kept = {
+      for (final MapEntry(:key, :value) in _typed.entries)
+        if (!_sending.contains(key)) key: value,
+    };
+    return kept.isEmpty ? null : kept;
+  }
 
   @override
   void restoreDraft(Map<String, Object?> values) {
@@ -76,12 +86,21 @@ class _OrganizerPaymentDetailsSectionState
   /// Why this page's last save failed, until the next one.
   Object? _failure;
 
-  void _send(bool Function() save) {
+  /// Runs [save], which leaves the details as [saved] says.
+  void _send(
+    bool Function() save, [
+    Map<_PaymentField, String?> saved = const {},
+  ]) {
     if (!save()) return;
     setState(() {
       _mine = true;
       _failure = null;
+      _sending = {
+        for (final MapEntry(key: field, :value) in saved.entries)
+          if (_typed[field.name]?.trim() == (value ?? '')) field.name,
+      };
     });
+    keepDraft();
   }
 
   @override
@@ -91,7 +110,9 @@ class _OrganizerPaymentDetailsSectionState
       setState(() {
         _mine = false;
         _failure = next.hasError ? failedMutationError(next) : null;
+        if (next.hasError) _sending = const {};
       });
+      keepDraft();
     });
     watchDraft('payment-details/${widget.organizerId}');
     final save = ref.watch(HostEventCommands.defaultsMutation);
@@ -103,11 +124,22 @@ class _OrganizerPaymentDetailsSectionState
       failure: save.hasError ? _failure : null,
       typed: _typed,
       onTyped: (typed) {
-        setState(() => _typed = typed);
+        setState(() {
+          _sending = {
+            for (final name in _sending)
+              if (typed[name] == _typed[name]) name,
+          };
+          _typed = typed;
+        });
         keepDraft();
       },
-      onChange: (next) => _send(() => saveDefaults(next)),
-      onCollectionMethods: (next) => _send(() => saveCollectionMethods(next)),
+      onChange: (next) => _send(() => saveDefaults(next), {
+        _PaymentField.instructions: next.paymentInstructions,
+      }),
+      onCollectionMethods: (next) => _send(() => saveCollectionMethods(next), {
+        _PaymentField.payee: next.localTransfer.payee,
+        _PaymentField.link: next.paymentLink.url,
+      }),
       onRetryUpdate: retry == null
           ? null
           : () => _send(() {
@@ -307,8 +339,11 @@ class _OrganizerPaymentDetailsSectionListState
     final link = state.collectionMethods.paymentLink;
     final linkUrl = link.enabled ? link.url : null;
     final chosen = preferences.collectionPreference;
-    _linkFilled |= linkUrl != null;
-    _instructionsFilled |= preferences.paymentInstructions != null;
+    _linkFilled |=
+        linkUrl != null || _typed.containsKey(_PaymentField.link.name);
+    _instructionsFilled |=
+        preferences.paymentInstructions != null ||
+        _typed.containsKey(_PaymentField.instructions.name);
     final showLink =
         _all || _linkFilled || chosen == EventCollectionPreference.reusablePage;
     final showInstructions =

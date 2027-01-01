@@ -4,16 +4,10 @@ import 'package:catch_platform/forms/phone_number_field.dart';
 import 'package:catch_platform/phone/whole_phone_number.dart';
 
 /// The whole number typed for someone on the team, or null while it is not
-/// one. A pasted US or Canadian number may repeat the 1, which no number there
-/// starts with.
+/// one.
 String? staffPhoneNumber(PhoneParts phone) {
   final (:dialCode, :number) = phone;
-  final repeats =
-      dialCode == '+1' && number.length == 11 && number.startsWith('1');
-  final whole = wholePhoneNumber(
-    dialCode: dialCode,
-    typed: repeats ? number.substring(1) : number,
-  );
+  final whole = wholePhoneNumber(dialCode: dialCode, typed: number);
   return whole.isNotEmpty && emptyOrWholePhone(whole) ? whole : null;
 }
 

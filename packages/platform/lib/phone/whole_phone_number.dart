@@ -12,7 +12,7 @@ final _lengths = {
 /// Countries whose numbers keep their first zero from abroad. Anywhere else it
 /// is only dialled at home, and goes after the country's code.
 const _keepZero = {
-  '+39', '+378', '+225', '+226', '+229', '+241', '+242', //
+  '+39', '+378', '+225', '+226', '+229', '+242', //
 };
 
 /// Whether [phone] is empty or a whole number with its country code. Where a
@@ -33,6 +33,10 @@ bool emptyOrWholePhone(String phone) {
 String wholePhoneNumber({required String dialCode, required String typed}) {
   var digits = typed.replaceAll(RegExp(r'\D'), '');
   if (digits.isEmpty) return '';
+  // Dialled from abroad: the country's own code follows the two zeros.
+  if (digits.startsWith('00') && digits.length > 2) {
+    return '+${digits.substring(2)}';
+  }
   final national = dialCode.substring(1);
   if ((!_keepZero.contains(dialCode) &&
           digits.length > 1 &&
