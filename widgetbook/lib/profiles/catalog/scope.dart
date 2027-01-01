@@ -293,12 +293,9 @@ class _SettingsPlaceholder extends StatelessWidget {
   const _SettingsPlaceholder();
 
   @override
-  Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return Scaffold(
-      body: Center(
-        child: CatchText('Settings', variant: CatchTextVariant.titleBar),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const Scaffold(
+    body: Center(
+      child: CatchText('Settings', variant: CatchTextVariant.titleBar),
+    ),
+  );
 }

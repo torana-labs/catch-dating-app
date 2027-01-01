@@ -20,13 +20,17 @@ void main() {
       ),
     );
 
+    final name = CatchPlatformTokens.typography.name;
     expect(
       style.fontFamily,
-      CatchFonts.functionFamilyForPlatform(defaultTargetPlatform, fontSize: 16),
+      CatchFonts.functionFamilyForPlatform(
+        defaultTargetPlatform,
+        fontSize: name.fontSize,
+      ),
     );
-    expect(style.fontSize, 16);
-    expect(style.fontWeight, CatchPlatformTokens.typography.name.fontWeight);
-    expect(style.height, CatchPlatformTokens.typography.name.height);
+    expect(style.fontSize, name.fontSize);
+    expect(style.fontWeight, name.fontWeight);
+    expect(style.height, name.height);
     expect(style.letterSpacing, 0);
     expect(style.fontVariations, isNull);
   });
