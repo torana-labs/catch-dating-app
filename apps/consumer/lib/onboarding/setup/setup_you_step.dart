@@ -35,7 +35,6 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
   final _formKey = GlobalKey<FormState>();
   var _firstName = '';
   var _lastName = '';
-  final _dateController = TextEditingController();
   DateTime? _selectedDate;
   bool _submitted = false;
 
@@ -46,15 +45,6 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
     _firstName = data.firstName;
     _lastName = data.lastName;
     _selectedDate = data.dateOfBirth;
-    _dateController.text = data.dateOfBirth == null
-        ? ''
-        : AppTimeFormatters.monthDayYear(data.dateOfBirth!);
-  }
-
-  @override
-  void dispose() {
-    _dateController.dispose();
-    super.dispose();
   }
 
   SetupYouState _state() {
@@ -83,17 +73,14 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
       title: request.title,
     );
     if (picked == null || !mounted) return;
-    setState(() {
-      _selectedDate = picked;
-      _dateController.text = AppTimeFormatters.monthDayYear(picked);
-    });
-    if (_submitted) _formKey.currentState?.validate();
+    setState(() => _selectedDate = picked);
   }
 
   void _submit() {
     if (ref.read(OnboardingController.saveProfileMutation).isPending) return;
     setState(() => _submitted = true);
-    if (!_formKey.currentState!.validate()) return;
+    final named = _formKey.currentState!.validate();
+    if (!named || _state().validateDateOfBirth() != null) return;
 
     final controller = ref.read(onboardingControllerProvider.notifier);
     if (!widget.completionOnly) {
@@ -137,8 +124,6 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
     ref.watch(OnboardingController.saveProfileMutation);
     final state = _state();
     final l10n = context.l10n;
-    final fieldCopy = catchFieldCopy(l10n);
-    final disabled = {if (state.isSaving) WidgetState.disabled};
 
     return Form(
       key: _formKey,
@@ -171,9 +156,7 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
                     mode: CatchTextFieldMode.firstName,
                     autofocus: _firstName.isEmpty,
                     value: _firstName,
-                    onChanged: state.isSaving
-                        ? null
-                        : (name) => setState(() => _firstName = name),
+                    onChanged: (name) => setState(() => _firstName = name),
                   ),
                 if (state.asksName)
                   CatchTextField(
@@ -184,29 +167,24 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
                     optional: true,
                     mode: CatchTextFieldMode.lastName,
                     value: _lastName,
-                    onChanged: state.isSaving
-                        ? null
-                        : (name) => setState(() => _lastName = name),
+                    onChanged: (name) => setState(() => _lastName = name),
                   ),
-                CatchField.input(
-                  copy: fieldCopy,
+                CatchPickerField(
                   key: OnboardingFormKeys.dateOfBirth,
-                  states: disabled,
-                  labelMode: state.birthdayRequired
-                      ? CatchFieldLabelTextMode.visible
-                      : CatchFieldLabelTextMode.optional,
-                  title: l10n.onboardingSetupYouLabelBirthday,
-                  contractExemption:
-                      'The date picker writes this; the page checks the day.',
-                  controller: _dateController,
-                  inputMode: CatchTextInputMode.readOnly,
-                  onTap: () => _pickDate(state.datePickerRequest),
+                  label: l10n.onboardingSetupYouLabelBirthday,
+                  optional: !state.birthdayRequired,
+                  text: switch (_selectedDate) {
+                    null => null,
+                    final date => [
+                      AppTimeFormatters.monthDayYear(date),
+                      if (state.age case final age?)
+                        l10n.onboardingSetupYouAge(age: age),
+                    ].join(' · '),
+                  },
                   icon: CatchIcons.date,
-                  suffixText: state.age == null
-                      ? null
-                      : l10n.onboardingSetupYouAge(age: state.age!),
-                  helperText: l10n.onboardingSetupYouHelpBirthday,
-                  onValidate: (_) => state.validateDateOfBirth(),
+                  help: l10n.onboardingSetupYouHelpBirthday,
+                  error: _submitted ? state.validateDateOfBirth() : null,
+                  onOpen: () => _pickDate(state.datePickerRequest),
                 ),
               ],
             ),

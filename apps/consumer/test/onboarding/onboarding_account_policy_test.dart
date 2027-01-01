@@ -490,7 +490,7 @@ void main() {
     );
   }
 
-  testWidgets('account save disables controls and shows retryable errors', (
+  testWidgets('an account saves once, and a failed save can be tried again', (
     tester,
   ) async {
     final profiles = GatedAccountRepository();
@@ -514,10 +514,9 @@ void main() {
     await tester.tap(find.byKey(OnboardingFormKeys.skip));
     await pumpOnboardingUi(tester);
     expect(profiles.calls, 1);
-    expect(
-      tester.widget<CatchButton>(find.byKey(OnboardingFormKeys.skip)).onPressed,
-      isNull,
-    );
+    await tester.tap(find.byKey(OnboardingFormKeys.skip));
+    await pumpOnboardingUi(tester);
+    expect(profiles.calls, 1);
     controller.setNameDob(
       firstName: 'Changed',
       lastName: '',
