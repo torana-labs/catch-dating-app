@@ -2,6 +2,8 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_avatar.dart';
 import 'package:catch_ui/src/components/catch_badge.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
+import 'package:catch_ui/src/components/catch_field_geometry_scope.dart';
+import 'package:catch_ui/src/components/catch_field_geometry_scope_variant.dart';
 import 'package:catch_ui/src/components/catch_index_row_band.dart';
 import 'package:catch_ui/src/components/catch_index_row_parts.dart';
 import 'package:catch_ui/src/components/catch_row_end.dart';
@@ -137,6 +139,18 @@ class CatchIndexRow extends StatelessWidget {
   /// The band a row paints for hover, press and selection.
   static CatchRowBand bandFor(BuildContext context, double width) =>
       catchIndexRowBand(context, width, tileBleed: selectedBleed);
+
+  /// The same for a selected row: in a box it stands in from its sides.
+  static CatchRowBand _selectedBandFor(BuildContext context, double width) {
+    final band = bandFor(context, width);
+    return CatchFieldGeometryScope.maybeInteractionShapeOf(context) ==
+            CatchFieldGeometryScopeVariant.sectionClipped
+        ? (
+            outsets: band.outsets - const EdgeInsets.all(CatchSpacing.s1),
+            radius: BorderRadius.circular(CatchRadius.md),
+          )
+        : band;
+  }
 
   /// The date tile's width; its height is [CatchSpacing.s16]. In Android's
   /// lists it is a step smaller.
@@ -613,8 +627,9 @@ class CatchIndexRow extends StatelessWidget {
           semantics: separateEnd
               ? CatchRowPressSurfaceMode.none
               : CatchRowPressSurfaceMode.focus,
-          bandBuilder: bandFor,
-          // The box is the tile's gray, so the pick takes the next step.
+          // The pick is a tile inside its box, so the first and the last row
+          // leave the box its corners.
+          bandBuilder: selected ? _selectedBandFor : bandFor,
           selectedColor: selected ? t.nested : null,
           child: row,
         );

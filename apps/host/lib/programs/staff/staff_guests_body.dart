@@ -128,7 +128,6 @@ class _StaffGuestsBodyState extends State<StaffGuestsBody> {
                       count: state.waitingCount,
                       selected: _waitingOnly,
                       mode: CatchChipMode.multiple,
-                      size: CatchChipSize.sm,
                       onPressed: () =>
                           setState(() => _waitingOnly = !_waitingOnly),
                     ),

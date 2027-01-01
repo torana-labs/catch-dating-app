@@ -58,7 +58,6 @@ class _Board extends StatelessWidget {
         selected: true,
         mode: CatchChipMode.single,
         onPressed: _noop,
-        size: CatchChipSize.sm,
         count: 1284,
       ),
       CatchChip.choice(
@@ -66,14 +65,12 @@ class _Board extends StatelessWidget {
         selected: false,
         mode: CatchChipMode.single,
         onPressed: _noop,
-        size: CatchChipSize.sm,
         dot: CatchFormat.games,
       ),
       CatchChip.filter(
         label: 'Add a tag',
         onPressed: _noop,
         leading: Icon(CatchIcons.add),
-        size: CatchChipSize.sm,
       ),
     ]),
     CatchNotice.inline(

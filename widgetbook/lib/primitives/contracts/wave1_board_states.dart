@@ -350,7 +350,7 @@ Widget catchChipBoardStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchChip',
     contractId: 'catch.chip',
-    states: const ['choice-dot', 'choice-colour', 'choice-sm'],
+    states: const ['choice-dot', 'choice-colour'],
     children: [
       _state(
         context,
@@ -369,30 +369,6 @@ Widget catchChipBoardStates(BuildContext context) {
         label: 'choice-colour',
         description: 'Selected, it fills with the format colour.',
         child: chip('Quiz or trivia', CatchFormat.games, selected: true),
-      ),
-      _state(
-        context,
-        label: 'choice-sm',
-        description: 'The 32 px chip: start the plan from a template.',
-        child: const Wrap(
-          spacing: CatchSpacing.s2,
-          children: [
-            CatchChip.choice(
-              label: 'Trivia night',
-              selected: true,
-              mode: CatchChipMode.single,
-              onPressed: widgetbookNoop,
-              size: CatchChipSize.sm,
-            ),
-            CatchChip.choice(
-              label: 'Blank',
-              selected: false,
-              mode: CatchChipMode.single,
-              onPressed: widgetbookNoop,
-              size: CatchChipSize.sm,
-            ),
-          ],
-        ),
       ),
     ],
   );

@@ -150,7 +150,9 @@ scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart` a
   button in the pane itself, under what it is about.
 - The title gives way last. When it and the labels do not both fit on a phone,
   a labeled action with a glyph shows the glyph, then a label takes a second
-  line, and only then is the title shortened.
+  line, and only then is the title shortened. At large text a title takes
+  up to four lines, under the actions where they
+  leave it no room. On a wide window what stands before it goes first.
 - `design/components/guidelines/catch.top_bar.md` describes each kind.
 
 Check: audit `header` and `bar20`; the top bar contract check; a debug build
@@ -316,6 +318,8 @@ question, not a new mix.
   loading and a failure to load show. Never a button under the list.
 - One list, one row kind and one density. A list does not mix a tall,
   featured form of a row with a compact one.
+- The chosen row of a list beside its detail is a nested tile, 4 in from the
+  sides of its box, so the box keeps its corners.
 - A time stands beside the title, and everything under it runs the full width.
 - Titles in one list start at the same place. An event without a date keeps the
   date tile, with an icon in it (`CatchIndexRowDate.none`).
@@ -364,9 +368,9 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
 - The action that makes something names it: "New event", "Add person", never
   "New" or "Add" alone. An action few people need, such as an export, goes in
   the bar's "…" menu (R3). "…" always opens that menu, never anything else.
-- **Chips.** 38 tall pill, `label-action`, no shadow. A chip filters a list or
-  picks several, and does nothing else. One answer to a question is a choice
-  row (R6).
+- **Chips.** 36 tall pill, as tall as the tools beside it, `label-action`, no
+  shadow. A chip filters a list or picks several, and does nothing else. One
+  answer to a question is a choice row (R6).
 - **Answers.** An answer about one person or thing, such as Came or Didn't come,
   is `CatchAnswerInput`: two to four buttons of one width, 36 tall with corners
   of 10 and 8 apart, in the row button's fill, and the given answer in ink.

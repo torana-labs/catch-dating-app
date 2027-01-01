@@ -5294,8 +5294,9 @@ Root titles use `CatchTopBar.screen`, with the platform `headline` role, optiona
 `bodyS`, and leading/action/search slots in the canonical renderer.
 The former `CatchScreenHeader` renderer is retired.
 
-Preferred size and paint use the same scaled line budgets. At text scale 1.5
-or greater titles and subtitles may use two lines and actions reflow underneath.
+Preferred size and paint use the same scaled line budgets. At text scale 1.3
+or greater a title may use four lines, under its actions where they leave it too
+little room.
 Feature screens must not compensate with their own line counts or heights.
 The scaffold passes its actual constrained width to `preferredSizeFor`; a wider
 window MediaQuery must not make a narrow route reserve fewer title lines.

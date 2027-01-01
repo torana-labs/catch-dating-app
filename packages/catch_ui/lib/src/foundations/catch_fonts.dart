@@ -104,7 +104,7 @@ abstract final class CatchFonts {
     required double fontSize,
     required double height,
     Color? color,
-    FontWeight fontWeight = FontWeight.w500,
+    FontWeight fontWeight = FontWeight.w400,
     double letterSpacing = 0,
     List<FontFeature> fontFeatures = const [FontFeature.tabularFigures()],
   }) => sans(

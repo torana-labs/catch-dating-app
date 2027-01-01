@@ -88,24 +88,34 @@ class CatchTopBarTrailing {
 
   /// How wide [text] is on one line in [variant].
   double textWidth(String text, CatchTextVariant variant) {
-    final painter = TextPainter(
-      text: TextSpan(
-        text: text,
-        style: DefaultTextStyle.of(context).style.merge(
-          variant.style(
-            _sizeClass,
-            register: CatchRootScope.registerOf(context),
-          ),
-        ),
-      ),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
-    )..layout();
+    final painter = _painterOf(text, variant)..layout();
     final width = painter.width.ceilToDouble();
     painter.dispose();
     return width;
   }
+
+  /// How many lines [text] takes in [variant] where it may be [width] wide; a
+  /// width too small for its longest word is no room at all.
+  int linesOf(String text, CatchTextVariant variant, double width) {
+    final painter = _painterOf(text, variant)
+      ..layout(maxWidth: math.max(0, width));
+    final lines = painter.minIntrinsicWidth > width
+        ? text.length
+        : painter.computeLineMetrics().length;
+    painter.dispose();
+    return lines;
+  }
+
+  TextPainter _painterOf(String text, CatchTextVariant variant) => TextPainter(
+    text: TextSpan(
+      text: text,
+      style: DefaultTextStyle.of(context).style.merge(
+        variant.style(_sizeClass, register: CatchRootScope.registerOf(context)),
+      ),
+    ),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+  );
 
   /// How wide the whole row is with [fit] beside a title that takes [title]
   /// with whatever holds it.
