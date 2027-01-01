@@ -287,6 +287,7 @@ void main() {
         page: buildOrganizerPage(_organizer(), events: _events()),
         organizer: _organizer(),
         appRole: AppRole.host,
+        isPreview: true,
         now: _now,
       ),
     );
