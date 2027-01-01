@@ -1,4 +1,3 @@
-import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_pages/profile/profile_surface/profile_body.dart';
 import 'package:catch_pages/profile/profile_surface/profile_view.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -8,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('hero formats profile identity in the person-polaroid material', (
+  testWidgets('the photo fills its card and the name stands under it', (
     tester,
   ) async {
     await _setProfileViewport(tester);
@@ -17,18 +16,24 @@ void main() {
         const ProfileView(
           name: 'Maya',
           age: 29,
-          kicker: 'was at · sundowner 5k',
-          metaLine: 'designer · bandra',
+          kicker: 'Was at · Sundowner 5K',
+          metaLine: 'Designer · Bandra',
+          sections: [ProfilePhotoSectionData(imageUrl: '')],
         ),
       ),
     );
 
-    expect(find.text('Maya, 29'), findsOneWidget);
-    expect(find.text('DESIGNER · BANDRA'), findsOneWidget);
-
-    final kicker = tester.widget<Text>(find.text('WAS AT · SUNDOWNER 5K'));
-    expect(kicker.style?.color, CatchTokens.editorialLight.primary);
-    expect(find.byKey(const ValueKey('person-polaroid')), findsOneWidget);
+    // Words are written as they are, never in capitals.
+    expect(find.text('Was at · Sundowner 5K'), findsOneWidget);
+    expect(find.text('Designer · Bandra'), findsOneWidget);
+    final photos = find.byType(ProfilePhotoCard);
+    expect(photos, findsNWidgets(2), reason: 'further photos look the same');
+    final first = tester.getRect(photos.at(0));
+    expect(tester.getRect(photos.at(1)).width, first.width);
+    expect(
+      tester.getTopLeft(find.text('Maya, 29')).dy,
+      greaterThan(first.bottom),
+    );
   });
 
   testWidgets('profile body uses DS hint rows and chips', (tester) async {
@@ -38,7 +43,6 @@ void main() {
         const ProfileView(
           name: 'Maya',
           age: 29,
-          kickerActivity: ActivityKind.socialRun,
           sections: [
             ProfileCompatibilitySectionData(
               title: 'Why you might click',
