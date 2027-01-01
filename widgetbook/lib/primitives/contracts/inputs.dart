@@ -316,6 +316,8 @@ Widget catchSearchFieldContractStates(BuildContext context) {
       ),
       WidgetbookContractStateCard(
         label: 'focused',
+        description:
+            'Use keyboard traversal to inspect the semantic focus ring.',
         child: WidgetbookContractFieldWidth(
           child: CatchSearchField(copy: catchSearchFieldCopy(context.l10n)),
         ),

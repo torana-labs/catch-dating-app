@@ -30,8 +30,8 @@ part 'catch_tab_bar_selection.dart';
 /// The rail and the sidebar put [header] in the 56 px header row the top bar
 /// and pane headers share (a [CatchTabBarIdentity] draws compact in the
 /// rail), [primaryAction] under it (a filled square icon button in the rail,
-/// a full-width button in the sidebar), then the items with their section
-/// headings, and the sidebar ends with [footer].
+/// a full-width button in the sidebar), then the items, and the sidebar ends
+/// with [footer].
 class CatchTabBar<T> extends StatefulWidget {
   const CatchTabBar({
     super.key,

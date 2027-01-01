@@ -205,6 +205,7 @@ void main() {
 final _item = CatchTabBarItem<String>(
   id: 'inbox',
   icon: CatchIcons.chat,
+  activeIconWidget: Icon(CatchIcons.conversations),
   label: 'Inbox',
 );
 

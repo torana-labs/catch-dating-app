@@ -89,6 +89,19 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.sendKeyEvent(LogicalKeyboardKey.space);
       expect(chosen, ['map', 'map']);
+
+      final semantics = tester.ensureSemantics();
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Map')),
+        isSemantics(
+          label: 'Map',
+          isButton: true,
+          isSelected: false,
+          isFocused: true,
+          hasTapAction: true,
+        ),
+      );
+      semantics.dispose();
     }, variant: onKeyboard);
 
     testWidgets('$name: a control that is off takes no focus', (tester) async {

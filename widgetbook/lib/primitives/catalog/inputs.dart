@@ -245,12 +245,6 @@ class _SearchFieldDemoState extends State<_SearchFieldDemo> {
           placeholder: 'Search hosts',
           onChanged: (_) {},
         ),
-        gapH12,
-        CatchSearchField(
-          copy: catchSearchFieldCopy(context.l10n),
-          value: 'Disabled',
-          placeholder: 'Search',
-        ),
       ],
     );
   }

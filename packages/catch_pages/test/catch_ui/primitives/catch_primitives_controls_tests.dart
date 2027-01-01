@@ -286,15 +286,12 @@ void _registerCatchPrimitivesControlsTests() {
     );
     expect(borderedSurface.borderSpec?.color, restingBorder.color);
     expect(borderedSurface.borderSpec?.width, restingBorder.width);
-    expect(activeIconTheme.data.color, CatchTokens.editorialLight.danger);
+    expect(activeIconTheme.data.color, tokens.ink);
+    expect(activeIconTheme.data.fill, 1);
     expect(floatSurface.backgroundColor, isNot(tokens.surface));
     expect(floatSurface.boxShadow, CatchElevation.iconButtonFloat);
     expect(plainSurface.backgroundColor, Colors.transparent);
-    expect(plainSurface.borderSpec?.color, tokens.line2);
-    expect(
-      plainSurface.borderSpec?.width,
-      CatchBorder.resolve(tokens, CatchBorderRole.boundary).width,
-    );
+    expect(plainSurface.borderSpec, isNull);
     expect(findByTooltip('Search events'), findsOneWidget);
 
     await tester.tap(find.byIcon(CatchIcons.search));
@@ -335,10 +332,6 @@ void _registerCatchPrimitivesControlsTests() {
       );
       expect(
         () => CatchButton.floating(label: '   ', onPressed: () {}),
-        throwsAssertionError,
-      );
-      expect(
-        () => CatchButton.floating(label: 'Filters', onPressed: () {}),
         throwsAssertionError,
       );
     },
@@ -414,7 +407,7 @@ void _registerCatchPrimitivesControlsTests() {
     await tester.pumpWidget(
       _wrap(
         CatchButton.floating(
-          key: const ValueKey('labelled-count-pill'),
+          key: const ValueKey('labelled-pill'),
           icon: CatchIcons.filters,
           label: 'Filters',
           semanticsLabel: 'Filters, 3 active',
@@ -424,7 +417,7 @@ void _registerCatchPrimitivesControlsTests() {
       ),
     );
 
-    final pill = find.byKey(const ValueKey('labelled-count-pill'));
+    final pill = find.byKey(const ValueKey('labelled-pill'));
     final semantics = tester.widget<Semantics>(
       find.byWidgetPredicate(
         (widget) =>
@@ -434,14 +427,7 @@ void _registerCatchPrimitivesControlsTests() {
     );
 
     expect(find.text('Filters'), findsOneWidget);
-    expect(find.text('3'), findsOneWidget);
     expect(tester.getSize(pill).height, greaterThanOrEqualTo(44));
-    expect(
-      tester
-          .getRect(find.text('Filters'))
-          .overlaps(tester.getRect(find.text('3'))),
-      isFalse,
-    );
     expect(semantics.properties.button, isTrue);
     expect(semantics.properties.enabled, isTrue);
 

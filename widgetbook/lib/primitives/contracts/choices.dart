@@ -14,8 +14,6 @@ import '../../preview_layout_contracts.dart';
   path: '[Core primitives]/Selection',
 )
 Widget catchChipContractStates(BuildContext context) {
-  final t = CatchTokens.of(context);
-
   return WidgetbookContractFrame(
     title: 'CatchChip',
     contractId: 'catch.chip',

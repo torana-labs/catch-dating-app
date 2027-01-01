@@ -189,21 +189,23 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
           ?count?.toString(),
         ].join(' '),
         onTap: press,
-        excludeSemantics: true,
+        container: true,
         child: CatchPressSurface(
           onTap: press,
           shape: RoundedRectangleBorder(borderRadius: corners),
           focusRing: color,
           excludeFromSemantics: true,
-          child: AnimatedDefaultTextStyle(
-            duration: duration,
-            style: TextStyle(color: color),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: !fill && on ? t.primary : null,
-                borderRadius: pill,
+          child: ExcludeSemantics(
+            child: AnimatedDefaultTextStyle(
+              duration: duration,
+              style: TextStyle(color: color),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: !fill && on ? t.primary : null,
+                  borderRadius: pill,
+                ),
+                child: Center(widthFactor: fill ? null : 1, child: body),
               ),
-              child: Center(widthFactor: fill ? null : 1, child: body),
             ),
           ),
         ),

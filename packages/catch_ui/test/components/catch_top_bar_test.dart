@@ -216,10 +216,12 @@ void main() {
               actions: [
                 if (!moment)
                   // A size and colors of the screen's own change nothing.
-                  CatchIconAction.icon(
-                    icon: CatchIcons.share,
+                  CatchIconAction(
                     tooltip: 'Share',
+                    size: GeneratedCatchSizeTokens.controlSm,
+                    backgroundColor: const Color(0xFF123456),
                     onPressed: () {},
+                    child: Icon(CatchIcons.share),
                   ),
               ],
             ),

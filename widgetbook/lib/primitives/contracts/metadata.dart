@@ -185,7 +185,6 @@ Widget catchCountBadgeContractStates(BuildContext context) {
       '99-boundary',
       'overflow-count',
       'standalone',
-      'spoken-count',
       'tight-constraints',
       'navigation-plain',
       'navigation-badge',
@@ -213,15 +212,6 @@ Widget catchCountBadgeContractStates(BuildContext context) {
               color: CatchTokens.of(context).ink,
               count: 104,
             ),
-          ],
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'spoken-count / localized unread semantics',
-        child: WidgetbookContractWrap(
-          children: [
-            for (final count in [1, 12, 118])
-              CatchCountBadge.label(count: count),
           ],
         ),
       ),
@@ -349,14 +339,6 @@ Widget catchCountPillContractStates(BuildContext context) {
           icon: CatchIcons.map,
           label: 'Map',
           value: '12 events',
-          onPressed: widgetbookNoop,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'with-count',
-        child: CatchButton.floating(
-          icon: CatchIcons.filters,
-          label: 'Filters',
           onPressed: widgetbookNoop,
         ),
       ),

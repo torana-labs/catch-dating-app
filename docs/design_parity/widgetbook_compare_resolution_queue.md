@@ -122,7 +122,7 @@ Reviewed decisions:
 
 | Candidate | Decision | Canonical direction |
 | --- | --- | --- |
-| SearchField vs ExpandingSearch | merge | `CatchSearchField` owns both always-expanded field mode and animated app-bar expansion mode; `CatchSearchField` expanding mode is removed. |
+| SearchField vs ExpandingSearch | merge | `CatchSearchField` owns the one search field, always open, on a page and in a bar. |
 
 Implementation target:
 

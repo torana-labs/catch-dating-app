@@ -28,11 +28,13 @@ void main() {
               body: Wrap(
                 children: [
                   for (final kind in cases)
-                    CatchChip.selectable(
+                    CatchChip.choice(
                       key: ValueKey(kind),
                       label: palette.getActivity(kind).label,
                       selected: true,
-                      onChanged: (_) {},
+                      mode: CatchChipMode.multiple,
+                      accent: palette.getActivity(kind).deep,
+                      onPressed: () {},
                     ),
                 ],
               ),

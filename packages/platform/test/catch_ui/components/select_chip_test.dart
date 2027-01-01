@@ -9,7 +9,6 @@ void main() {
   testWidgets(
     'CatchChip.selectable requests parent-owned selection and renders the selected inverse fill',
     (tester) async {
-      const accent = Color(0xFF7A3B20);
       var selected = false;
       bool? requestedSelection;
       late StateSetter rebuild;
@@ -56,18 +55,14 @@ void main() {
       expect(_chipSemantics(tester, chip).properties.selected, isTrue);
       expect(_chipSemantics(tester, chip).properties.button, isTrue);
       expect(_chipSemantics(tester, chip).properties.enabled, isTrue);
-      expect(selectedDecoration.color, accent);
+      expect(selectedDecoration.color, tokens.primary);
       expect(
         selectedBorderDecoration.border,
-        CatchBorder.resolve(
-          tokens,
-          CatchBorderRole.selected,
-          color: accent,
-        ).all,
+        CatchBorder.resolve(tokens, CatchBorderRole.selected).all,
       );
       // The fill alone shows the choice: no shadow.
       expect(selectedDecoration.boxShadow, isEmpty);
-      expect(label.style?.color, CatchTokens.editorialWhite);
+      expect(label.style?.color, tokens.primaryInk);
       expect(label.overflow, isNull);
       expect(label.maxLines, isNull);
       expect(

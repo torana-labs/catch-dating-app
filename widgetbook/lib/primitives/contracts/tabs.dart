@@ -307,13 +307,13 @@ Widget catchTabDockContractStates(BuildContext context) {
       for (final (label, description, width, sizeClass) in const [
         (
           'rail',
-          'From 600 px: the identity compact in the header row, the action as a square, a rule between sections.',
+          'From 600 px: the identity compact in the header row, the action as a square.',
           WidgetbookShellLayout.tablet,
           CatchWindowSize.medium,
         ),
         (
           'sidebar',
-          'From 840 px: the identity, a full-width action, section headings, counts and the signed-in footer.',
+          'From 840 px: the identity, a full-width action, counts and the signed-in footer.',
           WidgetbookShellLayout.desktop,
           CatchWindowSize.expanded,
         ),

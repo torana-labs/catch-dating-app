@@ -177,7 +177,6 @@ class _CatchIconActionState extends State<CatchIconAction> {
     final palette = _IconActionPalette.from(
       tokens: t,
       variant: variant,
-      active: active,
       backgroundColor: backgroundColor,
       borderColor: borderColor,
     );
@@ -201,7 +200,7 @@ class _CatchIconActionState extends State<CatchIconAction> {
             color: palette.borderColor,
           );
     final iconTheme = IconThemeData(
-      color: palette.foreground,
+      color: t.ink,
       size: inBar
           ? CatchTopBarTokens.glyphSize
           : (size * CatchLayout.iconButtonGlyphScale).roundToDouble(),
@@ -215,7 +214,7 @@ class _CatchIconActionState extends State<CatchIconAction> {
         height: size,
         backgroundColor: enabled && (_hovered || _pressed)
             ? Color.alphaBlend(
-                palette.foreground.withValues(
+                t.ink.withValues(
                   alpha: _pressed
                       ? CatchOpacity.controlOverlayPressed
                       : CatchOpacity.controlOverlayHover,
@@ -285,20 +284,17 @@ class _CatchIconActionState extends State<CatchIconAction> {
 class _IconActionPalette {
   const _IconActionPalette({
     required this.backgroundColor,
-    required this.foreground,
     required this.borderColor,
     required this.shadow,
   });
 
   final Color backgroundColor;
-  final Color foreground;
   final Color? borderColor;
   final List<BoxShadow> shadow;
 
   static _IconActionPalette from({
     required CatchTokens tokens,
     required CatchIconActionVariant variant,
-    required bool active,
     required Color? backgroundColor,
     required Color? borderColor,
   }) {
@@ -306,7 +302,6 @@ class _IconActionPalette {
       case CatchIconActionVariant.bordered:
         return _IconActionPalette(
           backgroundColor: backgroundColor ?? tokens.surface,
-          foreground: tokens.ink,
           borderColor: borderColor ?? tokens.line2,
           shadow: CatchElevation.none,
         );
@@ -317,16 +312,12 @@ class _IconActionPalette {
               tokens.surface.withValues(
                 alpha: CatchOpacity.iconButtonFloatFill,
               ),
-          // The circle is the theme's surface, so the glyph is the theme's
-          // ink: a fixed dark one vanished on it in dark mode.
-          foreground: tokens.ink,
           borderColor: borderColor,
           shadow: CatchElevation.iconButtonFloat,
         );
       case CatchIconActionVariant.plain:
         return _IconActionPalette(
           backgroundColor: backgroundColor ?? Colors.transparent,
-          foreground: tokens.ink,
           borderColor: borderColor,
           shadow: CatchElevation.none,
         );

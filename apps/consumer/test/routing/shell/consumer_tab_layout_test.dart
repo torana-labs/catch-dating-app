@@ -416,8 +416,7 @@ void main() {
     await tester.pump();
     expect(find.text('New connection'), findsOneWidget);
 
-    final autoDismissDelay = const Duration(milliseconds: 25);
-    await tester.pump(autoDismissDelay);
+    await tester.pump(CatchMotion.noticeAutoDismiss);
     await tester.pump();
     expect(find.text('New connection'), findsNothing);
   });

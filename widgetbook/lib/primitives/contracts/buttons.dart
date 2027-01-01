@@ -297,8 +297,6 @@ Widget catchButtonLoadingDotsContractStates(BuildContext context) {
   path: '[Core primitives]/Actions',
 )
 Widget catchIconButtonContractStates(BuildContext context) {
-  final t = CatchTokens.of(context);
-
   return WidgetbookContractFrame(
     title: 'CatchIconAction',
     contractId: 'catch.icon_button',
