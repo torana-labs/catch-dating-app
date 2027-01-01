@@ -83,6 +83,7 @@ final class HostAnnouncementSendSummary extends HostSendSummary {
     required this.sentAt,
     required this.partialFailure,
     required super.activityAt,
+    this.body,
   });
 
   factory HostAnnouncementSendSummary.fromMap(Map<Object?, Object?> map) =>
@@ -95,6 +96,7 @@ final class HostAnnouncementSendSummary extends HostSendSummary {
         sentAt: crmRequiredDateTimeFromMillis(map, 'sentAtMillis'),
         partialFailure: crmRequiredBool(map, 'partialFailure'),
         activityAt: crmRequiredDateTimeFromMillis(map, 'activityAtMillis'),
+        body: crmNullableString(map['body']),
       );
 
   final String broadcastId;
@@ -104,6 +106,10 @@ final class HostAnnouncementSendSummary extends HostSendSummary {
   final int recipientCount;
   final DateTime sentAt;
   final bool partialFailure;
+
+  /// What the host wrote; null on an announcement sent before the server kept
+  /// it.
+  final String? body;
 }
 
 final class HostFollowerUpdateSendSummary extends HostSendSummary {

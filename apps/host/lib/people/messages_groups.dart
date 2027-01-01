@@ -249,6 +249,7 @@ HostGroupMessage _message(
     id: send.broadcastId,
     kind: HostGroupMessageKind.announcement,
     at: send.sentAt,
+    text: send.body,
     people: send.recipientCount,
     needsAttention: send.partialFailure,
   ),

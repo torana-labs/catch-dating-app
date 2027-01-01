@@ -818,6 +818,8 @@ void main() {
 
     expect(sends.first, isA<HostAnnouncementSendSummary>());
     expect((sends.first as HostAnnouncementSendSummary).partialFailure, isTrue);
+    // The server kept no words for the ones sent before it did.
+    expect((sends.first as HostAnnouncementSendSummary).body, isNull);
     expect(sends[1], isA<HostCampaignSendSummary>());
     expect((sends[1] as HostCampaignSendSummary).scheduledAt, isNotNull);
     expect(sends.last, isA<HostFollowerUpdateSendSummary>());

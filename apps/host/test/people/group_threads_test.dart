@@ -23,8 +23,9 @@ import 'people_test_pump.dart';
 HostAnnouncementSendSummary _announcement(
   String id,
   String audience,
-  DateTime at,
-) => HostAnnouncementSendSummary(
+  DateTime at, {
+  String? body,
+}) => HostAnnouncementSendSummary(
   broadcastId: id,
   eventId: 'trivia',
   eventName: 'Tuesday Trivia Night',
@@ -33,6 +34,7 @@ HostAnnouncementSendSummary _announcement(
   sentAt: at,
   partialFailure: false,
   activityAt: at,
+  body: body,
 );
 
 HostCampaignSendSummary _campaign(
@@ -63,7 +65,12 @@ void main() {
       postTexts: const {},
       events: [composeEvent],
       sends: [
-        _announcement('b2', 'booked', DateTime(2026, 10, 27)),
+        _announcement(
+          'b2',
+          'booked',
+          DateTime(2026, 10, 27),
+          body: 'Doors open at 7:45.',
+        ),
         _announcement('b1', 'booked', DateTime(2026, 10, 26)),
         _announcement('w1', 'prospective', DateTime(2026, 10, 25)),
         _campaign(
@@ -76,6 +83,10 @@ void main() {
         _campaign('gone', status: 'cancelled', audienceId: 'b'),
       ],
     );
+    expect(threads.first.messages.map((message) => message.text), [
+      null,
+      'Doors open at 7:45.',
+    ]);
     expect(threads.map((thread) => thread.audience), [
       HostGroupAudience.guests,
       HostGroupAudience.waitlist,
@@ -243,6 +254,31 @@ void main() {
           .every((b) => b.variant == CatchChatBubbleVariant.system),
       isTrue,
     );
+  });
+
+  testWidgets('an announcement whose words were kept reads as what was '
+      'written', (tester) async {
+    await pumpThread(
+      tester,
+      HostGroupThread(
+        id: 'guests',
+        audience: HostGroupAudience.guests,
+        name: 'Tuesday Trivia Night',
+        eventId: 'trivia',
+        messages: [
+          HostGroupMessage(
+            id: 'b1',
+            kind: HostGroupMessageKind.announcement,
+            at: DateTime(2026, 10, 27, 18, 20),
+            text: 'Doors open at 7:45.',
+            people: 28,
+          ),
+        ],
+      ),
+    );
+    expect(find.text('Doors open at 7:45.'), findsOneWidget);
+    expect(find.text('6:20 PM · Sent to 28 people'), findsOneWidget);
+    expect(find.textContaining('You sent an announcement'), findsNothing);
   });
 
   testWidgets('a campaign opens its report', (tester) async {
