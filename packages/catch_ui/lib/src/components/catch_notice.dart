@@ -3,10 +3,10 @@ import 'dart:math' as math;
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_avatar.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
+import 'package:catch_ui/src/components/catch_failure_marker.dart';
 import 'package:catch_ui/src/components/catch_icon_action.dart';
 import 'package:catch_ui/src/components/catch_notice_data.dart';
 import 'package:catch_ui/src/components/catch_notice_tone.dart';
-import 'package:catch_ui/src/components/catch_shown_failure.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/primitives/catch_surface.dart';
@@ -14,7 +14,7 @@ import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
-class CatchNotice extends StatefulWidget {
+class CatchNotice extends StatelessWidget {
   /// A short message over the page, such as "Link copied": white with a
   /// shadow, like everything that floats, and its tone in a round icon. The
   /// app shows these one at a time.
@@ -72,11 +72,13 @@ class CatchNotice extends StatefulWidget {
   final VoidCallback? onDismiss;
 
   @override
-  State<CatchNotice> createState() => _CatchNoticeState();
-
-  /// What the state draws.
   Widget build(BuildContext context) {
-    if (_inline) return _inlineNotice(context);
+    if (_inline) {
+      return CatchFailureMarker(
+        failed: _actions.any((action) => action.reloads),
+        child: _inlineNotice(context),
+      );
+    }
     final person = notice.person;
     final message = notice.message;
     final actionLabel = notice.actionLabel;
@@ -303,13 +305,4 @@ class CatchNotice extends StatefulWidget {
       ),
     );
   }
-}
-
-/// Tells the app's frame while the notice shows a failed read.
-class _CatchNoticeState extends State<CatchNotice> with CatchShownFailure {
-  @override
-  bool get showsFailure => widget._actions.any((action) => action.reloads);
-
-  @override
-  Widget build(BuildContext context) => widget.build(context);
 }

@@ -1,0 +1,27 @@
+{
+  "id": "catch.error_state.failure_marker",
+  "symbol": "CatchFailureMarker",
+  "file": "packages/catch_ui/lib/src/components/catch_failure_marker.dart",
+  "summary": "Tells the app's frame that a failed read is on screen, so the frame does not say it again. It draws nothing of its own.",
+  "states": [
+    "failed",
+    "other"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.error_state",
+    "parentConceptId": "catch.error_state",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.error_state"
+  },
+  "level": "L3",
+  "roleNoun": "Marker",
+  "naming": {
+    "useCase": "FailedRead",
+    "comparedWith": [
+      "catch.error_state",
+      "catch.notice"
+    ],
+    "reason": "Only CatchErrorState and CatchNotice build it, around what they draw. Both show a failed read, and the app's frame must hear it from either."
+  }
+}

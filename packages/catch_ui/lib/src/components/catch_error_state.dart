@@ -1,7 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_error_state_mode.dart';
-import 'package:catch_ui/src/components/catch_shown_failure.dart';
+import 'package:catch_ui/src/components/catch_failure_marker.dart';
 import 'package:catch_ui/src/components/catch_state_layout.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// While it is on screen, the app's frame does not add that something didn't
 /// load.
-class CatchErrorState extends StatefulWidget {
+class CatchErrorState extends StatelessWidget {
   const CatchErrorState({
     super.key,
     required this.title,
@@ -43,41 +43,34 @@ class CatchErrorState extends StatefulWidget {
   final CatchErrorStateMode mode;
 
   @override
-  State<CatchErrorState> createState() => _CatchErrorStateState();
-}
-
-class _CatchErrorStateState extends State<CatchErrorState>
-    with CatchShownFailure {
-  @override
-  bool get showsFailure => true;
-
-  @override
   Widget build(BuildContext context) {
-    final content = CatchStateLayout(
-      icon: widget.icon ?? CatchIcons.error,
-      failed: true,
-      title: widget.title,
-      message: widget.message,
-      actions: [
-        if (widget.onRetry != null)
-          CatchButton(
-            label: widget.retryLabel!,
-            onPressed: widget.onRetry,
-            leading: Icon(CatchIcons.refresh),
-          ),
-        ...widget.actions,
-      ],
-      footer: widget.footer,
+    final content = CatchFailureMarker(
+      child: CatchStateLayout(
+        icon: icon ?? CatchIcons.error,
+        failed: true,
+        title: title,
+        message: message,
+        actions: [
+          if (onRetry != null)
+            CatchButton(
+              label: retryLabel!,
+              onPressed: onRetry,
+              leading: Icon(CatchIcons.refresh),
+            ),
+          ...actions,
+        ],
+        footer: footer,
+      ),
     );
 
-    if (widget.mode == CatchErrorStateMode.inline ||
-        widget.mode == CatchErrorStateMode.compact) {
+    if (mode == CatchErrorStateMode.inline ||
+        mode == CatchErrorStateMode.compact) {
       // Error content inherits containment from its section. A state change
       // must not introduce a second card, fill, or outline around the same
       // content module.
       return Padding(
         padding: EdgeInsets.all(
-          widget.mode == CatchErrorStateMode.compact
+          mode == CatchErrorStateMode.compact
               ? CatchSpacing.s4
               : CatchSpacing.s5,
         ),
