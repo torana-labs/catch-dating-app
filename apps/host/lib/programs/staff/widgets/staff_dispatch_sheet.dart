@@ -97,6 +97,7 @@ class StaffDispatchSheet extends StatelessWidget {
         children: [
           if (error case final message?)
             CatchNotice.inline(tone: CatchNoticeTone.danger, body: message),
+          // No contract: the dispatch command checks the plate itself.
           CatchTextField(
             key: const ValueKey<String>('staff-dispatch-plate'),
             label: l10n.hostStaffDispatchPlate,

@@ -196,6 +196,7 @@ class _HostGuestListColumnsSheetState extends State<HostGuestListColumnsSheet> {
           gapH12,
           CatchStack(
             children: [
+              // No contract: the import takes the estimate with its rows.
               CatchMoneyField(
                 key: const ValueKey('host-guest-list-revenue-fallback'),
                 label: context.l10n.hostsOperationalRosterRevenueFallbackAmount,
