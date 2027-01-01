@@ -110,8 +110,7 @@
       "bubble",
       "sized",
       "error",
-      "custom-icon",
-      "compact-error"
+      "custom-icon"
     ],
     "slots": [],
     "tokens": [
@@ -219,8 +218,7 @@
           "states": [
             "tinted",
             "compact",
-            "sized",
-            "compact-error"
+            "sized"
           ],
           "reason": "The web tile takes a color role and no raw color or size; every web screen draws it at the standard size."
         }

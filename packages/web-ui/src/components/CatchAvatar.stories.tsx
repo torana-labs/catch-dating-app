@@ -49,7 +49,6 @@ function States() {
         <State label="ring"><CatchAvatar borderColor="var(--catch-theme-primary)" borderWidth={2} name="Mira Shah" size={64} /></State>
         <State label="status-dot"><CatchAvatar name="Noor Khan" size={56} status="online" /></State>
         <State label="status-checked-in"><CatchAvatar name="Tara Iyer" size={48} status="checkedIn" /></State>
-        <State label="obscured"><CatchAvatar name="Private guest" obscured size={56} /></State>
         <State label="square"><CatchAvatar name="Host team" size={56} variant="square" /></State>
         <State label="count"><CatchAvatar count={19} countLabelBuilder={countLabel} recipe="count" size={48} /></State>
         <State label="veiled-run"><CatchAvatar borderColor="var(--catch-theme-surface)" borderWidth={2} colors={run} recipe="veiled" size={48} /></State>

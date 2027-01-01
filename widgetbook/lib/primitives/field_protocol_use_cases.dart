@@ -62,7 +62,7 @@ class _AccordionFields extends StatefulWidget {
 }
 
 class _AccordionFieldsState extends State<_AccordionFields> {
-  final _controller = CatchAccordionController(initialExpanded: 'Timing');
+  final _controller = CatchAccordionController()..toggle('Timing');
 
   @override
   void dispose() {

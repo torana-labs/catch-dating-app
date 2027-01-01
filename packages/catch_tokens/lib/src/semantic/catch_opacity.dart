@@ -13,15 +13,8 @@ abstract final class CatchOpacity {
   /// Barely visible platform text field used behind custom OTP digit boxes.
   static const double hiddenInput = 0.01;
 
-  /// Photo-obscuring avatar scrim.
-  static const double avatarPhotoScrim = 0.16;
-
   /// Disabled control opacity for non-semantic fade states.
   static const double disabledControl = 0.40;
-
-  /// A used or refunded ticket's QR code: still visible, plainly spent.
-  static const double guestTicketSpentCode =
-      GeneratedCatchOpacityTokens.guestTicketSpentCode;
 
   /// Translucent fill for floating icon-button chrome over photos and maps.
   static const double iconButtonFloatFill = 0.90;
@@ -84,7 +77,6 @@ abstract final class CatchOpacity {
   static const double onDarkMuted = 0.70;
 
   static const double distanceRing = 0.28;
-  static const double distanceRingLabelFill = 0.94;
 
   static const double mapUserLocationStroke = 0.92;
 

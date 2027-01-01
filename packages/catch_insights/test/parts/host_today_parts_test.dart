@@ -60,7 +60,7 @@ void main() {
         '9 New faces',
       ]);
       // Faces are not numbers, so the poster leaves them out.
-      expect(card.people, isEmpty);
+      expect(find.byType(CatchAvatarRow), findsNothing);
     });
 
     testWidgets('leaves New faces out until the roster counted them', (

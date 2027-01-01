@@ -9,7 +9,6 @@ class CatchAttributionRow extends StatelessWidget {
     super.key,
     required this.brandLabel,
     this.trailing,
-    this.trailingColor,
   });
 
   /// Already-localized brand label supplied by the share-card owner.
@@ -17,7 +16,6 @@ class CatchAttributionRow extends StatelessWidget {
 
   /// Context after the brand, when the card does not say it already.
   final String? trailing;
-  final Color? trailingColor;
 
   @override
   Widget build(BuildContext context) {
@@ -34,10 +32,7 @@ class CatchAttributionRow extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.end,
-              style: CatchTextStyles.statusLabel(
-                context,
-                color: trailingColor ?? t.ink2,
-              ),
+              style: CatchTextStyles.statusLabel(context, color: t.ink2),
             ),
           ),
         ],

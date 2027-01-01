@@ -13,17 +13,16 @@ import 'package:material_ui/material_ui.dart';
 /// Owns the sequence geometry and caller-provided copy. It does not select a
 /// current step or edit form values. The final row has no trailing connector.
 /// A step's marker, such as a time, replaces its number, and its tag sits
-/// under the body in the accent colour.
+/// under the body in the primary colour.
 class CatchStepList extends StatelessWidget {
-  const CatchStepList({super.key, required this.steps, this.accent});
+  const CatchStepList({super.key, required this.steps});
 
   final List<CatchStepRowData> steps;
-  final Color? accent;
 
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
-    final accentColor = accent ?? t.primary;
+    final accentColor = t.primary;
     final indexStyle = CatchTextStyles.mono(
       context,
       color: accentColor,

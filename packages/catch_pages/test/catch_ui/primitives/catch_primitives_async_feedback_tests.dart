@@ -332,14 +332,6 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
                 body: 'pay_123',
               ),
               gapH12,
-              gapH12,
-              const CatchGradedImage(
-                enabled: false,
-                child: SizedBox.square(
-                  dimension: 12,
-                  child: ColoredBox(color: Colors.red),
-                ),
-              ),
             ],
           ),
         ),
@@ -390,7 +382,6 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
           CatchPaintSurface(
             width: 180,
             padding: const EdgeInsets.all(16),
-            tone: CatchSurfaceTone.raised,
             borderRole: CatchBorderRole.boundary,
             onTap: () => tapped = true,
             child: const Text('Surface content'),

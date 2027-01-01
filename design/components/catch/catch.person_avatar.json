@@ -43,7 +43,6 @@
         "activity-dim",
         "ring",
         "status-dot",
-        "obscured",
         "square",
         "count",
         "veiled-run",
@@ -144,14 +143,6 @@
         ]
       },
       {
-        "name": "obscured",
-        "type": "bool",
-        "required": false,
-        "default": false,
-        "dartType": "bool",
-        "tsType": "boolean"
-      },
-      {
         "name": "variant",
         "type": "enum",
         "required": false,
@@ -211,7 +202,7 @@
           "indigo",
           "magenta"
         ],
-        "notes": "Required by CatchAvatar.monogram: initials on a palette ground (CAT-245), in its fill and ink; initials of 24px and up take the display voice (D19)."
+        "notes": "Required by CatchAvatar.monogram: the name's initials on a palette ground (CAT-245), in its fill and ink; initials of 24px and up take the display voice (D19)."
       },
       {
         "name": "color",
@@ -260,7 +251,6 @@
       "fallback-initials",
       "ring",
       "status-dot",
-      "obscured",
       "square",
       "count",
       "monogram",

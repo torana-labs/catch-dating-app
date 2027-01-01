@@ -14,11 +14,8 @@ class CatchAvatarRow extends StatelessWidget {
     required this.countLabelBuilder,
     this.totalCount,
     this.size = 32,
-    this.overlap = 9,
-    this.borderWidth = 2,
     this.borderColor,
     this.limit = 4,
-    this.obscured = false,
     this.showOverflowCount = true,
   });
 
@@ -26,12 +23,12 @@ class CatchAvatarRow extends StatelessWidget {
   final String Function(int) countLabelBuilder;
   final int? totalCount;
   final double size;
-  final double overlap;
-  final double borderWidth;
   final Color? borderColor;
   final int limit;
-  final bool obscured;
   final bool showOverflowCount;
+
+  static const double _overlap = 9;
+  static const double _borderWidth = 2;
 
   @override
   Widget build(BuildContext context) {
@@ -44,17 +41,15 @@ class CatchAvatarRow extends StatelessWidget {
           size: size,
           name: item.name,
           imageUrl: item.imageUrl,
-          initials: item.initials,
-          borderWidth: borderWidth,
+          borderWidth: _borderWidth,
           borderColor: borderColor ?? CatchTokens.of(context).surface,
-          obscured: obscured,
         ),
       if (showOverflowCount && overflow > 0)
         CatchAvatar.count(
           size: size,
           count: overflow,
           countLabelBuilder: countLabelBuilder,
-          borderWidth: borderWidth,
+          borderWidth: _borderWidth,
           borderColor: borderColor ?? CatchTokens.of(context).surface,
         ),
     ];
@@ -62,12 +57,12 @@ class CatchAvatarRow extends StatelessWidget {
 
     return SizedBox(
       height: size,
-      width: size + (avatars.length - 1) * (size - overlap),
+      width: size + (avatars.length - 1) * (size - _overlap),
       child: Stack(
         clipBehavior: Clip.none,
         children: [
           for (var i = 0; i < avatars.length; i++)
-            Positioned(left: i * (size - overlap), child: avatars[i]),
+            Positioned(left: i * (size - _overlap), child: avatars[i]),
         ],
       ),
     );

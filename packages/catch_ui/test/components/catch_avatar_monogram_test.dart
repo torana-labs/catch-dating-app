@@ -41,10 +41,8 @@ void main() {
       _host(
         const CatchAvatar.monogram(
           size: 88,
-          initials: 'CR',
+          name: 'Cove Runners',
           ground: CatchBandGround.coral,
-          borderWidth: 4,
-          borderColor: CatchTokens.editorialWhite,
         ),
       ),
     );

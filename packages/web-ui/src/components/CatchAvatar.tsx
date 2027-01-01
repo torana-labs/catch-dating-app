@@ -66,8 +66,6 @@ export interface CatchAvatarDefaultProps extends CatchAvatarFrame {
   /** Overrides the initials derived from `name`. */
   initials?: string;
   name?: string;
-  /** Blurs and scrims a photo or the person's initials. */
-  obscured?: boolean;
   recipe?: "default";
   status?: CatchAvatarStatus;
   variant?: CatchAvatarVariant;
@@ -161,7 +159,6 @@ export function CatchAvatar(props: CatchAvatarProps) {
   } as CSSProperties;
 
   let surface: ReactNode;
-  let obscure = false;
   let status: CatchAvatarStatus = "none";
   switch (props.recipe) {
     case "count":
@@ -216,7 +213,6 @@ export function CatchAvatar(props: CatchAvatarProps) {
       surface = photo
         ? <img alt="" className={styles.photo} onError={() => setFailed(photo)} src={photo} />
         : initialsSurface;
-      obscure = (props.obscured ?? false) && (Boolean(props.imageUrl) || !props.colors);
       status = props.status ?? "none";
     }
   }
@@ -229,7 +225,7 @@ export function CatchAvatar(props: CatchAvatarProps) {
       data-size={props.recipe === "system" ? props.size : undefined}
       style={frame}
     >
-      <span className={styles.viewport} data-obscured={obscure || undefined} data-variant={variant}>
+      <span className={styles.viewport} data-variant={variant}>
         {surface}
       </span>
       {status === "none" ? null : <span className={styles.status} data-status={status} />}

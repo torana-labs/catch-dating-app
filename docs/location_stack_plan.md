@@ -37,9 +37,8 @@ The app currently uses:
   in production; its explicit `enableNetworkTiles: false` branch is a neutral
   deterministic fixture for tests, Widgetbook, and captures, never painted
   substitute geography.
-- Explore's native distance circle owns metre-accurate map geometry while the
-  projected `CatchDistanceOverlay.label` keeps the handoff typography and tap
-  target attached to its visible edge.
+- Explore's native distance circle owns metre-accurate map geometry;
+  `CatchDistanceOverlay` draws the ring only where no map provider does.
 - `DeviceLocation.build()` is passive: it may reuse an already granted
   permission, but never opens the system prompt. Explore's `Use my location`
   control is the explicit prompt boundary; denial leaves the map usable at
