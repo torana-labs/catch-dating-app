@@ -2125,6 +2125,30 @@
     "x-owner": "product",
     "x-surface": "core.widgets.catch_field"
   },
+  "coreCatchFieldBetween": "Enter between {min} and {max}",
+  "@coreCatchFieldBetween": {
+    "description": "Under a number field left with a number outside its limits.",
+    "placeholders": {"min": {"type": "String", "example": "₹1"}, "max": {"type": "String", "example": "₹1,00,000"}},
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.widgets.catch_field"
+  },
+  "coreCatchFieldAtLeast": "Enter {min} or more",
+  "@coreCatchFieldAtLeast": {
+    "description": "Under a number field left with a number below its lowest.",
+    "placeholders": {"min": {"type": "String", "example": "₹1"}},
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.widgets.catch_field"
+  },
+  "coreCatchFieldAtMost": "Enter {max} or less",
+  "@coreCatchFieldAtMost": {
+    "description": "Under a number field left with a number above its highest.",
+    "placeholders": {"max": {"type": "String", "example": "50"}},
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.widgets.catch_field"
+  },
   "coreCatchFormValidationRequired": "{field} is required",
   "@coreCatchFormValidationRequired": {
     "description": "Schema-derived validation message for an empty required form field.",
@@ -4640,14 +4664,7 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.edit_hosted_event_screen"
   },
-  "hostsEditHostedEventScreenBodyInvalid": "Invalid",
-  "@hostsEditHostedEventScreenBodyInvalid": {
-    "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (body).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.edit_hosted_event_screen"
-  },
-  "hostsEditHostedEventScreenBodyMustBe0": "Must be > 0",
+  "hostsEditHostedEventScreenBodyMustBe0": "Enter a distance above 0",
   "@hostsEditHostedEventScreenBodyMustBe0": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (body).",
     "x-audience": "host",

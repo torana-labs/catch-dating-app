@@ -30,6 +30,7 @@ final _french = CatchCopy(
   noName: 'Sans nom',
   chooseOne: 'Choisir',
   chooseSeveral: 'Choisir',
+  outsideLimits: CatchCopy.english.outsideLimits,
 );
 
 Widget _app(Widget child, {CatchCopy? copy}) => MaterialApp(

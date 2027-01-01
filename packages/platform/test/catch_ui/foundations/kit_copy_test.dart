@@ -17,6 +17,7 @@ Map<String, String?> _words(CatchCopy copy) {
     :noName,
     :chooseOne,
     :chooseSeveral,
+    :outsideLimits,
   ) = copy;
   final validation = field.validation;
   return {
@@ -28,6 +29,8 @@ Map<String, String?> _words(CatchCopy copy) {
     'no name': noName,
     'choose one': chooseOne,
     'choose several': chooseSeveral,
+    for (final (min, max) in [('1', '9'), ('1', null), (null, '9')])
+      'outside $min $max': outsideLimits(min, max),
     'optional': field.label.optionalLabel,
     'optional suffix': field.label.optionalSuffix,
     'optional spoken': field.label.optionalSemantics('Name'),

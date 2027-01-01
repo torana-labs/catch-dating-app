@@ -25,6 +25,7 @@ class CatchCopy {
     required this.noName,
     required this.chooseOne,
     required this.chooseSeveral,
+    required this.outsideLimits,
   });
 
   final CatchFieldCopy field;
@@ -49,6 +50,10 @@ class CatchCopy {
   /// right above it.
   final String chooseOne;
   final String chooseSeveral;
+
+  /// What a number field says about a number outside its limits, given the
+  /// limits as it writes them. At least one of them is set.
+  final String Function(String? min, String? max) outsideLimits;
 
   /// What the pieces say outside every scope, as in a test or a story. It
   /// matches the app's own English word for word.
@@ -98,6 +103,7 @@ class CatchCopy {
     noName: 'No name',
     chooseOne: 'Choose one',
     chooseSeveral: 'Choose one or more',
+    outsideLimits: _outsideLimits,
   );
 }
 
@@ -129,6 +135,11 @@ String _patternMessage(String label) => 'Enter a valid $label';
 String _characters(int count) =>
     count == 1 ? '1 character' : '$count characters';
 String _emptyValueText(String title) => 'Add ${title.trim().toLowerCase()}';
+String _outsideLimits(String? min, String? max) => switch ((min, max)) {
+  (final min?, final max?) => 'Enter between $min and $max',
+  (final min?, null) => 'Enter $min or more',
+  (null, final max) => 'Enter $max or less',
+};
 
 String _clearFieldTooltip(String? title) => _clearTooltip(title ?? 'field');
 String _clearTooltip(String label) => 'Clear $label';
