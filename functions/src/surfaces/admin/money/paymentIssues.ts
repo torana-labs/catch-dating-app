@@ -101,7 +101,7 @@ export function refundDueSinceMillis(data: Raw): number | null {
 }
 
 /** Someone is waiting to delete their account and only staff can help. */
-const deletionBlockedTitle = "Account can’t be deleted, booking not canceled";
+const deletionBlockedTitle = "Booking blocks account deletion";
 
 const blocksDeletion = (data: Raw) =>
   millisOf(data.deletionBlockedAtMillis) !== null && data.userDeleted !== true;
@@ -239,8 +239,8 @@ export function pastDeletionIssue(refund: PastDeletionRefund): Issue {
   return {issueId: `${refund.source}:${refund.paymentId}`,
     kind: refund.unclear ? "review" : "refund", source: refund.source,
     targetId: refund.paymentId,
-    title: refund.unclear ? "Account deleted, booking needs a look" :
-      "Account deleted, booking not refunded",
+    title: refund.unclear ? "Account deleted, needs a look" :
+      "Account deleted, not refunded",
     subtitle: `Deleted guest · ${refund.eventName ?? refund.eventId}`
       .slice(0, 200),
     organizerId: refund.organizerId, organizerName: null,

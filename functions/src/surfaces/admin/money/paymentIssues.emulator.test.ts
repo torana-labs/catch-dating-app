@@ -94,7 +94,7 @@ test("staff see what a deleted guest is owed, and send it once",
         }});
     const listed = (await call({action: "list"})).issues
       .find((issue) => issue.issueId === "payments:owed");
-    assert.equal(listed?.title, "Account deleted, booking not refunded");
+    assert.equal(listed?.title, "Account deleted, not refunded");
     assert.equal(listed?.amountMinor, 12_345);
     assert.equal(listed?.canSendRefund, true);
     assert.deepEqual(sent, []);

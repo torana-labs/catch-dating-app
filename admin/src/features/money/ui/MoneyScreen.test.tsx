@@ -63,7 +63,19 @@ describe("Money", () => {
     const refund = open.issues.find((issue) => issue.canSendRefund)!;
     const two = [refund, {...refund, issueId: "payments:second", amountMinor: 50_050}];
     renderMoney("issues", billsController(""), issuesController(0, {data: {...open, issues: two}, rows: two}));
-    expect(screen.getByText(/2 refunds to send, ₹1,700\.50/u)).toBeTruthy();
+    // First, because a narrow header cuts off the end.
+    expect(screen.getByText(/^2 refunds to send, ₹1,700\.50 · oldest/u)).toBeTruthy();
+  });
+
+  it.each([
+    [{kind: "refund", status: "completed", canSendRefund: true}, /^Their account was deleted/u, "Send the refund"],
+    [{kind: "refund", status: "reviewRequired", canSendRefund: false}, /^This can't be sent from here/u, "Close"],
+    [{kind: "review", status: "completed", canSendRefund: false}, /^Nothing can be sent from here/u, "Close"],
+  ] as const)("says what to do about %o with the button it has", (patch, words, button) => {
+    const issue = {...open.issues[0], source: "payments" as const, canConfirmBooking: false, canRecordRefund: false, ...patch};
+    renderMoney("issues", billsController(""), issuesController(0, {rows: [issue], selected: issue, next: null}));
+    expect(screen.getByText(words)).toBeTruthy();
+    expect(screen.getByRole("button", {name: button})).toBeTruthy();
   });
 
   it("states a sent bill line by line and reminds with the note", () => {
