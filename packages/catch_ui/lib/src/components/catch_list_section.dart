@@ -14,7 +14,6 @@ import 'package:catch_ui/src/components/catch_step_rows_layout.dart';
 import 'package:catch_ui/src/foundations/catch_adaptive_platform.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/primitives/catch_box_scope.dart';
-import 'package:catch_ui/src/primitives/catch_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,11 +29,9 @@ enum CatchSectionPlacement { between, all, none, spaced }
 /// mixes boxed and loose rows; one that already sits in a box draws no second
 /// one.
 /// Children with a shape of their own (tiles, options, a map: [dividers] none
-/// or spaced) and outlined fields keep it. [menu] is that same box, named for a
-/// menu such as Settings. [tile] sets the whole section, heading
-/// too, in the filled block, for one small form that repeats down a page (each
-/// imported guest, each profile question).
-enum CatchSectionVariant { plain, tile, menu }
+/// or spaced) and outlined fields keep it. [menu] is that same box and
+/// draws no differently: leave it out.
+enum CatchSectionVariant { plain, menu }
 
 /// The system Section's layout, which `CatchSection` places; product code
 /// calls that.
@@ -73,7 +70,6 @@ class CatchListSection extends StatelessWidget {
     this.empty,
     this.timeline = false,
     this.columns,
-    this.container = CatchSectionVariant.plain,
     this.footer,
   }) : assert(columns == null || columns == 2 || columns == 3);
 
@@ -94,13 +90,11 @@ class CatchListSection extends StatelessWidget {
   final String? empty;
   final bool timeline;
   final int? columns;
-  final CatchSectionVariant container;
   final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
-    // Inside a tile the section reads the tile's own context.
-    final section = Builder(
+    return Builder(
       builder: (context) {
         final title = this.title;
         final empty = switch (this.empty) {
@@ -171,13 +165,8 @@ class CatchListSection extends StatelessWidget {
         final fields =
             children.any(CatchStepRowsLayout.isOutlinedField) &&
             (own || children.every(CatchStepRowsLayout.drawsEdge));
-        final grouped =
-            !fields &&
-            !CatchBoxScope.of(context) &&
-            switch (container) {
-              CatchSectionVariant.menu || CatchSectionVariant.plain => true,
-              CatchSectionVariant.tile => false,
-            };
+        final inBlock = CatchBoxScope.of(context);
+        final grouped = !fields && !inBlock;
         // Tiles, options and maps bring their own boxes, so only their heading
         // moves in line with the others.
         final boxed = grouped && !own;
@@ -196,7 +185,7 @@ class CatchListSection extends StatelessWidget {
         return CatchFieldGeometryScope(
           gutterOwnership: CatchFieldGeometryScopeMode.container,
           interactionShape:
-              container == CatchSectionVariant.plain &&
+              !inBlock &&
                   CatchDividedFieldInteractionScope.interactionOf(context) ==
                       CatchDividedFieldInteractionScopeMode.fullBleed
               ? CatchFieldGeometryScopeVariant.fullBleedBand
@@ -285,10 +274,6 @@ class CatchListSection extends StatelessWidget {
         );
       },
     );
-    return switch (container) {
-      CatchSectionVariant.plain || CatchSectionVariant.menu => section,
-      CatchSectionVariant.tile => CatchSurface(child: section),
-    };
   }
 
   /// Each row marked as a timeline step; all but the last draw the line

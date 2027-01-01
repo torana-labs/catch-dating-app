@@ -22,7 +22,8 @@ class CatchSection extends StatelessWidget {
     this.empty,
     this.timeline = false,
     this.columns,
-    this.container = CatchSectionVariant.plain,
+    // Every section draws the same box. It goes with the last screen naming it.
+    CatchSectionVariant container = CatchSectionVariant.plain,
     this.more,
     this.footer,
     required this.children,
@@ -36,7 +37,6 @@ class CatchSection extends StatelessWidget {
   final String? empty;
   final bool timeline;
   final int? columns;
-  final CatchSectionVariant container;
 
   /// The rest of the list, as its last row; null when the list is all here.
   final CatchSectionMore? more;
@@ -55,7 +55,6 @@ class CatchSection extends StatelessWidget {
     empty: empty,
     timeline: timeline,
     columns: columns,
-    container: container,
     footer: footer,
     children: [
       ...children,
