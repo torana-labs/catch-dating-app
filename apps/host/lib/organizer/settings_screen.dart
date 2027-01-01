@@ -117,7 +117,9 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
             organizer.name,
           _ => null,
         },
-        closeError: closing is MutationError<void> ? closing.error : null,
+        closeError: closing.hasError
+            ? (closing as MutationError<void>).error
+            : null,
         messagesOn: profile?.prefsMessages,
         sharesUsage: ref.read(appAnalyticsProvider).hostAnalyticsChoiceGranted,
         busy: busy,

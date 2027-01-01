@@ -67,7 +67,7 @@ void main() {
       tester,
       OrganizerPaymentsState(
         currencyCode: 'INR',
-        setup: razorpaySetup(connected: true),
+        setup: razorpaySetup(),
         membershipsNotEnded: 2,
       ),
     );

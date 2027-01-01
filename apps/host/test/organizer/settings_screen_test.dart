@@ -14,6 +14,7 @@ import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_safety/data/safety_repository.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -140,7 +141,7 @@ void main() {
     await _openDeletion(tester);
     expect(find.text(refusal), findsOneWidget);
     expect(find.text('Delete'), findsNothing);
-    await tester.tap(find.text('Back').last);
+    await tester.tap(find.widgetWithText(CatchButton, 'Back'));
     await pumpFeatureUi(tester);
     expect(calls.requests, 0);
   });
@@ -197,7 +198,7 @@ void main() {
     }
 
     await close();
-    await tester.pump(const Duration(minutes: 1));
+    await pumpFeatureUiFor(tester, const Duration(minutes: 1));
     expect(failed, findsOneWidget);
     repository.closeOrganizerError = null;
     await close();
