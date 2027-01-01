@@ -2469,7 +2469,6 @@ final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
       hostFormatsCourtsSittingOutFragmentCapture,
   'host_formats_mix_phone': () => hostFormatsMixPhoneCapture,
   'host_formats_crawl_phone': () => hostFormatsCrawlPhoneCapture,
-  'host_formats_crawl_change_phone': () => hostFormatsCrawlChangePhoneCapture,
   'host_formats_crawl_move_phone': () => hostFormatsCrawlMovePhoneCapture,
   'host_formats_crawl_move_message_fragment': () =>
       hostFormatsCrawlMoveMessageFragmentCapture,
@@ -2535,6 +2534,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
   ...hostChatPageCaptures,
   ...hostEventPageCaptures,
   hostDoorPaymentQrCapture,
+  hostFormatsCrawlChangePhoneCapture,
   ...hostOrganizerAgentCaptures,
   ...hostOrganizerTeamAccessCaptures,
   ...hostOrganizerTabStateCaptures,

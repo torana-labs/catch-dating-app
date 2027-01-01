@@ -27558,8 +27558,6 @@
   "@swipesFiltersScreenTitleShowMe": {"description": "Filters: heading over the gender choices for who appears after an event.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.filters_screen"},
   "swipesFiltersScreenNotePrivate": "This only changes who appears in your list after an event. Nobody sees your filters, and people outside them can still pick you.",
   "@swipesFiltersScreenNotePrivate": {"description": "Filters: privacy note under the choices.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.filters_screen"},
-  "swipesFiltersScreenLabelCancel": "Cancel",
-  "@swipesFiltersScreenLabelCancel": {"description": "Filters dock: closes without saving.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.filters_screen"},
   "hostOrganizerSwitcherStartAnother": "Start another organizer",
   "@hostOrganizerSwitcherStartAnother": {"description": "Last row of the Host organizer switcher and an Organizer tab row: opens setup for a new organizer the account will own.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostStartTitle": "How will you host?",
