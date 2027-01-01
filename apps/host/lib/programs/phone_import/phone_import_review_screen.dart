@@ -49,27 +49,8 @@ class PhoneImportReviewScreen extends StatelessWidget {
       final onAdd = live == null || locked
           ? null
           : (PhoneImportEntry entry) => unawaited(_add(context, live, entry));
-      return CatchRoot(
-        child: CatchScreen(
-          key: const ValueKey<String>('phone-import-review-screen'),
-          topBar: CatchTopBar(
-            variant: CatchTopBarVariant.tool,
-            kicker: weddingName,
-            title: l10n.phoneImportTitle,
-            back: live == null ? null : const CatchTopBarBack(),
-            button: CatchTopBarButton(
-              key: const ValueKey<String>('phone-import-pick'),
-              label: l10n.phoneImportPick,
-              icon: CatchIcons.add,
-              onPressed: locked ? null : controller.pickContacts,
-              status: controller.picking
-                  ? CatchButtonStatus.loading
-                  : CatchButtonStatus.idle,
-            ),
-          ),
-          body: CatchPageBody.screen(
-            lane: CatchPageBodySize.reading,
-            children: [
+      final nobody = !lost && !unanswered && controller.total == 0;
+      final notices = <Widget>[
               if (live?.error case final error?)
                 CatchNotice.inline(
                   key: const ValueKey<String>('phone-import-error'),
@@ -88,6 +69,60 @@ class PhoneImportReviewScreen extends StatelessWidget {
                     body: _noticeText(l10n, notice),
                   ),
                 ),
+      ];
+      final empty = CatchEmptyState(
+        key: const ValueKey<String>('phone-import-empty'),
+        icon: CatchIcons.people,
+        title: l10n.phoneImportEmptyTitle,
+        message: l10n.phoneImportEmptyMessage,
+        actions: [
+          CatchButton(
+            label: l10n.phoneImportChooseContacts,
+            status: controller.picking
+                ? CatchButtonStatus.loading
+                : CatchButtonStatus.idle,
+            onPressed: locked ? null : controller.pickContacts,
+          ),
+          CatchButton(
+            key: const ValueKey<String>('phone-import-add-member'),
+            label: l10n.phoneImportAddMember,
+            variant: CatchButtonVariant.secondary,
+            onPressed: locked ? null : () => _addMember(context),
+          ),
+        ],
+      );
+      return CatchRoot(
+        child: CatchScreen(
+          key: const ValueKey<String>('phone-import-review-screen'),
+          topBar: CatchTopBar(
+            variant: CatchTopBarVariant.tool,
+            kicker: weddingName,
+            title: l10n.phoneImportTitle,
+            back: live == null ? null : const CatchTopBarBack(),
+            // With nobody picked yet the page's own button is the way in.
+            button: nobody
+                ? null
+                : CatchTopBarButton(
+                    key: const ValueKey<String>('phone-import-pick'),
+                    label: l10n.phoneImportPick,
+                    icon: CatchIcons.add,
+                    onPressed: locked ? null : controller.pickContacts,
+                    status: controller.picking
+                        ? CatchButtonStatus.loading
+                        : CatchButtonStatus.idle,
+                  ),
+          ),
+          body: nobody
+              ? notices.isEmpty
+                    ? empty
+                    : CatchPageBody.sections([
+                        ...notices,
+                        empty,
+                      ], lane: CatchPageBodySize.reading)
+              : CatchPageBody.screen(
+            lane: CatchPageBodySize.reading,
+            children: [
+              ...notices,
               if (lost)
                 CatchEmptyState(
                   key: const ValueKey<String>('phone-import-lost'),
@@ -127,21 +162,7 @@ class PhoneImportReviewScreen extends StatelessWidget {
                   ],
                 )
               else ...[
-                if (controller.total == 0)
-                  CatchEmptyState(
-                    key: const ValueKey<String>('phone-import-empty'),
-                    icon: CatchIcons.people,
-                    title: l10n.phoneImportEmptyTitle,
-                    message: l10n.phoneImportEmptyMessage,
-                    actions: [
-                      CatchButton(
-                        label: l10n.phoneImportChooseContacts,
-                        onPressed: locked ? null : controller.pickContacts,
-                      ),
-                    ],
-                  )
-                else
-                  PhoneImportProgressSection(controller: controller),
+                PhoneImportProgressSection(controller: controller),
                 if (ready.isNotEmpty)
                   PhoneImportPeopleSection(
                     key: const ValueKey<String>('phone-import-ready'),

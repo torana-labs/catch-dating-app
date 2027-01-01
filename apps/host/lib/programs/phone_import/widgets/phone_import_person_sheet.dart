@@ -91,18 +91,8 @@ class _PhoneImportPersonSheetState extends State<PhoneImportPersonSheet> {
     final l10n = context.l10n;
     final copy = catchFieldCopy(l10n);
     final entry = _entry;
-    return CatchSheet.standard(
-      key: const ValueKey<String>('phone-import-person-sheet'),
-      title: _title(l10n),
-      subtitle: _several ? l10n.phoneImportSeveralNumbers : null,
-      footer: CatchButton.sheet(
-        key: const ValueKey<String>('phone-import-person-add'),
-        label: l10n.phoneImportAddToGuestList,
-        role: CatchButtonEmphasis.commit,
-        onPressed: widget.canAdd && _ready ? _add : null,
-      ),
-      child: CatchStack(
-        children: [
+    return CatchSheet.sections(
+      [
           if (entry.issue case final issue?)
             CatchNotice.inline(tone: CatchNoticeTone.warning, body: issue),
           CatchSection(
@@ -125,6 +115,8 @@ class _PhoneImportPersonSheetState extends State<PhoneImportPersonSheet> {
                   body: l10n.phoneImportNoPhoneNeeded,
                   bodyMaxLines: 3,
                 ),
+            ],
+          ),
               if (_several)
                 CatchSection(
                   title: l10n.phoneImportWhichNumbers,
@@ -144,6 +136,9 @@ class _PhoneImportPersonSheetState extends State<PhoneImportPersonSheet> {
                       ),
                   ],
                 ),
+          CatchSection(
+            dividers: CatchSectionPlacement.none,
+            children: [
               if (entry.selectedPhone case final selected?
                   when !_several || entry.phoneForImport == null)
                 ProgramPhoneField(
@@ -165,13 +160,11 @@ class _PhoneImportPersonSheetState extends State<PhoneImportPersonSheet> {
                 key: const ValueKey<String>('phone-import-household'),
                 copy: copy,
                 title: l10n.phoneImportHousehold,
-                inputHint: l10n.phoneImportHousehold,
                 controller: _household,
                 contractExemption:
                     'Goes out as importProgramManifest.householdLabel; nothing is written before the host adds them.',
-                labelMode: CatchFieldLabelTextMode.hiddenOptional,
-                helperText:
-                    '${copy.label.optionalLabel} · ${l10n.phoneImportHouseholdHelp}',
+                labelMode: CatchFieldLabelTextMode.optional,
+                helperText: l10n.phoneImportHouseholdHelp,
                 onChanged: (value) =>
                     _change((c) => c.assignHousehold(entry.id, value)),
               ),
@@ -196,13 +189,20 @@ class _PhoneImportPersonSheetState extends State<PhoneImportPersonSheet> {
               ),
             ],
           ),
-          CatchButton.text(
-            key: const ValueKey<String>('phone-import-remove'),
-            label: l10n.phoneImportRemove,
-            tone: CatchButtonTone.danger,
-            onPressed: _remove,
-          ),
-        ],
+      ],
+      key: const ValueKey<String>('phone-import-person-sheet'),
+      title: _title(l10n),
+      subtitle: _several ? l10n.phoneImportSeveralNumbers : null,
+      primary: CatchDockAction(
+        key: const ValueKey<String>('phone-import-person-add'),
+        label: l10n.phoneImportAddToGuestList,
+        onPressed: widget.canAdd && _ready ? _add : null,
+      ),
+      secondary: CatchDockAction(
+        key: const ValueKey<String>('phone-import-remove'),
+        label: l10n.phoneImportRemove,
+        destructive: true,
+        onPressed: _remove,
       ),
     );
   }
