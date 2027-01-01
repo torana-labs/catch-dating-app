@@ -135,7 +135,7 @@ class _CreatePlanStepSheetState extends State<CreatePlanStepSheet> {
               value: _step.offsetMinutes,
               options: [
                 for (final minutes in {
-                  ..._offsets,
+                  ..._starts,
                   _step.offsetMinutes,
                 }.toList()..sort())
                   CatchSelectionMenuItem(
@@ -225,7 +225,7 @@ const _lengths = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360, 480, 600];
 
 /// Minutes after the start a step may begin: close together in the first hour,
 /// where most steps are, then further apart.
-final _offsets = [
+final _starts = [
   for (var minutes = 0; minutes <= 60; minutes += 5) minutes,
   ...[75, 90, 105, 120, 150, 180, 240, 300, 360, 480, 600, 720, 1440, 2880],
 ];
