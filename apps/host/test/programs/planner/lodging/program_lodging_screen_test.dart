@@ -81,7 +81,7 @@ Future<void> _chooseGuest(WidgetTester tester, String name) async {
   await pumpFeatureUi(tester);
   await tester.tap(
     find.descendant(
-      of: find.byType(CatchSelectionSheet<String?>),
+      of: find.byWidgetPredicate((widget) => widget is CatchMenuRow),
       matching: find.text(name),
     ),
   );

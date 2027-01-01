@@ -118,7 +118,7 @@ Future<void> _secondFloor(WidgetTester tester) async {
   await _tap(
     tester,
     find.descendant(
-      of: find.byType(CatchSelectionSheet<String?>),
+      of: find.byWidgetPredicate((widget) => widget is CatchMenuRow),
       matching: find.textContaining('Hotel Two'),
     ),
   );
