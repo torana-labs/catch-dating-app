@@ -273,10 +273,7 @@ void main() {
           onResume: () {},
         ),
       );
-      expect(
-        find.textContaining('The group hasn’t left yet.'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('The group hasn’t left yet.'), findsOneWidget);
       expect(
         find.text('Choose Send automatically to publish directions.'),
         findsOneWidget,
@@ -431,9 +428,7 @@ void main() {
         await pumpFeatureUiFor(tester, const Duration(milliseconds: 50));
       }
       expect(
-        find.text(
-          'Saved. These are the settings for this practice run.',
-        ),
+        find.text('Saved. These are the settings for this practice run.'),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);

@@ -100,10 +100,7 @@ void main() {
 
       expect(find.byType(CatchEmptyState), findsOneWidget);
       expect(find.text('This profile isn’t here'), findsOneWidget);
-      expect(
-        find.text('This profile is no longer available on ${Brand.name}.'),
-        findsOneWidget,
-      );
+      expect(find.text('It’s no longer on ${Brand.name}.'), findsOneWidget);
     },
   );
 
@@ -222,10 +219,7 @@ void main() {
     expect(safetyRepository.reportCalls, [
       (targetUserId: 'runner-1', reasonCode: 'fake_or_misleading_profile'),
     ]);
-    expect(
-      find.text('Something went wrong. Try again.'),
-      findsOneWidget,
-    );
+    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
     expect(find.text('Report sent to Outmore.'), findsNothing);
   });
 
@@ -249,11 +243,8 @@ void main() {
       await pumpFeatureUi(tester);
 
       expect(safetyRepository.blockCalls, ['runner-1']);
-      expect(
-        find.text('Something went wrong. Try again.'),
-        findsOneWidget,
-      );
-      expect(find.text('Riya has been blocked.'), findsNothing);
+      expect(find.text('Something went wrong. Try again.'), findsOneWidget);
+      expect(find.text('You blocked Riya.'), findsNothing);
     },
   );
 
@@ -276,7 +267,7 @@ void main() {
       await pumpFeatureUi(tester);
 
       expect(safetyRepository.blockCalls, ['runner-1']);
-      expect(find.text('Riya has been blocked.'), findsOneWidget);
+      expect(find.text('You blocked Riya.'), findsOneWidget);
       expect(find.text('Previous route'), findsOneWidget);
     },
   );

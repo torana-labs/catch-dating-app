@@ -89,8 +89,8 @@ class SettingsPrivacySection extends StatelessWidget {
                 title: row.name,
                 subtitle: switch (row.source) {
                   'chat' => l10n.settingsBlockedFromChat,
-                  'profile' || 'cross_paths_profile' =>
-                    l10n.settingsBlockedFromProfile,
+                  'profile' ||
+                  'cross_paths_profile' => l10n.settingsBlockedFromProfile,
                   _ => null,
                 },
                 onTap: null,

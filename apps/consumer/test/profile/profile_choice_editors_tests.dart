@@ -205,10 +205,7 @@ void _registerProfileChoiceEditorsTests() {
     ]);
     expect(_inlinePromptEditableText(), findsOneWidget);
     expect(tester.widget<CatchField>(_promptAnswerField(0)).error, isNotNull);
-    expect(
-      find.text('Something went wrong. Try again.'),
-      findsOneWidget,
-    );
+    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
   });
 
   testWidgets('prompt edit limits input to the callable length limit', (
@@ -662,10 +659,7 @@ void _registerProfileChoiceEditorsTests() {
       expect(repository.updatedFields, {
         'education': EducationLevel.values.first.name,
       });
-      expect(
-        find.text('Something went wrong. Try again.'),
-        findsOneWidget,
-      );
+      expect(find.text('Something went wrong. Try again.'), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(
         tester

@@ -201,7 +201,7 @@ void main() {
       }
       if (room == 'removed') {
         expect(
-          find.textContaining('membership is unavailable'),
+          find.textContaining('can’t use this chat right now'),
           findsOneWidget,
         );
       }

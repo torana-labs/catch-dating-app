@@ -571,7 +571,9 @@ void _registerEventSuccessCompanionProfilesTests() {
 
       expect(find.text('You’re not being paired up'), findsOneWidget);
       expect(
-        find.text("The host won’t include you. Turn this back on below to join in."),
+        find.text(
+          "The host won’t include you. Turn this back on below to join in.",
+        ),
         findsOneWidget,
       );
       expect(find.text('Pair me up with people'), findsOneWidget);
@@ -625,7 +627,9 @@ void _registerEventSuccessCompanionProfilesTests() {
 
     expect(find.text('You’re not in a group'), findsOneWidget);
     expect(
-      find.text("The host won’t include you. Turn this back on below to join in."),
+      find.text(
+        "The host won’t include you. Turn this back on below to join in.",
+      ),
       findsOneWidget,
     );
     expect(find.text('Put me in a group'), findsOneWidget);
@@ -889,9 +893,7 @@ void _registerEventSuccessCompanionProfilesTests() {
 
     expect(find.text('Nothing here yet'), findsOneWidget);
     expect(
-      find.text(
-        'The host hasn’t set up a guide for this event.',
-      ),
+      find.text('The host hasn’t set up a guide for this event.'),
       findsOneWidget,
     );
     expect(find.text('Something to talk about'), findsNothing);

@@ -424,9 +424,7 @@ void main() {
       );
     });
 
-    testWidgets('a city that is not live says it opens soon', (
-      tester,
-    ) async {
+    testWidgets('a city that is not live says it opens soon', (tester) async {
       await _pumpExplore(tester, city: _city('delhi'));
 
       expect(find.text('Delhi NCR opens soon'), findsOneWidget);

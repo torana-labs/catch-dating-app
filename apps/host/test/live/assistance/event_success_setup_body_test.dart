@@ -209,13 +209,12 @@ void main() {
     expect(matchClueBounds.left, flowFieldBounds.left);
     expect(matchClueBounds.right, flowFieldBounds.right);
     await _openField(tester, 'Questions for you');
-    expect(_choice('Doesn’t affect who you meet', selected: true), findsOneWidget);
-
-    _invokeChoiceInField(
-      tester,
-      'Questions for you',
-      'Hints and pairing',
+    expect(
+      _choice('Doesn’t affect who you meet', selected: true),
+      findsOneWidget,
     );
+
+    _invokeChoiceInField(tester, 'Questions for you', 'Hints and pairing');
     await tester.pump();
     expect(
       draft.isModuleSelected(

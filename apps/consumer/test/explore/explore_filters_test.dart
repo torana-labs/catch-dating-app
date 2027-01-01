@@ -56,10 +56,7 @@ void main() {
         l10n: _l10n,
       );
       expect(active.activeCount, 5);
-      expect(
-        active.filterButtonSemanticLabel,
-        'Open filters, 5 on',
-      );
+      expect(active.filterButtonSemanticLabel, 'Open filters, 5 on');
     });
 
     test('ExploreFilterSheetState derives distance and area options', () {

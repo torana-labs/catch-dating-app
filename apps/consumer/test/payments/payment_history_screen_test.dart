@@ -111,7 +111,9 @@ void main() {
       expect(find.text('Payments and refunds'), findsOneWidget);
       expect(find.text('Booking failed'), findsOneWidget);
       expect(
-        find.text('You don’t have a place. Your refund may still be on its way.'),
+        find.text(
+          'You don’t have a place. Your refund may still be on its way.',
+        ),
         findsOneWidget,
       );
     });

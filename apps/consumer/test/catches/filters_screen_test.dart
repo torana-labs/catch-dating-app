@@ -97,9 +97,7 @@ void main() {
 
     expect(find.text('Your profile isn’t set up yet'), findsOneWidget);
     expect(
-      find.text(
-        'You can check the details you’ve sent in Your forms first.',
-      ),
+      find.text('You can check the details you’ve sent in Your forms first.'),
       findsOneWidget,
     );
     expect(find.text('Try again'), findsOneWidget);

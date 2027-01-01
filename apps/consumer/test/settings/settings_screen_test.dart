@@ -277,10 +277,7 @@ void main() {
       find.byKey(SettingsKeys.eventRemindersSwitch),
     );
     expect(eventRemindersField.value, isFalse);
-    expect(
-      find.text('Something went wrong. Try again.'),
-      findsOneWidget,
-    );
+    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
   });
 
   testWidgets('pending settings write freezes the whole settings surface', (

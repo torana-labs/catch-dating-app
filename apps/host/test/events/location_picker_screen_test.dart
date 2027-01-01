@@ -108,12 +108,7 @@ void main() {
 
       expect(find.byType(gmaps.GoogleMap), findsNothing);
       expect(find.text('Harbour Line Social'), findsOneWidget);
-      expect(
-        find.text(
-          'Check your internet and try again.',
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('Check your internet and try again.'), findsOneWidget);
       expect(find.text('No place chosen yet'), findsOneWidget);
     });
 
@@ -323,12 +318,7 @@ void main() {
       await pumpFeatureUiFor(tester, const Duration(milliseconds: 350));
       await tester.pump();
 
-      expect(
-        find.text(
-          'Check your internet and try again.',
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('Check your internet and try again.'), findsOneWidget);
       expect(find.text('The search didn’t work. Try again.'), findsNothing);
     });
 
@@ -370,12 +360,7 @@ void main() {
       await tester.tap(find.text('Bandra Fort'));
       await tester.pump();
 
-      expect(
-        find.text(
-          'Check your internet and try again.',
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('Check your internet and try again.'), findsOneWidget);
       expect(
         find.text('That place didn’t load. Try another one.'),
         findsNothing,

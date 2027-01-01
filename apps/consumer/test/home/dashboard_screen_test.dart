@@ -182,10 +182,7 @@ void main() {
         find.text('Something went wrong. Try again.'),
       );
 
-      expect(
-        find.text('Something went wrong. Try again.'),
-        findsOneWidget,
-      );
+      expect(find.text('Something went wrong. Try again.'), findsOneWidget);
       expect(find.text('Try again'), findsOneWidget);
       expect(find.text('Nothing booked yet'), findsNothing);
     });
@@ -216,12 +213,7 @@ void main() {
       await pumpUntilFound(tester, find.text('We can’t connect'));
 
       expect(find.text('We can’t connect'), findsOneWidget);
-      expect(
-        find.text(
-          'Check your internet and try again.',
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('Check your internet and try again.'), findsOneWidget);
       expect(find.text('This didn’t load'), findsNothing);
       expect(find.text('Try again'), findsOneWidget);
     });
@@ -783,10 +775,7 @@ void main() {
       await tester.tap(find.text('Deep link catch'));
       await _pumpDashboardUi(tester);
 
-      expect(
-        find.text('Something went wrong. Try again.'),
-        findsOneWidget,
-      );
+      expect(find.text('Something went wrong. Try again.'), findsOneWidget);
     });
 
     testWidgets('notification rows are CatchIndexRow rows', (tester) async {

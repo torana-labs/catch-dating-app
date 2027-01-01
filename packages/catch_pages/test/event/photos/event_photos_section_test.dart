@@ -120,7 +120,7 @@ void main() {
     );
     expect(
       find.text(
-        'Only guests who checked in see these. Location data is removed from '
+        'Only guests who checked in see these. We remove the location from '
         'every photo.',
       ),
       findsOneWidget,

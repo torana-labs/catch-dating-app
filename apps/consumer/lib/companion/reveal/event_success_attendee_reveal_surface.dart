@@ -285,8 +285,7 @@ class _EventSuccessAttendeeRevealSurfaceState
       return 'Everyone sees theirs at the same moment.';
     }
     if (showAssignment) {
-      return assigned.displaySubtitle ??
-          'Find them and say hello.';
+      return assigned.displaySubtitle ?? 'Find them and say hello.';
     }
     return 'You’ll see it when the host shows everyone.';
   }

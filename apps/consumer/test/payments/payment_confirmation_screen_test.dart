@@ -142,10 +142,7 @@ void main() {
       expect(find.textContaining('Bring a water bottle'), findsOneWidget);
 
       expect(find.byKey(EventTicketScreenKeys.referral), findsOneWidget);
-      expect(
-        find.text('Bring a friend'),
-        findsOneWidget,
-      );
+      expect(find.text('Bring a friend'), findsOneWidget);
       expect(
         find.descendant(
           of: find.byKey(EventTicketScreenKeys.referral),

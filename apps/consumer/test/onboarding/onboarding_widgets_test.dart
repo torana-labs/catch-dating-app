@@ -290,9 +290,7 @@ void main() {
       );
 
       expect(
-        find.text(
-          'You only need photos to stay in touch after events.',
-        ),
+        find.text('You only need photos to stay in touch after events.'),
         findsOneWidget,
       );
     });

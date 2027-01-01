@@ -77,10 +77,7 @@ void main() {
         ],
       );
 
-      expect(
-        find.text('Something went wrong. Try again.'),
-        findsWidgets,
-      );
+      expect(find.text('Something went wrong. Try again.'), findsWidgets);
     });
 
     testWidgets('renders the missing state', (tester) async {

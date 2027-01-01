@@ -113,10 +113,7 @@ void main() {
       );
 
       expect(find.text('No saved events yet'), findsOneWidget);
-      expect(
-        find.text('Save an event to find it here later.'),
-        findsOneWidget,
-      );
+      expect(find.text('Save an event to find it here later.'), findsOneWidget);
     });
 
     testWidgets('orders upcoming saved events before past saved events', (

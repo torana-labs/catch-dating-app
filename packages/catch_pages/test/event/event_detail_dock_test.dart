@@ -214,10 +214,7 @@ void main() {
       expect(uncaughtError, isA<StateError>());
       await tester.pump();
 
-      expect(
-        find.text('Something went wrong. Try again.'),
-        findsOneWidget,
-      );
+      expect(find.text('Something went wrong. Try again.'), findsOneWidget);
     });
 
     testWidgets('disables paid bookings when the platform is unsupported', (

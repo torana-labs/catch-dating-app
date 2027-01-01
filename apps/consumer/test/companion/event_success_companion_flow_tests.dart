@@ -241,10 +241,7 @@ void _registerEventSuccessCompanionFlowTests() {
     expect(find.textContaining(event.locationName), findsOneWidget);
     expect(find.textContaining(plan.playbook.title), findsNothing);
     expect(find.text('Event guide'), findsOneWidget);
-    expect(
-      find.text('You’ll get a new partner every round.'),
-      findsOneWidget,
-    );
+    expect(find.text('You’ll get a new partner every round.'), findsOneWidget);
     expect(find.text('Something to talk about'), findsNothing);
     expect(find.text('Things you could ask'), findsNothing);
     expect(find.text('Your partner'), findsNothing);

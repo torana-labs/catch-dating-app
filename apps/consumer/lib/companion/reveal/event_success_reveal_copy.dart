@@ -40,8 +40,7 @@ String eventSuccessRevealCompatibilityExplanation(String value) =>
         'You gave a similar answer to one of the questions.',
       'balanced' => 'Picked to give everyone a good mix.',
       'social' => 'Someone to spend this round with.',
-      'mixed' =>
-        'A group with a few things in common.',
+      'mixed' => 'A group with a few things in common.',
       _ => 'Picked by the host.',
     };
 

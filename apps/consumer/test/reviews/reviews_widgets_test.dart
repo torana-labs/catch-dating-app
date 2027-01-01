@@ -132,10 +132,7 @@ void main() {
     await _pumpReviewsHistory(tester, uid: null);
 
     expect(find.text('Sign in to see your reviews'), findsOneWidget);
-    expect(
-      find.text('Reviews you write show up here.'),
-      findsOneWidget,
-    );
+    expect(find.text('Reviews you write show up here.'), findsOneWidget);
   });
 
   testWidgets('review history shows loading while reviews resolve', (

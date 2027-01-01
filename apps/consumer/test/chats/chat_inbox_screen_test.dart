@@ -437,10 +437,7 @@ void main() {
 
     expect(find.byType(TextField), findsOneWidget);
     expect(find.text('No chats match your search'), findsOneWidget);
-    expect(
-      find.text('Try another name or clear the search.'),
-      findsOneWidget,
-    );
+    expect(find.text('Try another name or clear the search.'), findsOneWidget);
     expect(find.text('No messages yet'), findsNothing);
   });
 

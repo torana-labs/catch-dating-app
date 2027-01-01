@@ -80,12 +80,7 @@ void _registerProfileShellLayoutTests() {
     await pumpFeatureUi(tester);
     await pumpFeatureUi(tester);
 
-    expect(
-      find.text(
-        'Check your internet and try again.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Check your internet and try again.'), findsOneWidget);
     expect(find.byType(CatchLoadingIndicator), findsNothing);
   });
 

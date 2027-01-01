@@ -16,10 +16,7 @@ void _registerCatchPrimitivesErrorAsyncTests() {
     );
 
     expect(find.text('Something went wrong'), findsOneWidget);
-    expect(
-      find.text('Something went wrong. Try again.'),
-      findsOneWidget,
-    );
+    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
     expect(find.byType(CatchErrorState), findsOneWidget);
     expect(find.text('Try again'), findsOneWidget);
     expect(find.textContaining('StackTrace'), findsNothing);
@@ -158,10 +155,7 @@ void _registerCatchPrimitivesErrorAsyncTests() {
     );
 
     expect(find.bySubtype<CatchErrorState>(), findsOneWidget);
-    expect(
-      find.text('Something went wrong. Try again.'),
-      findsOneWidget,
-    );
+    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
   });
 
   testWidgets('CatchAsyncBoundary supports context-aware state builders', (
@@ -263,10 +257,7 @@ void _registerCatchPrimitivesErrorAsyncTests() {
       tester,
       initialLoadTimeout + const Duration(milliseconds: 1),
     );
-    expect(
-      find.text('That took too long. Try again.'),
-      findsOneWidget,
-    );
+    expect(find.text('That took too long. Try again.'), findsOneWidget);
     expect(find.text('Try again'), findsOneWidget);
 
     await tester.tap(find.text('Try again'));
@@ -357,10 +348,7 @@ void _registerCatchPrimitivesErrorAsyncTests() {
     await tester.tap(find.text('Show error'));
     await pumpFeatureUi(tester);
 
-    expect(
-      find.text('Something went wrong. Try again.'),
-      findsOneWidget,
-    );
+    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
   });
 
   testWidgets('showCatchNotice publishes a notice in dark mode', (
@@ -540,10 +528,7 @@ void _registerCatchPrimitivesErrorAsyncTests() {
     await pumpFeatureUi(tester);
 
     expect(find.text('Something went wrong'), findsOneWidget);
-    expect(
-      find.text('Something went wrong. Try again.'),
-      findsOneWidget,
-    );
+    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
     expect(find.byType(CatchNotice), findsOneWidget);
   });
 }
