@@ -192,7 +192,9 @@ void main() {
     await _enter(tester, 'host-programme-group-label', 'Bride side');
     await _enter(tester, 'host-programme-group-dimension', 'side');
     await pumpFeatureUi(tester);
-    await _tap(tester, 'host-programme-group-hotel-hotel-1');
+    await _tap(tester, 'host-programme-group-hotel');
+    await tester.tap(find.text('Lakeview').last);
+    await pumpFeatureUi(tester);
     await _tap(tester, 'host-programme-group-save');
     expect(repository.saved.single.hotelId, 'hotel-1');
     expect(repository.saved.single.clear, isFalse);
@@ -219,7 +221,8 @@ void main() {
     await pumpFeatureUi(tester);
     expect(find.textContaining('Staying at Lakeview'), findsOneWidget);
     await _tap(tester, 'host-programme-group-group-1');
-    await _tap(tester, 'host-programme-group-no-hotel');
+    await tester.tap(find.byTooltip('Clear Hotel for this group'));
+    await pumpFeatureUi(tester);
     await _tap(tester, 'host-programme-group-save');
     expect(repository.saved.single.groupId, 'group-1');
     expect(repository.saved.single.revision, 7);

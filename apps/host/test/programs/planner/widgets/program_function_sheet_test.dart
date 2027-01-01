@@ -123,10 +123,15 @@ void main() {
     );
   });
 
-  Finder choice(String name) =>
-      find.byKey(ValueKey('host-programme-function-choice-$name'));
   Finder field(String name) =>
       find.byKey(ValueKey('host-programme-function-$name'));
+  Future<void> choose(WidgetTester tester, String name) async {
+    await tester.tap(field('choice'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text(name).last);
+    await pumpFeatureUi(tester);
+  }
+
   Future<void> type(WidgetTester tester, String name, String text) async {
     await tester.enterText(
       find.descendant(of: field(name), matching: find.byType(EditableText)),
@@ -138,7 +143,7 @@ void main() {
   testWidgets('a ready-made name brings its usual times', (tester) async {
     final saved = await open(tester, null);
     expect(field('name'), findsNothing);
-    await tester.tap(choice('haldi'));
+    await choose(tester, 'Haldi');
     await tester.pump();
     await type(tester, 'venue', 'Lakeview Haveli');
     await save(tester);
@@ -151,9 +156,9 @@ void main() {
 
   testWidgets('Something else takes a name of its own', (tester) async {
     final saved = await open(tester, null);
-    await tester.tap(choice('sangeet'));
+    await choose(tester, 'Sangeet');
     await tester.pump();
-    await tester.tap(choice('other'));
+    await choose(tester, 'Something else');
     await tester.pump();
     await type(tester, 'venue', 'Lakeview Haveli');
     await save(tester);
@@ -208,7 +213,7 @@ void main() {
       null,
       onPickVenue: ({current, label}) async => pin,
     );
-    await tester.tap(choice('reception'));
+    await choose(tester, 'Reception');
     await tester.tap(field('map'));
     await pumpFeatureUi(tester);
     expect(find.text('12 Lake Road, Udaipur'), findsOneWidget);
@@ -221,7 +226,7 @@ void main() {
       null,
       onPickVenue: ({current, label}) async => pin,
     );
-    await tester.tap(choice('reception'));
+    await choose(tester, 'Reception');
     await tester.tap(field('map'));
     await pumpFeatureUi(tester);
     final words = AppLocalizationsEn();
