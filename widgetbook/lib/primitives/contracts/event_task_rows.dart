@@ -62,6 +62,51 @@ Widget catchEventRowContractStates(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'Contract states',
+  type: CatchReviewRow,
+  path: '[Core primitives]/Rows',
+)
+Widget catchReviewRowContractStates(BuildContext context) =>
+    const WidgetbookContractFrame(
+      title: 'One review in a list',
+      contractId: 'catch.index_row.review',
+      states: ['with-reply', 'opens', 'words-only', 'no-text'],
+      children: [
+        CatchSection(
+          title: 'What people say',
+          children: [
+            CatchReviewRow(
+              title: 'Neha',
+              stars: '5 stars',
+              badge: CatchIndexRowBadge(
+                label: 'Booked here',
+                tone: CatchBadgeTone.success,
+              ),
+              body: 'Friendly hosts and clear routes.',
+              date: 'May 2026',
+              reply: 'Mira replied: See you Sunday, Neha.',
+              onTap: null,
+            ),
+            CatchReviewRow(
+              title: 'Tuesday quiz',
+              support: 'Tue 2 Jun · Bandra',
+              stars: '4 stars',
+              body: 'A table of strangers that turned into a team.',
+              onTap: widgetbookNoop,
+            ),
+            CatchReviewRow(
+              title: 'Tara',
+              stars: '1 star',
+              body: 'The room was too loud to talk.',
+              onTap: null,
+            ),
+            CatchReviewRow(title: 'A guest', stars: '4 stars', onTap: null),
+          ],
+        ),
+      ],
+    );
+
+@widgetbook.UseCase(
+  name: 'Contract states',
   type: CatchTaskRow,
   path: '[Core primitives]/Rows',
 )

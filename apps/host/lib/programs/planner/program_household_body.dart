@@ -115,7 +115,7 @@ class HostProgramHouseholdBody extends StatelessWidget {
           key: const ValueKey<String>('host-programme-household-link'),
           label: l10n.hostProgramHouseholdSendLink,
           variant: CatchButtonVariant.secondary,
-          leading: CatchIcon(CatchIcons.send),
+          leading: CatchIcon(CatchIcons.link),
           fullWidth: true,
           status: sending ? CatchButtonStatus.loading : CatchButtonStatus.idle,
           onPressed: sending ? null : onSendLink,

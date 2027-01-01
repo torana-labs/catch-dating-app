@@ -151,7 +151,7 @@ class HostAddGuestsSectionList extends StatelessWidget {
               key: const ValueKey<String>('host-guests-forward'),
               title: l10n.hostEventsSourcesForward,
               support: l10n.hostEventsSourcesForwardBody,
-              icon: CatchIcons.send,
+              icon: CatchIcons.email,
               busy: busy == HostGuestIntakeAction.forwarding,
               onTap: onForward,
             ),

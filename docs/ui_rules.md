@@ -286,7 +286,7 @@ In Flutter the end is `CatchIndexRow.end`. Text never loses room to the end: a
 title wraps to a second line before it is cut, and an end that would take more
 than half the width drops under the text.
 
-Seven kinds of row use those parts. A row that fits none of them is a design
+Eight kinds of row use those parts. A row that fits none of them is a design
 question, not a new mix.
 
 | Row | Start | Text | End |
@@ -294,10 +294,11 @@ question, not a new mix.
 | Link | Optional icon | Title, support | Optional value, chevron |
 | Person | Avatar | Name and one badge, support | Chevron, after one short value (a time or an amount) if there is one; or one action; or a checkbox, where several people are picked |
 | Event | Date tile | Title, support, an optional meter as wide as the text | Status word, chevron |
+| Review | None | Reviewer or event, the words, the organizer's reply | The stars in words, then a chevron if it opens |
 | Setting | None | Title, support | Switch or stepper |
 | Choice | Optional icon | Title, support | A ring, filled on the answer that holds |
 | Task | Optional status dot | Title, support | Chevron or one action |
-| Fact | None | Label | Value; no tap. With one action (copy, export, open file), the value goes under the label |
+| Fact | An icon only among link rows that have one; its value then goes under the label | Label | Value; no tap. With one action (copy, export, open file), the value goes under the label |
 
 - The title is `title-row` and the support line `body-meta`; Host has its own
   sizes (R4). The support line wraps to two

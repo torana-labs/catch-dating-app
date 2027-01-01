@@ -122,9 +122,7 @@ class EventBookingDock extends StatelessWidget {
       price: price,
       approved: approved,
       failed: failed,
-      header: header.isEmpty
-          ? null
-          : CatchStack(gap: CatchStackGap.g8, children: header),
+      header: header.isEmpty ? null : CatchStack(children: header),
       footer: footnote == null
           ? null
           : CatchText(
@@ -146,6 +144,45 @@ class EventBookingDock extends StatelessWidget {
       footer: content.footer,
     );
   }
+}
+
+/// The booking beside the event, where the page has two columns: the same
+/// words and actions as the dock, in a tile of its own.
+class EventBookingCard extends StatelessWidget {
+  const EventBookingCard({super.key, required this.content});
+
+  final EventDockContent content;
+
+  @override
+  Widget build(BuildContext context) => CatchSurface(
+    child: CatchStack(
+      children: [
+        ?content.summary,
+        ?content.header,
+        CatchButton(
+          key: content.primary.key,
+          label: content.primary.label,
+          onPressed: content.primary.onPressed,
+          status: content.primary.loading
+              ? CatchButtonStatus.loading
+              : CatchButtonStatus.idle,
+          fullWidth: true,
+        ),
+        if (content.secondary case final secondary?)
+          CatchButton(
+            key: secondary.key,
+            label: secondary.label,
+            onPressed: secondary.onPressed,
+            status: secondary.loading
+                ? CatchButtonStatus.loading
+                : CatchButtonStatus.idle,
+            variant: CatchButtonVariant.secondary,
+            fullWidth: true,
+          ),
+        ?content.footer,
+      ],
+    ),
+  );
 }
 
 /// A place's price, over how many are left.

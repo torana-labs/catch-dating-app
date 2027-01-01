@@ -1294,14 +1294,6 @@
     "x-surface": "hosts.event_report",
     "x-max-chars": 48
   },
-  "hostEventReportReviewBookedOnCatch": "Booked on Outmore",
-  "@hostEventReportReviewBookedOnCatch": {
-    "description": "Event report review row meta: the reviewer booked through Outmore.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.event_report",
-    "x-max-chars": 20
-  },
   "hostEventReportNextPlaces": "Next {day} · {places, plural, =1{1 place} other{{places} places}}",
   "@hostEventReportNextPlaces": {
     "description": "Event report spotlight kicker: the organizer's next event and its places.",
@@ -3007,20 +2999,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.event_location_map_screen"
-  },
-  "eventsEventMapScreenTitleNoMappedEventsYet": "No events on the map yet",
-  "@eventsEventMapScreenTitleNoMappedEventsYet": {
-    "description": "Product copy used by apps/consumer/lib/explore/event_map_screen.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.event_map_screen"
-  },
-  "eventsEventMapScreenMessageJoinOrganizersBookEvents": "Follow organizers, or book or save events, to see where they start.",
-  "@eventsEventMapScreenMessageJoinOrganizersBookEvents": {
-    "description": "Product copy used by apps/consumer/lib/explore/event_map_screen.dart (message).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.event_map_screen"
   },
   "eventsLocationPickerScreenTitleSearchForAMeeting": "Search for a meeting point",
   "@eventsLocationPickerScreenTitleSearchForAMeeting": {
@@ -12324,8 +12302,6 @@
   "@paymentsHistoryEventNamesFailed": {"description": "Payments and refunds notice when the event names behind payments failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
   "reviewsHistoryBack": "Back",
   "@reviewsHistoryBack": {"description": "Review history back button label.", "x-audience": "consumer", "x-owner": "product", "x-surface": "reviews.presentation.reviews_history_screen"},
-  "reviewsHistoryRating": "{rating} of 5 stars",
-  "@reviewsHistoryRating": {"description": "Review history row line: the stars the guest gave.", "placeholders": {"rating": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "reviews.presentation.reviews_history_screen"},
   "reviewsHistoryHostReplied": "{hostName} replied: {message}",
   "@reviewsHistoryHostReplied": {"description": "Review history row line quoting the host's reply to the review.", "placeholders": {"hostName": {"type": "String"}, "message": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "reviews.presentation.reviews_history_screen"},
   "safetyAccountUnblockedMessage": "Unblocked.",
@@ -25576,8 +25552,8 @@
   "@hostEventsShareKeepOn": {"description": "Keeps an invite link on.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventReviewsReplyNote": "Tap a review to reply. Your reply shows with it on your page.",
   "@hostEventReviewsReplyNote": {"description": "Event reviews screen: how replying works.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.event_report"},
-  "hostEventReviewsYourReply": "Your reply",
-  "@hostEventReviewsYourReply": {"description": "Over the organizer’s answer, under a review.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
+  "hostEventReviewsYourReply": "Your reply: {reply}",
+  "@hostEventReviewsYourReply": {"description": "The organizer’s answer, under a review.", "placeholders": {"reply": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
   "hostOrganizerPageNameOwnerOnly": "Only {owner} can change the name.",
   "@hostOrganizerPageNameOwnerOnly": {"description": "Under the page name for a host who is not the owner.", "placeholders": {"owner": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerPageAreaHint": "Where you usually meet",
@@ -25798,6 +25774,10 @@
   "@exploreFormatCourts": {"description": "Explore format chip: padel, pickleball, tennis and similar.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
   "exploreFormatNightsOut": "Parties",
   "@exploreFormatNightsOut": {"description": "Explore format chip: parties and nights out.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreTimesLabel": "When",
+  "@exploreTimesLabel": {"description": "Explore on a wide window: screen-reader label for the row of time chips.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreEventsFailedTitle": "The events didn’t load",
+  "@exploreEventsFailedTitle": {"description": "Explore: heads the error when the events could not be read.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
   "exploreTimeNextWeek": "Next week",
   "@exploreTimeNextWeek": {"description": "Explore time chip and map title: the seven days after this week.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
   "exploreSectionTonight": "Tonight",

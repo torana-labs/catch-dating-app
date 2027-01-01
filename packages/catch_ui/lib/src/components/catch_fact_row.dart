@@ -15,13 +15,16 @@ import 'package:flutter/widgets.dart';
 /// receipt number or an address is never cut.
 ///
 /// One [action] may use the value where it stands: Copy, Export, Open file. The
-/// value then goes under the label, beside the button.
+/// value then goes under the label, beside the button. An [icon] is for a fact
+/// among link rows that have one, so their titles line up; its value goes under
+/// the label as theirs does.
 class CatchFactRow extends StatelessWidget implements CatchSettingsEntry {
   const CatchFactRow({
     super.key,
     required this.label,
     required this.value,
     this.action,
+    this.icon,
   });
 
   final String label;
@@ -29,6 +32,7 @@ class CatchFactRow extends StatelessWidget implements CatchSettingsEntry {
   /// Null while it is not known; the row then shows its label alone.
   final String? value;
   final CatchRowEndAction? action;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -45,6 +49,7 @@ class CatchFactRow extends StatelessWidget implements CatchSettingsEntry {
       final largeText = MediaQuery.textScalerOf(context).scale(1) >= 1.6;
       final beside =
           action == null &&
+          icon == null &&
           !value.contains('\n') &&
           (valueWidth <= width * (largeText ? 0.25 : 0.5) ||
               catchIndexRowTitleWidth(context, label, null) +
@@ -53,9 +58,10 @@ class CatchFactRow extends StatelessWidget implements CatchSettingsEntry {
                   width);
       return CatchIndexRow(
         title: label,
+        icon: icon,
         // A form question runs to 240 letters, and it is read whole.
         titleMaxLines: 12,
-        meta: beside ? null : value,
+        meta: beside || value.isEmpty ? null : value,
         onTap: null,
         end:
             action ??

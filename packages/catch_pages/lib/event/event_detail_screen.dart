@@ -72,7 +72,8 @@ part 'event_detail_screen_actions.dart';
 /// It watches the event, the guest and the organizer, builds the page model
 /// and turns the body's callbacks into navigation. Only the frame changes with the width: a subject top bar over
 /// an edge-to-edge photo on phones, a tool top bar over the 600 px lane from
-/// medium, and the dock floats beside the lane on wide windows.
+/// medium; on a window wide enough for two columns the booking stands beside
+/// the event instead of in a dock.
 class EventDetailScreen extends ConsumerStatefulWidget {
   const EventDetailScreen({
     super.key,
@@ -472,6 +473,10 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         },
         checkInOpen: checkInOpen,
         entry: entry,
+        booking: switch (dock) {
+          final content? => EventBookingCard(content: content),
+          null => null,
+        },
         onAddToCalendar: onAddToCalendar,
         onManage: booking == null
             ? null
@@ -563,67 +568,78 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
     final toggleSaved = onToggleSaved;
     final share = onShare;
     final addToCalendar = onAddToCalendar;
-    final dockContent = dock;
     return CatchRoot(
       // The event page always speaks in the guests' voice, also where quiet
       // Host opens it as a preview.
       register: CatchRegister.app,
-      child: CatchScreen(
-        key: const ValueKey<String>('event_detail.scroll_view'),
-        topBar: CatchTopBar(
-          variant: compact && overPhoto
-              ? CatchTopBarVariant.subject
-              : CatchTopBarVariant.tool,
-          // A phone's bar names the event once its heading has scrolled away;
-          // beside a heading in view the bar would only say it again.
-          title: compact ? title : null,
-          back: CatchTopBarBack(label: l10n.eventPageBack),
-          actions: [
-            if (toggleSaved != null)
-              CatchIconAction.toolbar(
-                key: const ValueKey<String>('event-detail-save'),
-                icon: isSaved ? CatchIcons.bookmarkSaved : CatchIcons.bookmark,
-                tooltip: isSaved ? l10n.eventPageSaved : l10n.eventPageSave,
-                onPressed: savePending ? null : toggleSaved,
-              ),
-            if (addToCalendar != null && !calendarInStatus)
-              Builder(
-                builder: (anchor) => CatchIconAction.toolbar(
-                  key: const ValueKey<String>('event-detail-calendar'),
-                  icon: CatchIcons.addToCalendar,
-                  tooltip: l10n.eventPageAddToCalendar,
-                  onPressed: () => addToCalendar(anchor),
-                ),
-              ),
-            if (share != null)
-              Builder(
-                builder: (anchor) => CatchIconAction.toolbar(
-                  key: const ValueKey<String>('event-detail-share'),
-                  icon: CatchIcons.platformShare(
-                    platform: defaultTargetPlatform,
+      child: CatchViewport.box(
+        builder: (context, page) {
+          // With two columns the booking stands beside the event, not in a bar.
+          final dockContent = CatchPageBody.hasAsideAt(page.width)
+              ? null
+              : dock;
+          return CatchScreen(
+            key: const ValueKey<String>('event_detail.scroll_view'),
+            topBar: CatchTopBar(
+              variant: compact && overPhoto
+                  ? CatchTopBarVariant.subject
+                  : CatchTopBarVariant.tool,
+              // A phone's bar names the event once its heading has scrolled away;
+              // beside a heading in view the bar would only say it again.
+              title: compact ? title : null,
+              back: CatchTopBarBack(label: l10n.eventPageBack),
+              actions: [
+                if (toggleSaved != null)
+                  CatchIconAction.toolbar(
+                    key: const ValueKey<String>('event-detail-save'),
+                    icon: isSaved
+                        ? CatchIcons.bookmarkSaved
+                        : CatchIcons.bookmark,
+                    tooltip: isSaved ? l10n.eventPageSaved : l10n.eventPageSave,
+                    onPressed: savePending ? null : toggleSaved,
                   ),
-                  tooltip: l10n.eventPageShare,
-                  onPressed: () => share(anchor),
-                ),
-              ),
-          ],
-        ),
-        body: body,
-        // Save is an icon in the bar, with nothing over it, so what failed
-        // stands at the bottom, in view wherever the page is scrolled to.
-        dock: dockContent == null
-            ? barFailure == null
-                  ? null
-                  : CatchDock.custom(child: barFailure)
-            : CatchDock(
-                primary: dockContent.primary,
-                secondary: dockContent.secondary,
-                summary: dockContent.summary,
-                header: barFailure == null
-                    ? dockContent.header
-                    : CatchStack(children: [?dockContent.header, barFailure]),
-                footer: dockContent.footer,
-              ),
+                if (addToCalendar != null && !calendarInStatus)
+                  Builder(
+                    builder: (anchor) => CatchIconAction.toolbar(
+                      key: const ValueKey<String>('event-detail-calendar'),
+                      icon: CatchIcons.addToCalendar,
+                      tooltip: l10n.eventPageAddToCalendar,
+                      onPressed: () => addToCalendar(anchor),
+                    ),
+                  ),
+                if (share != null)
+                  Builder(
+                    builder: (anchor) => CatchIconAction.toolbar(
+                      key: const ValueKey<String>('event-detail-share'),
+                      icon: CatchIcons.platformShare(
+                        platform: defaultTargetPlatform,
+                      ),
+                      tooltip: l10n.eventPageShare,
+                      onPressed: () => share(anchor),
+                    ),
+                  ),
+              ],
+            ),
+            body: body,
+            // Save is an icon in the bar, with nothing over it, so what failed
+            // stands at the bottom, in view wherever the page is scrolled to.
+            dock: dockContent == null
+                ? barFailure == null
+                      ? null
+                      : CatchDock.custom(child: barFailure)
+                : CatchDock(
+                    primary: dockContent.primary,
+                    secondary: dockContent.secondary,
+                    summary: dockContent.summary,
+                    header: barFailure == null
+                        ? dockContent.header
+                        : CatchStack(
+                            children: [?dockContent.header, barFailure],
+                          ),
+                    footer: dockContent.footer,
+                  ),
+          );
+        },
       ),
     );
   }
