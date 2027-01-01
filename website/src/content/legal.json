@@ -175,7 +175,7 @@
           "paragraphs": [
             "If you sell paid tickets through {{brand.name}}, you are the seller and merchant of record. You are responsible for running the event as described, honouring the cancellation policy you choose, taxes and any GST invoices owed to guests, and chargebacks and payment disputes.",
             "To take payments, you connect your own Razorpay account to {{brand.name}} through Razorpay's OAuth. This authorises {{brand.name}} to create orders for your events, read payment and refund status, set up payment webhooks on your account, and issue refunds under the event's cancellation policy and when an event is cancelled. Your agreement with Razorpay governs your Razorpay account.",
-            "You can disconnect Razorpay at any time. Disconnecting stops new checkouts. {{brand.name}} may still use the connection to finish refunds and disputes for bookings already paid.",
+            "You can disconnect Razorpay at any time. Disconnecting stops new checkouts. Existing memberships keep renewing unless the host ends them, and {{brand.name}} may still use the connection for them and for refunds and disputes on payments already made. To end access completely, remove {{brand.name}} in your Razorpay account.",
             "Any fee for {{brand.name}}'s organiser tools is agreed with you separately and billed separately. It is never deducted from guest payments."
           ]
         },
@@ -318,8 +318,7 @@
         {
           "heading": "Before you delete",
           "paragraphs": [
-            "If you own or host an organizer in {{brand.stores.hostAppName}}, transfer organizer ownership first if another person needs to keep managing it. Deletion removes you from every organizer team.",
-            "If you are in the middle of a booking or payment, deletion cannot finish until that checkout is settled. Try again later or email us."
+            "If you’re in the middle of a booking or payment, finish it first, or try again later. Deleting your account cancels your upcoming bookings, and you get back what each event’s refund rules give you. It also ends your memberships. If you own an organizer, hand it over or close it first."
           ]
         },
         {
