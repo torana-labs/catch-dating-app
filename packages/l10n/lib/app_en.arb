@@ -6808,17 +6808,6 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.inbox.host_inbox_screen"
   },
-  "hostsHostOrganizerToolsSubtitleRemainingquotaOfWeeklyquotaPosts": "{remainingQuota} of {weeklyQuota} posts left this week.",
-  "@hostsHostOrganizerToolsSubtitleRemainingquotaOfWeeklyquotaPosts": {
-    "description": "Product copy used by apps/host/lib/presentation/widgets/host_club_tools.dart (subtitle).",
-    "placeholders": {
-      "remainingQuota": {},
-      "weeklyQuota": {}
-    },
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.widgets.host_organizer_tools"
-  },
   "hostsHostOrganizerToolsHelpertextValue1CharactersLeft": "{value1} characters left",
   "@hostsHostOrganizerToolsHelpertextValue1CharactersLeft": {
     "description": "Product copy used by apps/host/lib/presentation/widgets/host_club_tools.dart (helperText).",
@@ -26204,12 +26193,18 @@
   "@hostEventSettingsTicketsSold": {"description": "Workspace ticket sales: tickets sold.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostCreateRepeatOn": "Every {weekday}",
   "@hostCreateRepeatOn": {"description": "Create when switch: repeat on the event's weekday.", "placeholders": {"weekday": {}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
-  "hostFollowerUpdateWhatsappTitle": "On WhatsApp",
-  "@hostFollowerUpdateWhatsappTitle": {"description": "Follower update sheet: heading over how many updates can still go on WhatsApp.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
-  "hostFollowerUpdateWhatsappLeft": "You can send {left} more on WhatsApp. The limit is {limit} in any {days, plural, =1{day} other{{days} days}}. Past that, updates go out in the app only.",
+  "hostFollowerUpdateAppOnly": "This one goes out in the app only.",
+  "@hostFollowerUpdateAppOnly": {"description": "Ends the follower update sheet's sentence when no WhatsApp updates are left.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
+  "hostFollowerUpdateInApp": "In the app",
+  "@hostFollowerUpdateInApp": {"description": "Follower update sheet: row for updates left in the app.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
+  "hostFollowerUpdateInAppLeft": "{left} of {limit} left this week",
+  "@hostFollowerUpdateInAppLeft": {"description": "Follower update sheet: updates left in seven days.", "placeholders": {"left": {"type": "int"}, "limit": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
+  "hostFollowerUpdateOnWhatsapp": "On WhatsApp",
+  "@hostFollowerUpdateOnWhatsapp": {"description": "Follower update sheet: row for updates that can still go on WhatsApp.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
+  "hostFollowerUpdateWhatsappLeft": "{left} of {limit} left in {days, plural, =1{1 day} other{{days} days}}",
   "@hostFollowerUpdateWhatsappLeft": {"description": "Follower update sheet: updates that can still go on WhatsApp.", "placeholders": {"left": {"type": "int"}, "limit": {"type": "int"}, "days": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
-  "hostFollowerUpdateWhatsappNext": "You’ve sent {limit, plural, =1{1 update} other{{limit} updates}} in {days, plural, =1{1 day} other{{days} days}}, so this one goes out in the app only. The next one can go on WhatsApp from {time}.",
-  "@hostFollowerUpdateWhatsappNext": {"description": "Follower update sheet with no WhatsApp updates left.", "placeholders": {"limit": {"type": "int"}, "days": {"type": "int"}, "time": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
+  "hostFollowerUpdateWhatsappNext": "Again from {date}",
+  "@hostFollowerUpdateWhatsappNext": {"description": "Follower update sheet: when the next update can go on WhatsApp.", "placeholders": {"date": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostFollowerUpdatePostedWhatsapp": "{count, plural, =0{Posted to followers. Nobody has ticked WhatsApp updates yet.} =1{Posted to followers. Sending on WhatsApp to 1 follower.} other{Posted to followers. Sending on WhatsApp to {count} followers.}}",
   "@hostFollowerUpdatePostedWhatsapp": {"description": "Notice after a follower update that also went on WhatsApp.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostSendsFollowerUpdateWhatsapp": "WhatsApp: {sent} sent, {delivered} delivered, {skipped, plural, =1{1 not on WhatsApp} other{{skipped} not on WhatsApp}}",

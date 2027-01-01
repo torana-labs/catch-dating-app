@@ -10,6 +10,7 @@ abstract final class AppTimeFormatters {
   static final DateFormat _longDate = DateFormat('EEEE, d MMM');
   static final DateFormat _monthDay = DateFormat.MMMd();
   static final DateFormat _timeOfDay = DateFormat('h:mm a');
+  static final DateFormat _dayMonthYear = DateFormat('d MMM yyyy');
   static final DateFormat _dateTime = DateFormat('d MMM yyyy · h:mm a');
 
   static String shortMonth(DateTime dateTime) => _month.format(dateTime);
@@ -56,6 +57,9 @@ abstract final class AppTimeFormatters {
     if (age.inDays < 7) return '${age.inDays}d';
     return monthDay(dateTime);
   }
+
+  static String dayMonthYear(DateTime dateTime) =>
+      _dayMonthYear.format(dateTime);
 
   static String dateTime(DateTime dateTime) => _dateTime.format(dateTime);
 }

@@ -261,13 +261,13 @@ class _HostFollowerUpdateSheetState extends State<HostFollowerUpdateSheet> {
     final l10n = context.l10n;
     final text = _controller.text.trim();
     final canSubmit = !_pending && widget.remainingQuota > 0 && text.isNotEmpty;
+    final whatsapp = widget.whatsapp;
     return CatchSheet.standard(
       title: l10n.hostsHostOrganizerToolsTitlePostToFollowers,
-      subtitle: l10n
-          .hostsHostOrganizerToolsSubtitleRemainingquotaOfWeeklyquotaPosts(
-            remainingQuota: widget.remainingQuota,
-            weeklyQuota: widget.weeklyQuota,
-          ),
+      subtitle: [
+        l10n.hostSendsFollowerUpdateDescription,
+        if (whatsapp?.left == 0) l10n.hostFollowerUpdateAppOnly,
+      ].join(' '),
       footer: CatchButton.sheet(
         role: CatchButtonEmphasis.commit,
         key: const ValueKey<String>('host-follower-update-submit'),
@@ -280,28 +280,33 @@ class _HostFollowerUpdateSheetState extends State<HostFollowerUpdateSheet> {
       child: CatchStack(
         gap: CatchStackGap.g16,
         children: [
-          CatchNotice.inline(
-            title: l10n.hostSendsFollowerUpdateChannel,
-            body: l10n.hostSendsFollowerUpdateDescription,
-          ),
-          if (widget.whatsapp case final whatsapp?)
-            CatchNotice.inline(
-              key: const ValueKey<String>('host-follower-update-whatsapp'),
-              title: l10n.hostFollowerUpdateWhatsappTitle,
-              body: switch (whatsapp) {
-                FollowerWhatsappAllowance(left: 0, nextAt: final next?) =>
-                  l10n.hostFollowerUpdateWhatsappNext(
-                    limit: whatsapp.limit,
-                    days: whatsapp.days,
-                    time: AppTimeFormatters.dateTime(next),
-                  ),
-                _ => l10n.hostFollowerUpdateWhatsappLeft(
-                  left: whatsapp.left,
-                  limit: whatsapp.limit,
-                  days: whatsapp.days,
+          CatchSection(
+            children: [
+              CatchFactRow(
+                label: l10n.hostFollowerUpdateInApp,
+                value: l10n.hostFollowerUpdateInAppLeft(
+                  left: widget.remainingQuota,
+                  limit: widget.weeklyQuota,
                 ),
-              },
-            ),
+              ),
+              if (whatsapp != null)
+                CatchFactRow(
+                  key: const ValueKey<String>('host-follower-update-whatsapp'),
+                  label: l10n.hostFollowerUpdateOnWhatsapp,
+                  value: switch (whatsapp) {
+                    FollowerWhatsappAllowance(left: 0, nextAt: final next?) =>
+                      l10n.hostFollowerUpdateWhatsappNext(
+                        date: AppTimeFormatters.dayMonthYear(next),
+                      ),
+                    _ => l10n.hostFollowerUpdateWhatsappLeft(
+                      left: whatsapp.left,
+                      limit: whatsapp.limit,
+                      days: whatsapp.days,
+                    ),
+                  },
+                ),
+            ],
+          ),
           CatchFieldLanes.single(
             child: CatchField.input(
               key: const ValueKey<String>('host-follower-update-text'),

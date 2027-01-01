@@ -97,8 +97,7 @@ void main() {
     (
       'how many still fit on WhatsApp',
       const FollowerWhatsappAllowance(limit: 4, days: 30, left: 1),
-      'You can send 1 more on WhatsApp. The limit is 4 in any 30 days. Past '
-          'that, updates go out in the app only.',
+      '1 of 4 left in 30 days',
     ),
     (
       'when the next one fits, and that this one is for the app only',
@@ -108,8 +107,7 @@ void main() {
         left: 0,
         nextAt: DateTime(2027, 2, 3, 18, 30),
       ),
-      'You’ve sent 4 updates in 30 days, so this one goes out in the app only. '
-          'The next one can go on WhatsApp from 3 Feb 2027 · 6:30 PM.',
+      'Again from 3 Feb 2027',
     ),
     ('nothing about WhatsApp while nobody knows', null, null),
   ]) {
@@ -134,6 +132,11 @@ void main() {
         words == null ? findsNothing : findsOneWidget,
       );
       if (words != null) expect(find.text(words), findsOneWidget);
+      expect(find.text('2 of 3 left this week'), findsOneWidget);
+      expect(
+        find.textContaining('This one goes out in the app only.'),
+        whatsapp?.left == 0 ? findsOneWidget : findsNothing,
+      );
       expect(
         tester
             .widget<CatchButton>(
