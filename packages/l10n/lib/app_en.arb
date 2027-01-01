@@ -4239,7 +4239,7 @@
     "x-owner": "product",
     "x-surface": "events.shared.event_check_in_celebration_screen"
   },
-  "eventsEventJoinedCelebrationScreenEyebrowBookingConfirmed": "Booking confirmed",
+  "eventsEventJoinedCelebrationScreenEyebrowBookingConfirmed": "Booked",
   "@eventsEventJoinedCelebrationScreenEyebrowBookingConfirmed": {
     "description": "Product copy used by packages/catch_pages/lib/event/event_joined_celebration_screen.dart (eyebrow).",
     "x-audience": "consumer",
@@ -11737,7 +11737,7 @@
     "x-owner": "product",
     "x-surface": "events.presentation.event_detail_screen"
   },
-  "eventsEventDetailScreenVisiblecopyBookingConfirmed": "Booking confirmed!",
+  "eventsEventDetailScreenVisiblecopyBookingConfirmed": "You’re booked!",
   "@eventsEventDetailScreenVisiblecopyBookingConfirmed": {
     "description": "Product copy used by packages/catch_pages/lib/event/event_detail_screen.dart (visibleCopy).",
     "x-audience": "consumer",
@@ -13782,7 +13782,7 @@
   "@crossPathsPairInventoryBookingStates": {"description": "Independent booking states for both people in a pair plan.", "placeholders": {"viewerStatus": {}, "otherStatus": {}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_invitation_screen"},
   "crossPathsPairInventoryBookingStatusHeld": "Held, not booked",
   "@crossPathsPairInventoryBookingStatusHeld": {"description": "Human-readable booking status for the requester while a companion spot is held.", "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_invitation_screen"},
-  "crossPathsPairInventoryBookingStatusConfirmed": "Confirmed",
+  "crossPathsPairInventoryBookingStatusConfirmed": "Booked",
   "@crossPathsPairInventoryBookingStatusConfirmed": {"description": "Human-readable confirmed booking status in a pair plan.", "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_invitation_screen"},
   "crossPathsPairInventoryBookingStatusNotBooked": "Not booked",
   "@crossPathsPairInventoryBookingStatusNotBooked": {"description": "Fail-safe human-readable booking status when a pair participant has no confirmed booking.", "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_invitation_screen"},
@@ -18796,7 +18796,7 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation"
   },
-  "eventMessagesNotAdmitted": "You need a confirmed place at this event to allow messages.",
+  "eventMessagesNotAdmitted": "You need to be booked on this event to allow messages.",
   "@eventMessagesNotAdmitted": {
     "description": "Consumer event message permission review and recovery.",
     "x-audience": "consumer",

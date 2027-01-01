@@ -72,7 +72,7 @@ void main() {
     );
     expect(find.textContaining('It isn’t booked yet'), findsWidgets);
     expect(
-      find.text('Your booking: Held, not booked · Their booking: Confirmed'),
+      find.text('Your booking: Held, not booked · Their booking: Booked'),
       findsOneWidget,
     );
     await tester.scrollUntilVisible(find.text('Finish booking'), 140);
@@ -113,7 +113,7 @@ void main() {
     );
     // The guest who was invited is booked; the one who invited them is not yet.
     expect(
-      find.text('Your booking: Confirmed · Their booking: Held, not booked'),
+      find.text('Your booking: Booked · Their booking: Held, not booked'),
       findsOneWidget,
     );
     expect(find.text('Finish booking'), findsNothing);
@@ -147,7 +147,7 @@ void main() {
 
         expect(find.text('We’re no longer holding this place'), findsOneWidget);
         expect(
-          find.text('Your booking: Not booked · Their booking: Confirmed'),
+          find.text('Your booking: Not booked · Their booking: Booked'),
           findsOneWidget,
         );
         expect(find.text('Finish booking'), findsNothing);
