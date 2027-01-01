@@ -13,6 +13,9 @@
     ],
     "vehicle": "plugin",
     "replaces": [
+      "CupertinoSearchTextField",
+      "CupertinoTextField",
+      "CupertinoTextFormFieldRow",
       "TextField",
       "TextFormField"
     ],
