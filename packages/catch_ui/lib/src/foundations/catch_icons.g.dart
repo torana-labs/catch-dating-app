@@ -55,6 +55,22 @@ abstract final class CatchIcons {
     matchTextDirection: true,
   );
 
+  /// Step to the one before, such as the previous month.
+  static IconData get previous => const IconData(
+    0xe06e,
+    fontFamily: _fontFamily,
+    fontPackage: _fontPackage,
+    matchTextDirection: true,
+  );
+
+  /// Step to the one after, such as the next month.
+  static IconData get next => const IconData(
+    0xe06f,
+    fontFamily: _fontFamily,
+    fontPackage: _fontPackage,
+    matchTextDirection: true,
+  );
+
   /// Expand a collapsed section or open a picker.
   static IconData get expand => const IconData(
     0xe06d,
