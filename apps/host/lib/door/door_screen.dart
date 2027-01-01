@@ -430,6 +430,7 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
   ]) async {
     if (_failure != null) setState(() => _failure = null);
     try {
+      // provider-graph: ownership-widget-async-callback:_DoorScreenState._guard:await:command watch CAT156 -- Every command is one of DoorSession's own, which owns the write and its flight. The screen keeps only what last failed, to show it over the guest it was for, and that ends with the screen.
       await command();
     } on Object catch (error) {
       _fail(error, attendeeId);

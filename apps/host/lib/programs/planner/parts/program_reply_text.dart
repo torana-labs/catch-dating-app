@@ -36,8 +36,8 @@ class ProgramReplyText extends StatelessWidget {
       HostProgramReply.notInvited => l10n.hostProgramKeyNotInvited,
     };
     final given = replies.toSet();
-    return ProgramAnswerLinesText(
-      lines: [
+    return CatchText(
+      [
         for (final reply in _order)
           if (given.contains(reply))
             if (given.length > 1)
@@ -52,7 +52,9 @@ class ProgramReplyText extends StatelessWidget {
               l10n.staffGuestsComingToAll
             else
               label(reply),
-      ],
+      ].join('\n'),
+      variant: CatchTextVariant.bodySmall,
+      tone: CatchTextTone.secondary,
     );
   }
 }
@@ -92,8 +94,8 @@ class ProgramHouseholdReplyText extends StatelessWidget {
       HostProgramCellKind.notInvited => l10n.hostProgramKeyNotInvited,
     };
     final given = {for (final cell in cells) cell.kind};
-    return ProgramAnswerLinesText(
-      lines: [
+    return CatchText(
+      [
         for (final kind in _order)
           if (given.contains(kind))
             l10n.staffGuestsAnswer(
@@ -106,21 +108,9 @@ class ProgramHouseholdReplyText extends StatelessWidget {
                         : names[index],
               ].join(', '),
             ),
-      ],
+      ].join('\n'),
+      variant: CatchTextVariant.bodySmall,
+      tone: CatchTextTone.secondary,
     );
   }
-}
-
-/// The lines under a name, each answer on its own.
-class ProgramAnswerLinesText extends StatelessWidget {
-  const ProgramAnswerLinesText({super.key, required this.lines});
-
-  final List<String> lines;
-
-  @override
-  Widget build(BuildContext context) => CatchText(
-    lines.join('\n'),
-    variant: CatchTextVariant.bodySmall,
-    tone: CatchTextTone.secondary,
-  );
 }
