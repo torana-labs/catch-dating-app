@@ -302,7 +302,7 @@ void main() {
       ),
       size: plannerDesktop,
     );
-    expect(find.text('One party still needs a room.'), findsOneWidget);
+    expect(find.text('1 group still needs a room.'), findsOneWidget);
     expect(
       tester
           .widget<CatchButton>(_key('host-programme-lodging-approve'))

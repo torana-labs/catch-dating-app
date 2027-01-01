@@ -31,7 +31,7 @@ void main() {
     ),
   ];
   Future<void> openSetup(WidgetTester tester) async {
-    await tester.tap(find.text('Edit dates, sharing and inventory'));
+    await tester.tap(find.text('Change dates, sharing and rooms'));
     await pumpFeatureUi(tester);
   }
 

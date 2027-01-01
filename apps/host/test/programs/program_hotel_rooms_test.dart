@@ -137,7 +137,7 @@ void main() {
     await pumpFeatureUi(tester);
     expect(find.text('Needs a room'), findsOneWidget);
     expect(find.text('Vikram Rao'), findsOneWidget);
-    expect(find.text('Suggested block: Bride family'), findsOneWidget);
+    expect(find.text('Fits: Bride family'), findsOneWidget);
     expect(find.text('Nisha Rao'), findsOneWidget);
     expect(find.text('Room 512 · Bride family'), findsOneWidget);
     expect(find.text('Confirmed'), findsOneWidget);
@@ -159,7 +159,7 @@ void main() {
     await tester.tap(find.text('Vikram Rao'));
     await pumpFeatureUi(tester);
     await tester.enterText(find.byType(TextField), '514');
-    await tester.tap(find.text('Assign room'));
+    await tester.tap(find.text('Give this room'));
     await pumpFeatureUi(tester);
     expect(repository.stays, ['new-stay']);
     expect(repository.lastAssignment, (
@@ -212,7 +212,7 @@ void main() {
     await _pumpSubject(tester, repository);
     await pumpFeatureUi(tester);
     expect(find.text('Everyone coming here has a room.'), findsOneWidget);
-    expect(find.text('No stays recorded at this hotel yet.'), findsOneWidget);
+    expect(find.text('Nobody is staying here yet.'), findsOneWidget);
     expect(
       find.text('No rooms held. Give each guest a room one by one.'),
       findsOneWidget,
