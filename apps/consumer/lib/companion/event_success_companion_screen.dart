@@ -11,7 +11,6 @@ import 'package:catch_consumer_app/companion/companion_moment_surface.dart';
 import 'package:catch_consumer_app/companion/companion_people_row.dart';
 import 'package:catch_consumer_app/companion/companion_schedule_entry.dart';
 import 'package:catch_consumer_app/companion/companion_schedule_row.dart';
-import 'package:catch_consumer_app/companion/event_success_companion_loading_page_body.dart';
 import 'package:catch_consumer_app/companion/event_success_companion_screen_state.dart';
 import 'package:catch_consumer_app/companion/event_success_live_effects_controller.dart';
 import 'package:catch_consumer_app/companion/event_success_moment_presentation_state.dart';
@@ -47,9 +46,9 @@ import 'package:catch_pages/live_room/event_success_conversation_cue_copy.dart';
 import 'package:catch_pages/live_room/event_success_room_map.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -341,7 +340,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
     }
 
     if (routeState.status != EventSuccessCompanionRouteStatus.ready) {
-      return _CompanionRouteGate(
+      return CompanionRouteStatePage(
         state: routeState,
         onRetry: companionRouteRetryCallback(routeState),
       );
@@ -393,7 +392,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
       catchAsyncStateFromAsyncValue(arrivalMissionAsync),
     );
     if (routeState.status != EventSuccessCompanionRouteStatus.ready) {
-      return _CompanionRouteGate(
+      return CompanionRouteStatePage(
         state: routeState,
         onRetry: companionRouteRetryCallback(routeState),
       );
@@ -418,7 +417,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
       catchAsyncStateFromAsyncValue(compatibilityAsync),
     );
     if (routeState.status != EventSuccessCompanionRouteStatus.ready) {
-      return _CompanionRouteGate(
+      return CompanionRouteStatePage(
         state: routeState,
         onRetry: companionRouteRetryCallback(routeState),
       );
@@ -504,7 +503,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
       standingsState: standingsState,
     );
     if (routeState.status != EventSuccessCompanionRouteStatus.ready) {
-      return _CompanionRouteGate(
+      return CompanionRouteStatePage(
         state: routeState,
         onRetry: companionRouteRetryCallback(routeState),
       );
@@ -748,35 +747,4 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
           .playAmbientBed(bed),
     );
   }
-}
-
-class _CompanionRouteGate extends StatelessWidget {
-  const _CompanionRouteGate({required this.state, required this.onRetry});
-
-  final EventSuccessCompanionRouteState state;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) => switch (state.status) {
-    EventSuccessCompanionRouteStatus.loading => CompanionSkeleton(
-      event: state.event,
-    ),
-    EventSuccessCompanionRouteStatus.message => CompanionEmptyState(
-      reason: state.message!.reason,
-      title: state.message!.title,
-      message: state.message!.message,
-      onContinue: () =>
-          continueFromCompanion(context, state.message!.reason, state.event),
-      event: state.event,
-    ),
-    EventSuccessCompanionRouteStatus.error => CompanionErrorState(
-      error: state.error!,
-      errorContext: state.retryIntent == EventSuccessCompanionRetryIntent.uid
-          ? AppErrorContext.auth
-          : AppErrorContext.event,
-      onRetry: onRetry,
-      event: state.event,
-    ),
-    EventSuccessCompanionRouteStatus.ready => const SizedBox.shrink(),
-  };
 }

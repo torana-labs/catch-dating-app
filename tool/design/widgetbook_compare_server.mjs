@@ -1687,7 +1687,6 @@ function buildCandidates() {
         "RequirementsRow",
         "EventPolicyResultRow",
         "EventPolicyCancellationRow",
-        "CompanionExpectationRow",
         "ProgressRow",
         "CompanionPeopleRow",
       ],

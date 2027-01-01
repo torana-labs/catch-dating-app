@@ -141,7 +141,8 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                     catchDataFailed(
                       context,
                       error,
-                      failed: l10n.dashboardActivitySectionTitleActivityUnavailable,
+                      failed:
+                          l10n.dashboardActivitySectionTitleActivityUnavailable,
                       errorContext: AppErrorContext.dashboard,
                       onRetry: onRetry,
                     ),

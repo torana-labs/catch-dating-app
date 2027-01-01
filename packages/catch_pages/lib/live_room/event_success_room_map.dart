@@ -334,11 +334,9 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
               CatchWindowSize.expanded => 4,
             };
             return CatchStack(
-              gap: CatchStackGap.g8,
               children: [
                 for (var start = 0; start < tiles.length; start += columns)
                   CatchStack.gridLine(
-                    gap: CatchStackGap.g8,
                     children: [
                       for (var index = start; index < start + columns; index++)
                         // An empty share keeps a short last row's tiles the
@@ -606,7 +604,7 @@ class _EventSuccessSelectedPlacementCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: CatchChoiceInput<EventSuccessSpatialScope>.segmented(
+                child: CatchPageTabBar<EventSuccessSpatialScope>.segmented(
                   options: [
                     CatchOption(
                       value: EventSuccessSpatialScope.thisRound,
@@ -619,13 +617,9 @@ class _EventSuccessSelectedPlacementCard extends StatelessWidget {
                     ),
                   ],
                   selected: scope,
-                  contract: CatchContractConstraints
-                      .eventSuccessSpatialActionCallablePayloadScope,
-                  contractValueBuilder: (value) => value.name,
                   onChanged: (scope) {
                     if (!pending) onScopeChanged(scope);
                   },
-                  showDivider: false,
                 ),
               ),
               if (secondaryActions.isNotEmpty) ...[

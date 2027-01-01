@@ -335,7 +335,7 @@
       "id": "route_loading",
       "kind": "loading",
       "status": "captured",
-      "source": "EventSuccessCompanionRouteScreen renders EventSuccessCompanionLoadingPageBody inside stable companion chrome while event, profile, participation, plan, arrival mission, compatibility, preference, feedback, assignment, rotation, or wingman data resolves.",
+      "source": "EventSuccessCompanionRouteScreen renders CompanionRouteStatePage as grey shapes inside stable companion chrome while event, profile, participation, plan, arrival mission, compatibility, preference, feedback, assignment, rotation, or wingman data resolves.",
       "tests": [
         "apps/consumer/test/companion/event_success_live_screens_test.dart"
       ],
@@ -353,7 +353,7 @@
       "id": "event_not_found",
       "kind": "empty",
       "status": "captured",
-      "source": "Missing event data renders CompanionEmptyState with Event not found copy inside stable companion chrome.",
+      "source": "Missing event data renders CompanionRouteStatePage with Event not found copy inside stable companion chrome.",
       "nextAction": "Route capture is registered; add explicit deleted-event behavior tests if product adds recovery actions.",
       "previewIds": [
         "EventSuccessCompanionRouteScreen/Route states"
@@ -408,7 +408,7 @@
       "id": "data_load_error",
       "kind": "error",
       "status": "captured",
-      "source": "Event, profile, participation, plan, arrival mission, compatibility, feedback, assignment, preference, wingman, and candidate errors render CompanionErrorState through CatchLocalizedErrorState (inline/compact mode) with retry invalidation.",
+      "source": "Event, profile, participation, plan, arrival mission, compatibility, feedback, assignment, preference, wingman, and candidate errors render CompanionRouteStatePage with retry invalidation.",
       "nextAction": "Event, profile, participation, and plan failures are captured; add assignment, rotation, wingman, and candidate error captures if those branches diverge visually.",
       "previewIds": [
         "EventSuccessCompanionRouteScreen/Route states"

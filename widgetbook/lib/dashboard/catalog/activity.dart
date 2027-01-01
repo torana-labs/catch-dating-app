@@ -1,4 +1,3 @@
-import 'package:catch_consumer_app/home/activity_screen.dart';
 import 'package:catch_consumer_app/home/notifications_list_state.dart';
 import 'package:catch_consumer_app/home/widgets/notification_row.dart';
 import 'package:catch_messaging/domain/activity_notification.dart';

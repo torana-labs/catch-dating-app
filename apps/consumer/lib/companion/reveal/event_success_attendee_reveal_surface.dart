@@ -96,7 +96,6 @@ class _EventSuccessAttendeeRevealSurfaceState
         title: next,
         body: l10n.companionRevealTogether,
         child: CatchStack(
-          gap: CatchStackGap.g16,
           children: [
             EventSuccessCountdownIndicator(
               seconds: seconds,
@@ -155,7 +154,6 @@ class _EventSuccessAttendeeRevealSurfaceState
             ? l10n.eventSuccessEventSuccessCompanionLiveCardsLabelLoadingPartnerNames
             : companionGameOpponents(l10n, game, profilesByUid),
         child: CatchStack(
-          gap: CatchStackGap.g16,
           children: [
             CatchText(
               eventSuccessRevealCompatibilityExplanation(game.compatibility),
@@ -209,7 +207,6 @@ class _EventSuccessAttendeeRevealSurfaceState
       body: eventSuccessRevealCompatibilityExplanation(group.compatibility),
       privacyLine: privacyLine,
       child: CatchStack(
-        gap: CatchStackGap.g16,
         children: [
           CompanionPeopleRow(
             loading: widget.peersLoading,

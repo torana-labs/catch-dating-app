@@ -7173,6 +7173,8 @@
     "x-owner": "product",
     "x-surface": "event_success"
   },
+  "companionGuideFailed": "Your event guide didn’t load",
+  "@companionGuideFailed": {"description": "Title when the event guide failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "eventSuccess.companion"},
   "companionTicketCodeFailed": "We couldn’t load your entry code",
   "@companionTicketCodeFailed": {
     "description": "Event companion: On the ticket, when the code to show at the door did not load.",
