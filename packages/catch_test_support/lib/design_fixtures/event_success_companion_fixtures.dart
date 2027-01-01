@@ -1,6 +1,7 @@
 // copy:allow-file(Widgetbook and capture-only deterministic fixture data)
 import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_formats/domain/event_success_activity_profile.dart';
 import 'package:catch_formats/domain/event_success_compatibility_response.dart';
 import 'package:catch_formats/domain/event_success_models.dart';
 import 'package:catch_formats/domain/event_success_playbooks.dart';
@@ -8,6 +9,7 @@ import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_live/domain/event_success_arrival_mission.dart';
 import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
+import 'package:catch_live/domain/event_success_standings.dart';
 import 'package:catch_live/domain/event_success_wingman_request.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
@@ -190,11 +192,17 @@ final class EventSuccessCompanionFixtures {
             EventSuccessPlaybookLibrary.pickleball.moduleIds.toList()..sort(),
       );
 
+  /// On the arrival step, which gives each guest their first court and
+  /// partner. A countdown reveal or the questions would take its place.
   static final rotationSchedulePlan = racketPlan.copyWith(
     selectedModuleIds: racketPlan.selectedModuleIds
-        .where((id) => id != EventSuccessModuleCatalog.liveReveal.id)
+        .where(
+          (id) =>
+              id != EventSuccessModuleCatalog.liveReveal.id &&
+              id != EventSuccessModuleCatalog.compatibilityQuestionnaire.id,
+        )
         .toList(growable: false),
-    activeStepIndex: 1,
+    activeStepIndex: 0,
   );
 
   static final liveStepContextPlan = racketPlan.copyWith(
@@ -217,6 +225,46 @@ final class EventSuccessCompanionFixtures {
     activeRevealRoundIndex: 0,
     publishedRevealRoundIndex: 0,
   );
+
+  /// The scores a pickleball reveal shows: that format's rounds end in points.
+  static final racketStandings = EventSuccessStandings(
+    id: racketEvent.id,
+    eventId: racketEvent.id,
+    organizerId: racketEvent.organizerId,
+    unitOutcome: EventSuccessUnitOutcome.score,
+    revision: 1,
+    latestRoundIndex: 0,
+    rounds: const [
+      EventSuccessStandingRound(roundIndex: 0, entries: _racketEntries),
+    ],
+    entries: _racketEntries,
+    createdAt: now,
+    updatedAt: now,
+  );
+
+  static const _racketEntries = [
+    EventSuccessStandingEntry(
+      unitId: 'pair-1',
+      unitLabel: 'Net Gains',
+      position: 1,
+      value: 11,
+      roundsRecorded: 1,
+    ),
+    EventSuccessStandingEntry(
+      unitId: 'pair-2',
+      unitLabel: 'Kitchen Line',
+      position: 2,
+      value: 8,
+      roundsRecorded: 1,
+    ),
+    EventSuccessStandingEntry(
+      unitId: 'pair-3',
+      unitLabel: 'Soft Hands',
+      position: 3,
+      value: 6,
+      roundsRecorded: 1,
+    ),
+  ];
 
   static final arrivalMission = EventSuccessArrivalMission(
     id: eventSuccessArrivalMissionId(eventId: socialEvent.id, uid: viewerUid),
