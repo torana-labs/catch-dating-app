@@ -385,8 +385,13 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
 
       _logEventViewed(event);
       if (vm.isAuthenticated) _listenToBookingOutcomes(event);
-      _sayActionFailures(context);
-
+      listenToCatchMutationErrors(
+        context,
+        ref,
+        mutations: [EventDetailController.toggleSavedEventMutation],
+        errorContext: AppErrorContext.event,
+      );
+      _sayMessageFailures(context);
       void shareEvent(BuildContext anchor) => unawaited(
         _shareEvent(
           anchor,

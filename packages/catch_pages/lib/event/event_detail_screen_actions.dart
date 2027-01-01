@@ -101,14 +101,11 @@ mixin _EventDetailScreenActions on ConsumerState<EventDetailScreen> {
     );
   }
 
-  /// Says when saving the event or writing to its host did not go through.
-  void _sayActionFailures(BuildContext context) => listenToCatchMutationErrors(
+  /// Says when writing to the host did not go through.
+  void _sayMessageFailures(BuildContext context) => listenToCatchMutationErrors(
     context,
     ref,
-    mutations: [
-      EventDetailController.toggleSavedEventMutation,
-      OrganizerHostContactController.startConversationMutation,
-    ],
+    mutations: [OrganizerHostContactController.startConversationMutation],
     errorContext: AppErrorContext.event,
   );
 
