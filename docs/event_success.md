@@ -3796,6 +3796,7 @@ rather than embedded in event-type logic.
 | Host setup components | `apps/host/lib/live/assistance/` owns the readiness and attendee target fields the plan screen uses. The event report lives under `apps/host/lib/`. Host presentation has no handwritten part files. |
 | Host shared components | `apps/host/lib/live/assistance/` keeps the outcome-unit state the scores screen reads and the compatibility section the mix board uses. |
 | Attendee companion UI | `apps/consumer/lib/companion/event_success_companion_screen.dart` and `companion_parts/` |
+| Companion moment card | `apps/consumer/lib/companion/companion_moment_surface.dart`. The small line over its title names only a live step's stage, a question's number or a round with its time; the title says everything else. |
 | Companion loading UI | `apps/consumer/lib/companion/event_success_companion_loading_page_body.dart` (page, stage, and primary-action skeletons) |
 | Companion moment presentation | `apps/consumer/lib/companion/event_success_moment_presentation_state.dart` (localized copy, icons, and choreography projection) |
 | Shared Host/attendee room map | `packages/catch_pages/lib/live_room/event_success_room_map.dart` |

@@ -1,4 +1,5 @@
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,6 +11,7 @@ class PhotoSlotTile extends StatelessWidget {
     required this.isLoading,
     required this.isActive,
     required this.onTap,
+    this.prompt,
     this.badgeLabel,
     this.isReorderTarget = false,
   });
@@ -19,6 +21,10 @@ class PhotoSlotTile extends StatelessWidget {
   final bool isLoading;
   final bool isActive;
   final VoidCallback onTap;
+
+  /// What the guest says about the photo. It is spoken with the photo's name,
+  /// since the tile shows only the photo.
+  final PhotoPromptAnswer? prompt;
   final String? badgeLabel;
   final bool isReorderTarget;
 
@@ -46,8 +52,9 @@ class PhotoSlotTile extends StatelessWidget {
       ),
     };
 
+    final prompt = url == null || isLoading ? null : this.prompt?.displayPrompt;
     return CatchPhotoGridTile(
-      label: label,
+      label: [label, ?prompt].join(' · '),
       photoUrl: url,
       loading: isLoading,
       onPress: isActive ? onTap : null,

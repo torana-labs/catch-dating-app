@@ -155,7 +155,8 @@ void main() {
 
     await _pumpSettings(tester, container);
 
-    expect(find.byKey(SettingsKeys.phoneRow), findsNothing);
+    // Empty, and in its place, until the number is known.
+    expect(find.byKey(SettingsKeys.phoneRow), findsOneWidget);
     expect(
       find.descendant(
         of: find.byKey(SettingsKeys.blockedRow),

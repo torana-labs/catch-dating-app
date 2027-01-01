@@ -23,11 +23,11 @@ abstract final class ProfilePhotoGridLayout {
       );
 }
 
-/// A 3×2 grid of photo slots for displaying and editing a user's profile photos.
+/// A 3×2 grid of photo slots for showing and editing a user's profile photos.
 ///
-/// Slots are filled densely: a filled slot opens its photo, to change its words,
-/// replace it or delete it, the next empty slot shows a + icon and is tappable to add, remaining empty slots
-/// are inactive.
+/// Slots are filled densely: a filled slot opens its photo, to change its
+/// words, replace it or delete it. The next empty slot shows a + icon and adds
+/// a photo; the remaining ones are inactive.
 class PhotoGrid extends StatefulWidget {
   const PhotoGrid({
     super.key,
@@ -99,6 +99,7 @@ class _PhotoGridState extends State<PhotoGrid> {
               key: PhotoGridKeys.slot(index),
               index: index,
               url: photo?.url,
+              prompt: photo?.prompt,
               badgeLabel:
                   photo != null && index == 0 && widget.mainLabel.isNotEmpty
                   ? widget.mainLabel

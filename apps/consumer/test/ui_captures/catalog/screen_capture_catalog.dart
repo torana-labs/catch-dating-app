@@ -1802,7 +1802,6 @@ class _PublicProfileReportSheetCapture extends StatelessWidget {
       alignment: Alignment.bottomCenter,
       child: PublicProfileReportSheet(
         profileName: ProfileSurfaceFixtures.targetPublicProfile.name,
-        onReasonSelected: (_) {},
       ),
     );
   }

@@ -171,7 +171,7 @@ class CompanionHeroSection extends StatelessWidget {
     final lead = this.lead;
     return CompanionMomentSurface(
       color: _companionSpotlightColor(event),
-      kicker: presentation.badgeLabel,
+      kicker: presentation.stageLabel,
       title: lead?.title ?? presentation.headline,
       titleVariant: lead?.titleVariant ?? CatchTextVariant.displayLg,
       body: lead == null ? presentation.body : lead.body,

@@ -6,6 +6,7 @@ import 'package:catch_consumer_app/companion/reveal/event_success_reveal_assignm
 import 'package:catch_consumer_app/companion/reveal/event_success_reveal_clock_mixin.dart';
 import 'package:catch_consumer_app/companion/reveal/event_success_reveal_copy.dart';
 import 'package:catch_consumer_app/companion/reveal/event_success_standings_section.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
@@ -19,10 +20,10 @@ import 'package:flutter/widgets.dart';
 class EventSuccessAttendeeRevealSurface extends StatefulWidget {
   const EventSuccessAttendeeRevealSurface({
     super.key,
+    required this.event,
     required this.plan,
     required this.kind,
     required this.color,
-    required this.kicker,
     required this.assignment,
     this.standings,
     required this.peerProfiles,
@@ -31,12 +32,10 @@ class EventSuccessAttendeeRevealSurface extends StatefulWidget {
     this.now,
   });
 
+  final Event event;
   final EventSuccessPlan plan;
   final EventSuccessRevealAssignmentKind kind;
   final CatchSurfaceColor color;
-
-  /// The moment's name, until a round is shown and names itself.
-  final String kicker;
   final EventSuccessAssignment? assignment;
   final EventSuccessStandings? standings;
   final List<PublicProfile> peerProfiles;
@@ -77,7 +76,6 @@ class _EventSuccessAttendeeRevealSurfaceState
     if (!standings && widget.optedOut) {
       return CompanionMomentSurface(
         color: widget.color,
-        kicker: widget.kicker,
         title: rotations
             ? l10n.eventSuccessEventSuccessCompanionLiveCardsTextTimedRotationsPausedFor
             : l10n.eventSuccessEventSuccessCompanionLiveCardsTextStarterGroupsPausedFor,
@@ -86,7 +84,6 @@ class _EventSuccessAttendeeRevealSurfaceState
     }
     final waiting = CompanionMomentSurface(
       color: widget.color,
-      kicker: widget.kicker,
       title: next,
       body: l10n.companionRevealWaiting,
     );
@@ -96,7 +93,6 @@ class _EventSuccessAttendeeRevealSurfaceState
       final seconds = eventSuccessRevealRemainingSeconds(plan, now);
       return CompanionMomentSurface(
         color: widget.color,
-        kicker: widget.kicker,
         title: next,
         body: l10n.companionRevealTogether,
         child: CatchStack(
@@ -119,7 +115,6 @@ class _EventSuccessAttendeeRevealSurfaceState
       if (round == null) return waiting;
       return CompanionMomentSurface(
         color: widget.color,
-        kicker: widget.kicker,
         title: next,
         child: EventSuccessStandingsSection(
           entries: round.entries,
@@ -143,7 +138,8 @@ class _EventSuccessAttendeeRevealSurfaceState
       return CompanionMomentSurface(
         color: widget.color,
         kicker: companionRoundTime(
-          context,
+          l10n,
+          widget.event,
           round: game.label,
           startsAt: game.startsAt,
           endsAt: game.endsAt,
@@ -167,6 +163,7 @@ class _EventSuccessAttendeeRevealSurfaceState
             if (!widget.peersLoading)
               for (final earlier in games.skip(1))
                 CompanionScheduleRow.game(
+                  event: widget.event,
                   slot: earlier,
                   profilesByUid: profilesByUid,
                   l10n: l10n,
@@ -180,7 +177,6 @@ class _EventSuccessAttendeeRevealSurfaceState
       if (!plan.isRoundRevealed(0, now)) return waiting;
       return CompanionMomentSurface(
         color: widget.color,
-        kicker: widget.kicker,
         title: assigned.displayTitle,
         body: l10n
             .eventSuccessEventSuccessCompanionLiveCardsVisiblecopyValue1People(
@@ -203,7 +199,8 @@ class _EventSuccessAttendeeRevealSurfaceState
     return CompanionMomentSurface(
       color: widget.color,
       kicker: companionRoundTime(
-        context,
+        l10n,
+        widget.event,
         round: group.label,
         startsAt: group.startsAt,
         endsAt: group.endsAt,
@@ -221,6 +218,7 @@ class _EventSuccessAttendeeRevealSurfaceState
           if (!widget.peersLoading)
             for (final earlier in groups.skip(1))
               CompanionScheduleRow.group(
+                event: widget.event,
                 slot: earlier,
                 profilesByUid: profilesByUid,
               ),

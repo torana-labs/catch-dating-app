@@ -31,7 +31,7 @@ void main() {
               plan: plan,
               kind: EventSuccessRevealAssignmentKind.standings,
               color: CatchSurfaceColor.games,
-              kicker: 'Shared reveal',
+              event: buildEvent(),
               assignment: null,
               standings: standings,
               peerProfiles: const [],
