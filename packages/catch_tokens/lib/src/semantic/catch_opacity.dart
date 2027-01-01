@@ -52,8 +52,6 @@ abstract final class CatchOpacity {
 
   // CoverStory (design-system components/explore/CoverStory) — the dark wow cover.
 
-  /// Almost-clear image scrim stop for full-photo gradients.
-  static const double photoScrimBarelyVisible = 0.05;
 
   /// Light image scrim stop for hero/photo gradients.
   static const double photoScrimLight = 0.10;
