@@ -67,6 +67,9 @@ class CatchSheet extends StatelessWidget {
   /// as Done. What went wrong with either ([error]) stands above them. While
   /// one of them loads, the rest keeps its look and takes no taps, so a screen
   /// switches nothing off by hand.
+  ///
+  /// [inPlace] is for a sheet in its screen's overlay slot rather than on a
+  /// route of its own: it dims the page and stands on its bottom edge.
   const CatchSheet.sections(
     List<Widget> children, {
     super.key,
@@ -76,6 +79,7 @@ class CatchSheet extends StatelessWidget {
     this.primary,
     this.secondary,
     this.error,
+    this.inPlace = false,
   }) : _sections = children,
        child = null,
        trailing = null,
@@ -111,6 +115,7 @@ class CatchSheet extends StatelessWidget {
        tone = CatchSheetTone.standard,
        scrim = true,
        overMap = false,
+       inPlace = false,
        _contained = false,
        _page = false;
 
@@ -140,6 +145,7 @@ class CatchSheet extends StatelessWidget {
        badge = null,
        badgeTone = CatchBadgeTone.neutral,
        trailing = null,
+       inPlace = false,
        _contained = true,
        _page = false;
 
@@ -167,6 +173,7 @@ class CatchSheet extends StatelessWidget {
        tone = CatchSheetTone.standard,
        scrim = true,
        overMap = false,
+       inPlace = false,
        _contained = false,
        _page = true;
 
@@ -181,6 +188,9 @@ class CatchSheet extends StatelessWidget {
   /// ground that a map's pins and controls take, not the lifted tile, which
   /// nearly matches the map's own colour.
   final bool overMap;
+
+  /// Sections only: its screen's overlay slot draws it, not a route.
+  final bool inPlace;
   final bool _contained;
   final bool _page;
 
@@ -272,7 +282,7 @@ class CatchSheet extends StatelessWidget {
     }
     final sections = _sections;
     if (sections != null) {
-      return CatchSheetLayout(
+      final sheet = CatchSheetLayout(
         busy: CatchActionRow.isBusy(primary, secondary),
         header: CatchSheetHeader(
           title: title,
@@ -285,6 +295,7 @@ class CatchSheet extends StatelessWidget {
             : CatchActionRow(primary: primary, secondary: secondary),
         child: CatchSectionsLayout.column(children: sections),
       );
+      return inPlace ? _overPage(context, _named(sheet)) : sheet;
     }
     final badge = this.badge;
     final end = badge == null || badge.isEmpty
@@ -425,12 +436,8 @@ class CatchSheet extends StatelessWidget {
       );
     }
     panel = CatchSheetScope(child: panel);
-    final sheet = Semantics(
-      scopesRoute: scrim,
-      namesRoute: scrim,
-      explicitChildNodes: true,
-      label: title,
-      child: scrim
+    final sheet = _named(
+      scrim
           ? panel
           : Padding(
               padding: EdgeInsets.fromLTRB(
@@ -443,13 +450,22 @@ class CatchSheet extends StatelessWidget {
             ),
     );
     if (!scrim) return Align(alignment: Alignment.bottomCenter, child: sheet);
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: ColoredBox(color: CatchTokens.of(context).scrim),
-        ),
-        Align(alignment: Alignment.bottomCenter, child: sheet),
-      ],
-    );
+    return _overPage(context, sheet);
   }
+
+  /// A screen reader hears it as a page of its own, as it does on a route.
+  Widget _named(Widget sheet) => Semantics(
+    scopesRoute: scrim,
+    namesRoute: scrim,
+    explicitChildNodes: true,
+    label: title,
+    child: sheet,
+  );
+
+  static Widget _overPage(BuildContext context, Widget sheet) => Stack(
+    children: [
+      Positioned.fill(child: ColoredBox(color: CatchTokens.of(context).scrim)),
+      Align(alignment: Alignment.bottomCenter, child: sheet),
+    ],
+  );
 }

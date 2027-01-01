@@ -100,6 +100,36 @@ void main() {
     );
   });
 
+  testWidgets('in place it dims the page and stands on its bottom edge', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const Stack(
+        children: [
+          Positioned.fill(
+            child: CatchSheet.sections(
+              [SizedBox(key: Key('only'), height: 40)],
+              title: 'Edit the step',
+              inPlace: true,
+            ),
+          ),
+        ],
+      ),
+    );
+    final window = tester.getRect(find.byType(CatchSheet));
+    final sheet = tester.getRect(
+      find.byKey(const ValueKey('catch-sheet-scroll')),
+    );
+    expect(sheet.bottom, window.bottom);
+    expect(sheet.top, greaterThan(window.center.dy));
+    final scrim = find.byWidgetPredicate(
+      (widget) =>
+          widget is ColoredBox && widget.color == CatchTokens.light.scrim,
+    );
+    expect(tester.getRect(scrim), window);
+  });
+
   testWidgets('a heading inside is never larger than the title', (
     tester,
   ) async {

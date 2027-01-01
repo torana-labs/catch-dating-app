@@ -15655,7 +15655,7 @@
   "@hostsEventItineraryLocationTitle": {"description": "Optional exact location field for an itinerary entry.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.event_itinerary_editor"},
   "hostsEventItineraryLocationEmpty": "No exact location",
   "@hostsEventItineraryLocationEmpty": {"description": "Empty optional itinerary location value.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.event_itinerary_editor"},
-  "hostsEventItineraryLocationRemove": "Remove stop location",
+  "hostsEventItineraryLocationRemove": "Remove",
   "@hostsEventItineraryLocationRemove": {"description": "Remove an itinerary location action.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.event_itinerary_editor"},
   "hostsEventItineraryKindGather": "Gather",
   "@hostsEventItineraryKindGather": {"description": "Gather itinerary kind.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.event_itinerary_editor"},

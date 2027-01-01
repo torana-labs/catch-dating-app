@@ -128,6 +128,15 @@
         "notes": "CatchSheet.sections only: what went wrong with either button, as a danger notice above them."
       },
       {
+        "name": "inPlace",
+        "type": "bool",
+        "required": false,
+        "dartType": "bool",
+        "tsType": "boolean",
+        "default": false,
+        "notes": "CatchSheet.sections only: the sheet is in its screen's overlay slot rather than on a route of its own, so it dims the page and stands on its bottom edge."
+      },
+      {
         "name": "footer",
         "type": "widget",
         "required": false,
