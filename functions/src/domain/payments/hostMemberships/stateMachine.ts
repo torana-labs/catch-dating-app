@@ -7,6 +7,8 @@ export type MembershipIntent =
   | "memberPause"
   | "memberResume"
   | "memberCancel"
+  | "hostCancel"
+  | "accountDeleted"
   | "hostPause"
   | "hostResume";
 
@@ -48,6 +50,7 @@ function mappedStatus(params: {
   reason: HostMembershipDocument["statusReason"]} | null {
   const {current, snapshot, intent} = params;
   const cancelAtPeriodEnd = intent === "memberCancel" ||
+    intent === "hostCancel" ||
     current?.cancelAtPeriodEnd === true && intent !== "memberResume";
   switch (snapshot.status) {
   case "created":
@@ -127,6 +130,26 @@ function materialFields(doc: HostMembershipDocument): string {
 }
 
 /**
+ * A member the host paused keeps their benefits, and may have paid days left
+ * when the subscription is cancelled: Razorpay can only end a paused one at
+ * once. What is left is a paid period that nothing renews, so the membership
+ * becomes prepaid and the daily renewal job ends it on its last day. It does
+ * not matter whether our own cancellation or its webhook arrives first. Only
+ * a deleted account ends at once.
+ */
+function paidDaysAfterHostPause(current: HostMembershipDocument,
+  observedAtMillis: number, nowMillis: number): HostMembershipDocument {
+  return {...current, status: "canceling", statusReason: null,
+    cancelAtPeriodEnd: true, pause: null, billing: "prepaid",
+    providerSubscriptionId: null, providerPlanId: null,
+    prepaid: {lastPaymentId: null, atPeriodEnd: "expire",
+      remindedPeriodEndMillis: null},
+    providerEventAtMillis: Math.max(current.providerEventAtMillis,
+      observedAtMillis),
+    revision: current.revision + 1, updatedAtMillis: nowMillis};
+}
+
+/**
  * Pure membership transition from one provider snapshot, optionally
  * annotated with the local intent that caused it. Out-of-order provider
  * evidence never overwrites newer state; a local intent always applies
@@ -157,6 +180,13 @@ export function nextMembershipState(params: {
   if (current && !sameSubscription && !replacing) return unchanged("ignored");
   const base = sameSubscription ? current : null;
   if (!base && !params.seed) return unchanged("ignored");
+  if (base && snapshot.status === "cancelled" &&
+      intent !== "accountDeleted" && base.status === "paused" &&
+      base.pause?.initiator === "host" &&
+      (base.currentPeriodEndMillis ?? 0) > nowMillis) {
+    return {next: paidDaysAfterHostPause(base, params.observedAtMillis,
+      nowMillis), changed: true, countDelta: 0, outcome: "applied"};
+  }
 
   const mapped = mappedStatus({current: base, snapshot,
     observedAtMillis: params.observedAtMillis, intent});
@@ -168,7 +198,7 @@ export function nextMembershipState(params: {
   const status = mapped.status;
   const cancelAtPeriodEnd = status === "canceling" ||
     (status === "trialing" || status === "past_due" || status === "paused") &&
-      (intent === "memberCancel" ||
+      (intent === "memberCancel" || intent === "hostCancel" ||
         base?.cancelAtPeriodEnd === true && intent !== "memberResume");
   const pause = status === "paused" ? {
     initiator: mapped.reason === "hostPaused" ? "host" as const :
@@ -238,8 +268,9 @@ export function nextMembershipState(params: {
  * A local change to a prepaid membership; none reaches a provider.
  * periodEnded and renewalLapsed come from the daily renewal job.
  */
-export type PrepaidMembershipIntent = MembershipIntent | "accountDeleted" |
-  "periodEnded" | "renewalLapsed";
+export type PrepaidMembershipIntent =
+  Exclude<MembershipIntent, "hostCancel"> | "periodEnded" |
+  "renewalLapsed";
 
 export type PrepaidState = NonNullable<HostMembershipDocument["prepaid"]>;
 export type PrepaidAtPeriodEnd = PrepaidState["atPeriodEnd"];
@@ -249,6 +280,18 @@ export function prepaidStateOf(membership: HostMembershipDocument):
   PrepaidState {
   return membership.prepaid ?? {lastPaymentId: null, atPeriodEnd: "remind",
     remindedPeriodEndMillis: null};
+}
+
+/**
+ * Whether only the days already paid for are left of a subscription the
+ * organizer ended: no prepaid payment was ever made, so nothing can renew it
+ * and the member cannot undo it.
+ */
+export function endedByOrganizer(membership: HostMembershipDocument):
+  boolean {
+  const {lastPaymentId, atPeriodEnd} = prepaidStateOf(membership);
+  return membership.cancelAtPeriodEnd && lastPaymentId === null &&
+    atPeriodEnd === "expire";
 }
 
 /**
@@ -343,6 +386,7 @@ export function nextPrepaidState(params: {
     change = ended ? pausedNow("member") : {atPeriodEnd: "pause"};
     break;
   case "memberResume":
+    if (endedByOrganizer(current)) break;
     if (current.cancelAtPeriodEnd) {
       const trialing = current.trialEndsAtMillis !== null &&
         current.trialEndsAtMillis > nowMillis;

@@ -107,6 +107,9 @@ const rules = {
   hostMembershipRenewalReminder: {purpose: "billing", setting: null,
     legs: [["whatsapp"], ["email"]], off: ["whatsapp", "email"],
     devices: "newest", whatsappBeforeAnswer: true},
+  // The organizer ended it: what they pay for stops.
+  membershipEnding: {purpose: "billing", setting: null,
+    legs: [["app"]], off: [], devices: "newest"},
   // To a host who asked to hear from us.
   hostLeadReply: {purpose: "service", setting: null,
     legs: [["whatsapp"]], off: [], devices: "newest",

@@ -41,6 +41,8 @@ import {formPaymentId} from "../../payments/formPayments/formPaymentIdentity";
 import {prepareFormPaymentRouting, formPaymentExecutionFor,
   formPaymentCollectionSetup} from
   "./formPaymentRoutingRuntime";
+import {countChargedMembers, endConnectionMemberships, hasChargedMembers}
+  from "../../payments/hostMemberships/connectionMembers";
 import {organizerManagers, recordOwner} from
   "../../../platform/callables/policies";
 import {callableWithLimits, callableWithSecrets} from
@@ -55,13 +57,16 @@ interface HandlerDeps {
   configured: () => boolean | ReturnType<typeof formPaymentsConfigured>;
   rateLimit: typeof checkRateLimit;
   requireManager: typeof requireOrganizerManager;
+  countChargedMembers: typeof countChargedMembers;
+  endMemberships: typeof endConnectionMemberships;
 }
 const defaults: HandlerDeps = {db: () => admin.firestore(),
   runtime: formPaymentRuntime, configured: formPaymentsConfigured,
   collectionSetup: formPaymentCollectionSetup,
   prepareRouting: prepareFormPaymentRouting,
   executionFor: formPaymentExecutionFor,
-  rateLimit: checkRateLimit, requireManager: requireOrganizerManager};
+  rateLimit: checkRateLimit, requireManager: requireOrganizerManager,
+  countChargedMembers, endMemberships: endConnectionMemberships};
 
 export async function prepareOrganizerFormPaymentHandler(
   request: CallableRequest<unknown>, deps: HandlerDeps = defaults) {
@@ -211,7 +216,22 @@ export async function manageOrganizerFormPaymentConnectionHandler(
   if (data.action === "disconnect") {
     if (!data.connectionId) invalidAction();
     const {connections} = await deps.runtime();
-    await connections.disconnect(data.organizerId, uid, data.connectionId);
+    const of = {organizerId: data.organizerId,
+      connectionId: data.connectionId};
+    if (data.memberships === "end") {
+      // Ending needs the account, so it comes first; the account stays
+      // connected while anyone on it would still be charged.
+      await requireOwnConnection(db, of);
+      const left = await deps.endMemberships(of);
+      const disconnected = left === 0 && await connections.disconnect(
+        of.organizerId, uid, of.connectionId,
+        async (tx) => !await hasChargedMembers(db, tx, of));
+      if (!disconnected) {
+        result.membershipsNotEnded = Math.max(1, left);
+      }
+    } else {
+      await connections.disconnect(of.organizerId, uid, of.connectionId);
+    }
   } else if (data.action === "refresh") {
     if (!data.connectionId) invalidAction();
     const current = requireDoc<Connection>(await db
@@ -230,17 +250,30 @@ export async function manageOrganizerFormPaymentConnectionHandler(
     .orderBy("createdAt", "desc").limit(100).get();
   // The Razorpay OAuth list: key and onboarded connections have their own
   // screens. They share the organizer index and are dropped here.
-  result.connections = snaps.docs.filter((snap) =>
-    isRazorpayConnection(snap.data())).map((snap) => {
+  result.connections = await Promise.all(snaps.docs.filter((snap) =>
+    isRazorpayConnection(snap.data())).map(async (snap) => {
     const value = requireDoc<Connection>(snap,
       "OrganizerPaymentConnectionDocument");
     return {connectionId: snap.id, status: value.status, mode: value.mode,
       accountId: value.accountId, webhookVerified: !!value.webhookVerifiedAt,
-      lastErrorCode: value.lastErrorCode};
-  });
+      lastErrorCode: value.lastErrorCode,
+      // Also after a disconnect: renewals go on until the host ends them.
+      ...(value.accountId ? {chargedMemberCount:
+        await deps.countChargedMembers(db, {organizerId: data.organizerId,
+          connectionId: snap.id})} : {})};
+  }));
   result.collection = await deps.collectionSetup({db,
     organizerId: data.organizerId});
   return result;
+}
+
+async function requireOwnConnection(db: FirebaseFirestore.Firestore,
+  of: {organizerId: string; connectionId: string}): Promise<void> {
+  const connection = await db.collection("organizerPaymentConnections")
+    .doc(of.connectionId).get();
+  if (connection.data()?.organizerId !== of.organizerId) {
+    throw new HttpsError("not-found", "Connection not found.");
+  }
 }
 
 function unavailable(): never {

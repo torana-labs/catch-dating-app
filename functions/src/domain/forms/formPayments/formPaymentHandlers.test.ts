@@ -30,6 +30,8 @@ function harness() {
       requireManager: async ({actorUid}) => {
         if (actorUid !== "host") throw new Error("Manager required");
       },
+      countChargedMembers: async () => 0,
+      endMemberships: async () => 0,
     };
   return {...h, deps, runtimeCalls: () => runtimeCalls};
 }
