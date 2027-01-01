@@ -67,9 +67,10 @@ void main() {
 
       expect(server.added.map((leg) => leg.guestId), ['raj']);
       expect(server.cars, isEmpty);
-      expect(
-        find.text('Not saved for Neha Mehra. Add them again.'),
-        findsOneWidget,
+      await _staysUnder(
+        tester,
+        'Arrivals by day',
+        'Not saved for Neha Mehra. Add them again.',
       );
     });
 
@@ -120,11 +121,10 @@ void main() {
       await _tap(tester, _key('host-program-journey-save'));
 
       expect(server.changed, isEmpty);
-      expect(
-        find.text(
-          'This changed since you opened it. Open it again, then save.',
-        ),
-        findsOneWidget,
+      await _staysUnder(
+        tester,
+        'Needs you',
+        'This changed since you opened it. Open it again, then save.',
       );
     });
 
@@ -375,14 +375,35 @@ final _sharing = ArrivalsRosterRow(
   revision: 3,
 );
 
-/// Add, at the end of a section's title.
+/// The Add link at the end of a section's title.
 Finder _addTo(String section) => find.descendant(
   of: find.ancestor(
     of: find.text(section),
     matching: find.byType(CatchSection),
   ),
-  matching: find.text('Add'),
+  matching: find.textContaining(RegExp('^Add')),
 );
+
+/// What went wrong is said once, under the list it was pressed in, and is still
+/// there after a message over the page would have left.
+Future<void> _staysUnder(
+  WidgetTester tester,
+  String section,
+  String words,
+) async {
+  await tester.pump(const Duration(seconds: 20));
+  expect(
+    find.descendant(
+      of: find.ancestor(
+        of: find.text(section),
+        matching: find.byType(CatchSection),
+      ),
+      matching: find.text(words),
+    ),
+    findsOneWidget,
+  );
+  expect(find.text(words), findsOneWidget);
+}
 
 Finder _key(String value) => find.byKey(ValueKey<String>(value));
 

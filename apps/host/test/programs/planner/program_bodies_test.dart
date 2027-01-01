@@ -398,7 +398,6 @@ void main() {
         now: plannerNow,
         filter: const HostProgramTripFilter.needsLook(),
         onFilter: (value) => filter = value,
-        onExport: () {},
         onOpenTrip: (_) {},
         onRetry: () {},
       ),

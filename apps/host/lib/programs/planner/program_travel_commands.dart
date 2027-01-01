@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_host_app/programs/planner/program_commands.dart';
 import 'package:catch_host_app/programs/planner/program_rooms_controller.dart';
 import 'package:catch_host_app/programs/planner/program_routes.dart';
+import 'package:catch_host_app/programs/planner/program_travel_controller.dart';
 import 'package:catch_host_app/programs/planner/program_travel_state.dart';
 import 'package:catch_host_app/programs/planner/program_web_link.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_arrivals_day_sheet.dart';
@@ -14,7 +15,6 @@ import 'package:catch_host_app/programs/program_stay_actions_controller.dart';
 import 'package:catch_host_app/programs/program_workspace_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/error_logger.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_programmes/data/program_planner_repository.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:catch_programmes/domain/program_departures_models.dart';
@@ -26,6 +26,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // The travel and room commands of the planner: add or change how a guest
 // arrives or leaves, share a car company's run sheet, and hold rooms at a hotel. The
 // arrivals and room boards are listeners and deliver what was saved.
+
+/// Puts what a command started from [part] could not save under that list's
+/// heading on Travel.
+ValueChanged<String?> _reportTo(
+  BuildContext context,
+  String programId,
+  HostProgramTravelPart part,
+) {
+  final container = ProviderScope.containerOf(context, listen: false);
+  return (message) => container
+      .read(hostProgramTravelFailuresProvider(programId).notifier)
+      .report(part, message);
+}
 
 /// Opens a new journey for guests who have none yet, and saves one for each
 /// guest picked. They ride together when the planner keeps them in one car.
@@ -52,6 +65,7 @@ Future<void> addHostProgramArrivals(
   await _saveJourneys(
     context,
     programId: programId,
+    part: HostProgramTravelPart.arrivals,
     reason: 'add how guests arrive',
     draft: draft,
     guests: guests,
@@ -94,6 +108,7 @@ Future<void> addHostProgramDepartures(
   await _saveJourneys(
     context,
     programId: programId,
+    part: HostProgramTravelPart.departures,
     reason: 'add how guests leave',
     draft: draft,
     guests: guests,
@@ -115,6 +130,7 @@ Future<void> addHostProgramDepartures(
 Future<void> _saveJourneys(
   BuildContext context, {
   required String programId,
+  required HostProgramTravelPart part,
   required String reason,
   required HostProgramJourneyDraft draft,
   required List<ProgramGuestRow> guests,
@@ -131,10 +147,12 @@ Future<void> _saveJourneys(
   final l10n = context.l10n;
   final names = {for (final guest in guests) guest.guestId: guest.displayName};
   final failed = <String>[];
+  final report = _reportTo(context, programId, part);
   await runHostProgramCommand(
     context,
     programId: programId,
     reason: reason,
+    onFailed: report,
     run: (controller) async {
       final legIds = <String>[];
       for (final guestId in draft.guestIds) {
@@ -154,23 +172,19 @@ Future<void> _saveJourneys(
       return null;
     },
   );
-  final someFailed = failed.isNotEmpty && failed.length < draft.guestIds.length;
-  if (someFailed && context.mounted) {
-    showCatchNotice(
-      context,
-      l10n.hostProgramJourneyNotSaved(names: failed.join(', ')),
-      tone: CatchNoticeTone.danger,
-    );
+  if (failed.isNotEmpty && failed.length < draft.guestIds.length) {
+    report(l10n.hostProgramJourneyNotSaved(names: failed.join(', ')));
   }
 }
 
-/// Opens [journey] and saves what changed, or takes the guest out of the car
-/// they share.
+/// Opens [journey] from [part] and saves what changed, or takes the guest out
+/// of the car they share.
 Future<void> editHostProgramArrival(
   BuildContext context, {
   required String programId,
   required HostProgramTravelState state,
   required ArrivalsRosterRow journey,
+  HostProgramTravelPart part = HostProgramTravelPart.needsYou,
 }) async {
   final detail = state.program.detail;
   if (detail == null) return;
@@ -190,6 +204,7 @@ Future<void> editHostProgramArrival(
     context,
     programId: programId,
     reason: 'change how a guest arrives',
+    onFailed: _reportTo(context, programId, part),
     run: (controller) => draft.leaveCar
         ? controller.leaveCar(
             programId: programId,
@@ -230,6 +245,7 @@ Future<void> openHostProgramArrivalDay(
     programId: programId,
     state: state,
     journey: journey,
+    part: HostProgramTravelPart.arrivals,
   );
 }
 
@@ -267,6 +283,7 @@ Future<void> openHostProgramDepartureDay(
     context,
     programId: programId,
     reason: 'change how a guest leaves',
+    onFailed: _reportTo(context, programId, HostProgramTravelPart.departures),
     run: (controller) => draft.leaveCar
         ? controller.leaveCar(
             programId: programId,
@@ -309,6 +326,7 @@ Future<void> openHostProgramVendor(
         subjectId: vendor.vendorId,
         subject: l10n.hostProgramVendorShareSubject(program: program),
         failed: l10n.hostProgramLinkFailed,
+        onFailed: _reportTo(context, programId, HostProgramTravelPart.vendors),
       );
     case HostProgramVendorAction.checkBill:
       openHostProgramPage(

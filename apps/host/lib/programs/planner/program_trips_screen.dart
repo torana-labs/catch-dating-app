@@ -12,7 +12,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_programmes/data/program_planner_repository.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/parts/program_brand_format.dart';
@@ -23,7 +22,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Car trips (RbProgTrips): every trip with its vendor, plate, route and
 /// state.
 ///
-/// Export for the vendors shares the ledger CSV through the kept trip
+/// Export for the car companies, in the menu, shares the ledger CSV through the kept trip
 /// action controller; a trip opens a sheet that runs
 /// `markProgramTripArrived` or `voidProgramTrip`, each fenced by the trip
 /// revision with its own operation id.
@@ -41,6 +40,17 @@ class _HostProgramTripsScreenState
     extends ConsumerState<HostProgramTripsScreen> {
   HostProgramTripFilter _filter = const HostProgramTripFilter.all();
   bool _exporting = false;
+  String? _exportFailure;
+  ({String tripId, String message})? _failure;
+
+  void _tripFailed(String tripId, String? message) {
+    if (!mounted) return;
+    setState(
+      () => _failure = message == null
+          ? null
+          : (tripId: tripId, message: message),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +76,22 @@ class _HostProgramTripsScreenState
           back: CatchTopBarBack(label: l10n.hostProgramBackToProgram),
           kicker: program?.title,
           title: l10n.hostProgramTravelTrips,
+          actions: [
+            if (state.value?.trips.isNotEmpty ?? false)
+              CatchActionMenu<VoidCallback>(
+                key: const ValueKey<String>('host-programme-trips-more'),
+                tooltip: l10n.hostPeopleMoreActions,
+                onSelected: (run) => run(),
+                items: [
+                  CatchActionMenuItem(
+                    value: () => unawaited(_export(program?.title)),
+                    label: l10n.hostProgramTripsExport,
+                    icon: CatchIcons.download,
+                    enabled: !_exporting,
+                  ),
+                ],
+              ),
+          ],
           button: vendor != null && vendorId != null
               ? CatchTopBarAction(
                   key: const ValueKey<String>('host-programme-trips-bill'),
@@ -83,17 +109,32 @@ class _HostProgramTripsScreenState
           state: state,
           now: ref.watch(appClockProvider).now(),
           filter: _filter,
-          exporting: _exporting,
+          failure: _failure,
           onFilter: (filter) => setState(() => _filter = filter),
-          onExport: () => unawaited(_export(program?.title)),
           onOpenTrip: (trip) => unawaited(_openTrip(trip)),
           onRetry: () => ref
               .read(hostProgramReadActionsProvider)
               .refresh(hostProgramTripsReads(widget.programId)),
         ),
+        dock: switch (_exportFailure) {
+          final message? => CatchDock.custom(
+            child: CatchNotice.inline(
+              key: const ValueKey<String>('host-programme-trips-export-failed'),
+              tone: CatchNoticeTone.danger,
+              body: message,
+            ),
+          ),
+          null => null,
+        },
       ),
     );
   }
+
+  String _words(Object error) => appErrorMessage(
+    error,
+    l10n: context.l10n,
+    context: AppErrorContext.event,
+  );
 
   String _operationId() =>
       'trip_${DateTime.now().microsecondsSinceEpoch}_${Random.secure().nextInt(1 << 32)}';
@@ -114,6 +155,7 @@ class _HostProgramTripsScreenState
           destination: trip.destinationLabel,
         ),
         failed: context.l10n.hostProgramLinkFailed,
+        onFailed: (message) => _tripFailed(trip.tripId, message),
       );
       return;
     }
@@ -121,6 +163,7 @@ class _HostProgramTripsScreenState
     final logger = ref.read(errorLoggerProvider);
     final container = ProviderScope.containerOf(context, listen: false);
     final reason = decision.voidReason;
+    _tripFailed(trip.tripId, null);
     try {
       if (reason == null) {
         await actions.markArrived(
@@ -140,13 +183,7 @@ class _HostProgramTripsScreenState
       }
     } on Object catch (error, stackTrace) {
       logger.logError(error, stackTrace, reason: 'change a programme trip');
-      if (mounted) {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.event,
-        );
-      }
+      if (mounted) _tripFailed(trip.tripId, _words(error));
       return;
     }
     refreshHostProgramTripsIn(container, widget.programId);
@@ -155,7 +192,10 @@ class _HostProgramTripsScreenState
   Future<void> _export(String? title) async {
     final l10n = context.l10n;
     final logger = ref.read(errorLoggerProvider);
-    setState(() => _exporting = true);
+    setState(() {
+      _exporting = true;
+      _exportFailure = null;
+    });
     try {
       await ref
           .read(programTripActionsProvider.notifier)
@@ -166,13 +206,7 @@ class _HostProgramTripsScreenState
           );
     } on Object catch (error, stackTrace) {
       logger.logError(error, stackTrace, reason: 'export programme trips');
-      if (mounted) {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.event,
-        );
-      }
+      if (mounted) setState(() => _exportFailure = _words(error));
     } finally {
       if (mounted) setState(() => _exporting = false);
     }

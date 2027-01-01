@@ -300,6 +300,10 @@
     "reassignEventAssistanceCheckpointReporterCallablePayload": [
       "command.payload.responsibleOperatorId"
     ],
+    "reconcileProgramVendorBillCallablePayload": [
+      "invoiceNumber",
+      "note"
+    ],
     "recordEventAssistanceCheckpointCallablePayload": [
       "command.payload.correctionReason"
     ],
