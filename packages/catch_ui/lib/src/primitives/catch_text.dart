@@ -2,6 +2,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_icon.dart';
+import 'package:catch_ui/src/primitives/catch_sheet_scope.dart';
 import 'package:catch_ui/src/primitives/catch_text_fit_layout.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:flutter/widgets.dart';
@@ -44,7 +45,7 @@ class CatchText extends StatelessWidget {
         style: DefaultTextStyle.of(context).style.merge(
           variant.style(
             CatchRootScope.sizeClassOf(context),
-            register: CatchRootScope.registerOf(context),
+            register: _registerOf(context, variant),
           ),
         ),
       ),
@@ -55,6 +56,15 @@ class CatchText extends StatelessWidget {
     painter.dispose();
     return width;
   }
+
+  /// A heading inside a sheet takes the quiet look in every register, so it
+  /// stays under the sheet's own title.
+  static CatchRegister _registerOf(
+    BuildContext context,
+    CatchTextVariant variant,
+  ) => variant == CatchTextVariant.sectionTitle && CatchSheetScope.of(context)
+      ? CatchRegister.quiet
+      : CatchRootScope.registerOf(context);
 
   final String data;
   final CatchTextVariant variant;
@@ -80,7 +90,7 @@ class CatchText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final register = CatchRootScope.registerOf(context);
+    final register = _registerOf(context, variant);
     // In the quiet register a heading is as large as the rows under it, so the
     // secondary ink is what sets it apart.
     final tone =
