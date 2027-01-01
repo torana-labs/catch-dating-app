@@ -2,6 +2,7 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_host_app/organizer/tracking/host_tracking_settings_controller.dart';
 import 'package:catch_host_app/organizer/tracking/host_tracking_settings_input_section.dart';
+import 'package:catch_host_app/organizer/tracking/host_tracking_settings_loading_section.dart';
 import 'package:catch_organizers/data/host_tracking_settings_repository.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
@@ -29,16 +30,15 @@ class HostTrackingSettingsSection extends ConsumerWidget {
     final session = auth.isSettledData ? auth.value : null;
     final accountId = session?.uid;
     if (session == null || accountId == null || accountId.isEmpty) {
+      if (auth.isLoading) return const HostTrackingSettingsLoadingSection();
       return CatchSection(
         children: [
-          auth.isLoading
-              ? const CatchLoadingIndicator()
-              : CatchLocalizedErrorState(
-                  auth.error ??
-                      const SignInRequiredException('read tracking settings'),
-                  context: AppErrorContext.organizer,
-                  onRetry: () => ref.invalidate(uidProvider),
-                ),
+          CatchLocalizedErrorState(
+            auth.error ??
+                const SignInRequiredException('read tracking settings'),
+            context: AppErrorContext.organizer,
+            onRetry: () => ref.invalidate(uidProvider),
+          ),
         ],
       );
     }
@@ -69,8 +69,7 @@ class HostTrackingSettingsSection extends ConsumerWidget {
     return CatchAsyncBoundary<HostTrackingSettings>(
       value: privateSettings,
       onRetry: () => ref.invalidate(hostTrackingSettingsProvider(organizerId)),
-      loadingBuilder: (_) =>
-          const CatchSection(children: [CatchLoadingIndicator()]),
+      loadingBuilder: (_) => const HostTrackingSettingsLoadingSection(),
       errorBuilder: (_, error, _, retry) => CatchSection(
         children: [
           CatchLocalizedErrorState(

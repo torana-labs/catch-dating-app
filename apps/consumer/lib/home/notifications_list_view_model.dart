@@ -59,10 +59,11 @@ NotificationsListState buildNotificationsListState({
         now: now,
         l10n: l10n,
         routeFor: notificationRoute,
+        markingAllRead: markAllReadPending,
       ),
       now: now,
       l10n: l10n,
     ),
-    markAllReadPending: markAllReadPending,
+    markingAllRead: markAllReadPending,
   );
 }

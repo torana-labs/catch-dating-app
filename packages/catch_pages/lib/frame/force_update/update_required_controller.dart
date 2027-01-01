@@ -1,5 +1,6 @@
 import 'package:catch_account/domain/app_version_config.dart';
 import 'package:catch_platform/device/external_links.dart';
+import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -13,6 +14,9 @@ UpdateRequiredController updateRequiredController(Ref ref) =>
 
 class UpdateRequiredController {
   const UpdateRequiredController(this._links);
+
+  /// Opening the store; a store that does not open is its failure.
+  static final openStoreMutation = Mutation<void>();
 
   final ExternalLinkController _links;
 

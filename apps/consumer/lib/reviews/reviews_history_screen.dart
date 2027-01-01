@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_bookings/bookings.dart';
 import 'package:catch_consumer_app/reviews/reviews_history_state.dart';
@@ -7,11 +9,14 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/reviews/review_keys.dart';
 import 'package:catch_pages/reviews/write_review_sheet.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/routing/onboarding_completion_location.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_reviews/data/reviews_repository.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The reviews a guest has written, newest first, each one editable while its
@@ -55,6 +60,7 @@ class ReviewsHistoryScreen extends ConsumerWidget {
       error: (_, _) => ReviewsHistoryEmpty(
         title: l10n.reviewsReviewsHistoryScreenTitleSignInToSee,
         message: l10n.reviewsReviewsHistoryScreenMessageYourPastEventReviews,
+        signedOut: true,
       ),
       data: (uid) => buildReviewsHistoryState(
         l10n: l10n,
@@ -75,6 +81,11 @@ class ReviewsHistoryScreen extends ConsumerWidget {
         ),
         body: ReviewsHistoryBody(
           state: state,
+          onSignIn: () => context.go(
+            signInLocation(from: Routes.reviewsHistoryScreen.path),
+          ),
+          onOpenPlans: () =>
+              unawaited(context.pushNamed(Routes.calendarScreen.name)),
           onRetryProfile: () => ref.invalidate(watchUserProfileProvider),
           onRetryReviews: uid == null
               ? null
@@ -95,25 +106,40 @@ class ReviewsHistoryBody extends StatelessWidget {
     required this.onRetryProfile,
     required this.onRetryReviews,
     required this.onEditReview,
+    required this.onSignIn,
+    required this.onOpenPlans,
   });
 
   final ReviewsHistoryState state;
   final VoidCallback onRetryProfile;
   final VoidCallback? onRetryReviews;
   final ValueChanged<ReviewsHistoryRow>? onEditReview;
+  final VoidCallback onSignIn;
+  final VoidCallback onOpenPlans;
 
   @override
   Widget build(BuildContext context) {
-    final child = switch (state) {
-      ReviewsHistoryLoading() => const ReviewsHistorySkeleton(),
-      ReviewsHistoryEmpty(:final title, :final message) => CatchEmptyState(
-        icon: CatchIcons.feedback,
-        title: title,
-        message: message,
+    final l10n = context.l10n;
+    return switch (state) {
+      ReviewsHistoryLoading() => const CatchPageBody.screen(
+        lane: CatchPageBodySize.reading,
+        children: [ReviewsHistorySkeleton()],
       ),
+      ReviewsHistoryEmpty(:final title, :final message, :final signedOut) =>
+        CatchEmptyState(
+          icon: CatchIcons.feedback,
+          title: title,
+          message: message,
+          actions: [
+            CatchButton(
+              label: signedOut ? l10n.sharedActionSignIn : l10n.youPlansTitle,
+              onPressed: signedOut ? onSignIn : onOpenPlans,
+            ),
+          ],
+        ),
       ReviewsHistoryError(:final title, :final message, :final retryTarget) =>
         CatchErrorState(
-          retryLabel: context.l10n.sharedActionTryAgain,
+          retryLabel: l10n.sharedActionTryAgain,
           title: title,
           message: message,
           onRetry: switch (retryTarget) {
@@ -121,12 +147,11 @@ class ReviewsHistoryBody extends StatelessWidget {
             ReviewsHistoryRetryTarget.reviews => onRetryReviews,
           },
         ),
-      ReviewsHistoryContent(:final rows) => ReviewsHistoryList(
-        rows: rows,
-        onEditReview: onEditReview,
+      ReviewsHistoryContent(:final rows) => CatchPageBody.screen(
+        lane: CatchPageBodySize.reading,
+        children: [ReviewsHistoryList(rows: rows, onEditReview: onEditReview)],
       ),
     };
-    return CatchPageBody.screen(children: [child]);
   }
 }
 

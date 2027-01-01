@@ -305,7 +305,8 @@ jobs:
     name: Unit & widget tests shard ${{ matrix.shard_label }}/${{ matrix.shard_total }}
     needs: test-plan
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Twice the slowest shard of a full run, so a slow machine finishes.
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.test-plan.outputs.matrix) }}

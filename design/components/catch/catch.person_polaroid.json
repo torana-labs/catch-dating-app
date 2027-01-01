@@ -14,7 +14,7 @@
     "PhotoCard",
     "UserCard"
   ],
-  "summary": "Canonical portrait-first person material with a quiet identity caption lane and optional contextual overlay.",
+  "summary": "A person in Explore and in a Cross Paths invitation: an instant photo with the name under it. Profiles do not use it.",
   "dart": {
     "symbol": "CatchPolaroid",
     "file": "packages/catch_ui/lib/src/components/catch_polaroid.dart",
@@ -124,8 +124,6 @@
       "theme.light.color.ink"
     ],
     "dartRoles": [
-      "ProfileHeader",
-      "ProfilePhoto",
       "CatchSurface"
     ],
     "goldens": [],
@@ -148,7 +146,8 @@
       "catch.surface"
     ],
     "notes": [
-      "The polaroid represents a person only. Event overlap or relationship context belongs in an overlay or surrounding ticket-stub composition.",
+      "In Explore the person and their plan are one piece; the event context is part of it, not a second box under the photo. This component stands in until that piece is built.",
+      "A profile's photos fill their card (ProfilePhotoCard) and never use this frame.",
       "Do not plant identifiable people in Explore without a consent-safe relationship source."
     ]
   },

@@ -236,6 +236,18 @@ void main() {
       );
     });
 
+    test('has nothing to add under a title that says it all', () {
+      final unknown = appErrorDescriptor(StateError('no detail'));
+      expect(unknown.title, 'Something went wrong');
+      expect(unknown.message, 'Something went wrong. Try again.');
+      expect(unknown.detail, isNull);
+
+      final offline = appErrorDescriptor(
+        const NetworkException('timeout', 'That took too long. Try again.'),
+      );
+      expect(offline.detail, offline.message);
+    });
+
     test('keeps payment and event booking product errors distinct', () {
       expect(
         appErrorDescriptor(const PaymentVerificationFailedException()).title,

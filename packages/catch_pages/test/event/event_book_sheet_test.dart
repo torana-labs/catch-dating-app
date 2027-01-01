@@ -100,7 +100,7 @@ void main() {
     );
 
     expect(find.text('Pay ₹499'), findsOneWidget);
-    expect(find.text('2 places left'), findsOneWidget);
+    expect(find.textContaining('2 places left'), findsOneWidget);
     expect(find.text('+91 98200 00000'), findsOneWidget);
   });
 

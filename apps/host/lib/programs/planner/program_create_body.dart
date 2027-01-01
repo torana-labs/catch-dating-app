@@ -222,26 +222,27 @@ class _HostProgramDaySheetState extends State<HostProgramDaySheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final value = _value;
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        CatchCalendar(
+          month: value ?? widget.min ?? widget.today,
+          label: widget.title,
+          value: value,
+          min: widget.min ?? widget.today,
+          onChanged: (day) => setState(() => _value = day),
+        ),
+      ],
       title: widget.title,
-      footer: CatchButton.sheet(
+      primary: CatchDockAction(
         key: const ValueKey<String>('host-programme-day-use'),
         label: value == null
             ? widget.title
             : l10n.hostProgramCreateUseDay(
                 day: AppTimeFormatters.weekdayDayMonth(value),
               ),
-        role: CatchButtonEmphasis.commit,
         onPressed: value == null
             ? null
             : () => Navigator.of(context).pop(value),
-      ),
-      child: CatchCalendar(
-        month: value ?? widget.min ?? widget.today,
-        label: widget.title,
-        value: value,
-        min: widget.min ?? widget.today,
-        onChanged: (day) => setState(() => _value = day),
       ),
     );
   }

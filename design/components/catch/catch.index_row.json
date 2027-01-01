@@ -97,7 +97,7 @@
         "required": true,
         "dartType": "CatchRowEnd",
         "tsType": "none",
-        "notes": "Flutter only for now, and required there, so a row that says nothing about its end does not compile. One of CatchRowEnd.none, opens (always a chevron, a spinner while busy), value (with a chevron when the row also opens; valueBadge for a status badge), action (one quiet 36 px chip for something other than opening the row, at most 12 characters, no chevron), control (a kit switch, checkbox, stepper, action menu or icon action) and choice (small chips that answer the row in place). A value sits on the title's line at the title's size, and its detail ends the line under it. React keeps trailing, status, statusTone, action, value and chevron."
+        "notes": "Flutter only for now, and required there, so a row that says nothing about its end does not compile. One of CatchRowEnd.none, opens (always a chevron, a spinner while busy), value (with a chevron when the row also opens; valueBadge for a status badge), action (one quiet 36 px chip for something other than opening the row, at most 12 characters, no chevron), control (a kit switch, checkbox, stepper, action menu or icon action) and answer (the two to four answer buttons of a CatchAnswerInput; choice, its small chips, is retiring). A value sits on the title's line at the title's size, and its detail ends the line under it. React keeps trailing, status, statusTone, action, value and chevron."
       },
       {
         "name": "leading",

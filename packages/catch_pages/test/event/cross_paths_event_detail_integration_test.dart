@@ -67,7 +67,12 @@ void main() {
 
       await _openManage(tester, 'Messages and privacy');
       expect(find.text('Meet people at this event'), findsOneWidget);
-      expect(find.textContaining('not a public attendee list'), findsOneWidget);
+      expect(
+        find.textContaining(
+          'They can invite you to make a plan, and you can say no',
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('keeps an existing consent revocable', (tester) async {

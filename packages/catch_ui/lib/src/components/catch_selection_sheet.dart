@@ -8,10 +8,11 @@ import 'package:material_ui/material_ui.dart';
 
 /// Phone-friendly selection surface with mutually-exclusive row semantics.
 ///
-/// The choices share one box. [actions] do something other than choose, such
+/// The choices share one box, and a long list opens with the chosen one in
+/// view. [actions] do something other than choose, such
 /// as starting a new one, so they sit in a box of their own under it and
 /// never show as chosen.
-class CatchSelectionSheet<T> extends StatelessWidget {
+class CatchSelectionSheet<T> extends StatefulWidget {
   const CatchSelectionSheet({
     super.key,
     required this.title,
@@ -28,7 +29,26 @@ class CatchSelectionSheet<T> extends StatelessWidget {
   final T value;
 
   @override
+  State<CatchSelectionSheet<T>> createState() => _CatchSelectionSheetState<T>();
+}
+
+class _CatchSelectionSheetState<T> extends State<CatchSelectionSheet<T>> {
+  bool _shown = false;
+
+  /// A list taller than the sheet opens where the chosen one is. The sheet
+  /// builds its rows after it has measured itself, so the row asks for this.
+  void _show(BuildContext row) {
+    if (_shown) return;
+    _shown = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (row.mounted) Scrollable.ensureVisible(row, alignment: 0.5);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final CatchSelectionSheet(:title, :subtitle, :items, :actions, :value) =
+        widget;
     return CatchSheet.sections(
       [
         for (final (key, variant, rows) in [
@@ -40,25 +60,31 @@ class CatchSelectionSheet<T> extends StatelessWidget {
               key: ValueKey('catch-selection-sheet-$key'),
               children: [
                 for (final item in rows)
-                  CatchMenuRow<T>.sheet(
-                    key: ValueKey<Object?>(item.value),
-                    item: CatchMenuItem<T>(
-                      value: item.value,
-                      label: item.label,
-                      sublabel: item.sublabel,
-                      icon: item.icon,
-                      selected:
+                  Builder(
+                    builder: (row) {
+                      final chosen =
                           variant == CatchMenuItemVariant.choice &&
-                          item.value == value,
-                      enabled: item.enabled,
-                      variant: variant,
-                    ),
-                    onSelected: (selected, _) {
-                      if (variant == CatchMenuItemVariant.choice &&
-                          selected != value) {
-                        catchSelectionHaptic();
-                      }
-                      Navigator.of(context).pop(selected);
+                          item.value == value;
+                      if (chosen) _show(row);
+                      return CatchMenuRow<T>.sheet(
+                        key: ValueKey<Object?>(item.value),
+                        item: CatchMenuItem<T>(
+                          value: item.value,
+                          label: item.label,
+                          sublabel: item.sublabel,
+                          icon: item.icon,
+                          selected: chosen,
+                          enabled: item.enabled,
+                          variant: variant,
+                        ),
+                        onSelected: (selected, _) {
+                          if (variant == CatchMenuItemVariant.choice &&
+                              selected != value) {
+                            catchSelectionHaptic();
+                          }
+                          Navigator.of(context).pop(selected);
+                        },
+                      );
                     },
                   ),
               ],

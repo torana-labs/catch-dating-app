@@ -3,9 +3,9 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Who the organizer has blocked from their events, each with Unblock.
@@ -15,9 +15,6 @@ Future<void> showHostBlockedGuestsSheet(
   required String organizerId,
 }) {
   final l10n = context.l10n;
-  final dates = DateFormat.yMMMd(
-    Localizations.localeOf(context).toLanguageTag(),
-  );
   return showCatchBottomSheet<void>(
     context: context,
     builder: (_) => Consumer(
@@ -58,7 +55,7 @@ Future<void> showHostBlockedGuestsSheet(
                       name: block.displayName,
                       support: switch (block.createdAt) {
                         final createdAt? => l10n.hostEventsGuestsBlockedOn(
-                          date: dates.format(createdAt),
+                          date: AppTimeFormatters.monthDayYear(createdAt),
                         ),
                         null => null,
                       },
@@ -83,7 +80,7 @@ Future<void> showHostBlockedGuestsSheet(
                       CatchPersonRow(
                         name: CatchCopyScope.of(context).noName,
                         support: l10n.hostEventsGuestsBlockedOn(
-                          date: dates.format(DateTime(2027)),
+                          date: AppTimeFormatters.monthDayYear(DateTime(2027)),
                         ),
                       ),
                   ],

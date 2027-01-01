@@ -9,10 +9,14 @@ class HostInsightsNightsSection extends StatelessWidget {
     super.key,
     required this.nights,
     required this.onOpenNight,
+    this.showMonths = false,
   });
 
   final List<HostAnalyticsNight> nights;
   final ValueChanged<HostAnalyticsNight> onOpenNight;
+
+  /// True for a period that spans several months.
+  final bool showMonths;
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +29,7 @@ class HostInsightsNightsSection extends StatelessWidget {
           HostAnalyticsNightRow(
             key: ValueKey<String>('host-insights-night-${night.eventId}'),
             night: night,
+            showMonth: showMonths,
             onTap: () => onOpenNight(night),
           ),
       ],

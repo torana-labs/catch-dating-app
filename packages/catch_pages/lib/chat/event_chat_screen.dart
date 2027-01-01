@@ -5,8 +5,10 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_messaging/domain/event_chat_timing.dart';
 import 'package:catch_pages/chat/event_chat_controller.dart';
+import 'package:catch_pages/chat/widgets/chat_loading_body.dart';
 import 'package:catch_pages/chat/widgets/event_chat_page_body.dart';
 import 'package:catch_platform/app_config.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -252,7 +254,44 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     );
   }
 
+  /// Keeps the room open below its own sheet or dialog: on a phone that is the
+  /// route on top, and a room that went to the background takes no action.
   Future<void> _messageAction(
+    EventChatState reviewed,
+    EventChatMessage message,
+    EventChatSafetyAction action,
+  ) async {
+    _ownedDialog = true;
+    try {
+      await _runMessageAction(reviewed, message, action);
+    } finally {
+      _ownedDialog = false;
+      if (mounted) {
+        _syncActive(_resumed && (ModalRoute.isCurrentOf(context) ?? true));
+      }
+    }
+  }
+
+  /// Sends the action. A failed try, or the app in the background meanwhile,
+  /// leaves the room without its messages, so they are read again first.
+  Future<bool> _act(
+    EventChatState reviewed,
+    EventChatMessage message,
+    EventChatSafetyAction action, [
+    EventChatReportReason? reason,
+  ]) async {
+    if (ref.read(eventChatControllerProvider(widget.eventId)).asData == null) {
+      await _controller.refresh();
+    }
+    return _controller.actOnMessage(
+      message,
+      action,
+      reviewedUid: reviewed.uid,
+      reason: reason,
+    );
+  }
+
+  Future<void> _runMessageAction(
     EventChatState reviewed,
     EventChatMessage message,
     EventChatSafetyAction action,
@@ -303,12 +342,7 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
       if (confirmed != true) return;
     }
     if (!mounted || ref.read(uidProvider).asData?.value != reviewed.uid) return;
-    final saved = await _controller.actOnMessage(
-      message,
-      action,
-      reviewedUid: reviewed.uid,
-      reason: reason,
-    );
+    final saved = await _act(reviewed, message, action, reason);
     if (!mounted ||
         ref.read(uidProvider).asData?.value != reviewed.uid ||
         !saved) {
@@ -411,6 +445,13 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     final body = CatchAsyncBoundary<EventChatState>(
       value: value,
       retainDataOn: const {},
+      loadingBuilder: (_) => const ChatLoadingBody(),
+      errorBuilder: (context, error, _, onRetry) => CatchErrorState(
+        title: l.eventChatFailed,
+        message: appErrorMessage(error, l10n: l),
+        retryLabel: l.sharedActionTryAgain,
+        onRetry: onRetry,
+      ),
       onRetry: () => unawaited(_controller.refresh()),
       builder: (context, state) => EventChatPageBody(
         state: state,

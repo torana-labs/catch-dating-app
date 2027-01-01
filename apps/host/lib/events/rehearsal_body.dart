@@ -1,6 +1,8 @@
 import 'package:catch_events/parts/host_event_step_row.dart';
 import 'package:catch_host_app/events/rehearsal_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -15,6 +17,7 @@ class HostRehearsalBody extends StatelessWidget {
     required this.onEnd,
     required this.onRetry,
     this.ending = false,
+    this.endError,
   });
 
   final HostRehearsalState state;
@@ -24,6 +27,9 @@ class HostRehearsalBody extends StatelessWidget {
 
   /// The end command is on its way.
   final bool ending;
+
+  /// Why it could not end; it stays over the button.
+  final Object? endError;
 
   @override
   Widget build(BuildContext context) {
@@ -94,6 +100,11 @@ class HostRehearsalBody extends StatelessWidget {
                   fullWidth: true,
                   onPressed: onOpenDoor,
                 ),
+                if (endError case final error?)
+                  CatchLocalizedErrorBanner(
+                    error,
+                    context: AppErrorContext.event,
+                  ),
                 CatchButton(
                   label: l10n.hostEventsRehearsalEnd,
                   variant: CatchButtonVariant.secondary,

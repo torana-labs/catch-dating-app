@@ -6,7 +6,8 @@
   "states": [
     "on",
     "off",
-    "locked"
+    "locked",
+    "large-text"
   ],
   "governance": {
     "conceptRole": "member",

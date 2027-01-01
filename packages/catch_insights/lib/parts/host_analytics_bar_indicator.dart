@@ -1,6 +1,6 @@
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 
 /// One period of a host report series: when it starts, its count, and
 /// whether it is still running.
@@ -46,14 +46,15 @@ class HostAnalyticsBarIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final format = daily ? DateFormat.E(locale) : DateFormat('d MMM', locale);
+    final dateOf = daily
+        ? AppTimeFormatters.shortWeekday
+        : AppTimeFormatters.monthDay;
     return CatchBarIndicator.chart(
       label: label,
       bars: [
         for (final bar in bars)
           CatchBarIndicatorBar(
-            label: format.format(bar.periodStart),
+            label: dateOf(bar.periodStart),
             value: bar.value < 0 ? 0 : bar.value,
             partial: bar.partial,
           ),

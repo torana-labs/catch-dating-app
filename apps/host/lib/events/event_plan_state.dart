@@ -3,6 +3,7 @@ import 'package:catch_formats/domain/event_success_models.dart';
 import 'package:catch_formats/domain/event_success_structure.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where the plan screen is: reading, the event has no plan yet, showing
@@ -51,6 +52,26 @@ class HostEventPlanState {
 
   const HostEventPlanState.loading()
     : this(status: HostEventPlanStatus.loading);
+
+  /// A plan of the usual shape, drawn grey while the real one loads.
+  static final sample = HostEventPlanState(
+    status: HostEventPlanStatus.ready,
+    formatLabel: CatchSkeleton.sampleContextText,
+    playbookTitle: CatchSkeleton.sampleRecordTitle,
+    steps: [
+      for (var index = 0; index < 3; index++)
+        HostEventPlanStep(
+          step: const EventRunOfShowStep(
+            stage: EventSuccessStage.before,
+            title: CatchSkeleton.sampleRecordTitle,
+            hostInstruction: '',
+            attendeeExperience: CatchSkeleton.sampleDescriptionText,
+            durationMinutes: 10,
+          ),
+          startsAt: DateTime(2026),
+        ),
+    ],
+  );
 
   final HostEventPlanStatus status;
   final String? eventTitle;

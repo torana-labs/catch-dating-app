@@ -19,27 +19,30 @@ class HostProgramArrivalsDaySheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        CatchSection(
+          children: [
+            for (final row in arrivals)
+              CatchPersonRow(
+                key: ValueKey<String>('host-program-arrival-${row.legId}'),
+                name: row.guestDisplayName,
+                support: [
+                  AppTimeFormatters.time(row.curbAt!),
+                  ?row.flightNumber,
+                  if (row.passengers > 1)
+                    l10n.hostProgramPeople(count: row.passengers),
+                  row.destinationLabel,
+                ].join(' · '),
+                onTap: () => Navigator.of(context).pop(row),
+              ),
+          ],
+        ),
+      ],
       key: const ValueKey<String>('host-program-arrivals-day'),
       title: AppTimeFormatters.weekdayDayMonth(day),
       subtitle: l10n.hostProgramPeople(
         count: arrivals.fold(0, (sum, row) => sum + row.passengers),
-      ),
-      child: CatchSection(
-        children: [
-          for (final row in arrivals)
-            CatchIndexRow(
-              key: ValueKey<String>('host-program-arrival-${row.legId}'),
-              title: row.guestDisplayName,
-              subtitle: [
-                AppTimeFormatters.time(row.curbAt!),
-                ?row.flightNumber,
-                row.destinationLabel,
-              ].join(' · '),
-              end: const CatchRowEnd.opens(),
-              onTap: () => Navigator.of(context).pop(row),
-            ),
-        ],
       ),
     );
   }

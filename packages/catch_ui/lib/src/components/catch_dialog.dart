@@ -141,11 +141,18 @@ class CatchDialog<T> extends StatelessWidget {
             if (confirmation != null) ...[
               if (confirmation.message.isNotEmpty) ...[
                 gapH10,
-                CatchText(
-                  confirmation.message,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                  align: TextAlign.center,
+                // A long question in large text scrolls, so its answers stay
+                // on the screen.
+                Flexible(
+                  child: SingleChildScrollView(
+                    primary: false,
+                    child: CatchText(
+                      confirmation.message,
+                      variant: CatchTextVariant.bodySmall,
+                      tone: CatchTextTone.secondary,
+                      align: TextAlign.center,
+                    ),
+                  ),
                 ),
               ],
               gapH20,

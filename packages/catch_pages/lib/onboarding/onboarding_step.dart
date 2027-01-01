@@ -1,4 +1,5 @@
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/profile_completion_reason.dart';
 
 /// Where someone is in the app's first run.
 ///
@@ -45,11 +46,26 @@ extension OnboardingStepX on OnboardingStep {
   ///
   /// Setup steps ask the same question in every entry mode, except that a
   /// completion visit to [OnboardingStep.you] asks only for the birthday. The
-  /// completion gates keep their conditional copy.
+  /// completion gates keep their conditional copy, and say what the finished
+  /// profile is for when the visit has a [completionReason].
   ({String title, String? subtitle}) headerCopy({
     required AppLocalizations l10n,
     required bool profileCompletionOnly,
+    ProfileCompletionReason? completionReason,
   }) {
+    if (profileCompletionOnly &&
+        completionReason != null &&
+        index >= OnboardingStep.photos.index) {
+      return (
+        title: l10n.onboardingFinishProfileFirstTitle,
+        subtitle: switch (completionReason) {
+          ProfileCompletionReason.review =>
+            l10n.onboardingFinishProfileToReview,
+          ProfileCompletionReason.message =>
+            l10n.onboardingFinishProfileToMessage,
+        },
+      );
+    }
     return switch (this) {
       OnboardingStep.welcome => (
         title: l10n.onboardingOnboardingStepTitleWelcome,
