@@ -38,39 +38,44 @@ typedef HostMatchesStep = ({
   String? caption,
 });
 
-/// What the board's changes are doing, for the build that shows them: a new one
-/// takes down why an older one failed. [target] is what the last one is about.
+/// Every change the board can ask for, with the spot it is asked for at. The
+/// page watches them, and a new one takes down why an older one failed.
+final List<(HostMatchesSpot, Mutation<dynamic>)> hostMatchesChanges = [
+  for (final spot in HostMatchesSpot.values) ...[
+    (spot, HostMatchesCommands.manageMutation(spot)),
+    (spot, EventContestScores.sendMutation(spot)),
+  ],
+  (HostMatchesSpot.courts, HostFormatsCommands.saveCourtsMutation),
+  (HostMatchesSpot.step, EventSuccessController.completePlanMutation),
+];
+
+/// What the board's changes are doing, from the [states] of
+/// [hostMatchesChanges] in their order. [target] is what the last one is about.
 ///
 /// A score on its way is not one of them: it waits on the device if it has to,
 /// and the rest of the board goes on.
-HostMatchesChange hostMatchesChange(WidgetRef ref, {required String? target}) {
-  final changes = <(HostMatchesSpot, Mutation<dynamic>)>[
-    for (final spot in HostMatchesSpot.values) ...[
-      (spot, HostMatchesCommands.manageMutation(spot)),
-      (spot, EventContestScores.sendMutation(spot)),
-    ],
-    (HostMatchesSpot.courts, HostFormatsCommands.saveCourtsMutation),
-    (HostMatchesSpot.step, EventSuccessController.completePlanMutation),
-  ];
-  keepNewestMutationFailure(ref, [for (final (_, change) in changes) change]);
+HostMatchesChange hostMatchesChangeOf(
+  List<MutationState<dynamic>> states, {
+  required String? target,
+}) {
   ({HostMatchesSpot spot, String? target})? running;
   ({HostMatchesSpot spot, String? target, Object error})? failure;
-  for (final (spot, change) in changes) {
-    final state = ref.watch(change);
+  var leftOut = 0;
+  for (final (index, (spot, change)) in hostMatchesChanges.indexed) {
+    final state = states[index];
     if (state.isPending && change != EventContestScores.sendMutation(spot)) {
       running = (spot: spot, target: target);
     }
     if (failedMutationError(state) case final error?) {
       failure = (spot: spot, target: target, error: error);
     }
-  }
-  var leftOut = 0;
-  // Changing the order of the turns draws again too.
-  for (final spot in [HostMatchesSpot.upNext, HostMatchesSpot.draw]) {
-    final drawn = ref.watch(HostMatchesCommands.manageMutation(spot));
-    if (drawn is MutationSuccess<EventContestsSaved> &&
-        drawn.value.leftOut > 0) {
-      leftOut = drawn.value.leftOut;
+    // Changing the order of the turns draws again too.
+    if (spot == HostMatchesSpot.upNext || spot == HostMatchesSpot.draw) {
+      if (state case MutationSuccess(
+        :final EventContestsSaved value,
+      ) when value.leftOut > 0) {
+        leftOut = value.leftOut;
+      }
     }
   }
   return (running: running, failure: failure, leftOut: leftOut);
@@ -78,8 +83,8 @@ HostMatchesChange hostMatchesChange(WidgetRef ref, {required String? target}) {
 
 /// What the live board does: each change is one `manageEventContests` action,
 /// and a score can wait on this device for a connection. Each is run for the
-/// [HostMatchesSpot] it was asked for at, where [hostMatchesChange] finds why it
-/// did not go through.
+/// [HostMatchesSpot] it was asked for at, where [hostMatchesChangeOf] finds why
+/// it did not go through.
 class HostMatchesLiveActions {
   const HostMatchesLiveActions({
     required this.context,

@@ -156,7 +156,11 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
             ),
           ),
     };
-    final change = hostMatchesChange(ref, target: _target);
+    final changes = [for (final (_, change) in hostMatchesChanges) change];
+    keepNewestMutationFailure(ref, changes);
+    final change = hostMatchesChangeOf([
+      for (final change in changes) ref.watch(change),
+    ], target: _target);
     final actions = HostLiveActions(
       context: context,
       ref: ref,
