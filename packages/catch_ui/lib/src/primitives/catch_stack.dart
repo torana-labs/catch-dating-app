@@ -88,8 +88,9 @@ enum CatchStackPlacement { start, end }
 /// it is center or end. [minShare] ([equal] rows only) breaks the row into
 /// full lines whenever an equal share of the width it is given falls below it:
 /// four figures become two lines of two. Buttons need no [minShare]: in an
-/// equal row, or beside a [CatchStackSize.fit] rail, they stack whenever a
-/// label would not fit on one line ([CatchLineWidth]). [wrap] flows the
+/// equal row, or beside a [CatchStackSize.fit] rail, they give up some of the
+/// space beside their labels, and stack whenever a label would still not fit
+/// on one line ([CatchLineWidth]). [wrap] flows the
 /// children onto new runs with the gap between runs too.
 ///
 /// [railWidth] (rows only, two children) keeps one child at a fixed rail
@@ -191,15 +192,15 @@ class CatchStack extends StatelessWidget {
         children: children,
       );
     }
-    // What each button needs for its label on one line; null for anything else.
-    late final lineWidths = [
+    // The children that measure their label; null for anything else.
+    late final buttons = [
       for (final child in children)
-        child is CatchLineWidth
-            ? (child as CatchLineWidth).lineWidthOf(context)
-            : null,
+        if (child case final CatchLineWidth button) button else null,
     ];
     final minShare = isEqual && !_isGridLine
-        ? lineWidths.nonNulls.fold(this.minShare ?? 0.0, math.max)
+        ? buttons.nonNulls
+              .map((button) => button.leastLineWidthOf(context))
+              .fold(this.minShare ?? 0.0, math.max)
         : 0.0;
     if (minShare > 0) {
       return LayoutBuilder(
@@ -244,47 +245,65 @@ class CatchStack extends StatelessWidget {
     if (rail != null && isRow) {
       assert(children.length == 2, 'A rail row has two children.');
       final railFirst = railSide == CatchStackPlacement.start;
-      // A button in a fit rail takes the width it measured, so it can also
-      // fill the column when the two stack.
-      final extent =
-          rail.extent ?? (railFirst ? lineWidths.first : lineWidths.last);
       final railChild = railFirst ? children.first : children.last;
       final mainChild = Expanded(
         child: railFirst ? children.last : children.first,
       );
-      final sizedRail = extent == null
-          ? railChild
-          : SizedBox(width: extent, child: railChild);
-      final row = Row(
-        spacing: spacing,
-        crossAxisAlignment: switch (crossAlign) {
-          null when rail == CatchStackSize.fit => CrossAxisAlignment.center,
-          null ||
-          CatchStackAlign.start ||
-          CatchStackAlign.baseline => CrossAxisAlignment.start,
-          CatchStackAlign.center => CrossAxisAlignment.center,
-          CatchStackAlign.end => CrossAxisAlignment.end,
-          CatchStackAlign.stretch => CrossAxisAlignment.stretch,
-        },
-        children: railFirst ? [sizedRail, mainChild] : [mainChild, sizedRail],
-      );
-      if (rail != CatchStackSize.fit) return row;
+      final railAlign = switch (crossAlign) {
+        null when rail == CatchStackSize.fit => CrossAxisAlignment.center,
+        null ||
+        CatchStackAlign.start ||
+        CatchStackAlign.baseline => CrossAxisAlignment.start,
+        CatchStackAlign.center => CrossAxisAlignment.center,
+        CatchStackAlign.end => CrossAxisAlignment.end,
+        CatchStackAlign.stretch => CrossAxisAlignment.stretch,
+      };
       final stacked = CatchStack(
         gap: gap,
         align: CatchStackAlign.stretch,
         children: children,
       );
-      if (largeText) return stacked;
-      if (lineWidths.nonNulls.length < children.length) return row;
+      if (rail == CatchStackSize.fit && largeText) return stacked;
+      final railButton = railFirst ? buttons.first : buttons.last;
+      final mainButton = railFirst ? buttons.last : buttons.first;
+      if (rail != CatchStackSize.fit ||
+          railButton == null ||
+          mainButton == null) {
+        final extent = rail.extent ?? railButton?.lineWidthOf(context);
+        final sizedRail = extent == null
+            ? railChild
+            : SizedBox(width: extent, child: railChild);
+        return Row(
+          spacing: spacing,
+          crossAxisAlignment: railAlign,
+          children: railFirst ? [sizedRail, mainChild] : [mainChild, sizedRail],
+        );
+      }
       assert(
-        children.every((child) => (child as CatchLineWidth).fullWidth),
+        railButton.fullWidth && mainButton.fullWidth,
         'Both buttons of a fit rail are fullWidth: they fill the column when '
         'they stack.',
       );
-      final needed = lineWidths.nonNulls.fold(spacing, (a, b) => a + b);
+      // The rail keeps its usual width while the other button has its least.
+      final usual = railButton.lineWidthOf(context);
+      final least = railButton.leastLineWidthOf(context);
+      final mainLeast = mainButton.leastLineWidthOf(context);
       return LayoutBuilder(
-        builder: (_, constraints) =>
-            needed > constraints.maxWidth ? stacked : row,
+        builder: (_, constraints) {
+          final left = constraints.maxWidth - spacing - mainLeast;
+          if (left < least) return stacked;
+          final sizedRail = SizedBox(
+            width: math.min(usual, left),
+            child: railChild,
+          );
+          return Row(
+            spacing: spacing,
+            crossAxisAlignment: railAlign,
+            children: railFirst
+                ? [sizedRail, mainChild]
+                : [mainChild, sizedRail],
+          );
+        },
       );
     }
 

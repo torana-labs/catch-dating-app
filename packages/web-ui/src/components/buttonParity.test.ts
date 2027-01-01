@@ -59,6 +59,13 @@ describe("CatchButton parity", () => {
     expect(button).toContain("CatchTextStyles.bodyS(context).copyWith(fontWeight: FontWeight.w600)");
   });
 
+  it("lets a long label come to 12 of the edge of a button that fills its width", () => {
+    expect(button).toMatch(/_leastPadding => fullWidth\s*\? math\.min\(_spec\.padding, CatchButtonTokens\.leastPaddingX\)/);
+    const least = tokenSpacing("leastPaddingX") ?? "";
+    expect(spacingPx(least)).toBe(12);
+    expect(css.match(/\.button\[data-full-width\] \{([^}]+)\}/)?.[1]).toContain(`padding-inline: var(--catch-space-${least});`);
+  });
+
   it("is CatchButton.row at the end of a row: 36 on the tile's grey, or the white of a box in a box", () => {
     expect(button).toMatch(/static const _ButtonSizeSpec row = _ButtonSizeSpec\(\s*height: CatchButtonTokens\.rowHeight,\s*padding: CatchButtonTokens\.rowPaddingX,\s*textStyle: _rowLabel,\s*paddingY: CatchSpacing\.s1,/);
     expect(button).toMatch(/_rowLabel\(BuildContext context\) =>\s*CatchTextVariant\.labelAction\.style/);

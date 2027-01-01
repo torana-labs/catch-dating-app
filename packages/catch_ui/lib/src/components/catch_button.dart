@@ -291,10 +291,25 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
     return width;
   }
 
+  _ButtonSizeSpec get _spec =>
+      _row ? _ButtonSizeSpec.row : _ButtonSizeSpec.from(size);
+
+  /// What stays clear on each side of the label. A button that fills its width
+  /// centers its label, so only a long one comes this near the edge.
+  double get _leastPadding => fullWidth
+      ? math.min(_spec.padding, CatchButtonTokens.leastPaddingX)
+      : _spec.padding;
+
   /// This button's width with its icons and its label on one line.
   @override
-  double lineWidthOf(BuildContext context) {
-    final spec = _row ? _ButtonSizeSpec.row : _ButtonSizeSpec.from(size);
+  double lineWidthOf(BuildContext context) =>
+      _lineWidth(context, _spec.padding);
+
+  @override
+  double leastLineWidthOf(BuildContext context) =>
+      _lineWidth(context, _leastPadding);
+
+  double _lineWidth(BuildContext context, double side) {
     final (style, sides, gap) = _text
         ? (
             textStyle ?? CatchTextStyles.titleS(context),
@@ -303,7 +318,7 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
           )
         : _command
         ? (CatchTextStyles.control(context), 0.0, CatchSpacing.s2)
-        : (spec.textStyle(context), spec.padding * 2, CatchSpacing.micro6);
+        : (_spec.textStyle(context), side * 2, CatchSpacing.micro6);
     final icons = [
       for (final icon in [?leading, ?trailing])
         gap +
@@ -609,9 +624,7 @@ class _CatchButtonState extends State<CatchButton> {
         ),
       );
     }
-    final spec = widget._row
-        ? _ButtonSizeSpec.row
-        : _ButtonSizeSpec.from(widget.size);
+    final spec = widget._spec;
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final transitionDuration = reduceMotion
         ? CatchMotion.none
@@ -681,7 +694,7 @@ class _CatchButtonState extends State<CatchButton> {
           ),
         Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: spec.padding,
+            horizontal: widget._leastPadding,
             vertical: spec.paddingY,
           ),
           child: AnimatedSwitcher(
