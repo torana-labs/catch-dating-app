@@ -354,7 +354,8 @@
         },
         {
           "states": [
-            "link"
+            "link",
+            "link-busy"
           ],
           "reason": "Only the apps have links to a list's full screen and lists that load on a tap; a web section keeps the plain and tile containers until a web page needs them."
         }
