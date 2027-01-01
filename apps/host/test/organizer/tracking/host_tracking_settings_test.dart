@@ -21,6 +21,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+final _metaId = find.descendant(
+  of: find.byKey(const ValueKey('host-tracking-meta-id')),
+  matching: find.byType(EditableText),
+);
+
 void main() {
   final disabled = <String, Object?>{
     'organizerId': 'organizer-a',
@@ -266,13 +271,7 @@ void main() {
     var editor = tester.widget<HostTrackingSettingsInputSection>(
       find.byType(HostTrackingSettingsInputSection),
     );
-    tester
-            .widget<CatchField<dynamic>>(
-              find.byKey(const ValueKey('host-tracking-meta-id')),
-            )
-            .controller!
-            .text =
-        '123456';
+    await tester.enterText(_metaId, '123456');
     repository.pending = Completer<HostTrackingSettings>();
     final oldSave = editor.onSave(
       metaPixelId: '123456',
@@ -312,15 +311,7 @@ void main() {
     );
     expect(editor.pending, isFalse);
     expect(editor.error, isNull);
-    expect(
-      tester
-          .widget<CatchField<dynamic>>(
-            find.byKey(const ValueKey('host-tracking-meta-id')),
-          )
-          .controller!
-          .text,
-      isEmpty,
-    );
+    expect(tester.widget<EditableText>(_metaId).controller.text, isEmpty);
     final readsForB = repository.reads;
     repository.pending!.complete(_settings('organizer-a', revision: 8));
     await oldSave;
@@ -345,15 +336,7 @@ void main() {
       container.read(HostTrackingSettingsController.saveMutation(newScope)),
       isA<MutationIdle>(),
     );
-    expect(
-      tester
-          .widget<CatchField<dynamic>>(
-            find.byKey(const ValueKey('host-tracking-meta-id')),
-          )
-          .controller!
-          .text,
-      isEmpty,
-    );
+    expect(tester.widget<EditableText>(_metaId).controller.text, isEmpty);
     // A new session with the same account must also fence the previous pending save.
     editor = tester.widget<HostTrackingSettingsInputSection>(
       find.byType(HostTrackingSettingsInputSection),
@@ -508,11 +491,7 @@ void main() {
         expect(savedMeta, isNull);
         expect(savedGoogle, isNull);
         expect(savedEnabled, isFalse);
-        final meta = find.descendant(
-          of: find.byKey(const ValueKey('host-tracking-meta-id')),
-          matching: find.byType(EditableText),
-        );
-        await tester.enterText(meta, '<script>pixel()</script>');
+        await tester.enterText(_metaId, '<script>pixel()</script>');
         save.onPressed!();
         await tester.pump();
         expect(saves, 1);

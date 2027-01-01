@@ -120,6 +120,7 @@ Widget hostEventDefaultsPendingNotice(BuildContext context) =>
 )
 Widget hostEventDefaultPriceField(BuildContext context) => CatchPageBody.screen(
   child: HostEventDefaultPriceField(
+    label: 'Starting price',
     amount: 49900,
     currency: 'INR',
     onSave: (_) {},

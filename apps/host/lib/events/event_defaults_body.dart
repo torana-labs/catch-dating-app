@@ -167,6 +167,7 @@ class HostEventDefaultsBody extends StatelessWidget {
             children: [
               HostEventDefaultPriceField(
                 key: const ValueKey<String>('host-event-defaults-price'),
+                label: l10n.hostEventSettingsStartingPrice,
                 amount: preferences.startingPriceMinor,
                 currency: currency,
                 help: canPrice ? null : l10n.hostEventDefaultsPriceLocked,

@@ -15,7 +15,7 @@ import 'package:catch_payments/domain/transfer_rails.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/forms/currency_field.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/forms/saved_when_left.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -72,6 +72,16 @@ class _OrganizerPaymentDetailsSectionState
   }
 }
 
+enum _PaymentField { payee, link, instructions }
+
+/// As long as the save takes them; the address and the link have their own
+/// checks.
+const _limits = <Object, CatchFieldLimits>{
+  _PaymentField.payee: CatchFieldLimits(maxLength: 256),
+  _PaymentField.link: CatchFieldLimits(maxLength: 2048),
+  _PaymentField.instructions: CatchFieldLimits(maxLength: 1000),
+};
+
 /// How guests usually pay, then where their money goes besides a connected
 /// provider: the transfer address or QR, the payment link, the instructions
 /// and the currency. Each change saves on its own; while one is on its way,
@@ -80,7 +90,8 @@ class _OrganizerPaymentDetailsSectionState
 /// The payment link and the instructions show when the chosen way needs them
 /// or when they are filled in; one row brings the others.
 ///
-/// A new address or link is only saved after the host reads it back.
+/// What is typed is saved once its box is left. A new address or link is only
+/// saved after the host reads it back.
 class OrganizerPaymentDetailsSectionList extends StatefulWidget {
   const OrganizerPaymentDetailsSectionList({
     super.key,
@@ -172,7 +183,6 @@ class _OrganizerPaymentDetailsSectionListState
         break;
     }
     final preferences = state.preferences!;
-    final copy = catchFieldCopy(l10n);
     final change = onChange;
     final link = state.collectionMethods.paymentLink;
     final linkUrl = link.enabled ? link.url : null;
@@ -193,201 +203,199 @@ class _OrganizerPaymentDetailsSectionListState
     final payee = transfer.enabled && transfer.rail == rail?.name
         ? transfer.payee
         : null;
-    return CatchSectionList(
-      emptyStateOmitted: true,
-      children: [
-        if (widget.onRetryUpdate case final retry?)
-          HostEventDefaultsPendingNotice(
-            key: const ValueKey<String>('payment-details-unresolved'),
-            onRetry: widget.saving ? null : retry,
-          )
-        else if (widget.failure case final error?)
-          CatchLocalizedErrorBanner(error, context: AppErrorContext.organizer),
-        CatchSection(
-          title: l10n.hostEventsDefaultsHowGuestsPay,
-          dividers: CatchSectionPlacement.spaced,
-          footer: CatchText(
-            l10n.hostEventsDefaultsHowGuestsPayBody,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
-          children: [
-            for (final option in <EventCollectionPreference?>[
-              EventCollectionPreference.catchCheckout,
-              EventCollectionPreference.reusablePage,
-              EventCollectionPreference.personalRequest,
-              EventCollectionPreference.manualInstructions,
-              null,
-            ])
-              CatchChoiceTile(
-                key: ValueKey<String>(
-                  option == null
-                      ? 'event-defaults-clear-collection'
-                      : 'host-event-defaults-${option.name}',
-                ),
-                variant: CatchChoiceTileVariant.row,
-                title: _collectionTitle(l10n, option),
-                subtitle: _collectionBody(l10n, option),
-                selected: chosen == option,
-                contractExemption:
-                    'An organizer default committed by its own command.',
-                // The chosen one stays bright; only a locked list dims.
-                onTap: change == null
-                    ? null
-                    : () {
-                        if (chosen == option) return;
-                        change(
-                          preferences.copyWith(collectionPreference: option),
-                        );
-                      },
-              ),
-          ],
-        ),
-        CatchSection(
-          title: l10n.hostOrganizerPaidDetailsTitle,
-          children: [
-            if (rail != null && rail.payeeIsQr) ...[
-              CatchField.action(
-                copy: copy,
-                key: const ValueKey<String>('event-defaults-payment-qr'),
-                title: rail.payeeLabel!,
-                body: payee == null
-                    ? l10n.hostPaymentQrEmpty
-                    : switch (transferQrOwner(payee)) {
-                        final name? => l10n.hostPaymentQrPays(name: name),
-                        null => l10n.hostPaymentQrAdded,
-                      },
-                icon: CatchIcons.scanQr,
-                onTap: onCollectionMethods == null
-                    ? null
-                    : () => _scanPayee(context, rail),
-              ),
-              if (payee != null)
-                CatchField.action(
-                  copy: copy,
-                  key: const ValueKey<String>(
-                    'event-defaults-payment-qr-remove',
+    return CatchFormScope(
+      limits: _limits,
+      child: CatchSectionList(
+        emptyStateOmitted: true,
+        children: [
+          if (widget.onRetryUpdate case final retry?)
+            HostEventDefaultsPendingNotice(
+              key: const ValueKey<String>('payment-details-unresolved'),
+              onRetry: widget.saving ? null : retry,
+            )
+          else if (widget.failure case final error?)
+            CatchLocalizedErrorBanner(
+              error,
+              context: AppErrorContext.organizer,
+            ),
+          CatchSection(
+            title: l10n.hostEventsDefaultsHowGuestsPay,
+            dividers: CatchSectionPlacement.spaced,
+            footer: CatchText(
+              l10n.hostEventsDefaultsHowGuestsPayBody,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
+            children: [
+              for (final option in <EventCollectionPreference?>[
+                EventCollectionPreference.catchCheckout,
+                EventCollectionPreference.reusablePage,
+                EventCollectionPreference.personalRequest,
+                EventCollectionPreference.manualInstructions,
+                null,
+              ])
+                CatchChoiceTile(
+                  key: ValueKey<String>(
+                    option == null
+                        ? 'event-defaults-clear-collection'
+                        : 'host-event-defaults-${option.name}',
                   ),
-                  title: l10n.hostPaymentQrRemove,
-                  body: l10n.hostPaymentQrRemoveBody,
-                  icon: CatchIcons.delete,
+                  variant: CatchChoiceTileVariant.row,
+                  title: _collectionTitle(l10n, option),
+                  subtitle: _collectionBody(l10n, option),
+                  selected: chosen == option,
+                  contractExemption:
+                      'An organizer default committed by its own command.',
+                  // The chosen one stays bright; only a locked list dims.
+                  onTap: change == null
+                      ? null
+                      : () {
+                          if (chosen == option) return;
+                          change(
+                            preferences.copyWith(collectionPreference: option),
+                          );
+                        },
+                ),
+            ],
+          ),
+          if (rail != null && rail.payeeIsQr)
+            CatchSection(
+              title: l10n.hostOrganizerPaidDetailsTitle,
+              children: [
+                CatchLinkRow(
+                  key: const ValueKey<String>('event-defaults-payment-qr'),
+                  title: rail.payeeLabel!,
+                  support: payee == null
+                      ? l10n.hostPaymentQrEmpty
+                      : switch (transferQrOwner(payee)) {
+                          final name? => l10n.hostPaymentQrPays(name: name),
+                          null => l10n.hostPaymentQrAdded,
+                        },
+                  icon: CatchIcons.scanQr,
                   onTap: onCollectionMethods == null
                       ? null
-                      : () => _submitPayee(context, rail, ''),
+                      : () => _scanPayee(context, rail),
                 ),
-            ] else if (rail != null)
-              CatchField.input(
-                copy: copy,
-                key: ValueKey<String>('event-defaults-payee-$payee'),
-                title: rail.payeeLabel!,
-                contractExemption:
-                    'The organizer transfer address; the whole collection '
-                    'methods value is saved by its command.',
-                initialValue: payee ?? '',
-                inputHint: rail.payeeExample,
-                helperText: l10n.hostsEventDefaultsPayeeNote,
-                inputMode: onCollectionMethods == null
-                    ? CatchTextInputMode.inactive
-                    : CatchTextInputMode.editable,
-                keyboardType: TextInputType.emailAddress,
-                maxLength: 256,
-                onValidate: (value) {
-                  final trimmed = value?.trim() ?? '';
-                  return trimmed.isEmpty || isTransferPayee(rail, trimmed)
+                if (payee != null)
+                  CatchLinkRow(
+                    key: const ValueKey<String>(
+                      'event-defaults-payment-qr-remove',
+                    ),
+                    title: l10n.hostPaymentQrRemove,
+                    support: l10n.hostPaymentQrRemoveBody,
+                    icon: CatchIcons.delete,
+                    destructive: true,
+                    onTap: onCollectionMethods == null
+                        ? null
+                        : () => _submitPayee(context, rail, ''),
+                  ),
+              ],
+            ),
+          CatchSection(
+            title: rail != null && rail.payeeIsQr
+                ? null
+                : l10n.hostOrganizerPaidDetailsTitle,
+            children: [
+              if (rail != null && !rail.payeeIsQr)
+                SavedWhenLeft<String>(
+                  key: const ValueKey<String>('event-defaults-payee'),
+                  value: payee ?? '',
+                  problem: (typed) =>
+                      typed.trim().isEmpty ||
+                          isTransferPayee(rail, typed.trim())
                       ? null
                       : l10n.hostsEventDefaultsPayeeInvalid(
                           method: rail.payeeLabel!,
                           example: rail.payeeExample!,
-                        );
-                },
-                onSubmitted: onCollectionMethods == null
-                    ? null
-                    : (value) => _submitPayee(context, rail, value),
-              ),
-            if (showLink)
-              CatchField.input(
-                copy: copy,
-                key: ValueKey<String>('event-defaults-payment-link-$linkUrl'),
-                title: l10n.hostsEventDefaultsPaymentLink,
-                contractExemption:
-                    'The organizer payment link; the whole collection '
-                    'methods value is saved by its command.',
-                initialValue: linkUrl ?? '',
-                inputHint: l10n.hostsEventDefaultsReusablePageHint,
-                helperText: l10n.hostsEventDefaultsReusablePagePrivacyNote,
-                inputMode: onCollectionMethods == null
-                    ? CatchTextInputMode.inactive
-                    : CatchTextInputMode.editable,
-                keyboardType: TextInputType.url,
-                maxLength: 2048,
-                onValidate: (value) {
-                  final trimmed = value?.trim() ?? '';
-                  return trimmed.isEmpty ||
-                          isCanonicalPublicPaymentPageUrl(trimmed)
+                        ),
+                  onSave: onCollectionMethods == null
                       ? null
-                      : l10n.hostsEventDefaultsInvalidReusablePage;
-                },
-                onSubmitted: onCollectionMethods == null
-                    ? null
-                    : (value) => _submitPaymentLink(context, value),
-              ),
-            if (showInstructions)
-              CatchField.input(
-                copy: copy,
-                key: ValueKey<String>(
-                  'event-defaults-instructions-${preferences.paymentInstructions}',
+                      : (typed) => _submitPayee(context, rail, typed),
+                  builder: (typed, onChanged, error) => CatchTextField(
+                    field: _PaymentField.payee,
+                    label: rail.payeeLabel!,
+                    mode: CatchTextFieldMode.email,
+                    value: typed,
+                    example: rail.payeeExample,
+                    help: l10n.hostsEventDefaultsPayeeNote,
+                    error: error,
+                    onChanged: onChanged,
+                  ),
                 ),
-                title: l10n.hostsEventDefaultsPaymentInstructions,
-                contractExemption:
-                    'Organizer event default saved by its command.',
-                initialValue: preferences.paymentInstructions ?? '',
-                inputHint: l10n.hostsEventDefaultsPaymentInstructionsHint,
-                inputMode: _inputMode,
-                maxLines: 3,
-                maxLength: 1000,
-                onValidate: (value) => _tooLong(l10n, value),
-                onSubmitted: change == null
-                    ? null
-                    : (value) {
-                        final trimmed = value.trim();
-                        if (trimmed.length > 1000) return;
-                        change(
+              if (showLink)
+                SavedWhenLeft<String>(
+                  key: const ValueKey<String>('event-defaults-payment-link'),
+                  value: linkUrl ?? '',
+                  problem: (typed) =>
+                      typed.trim().isEmpty ||
+                          isCanonicalPublicPaymentPageUrl(typed.trim())
+                      ? null
+                      : l10n.hostsEventDefaultsInvalidReusablePage,
+                  onSave: onCollectionMethods == null
+                      ? null
+                      : (typed) => _submitPaymentLink(context, typed),
+                  builder: (typed, onChanged, error) => CatchTextField(
+                    field: _PaymentField.link,
+                    label: l10n.hostsEventDefaultsPaymentLink,
+                    mode: CatchTextFieldMode.web,
+                    value: typed,
+                    example: l10n.hostsEventDefaultsReusablePageHint,
+                    help: l10n.hostsEventDefaultsReusablePagePrivacyNote,
+                    error: error,
+                    onChanged: onChanged,
+                  ),
+                ),
+              if (showInstructions)
+                SavedWhenLeft<String>(
+                  key: const ValueKey<String>('event-defaults-instructions'),
+                  value: preferences.paymentInstructions ?? '',
+                  onSave: change == null
+                      ? null
+                      : (typed) => change(
                           preferences.copyWith(
-                            paymentInstructions: trimmed.isEmpty
+                            paymentInstructions: typed.trim().isEmpty
                                 ? null
-                                : trimmed,
+                                : typed.trim(),
                           ),
-                        );
-                      },
+                        ),
+                  builder: (typed, onChanged, _) => CatchTextField.paragraph(
+                    field: _PaymentField.instructions,
+                    label: l10n.hostsEventDefaultsPaymentInstructions,
+                    value: typed,
+                    example: l10n.hostsEventDefaultsPaymentInstructionsHint,
+                    onChanged: onChanged,
+                  ),
+                ),
+              CurrencyField(
+                key: const ValueKey<String>('event-defaults-currency'),
+                label: l10n.hostsEventDefaultsCurrency,
+                value: preferences.currency ?? widget.marketCurrency,
+                onChanged: change == null
+                    ? null
+                    : (currency) =>
+                          change(preferences.copyWith(currency: currency)),
               ),
-            CurrencyField(
-              key: const ValueKey<String>('event-defaults-currency'),
-              label: l10n.hostsEventDefaultsCurrency,
-              value: preferences.currency ?? widget.marketCurrency,
-              onChanged: change == null
-                  ? null
-                  : (currency) =>
-                        change(preferences.copyWith(currency: currency)),
-            ),
-          ],
-        ),
-        // Outlined fields have their own edges, so this row has its own box.
-        if (!showLink || !showInstructions)
-          CatchSection(
-            more: CatchSectionMore(
-              key: const ValueKey<String>('payment-details-all'),
-              label: l10n.hostPaymentDetailsOther,
-              onPressed: () => setState(() => _all = true),
-            ),
-            children: const [],
+            ],
           ),
-      ],
+          // Outlined fields have their own edges, so this row has its own box.
+          if (!showLink || !showInstructions)
+            CatchSection(
+              more: CatchSectionMore(
+                key: const ValueKey<String>('payment-details-all'),
+                label: l10n.hostPaymentDetailsOther,
+                onPressed: () => setState(() => _all = true),
+              ),
+              children: const [],
+            ),
+        ],
+      ),
     );
   }
 
   Future<void> _submitPaymentLink(BuildContext context, String value) async {
     final save = onCollectionMethods;
-    if (save == null) return;
+    // Going back leaves the box too, and there is nobody left to ask.
+    if (save == null || !(ModalRoute.isCurrentOf(context) ?? true)) return;
     final l10n = context.l10n;
     final methods = state.collectionMethods;
     final current = methods.paymentLink;
@@ -440,7 +448,8 @@ class _OrganizerPaymentDetailsSectionListState
     String value,
   ) async {
     final save = onCollectionMethods;
-    if (save == null) return;
+    // Going back leaves the box too, and there is nobody left to ask.
+    if (save == null || !(ModalRoute.isCurrentOf(context) ?? true)) return;
     final l10n = context.l10n;
     final methods = state.collectionMethods;
     final current = methods.localTransfer;
@@ -481,15 +490,6 @@ class _OrganizerPaymentDetailsSectionListState
     if (!context.mounted || confirmed != true) return;
     save(methods.withLocalTransfer(next));
   }
-
-  CatchTextInputMode get _inputMode => onChange == null
-      ? CatchTextInputMode.inactive
-      : CatchTextInputMode.editable;
-
-  static String? _tooLong(AppLocalizations l10n, String? value) =>
-      value != null && value.trim().length > 1000
-      ? l10n.hostsEventDefaultsTextTooLong
-      : null;
 }
 
 String _collectionTitle(

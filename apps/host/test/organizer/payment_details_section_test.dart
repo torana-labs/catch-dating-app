@@ -51,7 +51,7 @@ void main() {
     );
     await _showAll(tester);
     expect(find.text('Payment link'), findsOneWidget);
-    final input = await _entry(tester, 'event-defaults-payment-link-null');
+    final input = await _entry(tester, 'event-defaults-payment-link');
     await tester.enterText(input, 'https://example.com/pay');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await pumpFeatureUi(tester);
@@ -85,10 +85,7 @@ void main() {
       ),
       onCollectionMethods: saved.add,
     );
-    final input = await _entry(
-      tester,
-      'event-defaults-payment-link-https://example.com/pay',
-    );
+    final input = await _entry(tester, 'event-defaults-payment-link');
     await tester.enterText(input, '  ');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await pumpFeatureUi(tester);
@@ -110,7 +107,7 @@ void main() {
       onCollectionMethods: saved.add,
     );
     expect(find.text('UPI ID'), findsOneWidget);
-    final input = await _entry(tester, 'event-defaults-payee-null');
+    final input = await _entry(tester, 'event-defaults-payee');
     Future<void> submit(String value) async {
       await tester.enterText(input, value);
       await tester.testTextInput.receiveAction(TextInputAction.done);
@@ -153,23 +150,45 @@ void main() {
       ),
       onCollectionMethods: saved.add,
     );
-    final input = await _entry(tester, 'event-defaults-payee-riverside@okbank');
+    final input = await _entry(tester, 'event-defaults-payee');
     await tester.enterText(input, '');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await pumpFeatureUi(tester);
     expect(saved.single.localTransfer, LocalTransferMethod.off);
   });
 
+  testWidgets('a wrong address says so once its box is left, and going back '
+      'asks nothing', (tester) async {
+    final saved = <OrganizerCollectionMethods>[];
+    await _pump(tester, onCollectionMethods: saved.add);
+    final input = await _entry(tester, 'event-defaults-payee');
+    await tester.enterText(input, 'riverside');
+    await tester.pump();
+    expect(find.textContaining('Enter your UPI ID'), findsNothing);
+    FocusManager.instance.primaryFocus!.unfocus();
+    await pumpFeatureUi(tester);
+    expect(find.textContaining('Enter your UPI ID'), findsOneWidget);
+
+    await tester.enterText(input, 'riverside@okbank');
+    await tester.pump();
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator).last);
+    navigator.pushReplacement(
+      MaterialPageRoute<void>(builder: (_) => const SizedBox()),
+    );
+    await pumpFeatureUi(tester);
+    expect(find.text('Check your UPI ID'), findsNothing);
+    expect(saved, isEmpty);
+  });
+
   testWidgets('text defaults save trimmed', (tester) async {
     final saved = <ManagerEventSetupPreferences>[];
     await _pump(tester, onChange: saved.add);
     await _showAll(tester);
-    final instructions = await _entry(
-      tester,
-      'event-defaults-instructions-null',
-    );
+    final instructions = await _entry(tester, 'event-defaults-instructions');
     await tester.enterText(instructions, '  Pay at the door  ');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    expect(saved, isEmpty);
+    FocusManager.instance.primaryFocus!.unfocus();
     await pumpFeatureUi(tester);
     expect(saved.last.paymentInstructions, 'Pay at the door');
   });
