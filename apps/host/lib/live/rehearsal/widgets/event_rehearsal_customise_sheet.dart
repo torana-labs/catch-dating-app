@@ -156,10 +156,7 @@ class _EventRehearsalCustomiseSheetState
       error: _checked && _draft.selectedModules.isEmpty
           ? l10n.hostRehearsalSelectModule
           : null,
-      primary: CatchDockAction(
-        label: l10n.coreCatchFieldLabelDone,
-        onPressed: _done,
-      ),
+      primary: CatchDockAction(label: l10n.sharedActionDone, onPressed: _done),
       secondary: CatchDockAction(
         label: l10n.hostRehearsalReset,
         onPressed: () => setState(() {

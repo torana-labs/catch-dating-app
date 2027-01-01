@@ -6,9 +6,9 @@ import 'package:catch_events/domain/organizer_event_venue.dart';
 import 'package:catch_host_app/events/event_defaults_body.dart';
 import 'package:catch_host_app/events/event_defaults_pending_notice.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
+import 'package:catch_host_app/events/widgets/event_defaults_field.dart';
 import 'package:catch_host_app/organizer/edit/demand_amount_field.dart';
 import 'package:catch_host_app/organizer/payment_detail_field.dart';
-import 'package:catch_host_app/events/widgets/event_defaults_field.dart';
 import 'package:catch_host_app/organizer/payment_details_section.dart';
 import 'package:catch_platform/forms/currency_field.dart';
 import 'package:catch_platform/forms/time_zone_field.dart';
@@ -136,7 +136,7 @@ Widget hostEventDefaultPriceField(BuildContext context) => CatchPageBody.screen(
 )
 Widget hostDemandAmountField(BuildContext context) => CatchPageBody.screen(
   child: HostDemandAmountField(
-    label: 'Goes up by',
+    label: 'Raise the price by',
     amount: 25000,
     currency: 'INR',
     onSave: (_) {},

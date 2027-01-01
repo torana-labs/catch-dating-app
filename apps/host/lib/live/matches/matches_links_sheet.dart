@@ -130,7 +130,7 @@ class _HostMatchesLinksSheetState extends ConsumerState<HostMatchesLinksSheet> {
           ? l10n.hostMatchesShareTitle
           : l10n.hostMatchesScreen,
       secondary: CatchDockAction(
-        label: l10n.coreCatchFieldLabelDone,
+        label: l10n.sharedActionDone,
         onPressed: () => Navigator.of(context).pop(),
       ),
       error: switch (_copyError) {

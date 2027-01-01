@@ -23,7 +23,6 @@ class OrganizerHelpScreen extends ConsumerStatefulWidget {
 class _OrganizerHelpScreenState extends ConsumerState<OrganizerHelpScreen> {
   /// The link that is opening, and the last one that didn't open.
   String? _opening;
-  String? _failed;
 
   /// The link that did not open.
   String? _failed;

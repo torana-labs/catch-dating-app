@@ -31,8 +31,8 @@ class HostDemandAmountField extends StatelessWidget with CatchOutlinedField {
         null => l10n.sharedValidationRequired,
         0 => l10n.sharedValidationMinimumOne,
         final amount when amount > createHighestPriceMinor =>
-          l10n.hostCreatePriceTooHigh(
-            price: EventFormatters.priceInPaise(
+          l10n.coreCatchFieldAtMost(
+            max: EventFormatters.priceInPaise(
               createHighestPriceMinor,
               currencyCode: currency,
             ),

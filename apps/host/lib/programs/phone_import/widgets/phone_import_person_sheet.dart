@@ -1,9 +1,9 @@
 import 'package:catch_host_app/programs/phone_import/phone_import_controller.dart';
 import 'package:catch_host_app/programs/phone_import/widgets/phone_import_number_row.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/forms/whole_phone_field.dart';
 import 'package:catch_platform/phone/whole_phone_number.dart';
-import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_programmes/domain/phone_import_draft.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -136,8 +136,8 @@ class _PhoneImportPersonSheetState extends State<PhoneImportPersonSheet> {
             ),
           CatchSection(
             children: [
-              if (entry.selectedPhone case final selected?
-                  when !_several || entry.phoneForImport == null)
+              if (entry.selectedPhone != null &&
+                  (!_several || entry.phoneForImport == null))
                 WholePhoneField(
                   key: const ValueKey<String>('phone-import-number'),
                   label: l10n.phoneImportPhoneNumber,

@@ -210,7 +210,7 @@ class HostLiveBody extends StatelessWidget {
       children: [
         CatchTimelineList(
           copy: CatchTimelineListCopy(
-            done: l10n.hostLiveStepDone,
+            done: l10n.sharedStatusDone,
             current: l10n.hostLiveStepNow,
             next: l10n.hostLiveStepNext,
           ),

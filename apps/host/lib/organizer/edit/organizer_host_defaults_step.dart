@@ -237,7 +237,7 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
                 children: [
                   HostDemandAmountField(
                     key: const ValueKey<String>('policy-demand-step'),
-                    label: l10n.hostsOrganizerHostDefaultsStepTitleStep,
+                    label: l10n.hostCreateDemandStep,
                     amount: defaults.dynamicPricingStepInPaise,
                     currency: widget.currencyCode,
                     onSave: (amount) => _emit(
@@ -247,7 +247,7 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
                   ),
                   HostDemandAmountField(
                     key: const ValueKey<String>('policy-demand-max'),
-                    label: l10n.hostsOrganizerHostDefaultsStepTitleMax,
+                    label: l10n.hostCreateDemandMax,
                     amount: defaults.dynamicPricingMaxInPaise,
                     currency: widget.currencyCode,
                     onSave: (amount) => _emit(

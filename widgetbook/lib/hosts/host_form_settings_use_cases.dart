@@ -1,5 +1,6 @@
 import 'package:catch_audience/domain/crm/host_saved_audience_filter_options.dart';
 import 'package:catch_forms/domain/forms/host_form_automation.dart';
+import 'package:catch_forms/domain/forms/host_form_logic.dart';
 import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_host_app/forms/form_automation_action_section.dart';
 import 'package:catch_host_app/forms/form_automations_body.dart';
@@ -10,7 +11,6 @@ import 'package:catch_host_app/forms/form_settings_body.dart';
 import 'package:catch_host_app/forms/form_settings_logic_sheet.dart';
 import 'package:catch_host_app/forms/form_settings_payment_section.dart';
 import 'package:catch_host_app/forms/form_settings_screen.dart';
-import 'package:catch_forms/domain/forms/host_form_logic.dart';
 import 'package:catch_host_app/forms/form_target_field.dart';
 import 'package:catch_host_app/forms/host_form_operations_controller.dart';
 import 'package:catch_host_app/forms/host_form_payment_controller.dart';
