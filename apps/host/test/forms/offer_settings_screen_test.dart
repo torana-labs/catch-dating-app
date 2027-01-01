@@ -279,7 +279,7 @@ void main() {
 
       await tester.tap(find.text('Offer valid for'));
       await pumpFeatureUi(tester);
-      await tester.tap(find.text('24 h'));
+      await tester.tap(find.text('1 day'));
       await pumpFeatureUi(tester);
       expect(find.text('Choose how guests pay'), findsNothing);
       expect(find.textContaining('Ready —'), findsOneWidget);

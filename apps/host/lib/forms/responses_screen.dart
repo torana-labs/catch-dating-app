@@ -33,7 +33,6 @@ import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/routing/route_view.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -274,6 +273,7 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
     if (error != null && page == null) {
       responses = CatchLocalizedErrorState(
         error,
+        title: l10n.hostFormsResponsesLoadFailed,
         context: AppErrorContext.formResponses,
         onRetry: () => request == null
             ? ref.invalidate(
@@ -518,25 +518,15 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
   }
 
   /// Picks the question the team counts people by.
-  Future<void> _chooseBalance(HostApplicationBalanceRead count) async {
-    final choice = await showCatchBottomSheet<HostBalanceChoice>(
-      context: context,
-      builder: (_) =>
-          HostBalanceSheet(questions: count.questions, balance: count.balance),
-    );
-    if (choice == null || !mounted) return;
-    try {
-      await ref.read(_balance.notifier).choose(choice.balance);
-    } on Object catch (error) {
-      if (mounted) {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.applications,
-        );
-      }
-    }
-  }
+  Future<void> _chooseBalance(HostApplicationBalanceRead count) =>
+      showCatchBottomSheet<void>(
+        context: context,
+        builder: (_) => HostBalanceSheet(
+          questions: count.questions,
+          balance: count.balance,
+          onSave: ref.read(_balance.notifier).choose,
+        ),
+      );
 
   /// Moves people between piles and offers to put them back.
   Future<void> _move(

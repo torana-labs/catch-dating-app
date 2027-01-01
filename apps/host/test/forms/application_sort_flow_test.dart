@@ -224,8 +224,11 @@ void main() {
     );
     expect(find.text('1 of 24 places'), findsOneWidget);
     expect(find.text('Women'), findsNothing);
-    await tap(tester, 'host-balance-choose');
-    await tap(tester, 'host-balance-question-side');
+    await tester.tap(find.text('Count by an answer'));
+    await pumpFeatureUi(tester);
+    await tap(tester, 'host-balance-question');
+    await tester.tap(find.text('I am joining as'));
+    await pumpFeatureUi(tester);
     await tester.tap(find.bySemanticsLabel('More Women'));
     await pumpFeatureUi(tester);
     await tester.tap(find.bySemanticsLabel('More Women'));

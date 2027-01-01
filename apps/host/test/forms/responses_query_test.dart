@@ -158,7 +158,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('response-add-condition-')));
       await pumpFeatureUi(tester);
       await tester.enterText(
-        find.byKey(const ValueKey('response-value-0-null-null')),
+        find.byKey(const ValueKey('response-value-0-null')),
         '30',
       );
       await tester.testTextInput.receiveAction(TextInputAction.done);
@@ -221,7 +221,7 @@ void main() {
         find.byKey(const ValueKey('response-add-condition-0')),
         findsOneWidget,
       );
-      await tester.tap(find.byKey(const ValueKey('response-value-0-0-delhi')));
+      await tester.tap(find.text('Delhi'));
       await pumpFeatureUi(tester);
       await tester.tap(find.byKey(const ValueKey('response-query-apply')));
       await pumpFeatureUi(tester);

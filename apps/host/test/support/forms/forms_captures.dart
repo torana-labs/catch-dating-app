@@ -425,6 +425,8 @@ Widget hostOfferCapture({bool requestFailed = false}) {
         ),
       ),
       bankChecked: false,
+      reference: '',
+      manualNote: '',
       onChoose: (_) {},
       onLoadMoreEvents: () {},
       onAddToPeople: (_) {},

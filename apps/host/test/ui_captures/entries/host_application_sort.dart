@@ -124,11 +124,12 @@ Widget _answerSheet(HostApplicationAnswerState answer) => CatchRoot(
 );
 
 /// What to count by, over the list.
-Widget _balanceSheet() => const CatchRoot(
+Widget _balanceSheet() => CatchRoot(
   child: Align(
     alignment: Alignment.bottomCenter,
     child: HostBalanceSheet(
-      questions: [
+      onSave: (_) async {},
+      questions: const [
         (
           questionId: 'side',
           label: 'I am joining as',
@@ -140,7 +141,7 @@ Widget _balanceSheet() => const CatchRoot(
           options: {'steady': 'Steady', 'brisk': 'Brisk'},
         ),
       ],
-      balance: HostApplicationBalance(
+      balance: const HostApplicationBalance(
         questionId: 'side',
         goals: {'women': 12, 'men': 12},
       ),
