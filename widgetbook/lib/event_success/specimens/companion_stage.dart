@@ -91,20 +91,6 @@ Widget eventSuccessStrictCompanionStageScaffold(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: "CompanionBouncyChip",
-  type: CompanionBouncyChip,
-  path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
-)
-Widget eventSuccessStrictCompanionBouncyChip(BuildContext context) {
-  return eventSuccessStrictPreview(
-    context,
-    surface: EventSuccessStrictSurface.companion,
-    componentName: "CompanionBouncyChip",
-  );
-}
-
-@widgetbook.UseCase(
   name: "StageConversationCueCard",
   type: StageConversationCueCard,
   path:

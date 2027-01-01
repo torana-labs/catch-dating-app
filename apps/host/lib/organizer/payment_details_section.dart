@@ -339,8 +339,8 @@ class _OrganizerPaymentDetailsSectionListState
     };
     return CatchFormScope(
       limits: _limits,
-      child: CatchSectionList(
-        emptyStateOmitted: true,
+      child: CatchStack(
+        gap: CatchStackGap.section,
         children: [
           if (_ways) ?notice,
           CatchSection(
@@ -548,7 +548,8 @@ class _OrganizerPaymentDetailsSectionListState
     );
     if (!context.mounted || confirmed != true) return;
     _sending = _PaymentField.link;
-    save(methods.withPaymentLink(PaymentLink.on(trimmed)));
+    // A co-host may have changed the other method while this was open.
+    save(state.collectionMethods.withPaymentLink(PaymentLink.on(trimmed)));
   }
 
   /// Reads the organizer's own payment QR and saves the text inside it.
@@ -610,7 +611,8 @@ class _OrganizerPaymentDetailsSectionListState
     );
     if (!context.mounted || confirmed != true) return;
     _sending = _PaymentField.payee;
-    save(methods.withLocalTransfer(next));
+    // A co-host may have changed the other method while this was open.
+    save(state.collectionMethods.withLocalTransfer(next));
   }
 }
 

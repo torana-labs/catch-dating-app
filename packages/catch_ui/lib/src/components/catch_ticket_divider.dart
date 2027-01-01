@@ -6,27 +6,15 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Unlike a continuous section rule, the dashed line stops inside the notches.
 class CatchTicketDivider extends StatelessWidget {
-  const CatchTicketDivider({
-    super.key,
-    this.height = CatchLayout.eventTicketDividerHeight,
-    this.lineColor,
-    this.notchRadius = CatchLayout.ticketNotchRadius,
-  });
-
-  final double height;
-  final Color? lineColor;
-  final double notchRadius;
+  const CatchTicketDivider({super.key});
 
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
     return SizedBox(
-      height: height,
+      height: CatchLayout.eventTicketDividerHeight,
       child: CustomPaint(
-        painter: CatchTicketPerforationPainter(
-          lineColor: lineColor ?? t.line2,
-          notchRadius: notchRadius,
-        ),
+        painter: CatchTicketPerforationPainter(lineColor: t.line2),
       ),
     );
   }

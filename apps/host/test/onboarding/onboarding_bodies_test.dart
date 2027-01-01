@@ -27,6 +27,7 @@ void main() {
         onNameChanged: (value) => calls.add('name:$value'),
         onCityChanged: (value) => calls.add('city:$value'),
         onAreaChanged: (value) => calls.add('area:$value'),
+        onClaim: (_) {},
       ),
     );
 
@@ -34,7 +35,6 @@ void main() {
       find.textContaining('This is where guests find you'),
       findsOneWidget,
     );
-    expect(find.text('Where you run things'), findsOneWidget);
     expect(find.text('Lantern Lane Social'), findsWidgets);
     expect(find.text('Bandra West'), findsWidgets);
     expect(find.text('Claim this page'), findsNothing);
@@ -62,7 +62,7 @@ void main() {
         onDescriptionChanged: (_) {},
         onFormatsChanged: formats.add,
         onSignupSourceChanged: (_) {},
-        createError: 'Could not create the page.',
+        logoError: 'The photo could not be opened.',
       ),
     );
 
@@ -78,7 +78,7 @@ void main() {
     }
     expect(find.text('Your page'), findsOneWidget);
     expect(find.text('Your link is made when you finish'), findsOneWidget);
-    expect(find.text('Could not create the page.'), findsOneWidget);
+    expect(find.text('The photo could not be opened.'), findsOneWidget);
 
     expect(find.textContaining('Google and Meta'), findsNothing);
 
@@ -138,71 +138,40 @@ void main() {
   });
 
   group('getting paid', () {
-    Future<int> pump(
-      WidgetTester tester,
-      HostSetupPayoutStatus status, {
-      bool pending = false,
-    }) async {
-      var connects = 0;
-      await pumpOnboardingBody(
-        tester,
-        HostSetupPaymentsBody(
-          status: status,
-          providerLabel: CatalogPaymentProvider.razorpay.label,
-          pending: pending,
-          onConnect: () => connects++,
-        ),
-      );
-      final connect = find.byKey(const ValueKey<String>('host-setup-connect'));
-      if (connect.evaluate().isNotEmpty) {
-        await tester.tap(connect);
+    Future<void> pump(WidgetTester tester, HostSetupPayoutStatus status) =>
+        pumpOnboardingBody(
+          tester,
+          HostSetupPaymentsBody(
+            status: status,
+            providerLabel: CatalogPaymentProvider.razorpay.label,
+          ),
+        );
+
+    testWidgets('says where the connection stands, and always the costs', (
+      tester,
+    ) async {
+      for (final (status, words) in [
+        (HostSetupPayoutStatus.connected, 'Connected'),
+        (HostSetupPayoutStatus.connecting, 'You can carry on.'),
+        (HostSetupPayoutStatus.unavailable, 'You can connect later'),
+        (HostSetupPayoutStatus.connectLater, 'once your page is set up'),
+        (HostSetupPayoutStatus.notInApp, 'Free events and forms work'),
+      ]) {
+        await pump(tester, status);
+        expect(find.textContaining(words), findsOneWidget, reason: words);
+        expect(find.text('What ${Brand.name} costs'), findsOneWidget);
       }
-      return connects;
-    }
-
-    testWidgets('not connected offers Connect Razorpay, costs and the notice', (
-      tester,
-    ) async {
-      expect(await pump(tester, HostSetupPayoutStatus.notConnected), 1);
-      expect(find.text('Connect Razorpay'), findsNWidgets(2));
-      expect(find.text('What ${Brand.name} costs'), findsOneWidget);
-      expect(find.textContaining('Only running free events'), findsOneWidget);
     });
 
-    testWidgets('a stale connection offers Reconnect', (tester) async {
-      expect(await pump(tester, HostSetupPayoutStatus.needsReconnect), 1);
-      expect(find.text('Reconnect Razorpay'), findsOneWidget);
-    });
-
-    testWidgets('connected shows the badge and no button', (tester) async {
-      expect(await pump(tester, HostSetupPayoutStatus.connected), 0);
-      expect(find.text('Connected'), findsOneWidget);
-    });
-
-    testWidgets('only a page with nothing connected is told to skip', (
-      tester,
-    ) async {
+    testWidgets('only a page that can connect is told to skip', (tester) async {
       for (final status in HostSetupPayoutStatus.values) {
         await pump(tester, status);
-        final skippable = switch (status) {
-          HostSetupPayoutStatus.loading ||
-          HostSetupPayoutStatus.connecting ||
-          HostSetupPayoutStatus.connected => false,
-          _ => true,
-        };
         expect(
           find.textContaining('Only running free events'),
-          skippable ? findsOneWidget : findsNothing,
+          status.canConnect ? findsOneWidget : findsNothing,
           reason: status.name,
         );
       }
-    });
-
-    testWidgets('a pending request cannot be sent twice', (tester) async {
-      expect(
-        await pump(tester, HostSetupPayoutStatus.notConnected, pending: true),
-        0,
-      );
     });
   });
 
@@ -217,7 +186,6 @@ void main() {
           link: link,
           onCopy: () => calls.add('copy'),
           onNextStep: calls.add,
-          onCreateEvent: () => calls.add('event'),
         ),
       );
       return calls;
@@ -234,8 +202,7 @@ void main() {
 
       await tester.tap(find.text('Copy'));
       await tester.tap(find.text('Add your team'));
-      await tester.tap(find.text('Create your first event'));
-      expect(calls, ['copy', HostSetupNextStep.team, 'event']);
+      expect(calls, ['copy', HostSetupNextStep.team]);
     });
 
     testWidgets('an unpublished page says when its link comes', (tester) async {

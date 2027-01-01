@@ -152,6 +152,8 @@ class HostDuplicateCommands {
   static final mergeMutation = Mutation<HostContactMergeReceipt>();
   static final differentMutation = Mutation<void>();
   static final reopenMutation = Mutation<void>();
+
+  /// Keyed by the merge's receipt.
   static final undoMutation = Mutation<HostContactMergeReceipt>();
 
   final HostContactsRepository _contacts;

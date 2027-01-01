@@ -1,5 +1,6 @@
 import 'package:catch_consumer_app/home/activity_screen.dart';
 import 'package:catch_consumer_app/home/notifications_list_state.dart';
+import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_safety/domain/safety_notice.dart';
@@ -36,8 +37,12 @@ Future<void> _pump(
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: ActivityScreenBody(
-            state: const NotificationsEmpty(uid: 'guest-mira'),
-            onOpenRoute: (_) {},
+            state: NotificationsListState(
+              const [],
+              now: DateTime(2026, 11, 21),
+              l10n: AppLocalizationsEn(),
+            ),
+            onOpen: (_) {},
             notices: notices,
             onAppeal: onAppeal,
           ),

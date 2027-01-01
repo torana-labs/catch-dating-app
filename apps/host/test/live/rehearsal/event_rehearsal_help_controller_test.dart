@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_help_controller.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_pending_help.dart';
@@ -89,7 +90,7 @@ void main() {
       expect(form().decision, isA<AssistanceCaseTransfer>());
       confirm(0);
       await pending;
-      expect(form().phase, RehearsalHelpEditorPhase.saved);
+      expect(form().phase, EventAssistancePhase.saved);
       expect(container.read(eventRehearsalPendingHelpProvider), isEmpty);
     },
   );
@@ -119,13 +120,13 @@ void main() {
       );
       expect(form().change, same(original));
       controller.reload();
-      expect(form().phase, RehearsalHelpEditorPhase.retryRequired);
+      expect(form().phase, EventAssistancePhase.retryRequired);
       final retry = controller.retry();
       expect(repository.writes.last.change, same(original));
       expect(controller.retry(), same(retry));
       confirm(1);
       await retry;
-      expect(form().phase, RehearsalHelpEditorPhase.saved);
+      expect(form().phase, EventAssistancePhase.saved);
       expect(container.read(eventRehearsalPendingHelpProvider), isEmpty);
     },
   );
@@ -140,11 +141,11 @@ void main() {
       final expectation = expectLater(pending, throwsFormatException);
       write.result.complete(EventRehearsalBootstrap.fromCallableData(raw));
       await expectation;
-      expect(form().phase, RehearsalHelpEditorPhase.retryRequired);
+      expect(form().phase, EventAssistancePhase.retryRequired);
       final retry = controller.retry();
       confirm(1);
       await retry;
-      expect(form().phase, RehearsalHelpEditorPhase.saved);
+      expect(form().phase, EventAssistancePhase.saved);
     },
   );
   test(

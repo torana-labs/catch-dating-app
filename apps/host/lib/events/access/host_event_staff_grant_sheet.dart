@@ -1,7 +1,8 @@
+import 'package:catch_host_app/events/access/staff_phone.dart';
+import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/host_event_staff_repository.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
+import 'package:catch_platform/forms/phone_number_field.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,13 +19,19 @@ class HostEventStaffGrantInput {
 }
 
 /// The sheet that grants temporary door access, or lets a [judge] give marks:
-/// a phone number (at least
-/// eight characters, with the required-number error) and an access window.
+/// a whole phone number and how long the access lasts.
 /// It pops a [HostEventStaffGrantInput], or nothing when dismissed.
 class HostEventStaffGrantSheet extends StatefulWidget {
-  const HostEventStaffGrantSheet({super.key, this.judge = false});
+  const HostEventStaffGrantSheet({
+    super.key,
+    this.judge = false,
+    this.dialCode,
+  });
 
   final bool judge;
+
+  /// The country code to start on; null starts on the default one.
+  final String? dialCode;
 
   @override
   State<HostEventStaffGrantSheet> createState() =>
@@ -32,15 +39,12 @@ class HostEventStaffGrantSheet extends StatefulWidget {
 }
 
 class _HostEventStaffGrantSheetState extends State<HostEventStaffGrantSheet> {
-  final _phoneController = TextEditingController();
+  late PhoneParts _phone = (
+    dialCode: widget.dialCode ?? defaultCountryMarket.dialCode,
+    number: '',
+  );
   var _window = HostEventStaffGrantWindow.twelveHours;
   var _showPhoneError = false;
-
-  @override
-  void dispose() {
-    _phoneController.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,28 +52,26 @@ class _HostEventStaffGrantSheetState extends State<HostEventStaffGrantSheet> {
     return CatchSheet.sections(
       [
         CatchSection(
+          dividers: CatchSectionPlacement.none,
           children: [
-            CatchField.input(
-              copy: catchFieldCopy(l10n),
-              title: l10n.hostsEventStaffPhone,
-              contract: CatchContractConstraints
-                  .grantEventStaffCallablePayloadPhoneNumber,
-              controller: _phoneController,
-              keyboardType: TextInputType.phone,
-              errorText: _showPhoneError
-                  ? l10n.hostsEventStaffPhoneRequired
-                  : null,
+            PhoneNumberField(
+              // No contract: staffPhoneNumber checks the whole number.
+              label: l10n.hostsEventStaffPhone,
+              value: _phone,
+              error: _showPhoneError ? l10n.hostsEventStaffPhoneRequired : null,
+              onChanged: (phone) => setState(() => _phone = phone),
             ),
-            CatchField<HostEventStaffGrantWindow>.select(
-              copy: catchFieldCopy(l10n),
-              title: l10n.hostsEventStaffAccessDuration,
-              contractExemption:
-                  'One of the fixed access windows; the server sets the end.',
-              values: HostEventStaffGrantWindow.values,
+            CatchChoiceField<HostEventStaffGrantWindow>(
+              label: l10n.hostsEventStaffAccessDuration,
               value: _window,
-              itemLabelBuilder: (window) => _windowLabel(l10n, window),
-              onChanged: (window) =>
-                  setState(() => _window = window ?? _window),
+              options: [
+                for (final window in HostEventStaffGrantWindow.values)
+                  CatchSelectionMenuItem(
+                    value: window,
+                    label: _windowLabel(l10n, window),
+                  ),
+              ],
+              onChanged: (window) => setState(() => _window = window!),
             ),
           ],
         ),
@@ -90,8 +92,8 @@ class _HostEventStaffGrantSheetState extends State<HostEventStaffGrantSheet> {
   }
 
   void _submit() {
-    final phone = _phoneController.text.trim();
-    if (phone.length < 8) {
+    final phone = staffPhoneNumber(_phone);
+    if (phone == null) {
       setState(() => _showPhoneError = true);
       return;
     }

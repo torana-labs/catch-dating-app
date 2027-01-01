@@ -47,7 +47,7 @@ void main() {
               widget is CatchButton && widget.label == 'Start rehearsal',
         ),
       );
-      expect(button.onPressed, isNull);
+      expect(button.status, CatchButtonStatus.loading);
       completion.complete(_created);
       await pumpFeatureUi(tester);
       expect(find.text('runtime: session-new'), findsOneWidget);
@@ -69,7 +69,7 @@ void main() {
       await tester.tap(find.text('Use made-up guests'));
       await pumpFeatureUi(tester);
       final count = find.descendant(
-        of: find.widgetWithText(CatchField, 'Number of made-up guests'),
+        of: find.byKey(const ValueKey('rehearsal.customise.guests')),
         matching: find.byType(TextField),
       );
       await tester.ensureVisible(count);

@@ -1,3 +1,4 @@
+import {readerTimeZone, weekdayDayMonth} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import {
   CatchButton,
@@ -38,7 +39,7 @@ const filters: Array<{value: MyNominationsFilter; label: string}> = [
   {value: "waiting", label: "Waiting"}, {value: "stuck", label: "Stuck"},
 ];
 
-const day = (value: string) => new Intl.DateTimeFormat("en-IN", {weekday: "short", day: "numeric", month: "short"}).format(new Date(value));
+const day = (value: string) => weekdayDayMonth(value, readerTimeZone);
 const toneOf = (tone: string) => tone === "success" || tone === "warning" || tone === "danger" ? tone : undefined;
 
 /** What happened to every organizer a sales associate sent. They nominate on WhatsApp; ops decide. */

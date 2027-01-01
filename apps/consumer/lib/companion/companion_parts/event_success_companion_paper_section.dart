@@ -413,9 +413,7 @@ class CompanionSelfCheckInSection extends StatelessWidget {
       status: (actionState.isCheckingIn)
           ? CatchButtonStatus.loading
           : CatchButtonStatus.idle,
-      onPressed: actionState.isCheckingIn
-          ? null
-          : () => unawaited(_scanAndCheckIn(context)),
+      onPressed: () => unawaited(_scanAndCheckIn(context)),
       fullWidth: true,
     );
   }

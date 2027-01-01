@@ -1,8 +1,8 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_late_join_destination_field.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_late_join_destination_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_late_join_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_late_join_rules_section.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_late_join_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_late_join_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_live_settings_section.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -34,7 +34,7 @@ Widget assistanceLateJoinSheet(BuildContext context) =>
     const _Preview(surface: _Surface.sheet);
 @widgetbook.UseCase(
   name: 'Smart defaults and progressive customization',
-  type: EventAssistanceLateJoinSection,
+  type: EventAssistanceLateJoinForm,
   path: _path,
 )
 Widget assistanceLateJoinForm(BuildContext context) =>
@@ -48,7 +48,7 @@ Widget assistanceLateJoinRules(BuildContext context) =>
     const _Preview(surface: _Surface.rules);
 @widgetbook.UseCase(
   name: 'Verified places and joining point selection',
-  type: EventAssistanceLateJoinDestinationField,
+  type: EventAssistanceLateJoinDestinationSection,
   path: _path,
 )
 Widget assistanceLateJoinDestinations(BuildContext context) =>
@@ -119,10 +119,10 @@ class _PreviewState extends State<_Preview> {
                 child: CatchSection(
                   children: [
                     widget.surface == _Surface.destinations
-                        ? EventAssistanceLateJoinDestinationField(
+                        ? EventAssistanceLateJoinDestinationSection(
                             value: rules.destination,
                             setup: setup,
-                            enabled: true,
+                            onHide: () {},
                             onChanged: (v) => setState(
                               () => _rules = rules.copyWith(destination: v),
                             ),
@@ -131,7 +131,6 @@ class _PreviewState extends State<_Preview> {
                             rules: rules,
                             setup: setup,
                             serverTime: view.serverTime,
-                            enabled: true,
                             onChanged: (v) => setState(() => _rules = v),
                             onChooseCutoff: () async {
                               final time = await showCatchTimePicker(

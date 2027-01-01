@@ -72,7 +72,7 @@ class StaffEventScreen extends ConsumerWidget {
       return DoorScreen(eventId: eventId, access: doorAccessFor(value));
     }
     final l10n = context.l10n;
-    final Widget body = switch (access) {
+    final Widget? problem = switch (access) {
       CatchAsyncState(hasData: true) => CatchErrorState(
         title: l10n.hostsEventOperatorCancelledTitle,
         message: l10n.hostsEventOperatorCancelledMessage,
@@ -89,7 +89,7 @@ class StaffEventScreen extends ConsumerWidget {
             ..invalidate(hostOperatorOrganizerManagerIdsProvider)
             ..invalidate(hostOwnEventStaffGrantProvider),
         ),
-      _ => const CatchLoadingIndicator(),
+      _ => null,
     };
     return CatchRoot(
       theme: CatchThemeMode.night,
@@ -106,7 +106,9 @@ class StaffEventScreen extends ConsumerWidget {
             ),
           ),
         ),
-        body: CatchPageBody.screen(child: body),
+        body: problem == null
+            ? const StaffEventLoadingBody()
+            : CatchPageBody.screen(child: problem),
       ),
     );
   }

@@ -8,6 +8,7 @@ import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_organizers/domain/update_organizer_patch.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -84,11 +85,13 @@ class OrganizerLiveGuideEditor extends ConsumerStatefulWidget {
 
 class _OrganizerLiveGuideEditorState
     extends ConsumerState<OrganizerLiveGuideEditor> {
+  /// Outlives this page, so that the last words typed are saved when it closes.
+  late final ProviderContainer _container;
   late final HostOrganizerDefaultsSaver _saver = HostOrganizerDefaultsSaver(
     initial: widget.organizer.hostDefaults,
     writer: (defaults) =>
         HostOrganizerEditController.updateOrganizerMutation.run(
-          ref,
+          _container,
           (tx) => tx
               .get(hostOrganizerEditControllerProvider)
               .updateOrganizer(
@@ -96,12 +99,19 @@ class _OrganizerLiveGuideEditorState
                 patch: UpdateOrganizerPatch(hostDefaults: defaults),
               ),
         ),
+    pause: CatchMotion.saveDebounce,
     errorMessageFor: (error) => appErrorMessage(
       error,
       l10n: context.l10n,
       context: AppErrorContext.organizer,
     ),
   )..addListener(_changed);
+
+  @override
+  void initState() {
+    super.initState();
+    _container = ProviderScope.containerOf(context, listen: false);
+  }
 
   void _changed() {
     if (mounted) setState(() {});

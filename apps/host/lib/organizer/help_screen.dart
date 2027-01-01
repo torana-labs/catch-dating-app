@@ -21,7 +21,9 @@ class OrganizerHelpScreen extends ConsumerStatefulWidget {
 }
 
 class _OrganizerHelpScreenState extends ConsumerState<OrganizerHelpScreen> {
-  bool _opening = false;
+  /// The link that is opening, and the last one that didn't open.
+  String? _opening;
+  String? _failed;
 
   /// The link that did not open.
   String? _failed;
@@ -63,54 +65,56 @@ class _OrganizerHelpScreenState extends ConsumerState<OrganizerHelpScreen> {
           title: l10n.hostOrganizerRowHelp,
           back: CatchTopBarBack(label: l10n.hostOrganizerBack),
         ),
-        body: CatchPageBody.screen(
-          gap: CatchPageBodyGap.tight,
-          children: [
-            CatchSection(
-              container: CatchSectionVariant.menu,
-              empty: l10n.hostOrganizerHelpEmpty,
-              footer: version == null
-                  ? null
-                  : CatchText(
-                      l10n.hostOrganizerHelpVersion(version: version),
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.secondary,
-                    ),
-              children: [
-                for (final link in links) ...[
-                  if (link.id == _failed)
-                    CatchNotice.inline(
-                      tone: CatchNoticeTone.danger,
-                      body: l10n.safetySettingsScreenExternalLinkOpenFailed,
-                    ),
-                  CatchLinkRow(
-                    key: ValueKey<String>('help-row-${link.id}'),
-                    title: link.title,
-                    support: link.note,
-                    onTap: () => unawaited(_open(link.id, link.url)),
+        body: CatchPageBody.sections([
+          CatchSection(
+            empty: l10n.hostOrganizerHelpEmpty,
+            footer: version == null
+                ? null
+                : CatchText(
+                    l10n.hostOrganizerHelpVersion(version: version),
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
                   ),
-                ],
+            children: [
+              for (final (:id, :title, :note, :url) in links) ...[
+                if (id == _failed)
+                  CatchNotice.inline(
+                    body: l10n.safetySettingsScreenExternalLinkOpenFailed,
+                    tone: CatchNoticeTone.danger,
+                  ),
+                CatchLinkRow(
+                  key: ValueKey<String>('help-row-$id'),
+                  title: title,
+                  support: note,
+                  busy: id == _opening,
+                  onTap: _opening == null
+                      ? () => unawaited(_open(id, url))
+                      : null,
+                ),
               ],
-            ),
-          ],
-        ),
+            ],
+          ),
+        ]),
       ),
     );
   }
 
   Future<void> _open(String id, Uri uri) async {
-    if (_opening) return;
-    _opening = true;
-    setState(() => _failed = null);
+    setState(() {
+      _opening = id;
+      _failed = null;
+    });
     var opened = false;
     try {
-      // provider-graph: ownership-widget-async:_OrganizerHelpScreenState._open:await:externalLinkControllerProvider.openExternal watch CAT156 -- Opening a page through the platform link controller; the widget holds only which one did not open, to say so until the next try.
+      // provider-graph: ownership-widget-async:_OrganizerHelpScreenState._open:await:externalLinkControllerProvider.openExternal watch CAT156 -- Opening an external link through the platform link controller; the widget holds only which link is opening, so its row can't be tapped twice. Mechanical launcher feedback.
       opened = await ref.read(externalLinkControllerProvider).openExternal(uri);
     } on Object {
-      // Said over its row, like a link that did not open.
-    } finally {
-      _opening = false;
+      // The notice over the row is the visible result of a failed launch.
     }
-    if (!opened && mounted) setState(() => _failed = id);
+    if (!mounted) return;
+    setState(() {
+      _opening = null;
+      _failed = opened ? null : id;
+    });
   }
 }

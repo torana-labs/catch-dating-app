@@ -44,7 +44,7 @@ export function OwnerView({controller, displayUrl, events, name, readAt}: {
           <CatchText as="p" tone="secondary" variant="body-small">{copy.bar.onlyYou}</CatchText>
         </CatchStack>
         <CatchButton label={open ? copy.bar.close : copy.bar.open} onPressed={controller.toggle} size="sm"
-          variant={open ? "secondary" : "primary"} />
+          variant="secondary" />
       </CatchStack>
       {open ? (
         <CatchStack gap={20}>

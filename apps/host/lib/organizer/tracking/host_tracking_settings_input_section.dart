@@ -79,9 +79,9 @@ class _HostTrackingSettingsInputSectionState
         : null;
     return CatchFormScope(
       limits: _limits,
-      child: CatchSectionList(
+      child: CatchStack(
         key: const ValueKey('host-tracking-settings-editor'),
-        emptyStateOmitted: true,
+        gap: CatchStackGap.section,
         children: [
           CatchSection(
             children: [

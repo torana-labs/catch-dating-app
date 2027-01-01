@@ -10,7 +10,8 @@ import 'package:catch_host_app/forms/form_settings_body.dart';
 import 'package:catch_host_app/forms/form_settings_logic_sheet.dart';
 import 'package:catch_host_app/forms/form_settings_payment_section.dart';
 import 'package:catch_host_app/forms/form_settings_screen.dart';
-import 'package:catch_host_app/forms/form_settings_target_section.dart';
+import 'package:catch_forms/domain/forms/host_form_logic.dart';
+import 'package:catch_host_app/forms/form_target_field.dart';
 import 'package:catch_host_app/forms/host_form_operations_controller.dart';
 import 'package:catch_host_app/forms/host_form_payment_controller.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
@@ -202,27 +203,26 @@ Widget hostFormLogicRuleSheetPreview(BuildContext context) => _frame(
 
 @widgetbook.UseCase(
   name: 'Where it is used',
-  type: HostFormSettingsTargetSection,
+  type: HostFormTargetField,
   path: _path,
 )
-Widget hostFormSettingsTargetSectionPreview(BuildContext context) =>
-    _withEditor(
-      (editor) => HostFormSettingsTargetSection(
-        organizerId: _organizerId,
-        accountId: 'preview-host',
-        definition: hostFormPreviewState.editor.definition,
-        editor: editor,
-        hasPublishedVersion: false,
-      ),
-    );
+Widget hostFormTargetFieldPreview(BuildContext context) => _withEditor(
+  (editor) => HostFormTargetField(
+    organizerId: _organizerId,
+    accountId: 'preview-host',
+    definition: hostFormPreviewState.editor.definition,
+    editor: editor,
+    hasPublishedVersion: false,
+  ),
+);
 
 @widgetbook.UseCase(
-  name: 'Upcoming events',
-  type: HostFormTargetEventList,
+  name: 'Who a form is for',
+  type: HostFormTargetSheet,
   path: _path,
 )
-Widget hostFormTargetEventListPreview(BuildContext context) => _frame(
-  HostFormTargetEventList(
+Widget hostFormTargetSheetPreview(BuildContext context) => _frame(
+  HostFormTargetSheet(
     targets: HostFormTargetController(
       organizerId: _organizerId,
       accountId: 'preview-host',
@@ -230,27 +230,33 @@ Widget hostFormTargetEventListPreview(BuildContext context) => _frame(
           Future.error(StateError('Preview has no events')),
       currentAccountId: () => 'preview-host',
     ),
-    definition: hostFormPreviewState.editor.definition,
+    eventId: null,
     onChoose: (_) {},
   ),
 );
 
 @widgetbook.UseCase(
-  name: 'Events did not load',
-  type: HostFormTargetNotice,
+  name: 'A rule to read',
+  type: HostFormLogicRuleFactsSheet,
   path: _path,
 )
-Widget hostFormTargetNoticePreview(BuildContext context) => _frame(
-  HostFormTargetNotice(
-    targets: HostFormTargetController(
-      organizerId: _organizerId,
-      accountId: 'preview-host',
-      loadPage: ({required organizerId, cursor}) =>
-          Future.error(StateError('Preview has no events')),
-      currentAccountId: () => 'preview-host',
+Widget hostFormLogicRuleFactsSheetPreview(BuildContext context) {
+  final definition = hostFormPreviewState.editor.definition;
+  final question = definition.sections.first.questions.first;
+  return _frame(
+    HostFormLogicRuleFactsSheet(
+      definition: definition,
+      rule: HostFormLogicRule.create(
+        ruleId: 'preview',
+        questionId: question.questionId,
+        operator: HostFormLogicOperator.answered,
+        expectedValues: const [],
+        action: HostFormLogicAction.finish,
+      ),
+      onRemove: () {},
     ),
-  ),
-);
+  );
+}
 
 @widgetbook.UseCase(
   name: 'Fee and account',
@@ -394,9 +400,8 @@ Widget hostFormAutomationsBodyPreview(BuildContext context) =>
             ),
             sources: null,
             onEdit: (_) {},
-            onPreset: (_, _) {},
+            onPreset: (_) {},
             onLoadMore: () {},
-            onRetry: () {},
           ),
         ),
       ),
@@ -408,23 +413,18 @@ Widget hostFormAutomationsBodyPreview(BuildContext context) =>
   path: _path,
 )
 Widget hostFormAutomationActionSectionPreview(BuildContext context) => _frame(
-  HostFormAutomationActionSection(
-    action: HostFormAutomationActionDraft('preview-step')
-      ..kind = HostFormAutomationActionKind.signedWebhook,
-    trigger: HostFormAutomationTrigger.responseSubmitted,
-    source: const HostSavedAudienceFilterOptions(
-      forms: [],
-      questions: [],
-      events: [],
-      tags: [],
+  CatchFormScope(
+    limits: hostFormAutomationLimits,
+    child: HostFormAutomationActionSection(
+      action: HostFormAutomationActionDraft('preview-step')
+        ..kind = HostFormAutomationActionKind.signedWebhook,
+      trigger: HostFormAutomationTrigger.responseSubmitted,
+      source: const HostSavedAudienceFilterOptions.empty(),
+      messages: null,
+      showErrors: false,
+      onChanged: (_) {},
+      onMessage: (_) {},
+      onMoreMessages: () {},
     ),
-    messages: null,
-    busy: false,
-    canRemove: true,
-    onChanged: () {},
-    onKind: (_) {},
-    onMessage: (_) {},
-    onRemove: () {},
-    onMoreMessages: () {},
   ),
 );

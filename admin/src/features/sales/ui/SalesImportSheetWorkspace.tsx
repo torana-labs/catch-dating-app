@@ -146,7 +146,7 @@ export function SalesImportSheetWorkspace({controller: c, isSaving, onClose}: {
             inputMode={isSaving ? "inactive" : "editable"}
             helperText="Keeps batches from the same file together, so it can't change once a batch is applied." />}
         <CatchStack gap={8} align="start">
-          <CatchFilePickerButton accept=".csv,text/csv" label="Choose CSV" leading={<CatchIcon name="upload" size={16} />}
+          <CatchFilePickerButton accept=".csv,text/csv" label="Choose CSV" size="sm" leading={<CatchIcon name="upload" size={16} />}
             onChanged={isSaving ? null : (file) => void c.chooseFile(file)} />
           {c.fileName ? <CatchText tone="secondary" as="p" variant="body-small" role="status">
             {c.fileName} · {c.rowCount} rows, in {c.batchCount} batch{c.batchCount === 1 ? "" : "es"} of up to {salesImportBatchSize}.

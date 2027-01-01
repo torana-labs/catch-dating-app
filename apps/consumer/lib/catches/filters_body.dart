@@ -28,7 +28,6 @@ class FiltersBody extends StatelessWidget {
     : state = const FiltersBodyState(
         ageRange: RangeValues(18, 40),
         interestedIn: {},
-        saving: true,
       ),
       onAgeRangeChanged = _ignoreAgeRange,
       onGenderToggled = _ignoreGender,
@@ -42,7 +41,7 @@ class FiltersBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final FiltersBodyState(:ageRange, :interestedIn, :saving) = state;
+    final FiltersBodyState(:ageRange, :interestedIn) = state;
     final body = CatchPageBody.screen(
       lane: CatchPageBodySize.reading,
       children: [
@@ -72,7 +71,7 @@ class FiltersBody extends StatelessWidget {
                   divisions:
                       preferredMatchAgeOpenEndedDisplayAge - minimumProfileAge,
                   values: ageRange,
-                  onChanged: saving ? null : onAgeRangeChanged,
+                  onChanged: onAgeRangeChanged,
                 ),
               ],
             ),
@@ -95,7 +94,6 @@ class FiltersBody extends StatelessWidget {
                     label: gender.label,
                     selected: interestedIn.contains(gender),
                     onChanged: (_) => onGenderToggled(gender),
-                    enabled: !saving,
                   ),
               ],
             ),

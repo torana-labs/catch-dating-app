@@ -1,5 +1,4 @@
 import 'package:catch_host_app/programs/planner/parts/program_guest_groups_section.dart';
-import 'package:catch_host_app/programs/planner/parts/program_guest_reply_row.dart';
 import 'package:catch_host_app/programs/planner/program_guests_body.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_group_sheet.dart';
@@ -404,18 +403,18 @@ Widget programGuestGroupsSectionStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'One person',
-  type: ProgramGuestReplyRow,
+  type: ProgramPersonRow,
   path: '[P1 product surfaces]/Program guests',
 )
-Widget programGuestReplyRowStates(BuildContext context) {
+Widget programPersonRowStates(BuildContext context) {
   final guest = _guestPage.guests.first;
   return WidgetbookPageCatalogFrame(
-    title: 'ProgramGuestReplyRow',
+    title: 'ProgramPersonRow',
     contractId: 'component.host.programme.guests',
     children: [
       WidgetbookPageStateCard(
         label: 'with a household and replies',
-        child: ProgramGuestReplyRow(
+        child: ProgramPersonRow(
           person: HostProgramPerson(
             guest: guest,
             household: 'The Mehra family',
@@ -426,17 +425,19 @@ Widget programGuestReplyRowStates(BuildContext context) {
               HostProgramReply.noReply,
             ],
           ),
+          functions: const ['Mehendi', 'Sangeet', 'Haldi'],
           onTap: () {},
         ),
       ),
       WidgetbookPageStateCard(
         label: 'only a name, read-only',
-        child: ProgramGuestReplyRow(
+        child: ProgramPersonRow(
           person: HostProgramPerson(
             guest: guest,
             groups: const [],
             replies: const [],
           ),
+          functions: const [],
           onTap: null,
         ),
       ),
@@ -508,11 +509,7 @@ Widget programNoHouseholdSectionStates(BuildContext context) {
     children: [
       WidgetbookPageStateCard(
         label: 'guests on their own',
-        child: ProgramNoHouseholdSection(
-          state: state,
-          guests: _guestPage.guests.take(2).toList(),
-          onEditGuest: (_) {},
-        ),
+        child: ProgramNoHouseholdSection(state: state, onOpenGuest: (_) {}),
       ),
     ],
   );

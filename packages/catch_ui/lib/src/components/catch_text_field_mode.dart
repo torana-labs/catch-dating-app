@@ -33,6 +33,10 @@ enum CatchTextFieldMode {
   /// differs. A number that counts something is a `CatchNumberField`.
   digits,
 
+  /// A phone number kept as it is typed, such as a front desk's with its
+  /// extension. A number the app calls or writes to is a phone number field.
+  dial,
+
   /// A code or a password, exactly as typed.
   code,
 }

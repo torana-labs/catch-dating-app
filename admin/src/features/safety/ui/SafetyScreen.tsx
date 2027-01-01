@@ -1,3 +1,4 @@
+import {dateTime} from "@catch/web-data/dates";
 import {
   CatchButton,
   CatchEmptyState,
@@ -298,9 +299,7 @@ function CaseDetail({
         <Block title="The case">
           <Fact label="Due" tone={item.sla.state === "overdue" ||
             item.sla.state === "due_soon" ? "danger" : undefined}
-          value={item.sla.dueAt ? new Date(item.sla.dueAt).toLocaleString(
-            "en-GB", {dateStyle: "medium", timeStyle: "short",
-              timeZone: "Asia/Kolkata"}) : "Not set"} />
+          value={item.sla.dueAt ? dateTime(item.sla.dueAt, "Asia/Kolkata") : "Not set"} />
           <Fact label="Deadline" value={item.sla.policy} />
           {item.fields.map((field) => (
             <Fact key={field.label} label={field.label} value={field.value} />

@@ -445,8 +445,7 @@ function AnswerReuseSection({controller}: {controller: Controller}) {
   if (!controller.reuseOpen) {
     return (
       <Actions>
-        <CatchButton label={publicFormsCopy.reuseOpen} onPressed={controller.pending ? null : controller.openAnswerReuse}
-          size="sm" variant="secondary" />
+        <CatchButton label={publicFormsCopy.reuseOpen} onPressed={controller.pending ? null : controller.openAnswerReuse} variant="secondary" />
       </Actions>
     );
   }
@@ -466,7 +465,7 @@ function AnswerReuseSection({controller}: {controller: Controller}) {
       {activity.isError ? <>
         <StatusLine status={{message: publicFormsCopy.genericError, tone: "is-error"}} />
         <Actions>
-          <CatchButton label={publicFormsCopy.reuseRetry} onPressed={() => void activity.refetch()} size="sm" variant="secondary" />
+          <CatchButton label={publicFormsCopy.reuseRetry} onPressed={() => void activity.refetch()} variant="secondary" />
         </Actions>
       </> : null}
       {!activity.isPending && controller.reuseSources.length === 0 ? <Note>{publicFormsCopy.reuseEmpty}</Note> : null}
@@ -480,15 +479,13 @@ function AnswerReuseSection({controller}: {controller: Controller}) {
           onChanged={(source) => controller.chooseReuseSource(source?.sourceId ?? "")} />
         <Actions>
           <CatchButton label={controller.reusePending ? publicFormsCopy.reuseChecking : publicFormsCopy.reusePreview}
-            onPressed={!controller.reuseSourceId || controller.pending ? null : () => void controller.previewReusableAnswers()}
-            size="sm" status={controller.reusePending ? "loading" : "idle"} />
+            onPressed={!controller.reuseSourceId || controller.pending ? null : () => void controller.previewReusableAnswers()} status={controller.reusePending ? "loading" : "idle"} />
         </Actions>
       </> : null}
       {activity.hasNextPage ? (
         <Actions>
           <CatchButton label={publicFormsCopy.reuseLoadMore}
-            onPressed={controller.reusePending || controller.pending ? null : () => void activity.fetchNextPage()}
-            size="sm" status={activity.isFetchingNextPage ? "loading" : "idle"} variant="secondary" />
+            onPressed={controller.reusePending || controller.pending ? null : () => void activity.fetchNextPage()} status={activity.isFetchingNextPage ? "loading" : "idle"} variant="secondary" />
         </Actions>
       ) : null}
       {preview ? <>
@@ -511,14 +508,13 @@ function AnswerReuseSection({controller}: {controller: Controller}) {
           <Actions>
             <CatchButton label={publicFormsCopy.reuseApply}
               onPressed={controller.pending || !suggestions.some((question) =>
-                controller.reuseSelectedIds.includes(question.questionId)) ? null : controller.acceptReusableAnswers}
-              size="sm" />
+                controller.reuseSelectedIds.includes(question.questionId)) ? null : controller.acceptReusableAnswers} />
           </Actions>
         ) : null}
       </> : null}
       <StatusLine status={controller.reuseStatus} />
       <Actions>
-        <CatchButton label={publicFormsCopy.reuseDismiss} onPressed={controller.dismissAnswerReuse} size="sm" variant="quiet" />
+        <CatchButton label={publicFormsCopy.reuseDismiss} onPressed={controller.dismissAnswerReuse} variant="quiet" />
       </Actions>
     </CatchSurface>
   );
@@ -848,7 +844,7 @@ function QuestionField({
         </CatchStack>
         {current.length > 0 ? (
           <CatchStack align="start">
-            <CatchButton label={publicFormsCopy.removeUpload} onPressed={() => onChange([])} size="sm" variant="quiet" />
+            <CatchButton label={publicFormsCopy.removeUpload} onPressed={() => onChange([])} variant="quiet" />
           </CatchStack>
         ) : null}
       </QuestionBlock>

@@ -2,11 +2,23 @@ import 'package:catch_host_app/programs/phone_import/phone_import_controller.dar
 import 'package:catch_host_app/programs/phone_import/widgets/phone_import_number_row.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/forms/whole_phone_field.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/phone/whole_phone_number.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_programmes/domain/phone_import_draft.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+
+enum _PersonField { name, household }
+
+final _limits = <Object, CatchFieldLimits>{
+  _PersonField.name: CatchContractConstraints
+      .importProgramManifestCallablePayloadRowsItemsDisplayName
+      .limits,
+  _PersonField.household: CatchContractConstraints
+      .importProgramManifestCallablePayloadRowsItemsHouseholdLabel
+      .limits,
+};
 
 /// One picked person's details before they go on the guest list. Changes stay
 /// with them as they are made. It closes with true to add them now, and with
@@ -31,18 +43,12 @@ class PhoneImportPersonSheet extends StatefulWidget {
 
 class _PhoneImportPersonSheetState extends State<PhoneImportPersonSheet> {
   late PhoneImportEntry _entry = widget.controller.entry(widget.entryId)!;
-  late final _name = TextEditingController(text: _entry.displayName);
-  late final _household = TextEditingController(text: _entry.household);
+
+  /// Why the guest list refused them. It stays in view while it is put right.
+  late final _refused = _entry.issue;
 
   /// The whole number the phone field shows, its country code included.
   late String _phone = _shown(_entry);
-
-  @override
-  void dispose() {
-    _name.dispose();
-    _household.dispose();
-    super.dispose();
-  }
 
   /// A number saved without its country code opens under India's, which the
   /// host sees and can change before adding.
@@ -63,6 +69,7 @@ class _PhoneImportPersonSheetState extends State<PhoneImportPersonSheet> {
 
   bool get _ready =>
       _entry.displayName.trim().isNotEmpty &&
+      _entry.problem != PhoneImportEntryProblem.length &&
       (_manual || (_phone.isNotEmpty && emptyOrWholePhone(_phone)));
 
   String _title(AppLocalizations l10n) {
@@ -77,6 +84,9 @@ class _PhoneImportPersonSheetState extends State<PhoneImportPersonSheet> {
   void _add() {
     if (!_manual && _entry.phoneForImport != _phone) {
       widget.controller.reviewInternationalPhone(_entry.id, _phone);
+    } else if (_entry.issue != null) {
+      // Asked again as they are: what was refused may have been put right.
+      widget.controller.rename(_entry.id, _entry.displayName);
     }
     Navigator.of(context).pop(true);
   }
@@ -89,117 +99,109 @@ class _PhoneImportPersonSheetState extends State<PhoneImportPersonSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
     final entry = _entry;
-    return CatchSheet.sections(
-      [
-        if (entry.issue case final issue?)
-          CatchNotice.inline(tone: CatchNoticeTone.warning, body: issue),
-        CatchSection(
-          dividers: CatchSectionPlacement.none,
-          children: [
-            CatchField.input(
-              key: const ValueKey<String>('phone-import-name'),
-              copy: copy,
-              title: l10n.phoneImportGuestName,
-              controller: _name,
-              contractExemption:
-                  'Goes out as importProgramManifest.displayName; nothing is written before the host adds them.',
-              textCapitalization: TextCapitalization.words,
-              onChanged: (value) => _change((c) => c.rename(entry.id, value)),
-            ),
-            if (_manual)
-              CatchField.read(
-                copy: copy,
-                title: l10n.phoneImportPhoneNumber,
-                body: l10n.phoneImportNoPhoneNeeded,
-                bodyMaxLines: 3,
-              ),
-          ],
-        ),
-        if (_several)
+    return CatchFormScope(
+      limits: _limits,
+      child: CatchSheet.sections(
+        [
+          if (_refused case final refused?)
+            CatchNotice.inline(tone: CatchNoticeTone.warning, body: refused),
           CatchSection(
-            title: l10n.phoneImportWhichNumbers,
-            dividers: CatchSectionPlacement.none,
             children: [
-              for (final number in entry.numbers)
-                PhoneImportNumberRow(
-                  key: ValueKey<String>('phone-import-tick-${number.value}'),
-                  entry: entry,
-                  number: number,
-                  onTick: () {
-                    _change((c) => c.tickPhone(entry.id, number.value));
-                    setState(() => _phone = _shown(_entry));
-                  },
-                ),
+              CatchTextField(
+                key: const ValueKey<String>('phone-import-name'),
+                field: _PersonField.name,
+                label: l10n.phoneImportGuestName,
+                mode: CatchTextFieldMode.name,
+                value: entry.displayName,
+                onChanged: (value) => _change((c) => c.rename(entry.id, value)),
+              ),
             ],
           ),
-        CatchSection(
-          dividers: CatchSectionPlacement.none,
-          children: [
-            if (entry.selectedPhone != null &&
-                (!_several || entry.phoneForImport == null))
-              WholePhoneField(
-                key: const ValueKey<String>('phone-import-number'),
-                label: l10n.phoneImportPhoneNumber,
-                phone: _phone,
-                onChanged: (value) {
-                  _phone = value;
-                  _change((c) => c.reviewInternationalPhone(entry.id, value));
-                },
-              )
-            else if (!_manual && entry.numbers.isEmpty)
-              CatchNotice.inline(
-                tone: CatchNoticeTone.warning,
-                body: l10n.phoneImportNoContactNumber,
+          if (_several)
+            CatchSection(
+              title: l10n.phoneImportWhichNumbers,
+              children: [
+                for (final number in entry.numbers)
+                  PhoneImportNumberRow(
+                    key: ValueKey<String>('phone-import-tick-${number.value}'),
+                    entry: entry,
+                    number: number,
+                    onTick: () {
+                      _change((c) => c.tickPhone(entry.id, number.value));
+                      setState(() => _phone = _shown(_entry));
+                    },
+                  ),
+              ],
+            ),
+          CatchSection(
+            children: [
+              if (entry.selectedPhone case final selected?
+                  when !_several || entry.phoneForImport == null)
+                WholePhoneField(
+                  key: const ValueKey<String>('phone-import-number'),
+                  label: l10n.phoneImportPhoneNumber,
+                  phone: _phone,
+                  onChanged: (value) {
+                    _phone = value;
+                    _change((c) => c.reviewInternationalPhone(entry.id, value));
+                  },
+                )
+              else if (!_manual && entry.numbers.isEmpty)
+                CatchNotice.inline(
+                  tone: CatchNoticeTone.warning,
+                  body: l10n.phoneImportNoContactNumber,
+                ),
+              CatchTextField(
+                key: const ValueKey<String>('phone-import-household'),
+                field: _PersonField.household,
+                label: l10n.phoneImportHousehold,
+                mode: CatchTextFieldMode.name,
+                optional: true,
+                help: l10n.phoneImportHouseholdHelp,
+                value: entry.household,
+                onChanged: (value) =>
+                    _change((c) => c.assignHousehold(entry.id, value)),
               ),
-            CatchField.input(
-              key: const ValueKey<String>('phone-import-household'),
-              copy: copy,
-              title: l10n.phoneImportHousehold,
-              controller: _household,
-              contractExemption:
-                  'Goes out as importProgramManifest.householdLabel; nothing is written before the host adds them.',
-              labelMode: CatchFieldLabelTextMode.optional,
-              helperText: l10n.phoneImportHouseholdHelp,
-              onChanged: (value) =>
-                  _change((c) => c.assignHousehold(entry.id, value)),
-            ),
-            CatchField<PhoneImportFamilySide>.select(
-              key: const ValueKey<String>('phone-import-family'),
-              copy: copy,
-              title: l10n.phoneImportFamilySide,
-              contractExemption:
-                  'Goes out as importProgramManifest.groupLabels; nothing is written before the host adds them.',
-              values: PhoneImportFamilySide.values,
-              itemLabelBuilder: (side) => switch (side) {
-                PhoneImportFamilySide.unassigned => l10n.phoneImportSideNone,
-                PhoneImportFamilySide.partnerOne => l10n.phoneImportSideOne,
-                PhoneImportFamilySide.partnerTwo => l10n.phoneImportSideTwo,
-                PhoneImportFamilySide.both => l10n.phoneImportSideBoth,
-              },
-              value: entry.familySide,
-              onChanged: (side) {
-                if (side == null) return;
-                _change((c) => c.assignFamilySide(entry.id, side));
-              },
-            ),
-          ],
+              CatchChoiceField<PhoneImportFamilySide>(
+                key: const ValueKey<String>('phone-import-family'),
+                label: l10n.phoneImportFamilySide,
+                optional: true,
+                value: entry.familySide == PhoneImportFamilySide.unassigned
+                    ? null
+                    : entry.familySide,
+                options: [
+                  for (final (side, label) in [
+                    (PhoneImportFamilySide.partnerOne, l10n.phoneImportSideOne),
+                    (PhoneImportFamilySide.partnerTwo, l10n.phoneImportSideTwo),
+                    (PhoneImportFamilySide.both, l10n.phoneImportSideBoth),
+                  ])
+                    CatchSelectionMenuItem(value: side, label: label),
+                ],
+                onChanged: (side) => _change(
+                  (c) => c.assignFamilySide(
+                    entry.id,
+                    side ?? PhoneImportFamilySide.unassigned,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+        key: const ValueKey<String>('phone-import-person-sheet'),
+        title: _title(l10n),
+        subtitle: _several ? l10n.phoneImportSeveralNumbers : null,
+        primary: CatchDockAction(
+          key: const ValueKey<String>('phone-import-person-add'),
+          label: l10n.phoneImportAddToGuestList,
+          onPressed: widget.canAdd && _ready ? _add : null,
         ),
-      ],
-      key: const ValueKey<String>('phone-import-person-sheet'),
-      title: _title(l10n),
-      subtitle: _several ? l10n.phoneImportSeveralNumbers : null,
-      primary: CatchDockAction(
-        key: const ValueKey<String>('phone-import-person-add'),
-        label: l10n.phoneImportAddToGuestList,
-        onPressed: widget.canAdd && _ready ? _add : null,
-      ),
-      secondary: CatchDockAction(
-        key: const ValueKey<String>('phone-import-remove'),
-        label: l10n.phoneImportRemove,
-        destructive: true,
-        onPressed: _remove,
+        secondary: CatchDockAction(
+          key: const ValueKey<String>('phone-import-remove'),
+          label: l10n.phoneImportRemove,
+          destructive: true,
+          onPressed: _remove,
+        ),
       ),
     );
   }

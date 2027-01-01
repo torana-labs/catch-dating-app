@@ -46,20 +46,15 @@ class EditEventReviewSheet extends StatelessWidget {
         CatchSection(
           title: l10n.hostEditHearsTitle,
           children: [
-            CatchIndexRow(
-              icon: told
-                  ? CatchIcons.notifications
-                  : CatchIcons.notificationsOff,
-              title: told
+            CatchFactRow(
+              label: told
                   ? l10n.hostEditHearsPeople(count: people)
                   : l10n.hostEditHearsNobody,
-              body: told
+              value: told
                   ? l10n.hostEditHearsBody(booked: booked, waiting: waiting)
                   : people == 0
                   ? l10n.hostEditHearsNobodyBooked
                   : l10n.hostEditHearsNobodyBody,
-              onTap: null,
-              end: const CatchRowEnd.none(),
             ),
           ],
         ),
@@ -104,15 +99,14 @@ class EditEventChangeRow extends StatelessWidget {
       children: [
         CatchStack(
           direction: CatchStackDirection.row,
-          gap: CatchStackGap.g8,
+          justify: CatchStackJustify.between,
           align: CatchStackAlign.center,
+          wrap: true,
           children: [
-            Expanded(
-              child: CatchText(
-                change.label,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
+            CatchText(
+              change.label,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
             ),
             if (told) CatchBadge(label: l10n.hostEditGuestsHear),
           ],

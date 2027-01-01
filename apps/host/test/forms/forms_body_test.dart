@@ -51,13 +51,14 @@ void main() {
 
       expect(find.text('Your forms'), findsOneWidget);
       expect(find.text('Join the Sunday run'), findsOneWidget);
-      expect(find.text('61 answers · on your page'), findsOneWidget);
-      expect(find.text('Application'), findsNWidgets(2));
-      expect(find.text('Inquiry'), findsOneWidget);
-      expect(find.text('Interest list'), findsOneWidget);
-      // Three rows plus the Taking answers stat.
-      expect(find.text('Taking answers'), findsNWidgets(4));
-      expect(find.text('Closed'), findsOneWidget);
+      expect(
+        find.text('Application · 61 answers · on your page'),
+        findsOneWidget,
+      );
+      expect(find.text('Inquiry · 9 answers · on your page'), findsOneWidget);
+      // Only a form that takes no answers says where it stands.
+      expect(find.text('Closed · Application · 88 answers'), findsOneWidget);
+      expect(find.text('Taking answers'), findsOneWidget);
       expect(find.text('Load more forms'), findsNothing);
 
       await tester.tap(find.text('Private quiz enquiries'));
@@ -225,10 +226,10 @@ void main() {
         ),
       );
 
-      await tester.ensureVisible(find.text('Load more forms'));
-      await tester.tap(find.text('Load more forms'));
-      expect(more, 1);
       expect(find.text('We couldn’t load more.'), findsOneWidget);
+      await tester.ensureVisible(find.text('Try again'));
+      await tester.tap(find.text('Try again'));
+      expect(more, 1);
     });
 
     testWidgets('loading draws the rows as a skeleton', (tester) async {
@@ -244,7 +245,7 @@ void main() {
         ),
       );
 
-      expect(find.byType(CatchSkeleton), findsOneWidget);
+      expect(find.byType(CatchSkeleton), findsWidgets);
     });
   });
 
@@ -297,6 +298,7 @@ void main() {
     testWidgets('while a form is made nothing else can be tapped', (
       tester,
     ) async {
+      var pressed = 0;
       await pumpFormsBody(
         tester,
         HostFormNewBody(
@@ -304,13 +306,42 @@ void main() {
             choices: HostFormNewState.kinds(templates),
             creatingTemplateId: 'feedback',
           ),
+          onChoose: (_) => pressed++,
+          onTemplates: () => pressed++,
+        ),
+      );
+      await tester.tap(find.text('Application'));
+      await tester.tap(find.text('Feedback'));
+      await tester.tap(find.text('Start from a template'));
+      expect(pressed, 0);
+      expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+    });
+
+    testWidgets('a form that was not made says so over its card', (
+      tester,
+    ) async {
+      await pumpFormsBody(
+        tester,
+        HostFormNewBody(
+          state: HostFormNewState(
+            choices: HostFormNewState.kinds(templates),
+            failedTemplateId: 'feedback',
+          ),
           onChoose: (_) {},
           onTemplates: () {},
         ),
       );
-      final rows = tester.widgetList<CatchIndexRow>(find.byType(CatchIndexRow));
-      expect(rows.every((row) => row.onTap == null), isTrue);
-      expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+      final failure = tester.getRect(
+        find.text('Your form wasn’t made. Try again.'),
+      );
+      expect(
+        failure.top,
+        greaterThan(tester.getRect(find.text('Application')).bottom),
+      );
+      expect(
+        failure.bottom,
+        lessThan(tester.getRect(find.text('Feedback')).top),
+      );
     });
 
     testWidgets('the template list names each template', (tester) async {
@@ -333,16 +364,14 @@ void main() {
   });
 
   group('Share', () {
-    testWidgets('shows the link with Copy and the three ways to share', (
+    testWidgets('copies the link and the code, and sends the link on', (
       tester,
     ) async {
-      var copied = 0;
       final shared = <HostFormShareTarget>[];
       await pumpFormsBody(
         tester,
         HostFormShareBody(
           url: '${Brand.webOrigin}/lanternlane/join-the-run/',
-          onCopy: () => copied++,
           onShare: shared.add,
         ),
       );
@@ -351,34 +380,51 @@ void main() {
         find.text('${Brand.webDomain}/lanternlane/join-the-run'),
         findsOneWidget,
       );
-      await tester.tap(find.text('Copy'));
-      await tester.tap(find.text('WhatsApp'));
-      await tester.tap(find.text('Embed'));
-      expect(copied, 1);
-      expect(shared, [HostFormShareTarget.whatsapp, HostFormShareTarget.embed]);
+      for (final target in HostFormShareTarget.values) {
+        await tester.tap(
+          find.byKey(ValueKey<String>('host-form-share-${target.name}')),
+        );
+      }
+      expect(shared, HostFormShareTarget.values);
+    });
+
+    testWidgets('what did not work is said over what was pressed', (
+      tester,
+    ) async {
+      await pumpFormsBody(
+        tester,
+        HostFormShareBody(
+          url: '${Brand.webOrigin}/lanternlane/join-the-run/',
+          failure: const (HostFormShareTarget.apps, 'Nothing opened.'),
+          onShare: (_) {},
+        ),
+      );
+      final failure = tester.getRect(find.text('Nothing opened.'));
+      expect(
+        failure.top,
+        greaterThan(tester.getRect(find.text('Send on WhatsApp')).bottom),
+      );
+      expect(
+        failure.bottom,
+        lessThan(tester.getRect(find.text('Share with another app')).top),
+      );
     });
 
     testWidgets('while the link loads nothing can be shared', (tester) async {
-      var copied = 0;
+      final shared = <HostFormShareTarget>[];
       await pumpFormsBody(
         tester,
-        HostFormShareBody(url: null, onCopy: () => copied++, onShare: (_) {}),
+        HostFormShareBody(url: null, onShare: shared.add),
       );
-
-      expect(
-        tester
-            .widget<CatchButton>(
-              find.byKey(const ValueKey('host-form-share-story')),
-            )
-            .onPressed,
-        isNull,
+      await tester.tapAt(
+        tester.getCenter(find.byKey(const ValueKey('host-form-share-apps'))),
       );
-      expect(copied, 0);
-      expect(find.byType(CatchSkeleton), findsOneWidget);
+      expect(shared, isEmpty);
+      expect(find.byType(CatchSkeleton), findsWidgets);
     });
   });
 
-  testWidgets('a form row binds its status tone and opens', (tester) async {
+  testWidgets('a draft says so, and opens', (tester) async {
     var taps = 0;
     await pumpFormsBody(
       tester,
@@ -395,9 +441,11 @@ void main() {
       ),
     );
 
-    expect(find.text('Draft'), findsOneWidget);
     // Nobody can see a draft, so it names no place it shows.
-    expect(find.text('Only you can see it until you publish'), findsOneWidget);
+    expect(
+      find.text('Draft · Application · Only you can see it until you publish'),
+      findsOneWidget,
+    );
     await tester.tap(find.byKey(const ValueKey('host-forms-row-join-the-run')));
     expect(taps, 1);
   });

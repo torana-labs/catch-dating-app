@@ -82,7 +82,7 @@ class HostAnalyticsMetricTile extends StatelessWidget {
               HostAnalyticsFigure.moneyExact => NumberFormat.simpleCurrency(
                 locale: moneyFormatLocale(locale, currencyCode),
                 name: currencyCode,
-                decimalDigits: 0,
+                decimalDigits: _isWhole(value, currencyCode) ? 0 : null,
               ).format(_majorUnits(value, currencyCode)),
               HostAnalyticsFigure.rating => NumberFormat(
                 '0.0',
@@ -116,6 +116,9 @@ int? hostAnalyticsChangePercent(num value, num? previous) {
   if (previous == null || previous <= 0) return null;
   return ((value - previous) / previous * 100).round();
 }
+
+bool _isWhole(num minor, String? currencyCode) =>
+    minor % currencyDefinitionForCode(currencyCode).minorUnitFactor == 0;
 
 /// [minor] in whole units of [currencyCode], by the currency's own minor
 /// unit. Rupees in English still group the Indian way (₹1.48L, not ₹148K):

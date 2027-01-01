@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/onboarding/sign_in_screen.dart';
 import 'package:catch_kernel/brand.dart';
@@ -164,6 +166,35 @@ void main() {
       },
     );
   }
+
+  testWidgets('a code corrected while the wrong one is checked is tried '
+      'next', (tester) async {
+    _surface(tester, const Size(393, 852));
+    final answer = Completer<void>();
+    final repository = _codeSender('corrected')
+      ..signInWithOtpCompleter = answer;
+    final container = _container(repository);
+    addTearDown(container.dispose);
+    await _pumpSignIn(tester, container);
+    await _sendCode(tester);
+    final code = find.descendant(
+      of: find.byKey(AuthFormKeys.otpField),
+      matching: find.byType(EditableText),
+    );
+
+    await tester.enterText(code, '123456');
+    await tester.pump();
+    await tester.enterText(code, '654321');
+    await tester.pump();
+    expect(repository.signInWithOtpCallCount, 1);
+
+    repository.signInWithOtpCompleter = null;
+    answer.completeError(StateError('wrong code'));
+    await pumpFeatureUi(tester);
+    expect(repository.signInWithOtpCallCount, 2);
+    expect(repository.otpSmsCode, '654321');
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   testWidgets('reduced motion shows the settled screen on the first frame', (
     tester,

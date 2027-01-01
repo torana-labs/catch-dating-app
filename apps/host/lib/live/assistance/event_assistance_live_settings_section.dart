@@ -3,13 +3,13 @@ import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_late_join_setting_provider.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_late_join_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_pending_settings.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_editor.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_provider.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_group_progress.dart';
 import 'package:catch_live/domain/event_assistance_runtime_scope.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,8 +31,8 @@ class EventAssistanceLiveSettingsSection extends ConsumerWidget {
     final runtimePending =
         runtimeState is AssistanceRuntimeForm &&
         {
-          AssistanceRuntimeEditorPhase.submitting,
-          AssistanceRuntimeEditorPhase.retryRequired,
+          EventAssistancePhase.submitting,
+          EventAssistancePhase.retryRequired,
         }.contains(runtimeState.phase);
     final route = event.eventFormat.routePlan;
     final groups = route?.groupStrategy == RouteGroupStrategy.paceGroups
@@ -67,13 +67,14 @@ class EventAssistanceLiveSettingsSection extends ConsumerWidget {
     return CatchSection(
       title: l10n.eventAssistanceLateJoinSettings,
       children: [
-        CatchField.nav(
-          copy: catchFieldCopy(l10n),
+        CatchLinkRow(
           key: const ValueKey('runtime.open'),
           title: runtimePending
               ? l10n.eventAssistanceRuntimePending
               : l10n.eventAssistanceRuntimeTitle,
-          body: l10n.eventAssistanceRuntimeCustomize,
+          support: runtimePending
+              ? l10n.eventAssistanceRuntimeTitle
+              : l10n.eventAssistanceRuntimeCustomize,
           onTap: () {
             final query = eventAssistanceRuntimeProvider(runtimeScope);
             if (ref.read(query.exists)) ref.read(query.notifier).reload();
@@ -84,42 +85,24 @@ class EventAssistanceLiveSettingsSection extends ConsumerWidget {
           },
         ),
         for (final scope in pending)
-          CatchField.nav(
-            copy: catchFieldCopy(l10n),
+          CatchLinkRow(
             key: ValueKey('lateJoin.pending.${scope.groupId}'),
             title: l10n.eventAssistanceLateJoinPending,
-            body: groupLabel(scope.groupId),
+            support: groupLabel(scope.groupId),
             onTap: () => open(scope.groupId),
           ),
-        CatchField.nav(
-          copy: catchFieldCopy(l10n),
+        CatchLinkRow(
           key: const ValueKey('lateJoin.open'),
           title: l10n.eventAssistanceLateJoinTitle,
-          body: l10n.eventAssistanceLateJoinEntryBody,
+          support: l10n.eventAssistanceLateJoinEntryBody,
           onTap: () => open('event:whole'),
         ),
-        if (groups.isNotEmpty)
-          CatchField.control(
-            copy: catchFieldCopy(l10n),
-            title: l10n.eventAssistanceLateJoinGroupOverrides,
-            contractExemption:
-                'Navigation to a current group; the opened settings review authorizes changes.',
-            child: CatchStack(
-              gap: CatchStackGap.g4,
-              children: [
-                CatchText(
-                  l10n.eventAssistanceLateJoinChooseScope,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                ),
-                for (final group in groups)
-                  CatchField.nav(
-                    copy: catchFieldCopy(l10n),
-                    title: group.label,
-                    onTap: () => open(group.id),
-                  ),
-              ],
-            ),
+        for (final group in groups)
+          CatchLinkRow(
+            key: ValueKey('lateJoin.group.${group.id}'),
+            title: group.label,
+            support: l10n.eventAssistanceLateJoinGroupOverrides,
+            onTap: () => open(group.id),
           ),
       ],
     );

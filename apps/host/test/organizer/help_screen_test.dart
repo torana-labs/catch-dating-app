@@ -7,7 +7,6 @@ import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/repo_file.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -44,7 +43,6 @@ Future<void> _pump(
         theme: AppTheme.light,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        builder: (_, child) => CatchNoticeOverlay(child: child!),
         home: const OrganizerHelpScreen(),
       ),
     ),
@@ -118,6 +116,15 @@ void main() {
 
     launch.complete(false);
     await pumpFeatureUi(tester);
-    expect(find.text('That link didn’t open. Try again.'), findsOneWidget);
+    final failure = find.text('That link didn’t open. Try again.');
+    expect(failure, findsOneWidget);
+    expect(
+      tester.getTopLeft(failure).dy,
+      allOf(
+        greaterThan(tester.getTopLeft(find.text('Guides')).dy),
+        lessThan(tester.getTopLeft(find.text('Terms')).dy),
+      ),
+      reason: 'over the row that was tapped',
+    );
   });
 }

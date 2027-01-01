@@ -123,6 +123,11 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
       }
     }
 
+    keepNewestMutationFailure(ref, [
+      OrganizerFollowController.joinMutation,
+      OrganizerFollowController.leaveMutation,
+      OrganizerFollowController.pushNotificationsMutation,
+    ]);
     final joinMutation = ref.watch(OrganizerFollowController.joinMutation);
     final leaveMutation = ref.watch(OrganizerFollowController.leaveMutation);
     final pushMutation = ref.watch(
@@ -163,7 +168,7 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
         organizerPushNotificationsEnabled:
             currentMembership?.pushNotificationsEnabled ?? false,
         isOrganizerPushMutating: pushMutation.isPending,
-        isMessageHostPending: messageHostMutation.isPending,
+        pendingHostUid: messageHostMutation.isPending ? _messaged : null,
       );
       void openPage(Uri url) =>
           unawaited(ref.read(externalLinkControllerProvider).openExternal(url));
@@ -273,7 +278,6 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
               onFollow: followMutating
                   ? null
                   : () {
-                      OrganizerFollowController.leaveMutation.reset(ref);
                       OrganizerFollowController.joinMutation
                           .run(
                             ref,
@@ -286,7 +290,6 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
               onUnfollow: followMutating
                   ? null
                   : () {
-                      OrganizerFollowController.joinMutation.reset(ref);
                       OrganizerFollowController.leaveMutation
                           .run(
                             ref,
@@ -296,7 +299,7 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
                           )
                           .ignore();
                     },
-              onToggleNotifications: () => OrganizerFollowController
+              onToggleNotifications: (enabled) => OrganizerFollowController
                   .pushNotificationsMutation
                   .run(
                     ref,
@@ -304,8 +307,7 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
                         .get(organizerFollowControllerProvider.notifier)
                         .setPushNotifications(
                           organizerId: organizerId,
-                          enabled:
-                              !(followState?.pushNotificationsEnabled ?? false),
+                          enabled: enabled,
                         ),
                   )
                   .ignore(),

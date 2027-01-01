@@ -7,8 +7,7 @@ import 'package:catch_host_app/live/live_scores_state.dart';
 import 'package:catch_host_app/live/live_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/actions/event_success_controller.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,33 +34,35 @@ class _HostLiveScoresSectionState extends ConsumerState<HostLiveScoresSection> {
   Widget build(BuildContext context) {
     final event = widget.event;
     final state = ref.watch(hostLiveScoresControllerProvider(event));
-    final saving = ref
-        .watch(EventSuccessController.recordUnitOutcomesMutation)
-        .isPending;
-    final revealing =
-        ref
-            .watch(EventSuccessController.startRevealCountdownMutation)
-            .isPending ||
-        ref.watch(EventSuccessController.revealRoundMutation).isPending ||
-        ref
-            .watch(EventSuccessController.cancelRevealCountdownMutation)
-            .isPending;
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [
-        EventSuccessController.recordUnitOutcomesMutation,
-        EventSuccessController.startRevealCountdownMutation,
-        EventSuccessController.revealRoundMutation,
-        EventSuccessController.cancelRevealCountdownMutation,
-      ],
-      errorContext: AppErrorContext.event,
+    final revealed = state.revealRoundIndex;
+    // A failure goes when its round does. Another host saving the round first is
+    // the one that stays: what was typed here is not what was saved.
+    final startMutation = EventSuccessController.startRevealCountdownMutation(
+      revealed,
+    );
+    final revealMutation = EventSuccessController.revealRoundMutation(revealed);
+    keepNewestMutationFailure(ref, [
+      EventSuccessController.recordUnitOutcomesMutation,
+      startMutation,
+      revealMutation,
+      EventSuccessController.cancelRevealCountdownMutation,
+    ]);
+    final save = ref.watch(EventSuccessController.recordUnitOutcomesMutation);
+    final countdown = ref.watch(startMutation);
+    final reveal = ref.watch(revealMutation);
+    final stop = ref.watch(
+      EventSuccessController.cancelRevealCountdownMutation,
     );
     return HostLiveScoresBody(
       state: state,
       entered: _entered,
-      saving: saving,
-      revealing: revealing,
+      saving: save.isPending,
+      revealing: countdown.isPending || reveal.isPending,
+      stopping: stop.isPending,
+      saveError: failedMutationError(save),
+      revealError:
+          failedMutationError(countdown) ?? failedMutationError(reveal),
+      stopError: failedMutationError(stop),
       onEnter: (sideId, value) =>
           setState(() => _entered = state.enter(_entered, sideId, value)),
       onSave: () => unawaited(_save(state)),
@@ -98,7 +99,7 @@ class _HostLiveScoresSectionState extends ConsumerState<HostLiveScoresSection> {
     try {
       await saved;
     } on Object {
-      // The mutation listener shows the error; the entries stay to retry.
+      // It is said over Save; the entries stay to retry.
       return;
     }
     if (mounted) setState(() => _entered = const {});
@@ -125,7 +126,7 @@ class _HostLiveScoresSectionState extends ConsumerState<HostLiveScoresSection> {
     final controller = eventSuccessControllerProvider.notifier;
     if (state.countdownSeconds > 0) {
       runHostLiveCommand(
-        EventSuccessController.startRevealCountdownMutation.run(
+        EventSuccessController.startRevealCountdownMutation(round).run(
           ref,
           (tx) => tx
               .get(controller)
@@ -139,7 +140,7 @@ class _HostLiveScoresSectionState extends ConsumerState<HostLiveScoresSection> {
       );
     } else {
       runHostLiveCommand(
-        EventSuccessController.revealRoundMutation.run(
+        EventSuccessController.revealRoundMutation(round).run(
           ref,
           (tx) => tx
               .get(controller)

@@ -2,9 +2,9 @@ import 'package:catch_events/domain/event_meeting_location.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_events/domain/organizer_event_venue.dart';
 import 'package:catch_host_app/events/event_defaults_body.dart';
-import 'package:catch_host_app/events/event_defaults_price_field.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_host_app/events/offer_validity_text.dart';
+import 'package:catch_host_app/events/widgets/event_defaults_field.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -208,11 +208,11 @@ void main() {
     final price = tester.widget<HostEventDefaultPriceField>(
       find.byKey(const ValueKey<String>('host-event-defaults-price')),
     );
-    expect(price.onSave, isNull);
-    final places = tester.widget<CatchStepper>(
+    expect(price.onChange, isNull);
+    final places = tester.widget<HostEventDefaultPlacesField>(
       find.byKey(const ValueKey<String>('host-event-defaults-places')),
     );
-    expect(places.enabled, isTrue);
+    expect(places.onChange, isNotNull);
   });
 
   testWidgets('one refund choice: the organizer’s earlier one shows until '

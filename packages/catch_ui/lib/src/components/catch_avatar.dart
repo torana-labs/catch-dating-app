@@ -90,7 +90,6 @@ class CatchAvatar extends StatelessWidget {
     this.borderWidth = 0,
     this.borderColor,
     this.status = CatchAvatarStatus.none,
-    this.obscured = false,
     this.variant = CatchAvatarVariant.circle,
   }) : _count = null,
        countLabelBuilder = null,
@@ -115,7 +114,6 @@ class CatchAvatar extends StatelessWidget {
     this.imageUrl,
     this.initials,
     CatchAvatarColor? color,
-    this.status = CatchAvatarStatus.none,
     this.variant = CatchAvatarVariant.circle,
     this.imageBytes,
     this.onEdit,
@@ -128,7 +126,7 @@ class CatchAvatar extends StatelessWidget {
        _system = (size: size, color: color ?? CatchAvatarColor.of(name)),
        borderWidth = 0,
        borderColor = null,
-       obscured = false,
+       status = CatchAvatarStatus.none,
        _count = null,
        countLabelBuilder = null,
        ground = null;
@@ -140,18 +138,17 @@ class CatchAvatar extends StatelessWidget {
     required this.size,
     required CatchBandGround this.ground,
     this.name = '',
-    this.initials,
-    this.borderWidth = 0,
-    this.borderColor,
     this.variant = CatchAvatarVariant.circle,
-  }) : _count = null,
+  }) : initials = null,
+       borderWidth = 0,
+       borderColor = null,
+       _count = null,
        countLabelBuilder = null,
        imageUrl = null,
        imageBytes = null,
        onEdit = null,
        editLabel = null,
        status = CatchAvatarStatus.none,
-       obscured = false,
        _system = null;
 
   /// A count bubble with caller-owned formatting, including localization.
@@ -170,7 +167,6 @@ class CatchAvatar extends StatelessWidget {
        editLabel = null,
        initials = null,
        status = CatchAvatarStatus.none,
-       obscured = false,
        variant = CatchAvatarVariant.circle,
        ground = null,
        _system = null;
@@ -182,7 +178,6 @@ class CatchAvatar extends StatelessWidget {
   final double borderWidth;
   final Color? borderColor;
   final CatchAvatarStatus status;
-  final bool obscured;
   final CatchAvatarVariant variant;
   final String Function(int)? countLabelBuilder;
 
@@ -205,7 +200,6 @@ class CatchAvatar extends StatelessWidget {
     final t = CatchTokens.of(context);
     final innerSize = size - borderWidth * 2;
     final Widget content;
-    var obscuresContent = false;
     final system = _system;
     if (system != null) {
       final (fill, ink) = system.color.resolve(t);
@@ -242,7 +236,7 @@ class CatchAvatar extends StatelessWidget {
               errorBuilder: (context, _, _) => initialsLayer,
             );
     } else if (ground case final ground?) {
-      final label = initials ?? catchAvatarInitialsOf(name);
+      final label = catchAvatarInitialsOf(name);
       content = ColoredBox(
         color: ground.fillColor,
         child: label.isEmpty
@@ -283,27 +277,19 @@ class CatchAvatar extends StatelessWidget {
           size: innerSize,
         ),
       );
-      obscuresContent = obscured;
     } else {
       content = CatchAvatarInitialsSurface(
         name: name,
         initials: initials,
         size: innerSize,
       );
-      obscuresContent = obscured;
     }
 
-    Widget avatar = obscuresContent
-        ? CatchAvatarViewport.obscured(
-            size: innerSize,
-            variant: variant,
-            child: content,
-          )
-        : CatchAvatarViewport(
-            size: innerSize,
-            variant: variant,
-            child: content,
-          );
+    Widget avatar = CatchAvatarViewport(
+      size: innerSize,
+      variant: variant,
+      child: content,
+    );
     // While its page loads a picture is one round shape in its full size. Left
     // to the skeleton, only the initials in it would show.
     avatar = Skeleton.leaf(child: avatar);

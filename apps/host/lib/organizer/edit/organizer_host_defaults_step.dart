@@ -106,8 +106,8 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
         most != null && most < 1 ? l10n.sharedValidationMinimumOne : null;
     return CatchFormScope(
       limits: _limits,
-      child: CatchSectionList(
-        emptyStateOmitted: true,
+      child: CatchStack(
+        gap: CatchStackGap.section,
         children: [
           CatchSection(
             title: l10n.hostsOrganizerHostDefaultsStepTextDefaultEventPolicy,

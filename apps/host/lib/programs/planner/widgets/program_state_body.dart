@@ -14,7 +14,8 @@ class HostProgramStateBody extends StatelessWidget {
        onBack = null;
 
   /// For a page made of panes, which has no top bar: its heading and Back stay,
-  /// so a program that will not load can still be left.
+  /// so a program that will not load can still be left. Each of these pages is
+  /// a list of guests, so that is what it shows while it loads.
   const HostProgramStateBody.pane({
     super.key,
     required String this.title,
@@ -35,6 +36,7 @@ class HostProgramStateBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final title = this.title;
     final state = status == HostProgramStatus.error
         ? CatchErrorState(
             title: errorTitle ?? l10n.hostProgramPageErrorTitle,
@@ -43,24 +45,30 @@ class HostProgramStateBody extends StatelessWidget {
             onRetry: onRetry,
           )
         : const CatchLoadingIndicator();
-    final title = this.title;
     if (title == null) return CatchPageBody.screen(child: state);
     return CatchPane(
-      child: CatchPageBody(
-        child: CatchStack(
-          gap: CatchStackGap.g16,
-          children: [
-            CatchPaneHeader(
-              title: title,
-              back: CatchTopBarBack(
-                label: l10n.hostProgramBackToProgram,
-                onPressed: onBack,
-              ),
-            ),
-            state,
-          ],
+      child: CatchPageBody.sections([
+        CatchPaneHeader(
+          title: title,
+          back: CatchTopBarBack(
+            label: l10n.hostProgramBackToProgram,
+            onPressed: onBack,
+          ),
         ),
-      ),
+        if (status == HostProgramStatus.error)
+          state
+        else
+          const CatchSkeleton.content(
+            child: CatchSection(
+              title: CatchSkeleton.sampleRecordTitle,
+              children: [
+                CatchPersonRow(name: CatchSkeleton.samplePersonName),
+                CatchPersonRow(name: CatchSkeleton.samplePersonName),
+                CatchPersonRow(name: CatchSkeleton.samplePersonName),
+              ],
+            ),
+          ),
+      ]),
     );
   }
 }

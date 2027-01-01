@@ -51,8 +51,13 @@ class HostAnswerSheet extends StatefulWidget {
 class _HostAnswerSheetState extends State<HostAnswerSheet> {
   final Set<HostApplicationPile> _held = {};
 
-  /// Faces beside each pile.
-  static const _faces = 5;
+  /// Who is in a pile by name, as far as they fit: "Tara, Ishaan, +12".
+  static String _names(Map<String, HostAnswerPerson> people) => [
+    for (final person in people.values.take(_named)) person.name,
+    if (people.length > _named) '+${people.length - _named}',
+  ].join(', ');
+
+  static const _named = 5;
 
   Map<String, HostAnswerPerson> _in(HostApplicationPile pile) => {
     for (final MapEntry(:key, :value) in widget.people.entries)
@@ -102,30 +107,15 @@ class _HostAnswerSheetState extends State<HostAnswerSheet> {
               ),
             ])
               if (people.isNotEmpty)
-                CatchIndexRow(
+                CatchSettingRow(
+                  key: ValueKey<String>('host-answer-${pile.name}'),
                   title: title,
-                  body: body,
-                  onTap: null,
-                  footer: CatchAvatarRow(
-                    items: [
-                      for (final person in people.values)
-                        CatchPersonAvatarItem(name: person.name),
-                    ],
-                    limit: _faces,
-                    countLabelBuilder: (count) => '+$count',
-                  ),
-                  end: CatchRowEnd.control(
-                    CatchToggleInput(
-                      key: ValueKey<String>('host-answer-${pile.name}'),
-                      value: !_held.contains(pile),
-                      semanticLabel: title,
-                      contractExemption:
-                          'Which piles this send covers; it is not saved.',
-                      onChanged: (on) => setState(
-                        () => on ? _held.remove(pile) : _held.add(pile),
-                      ),
-                    ),
-                  ),
+                  support: '${_names(people)}\n$body',
+                  value: !_held.contains(pile),
+                  contractExemption:
+                      'Which piles this send covers; it is not saved.',
+                  onChanged: (on) =>
+                      setState(() => on ? _held.remove(pile) : _held.add(pile)),
                 ),
           ],
         ),
@@ -133,27 +123,12 @@ class _HostAnswerSheetState extends State<HostAnswerSheet> {
           CatchSection(
             title: l10n.hostAnswerStaying,
             children: [
-              CatchIndexRow(
-                title: staying,
-                subtitle: l10n.hostAnswerStayingBody,
-                onTap: null,
-                end: const CatchRowEnd.none(),
-              ),
+              CatchFactRow(label: staying, value: l10n.hostAnswerStayingBody),
             ],
           ),
         if (widget.tally case final tally?
             when !_held.contains(HostApplicationPile.letIn))
-          CatchStack(
-            gap: CatchStackGap.g8,
-            children: [
-              CatchText(
-                l10n.hostAnswerAfter,
-                variant: CatchTextVariant.labelKicker,
-                tone: CatchTextTone.secondary,
-              ),
-              HostBalanceSection(tally: tally),
-            ],
-          ),
+          HostBalanceSection(title: l10n.hostAnswerAfter, tally: tally),
       ],
       title: l10n.hostAnswerTitle,
       primary: CatchDockAction(
@@ -209,11 +184,9 @@ class HostAnswerResultSheet extends StatelessWidget {
             title: l10n.hostAnswerLeft,
             children: [
               for (final MapEntry(key: person, value: outcome) in left.entries)
-                CatchIndexRow(
-                  title: person.name,
-                  body: hostAnswerOutcomeText(l10n, outcome),
-                  onTap: null,
-                  end: const CatchRowEnd.none(),
+                CatchFactRow(
+                  label: person.name,
+                  value: hostAnswerOutcomeText(l10n, outcome),
                 ),
             ],
           ),

@@ -5,6 +5,7 @@ import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_host_app/events/access/host_group_duty_sheet.dart';
+import 'package:catch_host_app/events/access/staff_phone.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_group_staff_copy.dart';
 import 'package:catch_host_app/live/formats/formats_moving_night.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -12,11 +13,13 @@ import 'package:catch_live/data/event_assistance_group_staff_repository.dart';
 import 'package:catch_live/domain/event_assistance_group_progress.dart';
 import 'package:catch_live/domain/event_assistance_group_staff.dart';
 import 'package:catch_live/domain/event_assistance_group_staff_change.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
@@ -45,6 +48,12 @@ class HostGroupDutySection extends ConsumerStatefulWidget {
 }
 
 class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
+  /// The duty whose Remove was pressed last; null for adding someone.
+  String? _pressed;
+
+  /// The organizer's own country code, for a new person's number.
+  String? _dialCode;
+
   String get eventId => widget.eventId;
   String get organizerId => widget.organizerId;
 
@@ -65,6 +74,11 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
       };
     }
     final l10n = context.l10n;
+    _dialCode = staffDialCode(
+      catchAsyncStateFromAsyncValue(
+        ref.watch(watchOrganizerProvider(organizerId)),
+      ).value,
+    );
     final staff = eventGroupStaffProvider(
       organizerId: organizerId,
       eventId: eventId,
@@ -75,20 +89,52 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
     final groups = _groups(l10n, event);
     final duties = catchAsyncStateFromAsyncValue(ref.watch(staff));
     final loading = !duties.hasData && duties.error == null;
+    final early = now.isBefore(window.opensAt);
+    final failure = failedMutationError(saving);
     return CatchStack(
       children: [
         CatchSection(
           title: l10n.hostGroupDutiesTitle,
+          more: loading || early || window.closedAt(now)
+              ? null
+              : CatchSectionMore(
+                  key: const ValueKey('group-duty.add'),
+                  label: l10n.hostGroupDutiesAdd,
+                  onPressed: () =>
+                      unawaited(_add(event, groups, window.endsAt)),
+                  status: saving.isPending && _pressed == null
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                  error: switch (failure) {
+                    final error? when _pressed == null => appErrorMessage(
+                      error,
+                      l10n: l10n,
+                      context: AppErrorContext.event,
+                    ),
+                    _ => null,
+                  },
+                ),
           children: [
             CatchText(
               l10n.hostGroupDutiesBody,
               variant: CatchTextVariant.bodySmall,
               tone: CatchTextTone.secondary,
             ),
+            if (duties.error case final error? when !duties.hasData)
+              CatchLocalizedErrorBanner(
+                error,
+                context: AppErrorContext.event,
+                onRetry: () => ref.invalidate(staff),
+              ),
             for (final duty
                 in loading
                     ? [_sample(now)]
-                    : duties.value ?? const <EventGroupStaffDuty>[])
+                    : duties.value ?? const <EventGroupStaffDuty>[]) ...[
+              if (failure != null && _pressed == _key(duty))
+                CatchLocalizedErrorBanner(
+                  failure,
+                  context: AppErrorContext.event,
+                ),
               CatchSkeleton.content(
                 key: ValueKey('group-duty.${duty.uid}.${duty.groupId}'),
                 enabled: loading,
@@ -101,7 +147,8 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
                   ].join(' · '),
                   action: CatchRowEndAction(
                     label: l10n.hostEventRehearsalStaffRemove,
-                    onPressed: saving.isPending
+                    // The row has no spinner: its button fades while it goes.
+                    onPressed: saving.isPending && _pressed == _key(duty)
                         ? null
                         : () => unawaited(
                             _remove(duty, _label(l10n, groups, duty.groupId)),
@@ -109,46 +156,22 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
                   ),
                 ),
               ),
+            ],
           ],
         ),
-        if (duties.error case final error? when !duties.hasData)
-          CatchLocalizedErrorBanner(
-            error,
-            context: AppErrorContext.event,
-            onRetry: () => ref.invalidate(staff),
-          ),
-        if (saving.hasError)
-          CatchLocalizedErrorBanner(
-            (saving as MutationError<void>).error,
-            context: AppErrorContext.event,
-          ),
         if (window.closedAt(now))
           CatchText(
             l10n.hostGroupDutiesEnded,
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           )
-        else if (now.isBefore(window.opensAt))
+        else if (early)
           CatchText(
             l10n.hostGroupDutiesTooEarly(
               date: AppTimeFormatters.dateTime(window.opensAt),
             ),
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
-          )
-        else
-          CatchButton(
-            key: const ValueKey('group-duty.add'),
-            label: l10n.hostGroupDutiesAdd,
-            leading: CatchIcon(CatchIcons.addPerson),
-            variant: CatchButtonVariant.secondary,
-            fullWidth: true,
-            status: saving.isPending
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed: saving.isPending
-                ? null
-                : () => unawaited(_add(event, groups, window.endsAt)),
           ),
       ],
     );
@@ -159,10 +182,14 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
     List<({String id, String label})> groups,
     DateTime until,
   ) async {
+    if (ref.read(hostGroupDutyMutation(eventId)).isPending) return;
     final input = await showCatchBottomSheet<HostGroupDutyInput>(
       context: context,
-      builder: (_) =>
-          HostGroupDutySheet(groups: groups, paceGroups: _paced(event)),
+      builder: (_) => HostGroupDutySheet(
+        groups: groups,
+        paceGroups: _paced(event),
+        dialCode: _dialCode,
+      ),
     );
     if (input == null || !mounted) return;
     await _save(
@@ -176,6 +203,7 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
   }
 
   Future<void> _remove(EventGroupStaffDuty duty, String group) async {
+    if (ref.read(hostGroupDutyMutation(eventId)).isPending) return;
     final l10n = context.l10n;
     final confirmed = await showCatchConfirmDialog(
       copy: catchDialogCopy(l10n),
@@ -193,6 +221,7 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
       groupId: duty.groupId,
       person: EventGroupStaffKnown(duty.uid),
       decision: const AssistanceRemoveGroupDuty(),
+      pressed: _key(duty),
     );
   }
 
@@ -200,9 +229,13 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
     required String groupId,
     required EventGroupStaffPerson person,
     required AssistanceGroupStaffDecision decision,
+    String? pressed,
   }) async {
+    final mutation = hostGroupDutyMutation(eventId);
+    if (ref.read(mutation).isPending) return;
+    setState(() => _pressed = pressed);
     try {
-      await hostGroupDutyMutation(eventId).run(
+      await mutation.run(
         ref,
         (tx) => tx
             .get(eventAssistanceGroupStaffRepositoryProvider)
@@ -223,6 +256,8 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
     }
   }
 }
+
+String _key(EventGroupStaffDuty duty) => '${duty.uid}.${duty.groupId}';
 
 bool _paced(Event event) =>
     event.eventFormat.routePlan?.groupStrategy ==

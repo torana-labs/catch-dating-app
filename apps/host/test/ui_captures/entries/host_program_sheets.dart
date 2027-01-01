@@ -1,7 +1,6 @@
 // The sheets a planner opens on a program, each with the made-up wedding's
 // own data. The guest, household and import sheets are among the work pages.
 
-import 'package:catch_host_app/programs/planner/program_create_body.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_answers_sheet.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_arrivals_day_sheet.dart';
@@ -26,19 +25,6 @@ import '../../support/programs/planner_whatsapp_fixtures.dart';
 import '../../support/programs/staff_invite_fixtures.dart';
 
 final hostProgramSheetCaptures = <ScreenCaptureEntry>[
-  ScreenCaptureEntry(
-    id: 'host_program_day_sheet',
-    routeIds: const <String>['hostCreateProgramScreen'],
-    device: CaptureDevice.claudePhone390,
-    disableAnimations: true,
-    providerOverrides: plannerCaptureOverrides(),
-    builder: (_) => HostProgramDaySheet(
-      title: 'Last day',
-      today: plannerNow,
-      value: DateTime(2026, 12, 14),
-      min: DateTime(2026, 12, 12),
-    ),
-  ),
   ScreenCaptureEntry(
     id: 'host_program_function_sheet',
     routeIds: const <String>['hostProgramWorkspaceScreen'],

@@ -95,7 +95,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(_place),
-        matching: find.text('Riverside Court'),
+        matching: find.textContaining('Riverside Court'),
       ),
       findsOneWidget,
     );
@@ -157,7 +157,12 @@ void main() {
       await open(tester, app, draft: _placed);
       app.venues.error = error;
       await tap(tester, find.byKey(_save));
-      expect(find.byType(CatchNotice), findsOneWidget);
+      // Why stands over the row that was pressed, and stays there.
+      await pumpFeatureUiFor(tester, const Duration(seconds: 20));
+      expect(
+        find.descendant(of: find.byKey(_save), matching: find.byType(Text)),
+        findsNWidgets(2),
+      );
       expect(find.text('Save this place for next time'), findsOneWidget);
 
       app.venues.error = null;
@@ -191,8 +196,14 @@ void main() {
     await open(tester, app);
     await tap(tester, find.byKey(_choose));
 
+    expect(venueRemove('one'), findsNothing);
+    await tap(tester, find.text(_l10n.hostCreateSavedPlacesEdit));
     app.venues.error = StateError('offline');
     await tap(tester, venueRemove('one'));
+    expect(
+      tester.widget<CatchSheet>(find.byType(CatchSheet)).error,
+      isNotEmpty,
+    );
     expect(venueRow('one'), findsOneWidget);
 
     app.venues.error = null;
@@ -219,6 +230,7 @@ void main() {
     expect(find.byKey(_save), findsOneWidget);
     await tap(tester, find.byKey(_choose));
     expect(venueRow('one'), findsOneWidget);
+    await tap(tester, find.text(_l10n.hostCreateSavedPlacesEdit));
     expect(tester.getSize(venueRemove('one')).width, lessThan(320));
     expect(tester.takeException(), isNull);
   });

@@ -116,6 +116,7 @@ class CatchTextField extends StatelessWidget with CatchOutlinedField {
         CatchTextFieldMode.email => TextInputType.emailAddress,
         CatchTextFieldMode.web => TextInputType.url,
         CatchTextFieldMode.digits => TextInputType.number,
+        CatchTextFieldMode.dial => TextInputType.phone,
         CatchTextFieldMode.code => TextInputType.visiblePassword,
         _ => paragraph ? TextInputType.multiline : TextInputType.text,
       },
@@ -135,6 +136,7 @@ class CatchTextField extends StatelessWidget with CatchOutlinedField {
         CatchTextFieldMode.lastName => const [AutofillHints.familyName],
         CatchTextFieldMode.email => const [AutofillHints.email],
         CatchTextFieldMode.web => const [AutofillHints.url],
+        CatchTextFieldMode.handle => const [AutofillHints.username],
         _ => null,
       },
     );

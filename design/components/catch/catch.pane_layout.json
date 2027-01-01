@@ -14,7 +14,7 @@
     "ListDetailLayout",
     "WorkspaceLayout"
   ],
-  "summary": "One layout for workspace screens: queue (a table and a 440/480px inspector that replaces the table when narrow), list-detail (a 360px list and the detail), feed and reading (with a 360px side pane; feed panes take their content's height, 40px apart, and feed stacks its side column under the main one 24px apart when narrow), wide-table, editor (the 600px form lane with a 320px preview and the step list from 960px), operations (capped at 1040px with a 360px live pane from 960px) and browse (a wide grid of 280px-minimum cells that never splits), measured on the layout's own width.",
+  "summary": "One layout for workspace screens: list-detail (a 360px list and the detail), feed (with a 360px side pane, 40px apart; its panes take their content's height, and the side column stacks under the main one 24px apart when narrow), editor (the 600px form lane with a 320px preview and the step list from 960px) and operations (capped at 1040px with a 360px live pane from 960px), measured on the layout's own width. The web adds queue (a table and a 440/480px inspector that replaces it when narrow), reading and wide-table.",
   "dart": {
     "symbol": "CatchPaneLayout",
     "file": "packages/catch_ui/lib/src/patterns/catch_pane_layout.dart",
@@ -66,16 +66,12 @@
         "dartType": "CatchPaneLayoutMode",
         "tsType": "CatchPaneLayoutMode",
         "values": [
-          "queue",
           "list-detail",
           "feed",
-          "reading",
-          "wide-table",
           "editor",
-          "operations",
-          "browse"
+          "operations"
         ],
-        "notes": "Flutter adds editor, operations and browse ahead of the web."
+        "notes": "Flutter's patterns. The web has list-detail and feed, and queue, reading and wide-table of its own."
       },
       {
         "name": "main",
@@ -83,7 +79,7 @@
         "required": true,
         "dartType": "Widget",
         "tsType": "ReactNode",
-        "notes": "Flutter takes children: [main, second pane], plus an editor's step list third; a browse grid's children are its cells."
+        "notes": "Flutter takes children: [main, second pane], plus an editor's step list third."
       },
       {
         "name": "detail",
@@ -91,7 +87,7 @@
         "required": false,
         "dartType": "Widget?",
         "tsType": "ReactNode",
-        "notes": "Flutter takes children: [main, second pane], plus an editor's step list third; a browse grid's children are its cells."
+        "notes": "Flutter takes children: [main, second pane], plus an editor's step list third."
       },
       {
         "name": "aside",
@@ -99,7 +95,7 @@
         "required": false,
         "dartType": "Widget?",
         "tsType": "ReactNode",
-        "notes": "Flutter takes children: [main, second pane], plus an editor's step list third; a browse grid's children are its cells."
+        "notes": "Flutter takes children: [main, second pane], plus an editor's step list third."
       },
       {
         "name": "detailOpen",
@@ -111,15 +107,11 @@
       }
     ],
     "states": [
-      "queue",
       "list-detail",
       "feed",
-      "reading",
-      "wide-table",
       "editor",
       "editor-steps",
       "operations",
-      "browse",
       "unsplit",
       "detail-open"
     ],

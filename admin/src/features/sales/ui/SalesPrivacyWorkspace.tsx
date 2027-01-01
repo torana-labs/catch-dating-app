@@ -168,7 +168,7 @@ function OwnerPrivacyCase({actorUid, organizerId, organizerName, api}: {
                 setPolicyReference(value);
               }}
               required maxLength={240} inputMode={!canEdit ? "inactive" : "editable"} />
-            <CatchFilePickerButton label="Choose reviewed policy file"
+            <CatchFilePickerButton label="Choose reviewed policy file" size="sm"
               onChanged={canEdit ? (file) => void readPolicyFile(file ?? undefined) : null} />
             <CatchText tone="secondary" as="p" variant="body-small">{hashingBusy ? "Reading the selected policy file locally…" :
               policyFile ? `${policyFile} · SHA-256 checked locally; file not uploaded.` :

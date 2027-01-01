@@ -83,9 +83,8 @@
         "type": "number",
         "required": false,
         "default": 120,
-        "dartType": "double",
         "tsType": "number",
-        "notes": "The plot height."
+        "notes": "Web only: the plot height; Flutter draws one height."
       }
     ],
     "states": [

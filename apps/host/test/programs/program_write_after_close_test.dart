@@ -173,10 +173,10 @@ void main() {
     ) async {
       final probe = await _Probe.start(tester);
       await probe.show(const HostProgramTripsScreen(programId: _id));
-      await tester.tap(
-        find.byKey(const ValueKey('host-programme-trips-export')),
-      );
-      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('host-programme-trips-more')));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Export for the car companies'));
+      await pumpFeatureUi(tester);
       expect(probe.writes.exports, 1);
 
       await probe.close();

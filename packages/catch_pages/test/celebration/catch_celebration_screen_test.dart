@@ -26,12 +26,8 @@ void main() {
             eyebrow: 'Booking confirmed',
             title: "You're in.",
             message: 'Your spot is confirmed.',
-            details: [
-              CelebrationDetail(
-                icon: CatchIcons.location,
-                label: 'Where',
-                value: 'Carter Road',
-              ),
+            details: const [
+              CelebrationDetail(label: 'Where', value: 'Carter Road'),
             ],
             note: 'Arrive by the meeting time.',
             primaryAction: CelebrationAction(
@@ -56,7 +52,6 @@ void main() {
     expect(find.text('Carter Road'), findsOneWidget);
     expect(find.text('Arrive by the meeting time.'), findsOneWidget);
     expect(find.byIcon(CatchIcons.check), findsOneWidget);
-    expect(find.byIcon(CatchIcons.location), findsOneWidget);
     expect(find.byIcon(CatchIcons.instant), findsOneWidget);
 
     // The actions sit in the dock, so they stay on screen.

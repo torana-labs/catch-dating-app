@@ -139,14 +139,7 @@ class _Board extends StatelessWidget {
     ),
     const Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: [
-        CatchCountdownIndicator(seconds: 10, label: 'Tables in'),
-        CatchCountdownIndicator(
-          seconds: 10,
-          label: 'Tables in',
-          variant: CatchCountdownIndicatorVariant.ring,
-        ),
-      ],
+      children: [CatchCountdownIndicator(seconds: 10, label: 'Tables in')],
     ),
     const CatchDock(
       placement: CatchDockPlacement.bar,
@@ -201,10 +194,7 @@ class _MapAndChat extends StatelessWidget {
         ),
         CatchChatBubble(
           text: 'Saving us a table?',
-          author: CatchChatAuthor(
-            name: 'Kabir',
-            color: CatchAvatarColor.indigo,
-          ),
+          author: CatchChatAuthor(name: 'Kabir'),
           time: '9:41 PM',
         ),
       ],

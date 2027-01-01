@@ -300,7 +300,7 @@ function SentStep({controller}: {controller: ListingRequestController}) {
           <CatchText variant="title-row">{fill(s.reference, {reference: controller.receipt?.reference ?? ""})}</CatchText>
           <CatchText variant="body-lead">{s.body}</CatchText>
           {type ? <CatchText tone="secondary" variant="body">{copy.types[type].timeline}</CatchText> : null}
-          <CatchStack align="start"><CatchButton label={s.another} onPressed={controller.startAgain} size="sm" variant="quiet" /></CatchStack>
+          <CatchStack align="start"><CatchButton label={s.another} onPressed={controller.startAgain} variant="quiet" /></CatchStack>
         </CatchStack>
       </CatchGroundCard>
       <CatchGroundCard ground="white" outlined>

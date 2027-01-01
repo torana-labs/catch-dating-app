@@ -145,14 +145,6 @@
         "tsType": "boolean"
       },
       {
-        "name": "padding",
-        "type": "object",
-        "required": false,
-        "dartType": "EdgeInsetsGeometry?",
-        "tsType": "CatchInsetPadding",
-        "token": "inset"
-      },
-      {
         "name": "pt",
         "type": "number",
         "required": false,
@@ -212,7 +204,6 @@
       "scrolling-gutter",
       "non-scroll",
       "no-gutter",
-      "custom-padding",
       "page-insets",
       "form-step-insets",
       "screen-lane",
@@ -225,7 +216,6 @@
         "name": "child",
         "kind": "body-content",
         "allowedComponents": [
-          "catch.section_stack",
           "catch.surface",
           "catch.section"
         ]
@@ -263,7 +253,6 @@
   "handoff": {
     "allowedChildren": [
       "catch.tab_rail",
-      "catch.section_stack",
       "catch.surface",
       "catch.section"
     ],
@@ -271,7 +260,7 @@
       "Use for regular non-sliver route bodies before composing ad hoc page padding.",
       "Every full-screen composition is one CatchScreen (CatchViewScreen when it switches views), which hosts the one Material Scaffold: keyboard resize, safe areas, the primary scroll controller and snackbars hang off it. CatchPageBody owns the body's gutters and rhythm inside that frame.",
       "Regular root bodies may not override the 16-point standard start; specialized full-bleed or intrinsic families and named semantic primitives own any alternate rhythm.",
-      "A route composed from complete sections puts CatchSectionList.responsive in CatchPageBody.screen: the screen frame scrolls the page, ends it clear of the shell and tells opening fields what covers the bottom.",
+      "A route composed from complete sections lists them in CatchPageBody.sections: the screen frame scrolls the page, ends it clear of the shell and tells opening fields what covers the bottom.",
       "Screen-body governance covers every placement member; screens should not hand-roll page gutters or form-step padding.",
       "CatchPageBody default, sections and screen are one body contract. None of them scrolls: the screen frame scrolls a page, and CatchPane a pane on a fixed screen.",
       "A page is CatchPageBody.sections: list its sections, and the second column's in aside. The page sets the space between them, so what belongs together goes inside one section.",

@@ -2,6 +2,7 @@ import 'package:catch_forms/domain/forms/host_form_analytics.dart';
 import 'package:catch_forms/domain/forms/host_form_response.dart';
 import 'package:catch_forms/parts/host_form_labels.dart';
 import 'package:catch_forms/parts/host_form_response_row.dart';
+import 'package:catch_host_app/forms/form_samples.dart';
 import 'package:catch_host_app/forms/responses_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -57,104 +58,83 @@ class HostResponsesBody extends StatelessWidget {
           HostResponsesVersion(:final selected?) =>
             l10n.hostAudienceResultsVersion(version: selected),
         };
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
-        CatchSearchField(
-          key: const ValueKey<String>('host-responses-search'),
-          copy: catchSearchFieldCopy(l10n),
-          value: state.search,
-          contractExemption:
-              'A name to look for in the answers; nothing keeps it.',
-          placeholder: l10n.hostFormsResponsesSearch,
-          semanticLabel: l10n.hostFormsResponsesSearch,
-          onChanged: onSearch,
-          filterCount: state.filterCount,
-          onFilter: onFilters,
-        ),
-        if (state.status == HostResponsesStatus.loading)
-          CatchSkeleton.content(
-            child: CatchSection(
-              title: title,
-              children: [
-                for (var row = 0; row < _placeholderRows; row++)
-                  CatchIndexRow(
-                    title: l10n.hostFormsAnonymous,
-                    subtitle: l10n.hostFormsQuestionShortAnswer,
-                    leading: CatchAvatar.system(size: CatchAvatarSize.md),
-                    onTap: null,
-                    end: const CatchRowEnd.none(),
-                    density: CatchIndexRowSize.compact,
-                  ),
-              ],
-            ),
-          )
-        else if (state.entries.isEmpty && !state.canLoadMore)
-          CatchEmptyState(
-            key: const ValueKey<String>('host-responses-empty'),
-            icon: CatchIcons.document,
-            title: state.filtered
-                ? l10n.hostFormResponsesNoMatchesTitle
-                : l10n.hostFormResponsesEmptyTitle,
-            message: state.filtered
-                ? l10n.hostFormResponsesNoMatchesBody
-                : l10n.hostFormResponsesEmptyBody,
-          )
-        else
-          CatchSection(
-            title: title,
-            action: onSort == null
-                ? null
-                : CatchSectionAction(
-                    label: state.oldestFirst
-                        ? l10n.hostApplicationsSortOldest
-                        : l10n.hostApplicationsSortNewest,
-                    onPressed: onSort,
-                  ),
-            footer: footnote == null
-                ? null
-                : CatchText(
-                    footnote,
-                    key: const ValueKey<String>('host-responses-footnote'),
-                    variant: CatchTextVariant.bodySmall,
-                    tone: CatchTextTone.secondary,
-                  ),
-            children: [
-              for (final entry in state.entries)
-                HostFormResponseRow(
-                  key: ValueKey<String>('host-responses-${entry.entryId}'),
-                  entry: entry,
-                  now: now,
-                  onTap: () => onOpen(entry),
-                ),
-            ],
-          ),
-        if (state.canLoadMore || state.loadingMore)
-          CatchButton(
-            label: l10n.hostFormsResponsesMore,
-            variant: CatchButtonVariant.secondary,
-            status: state.loadingMore
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            fullWidth: true,
-            onPressed: state.loadingMore ? null : onLoadMore,
-          ),
-        if (state.loadMoreError != null)
-          CatchNotice.inline(
-            body: l10n.hostFormsLoadMoreFailed,
-            tone: CatchNoticeTone.danger,
-            actions: [
-              CatchNoticeAction.reload(
-                label: l10n.hostFormsTryAgain,
-                onPressed: onLoadMore,
+    final empty = state.entries.isEmpty && !state.canLoadMore;
+    final failed = state.loadMoreError != null;
+    return CatchDataBody<List<HostFormInboxEntry>>(
+      header: CatchSearchField(
+        key: const ValueKey<String>('host-responses-search'),
+        copy: catchSearchFieldCopy(l10n),
+        value: state.search,
+        contractExemption:
+            'A name to look for in the answers; nothing keeps it.',
+        placeholder: l10n.hostFormsResponsesSearch,
+        semanticLabel: l10n.hostFormsResponsesSearch,
+        onChanged: onSearch,
+        filterCount: state.filterCount,
+        onFilter: onFilters,
+      ),
+      data: state.status == HostResponsesStatus.loading
+          ? const CatchData.loading()
+          : !empty
+          ? CatchData.ready(state.entries)
+          : CatchData.empty(
+              CatchEmptyState(
+                key: const ValueKey<String>('host-responses-empty'),
+                icon: CatchIcons.document,
+                title: state.filtered
+                    ? l10n.hostFormResponsesNoMatchesTitle
+                    : l10n.hostFormResponsesEmptyTitle,
+                message: state.filtered
+                    ? l10n.hostFormResponsesNoMatchesBody
+                    : l10n.hostFormResponsesEmptyBody,
               ),
-            ],
-          ),
+            ),
+      sample: hostFormEntriesSample,
+      sectionsBuilder: (entries) => [
+        CatchSection(
+          title: title,
+          action: onSort == null
+              ? null
+              : CatchSectionAction(
+                  label: state.oldestFirst
+                      ? l10n.hostApplicationsSortOldest
+                      : l10n.hostApplicationsSortNewest,
+                  onPressed: onSort,
+                ),
+          empty: l10n.hostSortNobodySoFar,
+          more: state.canLoadMore || state.loadingMore || failed
+              ? CatchSectionMore(
+                  label: failed
+                      ? l10n.sharedActionTryAgain
+                      : l10n.hostFormsResponsesMore,
+                  error: failed ? l10n.hostFormsLoadMoreFailed : null,
+                  status: state.loadingMore
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                  onPressed: onLoadMore,
+                )
+              : null,
+          footer: footnote == null
+              ? null
+              : CatchText(
+                  footnote,
+                  key: const ValueKey<String>('host-responses-footnote'),
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
+          children: [
+            for (final entry in entries)
+              HostFormResponseRow(
+                key: ValueKey<String>('host-responses-${entry.entryId}'),
+                entry: entry,
+                now: now,
+                onTap: () => onOpen(entry),
+              ),
+          ],
+        ),
       ],
     );
   }
-
-  static const _placeholderRows = 3;
 }
 
 /// What a status is called, in its filter and over the answers that have it.
@@ -170,58 +150,41 @@ String hostResponsesFilterText(
 /// The Results view: each question's answers counted, or why there is
 /// nothing yet.
 class HostResponsesResultsBody extends StatelessWidget {
-  const HostResponsesResultsBody({super.key, required this.state});
+  const HostResponsesResultsBody({
+    super.key,
+    required this.state,
+    required this.onRetry,
+  });
 
   final HostResponsesState state;
 
-  @override
-  Widget build(BuildContext context) => CatchPageBody.screen(
-    gap: CatchPageBodyGap.tight,
-    children: [_HostResponsesResults(state: state)],
-  );
-}
-
-/// Each question's answers counted, or why there is nothing yet.
-class _HostResponsesResults extends StatelessWidget {
-  const _HostResponsesResults({required this.state});
-
-  final HostResponsesState state;
+  /// Counts the answers again after that failed.
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (state.resultsPending) {
-      return CatchSkeleton.content(
-        child: CatchSection(
-          title: l10n.hostFormsResponsesViewResults,
-          children: [
-            CatchIndexRow(
-              title: l10n.hostFormsQuestionShortAnswer,
-              end: const CatchRowEnd.value('0'),
-              onTap: null,
-              density: CatchIndexRowSize.compact,
-            ),
-          ],
-        ),
-      );
-    }
     if (state.resultsError case final error?) {
       return CatchLocalizedErrorState(
         error,
         context: AppErrorContext.formResponses,
-        mode: CatchErrorStateMode.inline,
+        onRetry: onRetry,
       );
     }
-    if (state.results.isEmpty) {
-      return CatchText(
-        l10n.hostFormsResultsEmpty,
-        tone: CatchTextTone.secondary,
-      );
-    }
-    return CatchStack(
-      gap: CatchStackGap.g16,
-      children: [
-        for (final question in state.results)
+    return CatchDataBody<List<HostFormQuestionAggregate>>(
+      data: state.resultsPending
+          ? const CatchData.loading()
+          : state.results.isEmpty
+          ? CatchData.empty(
+              CatchEmptyState(
+                icon: CatchIcons.document,
+                title: l10n.hostFormsResultsEmpty,
+              ),
+            )
+          : CatchData.ready(state.results),
+      sample: hostFormResultsSample,
+      sectionsBuilder: (questions) => [
+        for (final question in questions)
           CatchSection(
             key: ValueKey<String>('host-results-${question.questionId}'),
             title: question.label,
@@ -231,12 +194,7 @@ class _HostResponsesResults extends StatelessWidget {
                 l10n.hostFormsResultsPrivate,
             children: [
               for (final choice in question.choiceCounts)
-                CatchIndexRow(
-                  title: choice.label,
-                  end: CatchRowEnd.value('${choice.count}'),
-                  onTap: null,
-                  density: CatchIndexRowSize.compact,
-                ),
+                CatchFactRow(label: choice.label, value: '${choice.count}'),
             ],
           ),
       ],

@@ -10,7 +10,6 @@ import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,11 +35,15 @@ class EventLocationMapRouteScreen extends ConsumerStatefulWidget {
 class _EventLocationMapRouteScreenState
     extends ConsumerState<EventLocationMapRouteScreen> {
   bool _directionsPending = false;
+  bool _directionsFailed = false;
 
   Future<void> _openDirections(Uri directionsUri) async {
     if (_directionsPending) return;
 
-    setState(() => _directionsPending = true);
+    setState(() {
+      _directionsPending = true;
+      _directionsFailed = false;
+    });
     var opened = false;
     try {
       // provider-graph: ownership-widget-async:_EventLocationMapRouteScreenState._openDirections:await:externalLinkControllerProvider.openExternal watch CAT156 -- Existing bounded review signal at _EventLocationMapRouteScreenState._openDirections (await:externalLinkControllerProvider.openExternal). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
@@ -57,10 +60,7 @@ class _EventLocationMapRouteScreenState
     }
 
     if (!mounted || opened) return;
-    showCatchNotice(
-      context,
-      context.l10n.eventsEventLocationMapDirectionsOpenFailed,
-    );
+    setState(() => _directionsFailed = true);
   }
 
   @override
@@ -113,6 +113,7 @@ class _EventLocationMapRouteScreenState
           child: EventLocationMapScreen(
             state: state,
             directionsPending: _directionsPending,
+            directionsFailed: _directionsFailed,
             onGetDirections: () =>
                 unawaited(_openDirections(state.directionsUri)),
           ),

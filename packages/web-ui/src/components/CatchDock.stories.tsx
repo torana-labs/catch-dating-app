@@ -64,7 +64,7 @@ function States() {
         <CatchDock>
           <div style={{alignItems: "center", display: "flex", justifyContent: "space-between"}}>
             <CatchText tone="primary" variant="title-row">₹299</CatchText>
-            <CatchButton label="Book" onPressed={noop} size="md" />
+            <CatchButton label="Book" onPressed={noop} />
           </div>
         </CatchDock>
       </State>

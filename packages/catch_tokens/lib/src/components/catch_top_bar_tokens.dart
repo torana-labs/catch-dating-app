@@ -57,6 +57,10 @@ abstract final class CatchTopBarTokens {
   /// Under a phone bar's row.
   static const double compactPaddingBottom = CatchSpacing.s2;
 
+  /// A phone bar's one row of controls, with the room above and under it.
+  static const double rowExtent =
+      compactPaddingTop + controlExtent + compactPaddingBottom;
+
   /// Between the context line, the title and the status line.
   static const double titleStackGap = CatchSpacing.micro2;
 
@@ -138,8 +142,14 @@ abstract final class CatchTopBarTokens {
 
   // Policies.
 
-  /// The text scale from which a pushed bar's title may take two lines.
+  /// The text scale from which a bar's title may take more than one line.
   static const double titleWrapTextScale = 1.3;
+
+  /// How many lines a title may take at such a scale.
+  static const int largeTextTitleLines = 4;
+
+  /// The least of a long breadcrumb that is worth showing before the title.
+  static const double breadcrumbMinWidth = CatchSpacing.s16;
 
   /// The expanded search field's share of the window, clamped to its sidebar
   /// and list-pane widths.

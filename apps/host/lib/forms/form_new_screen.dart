@@ -5,8 +5,6 @@ import 'package:catch_host_app/forms/forms_controller.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -65,7 +63,7 @@ class _HostFormNewScreenState extends ConsumerState<HostFormNewScreen> {
                   : HostFormNewState.kinds(all),
               templates: _templates,
               creatingTemplateId: create.isPending ? _chosen : null,
-              failed: create.hasError,
+              failedTemplateId: create.hasError ? _chosen : null,
             ),
             onChoose: _create,
             onTemplates: () => setState(() => _templates = true),
@@ -98,9 +96,8 @@ class _HostFormNewScreenState extends ConsumerState<HostFormNewScreen> {
           'view': 'questions',
         },
       );
-    } on Object catch (error) {
-      if (!mounted) return;
-      showCatchNoticeError(context, error, errorContext: AppErrorContext.forms);
+    } on Object {
+      // The chosen card says so until the next try.
     }
   }
 }

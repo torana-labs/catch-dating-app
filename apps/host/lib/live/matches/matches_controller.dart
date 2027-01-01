@@ -127,6 +127,7 @@ bool _needsCourts(EventSuccessPlan plan) =>
 /// result of each, so nothing here invalidates a read.
 @riverpod
 class HostMatchesCommands extends _$HostMatchesCommands {
+  /// One for each [HostMatchesSpot].
   static final manageMutation = Mutation<EventContestsSaved>();
   static final screenLinkMutation = Mutation<void>();
 

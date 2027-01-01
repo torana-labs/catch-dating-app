@@ -202,8 +202,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
     final operationPending =
         state.mutations.operationPending || _pendingExternalLink != null;
-    VoidCallback? open(String routeName) =>
-        operationPending ? null : () => context.pushNamed(routeName);
+    VoidCallback open(String routeName) => () {
+      if (!_operationPending) context.pushNamed(routeName);
+    };
     List<CatchSettingsEntry> fallible(List<CatchSettingsEntry> rows) =>
         settingsRowsWithFailure(rows, over: failedRow, message: failure);
     void retryAccount() => ref.invalidate(watchUserProfileProvider);
@@ -252,7 +253,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     l10n,
                     state,
                     onSave: _savePref,
-                    saving: operationPending,
                     onOpenWhatsApp: open(
                       Routes.messagingPermissionsScreen.name,
                     ),
@@ -266,7 +266,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     l10n,
                     state,
                     onSave: _savePref,
-                    saving: operationPending,
                     onOpenFilters: open(Routes.filtersScreen.name),
                     onOpenBlocked: open(Routes.blockedPeopleScreen.name),
                   ),
@@ -297,9 +296,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         key: key,
                         title: title,
                         busy: _pendingExternalLink == key,
-                        onTap: operationPending
-                            ? null
-                            : () => _openExternal(key, uri),
+                        onTap: () => _openExternal(key, uri),
                       ),
                 ]),
               ),
@@ -310,9 +307,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     l10n,
                     state,
                     onLaunchAccess: open(Routes.launchAccessScreen.name),
-                    onDeleteAccount: operationPending
-                        ? null
-                        : _confirmDeleteAccount,
+                    onDeleteAccount: _confirmDeleteAccount,
                   ),
                 ),
               ),
@@ -322,7 +317,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               label: l10n.safetySettingsScreenTitleLogOut,
               busy: state.mutations.signingOut,
               error: failedRow == SettingsKeys.signOutButton ? failure : null,
-              onPressed: operationPending ? null : _signOut,
+              onPressed: _signOut,
             ),
             footnote: version == null
                 ? null

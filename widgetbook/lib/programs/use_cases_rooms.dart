@@ -10,7 +10,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../support/page_preview.dart';
-import '../support/widgetbook_harness.dart';
 import '../utility/preview.dart';
 
 const _programId = 'program_kapoor_shah';
@@ -126,73 +125,6 @@ Widget programHotelRoomsScreenStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Row states',
-  type: ProgramUnplacedGuestRow,
-  path: '[P1 product surfaces]/Program hotel rooms',
-)
-Widget programUnplacedGuestRowStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'ProgramUnplacedGuestRow',
-    catalogId: 'screen.programs.hotel_rooms',
-    children: [
-      ProviderScope(
-        overrides: _overrides(),
-        child: ProgramUnplacedGuestRow(
-          guest: _rooms.unplacedGuests.first,
-          rooms: _rooms,
-          onChanged: () {},
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Row states',
-  type: ProgramStayRow,
-  path: '[P1 product surfaces]/Program hotel rooms',
-)
-Widget programStayRowStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'ProgramStayRow',
-    catalogId: 'screen.programs.hotel_rooms',
-    children: [
-      ProviderScope(
-        overrides: _overrides(),
-        child: Column(
-          children: [
-            for (final stay in _rooms.stays)
-              ProgramStayRow(stay: stay, rooms: _rooms, onChanged: () {}),
-          ],
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Row states',
-  type: ProgramRoomBlockRow,
-  path: '[P1 product surfaces]/Program hotel rooms',
-)
-Widget programRoomBlockRowStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'ProgramRoomBlockRow',
-    catalogId: 'screen.programs.hotel_rooms',
-    children: [
-      ProviderScope(
-        overrides: _overrides(),
-        child: Column(
-          children: [
-            for (final block in _roomBlocks) ProgramRoomBlockRow(block: block),
-          ],
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
   name: 'Sheet states',
   type: ProgramStaySheet,
   path: '[P1 product surfaces]/Program hotel rooms',
@@ -208,7 +140,6 @@ Widget programStaySheetStates(BuildContext context) {
         guestId: 'guest_vikram',
         guestDisplayName: 'Vikram Rao',
         suggestedRoomBlockId: 'blk_bride',
-        onChanged: () {},
       ),
     ),
   );

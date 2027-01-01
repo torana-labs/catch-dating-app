@@ -47,7 +47,7 @@ Widget eventSuccessStrictEventSuccessSetupBody(BuildContext context) {
 
 @widgetbook.UseCase(
   name: "Within setup body",
-  type: EventSuccessModuleList,
+  type: EventSuccessStageSection,
   path:
       "[P1 product surfaces]/Event Success strict coverage/Setup body folded states",
 )
@@ -88,7 +88,6 @@ class _SetupBodyKnobPreviewState extends State<_SetupBodyKnobPreview> {
       attendeePrompt: _attendeePrompt,
       onChanged: (update) => setState(() => _draft = update(_draft)),
       onAttendeePromptChanged: (next) => setState(() => _attendeePrompt = next),
-      showResetToRecommended: true,
       onResetToRecommended: () => setState(() => _draft = _initialDraft()),
     );
   }

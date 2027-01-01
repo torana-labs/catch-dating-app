@@ -453,13 +453,12 @@ class EventRecapReadyBody extends StatelessWidget {
         if (chat != null)
           CatchSection(
             children: [
-              CatchIndexRow(
+              CatchLinkRow(
                 key: SwipeKeys.afterEventGroupChat,
                 icon: CatchIcons.chat,
                 title: l10n.afterEventChatTitle,
-                subtitle: chat.subtitle,
+                support: chat.subtitle,
                 onTap: onOpenChat,
-                end: const CatchRowEnd.opens(),
               ),
             ],
           ),
@@ -499,18 +498,12 @@ class EventRecapReadyBody extends StatelessWidget {
                     error,
                     context: AppErrorContext.swipes,
                   ),
-                CatchIndexRow(
+                CatchPersonRow(
                   key: SwipeKeys.afterEventPerson(row.attendeeId),
-                  leading: CatchAvatar.system(
-                    size: CatchAvatarSize.sm,
-                    name: row.name,
-                    imageUrl: row.photoUrl,
-                  ),
-                  title: row.name,
-                  subtitle: row.subtitle,
-                  body: row.body,
-                  onTap: null,
-                  end: CatchRowEnd.action(
+                  name: row.name,
+                  imageUrl: row.photoUrl,
+                  support: [row.subtitle, ?row.body].join('\n'),
+                  action: CatchRowEndAction(
                     label: row.picked
                         ? l10n.afterEventPicked
                         : l10n.afterEventPick,
@@ -554,7 +547,10 @@ class EventRecapReadyBody extends StatelessWidget {
                 key: SwipeKeys.afterEventFollowOrganizer,
                 label: l10n.afterEventFollowOrganizer(organizer: organizerName),
                 variant: CatchButtonVariant.secondary,
-                onPressed: followPending ? null : onFollow,
+                status: followPending
+                    ? CatchButtonStatus.loading
+                    : CatchButtonStatus.idle,
+                onPressed: onFollow,
                 fullWidth: true,
               ),
             ],

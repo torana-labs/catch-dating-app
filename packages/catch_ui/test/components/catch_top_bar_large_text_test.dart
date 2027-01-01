@@ -13,25 +13,29 @@ Future<void> _pump(
   WidgetTester tester, {
   required double textScale,
   required CatchTopBarVariant variant,
+  CatchTopBar? bar,
+  Size size = const Size(390, 844),
 }) async {
   tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = const Size(390, 844);
+  tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
       home: MediaQuery(
         data: MediaQueryData(
-          size: const Size(390, 844),
+          size: size,
           textScaler: TextScaler.linear(textScale),
         ),
         child: CatchRoot(
           theme: CatchThemeMode.day,
           child: CatchScreen(
-            topBar: CatchTopBar(
-              variant: variant,
-              title: _title,
-              back: const CatchTopBarBack(),
-            ),
+            topBar:
+                bar ??
+                CatchTopBar(
+                  variant: variant,
+                  title: _title,
+                  back: const CatchTopBarBack(),
+                ),
             body: const SizedBox(key: ValueKey('body'), height: 2000),
           ),
         ),
@@ -71,8 +75,12 @@ void main() {
       final oneLineHeight = tester.getSize(find.byType(CatchTopBar)).height;
 
       await _pump(tester, textScale: 2, variant: variant);
+      if (variant == CatchTopBarVariant.subject) {
+        // Over its hero the title is hidden; it shows once the page moves.
+        await tester.dragFrom(const Offset(195, 700), const Offset(0, -600));
+        await pumpUi(tester);
+      }
       final paragraph = _titleParagraph(tester);
-      expect(paragraph.maxLines, 2);
       expect(paragraph.didExceedMaxLines, isFalse);
 
       final bar = tester.getRect(find.byType(CatchTopBar));
@@ -83,6 +91,168 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('no large title is cut: a question, a name, one by two labels', (
+    tester,
+  ) async {
+    const back = CatchTopBarBack();
+    for (final bar in const [
+      CatchTopBar(
+        variant: CatchTopBarVariant.step,
+        title: 'What should your guests know before they come?',
+        back: back,
+        step: CatchTopBarStep(index: 2, total: 5, label: 'Step 2 of 5'),
+      ),
+      CatchTopBar(
+        variant: CatchTopBarVariant.tabHome,
+        title: 'How will you host?',
+        action: CatchTopBarAction(label: 'Not now'),
+      ),
+      CatchTopBar(
+        variant: CatchTopBarVariant.tool,
+        title: 'The Harbor and Lantern wedding weekend',
+        back: back,
+      ),
+      CatchTopBar(
+        variant: CatchTopBarVariant.tool,
+        title: 'Guests and answers',
+        back: back,
+        action: CatchTopBarAction(label: 'Export'),
+        button: CatchTopBarAction(label: 'Add person'),
+      ),
+    ]) {
+      await _pump(tester, textScale: 2, variant: bar.variant, bar: bar);
+      final title = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.text(bar.title!),
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(title.didExceedMaxLines, isFalse, reason: bar.title);
+      expect(tester.takeException(), isNull, reason: bar.title);
+      expect(
+        tester.getRect(find.text(bar.title!)).right,
+        lessThanOrEqualTo(390),
+        reason: bar.title,
+      );
+    }
+  });
+
+  testWidgets('a long title alone in its bar starts at the top of it', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      textScale: 2,
+      variant: CatchTopBarVariant.tabHome,
+      bar: const CatchTopBar(
+        variant: CatchTopBarVariant.tabHome,
+        title: 'Everything that you and your whole team planned',
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    final bar = tester.getRect(find.byType(CatchTopBar));
+    final title = tester.getRect(
+      find.text('Everything that you and your whole team planned'),
+    );
+    expect(title.top - bar.top, lessThan(CatchTopBarTokens.controlExtent));
+  });
+
+  testWidgets('a title that waits for its heading makes the bar no taller', (
+    tester,
+  ) async {
+    Future<double> height(String title) async {
+      await _pump(
+        tester,
+        textScale: 2,
+        variant: CatchTopBarVariant.subject,
+        bar: CatchTopBar(
+          variant: CatchTopBarVariant.subject,
+          title: title,
+          back: const CatchTopBarBack(),
+          actions: [
+            CatchIconAction.toolbar(
+              icon: CatchIcons.share,
+              tooltip: 'Share',
+              onPressed: () {},
+            ),
+          ],
+        ),
+      );
+      return tester.getSize(find.byType(CatchTopBar)).height;
+    }
+
+    expect(
+      await height('Wednesday morning run along the harbor'),
+      await height('Wednesday morning run'),
+    );
+  });
+
+  testWidgets('a wide title is whole, and what stands beside it gives way', (
+    tester,
+  ) async {
+    const title = 'Harbor quiz night and dinner';
+    const event = 'Lantern winter weekend';
+    const status = 'Started 7:02 · 38 checked in';
+    for (final width in [700.0, 1024.0, 1194.0, 1440.0]) {
+      for (final kicker in [null, event]) {
+        await _pump(
+          tester,
+          textScale: 1,
+          variant: CatchTopBarVariant.live,
+          size: Size(width, 800),
+          bar: CatchTopBar(
+            variant: CatchTopBarVariant.live,
+            title: title,
+            kicker: kicker,
+            status: '$status $status $status',
+            live: 'Live',
+            back: const CatchTopBarBack(),
+          ),
+        );
+        final reason = '$width, $kicker';
+        expect(tester.takeException(), isNull, reason: reason);
+        final shown = tester.renderObject<RenderParagraph>(
+          find.descendant(
+            of: find.text(title),
+            matching: find.byType(RichText),
+          ),
+        );
+        expect(shown.didExceedMaxLines, isFalse, reason: reason);
+      }
+    }
+    // A step keeps its position, which stands nowhere else on a wide window.
+    await _pump(
+      tester,
+      textScale: 1,
+      variant: CatchTopBarVariant.step,
+      size: const Size(620, 800),
+      bar: const CatchTopBar(
+        variant: CatchTopBarVariant.step,
+        title: '$title by the old pier of the harbor',
+        back: CatchTopBarBack(),
+        step: CatchTopBarStep(index: 2, total: 5, label: 'Step 2 of 5'),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.text('Step 2 of 5'), findsOneWidget);
+    // With no room for a word of it, the breadcrumb goes, with its "/".
+    await _pump(
+      tester,
+      textScale: 1,
+      variant: CatchTopBarVariant.tool,
+      size: const Size(620, 800),
+      bar: const CatchTopBar(
+        variant: CatchTopBarVariant.tool,
+        title: '$title by the old pier of the harbor',
+        kicker: event,
+        back: CatchTopBarBack(),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.text(event), findsNothing);
+    expect(find.text('/'), findsNothing);
+  });
 
   testWidgets('a live title keeps one line beside its badge at 200%', (
     tester,

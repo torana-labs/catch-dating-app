@@ -544,46 +544,6 @@
       ]
     },
     {
-      "id": "swipe-reaction-control-boundary",
-      "title": "Swipe reaction control boundary",
-      "intent": "Determine whether CatchesPassButton and ProfileReactionButton need independent rendering or should configure the existing CatchIconAction concept while retaining pass/reaction behavior in feature adapters.",
-      "priority": "P0",
-      "status": "implemented",
-      "targetContract": "CatchIconAction plus feature-owned pass/reaction adapters",
-      "qualityReference": "CatchIconAction",
-      "decisionSource": "owner-approved:2026-07-19",
-      "acceptedVisualDelta": [
-        "CatchesPassButton now uses CatchIconAction's canonical floating-action shadow instead of feature-local Material elevation; ProfileReactionButton retains its no-shadow bordered treatment. Both retain feature palettes, sizes, semantics, pending states, and stable test keys."
-      ],
-      "reviewQuestions": [
-        {
-          "id": "SRC1",
-          "prompt": "Should pass and reaction controls keep two renderers, or share CatchIconAction with feature-owned semantics?",
-          "recommendation": "Share CatchIconAction rendering and retain small feature adapters only where pending-state semantics or stable test keys require them; do not create another core concept.",
-          "selectedOption": "Share CatchIconAction rendering and keep only behavior-bearing feature adapters.",
-          "options": [
-            "Share CatchIconAction rendering and keep only behavior-bearing feature adapters.",
-            "Keep independent CatchesPassButton and ProfileReactionButton renderers."
-          ]
-        }
-      ],
-      "members": [
-        {
-          "symbol": "CatchIconAction",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Owns the shared circular icon-action renderer, interaction surface, disabled behavior, and floating-action elevation treatment."
-        },
-        {
-          "symbol": "ProfileReactionButton",
-          "disposition": "unify",
-          "target": "CatchIconAction",
-          "preview": "required",
-          "rationale": "Retains overlay/inline reaction palettes and pending semantics while delegating rendering to CatchIconAction."
-        }
-      ]
-    },
-    {
       "id": "code-entry-canonical-input",
       "title": "Canonical code entry and visual anatomy",
       "intent": "One real editable code-input contract with shared visual anatomy; a display-only forwarding wrapper must not displace the platform input as the canonical API.",
@@ -3272,11 +3232,11 @@
     {
       "id": "section-list-placement-recipes",
       "title": "Ordered complete sections across layout contexts",
-      "intent": "Keep one section-list contract, with named constructors for insets, sliver output, responsive lanes and scrolling pages.",
+      "intent": "A page lists its sections in CatchPageBody.sections; anywhere else a CatchStack with the section gap spaces them.",
       "priority": "P1",
       "status": "approved",
-      "targetContract": "catch.section_stack",
-      "qualityReference": "CatchSectionList",
+      "targetContract": "catch.stack",
+      "qualityReference": "CatchStack",
       "decisionSource": "owner-delegated:2026-09-09 source and rendered review",
       "acceptedVisualDelta": [
         "Production section layout, field interaction bounds and terminal clearance are preserved. Catalog framing, titles and IDs identify the canonical contract; the shared canvas can reposition specimens and change subpixel text rasterization.",
@@ -3284,37 +3244,44 @@
       ],
       "members": [
         {
-          "symbol": "CatchSectionList",
+          "symbol": "CatchStack",
           "disposition": "canonical",
           "preview": "required",
-          "rationale": "Ordered complete sections are one responsibility; layout protocols use named constructors and retain their existing geometry owners."
+          "rationale": "One column with a token gap, the section gap included."
+        },
+        {
+          "symbol": "CatchSectionList",
+          "disposition": "unify",
+          "preview": "not-applicable",
+          "rationale": "Nothing set its empty state or its lanes, and a column with the section gap is CatchStack's.",
+          "target": "CatchStack"
         },
         {
           "symbol": "CatchSectionStack",
           "disposition": "unify",
-          "target": "CatchSectionList.inset",
+          "target": "CatchStack",
           "preview": "not-applicable",
-          "rationale": "Preserve this placement recipe under the canonical section-list contract, with explicit empty-content policy."
+          "rationale": "The section list it became was itself replaced by CatchStack."
         },
         {
           "symbol": "CatchDetailSliverSectionList",
           "disposition": "unify",
-          "target": "CatchSectionList.sliver",
+          "target": "CatchStack",
           "preview": "not-applicable",
-          "rationale": "Preserve this placement recipe under the canonical section-list contract, with explicit empty-content policy."
+          "rationale": "The section list it became was itself replaced by CatchStack."
         },
         {
           "symbol": "CatchResponsiveSectionLayout",
           "disposition": "unify",
-          "target": "CatchSectionList.responsive",
+          "target": "CatchStack",
           "preview": "not-applicable",
-          "rationale": "Preserve this placement recipe under the canonical section-list contract, with explicit empty-content policy."
+          "rationale": "The section list it became was itself replaced by CatchStack."
         },
         {
           "symbol": "CatchResponsiveSectionPage",
           "disposition": "discard",
           "preview": "not-applicable",
-          "rationale": "Its successor, CatchSectionList.page, was removed on 2026-12-21 when the screen frame became the one page-scroll owner: a route puts CatchSectionList.responsive in CatchPageBody.screen, and the frame scrolls the page, clears the shell and publishes field visibility."
+          "rationale": "The screen frame is the one page-scroll owner; a page lists its sections in CatchPageBody.sections."
         }
       ]
     },

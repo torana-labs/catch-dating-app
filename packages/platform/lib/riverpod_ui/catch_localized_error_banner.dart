@@ -32,7 +32,8 @@ class CatchLocalizedErrorBanner extends StatelessWidget
   final MutationState<dynamic>? _mutation;
   final AppErrorContext errorContext;
 
-  /// Names what didn't load, for one part of a page that otherwise works.
+  /// Names what didn't load or go through. It stays away while nobody knows
+  /// whether the change went through.
   final String? title;
   final VoidCallback? onRetry;
 
@@ -52,7 +53,7 @@ class CatchLocalizedErrorBanner extends StatelessWidget
     );
     return CatchNotice.inline(
       tone: CatchNoticeTone.danger,
-      title: title,
+      title: isUnconfirmedWrite(error) ? null : title,
       body: descriptor.message,
       actions: [
         // Caller recovery is authoritative; metadata cannot infer every action.

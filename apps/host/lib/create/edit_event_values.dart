@@ -11,6 +11,7 @@ import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_event_policy_state.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_requirements.dart';
+import 'package:catch_host_app/create/validators.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_kernel/country_markets.dart';
@@ -363,7 +364,7 @@ Set<CreateProblem> editEventProblems({
 }
 
 /// What a draft's admission fields still need: an invite-only event's code
-/// of 4 to 64 characters, cohort caps above zero and demand pricing's step
+/// of 4 to 64 letters, numbers, dashes and underscores, cohort caps above zero and demand pricing's step
 /// and maximum. [savedInviteCode] lets the code stay empty when the event
 /// may already have one the backend keeps.
 Set<CreateProblem> editPolicyProblems(
@@ -375,15 +376,15 @@ Set<CreateProblem> editPolicyProblems(
   return {
     if (preset == EventAdmissionPreset.inviteOnly &&
         !(savedInviteCode && invite.isEmpty) &&
-        (invite.length < 4 || invite.length > 64))
+        !isInviteCode(invite))
       CreateProblem.inviteCode,
     if (editCohortCapsEnabled(draft) &&
         (!_positiveOrEmpty(draft.maxMen) || !_positiveOrEmpty(draft.maxWomen)))
       CreateProblem.cohortCaps,
     if (preset == EventAdmissionPreset.balancedSingles &&
         draft.dynamicPricingEnabled &&
-        (!_positive(draft.dynamicPricingStep) ||
-            !_positive(draft.dynamicPricingMax)))
+        (!isPositiveAmount(draft.dynamicPricingStep) ||
+            !isPositiveAmount(draft.dynamicPricingMax)))
       CreateProblem.demandPricing,
   };
 }

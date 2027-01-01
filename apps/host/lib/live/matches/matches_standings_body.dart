@@ -1,4 +1,5 @@
 import 'package:catch_formats/formats.dart';
+import 'package:catch_host_app/live/matches/matches_body.dart';
 import 'package:catch_host_app/live/matches/matches_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_contest_board.dart';
@@ -25,30 +26,32 @@ class HostMatchesStandingsBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final board = state.board;
-    if (board == null) {
-      return CatchPageBody(
-        child: switch (state.status) {
-          HostMatchesStatus.loading => const CatchLoadingIndicator(),
-          HostMatchesStatus.error => CatchErrorState(
+    return CatchDataBody<HostMatchesState>(
+      data: switch (state.status) {
+        _ when board != null => CatchData.ready(state),
+        HostMatchesStatus.loading => const CatchData.loading(),
+        HostMatchesStatus.error => CatchData.failed(
+          CatchErrorState(
             title: l10n.hostMatchesErrorTitle,
             message: l10n.hostLiveErrorBody,
             retryLabel: l10n.hostLiveRetry,
             onRetry: onRetry,
           ),
-          _ => CatchEmptyState(
+        ),
+        _ => CatchData.empty(
+          CatchEmptyState(
             title: l10n.hostMatchesStandings,
             message: state.plan?.progression?.kind == EventProgressionKind.turns
                 ? l10n.hostMatchesStandingsTurnsNone
                 : l10n.hostMatchesStandingsNone,
           ),
-        },
-      );
-    }
-    final rounds = board.knockoutRounds;
-    return CatchPageBody(
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [
+        ),
+      },
+      sample: HostMatchesState.sample,
+      sectionsBuilder: (state) {
+        final board = state.board!;
+        final rounds = board.knockoutRounds;
+        return [
           if (board.placings.isNotEmpty)
             EventContestPlacesSection(board: board)
           else if (board.isJudged)
@@ -56,20 +59,19 @@ class HostMatchesStandingsBody extends StatelessWidget {
           for (final (index, _) in board.pools.indexed)
             EventContestPoolSection(board: board, index: index),
           for (final (index, round) in rounds.indexed)
-            CatchSection(
+            HostMatchesRoundSection(
               title: contestRound(l10n, rounds.length - 1 - index),
-              children: [
-                for (final contest in round)
-                  HostMatchesMatchRow(board: board, contest: contest),
-              ],
+              board: board,
+              contests: round,
             ),
           if (board.thirdPlace case final contest?)
-            CatchSection(
+            HostMatchesRoundSection(
               title: l10n.eventMatchesThirdPlace,
-              children: [HostMatchesMatchRow(board: board, contest: contest)],
+              board: board,
+              contests: [contest],
             ),
-        ],
-      ),
+        ];
+      },
     );
   }
 }
@@ -104,54 +106,90 @@ class HostMatchesMarksSection extends StatelessWidget {
               tone: CatchTextTone.secondary,
             ),
       children: [
-        for (final (contest, mark) in marked)
-          CatchIndexRow(
-            title: contestName(l10n, board, contest),
-            titleMaxLines: 3,
-            body: l10n.hostMatchesMarks(
-              count: state.marksOf(contest).length,
-              mark: contestScore([mark]),
-            ),
-            rank: 1 + marked.where((other) => other.$2 > mark).length,
-            density: CatchIndexRowSize.compact,
-            onTap: null,
-            end: const CatchRowEnd.none(),
+        if (marked.isNotEmpty)
+          CatchTable(
+            label: l10n.hostMatchesStandings,
+            columns: [
+              CatchTableColumn(label: l10n.hostMatchesTablePlace),
+              CatchTableColumn(label: l10n.hostMatchesTableName, flex: 4),
+              CatchTableColumn(
+                label: l10n.hostMatchesTableMark,
+                flex: 4,
+                variant: CatchTableColumnVariant.number,
+              ),
+            ],
+            children: [
+              for (final (contest, mark) in marked)
+                CatchTableRow.cells(
+                  cells: [
+                    CatchTableCell.number(
+                      1 + marked.where((other) => other.$2 > mark).length,
+                    ),
+                    CatchTableCell.text(contestName(l10n, board, contest)),
+                    CatchTableCell.number(
+                      mark,
+                      text: l10n.hostMatchesMarks(
+                        count: state.marksOf(contest).length,
+                        mark: contestScore([mark]),
+                      ),
+                    ),
+                  ],
+                ),
+            ],
           ),
       ],
     );
   }
 }
 
-/// One knockout match: its score, or when it is planned.
-class HostMatchesMatchRow extends StatelessWidget {
-  const HostMatchesMatchRow({
+/// One knockout round: its matches with their scores, or when they are
+/// planned.
+class HostMatchesRoundSection extends StatelessWidget {
+  const HostMatchesRoundSection({
     super.key,
+    required this.title,
     required this.board,
-    required this.contest,
+    required this.contests,
   });
 
+  final String title;
   final EventContestBoard board;
-  final EventContest contest;
+  final List<EventContest> contests;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchIndexRow(
-      title: contestName(l10n, board, contest),
-      titleMaxLines: 3,
-      body: board.placeOf(contest),
-      density: CatchIndexRowSize.compact,
-      onTap: null,
-      end: CatchRowEnd.value(switch (contest.status) {
-        EventContestStatus.walkover => l10n.eventMatchesNoShow,
-        EventContestStatus.cancelled => l10n.hostMatchesCancelled,
-        EventContestStatus.called => l10n.eventMatchesOnNow,
-        _ when contest.scores != null => contestScore(contest.scores!),
-        _ when contest.startsAt != null => AppTimeFormatters.time(
-          contest.startsAt!,
+    return CatchSection(
+      title: title,
+      children: [
+        CatchTimelineList(
+          copy: matchesTimelineCopy(l10n),
+          steps: [
+            for (final contest in contests)
+              CatchSectionStep(
+                title: contestName(l10n, board, contest),
+                subtitle: board.placeOf(contest),
+                status: contest.status == EventContestStatus.called
+                    ? CatchSectionStepStatus.current
+                    : contest.status.isAhead
+                    ? CatchSectionStepStatus.next
+                    : CatchSectionStepStatus.done,
+                meta: switch (contest.status) {
+                  EventContestStatus.walkover => l10n.eventMatchesNoShow,
+                  EventContestStatus.cancelled => l10n.hostMatchesCancelled,
+                  EventContestStatus.called => l10n.eventMatchesOnNow,
+                  _ when contest.scores != null => contestScore(
+                    contest.scores!,
+                  ),
+                  _ when contest.startsAt != null => AppTimeFormatters.time(
+                    contest.startsAt!,
+                  ),
+                  _ => null,
+                },
+              ),
+          ],
         ),
-        _ => null,
-      }),
+      ],
     );
   }
 }

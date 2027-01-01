@@ -115,30 +115,21 @@ class HostSeriesDateRow extends StatelessWidget {
     // The date and time as the event's own place has them.
     final start = DateTime.parse('${date.localDate}T${date.localStartTime}');
     final title = EventFormatters.shortDate(start);
-    return CatchIndexRow(
-      title: title,
-      subtitle: EventFormatters.time(start),
-      body: outcome == null ? null : _said(l10n, outcome),
-      badge: outcome != null && outcome.isPublished
-          ? CatchIndexRowBadge(
-              label: l10n.hostSeriesPublished,
-              tone: CatchBadgeTone.success,
-            )
-          : null,
-      onTap: null,
-      end: outcome != null
-          ? const CatchRowEnd.none()
-          : CatchRowEnd.control(
-              CatchToggleInput(
-                key: ValueKey<String>('host-series-on-${date.eventId}'),
-                value: on,
-                semanticLabel: title,
-                contractExemption:
-                    'Which dates this publish covers; it is not saved.',
-                onChanged: onChanged,
-              ),
-            ),
-    );
+    final time = EventFormatters.time(start);
+    return outcome == null
+        ? CatchSettingRow(
+            key: ValueKey<String>('host-series-on-${date.eventId}'),
+            title: title,
+            support: time,
+            value: on,
+            contractExemption:
+                'Which dates this publish covers; it is not saved.',
+            onChanged: onChanged,
+          )
+        : CatchFactRow(
+            label: '$title, $time',
+            value: _said(l10n, outcome) ?? l10n.hostSeriesPublished,
+          );
   }
 
   /// Why a date is still a draft; null when it is published.

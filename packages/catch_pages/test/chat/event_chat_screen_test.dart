@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_pages/chat/event_chat_controller.dart';
 import 'package:catch_pages/chat/event_chat_screen.dart';
+import 'package:catch_pages/chat/widgets/event_chat_page_body.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
@@ -21,6 +24,7 @@ class _Room extends RoomFixtureController {
     required this.roomStatus,
     this.sends = true,
     this.mine = const [],
+    this.sending,
   });
 
   final bool host;
@@ -31,6 +35,9 @@ class _Room extends RoomFixtureController {
 
   /// The kinds of the viewer's own messages already in the room.
   final List<String> mine;
+
+  /// Holds every send until it completes.
+  final Completer<void>? sending;
   final sent = <(String, bool)>[];
   final moves = <EventChatAction>[];
 
@@ -75,6 +82,7 @@ class _Room extends RoomFixtureController {
       nextBeforeSequence: null,
       receivedAt: base.receivedAt,
       serverTimeMillis: 0,
+      failure: sends ? null : StateError('connection lost'),
     );
   }
 
@@ -86,6 +94,7 @@ class _Room extends RoomFixtureController {
     bool announcement = false,
   }) async {
     sent.add((text, announcement));
+    await sending?.future;
     return sends;
   }
 
@@ -107,6 +116,7 @@ Future<_Room> _pump(
   String roomStatus = 'open',
   bool sends = true,
   List<String> mine = const [],
+  Completer<void>? sending,
   bool embedded = false,
 }) async {
   tester.view.devicePixelRatio = 1;
@@ -119,6 +129,7 @@ Future<_Room> _pump(
     roomStatus: roomStatus,
     sends: sends,
     mine: mine,
+    sending: sending,
   );
   await tester.pumpWidget(
     ProviderScope(
@@ -248,6 +259,11 @@ void main() {
     await pumpFeatureUi(tester);
     await _write(tester, 'Doors open at eight');
     expect(room.sent.single, ('Doors open at eight', true));
+    // The room stays, and what went wrong stands over the words still there.
+    expect(
+      tester.getTopLeft(find.byType(CatchNotice)).dy,
+      lessThan(tester.getTopLeft(find.text('Doors open at eight')).dy),
+    );
     expect(_announcing, findsOneWidget);
     expect(find.text('Doors open at eight'), findsOneWidget);
 
@@ -259,6 +275,39 @@ void main() {
     );
     await pumpFeatureUi(tester);
     expect(_announcing, findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('what was sent leaves the box, whatever it now replies to', (
+    tester,
+  ) async {
+    final sending = Completer<void>();
+    await _pump(tester, mine: ['message'], sending: sending);
+    EventChatPageBody page() => tester.widget(find.byType(EventChatPageBody));
+    await _write(tester, 'See you soon');
+    page().onReply('mine-0');
+    await tester.pump();
+    sending.complete();
+    await pumpFeatureUi(tester);
+
+    expect(page().draft.text, isEmpty);
+    expect(page().replyId, 'mine-0');
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('words added while a message is sent are all that is left', (
+    tester,
+  ) async {
+    final sending = Completer<void>();
+    await _pump(tester, sending: sending);
+    await _write(tester, 'See you soon');
+    await tester.enterText(
+      find.byType(CatchTextInput),
+      'See you soon Bring a friend',
+    );
+    sending.complete();
+    await pumpFeatureUi(tester);
+    expect(find.text('Bring a friend'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 

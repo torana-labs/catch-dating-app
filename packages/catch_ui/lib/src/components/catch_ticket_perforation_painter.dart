@@ -2,13 +2,9 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CatchTicketPerforationPainter extends CustomPainter {
-  const CatchTicketPerforationPainter({
-    required this.lineColor,
-    this.notchRadius = CatchLayout.ticketNotchRadius,
-  });
+  const CatchTicketPerforationPainter({required this.lineColor});
 
   final Color lineColor;
-  final double notchRadius;
 
   static const _dashWidth = 5.0;
   static const _dashGap = 6.0;
@@ -20,8 +16,9 @@ class CatchTicketPerforationPainter extends CustomPainter {
       ..color = lineColor
       ..strokeWidth = 1.2
       ..style = PaintingStyle.stroke;
-    var x = notchRadius + CatchSpacing.s2;
-    final lineEnd = size.width - notchRadius - CatchSpacing.s2;
+    const inset = CatchLayout.ticketPerforationInset;
+    var x = inset;
+    final lineEnd = size.width - inset;
     while (x < lineEnd) {
       canvas.drawLine(Offset(x, y), Offset(x + _dashWidth, y), linePaint);
       x += _dashWidth + _dashGap;
@@ -30,7 +27,6 @@ class CatchTicketPerforationPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CatchTicketPerforationPainter oldDelegate) {
-    return oldDelegate.lineColor != lineColor ||
-        oldDelegate.notchRadius != notchRadius;
+    return oldDelegate.lineColor != lineColor;
   }
 }

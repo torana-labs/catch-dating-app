@@ -26,7 +26,7 @@ class EventAssistanceLiveGroupsSection extends ConsumerWidget {
           for (final a
               in catchAsyncStateFromAsyncValue(attendees).value ??
                   const <EventAttendee>[])
-            (id: a.id, name: a.displayName),
+            (id: a.id, name: a.displayName, state: null),
         ],
         loading: attendees.isLoading,
         error: attendees.error,

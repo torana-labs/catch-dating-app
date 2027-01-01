@@ -59,13 +59,10 @@ class CatchLinkedTextPart {
 /// reads as plain text. Keep it to a sentence; a set of actions belongs in
 /// buttons.
 class CatchLinkedText extends StatefulWidget {
-  const CatchLinkedText({super.key, required this.parts, this.align});
+  const CatchLinkedText({super.key, required this.parts});
 
   /// The runs in reading order, plain and linked.
   final List<CatchLinkedTextPart> parts;
-
-  /// How the line aligns; null follows the text direction.
-  final TextAlign? align;
 
   @override
   State<CatchLinkedText> createState() => _CatchLinkedTextState();
@@ -112,7 +109,6 @@ class _CatchLinkedTextState extends State<CatchLinkedText> {
 
     return Text.rich(
       TextSpan(children: spans),
-      textAlign: widget.align,
       style: CatchTextStyles.supporting(context, color: t.ink3),
     );
   }

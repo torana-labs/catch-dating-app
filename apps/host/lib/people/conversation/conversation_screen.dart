@@ -6,14 +6,17 @@ import 'package:catch_host_app/people/conversation/conversation_controller.dart'
 import 'package:catch_host_app/people/conversation/conversation_drafts.dart';
 import 'package:catch_host_app/people/conversation/conversation_history_controller.dart';
 import 'package:catch_host_app/people/conversation/conversation_state.dart';
+import 'package:catch_host_app/people/people_sheet_saving.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/chat/chat_controller.dart';
 import 'package:catch_pages/chat/widgets/chat_share_card.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/external_share.dart';
+import 'package:catch_platform/drafts/form_draft_controller.dart';
 import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';
+import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_safety/parts/block_user_dialog.dart';
@@ -64,6 +67,9 @@ class _HostConversationScreenState extends ConsumerState<HostConversationScreen>
   final _scroll = CatchMessageListController();
   bool _sendingPhoto = false;
   bool _acting = false;
+
+  /// Why the last photo or block did not go through.
+  Object? _failure;
   bool _atLatest = true;
   final Map<String, String> _markedLatest = {};
   final Set<String> _readFailures = {};
@@ -95,6 +101,7 @@ class _HostConversationScreenState extends ConsumerState<HostConversationScreen>
       _drafts = null;
       _markedLatest.clear();
       _readFailures.clear();
+      _failure = null;
       _composer.text = '';
     }
   }
@@ -175,11 +182,6 @@ class _HostConversationScreenState extends ConsumerState<HostConversationScreen>
       _markVisibleRead(state);
       _scheduleWindowClose(state.nextWindowClose);
     }
-    final sending = _sendingPhoto
-        ? HostConversationSending.photo
-        : _sending(state)
-        ? HostConversationSending.text
-        : HostConversationSending.idle;
     // Share card, Report and Block, for a person with a verified Catch
     // conversation.
     final conversationId = state.actionConversationId;
@@ -189,10 +191,9 @@ class _HostConversationScreenState extends ConsumerState<HostConversationScreen>
         : CatchActionMenu<HostConversationAction>(
             key: ValueKey<String>('${state.person?.key}/actions'),
             tooltip: l10n.chatsChatScreenTooltipChatActions,
-            onSelected: _acting
-                ? null
-                : (action) =>
-                      unawaited(_act(state, action, conversationId, personUid)),
+            enabled: !_acting,
+            onSelected: (action) =>
+                unawaited(_act(state, action, conversationId, personUid)),
             items: [
               if (hasShareableChatMessages(state.actionMessages))
                 CatchActionMenuItem(
@@ -221,15 +222,26 @@ class _HostConversationScreenState extends ConsumerState<HostConversationScreen>
       scroll: _scroll,
       presentation: widget.presentation,
       replyRoute: _replyRoute(state),
-      sending: sending,
+      sending: _sending(state),
+      sendingPhoto: _sendingPhoto,
+      failures: [?_drafts?.failure(_draftKey(state)), ?_failure],
       onBack: widget.onBack,
       onSend: (text) => unawaited(_send(state, text)),
       onSendPhoto: () => unawaited(_sendPhoto(state)),
-      onLoadOlder: (conversationId) => unawaited(
-        ref
-            .read(hostConversationHistoryProvider(conversationId).notifier)
-            .loadMore(),
-      ),
+      onLoadOlder: () {
+        for (final older in state.older) {
+          if (older.loading) continue;
+          unawaited(
+            ref
+                .read(
+                  hostConversationHistoryProvider(
+                    older.conversationId,
+                  ).notifier,
+                )
+                .loadMore(),
+          );
+        }
+      },
       onRetry: () {
         setState(_readFailures.clear);
         ref
@@ -335,7 +347,10 @@ class _HostConversationScreenState extends ConsumerState<HostConversationScreen>
     final key = _draftKey(state);
     final operation = drafts.begin(key, body, route: route.key);
     if (operation == null) return;
-    var succeeded = false;
+    // The phone's copy and the app outlive this screen.
+    final root = Navigator.of(context, rootNavigator: true);
+    final kept = ref.read(formDraftControllerProvider('reply/$key').notifier);
+    Object? failure;
     try {
       switch (route.channel) {
         case HostConversationChannel.catchApp:
@@ -361,44 +376,36 @@ class _HostConversationScreenState extends ConsumerState<HostConversationScreen>
                 idempotencyKey: operation,
               );
       }
-      succeeded = true;
     } on Object catch (error) {
-      if (mounted) {
-        // The composer cleared on send; the draft comes back to retry.
-        if (_openKey == key && _composer.text.trim().isEmpty) {
-          _composer.text = body;
-        }
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.chat,
-        );
+      failure = error;
+      if (!mounted) {
+        kept.keep({'text': body});
+        sayHostPeopleFailure(root, error, AppErrorContext.chat);
       }
     } finally {
-      drafts.finish(key, operation, succeeded: succeeded);
+      drafts.finish(key, operation, failure: failure);
     }
   }
 
   Future<void> _sendPhoto(HostConversationState state) async {
     final route = state.photoRoute;
     final uid = catchAsyncStateFromAsyncValue(ref.read(uidProvider)).value;
-    if (_sendingPhoto || _sending(state) || route == null || uid == null) {
-      return;
-    }
-    setState(() => _sendingPhoto = true);
+    if (_sendingPhoto || route == null || uid == null) return;
+    final root = Navigator.of(context, rootNavigator: true);
+    setState(() {
+      _sendingPhoto = true;
+      _failure = null;
+    });
     try {
-      // provider-graph: ownership-widget-async:_HostConversationScreenState._sendPhoto:await:chatControllerProvider.sendImage watch CAT156 -- Carried from the inbox person conversation: the photo picker and upload run in the shared chat controller; this method only holds the local sending flag and shows a failure notice.
+      // provider-graph: ownership-widget-async:_HostConversationScreenState._sendPhoto:await:chatControllerProvider.sendImage watch CAT156 -- Carried from the inbox person conversation: the photo picker and upload run in the shared chat controller; this method only holds the local sending flag and why it failed.
       await ref
           .read(chatControllerProvider.notifier)
           .sendImage(matchId: route.sourceId, senderId: uid);
     } on Object catch (error) {
-      if (mounted) {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.chat,
-        );
+      if (!mounted) {
+        return sayHostPeopleFailure(root, error, AppErrorContext.chat);
       }
+      setState(() => _failure = writeFailure(error));
     } finally {
       if (mounted) setState(() => _sendingPhoto = false);
     }
@@ -448,25 +455,24 @@ class _HostConversationScreenState extends ConsumerState<HostConversationScreen>
       }
       return;
     }
+    final root = Navigator.of(context, rootNavigator: true);
     setState(() => _acting = true);
     try {
       if (await showBlockUserDialog(context: context, name: name) != true ||
           !mounted) {
         return;
       }
+      setState(() => _failure = null);
       // provider-graph: ownership-widget-async:_HostConversationScreenState._act:await:chatControllerProvider.blockUser watch CAT156 -- Carried from the inbox person menu: the shared chat controller owns the block; this method only holds the local busy flag and leaves the conversation once it succeeds.
       await ref
           .read(chatControllerProvider.notifier)
           .blockUser(targetUserId: personUid);
       if (mounted) widget.onBack();
     } on Object catch (error) {
-      if (mounted) {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.chat,
-        );
+      if (!mounted) {
+        return sayHostPeopleFailure(root, error, AppErrorContext.chat);
       }
+      setState(() => _failure = writeFailure(error));
     } finally {
       if (mounted) setState(() => _acting = false);
     }

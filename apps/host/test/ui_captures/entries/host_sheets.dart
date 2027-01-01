@@ -179,7 +179,6 @@ Widget _formSection() => HostFormSectionSheet(
   questionCount: 3,
   sectionId: 'about',
   onTitleChanged: (_) {},
-  onAddQuestion: () {},
   onMove: (_) {},
   onRemove: () {},
 );

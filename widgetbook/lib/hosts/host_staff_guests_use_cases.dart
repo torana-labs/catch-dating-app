@@ -1,6 +1,3 @@
-import 'package:catch_host_app/programs/planner/parts/program_reply_text.dart';
-import 'package:catch_host_app/programs/planner/program_state.dart';
-import 'package:catch_host_app/programs/staff/staff_guest_row.dart';
 import 'package:catch_host_app/programs/staff/staff_guests_body.dart';
 import 'package:catch_host_app/programs/staff/staff_guests_screen.dart';
 import 'package:catch_host_app/programs/staff/staff_guests_state.dart';
@@ -157,54 +154,3 @@ Widget staffGuestsScreenUseCase(BuildContext context) => ProviderScope(
   ],
   child: StaffGuestsScreen(programId: 'program_synthetic', now: () => _now),
 );
-
-@widgetbook.UseCase(
-  name: 'A guest who owes a reply',
-  type: StaffGuestRow,
-  path: '[P1 product surfaces]/Host/Programmes/Staff',
-)
-Widget staffGuestRowUseCase(BuildContext context) => CatchSection(
-  children: [
-    StaffGuestRow(
-      state: StaffGuestsState.from(
-        access: _access(ProgramStaffDuty.programCoordinator),
-        page: _page,
-        now: _now,
-      ),
-      guest: _page.guests.last,
-      onTap: () {},
-    ),
-  ],
-);
-
-@widgetbook.UseCase(
-  name: 'One guest, in words',
-  type: ProgramReplyText,
-  path: '[P1 product surfaces]/Host/Programmes/Staff',
-)
-Widget programReplyTextUseCase(BuildContext context) => const ProgramReplyText(
-  names: ['Mehendi', 'Sangeet', 'Haldi'],
-  replies: [
-    HostProgramReply.coming,
-    HostProgramReply.noReply,
-    HostProgramReply.coming,
-  ],
-);
-
-@widgetbook.UseCase(
-  name: 'One household, in words',
-  type: ProgramHouseholdReplyText,
-  path: '[P1 product surfaces]/Host/Programmes/Staff',
-)
-Widget programHouseholdReplyTextUseCase(BuildContext context) =>
-    const ProgramHouseholdReplyText(
-      names: ['Mehendi', 'Sangeet'],
-      cells: [
-        HostProgramCell(
-          kind: HostProgramCellKind.everyone,
-          coming: 4,
-          invited: 4,
-        ),
-        HostProgramCell(kind: HostProgramCellKind.some, coming: 3, invited: 4),
-      ],
-    );

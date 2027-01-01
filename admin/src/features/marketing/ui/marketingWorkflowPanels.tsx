@@ -340,6 +340,7 @@ function MarketingSlideImageEditor({
         <CatchFilePickerButton
           accept="image/*"
           label="Choose image"
+          size="sm"
           leading={<CatchIcon name="addPhoto" size={16} />}
           onChanged={(file) => void handleUpload(file)}
           semanticsLabel={`Choose image for ${slideId}`}

@@ -1,46 +1,80 @@
 import 'package:catch_events/domain/organizer_event_venue.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The organizer's saved places by name. Choosing one closes the sheet with
-/// it; Remove takes one off the list.
-class CreateSavedPlacesSheet extends StatelessWidget {
+/// it. Edit gives every place a Remove button instead.
+class CreateSavedPlacesSheet extends StatefulWidget {
   const CreateSavedPlacesSheet({
     super.key,
     required this.venues,
     required this.onRemove,
+    this.error,
   });
 
   final List<OrganizerEventVenue> venues;
 
-  /// Null while one is being removed.
-  final ValueChanged<OrganizerEventVenue>? onRemove;
+  final ValueChanged<OrganizerEventVenue> onRemove;
+
+  /// Why the last one could not be removed.
+  final Object? error;
+
+  @override
+  State<CreateSavedPlacesSheet> createState() => _CreateSavedPlacesSheetState();
+}
+
+class _CreateSavedPlacesSheetState extends State<CreateSavedPlacesSheet> {
+  bool _editing = false;
 
   @override
   Widget build(BuildContext context) {
-    final onRemove = this.onRemove;
-    return CatchSheet.sections([
-      CatchSection(
-        children: [
-          for (final venue in venues)
-            CatchIndexRow(
-              key: ValueKey<String>('saved-place-${venue.venueId}'),
-              title: venue.label,
-              subtitle: venue.meetingLocation.address,
-              density: CatchIndexRowSize.compact,
-              onTap: () => Navigator.of(context).pop(venue),
-              end: CatchRowEnd.action(
-                key: ValueKey<String>('saved-place-remove-${venue.venueId}'),
-                label: context.l10n.hostCreateSavedPlaceRemove,
-                semanticLabel: context.l10n.hostCreateSavedPlaceRemoveNamed(
-                  place: venue.label,
+    final l10n = context.l10n;
+    return CatchSheet.sections(
+      [
+        CatchSection(
+          children: [
+            for (final venue in widget.venues)
+              if (_editing)
+                CatchTaskRow.action(
+                  key: ValueKey<String>('saved-place-${venue.venueId}'),
+                  title: venue.label,
+                  support: venue.meetingLocation.address,
+                  action: CatchRowEndAction(
+                    key: ValueKey<String>(
+                      'saved-place-remove-${venue.venueId}',
+                    ),
+                    label: l10n.hostCreateSavedPlaceRemove,
+                    semanticLabel: l10n.hostCreateSavedPlaceRemoveNamed(
+                      place: venue.label,
+                    ),
+                    onPressed: () => widget.onRemove(venue),
+                  ),
+                )
+              else
+                CatchLinkRow(
+                  key: ValueKey<String>('saved-place-${venue.venueId}'),
+                  title: venue.label,
+                  support: venue.meetingLocation.address,
+                  onTap: () => Navigator.of(context).pop(venue),
                 ),
-                onPressed: onRemove == null ? null : () => onRemove(venue),
-              ),
-            ),
-        ],
+          ],
+        ),
+      ],
+      title: l10n.hostCreateSavedPlaces,
+      action: CatchSectionAction(
+        label: _editing ? l10n.hostCreateDone : l10n.hostCreateSavedPlacesEdit,
+        onPressed: () => setState(() => _editing = !_editing),
       ),
-    ], title: context.l10n.hostCreateSavedPlaces);
+      error: switch (widget.error) {
+        final error? => appErrorMessage(
+          error,
+          l10n: l10n,
+          context: AppErrorContext.event,
+        ),
+        null => null,
+      },
+    );
   }
 }

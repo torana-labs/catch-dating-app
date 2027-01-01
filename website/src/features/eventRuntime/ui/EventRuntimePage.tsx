@@ -1,3 +1,4 @@
+import {readerTimeZone, time, weekdayDayMonthTime} from "@catch/web-data/dates";
 import {
   CatchBadge,
   CatchButton,
@@ -265,7 +266,7 @@ function JoinHead({event, title, body}: {event?: RuntimeEvent | null; title: str
           <CatchText tone="secondary" variant="label-kicker">
             {event.serverTimeMillis >= event.startTimeMillis ?
               copy.joinKicker(event.locationName) :
-              copy.joinKickerUpcoming(event.locationName, formatEventTime(event.startTimeMillis))}
+              copy.joinKickerUpcoming(event.locationName, time(event.startTimeMillis, readerTimeZone))}
           </CatchText>
         ) : null}
         <CatchText as="h1" variant="page-title">{title}</CatchText>
@@ -523,7 +524,7 @@ function NowSpotlight({controller, format}: {controller: EventRuntimeController;
             <CatchText variant="label-kicker">{copy.yourGroup}</CatchText>
             <CatchText as="h2" variant="display-lg">{group.displayTitle}</CatchText>
             <CatchText variant="title-bar">{copy.groupWhere(stop?.location?.name ?? event.locationName,
-              formatEventTime(stop ? itemStartMillis(event, stop) : event.startTimeMillis))}</CatchText>
+              time(stop ? itemStartMillis(event, stop) : event.startTimeMillis, readerTimeZone))}</CatchText>
             {group.displaySubtitle ? <CatchText variant="body">{group.displaySubtitle}</CatchText> : null}
           </CatchStack>
         </CatchSurface>
@@ -651,9 +652,8 @@ function LiveModules({controller}: {controller: EventRuntimeController}) {
               <>
                 <CatchText as="h2" variant="display-sm">{copy.firstHelloBody}</CatchText>
                 <CatchStack align="start" direction="row" gap={8} wrap>
-                  <CatchButton label={copy.firstHelloStart} onPressed={() => void controller.startFirstHello()}
-                    size="sm" status={controller.pending ? "loading" : "idle"} />
-                  <CatchButton label={copy.firstHelloSkip} onPressed={controller.skipFirstHello} size="sm" variant="quiet" />
+                  <CatchButton label={copy.firstHelloStart} onPressed={() => void controller.startFirstHello()} status={controller.pending ? "loading" : "idle"} />
+                  <CatchButton label={copy.firstHelloSkip} onPressed={controller.skipFirstHello} variant="quiet" />
                 </CatchStack>
               </>
             ) : (
@@ -665,7 +665,7 @@ function LiveModules({controller}: {controller: EventRuntimeController}) {
                   onSelect={(id) => void controller.completeFirstHello(id)} options={mission.answerOptions} />
                 {mission.status === "active" ? (
                   <CatchStack align="start">
-                    <CatchButton label={copy.firstHelloSkip} onPressed={controller.skipFirstHello} size="sm" variant="quiet" />
+                    <CatchButton label={copy.firstHelloSkip} onPressed={controller.skipFirstHello} variant="quiet" />
                   </CatchStack>
                 ) : <CatchText tone="success" variant="body-small">{copy.firstHelloComplete}</CatchText>}
               </>
@@ -742,7 +742,7 @@ function LiveModules({controller}: {controller: EventRuntimeController}) {
               <CatchText tone="secondary" variant="body-small">{copy.compatibilityBody}</CatchText>
             </CatchStack>
             <QuestionnaireQuestions controller={controller} />
-            <CatchButton label={copy.compatibilitySave} onPressed={() => void controller.saveCompatibilityAnswers()} size="sm" />
+            <CatchButton label={copy.compatibilitySave} onPressed={() => void controller.saveCompatibilityAnswers()} />
           </CatchStack>
         </CatchSurface>
       ) : null}
@@ -771,11 +771,10 @@ function LiveModules({controller}: {controller: EventRuntimeController}) {
               {controller.wingmanCandidatesFailed ? copy.wingmanLoadFailed : copy.wingmanEmpty}
             </CatchText>}
             {controller.liveState.wingmanTargetUid ? (
-              <CatchButton label={copy.wingmanWithdraw} onPressed={() => void controller.withdrawWingmanRequest()}
-                size="sm" variant="secondary" />
+              <CatchButton label={copy.wingmanWithdraw} onPressed={() => void controller.withdrawWingmanRequest()} variant="secondary" />
             ) : (
               <CatchButton label={copy.wingmanSubmit}
-                onPressed={controller.wingmanTargetUid ? () => void controller.submitWingmanRequest() : null} size="sm" />
+                onPressed={controller.wingmanTargetUid ? () => void controller.submitWingmanRequest() : null} />
             )}
           </CatchStack>
         </CatchSurface>
@@ -800,7 +799,6 @@ function ShareTile({controller}: {controller: EventRuntimeController}) {
             label={controller.attendeeInviteLink ? copy.shareAction : copy.shareRetry}
             onPressed={() => controller.attendeeInviteLink ?
               void controller.shareEvent() : controller.retryAttendeeInviteLink()}
-            size="sm"
             status={controller.attendeeInviteLinkLoading ? "loading" : "idle"}
             variant="secondary"
           />
@@ -836,7 +834,7 @@ function OrganizerNext({next}: {next: NonNullable<EventRuntimeBootstrap["organiz
         <CatchIndexRow density="regular"
           meta={[event.priceLabel, event.placesLeft === null ? "" :
             event.placesLeft > 0 ? copy.nextPlaces(event.placesLeft) : copy.nextFull].filter(Boolean).join(" · ")}
-          subtitle={[formatEventDay(event.startTimeMillis, event.timezone), event.locationName].filter(Boolean).join(" · ")}
+          subtitle={[weekdayDayMonthTime(event.startTimeMillis, event.timezone), event.locationName].filter(Boolean).join(" · ")}
           title={event.title} wrap />
       ) : <CatchIndexRow density="regular" href={next.path} subtitle={copy.nextNothing} title={next.name} wrap />}
     </CatchSection>
@@ -867,11 +865,9 @@ function ConversationTile({controller}: {controller: EventRuntimeController}) {
               ))}
             </CatchStack>
             <CatchStack direction="row" gap={8} wrap>
-              <CatchButton label={copy.conversationSave} onPressed={() => void controller.submitConversationGraph()}
-                size="sm" status={controller.pending ? "loading" : "idle"} />
+              <CatchButton label={copy.conversationSave} onPressed={() => void controller.submitConversationGraph()} status={controller.pending ? "loading" : "idle"} />
               <CatchButton label={copy.conversationSkip}
-                onPressed={controller.pending ? null : () => void controller.submitConversationGraph(true)}
-                size="sm" variant="secondary" />
+                onPressed={controller.pending ? null : () => void controller.submitConversationGraph(true)} variant="secondary" />
             </CatchStack>
           </>
         ) : graph ? (
@@ -1007,7 +1003,7 @@ function ArrivalGuidance({event}: {event: RuntimeEvent}) {
               key={item.id}
               marker={timelineMarker(index, currentIndex)}
               subtitle={copy.liveMeta([item.description ?? "", item.location?.name ?? ""].filter(Boolean)) || undefined}
-              time={formatEventTime(itemStartMillis(event, item))}
+              time={time(itemStartMillis(event, item), readerTimeZone)}
               title={item.title}
               wrap
             />
@@ -1090,15 +1086,3 @@ function currentItineraryIndex(event: RuntimeEvent, itinerary: readonly Itinerar
   return current;
 }
 
-/** "Sun, 4 Jan, 6:30 AM", on the clock where the event is held. */
-function formatEventDay(millis: number, timeZone: string | null) {
-  return new Intl.DateTimeFormat("en-IN", {weekday: "short", day: "numeric", month: "short", hour: "numeric",
-    minute: "2-digit", ...(timeZone ? {timeZone} : {})}).format(new Date(millis));
-}
-
-function formatEventTime(millis: number) {
-  return new Intl.DateTimeFormat(undefined, {
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(new Date(millis));
-}

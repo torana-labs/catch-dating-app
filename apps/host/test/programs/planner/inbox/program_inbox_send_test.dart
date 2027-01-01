@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
+import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_programmes/data/program_read_snapshots.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
@@ -16,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/kept_drafts.dart';
 import '../../../support/programs/planner_captures.dart';
+import '../../../support/programs/planner_whatsapp_fixtures.dart';
 
 // The composer clears itself as it hands a reply over. A reply that lands
 // while the host is typing the next one must leave that text alone, and a
@@ -24,6 +26,11 @@ import '../../../support/programs/planner_captures.dart';
 final _composer = find.descendant(
   of: find.byKey(const ValueKey<String>('host-programme-inbox-composer')),
   matching: find.byType(TextField),
+);
+
+const _failedOverBox = ValueKey<String>('host-programme-inbox-reply-failed');
+final _notSent = find.text(
+  'That reply wasn’t sent. Check the conversation and try again.',
 );
 
 String _composerText(WidgetTester tester) =>
@@ -64,6 +71,53 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(_composerText(tester), 'On our way');
+    expect(_notSent, findsOneWidget);
+    expect(find.byKey(_failedOverBox), findsOneWidget);
+  });
+
+  testWidgets('a reply that fails after another conversation opened still says '
+      'so', (tester) async {
+    final inbox = await _Inbox.open(tester);
+    await inbox.send('On our way');
+    await tester.tap(
+      find.byKey(
+        ValueKey<String>(
+          'host-programme-inbox-thread-'
+          '${plannerWhatsappInbox.threads.last.threadId}',
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+
+    inbox.reply.completeError(
+      FirebaseFunctionsException(code: 'unavailable', message: 'offline'),
+    );
+    await tester.pump();
+    final notices = ProviderScope.containerOf(
+      tester.element(find.byType(CatchScreen)),
+    ).read(catchNoticeControllerProvider).notices;
+    expect(
+      notices.single.title,
+      'That reply wasn’t sent. Check the conversation and try again.',
+    );
+    expect(find.byKey(_failedOverBox), findsNothing);
+    await pumpFeatureUi(tester);
+  });
+
+  testWidgets('taking over while a reply is on its way waits for it', (
+    tester,
+  ) async {
+    final inbox = await _Inbox.open(tester);
+    await inbox.send('On our way');
+    await tester.tap(
+      find.byKey(const ValueKey<String>('host-programme-inbox-handling')),
+    );
+    await tester.pump();
+    expect(inbox.calls, isNot(contains('setProgramWhatsappThreadHandling')));
+
+    inbox.reply.complete({'messageId': 'message-1'});
+    await pumpFeatureUi(tester);
+    expect(inbox.calls, contains('setProgramWhatsappThreadHandling'));
   });
 
   testWidgets('a reply that fails after the host typed again keeps the new '
@@ -126,6 +180,7 @@ class _Inbox {
   final WidgetTester tester;
   final reply = Completer<Object?>();
   final sent = <String>[];
+  final calls = <String>[];
 
   static Future<_Inbox> open(
     WidgetTester tester, {
@@ -138,6 +193,7 @@ class _Inbox {
     final inbox = _Inbox._(tester);
     final commands = ProgramWorkRepository(
       _Functions((name, payload) {
+        inbox.calls.add(name);
         if (name == 'sendProgramWhatsappReply') {
           inbox.sent.add((payload! as Map)['text'] as String);
           return inbox.reply.future;

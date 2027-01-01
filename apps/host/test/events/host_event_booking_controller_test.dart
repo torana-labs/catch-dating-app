@@ -5,6 +5,7 @@ import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_host_app/events/host_event_booking_controller.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -87,7 +88,8 @@ void main() {
       expect(fakeEventRepository.updatedEventInviteCode, 'VIP123');
     });
 
-    test('updateHostedEvent deduplicates an active request snapshot', () async {
+    test('a second event update waits for the first, and the same one is sent '
+        'once', () async {
       final pendingUpdate = Completer<void>();
       final fakeEventRepository = FakeEventRepository()
         ..updateEventCompleter = pendingUpdate;
@@ -95,6 +97,7 @@ void main() {
         eventRepository: fakeEventRepository,
       );
       await primeUidProvider(container);
+      container.listen(hostEventBookingControllerProvider, (_, _) {});
       final controller = container.read(
         hostEventBookingControllerProvider.notifier,
       );
@@ -105,18 +108,24 @@ void main() {
         includePolicy: true,
         inviteCode: 'VIP123',
       );
-      final duplicate = controller.updateHostedEvent(
-        event: event.copyWith(description: 'Stale overwrite'),
+      final same = controller.updateHostedEvent(
+        event: event,
+        includePolicy: true,
+        inviteCode: 'VIP123',
       );
+      final corrected = controller.updateHostedEvent(
+        event: event.copyWith(description: 'Corrected'),
+      );
+      await flushTestEventQueue();
 
-      expect(identical(first, duplicate), isTrue);
+      expect(identical(first, same), isTrue);
+      expect(identical(first, corrected), isFalse);
       expect(fakeEventRepository.updateEventCallCount, 1);
-      pendingUpdate.complete();
-      await Future.wait([first, duplicate]);
 
-      fakeEventRepository.updateEventCompleter = null;
-      await controller.updateHostedEvent(event: event);
+      pendingUpdate.complete();
+      await Future.wait([first, same, corrected]);
       expect(fakeEventRepository.updateEventCallCount, 2);
+      expect(fakeEventRepository.updatedEvent?.description, 'Corrected');
     });
 
     test('createWaitlistOffer delegates a single user offer', () async {

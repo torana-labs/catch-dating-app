@@ -67,8 +67,8 @@ void main() {
   ) async {
     await pump(
       tester,
-      CatchSectionList(
-        emptyStateOmitted: true,
+      CatchStack(
+        gap: CatchStackGap.section,
         children: [
           CatchSection(title: 'Fields', children: [read('Name'), read('City')]),
           CatchSection(title: 'Rows', children: [row('Asha'), row('Kabir')]),

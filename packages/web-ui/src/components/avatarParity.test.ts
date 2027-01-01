@@ -9,7 +9,6 @@ import {grounds} from "./palette";
 // its sources so the web avatar keeps its scales, effects and grounds.
 const read = (relative: string) => fs.readFileSync(fileURLToPath(new URL(relative, import.meta.url)), "utf8");
 const layout = read("../../../catch_tokens/lib/src/semantic/catch_layout.dart");
-const opacity = read("../../../catch_tokens/lib/src/semantic/catch_opacity.dart");
 const ground = read("../../../catch_tokens/lib/src/semantic/catch_band_ground.dart");
 const avatar = read("../../../catch_ui/lib/src/components/catch_avatar.dart");
 const generated = read("../../../catch_tokens/lib/generated/catch_design_tokens.g.dart");
@@ -17,7 +16,6 @@ const css = read("./CatchAvatar.module.css");
 const ts = read("./CatchAvatar.tsx");
 
 const number = (source: string, name: string) => String(Number(source.match(new RegExp(`${name} = ([\\d.]+);`))?.[1]));
-const percent = (source: string, name: string) => `${Math.round(Number(number(source, name)) * 100)}%`;
 
 describe("CatchAvatar parity", () => {
   it("sizes initials and counts by Flutter's scales", () => {
@@ -26,10 +24,7 @@ describe("CatchAvatar parity", () => {
     expect(css).toContain(`calc(var(--catch-avatar-inner) * ${number(layout, "avatarCountFontScale")})`);
   });
 
-  it("obscures as Flutter does", () => {
-    expect(css).toContain(`blur(${number(layout, "avatarObscuringBlurSigma")}px)`);
-    expect(css).toContain(`scale(${number(layout, "avatarObscuringScale")})`);
-    expect(css).toContain(`var(--catch-palette-ink) ${percent(opacity, "avatarPhotoScrim")}`);
+  it("draws the status dot at Flutter's size", () => {
     expect(css).toContain(`width: ${number(layout, "avatarStatusDotExtent")}px`);
   });
 

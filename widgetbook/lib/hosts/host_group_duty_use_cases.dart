@@ -5,6 +5,7 @@ import 'package:catch_host_app/live/assistance/event_group_duty_board_section.da
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_live/data/event_assistance_group_staff_repository.dart';
 import 'package:catch_live/domain/event_assistance_group_staff.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_test_support/event_success/event_group_duty_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
@@ -35,6 +36,9 @@ Widget hostGroupDutySectionState(BuildContext context) =>
       overrides: [
         appClockProvider.overrideWithValue(AppClock.custom(() => _start)),
         watchEventProvider(_event.id).overrideWithValue(AsyncData(_event)),
+        watchOrganizerProvider(
+          _event.organizerId,
+        ).overrideWithValue(const AsyncData(null)),
         eventGroupStaffProvider(
           organizerId: _event.organizerId,
           eventId: _event.id,

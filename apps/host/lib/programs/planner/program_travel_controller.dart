@@ -51,7 +51,19 @@ HostProgramTravelState hostProgramTravelController(Ref ref, String programId) {
         : [for (final read in departures) ...read.value!.rows],
     departuresError: departuresError,
     error: roster.error,
+    failure: ref.watch(hostProgramTravelFailuresProvider(programId)),
   );
+}
+
+/// What the last change on Travel could not save, until the next try.
+@riverpod
+class HostProgramTravelFailures extends _$HostProgramTravelFailures {
+  @override
+  HostProgramTravelFailure? build(String programId) => null;
+
+  /// A command from [part] starts ([message] is null) or failed.
+  void report(HostProgramTravelPart part, String? message) =>
+      state = message == null ? null : (part: part, message: message);
 }
 
 /// The reads a travel refresh invalidates.
