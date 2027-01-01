@@ -217,3 +217,20 @@ class _CompanionArrivalProgressIndicatorState
     );
   }
 }
+
+/// Takes away the last failure, which stands in the card that caused it until
+/// the guest tries that or something else.
+void _forgetCompanionFailures(WidgetRef ref) {
+  for (final mutation in <Mutation<dynamic>>[
+    EventSuccessController.feedbackMutation,
+    EventSuccessController.compatibilityResponseMutation,
+    EventSuccessController.wingmanRequestMutation,
+    EventSuccessController.firstHelloStartMutation,
+    EventSuccessController.firstHelloCompleteMutation,
+    EventBookingController.selfCheckInMutation,
+    EventSuccessController.microPodsOptOutMutation,
+    EventSuccessController.guidedRotationsOptOutMutation,
+  ]) {
+    if (ref.read(mutation).hasError) mutation.reset(ref);
+  }
+}
