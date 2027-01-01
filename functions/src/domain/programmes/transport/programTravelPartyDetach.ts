@@ -68,15 +68,15 @@ export async function detachProgramTravelLegHandler(
     if (!party || party.programId !== data.programId ||
         party.organizerId !== organizerId) {
       throw new HttpsError("failed-precondition",
-        "Party and journey membership disagree. Reconcile the party.");
+        "This travel party’s guest list has a mistake. Contact support.");
     }
     if (!Array.isArray(party.legIds)) {
       throw new HttpsError("failed-precondition",
-        "Legacy party membership needs explicit journey reconciliation.");
+        "This travel party was made in an older version. Contact support.");
     }
     if (!party.legIds.includes(data.legId)) {
       throw new HttpsError("failed-precondition",
-        "Party and journey membership disagree. Reconcile the party.");
+        "This travel party’s guest list has a mistake. Contact support.");
     }
     const remainingIds = party.legIds.filter((id) => id !== data.legId);
     const snaps = await Promise.all(remainingIds.map((id) =>
