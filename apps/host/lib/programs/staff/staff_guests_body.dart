@@ -131,6 +131,8 @@ class _StaffGuestsBodyState extends State<StaffGuestsBody> {
                       label: l10n.hostProgramKeyNoReply,
                       count: state.waitingCount,
                       selected: _waitingOnly,
+                      contractExemption:
+                          'A filter of this list; nothing is stored.',
                       onChanged: (only) => setState(() => _waitingOnly = only),
                     ),
                   ],
