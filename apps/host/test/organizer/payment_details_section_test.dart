@@ -293,7 +293,7 @@ void main() {
       find.byKey(const ValueKey('host-event-defaults-manualInstructions')),
     );
     expect(saved, isEmpty);
-    await tester.tap(find.text('Retry previous defaults save'));
+    await tester.tap(find.text('Save it again'));
     expect(retries, 1);
   });
 

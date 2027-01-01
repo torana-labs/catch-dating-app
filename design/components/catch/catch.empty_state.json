@@ -37,14 +37,13 @@
         "stacked",
         "inline",
         "surface",
-        "bubble-icon",
         "with-action",
         "title-only",
         "message-only",
         "done"
       ]
     },
-    "notes": "Flutter's CatchEmptyState on the web, stacked or inline, with design system v15's kind=\"done\" for a cleared queue. Promoted from the website's T4 entry because Admin renders it too."
+    "notes": "Flutter's CatchEmptyState on the web, stacked as CatchErrorState is or inline, with design system v15's kind=\"done\" for a cleared queue. Promoted from the website's T4 entry because Admin renders it too."
   },
   "design": {
     "figma": {
@@ -102,18 +101,6 @@
         "tsType": "boolean"
       },
       {
-        "name": "iconVariant",
-        "type": "enum",
-        "required": false,
-        "default": "plain",
-        "dartType": "CatchIconTileVariant",
-        "tsType": "CatchIconTileVariant",
-        "values": [
-          "plain",
-          "bubble"
-        ]
-      },
-      {
         "name": "variant",
         "type": "enum",
         "required": false,
@@ -143,7 +130,6 @@
       "stacked",
       "inline",
       "surface",
-      "bubble-icon",
       "with-action",
       "title-only",
       "message-only"
@@ -169,12 +155,9 @@
       "theme.light.color.line"
     ],
     "dartRoles": [
-      "CatchIconTileVariant",
+      "CatchStateLayout",
       "CatchEmptyStateVariant",
-      "CatchSurface",
-      "CatchTextStyles.cardTitle",
-      "CatchTextStyles.bodyS",
-      "CatchTextStyles.supporting"
+      "CatchSurface"
     ],
     "goldens": [],
     "members": [],
@@ -199,7 +182,8 @@
     ],
     "notes": [
       "Use only for genuinely empty successful data states, not load failures.",
-      "Use CatchErrorState or CatchErrorState for error branches with retry."
+      "Use CatchErrorState for error branches with retry. The two share one layout; only the color of the icon differs.",
+      "Say one sentence and give one 48 button that leads somewhere."
     ]
   },
   "governance": {

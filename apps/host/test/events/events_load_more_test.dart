@@ -161,13 +161,13 @@ void main() {
     );
     await tester.tap(loadMore);
     await pumpFeatureUi(tester);
-    expect(find.text('More could not be loaded.'), findsOneWidget);
+    expect(find.text('We couldn’t load more.'), findsOneWidget);
     expect(find.text('Sunday Social Run'), findsOneWidget);
 
     // One retry: the page's own, not the one that starts the list again.
     await tester.tap(find.text('Try again'));
     await pumpFeatureUi(tester);
-    expect(find.text('More could not be loaded.'), findsNothing);
+    expect(find.text('We couldn’t load more.'), findsNothing);
     expect(find.text('Sunday Social Run'), findsOneWidget);
     expect(find.text('Monsoon Quiz Night'), findsOneWidget);
   });
@@ -185,7 +185,7 @@ void main() {
     await pumpFeatureUi(tester);
     for (final text in [
       'Load more events',
-      'More could not be loaded.',
+      'We couldn’t load more.',
       'Try again',
     ]) {
       final paragraph = tester.renderObject<RenderParagraph>(

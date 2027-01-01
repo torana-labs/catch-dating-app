@@ -35,7 +35,6 @@ class FoundationIconMediaTokens extends StatelessWidget {
           child: _IconSizeGrid(
             rows: const [
               WidgetbookFoundationMetricSpec('badge', CatchIconSize.badge),
-              WidgetbookFoundationMetricSpec('micro', CatchIconSize.micro),
               WidgetbookFoundationMetricSpec('sm', CatchIconSize.sm),
               WidgetbookFoundationMetricSpec('xs', CatchIconSize.xs),
               WidgetbookFoundationMetricSpec('md', CatchIconSize.md),

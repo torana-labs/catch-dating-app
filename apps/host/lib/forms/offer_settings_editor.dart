@@ -308,12 +308,14 @@ class _HostOfferSettingsEditorState
                         title: l10n.hostsEventPreferencePending,
                         body: l10n.hostsEventPreferencePendingBody,
                         icon: CatchIcons.time,
-                        action: CatchNoticeAction(
-                          label: l10n.hostsEventPreferenceRetry,
-                          onPressed: snapshot.saving
-                              ? null
-                              : () => unawaited(_controller.retryPending()),
-                        ),
+                        actions: [
+                          CatchNoticeAction(
+                            label: l10n.hostsEventPreferenceRetry,
+                            onPressed: snapshot.saving
+                                ? null
+                                : () => unawaited(_controller.retryPending()),
+                          ),
+                        ],
                       ),
                     if (snapshot.error case final error?)
                       CatchNotice.inline(

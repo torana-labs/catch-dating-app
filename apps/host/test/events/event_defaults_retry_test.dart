@@ -94,26 +94,35 @@ void main() {
     await tester.tap(find.text('No refunds'));
     await _settle(tester);
     expect(repository.sent, hasLength(1));
-    expect(find.text('Previous defaults save unresolved'), findsOneWidget);
+    expect(
+      find.text('We’re not sure your last change was saved'),
+      findsOneWidget,
+    );
     final frozen = repository.sent.single;
 
     // Leaving and opening the screen again keeps the same request waiting.
     await tester.pumpWidget(const SizedBox.shrink());
     await open();
     await _settle(tester);
-    expect(find.text('Previous defaults save unresolved'), findsOneWidget);
+    expect(
+      find.text('We’re not sure your last change was saved'),
+      findsOneWidget,
+    );
     await tester.ensureVisible(find.text('No refunds'));
     await tester.pump();
     await tester.tap(find.text('No refunds'));
     await pumpFeatureUi(tester);
     expect(repository.sent, hasLength(1));
 
-    await tester.ensureVisible(find.text('Retry previous defaults save'));
+    await tester.ensureVisible(find.text('Save it again'));
     await tester.pump();
-    await tester.tap(find.text('Retry previous defaults save'));
+    await tester.tap(find.text('Save it again'));
     await _settle(tester);
     expect(repository.sent, [frozen, frozen]);
-    expect(find.text('Previous defaults save unresolved'), findsNothing);
+    expect(
+      find.text('We’re not sure your last change was saved'),
+      findsNothing,
+    );
     expect(
       await const ManagerEventSetupDefaultsJournal().load(
         userId: 'host-1',

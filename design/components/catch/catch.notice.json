@@ -13,12 +13,17 @@
   "kind": "composite",
   "tier": "T1",
   "aliases": [
-    "InAppNotification"
+    "InAppNotification",
+    "InfoBanner",
+    "AlertBanner",
+    "WarningBanner",
+    "ErrorBanner",
+    "InlineAlert"
   ],
   "absorbs": [
     "CatchBanner"
   ],
-  "summary": "Configurable ambient notice family with one app-level safe-area overlay. Arrival notices open from the whole card and support swipe dismissal; ordinary notifications use explicit action and dismiss controls. Features own copy, identity, tone and routing; the shared renderer owns readable geometry and interaction.",
+  "summary": "A message. In a page, CatchNotice.inline tells about what is around it: help, a warning, a result, why a save failed; it draws its one or two buttons itself, so they look the same under every message. Floating, an arrival or a short confirmation shows over the app from one safe-area overlay and leaves by itself.",
   "dart": {
     "symbol": "CatchNotice",
     "file": "packages/catch_ui/lib/src/components/catch_notice.dart",
@@ -52,12 +57,15 @@
         "dark",
         "inline-info",
         "inline-success",
+        "inline-warning",
+        "inline-danger",
         "inline-neutral",
         "inline-action",
-        "inline-footer"
+        "inline-actions",
+        "inline-loading"
       ]
     },
-    "notes": "CatchNoticeData is a plain object with icon as a node and accentColor as a CSS colour. The action is a D20 md secondary CatchButton and the dismiss control a 48px plain icon button. An arrival notice (onOpen) is one button that dismisses and opens; Escape dismisses it, standing in for the app's swipe. CatchNoticeRegion is the app-level overlay: one polite live region fixed above the bottom edge and safe area; the host owns timing, dedupe and priority."
+    "notes": "CatchNoticeData is a plain object with icon as a node. The floating notice's action is the 36px button an app's row ends in, and its dismiss control a 48px plain icon button. An arrival notice (onOpen) is one button that dismisses and opens; Escape dismisses it, standing in for the app's swipe. CatchNoticeRegion is the app-level overlay: one polite live region fixed above the bottom edge and safe area; the host owns timing, dedupe and priority. The inline recipe draws its actions as 36px secondary buttons filled as on a tile, the button an app's row ends in."
   },
   "design": {
     "figma": {
@@ -129,7 +137,7 @@
           "neutral"
         ],
         "default": "status",
-        "notes": "CatchNotice.inline only: status is the system's info tone and neutral its grey tile."
+        "notes": "CatchNotice.inline only: status is the system's info tone. Neutral is grey on a white page and white inside a grey box."
       },
       {
         "name": "icon",
@@ -137,23 +145,15 @@
         "required": false,
         "dartType": "IconData?",
         "tsType": "ReactNode",
-        "notes": "CatchNotice.inline only."
+        "notes": "CatchNotice.inline only. The tone brings its own; name one only when it says more."
       },
       {
-        "name": "action",
-        "type": "object",
+        "name": "actions",
+        "type": "list",
         "required": false,
-        "dartType": "CatchNoticeAction?",
-        "notes": "CatchNotice.inline only: a quiet small button under the copy (label, onPressed).",
-        "tsType": "CatchNoticeAction"
-      },
-      {
-        "name": "footer",
-        "type": "widget",
-        "required": false,
-        "dartType": "Widget?",
-        "notes": "CatchNotice.inline only: a row of buttons under the copy, in place of the single action.",
-        "tsType": "ReactNode"
+        "dartType": "List<CatchNoticeAction>",
+        "notes": "CatchNotice.inline only: one or two buttons under the copy, the likeliest first (label, onPressed, status). The notice draws each as the button a row ends in.",
+        "tsType": "CatchNoticeAction[]"
       }
     ],
     "states": [
@@ -169,9 +169,12 @@
       "arrival-reduced-motion",
       "inline-info",
       "inline-success",
+      "inline-warning",
+      "inline-danger",
       "inline-neutral",
       "inline-action",
-      "inline-footer"
+      "inline-actions",
+      "inline-loading"
     ],
     "slots": [],
     "tokens": [
@@ -180,26 +183,34 @@
       "space.s3",
       "space.s4",
       "radius.pill",
-      "theme.light.color.surface",
-      "theme.light.color.primary",
-      "theme.light.color.success",
-      "theme.light.color.warning",
-      "theme.light.color.danger",
-      "theme.light.color.line"
+      "radius.md",
+      "radius.xl",
+      "theme.light.color.ground",
+      "theme.light.color.tile",
+      "theme.light.color.tintIndigo",
+      "theme.light.color.tintMint",
+      "theme.light.color.tintYellow",
+      "theme.light.color.tintCoral",
+      "theme.light.color.deepIndigo",
+      "theme.light.color.deepMint",
+      "theme.light.color.deepYellow",
+      "theme.light.color.deepCoral"
     ],
     "dartRoles": [
       "CatchNoticeData",
       "CatchNoticeTone",
+      "CatchNoticeAction",
       "CatchNoticeQueue",
       "CatchNoticeController",
       "CatchNoticeOverlay",
       "CatchAvatar",
       "CatchPersonAvatarItem",
       "CatchSurface",
-      "CatchButton",
+      "CatchButton.row",
       "CatchIconAction",
-      "CatchTextStyles.titleS",
-      "CatchTextStyles.supporting"
+      "CatchTextVariant.labelButton",
+      "CatchTextVariant.titleRow",
+      "CatchTextVariant.bodySmall"
     ],
     "goldens": [
       "sheet_scan_result_board",
@@ -229,12 +240,13 @@
     ],
     "notes": [
       "Use for ambient app-level notices that float above existing content.",
-      "Persistent offline and rehearsal context uses CatchBanner.statuses in the canonical screen header, never this overlay host.",
-      "CatchNoticeData owns caller-supplied title, message, icon, person, and accentColor; a supplied person takes precedence over the icon and uses CatchAvatar's circular image/initials fallback.",
-      "Keep match/message copy and identity in feature adapters. Do not fork the renderer for different strings, icons or colors. Accent overrides must be theme-derived and reviewed for contrast; geometry and typography remain renderer-owned.",
-      "Use CatchBanner.error for inline persistent form/section failures and CatchErrorState for blocking data-load failures.",
+      "What holds for the whole app, such as being offline, uses CatchBanner.statuses in the canonical screen header, never this overlay host.",
+      "CatchNoticeData owns caller-supplied title, message, icon and person; a supplied person takes precedence over the icon and uses CatchAvatar's circular image/initials fallback. Without an icon the tone brings its own (CatchNoticeTone.icon).",
+      "Keep match/message copy and identity in feature adapters. Do not fork the renderer for different strings, icons or colors: the tone decides the colors, and geometry and typography remain renderer-owned.",
+      "What went wrong shows where it happened: a failed save or send is a danger CatchNotice.inline above its button, a failed list the last row of its section, a field the line under it, and a page that did not load CatchErrorState.",
       "Notice text wraps and action placement follows measured label widths at the active text scale. CatchIconAction.plain owns dismiss feedback; the overlay pauses expiry during pointer, hover and focus interaction, provides F6/Shift+F6 focus transfer without autofocus, and supplies the Tooltip overlay ancestor.",
-      "CatchNotice.inline is the system Notice: a tinted block in the flow with its icon, optional title and body. The unnamed constructor stays the floating, dismissible notice the notice host shows."
+      "CatchNotice.inline is the system Notice: a tinted block in the flow with its icon, optional title, body and actions. It takes no button of the caller's own. The unnamed constructor stays the floating, dismissible notice the notice host shows.",
+      "The floating notice is the floating block: white with a shadow, a tile at night, its tone in a 36px round icon. Its title is label-button, never smaller than its message in body-small, and its action the button a row ends in."
     ]
   },
   "governance": {

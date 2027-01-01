@@ -29,7 +29,6 @@ function ExternalEventSupplyDetail({event}: {event: AdminExternalEventListRow}) 
           <CatchStack direction="row" gap={8} wrap>
             <CatchBadge
               label={needsReview ? "review open" : "reviewed"}
-              recipe="status"
               tone={needsReview ? "neutral" : "success"}
             />
             <CatchBadge label={`import policy ${event.importPolicyAcknowledged ? "ok" : "open"}`} />

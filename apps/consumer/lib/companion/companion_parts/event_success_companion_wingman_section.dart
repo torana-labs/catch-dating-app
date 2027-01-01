@@ -140,7 +140,7 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
                     title: candidate.name,
                     subtitle: candidate.uid == requestedTargetUid
                         ? l10n.eventSuccessEventSuccessCompanionWingmanVisiblecopyHostHelpRequestActive
-                        : l10n.eventSuccessEventSuccessCompanionWingmanVisiblecopyCheckedInToThis,
+                        : null,
                     end: CatchRowEnd.action(
                       label: candidate.uid == requestedTargetUid
                           ? l10n.eventSuccessEventSuccessCompanionWingmanLabelRequested

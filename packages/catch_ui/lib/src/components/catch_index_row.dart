@@ -593,7 +593,9 @@ class CatchIndexRow extends StatelessWidget {
                 singleLineWidth: side == null || stacked || badge != null
                     ? null
                     : catchIndexRowTitleWidth(context, title, titleStyle),
-                endSlack: chip != null ? CatchButtonTokens.rowTargetSlack : 0,
+                endSlack: chip != null
+                    ? CatchButton.rowTargetSlackOf(context)
+                    : 0,
                 endShare: endShare,
                 leading: lead == null || !separateEnd
                     ? lead

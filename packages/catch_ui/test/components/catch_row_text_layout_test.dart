@@ -158,8 +158,9 @@ void main() {
     expect(box, CatchSpacing.s2);
   }, variant: _iPhone);
 
-  testWidgets('a link that goes somewhere is gray with a chevron; one that '
-      'acts here is ink', (tester) async {
+  testWidgets('a link is ink, and one that goes somewhere has a chevron', (
+    tester,
+  ) async {
     Color color() => tester
         .renderObject<RenderParagraph>(
           find.descendant(of: find.text('Go'), matching: find.byType(RichText)),
@@ -176,7 +177,7 @@ void main() {
       ),
     );
     expect(find.byType(CatchDisclosureIcon), findsNWidgets(2));
-    expect(color(), CatchTokens.light.ink2);
+    expect(color(), CatchTokens.light.ink);
     await _pump(
       tester,
       CatchSection(

@@ -51,7 +51,7 @@ void main() {
 
       expect(find.text('Your forms'), findsOneWidget);
       expect(find.text('Join the Sunday run'), findsOneWidget);
-      expect(find.text('61 responses · on your page'), findsOneWidget);
+      expect(find.text('61 answers · on your page'), findsOneWidget);
       expect(find.text('Application'), findsNWidgets(2));
       expect(find.text('Inquiry'), findsOneWidget);
       expect(find.text('Interest list'), findsOneWidget);
@@ -228,7 +228,7 @@ void main() {
       await tester.ensureVisible(find.text('Load more forms'));
       await tester.tap(find.text('Load more forms'));
       expect(more, 1);
-      expect(find.text('More could not be loaded.'), findsOneWidget);
+      expect(find.text('We couldn’t load more.'), findsOneWidget);
     });
 
     testWidgets('loading draws the rows as a skeleton', (tester) async {

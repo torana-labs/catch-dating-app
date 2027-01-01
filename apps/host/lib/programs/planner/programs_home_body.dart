@@ -44,7 +44,7 @@ class HostProgramsHomeBody extends StatelessWidget {
       case HostProgramsHomeStatus.error:
         return CatchPageBody.screen(
           child: CatchErrorState(
-            title: l10n.hostProgramErrorTitle,
+            title: l10n.hostProgramsErrorTitle,
             message: l10n.hostProgramErrorBody,
             retryLabel: l10n.hostProgramRetry,
             onRetry: onRetry,

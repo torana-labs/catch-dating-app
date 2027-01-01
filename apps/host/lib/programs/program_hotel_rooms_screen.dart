@@ -311,7 +311,7 @@ class ProgramRoomBlockRow extends StatelessWidget {
             total: block.totalRooms,
           ),
           tone: block.remainingRooms > 0
-              ? CatchBadgeTone.brand
+              ? CatchBadgeTone.neutral
               : CatchBadgeTone.warning,
         ),
       ),
@@ -554,8 +554,9 @@ class _ProgramStaySheetState extends ConsumerState<ProgramStaySheet> {
               ],
             ),
           if (_error != null)
-            CatchBanner.error(
-              message: appErrorMessage(_error!, l10n: context.l10n),
+            CatchNotice.inline(
+              tone: CatchNoticeTone.danger,
+              body: appErrorMessage(_error!, l10n: context.l10n),
             ),
         ],
       ),
@@ -576,7 +577,7 @@ String _statusLabel(BuildContext context, ProgramStayStatus status) {
 CatchBadgeTone _statusTone(ProgramStayStatus status) {
   return switch (status) {
     ProgramStayStatus.held => CatchBadgeTone.neutral,
-    ProgramStayStatus.confirmed => CatchBadgeTone.brand,
+    ProgramStayStatus.confirmed => CatchBadgeTone.neutral,
     ProgramStayStatus.checkedIn => CatchBadgeTone.success,
     ProgramStayStatus.checkedOut => CatchBadgeTone.neutral,
     ProgramStayStatus.cancelled => CatchBadgeTone.warning,

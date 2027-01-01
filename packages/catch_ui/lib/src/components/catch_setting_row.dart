@@ -1,6 +1,7 @@
 import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
 import 'package:catch_ui/src/components/catch_index_row.dart';
 import 'package:catch_ui/src/components/catch_row_end.dart';
+import 'package:catch_ui/src/components/catch_settings_entry.dart';
 import 'package:catch_ui/src/components/catch_toggle_input.dart';
 import 'package:flutter/widgets.dart';
 
@@ -11,7 +12,7 @@ import 'package:flutter/widgets.dart';
 /// the chosen answer as its value.
 ///
 /// [CatchLinkRow]: CatchLinkRow
-class CatchSettingRow extends StatelessWidget {
+class CatchSettingRow extends StatelessWidget implements CatchSettingsEntry {
   const CatchSettingRow({
     super.key,
     required this.title,

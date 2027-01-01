@@ -1,8 +1,8 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {CatchBanner} from "./CatchBanner";
 import {CatchButton} from "./CatchButton";
 import {CatchFlowLayout} from "./CatchFlowLayout";
 import {CatchFormStepList, type CatchFormStepListStatus} from "./CatchFormStepList";
+import {CatchNotice} from "./CatchNotice";
 import {CatchPageTabBar} from "./CatchPageTabBar";
 import {CatchRoot} from "./CatchRoot";
 import {CatchScreenPreview} from "./CatchScreenPreview";
@@ -54,7 +54,7 @@ export const Contract: Story = {
         <CatchButton label="Continue" onPressed={() => undefined} />
       </CatchFlowLayout>
       <CatchFlowLayout
-        banner={<CatchBanner message="A sample notice above the flow." tone="warning" />}
+        banner={<CatchNotice body="A sample notice above the flow." recipe="inline" tone="warning" />}
         level={2}
         navigation={<CatchPageTabBar label="Sample tabs" onChanged={() => undefined} options={[{value: "one", label: "First"}, {value: "two", label: "Second"}]} selected="one" />}
         title="A wide frame with tabs"

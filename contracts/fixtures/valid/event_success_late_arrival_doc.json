@@ -6,7 +6,7 @@
   "status": "heldForNextRound",
   "targetRoundIndex": 2,
   "assignmentDraftRevision": 4,
-  "reason": "The current round is already published. You will join the next prepared round.",
+  "reason": "This round has started or is full. You'll join the next round.",
   "createdAt": {"_seconds": 1786626000, "_nanoseconds": 0},
   "updatedAt": {"_seconds": 1786626000, "_nanoseconds": 0}
 }

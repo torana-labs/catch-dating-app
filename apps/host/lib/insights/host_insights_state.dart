@@ -2,6 +2,7 @@ import 'package:catch_insights/parts/host_analytics_bar_indicator.dart';
 import 'package:catch_insights/parts/host_analytics_metric_tile.dart';
 import 'package:catch_insights/parts/host_analytics_night_row.dart';
 import 'package:catch_insights/parts/host_analytics_source_meter.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 
 /// The periods Insights offers.
@@ -98,6 +99,43 @@ class HostInsightsState {
       refreshFailedMinutes = null,
       error = null,
       stackTrace = null;
+
+  /// A report of the usual length, whose shape the page loads in.
+  static final sample = HostInsightsState(
+    status: HostInsightsStatus.loading,
+    range: HostInsightsRange.thirtyDays,
+    stats: const [
+      HostInsightsStat(
+        kind: HostInsightsStatKind.bookings,
+        value: 100,
+        previousValue: 90,
+      ),
+      HostInsightsStat(
+        kind: HostInsightsStatKind.followers,
+        value: 100,
+        previousValue: 90,
+      ),
+    ],
+    bars: [
+      for (var week = 0; week < 5; week += 1)
+        HostAnalyticsBar(
+          periodStart: DateTime(2026, 1, 1 + week * 7),
+          value: 1,
+        ),
+    ],
+    visits: 100,
+    linkClicks: 100,
+    nights: [
+      for (var night = 0; night < 3; night += 1)
+        HostAnalyticsNight(
+          eventId: 'sample-$night',
+          title: CatchSkeleton.sampleRecordTitle,
+          startTime: DateTime(2026, 1, 1 + night),
+          booked: 10,
+          capacity: 10,
+        ),
+    ],
+  );
 
   final HostInsightsStatus status;
   final HostInsightsRange range;

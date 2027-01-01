@@ -27,9 +27,9 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../
 
 test("owned renderers require exact source, library, owner, method and return type", () => {
   const entry = {
-    file: "packages/catch_ui/lib/src/components/catch_banner.dart",
-    library: "packages/catch_ui/lib/src/components/catch_banner.dart",
-    owner: "CatchBanner", name: "_buildBodyFeedback", returnType: "Widget",
+    file: "packages/catch_ui/lib/src/components/catch_field_render.dart",
+    library: "packages/catch_ui/lib/src/components/catch_field.dart",
+    owner: null, name: "_renderField", returnType: "Widget",
   };
   assert.equal(isOwnedCompositionRenderer(entry), true);
   for (const key of Object.keys(entry)) {
@@ -50,8 +50,8 @@ test("owned renderers require exact source, library, owner, method and return ty
 test("composition renderer recognition stays bound to real owner methods", () => {
   const ui = "packages/catch_ui/lib/src/components/";
   const entries = [
-    {file: `${ui}catch_banner.dart`, library: `${ui}catch_banner.dart`,
-      owner: "CatchBanner", name: "_buildBodyFeedback", returnType: "Widget"},
+    {file: `${ui}catch_field_render.dart`, library: `${ui}catch_field.dart`,
+      owner: null, name: "_renderField", returnType: "Widget"},
   ];
   for (const entry of entries) {
     const source = fs.readFileSync(path.join(repoRoot, entry.file), "utf8");

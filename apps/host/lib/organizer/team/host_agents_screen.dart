@@ -103,7 +103,10 @@ class _OrganizerHostAgentsFormState
           ),
           dock: CatchDock(
             header: _failed
-                ? CatchBanner.error(message: l10n.hostOrganizerAccessFailed)
+                ? CatchNotice.inline(
+                    tone: CatchNoticeTone.danger,
+                    body: l10n.hostOrganizerAccessFailed,
+                  )
                 : null,
             primary: CatchDockAction(
               key: const ValueKey<String>('organizer-agents-save'),
@@ -287,10 +290,12 @@ class OrganizerHostAgentsSection extends ConsumerWidget {
           ? CatchNotice.inline(
               title: l10n.hostOrganizerAgentLimitListFailed(name: name),
               body: l10n.hostOrganizerAgentLimitListFailedBody,
-              action: CatchNoticeAction(
-                label: l10n.sharedActionTryAgain,
-                onPressed: () => ref.invalidate(provider),
-              ),
+              actions: [
+                CatchNoticeAction(
+                  label: l10n.sharedActionTryAgain,
+                  onPressed: () => ref.invalidate(provider),
+                ),
+              ],
             )
           : const SizedBox.shrink();
     }

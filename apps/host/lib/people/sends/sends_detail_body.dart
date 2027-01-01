@@ -91,7 +91,9 @@ class HostSendsCampaignSection extends StatelessWidget {
           tone: campaign.blockers.isEmpty
               ? CatchNoticeTone.status
               : CatchNoticeTone.warning,
-          title: l10n.hostsHostAudienceCampaignStatus(status: campaign.status),
+          title: l10n.hostsHostAudienceCampaignStatus(
+            status: l10n.hostSendsCampaignStatus(status: campaign.status),
+          ),
           body: l10n.hostsHostAudienceCampaignCounts(
             total: counts['total'],
             reachable: counts['reachable'],

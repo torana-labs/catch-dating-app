@@ -1,8 +1,6 @@
 import {canPay} from "../../../shared/payments/nextAction";
 import {
-  CatchBadge,
   CatchButton,
-  CatchIcon,
   CatchPageBody,
   CatchPaneLayout,
   CatchPhoneCodeStep,
@@ -181,12 +179,12 @@ function OfferSteps({controller, card}: {controller: Controller; card: ReactNode
     fill(page.takePaid, {amount: formatOfferAmount(grant?.amountPaise ?? 0, currency)});
   return (
     <>
-      {holdEnds !== null && !cancellationReview ? (
-        <CatchStack align="start">
-          <CatchBadge icon={<CatchIcon name="pending" size={16} />} label={fill(page.heldUntil, {time: holdTime(holdEnds)})} tone="warning" />
-        </CatchStack>
-      ) : null}
-      <OfferHead title={copy.title} />
+      <CatchStack gap={8}>
+        {holdEnds !== null && !cancellationReview ? (
+          <CatchText tone="warning" variant="label-kicker">{fill(page.heldUntil, {time: holdTime(holdEnds)})}</CatchText>
+        ) : null}
+        <OfferHead title={copy.title} />
+      </CatchStack>
       {card ? <UnsplitOnly>{card}</UnsplitOnly> : null}
       <CatchText variant="body">{copy.body}</CatchText>
       {payment?.mode === "test" ? <CatchText role="status" tone="secondary" variant="body-small">{text.testMode}</CatchText> : null}

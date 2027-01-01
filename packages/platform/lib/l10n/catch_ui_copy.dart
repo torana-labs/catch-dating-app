@@ -25,6 +25,7 @@ CatchCopy catchCopy(AppLocalizations l10n) => _copies[l10n] ??= CatchCopy(
     }
     return l10n.coreDurationMinutes(count: minutes);
   },
+  noName: l10n.sharedPersonNoName,
 );
 
 final _copies = Expando<CatchCopy>();

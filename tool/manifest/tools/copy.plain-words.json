@@ -1,0 +1,36 @@
+{
+  "id": "copy:plain-words",
+  "category": "lint",
+  "path": "tool/copy/check_plain_words.mjs",
+  "impactPaths": [
+    "tool/copy/check_plain_words.test.mjs",
+    "tool/copy/plain_words.json",
+    "packages/l10n/lib/app_en.arb"
+  ],
+  "command": "node tool/copy/check_plain_words.mjs",
+  "surface": "local-read",
+  "status": "active",
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node"
+    ]
+  },
+  "description": "Keeps our own words (provider, roster, scope, eligible and others) out of app messages. Each word has the number of messages that may still use it: more fails, and `--update` lowers the numbers.",
+  "checks": [
+    "node --check tool/copy/check_plain_words.mjs",
+    "node --test tool/copy/check_plain_words.test.mjs",
+    "node tool/copy/check_plain_words.mjs"
+  ],
+  "role": "gate",
+  "rules": [
+    {
+      "id": "APP-WORDS-001",
+      "title": "App messages use words a host or guest would say",
+      "appliesTo": [
+        "packages/l10n/lib/app_en.arb"
+      ],
+      "instruction": "Follow R12 in docs/ui_rules.md. Do not use a word listed in tool/copy/plain_words.json; the entry says what to write instead."
+    }
+  ]
+}

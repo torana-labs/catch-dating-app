@@ -1027,7 +1027,9 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
     }
 
     if (catchRawControlConstructors.contains(typeName) &&
-        !_isAllowedPrimitiveRawControl(typeName)) {
+        !_rawControlOwnerPaths.entries.any(
+          (owner) => owner.value == typeName && path.endsWith(owner.key),
+        )) {
       _reportAtNode(
         node,
         CatchUiLayoutRules.noRawMaterialControl,
@@ -1713,13 +1715,6 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
         _roundedAffordanceNameFragments.any(typeName.contains);
   }
 
-  bool _isAllowedPrimitiveRawControl(String typeName) {
-    return (_isCatchCheckboxInputImplementationPath &&
-            typeName == 'CheckboxListTile') ||
-        (_isCatchLoadingIndicatorImplementationPath &&
-            typeName == 'CircularProgressIndicator');
-  }
-
   bool _isAllowedPrimitiveRawButtonControl(String typeName) {
     return (_isCatchFieldImplementationPath &&
             (typeName == 'TextField' || typeName == 'TextFormField')) ||
@@ -2142,18 +2137,6 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
   bool get _isCatchButtonImplementationPath {
     return path.endsWith(
       '/packages/catch_ui/lib/src/components/catch_button.dart',
-    );
-  }
-
-  bool get _isCatchCheckboxInputImplementationPath {
-    return path.endsWith(
-      '/packages/catch_ui/lib/src/components/catch_checkbox_input.dart',
-    );
-  }
-
-  bool get _isCatchLoadingIndicatorImplementationPath {
-    return path.endsWith(
-      '/packages/catch_ui/lib/src/primitives/catch_loading_indicator.dart',
     );
   }
 

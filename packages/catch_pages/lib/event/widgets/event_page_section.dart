@@ -39,11 +39,7 @@ class EventPageHeader extends StatelessWidget {
       CatchScreenTitleMarker(
         child: CatchText(title, variant: CatchTextVariant.pageTitle),
       ),
-      if (womenLed)
-        CatchBadge(
-          label: context.l10n.organizerPageWomenLed,
-          tone: CatchBadgeTone.brand,
-        ),
+      if (womenLed) CatchBadge(label: context.l10n.organizerPageWomenLed),
     ],
   );
 }
@@ -146,10 +142,10 @@ class EventStatusSection extends StatelessWidget {
     final body = status.body;
     switch (status.kind) {
       case EventPageStatusKind.cancelled:
-        return CatchBanner(
-          tone: CatchBannerTone.danger,
-          title: status.title,
-          message: body ?? '',
+        return CatchNotice.inline(
+          tone: CatchNoticeTone.danger,
+          title: body == null ? null : status.title,
+          body: body ?? status.title,
         );
       case EventPageStatusKind.booked:
       case EventPageStatusKind.offer:

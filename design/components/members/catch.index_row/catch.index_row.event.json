@@ -1,0 +1,29 @@
+{
+  "id": "catch.index_row.event",
+  "symbol": "CatchEventRow",
+  "file": "packages/catch_ui/lib/src/components/catch_event_row.dart",
+  "summary": "One event in a list: its date tile, its name, a line about it, how full it is, and one status word.",
+  "states": [
+    "opens",
+    "status",
+    "meter",
+    "selected",
+    "read-only"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.index_row",
+    "parentConceptId": "catch.index_row",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.index_row"
+  },
+  "level": "L3",
+  "roleNoun": "Row",
+  "naming": {
+    "useCase": "Event",
+    "comparedWith": [
+      "catch.index_row"
+    ],
+    "reason": "The event row of R6. It always leads with a date tile, so the titles of a list start in one place."
+  }
+}

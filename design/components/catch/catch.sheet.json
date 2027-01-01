@@ -52,7 +52,7 @@
         "filter"
       ]
     },
-    "notes": "A native modal dialog docked to the viewport's bottom edge, with the default, standard and filter recipes. Web props: open, and onClose on every recipe (Escape, the backdrop or the filter's Close dismiss it); children is Flutter's child; label names a sheet that has no title. keyboardSafe is accepted for parity, as the browser resizes the viewport for the keyboard itself. The header badge renders CatchBadge's functional recipe. CatchAdaptiveSheet is the website's adaptive member: this standard sheet under 900px; at 900px and wider a non-modal dropdown anchored under the top-bar control that opened it (Escape or an outside press closes it, focus moves in, Tab cycles inside and Escape returns focus to the trigger; it scrolls inside itself) or, for page content too big for a dropdown, CatchDialog's content recipe."
+    "notes": "A native modal dialog docked to the viewport's bottom edge, with the default, standard and filter recipes. Web props: open, and onClose on every recipe (Escape, the backdrop or the filter's Close dismiss it); children is Flutter's child; label names a sheet that has no title. keyboardSafe is accepted for parity, as the browser resizes the viewport for the keyboard itself. CatchAdaptiveSheet is the website's adaptive member: this standard sheet under 900px; at 900px and wider a non-modal dropdown anchored under the top-bar control that opened it (Escape or an outside press closes it, focus moves in, Tab cycles inside and Escape returns focus to the trigger; it scrolls inside itself) or, for page content too big for a dropdown, CatchDialog's content recipe."
   },
   "design": {
     "figma": {
@@ -297,9 +297,9 @@
       "CatchBadge",
       "CatchButton",
       "CatchSurface",
-      "CatchTextStyles.titleL",
-      "CatchTextStyles.bodyM",
-      "CatchElevation.overlay"
+      "CatchElevation.overlay",
+      "CatchTextVariant.titleBar",
+      "CatchTextVariant.bodySmall"
     ],
     "goldens": [
       "sheet_calendar_board",
@@ -333,6 +333,7 @@
       "Use flat first field groups and sheet choice rows; editors use a full-width footer action. Legacy geometry controls remain only on the default constructor.",
       "Native wheel pickers and capturable sharing keep their separate shared interaction contracts.",
       "Immediate filters use the filter recipe with no instructional subtitle and a persistent outlined Close action. Titled chip groups are a CatchSection whose child is the chip Wrap.",
+      "A button beside the title sits on the title's line and takes its taps outside it, so the sheet does not move when the button comes and goes.",
       "CatchSheet.contained draws the system Sheet in place, in the screen's overlay slot, rather than pushing a route: kicker, title, child and footer, docked over a scrim or floating without one, success in day colours on any theme.",
       "A contained sheet over a map sets overMap: things floating over a map use the surface color, so at night the sheet's edge reads against the map."
     ]

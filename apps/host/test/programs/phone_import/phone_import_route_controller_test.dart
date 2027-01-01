@@ -343,7 +343,7 @@ void main() {
     expect(f.router!.state.uri.path, '/host/work/wedding/phone-import');
     expect(find.byType(PhoneImportReviewScreen), findsOneWidget);
     expect(find.text('Nobody picked yet'), findsOneWidget);
-    expect(find.text('Action unavailable'), findsNothing);
+    expect(find.text('You can’t do that right now'), findsNothing);
     expect(f.assignments.calls, 0);
     expect(f.organizers.requestedIds, isEmpty);
     // The guests screen reads access through listeners; both calls are the
@@ -381,7 +381,7 @@ void main() {
     await pumpFeatureUi(tester);
     expect(find.byType(PhoneImportScreen), findsOneWidget);
     expect(find.byType(PhoneImportReviewScreen), findsNothing);
-    expect(find.text('Action unavailable'), findsOneWidget);
+    expect(find.text('You can’t do that right now'), findsOneWidget);
     expect(f.organizers.requestedIds, isEmpty);
     expect(f.assignments.calls, 0);
     expect(tester.takeException(), isNull);
