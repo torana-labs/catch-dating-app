@@ -462,7 +462,7 @@ void _registerProfileChoiceEditorsTests() {
         of: educationTile,
         matching: find.textContaining('Optional'),
       ),
-      findsOneWidget,
+      findsNothing,
     );
     expect(_catchChip(EducationLevel.highSchool.label), findsOneWidget);
     expect(
@@ -491,7 +491,7 @@ void _registerProfileChoiceEditorsTests() {
     expect(_catchChip(EducationLevel.highSchool.label), findsNothing);
   });
 
-  testWidgets('languages can clear the last value with Optional copy', (
+  testWidgets('languages can clear the last value, without saying it is optional', (
     tester,
   ) async {
     final repository = FakeProfileEditUserProfileRepository();
@@ -510,7 +510,7 @@ void _registerProfileChoiceEditorsTests() {
         of: languagesTile,
         matching: find.textContaining('Optional'),
       ),
-      findsOneWidget,
+      findsNothing,
     );
     await tester.tap(_catchChip(Language.english.label));
     await _pumpProfileSheet(tester);
