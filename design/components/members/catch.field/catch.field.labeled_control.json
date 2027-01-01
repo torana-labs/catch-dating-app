@@ -22,7 +22,7 @@
     "useCase": "Control",
     "comparedWith": [
       "catch.field.picker",
-      "catch.field.box_layout"
+      "catch.field"
     ],
     "reason": "PickerField shows one value in a text field's box. ControlField draws no box: what it holds brings its own shape, and it only lends it the label, help and error of every other field."
   }

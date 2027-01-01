@@ -147,7 +147,8 @@ final class CatchRowEndControl extends CatchRowEnd {
       ),
       controls = [control];
 
-  CatchRowEndControl.answer(CatchAnswerInput input) : controls = [input];
+  CatchRowEndControl.answer(CatchAnswerInput<Object> input)
+    : controls = [input];
 
   const CatchRowEndControl.chips(List<CatchChip> chips) : controls = chips;
 

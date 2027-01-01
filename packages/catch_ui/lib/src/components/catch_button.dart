@@ -13,23 +13,6 @@ import 'package:material_ui/material_ui.dart';
 
 part 'catch_button_specs.dart';
 
-/// D20 variants. `quiet` is the unboxed action; `light` is primary on a dark
-/// ground until dark scopes carry their own primary.
-enum CatchButtonVariant { primary, secondary, quiet, danger, light }
-
-enum CatchButtonSize { sm, md, lg }
-
-/// Retiring: both modes draw the button's 10 px corners; the D20 rename
-/// removes it.
-enum CatchButtonMode { pill, rounded }
-
-enum CatchButtonStatus { idle, loading }
-
-enum CatchButtonTone { primary, neutral, danger }
-
-/// Meaning determines footer emphasis; features do not choose its paint.
-enum CatchButtonEmphasis { dismiss, alternative, commit }
-
 /// Canonical labelled action with command, row, text and floating recipes.
 ///
 /// The default recipe owns CTA hierarchy, density, busy status and geometry.
@@ -138,16 +121,48 @@ class CatchButton extends StatefulWidget {
   /// filled 36 px face, no outline. Only `CatchIndexRow` and `CatchNotice`
   /// build one, from the action a screen hands them.
   const CatchButton.row({
+    Key? key,
+    required String label,
+    required VoidCallback? onPressed,
+    String? semanticsLabel,
+    CatchButtonStatus status = CatchButtonStatus.idle,
+  }) : this._inRow(
+         key: key,
+         label: label,
+         onPressed: onPressed,
+         semanticsLabel: semanticsLabel,
+         status: status,
+       );
+
+  /// One answer of a `CatchAnswerInput`: the row button's face, filled with ink
+  /// while it is the given answer. It fills the width it gets.
+  const CatchButton.answer({
+    Key? key,
+    required String label,
+    required VoidCallback? onPressed,
+    required bool chosen,
+    double faceHeight = CatchButtonTokens.rowHeight,
+  }) : this._inRow(
+         key: key,
+         label: label,
+         onPressed: onPressed,
+         chosen: chosen,
+         faceHeight: faceHeight,
+         fullWidth: true,
+       );
+
+  const CatchButton._inRow({
     super.key,
     required this.label,
     required this.onPressed,
     this.semanticsLabel,
     this.status = CatchButtonStatus.idle,
+    this._chosen,
+    this._faceHeight,
+    this.fullWidth = false,
   }) : _text = false,
        _command = false,
        _row = true,
-       _chosen = null,
-       _faceHeight = null,
        _floatingIcon = null,
        tone = CatchButtonTone.neutral,
        disabledForegroundColor = null,
@@ -168,49 +183,6 @@ class CatchButton extends StatefulWidget {
        variant = CatchButtonVariant.quiet,
        size = CatchButtonSize.sm,
        mode = CatchButtonMode.rounded,
-       fullWidth = false,
-       isInteractive = true,
-       accentColor = null,
-       backgroundColor = null,
-       foregroundColor = null,
-       borderColor = null;
-
-  /// One answer of a `CatchAnswerInput`: the row button's face, filled with ink
-  /// while it is the given answer. It fills the width it gets.
-  const CatchButton.answer({
-    super.key,
-    required this.label,
-    required this.onPressed,
-    required bool chosen,
-    double faceHeight = CatchButtonTokens.rowHeight,
-  }) : _chosen = chosen,
-       _faceHeight = faceHeight,
-       semanticsLabel = null,
-       status = CatchButtonStatus.idle,
-       _text = false,
-       _command = false,
-       _row = true,
-       _floatingIcon = null,
-       tone = CatchButtonTone.neutral,
-       disabledForegroundColor = null,
-       disabledBackgroundColor = null,
-       side = null,
-       shape = null,
-       textStyle = null,
-       leadingGap = CatchSpacing.micro6,
-       focusNode = null,
-       tapTargetSize = null,
-       minimumSize = const Size.square(CatchSpacing.s10),
-       padding = const EdgeInsets.symmetric(horizontal: CatchSpacing.s2),
-       alignment = Alignment.center,
-       leading = null,
-       trailing = null,
-       value = null,
-       count = null,
-       variant = CatchButtonVariant.quiet,
-       size = CatchButtonSize.sm,
-       mode = CatchButtonMode.rounded,
-       fullWidth = true,
        isInteractive = true,
        accentColor = null,
        backgroundColor = null,
@@ -321,39 +293,12 @@ class CatchButton extends StatefulWidget {
   /// puts it. Larger text fills the target and leaves none.
   static double rowTargetSlackOf(BuildContext context) {
     const spec = _ButtonSizeSpec.row;
-    final painter = TextPainter(
-      text: TextSpan(text: ' ', style: spec.textStyle(context)),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-    )..layout();
-    final face = math.max(spec.height, painter.height + spec.paddingY * 2);
-    painter.dispose();
+    final label = spec.labelSize(context, ' ');
+    final face = math.max(spec.height, label.height + spec.paddingY * 2);
     return math.max(
       0,
       (CatchPlatformTokens.minimumInteractiveExtent - face) / 2,
     );
-  }
-
-  /// The size of a row button's label at the reader's text size, wrapped at
-  /// [maxWidth].
-  static Size rowLabelSizeOf(
-    BuildContext context,
-    String label, {
-    double maxWidth = double.infinity,
-  }) {
-    final painter = TextPainter(
-      text: TextSpan(
-        text: label,
-        style: _ButtonSizeSpec.row.textStyle(context),
-      ),
-      textAlign: TextAlign.center,
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      locale: Localizations.maybeLocaleOf(context),
-    )..layout(maxWidth: maxWidth);
-    final size = Size(painter.width.ceilToDouble(), painter.height);
-    painter.dispose();
-    return size;
   }
 
   /// Unbroken label width of a text-only action; dialog action reflow uses it.
@@ -363,14 +308,8 @@ class CatchButton extends StatefulWidget {
     CatchButtonSize size = CatchButtonSize.lg,
   }) {
     final spec = _ButtonSizeSpec.from(size);
-    final painter = TextPainter(
-      text: TextSpan(text: label, style: spec.textStyle(context)),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      locale: Localizations.maybeLocaleOf(context),
-    )..layout();
-    final width = painter.width.ceilToDouble() + spec.padding * 2;
-    painter.dispose();
+    final width =
+        spec.labelSize(context, label).width.ceilToDouble() + spec.padding * 2;
     return math.max(CatchPlatformTokens.minimumInteractiveExtent, width);
   }
 

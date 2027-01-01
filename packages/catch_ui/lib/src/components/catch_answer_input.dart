@@ -4,6 +4,8 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_button_content_row.dart';
 import 'package:catch_ui/src/components/catch_option.dart';
+import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:flutter/widgets.dart';
 
 /// The answer to one question about one person or thing: Yes, Maybe or No; Came
@@ -17,17 +19,14 @@ import 'package:flutter/widgets.dart';
 /// share it. Labels that don't fit side by side go two to a line, and one to a
 /// line where even that would cut a word.
 class CatchAnswerInput<T extends Object> extends StatelessWidget {
-  CatchAnswerInput({
+  const CatchAnswerInput({
     super.key,
     required this.options,
     required this.value,
     required this.onChanged,
     this.onGivenPressed,
     this.optionKeyBuilder,
-  }) : assert(
-         options.length >= 2 && options.length <= 4,
-         'A question has two to four answers; more are a CatchChoiceField.',
-       );
+  });
 
   /// The answers. An option's `semanticLabel` is what a screen reader says,
   /// such as "Put Asha in Maybe" for "Maybe".
@@ -48,87 +47,117 @@ class CatchAnswerInput<T extends Object> extends StatelessWidget {
   final Key Function(T value)? optionKeyBuilder;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final wraps =
-          MediaQuery.textScalerOf(context).scale(CatchSpacing.s4) >
-          CatchSpacing.s4 * CatchButtonContentRow.wrapTextScale;
-      const gap = CatchSpacing.s2;
-      const edges = CatchSpacing.s2 * 2;
-      double widest(Iterable<String> texts) => texts
-          .map((text) => CatchButton.rowLabelSizeOf(context, text).width)
-          .reduce(math.max);
-      final label = widest(options.map((option) => option.label));
-      final word = wraps
-          ? widest(options.expand((option) => option.label.split(' ')))
-          : label;
-      final full = constraints.maxWidth;
-      double share(int count) => (full - gap * (count - 1)) / count;
-      final perLine = label + edges <= share(options.length)
-          ? options.length
-          : word + edges <= share(2)
-          ? 2
-          : 1;
-      final natural = math.max(
-        CatchPlatformTokens.minimumInteractiveExtent,
-        label + CatchButtonTokens.rowPaddingX * 2,
-      );
-      final width = constraints.hasTightWidth
-          ? share(perLine)
-          : math.min(natural, share(perLine));
-      final faceHeight = !wraps
-          ? CatchButtonTokens.rowHeight
-          : options
-                .map(
-                  (option) =>
-                      CatchButton.rowLabelSizeOf(
-                        context,
-                        option.label,
-                        maxWidth: width - edges,
-                      ).height +
-                      CatchSpacing.s1 * 2,
-                )
-                .fold(CatchButtonTokens.rowHeight, math.max);
-      // Lines stand as far apart as the buttons in one: the clear part of the
-      // tap areas counts toward that.
-      final slack = math.max(
-        0.0,
-        CatchPlatformTokens.minimumInteractiveExtent - faceHeight,
-      );
-      // A press beside a button must not reach a row that opens on tap.
-      return GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true,
-        onTap: () {},
-        child: Wrap(
-          spacing: gap,
-          runSpacing: math.max(0, gap - slack),
-          children: [
-            for (final option in options)
-              SizedBox(
-                width: width,
-                child: Semantics(
-                  container: true,
-                  button: true,
-                  enabled: onChanged != null && option.enabled,
-                  selected: option.value == value,
-                  label: option.semanticLabel ?? option.label,
-                  onTap: _press(option),
-                  excludeSemantics: true,
-                  child: CatchButton.answer(
-                    key: optionKeyBuilder?.call(option.value),
-                    label: option.label,
-                    chosen: option.value == value,
-                    faceHeight: faceHeight,
-                    onPressed: _press(option),
+  Widget build(BuildContext context) {
+    assert(
+      options.length >= 2 && options.length <= 4,
+      'A question has two to four answers; more are a CatchChoiceField.',
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wraps =
+            MediaQuery.textScalerOf(context).scale(CatchSpacing.s4) >
+            CatchSpacing.s4 * CatchButtonContentRow.wrapTextScale;
+        const gap = CatchSpacing.s2;
+        const edges = CatchSpacing.s2 * 2;
+        double widest(Iterable<String> texts) => texts
+            .map((text) => _labelSize(context, text).width)
+            .reduce(math.max);
+        final label = widest(options.map((option) => option.label));
+        final word = wraps
+            ? widest(options.expand((option) => option.label.split(' ')))
+            : label;
+        final full = constraints.maxWidth;
+        double share(int count) => (full - gap * (count - 1)) / count;
+        final perLine = label + edges <= share(options.length)
+            ? options.length
+            : word + edges <= share(2)
+            ? 2
+            : 1;
+        final natural = math.max(
+          CatchPlatformTokens.minimumInteractiveExtent,
+          label + CatchButtonTokens.rowPaddingX * 2,
+        );
+        final width = constraints.hasTightWidth
+            ? share(perLine)
+            : math.min(natural, share(perLine));
+        final faceHeight = !wraps
+            ? CatchButtonTokens.rowHeight
+            : options
+                  .map(
+                    (option) =>
+                        _labelSize(
+                          context,
+                          option.label,
+                          maxWidth: width - edges,
+                        ).height +
+                        CatchSpacing.s1 * 2,
+                  )
+                  .fold(CatchButtonTokens.rowHeight, math.max);
+        // Lines stand as far apart as the buttons in one: the clear part of the
+        // tap areas counts toward that.
+        final slack = math.max(
+          0.0,
+          CatchPlatformTokens.minimumInteractiveExtent - faceHeight,
+        );
+        // A press beside a button must not reach a row that opens on tap.
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onTap: () {},
+          child: Wrap(
+            spacing: gap,
+            runSpacing: math.max(0, gap - slack),
+            children: [
+              for (final option in options)
+                SizedBox(
+                  width: width,
+                  child: Semantics(
+                    container: true,
+                    button: true,
+                    enabled: onChanged != null && option.enabled,
+                    selected: option.value == value,
+                    label: option.semanticLabel ?? option.label,
+                    onTap: _press(option),
+                    excludeSemantics: true,
+                    child: CatchButton.answer(
+                      key: optionKeyBuilder?.call(option.value),
+                      label: option.label,
+                      chosen: option.value == value,
+                      faceHeight: faceHeight,
+                      onPressed: _press(option),
+                    ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  /// A label's size at the reader's text size, wrapped at [maxWidth]. It reads
+  /// in the role a row button's label has.
+  static Size _labelSize(
+    BuildContext context,
+    String label, {
+    double maxWidth = double.infinity,
+  }) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: label,
+        style: CatchTextVariant.labelAction.style(
+          CatchRootScope.sizeClassOf(context),
         ),
-      );
-    },
-  );
+      ),
+      textAlign: TextAlign.center,
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      locale: Localizations.maybeLocaleOf(context),
+    )..layout(maxWidth: maxWidth);
+    final size = Size(painter.width.ceilToDouble(), painter.height);
+    painter.dispose();
+    return size;
+  }
 
   VoidCallback? _press(CatchOption<T> option) {
     final onChanged = this.onChanged;
