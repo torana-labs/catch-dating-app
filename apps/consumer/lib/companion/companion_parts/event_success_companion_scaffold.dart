@@ -155,7 +155,8 @@ class CompanionEmptyState extends StatelessWidget {
       body: CatchPageBody.screen(
         child: CatchEmptyState(
           icon: switch (reason) {
-            EventSuccessCompanionRouteReason.eventNotFound => CatchIcons.event,
+            EventSuccessCompanionRouteReason.eventNotFound =>
+              CatchIcons.noResults,
             EventSuccessCompanionRouteReason.signedOut => CatchIcons.person,
             EventSuccessCompanionRouteReason.noBooking => CatchIcons.ticket,
             EventSuccessCompanionRouteReason.notReady => CatchIcons.time,

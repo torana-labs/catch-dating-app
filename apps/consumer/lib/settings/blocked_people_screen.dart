@@ -67,64 +67,68 @@ class BlockedPeopleScreen extends ConsumerWidget {
       ref.invalidate(publicProfilesByIdsProvider);
     }
 
-    return CatchScreen(
-      topBar: CatchTopBar(
-        variant: CatchTopBarVariant.tool,
-        title: l10n.safetySettingsScreenTitleBlockedUsers,
-        back: CatchTopBarBack(label: l10n.youBack),
-      ),
-      body: CatchDataBody<List<SettingsBlockedAccountRow>>(
-        lane: CatchPageBodySize.reading,
-        data: switch (state.status) {
-          SettingsBlockedAccountsStatus.loading => const CatchData.loading(),
-          SettingsBlockedAccountsStatus.error => catchDataFailed(
-            context,
-            state.error!,
-            failed: l10n.settingsBlockedFailed,
-            onRetry: retry,
-          ),
-          SettingsBlockedAccountsStatus.empty => CatchData.empty(
-            CatchEmptyState(
-              icon: CatchIcons.people,
-              title: l10n.settingsBlockedEmptyTitle,
-              message: l10n.settingsBlockedEmptyBody,
+    return CatchRoot(
+      child: CatchScreen(
+        topBar: CatchTopBar(
+          variant: CatchTopBarVariant.tool,
+          title: l10n.safetySettingsScreenTitleBlockedUsers,
+          back: CatchTopBarBack(label: l10n.youBack),
+        ),
+        body: CatchDataBody<List<SettingsBlockedAccountRow>>(
+          lane: CatchPageBodySize.reading,
+          data: switch (state.status) {
+            SettingsBlockedAccountsStatus.loading => const CatchData.loading(),
+            SettingsBlockedAccountsStatus.error => catchDataFailed(
+              context,
+              state.error!,
+              failed: l10n.settingsBlockedFailed,
+              onRetry: retry,
             ),
-          ),
-          SettingsBlockedAccountsStatus.content => CatchData.ready(state.rows),
-        },
-        sample: const [
-          SettingsBlockedAccountRow.sample(),
-          SettingsBlockedAccountRow.sample(),
-        ],
-        sectionsBuilder: (rows) => [
-          CatchSection(
-            children: [
-              for (final row in rows)
-                CatchIndexRow(
-                  key: row.uid.isEmpty
-                      ? null
-                      : SettingsKeys.unblockButton(row.uid),
-                  leading: CatchAvatar.system(
-                    size: CatchAvatarSize.md,
-                    name: row.name,
-                    imageUrl: row.imageUrl,
+            SettingsBlockedAccountsStatus.empty => CatchData.empty(
+              CatchEmptyState(
+                icon: CatchIcons.people,
+                title: l10n.settingsBlockedEmptyTitle,
+                message: l10n.settingsBlockedEmptyBody,
+              ),
+            ),
+            SettingsBlockedAccountsStatus.content => CatchData.ready(
+              state.rows,
+            ),
+          },
+          sample: const [
+            SettingsBlockedAccountRow.sample(),
+            SettingsBlockedAccountRow.sample(),
+          ],
+          sectionsBuilder: (rows) => [
+            CatchSection(
+              children: [
+                for (final row in rows)
+                  CatchIndexRow(
+                    key: row.uid.isEmpty
+                        ? null
+                        : SettingsKeys.unblockButton(row.uid),
+                    leading: CatchAvatar.system(
+                      size: CatchAvatarSize.md,
+                      name: row.name,
+                      imageUrl: row.imageUrl,
+                    ),
+                    title: row.name,
+                    subtitle: switch (row.source) {
+                      'chat' => l10n.settingsBlockedFromChat,
+                      'profile' ||
+                      'cross_paths_profile' => l10n.settingsBlockedFromProfile,
+                      _ => null,
+                    },
+                    onTap: null,
+                    end: CatchRowEnd.action(
+                      label: l10n.safetySettingsScreenLabelUnblock,
+                      onPressed: unblocking ? null : () => unblock(row.uid),
+                    ),
                   ),
-                  title: row.name,
-                  subtitle: switch (row.source) {
-                    'chat' => l10n.settingsBlockedFromChat,
-                    'profile' ||
-                    'cross_paths_profile' => l10n.settingsBlockedFromProfile,
-                    _ => null,
-                  },
-                  onTap: null,
-                  end: CatchRowEnd.action(
-                    label: l10n.safetySettingsScreenLabelUnblock,
-                    onPressed: unblocking ? null : () => unblock(row.uid),
-                  ),
-                ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
