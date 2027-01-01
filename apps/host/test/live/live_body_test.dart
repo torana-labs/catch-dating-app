@@ -86,9 +86,18 @@ void main() {
     expect(find.text('Quizzy Rascals lead'), findsOneWidget);
     expect(find.text('Aanya asked for help'), findsOneWidget);
     expect(find.text('Rhea arrived late'), findsOneWidget);
-    expect(find.text('Done'), findsOneWidget);
-    expect(find.text('Now'), findsWidgets);
-    expect(find.text('Next'), findsWidgets);
+    expect(
+      find.bySemanticsLabel(RegExp('^Done: ${steps[0].title}')),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel(RegExp('^Now: ${steps[1].title}')),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel(RegExp('^Next: ${steps[2].title},')),
+      findsOneWidget,
+    );
 
     double top(Finder finder) => tester.getTopLeft(finder).dy;
     expect(
@@ -158,7 +167,10 @@ void main() {
     expect(find.text('The event is done'), findsOneWidget);
     expect(find.text('All ${steps.length} steps done'), findsOneWidget);
     expect(find.text('Finish the event'), findsNothing);
-    expect(find.text('Done'), findsNWidgets(steps.length));
+    expect(
+      find.bySemanticsLabel(RegExp('^Done: ')),
+      findsNWidgets(steps.length),
+    );
   });
 
   testWidgets('more needs than fit open the full list', (tester) async {

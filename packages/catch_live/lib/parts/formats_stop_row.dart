@@ -1,5 +1,5 @@
 import 'package:catch_events/events.dart';
-import 'package:catch_live/parts/live_plan_step_row.dart';
+import 'package:catch_live/domain/live_plan_step_status.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';

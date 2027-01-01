@@ -34,7 +34,7 @@ import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/routing/route_view.dart';
 import 'package:catch_platform/time/time_formatters.dart';
@@ -136,21 +136,16 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
   Widget build(BuildContext context) {
     final event = widget.event;
     final state = ref.watch(hostLiveControllerProvider(event));
-    final changingStep =
-        ref.watch(EventSuccessController.updateStepMutation).isPending ||
-        ref.watch(EventSuccessController.completePlanMutation).isPending ||
-        ref.watch(HostLiveStepCommands.pauseMutation).isPending;
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [
-        EventSuccessController.updateStepMutation,
-        // A board of matches says over its dock why it could not finish.
-        if (!state.contests) EventSuccessController.completePlanMutation,
-        EventSuccessController.resolveLateArrivalMutation,
-        HostLiveStepCommands.pauseMutation,
-      ],
-      errorContext: AppErrorContext.event,
+    final stepMutations = [
+      EventSuccessController.updateStepMutation,
+      HostLiveStepCommands.pauseMutation,
+      // A board of matches says over its dock why it could not finish.
+      if (!state.contests) EventSuccessController.completePlanMutation,
+    ];
+    keepNewestMutationFailure(ref, stepMutations);
+    final steps = [for (final mutation in stepMutations) ref.watch(mutation)];
+    final placeError = failedMutationError(
+      ref.watch(EventSuccessController.resolveLateArrivalMutation),
     );
     final actions = HostLiveActions(
       context: context,
@@ -203,14 +198,16 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
                 error: state.needsError ?? alerts.error ?? state.error,
               );
           final matches = state.contests
-              ? _matches(context, state, actions, alerts, retry)
+              ? _matches(context, state, actions, alerts, placeError, retry)
               : null;
           final now =
               matches?.body ??
               HostLiveBody(
                 state: state,
                 now: _now,
-                changingStep: changingStep,
+                changingStep: steps.any((step) => step.isPending),
+                stepError: steps.map(failedMutationError).nonNulls.firstOrNull,
+                placeError: placeError,
                 onNext: () => actions.setStep(state, state.activeIndex + 1),
                 onBack: () => actions.setStep(state, state.activeIndex - 1),
                 onPause: () => actions.pause(state, resume: false),
@@ -292,6 +289,7 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
     HostLiveState state,
     HostLiveActions actions,
     HostLiveNightAlerts alerts,
+    Object? placeError,
     VoidCallback retryNeeds,
   ) {
     final event = widget.event;
@@ -361,6 +359,7 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
           state: state,
           now: _now,
           alerts: alerts,
+          placeError: placeError,
           leading: rows,
           onOpenNeed: (need) => actions.openNeed(state, need),
           onAllNeeds: actions.openNeeds,
@@ -617,7 +616,7 @@ class HostLiveActions {
 }
 
 /// Runs a console command and lets it fail quietly here: its mutation is
-/// watched for errors, which the screen shows as a notice.
+/// watched for errors, which the page shows where it was asked for.
 void runHostLiveCommand(Future<Object?> command) =>
     unawaited(command.then<void>((_) {}, onError: (Object _) {}));
 
