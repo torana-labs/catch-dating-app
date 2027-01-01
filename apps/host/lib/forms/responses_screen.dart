@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_forms/data/read_models/host_response_status_counts.dart';
-import 'package:catch_forms/domain/forms/host_form_analytics.dart';
 import 'package:catch_forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_forms/domain/forms/host_form_response.dart';
 import 'package:catch_forms/domain/host_application_balance.dart';
@@ -28,7 +27,6 @@ import 'package:catch_host_app/forms/sort/widgets/balance_sheet.dart';
 import 'package:catch_host_app/forms/sort/widgets/pile_choice_row.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -192,7 +190,11 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
     final request = uid == null || waitingForForm
         ? null
         : _request(uid, filter);
-    final value = _responses(request);
+    final value = request == null
+        ? null
+        : catchAsyncStateFromAsyncValue(
+            ref.watch(hostFormResponsesControllerProvider(request)),
+          );
     _remember(value?.value, request);
     final counts = reviewed
         ? catchAsyncStateFromAsyncValue(
@@ -206,7 +208,9 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
         : null;
     final page = value?.value;
     final versionId = form?.activeVersionId;
-    final results = _resultsShown ? _results(versionId) : null;
+    final results = _resultsShown && versionId != null
+        ? catchAsyncStateFromAsyncValue(ref.watch(_analytics(versionId)))
+        : null;
     final offers = filter == HostResponsesFilter.offered;
     final state = HostResponsesState(
       status: page == null
@@ -595,25 +599,12 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
         ),
       );
 
-  CatchAsyncState<HostFormResponsesState>? _responses(
-    HostFormResponseListRequest? request,
-  ) => request == null
-      ? null
-      : catchAsyncStateFromAsyncValue(
-          ref.watch(hostFormResponsesControllerProvider(request)),
-        );
-
   HostFormAnalyticsProvider _analytics(String versionId) =>
       hostFormAnalyticsProvider(
         organizerId: widget.organizerId,
         formId: _formId,
         versionId: versionId,
       );
-
-  CatchAsyncState<HostFormAnalytics>? _results(String? versionId) =>
-      versionId == null
-      ? null
-      : catchAsyncStateFromAsyncValue(ref.watch(_analytics(versionId)));
 
   /// The people with an offer are read as one short list, which no version,
   /// answer or name narrows; [hostFormEntryIsNamed] looks for the name here.
