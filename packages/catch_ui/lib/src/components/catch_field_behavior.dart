@@ -516,11 +516,8 @@ extension _CatchFieldBehavior on _CatchFieldState {
     _ => false,
   };
   bool get _hasInputValue => !_inputWasEmpty;
-  bool get _usesUnderlineChrome =>
-      _isEdit && widget.variant == CatchFieldVariant.underline;
   bool get _usesRowPrefixIcon =>
       _isEdit &&
-      !_usesUnderlineChrome &&
       !_compactTextEntry &&
       widget.showLabel &&
       widget._hasInputLeading;
@@ -528,11 +525,8 @@ extension _CatchFieldBehavior on _CatchFieldState {
       _isEdit &&
       (!widget._explicitSaveInput ||
           (_isOpen && !_isSaving && widget.enabled)) &&
-      !_usesUnderlineChrome &&
       !_compactTextEntry &&
-      (widget.showClearButton ||
-          widget.trailing != null ||
-          widget._hasRowActions);
+      (widget.showClearButton || widget.trailing != null);
   bool get _usesPositionedClearTrailing =>
       !widget._outlinedTextEntry &&
       _usesRowTextEntryTrailing &&
@@ -541,8 +535,7 @@ extension _CatchFieldBehavior on _CatchFieldState {
       (_title?.isNotEmpty ?? false) &&
       _hasInputValue &&
       !_isSaving &&
-      widget.status == CatchFieldStatus.idle &&
-      !(widget.valid && !_hasError);
+      widget.status == CatchFieldStatus.idle;
   bool get _hasLeadingSlot =>
       widget._hasRowLeading || widget.icon != null || _usesRowPrefixIcon;
   double get _leadingTextLaneInset => widget._hasRowLeading

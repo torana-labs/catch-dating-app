@@ -1,11 +1,9 @@
 import 'dart:async';
 
-import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_pages/event/event_detail_view_model.dart';
 import 'package:catch_pages/event_map/event_location_map_screen.dart';
 import 'package:catch_pages/event_map/event_location_map_state.dart';
 import 'package:catch_platform/device/external_links.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_test_support/event_page_fixture.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
@@ -28,11 +26,6 @@ void main() {
         Scaffold(
           body: Column(
             children: [
-              CatchFieldLabelText(
-                copy: catchFieldLabelTextCopy(AppLocalizationsEn()),
-                label: 'Distance',
-                size: CatchFieldLabelTextSize.lg,
-              ),
               CatchStepper(
                 value: 75,
                 onChanged: (minutes) =>
@@ -46,7 +39,6 @@ void main() {
         ),
       );
 
-      expect(find.text('Distance'), findsOneWidget);
       expect(find.text('75 min'), findsOneWidget);
       expect(
         tester.getSize(find.widgetWithText(CatchStepper, '75 min')).height,

@@ -88,6 +88,7 @@ class _CatchFormSingleChoiceFieldState<P, T>
         items: items,
         actions: actions,
         value: (value: _value),
+        opensOn: (value: descriptor.opensOn),
       ),
     );
     if (!mounted || picked == null || picked.value == _value) return;

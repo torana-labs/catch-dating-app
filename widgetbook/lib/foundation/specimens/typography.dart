@@ -65,11 +65,6 @@ class FoundationTypographyTokens extends StatelessWidget {
                 CatchTextStyles.bodyInput(context),
               ),
               _TypeSpec(
-                'bodyL',
-                'Public event details should read clearly.',
-                CatchTextStyles.bodyL(context),
-              ),
-              _TypeSpec(
                 'bodyS',
                 'Saturday - 8:30 PM',
                 CatchTextStyles.bodyS(context),

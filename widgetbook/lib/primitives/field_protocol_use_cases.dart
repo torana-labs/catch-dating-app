@@ -75,13 +75,9 @@ class _AccordionFieldsState extends State<_AccordionFields> {
     builder: (context, _) => CatchSection(
       children: [
         for (final title in ['Timing', 'Channel'])
-          CatchField<String>.choices(
+          CatchField<String>.control(
             copy: catchFieldCopy(context.l10n),
             title: title,
-            values: const ['Default', 'Custom'],
-            itemLabelBuilder: (value) => value,
-            selected: const {'Default'},
-            onSelectionChanged: (_) {},
             disclosureMode: _controller.isExpanded(title)
                 ? CatchFieldMode.controlledExpanded
                 : CatchFieldMode.controlledCollapsed,
@@ -92,20 +88,34 @@ class _AccordionFieldsState extends State<_AccordionFields> {
                 _controller.collapse();
               }
             },
+            body: 'Default',
+            child: CatchChoiceInput<String>(
+              values: const ['Default', 'Custom'],
+              itemLabelBuilder: (value) => value,
+              selected: const {'Default'},
+              mode: CatchChipMode.single,
+              autoClose: true,
+              onChanged: (_) {},
+            ),
           ),
       ],
     ),
   );
 }
 
-Widget _openField(BuildContext context) => CatchField<String>.choices(
+Widget _openField(BuildContext context) => CatchField<String>.control(
   copy: catchFieldCopy(context.l10n),
   title: 'Reminder',
-  values: const ['Before', 'After'],
-  itemLabelBuilder: (value) => value,
-  selected: const {'Before'},
-  onSelectionChanged: (_) {},
   disclosureMode: CatchFieldMode.localExpanded,
+  body: 'Before',
+  child: CatchChoiceInput<String>(
+    values: const ['Before', 'After'],
+    itemLabelBuilder: (value) => value,
+    selected: const {'Before'},
+    mode: CatchChipMode.single,
+    autoClose: true,
+    onChanged: (_) {},
+  ),
 );
 
 @widgetbook.UseCase(
@@ -265,19 +275,23 @@ class _ObstructedDisclosureState extends State<_ObstructedDisclosure> {
               ),
               CatchSection(
                 children: [
-                  CatchField<String>.choices(
+                  CatchField<String>.control(
                     copy: catchFieldCopy(context.l10n),
                     title: 'Reminder',
-                    values: const ['Before', 'After'],
-                    itemLabelBuilder: (value) => value,
-                    selected: const {'Before'},
-                    onSelectionChanged: (_) {},
                     disclosureMode: _open
                         ? CatchFieldMode.controlledExpanded
                         : CatchFieldMode.controlledCollapsed,
                     onOpenChanged: (open) => setState(() => _open = open),
                     onCancel: () => setState(() => _open = false),
                     onSubmit: () => setState(() => _open = false),
+                    body: 'Before',
+                    child: CatchChoiceInput<String>(
+                      values: const ['Before', 'After'],
+                      itemLabelBuilder: (value) => value,
+                      selected: const {'Before'},
+                      mode: CatchChipMode.single,
+                      onChanged: (_) {},
+                    ),
                   ),
                 ],
               ),

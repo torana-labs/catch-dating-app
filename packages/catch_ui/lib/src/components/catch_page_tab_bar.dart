@@ -176,9 +176,7 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
           ],
         ),
       );
-      final press = option.enabled && onChanged != null
-          ? () => onChanged!(option.value)
-          : null;
+      final press = onChanged == null ? null : () => onChanged!(option.value);
       return Semantics(
         selected: on,
         button: true,

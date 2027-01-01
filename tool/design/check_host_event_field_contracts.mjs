@@ -5,8 +5,6 @@ import {fileURLToPath} from "node:url";
 import {repoRoot} from "../lib/repo_paths.mjs";
 
 const generatedSuffixes = [".g.dart", ".freezed.dart", ".mocks.dart"];
-const activityChoicePattern =
-  /\bCatchField\s*<\s*(ActivityKind|PaceLevel|EventInteractionModel)\s*>\s*\.choices\s*\(/gu;
 const accordionPattern = /\bCatchAccordionController\s*\(/gu;
 const eventDisclosurePaths = [
   "apps/host/lib/events/",
@@ -37,22 +35,6 @@ export function scanHostEventFieldContracts({root = repoRoot} = {}) {
 export function scanHostEventFieldSource({relativePath, source}) {
   const maskedSource = maskDartCommentsAndStrings(source);
   const findings = [];
-
-  activityChoicePattern.lastIndex = 0;
-  for (const match of maskedSource.matchAll(activityChoicePattern)) {
-    const start = match.index ?? 0;
-    const openParen = maskedSource.indexOf("(", start);
-    const end = findBalancedClose(maskedSource, openParen);
-    if (end == null) continue;
-    const expression = maskedSource.slice(start, end + 1);
-    if (/\bitemAccentBuilder\s*:/u.test(expression)) continue;
-    findings.push({
-      path: relativePath,
-      line: lineForOffset(source, start),
-      rule: "HOST-EVENT-FIELD-001",
-      reason: `${match[1]} choices must provide itemAccentBuilder so event activity color survives shared-field refactors.`,
-    });
-  }
 
   if (eventDisclosurePaths.some((ownedPath) => relativePath.startsWith(ownedPath))) {
     for (const match of maskedSource.matchAll(/\bdisclosureMode\s*:\s*CatchFieldMode\s*\.\s*(?:localExpanded|controlledExpanded)\b/gu)) {
@@ -93,8 +75,7 @@ function runCli() {
   node tool/design/check_host_event_field_contracts.mjs --check
   node tool/design/check_host_event_field_contracts.mjs --json
 
-Enforces collapsed event create/edit disclosures and activity-colored event
-choice fields across Host call sites.
+Enforces collapsed event create/edit disclosures across Host call sites.
 `);
     return;
   }

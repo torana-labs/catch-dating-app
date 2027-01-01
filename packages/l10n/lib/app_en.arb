@@ -2069,6 +2069,14 @@
     "x-owner": "product",
     "x-surface": "core.widgets.catch_field"
   },
+  "coreCatchFieldPickUpTo": "Pick up to {max}.",
+  "@coreCatchFieldPickUpTo": {
+    "description": "Under a field that takes a few values, after a tap on one more than it takes.",
+    "placeholders": {"max": {"type": "int", "example": "3"}},
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.widgets.catch_field"
+  },
   "coreCatchFieldBetween": "Enter between {min} and {max}",
   "@coreCatchFieldBetween": {
     "description": "Under a number field left with a number outside its limits.",
@@ -5905,20 +5913,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.profile_screen"
-  },
-  "userProfileInlineEditorHeightTooltipDecreaseHeight": "Decrease height",
-  "@userProfileInlineEditorHeightTooltipDecreaseHeight": {
-    "description": "Product copy used by apps/consumer/lib/profile/widgets/inline_editor_height.dart (tooltip).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.widgets.inline_editor_height"
-  },
-  "userProfileInlineEditorHeightTooltipIncreaseHeight": "Increase height",
-  "@userProfileInlineEditorHeightTooltipIncreaseHeight": {
-    "description": "Product copy used by apps/consumer/lib/profile/widgets/inline_editor_height.dart (tooltip).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.widgets.inline_editor_height"
   },
   "userProfileProfileSliverHeaderTooltipSettings": "Settings",
   "@userProfileProfileSliverHeaderTooltipSettings": {

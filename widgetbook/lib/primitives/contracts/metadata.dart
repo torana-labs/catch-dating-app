@@ -1,4 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -75,23 +74,8 @@ Widget catchBadgeContractStates(BuildContext context) {
       'live',
       'privacy',
       'truncated',
-      'optional-field',
     ],
     children: [
-      WidgetbookContractStateCard(
-        label: 'optional-field / default and error',
-        child: WidgetbookContractWrap(
-          children: [
-            CatchBadge.optional(
-              label: context.l10n.coreCatchFormFieldLabelTextOptional,
-            ),
-            CatchBadge.optional(
-              label: context.l10n.coreCatchFormFieldLabelTextOptional,
-              hasError: true,
-            ),
-          ],
-        ),
-      ),
       const WidgetbookContractStateCard(
         label: 'metadata / on a page and in a grey box',
         child: WidgetbookContractWrap(

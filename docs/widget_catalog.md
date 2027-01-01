@@ -30,10 +30,7 @@ Disclosure controls use `CatchFieldMode` to distinguish local expansion from
 caller-controlled expansion. Switching back to local ownership preserves the
 last expansion. `inputActions` remains a caller-owned explicit-save editor.
 
-Direct input completion uses Flutter's keyboard-action behavior. Callers that
-need to retain focus, such as message composers, supply `onEditingComplete`;
-`onSubmitted` receives the value afterward. Numeric typography uses native
-`fontFeatures` instead of a separate typography flag.
+Direct input completion uses Flutter's keyboard-action behavior.
 `inputMode` reuses native text-input permissions for editing, focus and
 selection. Display-only values stay outside the focus order; read-only inputs
 can support selection or an explicit picker action.

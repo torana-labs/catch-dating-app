@@ -56,7 +56,6 @@ void _registerCatchPrimitivesControlsTests() {
               displays = [CatchTextStyles.displaySm(context)];
               styles = [
                 CatchTextStyles.cardTitle(context),
-                CatchTextStyles.bodyL(context),
                 CatchTextStyles.bodyS(context),
                 CatchTextStyles.titleS(
                   context,

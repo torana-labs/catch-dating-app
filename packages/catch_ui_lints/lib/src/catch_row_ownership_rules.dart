@@ -86,7 +86,6 @@ class _RowVisitor extends SimpleAstVisitor<void> {
       'CatchRowPressSurface' => const {
         '/lib/src/components/catch_button.dart',
         '/lib/src/components/catch_calendar.dart',
-        '/lib/src/components/catch_choice_button.dart',
         '/lib/src/components/catch_choice_tile.dart',
         '/lib/src/components/catch_field_row.dart',
         '/lib/src/components/catch_index_row.dart',

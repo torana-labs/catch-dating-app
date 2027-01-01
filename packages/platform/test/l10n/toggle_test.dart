@@ -30,30 +30,28 @@ void main() {
             builder: (context, setState) => Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                CatchField<String>.choices(
+                CatchField<String>.control(
                   copy: catchFieldCopy(AppLocalizationsEn()),
                   title: 'Languages',
-                  values: const ['English', 'Hindi'],
-                  itemLabelBuilder: (value) => value,
-                  selected: selected,
-                  mode: CatchChipMode.multiple,
                   disclosureMode: CatchFieldMode.localExpanded,
-                  onSelectionChanged: (next) => setState(() => selected = next),
                   onCancel: () {},
                   onSubmit: () {},
+                  body: selected.isEmpty ? null : selected.join(' · '),
+                  child: CatchChoiceInput<String>(
+                    values: const ['English', 'Hindi'],
+                    itemLabelBuilder: (value) => value,
+                    selected: selected,
+                    mode: CatchChipMode.multiple,
+                    onChanged: (next) => setState(() => selected = next),
+                  ),
                 ),
-                CatchField.stepper(
-                  copy: catchFieldCopy(AppLocalizationsEn()),
-                  title: 'Height',
+                CatchStepper(
                   value: height,
                   min: 160,
                   max: 180,
-                  disclosureMode: CatchFieldMode.localExpanded,
                   decreaseSemanticLabel: 'Decrease height',
                   increaseSemanticLabel: 'Increase height',
                   onChanged: (next) => setState(() => height = next.toInt()),
-                  onCancel: () {},
-                  onSubmit: () {},
                 ),
                 CatchField.toggle(
                   copy: catchFieldCopy(AppLocalizationsEn()),
@@ -192,54 +190,50 @@ void main() {
     expect(find.text('Height control'), findsOneWidget);
   });
 
-  testWidgets(
-    'CatchField.toggle pins value, callback, disabled semantics, and tone',
-    (tester) async {
-      var value = false;
-      await tester.pumpWidget(
-        _wrap(
-          StatefulBuilder(
-            builder: (context, setState) => Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CatchField.toggle(
-                  copy: catchFieldCopy(AppLocalizationsEn()),
-                  title: 'Show pace',
-                  body: 'Visible on your profile',
-                  value: value,
-                  tone: CatchFieldTone.danger,
-                  onChanged: (next) => setState(() => value = next),
-                ),
-                CatchField.toggle(
-                  copy: catchFieldCopy(AppLocalizationsEn()),
-                  title: 'Locked preference',
-                  value: true,
-                  onChanged: null,
-                ),
-              ],
-            ),
+  testWidgets('CatchField.toggle pins value, callback and disabled semantics', (
+    tester,
+  ) async {
+    var value = false;
+    await tester.pumpWidget(
+      _wrap(
+        StatefulBuilder(
+          builder: (context, setState) => Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CatchField.toggle(
+                copy: catchFieldCopy(AppLocalizationsEn()),
+                title: 'Show pace',
+                body: 'Visible on your profile',
+                value: value,
+                onChanged: (next) => setState(() => value = next),
+              ),
+              CatchField.toggle(
+                copy: catchFieldCopy(AppLocalizationsEn()),
+                title: 'Locked preference',
+                value: true,
+                onChanged: null,
+              ),
+            ],
           ),
         ),
-      );
+      ),
+    );
 
-      final toggles = find.byType(CatchToggleInput);
-      expect(
-        tester.getSemantics(toggles.first),
-        isSemantics(label: 'Show pace', isToggled: false, isEnabled: true),
-      );
-      await tester.tap(find.text('Show pace'));
-      await tester.pump();
-      expect(value, isTrue);
-      expect(tester.getSemantics(toggles.first), isSemantics(isToggled: true));
+    final toggles = find.byType(CatchToggleInput);
+    expect(
+      tester.getSemantics(toggles.first),
+      isSemantics(label: 'Show pace', isToggled: false, isEnabled: true),
+    );
+    await tester.tap(find.text('Show pace'));
+    await tester.pump();
+    expect(value, isTrue);
+    expect(tester.getSemantics(toggles.first), isSemantics(isToggled: true));
 
-      final title = tester.widget<Text>(find.text('Show pace'));
-      expect(title.style?.color, CatchTokens.editorialLight.danger);
-      expect(
-        tester.getSemantics(toggles.last),
-        isSemantics(label: 'Locked preference', isEnabled: false),
-      );
-    },
-  );
+    expect(
+      tester.getSemantics(toggles.last),
+      isSemantics(label: 'Locked preference', isEnabled: false),
+    );
+  });
 
   testWidgets('CatchField.toggle renders helper and badge slots', (
     tester,
@@ -252,7 +246,6 @@ void main() {
           body: 'Enable the run-of-show companion.',
           helperText: 'You can change this before the event.',
           badgeLabel: 'Recommended',
-          badgeTone: CatchBadgeTone.success,
           value: true,
           onChanged: null,
         ),
@@ -260,10 +253,7 @@ void main() {
     );
 
     expect(find.text('You can change this before the event.'), findsOneWidget);
-    final badge = tester.widget<CatchBadge>(
-      find.widgetWithText(CatchBadge, 'Recommended'),
-    );
-    expect(badge.tone, CatchBadgeTone.success);
+    expect(find.widgetWithText(CatchBadge, 'Recommended'), findsOneWidget);
   });
 
   for (final scale in [1.3, 2.0]) {

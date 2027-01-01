@@ -100,7 +100,7 @@ an app adapter that adds the activity-domain palette to `CatchTheme`; it does
 not define another theme.
 The field API, form editors, constraints and input-bound policies live in
 `catch_ui`. Typed choices use named constructors such as
-`CatchField<T>.choices`; record configuration preserves const construction and
+`CatchField<T>.optionCards`; record configuration preserves const construction and
 one keyed widget identity. The one-file D6 budget exception belongs only to
 its constructor facade; state and renderers retain the ordinary size limit.
 App-generated schema constants supply their concrete paths and values; callers
@@ -5517,8 +5517,7 @@ single-expanded-field behavior, and per-field patch save loop. Feature state
 owns labels, values, validation policy, and typed patch factories. The shared
 `CatchFormList<P>` owns canonical `CatchField` composition, accordion
 wiring, pending/error presentation, and one `Future<bool> Function(P)` save
-delegate. Product-specific controls use `CatchFormCustomRow<P>` and the
-provided scope instead of adding feature policy to core.
+delegate.
 
 The descriptor family is shared, provider-free data. Its generic visitor retains
 each choice row's item type; the form list owns all row construction, schema
@@ -5530,16 +5529,10 @@ once; a save that fails brings the saved choice back. `CatchFormTextField` retai
 the form list. The list accepts `onSave` and `errorTextBuilder`; persistence
 and localized error interpretation remain caller-owned.
 
-Text commit behavior is a form-section policy, not descriptor styling.
-`CatchFormList<P>` defaults to `CatchFormListMode.explicit`, which
-renders the canonical staged editor and Cancel/Done actions for every text row.
-An existing section may select `CatchFormListMode.onBlur` as one explicit
-compatibility decision while its product behavior is migrated. Do not add a
-per-row boolean: sibling rows in one form section must not drift between commit
-models.
+Every text row is a staged editor saved with Done and left with Cancel, so
+sibling rows in one form section cannot drift between commit models.
 
-The mapper accepts semantic section content (`title`, `count`, `trailing`, and
-`footer`) but does not forward colors, divider roles/insets, gaps, lead/first
+The mapper accepts the section's `title` but does not forward colors, divider roles/insets, gaps, lead/first
 position, or internal-divider switches. `CatchSection` owns those
 visual defaults and infers its field divider alignment. If a form genuinely
 needs a different section role, add a reviewed semantic composition rather
@@ -5568,7 +5561,6 @@ contract drift.
 ```dart
 CatchFormList<UpdateUserProfilePatch>(
   title: context.l10n.userProfileProfileTabTitleAboutYou,
-  textCommitMode: CatchFormListMode.onBlur,
   rows: editState.aboutSectionRows,
   accordion: _fieldAccordion,
   onSave: _saveAboutPatch,

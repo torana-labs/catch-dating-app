@@ -71,7 +71,6 @@ void main() {
   ) async {
     const metaKey = ValueKey('meta');
     const bodyKey = ValueKey('body');
-    const actionsKey = ValueKey('actions');
     const footerKey = ValueKey('footer');
     const drawerKey = ValueKey('drawer');
     await tester.pumpWidget(
@@ -90,7 +89,6 @@ void main() {
             onRevealEnd: _noop,
             meta: SizedBox(key: metaKey, width: 36, height: 14),
             body: SizedBox(key: bodyKey, width: 40, height: 22),
-            actions: SizedBox(key: actionsKey, width: 64, height: 32),
             footer: SizedBox(key: footerKey, width: 48, height: 44),
           ),
         ),
@@ -99,16 +97,13 @@ void main() {
     final drawer = tester.getRect(find.byKey(drawerKey));
     final meta = tester.getRect(find.byKey(metaKey));
     final body = tester.getRect(find.byKey(bodyKey));
-    final actions = tester.getRect(find.byKey(actionsKey));
     final footer = tester.getRect(find.byKey(footerKey));
     expect(meta.right, drawer.right - 24);
     expect(meta.top - drawer.top, CatchFieldTokens.controlTopGap);
     expect(body.left, drawer.left + 16);
-    expect(actions.left, body.left);
     expect(footer.left, body.left);
     expect(body.top - meta.bottom, CatchSpacing.s2);
-    expect(actions.top - body.bottom, CatchSpacing.s2);
-    expect(footer.top - actions.bottom, CatchFieldTokens.actionBarTopGap);
+    expect(footer.top - body.bottom, CatchFieldTokens.actionBarTopGap);
     expect(drawer.bottom - footer.bottom, 12);
   });
 
