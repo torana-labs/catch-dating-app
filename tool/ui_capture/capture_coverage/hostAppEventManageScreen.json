@@ -68,7 +68,15 @@
     "host_rules_teams",
     "host_report_run",
     "host_report_courts",
-    "host_report_supper"
+    "host_report_supper",
+    "host_assistance_change_groups_sheet",
+    "host_assistance_change_pairs_sheet",
+    "host_assistance_moving_event_tools",
+    "host_assistance_help_queue_sheet",
+    "host_assistance_help_sheet",
+    "host_assistance_delivery_queue_sheet",
+    "host_assistance_delivery_sheet",
+    "host_assistance_messages_sheet"
   ],
   "reason": "Every host event link opens the rebuilt screens through this route: the event workspace, guest lists, live console, run and crawl boards, and report each have deterministic captures, and the route itself has loading, error, offline, not-found and unauthorized captures on its live section. No empty page of its own: each section draws its own empty line."
 }

@@ -1,6 +1,9 @@
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_host_app/live/rehearsal/event_rehearsal_setup_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_steps_section.dart';
+import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_commands_row.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_guest_link_section.dart';
+import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_setup_section.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_simulator_body.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_test_support/event_rehearsal/event_rehearsal_steps_fixtures.dart';
@@ -43,6 +46,63 @@ Widget rehearsalRunSection(BuildContext context) => _RehearsalPreview(
 );
 
 @widgetbook.UseCase(
+  name: 'Commands under a section',
+  type: EventRehearsalCommandsBody,
+  path: _path,
+)
+Widget rehearsalCommandsBody(BuildContext context) =>
+    rehearsalRunSection(context);
+
+@widgetbook.UseCase(
+  name: 'Commands, one at work',
+  type: EventRehearsalCommandsRow,
+  path: _path,
+)
+Widget rehearsalCommandsRow(BuildContext context) => EventRehearsalCommandsRow(
+  busy: false,
+  commands: [
+    (
+      id: 'start',
+      label: 'Start',
+      variant: CatchButtonVariant.primary,
+      onPressed: () {},
+    ),
+    (
+      id: 'next',
+      label: 'Next moment',
+      variant: CatchButtonVariant.secondary,
+      onPressed: () {},
+    ),
+  ],
+);
+
+@widgetbook.UseCase(
+  name: 'Setup, before and after the start',
+  type: EventRehearsalSetupSection,
+  path: _path,
+)
+Widget rehearsalSetupSection(BuildContext context) => _RehearsalPreview(
+  builder: (rehearsal) => EventRehearsalSetupSection(
+    session: rehearsal.session,
+    onSave: (_, _, _, _) async => true,
+  ),
+);
+
+@widgetbook.UseCase(
+  name: 'Setup in its sheet',
+  type: EventRehearsalSetupSheet,
+  path: _path,
+)
+Widget rehearsalSetupSheet(BuildContext context) => ProviderScope(
+  child: _RehearsalPreview(
+    builder: (rehearsal) => EventRehearsalSetupSheet(
+      session: rehearsal.session,
+      onSave: (_, _, _, _) async => true,
+    ),
+  ),
+);
+
+@widgetbook.UseCase(
   name: 'Simulator',
   type: EventRehearsalSimulatorBody,
   path: _path,
@@ -72,9 +132,9 @@ Widget rehearsalRosterSection(BuildContext context) => _RehearsalPreview(
 )
 Widget rehearsalStepsSection(BuildContext context) => ProviderScope(
   overrides: [uidProvider.overrideWith((ref) => Stream.value('host-1'))],
-  child: CatchPageBody.screen(
-    child: EventRehearsalStepsSection(rehearsal: practiceStepsRehearsal()),
-  ),
+  child: CatchPageBody.sections([
+    EventRehearsalStepsSection(rehearsal: practiceStepsRehearsal()),
+  ]),
 );
 
 @widgetbook.UseCase(

@@ -178,6 +178,8 @@ import 'entries/host_advocates_phone.dart';
 import 'entries/host_application_detail.dart';
 import 'entries/host_application_sort.dart';
 import 'entries/host_application_supper.dart';
+import 'entries/host_assistance_setup.dart';
+import 'entries/host_assistance_sheets.dart';
 import 'entries/host_automations_phone.dart';
 import 'entries/host_campaign_form.dart';
 import 'entries/host_campaign_phone.dart';
@@ -234,6 +236,7 @@ import 'entries/host_formats_rules_first_time_fragment.dart';
 import 'entries/host_formats_rules_phone.dart';
 import 'entries/host_groups_back_run.dart';
 import 'entries/host_groups_back_trek.dart';
+import 'entries/host_guest_list_sheets.dart';
 import 'entries/host_home_dashboard.dart';
 import 'entries/host_insights_phone.dart';
 import 'entries/host_live_console.dart';
@@ -282,6 +285,7 @@ import 'entries/host_programme_message_phone.dart';
 import 'entries/host_programme_reconcile_desktop.dart';
 import 'entries/host_programme_rooms_desktop.dart';
 import 'entries/host_rehearsal_phone.dart';
+import 'entries/host_rehearsal_sheets.dart';
 import 'entries/host_report_courts.dart';
 import 'entries/host_report_run.dart';
 import 'entries/host_report_supper.dart';
@@ -2560,6 +2564,10 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
   ...hostProgramSheetCaptures,
   ...hostLodgingPageCaptures,
   ...hostStaffPageCaptures,
+  ...hostAssistanceSheetCaptures,
+  ...hostAssistanceSetupCaptures,
+  ...hostGuestListSheetCaptures,
+  ...hostRehearsalSheetCaptures,
   ScreenCaptureEntry(
     id: 'host_programme_phone',
     routeIds: const <String>['hostProgramWorkspaceScreen'],

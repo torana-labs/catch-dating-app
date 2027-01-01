@@ -69,7 +69,7 @@ final class EventRehearsalDeliveryControllerProvider
 }
 
 String _$eventRehearsalDeliveryControllerHash() =>
-    r'4ac5aed2bd0c69409ad7cf2e5bfb890c0d5de4af';
+    r'a0362c06ea468ca90c70e52173cc8b1038e7c601';
 
 /// One message owns one pending request across page refreshes and sheet closure.
 

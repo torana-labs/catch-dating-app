@@ -21,7 +21,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Where an event's guests come from, for events booked here or elsewhere:
 /// booking in the apps ([OutmoreBookingSection], `configureEventRegistration`),
-/// the guests the host adds ([HostGuestIntakeField], with the Luma event it
+/// the guests the host adds ([HostOperationalRosterSection], with the Luma event it
 /// may keep up with), and the check-in link and QR for an event run elsewhere
 /// ([HostEventCheckInQrSection], `createEventVenueSession`).
 class HostEventGuestSourcesScreen extends ConsumerWidget {
@@ -100,7 +100,7 @@ class HostEventGuestSourcesScreen extends ConsumerWidget {
                   onChanged: (on) => setRegistration(event, on),
                   onFix: (page) => fix(event, page),
                 ),
-                HostGuestIntakeField(
+                HostOperationalRosterSection(
                   eventId: event.id,
                   organizerId: event.organizerId,
                   bookingProvider: event.eventOrigin?.provider,

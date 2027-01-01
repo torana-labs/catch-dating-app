@@ -1,10 +1,20 @@
+import 'dart:async';
+
+import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_bookings/parts/host_event_close_out_row.dart';
 import 'package:catch_host_app/events/event_close_out_body.dart';
+import 'package:catch_host_app/events/event_close_out_controller.dart';
+import 'package:catch_host_app/events/event_close_out_screen.dart';
 import 'package:catch_host_app/events/event_close_out_state.dart';
+import 'package:catch_host_app/events/event_workspace_controller.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/data/event_attendance_report_repository.dart';
 import 'package:catch_live/domain/event_attendance_report.dart';
 import 'package:catch_live/domain/event_close_out.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -50,6 +60,60 @@ void main() {
       ),
     );
     expect(flipped, ['stayInTouchPicks true']);
+  });
+
+  testWidgets('a mark that failed says so over its guest and is taken back', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const request = HostEventRequest(organizerId: 'org-1', eventId: 'event-1');
+    final reports = _Reports();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          uidProvider.overrideWithValue(const AsyncData('host-1')),
+          hostEventCloseOutControllerProvider(
+            request,
+          ).overrideWithValue(closeOutReady()),
+          eventAttendanceReportRepositoryProvider.overrideWithValue(reports),
+        ],
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: HostEventCloseOutScreen(request: request),
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    Finder row(String id) => find.byKey(ValueKey('host-event-close-out-$id'));
+    Future<void> didNotCome(String id) async {
+      await tester.tap(
+        find.descendant(of: row(id), matching: find.textContaining('Didn')),
+      );
+      await tester.pump();
+    }
+
+    await didNotCome('a-ishaan');
+    await didNotCome('a-neel');
+    reports.answers['a-ishaan']!.completeError(StateError('offline'));
+    reports.answers['a-neel']!.complete(EventNoShowOutcome.recorded);
+    await pumpFeatureUi(tester);
+
+    final problem = find.byKey(
+      const ValueKey('host-event-close-out-mark-failed'),
+    );
+    expect(problem, findsOneWidget);
+    expect(
+      tester.getTopLeft(problem).dy,
+      lessThan(tester.getTopLeft(row('a-ishaan')).dy),
+    );
+    expect(tester.widget<HostEventCloseOutRow>(row('a-ishaan')).came, isNull);
+    expect(tester.widget<HostEventCloseOutRow>(row('a-neel')).came, isFalse);
+
+    await didNotCome('a-ishaan');
+    expect(problem, findsNothing);
   });
 
   test('a saved close-out reads back as its switches', () {
@@ -162,4 +226,16 @@ void main() {
     expect(EventAttendanceReport.fromFirestore(null), isNull);
     expect(EventAttendanceReport.fromFirestore(const {'view': 1}), isNull);
   });
+}
+
+class _Reports extends Fake implements EventAttendanceReportRepository {
+  final answers = <String, Completer<EventNoShowOutcome>>{};
+
+  @override
+  Future<EventNoShowOutcome> recordNoShow({
+    required String organizerId,
+    required String eventId,
+    required String attendeeId,
+    required String operationId,
+  }) => (answers[attendeeId] = Completer()).future;
 }

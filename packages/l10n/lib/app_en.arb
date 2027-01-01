@@ -2788,48 +2788,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_setup_body"
   },
-  "eventSuccessEventSuccessSetupBodyTitleConversationCheckDefaults": "Who people talked to",
-  "@eventSuccessEventSuccessSetupBodyTitleConversationCheckDefaults": {
-    "description": "Host setting for the end-of-event conversation graph consent default.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_setup_body"
-  },
-  "eventSuccessEventSuccessSetupBodyLabelAskEveryoneToChoose": "Ask everyone to choose",
-  "@eventSuccessEventSuccessSetupBodyLabelAskEveryoneToChoose": {
-    "description": "Opt-in conversation graph mode label.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_setup_body"
-  },
-  "eventSuccessEventSuccessSetupBodyTextAssignedPeopleAppearFirstButNobodyIsSelected": "People from their group come first, but nobody is picked.",
-  "@eventSuccessEventSuccessSetupBodyTextAssignedPeopleAppearFirstButNobodyIsSelected": {
-    "description": "Opt-in conversation graph mode explanation.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_setup_body"
-  },
-  "eventSuccessEventSuccessSetupBodyLabelPreselectAssignedPeople": "Pick people from their group",
-  "@eventSuccessEventSuccessSetupBodyLabelPreselectAssignedPeople": {
-    "description": "Opt-out conversation graph mode label.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_setup_body"
-  },
-  "eventSuccessEventSuccessSetupBodyTextAssignedPeopleStartSelectedAndCanBeRemoved": "People from their group are already picked. Guests can take anyone out before they save.",
-  "@eventSuccessEventSuccessSetupBodyTextAssignedPeopleStartSelectedAndCanBeRemoved": {
-    "description": "Opt-out conversation graph mode explanation.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_setup_body"
-  },
-  "eventSuccessEventSuccessSetupBodyPlaceholderSomethingAttendeesSeeBeforeTheEventKicksOff": "Something guests see before the event starts.",
-  "@eventSuccessEventSuccessSetupBodyPlaceholderSomethingAttendeesSeeBeforeTheEventKicksOff": {
-    "description": "Product copy used by apps/host/lib/live/assistance/event_success_setup_body.dart (placeholder).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_setup_body"
-  },
   "eventSuccessEventSuccessSetupBodyTitleBeforeTheEvent": "Before the event",
   "@eventSuccessEventSuccessSetupBodyTitleBeforeTheEvent": {
     "description": "Stage heading in the host live event guide.",
@@ -2980,13 +2938,6 @@
   "eventSuccessEventSuccessStructureConfigEditorLabelFixed": "Fixed",
   "@eventSuccessEventSuccessStructureConfigEditorLabelFixed": {
     "description": "Product copy used by apps/host/lib/live/assistance/event_success_structure_config_editor.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_structure_config_editor"
-  },
-  "eventSuccessEventSuccessStructureConfigEditorTextOneSharedGroupFor": "One shared group for the full event.",
-  "@eventSuccessEventSuccessStructureConfigEditorTextOneSharedGroupFor": {
-    "description": "Product copy used by apps/host/lib/live/assistance/event_success_structure_config_editor.dart (Text).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_structure_config_editor"
@@ -6610,16 +6561,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_setup_body"
   },
-  "eventSuccessEventSuccessStructureConfigEditorDetailTargetSizeForEach": "How many people in each {singularLabel}.",
-  "@eventSuccessEventSuccessStructureConfigEditorDetailTargetSizeForEach": {
-    "description": "Product copy used by apps/host/lib/live/assistance/event_success_structure_config_editor.dart (detail).",
-    "placeholders": {
-      "singularLabel": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_structure_config_editor"
-  },
   "eventSuccessEventSuccessStructureConfigEditorTextAutoAboutEstimatedunitcountTolowercase": "About {estimatedUnitCount} {toLowerCase} for {targetAttendeeCount, plural, =1{1 guest} other{{targetAttendeeCount} guests}}.",
   "@eventSuccessEventSuccessStructureConfigEditorTextAutoAboutEstimatedunitcountTolowercase": {
     "description": "Product copy used by apps/host/lib/live/assistance/event_success_structure_config_editor.dart (Text).",
@@ -7792,13 +7733,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
   },
-  "eventSuccessEventSuccessHostOverridesSubtitleHostOverride": "Set by you",
-  "@eventSuccessEventSuccessHostOverridesSubtitleHostOverride": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_group_override_sheet.dart, apps/host/lib/live/assistance/assignments/event_success_rotation_override_sheet.dart (subtitle).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
   "eventSuccessEventSuccessHostOverridesLabelSaveOverrides": "Save your changes",
   "@eventSuccessEventSuccessHostOverridesLabelSaveOverrides": {
     "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_rotation_section.dart, apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (label).",
@@ -7833,50 +7767,8 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
   },
-  "eventSuccessEventSuccessHostOverridesTextNoGroupsInThis": "No groups in this round.",
-  "@eventSuccessEventSuccessHostOverridesTextNoGroupsInThis": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (Text).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
-  "eventSuccessEventSuccessHostOverridesTitleGroupLabel": "Group label",
-  "@eventSuccessEventSuccessHostOverridesTitleGroupLabel": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_group_override_sheet.dart (title).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
   "eventSuccessEventSuccessHostOverridesTooltipRemoveGroup": "Remove group",
   "@eventSuccessEventSuccessHostOverridesTooltipRemoveGroup": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_group_override_round_section.dart (tooltip).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
-  "eventSuccessEventSuccessHostOverridesLabelAddAttendee": "Add guest",
-  "@eventSuccessEventSuccessHostOverridesLabelAddAttendee": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_rotation_section.dart, apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (label).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
-  "eventSuccessEventSuccessHostOverridesTitleGroupAttendee": "Guest in this group",
-  "@eventSuccessEventSuccessHostOverridesTitleGroupAttendee": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_group_override_sheet.dart (title).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
-  "eventSuccessEventSuccessHostOverridesHinttextAttendee": "Guest",
-  "@eventSuccessEventSuccessHostOverridesHinttextAttendee": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_rotation_override_round_section.dart, apps/host/lib/live/assistance/assignments/event_success_group_override_round_section.dart (hintText).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
-  "eventSuccessEventSuccessHostOverridesTooltipRemoveAttendee": "Remove guest",
-  "@eventSuccessEventSuccessHostOverridesTooltipRemoveAttendee": {
     "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_group_override_round_section.dart (tooltip).",
     "x-audience": "host",
     "x-owner": "product",
@@ -7892,48 +7784,6 @@
   "eventSuccessEventSuccessHostOverridesTitleEditRotations": "Change the pairs",
   "@eventSuccessEventSuccessHostOverridesTitleEditRotations": {
     "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_group_override_sheet.dart (title).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
-  "eventSuccessEventSuccessHostOverridesLabelAddPair": "Add pair",
-  "@eventSuccessEventSuccessHostOverridesLabelAddPair": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_rotation_section.dart, apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (label).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
-  "eventSuccessEventSuccessHostOverridesTextNoPairsInThis": "No pairs in this round.",
-  "@eventSuccessEventSuccessHostOverridesTextNoPairsInThis": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (Text).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
-  "eventSuccessEventSuccessHostOverridesTitleFirstRotationAttendee": "First guest",
-  "@eventSuccessEventSuccessHostOverridesTitleFirstRotationAttendee": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_group_override_sheet.dart (title).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
-  "eventSuccessEventSuccessHostOverridesTitleSecondRotationAttendee": "Second guest",
-  "@eventSuccessEventSuccessHostOverridesTitleSecondRotationAttendee": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_group_override_sheet.dart (title).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
-  "eventSuccessEventSuccessHostOverridesHinttextPartner": "Partner",
-  "@eventSuccessEventSuccessHostOverridesHinttextPartner": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_rotation_override_round_section.dart, apps/host/lib/live/assistance/assignments/event_success_group_override_round_section.dart (hintText).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
-  "eventSuccessEventSuccessHostOverridesTooltipRemovePair": "Remove pair",
-  "@eventSuccessEventSuccessHostOverridesTooltipRemovePair": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_group_override_round_section.dart (tooltip).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
@@ -8078,23 +7928,9 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.host_event_manage_route_screen"
   },
-  "hostsHostEventManageRouteScreenMessageThisHostedEventIs": "It may have been deleted.",
-  "@hostsHostEventManageRouteScreenMessageThisHostedEventIs": {
-    "description": "Product copy used by apps/host/lib/presentation/host_event_manage_route_screen.dart (message).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.host_event_manage_route_screen"
-  },
   "hostsHostEventManageRouteScreenTitleActionUnavailable": "You can’t manage this event",
   "@hostsHostEventManageRouteScreenTitleActionUnavailable": {
     "description": "Product copy used by apps/host/lib/presentation/host_event_manage_route_screen.dart (title).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.host_event_manage_route_screen"
-  },
-  "hostsHostEventManageRouteScreenMessageYouCanManageOnly": "Only its hosts can.",
-  "@hostsHostEventManageRouteScreenMessageYouCanManageOnly": {
-    "description": "Product copy used by apps/host/lib/presentation/host_event_manage_route_screen.dart (message).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.host_event_manage_route_screen"
@@ -10991,20 +10827,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
   },
-  "eventSuccessEventSuccessHostOverridesVisiblecopyChooseEveryAttendeeSlot": "Choose a guest for every place.",
-  "@eventSuccessEventSuccessHostOverridesVisiblecopyChooseEveryAttendeeSlot": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_rotation_section.dart, apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (visibleCopy).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
-  "eventSuccessEventSuccessHostOverridesVisiblecopyEachAttendeeCanAppear": "Each guest can be in a round only once.",
-  "@eventSuccessEventSuccessHostOverridesVisiblecopyEachAttendeeCanAppear": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_rotation_section.dart, apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (visibleCopy).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
   "eventSuccessEventSuccessHostOverridesVisiblecopyAddAtLeastOne76e783": "Add at least one pair.",
   "@eventSuccessEventSuccessHostOverridesVisiblecopyAddAtLeastOne76e783": {
     "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_rotation_section.dart, apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (visibleCopy).",
@@ -11012,33 +10834,52 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
   },
-  "eventSuccessEventSuccessHostOverridesVisiblecopyChooseBothAttendeesFor": "Choose both guests for every pair.",
-  "@eventSuccessEventSuccessHostOverridesVisiblecopyChooseBothAttendeesFor": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_rotation_section.dart, apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (visibleCopy).",
+  "eventSuccessOverridesNames": "Group names",
+  "@eventSuccessOverridesNames": {
+    "description": "Title over the fields that name the groups of a round.",
     "x-audience": "host",
     "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
+    "x-surface": "event_success.presentation.host_assignments"
   },
-  "eventSuccessEventSuccessHostOverridesVisiblecopyChooseTwoDifferentAttendees": "Choose two different guests.",
-  "@eventSuccessEventSuccessHostOverridesVisiblecopyChooseTwoDifferentAttendees": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_rotation_section.dart, apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (visibleCopy).",
+  "eventSuccessOverridesNobody": "Without a partner",
+  "@eventSuccessOverridesNobody": {
+    "description": "A guest who is in no pair this round.",
     "x-audience": "host",
     "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
+    "x-surface": "event_success.presentation.host_assignments"
   },
-  "eventSuccessEventSuccessHostSetupVisiblecopyDecreaseTargetAttendees": "Fewer guests",
-  "@eventSuccessEventSuccessHostSetupVisiblecopyDecreaseTargetAttendees": {
-    "description": "Product copy used by apps/host/lib/live/assistance/event_success_target_attendees_field.dart (visibleCopy).",
+  "eventSuccessOverridesWith": "With {name}",
+  "@eventSuccessOverridesWith": {
+    "description": "Who a guest is paired with in a round, when a host changes the pairs by hand.",
     "x-audience": "host",
     "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_setup"
+    "x-surface": "event_success.presentation.host_assignments",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
-  "eventSuccessEventSuccessHostSetupVisiblecopyIncreaseTargetAttendees": "More guests",
-  "@eventSuccessEventSuccessHostSetupVisiblecopyIncreaseTargetAttendees": {
-    "description": "Product copy used by apps/host/lib/live/assistance/event_success_target_attendees_field.dart (visibleCopy).",
+  "eventSuccessQuestionnaireQuestion": "Question",
+  "@eventSuccessQuestionnaireQuestion": {
+    "description": "Label of the field that holds a question a host writes for guests.",
     "x-audience": "host",
     "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_setup"
+    "x-surface": "event_success.presentation.host_assignments"
+  },
+  "eventSuccessSetupChanged": "You changed what we suggest",
+  "@eventSuccessSetupChanged": {
+    "description": "Row in the live guide setup once it differs from the suggested setup; its button resets it.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "event_success.presentation.host_assignments"
+  },
+  "eventSuccessSetupTextKept": "Write something here. Until then we keep the last wording.",
+  "@eventSuccessSetupTextKept": {
+    "description": "Under an emptied text in the live guide setup, which cannot be saved empty.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "event_success.presentation.host_assignments"
   },
   "eventSuccessEventSuccessHostSharedVisiblecopyThisAttendee": "this guest",
   "@eventSuccessEventSuccessHostSharedVisiblecopyThisAttendee": {
@@ -11137,20 +10978,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.event_detail_screen"
-  },
-  "eventsLocationPickerScreenVisiblecopySelecting": "Selecting...",
-  "@eventsLocationPickerScreenVisiblecopySelecting": {
-    "description": "Product copy used by apps/host/lib/events/location_picker_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.location_picker_screen"
-  },
-  "eventsLocationPickerScreenVisiblecopySearching": "Searching...",
-  "@eventsLocationPickerScreenVisiblecopySearching": {
-    "description": "Product copy used by apps/host/lib/events/location_picker_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.location_picker_screen"
   },
   "eventsEventPinsMapVisiblecopyCatchEventMap": "catch event map",
   "@eventsEventPinsMapVisiblecopyCatchEventMap": {
@@ -12881,6 +12708,13 @@
   "@exploreRecommendationsTitleForYou": {"description": "Explore: heading over the rail of events picked for the viewer.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
   "eventsLocationPickerSelectedPlace": "this place",
   "@eventsLocationPickerSelectedPlace": {"description": "Fallback label for a selected autocomplete result.", "x-audience": "shared", "x-owner": "product", "x-surface": "events.presentation.location_picker_screen"},
+  "eventsLocationPickerNothingFound": "We didn’t find a place by that name. Try another one, or tap the map.",
+  "@eventsLocationPickerNothingFound": {
+    "description": "Under the place search, when it found nothing.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "location picker"
+  },
   "eventsLocationPickerSearchFailure": "The search didn’t work. Try again.",
   "@eventsLocationPickerSearchFailure": {"description": "Fallback error when place autocomplete fails.", "x-audience": "shared", "x-owner": "product", "x-surface": "events.presentation.location_picker_screen"},
   "eventsLocationPickerDetailsFailure": "That place didn’t load. Try another one.",
@@ -13189,14 +13023,10 @@
   "@hostsOperationalRosterProviderStatusReconnect": {"description": "Revoked credential status.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_operational_roster_panel"},
   "hostsOperationalRosterProviderStatusDisconnected": "Disconnected",
   "@hostsOperationalRosterProviderStatusDisconnected": {"description": "Disconnected provider status.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_operational_roster_panel"},
-  "hostsOperationalRosterProviderStatusUnknown": "Couldn’t be read",
-  "@hostsOperationalRosterProviderStatusUnknown": {"description": "Booking source fact: the connection could not be read.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_operational_roster_panel"},
-  "hostsOperationalRosterClaimsPending": "{count, plural, =1{1 runtime approval} other{{count} runtime approvals}}",
+  "hostsOperationalRosterClaimsPending": "{count, plural, =1{1 guest asks to come in} other{{count} guests ask to come in}}",
   "@hostsOperationalRosterClaimsPending": {"description": "Count of attendee runtime identity claims awaiting host review.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_operational_roster_panel"},
   "hostsOperationalRosterClaimPhone": "Phone ending {phoneLastFour}",
   "@hostsOperationalRosterClaimPhone": {"description": "Privacy-preserving phone hint for a runtime claim.", "placeholders": {"phoneLastFour": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_operational_roster_panel"},
-  "hostsOperationalRosterClaimContext": "Opened the guest link and wants to join",
-  "@hostsOperationalRosterClaimContext": {"description": "Context for a pending no-download runtime identity claim.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_operational_roster_panel"},
   "hostsOperationalRosterClaimApprove": "Approve",
   "@hostsOperationalRosterClaimApprove": {"description": "CTA to approve a runtime identity claim against its only roster candidate.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_operational_roster_panel"},
   "hostsOperationalRosterClaimChooseGuest": "Choose guest",
@@ -13231,9 +13061,9 @@
   "@hostsOperationalRosterFieldCurrency": {"description": "Roster mapping or fallback currency field.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_roster_import_sheet"},
   "hostsOperationalRosterRevenueFallbackAmount": "Amount for guests without one",
   "@hostsOperationalRosterRevenueFallbackAmount": {"description": "Optional organizer-entered per-guest revenue fallback.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_roster_import_sheet"},
-  "hostsOperationalRosterRevenueFallbackHelp": "Optional. We save this as your estimate, not as a payment we checked.",
+  "hostsOperationalRosterRevenueFallbackHelp": "We save this as your estimate, not as a payment we checked.",
   "@hostsOperationalRosterRevenueFallbackHelp": {"description": "Provenance disclosure for an organizer-entered revenue fallback.", "x-audience": "host", "x-owner": "legal", "x-surface": "hosts.presentation.widgets.host_roster_import_sheet"},
-  "hostsOperationalRosterRevenueFallbackEventPrice": "Optional. The event price is {amount}; enter it only if it’s close to what these guests paid. We save it as your estimate.",
+  "hostsOperationalRosterRevenueFallbackEventPrice": "The event price is {amount}; enter it only if it’s close to what these guests paid. We save it as your estimate.",
   "@hostsOperationalRosterRevenueFallbackEventPrice": {"description": "Event price suggestion without automatically claiming it as paid revenue.", "placeholders": {"amount": {"type": "String"}}, "x-audience": "host", "x-owner": "legal", "x-surface": "hosts.presentation.widgets.host_roster_import_sheet"},
   "hostsOperationalRosterFieldStatus": "Booking status",
   "@hostsOperationalRosterFieldStatus": {"description": "Roster mapping field for attendee status.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_roster_import_sheet"},
@@ -13553,18 +13383,23 @@
   "@hostPracticeDetailsTitle": {"description": "Practice: asking a guest for details.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostPracticeDetailsBody": "Practice asking for what a guest left out. These guests are made up, so nothing is sent.",
   "@hostPracticeDetailsBody": {"description": "Practice details note.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
-  "hostPracticeDetailsMissing": "{count, plural, one{{name}: 1 detail missing} other{{name}: {count} details missing}}",
-  "@hostPracticeDetailsMissing": {"description": "A made-up guest with details missing.", "placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
+  "hostPracticeDetailsMissing": "{count, plural, one{1 detail missing} other{{count} details missing}}",
+  "@hostPracticeDetailsMissing": {"description": "A made-up guest with details missing.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostPracticeDetailsAsk": "Ask {name}",
   "@hostPracticeDetailsAsk": {"description": "Ask a made-up guest for the missing details.", "placeholders": {"name": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
+  "hostPracticeDetailsAskShort": "Ask",
+  "@hostPracticeDetailsAskShort": {
+    "description": "Button beside a made-up guest whose details are missing in a rehearsal; it asks them.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "event_rehearsal.presentation.practice_steps"
+  },
   "hostPracticeDetailsAsked": "Asked. Waiting for an answer.",
   "@hostPracticeDetailsAsked": {"description": "A practice request for details is open.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostPracticeGroupsTitle": "Group changes",
   "@hostPracticeGroupsTitle": {"description": "Practice: suggesting and publishing a group change.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostPracticeGroupsBody": "Suggest a move first. When you’re happy with it, show it to guests.",
   "@hostPracticeGroupsBody": {"description": "Practice group change note.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
-  "hostPracticeGroupsWho": "Who moves",
-  "@hostPracticeGroupsWho": {"description": "Practice group change: choose guests.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostPracticeGroupsWhere": "Where to",
   "@hostPracticeGroupsWhere": {"description": "Practice group change: choose a group.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostPracticeGroupsSuggest": "Suggest change",
@@ -15017,8 +14852,6 @@
   "@hostFormRedo": {"description": "Reapplies the most recently undone form-builder edit.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
   "hostEventRehearsalTitle": "Dress rehearsal",
   "@hostEventRehearsalTitle": {"description": "Event rehearsal route title.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
-  "hostEventRehearsalBadge": "Rehearsal",
-  "@hostEventRehearsalBadge": {"description": "Persistent rehearsal mode badge.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalLeaveTitle": "Leave rehearsal?",
   "@hostEventRehearsalLeaveTitle": {"description": "Confirms leaving an active rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalLeaveBody": "You can come back to it until its time runs out.",
@@ -15027,8 +14860,6 @@
   "@hostEventRehearsalLeaveAction": {"description": "Leaves an active rehearsal after confirmation.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalScenario": "What to practice",
   "@hostEventRehearsalScenario": {"description": "Rehearsal scenario field label.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
-  "hostEventRehearsalActorCount": "{count, plural, =1{1 made-up guest} other{{count} made-up guests}}",
-  "@hostEventRehearsalActorCount": {"description": "Synthetic rehearsal guest count.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalScenarioSmoothRun": "Everything goes well",
   "@hostEventRehearsalScenarioSmoothRun": {"description": "Happy-path rehearsal scenario title.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalScenarioSmoothRunBody": "Nothing goes wrong.",
@@ -15087,14 +14918,6 @@
   "@hostEventRehearsalSetupTitle": {"description": "Rehearsal setup section title.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalSetupFrozen": "You can’t change the setup once it has started. Start over, or make a copy.",
   "@hostEventRehearsalSetupFrozen": {"description": "Rehearsal setup freeze guidance.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
-  "hostEventRehearsalFieldTitle": "Practice event name",
-  "@hostEventRehearsalFieldTitle": {"description": "Rehearsal title input.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
-  "hostEventRehearsalFieldLocation": "Practice location",
-  "@hostEventRehearsalFieldLocation": {"description": "Rehearsal location input.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
-  "hostEventRehearsalFieldGoal": "What you want from it",
-  "@hostEventRehearsalFieldGoal": {"description": "Rehearsal Host goal input.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
-  "hostEventRehearsalFieldPrompt": "Question for guests",
-  "@hostEventRehearsalFieldPrompt": {"description": "Rehearsal guest prompt input.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalRunTitle": "Practice event",
   "@hostEventRehearsalRunTitle": {"description": "Rehearsal run-control section title.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalStart": "Start",
@@ -15213,24 +15036,6 @@
   "@hostEventRehearsalSignalHelp": {"description": "Synthetic guest help signal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalSignalPromptComplete": "Answered the question",
   "@hostEventRehearsalSignalPromptComplete": {"description": "Synthetic guest prompt-completion signal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
-  "hostEventRehearsalModules": "What’s included",
-  "@hostEventRehearsalModules": {"description": "Rehearsal playbook module selector.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
-  "hostEventRehearsalModuleArrival": "Arrival",
-  "@hostEventRehearsalModuleArrival": {"description": "Arrival playbook module.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
-  "hostEventRehearsalModuleFirstHello": "First Hello",
-  "@hostEventRehearsalModuleFirstHello": {"description": "First Hello playbook module.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
-  "hostEventRehearsalModulePods": "Pods",
-  "@hostEventRehearsalModulePods": {"description": "Pods playbook module.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
-  "hostEventRehearsalModuleRotations": "Rotations",
-  "@hostEventRehearsalModuleRotations": {"description": "Rotations playbook module.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
-  "hostEventRehearsalModuleCues": "Things to talk about",
-  "@hostEventRehearsalModuleCues": {"description": "Conversation cue playbook module.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
-  "hostEventRehearsalModuleReveal": "Reveal",
-  "@hostEventRehearsalModuleReveal": {"description": "Reveal playbook module.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
-  "hostEventRehearsalModuleAfterglow": "Recap",
-  "@hostEventRehearsalModuleAfterglow": {"description": "Afterglow playbook module.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
-  "hostEventRehearsalModuleAccountability": "Is everyone back?",
-  "@hostEventRehearsalModuleAccountability": {"description": "Accountability playbook module.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalDuration": "How long it runs",
   "@hostEventRehearsalDuration": {"description": "Rehearsal duration input.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalMoment": "Moment {current} of {total}",
@@ -15365,10 +15170,6 @@
   "@hostInboxSelectConversationTitle": {"description": "Expanded messaging workspace empty-detail title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostInboxSelectConversationBody": "Choose a thread to keep the conversation beside your inbox.",
   "@hostInboxSelectConversationBody": {"description": "Expanded messaging workspace empty-detail guidance.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
-  "eventSuccessRoomSetupLoadingTitle": "Loading room layouts",
-  "@eventSuccessRoomSetupLoadingTitle": {"description": "Room setup loading-state title.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation.event_success_room_setup_section"},
-  "eventSuccessRoomSetupLoadingBody": "Layouts you’ve saved show here.",
-  "@eventSuccessRoomSetupLoadingBody": {"description": "Room setup loading-state body.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation.event_success_room_setup_section"},
   "hostMomentsTitle": "Moments",
   "@hostMomentsTitle": {
     "description": "Moments list screen title.",
@@ -16238,8 +16039,6 @@
   "@hostEventRehearsalStaffNoDuty": {"description": "Practice staff configuration copy.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation.widgets.event_rehearsal_staff_section"},
   "hostEventRehearsalStaffFormerGroup": "A group that’s gone",
   "@hostEventRehearsalStaffFormerGroup": {"description": "Practice staff configuration copy.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation.widgets.event_rehearsal_staff_section"},
-  "hostEventRehearsalStaffEdit": "Change job",
-  "@hostEventRehearsalStaffEdit": {"description": "Practice staff configuration copy.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation.widgets.event_rehearsal_staff_section"},
   "hostEventRehearsalStaffRemove": "Remove",
   "@hostEventRehearsalStaffRemove": {"description": "Practice staff configuration copy.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation.widgets.event_rehearsal_staff_section"},
   "hostEventRehearsalStaffSave": "Save",
@@ -16250,8 +16049,6 @@
   "@hostEventRehearsalStaffRetry": {"description": "Practice staff configuration copy.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation.widgets.event_rehearsal_staff_section"},
   "hostEventRehearsalStaffPending": "We’re not sure this was saved. Check before you change anything else.",
   "@hostEventRehearsalStaffPending": {"description": "Practice staff configuration copy.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation.widgets.event_rehearsal_staff_section"},
-  "hostEventRehearsalStaffRefresh": "Reload",
-  "@hostEventRehearsalStaffRefresh": {"description": "Practice staff configuration copy.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation.widgets.event_rehearsal_staff_section"},
   "hostEventRehearsalStaffReviewChanged": "The practice has moved on. Reload the team before you change it.",
   "@hostEventRehearsalStaffReviewChanged": {"description": "Practice staff configuration copy.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation.widgets.event_rehearsal_staff_section"},
   "hostEventRehearsalStaffExpired": "Not helping anymore",
@@ -16290,12 +16087,8 @@
   "@eventAssistanceVisitUnconfirmed": {"description": "Shared live and rehearsal visit accountability controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation.event_assistance_visit_section"},
   "eventAssistanceVisitReviewAgain": "Something changed while you had this open. Reload and look again.",
   "@eventAssistanceVisitReviewAgain": {"description": "Shared live and rehearsal visit accountability controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation.event_assistance_visit_section"},
-  "eventAssistanceVisitSaved": "Saved. You can see it above.",
-  "@eventAssistanceVisitSaved": {"description": "Shared live and rehearsal visit accountability controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation.event_assistance_visit_section"},
   "eventAssistanceVisitReadOnly": "Your job here doesn’t let you change this guest.",
   "@eventAssistanceVisitReadOnly": {"description": "Shared live and rehearsal visit accountability controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation.event_assistance_visit_section"},
-  "eventAssistanceVisitPendingChoice": "You chose: {status}. Not saved yet.",
-  "@eventAssistanceVisitPendingChoice": {"description": "Shared live and rehearsal visit accountability controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation.event_assistance_visit_section", "placeholders": {"status": {"type": "String"}}},
   "eventAssistanceVisitRetry": "Save it again",
   "@eventAssistanceVisitRetry": {"description": "Shared live and rehearsal visit accountability controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation.event_assistance_visit_section"},
   "eventAssistanceVisitReload": "Reload",
@@ -16365,25 +16158,16 @@
   "eventAssistanceGroupClosedCancelled": "The request was taken back.",
   "eventAssistanceGroupNoActions": "There’s nothing you can change about this guest’s group.",
   "eventAssistanceGroupNoReceivers": "There’s no host to hand over to here. Reload to try again.",
-  "eventAssistanceGroupSaving": "Saving…",
-  "eventAssistanceGroupUnconfirmed": "We’re not sure this was saved. Save it again before you change anything else.",
   "eventAssistanceGroupSaved": "Saved.",
   "eventAssistanceGroupRetry": "Save it again",
   "eventAssistanceGroupRefresh": "Reload",
   "eventAssistanceGroupConfirm": "Save",
-  "eventAssistanceGroupChooseAgain": "Choose something else",
   "eventAssistanceGroupYou": "You",
-  "eventAssistanceGroupUnnamedHost": "A host with no name",
   "eventAssistanceGroupUnknown": "Previous group",
-  "eventAssistanceGroupSelected": "You chose: {action}",
-  "@eventAssistanceGroupSelected": {"placeholders": {"action": {"type": "String"}}, "description": "Shared live and rehearsal pace-group membership controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceGroupNotApplicable": "You can hand guests over only at events with pace groups.",
   "eventAssistanceGroupRosterTitle": "Pace groups",
   "eventAssistanceGroupRosterBody": "See which group a guest is in, or hand them over to another host.",
   "eventAssistanceGroupNoGuests": "No guests here.",
-  "eventAssistanceGroupGuest": "Guest",
-  "eventAssistanceGroupReceiverValue": "Goes to: {name}",
-  "@eventAssistanceGroupReceiverValue": {"placeholders": {"name": {"type": "String"}}, "description": "Shared live and rehearsal pace-group membership controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "@eventAssistanceGroupReview": {"description": "Shared live and rehearsal pace-group membership controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "@eventAssistanceGroupBody": {"description": "Shared live and rehearsal pace-group membership controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "@eventAssistanceGroupCurrent": {"description": "Shared live and rehearsal pace-group membership controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
@@ -16411,21 +16195,16 @@
   "@eventAssistanceGroupClosedCancelled": {"description": "Shared live and rehearsal pace-group membership controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "@eventAssistanceGroupNoActions": {"description": "Shared live and rehearsal pace-group membership controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "@eventAssistanceGroupNoReceivers": {"description": "Shared live and rehearsal pace-group membership controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "@eventAssistanceGroupSaving": {"description": "Shared live and rehearsal pace-group membership controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "@eventAssistanceGroupUnconfirmed": {"description": "Shared live and rehearsal pace-group membership controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "@eventAssistanceGroupSaved": {"description": "Shared live and rehearsal pace-group membership controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "@eventAssistanceGroupRetry": {"description": "Shared live and rehearsal pace-group membership controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "@eventAssistanceGroupRefresh": {"description": "Shared live and rehearsal pace-group membership controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "@eventAssistanceGroupConfirm": {"description": "Shared live and rehearsal pace-group membership controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "@eventAssistanceGroupChooseAgain": {"description": "Shared live and rehearsal pace-group membership controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "@eventAssistanceGroupYou": {"description": "Shared live and rehearsal pace-group membership controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "@eventAssistanceGroupUnnamedHost": {"description": "Shared live and rehearsal pace-group membership controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "@eventAssistanceGroupUnknown": {"description": "Shared live and rehearsal pace-group membership controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "@eventAssistanceGroupNotApplicable": {"description": "Shared live and rehearsal pace-group membership controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "@eventAssistanceGroupRosterTitle": {"description": "Shared live and rehearsal pace-group membership controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "@eventAssistanceGroupRosterBody": {"description": "Shared live and rehearsal pace-group membership controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "@eventAssistanceGroupNoGuests": {"description": "Shared live and rehearsal pace-group membership controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "@eventAssistanceGroupGuest": {"description": "Shared live and rehearsal pace-group membership controls.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceGroupMissingName": "You can’t choose some hosts because they haven’t added a name.",
   "@eventAssistanceGroupMissingName": {"description": "Explains why unidentified receiving hosts are withheld from the handover selector.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceDepartureTitle": "We’ve left",
@@ -16450,10 +16229,6 @@
   "@eventAssistanceDepartureSearch": {"description": "Host departure and checkpoint controls shared by live events and rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceDepartureNoGuests": "No matching guests",
   "@eventAssistanceDepartureNoGuests": {"description": "Host departure and checkpoint controls shared by live events and rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceDeparturePreviousPeople": "Previous people",
-  "@eventAssistanceDeparturePreviousPeople": {"description": "Host departure and checkpoint controls shared by live events and rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceDepartureNextPeople": "Next people",
-  "@eventAssistanceDepartureNextPeople": {"description": "Host departure and checkpoint controls shared by live events and rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceDepartureNobody": "If you pick nobody, we save that nobody left with you.",
   "@eventAssistanceDepartureNobody": {"description": "Host departure and checkpoint controls shared by live events and rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceDepartureRequestCheckpoint": "Check who reaches the next stop",
@@ -16466,10 +16241,6 @@
   "@eventAssistanceDepartureConfirm": {"description": "Host departure and checkpoint controls shared by live events and rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceDepartureUnavailable": "You can’t do this yet. The event must be live, the next stop must be set, and you must have a job in this group.",
   "@eventAssistanceDepartureUnavailable": {"description": "Host departure and checkpoint controls shared by live events and rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceDepartureReviewing": "Checking the list…",
-  "@eventAssistanceDepartureReviewing": {"description": "Host departure and checkpoint controls shared by live events and rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceDepartureSaving": "Saving…",
-  "@eventAssistanceDepartureSaving": {"description": "Host departure and checkpoint controls shared by live events and rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceRouteChangeTitle": "Change route",
   "@eventAssistanceRouteChangeTitle": {"description": "Host route change control shared by live events and rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceRouteChangeBody": "Send the group a different way. It still counts as the same trip.",
@@ -16484,14 +16255,8 @@
   "@eventAssistanceDepartureChanged": {"description": "Host departure and checkpoint controls shared by live events and rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceDepartureSaved": "Saved. The group has left",
   "@eventAssistanceDepartureSaved": {"description": "Host departure and checkpoint controls shared by live events and rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceDepartureRosterSkipped": "Nobody recorded who left",
-  "@eventAssistanceDepartureRosterSkipped": {"description": "Host departure and checkpoint controls shared by live events and rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceDepartureReportAt": "You’ll check by {time}",
-  "@eventAssistanceDepartureReportAt": {"description": "Host departure and checkpoint controls shared by live events and rehearsal.", "placeholders": {"time": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceDepartureRetry": "Try again",
   "@eventAssistanceDepartureRetry": {"description": "Host departure and checkpoint controls shared by live events and rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceDepartureReload": "Reload",
-  "@eventAssistanceDepartureReload": {"description": "Host departure and checkpoint controls shared by live events and rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceDepartureOtherPending": "Finish the change you started before you record that the group left again.",
   "@eventAssistanceDepartureOtherPending": {"description": "Host departure and checkpoint controls shared by live events and rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceMovementTitle": "Groups on the move",
@@ -16512,8 +16277,6 @@
   "@eventAssistanceCheckpointSelected": {"description": "Host checkpoint observation and historical departure controls shared with rehearsal.", "placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceCheckpointUnknownGuest": "We can’t show this guest",
   "@eventAssistanceCheckpointUnknownGuest": {"description": "Host checkpoint observation and historical departure controls shared with rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceCheckpointUnknownGuestBody": "They’re still on this list. Reload before you change anything for them.",
-  "@eventAssistanceCheckpointUnknownGuestBody": {"description": "Host checkpoint observation and historical departure controls shared with rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceCheckpointVisitChanged": "This guest left or came back since then. What you marked before is still here.",
   "@eventAssistanceCheckpointVisitChanged": {"description": "Host checkpoint observation and historical departure controls shared with rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceCheckpointEarlierObservation": "You marked them as seen before",
@@ -16534,22 +16297,14 @@
   "@eventAssistanceCheckpointNotApplicable": {"description": "Host checkpoint observation and historical departure controls shared with rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceCheckpointSetupChanged": "The event’s setup changed, so you can’t mark more arrivals for this group.",
   "@eventAssistanceCheckpointSetupChanged": {"description": "Host checkpoint observation and historical departure controls shared with rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceCheckpointSaving": "Saving…",
-  "@eventAssistanceCheckpointSaving": {"description": "Host checkpoint observation and historical departure controls shared with rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceCheckpointUnconfirmed": "We’re not sure this was saved. Try again to check.",
   "@eventAssistanceCheckpointUnconfirmed": {"description": "Host checkpoint observation and historical departure controls shared with rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceCheckpointChanged": "Something changed. Reload before you mark anyone.",
   "@eventAssistanceCheckpointChanged": {"description": "Host checkpoint observation and historical departure controls shared with rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceCheckpointSaved": "Saved. The latest is shown above.",
-  "@eventAssistanceCheckpointSaved": {"description": "Host checkpoint observation and historical departure controls shared with rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceCheckpointReadOnly": "You can look at this, but you can’t mark anyone.",
   "@eventAssistanceCheckpointReadOnly": {"description": "Host checkpoint observation and historical departure controls shared with rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceCheckpointSave": "Save who is here",
   "@eventAssistanceCheckpointSave": {"description": "Host checkpoint observation and historical departure controls shared with rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceCheckpointRetry": "Save it again",
-  "@eventAssistanceCheckpointRetry": {"description": "Host checkpoint observation and historical departure controls shared with rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceCheckpointReload": "Reload",
-  "@eventAssistanceCheckpointReload": {"description": "Host checkpoint observation and historical departure controls shared with rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceCheckpointDue": "Check by {deadline}",
   "@eventAssistanceCheckpointDue": {"description": "Host checkpoint observation and historical departure controls shared with rehearsal.", "placeholders": {"deadline": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceCheckpointOverdue": "Late · should have been checked by {deadline}",
@@ -16582,8 +16337,6 @@
   "@eventAssistanceHistoryEarlier": {"description": "Host checkpoint observation and historical departure controls shared with rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceHistoryNewer": "Newer trips",
   "@eventAssistanceHistoryNewer": {"description": "Host checkpoint observation and historical departure controls shared with rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceHistoryReload": "Reload",
-  "@eventAssistanceHistoryReload": {"description": "Host checkpoint observation and historical departure controls shared with rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceCheckpointSelectedObservation": "You’re marking them as here",
   "@eventAssistanceCheckpointSelectedObservation": {"description": "Checkpoint roster selection state before saving.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceCheckpointRemovingObservation": "You’re saying they weren’t here",
@@ -16612,12 +16365,8 @@
   "@eventAssistanceCheckpointRequestReopen": {"x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation", "description": "Explicit action to reopen a checkpoint request."},
   "eventAssistanceCheckpointRequestAuthority": "Only the organizer, or the person checking this stop, can close this or open it again.",
   "@eventAssistanceCheckpointRequestAuthority": {"x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation", "description": "Explains who may close or reopen a reporting request."},
-  "eventAssistanceCheckpointRequestSaving": "Saving…",
-  "@eventAssistanceCheckpointRequestSaving": {"x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation", "description": "Progress label while a checkpoint decision is being saved."},
   "eventAssistanceCheckpointRequestUnconfirmed": "We’re not sure this was saved. Try again to check.",
   "@eventAssistanceCheckpointRequestUnconfirmed": {"x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation", "description": "Explains recovery when a checkpoint save outcome is unknown."},
-  "eventAssistanceCheckpointRequestSaved": "Saved. You can see it above.",
-  "@eventAssistanceCheckpointRequestSaved": {"x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation", "description": "Confirms the saved decision while displaying current request state."},
   "eventAssistanceCheckpointRequestReassign": "Ask someone else to check",
   "@eventAssistanceCheckpointRequestReassign": {"x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation", "description": "Opens the eligible reporter selection."},
   "eventAssistanceCheckpointRequestRetry": "Try again",
@@ -16642,8 +16391,6 @@
   "@eventAssistanceCheckpointReporterUnnamed": {"x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation", "description": "Explains why unnamed eligible hosts cannot be selected."},
   "eventAssistanceCheckpointReporterUnknown": "We can’t show their name",
   "@eventAssistanceCheckpointReporterUnknown": {"x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation", "description": "Fallback when current reporter details are unavailable."},
-  "eventAssistanceCheckpointReporterCurrent": "Who checks: {name}",
-  "@eventAssistanceCheckpointReporterCurrent": {"placeholders": {"name": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation", "description": "Shows the current responsible reporter by display name."},
   "eventAssistanceCheckpointReporterCancel": "Keep the same person",
   "@eventAssistanceCheckpointReporterCancel": {"x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation", "description": "Dismisses a reporter change without saving."},
   "eventAssistanceCheckpointReporterSave": "Save",
@@ -16692,13 +16439,6 @@
   },
   "eventAssistanceHelpReview": "Review requests",
   "@eventAssistanceHelpReview": {
-    "description": "Shared live and rehearsal guest-help interface.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_assistance_help"
-  },
-  "eventAssistanceHelpPageBody": "There may be more on other pages. Reload to see what’s new.",
-  "@eventAssistanceHelpPageBody": {
     "description": "Shared live and rehearsal guest-help interface.",
     "x-audience": "host",
     "x-owner": "product",
@@ -16788,6 +16528,25 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_assistance_help"
   },
+  "eventAssistanceHelpOutcome": "What happened",
+  "@eventAssistanceHelpOutcome": {
+    "description": "Label of how a guest help request ended, such as Helped.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "event_success.presentation.event_assistance_help"
+  },
+  "eventAssistanceShowMore": "Show {count} more",
+  "@eventAssistanceShowMore": {
+    "description": "Last row of a long guest list in a live or practice sheet; it shows the next guests.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "event_success.presentation.event_assistance_help",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "eventAssistanceHelpSourceChanged": "Something changed for this guest, so you can’t change this request.",
   "@eventAssistanceHelpSourceChanged": {
     "description": "Shared live and rehearsal guest-help interface.",
@@ -16851,13 +16610,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_assistance_help"
   },
-  "eventAssistanceHelpDeclineBody": "You can’t help with this.",
-  "@eventAssistanceHelpDeclineBody": {
-    "description": "Shared live and rehearsal guest-help interface.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_assistance_help"
-  },
   "eventAssistanceHelpHost": "Who will help",
   "@eventAssistanceHelpHost": {
     "description": "Shared live and rehearsal guest-help interface.",
@@ -16886,20 +16638,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_assistance_help"
   },
-  "eventAssistanceHelpChooseAgain": "Choose something else",
-  "@eventAssistanceHelpChooseAgain": {
-    "description": "Shared live and rehearsal guest-help interface.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_assistance_help"
-  },
-  "eventAssistanceHelpSaving": "Saving…",
-  "@eventAssistanceHelpSaving": {
-    "description": "Shared live and rehearsal guest-help interface.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_assistance_help"
-  },
   "eventAssistanceHelpUnconfirmed": "We’re not sure this was saved. Save it again to check.",
   "@eventAssistanceHelpUnconfirmed": {
     "description": "Shared live and rehearsal guest-help interface.",
@@ -16909,13 +16647,6 @@
   },
   "eventAssistanceHelpChanged": "Something changed. Reload before you decide.",
   "@eventAssistanceHelpChanged": {
-    "description": "Shared live and rehearsal guest-help interface.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_assistance_help"
-  },
-  "eventAssistanceHelpSaved": "Saved.",
-  "@eventAssistanceHelpSaved": {
     "description": "Shared live and rehearsal guest-help interface.",
     "x-audience": "host",
     "x-owner": "product",
@@ -16983,40 +16714,9 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_assistance_help"
   },
-  "eventAssistanceHelpSelected": "You chose: {action}",
-  "@eventAssistanceHelpSelected": {
-    "description": "Shared live and rehearsal guest-help interface.",
-    "placeholders": {
-      "action": {
-        "type": "String"
-      }
-    },
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_assistance_help"
-  },
   "eventAssistanceHelpReadOnly": "You can only read this",
   "@eventAssistanceHelpReadOnly": {
     "description": "A help request is visible but the current role cannot handle it.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_assistance_help"
-  },
-  "eventAssistanceHelpRetry": "Save it again",
-  "@eventAssistanceHelpRetry": {
-    "description": "Retry the same uncertain help decision.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_assistance_help"
-  },
-  "eventAssistanceHelpTransferValue": "Give to {name}",
-  "@eventAssistanceHelpTransferValue": {
-    "description": "The host chosen for this help decision.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    },
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_assistance_help"
@@ -17385,13 +17085,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_assistance_delivery"
   },
-  "eventAssistanceDeliveryPageBody": "There may be more messages on other pages.",
-  "@eventAssistanceDeliveryPageBody": {
-    "description": "Host delivery review: PageBody",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_assistance_delivery"
-  },
   "eventAssistanceDeliveryPracticeBody": "The latest message to each practice guest. Older ones may be gone.",
   "@eventAssistanceDeliveryPracticeBody": {
     "description": "Host delivery review: PracticeBody",
@@ -17409,13 +17102,6 @@
   "eventAssistanceDeliveryMissing": "This message isn’t on this page anymore. Reload to find it.",
   "@eventAssistanceDeliveryMissing": {
     "description": "Host delivery review: Missing",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_assistance_delivery"
-  },
-  "eventAssistanceDeliveryReload": "Reload",
-  "@eventAssistanceDeliveryReload": {
-    "description": "Host delivery review: Reload",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_assistance_delivery"
@@ -17588,13 +17274,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_assistance_delivery"
   },
-  "eventAssistanceDeliveryDone": "Done",
-  "@eventAssistanceDeliveryDone": {
-    "description": "Host delivery review: Done",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_assistance_delivery"
-  },
   "eventAssistanceDeliveryPracticeHost": "Switch to Host to talk to guests yourself.",
   "@eventAssistanceDeliveryPracticeHost": {
     "description": "Host delivery review: PracticeHost",
@@ -17658,8 +17337,14 @@
   "@eventAssistanceLateJoinInheritedOrigin": {"description": "Host late arrival settings shared by live and rehearsal adapters.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceLateJoinGroupOrigin": "This group has its own rules",
   "@eventAssistanceLateJoinGroupOrigin": {"description": "Host late arrival settings shared by live and rehearsal adapters.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceLateJoinCustomize": "Change the rules",
-  "@eventAssistanceLateJoinCustomize": {"description": "Host late arrival settings shared by live and rehearsal adapters.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
+  "eventAssistanceSettingsChange": "Change",
+  "@eventAssistanceSettingsChange": {"description": "Beside a list of settings; it turns them into fields.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
+  "eventAssistanceSettingsHide": "Hide",
+  "@eventAssistanceSettingsHide": {"description": "Beside open settings fields; it turns them back into a list.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
+  "eventAssistanceSettingsLimits": "Times and tries",
+  "@eventAssistanceSettingsLimits": {"description": "Heading over when automatic messages stop and how often each one is tried.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
+  "eventAssistanceSettingsNow": "Right now",
+  "@eventAssistanceSettingsNow": {"description": "Label of whether automatic messages are on, paused or not set up.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceLateJoinRestore": "Use our suggested rules",
   "@eventAssistanceLateJoinRestore": {"description": "Host late arrival settings shared by live and rehearsal adapters.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceLateJoinWhere": "Where can guests join?",
@@ -17692,11 +17377,11 @@
   "@eventAssistanceLateJoinCutoff": {"description": "Host late arrival settings shared by live and rehearsal adapters.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceLateJoinMaximum": "Messages per guest",
   "@eventAssistanceLateJoinMaximum": {"description": "Host late arrival settings shared by live and rehearsal adapters.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceLateJoinMaximumBody": "The most one late guest can get. At 0 we send none, but the directions are still there.",
+  "eventAssistanceLateJoinMaximumBody": "A late guest never gets more messages than that. At 0 we send none, but the directions are still there.",
   "@eventAssistanceLateJoinMaximumBody": {"description": "Host late arrival settings shared by live and rehearsal adapters.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceLateJoinGap": "Time between messages",
   "@eventAssistanceLateJoinGap": {"description": "Host late arrival settings shared by live and rehearsal adapters.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceLateJoinGapBody": "We send another only if the place to join changes, and never sooner than this.",
+  "eventAssistanceLateJoinGapBody": "We send another only if the place to join changes, and never sooner than those minutes.",
   "@eventAssistanceLateJoinGapBody": {"description": "Host late arrival settings shared by live and rehearsal adapters.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceLateJoinUnanswered": "If a guest doesn’t reply",
   "@eventAssistanceLateJoinUnanswered": {"description": "Host late arrival settings shared by live and rehearsal adapters.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
@@ -17728,12 +17413,6 @@
   "@eventAssistanceLateJoinRefreshBody": {"description": "Host late arrival settings shared by live and rehearsal adapters.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceLateJoinSavedBody": "These are your rules now.",
   "@eventAssistanceLateJoinSavedBody": {"description": "Host late arrival settings shared by live and rehearsal adapters.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceLateJoinDecrease": "Fewer",
-  "@eventAssistanceLateJoinDecrease": {"description": "Host late arrival settings shared by live and rehearsal adapters.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceLateJoinIncrease": "More",
-  "@eventAssistanceLateJoinIncrease": {"description": "Host late arrival settings shared by live and rehearsal adapters.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceLateJoinChooseScope": "Rules for",
-  "@eventAssistanceLateJoinChooseScope": {"description": "Host late arrival settings shared by live and rehearsal adapters.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceLateJoinEveryone": "Whole event",
   "@eventAssistanceLateJoinEveryone": {"description": "Host late arrival settings shared by live and rehearsal adapters.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceLateJoinPending": "Check this was saved",
@@ -17746,10 +17425,6 @@
   "@eventAssistanceLateJoinGroupOverrides": {"description": "Host late arrival settings navigation.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceLateJoinPreviousGroup": "Previous group",
   "@eventAssistanceLateJoinPreviousGroup": {"description": "Host late arrival settings navigation.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceLateJoinHideRules": "Hide the rules",
-  "@eventAssistanceLateJoinHideRules": {"description": "Concise summary of reviewed late arrival rules.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceLateJoinDestinationSummary": "Join at: {places}",
-  "@eventAssistanceLateJoinDestinationSummary": {"description": "Concise summary of reviewed late arrival rules.", "placeholders": {"places": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceLateJoinCutoffSummary": "Join until {time}",
   "@eventAssistanceLateJoinCutoffSummary": {"description": "Concise summary of reviewed late arrival rules.", "placeholders": {"time": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceLateJoinLimitSummary": "{count, plural, =0{No messages} =1{Up to 1 message per guest} other{Up to {count} messages per guest}}",
@@ -17806,8 +17481,6 @@
   "@eventAssistanceRuntimeTemplateMissing": {"description": "Host event automation configuration and recovery.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceRuntimeCustomize": "Change times and tries",
   "@eventAssistanceRuntimeCustomize": {"description": "Host event automation configuration and recovery.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceRuntimeHide": "Hide times and tries",
-  "@eventAssistanceRuntimeHide": {"description": "Host event automation configuration and recovery.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceRuntimeUntil": "Stop messages at",
   "@eventAssistanceRuntimeUntil": {"description": "Host event automation configuration and recovery.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceRuntimeUseEventEnd": "Stop when the event ends",
@@ -17822,13 +17495,13 @@
   "@eventAssistanceRuntimeDeadlineBody": {"description": "Host event automation configuration and recovery.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceRuntimeAttempts": "Tries per message",
   "@eventAssistanceRuntimeAttempts": {"description": "Host event automation configuration and recovery.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceRuntimeAttemptsBody": "The most times we try to send one message, over all the ways we have.",
+  "eventAssistanceRuntimeAttemptsBody": "We try one message at most that many times, over all the ways we have.",
   "@eventAssistanceRuntimeAttemptsBody": {"description": "Host event automation configuration and recovery.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceRuntimePerChannel": "Tries each way",
   "@eventAssistanceRuntimePerChannel": {"description": "Host event automation configuration and recovery.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceRuntimeGap": "Seconds between tries",
   "@eventAssistanceRuntimeGap": {"description": "Host event automation configuration and recovery.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceRuntimeGapBody": "How long we wait before we try again.",
+  "eventAssistanceRuntimeGapBody": "Between two tries we wait that many seconds.",
   "@eventAssistanceRuntimeGapBody": {"description": "Host event automation configuration and recovery.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceRuntimePause": "Pause messages",
   "@eventAssistanceRuntimePause": {"description": "Host event automation configuration and recovery.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
@@ -17840,8 +17513,6 @@
   "@eventAssistanceRuntimeIssueDeadline": {"description": "Host event automation configuration and recovery.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceRuntimeRetainedChoices": "The places guests can choose later stay the same when you change this.",
   "@eventAssistanceRuntimeRetainedChoices": {"description": "Host event automation configuration and recovery.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceRuntimeSaving": "Saving…",
-  "@eventAssistanceRuntimeSaving": {"description": "Pending event automation save status.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "hostEventRehearsalUpdatesBody": "Choose when practice messages stop and what happens to each one. Save, then choose a rule for late guests.",
   "@hostEventRehearsalUpdatesBody": {"description": "Rehearsal event-wide update settings copy.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalUpdatesChannels": "Nothing is really sent here. The order is the one a live event uses.",
@@ -18984,20 +18655,6 @@
     "x-owner": "product",
     "x-surface": "event_rehearsal.presentation"
   },
-  "hostRehearsalEventTypeDescription": "What kind of event to practice",
-  "@hostRehearsalEventTypeDescription": {
-    "description": "Dress rehearsal entry and optional configuration: EventTypeDescription.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_rehearsal.presentation"
-  },
-  "hostRehearsalGuests": "Guests",
-  "@hostRehearsalGuests": {
-    "description": "Dress rehearsal entry and optional configuration: Guests.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_rehearsal.presentation"
-  },
   "hostRehearsalCopiedGuests": "{count, plural, =1{1 guest} other{{count} guests}} from this event",
   "@hostRehearsalCopiedGuests": {
     "description": "Dress rehearsal entry and optional configuration: CopiedGuests.",
@@ -19020,13 +18677,6 @@
   "hostRehearsalGuestCount": "Number of made-up guests",
   "@hostRehearsalGuestCount": {
     "description": "Dress rehearsal entry and optional configuration: GuestCount.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_rehearsal.presentation"
-  },
-  "hostRehearsalGuestCountRange": "Choose from 2 to 50 guests.",
-  "@hostRehearsalGuestCountRange": {
-    "description": "Dress rehearsal entry and optional configuration: GuestCountRange.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_rehearsal.presentation"
@@ -19057,13 +18707,6 @@
     "x-owner": "product",
     "x-surface": "event_rehearsal.presentation"
   },
-  "hostRehearsalEventDetailsDescription": "Title, venue, duration and host notes",
-  "@hostRehearsalEventDetailsDescription": {
-    "description": "Dress rehearsal entry and optional configuration: EventDetailsDescription.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_rehearsal.presentation"
-  },
   "hostRehearsalEventTitle": "Event title",
   "@hostRehearsalEventTitle": {
     "description": "Dress rehearsal entry and optional configuration: EventTitle.",
@@ -19074,13 +18717,6 @@
   "hostRehearsalVenue": "Venue",
   "@hostRehearsalVenue": {
     "description": "Dress rehearsal entry and optional configuration: Venue.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_rehearsal.presentation"
-  },
-  "hostRehearsalDuration": "Event length (minutes)",
-  "@hostRehearsalDuration": {
-    "description": "Dress rehearsal entry and optional configuration: Duration.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_rehearsal.presentation"
@@ -19109,13 +18745,6 @@
   "hostRehearsalPlaybook": "What’s included",
   "@hostRehearsalPlaybook": {
     "description": "Dress rehearsal entry and optional configuration: Playbook.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_rehearsal.presentation"
-  },
-  "hostRehearsalPlaybookDescription": "Choose which parts of the event to include",
-  "@hostRehearsalPlaybookDescription": {
-    "description": "Dress rehearsal entry and optional configuration: PlaybookDescription.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_rehearsal.presentation"
@@ -22799,8 +22428,6 @@
   "@hostEventsRehearsalClose": {"description": "Rehearsal close label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsRehearsalErrorTitle": "This rehearsal didn’t load",
   "@hostEventsRehearsalErrorTitle": {"description": "Rehearsal error title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
-  "hostEventsRehearsalBadge": "Practice · nothing is sent or charged",
-  "@hostEventsRehearsalBadge": {"description": "Rehearsal practice badge.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsRehearsalTitle": "Run the event before it happens.",
   "@hostEventsRehearsalTitle": {"description": "Rehearsal page title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsRehearsalEndedTitle": "This rehearsal is over.",
@@ -26409,9 +26036,7 @@
   "@hostEventsShareInviteLinkTitle": {"description": "Share screen: the invite-only event's private link section title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsShareInviteLinkNote": "People with this link can book. Share it only with people you’re inviting.",
   "@hostEventsShareInviteLinkNote": {"description": "Share screen: what the private link does.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
-  "hostEventsShareCopy": "Copy link",
-  "@hostEventsShareCopy": {"description": "Share screen: copies the event link.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
-  "hostEventsShareShare": "Share",
+  "hostEventsShareShare": "Share link",
   "@hostEventsShareShare": {"description": "Share screen: opens the share sheet with the event link.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsShareCopied": "Link copied",
   "@hostEventsShareCopied": {"description": "Notice after the event link is copied.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
@@ -26585,8 +26210,6 @@
   "@eventBreaksBody": {"description": "Night tools: what marking a break does.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "eventBreaksNoGuests": "Guests appear here once they’re checked in.",
   "@eventBreaksNoGuests": {"description": "Night tools: nobody is checked in yet.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
-  "eventBreaksChange": "Change their status",
-  "@eventBreaksChange": {"description": "Night tools: open the chosen guest to mark a break.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "eventBreakHere": "Here",
   "@eventBreakHere": {"description": "A guest is taking part.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "eventBreakHereBody": "They can leave with a group.",
@@ -26613,8 +26236,6 @@
   "@eventBreakChanged": {"description": "A break status is out of date.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "eventBreakUnconfirmed": "We couldn’t tell whether this saved. Try again: it won’t be saved twice.",
   "@eventBreakUnconfirmed": {"description": "A break change got no answer.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
-  "eventBreakCheckAgain": "Check again",
-  "@eventBreakCheckAgain": {"description": "Reload a guest’s break status.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "eventBreakTryAgain": "Try again",
   "@eventBreakTryAgain": {"description": "Send the same break change again.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostLiveTools": "Event tools",

@@ -19,42 +19,22 @@ class EventAssistanceRuntimeChannelsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return CatchStack(
+    return CatchSection(
+      title: l.eventAssistanceRuntimeChannels,
+      note: l.eventAssistanceRuntimeChannelBody,
       children: [
-        CatchStack(
-          gap: CatchStackGap.g4,
-          children: [
-            CatchText(
-              l.eventAssistanceRuntimeChannels,
-              variant: CatchTextVariant.titleRow,
-            ),
-            CatchText(
-              l.eventAssistanceRuntimeChannelBody,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
-          ],
-        ),
-        if (routes.isNotEmpty)
-          CatchSection(
-            children: [
-              for (final (index, route) in routes.indexed)
-                CatchIndexRow(
-                  key: ValueKey('runtime.sender.$index'),
-                  title: runtimeOrderLabel(l, index),
-                  subtitle: _label(l, route),
-                  density: CatchIndexRowSize.compact,
-                  onTap: null,
-                  end: const CatchRowEnd.none(),
-                ),
-            ],
+        for (final (index, route) in routes.indexed)
+          CatchFactRow(
+            key: ValueKey('runtime.sender.$index'),
+            label: runtimeOrderLabel(l, index),
+            value: _label(l, route),
           ),
-        for (final c in choices.where((c) => !c.canSelect))
-          CatchText(
-            '${runtimeSenderLabel(l, c)}\n${runtimeSenderIssue(l, c.availability)}',
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
+        for (final choice in choices)
+          if (!choice.canSelect)
+            CatchFactRow(
+              label: runtimeSenderLabel(l, choice),
+              value: runtimeSenderIssue(l, choice.availability),
+            ),
       ],
     );
   }

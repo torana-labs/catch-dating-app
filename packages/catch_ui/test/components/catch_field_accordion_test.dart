@@ -8,15 +8,14 @@ void main() {
     var notifications = 0;
     accordion.addListener(() => notifications += 1);
 
-    expect(accordion.expanded, 'name');
     expect(accordion.isExpanded('name'), isTrue);
 
     accordion.toggle('description');
-    expect(accordion.expanded, 'description');
+    expect(accordion.isExpanded('description'), isTrue);
     expect(accordion.isExpanded('name'), isFalse);
 
     accordion.toggle('description');
-    expect(accordion.expanded, isNull);
+    expect(accordion.isExpanded('description'), isFalse);
 
     accordion.collapse();
     expect(notifications, 2);

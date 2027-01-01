@@ -28,14 +28,8 @@
       "intents.paymentInstructions.value",
       "intents.paymentLink.value.url"
     ],
-    "confirmEventAssistanceDepartureCallablePayload": [
-      "command.payload.checkpointRequest.dueAt"
-    ],
     "controlEventRehearsalCallablePayload": [
-      "staff.decision.duty",
-      "staff.decision.expiresAtMillis",
-      "staff.displayName",
-      "staff.groupId"
+      "staff.displayName"
     ],
     "createChatMessageClientWrite": [
       "data.text"
@@ -102,7 +96,10 @@
       "plateDisplay"
     ],
     "eventAssistanceLateJoinInput": [
-      "policy.maxMessagesPerEpisode"
+      "policy.destination.permittedCheckpointIds",
+      "policy.destination.permittedStopIds",
+      "policy.maxMessagesPerEpisode",
+      "policy.minimumMinutesBetweenMessages"
     ],
     "eventDocument": [
       "itinerary",
@@ -126,7 +123,6 @@
     "eventSuccessPlanDocument": [
       "attendeePrompt",
       "contextualOpenersEnabled",
-      "conversationGraphConsentMode",
       "hostGoal",
       "questionnaireConfig.customQuestions.items.options.items.label",
       "questionnaireConfig.customQuestions.items.prompt",
@@ -135,8 +131,8 @@
       "structureConfig.clusterActivityAttributes",
       "structureConfig.maxPairMeetings",
       "structureConfig.unitCount",
-      "structureConfig.unitSize",
-      "targetAttendeeCount"
+      "structureConfig.unitKind",
+      "structureConfig.unitSize"
     ],
     "eventSuccessSpatialActionCallablePayload": [
       "scope"
@@ -158,8 +154,7 @@
     "importEventAttendeesCallablePayload": [
       "rows.items.displayName",
       "rows.items.email",
-      "rows.items.partySize",
-      "rows.items.phone"
+      "rows.items.partySize"
     ],
     "inviteProgramStaffCallablePayload": [
       "displayName"
@@ -249,12 +244,7 @@
       "definition.title"
     ],
     "overrideEventSuccessGroupsCallablePayload": [
-      "rounds.items.groups.items.label",
-      "rounds.items.groups.items.participantUids.items"
-    ],
-    "overrideEventSuccessRotationsCallablePayload": [
-      "rounds.items.pairings.items.uidA",
-      "rounds.items.pairings.items.uidB"
+      "rounds.items.groups.items.label"
     ],
     "placesAutocompleteCallablePayload": [
       "input"
@@ -302,9 +292,6 @@
       "manifestSource",
       "status"
     ],
-    "reassignEventAssistanceCheckpointReporterCallablePayload": [
-      "command.payload.responsibleOperatorId"
-    ],
     "reconcileProgramVendorBillCallablePayload": [
       "invoiceNumber",
       "note"
@@ -325,9 +312,6 @@
     ],
     "requestOrganizerDomainCallablePayload": [
       "hostname"
-    ],
-    "resolveEventAssistanceCaseCallablePayload": [
-      "command.payload.owner"
     ],
     "reviewOrganizerApplicationCallablePayload": [
       "reviewNote"
@@ -366,12 +350,6 @@
     "submitSafetyAppealCallablePayload": [
       "text"
     ],
-    "transferEventAssistanceGroupCallablePayload": [
-      "command.payload.decision.expiresAtMillis",
-      "command.payload.decision.groupId",
-      "command.payload.decision.receivingOperatorId",
-      "command.payload.decision.to"
-    ],
     "updateEventCallablePayload": [
       "fields.capacityLimit",
       "fields.constraints.maxAge",
@@ -387,7 +365,6 @@
     ],
     "updateEventRehearsalSetupCallablePayload": [
       "setup.attendeePrompt",
-      "setup.durationMinutes",
       "setup.hostGoal",
       "setup.locationName",
       "setup.title"
@@ -470,8 +447,7 @@
       "label",
       "units",
       "units.items.capacity",
-      "units.items.gridX",
-      "units.items.shape"
+      "units.items.gridX"
     ],
     "upsertOrganizerCampaignCallablePayload": [
       "name"

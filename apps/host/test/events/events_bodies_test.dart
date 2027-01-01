@@ -541,7 +541,7 @@ void main() {
           onRetry: () {},
         ),
       );
-      expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+      expect(find.byType(CatchSkeleton), findsWidgets);
     });
   });
 
@@ -718,9 +718,7 @@ void main() {
   });
 
   group('Rehearsal', () {
-    testWidgets('running shows the badge, the steps and the actions', (
-      tester,
-    ) async {
+    testWidgets('running shows the steps and the actions', (tester) async {
       final calls = <String>[];
       final state = rehearsalReady();
       await _pump(
@@ -732,10 +730,6 @@ void main() {
           onRetry: () {},
         ),
         theme: CatchThemeMode.night,
-      );
-      expect(
-        find.text('Practice · nothing is sent or charged'),
-        findsOneWidget,
       );
       expect(find.text('Run the event before it happens.'), findsOneWidget);
       expect(find.text(state.steps[1].step.title), findsOneWidget);

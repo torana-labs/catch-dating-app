@@ -7,7 +7,8 @@
     "host_event_plan_running",
     "host_event_plan_empty",
     "host_event_plan_loading",
-    "host_event_plan_error"
+    "host_event_plan_error",
+    "host_event_plan_step"
   ],
   "reason": "The route's own screen has deterministic captures with full data and in its empty, error and loading states."
 }

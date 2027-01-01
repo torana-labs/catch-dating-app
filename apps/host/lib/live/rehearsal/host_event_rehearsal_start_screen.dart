@@ -10,7 +10,7 @@ import 'package:catch_live/domain/event_rehearsal_configuration.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -38,6 +38,9 @@ class _HostEventRehearsalStartScreenState
   EventRehearsalConfiguration? _configuration;
   bool _loadingSource = false;
 
+  /// Why the picked event could not be copied.
+  Object? _sourceError;
+
   @override
   Widget build(BuildContext context) {
     final provider = eventRehearsalEntryProvider(
@@ -45,12 +48,6 @@ class _HostEventRehearsalStartScreenState
       widget.sourceEventId,
     );
     final mutation = ref.watch(EventRehearsalController.createMutation);
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [EventRehearsalController.createMutation],
-      errorContext: AppErrorContext.event,
-    );
     return CatchAsyncBoundary<EventRehearsalEntryData>(
       value: ref.watch(provider),
       errorContext: AppErrorContext.event,
@@ -77,6 +74,7 @@ class _HostEventRehearsalStartScreenState
         return EventRehearsalEntryScaffold(
           configuration: configuration,
           isPending: _loadingSource || mutation.isPending,
+          error: _sourceError ?? failedMutationError(mutation),
           onChooseSource: () => _chooseSource(data, configuration),
           onChooseScenario: () => _chooseScenario(configuration),
           onCustomise: () => _customise(configuration),
@@ -98,6 +96,8 @@ class _HostEventRehearsalStartScreenState
       ),
     );
     if (source == null || !mounted) return;
+    EventRehearsalController.createMutation.reset(ref);
+    setState(() => _sourceError = null);
     if (source.eventId == current.sourceEvent?.id &&
         source.activityKind == current.sampleActivityKind) {
       return;
@@ -133,13 +133,7 @@ class _HostEventRehearsalStartScreenState
         ),
       );
     } on Object catch (error) {
-      if (mounted) {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.event,
-        );
-      }
+      if (mounted) setState(() => _sourceError = error);
     } finally {
       planRead.close();
       if (mounted) setState(() => _loadingSource = false);
@@ -174,6 +168,7 @@ class _HostEventRehearsalStartScreenState
   }
 
   Future<void> _start(EventRehearsalConfiguration configuration) async {
+    setState(() => _sourceError = null);
     final setup = eventRehearsalConfigurationSetup(context.l10n, configuration);
     late final EventRehearsalCreated created;
     try {

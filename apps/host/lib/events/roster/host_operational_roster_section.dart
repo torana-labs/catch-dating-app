@@ -18,13 +18,17 @@ import 'package:catch_host_app/events/roster/host_luma_connection_sheet.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_controller.dart';
 import 'package:catch_host_app/events/roster/host_roster_import_copy.dart';
 import 'package:catch_host_app/events/roster/host_roster_intake_review_sheet.dart';
+import 'package:catch_host_app/programs/planner/program_phone.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/errors/app_error_context.dart' as app_ops;
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
+import 'package:catch_platform/forms/phone_number_field.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/phone/phone_dial_codes.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
@@ -37,46 +41,37 @@ part 'host_operational_roster_actions.dart';
 part 'host_operational_roster_support.dart';
 part 'host_roster_handoff_sheet.dart';
 
-/// The guests a host adds to one event: from a spreadsheet, one at a time or by
-/// forwarding a list, and the booking site the list may keep up with.
-class HostGuestIntakeField extends StatelessWidget {
-  const HostGuestIntakeField({
-    super.key,
-    required this.eventId,
-    required this.organizerId,
-    this.bookingProvider,
-    this.suggestedRevenueAmountMinor,
-    this.revenueCurrency = defaultCurrencyCode,
-  });
+/// What a host can start from the guest sources; one runs at a time.
+enum HostGuestIntakeAction {
+  importing,
+  resuming,
+  addingGuest,
+  forwarding,
+  connecting,
+  syncing,
+  disconnecting;
 
-  final String eventId;
-  final String organizerId;
-  final ExternalBookingProvider? bookingProvider;
-  final int? suggestedRevenueAmountMinor;
-  final String revenueCurrency;
+  /// Whether it changes the guest list, so another account or event ends it.
+  bool get onList =>
+      this == importing || this == resuming || this == addingGuest;
 
-  @override
-  Widget build(BuildContext context) =>
-      HostOperationalRosterSection._guestIntake(
-        eventId: eventId,
-        organizerId: organizerId,
-        bookingProvider: bookingProvider,
-        suggestedRevenueAmountMinor: suggestedRevenueAmountMinor,
-        revenueCurrency: revenueCurrency,
-      );
+  /// Whether it belongs to the connected booking site, not to the list.
+  bool get onBookingSite =>
+      this == connecting || this == syncing || this == disconnecting;
 }
+
+/// Why an action failed, kept beside that action.
+typedef HostGuestIntakeFailure = ({HostGuestIntakeAction action, Object error});
 
 /// The ways to add guests, as rows that each open one, and the booking source
 /// for an event that has one.
 class HostAddGuestsSectionList extends StatelessWidget {
   const HostAddGuestsSectionList({
     super.key,
-    required this.importing,
-    required this.creatingHandoff,
-    required this.providerMutationPending,
+    required this.busy,
+    required this.failure,
     required this.providerSetup,
     required this.bookingProvider,
-    required this.mutationError,
     required this.onImport,
     required this.onResume,
     required this.onAddGuest,
@@ -87,17 +82,15 @@ class HostAddGuestsSectionList extends StatelessWidget {
     required this.onDisconnect,
   });
 
-  final bool importing;
-  final bool creatingHandoff;
-  final bool providerMutationPending;
+  final HostGuestIntakeAction? busy;
+  final HostGuestIntakeFailure? failure;
 
-  /// The booking source's connection; null for an event that has no source.
+  /// Null when this event has no booking site.
   final AsyncValue<HostProviderSetup>? providerSetup;
   final ExternalBookingProvider? bookingProvider;
-  final Object? mutationError;
   final VoidCallback onImport;
 
-  /// Opens the list that was read and not added yet; null when there is none.
+  /// Null while no checked list waits to be saved.
   final VoidCallback? onResume;
   final VoidCallback onAddGuest;
   final VoidCallback onForward;
@@ -109,65 +102,72 @@ class HostAddGuestsSectionList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final busy = importing || creatingHandoff;
-    // One starts at a time. The rows keep their looks while it does.
-    VoidCallback one(VoidCallback start) => () {
-      if (!busy) start();
-    };
-    final setup = providerSetup;
-    final provider = bookingProvider;
-    return CatchStack(
-      gap: CatchStackGap.section,
+    final failure = this.failure;
+    return CatchSectionList(
+      emptyStateOmitted: true,
       children: [
         CatchSection(
           key: const ValueKey<String>('host_event_guest_intake_field'),
           title: l10n.hostEventsSourcesAddTitle,
-          footer: switch (mutationError) {
-            null => null,
-            final error => CatchLocalizedErrorBanner(
-              error,
-              context: AppErrorContext.event,
-            ),
-          },
+          footer: failure == null || failure.action.onBookingSite
+              ? null
+              : switch (failure.error) {
+                  HostRosterImportException(:final issue) => CatchNotice.inline(
+                    tone: CatchNoticeTone.danger,
+                    body: hostRosterImportIssueCopy(context, issue),
+                  ),
+                  final error => CatchLocalizedErrorBanner(
+                    error,
+                    context: AppErrorContext.event,
+                  ),
+                },
           children: [
             if (onResume case final onResume?)
               CatchLinkRow(
                 key: const ValueKey<String>('host-roster-intake-resume'),
                 title: l10n.hostEventsSourcesResume,
                 support: l10n.hostEventsSourcesResumeBody,
-                icon: CatchIcons.review,
-                onTap: one(onResume),
+                icon: CatchIcons.play,
+                busy: busy == HostGuestIntakeAction.resuming,
+                onTap: onResume,
               ),
             CatchLinkRow(
               key: const ValueKey<String>('host-guests-import'),
               title: l10n.hostEventsSourcesImport,
               support: l10n.hostEventsSourcesImportBody,
               icon: CatchIcons.upload,
-              busy: importing,
-              onTap: one(onImport),
+              busy: busy == HostGuestIntakeAction.importing,
+              onTap: onImport,
             ),
             CatchLinkRow(
               key: const ValueKey<String>('host-guests-add-one'),
               title: l10n.hostEventsSourcesAddOne,
               support: l10n.hostEventsSourcesAddOneBody,
               icon: CatchIcons.addPerson,
-              onTap: one(onAddGuest),
+              busy: busy == HostGuestIntakeAction.addingGuest,
+              onTap: onAddGuest,
             ),
             CatchLinkRow(
               key: const ValueKey<String>('host-guests-forward'),
               title: l10n.hostEventsSourcesForward,
               support: l10n.hostEventsSourcesForwardBody,
               icon: CatchIcons.send,
-              busy: creatingHandoff,
-              onTap: one(onForward),
+              busy: busy == HostGuestIntakeAction.forwarding,
+              onTap: onForward,
             ),
           ],
         ),
-        if (setup != null && provider != null)
+        if ((bookingProvider, providerSetup) case (
+          final provider?,
+          final setup?,
+        ))
           HostBookingProviderSection(
             value: setup,
             provider: provider,
-            mutationPending: providerMutationPending,
+            busy: busy,
+            error: failure != null && failure.action.onBookingSite
+                ? failure.error
+                : null,
             onRetry: onRetryProvider,
             onConnect: onConnect,
             onSync: onSync,
@@ -178,15 +178,16 @@ class HostAddGuestsSectionList extends StatelessWidget {
   }
 }
 
-/// The working half of [HostGuestIntakeField]: it runs the imports, the
-/// connected provider and the hand-off the field shows.
+/// Runs the imports, the connected booking site and the hand-off that
+/// [HostAddGuestsSectionList] shows.
 class HostOperationalRosterSection extends ConsumerStatefulWidget {
-  const HostOperationalRosterSection._guestIntake({
+  const HostOperationalRosterSection({
+    super.key,
     required this.eventId,
     required this.organizerId,
-    required this.bookingProvider,
-    required this.suggestedRevenueAmountMinor,
-    required this.revenueCurrency,
+    this.bookingProvider,
+    this.suggestedRevenueAmountMinor,
+    this.revenueCurrency = defaultCurrencyCode,
   });
 
   final String eventId;
@@ -204,13 +205,11 @@ class _HostOperationalRosterSectionState
     extends ConsumerState<HostOperationalRosterSection> {
   void _setLocalState(VoidCallback callback) => setState(callback);
 
-  var _importing = false;
+  HostGuestIntakeAction? _busy;
+  HostGuestIntakeFailure? _failure;
   var _importGeneration = 0;
   final _rosterIntakeScopeRevision = ValueNotifier<int>(0);
-  var _creatingHandoff = false;
-  var _providerMutationPending = false;
   String? _providerSyncOperationId;
-  Object? _mutationError;
   String? _savedRosterIntakeSessionId;
 
   @override
@@ -231,8 +230,9 @@ class _HostOperationalRosterSectionState
     _rosterIntakeScopeRevision.value += 1;
     if (!mounted) return;
     _setLocalState(() {
-      _importing = false;
-      _mutationError = null;
+      // The others end by themselves: only the list's own are cut off here.
+      if (_busy case final busy? when busy.onList) _busy = null;
+      _failure = null;
       _savedRosterIntakeSessionId = null;
     });
   }
@@ -254,26 +254,22 @@ class _HostOperationalRosterSectionState
   }
 
   @override
-  Widget build(BuildContext context) {
-    return HostAddGuestsSectionList(
-      importing: _importing,
-      creatingHandoff: _creatingHandoff,
-      providerMutationPending: _providerMutationPending,
-      providerSetup: _watchProviderSetup(),
-      bookingProvider: widget.bookingProvider,
-      mutationError: _mutationError,
-      onImport: () => unawaited(_pickRoster()),
-      onResume: _savedRosterIntakeSessionId == null
-          ? null
-          : () => unawaited(_resumeRosterIntake()),
-      onAddGuest: () => unawaited(_showManualGuest()),
-      onForward: () => unawaited(_showRosterHandoff()),
-      onRetryProvider: _retryProviderSetup,
-      onConnect: () => unawaited(_connectLuma()),
-      onSync: () => unawaited(_syncProvider()),
-      onDisconnect: () => unawaited(_disconnectProvider()),
-    );
-  }
+  Widget build(BuildContext context) => HostAddGuestsSectionList(
+    busy: _busy,
+    failure: _failure,
+    providerSetup: _watchProviderSetup(),
+    bookingProvider: widget.bookingProvider,
+    onImport: () => unawaited(_pickRoster()),
+    onResume: _savedRosterIntakeSessionId == null
+        ? null
+        : () => unawaited(_resumeRosterIntake()),
+    onAddGuest: () => unawaited(_showManualGuest()),
+    onForward: () => unawaited(_showRosterHandoff()),
+    onRetryProvider: _retryProviderSetup,
+    onConnect: () => unawaited(_connectLuma()),
+    onSync: () => unawaited(_syncProvider()),
+    onDisconnect: () => unawaited(_disconnectProvider()),
+  );
 }
 
 class HostRuntimeClaimList extends StatelessWidget {
@@ -298,43 +294,33 @@ class HostRuntimeClaimList extends StatelessWidget {
     final attendeesById = <String, EventAttendee>{
       for (final attendee in attendees) attendee.id: attendee,
     };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return CatchSection(
+      title: context.l10n.hostsOperationalRosterClaimsPending(
+        count: claims.length,
+      ),
       children: [
-        CatchBadge(
-          label: context.l10n.hostsOperationalRosterClaimsPending(
-            count: claims.length,
+        for (final claim in claims)
+          CatchIndexRow(
+            key: ValueKey('runtime-claim-${claim.uid}'),
+            leading: CatchAvatar.system(
+              size: CatchAvatarSize.md,
+              name: claim.displayName,
+            ),
+            title: claim.displayName,
+            subtitle: context.l10n.hostsOperationalRosterClaimPhone(
+              phoneLastFour: claim.phoneLastFour,
+            ),
+            end: const CatchRowEnd.none(),
+            onTap: null,
+            footer: HostRuntimeClaimRow(
+              claim: claim,
+              attendeesById: attendeesById,
+              pending: pendingUid == claim.uid,
+              enabled: pendingUid == null,
+              onApprove: (id) => onApprove(claim, id),
+              onReject: () => onReject(claim),
+            ),
           ),
-          tone: CatchBadgeTone.warning,
-        ),
-        gapH8,
-        CatchSection(
-          children: [
-            for (final indexed in claims.indexed)
-              CatchIndexRow(
-                key: ValueKey('runtime-claim-${indexed.$2.uid}'),
-                leading: CatchAvatar.system(
-                  size: CatchAvatarSize.md,
-                  name: indexed.$2.displayName,
-                ),
-                title: indexed.$2.displayName,
-                subtitle: context.l10n.hostsOperationalRosterClaimPhone(
-                  phoneLastFour: indexed.$2.phoneLastFour,
-                ),
-                meta: context.l10n.hostsOperationalRosterClaimContext,
-                end: const CatchRowEnd.none(),
-                onTap: null,
-                footer: HostRuntimeClaimRow(
-                  claim: indexed.$2,
-                  attendeesById: attendeesById,
-                  pending: pendingUid == indexed.$2.uid,
-                  enabled: pendingUid == null,
-                  onApprove: (id) => onApprove(indexed.$2, id),
-                  onReject: () => onReject(indexed.$2),
-                ),
-              ),
-          ],
-        ),
       ],
     );
   }
@@ -356,6 +342,8 @@ class HostRuntimeClaimRow extends StatelessWidget {
   final EventRuntimeClaimRequest claim;
   final Map<String, EventAttendee> attendeesById;
   final bool pending;
+
+  /// False while another answer is on its way; a tap does nothing then.
   final bool enabled;
   final ValueChanged<String> onApprove;
   final VoidCallback onReject;
@@ -363,7 +351,6 @@ class HostRuntimeClaimRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final status = pending ? CatchButtonStatus.loading : CatchButtonStatus.idle;
-    final ready = enabled && !pending;
     final candidates = claim.candidateAttendeeIds;
     return CatchStack(
       direction: CatchStackDirection.row,
@@ -376,7 +363,9 @@ class HostRuntimeClaimRow extends StatelessWidget {
             variant: CatchButtonVariant.secondary,
             size: CatchButtonSize.sm,
             status: status,
-            onPressed: ready ? () => onApprove(candidates.single) : null,
+            onPressed: () {
+              if (enabled) onApprove(candidates.single);
+            },
           )
         else
           CatchMenu<String>.anchored(
@@ -394,15 +383,20 @@ class HostRuntimeClaimRow extends StatelessWidget {
               variant: CatchButtonVariant.secondary,
               size: CatchButtonSize.sm,
               status: status,
-              onPressed: ready && candidates.isNotEmpty
-                  ? controller.open
-                  : null,
+              onPressed: candidates.isEmpty
+                  ? null
+                  : () {
+                      if (enabled) controller.open();
+                    },
             ),
           ),
         CatchButton(
           label: context.l10n.hostsOperationalRosterClaimReject,
           variant: CatchButtonVariant.quiet,
-          onPressed: ready ? onReject : null,
+          size: CatchButtonSize.sm,
+          onPressed: () {
+            if (enabled) onReject();
+          },
         ),
       ],
     );

@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_participation_provider.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_live/data/event_assistance_participation_repository.dart';
 import 'package:catch_live/domain/event_assistance_participation.dart';
 import 'package:catch_platform/cache/cache_tags.dart';
@@ -24,19 +25,11 @@ EventParticipationChoice? eventParticipationChoiceOf(
   null => null,
 };
 
-enum EventParticipationEditorPhase {
-  choosing,
-  submitting,
-  retryRequired,
-  refreshRequired,
-  saved,
-}
-
 sealed class EventParticipationEditorState {
   const EventParticipationEditorState();
   bool get canDismiss => switch (this) {
     EventParticipationForm(:final phase) =>
-      phase != EventParticipationEditorPhase.submitting,
+      phase != EventAssistancePhase.submitting,
     EventParticipationIdle() || EventParticipationUnavailable() => true,
   };
 }
@@ -54,19 +47,19 @@ final class EventParticipationUnavailable
 final class EventParticipationForm extends EventParticipationEditorState {
   const EventParticipationForm._(
     this._review, {
-    this.phase = EventParticipationEditorPhase.choosing,
+    this.phase = EventAssistancePhase.ready,
     this.change,
     this.result,
     this.error,
   });
   final EventParticipationSession _review;
   EventParticipationSession get review => _review;
-  final EventParticipationEditorPhase phase;
+  final EventAssistancePhase phase;
   final EventAssistanceParticipationChange? change;
   final EventAssistanceParticipationResult? result;
   final Object? error;
   bool get canSelect =>
-      phase == EventParticipationEditorPhase.choosing &&
+      phase == EventAssistancePhase.ready &&
       review.isCurrent &&
       review.view.canChange;
   EventParticipationChoice? get choice =>
@@ -79,12 +72,12 @@ final class EventParticipationForm extends EventParticipationEditorState {
       choice == EventParticipationChoice.temporaryBreak &&
       review.view.returnPoints.isNotEmpty;
   bool get canSubmit => canSelect && change != null;
-  bool get canRetry => phase == EventParticipationEditorPhase.retryRequired;
+  bool get canRetry => phase == EventAssistancePhase.retryRequired;
   bool get canReload =>
-      phase == EventParticipationEditorPhase.choosing ||
-      phase == EventParticipationEditorPhase.refreshRequired;
+      phase == EventAssistancePhase.ready ||
+      phase == EventAssistancePhase.refreshRequired;
   EventParticipationForm _after(
-    EventParticipationEditorPhase phase, {
+    EventAssistancePhase phase, {
     required EventAssistanceParticipationChange change,
     EventAssistanceParticipationResult? result,
     Object? error,
@@ -281,10 +274,7 @@ class EventAssistanceParticipationEditor
     _inFlight = tracked;
     _pending = change;
     _retainPending(form.review.account);
-    state = form._after(
-      EventParticipationEditorPhase.submitting,
-      change: change,
-    );
+    state = form._after(EventAssistancePhase.submitting, change: change);
     unawaited(
       _apply(form, change, epoch)
           .then(
@@ -358,11 +348,7 @@ class EventAssistanceParticipationEditor
       _clearPending();
       _refresh();
       _publish(
-        form._after(
-          EventParticipationEditorPhase.saved,
-          change: change,
-          result: result,
-        ),
+        form._after(EventAssistancePhase.saved, change: change, result: result),
       );
       return result;
     } catch (error) {
@@ -387,8 +373,8 @@ class EventAssistanceParticipationEditor
         _publish(
           form._after(
             definitive
-                ? EventParticipationEditorPhase.refreshRequired
-                : EventParticipationEditorPhase.retryRequired,
+                ? EventAssistancePhase.refreshRequired
+                : EventAssistancePhase.retryRequired,
             change: change,
             error: error,
           ),

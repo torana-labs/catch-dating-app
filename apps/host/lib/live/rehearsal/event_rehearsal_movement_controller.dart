@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:catch_account/data/authenticated_session.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_movement_view_model.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
@@ -15,19 +16,11 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_rehearsal_movement_controller.g.dart';
 
-enum RehearsalMovementPhase {
-  ready,
-  submitting,
-  retryRequired,
-  refreshRequired,
-  saved,
-}
-
 sealed class RehearsalMovementEditorState {
   const RehearsalMovementEditorState();
   bool get canDismiss => switch (this) {
     RehearsalMovementForm(:final phase) =>
-      phase != RehearsalMovementPhase.submitting,
+      phase != EventAssistancePhase.submitting,
     RehearsalMovementIdle() || RehearsalMovementUnavailable() => true,
   };
 }
@@ -44,25 +37,25 @@ final class RehearsalMovementUnavailable extends RehearsalMovementEditorState {
 final class RehearsalMovementForm extends RehearsalMovementEditorState {
   const RehearsalMovementForm._(
     this._review, {
-    this.phase = RehearsalMovementPhase.ready,
+    this.phase = EventAssistancePhase.ready,
     this.change,
     this.result,
     this.error,
   });
   final RehearsalMovementPage _review;
   RehearsalMovementPage get review => _review;
-  final RehearsalMovementPhase phase;
+  final EventAssistancePhase phase;
   final RehearsalMovementChange? change;
   final EventRehearsalBootstrap? result;
   final Object? error;
-  bool get canSubmit => phase == RehearsalMovementPhase.ready;
-  bool get canRetry => phase == RehearsalMovementPhase.retryRequired;
+  bool get canSubmit => phase == EventAssistancePhase.ready;
+  bool get canRetry => phase == EventAssistancePhase.retryRequired;
   bool get canReload =>
-      phase == RehearsalMovementPhase.ready ||
-      phase == RehearsalMovementPhase.refreshRequired ||
-      phase == RehearsalMovementPhase.saved;
+      phase == EventAssistancePhase.ready ||
+      phase == EventAssistancePhase.refreshRequired ||
+      phase == EventAssistancePhase.saved;
   RehearsalMovementForm _after(
-    RehearsalMovementPhase phase, {
+    EventAssistancePhase phase, {
     required RehearsalMovementChange change,
     EventRehearsalBootstrap? result,
     Object? error,
@@ -240,7 +233,7 @@ class EventRehearsalMovementController
     _inFlight = tracked;
     _pending = change;
     _retainPending(form.review.account);
-    state = form._after(RehearsalMovementPhase.submitting, change: change);
+    state = form._after(EventAssistancePhase.submitting, change: change);
     unawaited(
       _apply(form, change, epoch)
           .then(
@@ -317,11 +310,7 @@ class EventRehearsalMovementController
       _clearPending();
       _refresh(form.review);
       _publish(
-        form._after(
-          RehearsalMovementPhase.saved,
-          change: change,
-          result: result,
-        ),
+        form._after(EventAssistancePhase.saved, change: change, result: result),
       );
       return result;
     } catch (error) {
@@ -346,8 +335,8 @@ class EventRehearsalMovementController
         _publish(
           form._after(
             definitive
-                ? RehearsalMovementPhase.refreshRequired
-                : RehearsalMovementPhase.retryRequired,
+                ? EventAssistancePhase.refreshRequired
+                : EventAssistancePhase.retryRequired,
             change: change,
             error: error,
           ),

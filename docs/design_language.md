@@ -809,12 +809,10 @@ the field or section API.
 Field-local terse binary and multi-select labels use `CatchField.choices` and
 selectable chips. Page-level scalar filters follow the option-group/adaptive
 selection rule above.
-Mutually exclusive options with per-option guidance use
-`CatchField.optionCards`: the selected title owns the collapsed value, and
-each expanded title plus description stays inside one clickable
-`CatchChoiceRow`. Standalone groups use `CatchChoiceInput.described` so they
-share selection and spacing with the field recipe. Do not put only the selected description in the field body;
-that detaches the explanation from the options it describes.
+Mutually exclusive options with per-option guidance stand in view: one
+`CatchChoiceRow` per option with its sentence as `support`, in a `CatchSection`
+whose title is the question. Do not put only the selected description beside
+the choice; that detaches the explanation from the options it describes.
 
 - **Sizing:** constraints over constant heights/widths; min/max constraints, intrinsics,
   `Flexible`/`Expanded`, `AspectRatio`, content max-width clamp. Resilient to **Dynamic

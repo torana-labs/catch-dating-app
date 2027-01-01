@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:catch_account/data/authenticated_session.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_pending_deliveries.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
@@ -21,19 +22,11 @@ final class _RehearsalDeliveryReview {
   AuthenticatedSession get account => session.account;
 }
 
-enum RehearsalDeliveryPhase {
-  ready,
-  submitting,
-  retryRequired,
-  refreshRequired,
-  saved,
-}
-
 sealed class RehearsalDeliveryEditorState {
   const RehearsalDeliveryEditorState();
   bool get canDismiss => switch (this) {
     RehearsalDeliveryForm(:final phase) =>
-      phase != RehearsalDeliveryPhase.submitting,
+      phase != EventAssistancePhase.submitting,
     RehearsalDeliveryIdle() || RehearsalDeliveryUnavailable() => true,
   };
 }
@@ -50,7 +43,7 @@ final class RehearsalDeliveryUnavailable extends RehearsalDeliveryEditorState {
 final class RehearsalDeliveryForm extends RehearsalDeliveryEditorState {
   const RehearsalDeliveryForm._(
     this._review, {
-    this.phase = RehearsalDeliveryPhase.ready,
+    this.phase = EventAssistancePhase.ready,
     this.change,
     this.result,
     this.error,
@@ -58,18 +51,18 @@ final class RehearsalDeliveryForm extends RehearsalDeliveryEditorState {
   final _RehearsalDeliveryReview _review;
   RehearsalAssistanceReview get review => _review.session;
   RehearsalActionableDelivery get delivery => _review.delivery;
-  final RehearsalDeliveryPhase phase;
+  final EventAssistancePhase phase;
   final RehearsalAssistanceChange? change;
   final EventRehearsalBootstrap? result;
   final Object? error;
   bool get canTakeOver =>
-      phase == RehearsalDeliveryPhase.ready && review.isCurrent;
-  bool get canRetry => phase == RehearsalDeliveryPhase.retryRequired;
+      phase == EventAssistancePhase.ready && review.isCurrent;
+  bool get canRetry => phase == EventAssistancePhase.retryRequired;
   bool get canReload =>
-      phase == RehearsalDeliveryPhase.ready ||
-      phase == RehearsalDeliveryPhase.refreshRequired;
+      phase == EventAssistancePhase.ready ||
+      phase == EventAssistancePhase.refreshRequired;
   RehearsalDeliveryForm _after(
-    RehearsalDeliveryPhase phase, {
+    EventAssistancePhase phase, {
     required RehearsalAssistanceChange change,
     EventRehearsalBootstrap? result,
     Object? error,
@@ -231,7 +224,7 @@ class EventRehearsalDeliveryController
     _inFlight = tracked;
     _pending = change;
     _retainPending(form.review.account);
-    state = form._after(RehearsalDeliveryPhase.submitting, change: change);
+    state = form._after(EventAssistancePhase.submitting, change: change);
     unawaited(
       _apply(form, change, epoch)
           .then(
@@ -315,11 +308,7 @@ class EventRehearsalDeliveryController
       _clearPending();
       _refresh(form.review.account);
       _publish(
-        form._after(
-          RehearsalDeliveryPhase.saved,
-          change: change,
-          result: result,
-        ),
+        form._after(EventAssistancePhase.saved, change: change, result: result),
       );
       return result;
     } catch (error) {
@@ -344,8 +333,8 @@ class EventRehearsalDeliveryController
         _publish(
           form._after(
             definitive
-                ? RehearsalDeliveryPhase.refreshRequired
-                : RehearsalDeliveryPhase.retryRequired,
+                ? EventAssistancePhase.refreshRequired
+                : EventAssistancePhase.retryRequired,
             change: change,
             error: error,
           ),

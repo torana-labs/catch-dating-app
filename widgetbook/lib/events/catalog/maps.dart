@@ -64,10 +64,8 @@ Widget placeSearchSectionStates(BuildContext context) {
       WidgetbookPageStateCard(
         label: 'suggestions',
         child: PlaceSearchSection(
-          controller: TextEditingController(text: 'Park'),
+          query: 'Park',
           suggestions: suggestions,
-          stateText: null,
-          errorText: null,
           onChanged: (_) {},
           onSuggestionSelected: (_) {},
         ),
@@ -75,10 +73,9 @@ Widget placeSearchSectionStates(BuildContext context) {
       WidgetbookPageStateCard(
         label: 'searching',
         child: PlaceSearchSection(
-          controller: TextEditingController(text: 'Cubbon'),
+          query: 'Cubbon',
           suggestions: const [],
-          stateText: 'Searching places',
-          errorText: null,
+          searching: true,
           onChanged: (_) {},
           onSuggestionSelected: (_) {},
         ),
@@ -86,9 +83,8 @@ Widget placeSearchSectionStates(BuildContext context) {
       WidgetbookPageStateCard(
         label: 'search error',
         child: PlaceSearchSection(
-          controller: TextEditingController(text: 'Cubbon'),
+          query: 'Cubbon',
           suggestions: const [],
-          stateText: null,
           errorText: 'Place search is unavailable right now.',
           onChanged: (_) {},
           onSuggestionSelected: (_) {},

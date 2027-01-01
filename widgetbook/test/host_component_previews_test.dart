@@ -12,7 +12,7 @@ import 'package:widgetbook_workspace/hosts/operations/manage_components.dart';
 void main() {
   final cases = <(WidgetBuilder, Type, int)>[
     (hostAddGuestsSectionListStates, HostAddGuestsSectionList, 4),
-    (hostGuestIntakeFieldState, HostAddGuestsSectionList, 1),
+    (hostOperationalRosterSectionState, HostAddGuestsSectionList, 1),
     (hostRuntimeClaimListState, HostRuntimeClaimList, 1),
     (hostEventLiveLocationFieldStates, CatchField, 1),
   ];

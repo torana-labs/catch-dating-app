@@ -45,6 +45,7 @@ import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -529,6 +530,20 @@ final hostOrganizerPageCaptures = <ScreenCaptureEntry>[
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
     providerOverrides: _signedIn(),
+    builder: (context) => OrganizerLiveGuideScreen(organizerId: _organizerId),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_organizer_live_guide_tools',
+    routeIds: const <String>['hostOrganizerLiveGuideScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _signedIn(),
+    drive: (tester) async {
+      await tester.tap(find.byType(CatchToggleInput));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Customize'));
+      await pumpFeatureUi(tester);
+    },
     builder: (context) => OrganizerLiveGuideScreen(organizerId: _organizerId),
   ),
   ScreenCaptureEntry(

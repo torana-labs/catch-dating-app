@@ -4,7 +4,7 @@ import 'package:catch_test_support/repo_file.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('explanatory production choices route through optionCards', () {
+  test('choices that need explaining are cards, not chips', () {
     // Host screens live in the Host app package since the cycle wave.
     final dartFiles = [
       for (final root in const ['packages/catch_pages/lib', 'apps/host/lib'])
@@ -27,43 +27,37 @@ void main() {
       expect(
         productionSource,
         isNot(contains('CatchField<$type>.choices')),
-        reason: '$type has per-option descriptions and must use optionCards.',
+        reason: '$type has per-option descriptions and must be choice cards.',
       );
     }
 
-    final structureEditor = repoFile(
-      'apps/host/lib/live/assistance/event_success_structure_config_editor.dart',
-    ).readAsStringSync();
-    expect(
-      structureEditor,
-      isNot(
-        matches(
-          RegExp(
-            r'CatchField<bool>\.choices\s*\(\s*title:\s*value\.unitKind\.countLabel',
-            multiLine: true,
-          ),
-        ),
-      ),
-      reason: 'Auto and Fixed need their own explanatory option cards.',
-    );
+    // Each of these options says what it means, so they stand in view with
+    // their sentence, not behind a drop-down.
+    for (final editor in const [
+      'event_success_structure_config_editor',
+      'event_success_questionnaire_config_editor',
+      'event_success_setup_body',
+    ]) {
+      final source = repoFile(
+        'apps/host/lib/live/assistance/$editor.dart',
+      ).readAsStringSync();
+      final cards = source.split('CatchChoiceRow(').skip(1).toList();
+      expect(cards, isNotEmpty, reason: '$editor asks with rows.');
+      for (final card in cards) {
+        expect(
+          card.split('onTap:').first,
+          contains('support:'),
+          reason: '$editor explains every option in its row.',
+        );
+      }
+    }
 
-    final questionnaireEditor = repoFile(
-      'apps/host/lib/live/assistance/event_success_questionnaire_config_editor.dart',
-    ).readAsStringSync();
-    expect(
-      questionnaireEditor,
-      contains('CatchField<String>.optionCards('),
-      reason: 'Question-set templates expose a subtitle per option.',
-    );
-
-    // In a form these three are boxes that open a list. Each option still
-    // says what it does there, under its name.
+    // In a form this one is a box that opens a list. Each option still says
+    // what it does there, under its name.
     final defaultsStep = repoFile(
       'apps/host/lib/organizer/edit/organizer_host_defaults_step.dart',
     ).readAsStringSync();
     for (final (source, type) in [
-      (structureEditor, 'EventSuccessUnitKind'),
-      (structureEditor, 'bool'),
       (defaultsStep, 'EventAdmissionDefaultPreset'),
     ]) {
       final field = source.split('CatchChoiceField<$type>(');
@@ -75,13 +69,5 @@ void main() {
         reason: 'Every option of $type explains itself in the list.',
       );
     }
-
-    expect(
-      RegExp(
-        r'CatchField<[^>]+>\.optionCards',
-      ).allMatches(productionSource).length,
-      greaterThanOrEqualTo(5),
-      reason: 'The other five explanatory selectors stay option cards.',
-    );
   });
 }

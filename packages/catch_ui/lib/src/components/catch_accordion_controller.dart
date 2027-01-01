@@ -7,8 +7,6 @@ class CatchAccordionController extends ChangeNotifier {
 
   String? _expanded;
 
-  String? get expanded => _expanded;
-
   bool isExpanded(String key) => _expanded == key;
 
   void toggle(String key) {
