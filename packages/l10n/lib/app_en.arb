@@ -6415,35 +6415,35 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.host_create_event_screen"
   },
-  "hostsRouteEventPlanSectionTitle": "Route plan",
+  "hostsRouteEventPlanSectionTitle": "The route",
   "@hostsRouteEventPlanSectionTitle": {
     "description": "Labels the composable route operations section.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"
   },
-  "hostsRouteEventPlanOptInTitle": "Route-based event",
+  "hostsRouteEventPlanOptInTitle": "You’re going somewhere together",
   "@hostsRouteEventPlanOptInTitle": {
     "description": "Lets a custom event opt into route operations.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"
   },
-  "hostsRouteEventPlanOptInBody": "Plan how people move, stop, and stay accounted for.",
+  "hostsRouteEventPlanOptInBody": "For a run, a walk or a ride. Plan where you stop and who leads.",
   "@hostsRouteEventPlanOptInBody": {
     "description": "Explains what enabling route operations adds.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"
   },
-  "hostsRouteEventPlanSummaryTitle": "Route operations",
+  "hostsRouteEventPlanSummaryTitle": "How it works",
   "@hostsRouteEventPlanSummaryTitle": {
     "description": "Labels the selected route operations preset.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"
   },
-  "hostsRouteEventPlanMovementTitle": "Movement",
+  "hostsRouteEventPlanMovementTitle": "How you get around",
   "@hostsRouteEventPlanMovementTitle": {
     "description": "Labels how attendees move through a route.",
     "x-audience": "host",
@@ -6471,98 +6471,98 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"
   },
-  "hostsRouteEventPlanMovementMixed": "Mixed",
+  "hostsRouteEventPlanMovementMixed": "A mix",
   "@hostsRouteEventPlanMovementMixed": {
     "description": "Route movement option for mixed movement modes.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"
   },
-  "hostsRouteEventPlanShapeTitle": "Route shape",
+  "hostsRouteEventPlanShapeTitle": "Where it ends",
   "@hostsRouteEventPlanShapeTitle": {
     "description": "Labels the route shape choice.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"
   },
-  "hostsRouteEventPlanShapeLoop": "Loop",
+  "hostsRouteEventPlanShapeLoop": "Back where you started",
   "@hostsRouteEventPlanShapeLoop": {
     "description": "Route shape option that returns to its start.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"
   },
-  "hostsRouteEventPlanShapeOutAndBack": "Out and back",
+  "hostsRouteEventPlanShapeOutAndBack": "Out, then back the same way",
   "@hostsRouteEventPlanShapeOutAndBack": {
     "description": "Route shape option that retraces the outward route.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"
   },
-  "hostsRouteEventPlanShapePointToPoint": "Point to point",
+  "hostsRouteEventPlanShapePointToPoint": "Somewhere else",
   "@hostsRouteEventPlanShapePointToPoint": {
     "description": "Route shape option with different start and finish points.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"
   },
-  "hostsRouteEventPlanGroupTitle": "Group movement",
+  "hostsRouteEventPlanGroupTitle": "Who goes with whom",
   "@hostsRouteEventPlanGroupTitle": {
     "description": "Labels how attendees are grouped along the route.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"
   },
-  "hostsRouteEventPlanGroupTogether": "One group",
+  "hostsRouteEventPlanGroupTogether": "Everyone together",
   "@hostsRouteEventPlanGroupTogether": {
     "description": "Route grouping option where everyone moves together.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"
   },
-  "hostsRouteEventPlanGroupPaceGroups": "Pace groups",
+  "hostsRouteEventPlanGroupPaceGroups": "Groups by pace",
   "@hostsRouteEventPlanGroupPaceGroups": {
     "description": "Route grouping option for multiple pace groups.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"
   },
-  "hostsRouteEventPlanGroupSelfDirected": "Self-directed",
+  "hostsRouteEventPlanGroupSelfDirected": "Each at their own pace",
   "@hostsRouteEventPlanGroupSelfDirected": {
     "description": "Route grouping option where attendees navigate independently.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"
   },
-  "hostsRouteEventPlanCadenceTitle": "Stop rhythm",
+  "hostsRouteEventPlanCadenceTitle": "Stopping on the way",
   "@hostsRouteEventPlanCadenceTitle": {
     "description": "Labels how stops are operated along the route.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"
   },
-  "hostsRouteEventPlanCadenceContinuous": "Continuous",
+  "hostsRouteEventPlanCadenceContinuous": "No stops",
   "@hostsRouteEventPlanCadenceContinuous": {
     "description": "Route cadence option with minimal planned stops.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"
   },
-  "hostsRouteEventPlanCadenceFlexible": "Flexible stops",
+  "hostsRouteEventPlanCadenceFlexible": "Stop when you like",
   "@hostsRouteEventPlanCadenceFlexible": {
     "description": "Route cadence option with stops taken as needed.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"
   },
-  "hostsRouteEventPlanCadenceHosted": "Hosted stops",
+  "hostsRouteEventPlanCadenceHosted": "A host at each stop",
   "@hostsRouteEventPlanCadenceHosted": {
     "description": "Route cadence option with actively operated stops.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"
   },
-  "hostsRouteEventPlanStopsTitle": "Stops to prepare",
+  "hostsRouteEventPlanStopsTitle": "What’s on the way",
   "@hostsRouteEventPlanStopsTitle": {
     "description": "Labels the route stop types a host plans to prepare.",
     "x-audience": "host",
@@ -6576,7 +6576,7 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"
   },
-  "hostsRouteEventPlanStopRegroup": "Regroup point",
+  "hostsRouteEventPlanStopRegroup": "Wait for everyone",
   "@hostsRouteEventPlanStopRegroup": {
     "description": "Route stop option where attendees regroup.",
     "x-audience": "host",
@@ -6604,63 +6604,63 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"
   },
-  "hostsRouteEventPlanStopHazard": "Hazard",
+  "hostsRouteEventPlanStopHazard": "Take care here",
   "@hostsRouteEventPlanStopHazard": {
     "description": "Route hazard marker option.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"
   },
-  "hostsRouteEventPlanStopTurnaround": "Turnaround",
+  "hostsRouteEventPlanStopTurnaround": "Turn back here",
   "@hostsRouteEventPlanStopTurnaround": {
     "description": "Route turnaround marker option.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"
   },
-  "hostsRouteEventPlanRolesTitle": "Route roles",
+  "hostsRouteEventPlanRolesTitle": "Who helps",
   "@hostsRouteEventPlanRolesTitle": {
     "description": "Labels the operational roles assigned along a route.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"
   },
-  "hostsRouteEventPlanRoleLead": "Route lead",
+  "hostsRouteEventPlanRoleLead": "Leads the way",
   "@hostsRouteEventPlanRoleLead": {
     "description": "Role responsible for leading attendees on the route.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"
   },
-  "hostsRouteEventPlanRoleSweep": "Sweep",
+  "hostsRouteEventPlanRoleSweep": "Stays at the back",
   "@hostsRouteEventPlanRoleSweep": {
     "description": "Role responsible for accounting for the back of a group.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"
   },
-  "hostsRouteEventPlanRolePacer": "Pacer",
+  "hostsRouteEventPlanRolePacer": "Sets the pace",
   "@hostsRouteEventPlanRolePacer": {
     "description": "Role responsible for maintaining a route pace.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"
   },
-  "hostsRouteEventPlanRoleStopHost": "Stop host",
+  "hostsRouteEventPlanRoleStopHost": "Looks after a stop",
   "@hostsRouteEventPlanRoleStopHost": {
     "description": "Role responsible for operating a route stop.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"
   },
-  "hostsRouteEventPlanRoleMarshal": "Marshal",
+  "hostsRouteEventPlanRoleMarshal": "Shows the way",
   "@hostsRouteEventPlanRoleMarshal": {
     "description": "Role responsible for route safety or crossings.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"
   },
-  "hostsRouteEventPlanRolePhotographer": "Photographer",
+  "hostsRouteEventPlanRolePhotographer": "Takes photos",
   "@hostsRouteEventPlanRolePhotographer": {
     "description": "Role responsible for photographing the route event.",
     "x-audience": "host",
@@ -15601,17 +15601,17 @@
   "@hostsRoutePathBuilderClear": {"description": "Clear all route points.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_path_builder_screen"},
   "hostsRoutePathBuilderSave": "Use this route",
   "@hostsRoutePathBuilderSave": {"description": "Save route path action.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_path_builder_screen"},
-  "hostsRouteEventPlanPathTitle": "Route path",
+  "hostsRouteEventPlanPathTitle": "The route on the map",
   "@hostsRouteEventPlanPathTitle": {"description": "Route path field title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
   "hostsRouteEventPlanPathEmpty": "Draw the path guests see on the map.",
   "@hostsRouteEventPlanPathEmpty": {"description": "Empty route path guidance.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
-  "hostsRouteEventPlanPathSummary": "{count, plural, =1{1 mapped point} other{{count} mapped points}} · about {distance} km",
+  "hostsRouteEventPlanPathSummary": "{count, plural, =1{1 point on the map} other{{count} points on the map}} · about {distance} km",
   "@hostsRouteEventPlanPathSummary": {"description": "Mapped route point count and the drawn route's length in kilometres, one decimal.", "placeholders": {"count": {"type": "int"}, "distance": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
-  "hostsRouteEventPlanPathAction": "Edit map",
+  "hostsRouteEventPlanPathAction": "Change the map",
   "@hostsRouteEventPlanPathAction": {"description": "Open route builder action.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
-  "hostsRouteEventPlanPaceGroupsTitle": "Pace groups",
+  "hostsRouteEventPlanPaceGroupsTitle": "Groups by pace",
   "@hostsRouteEventPlanPaceGroupsTitle": {"description": "Pace group field title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
-  "hostsRouteEventPlanPaceGroupsBody": "Select every group the Host will lead and account for.",
+  "hostsRouteEventPlanPaceGroupsBody": "Choose your groups. Each one needs a leader.",
   "@hostsRouteEventPlanPaceGroupsBody": {"description": "Pace group field guidance.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
   "hostsRouteEventPlanPaceSocial": "Social · 7:30/km",
   "@hostsRouteEventPlanPaceSocial": {"description": "Social pace group preset.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
@@ -15619,15 +15619,15 @@
   "@hostsRouteEventPlanPaceSteady": {"description": "Steady pace group preset.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
   "hostsRouteEventPlanPaceFast": "Fast · 5:00/km",
   "@hostsRouteEventPlanPaceFast": {"description": "Fast pace group preset.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
-  "hostsRouteEventPlanTrackingTitle": "Live Host position",
+  "hostsRouteEventPlanTrackingTitle": "Show late guests where you are",
   "@hostsRouteEventPlanTrackingTitle": {"description": "Live route tracking field title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
-  "hostsRouteEventPlanTrackingBody": "Foreground-only sharing during the event helps late arrivals find the moving group.",
+  "hostsRouteEventPlanTrackingBody": "Works only while the app is open on your phone.",
   "@hostsRouteEventPlanTrackingBody": {"description": "Live route tracking privacy guidance.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
   "hostsRouteEventPlanTrackingDisabled": "Off",
   "@hostsRouteEventPlanTrackingDisabled": {"description": "Disabled route tracking choice.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
-  "hostsRouteEventPlanTrackingHostOnly": "Host only",
+  "hostsRouteEventPlanTrackingHostOnly": "Only the host’s phone",
   "@hostsRouteEventPlanTrackingHostOnly": {"description": "Host-only route tracking choice.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
-  "hostsRouteEventPlanTrackingOperators": "The host and staff you choose",
+  "hostsRouteEventPlanTrackingOperators": "The host’s phone and the staff you choose",
   "@hostsRouteEventPlanTrackingOperators": {"description": "Authorized operator route tracking choice.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
   "hostsEventItineraryFieldOffset": "When",
   "@hostsEventItineraryFieldOffset": {"description": "Itinerary offset field.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.event_itinerary_editor"},
