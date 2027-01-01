@@ -14,9 +14,9 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// One view of the Events screen in board order: on Upcoming everything
-/// tonight, the drafts still being set up, the programs, this week and each
-/// later month, with every program function on its own date; on Past the
-/// finished programs and the past events. The screen's header carries the
+/// tonight, the drafts still being set up, this week and each later month,
+/// with every program function on its own date, and then the programs; on Past
+/// the finished programs and the past events. The screen's header carries the
 /// switcher between them.
 class HostEventsBody extends StatelessWidget {
   const HostEventsBody({
@@ -70,8 +70,10 @@ class HostEventsBody extends StatelessWidget {
     }
     final tonight = state.tonight(now);
     final later = state.later(now);
-    // The coming lists in order; drafts and programs go before this week.
+    // The coming lists in order; drafts go before this week.
     final afterTonight = tonight.isEmpty ? 0 : 1;
+    final nothingComing =
+        tonight.isEmpty && later.isEmpty && state.thisWeek(now).isEmpty;
     final coming = [
       if (tonight.isNotEmpty)
         (
@@ -82,8 +84,9 @@ class HostEventsBody extends StatelessWidget {
           entries: tonight,
         ),
       (
-        title: l10n.hostEventsThisWeekTitle,
-        empty: later.isEmpty && tonight.isEmpty
+        // "This week" over a page with no events at all would say too little.
+        title: nothingComing ? null : l10n.hostEventsThisWeekTitle,
+        empty: nothingComing
             ? l10n.hostEventsUpcomingEmpty
             : l10n.hostEventsThisWeekEmpty,
         group: 'week',
@@ -142,12 +145,6 @@ class HostEventsBody extends StatelessWidget {
                           ),
                       ],
                     ),
-                  if (programs.isNotEmpty)
-                    HostEventsProgramsSection(
-                      programs: programs,
-                      onOpen: onOpenProgram,
-                      onNew: onNewProgram,
-                    ),
                 ],
                 CatchSection(
                   title: list.title,
@@ -178,17 +175,23 @@ class HostEventsBody extends StatelessWidget {
                   ],
                 ),
               ],
-              // With no program yet the offer to start one comes last, so it
-              // never pushes the events down.
-              if (programs.isEmpty && onNewProgram != null)
+              if (programs.isNotEmpty)
                 HostEventsProgramsSection(
                   programs: programs,
                   onOpen: onOpenProgram,
                   onNew: onNewProgram,
-                  // Unread programs are not none.
-                  empty: state.programs == null
-                      ? null
-                      : l10n.hostProgramsHomeEmpty,
+                )
+              else if (onNewProgram != null)
+                // No heading over nothing: the offer to start one is a row.
+                CatchSection(
+                  children: [
+                    CatchLinkRow(
+                      key: const ValueKey<String>('host-events-new-program'),
+                      title: l10n.hostEventsNewProgram,
+                      support: l10n.hostEventsNewProgramNote,
+                      onTap: onNewProgram,
+                    ),
+                  ],
                 ),
             ],
             HostEventsView.past => [
@@ -268,6 +271,7 @@ class _HostEventsLoading extends StatelessWidget {
     final row = CatchIndexRow(
       title: l10n.hostEventsThisWeekTitle,
       meta: l10n.hostEventsStillLoading,
+      date: const CatchIndexRowDate(day: 'Sat', date: '12'),
       onTap: null,
       end: const CatchRowEnd.none(),
     );
