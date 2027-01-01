@@ -432,7 +432,7 @@ void main() {
       }
       expect(
         find.text(
-          'Saved. The settings shown below are the current settings for this rehearsal.',
+          'Saved. These are the settings for this practice run.',
         ),
         findsOneWidget,
       );
