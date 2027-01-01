@@ -8,6 +8,7 @@ class IncludeMeField extends StatelessWidget {
     required this.included,
     required this.busy,
     required this.onChanged,
+    this.error,
   });
 
   final String label;
@@ -15,10 +16,15 @@ class IncludeMeField extends StatelessWidget {
   final bool busy;
   final ValueChanged<bool> onChanged;
 
+  /// Why the last change did not go through.
+  final Object? error;
+
   @override
   Widget build(BuildContext context) {
     return CatchSection(
       children: [
+        if (error case final error?)
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
         CatchSettingRow(
           title: label,
           value: included,
@@ -33,7 +39,10 @@ class IncludeMeField extends StatelessWidget {
 
 @immutable
 class SelfCheckInActionState {
-  const SelfCheckInActionState({this.isCheckingIn = false});
+  const SelfCheckInActionState({this.isCheckingIn = false, this.error});
 
   final bool isCheckingIn;
+
+  /// Why the last check-in did not go through.
+  final Object? error;
 }

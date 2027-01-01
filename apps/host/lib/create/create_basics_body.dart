@@ -11,7 +11,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// Step one: what an event cannot do without comes first, then the extras.
-/// The name, the format chips with the chosen format's note, and the distance
+/// The name, the format with what it changes, and the distance
 /// and pace of a social run; then the photos and what it is like. With
 /// [onIncluded] and [onAccessibility] it ends with the guest information
 /// shown on the event, folded into one row until the host opens it.
@@ -106,46 +106,46 @@ class CreateBasicsBody extends StatelessWidget {
                 ? context.l10n.hostCreateNameNeeded
                 : null,
           ),
-          CatchStack(
-            children: [
-              CatchText(
-                context.l10n.hostCreateFormat,
-                variant: CatchTextVariant.labelAction,
-              ),
-              CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                wrap: true,
-                children: [
-                  for (final option in CreateFormat.values)
-                    CatchChip.choice(
-                      key: ValueKey<String>('create-format-${option.name}'),
-                      label: context.l10n.hostCreateFormatLabel(
-                        format: option.name,
-                      ),
-                      selected: option == format,
-                      mode: CatchChipMode.single,
-                      dot: option.tint,
-                      colourWhenSelected: true,
-                      // A saved event keeps the format it was set up with.
-                      onPressed: edit == null ? () => onFormat(option) : null,
-                    ),
-                ],
-              ),
-              if (state.problems.contains(CreateProblem.format))
-                CatchText(
-                  context.l10n.hostCreateFormatNeeded,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.danger,
-                )
-              else if (format != null)
-                CatchText(
-                  context.l10n.hostCreateFormatNote(format: format.name),
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
+          if (edit != null)
+            // A saved event keeps the format it was set up with.
+            CatchSection(
+              children: [
+                CatchFactRow(
+                  key: const ValueKey<String>('create-format-fixed'),
+                  label: context.l10n.hostCreateFormat,
+                  value: format == null
+                      ? null
+                      : context.l10n.hostCreateFormatLabel(format: format.name),
                 ),
-            ],
-          ),
+              ],
+            )
+          else
+            CatchChoiceField<CreateFormat>(
+              key: const ValueKey<String>('create-format'),
+              label: context.l10n.hostCreateFormat,
+              value: format,
+              options: [
+                for (final option in CreateFormat.values)
+                  CatchSelectionMenuItem(
+                    value: option,
+                    label: context.l10n.hostCreateFormatLabel(
+                      format: option.name,
+                    ),
+                    sublabel: context.l10n.hostCreateFormatNote(
+                      format: option.name,
+                    ),
+                  ),
+              ],
+              onChanged: (option) {
+                if (option != null) onFormat(option);
+              },
+              help: format == null
+                  ? null
+                  : context.l10n.hostCreateFormatNote(format: format.name),
+              error: state.problems.contains(CreateProblem.format)
+                  ? context.l10n.hostCreateFormatNeeded
+                  : null,
+            ),
           if (ownKind && onKindName != null)
             CreateKindSection(
               draft: draft,
@@ -169,35 +169,25 @@ class CreateBasicsBody extends StatelessWidget {
                   ? _distanceError(context, draft.distance)
                   : null,
             ),
-            CatchStack(
-              gap: CatchStackGap.g8,
-              children: [
-                CatchText(
-                  context.l10n.hostCreatePace,
-                  variant: CatchTextVariant.labelAction,
-                ),
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  gap: CatchStackGap.g8,
-                  wrap: true,
-                  children: [
-                    for (final pace in _paces)
-                      CatchChip.choice(
-                        label: context.l10n.hostCreatePaceLabel(pace: pace),
-                        selected: draft.paceName == pace,
-                        mode: CatchChipMode.single,
-                        size: CatchChipSize.sm,
-                        onPressed: locked ? null : () => onPace(pace),
-                      ),
-                  ],
-                ),
-                if (state.problems.contains(CreateProblem.pace))
-                  CatchText(
-                    context.l10n.hostCreatePaceNeeded,
-                    variant: CatchTextVariant.bodySmall,
-                    tone: CatchTextTone.danger,
+            CatchChoiceField<String>(
+              key: const ValueKey<String>('create-pace'),
+              label: context.l10n.hostCreatePace,
+              value: draft.paceName,
+              options: [
+                for (final pace in _paces)
+                  CatchSelectionMenuItem(
+                    value: pace,
+                    label: context.l10n.hostCreatePaceLabel(pace: pace),
                   ),
               ],
+              onChanged: locked
+                  ? null
+                  : (pace) {
+                      if (pace != null) onPace(pace);
+                    },
+              error: state.problems.contains(CreateProblem.pace)
+                  ? context.l10n.hostCreatePaceNeeded
+                  : null,
             ),
           ],
           CreatePhotosSection(
@@ -229,7 +219,7 @@ class CreateBasicsBody extends StatelessWidget {
                 children: [
                   CatchText(
                     context.l10n.hostsEventGuestDetailsTitle,
-                    variant: CatchTextVariant.labelAction,
+                    variant: CatchTextVariant.titleRow,
                   ),
                   CatchTextField.paragraph(
                     key: CreateEventFormKeys.included,

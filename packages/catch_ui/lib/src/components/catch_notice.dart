@@ -7,6 +7,8 @@ import 'package:catch_ui/src/components/catch_failure_marker.dart';
 import 'package:catch_ui/src/components/catch_icon_action.dart';
 import 'package:catch_ui/src/components/catch_notice_data.dart';
 import 'package:catch_ui/src/components/catch_notice_tone.dart';
+import 'package:catch_ui/src/components/catch_section_notice.dart';
+import 'package:catch_ui/src/components/catch_settings_entry.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/primitives/catch_surface.dart';
@@ -14,7 +16,8 @@ import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
-class CatchNotice extends StatelessWidget {
+class CatchNotice extends StatelessWidget
+    implements CatchSettingsEntry, CatchSectionNotice {
   /// A short message over the page, such as "Link copied": white with a
   /// shadow, like everything that floats, and its tone in a round icon. The
   /// app shows these one at a time.

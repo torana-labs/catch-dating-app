@@ -130,6 +130,7 @@ final class CatchFormSingleChoiceRow<P, T> extends CatchFormRowDescriptor<P> {
     required this.value,
     required this.patchForValue,
     this.fieldName,
+    this.emptyValueText,
     this.contractValue,
     this.contract,
   });
@@ -138,6 +139,9 @@ final class CatchFormSingleChoiceRow<P, T> extends CatchFormRowDescriptor<P> {
   final String Function(T value) itemLabel;
   final T? value;
   final String? fieldName;
+
+  /// What the row says while nothing is chosen, such as "Do you smoke?".
+  final String? emptyValueText;
   final String Function(T value)? contractValue;
   final CatchContractFieldConstraints? contract;
   final P Function(T? value) patchForValue;

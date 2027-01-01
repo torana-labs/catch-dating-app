@@ -121,14 +121,14 @@ void main() {
     expect(find.text('11 pairs want to stay in touch'), findsOneWidget);
     expect(find.text('Booked on ${Brand.name}'), findsNWidgets(2));
     expect(find.text('4 stars'), findsOneWidget);
-    expect(find.text('Bring tonight’s 26 back'), findsOneWidget);
+    expect(find.text('Bring today’s 26 back'), findsOneWidget);
     expect(find.text('Next Tuesday · 30 places'), findsOneWidget);
 
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
     expect(top('How it went'), lessThan(top('Came')));
-    expect(top('Came'), lessThan(top('Bring tonight’s 26 back')));
+    expect(top('Came'), lessThan(top('Bring today’s 26 back')));
     expect(
-      top('Bring tonight’s 26 back'),
+      top('Bring today’s 26 back'),
       lessThan(top('11 pairs want to stay in touch')),
     );
     expect(

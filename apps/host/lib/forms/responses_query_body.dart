@@ -102,36 +102,44 @@ class HostResponsesQueryBody extends StatelessWidget {
           gap: CatchStackGap.g8,
           wrap: true,
           children: [
-            CatchChip.filter(
+            CatchButton(
               key: const ValueKey<String>('response-query-exit'),
               label: l10n.hostResponseQueryReviewInbox,
               leading: CatchIcon(CatchIcons.back),
-              size: CatchChipSize.sm,
+              variant: CatchButtonVariant.quiet,
+              size: CatchButtonSize.sm,
               onPressed: onExit,
             ),
-            CatchChip.filter(
+            CatchButton(
               key: const ValueKey<String>('response-query-sort'),
               label: sortLabel,
               leading: CatchIcon(CatchIcons.sort),
-              size: CatchChipSize.sm,
-              onPressed: loading ? null : onSort,
+              variant: CatchButtonVariant.secondary,
+              size: CatchButtonSize.sm,
+              onPressed: loading ? _wait : onSort,
             ),
-            CatchChip.filter(
+            CatchButton(
               key: const ValueKey<String>('response-query-filter'),
               label: filterCount == 0
                   ? l10n.hostResponseQueryEditorTitle
                   : l10n.hostResponseQueryFilterCount(count: filterCount),
               leading: CatchIcon(CatchIcons.filters),
-              size: CatchChipSize.sm,
-              onPressed: loading || view.catalog.isEmpty ? null : onFilter,
+              variant: CatchButtonVariant.secondary,
+              size: CatchButtonSize.sm,
+              onPressed: loading
+                  ? _wait
+                  : view.catalog.isEmpty
+                  ? null
+                  : onFilter,
             ),
             if (filterCount > 0)
-              CatchChip.filter(
+              CatchButton(
                 key: const ValueKey<String>('response-query-clear'),
                 label: l10n.hostFiltersResetAll,
                 leading: CatchIcon(CatchIcons.close),
-                size: CatchChipSize.sm,
-                onPressed: loading ? null : onClearFilter,
+                variant: CatchButtonVariant.quiet,
+                size: CatchButtonSize.sm,
+                onPressed: loading ? _wait : onClearFilter,
               ),
           ],
         ),
@@ -330,4 +338,7 @@ class HostResponsesQueryBody extends StatelessWidget {
   }
 
   static const _placeholderRows = 3;
+
+  /// A tap while the answers are read does nothing; no button fades for it.
+  static void _wait() {}
 }

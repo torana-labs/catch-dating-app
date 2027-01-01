@@ -145,23 +145,23 @@ void main() {
         await tap(find.byKey(const ValueKey('practice.openRule')));
         await tap(find.byKey(const ValueKey('lateJoin.customize')));
         await tap(find.byKey(const ValueKey('lateJoin.unanswered')));
-        await tap(find.text('Ask a host to review').hitTestable());
+        await tap(find.text('Ask a host to check').hitTestable());
         final save = find.byKey(const ValueKey('lateJoin.save'));
         expect(
           tester.widget<CatchButton>(save).onPressed,
           withDeadline ? isNotNull : isNull,
         );
         expect(
-          find.text('Set a response deadline'),
+          find.text('Set an answer time'),
           withDeadline ? findsNothing : findsOneWidget,
         );
         expect(repository.writes, isEmpty);
         // Switching to a rule with no deadline dependency remains an immediate
         // correction; the form does not erase the host's other choices.
         await tap(find.byKey(const ValueKey('lateJoin.unanswered')));
-        await tap(find.text('Keep arrival unknown').hitTestable());
+        await tap(find.text('Leave it open').hitTestable());
         expect(tester.widget<CatchButton>(save).onPressed, isNotNull);
-        expect(find.text('Set a response deadline'), findsNothing);
+        expect(find.text('Set an answer time'), findsNothing);
         expect(tester.takeException(), isNull);
       },
     );

@@ -113,7 +113,6 @@ class HostPersonBody extends StatelessWidget {
     );
     final notes = HostPersonNotesSection(
       state: state,
-      pane: pane,
       onAddTag: onAddTag,
       onEditNote: onEditNote,
     );

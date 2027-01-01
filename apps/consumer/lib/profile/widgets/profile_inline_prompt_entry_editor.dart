@@ -58,7 +58,11 @@ class _ProfileInlinePromptEntryEditorState
   String? _validationError;
   bool _answerHasFocus = false;
   bool _draftingNewPrompt = false;
-  bool _saveErrorBelongsToQuestion = false;
+  Object? _questionError;
+
+  /// Why the answer in the box isn't saved. Another question picked after it
+  /// doesn't take this away.
+  Object? _answerError;
   Future<void> _saveTail = Future<void>.value();
   CatchFieldStatus _answerStatus = CatchFieldStatus.idle;
   Timer? _answerSavedTimer;
@@ -122,14 +126,14 @@ class _ProfileInlinePromptEntryEditorState
   void _handleAnswerChanged() {
     if (_validationError == null &&
         _answerStatus == CatchFieldStatus.idle &&
-        saveError == null) {
+        _questionError == null &&
+        _answerError == null) {
       return;
     }
     _answerSavedTimer?.cancel();
     setState(() {
-      _validationError = null;
+      _validationError = _questionError = _answerError = null;
       _answerStatus = CatchFieldStatus.idle;
-      clearSaveError();
     });
   }
 
@@ -141,7 +145,7 @@ class _ProfileInlinePromptEntryEditorState
   Future<void> _pickQuestion(String promptId) async {
     setState(() {
       _selectedPromptId = promptId;
-      clearSaveError();
+      _questionError = null;
     });
     // A new prompt has nothing to save before its first answer.
     if (_committedPromptId == null &&
@@ -211,7 +215,10 @@ class _ProfileInlinePromptEntryEditorState
 
   Future<void> _saveAnswerValue(String normalizedAnswer) async {
     _answerSavedTimer?.cancel();
-    setState(() => _answerStatus = CatchFieldStatus.saving);
+    setState(() {
+      _questionError = _answerError = null;
+      _answerStatus = CatchFieldStatus.saving;
+    });
     final isNewPrompt = _committedPromptId == null;
     final saved = await _enqueuePromptSave(
       question: false,
@@ -258,8 +265,9 @@ class _ProfileInlinePromptEntryEditorState
   }) {
     final queued = _saveTail.then((_) async {
       if (!mounted) return false;
-      _saveErrorBelongsToQuestion = question;
-      return save();
+      final saved = await save();
+      question ? _questionError = saveError : _answerError = saveError;
+      return saved;
     });
     _saveTail = queued.then<void>((_) {});
     return queued;
@@ -273,9 +281,8 @@ class _ProfileInlinePromptEntryEditorState
     setState(() => _answerStatus = CatchFieldStatus.saved);
   }
 
-  String? _saveError({required bool question}) {
-    final error = saveError;
-    if (error == null || _saveErrorBelongsToQuestion != question) return null;
+  String? _errorText(Object? error) {
+    if (error == null) return null;
     return appErrorMessage(
       error,
       l10n: context.l10n,
@@ -305,66 +312,64 @@ class _ProfileInlinePromptEntryEditorState
 
     final selectedDefinition = profilePromptDefinition(_selectedPromptId);
     final answerSaving = _answerStatus == CatchFieldStatus.saving;
-    return CatchSurface(
+    return CatchSection(
       key: ValueKey('profile-prompt-card-${widget.promptIndex}'),
-      child: CatchSection(
-        children: [
-          CatchChoiceField<String>(
-            key: ValueKey('profile-prompt-question-${widget.promptIndex}'),
-            label: context.l10n.userProfileInlineEditorPromptLabelPromptNumber(
-              number: widget.promptIndex + 1,
-            ),
-            value: _selectedPromptId,
-            options: [
-              for (final promptId in widget.availablePromptIds)
-                CatchSelectionMenuItem(
-                  value: promptId,
-                  label: profilePromptDefinition(promptId).title,
-                ),
+      children: [
+        CatchChoiceField<String>(
+          key: ValueKey('profile-prompt-question-${widget.promptIndex}'),
+          label: context.l10n.userProfileInlineEditorPromptLabelPromptNumber(
+            number: widget.promptIndex + 1,
+          ),
+          value: _selectedPromptId,
+          options: [
+            for (final promptId in widget.availablePromptIds)
+              CatchSelectionMenuItem(
+                value: promptId,
+                label: profilePromptDefinition(promptId).title,
+              ),
+          ],
+          onChanged: (promptId) {
+            if (promptId != null) unawaited(_pickQuestion(promptId));
+          },
+          error: _errorText(_questionError),
+        ),
+        CatchField.input(
+          copy: catchFieldCopy(context.l10n),
+          key: ValueKey('profile-prompt-answer-${widget.promptIndex}'),
+          title: context.l10n.userProfileInlineEditorPromptLabelAnswer,
+          contract: CatchContractConstraints.profilePromptAnswerAnswer,
+          controller: _controller,
+          inputHint: selectedDefinition.placeholder,
+          keyboardType: TextInputType.multiline,
+          textInputAction: TextInputAction.newline,
+          textCapitalization: TextCapitalization.sentences,
+          maxLines: null,
+          minLines: 1,
+          maxLength: maximumProfilePromptAnswerLength,
+          inputFormatters: const [_PromptStackedBlankLinesFormatter()],
+          inputMode: answerSaving
+              ? CatchTextInputMode.inactiveWithoutSelection
+              : CatchTextInputMode.editable,
+          status: answerSaving ? CatchFieldStatus.saving : _answerStatus,
+          error: _validationError,
+          onFocusChanged: _handleAnswerFocusChanged,
+        ),
+        // The answer saves when its field loses focus, so a failed save
+        // needs a button of its own.
+        if (_errorText(_answerError) case final error?)
+          CatchNotice.inline(
+            key: ValueKey('profile-prompt-not-saved-${widget.promptIndex}'),
+            tone: CatchNoticeTone.danger,
+            title: context.l10n.profileAnswerNotSaved,
+            body: error,
+            actions: [
+              CatchNoticeAction(
+                label: context.l10n.sharedActionTryAgain,
+                onPressed: () => unawaited(_saveAnswer()),
+              ),
             ],
-            onChanged: (promptId) {
-              if (promptId != null) unawaited(_pickQuestion(promptId));
-            },
-            error: _saveError(question: true),
           ),
-          CatchField.input(
-            copy: catchFieldCopy(context.l10n),
-            key: ValueKey('profile-prompt-answer-${widget.promptIndex}'),
-            title: context.l10n.userProfileInlineEditorPromptLabelAnswer,
-            contract: CatchContractConstraints.profilePromptAnswerAnswer,
-            controller: _controller,
-            inputHint: selectedDefinition.placeholder,
-            keyboardType: TextInputType.multiline,
-            textInputAction: TextInputAction.newline,
-            textCapitalization: TextCapitalization.sentences,
-            maxLines: null,
-            minLines: 1,
-            maxLength: maximumProfilePromptAnswerLength,
-            inputFormatters: const [_PromptStackedBlankLinesFormatter()],
-            inputMode: answerSaving
-                ? CatchTextInputMode.inactiveWithoutSelection
-                : CatchTextInputMode.editable,
-            status: answerSaving ? CatchFieldStatus.saving : _answerStatus,
-            error: _validationError,
-            onFocusChanged: _handleAnswerFocusChanged,
-          ),
-          // The answer saves when its field loses focus, so a failed save
-          // needs a button of its own.
-          if (_saveError(question: false) case final error?)
-            CatchNotice.inline(
-              key: ValueKey('profile-prompt-not-saved-${widget.promptIndex}'),
-              tone: CatchNoticeTone.danger,
-              title: context.l10n.profileAnswerNotSaved,
-              body: error,
-              actions: [
-                CatchNoticeAction(
-                  label: context.l10n.sharedActionTryAgain,
-                  onPressed: () => unawaited(_saveAnswer()),
-                ),
-              ],
-            ),
-        ],
-      ),
+      ],
     );
   }
 }

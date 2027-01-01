@@ -112,6 +112,7 @@ class _CatchFormSingleChoiceFieldState<P, T>
       title: descriptor.label,
       body: value == null ? null : descriptor.itemLabel(value),
       bodyMaxLines: 4,
+      emptyValueText: descriptor.emptyValueText,
       addable: true,
       tone: value == null ? CatchFieldTone.primary : CatchFieldTone.normal,
       disclosureMode: CatchFieldMode.controlledCollapsed,

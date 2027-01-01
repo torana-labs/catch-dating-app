@@ -2,8 +2,6 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_forms/data/host_application_repository.dart';
 import 'package:catch_forms/data/host_forms_repository.dart';
 import 'package:catch_forms/domain/forms/host_form_configuration.dart';
-import 'package:catch_forms/domain/forms/host_form_definition.dart';
-import 'package:catch_forms/domain/forms/host_form_editor.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_host_app/forms/response_screen.dart';
 import 'package:catch_host_app/forms/responses_body.dart';
@@ -76,7 +74,7 @@ void main() {
           hostFormEditorControllerProvider(
             _organizer,
             _form,
-          ).overrideWith(() => _Editor(purpose)),
+          ).overrideWith(() => SortFormEditorFake(purpose)),
           for (final id in ['tara', 'ishaan', 'nikhil'])
             hostApplicationDetailProvider(
               _organizer,
@@ -357,27 +355,4 @@ HostApplicationDetail _detail(String id) {
     revision: 2,
     dataAccessState: 'submittedFormResponse',
   );
-}
-
-class _Editor extends HostFormEditorController {
-  _Editor(this.purpose);
-
-  final HostFormPurpose purpose;
-
-  @override
-  Future<HostFormEditorState> build(String organizerId, String formId) async =>
-      HostFormEditorState(
-        editor: HostFormEditor(
-          form: formSummary(purpose: purpose),
-          definition: HostFormDefinition.fromMap({
-            'schemaVersion': 1,
-            'title': 'Join the Sunday run',
-            'description': null,
-            'purpose': purpose.name,
-            'identityPolicy': 'emailOrPhoneVerified',
-            'sections': const <Object?>[],
-          }),
-          validationIssues: const [],
-        ),
-      );
 }

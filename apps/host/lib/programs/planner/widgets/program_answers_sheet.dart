@@ -80,28 +80,24 @@ class _HostProgramAnswersSheetState extends State<HostProgramAnswersSheet> {
                   'host-programme-answer-${answer.functionId}',
                 ),
                 label: answer.name,
-                child: CatchStack(
-                  direction: CatchStackDirection.row,
-                  gap: CatchStackGap.g6,
-                  wrap: true,
-                  children: [
+                child: CatchAnswerInput<HostProgramReply>(
+                  options: [
                     for (final reply in hostProgramAnswerChoices)
-                      CatchChip.choice(
-                        key: ValueKey<String>(
-                          'host-programme-answer-${answer.functionId}-${reply.name}',
-                        ),
+                      CatchOption(
+                        value: reply,
                         label: switch (reply) {
                           HostProgramReply.coming => l10n.hostProgramReplyYes,
                           HostProgramReply.maybe => l10n.hostProgramCellMaybe,
                           HostProgramReply.declined => l10n.hostProgramReplyNo,
                           _ => l10n.hostProgramKeyNoReply,
                         },
-                        selected: _replies[answer.functionId] == reply,
-                        mode: CatchChipMode.single,
-                        size: CatchChipSize.sm,
-                        onPressed: () => _choose(answer.functionId, reply),
                       ),
                   ],
+                  value: _replies[answer.functionId],
+                  onChanged: (reply) => _choose(answer.functionId, reply),
+                  optionKeyBuilder: (reply) => ValueKey<String>(
+                    'host-programme-answer-${answer.functionId}-${reply.name}',
+                  ),
                 ),
               ),
           ],

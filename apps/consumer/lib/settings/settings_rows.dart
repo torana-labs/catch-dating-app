@@ -6,8 +6,10 @@ import 'package:catch_platform/schema_contracts/generated/field_constraints.g.da
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
+/// Saves one switch; [row] is its key, so a failure can stand over it.
 typedef SettingsSavePreference =
     Future<void> Function({
+      required Key row,
       required SettingsPreference preference,
       required bool value,
     });
@@ -89,7 +91,8 @@ List<CatchSettingsEntry> settingsNotificationRows(
           value: state.preferences.valueFor(preference),
           onChanged: locked
               ? null
-              : (value) => onSave(preference: preference, value: value),
+              : (value) =>
+                    onSave(row: key, preference: preference, value: value),
         ),
   ];
 }
@@ -117,6 +120,7 @@ List<CatchSettingsEntry> settingsPrivacyRows(
         onChanged: locked
             ? null
             : (value) => onSave(
+                row: SettingsKeys.showInCrossPathsSwitch,
                 preference: SettingsPreference.showInCrossPaths,
                 value: value,
               ),
@@ -173,4 +177,18 @@ List<CatchSettingsEntry> settingsAccountRows(
     busy: state.mutations.deletingAccount,
     onTap: onDeleteAccount,
   ),
+];
+
+/// [rows] with the notice [message] over the row with the key [over], which is
+/// the one that failed.
+List<CatchSettingsEntry> settingsRowsWithFailure(
+  List<CatchSettingsEntry> rows, {
+  required Key? over,
+  required String? message,
+}) => [
+  for (final row in rows) ...[
+    if (message != null && over != null && row.key == over)
+      CatchNotice.inline(body: message, tone: CatchNoticeTone.danger),
+    row,
+  ],
 ];

@@ -4,6 +4,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -422,7 +423,7 @@ class OrganizerBillRow extends StatelessWidget {
     final now = state.now;
     final trialEnds = state.trial?.endsAt;
     final dueAt = bill?.dueAt;
-    final day = DateFormat.MMMd(l10n.localeName);
+    const day = AppTimeFormatters.monthDay;
     final open = bill?.status == HostOrganizerBillStatus.sent;
     final overdue = open && now != null && bill!.isOverdueAt(now);
     return OrganizerDoorRow(
@@ -431,13 +432,13 @@ class OrganizerBillRow extends StatelessWidget {
       note: open && dueAt != null
           ? l10n.hostOrganizerTabBillDue(
               period: DateFormat.MMMM(l10n.localeName).format(bill!.month),
-              date: day.format(dueAt),
+              date: day(dueAt),
             )
           : switch (state.trial?.state) {
               HostTrialState.notStarted ||
               HostTrialState.scheduled => l10n.hostOrganizerTabTrialNotStarted,
               HostTrialState.active when trialEnds != null =>
-                l10n.hostOrganizerBillTrialEnds(date: day.format(trialEnds)),
+                l10n.hostOrganizerBillTrialEnds(date: day(trialEnds)),
               _ => l10n.hostOrganizerTabBillNote,
             },
       end: !open

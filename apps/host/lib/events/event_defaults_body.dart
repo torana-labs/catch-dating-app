@@ -240,36 +240,24 @@ class HostEventDefaultsBody extends StatelessWidget {
           CatchSection(
             title: l10n.hostEventsDefaultsEachEvent,
             children: [
-              CatchField<int?>.control(
-                copy: copy,
+              CatchChoiceField<int>(
                 key: const ValueKey<String>('event-defaults-duration'),
-                title: l10n.hostsEventDefaultsUsualDuration,
-                contractExemption:
-                    'Organizer event default saved by its command.',
-                body: duration == null
-                    ? l10n.hostsEventDefaultsChooseEachEvent
-                    : EventFormatters.durationMinutes(duration),
-                icon: CatchIcons.time,
-                child: CatchChoiceInput<int?>(
-                  values: const [null, ...durationChoices],
-                  itemKeyBuilder: (value) => _clearKey('duration', value),
-                  itemLabelBuilder: (value) => value == null
-                      ? l10n.hostsEventDefaultsChooseEachEvent
-                      : EventFormatters.durationMinutes(value),
-                  selected: {duration},
-                  mode: CatchChipMode.single,
-                  autoClose: true,
-                  onChanged: change == null
-                      ? null
-                      : (selection) {
-                          if (selection.isEmpty) return;
-                          change(
-                            preferences.copyWith(
-                              usualDurationMinutes: selection.single,
-                            ),
-                          );
-                        },
-                ),
+                label: l10n.hostsEventDefaultsUsualDuration,
+                placeholder: l10n.hostsEventDefaultsChooseEachEvent,
+                optional: true,
+                value: duration,
+                options: [
+                  for (final minutes in {...durationChoices, ?duration})
+                    CatchSelectionMenuItem(
+                      value: minutes,
+                      label: EventFormatters.durationMinutes(minutes),
+                    ),
+                ],
+                onChanged: change == null
+                    ? null
+                    : (minutes) => change(
+                        preferences.copyWith(usualDurationMinutes: minutes),
+                      ),
               ),
               CatchField.input(
                 copy: copy,
@@ -305,35 +293,29 @@ class HostEventDefaultsBody extends StatelessWidget {
                   icon: CatchIcons.location,
                 )
               else
-                CatchField<String?>.control(
-                  copy: copy,
+                CatchChoiceField<String>(
                   key: const ValueKey<String>('event-defaults-venue'),
-                  title: l10n.hostEventsDefaultsVenue,
-                  contractExemption:
-                      'Organizer event default saved by its command.',
-                  body: _venueValue(l10n, venue, venueId),
-                  icon: CatchIcons.location,
-                  child: CatchChoiceInput<String?>(
-                    values: [null, for (final place in places) place.venueId],
-                    itemKeyBuilder: (id) => _clearKey('venue', id),
-                    itemLabelBuilder: (id) => id == null
-                        ? l10n.hostsEventDefaultsChooseEachEvent
-                        : usualVenue(places, id)!.label,
-                    // A place since removed is none of them.
-                    selected: {if (venue != null || venueId == null) venueId},
-                    mode: CatchChipMode.single,
-                    autoClose: true,
-                    onChanged: change == null
-                        ? null
-                        : (selection) {
-                            if (selection.isEmpty) return;
-                            change(
-                              preferences.copyWith(
-                                preferredVenueId: selection.single,
-                              ),
-                            );
-                          },
-                  ),
+                  label: l10n.hostEventsDefaultsVenue,
+                  placeholder: l10n.hostsEventDefaultsChooseEachEvent,
+                  optional: true,
+                  value: venueId,
+                  options: [
+                    for (final place in places)
+                      CatchSelectionMenuItem(
+                        value: place.venueId,
+                        label: place.label,
+                      ),
+                    // A place since removed can still be taken out.
+                    if (venue == null && venueId != null)
+                      CatchSelectionMenuItem(
+                        value: venueId,
+                        label: l10n.hostEventsDefaultsVenueSet,
+                      ),
+                  ],
+                  onChanged: change == null
+                      ? null
+                      : (id) =>
+                            change(preferences.copyWith(preferredVenueId: id)),
                 ),
             ],
           ),
@@ -385,36 +367,24 @@ class HostEventDefaultsBody extends StatelessWidget {
           CatchSection(
             title: l10n.hostEventsDefaultsOffers,
             children: [
-              CatchField<int?>.control(
-                copy: copy,
+              CatchChoiceField<int>(
                 key: const ValueKey<String>('event-defaults-offer-validity'),
-                title: l10n.hostsEventDefaultsOfferValidity,
-                contractExemption:
-                    'Organizer event default saved by its command.',
-                body: validity == null
-                    ? l10n.hostsEventDefaultsChooseEachEvent
-                    : hostOfferValidityText(l10n, validity),
-                icon: CatchIcons.time,
-                child: CatchChoiceInput<int?>(
-                  values: const [null, ...validityChoices],
-                  itemKeyBuilder: (value) => _clearKey('validity', value),
-                  itemLabelBuilder: (value) => value == null
-                      ? l10n.hostsEventDefaultsChooseEachEvent
-                      : hostOfferValidityText(l10n, value),
-                  selected: {validity},
-                  mode: CatchChipMode.single,
-                  autoClose: true,
-                  onChanged: change == null
-                      ? null
-                      : (selection) {
-                          if (selection.isEmpty) return;
-                          change(
-                            preferences.copyWith(
-                              offerValidityMinutes: selection.single,
-                            ),
-                          );
-                        },
-                ),
+                label: l10n.hostsEventDefaultsOfferValidity,
+                placeholder: l10n.hostsEventDefaultsChooseEachEvent,
+                optional: true,
+                value: validity,
+                options: [
+                  for (final minutes in {...validityChoices, ?validity})
+                    CatchSelectionMenuItem(
+                      value: minutes,
+                      label: hostOfferValidityText(l10n, minutes),
+                    ),
+                ],
+                onChanged: change == null
+                    ? null
+                    : (minutes) => change(
+                        preferences.copyWith(offerValidityMinutes: minutes),
+                      ),
               ),
               CatchField.input(
                 copy: copy,
@@ -465,10 +435,6 @@ class HostEventDefaultsBody extends StatelessWidget {
       (venueId == null
           ? l10n.hostsEventDefaultsChooseEachEvent
           : l10n.hostEventsDefaultsVenueSet);
-
-  /// The choice that leaves it to each event.
-  static Key? _clearKey(String setting, Object? value) =>
-      value == null ? ValueKey<String>('event-defaults-clear-$setting') : null;
 
   static String? _tooLong(AppLocalizations l10n, String? value) =>
       value != null && value.trim().length > 1000

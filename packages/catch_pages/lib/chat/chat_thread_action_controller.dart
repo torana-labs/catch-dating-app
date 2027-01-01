@@ -5,6 +5,7 @@ import 'package:catch_pages/chat/host_chat_screen_state.dart';
 import 'package:catch_pages/chat/widgets/chat_share_card.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
+import 'package:catch_safety/parts/person_report_sheet.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -79,7 +80,12 @@ class ChatThreadActionController {
         final targetName = intent.targetName;
         if (targetUserId == null || targetName == null) return;
 
-        if (!await safetyRunner.reportUser(targetUserId: targetUserId)) return;
+        if (!await safetyRunner.reportUser(
+          targetUserId: targetUserId,
+          targetName: targetName,
+        )) {
+          return;
+        }
         ui.showFeedback('Report submitted for $targetName.');
         return;
       case HostChatActionIntentType.blockUser:
@@ -136,9 +142,13 @@ class ChatThreadActionUi {
 }
 
 /// Runs a safety action and says whether it went through. A failure is already
-/// on screen: the chat listens to both mutations.
+/// on screen: the report sheet keeps its own, and the chat listens to the block.
 abstract class ChatSafetyActionRunner {
-  Future<bool> reportUser({required String targetUserId});
+  /// Asks why first; false too when the sheet is closed without a report.
+  Future<bool> reportUser({
+    required String targetUserId,
+    required String targetName,
+  });
 
   Future<bool> blockUser({required String targetUserId});
 }
@@ -153,9 +163,19 @@ class RiverpodChatSafetyActionRunner implements ChatSafetyActionRunner {
   final String matchId;
 
   @override
-  Future<bool> reportUser({required String targetUserId}) => _run(
-    ChatController.reportUserMutation,
-    (chat) => chat.reportUser(targetUserId: targetUserId, matchId: matchId),
+  Future<bool> reportUser({
+    required String targetUserId,
+    required String targetName,
+  }) => showPersonReportSheet(
+    ref.context,
+    name: targetName,
+    onSend: (reason) => ref
+        .read(chatControllerProvider.notifier)
+        .reportUser(
+          targetUserId: targetUserId,
+          matchId: matchId,
+          reason: reason,
+        ),
   );
 
   @override

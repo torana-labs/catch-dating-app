@@ -233,7 +233,7 @@ class _EventAssistanceLateJoinSectionState
                   LateJoinEventEnd() => l10n.eventAssistanceLateJoinEventEnd,
                   LateJoinAtTime(:final at) =>
                     l10n.eventAssistanceLateJoinCutoffSummary(
-                      time: lateJoinTimeLabel(context, at),
+                      time: lateJoinTimeLabel(at),
                     ),
                 },
                 variant: CatchTextVariant.bodySmall,

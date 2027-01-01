@@ -52,21 +52,15 @@ class StaffDeparturesBody extends StatelessWidget {
             )
             .firstOrNull;
         return [
-          CatchStack(
-            gap: CatchStackGap.g4,
-            children: [
-              CatchText(
-                l10n.hostStaffDeparturesTitleCount(count: roster.leavingSoon),
-                variant: CatchTextVariant.pageTitle,
+          CatchText(
+            [
+              l10n.hostStaffDeparturesTitleCount(count: roster.leavingSoon),
+              l10n.hostStaffDeparturesCounts(
+                out: roster.checkedOut,
+                late: roster.lateCheckouts,
               ),
-              CatchText(
-                l10n.hostStaffDeparturesCounts(
-                  out: roster.checkedOut,
-                  late: roster.lateCheckouts,
-                ),
-                tone: CatchTextTone.secondary,
-              ),
-            ],
+            ].join(' · '),
+            tone: CatchTextTone.secondary,
           ),
           CatchSection(
             title: l10n.hostStaffDeparturesLeavingNext,

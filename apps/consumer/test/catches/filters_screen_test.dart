@@ -257,6 +257,39 @@ void main() {
     await pumpFeatureUi(tester);
     expect(find.text('Open filters'), findsOneWidget);
   });
+
+  testWidgets('a save that fails says so over Apply until something changes', (
+    tester,
+  ) async {
+    final user = buildUser();
+    final repository = _GatedFiltersUserProfileRepository();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          uidProvider.overrideWith((ref) => Stream.value(user.uid)),
+          watchUserProfileProvider.overrideWith((ref) => Stream.value(user)),
+          userProfileRepositoryProvider.overrideWith((ref) => repository),
+        ],
+        child: MaterialApp(theme: AppTheme.light, home: const FiltersScreen()),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    final chip = find.byKey(SwipeKeys.genderFilterChip(Gender.nonBinary.name));
+    await tester.tap(chip);
+    await tester.pump();
+    await tester.tap(find.byKey(SwipeKeys.applyFiltersButton));
+    repository.gate.completeError(StateError('offline'));
+    await pumpFeatureUiFor(tester, const Duration(seconds: 30));
+
+    final notice = find.descendant(
+      of: find.byType(CatchDock),
+      matching: find.byType(CatchNotice),
+    );
+    expect(notice, findsOneWidget);
+    await tester.tap(chip);
+    await tester.pump();
+    expect(notice, findsNothing);
+  });
 }
 
 bool _chipSelected(WidgetTester tester, Finder chip) {

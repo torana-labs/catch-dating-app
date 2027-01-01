@@ -1,9 +1,9 @@
 import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 
 /// What the calendar over the When step picks.
 enum CreateCalendar { date, endDate }
@@ -44,7 +44,6 @@ class CreateCalendarSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final locale = Localizations.localeOf(context).toLanguageTag();
     final draft = this.draft;
     final ends = picks == CreateCalendar.endDate && draft != null
         ? createEndDates(draft)
@@ -61,7 +60,7 @@ class CreateCalendarSheet extends StatelessWidget {
         label: value == null
             ? title
             : l10n.hostCreateUseDate(
-                date: DateFormat('EEE d MMM', locale).format(value),
+                date: AppTimeFormatters.weekdayDayMonth(value),
               ),
         fullWidth: true,
         onPressed: value == null ? null : onUse,

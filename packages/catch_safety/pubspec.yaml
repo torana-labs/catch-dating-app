@@ -16,6 +16,8 @@ dependencies:
     path: ../l10n
   catch_platform:
     path: ../platform
+  catch_ui:
+    path: ../catch_ui
   cloud_firestore: ^6.10.2
   cloud_functions: ^6.5.1
   firebase_auth: ^6.7.1
@@ -28,8 +30,6 @@ dev_dependencies:
     path: ../catch_test_support
   catch_tokens:
     path: ../catch_tokens
-  catch_ui:
-    path: ../catch_ui
   cupertino_ui: ^1.1.8
   fake_cloud_firestore: ^4.3.0
   flutter_localizations:

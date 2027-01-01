@@ -141,6 +141,16 @@ function RuntimeStage({controller, format}: {controller: EventRuntimeController;
   switch (controller.stage) {
     case "loading":
       return <CatchSkeleton count={4} label={copy.brand} shape="rows" />;
+    case "failed":
+      return (
+        <>
+          <JoinHead body={controller.status.message} title={copy.failedTitle} />
+          <CatchStack align="start">
+            <CatchButton label={copy.failedAction} onPressed={() => void controller.retryLoad()}
+              status={pending ? "loading" : "idle"} />
+          </CatchStack>
+        </>
+      );
     case "unavailable":
       return (
         <>

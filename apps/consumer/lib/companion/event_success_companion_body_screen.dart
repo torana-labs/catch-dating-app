@@ -29,7 +29,9 @@ class EventSuccessCompanionScreen extends StatefulWidget {
     this.firstHelloActionState = const FirstHelloActionState(),
     this.selfCheckInActionState = const SelfCheckInActionState(),
     this.isSavingMicroPodsOptOut = false,
+    this.microPodsOptOutError,
     this.isSavingGuidedRotationsOptOut = false,
+    this.guidedRotationsOptOutError,
     this.wingmanActionState = const WingmanRequestActionState(),
     this.feedbackActionState = const EventSuccessFeedbackActionState(),
     required this.onSaveCompatibilityAnswers,
@@ -71,7 +73,9 @@ class EventSuccessCompanionScreen extends StatefulWidget {
   final FirstHelloActionState firstHelloActionState;
   final SelfCheckInActionState selfCheckInActionState;
   final bool isSavingMicroPodsOptOut;
+  final Object? microPodsOptOutError;
   final bool isSavingGuidedRotationsOptOut;
+  final Object? guidedRotationsOptOutError;
   final WingmanRequestActionState wingmanActionState;
   final EventSuccessFeedbackActionState feedbackActionState;
   final Future<void> Function(List<String> answerIds)
@@ -234,6 +238,7 @@ class _EventSuccessCompanionScreenState
                   .eventSuccessEventSuccessCompanionLiveCardsLabelIncludeMeInTimed,
               included: !widget.guidedRotationsOptedOut,
               busy: widget.isSavingGuidedRotationsOptOut,
+              error: widget.guidedRotationsOptOutError,
               onChanged:
                   widget.onSetGuidedRotationsIncluded ?? _noopIncludeChange,
             )
@@ -243,6 +248,7 @@ class _EventSuccessCompanionScreenState
                   .eventSuccessEventSuccessCompanionLiveCardsLabelIncludeMeInStarter,
               included: !widget.microPodsOptedOut,
               busy: widget.isSavingMicroPodsOptOut,
+              error: widget.microPodsOptOutError,
               onChanged: widget.onSetMicroPodsIncluded ?? _noopIncludeChange,
             ),
       momentKey: screenState.transitionKey(
@@ -260,14 +266,18 @@ class _EventSuccessCompanionScreenState
       final layout = widget.spatialLayout;
       if (layout == null || assignment?.layoutUnitId == null) return;
       addMomentContent(
-        // A tile publishes the ground the map's header reads on the stage.
-        CompanionStageSurface(
-          child: EventSuccessRoomMap(
-            layout: layout,
-            assignments: [assignment!],
-            activityKind: event.activityKind,
-            viewerUid: widget.userProfile.uid,
-          ),
+        CatchSection(
+          title: context.l10n.eventSuccessRoomMapTitle,
+          dividers: CatchSectionPlacement.none,
+          children: [
+            EventSuccessRoomMap(
+              layout: layout,
+              assignments: [assignment!],
+              activityKind: event.activityKind,
+              viewerUid: widget.userProfile.uid,
+              showHeader: false,
+            ),
+          ],
         ),
         momentKey: screenState.transitionKey(key),
       );

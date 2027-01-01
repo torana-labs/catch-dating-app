@@ -68,7 +68,13 @@ class CatchRail extends StatelessWidget {
         container: true,
         label: label,
         child: wraps
-            ? Wrap(spacing: spacing, runSpacing: spacing, children: items)
+            ? Wrap(
+                spacing: spacing,
+                // A card's words stand under it, so the next row keeps clear
+                // of them.
+                runSpacing: itemWidth == null ? spacing : CatchSpacing.s6,
+                children: items,
+              )
             : OverflowBox(
                 fit: OverflowBoxFit.deferToChild,
                 minWidth: constraints.maxWidth + edges.horizontal,

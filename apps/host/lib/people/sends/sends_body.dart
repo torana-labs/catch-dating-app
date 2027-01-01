@@ -275,7 +275,7 @@ String hostSendSupport(AppLocalizations l10n, HostSendSummary send) => [
       if (campaign.audienceCounts['reachable'] case final count when count > 0)
         l10n.hostSendsRecipients(count: count),
       ?campaign.templateName,
-      AppTimeFormatters.shortDate(campaign.activityAt),
+      AppTimeFormatters.weekdayDayMonth(campaign.activityAt),
     ],
     HostAnnouncementSendSummary announcement => [
       switch (announcement.audience) {
@@ -284,13 +284,13 @@ String hostSendSupport(AppLocalizations l10n, HostSendSummary send) => [
         _ => l10n.hostPeopleComposeBooked,
       },
       l10n.hostSendsRecipients(count: announcement.recipientCount),
-      AppTimeFormatters.shortDate(announcement.sentAt),
+      AppTimeFormatters.weekdayDayMonth(announcement.sentAt),
     ],
     HostFollowerUpdateSendSummary update => [
       l10n.hostSendsFollowersAudience,
       if (update.hasTrackedDelivery)
         l10n.hostSendsRecipients(count: update.activityAvailableCount),
-      AppTimeFormatters.shortDate(update.createdAt),
+      AppTimeFormatters.weekdayDayMonth(update.createdAt),
     ],
   },
 ].join(' · ');

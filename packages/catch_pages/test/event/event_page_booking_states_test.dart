@@ -162,6 +162,27 @@ void main() {
     });
   }
 
+  for (final saved in [false, true]) {
+    testWidgets('${saved ? 'a saved' : 'an unsaved'} event shows its own '
+        'bookmark', (tester) async {
+      await open(
+        tester,
+        event: buildEvent(startTime: start),
+        viewer: AsyncData(viewerFixture()),
+        isSaved: saved,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('event-detail-save')),
+          matching: find.byIcon(
+            saved ? CatchIcons.bookmarkSaved : CatchIcons.bookmark,
+          ),
+        ),
+        findsOneWidget,
+      );
+    });
+  }
+
   testWidgets('an offered guest sees what the place costs them', (
     tester,
   ) async {

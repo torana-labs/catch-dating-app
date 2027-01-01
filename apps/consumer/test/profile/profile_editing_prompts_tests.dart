@@ -295,6 +295,38 @@ void _registerProfileEditingPromptsTests() {
     expect(question.error, isNotEmpty);
   });
 
+  testWidgets('an answer that failed still says so after another question', (
+    tester,
+  ) async {
+    final repository = FakeProfileEditUserProfileRepository()
+      ..updateError = StateError('offline');
+    final alternatePrompt = profilePromptDefinition('favoriteRoute');
+    await _pumpEditableProfileTab(tester, buildUser(name: 'Asha'), repository);
+
+    await tester.enterText(_inlinePromptEditableText(), 'Updated bio');
+    await _blurPromptAnswer(tester);
+    await _pumpProfileSheet(tester);
+    final notSaved = find.byKey(const ValueKey('profile-prompt-not-saved-0'));
+    expect(notSaved, findsOneWidget);
+
+    repository.updateError = null;
+    await tester.tap(_promptQuestionField(0));
+    await _pumpProfileSheet(tester);
+    await tester.tap(_inList(alternatePrompt.title));
+    await _pumpProfileSheet(tester);
+    expect(_promptQuestion(tester, 0), alternatePrompt.id);
+    expect(notSaved, findsOneWidget);
+
+    await tester.tap(
+      find.descendant(of: notSaved, matching: find.text('Try again')),
+    );
+    await _pumpProfileSheet(tester);
+    expect(notSaved, findsNothing);
+    final saved = repository.updatedFields?['profilePrompts'] as List<Object?>;
+    expect((saved.single as Map)['promptId'], alternatePrompt.id);
+    expect((saved.single as Map)['answer'], 'Updated bio');
+  });
+
   testWidgets('prompt answer trims and saves implicitly when focus leaves', (
     tester,
   ) async {

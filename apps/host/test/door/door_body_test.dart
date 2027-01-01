@@ -67,7 +67,7 @@ void main() {
     );
     expect(find.text('Dev Patel'), findsOneWidget);
     expect(find.text('paid ₹998'), findsOneWidget);
-    expect(find.text('5 nights with you'), findsOneWidget);
+    expect(find.text('5 events with you'), findsOneWidget);
     expect(find.text('New'), findsNWidgets(2));
     expect(find.text('Check in'), findsNWidgets(4));
     expect(find.text('Aanya Sharma'), findsNothing);
@@ -163,7 +163,7 @@ void main() {
 
     expect(find.text('2 changes did not save'), findsOneWidget);
     await tester.tap(find.text('Try again'));
-    await tester.tap(find.text('Drop them'));
+    await tester.tap(find.text('Leave it'));
     expect(calls.retries, 1);
     expect(calls.discards, 1);
   });
@@ -218,7 +218,7 @@ void main() {
       expect(find.byKey(const ValueKey<String>('door-scan')), findsNothing);
       expect(find.byKey(const ValueKey<String>('door-search')), findsOneWidget);
       expect(find.text('Event staff'), findsOneWidget);
-      expect(find.textContaining('Expires'), findsOneWidget);
+      expect(find.textContaining('Until'), findsOneWidget);
       expect(
         find.textContaining('You can see the guest list, check people in'),
         findsOneWidget,
@@ -267,7 +267,7 @@ void main() {
 
       expect(access.manage && access.checkIn && access.reviewClaims, isTrue);
       expect(find.text('Organizer manager'), findsOneWidget);
-      expect(find.textContaining('Expires'), findsNothing);
+      expect(find.textContaining('Until'), findsNothing);
       expect(find.text('Check in'), findsNWidgets(4));
     });
 

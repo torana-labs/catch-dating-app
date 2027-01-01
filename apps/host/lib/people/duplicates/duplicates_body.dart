@@ -23,7 +23,7 @@ class HostPeopleDuplicatesBody extends StatelessWidget {
   });
 
   final HostDuplicatesState state;
-  final ValueChanged<HostDuplicatesView> onView;
+  final ValueChanged<HostDuplicatesFilter> onView;
   final ValueChanged<HostContactMergeCandidate> onMerge;
   final ValueChanged<HostContactMergeCandidate> onDifferent;
   final ValueChanged<HostContactMergeCandidate> onReopen;
@@ -37,7 +37,7 @@ class HostPeopleDuplicatesBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final busy = pendingPairId != null;
-    final open = state.view == HostDuplicatesView.open;
+    final open = state.view == HostDuplicatesFilter.open;
     final nothing = CatchEmptyState(
       icon: CatchIcons.people,
       title: open
@@ -75,33 +75,31 @@ class HostPeopleDuplicatesBody extends StatelessWidget {
                   variant: CatchTextVariant.bodySmall,
                   tone: CatchTextTone.secondary,
                 ),
-                CatchRail(
+                CatchPageTabBar<HostDuplicatesFilter>.segmented(
+                  key: const ValueKey<String>('host-duplicates-view'),
                   label: l10n.hostPeopleShowLabel,
-                  wrap: CatchRailMode.never,
-                  children: [
-                    for (final view in HostDuplicatesView.values)
-                      CatchChip.choice(
-                        key: ValueKey<String>(
-                          'host-duplicates-view-${view.name}',
-                        ),
+                  selected: state.view,
+                  size: CatchPageTabBarSize.sm,
+                  options: [
+                    for (final view in HostDuplicatesFilter.values)
+                      CatchOption(
+                        value: view,
                         label: switch (view) {
-                          HostDuplicatesView.open =>
+                          HostDuplicatesFilter.open =>
                             l10n.hostPeopleDuplicatesViewOpen,
-                          HostDuplicatesView.markedDifferent =>
+                          HostDuplicatesFilter.markedDifferent =>
                             l10n.hostPeopleDuplicatesViewDifferent,
                         },
                         count: state.status == HostDuplicatesStatus.ready
                             ? switch (view) {
-                                HostDuplicatesView.open => state.openCount,
-                                HostDuplicatesView.markedDifferent =>
+                                HostDuplicatesFilter.open => state.openCount,
+                                HostDuplicatesFilter.markedDifferent =>
                                   state.markedCount,
                               }
                             : null,
-                        selected: view == state.view,
-                        mode: CatchChipMode.single,
-                        onPressed: () => onView(view),
                       ),
                   ],
+                  onChanged: onView,
                 ),
               ],
             ),
