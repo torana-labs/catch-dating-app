@@ -22,9 +22,8 @@ void main() {
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
-              body: CatchSheet(
+              body: CatchSheet.standard(
                 title: 'Departure',
-                mode: CatchSheetMode.scrollable,
                 child: EventAssistanceDepartureSection(
                   reviewIdentity: Object(),
                   destinations: const [
@@ -97,9 +96,8 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: CatchSheet(
+          body: CatchSheet.standard(
             title: 'Departure',
-            mode: CatchSheetMode.scrollable,
             child: EventAssistanceDepartureSection(
               reviewIdentity: Object(),
               destinations: const [

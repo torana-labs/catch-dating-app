@@ -55,136 +55,126 @@ class HostPeopleFilterSheet extends StatelessWidget {
             count: count,
             people: numbers.format(count),
           );
-    return CatchSheet.standard(
-      title: l10n.hostMessagesFilter,
-      trailing: state.filtersOn == 0
-          ? null
-          : CatchButton(
-              key: const ValueKey<String>('host-people-filter-reset'),
-              label: l10n.hostFiltersResetAll,
-              variant: CatchButtonVariant.quiet,
-              size: CatchButtonSize.sm,
-              onPressed: onReset,
-            ),
-      pinFooter: true,
-      footer: CatchButton.sheet(
-        key: const ValueKey<String>('host-people-filter-done'),
-        label: l10n.hostMessagesFilterDone,
-        role: CatchButtonEmphasis.dismiss,
-        onPressed: onDone,
-      ),
-      child: CatchStack(
-        gap: CatchStackGap.g16,
-        children: [
+    return CatchSheet.sections(
+      [
+        CatchSection(
+          title: l10n.hostPeopleShowLabel,
+          children: [
+            for (final option in state.filters)
+              CatchMenuRow<HostPeopleFilter>.sheet(
+                key: ValueKey<String>(
+                  'host-people-filter-${option.filter.name}',
+                ),
+                item: CatchMenuItem<HostPeopleFilter>(
+                  value: option.filter,
+                  label: hostPeopleFilterLabel(l10n, option.filter),
+                  sublabel: people(option.count),
+                  selected: option.filter == state.filter,
+                  variant: CatchMenuItemVariant.choice,
+                ),
+                onSelected: (value, _) => onFilter(value),
+              ),
+          ],
+        ),
+        if (state.tags.isNotEmpty)
           CatchSection(
-            kicker: l10n.hostPeopleShowLabel,
+            title: l10n.hostPeopleFilterTags,
+            note: l10n.hostPeopleFilterTagsBody,
             children: [
-              for (final option in state.filters)
-                CatchMenuRow<HostPeopleFilter>.sheet(
-                  key: ValueKey<String>(
-                    'host-people-filter-${option.filter.name}',
-                  ),
-                  item: CatchMenuItem<HostPeopleFilter>(
-                    value: option.filter,
-                    label: hostPeopleFilterLabel(l10n, option.filter),
-                    sublabel: people(option.count),
-                    selected: option.filter == state.filter,
-                    variant: CatchMenuItemVariant.choice,
-                  ),
-                  onSelected: (value, _) => onFilter(value),
-                ),
-            ],
-          ),
-          if (state.tags.isNotEmpty)
-            CatchSection(
-              kicker: l10n.hostPeopleFilterTags,
-              note: l10n.hostPeopleFilterTagsBody,
-              children: [
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  gap: CatchStackGap.g8,
-                  wrap: true,
-                  children: [
-                    for (final tag in state.tags)
-                      CatchChip.choice(
-                        key: ValueKey<String>('host-people-tag-${tag.tagId}'),
-                        label: tag.label,
-                        selected: state.tagIds.contains(tag.tagId),
-                        mode: CatchChipMode.multiple,
-                        onPressed: () => onTag(tag.tagId),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          for (final MapEntry(key: group, value: segments)
-              in state.offered.entries)
-            CatchSection(
-              kicker: hostPeopleFilterGroupLabel(l10n, group),
-              children: [
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  gap: CatchStackGap.g8,
-                  wrap: true,
-                  children: [
-                    for (final segment in segments)
-                      CatchChip.choice(
-                        key: ValueKey<String>(
-                          'host-people-more-${segment.name}',
-                        ),
-                        label: hostPeopleSegmentLabel(l10n, segment),
-                        count: state.moreCounts[segment],
-                        selected: state.more.contains(segment),
-                        mode: CatchChipMode.multiple,
-                        onPressed: () => onMore(segment),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          if (state.groups.isNotEmpty || state.filtersOn > 0)
-            CatchSection(
-              kicker: l10n.hostSavedAudiencesManage,
-              children: [
-                if (state.filtersOn > 0)
-                  CatchMenuRow<Null>.sheet(
-                    key: const ValueKey<String>('host-people-save-group'),
-                    item: CatchMenuItem<Null>(
-                      value: null,
-                      label: l10n.hostPeopleSaveFilters,
-                      sublabel: hostPeopleFiltersLabel(l10n, state),
+              CatchStack(
+                direction: CatchStackDirection.row,
+                gap: CatchStackGap.g8,
+                wrap: true,
+                children: [
+                  for (final tag in state.tags)
+                    CatchChip.choice(
+                      key: ValueKey<String>('host-people-tag-${tag.tagId}'),
+                      label: tag.label,
+                      selected: state.tagIds.contains(tag.tagId),
+                      mode: CatchChipMode.multiple,
+                      onPressed: () => onTag(tag.tagId),
                     ),
-                    onSelected: (_, _) => onSaveAsGroup(),
-                  ),
-                // The same sheet row as the choices above, so the two lists
-                // read as one menu; a group is an action, never checked.
-                for (final group in state.groups)
-                  CatchMenuRow<HostPeopleGroup>.sheet(
-                    key: ValueKey<String>(
-                      'host-people-group-${group.audienceId}',
-                    ),
-                    item: CatchMenuItem<HostPeopleGroup>(
-                      value: group,
-                      label: group.name,
-                      sublabel: people(group.count),
-                    ),
-                    onSelected: (value, _) => onOpenGroup(value),
-                  ),
-              ],
-            ),
-          CatchSection(
-            children: [
-              CatchMenuRow<Null>.sheet(
-                key: const ValueKey<String>('host-people-removed'),
-                item: CatchMenuItem<Null>(
-                  value: null,
-                  label: l10n.hostPeopleRemovedTitle,
-                ),
-                onSelected: (_, _) => onOpenRemoved(),
+                ],
               ),
             ],
           ),
-        ],
+        for (final MapEntry(key: group, value: segments)
+            in state.offered.entries)
+          CatchSection(
+            title: hostPeopleFilterGroupLabel(l10n, group),
+            children: [
+              CatchStack(
+                direction: CatchStackDirection.row,
+                gap: CatchStackGap.g8,
+                wrap: true,
+                children: [
+                  for (final segment in segments)
+                    CatchChip.choice(
+                      key: ValueKey<String>('host-people-more-${segment.name}'),
+                      label: hostPeopleSegmentLabel(l10n, segment),
+                      count: state.moreCounts[segment],
+                      selected: state.more.contains(segment),
+                      mode: CatchChipMode.multiple,
+                      onPressed: () => onMore(segment),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        if (state.groups.isNotEmpty || state.filtersOn > 0)
+          CatchSection(
+            title: l10n.hostSavedAudiencesManage,
+            children: [
+              if (state.filtersOn > 0)
+                CatchMenuRow<Null>.sheet(
+                  key: const ValueKey<String>('host-people-save-group'),
+                  item: CatchMenuItem<Null>(
+                    value: null,
+                    label: l10n.hostPeopleSaveFilters,
+                    sublabel: hostPeopleFiltersLabel(l10n, state),
+                  ),
+                  onSelected: (_, _) => onSaveAsGroup(),
+                ),
+              // The same sheet row as the choices above, so the two lists
+              // read as one menu; a group is an action, never checked.
+              for (final group in state.groups)
+                CatchMenuRow<HostPeopleGroup>.sheet(
+                  key: ValueKey<String>(
+                    'host-people-group-${group.audienceId}',
+                  ),
+                  item: CatchMenuItem<HostPeopleGroup>(
+                    value: group,
+                    label: group.name,
+                    sublabel: people(group.count),
+                  ),
+                  onSelected: (value, _) => onOpenGroup(value),
+                ),
+            ],
+          ),
+        CatchSection(
+          children: [
+            CatchMenuRow<Null>.sheet(
+              key: const ValueKey<String>('host-people-removed'),
+              item: CatchMenuItem<Null>(
+                value: null,
+                label: l10n.hostPeopleRemovedTitle,
+              ),
+              onSelected: (_, _) => onOpenRemoved(),
+            ),
+          ],
+        ),
+      ],
+      title: l10n.hostMessagesFilter,
+      action: state.filtersOn == 0
+          ? null
+          : CatchSectionAction(
+              label: l10n.hostFiltersResetAll,
+              onPressed: onReset,
+            ),
+      secondary: CatchDockAction(
+        key: const ValueKey<String>('host-people-filter-done'),
+        label: l10n.hostMessagesFilterDone,
+        onPressed: onDone,
       ),
     );
   }

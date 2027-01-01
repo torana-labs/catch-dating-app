@@ -59,7 +59,7 @@ function ChangeAccessSheet({assistant, controller, roles, onClose}: {
     if (await controller.update({clientId, decision: "change", ...(delegationId ? {delegationId} : {}), access: accessFrom(choice)})) onClose();
   };
   return (
-    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title={`What ${nameOf(assistant)} may do`} subtitle="Settings · Assistants"
+    <CatchSheet open onClose={onClose} title={`What ${nameOf(assistant)} may do`} subtitle="Settings · Assistants"
       footer={<CatchButton fullWidth label={roles.includes("adminOwner") ? "Give this access for 90 days" : "Ask the Owner for this access"}
         onPressed={accessChoiceReady(choice) && !controller.isSaving ? () => void save() : null} />}>
       <AssistantAccessWorkspace roles={roles} value={choice} onChanged={setChoice} />
@@ -86,7 +86,7 @@ function actionLabel(action: string): string {
 function AssistantActivitySheet({clientId, name, onClose}: {clientId: string; name: string; onClose: () => void}) {
   const {entries, pages} = useAssistantActivity(clientId);
   return (
-    <CatchSheet recipe="standard" open onClose={onClose} title={`What ${name} did`} subtitle="The last 30 days">
+    <CatchSheet open onClose={onClose} title={`What ${name} did`} subtitle="The last 30 days">
       <CatchStack gap={12}>
         {pages.isPending ? <CatchText as="p" variant="body-small" tone="secondary">Loading what it did…</CatchText> : null}
         {pages.isError ? <CatchEmptyState title="This couldn't be loaded" message="Check your connection and try again."

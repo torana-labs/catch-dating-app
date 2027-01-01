@@ -3,11 +3,12 @@
   "folders": ["apps/host/lib/*", "apps/consumer/lib/*", "packages/catch_pages/lib/*", "packages/catch_live/lib", "packages/catch_programmes/lib", "packages/catch_forms/lib"],
   "ways": [
     {"id": "gap", "what": "A screen sets the gap between things", "old": ["Catch*"], "with": ["gap"], "new": ["CatchPageBody.sections"]},
-    {"id": "rows", "what": "A row that is not one of the six named rows", "old": ["CatchIndexRow"], "new": []},
-    {"id": "fieldRows", "what": "A row drawn by CatchField", "old": ["CatchField.read", "CatchField.content", "CatchField.nav", "CatchField.action", "CatchField.toggle", "CatchField.sortable"], "new": []},
+    {"id": "rows", "what": "A row that is not one of the six named rows", "old": ["CatchIndexRow"], "new": ["CatchPersonRow*", "CatchEventRow", "CatchTaskRow*"]},
+    {"id": "fieldRows", "what": "A row drawn by CatchField", "old": ["CatchField.read", "CatchField.content", "CatchField.nav", "CatchField.action", "CatchField.toggle", "CatchField.sortable"], "new": ["CatchLinkRow", "CatchSettingRow", "CatchFactRow"]},
     {"id": "contract", "what": "A field or choice is handed its data contract", "old": ["Catch*"], "with": ["contract", "contractExemption"], "new": []},
     {"id": "copy", "what": "A field is handed the standard wording", "old": ["Catch*"], "with": ["copy"], "new": []},
     {"id": "states", "what": "A loading, empty or error state placed by hand", "old": ["CatchLoadingIndicator", "CatchSkeleton*", "CatchEmptyState*", "CatchErrorState*", "CatchLocalizedErrorState*"], "new": ["CatchDataBody*", "CatchAsyncBody*"]},
+    {"id": "sheets", "what": "A sheet whose screen spaces its parts and draws its buttons", "old": ["CatchSheet.standard", "CatchSheet.contained"], "new": ["CatchSheet.sections"]},
     {"id": "buttonSize", "what": "A button picks its own size", "old": ["CatchButton*"], "with": ["size"], "new": []},
     {
       "id": "leavingErrors", "what": "A failure said in a message that leaves by itself after a few seconds",

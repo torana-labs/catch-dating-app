@@ -322,13 +322,7 @@ export {CatchAdaptiveSheet} from "./components/CatchAdaptiveSheet";
 export {useCatchAdaptiveSheetAnchor} from "./components/catchAdaptiveSheetAnchor";
 export type {CatchAdaptiveSheetProps, CatchAdaptiveSheetSurface, CatchAdaptiveSheetWide} from "./components/CatchAdaptiveSheet";
 export {CatchSheet} from "./components/CatchSheet";
-export type {
-  CatchSheetDefaultProps,
-  CatchSheetFilterProps,
-  CatchSheetMode,
-  CatchSheetProps,
-  CatchSheetStandardProps,
-} from "./components/CatchSheet";
+export type {CatchSheetProps} from "./components/CatchSheet";
 export {CatchStepList} from "./components/CatchStepList";
 export type {CatchStepListProps, CatchStepRowData} from "./components/CatchStepList";
 export {CatchStepper} from "./components/CatchStepper";

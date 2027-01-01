@@ -4,7 +4,6 @@ import 'package:catch_connections/domain/swipe.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -141,68 +140,60 @@ class _ProfileReactionCommentSheetState
 
   @override
   Widget build(BuildContext context) {
-    return CatchSheet(
-      title: context.l10n.swipesProfileReactionControlsTitleStartWithLabel(
+    final l10n = context.l10n;
+    return CatchSheet.sections(
+      [
+        CatchStack(
+          children: [
+            CatchText(
+              widget.target.preview,
+              variant: CatchTextVariant.body,
+              tone: CatchTextTone.secondary,
+              maxLines: 3,
+            ),
+            CatchFieldLanes.single(
+              child: CatchField.input(
+                copy: catchFieldCopy(l10n),
+                title: l10n.swipesProfileReactionControlsTitleComment,
+                contract: CatchContractConstraints
+                    .createProfileDecisionClientWriteDataComment,
+                labelMode: CatchFieldLabelTextMode.hidden,
+                controller: _controller,
+                placeholder: l10n
+                    .swipesProfileReactionControlsPlaceholderWriteSomethingSpecific,
+                helperText: l10n
+                    .swipesProfileReactionControlsHelpertextLengthMaxswipereactioncommentlengthCharacters(
+                      length: _comment.length,
+                      maxSwipeReactionCommentLength:
+                          maxSwipeReactionCommentLength,
+                    ),
+                maxLines: 4,
+                minLines: 3,
+                autofocus: true,
+                textCapitalization: TextCapitalization.sentences,
+                textInputAction: TextInputAction.newline,
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(
+                    maxSwipeReactionCommentLength,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ],
+      title: l10n.swipesProfileReactionControlsTitleStartWithLabel(
         label: widget.target.label,
       ),
-      subtitle:
-          context.l10n.swipesProfileReactionControlsSubtitleSendACommentWith,
-      keyboardSafe: true,
-      footer: Row(
-        children: [
-          CatchButton.text(
-            label: context.l10n.swipesProfileReactionControlsLabelCancel,
-            tone: CatchButtonTone.neutral,
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-          const Spacer(),
-          CatchButton(
-            label: context.l10n.swipesProfileReactionControlsLabelSendLike,
-            leading: CatchIcon(CatchIcons.like, size: CatchIconSize.md),
-            onPressed: _canSend ? _submit : null,
-            size: CatchButtonSize.md,
-          ),
-        ],
+      subtitle: l10n.swipesProfileReactionControlsSubtitleSendACommentWith,
+      primary: CatchDockAction(
+        label: l10n.swipesProfileReactionControlsLabelSendLike,
+        icon: CatchIcons.like,
+        onPressed: _canSend ? _submit : null,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CatchText(
-            widget.target.preview,
-            variant: CatchTextVariant.bodyLead,
-            tone: CatchTextTone.secondary,
-            maxLines: 3,
-          ),
-          gapH14,
-          CatchFieldLanes.single(
-            child: CatchField.input(
-              copy: catchFieldCopy(context.l10n),
-              title: context.l10n.swipesProfileReactionControlsTitleComment,
-              contract: CatchContractConstraints
-                  .createProfileDecisionClientWriteDataComment,
-              labelMode: CatchFieldLabelTextMode.hidden,
-              controller: _controller,
-              placeholder: context
-                  .l10n
-                  .swipesProfileReactionControlsPlaceholderWriteSomethingSpecific,
-              helperText: context.l10n
-                  .swipesProfileReactionControlsHelpertextLengthMaxswipereactioncommentlengthCharacters(
-                    length: _comment.length,
-                    maxSwipeReactionCommentLength:
-                        maxSwipeReactionCommentLength,
-                  ),
-              maxLines: 4,
-              minLines: 3,
-              autofocus: true,
-              textCapitalization: TextCapitalization.sentences,
-              textInputAction: TextInputAction.newline,
-              inputFormatters: [
-                LengthLimitingTextInputFormatter(maxSwipeReactionCommentLength),
-              ],
-            ),
-          ),
-        ],
+      secondary: CatchDockAction(
+        label: l10n.swipesProfileReactionControlsLabelCancel,
+        onPressed: () => Navigator.of(context).pop(),
       ),
     );
   }

@@ -1,12 +1,11 @@
 /*
  * Flutter CatchSheet: a floating surface with the radius of a floating block,
- * 10px top, the page's side and 26px bottom padding (at least 16px above the safe area), a
- * 40 by 4px line2 grabber 16px above the header, a title-bar title with
- * its body-small ink2 subtitle 2px under it (beside a 44px ink glyph tile where
- * the sheet has one), 12px to the trailing slot, 18px to the body and 16px to a footer.
- * Bounded recipes stop at 90% of the viewport and scroll inside; a pinned
- * footer stays below the scroll. The web sheet sits on the viewport's bottom
- * edge, so its bottom corners are square, and it is at most 600px wide.
+ * square where it meets the viewport's bottom edge and at most 600px wide.
+ * 8px above a 40 by 4px line2 grabber, 16px to the title-bar title with its
+ * body-small ink2 sentence 2px under it, 16px to the body, the page's sides and
+ * 20px at the bottom (at least 16px above the safe area). It stops at 90% of
+ * the viewport. Then the body scrolls and fades out above the footer, which
+ * stays in view.
  */
 .sheet {
   box-sizing: border-box;
@@ -28,25 +27,27 @@
 .surface {
   display: flex;
   flex-direction: column;
-  max-height: 100dvh;
+  max-height: 90dvh;
   border-radius: var(--catch-radius-xl) var(--catch-radius-xl) 0 0;
   background: var(--catch-theme-surface);
   box-shadow: var(--catch-elevation-overlay);
 }
 
-.sheet[data-bounded] .surface { max-height: 90dvh; }
-
 .scroll {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  padding: var(--catch-space-micro10) var(--catch-layout-page-gutter) max(26px, calc(env(safe-area-inset-bottom) + var(--catch-space-s4)));
+  padding: var(--catch-space-s2) var(--catch-layout-page-gutter) max(var(--catch-space-s5), calc(env(safe-area-inset-bottom) + var(--catch-space-s4)));
+  overflow-y: auto;
 }
 
-.sheet[data-scrollable] .scroll { overflow-y: auto; }
-.sheet[data-pinned] .scroll { padding-bottom: 0; }
+.sheet[data-footer] .scroll {
+  padding-bottom: var(--catch-space-s4);
+  mask-image: linear-gradient(to top, transparent, var(--catch-palette-ink) var(--catch-space-s4));
+}
 
 .grabber {
+  flex: none;
   align-self: center;
   width: 40px;
   height: 4px;
@@ -57,50 +58,13 @@
 
 .header {
   display: flex;
-  align-items: flex-start;
-  gap: var(--catch-space-s3);
-  margin-bottom: var(--catch-space-micro18);
-}
-
-.header:not(:has(p)),
-.header[data-branded] { align-items: center; }
-
-.heading {
-  display: flex;
-  flex: 1;
   flex-direction: column;
   gap: var(--catch-space-micro2);
-  min-width: 0;
+  margin-bottom: var(--catch-space-s4);
 }
 
-.heading > * { margin: 0; }
-
-.glyph {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--catch-radius-sm);
-  background: var(--catch-theme-ink);
-  color: var(--catch-theme-primary-ink);
-}
-
-.glyph > svg {
-  width: 22px;
-  height: 22px;
-}
-
-.trailing {
-  display: inline-flex;
-  flex: none;
-}
+.header > * { margin: 0; }
 
 .body { min-width: 0; }
 
-.footer { margin-top: var(--catch-space-s4); }
-
-.pinnedFooter {
-  padding: var(--catch-space-s4) var(--catch-layout-page-gutter) max(26px, calc(env(safe-area-inset-bottom) + var(--catch-space-s4)));
-}
+.footer { padding: 0 var(--catch-layout-page-gutter) max(var(--catch-space-s5), calc(env(safe-area-inset-bottom) + var(--catch-space-s4))); }

@@ -47,10 +47,8 @@ Widget assistanceVisitStates(BuildContext context) {
   return Scaffold(
     body: Align(
       alignment: Alignment.bottomCenter,
-      child: CatchSheet(
-        title: 'Asha Menon',
-        mode: CatchSheetMode.scrollable,
-        child: EventAssistanceVisitSection(
+      child: CatchSheet.sections([
+        EventAssistanceVisitSection(
           disposition: phase == EventAssistanceVisitPhase.saved
               ? AssistanceVisitDisposition.returned
               : AssistanceVisitDisposition.unresolved,
@@ -61,7 +59,7 @@ Widget assistanceVisitStates(BuildContext context) {
           onReload: () {},
           onDone: () {},
         ),
-      ),
+      ], title: 'Asha Menon'),
     ),
   );
 }
