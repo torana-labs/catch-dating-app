@@ -103,12 +103,44 @@ void main() {
 
       repository.pendingSave = null;
       sending.complete();
-      await autosave;
+      expect(await autosave, isTrue, reason: 'what it sent was saved');
       expect(await pressed, isTrue);
       expect(repository.saves, 2);
       expect(repository.serverTargetId, 'event-two');
     },
   );
+
+  test('publishing takes what was picked while the draft was sent', () async {
+    final accounts = StreamController<String?>();
+    addTearDown(accounts.close);
+    final auth = _Auth('host-one');
+    final repository = _Repository()..actor = () => auth.uid;
+    final container = _container(accounts, auth, repository);
+    addTearDown(container.dispose);
+    accounts.add('host-one');
+    await container.pump();
+    final provider = hostFormEditorControllerProvider('org', 'form');
+    final subscription = container.listen(provider, (_, _) {});
+    addTearDown(subscription.close);
+    await container.read(provider.future);
+    final notifier = container.read(provider.notifier);
+    void pick(String eventId) => notifier.updateTarget(
+      kind: HostFormTargetKind.event,
+      eventId: eventId,
+      accountId: 'host-one',
+    );
+
+    pick('event-one');
+    final sending = repository.pendingSave = Completer<void>();
+    final publishing = notifier.publish();
+    await flushTestEventQueue();
+    pick('event-two');
+    repository.pendingSave = null;
+    sending.complete();
+    expect(await publishing, isTrue);
+    expect(repository.saves, 2);
+    expect(repository.publishedTargetId, 'event-two');
+  });
 
   test('account rebuild waits for old save before manager read', () async {
     final accounts = StreamController<String?>();
@@ -379,6 +411,25 @@ class _Repository extends Fake implements HostFormsRepository {
   int reads = 0;
   int serverRevision = 2;
   String? serverTargetId;
+  String? publishedTargetId;
+
+  @override
+  Future<HostFormValidationResult> validateDraft({
+    required String organizerId,
+    required String formId,
+    required HostFormDefinition definition,
+  }) async => const HostFormValidationResult(valid: true, issues: []);
+
+  @override
+  Future<HostFormSummary> publish({
+    required String organizerId,
+    required String formId,
+    required int expectedRevision,
+  }) async {
+    expect(expectedRevision, serverRevision);
+    publishedTargetId = serverTargetId;
+    return _editor(draftRevision: serverRevision).form;
+  }
 
   @override
   Future<HostFormEditor> getEditor({

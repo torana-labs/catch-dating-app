@@ -7,8 +7,8 @@ import 'package:catch_host_app/forms/form_settings_body.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -66,9 +66,8 @@ class _HostFormQuestionsScreenState
         ? value.value
         : null;
     final state = editor == null
-        ? const HostFormQuestionsState.loading()
+        ? null
         : HostFormQuestionsState(
-            status: HostFormQuestionsStatus.content,
             questions: HostFormQuestionsState.slots(editor.editor.definition),
             save: switch (editor.saveState) {
               HostFormSaveState.saved => HostFormQuestionsSave.saved,
@@ -85,27 +84,30 @@ class _HostFormQuestionsScreenState
             ],
             blocked: editor.hasBlockingValidationErrors,
           );
-    final body = value.hasError && editor == null
-        ? CatchLocalizedErrorState(
-            value.error!,
-            title: l10n.hostFormLoadFailed,
-            context: AppErrorContext.forms,
-            onRetry: _editor.reload,
-          )
-        : HostFormQuestionsBody(
-            state: state,
-            onOpen: (slot) => _openQuestion(slot.question.questionId),
-            onAdd: _add,
-            onEditSection: (sectionId) => showHostFormSectionSheet(
+    final body = HostFormQuestionsBody(
+      data: state != null
+          ? CatchData.ready(state)
+          : value.hasError
+          ? catchDataFailed(
               context,
-              organizerId: widget.organizerId,
-              formId: widget.formId,
-              sectionId: sectionId,
-            ),
-            onAddSection: _editor.addSection,
-            onReload: _editor.reload,
-            showConflict: !_unsaved,
-          );
+              value.error!,
+              failed: l10n.hostFormLoadFailed,
+              errorContext: AppErrorContext.forms,
+              onRetry: _editor.reload,
+            )
+          : const CatchData.loading(),
+      onOpen: (slot) => _openQuestion(slot.question.questionId),
+      onAdd: _add,
+      onEditSection: (sectionId) => showHostFormSectionSheet(
+        context,
+        organizerId: widget.organizerId,
+        formId: widget.formId,
+        sectionId: sectionId,
+      ),
+      onAddSection: _editor.addSection,
+      onReload: _editor.reload,
+      showConflict: !_unsaved,
+    );
     return CatchRoot(
       child: CatchScreen(
         topBar: CatchTopBar(
@@ -141,7 +143,7 @@ class _HostFormQuestionsScreenState
           ),
         ),
         body: body,
-        dock: editor == null
+        dock: editor == null || state == null
             ? null
             : CatchDock(
                 header: switch (state.save) {

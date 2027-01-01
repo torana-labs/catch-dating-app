@@ -20,10 +20,8 @@ void main() {
       tester,
       HostFormAutomationsBody(
         formId: 'form_1',
-        state: HostFormAutomationsState(
-          rules: [_rule],
-          runs: [_run],
-          hasMore: true,
+        data: CatchData.ready(
+          HostFormAutomationsState(rules: [_rule], runs: [_run], hasMore: true),
         ),
         sources: null,
         onEdit: (rule) => edited.add(rule.ruleId),
@@ -65,14 +63,16 @@ void main() {
       tester,
       HostFormAutomationsBody(
         formId: 'form_1',
-        state: const HostFormAutomationsState(
-          rules: [],
-          runs: [],
-          hasMore: false,
-          adding: HostFormAutomationActionKind.createCrmContact,
-          presetFailure: (
-            'offline',
-            kind: HostFormAutomationActionKind.notifyTeam,
+        data: const CatchData.ready(
+          HostFormAutomationsState(
+            rules: [],
+            runs: [],
+            hasMore: false,
+            adding: HostFormAutomationActionKind.createCrmContact,
+            presetFailure: (
+              'offline',
+              kind: HostFormAutomationActionKind.notifyTeam,
+            ),
           ),
         ),
         sources: null,

@@ -79,69 +79,68 @@ class HostApplicationsScreen extends ConsumerWidget {
             loadMoreFailed: pages.any((page) => page.loadMoreError != null),
           );
     final total = state?.total;
-    final Widget body;
-    if (actor.isSettledData && uid == null) {
-      body = CatchErrorState(
-        title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
-        message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
-        retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
-        onRetry: () => hostSwitchTo(context, Routes.authScreen),
-      );
-    } else {
-      body = HostApplicationsBody(
-        data: failed != null
-            ? catchDataFailed(
-                context,
-                failed.read.error!,
-                failed: l10n.hostApplicationsUnavailable,
-                errorContext: AppErrorContext.formResponses,
-                onRetry: () {
-                  for (final (:read, :request) in reads) {
-                    if (read.error == null) continue;
-                    ref
-                        .read(
-                          hostFormResponsesControllerProvider(request).notifier,
-                        )
-                        .retry();
-                  }
-                },
-              )
-            : state == null
-            ? const CatchData.loading()
-            : CatchData.ready(state),
-        now: now ?? DateTime.now(),
-        onOpen: (entry) {
-          for (final (:read, :request) in reads) {
-            final index =
-                read.value?.inboxEntries.indexWhere(
-                  (item) => item.entryId == entry.entryId,
-                ) ??
-                -1;
-            if (index < 0) continue;
-            _open(
-              context,
-              entry,
-              HostResponsesQueue(
-                request: request,
-                entryId: entry.entryId,
-                index: index,
+    final body = HostApplicationsBody(
+      data: actor.isSettledData && uid == null
+          ? CatchData.failed(
+              CatchErrorState(
+                title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
+                message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
+                retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
+                onRetry: () => hostSwitchTo(context, Routes.authScreen),
               ),
-            );
-            return;
-          }
-        },
-        onLoadMore: () {
-          for (final (:read, :request) in reads) {
-            if (!(read.value?.canLoadMore ?? false)) continue;
-            unawaited(
-              ref
-                  .read(hostFormResponsesControllerProvider(request).notifier)
-                  .loadMore(),
-            );
-          }
-        },
-      );
-    }
+            )
+          : failed != null
+          ? catchDataFailed(
+              context,
+              failed.read.error!,
+              failed: l10n.hostApplicationsUnavailable,
+              errorContext: AppErrorContext.formResponses,
+              onRetry: () {
+                for (final (:read, :request) in reads) {
+                  if (read.error == null) continue;
+                  ref
+                      .read(
+                        hostFormResponsesControllerProvider(request).notifier,
+                      )
+                      .retry();
+                }
+              },
+            )
+          : state == null
+          ? const CatchData.loading()
+          : CatchData.ready(state),
+      now: now ?? DateTime.now(),
+      onOpen: (entry) {
+        for (final (:read, :request) in reads) {
+          final index =
+              read.value?.inboxEntries.indexWhere(
+                (item) => item.entryId == entry.entryId,
+              ) ??
+              -1;
+          if (index < 0) continue;
+          _open(
+            context,
+            entry,
+            HostResponsesQueue(
+              request: request,
+              entryId: entry.entryId,
+              index: index,
+            ),
+          );
+          return;
+        }
+      },
+      onLoadMore: () {
+        for (final (:read, :request) in reads) {
+          if (!(read.value?.canLoadMore ?? false)) continue;
+          unawaited(
+            ref
+                .read(hostFormResponsesControllerProvider(request).notifier)
+                .loadMore(),
+          );
+        }
+      },
+    );
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('host-applications-screen'),

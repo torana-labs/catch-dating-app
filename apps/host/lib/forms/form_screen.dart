@@ -12,8 +12,8 @@ import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/write_outcome.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -108,9 +108,8 @@ class _HostFormScreenState extends ConsumerState<HostFormScreen> {
       }
     }
     final state = editor == null
-        ? const HostFormState.loading()
+        ? null
         : HostFormState(
-            status: HostFormStatus.content,
             form: editor.editor.form,
             questionLabels: [
               for (final section in editor.editor.definition.sections)
@@ -147,39 +146,42 @@ class _HostFormScreenState extends ConsumerState<HostFormScreen> {
                   ),
             latest: latest,
           );
-    final body = editorValue.hasError && editor == null
-        ? CatchLocalizedErrorState(
-            editorValue.error!,
-            title: l10n.hostFormLoadFailed,
-            context: AppErrorContext.forms,
-            onRetry: notifier.reload,
-          )
-        : HostFormDetailBody(
-            state: state,
-            now: widget.now ?? DateTime.now(),
-            onOpenResponse: _openResponse,
-            onLetIn: (entry) => _letIn(uid, entry),
-            onSeeAll: () => _openForm(view: 'responses'),
-            onChangeConsequences: () => context.pushNamed(
-              Routes.hostFormAutomationsScreen.name,
+    final body = HostFormDetailBody(
+      data: state != null
+          ? CatchData.ready(state)
+          : editorValue.hasError
+          ? catchDataFailed(
+              context,
+              editorValue.error!,
+              failed: l10n.hostFormLoadFailed,
+              errorContext: AppErrorContext.forms,
+              onRetry: notifier.reload,
+            )
+          : const CatchData.loading(),
+      now: widget.now ?? DateTime.now(),
+      onOpenResponse: _openResponse,
+      onLetIn: (entry) => _letIn(uid, entry),
+      onSeeAll: () => _openForm(view: 'responses'),
+      onChangeConsequences: () => context.pushNamed(
+        Routes.hostFormAutomationsScreen.name,
+        pathParameters: {'formId': widget.formId},
+        queryParameters: {'organizerId': widget.organizerId},
+      ),
+      onResults: versionId == null
+          ? null
+          : () => context.pushNamed(
+              Routes.hostFormAnalyticsScreen.name,
               pathParameters: {'formId': widget.formId},
               queryParameters: {'organizerId': widget.organizerId},
             ),
-            onResults: versionId == null
-                ? null
-                : () => context.pushNamed(
-                    Routes.hostFormAnalyticsScreen.name,
-                    pathParameters: {'formId': widget.formId},
-                    queryParameters: {'organizerId': widget.organizerId},
-                  ),
-            onPayments: form == null ? null : () => _openForm(view: 'payments'),
-          );
+      onPayments: form == null ? null : () => _openForm(view: 'payments'),
+    );
     return CatchRoot(
       child: CatchScreen(
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: form?.title ?? l10n.hostFormsFormTitle,
-          kicker: hostFormContextLine(context, state),
+          kicker: hostFormContextLine(context, form),
           status: form == null ? null : hostFormStatusText(l10n, form.status),
           back: CatchTopBarBack(label: l10n.hostFormsBack),
           action: CatchTopBarAction(

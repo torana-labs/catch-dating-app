@@ -89,7 +89,7 @@ class HostFormSettingsBody extends StatelessWidget {
     super.key,
     required this.organizerId,
     required this.accountId,
-    required this.state,
+    required this.data,
     required this.editor,
     this.showNotice = true,
   });
@@ -100,8 +100,7 @@ class HostFormSettingsBody extends StatelessWidget {
   /// for until the account is known.
   final String? accountId;
 
-  /// Null while the form is read.
-  final HostFormEditorState? state;
+  final CatchData<HostFormEditorState> data;
   final HostFormEditorController editor;
 
   /// False while the dock says what went wrong with a press on its button.
@@ -110,23 +109,18 @@ class HostFormSettingsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final state = this.state;
     return CatchFormScope(
       limits: _formLimits,
-      child: CatchDataBody<HostFormDefinition>(
+      child: CatchDataBody<HostFormEditorState>(
         lane: CatchPageBodySize.reading,
-        data: switch (state) {
-          null => const CatchData.loading(),
-          final state => CatchData.ready(state.editor.definition),
-        },
-        sample: hostFormPreviewSample,
-        sectionsBuilder: (definition) {
+        data: data,
+        sample: hostFormEditorSample,
+        sectionsBuilder: (state) {
+          final definition = state.editor.definition;
           final phoneVerified =
               definition.identityPolicy == HostFormIdentityPolicy.phoneVerified;
           return [
-            if (state != null &&
-                showNotice &&
-                HostFormSettingsNotice.isNeeded(state))
+            if (showNotice && HostFormSettingsNotice.isNeeded(state))
               HostFormSettingsNotice(state: state, editor: editor),
             CatchSection(
               title: l10n.hostAudienceFormDetails,
@@ -162,7 +156,7 @@ class HostFormSettingsBody extends StatelessWidget {
                   ],
                   onChanged: (value) => editor.updateMetadata(purpose: value),
                 ),
-                if ((accountId, state) case (final accountId?, final state?))
+                if (accountId case final accountId?)
                   HostFormTargetField(
                     organizerId: organizerId,
                     accountId: accountId,

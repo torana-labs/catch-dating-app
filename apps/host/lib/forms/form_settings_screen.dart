@@ -8,9 +8,9 @@ import 'package:catch_host_app/forms/host_form_copy.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -120,20 +120,23 @@ class _HostFormSettingsScreenState
               ),
           ],
         ),
-        body: value.hasError && editor == null
-            ? CatchLocalizedErrorState(
-                value.error!,
-                title: l10n.hostFormLoadFailed,
-                context: AppErrorContext.forms,
-                onRetry: notifier.reload,
-              )
-            : HostFormSettingsBody(
-                organizerId: widget.organizerId,
-                accountId: uid,
-                state: editor,
-                editor: notifier,
-                showNotice: failure is! HostFormSettingsNotice,
-              ),
+        body: HostFormSettingsBody(
+          organizerId: widget.organizerId,
+          accountId: uid,
+          data: editor != null
+              ? CatchData.ready(editor)
+              : value.hasError
+              ? catchDataFailed(
+                  context,
+                  value.error!,
+                  failed: l10n.hostFormLoadFailed,
+                  errorContext: AppErrorContext.forms,
+                  onRetry: notifier.reload,
+                )
+              : const CatchData.loading(),
+          editor: notifier,
+          showNotice: failure is! HostFormSettingsNotice,
+        ),
         dock: editor == null || form!.status == HostFormLifecycleStatus.archived
             ? null
             : CatchDock(

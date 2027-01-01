@@ -119,7 +119,7 @@ Widget hostFormSettingsBodyPreview(BuildContext context) => _scope(
         body: HostFormSettingsBody(
           organizerId: _organizerId,
           accountId: null,
-          state: hostFormPreviewState,
+          data: CatchData.ready(hostFormPreviewState),
           editor: ref.read(
             hostFormEditorControllerProvider(_organizerId, _formId).notifier,
           ),
@@ -357,7 +357,7 @@ Widget hostFormPreviewBodyPreview(BuildContext context) =>
       child: CatchRoot(
         child: CatchScreen(
           body: HostFormPreviewBody(
-            definition: hostFormPreviewState.editor.definition,
+            data: CatchData.ready(hostFormPreviewState.editor.definition),
           ),
         ),
       ),
@@ -393,10 +393,12 @@ Widget hostFormAutomationsBodyPreview(BuildContext context) =>
         child: CatchScreen(
           body: HostFormAutomationsBody(
             formId: _formId,
-            state: const HostFormAutomationsState(
-              rules: [],
-              runs: [],
-              hasMore: false,
+            data: CatchData.ready(
+              const HostFormAutomationsState(
+                rules: [],
+                runs: [],
+                hasMore: false,
+              ),
             ),
             sources: null,
             onEdit: (_) {},

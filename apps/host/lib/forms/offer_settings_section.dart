@@ -92,11 +92,9 @@ class HostOfferSettingsDetailsSection extends StatelessWidget {
     required this.instructions,
     required this.message,
     required this.validityMinutes,
-    required this.reuseAttested,
     required this.expiryMillis,
     required this.onPageUrl,
     required this.onValidity,
-    required this.onReuseAttested,
     required this.onInstructions,
     required this.onMessage,
   });
@@ -115,13 +113,11 @@ class HostOfferSettingsDetailsSection extends StatelessWidget {
   final String instructions;
   final String message;
   final int? validityMinutes;
-  final bool reuseAttested;
 
   /// When an offer made now would expire; null while unset or past.
   final int? expiryMillis;
   final ValueChanged<String> onPageUrl;
   final ValueChanged<int?> onValidity;
-  final ValueChanged<bool> onReuseAttested;
   final ValueChanged<String> onInstructions;
   final ValueChanged<String> onMessage;
 
@@ -134,7 +130,7 @@ class HostOfferSettingsDetailsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final fields = CatchFormScope(
+    return CatchFormScope(
       limits: _offerLimits,
       child: CatchSection(
         title: l10n.hostOfferPaymentDetailsHeading,
@@ -201,22 +197,6 @@ class HostOfferSettingsDetailsSection extends StatelessWidget {
           ),
         ],
       ),
-    );
-    if (mode != HostOfferSettingsMode.reusablePage) return fields;
-    return CatchStack(
-      gap: CatchStackGap.section,
-      children: [
-        fields,
-        CatchSettingRow(
-          key: const ValueKey('offer-payment-page-reuse'),
-          title: l10n.hostOfferPaymentPageReuse,
-          support: l10n.hostOfferPaymentPageReuseBody,
-          contractExemption:
-              'Host confirmation before an own link is set; not sent.',
-          value: reuseAttested,
-          onChanged: editable ? onReuseAttested : null,
-        ),
-      ],
     );
   }
 }

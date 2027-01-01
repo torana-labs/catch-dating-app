@@ -3,11 +3,10 @@ import 'dart:async';
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/forms/event_offer_preferences_controller.dart';
 import 'package:catch_host_app/forms/offer_settings_editor.dart';
-import 'package:catch_host_app/forms/offer_settings_loading_body.dart';
 import 'package:catch_host_app/forms/offer_settings_state.dart';
+import 'package:catch_host_app/forms/offer_settings_unread_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -94,21 +93,13 @@ class _HostOfferSettingsScreenState
             onPressed: widget.onBack,
           ),
         ),
-        body: auth.isLoading
-            ? const HostOfferSettingsLoadingBody()
-            : CatchErrorState(
-                title: l10n.hostsEventPreferenceError,
-                message: appErrorMessage(
-                  auth.error ??
-                      const SignInRequiredException(
-                        'edit event offer settings',
-                      ),
-                  l10n: l10n,
-                  context: AppErrorContext.event,
-                ),
-                retryLabel: l10n.hostsPrivateEventRetryDefaultsRead,
-                onRetry: () => ref.invalidate(uidProvider),
-              ),
+        body: HostOfferSettingsUnreadBody(
+          error: auth.isLoading
+              ? null
+              : auth.error ??
+                    const SignInRequiredException('edit event offer settings'),
+          onRetry: () => ref.invalidate(uidProvider),
+        ),
       ),
     );
   }

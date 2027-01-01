@@ -6,9 +6,9 @@ import 'package:catch_events/data/private_event_setup_repository.dart';
 import 'package:catch_events/domain/collection_methods.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/forms/event_offer_preferences_controller.dart';
-import 'package:catch_host_app/forms/offer_settings_loading_body.dart';
 import 'package:catch_host_app/forms/offer_settings_section.dart';
 import 'package:catch_host_app/forms/offer_settings_state.dart';
+import 'package:catch_host_app/forms/offer_settings_unread_body.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -278,17 +278,9 @@ class _HostOfferSettingsEditorState
             onPressed: widget.onBack,
           ),
         ),
-        body: loading
-            ? const HostOfferSettingsLoadingBody()
-            : unread != null
-            ? CatchErrorState(
-                title: l10n.hostsEventPreferenceError,
-                message: appErrorMessage(
-                  unread,
-                  l10n: l10n,
-                  context: AppErrorContext.event,
-                ),
-                retryLabel: l10n.sharedActionTryAgain,
+        body: loading || unread != null
+            ? HostOfferSettingsUnreadBody(
+                error: unread,
                 onRetry: () => unawaited(_controller.load()),
               )
             : CatchPageBody.sections(lane: CatchPageBodySize.reading, [
@@ -348,7 +340,6 @@ class _HostOfferSettingsEditorState
                     instructions: _instructions,
                     message: _message,
                     validityMinutes: _validityMinutes,
-                    reuseAttested: _reuseAttested,
                     expiryMillis: _expiryMillis,
                     onPageUrl: (url) {
                       setState(() => _pageUrl = url);
@@ -356,10 +347,6 @@ class _HostOfferSettingsEditorState
                     },
                     onValidity: (minutes) {
                       setState(() => _validityMinutes = minutes);
-                      _stage();
-                    },
-                    onReuseAttested: (value) {
-                      setState(() => _reuseAttested = value);
                       _stage();
                     },
                     onInstructions: (text) {
@@ -371,6 +358,25 @@ class _HostOfferSettingsEditorState
                       _stage();
                     },
                   ),
+                  if (mode == HostOfferSettingsMode.reusablePage)
+                    CatchSection(
+                      children: [
+                        CatchSettingRow(
+                          key: const ValueKey('offer-payment-page-reuse'),
+                          title: l10n.hostOfferPaymentPageReuse,
+                          support: l10n.hostOfferPaymentPageReuseBody,
+                          contractExemption:
+                              'Host confirmation before an own link is set; not sent.',
+                          value: _reuseAttested,
+                          onChanged: !editable
+                              ? null
+                              : (value) {
+                                  setState(() => _reuseAttested = value);
+                                  _stage();
+                                },
+                        ),
+                      ],
+                    ),
                   if (mode == HostOfferSettingsMode.personalRequest)
                     CatchNotice.inline(
                       title: l10n.hostsEventDefaultsPersonalRequest,
@@ -401,7 +407,7 @@ class _HostOfferSettingsEditorState
                     : CatchText(
                         blockers.isEmpty ? _summary(l10n) : blockers.first,
                         key: const ValueKey('offer-payment-dock-line'),
-                        variant: CatchTextVariant.labelAction,
+                        variant: CatchTextVariant.bodySmall,
                         tone: blockers.isEmpty
                             ? CatchTextTone.inherit
                             : CatchTextTone.secondary,

@@ -6,8 +6,8 @@ import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -52,18 +52,21 @@ class _HostFormShareScreenState extends ConsumerState<HostFormShareScreen> {
       ref.watch(hostFormEditorControllerProvider(organizerId, formId)),
     ).value?.editor.definition.title;
     final value = assets.value;
-    final body = assets.hasError && value == null
-        ? CatchLocalizedErrorState(
-            assets.error!,
-            title: l10n.hostFormLinkLoadFailed,
-            context: AppErrorContext.forms,
-            onRetry: () => ref.invalidate(assetsProvider),
-          )
-        : HostFormShareBody(
-            url: value?.canonicalUrl,
-            failure: _failure,
-            onShare: (target) => _share(value!, target, title),
-          );
+    final body = HostFormShareBody(
+      data: value != null
+          ? CatchData.ready(value.canonicalUrl)
+          : assets.hasError
+          ? catchDataFailed(
+              context,
+              assets.error!,
+              failed: l10n.hostFormLinkLoadFailed,
+              errorContext: AppErrorContext.forms,
+              onRetry: () => ref.invalidate(assetsProvider),
+            )
+          : const CatchData.loading(),
+      failure: _failure,
+      onShare: (target) => _share(value!, target, title),
+    );
     return CatchRoot(
       child: CatchScreen(
         topBar: CatchTopBar(

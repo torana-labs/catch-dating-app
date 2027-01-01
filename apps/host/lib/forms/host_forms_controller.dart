@@ -524,8 +524,11 @@ class HostFormEditorController extends _$HostFormEditorController
   Future<bool> publish() async {
     final actor = _editorAccountId;
     if (!editorBoundTo(actor)) return false;
-    if (!await saveNow()) return false;
-    if (!ref.mounted || !editorBoundTo(actor)) return false;
+    // What goes live has everything typed until the last save ended.
+    do {
+      if (!await saveNow()) return false;
+      if (!ref.mounted || !editorBoundTo(actor)) return false;
+    } while (state.asData?.value.saveState == HostFormSaveState.dirty);
     if (!await validate()) return false;
     if (!ref.mounted || !editorBoundTo(actor)) return false;
     final serial = _reloadSerial;

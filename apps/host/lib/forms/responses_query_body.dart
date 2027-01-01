@@ -88,7 +88,6 @@ class HostResponsesQueryBody extends StatelessWidget {
         );
     return CatchDataBody<List<HostResponseQueryRow>>(
       header: CatchStack(
-        gap: CatchStackGap.g16,
         children: [
           if (_exported(l10n) case (
             :final body,

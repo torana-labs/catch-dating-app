@@ -30,8 +30,8 @@ import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/routing/route_view.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -280,66 +280,65 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
         ),
       ),
     );
-    if (actor.isSettledData && uid == null) {
-      return CatchRoot(
-        child: CatchScreen(
-          topBar: topBar,
-          body: CatchErrorState(
-            title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
-            message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
-            retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
-            onRetry: () => hostSwitchTo(context, Routes.authScreen),
-          ),
-        ),
-      );
-    }
-    final Widget responses;
     // A form's answers wait for the form, so its failure is theirs.
-    final formError = waitingForForm ? editorRead.error : null;
-    final error = value?.error ?? formError;
-    if (error != null && page == null) {
-      responses = CatchLocalizedErrorState(
-        error,
-        title: l10n.hostFormsResponsesLoadFailed,
-        context: AppErrorContext.formResponses,
-        onRetry: () => request == null
-            ? ref.invalidate(
-                hostFormEditorControllerProvider(widget.organizerId, formId),
-              )
-            : ref
-                  .read(hostFormResponsesControllerProvider(request).notifier)
-                  .retry(),
-      );
-    } else {
-      responses = HostResponsesBody(
-        state: state,
-        now: widget.now ?? DateTime.now(),
-        onSearch: _searchFor,
-        onSort: _chooseSort,
-        onFilters: () => unawaited(
-          _openFilters(
-            status: filter,
-            counts: state.counts,
-            onOpenQuery: versionId == null
-                ? null
-                : () => setState(() => _queryOpen = true),
-          ),
+    final error = value?.error ?? (waitingForForm ? editorRead.error : null);
+    final responses = HostResponsesBody(
+      failed: actor.isSettledData && uid == null
+          ? CatchData.failed(
+              CatchErrorState(
+                title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
+                message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
+                retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
+                onRetry: () => hostSwitchTo(context, Routes.authScreen),
+              ),
+            )
+          : error == null || page != null
+          ? null
+          : catchDataFailed(
+              context,
+              error,
+              failed: l10n.hostFormsResponsesLoadFailed,
+              errorContext: AppErrorContext.formResponses,
+              onRetry: () => request == null
+                  ? ref.invalidate(
+                      hostFormEditorControllerProvider(
+                        widget.organizerId,
+                        formId,
+                      ),
+                    )
+                  : ref
+                        .read(
+                          hostFormResponsesControllerProvider(request).notifier,
+                        )
+                        .retry(),
+            ),
+      state: state,
+      now: widget.now ?? DateTime.now(),
+      onSearch: _searchFor,
+      onSort: _chooseSort,
+      onFilters: () => unawaited(
+        _openFilters(
+          status: filter,
+          counts: state.counts,
+          onOpenQuery: versionId == null
+              ? null
+              : () => setState(() => _queryOpen = true),
         ),
-        onOpen: (entry) => _open(
-          entry,
-          request,
-          state.entries.indexWhere((item) => item.entryId == entry.entryId),
-        ),
-        onLoadMore: () {
-          if (request == null) return;
-          unawaited(
-            ref
-                .read(hostFormResponsesControllerProvider(request).notifier)
-                .loadMore(),
-          );
-        },
-      );
-    }
+      ),
+      onOpen: (entry) => _open(
+        entry,
+        request,
+        state.entries.indexWhere((item) => item.entryId == entry.entryId),
+      ),
+      onLoadMore: () {
+        if (request == null) return;
+        unawaited(
+          ref
+              .read(hostFormResponsesControllerProvider(request).notifier)
+              .loadMore(),
+        );
+      },
+    );
     final sortRequest = uid == null || !reviewed ? null : _sortRequest(uid);
     final sort = sortRequest == null
         ? null

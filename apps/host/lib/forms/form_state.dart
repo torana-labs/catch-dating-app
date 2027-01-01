@@ -5,15 +5,11 @@ import 'package:catch_forms/domain/forms/host_form_response.dart';
 import 'package:catch_forms/domain/forms/host_form_summary.dart';
 import 'package:flutter/foundation.dart';
 
-/// Where the form page is: reading the form, or showing it.
-enum HostFormStatus { loading, content }
-
 /// Everything the form page shows, as plain values.
 @immutable
 class HostFormState {
   const HostFormState({
-    required this.status,
-    this.form,
+    required this.form,
     this.questionLabels = const <String>[],
     this.analytics,
     this.waiting = const <HostFormInboxEntry>[],
@@ -26,10 +22,7 @@ class HostFormState {
     this.latest,
   });
 
-  const HostFormState.loading() : this(status: HostFormStatus.loading);
-
-  final HostFormStatus status;
-  final HostFormSummary? form;
+  final HostFormSummary form;
 
   /// Every question's wording, in order.
   final List<String> questionLabels;
@@ -64,14 +57,12 @@ class HostFormState {
   /// form or before any answer.
   final HostFormInboxEntry? latest;
 
-  bool get isDraft => form?.status == HostFormLifecycleStatus.draft;
+  bool get isDraft => form.status == HostFormLifecycleStatus.draft;
 
   /// What happens when the host lets someone in, in the order the form
   /// runs them.
   List<HostFormAutomationActionKind> get consequences => [
     for (final kind in HostFormAutomationActionKind.values)
-      if (form?.consequences.enabledAutomationActionKinds.contains(kind) ??
-          false)
-        kind,
+      if (form.consequences.enabledAutomationActionKinds.contains(kind)) kind,
   ];
 }
