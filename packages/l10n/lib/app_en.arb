@@ -4528,13 +4528,6 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.organizer_management.create.widgets.organizer_host_defaults_step"
   },
-  "hostsOrganizerHostDefaultsStepTextNewEventsStartFrom": "New events start with this. You can change it on each one.",
-  "@hostsOrganizerHostDefaultsStepTextNewEventsStartFrom": {
-    "description": "Product copy used by apps/host/lib/presentation/organizer_management/create/widgets/organizer_host_defaults_step.dart (Text).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.organizer_management.create.widgets.organizer_host_defaults_step"
-  },
   "hostsOrganizerHostDefaultsStepTextDefaultEventPolicy": "Activity and guests",
   "@hostsOrganizerHostDefaultsStepTextDefaultEventPolicy": {
     "description": "Product copy used by apps/host/lib/presentation/organizer_management/create/widgets/organizer_host_defaults_step.dart (Text).",
@@ -21789,8 +21782,6 @@
   "@hostResponseQuerySelected": {"description": "Host response query Selected label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms", "placeholders": {"count": {"type": "int"}}},
   "hostsPrivateEventPayments": "Payments",
   "@hostsPrivateEventPayments": {"description": "Copy for the progressive private event setup flow.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management"},
-  "hostsEventDefaultsTimezoneHint": "New events start with this. Events you’ve already made keep theirs.",
-  "@hostsEventDefaultsTimezoneHint": {"description": "Copy for the progressive private event setup flow.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_operations.host_organizer_spoke_screens"},
   "hostsEventDefaultsChooseEachEvent": "Choose it on each event",
   "@hostsEventDefaultsChooseEachEvent": {"description": "Copy for the progressive private event setup flow.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_operations.host_organizer_spoke_screens"},
   "hostsEventDefaultsUsualDuration": "Usual duration",
@@ -23521,12 +23512,10 @@
   "@hostEventsPublishTeamBody": {"description": "Publication choice subtitle: unpublished.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsDefaultsTitle": "Event defaults",
   "@hostEventsDefaultsTitle": {"description": "Event defaults screen title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
-  "hostEventsDefaultsKicker": "Every new event starts with these",
+  "hostEventsDefaultsKicker": "Changes apply to new events only",
   "@hostEventsDefaultsKicker": {"description": "Event defaults screen kicker.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsDefaultsSet": "{count} of {total} set",
   "@hostEventsDefaultsSet": {"description": "Event defaults: how many of the settings have been set.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series", "placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}},
-  "hostEventsDefaultsNewOnly": "For new events only. Events you’ve already made keep their own settings.",
-  "@hostEventsDefaultsNewOnly": {"description": "Event defaults: what a change here affects.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsDefaultsChanged": "{setting} changed",
   "@hostEventsDefaultsChanged": {"description": "Event defaults notice after a setting saved, such as Refunds changed.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series", "placeholders": {"setting": {"type": "String"}}},
   "hostEventsDefaultsUndo": "Undo",

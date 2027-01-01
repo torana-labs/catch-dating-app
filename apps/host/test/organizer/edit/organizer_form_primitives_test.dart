@@ -45,10 +45,6 @@ void main() {
       ),
     );
     expect(activityField.body, 'Social run');
-    expect(
-      activityField.helperText,
-      'New events start with this. You can change it on each one.',
-    );
     expect(find.byType(EventAgeRangeField), findsOneWidget);
     expect(
       find.byWidgetPredicate(
