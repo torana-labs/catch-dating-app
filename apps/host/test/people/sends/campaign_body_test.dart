@@ -1,11 +1,13 @@
 import 'package:catch_audience/data/crm/host_saved_audience_repository.dart';
 import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
 import 'package:catch_audience/domain/crm/host_audience_query.dart';
+import 'package:catch_audience/domain/crm/host_campaign.dart';
 import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
 import 'package:catch_audience/domain/crm/host_saved_audience.dart';
 import 'package:catch_audience/domain/crm/host_saved_audience_definition.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_host_app/people/host_audience_controller.dart';
 import 'package:catch_host_app/people/sends/campaign_screen.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
@@ -25,6 +27,29 @@ void main() {
   ) async {
     await _pumpCampaign(tester);
     expect(find.text('Lapsed customers'), findsOne);
+  });
+
+  testWidgets('a campaign with something missing says so over the button, and '
+      'one that failed keeps what was typed', (tester) async {
+    final campaigns = _Campaigns();
+    await _pumpCampaign(tester, campaigns: campaigns);
+    final preview = find.byKey(const ValueKey('host-campaign-preview'));
+    await tester.ensureVisible(preview);
+    await tester.tap(preview);
+    await pumpFeatureUi(tester);
+    expect(campaigns.saved, isEmpty);
+    expect(find.textContaining('Add a campaign name'), findsOneWidget);
+
+    await tester.enterText(find.byType(EditableText).first, 'Spring evenings');
+    await tester.pump();
+    expect(find.textContaining('Add a campaign name'), findsNothing);
+    await tester.ensureVisible(preview);
+    await tester.tap(preview);
+    await pumpFeatureUi(tester);
+    await tester.pump(const Duration(minutes: 1));
+    expect(campaigns.saved, ['Spring evenings']);
+    expect(find.byType(CatchNotice), findsOneWidget);
+    expect(find.text('Spring evenings'), findsOneWidget);
   });
 
   testWidgets('what was typed comes back until the campaign is saved', (
@@ -61,8 +86,23 @@ void main() {
   });
 }
 
+/// Refuses every campaign, and keeps the names it was given.
+class _Campaigns extends Fake implements HostAudienceController {
+  final saved = <String>[];
+
+  @override
+  Future<HostCampaign> saveAndPreviewCampaign({
+    required String organizerId,
+    required HostCampaignDraft draft,
+  }) async {
+    saved.add(draft.name);
+    throw StateError('offline');
+  }
+}
+
 Future<void> _pumpCampaign(
   WidgetTester tester, {
+  HostAudienceController? campaigns,
   List<String> variables = const [],
   MemoryCommandJournalStorage? phone,
 }) async {
@@ -74,6 +114,8 @@ Future<void> _pumpCampaign(
       key: UniqueKey(),
       overrides: [
         if (phone != null) ...keptDraftOverrides(phone),
+        if (campaigns != null)
+          hostAudienceControllerProvider.overrideWithValue(campaigns),
         hostAllSavedAudienceSummariesProvider(organizerId).overrideWithValue(
           AsyncData(
             HostSavedAudienceSummaryPage(

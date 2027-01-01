@@ -2526,6 +2526,7 @@ final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
   'host_form_responses_new_fragment': () => hostFormResponsesNewFragmentCapture,
   'host_advocates_phone': () => hostAdvocatesPhoneCapture,
   'host_campaign_phone': () => hostCampaignPhoneCapture,
+  'host_campaign_form': () => hostCampaignFormCapture,
   'host_door_offline_phone': () => hostDoorOfflinePhoneCapture,
   'host_door_staff_phone': () => hostDoorStaffPhoneCapture,
   'host_duplicates_phone': () => hostDuplicatesPhoneCapture,
