@@ -42,11 +42,15 @@ class HostOfferEvent {
     required this.id,
     required this.name,
     required this.startsAt,
+    this.timezone,
   });
 
   final String id;
   final String? name;
   final DateTime startsAt;
+
+  /// The event's own IANA time zone; null when its record has none.
+  final String? timezone;
 }
 
 /// A person in the offer, by the id the action needs.

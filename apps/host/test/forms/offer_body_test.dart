@@ -83,6 +83,17 @@ void main() {
     expect(calls.chosen.single.id, 'n22');
   });
 
+  test('an offer time is on the event’s own clock', () {
+    final at = DateTime.utc(2026, 11, 15, 1);
+    expect(hostOfferTime(at, timezone: 'Asia/Kolkata'), contains('6:30'));
+    expect(hostOfferTime(at, timezone: 'America/New_York'), contains('8:00'));
+    // A record with no zone, or a bad one, reads on this phone's clock.
+    expect(
+      hostOfferTime(at, timezone: 'Nowhere'),
+      hostOfferTime(at, timezone: null),
+    );
+  });
+
   final create = find.byKey(const ValueKey('host-offer-create-event'));
 
   testWidgets('with no event to offer, making one is the one thing to do', (
@@ -323,7 +334,7 @@ void main() {
 
     expect(
       find.text(
-        'Tara Menon signed in to this offer ${hostOfferTime(formsNow)}.',
+        'Tara Menon signed in to this offer ${hostOfferTime(formsNow, timezone: null)}.',
       ),
       findsOneWidget,
     );

@@ -6,13 +6,21 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
+import 'package:catch_platform/time/time_zone_calendar.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// An event's start in the device's zone, with its zone name.
-String hostOfferTime(DateTime at) {
-  final local = at.toLocal();
-  return '${AppTimeFormatters.dateTime(local)} ${local.timeZoneName}';
+/// [at] on the event's own clock, wherever this phone is. The zone is named
+/// only when the two clocks differ.
+String hostOfferTime(DateTime at, {required String? timezone}) {
+  final here = at.toLocal();
+  final there = timezone != null && isIanaTimeZone(timezone)
+      ? timeZoneCalendarDateAtInstant(at, timezone)
+      : here;
+  final time = AppTimeFormatters.dateTime(there);
+  return there.timeZoneOffset == here.timeZoneOffset
+      ? time
+      : '$time ${there.timeZoneName}';
 }
 
 /// An offer's status in the host's words.
@@ -279,6 +287,7 @@ class HostOfferBody extends StatelessWidget {
         if (state.stage == HostOfferStage.selected && selected != null)
           _HostOfferSelected(
             selected: selected,
+            timezone: event?.timezone,
             busy: state.busy,
             bankChecked: bankChecked,
             onPrepareMessage: onPrepareMessage,
@@ -355,7 +364,7 @@ class HostOfferEventChoices extends StatelessWidget {
             title: option.name?.trim().isNotEmpty == true
                 ? option.name!.trim()
                 : l10n.hostFormsOfferUntitledEvent,
-            subtitle: hostOfferTime(option.startsAt),
+            subtitle: hostOfferTime(option.startsAt, timezone: option.timezone),
             contract: CatchContractConstraints
                 .commitEventOffersCallablePayloadEventId,
             selected: option.id == selectedId,
@@ -406,7 +415,12 @@ class _HostOfferReview extends StatelessWidget {
           children: [
             if (expiresAt != null)
               CatchText(
-                l10n.hostFormsOfferHeldUntil(when: hostOfferTime(expiresAt)),
+                l10n.hostFormsOfferHeldUntil(
+                  when: hostOfferTime(
+                    expiresAt,
+                    timezone: state.event?.timezone,
+                  ),
+                ),
               ),
             CatchText(
               amount == null
@@ -443,6 +457,7 @@ class _HostOfferReview extends StatelessWidget {
 class _HostOfferSelected extends StatelessWidget {
   const _HostOfferSelected({
     required this.selected,
+    required this.timezone,
     required this.busy,
     required this.bankChecked,
     required this.onPrepareMessage,
@@ -456,6 +471,9 @@ class _HostOfferSelected extends StatelessWidget {
   });
 
   final HostOfferSelected selected;
+
+  /// The event's own time zone.
+  final String? timezone;
   final bool busy;
   final bool bankChecked;
   final VoidCallback onPrepareMessage;
@@ -480,13 +498,16 @@ class _HostOfferSelected extends StatelessWidget {
         CatchText(
           l10n.hostFormsOfferStatusLine(
             status: hostOfferStatusText(l10n, selected.status),
-            when: hostOfferTime(selected.expiresAt),
+            when: hostOfferTime(selected.expiresAt, timezone: timezone),
           ),
         ),
         if (selected.signedInAt case final at?)
           CatchText(
             key: const ValueKey<String>('host-offer-signed-in'),
-            l10n.hostFormsOfferSignedIn(name: name, when: hostOfferTime(at)),
+            l10n.hostFormsOfferSignedIn(
+              name: name,
+              when: hostOfferTime(at, timezone: timezone),
+            ),
             variant: CatchTextVariant.bodyMeta,
             tone: CatchTextTone.secondary,
           ),

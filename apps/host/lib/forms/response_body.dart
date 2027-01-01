@@ -4,6 +4,7 @@ import 'package:catch_forms/domain/host_community_membership.dart';
 import 'package:catch_forms/parts/host_form_labels.dart';
 import 'package:catch_host_app/forms/form_samples.dart';
 import 'package:catch_host_app/forms/response_state.dart';
+import 'package:catch_kernel/phone_display.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -77,9 +78,9 @@ class HostResponseBody extends StatelessWidget {
                         children: [badge],
                       ),
                     CatchText(name, variant: CatchTextVariant.titleBar),
-                    if (state.facts.isNotEmpty)
+                    for (final fact in state.facts)
                       CatchText(
-                        state.facts.join(' · '),
+                        phoneForReading(fact),
                         variant: CatchTextVariant.bodySmall,
                         tone: CatchTextTone.secondary,
                       ),

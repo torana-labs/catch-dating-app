@@ -678,6 +678,7 @@ class _HostOfferFrameState extends ConsumerState<_HostOfferFrame> {
     id: target.eventId,
     name: target.name,
     startsAt: target.startTime,
+    timezone: target.timezone,
   );
 
   /// The payment request for [version], or null where there is nothing to
