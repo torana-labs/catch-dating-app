@@ -221,6 +221,7 @@
 "getEventMessagePreference": {"person":"guest","reaches":"ok","payload":"required only","steps":[]},
 "getEventRuntimeBootstrap": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
 "getEventSuccessSpatialLayout": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
+"getFollowerUpdateAllowance": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
 "getHostAnalytics": {"person":"owner","reaches":"outside","payload":"required only","steps":[]},
 "getOrganizerCampaignReport": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
 "getOrganizerClaimVerificationOptions": {"person":"owner","reaches":"ok","payload":"purpose=importVerification","steps":[{"record":"organizers/organizer00000000001","set":{"importProvenance/verification":"unverified"}}]},

@@ -33,6 +33,16 @@ import {
   followerWhatsappCampaignId,
   initialFollowerWhatsappLeg,
 } from "./organizerFollowerWhatsappLeg";
+import {followerPostsSince, followerWhatsappAllowance,
+  followerWhatsappLimit} from "./organizerFollowerWhatsappAllowance";
+import type {GetFollowerUpdateAllowanceCallableResponse} from
+  "../../platform/generated/getFollowerUpdateAllowanceCallableResponse";
+import {validateGetFollowerUpdateAllowanceCallablePayload} from
+  "../../platform/generated/validators/getFollowerUpdateAllowanceInput";
+import {requireOrganizerManager} from
+  "../../platform/access/organizerManagerAuthority";
+import {checkInstanceRateLimit} from
+  "../../platform/callables/instanceRateLimit";
 import {organizerManagers} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
 import {usesChannel} from "../../platform/messaging/messageTypes";
@@ -40,6 +50,14 @@ import {usesChannel} from "../../platform/messaging/messageTypes";
 
 const weeklyQuota = 3;
 const quotaWindowMs = 7 * 24 * 60 * 60 * 1000;
+
+/** The posts of the last 7 days that count towards the weekly quota. */
+function weeklyPosts(posts: readonly FirebaseFirestore.DocumentSnapshot[],
+  nowMillis: number): FirebaseFirestore.DocumentSnapshot[] {
+  return posts.filter((post) => post.data()?.status === "active" &&
+    (post.data()!.createdAt as FirebaseFirestore.Timestamp).toMillis() >=
+      nowMillis - quotaWindowMs);
+}
 
 interface CreateOrganizerPostDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -116,9 +134,8 @@ export async function createOrganizerPostHandler(
   const organizerRef = db.collection("organizers").doc(data.organizerId);
   const postsRef = organizerRef.collection("posts");
   const postRef = postsRef.doc(postId);
-  const quotaWindowStart = deps.timestampFromMillis(
-    deps.now().getTime() - quotaWindowMs
-  );
+  const nowMillis = deps.now().getTime();
+  const postsSince = deps.timestampFromMillis(followerPostsSince(nowMillis));
   let remainingWeeklyQuota = 0;
   let idempotentReplay = false;
   const campaignId = followerWhatsappCampaignId(postId);
@@ -133,12 +150,12 @@ export async function createOrganizerPostHandler(
       eventSnap,
       postsSnap,
       operationSnap,
-      whatsappSender,
+      sender,
     ] = await Promise.all([
       tx.get(organizerRef),
       tx.get(db.collection("deletedUsers").doc(authorUid)),
       eventRef ? tx.get(eventRef) : Promise.resolve(null),
-      tx.get(postsRef.where("createdAt", ">=", quotaWindowStart)),
+      tx.get(postsRef.where("createdAt", ">=", postsSince)),
       tx.get(operationRef),
       whatsappOn ?
         findFollowerWhatsappSender(db, data.organizerId,
@@ -194,10 +211,8 @@ export async function createOrganizerPostHandler(
       }
     }
     // One allowance for the update whichever channels it uses: a WhatsApp
-    // send is the same post, so the weekly (and owner-view monthly) caps
-    // count it.
-    const activeCount = postsSnap.docs
-      .filter((doc) => doc.data().status === "active").length;
+    // send is the same post, so the weekly cap counts it.
+    const activeCount = weeklyPosts(postsSnap.docs, nowMillis).length;
     if (activeCount >= weeklyQuota) {
       throw new HttpsError(
         "resource-exhausted",
@@ -205,6 +220,10 @@ export async function createOrganizerPostHandler(
       );
     }
     remainingWeeklyQuota = Math.max(0, weeklyQuota - activeCount - 1);
+    // Past the WhatsApp limit the update goes out in the app alone.
+    const whatsappSender = sender && (await followerWhatsappAllowance(db,
+      {doc: (ref) => tx.get(ref)}, postsSnap.docs, nowMillis)).left > 0 ?
+      sender : null;
     const post = {
       authorUid,
       text: data.text,
@@ -256,6 +275,54 @@ export async function createOrganizerPostHandler(
     OrganizerPostDeliveryOperationDocument;
   return operationResponse(operation, idempotentReplay);
 }
+
+/**
+ * What a host sees before writing to followers: how many updates are left
+ * this week, how many of them can also go out on WhatsApp, and when the next
+ * one can.
+ */
+export async function getFollowerUpdateAllowanceHandler(
+  request: CallableRequest<unknown>,
+  deps: Pick<CreateOrganizerPostDeps, "firestore" | "now" |
+    "timestampFromMillis" | "whatsappOn"> = defaultDeps
+): Promise<GetFollowerUpdateAllowanceCallableResponse> {
+  const actorUid = requireAuth(request);
+  const {organizerId} = validateCallableWithAjv(request,
+    validateGetFollowerUpdateAllowanceCallablePayload);
+  checkInstanceRateLimit(actorUid, "getFollowerUpdateAllowance",
+    {maxRequests: 60, windowMs: 60 * 1000});
+  const db = deps.firestore();
+  await requireOrganizerManager({db, organizerId, actorUid,
+    need: "messages"});
+  const nowMillis = deps.now().getTime();
+  const [posts, sender] = await Promise.all([
+    db.collection("organizers").doc(organizerId).collection("posts")
+      .where("createdAt", ">=",
+        deps.timestampFromMillis(followerPostsSince(nowMillis))).get(),
+    deps.whatsappOn ?? usesChannel("organizerNews", "whatsapp") ?
+      findFollowerWhatsappSender(db, organizerId) : null,
+  ]);
+  const week = weeklyPosts(posts.docs, nowMillis).map((post) =>
+    (post.data()!.createdAt as FirebaseFirestore.Timestamp).toMillis())
+    .sort((a, b) => a - b);
+  const left = Math.max(0, weeklyQuota - week.length);
+  const whatsapp = await followerWhatsappAllowance(db,
+    {doc: (ref) => ref.get()}, posts.docs, nowMillis);
+  return {
+    updates: {limit: weeklyQuota, days: 7, left, nextAtMillis: left > 0 ?
+      null : week[week.length - weeklyQuota] + quotaWindowMs},
+    whatsapp: {available: sender !== null,
+      limit: followerWhatsappLimit.messages, days: followerWhatsappLimit.days,
+      ...whatsapp},
+  };
+}
+
+export const getFollowerUpdateAllowance = callable({
+  name: "getFollowerUpdateAllowance",
+  policy: organizerManagers,
+  input: validateGetFollowerUpdateAllowanceCallablePayload,
+  handler: (request) => getFollowerUpdateAllowanceHandler(request),
+});
 
 function normalizeCreateOrganizerPostPayload(raw: unknown): unknown {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return raw;

@@ -1212,6 +1212,8 @@
   "FetchSwipeCandidatesCallableResponse",
   "SetCrossPathsEventConsentCallableResponse",
   "GetCrossPathsSuggestionsCallableResponse",
+  "GetFollowerUpdateAllowanceCallablePayload",
+  "GetFollowerUpdateAllowanceCallableResponse",
   "SendCrossPathsInvitationCallableResponse",
   "RespondCrossPathsInvitationCallableResponse",
   "CancelCrossPathsInvitationOrPlanCallableResponse",

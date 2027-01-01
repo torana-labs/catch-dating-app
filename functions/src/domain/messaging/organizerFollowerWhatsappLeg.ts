@@ -28,6 +28,8 @@ import {
 } from "./organizerFollowerWhatsapp";
 import {followerWhatsappTermsVersion} from
   "../organizers/followerWhatsappConsent";
+import {followerReachedWhatsappLimit} from
+  "./organizerFollowerWhatsappAllowance";
 import {hashCanonical} from "../../platform/records/canonicalHash";
 
 /**
@@ -379,13 +381,15 @@ export function followerWhatsappResponse(
  * engine's reserve and claim transactions: the follow is still active, the
  * followerUpdates consent is still bound to the frozen phone and no STOP for
  * that phone came after it. No campaign frequency cap applies: follower
- * updates have their own weekly and monthly allowances.
+ * messages have their own limit (organizerFollowerWhatsappAllowance).
  */
 export async function followerRecipientSuppression(params: {
   tx: FirebaseFirestore.Transaction;
   db: FirebaseFirestore.Firestore;
   organizerId: string;
+  recipientId: string;
   recipient: Recipient;
+  now: FirebaseFirestore.Timestamp;
 }): Promise<ExclusionReason | null> {
   const follower = params.recipient.followerRecipient;
   if (!follower || !params.recipient.endpointE164 ||
@@ -411,5 +415,9 @@ export async function followerRecipientSuppression(params: {
       readContactPermission(permissionSnap.data(), sender),
       params.recipient.endpointE164,
       typeof stoppedAt === "number" ? stoppedAt : null))});
-  return refusal && suppressionFrom(refusal);
+  if (refusal) return suppressionFrom(refusal);
+  return await followerReachedWhatsappLimit({...params,
+    followerUid: follower.uid, timestampFromMillis: (millis) =>
+      admin.firestore.Timestamp.fromMillis(millis)}) ?
+    "frequencyCapped" : null;
 }
