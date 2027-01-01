@@ -83,8 +83,8 @@ extension _CatchFieldBehavior on _CatchFieldState {
   void _announceStatusTransition(CatchFieldStatus status) {
     final message = switch (status) {
       CatchFieldStatus.idle => null,
-      CatchFieldStatus.saving => widget.copy.savingSemanticLabel,
-      CatchFieldStatus.saved => widget.copy.savedSemanticLabel,
+      CatchFieldStatus.saving => _copy.savingSemanticLabel,
+      CatchFieldStatus.saved => _copy.savedSemanticLabel,
     };
     if (message == null) return;
     unawaited(
@@ -565,7 +565,7 @@ extension _CatchFieldBehavior on _CatchFieldState {
         widget.addable;
     if (!isEditableRow || label == null || label.isEmpty) return null;
     return CatchField.resolveEmptyValueText(
-      widget.copy,
+      _copy,
       title: label,
       emptyValueText: widget.emptyValueText,
     );
