@@ -31,7 +31,7 @@ void main() {
     expect(find.byKey(const ValueKey('person-polaroid')), findsOneWidget);
   });
 
-  testWidgets('profile body uses DS hint rows and chips', (tester) async {
+  testWidgets('profile body uses DS hint rows and one line of signals', (tester) async {
     await _setProfileViewport(tester);
     await tester.pumpWidget(
       _profileHarness(
@@ -60,7 +60,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Both profiles mention dawn miles.'), findsOneWidget);
-    expect(find.byType(CatchChip), findsNWidgets(2));
+    expect(find.text('Verified photos · Active this week'), findsOneWidget);
     expect(find.byType(CatchBadge), findsNothing);
   });
 }

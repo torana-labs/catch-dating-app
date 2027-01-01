@@ -206,7 +206,7 @@ Widget catchChipWave2States(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchChip',
     contractId: 'catch.chip',
-    states: const ['choice-count', 'link', 'tag-sm-dot', 'filter'],
+    states: const ['choice-count', 'tag-sm-dot', 'filter'],
     children: [
       _state(
         context,

@@ -12127,7 +12127,7 @@
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.photos_page_state"
   },
-  "onboardingPhotosStart": "{count} photos",
+  "onboardingPhotosStart": "{count, plural, =1{1 photo} other{{count} photos}}",
   "@onboardingPhotosStart": {"description": "Inside \"Add … to continue\" before any photo is added.", "placeholders": {"count": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "onboarding"},
   "onboardingPhotosLater": "Later",
   "@onboardingPhotosLater": {"description": "Leaves the photos step without adding photos.", "x-audience": "consumer", "x-owner": "product", "x-surface": "onboarding"},
