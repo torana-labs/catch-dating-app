@@ -21,7 +21,6 @@ class CatchCopy {
     required this.fewer,
     required this.more,
     required this.noMatches,
-    required this.date,
     required this.duration,
   });
 
@@ -36,9 +35,6 @@ class CatchCopy {
 
   /// Said by a searched list when nothing matches.
   final String noMatches;
-
-  /// A day as a field shows it, such as "Sat 2 Jan 2027".
-  final String Function(DateTime day) date;
 
   /// A length of time in the largest unit that fits it whole: "1 day".
   final String Function(Duration length) duration;
@@ -88,7 +84,6 @@ class CatchCopy {
     fewer: _fewer,
     more: _more,
     noMatches: 'No matches',
-    date: _date,
     duration: _duration,
   );
 }
@@ -106,24 +101,6 @@ String _duration(Duration length) {
   return '$minutes min';
 }
 
-String _date(DateTime day) =>
-    '${_weekdays[day.weekday - 1]} ${day.day} ${_months[day.month - 1]} '
-    '${day.year}';
-const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const _months = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
 String _optionalSemantics(String label) => '$label, optional';
 String _requiredMessage(String label) => '$label is required';
 String _minLengthMessage(String label, int length) =>

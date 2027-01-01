@@ -1,5 +1,4 @@
 import 'package:catch_ui/catch_ui.dart';
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,99 +37,27 @@ void _useWindow(WidgetTester tester, Size size) {
 }
 
 void main() {
-  testWidgets('a date reads as people say it and opens the phone\'s picker', (
-    tester,
-  ) async {
-    _useWindow(tester, const Size(390, 812));
-    final picked = <DateTime?>[];
-    await tester.pumpWidget(
-      _app(
-        CatchDateField(
-          label: 'Date',
-          value: DateTime(2027, 1, 2),
-          first: DateTime(2027),
-          last: DateTime(2027, 12, 31),
-          onChanged: picked.add,
-        ),
-      ),
-    );
-    expect(find.text('Sat 2 Jan 2027'), findsOneWidget);
-    expect(find.byType(EditableText), findsNothing);
-    await tester.tap(find.byType(CatchDateField));
-    await pumpUi(tester);
-    expect(find.byType(CupertinoDatePicker), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byType(CatchWheelPickerSheet),
-        matching: find.text('Date'),
-      ),
-      findsOneWidget,
-    );
-    await tester.tap(find.text('Done'));
-    await pumpUi(tester);
-    expect(picked, [DateTime(2027, 1, 2)]);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
-
-  testWidgets('a date out of range opens on the nearest day, not an error', (
-    tester,
-  ) async {
-    _useWindow(tester, const Size(390, 812));
-    await tester.pumpWidget(
-      _app(
-        CatchDateField(
-          label: 'Date',
-          value: DateTime(2026, 5),
-          first: DateTime(2027, 3, 4),
-          last: DateTime(2027, 12, 31),
-          onChanged: (_) {},
-        ),
-      ),
-    );
-    await tester.tap(find.byType(CatchDateField));
-    await pumpUi(tester);
-    expect(tester.takeException(), isNull);
-    expect(find.byType(DatePickerDialog), findsOneWidget);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
-
-  testWidgets('an empty time asks for one, and a cancelled one stays empty', (
-    tester,
-  ) async {
-    _useWindow(tester, const Size(390, 812));
-    final picked = <TimeOfDay?>[];
-    await tester.pumpWidget(
-      _app(CatchTimeField(label: 'Starts', value: null, onChanged: picked.add)),
-    );
-    expect(find.text('Select starts'), findsOneWidget);
-    await tester.tap(find.byType(CatchTimeField));
-    await pumpUi(tester);
-    await tester.tap(find.text('Cancel'));
-    await pumpUi(tester);
-    expect(picked, isEmpty);
-    await tester.tap(find.byType(CatchTimeField));
-    await pumpUi(tester);
-    await tester.tap(find.text('Done'));
-    await pumpUi(tester);
-    expect(picked, [const TimeOfDay(hour: 19, minute: 0)]);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
-
   testWidgets('only an optional value can be taken out', (tester) async {
-    final heard = <TimeOfDay?>[];
-    CatchTimeField field({required bool optional, bool locked = false}) =>
-        CatchTimeField(
-          label: 'Ends',
-          value: const TimeOfDay(hour: 21, minute: 30),
-          optional: optional,
-          onChanged: locked ? null : heard.add,
-        );
+    final heard = <int?>[];
+    CatchChoiceField<int> field({
+      required bool optional,
+      bool locked = false,
+    }) => CatchChoiceField(
+      label: 'Length',
+      value: 60,
+      options: _lengths,
+      optional: optional,
+      onChanged: locked ? null : heard.add,
+    );
     await tester.pumpWidget(_app(field(optional: false)));
-    expect(findByTooltip('Clear Ends'), findsNothing);
+    expect(findByTooltip('Clear Length'), findsNothing);
     await tester.pumpWidget(_app(field(optional: true, locked: true)));
-    expect(findByTooltip('Clear Ends'), findsNothing);
+    expect(findByTooltip('Clear Length'), findsNothing);
     await tester.pumpWidget(_app(field(optional: true)));
-    await tester.tap(findByTooltip('Clear Ends'));
+    await tester.tap(findByTooltip('Clear Length'));
     await pumpUi(tester);
     expect(heard, [null]);
-    expect(find.byType(CatchWheelPickerSheet), findsNothing);
+    expect(find.byType(CatchSelectionSheet<int?>), findsNothing);
   });
 
   testWidgets('a choice opens a sheet on a phone, whole words and all', (
@@ -272,16 +199,17 @@ void main() {
   testWidgets('locked, it opens nothing', (tester) async {
     await tester.pumpWidget(
       _app(
-        const CatchTimeField(
-          label: 'Starts',
-          value: TimeOfDay(hour: 19, minute: 30),
+        const CatchChoiceField<int>(
+          label: 'Length',
+          value: 60,
+          options: _lengths,
           onChanged: null,
         ),
       ),
     );
-    await tester.tap(find.byType(CatchTimeField));
+    await tester.tap(find.byType(CatchChoiceField<int>));
     await pumpUi(tester);
-    expect(find.text('7:30 PM'), findsOneWidget);
-    expect(find.byType(Dialog), findsNothing);
+    expect(find.text('1 hour'), findsOneWidget);
+    expect(find.text('2 hours'), findsNothing);
   });
 }

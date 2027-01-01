@@ -20,9 +20,8 @@
   "naming": {
     "useCase": "Duration",
     "comparedWith": [
-      "catch.field.time",
       "catch.field.choice"
     ],
-    "reason": "TimeField is a moment on the clock. DurationField is how long something takes; it is a ChoiceField that owns the wording and order of its lengths, so no screen writes a unit."
+    "reason": "DurationField is how long something takes, not a moment on the clock. It is a ChoiceField that owns the wording and order of its lengths, so no screen writes a unit."
   }
 }
