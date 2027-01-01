@@ -265,7 +265,7 @@ void main() {
       expect(find.text('6/6'), findsOneWidget);
       expect(find.text('The Mehra family · 4'), findsOneWidget);
       expect(find.text('Waiting for 3 more'), findsOneWidget);
-      await tester.tap(find.text('Dispatch'));
+      await tester.tap(find.text('Send it'));
       expect(sent.single.vehicleClassId, 'innova');
     });
   });
@@ -457,7 +457,7 @@ void main() {
       );
       expect(find.text('AI 471 was diverted'), findsOneWidget);
       expect(find.text('Open 2'), findsOneWidget);
-      await tester.tap(find.text('Take it'));
+      await tester.tap(find.text('I’ll take it'));
       await tester.tap(find.text('Done'));
       expect(actions, ['flight_leg-1:claim', 'r1_functionLead:done']);
       await tester.tap(find.text('Done 1'));
@@ -468,7 +468,7 @@ void main() {
       );
       await tester.tap(find.text('Reopen'));
       expect(actions.last, 'r2_transportDispatcher:reopen');
-      expect(find.text('What raises an alert'), findsOneWidget);
+      expect(find.text('When you get an alert'), findsOneWidget);
     });
 
     testWidgets('departures list who leaves next and who is late', (

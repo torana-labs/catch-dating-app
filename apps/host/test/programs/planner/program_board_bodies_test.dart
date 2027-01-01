@@ -307,7 +307,7 @@ void main() {
       find.text('A car has waited 20 minutes at the airport'),
       findsNothing,
     );
-    await tester.tap(find.text('Take it'));
+    await tester.tap(find.text('I’ll take it'));
     expect(actions, [ProgramAlertAction.claim]);
     await tester.tap(find.text('All alerts'));
     expect(all, 1);
