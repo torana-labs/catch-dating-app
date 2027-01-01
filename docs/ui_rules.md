@@ -360,7 +360,7 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
   | Filters a list, or picks several | Chips |
   | Answers for one person or thing: Yes, Maybe, No | Answer buttons (`CatchAnswerInput`) |
   | Makes something happen | A button, a link beside a heading, a row that opens, or a line in the "…" menu |
-  | Shows another view of one list | Segmented control |
+  | Shows another view of one list | Segmented control; under tabs, a button that names the view and opens a menu |
   | Turns one thing on or off | Switch |
   | Picks one of two or three short words | Segmented control |
   | Picks one option that needs a sentence | Choice cards |

@@ -347,6 +347,8 @@ class _CatchChoiceTileState extends State<CatchChoiceTile> {
         child: Padding(
           padding: const EdgeInsets.all(CatchSpacing.micro14),
           child: Stack(
+            // The check mark stands a little past the text's edge.
+            clipBehavior: Clip.none,
             children: [
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

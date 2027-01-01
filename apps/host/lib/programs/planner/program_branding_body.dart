@@ -74,21 +74,40 @@ class HostProgramBrandingBody extends StatelessWidget {
           dividers: CatchSectionPlacement.none,
           children: [
             CatchStack(
-              direction: CatchStackDirection.row,
               gap: CatchStackGap.g8,
-              wrap: true,
+              align: CatchStackAlign.stretch,
               children: [
-                for (final color in ProgramBrandColor.values)
-                  CatchChip.choice(
-                    key: ValueKey<String>(
-                      'host-programme-branding-${color.name}',
-                    ),
-                    label: hostProgramBrandColorLabel(l10n, color),
-                    selected: branding.color == color,
-                    mode: CatchChipMode.single,
-                    dot: programBrandFormat(color),
-                    colourWhenSelected: true,
-                    onPressed: () => onChanged(branding.copyWith(color: color)),
+                for (var i = 0; i < ProgramBrandColor.values.length; i += 2)
+                  CatchStack(
+                    direction: CatchStackDirection.row,
+                    gap: CatchStackGap.g8,
+                    equal: true,
+                    children: [
+                      for (final color
+                          in ProgramBrandColor.values.skip(i).take(2))
+                        CatchChoiceTile(
+                          key: ValueKey<String>(
+                            'host-programme-branding-${color.name}',
+                          ),
+                          variant: CatchChoiceTileVariant.tile,
+                          contractExemption:
+                              'A colour of the program branding.',
+                          title: hostProgramBrandColorLabel(l10n, color),
+                          format: programBrandFormat(color),
+                          // The tile takes its color once picked; the dot shows it before.
+                          trailing: CatchMarker(
+                            size: CatchMarkerSize.lg,
+                            tone: CatchMarkerTone.format,
+                            format: programBrandFormat(color),
+                          ),
+                          selected: branding.color == color,
+                          onTap: () =>
+                              onChanged(branding.copyWith(color: color)),
+                        ),
+                      // An empty share keeps a last tile alone at its width.
+                      if (i + 1 >= ProgramBrandColor.values.length)
+                        const SizedBox.shrink(),
+                    ],
                   ),
               ],
             ),

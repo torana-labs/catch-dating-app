@@ -187,45 +187,49 @@ class HostProgramGuestFilterTabBar extends StatelessWidget {
     final l10n = context.l10n;
     final waiting = filter == HostProgramGuestFilter.noReply;
     return CatchStack(
-      direction: CatchStackDirection.row,
-      gap: CatchStackGap.g6,
-      wrap: true,
+      align: CatchStackAlign.stretch,
       children: [
-        for (final value in HostProgramGuestLayout.values)
-          CatchChip.choice(
-            key: ValueKey<String>('host-program-guests-${value.name}'),
-            label: switch (value) {
-              HostProgramGuestLayout.people => l10n.hostProgramGuestsPeople,
-              HostProgramGuestLayout.households =>
-                l10n.hostProgramGuestsHouseholds,
-            },
-            count: switch (value) {
-              HostProgramGuestLayout.people => state.people.length,
-              HostProgramGuestLayout.households => state.households.length,
-            },
-            selected: layout == value,
-            mode: CatchChipMode.single,
-            size: CatchChipSize.sm,
-            onPressed: () => onLayout(value),
-          ),
-        if (state.functions.isNotEmpty)
-          CatchChip.choice(
-            key: const ValueKey<String>('host-programme-filter-noReply'),
-            label: l10n.hostProgramKeyNoReply,
-            count: switch (layout) {
-              HostProgramGuestLayout.people =>
-                state.filteredPeople(HostProgramGuestFilter.noReply).length,
-              HostProgramGuestLayout.households =>
-                state.filtered(HostProgramGuestFilter.noReply).length,
-            },
-            selected: waiting,
-            mode: CatchChipMode.multiple,
-            size: CatchChipSize.sm,
-            onPressed: () => onFilter(
-              waiting
-                  ? HostProgramGuestFilter.all
-                  : HostProgramGuestFilter.noReply,
+        CatchPageTabBar<HostProgramGuestLayout>.segmented(
+          key: const ValueKey<String>('host-program-guests-layout'),
+          label: l10n.hostProgramGuestsShow,
+          selected: layout,
+          onChanged: onLayout,
+          options: [
+            CatchOption(
+              value: HostProgramGuestLayout.people,
+              label: l10n.hostProgramGuestsPeople,
+              count: state.people.length,
             ),
+            CatchOption(
+              value: HostProgramGuestLayout.households,
+              label: l10n.hostProgramGuestsHouseholds,
+              count: state.households.length,
+            ),
+          ],
+        ),
+        if (state.functions.isNotEmpty)
+          CatchRail(
+            label: l10n.hostProgramKeyNoReply,
+            children: [
+              CatchChip.choice(
+                key: const ValueKey<String>('host-programme-filter-noReply'),
+                label: l10n.hostProgramKeyNoReply,
+                count: switch (layout) {
+                  HostProgramGuestLayout.people =>
+                    state.filteredPeople(HostProgramGuestFilter.noReply).length,
+                  HostProgramGuestLayout.households =>
+                    state.filtered(HostProgramGuestFilter.noReply).length,
+                },
+                selected: waiting,
+                mode: CatchChipMode.multiple,
+                size: CatchChipSize.sm,
+                onPressed: () => onFilter(
+                  waiting
+                      ? HostProgramGuestFilter.all
+                      : HostProgramGuestFilter.noReply,
+                ),
+              ),
+            ],
           ),
       ],
     );

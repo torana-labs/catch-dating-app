@@ -80,6 +80,25 @@ void main() {
     },
   );
 
+  testWidgets('nothing cuts the check mark of a picked tile', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        CatchChoiceTile(
+          variant: CatchChoiceTileVariant.tile,
+          contractExemption: 'Nothing is stored here.',
+          title: 'Long table dinner',
+          selected: true,
+          onTap: () {},
+        ),
+      ),
+    );
+    final tile = tester.getRect(find.byType(CatchChoiceTile));
+    final mark = tester.getRect(find.byIcon(CatchIcons.check));
+    expect(tile.contains(mark.topLeft), isTrue);
+    expect(tile.contains(mark.bottomRight), isTrue);
+    expect(find.byType(CatchChoiceTile), paintsExactlyCountTimes(#clipRect, 0));
+  });
+
   testWidgets('large explanatory copy remains inside one full-width target', (
     tester,
   ) async {

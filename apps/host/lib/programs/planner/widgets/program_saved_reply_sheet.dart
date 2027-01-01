@@ -155,29 +155,27 @@ class _HostProgramSavedReplySheetState
           if (missing.isNotEmpty)
             CatchSection(
               title: l10n.hostProgramSavedReplyAddLanguage,
-              dividers: CatchSectionPlacement.none,
               footer: CatchText(
                 l10n.hostProgramSavedReplyLanguageNote,
                 variant: CatchTextVariant.bodyMeta,
                 tone: CatchTextTone.secondary,
               ),
               children: [
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  gap: CatchStackGap.g6,
-                  wrap: true,
-                  children: [
-                    for (final language in missing)
-                      CatchChip.filter(
-                        key: ValueKey<String>(
-                          'host-programme-saved-reply-add-${language.name}',
-                        ),
-                        label: hostProgramInboxLanguageName(l10n, language),
-                        size: CatchChipSize.sm,
-                        onPressed: () => _edit(() => _texts[language] = ''),
+                for (final language in missing)
+                  CatchIndexRow(
+                    title: hostProgramInboxLanguageName(l10n, language),
+                    onTap: null,
+                    end: CatchRowEnd.action(
+                      key: ValueKey<String>(
+                        'host-programme-saved-reply-add-${language.name}',
                       ),
-                  ],
-                ),
+                      label: l10n.hostProgramAdd,
+                      semanticLabel: l10n.hostProgramSavedReplyText(
+                        language: hostProgramInboxLanguageName(l10n, language),
+                      ),
+                      onPressed: () => _edit(() => _texts[language] = ''),
+                    ),
+                  ),
               ],
             ),
         ],
