@@ -67,6 +67,21 @@ describe("CatchButton parity", () => {
     expect(css.match(/\.button\[data-full-width\] \{([^}]+)\}/)?.[1]).toContain(`padding-inline: var(--catch-space-${least});`);
   });
 
+  it("starts a quiet button's words where the content starts, with the tint 8 past them", () => {
+    const bare = css.match(/\.button\[data-bare\] \{([^}]+)\}/)?.[1] ?? "";
+    expect(spacingPx("s2")).toBe(8);
+    expect(bare).toContain("--catch-button-pad: var(--catch-space-s2);");
+    expect(bare).toContain("margin-inline: calc(-1 * (var(--catch-space-s2) + var(--catch-stroke-control)));");
+    // And 16 from the button beside it, whatever smaller gap the row asks for.
+    expect(spacingPx("s4")).toBe(16);
+    expect(read("./CatchStack.module.css")).toMatch(/:has\(> \[data-bare\] \+ \[data-recipe\], > \[data-recipe\] \+ \[data-bare\]\) \{\s*column-gap: var\(--catch-space-s4\);/);
+  });
+
+  it("never lets a full row squeeze a button under its longest word", () => {
+    // A minimum width of the button's own replaces the browser's, which is the word.
+    expect(css.match(/^\.button \{([^}]+)\}/m)?.[1]).not.toContain("min-width");
+  });
+
   it("is CatchButton.row at the end of a row: 36 on the tile's grey, or the white of a box in a box", () => {
     expect(button).toMatch(/static const _ButtonSizeSpec row = _ButtonSizeSpec\(\s*height: CatchButtonTokens\.rowHeight,\s*padding: CatchButtonTokens\.rowPaddingX,\s*textStyle: _rowLabel,\s*paddingY: CatchSpacing\.s1,/);
     expect(button).toMatch(/_rowLabel\(BuildContext context\) =>\s*CatchTextVariant\.labelAction\.style/);

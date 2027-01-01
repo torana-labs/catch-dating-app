@@ -22,7 +22,6 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  min-width: var(--catch-interaction-ios-minimum-extent);
   min-height: var(--catch-button-height);
   margin: 0;
   padding: var(--catch-space-s2) var(--catch-button-pad);
@@ -91,6 +90,19 @@
   --catch-button-fg: var(--catch-theme-ink);
   --catch-button-border: transparent;
   --catch-button-overlay: 0.05;
+}
+
+/*
+ * A quiet button that doesn't fill its width is words without a box. They
+ * start where the content starts; the tint and the focus ring reach 8 past
+ * them, in the margin, and take no room. CatchStack keeps such a button 16
+ * from the one beside it.
+ */
+.button[data-bare] {
+  --catch-button-pad: var(--catch-space-s2);
+  justify-content: flex-start;
+  margin-inline: calc(-1 * (var(--catch-space-s2) + var(--catch-stroke-control)));
+  text-align: start;
 }
 
 /*
@@ -181,13 +193,20 @@
   padding-inline: var(--catch-space-s3);
 }
 
+/*
+ * The 44px minimum sits here and not on the button: a minimum of the button's
+ * own would let a full row squeeze it until its longest word touched the edge.
+ */
 .content {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--catch-button-gap);
-  min-width: 0;
+  box-sizing: border-box;
+  min-width: max(0px, var(--catch-interaction-ios-minimum-extent) - 2 * (var(--catch-button-pad) + var(--catch-stroke-control)));
 }
+
+.button[data-bare] > .content { justify-content: flex-start; }
 
 .label { min-width: 0; }
 

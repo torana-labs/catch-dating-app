@@ -177,6 +177,9 @@ export function CatchButton(props: CatchButtonProps) {
       break;
   }
 
+  // A quiet button is words without a box: they start where the content starts.
+  const bare = recipe === "default" && variant === "quiet" && !fullWidth && !rowEnd;
+
   const content = (
     <>
       <span className={styles.content}>
@@ -201,6 +204,7 @@ export function CatchButton(props: CatchButtonProps) {
     // The dots hide the label, so a loading button keeps its name explicitly.
     "aria-label": ariaLabel ?? (loading ? props.label : undefined),
     className: styles.button,
+    "data-bare": bare || undefined,
     "data-full-width": fullWidth || undefined,
     "data-loading": loading || undefined,
     "data-on": ground,

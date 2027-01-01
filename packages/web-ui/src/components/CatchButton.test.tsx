@@ -19,6 +19,17 @@ describe("CatchButton", () => {
     expect(submit).not.toHaveBeenCalled();
   });
 
+  it("draws a quiet button as words without a box, except where it fills its width or ends a row", () => {
+    render(<>
+      <CatchButton label="Alone" onPressed={() => undefined} variant="quiet" />
+      <CatchButton fullWidth label="Wide" onPressed={() => undefined} variant="quiet" />
+      <CatchButton label="Boxed" onPressed={() => undefined} variant="secondary" />
+      <CatchIndexRow title="Web address" trailing={<CatchButton label="Row" onPressed={() => undefined} variant="quiet" />} />
+    </>);
+    expect(["Alone", "Wide", "Boxed", "Row"].map((name) => screen.getByRole("button", {name}).dataset.bare))
+      .toEqual(["true", undefined, undefined, undefined]);
+  });
+
   it("disables a null action and keeps a loading button focusable but inert", () => {
     const pressed = vi.fn();
     render(<><CatchButton label="Book" onPressed={null} /><CatchButton label="Booking" onPressed={pressed} status="loading" /></>);
