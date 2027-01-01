@@ -29,6 +29,11 @@ class HostEventDefaultPriceField extends StatefulWidget
       _HostEventDefaultPriceFieldState();
 }
 
+/// The same limits an event's own price has; new events may also have none.
+final _limits = {
+  CreateField.price: createFieldLimits[CreateField.price]!.whenGiven,
+};
+
 class _HostEventDefaultPriceFieldState
     extends State<HostEventDefaultPriceField> {
   late int? _amount = widget.amount;
@@ -53,22 +58,26 @@ class _HostEventDefaultPriceFieldState
       canRequestFocus: false,
       skipTraversal: true,
       onFocusChange: _onFocus,
-      child: CatchMoneyField(
-        label: l10n.hostEventSettingsStartingPrice,
-        currency: fieldCurrency(widget.currency),
-        amount: _amount,
-        onChanged: widget.onSave == null
-            ? null
-            : (amount) => setState(() => _amount = amount),
-        help: widget.help,
-        error: _tooHigh
-            ? l10n.hostCreatePriceTooHigh(
-                price: EventFormatters.priceInPaise(
-                  createHighestPriceMinor,
-                  currencyCode: widget.currency,
-                ),
-              )
-            : null,
+      child: CatchFormScope(
+        limits: _limits,
+        child: CatchMoneyField(
+          field: CreateField.price,
+          label: l10n.hostEventSettingsStartingPrice,
+          currency: fieldCurrency(widget.currency),
+          amount: _amount,
+          onChanged: widget.onSave == null
+              ? null
+              : (amount) => setState(() => _amount = amount),
+          help: widget.help,
+          error: _tooHigh
+              ? l10n.hostCreatePriceTooHigh(
+                  price: EventFormatters.priceInPaise(
+                    createHighestPriceMinor,
+                    currencyCode: widget.currency,
+                  ),
+                )
+              : null,
+        ),
       ),
     );
   }
