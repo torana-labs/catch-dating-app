@@ -616,8 +616,11 @@ class CatchIndexRow extends StatelessWidget {
               ? CatchRowPressSurfaceMode.none
               : CatchRowPressSurfaceMode.focus,
           bandBuilder: bandFor,
-          // The box is the tile's gray, so the pick takes the next step.
-          selectedColor: selected ? t.nested : null,
+          // Darker than its box, never the page's own white: the first or last
+          // row of a box would take the box's corners with it.
+          selectedColor: selected
+              ? t.ink.withValues(alpha: CatchOpacity.controlOverlayPressed)
+              : null,
           child: row,
         );
         final result = separateEnd

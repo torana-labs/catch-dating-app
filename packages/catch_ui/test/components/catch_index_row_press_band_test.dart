@@ -92,7 +92,7 @@ void main() {
             (widget.decoration as BoxDecoration?)?.color ==
                 CatchTokens.of(
                   tester.element(find.byType(CatchIndexRow)),
-                ).nested,
+                ).ink.withValues(alpha: CatchOpacity.controlOverlayPressed),
       ),
     );
     expect(tile, findsOneWidget);
