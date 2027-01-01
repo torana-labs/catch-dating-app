@@ -67,8 +67,8 @@ String hostLiveFormatViewLabel(
 /// The live console's Now view in board order. On a phone one column: the
 /// step spotlight, its actions, the room and team stats, Needs you now,
 /// tonight's plan and Message everyone. On an expanded window the
-/// operations layout: the stage (spotlight, actions and the scores in two
-/// columns) beside the side pane (stats, needs and the plan).
+/// running step, the scores and the links stand beside the numbers, Needs you
+/// now and the plan, and the whole page scrolls as one.
 class HostLiveBody extends StatelessWidget {
   const HostLiveBody({
     super.key,
@@ -154,7 +154,7 @@ class HostLiveBody extends StatelessWidget {
             onPause: onPause,
             onResume: onResume,
           );
-    final stats = _HostLiveStats(state: state);
+    final stats = _HostLiveStats(state: shown);
     final needs = HostLiveNeedsSection(
       state: shown,
       now: now,

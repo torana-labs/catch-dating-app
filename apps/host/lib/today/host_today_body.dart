@@ -133,6 +133,11 @@ class HostTodayBody extends StatelessWidget {
     // The page's own shape stands in for it while it loads.
     final loading = state.status == HostTodayStatus.loading;
     final shown = loading ? HostTodayState.sample : state;
+    // A keyboard reaches the stand-in events; they open nothing.
+    void open(Event event) {
+      if (!loading) onOpenEvent(event);
+    }
+
     final tonight = shown.tonight;
     final poster = tonight == null
         ? null
@@ -140,7 +145,7 @@ class HostTodayBody extends StatelessWidget {
             event: tonight.event,
             now: now,
             newFaces: tonight.newFaces,
-            onTap: () => onOpenEvent(tonight.event),
+            onTap: () => open(tonight.event),
           );
     final actions = shown.actions.isEmpty
         ? null
@@ -303,7 +308,7 @@ class HostTodayBody extends StatelessWidget {
           HostEventWeekRow(
             key: ValueKey<String>('host-today-week-${event.id}'),
             event: event,
-            onTap: () => onOpenEvent(event),
+            onTap: () => open(event),
           ),
       ],
     );

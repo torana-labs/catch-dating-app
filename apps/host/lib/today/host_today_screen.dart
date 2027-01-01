@@ -129,7 +129,6 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final now = _now;
-    final hideSetup = ref.watch(HostTodaySetupController.hideMutation);
     final uidValue = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
     final uid = uidValue.value;
     final organizersValue = _organizers(uid);
@@ -248,6 +247,10 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
         accountId: uid!,
         now: now,
         cityName: organizer.location,
+      );
+      // One for each organizer, so a failure stays with its own steps.
+      final hideSetup = ref.watch(
+        HostTodaySetupController.hideMutation(organizer.id),
       );
       // Agents' requests join Needs you once the session is known.
       final session = catchAsyncStateFromAsyncValue(
@@ -393,7 +396,7 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
 
   Future<void> _hideSetup(Organizer organizer, String uid) async {
     try {
-      await HostTodaySetupController.hideMutation.run(
+      await HostTodaySetupController.hideMutation(organizer.id).run(
         ref,
         (tx) => tx
             .get(hostTodaySetupControllerProvider.notifier)

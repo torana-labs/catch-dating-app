@@ -50,7 +50,7 @@ void main() {
     );
 
     expect(find.text('₹12,974'), findsOneWidget);
-    expect(find.text('₹1.48L'), findsOneWidget);
+    expect(find.text('₹1,48,000'), findsOneWidget);
     expect(find.text('from 24 payments'), findsOneWidget);
     expect(find.textContaining('Up'), findsNothing);
     expect(find.text('4.8'), findsOneWidget);
@@ -80,7 +80,7 @@ void main() {
     );
 
     // Nepal rupees keep the reader's grouping; yen have no minor unit.
-    expect(find.text('Rs148K'), findsOneWidget);
+    expect(find.text('Rs148,000'), findsOneWidget);
     expect(find.text('¥12,974'), findsOneWidget);
     expect(find.textContaining('L'), findsNothing);
   });

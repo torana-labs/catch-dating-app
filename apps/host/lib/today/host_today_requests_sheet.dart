@@ -79,16 +79,16 @@ class HostTodayRequestsSheet extends ConsumerWidget {
           ),
       ], title: l10n.hostRequestsTab);
     }
-    final mutations = <String, List<Mutation<void>>>{
+    final mutations = <String, Map<HostTodayDecision, Mutation<void>>>{
       for (final row in requests.rows) row.key: _mutationsOf(row),
     };
     final deciding = <String, HostTodayDecision>{};
     final failures = <String, Object>{};
     for (final MapEntry(key: key, value: list) in mutations.entries) {
-      keepNewestMutationFailure(ref, list);
-      for (final (index, mutation) in list.indexed) {
+      keepNewestMutationFailure(ref, [...list.values]);
+      for (final MapEntry(key: decision, value: mutation) in list.entries) {
         final state = ref.watch(mutation);
-        if (state.isPending) deciding[key] = HostTodayDecision.values[index];
+        if (state.isPending) deciding[key] = decision;
         if (failedMutationError(state) case final error?) {
           failures[key] = error;
         }
@@ -111,17 +111,17 @@ class HostTodayRequestsSheet extends ConsumerWidget {
       deciding: deciding,
       failures: failures,
       onLetIn: (row) => run(
-        _mutationsOf(row)[0],
+        _mutationsOf(row)[HostTodayDecision.letIn]!,
         (booking) =>
             booking.approveJoinRequest(eventId: row.eventId, userId: row.uid),
       ),
       onDecline: (row) => run(
-        _mutationsOf(row)[1],
+        _mutationsOf(row)[HostTodayDecision.decline]!,
         (booking) =>
             booking.declineJoinRequest(eventId: row.eventId, userId: row.uid),
       ),
       onOffer: (row) => run(
-        _mutationsOf(row)[2],
+        _mutationsOf(row)[HostTodayDecision.offer]!,
         (booking) => booking.createWaitlistOffers(
           eventId: row.eventId,
           userIds: [row.uid],
@@ -132,30 +132,33 @@ class HostTodayRequestsSheet extends ConsumerWidget {
 
   /// Let in, Decline and Offer for [row], keyed as the event guest list keys
   /// them.
-  static List<Mutation<void>> _mutationsOf(HostRequest row) => [
-    HostEventBookingController.approveJoinRequestMutation(
-      HostEventBookingController.approveJoinRequestMutationKey(
-        eventId: row.eventId,
-        userId: row.uid,
-      ),
-    ),
-    HostEventBookingController.declineJoinRequestMutation(
-      HostEventBookingController.declineJoinRequestMutationKey(
-        eventId: row.eventId,
-        userId: row.uid,
-      ),
-    ),
-    HostEventBookingController.createWaitlistOfferMutation(
-      HostEventBookingController.waitlistOfferMutationKey(
-        eventId: row.eventId,
-        userId: row.uid,
-      ),
-    ),
-  ];
+  static Map<HostTodayDecision, Mutation<void>> _mutationsOf(HostRequest row) =>
+      {
+        HostTodayDecision.letIn:
+            HostEventBookingController.approveJoinRequestMutation(
+              HostEventBookingController.approveJoinRequestMutationKey(
+                eventId: row.eventId,
+                userId: row.uid,
+              ),
+            ),
+        HostTodayDecision.decline:
+            HostEventBookingController.declineJoinRequestMutation(
+              HostEventBookingController.declineJoinRequestMutationKey(
+                eventId: row.eventId,
+                userId: row.uid,
+              ),
+            ),
+        HostTodayDecision.offer:
+            HostEventBookingController.createWaitlistOfferMutation(
+              HostEventBookingController.waitlistOfferMutationKey(
+                eventId: row.eventId,
+                userId: row.uid,
+              ),
+            ),
+      };
 }
 
-/// What a host can decide about someone waiting, in the order of
-/// [HostTodayRequestsSheet]'s mutations.
+/// What a host can decide about someone waiting.
 enum HostTodayDecision { letIn, decline, offer }
 
 enum _HostTodayRequestsFilter { all, asked, waitlist }
