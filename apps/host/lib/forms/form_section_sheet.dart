@@ -197,17 +197,24 @@ class HostFormSectionSheet extends StatelessWidget {
             ),
           ],
         ),
+        if (count > 1)
+          CatchSection(
+            children: [
+              CatchLinkRow(
+                key: ValueKey<String>('host-form-section-remove-$sectionId'),
+                title: l10n.hostFormRemoveSection,
+                destructive: true,
+                onTap: onRemove,
+              ),
+            ],
+          ),
       ],
       title: hostFormSectionTitle(l10n, title, index),
       subtitle: l10n.hostFormQuestionCount(count: questionCount),
-      secondary: count > 1
-          ? CatchDockAction(
-              key: ValueKey<String>('host-form-section-remove-$sectionId'),
-              label: l10n.hostFormRemoveSection,
-              destructive: true,
-              onPressed: onRemove,
-            )
-          : null,
+      secondary: CatchDockAction(
+        label: l10n.coreCatchFieldLabelDone,
+        onPressed: () => Navigator.of(context).pop(),
+      ),
     );
   }
 }

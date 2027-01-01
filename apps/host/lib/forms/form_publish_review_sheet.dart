@@ -2,7 +2,6 @@ import 'package:catch_forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_host_app/forms/host_form_copy.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -40,7 +39,6 @@ class HostFormPublishReviewSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
     final definition = state.editor.definition;
     final live = state.editor.form.status == HostFormLifecycleStatus.published;
     final questionCount = definition.sections.fold<int>(
@@ -52,47 +50,38 @@ class HostFormPublishReviewSheet extends StatelessWidget {
       [
         CatchSection(
           children: [
-            CatchField.read(
-              copy: copy,
-              title: l10n.hostFormQuestionsTitle,
-              body: l10n.hostFormQuestionCount(count: questionCount),
+            CatchFactRow(
+              label: l10n.hostFormQuestionsTitle,
+              value: l10n.hostFormQuestionCount(count: questionCount),
             ),
-            CatchField.read(
-              copy: copy,
-              title: l10n.hostFormIdentityLabel,
-              body: hostFormIdentityLabel(context, definition.identityPolicy),
+            CatchFactRow(
+              label: l10n.hostFormIdentityLabel,
+              value: hostFormIdentityLabel(context, definition.identityPolicy),
             ),
-            CatchField.read(
-              copy: copy,
-              title: l10n.hostFormConsequencesTitle,
-              body: hostFormBuilderConsequenceSummary(
+            CatchFactRow(
+              label: l10n.hostFormConsequencesTitle,
+              value: hostFormBuilderConsequenceSummary(
                 context,
                 purpose: definition.purpose,
                 identityPolicy: definition.identityPolicy,
                 consequences: state.editor.form.consequences,
               ),
-              bodyMaxLines: 8,
             ),
-            CatchField.read(
-              copy: copy,
-              title: l10n.hostFormMessagingPermissionTitle,
-              body: l10n.hostFormConsequenceNoMessagingPermission,
-              bodyMaxLines: 4,
+            CatchFactRow(
+              label: l10n.hostFormMessagingPermissionTitle,
+              value: l10n.hostFormConsequenceNoMessagingPermission,
             ),
-            CatchField.read(
-              copy: copy,
-              title: l10n.hostFormPaymentTitle,
-              body: payment == null
+            CatchFactRow(
+              label: l10n.hostFormPaymentTitle,
+              value: payment == null
                   ? l10n.hostFormPaymentFree
                   : '${payment.amountText} · ${payment.description}\n'
                         '${payment.refundPolicy}\n'
                         '${l10n.hostFormPaymentPublishHelp}',
-              bodyMaxLines: 12,
             ),
-            CatchField.read(
-              copy: copy,
-              title: l10n.hostFormAvailability,
-              body: hostFormAvailabilitySummary(context, definition),
+            CatchFactRow(
+              label: l10n.hostFormAvailability,
+              value: hostFormAvailabilitySummary(context, definition),
             ),
           ],
         ),

@@ -402,7 +402,6 @@ class HostOfferSettingsReviewSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
     final current = review.current?.resolvedValues;
     final candidate = review.candidate.resolvedValues;
     final changed = [
@@ -422,20 +421,18 @@ class HostOfferSettingsReviewSheet extends StatelessWidget {
         CatchSection(
           children: [
             if (changed.isEmpty)
-              CatchField.read(
-                copy: copy,
-                title: l10n.hostsEventPreferenceNoChanges,
+              CatchFactRow(
+                label: l10n.hostsEventPreferenceNoChanges,
+                value: null,
               )
             else
               for (final key in changed)
-                CatchField.read(
-                  copy: copy,
-                  title: _fieldTitle(l10n, key),
-                  body: l10n.hostsEventPreferenceBeforeAfter(
+                CatchFactRow(
+                  label: _fieldTitle(l10n, key),
+                  value: l10n.hostsEventPreferenceBeforeAfter(
                     before: _preview(l10n, key, current?[key]),
                     after: _preview(l10n, key, candidate[key]),
                   ),
-                  bodyMaxLines: 6,
                 ),
           ],
         ),

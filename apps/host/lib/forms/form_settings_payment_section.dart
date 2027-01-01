@@ -8,6 +8,7 @@ import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/payment_markets.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/forms/field_currency.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
@@ -395,7 +396,7 @@ class _HostFormFeeSheetState extends State<HostFormFeeSheet> {
         )
       ? widget.payment!.connectionId
       : widget.connections.firstOrNull?.connectionId;
-  late String _amount = widget.payment?.rupees ?? '100';
+  late int? _amount = widget.payment?.amountPaise ?? 10000;
   late String? _description = widget.payment?.description;
   late String _refundPolicy = widget.payment?.refundPolicy ?? '';
 
@@ -403,13 +404,20 @@ class _HostFormFeeSheetState extends State<HostFormFeeSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final copy = catchFieldCopy(l10n);
-    final amount = HostFormPayment.parseRupees(_amount);
+    final amount = _amount;
+    final inRange =
+        amount == null ||
+        amount >= HostFormPayment.minAmount &&
+            amount <= HostFormPayment.maxAmount;
+    final currency =
+        widget.currency ?? widget.payment?.currency ?? defaultCurrencyCode;
     final description = (_description ?? l10n.hostFormPaymentDescriptionDefault)
         .trim();
     final refund = _refundPolicy.trim();
     final canSave =
         (widget._fixedAccount || _connectionId != null) &&
         amount != null &&
+        inRange &&
         description.isNotEmpty &&
         description.length <= 160 &&
         refund.isNotEmpty &&
@@ -417,104 +425,119 @@ class _HostFormFeeSheetState extends State<HostFormFeeSheet> {
     final selected = widget.connections
         .where((c) => c.connectionId == _connectionId)
         .firstOrNull;
-    return CatchSheet.sections(
-      [
-        CatchSection(
-          dividers: CatchSectionPlacement.none,
-          children: [
-            if (widget._fixedAccount)
-              CatchField.read(
-                copy: copy,
-                title: widget.collectThroughCatch
-                    ? l10n.hostFormPaymentCatchCollection
-                    : l10n.hostFormPaymentOwnMerchantCollection,
-                body: widget.collectionMode == HostFormPaymentMode.test
-                    ? l10n.hostFormPaymentTest
-                    : l10n.hostFormPaymentLive,
-              )
-            else
-              CatchField<String>.select(
-                copy: copy,
-                title: l10n.hostFormPaymentAccount(
-                  providerLabel: signInPaymentProvider.label,
+    return CatchFormScope(
+      limits: _feeLimits,
+      child: CatchSheet.sections(
+        [
+          CatchSection(
+            dividers: CatchSectionPlacement.none,
+            children: [
+              if (widget._fixedAccount)
+                CatchField.read(
+                  copy: copy,
+                  title: widget.collectThroughCatch
+                      ? l10n.hostFormPaymentCatchCollection
+                      : l10n.hostFormPaymentOwnMerchantCollection,
+                  body: widget.collectionMode == HostFormPaymentMode.test
+                      ? l10n.hostFormPaymentTest
+                      : l10n.hostFormPaymentLive,
+                )
+              else
+                CatchField<String>.select(
+                  copy: copy,
+                  title: l10n.hostFormPaymentAccount(
+                    providerLabel: signInPaymentProvider.label,
+                  ),
+                  value: _connectionId,
+                  values: [for (final c in widget.connections) c.connectionId],
+                  contract: CatchContractConstraints
+                      .organizerFormDraftDocumentDefinitionPaymentConnectionId,
+                  contractValueBuilder: (value) => value,
+                  itemLabelBuilder: (value) =>
+                      widget.connections
+                          .firstWhere((c) => c.connectionId == value)
+                          .accountId ??
+                      value,
+                  helperText: selected == null
+                      ? null
+                      : selected.mode == HostFormPaymentMode.test
+                      ? l10n.hostFormPaymentTest
+                      : l10n.hostFormPaymentLive,
+                  onChanged: (value) {
+                    if (value != null) setState(() => _connectionId = value);
+                  },
                 ),
-                value: _connectionId,
-                values: [for (final c in widget.connections) c.connectionId],
-                contract: CatchContractConstraints
-                    .organizerFormDraftDocumentDefinitionPaymentConnectionId,
-                contractValueBuilder: (value) => value,
-                itemLabelBuilder: (value) =>
-                    widget.connections
-                        .firstWhere((c) => c.connectionId == value)
-                        .accountId ??
-                    value,
-                helperText: selected == null
+              CatchMoneyField(
+                key: const ValueKey<String>('host-form-fee-amount'),
+                field: _FeeField.amount,
+                label: l10n.hostFormPaymentAmount,
+                currency: fieldCurrency(currency),
+                amount: amount,
+                error: inRange
                     ? null
-                    : selected.mode == HostFormPaymentMode.test
-                    ? l10n.hostFormPaymentTest
-                    : l10n.hostFormPaymentLive,
-                onChanged: (value) {
-                  if (value != null) setState(() => _connectionId = value);
-                },
+                    : l10n.hostFormPaymentAmountRange(
+                        min: formatMinorCurrency(
+                          HostFormPayment.minAmount,
+                          currencyCode: currency,
+                        ),
+                        max: formatMinorCurrency(
+                          HostFormPayment.maxAmount,
+                          currencyCode: currency,
+                        ),
+                      ),
+                onChanged: (amount) => setState(() => _amount = amount),
               ),
-            CatchField.input(
-              key: const ValueKey<String>('host-form-fee-amount'),
-              copy: copy,
-              title: l10n.hostFormPaymentAmount,
-              initialValue: _amount,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
+              CatchField.input(
+                key: const ValueKey<String>('host-form-fee-description'),
+                copy: copy,
+                title: l10n.hostFormPaymentDescription,
+                initialValue: description,
+                contract: CatchContractConstraints
+                    .organizerFormDraftDocumentDefinitionPaymentDescription,
+                onChanged: (value) => setState(() => _description = value),
               ),
-              contractExemption:
-                  'Exact decimal input in the fee currency maps to '
-                  'contract-validated integer minor units.',
-              helperText: l10n.hostFormPaymentAmountHelp,
-              errorText: amount == null ? l10n.hostFormPaymentAmountHelp : null,
-              onChanged: (value) => setState(() => _amount = value),
-            ),
-            CatchField.input(
-              key: const ValueKey<String>('host-form-fee-description'),
-              copy: copy,
-              title: l10n.hostFormPaymentDescription,
-              initialValue: description,
-              contract: CatchContractConstraints
-                  .organizerFormDraftDocumentDefinitionPaymentDescription,
-              onChanged: (value) => setState(() => _description = value),
-            ),
-            CatchField.input(
-              key: const ValueKey<String>('host-form-fee-refund'),
-              copy: copy,
-              title: l10n.hostFormPaymentRefundPolicy,
-              initialValue: _refundPolicy,
-              maxLines: 4,
-              helperText: l10n.hostFormPaymentRefundHelp,
-              contract: CatchContractConstraints
-                  .organizerFormDraftDocumentDefinitionPaymentRefundPolicy,
-              onChanged: (value) => setState(() => _refundPolicy = value),
-            ),
-          ],
-        ),
-      ],
-      title: l10n.hostFormPaymentConfigure,
-      subtitle: l10n.hostFormPaymentHelp,
-      primary: CatchDockAction(
-        key: const ValueKey<String>('host-form-fee-save'),
-        label: l10n.hostFormPaymentSave,
-        onPressed: !canSave
-            ? null
-            : () => Navigator.of(context).pop(
-                HostFormPayment(
-                  connectionId: _connectionId,
-                  amountPaise: amount,
-                  currency:
-                      widget.currency ??
-                      widget.payment?.currency ??
-                      defaultCurrencyCode,
-                  description: description,
-                  refundPolicy: refund,
+              CatchField.input(
+                key: const ValueKey<String>('host-form-fee-refund'),
+                copy: copy,
+                title: l10n.hostFormPaymentRefundPolicy,
+                initialValue: _refundPolicy,
+                maxLines: 4,
+                helperText: l10n.hostFormPaymentRefundHelp,
+                contract: CatchContractConstraints
+                    .organizerFormDraftDocumentDefinitionPaymentRefundPolicy,
+                onChanged: (value) => setState(() => _refundPolicy = value),
+              ),
+            ],
+          ),
+        ],
+        title: l10n.hostFormPaymentConfigure,
+        subtitle: l10n.hostFormPaymentHelp,
+        primary: CatchDockAction(
+          key: const ValueKey<String>('host-form-fee-save'),
+          label: l10n.hostFormPaymentSave,
+          onPressed: !canSave
+              ? null
+              : () => Navigator.of(context).pop(
+                  HostFormPayment(
+                    connectionId: _connectionId,
+                    amountPaise: amount,
+                    currency: currency,
+                    description: description,
+                    refundPolicy: refund,
+                  ),
                 ),
-              ),
+        ),
       ),
     );
   }
 }
+
+enum _FeeField { amount }
+
+const _feeLimits = {
+  _FeeField.amount: CatchFieldLimits(
+    required: true,
+    min: HostFormPayment.minAmount,
+    max: HostFormPayment.maxAmount,
+  ),
+};

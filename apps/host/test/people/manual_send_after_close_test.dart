@@ -63,24 +63,59 @@ void main() {
     expect(probe.commands.recorded, 0);
     await pumpFeatureUiFor(tester, const Duration(minutes: 1));
   });
+
+  testWidgets('the sheet offers the next step: open WhatsApp, then say it was '
+      'sent', (tester) async {
+    final marks = <HostManualSendTaskAction>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: HostManualSendSheet(
+            task: _task,
+            onOpenWhatsapp: (task, {required stillOpen}) async =>
+                _taskWith(HostManualSendTaskStatus.handoffOpened),
+            onMark: (_, action) async => marks.add(action),
+          ),
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    expect(find.text('I sent this'), findsNothing);
+    expect(find.text('Skip'), findsOneWidget);
+
+    await tester.tap(find.text('Open WhatsApp'));
+    await pumpFeatureUi(tester);
+    expect(find.text('Open WhatsApp again'), findsOneWidget);
+    expect(find.text('Open WhatsApp'), findsNothing);
+
+    await tester.tap(find.text('I sent this'));
+    await tester.pump();
+    expect(marks, [HostManualSendTaskAction.hostMarkedSent]);
+  });
 }
 
-final _task = HostManualSendTask(
-  organizerId: 'organizer-1',
-  taskId: 'task-1',
-  contactId: 'contact-1',
-  displayName: 'Asha Example',
-  status: HostManualSendTaskStatus.queued,
-  active: true,
-  revision: 1,
-  phoneE164: '+919800000001',
-  prefillText: 'See you on Saturday!',
-  openCount: 0,
-  createdAt: DateTime(2026, 11, 26, 9),
-  updatedAt: DateTime(2026, 11, 26, 9),
-  openedAt: null,
-  expiresAt: DateTime(2026, 12, 3, 9),
-);
+final _task = _taskWith(HostManualSendTaskStatus.queued);
+
+HostManualSendTask _taskWith(HostManualSendTaskStatus status) =>
+    HostManualSendTask(
+      organizerId: 'organizer-1',
+      taskId: 'task-1',
+      contactId: 'contact-1',
+      displayName: 'Asha Example',
+      status: status,
+      active: true,
+      revision: 1,
+      phoneE164: '+919800000001',
+      prefillText: 'See you on Saturday!',
+      openCount: 0,
+      createdAt: DateTime(2026, 11, 26, 9),
+      updatedAt: DateTime(2026, 11, 26, 9),
+      openedAt: null,
+      expiresAt: DateTime(2026, 12, 3, 9),
+    );
 
 class _Probe {
   _Probe._(this.tester, this.commands);

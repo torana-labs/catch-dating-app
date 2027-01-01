@@ -137,7 +137,7 @@ void main() {
   ) async {
     final (reads, _, _) = await _pump(tester);
 
-    expect(find.text('₹200 · Test mode — no real money'), findsNWidgets(3));
+    expect(find.text('₹200 · Test mode. No real money.'), findsNWidgets(3));
     final refunds = find.descendant(
       of: find.byKey(const ValueKey('host-form-payments-filter')),
       matching: find.text('Refunds'),
@@ -167,9 +167,9 @@ void main() {
       find.descendant(
         of: find.ancestor(
           of: find.text('order_demo123'),
-          matching: find.byType(CatchField),
+          matching: find.byType(CatchFactRow),
         ),
-        matching: findByTooltip('Copy'),
+        matching: find.text('Copy'),
       ),
     );
     await pumpFeatureUi(tester);
