@@ -68,8 +68,9 @@ class _OrganizerInviteFormState extends ConsumerState<OrganizerInviteForm> {
           dock: CatchDock(
             header: switch (_failure) {
               null => null,
-              final failure => CatchBanner.error(
-                message: switch (failure) {
+              final failure => CatchNotice.inline(
+                tone: CatchNoticeTone.danger,
+                body: switch (failure) {
                   OrganizerInviteFailure.noProfile =>
                     l10n.hostOrganizerInviteNotFound,
                   OrganizerInviteFailure.alreadyHere =>

@@ -241,7 +241,7 @@
       "Settings that a switch turns on follow the switch as the next rows of the same section, with no box and no indent.",
       "container.tile is only for one small form that repeats down a page. Anything else that looks like it needs a box is a row, a banner or a catch.surface.",
       "The section owns every line between its rows. It draws none beside an outlined field box, which has its own edge, and none under an introductory paragraph.",
-      "One task that needs attention is a catch.banner or a row that opens it, not a section with a button inside.",
+      "One task that needs attention is a catch.notice or a row that opens it, not a section with a button inside.",
       "A titled row that scrolls sideways is a CatchRail inside a section.",
       "Loading keeps the section and puts its rows in CatchSkeleton.content.",
       "Titles are sentence case. No section, row or field heading is set in capitals.",

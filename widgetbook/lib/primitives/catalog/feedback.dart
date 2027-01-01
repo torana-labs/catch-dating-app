@@ -25,24 +25,26 @@ import '../../support/widgetbook_frame.dart';
 import '../../support/widgetbook_harness.dart';
 
 @widgetbook.UseCase(
-  name: 'Error recipes',
-  type: CatchBanner,
+  name: 'Error feedback',
+  type: CatchNotice,
   path: '[Core catalog]/Feedback',
 )
-Widget catchBannerErrorRecipes(BuildContext context) {
+Widget catchNoticeErrorFeedback(BuildContext context) {
   final saveMutation = Mutation<void>();
   final deleteMutation = Mutation<void>();
 
   return WidgetbookCatalogFrame(
     title: 'Error feedback',
-    catalogId: 'catch.banner',
+    catalogId: 'catch.notice',
     children: [
       WidgetbookCatalogStateCard(
-        label: 'persistent inline error',
+        label: 'where it happened: above the button',
         child: Column(
+          spacing: CatchSpacing.s3,
           children: [
-            const CatchBanner.error(
-              message: 'Card details could not be saved.',
+            CatchNotice.inline(
+              tone: CatchNoticeTone.danger,
+              body: 'Your card details weren’t saved.',
             ),
             CatchLocalizedErrorBanner(
               Exception('Booking failed. Try once more.'),
@@ -113,8 +115,8 @@ Widget catchBannerErrorRecipes(BuildContext context) {
 Widget catchLocalizedErrorBannerMutationStates(BuildContext context) {
   final mutation = Mutation<void>();
   return WidgetbookCatalogFrame(
-    title: 'Mutation error banner',
-    catalogId: 'catch.banner.localized',
+    title: 'Failed save',
+    catalogId: 'catch.notice.localized',
     children: [
       WidgetbookCatalogStateCard(
         label: 'mutation state',
@@ -141,41 +143,6 @@ Widget catchLocalizedErrorBannerMutationStates(BuildContext context) {
               ],
             );
           },
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Catalog states',
-  type: CatchBanner,
-  path: '[Core catalog]/Feedback',
-)
-Widget catchBannerCatalogStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'CatchBanner',
-    catalogId: 'core.widgets.catch_banner',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'message / title / action',
-        child: Column(
-          children: [
-            CatchBanner(
-              title: 'Booking pending',
-              message: 'We will confirm your spot after payment settles.',
-              icon: CatchIcons.info,
-              actions: [
-                CatchButton.text(label: 'View', onPressed: widgetbookNoop),
-              ],
-            ),
-            gapH12,
-            CatchBanner(
-              message: 'Host approval is required for this event.',
-              icon: CatchIcons.locked,
-              tone: CatchBannerTone.neutral,
-            ),
-          ],
         ),
       ),
     ],

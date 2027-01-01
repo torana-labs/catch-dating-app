@@ -56,9 +56,6 @@ abstract final class CatchOpacity {
   /// The ink shade behind a stat that sits on a format colour.
   static const double statOnColourFill = 0.08;
 
-  /// Tone wash behind a tinted Callout (design-system color-mix 7%).
-  static const double calloutFill = 0.07;
-
   // CoverStory (design-system components/explore/CoverStory) — the dark wow cover.
 
   /// Almost-clear image scrim stop for full-photo gradients.

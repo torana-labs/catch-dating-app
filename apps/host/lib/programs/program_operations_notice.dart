@@ -91,15 +91,17 @@ class _ProgramJournalRecoverySheetState
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (!current)
-            CatchBanner.error(
-              message: appErrorMessage(
+            CatchNotice.inline(
+              tone: CatchNoticeTone.danger,
+              body: appErrorMessage(
                 const SignInRequiredException('export saved operations'),
                 l10n: context.l10n,
               ),
             ),
           if (current && _error != null)
-            CatchBanner.error(
-              message: appErrorMessage(_error!, l10n: context.l10n),
+            CatchNotice.inline(
+              tone: CatchNoticeTone.danger,
+              body: appErrorMessage(_error!, l10n: context.l10n),
             ),
         ],
       ),
@@ -204,8 +206,9 @@ class ProgramOperationReviewSheet extends ConsumerWidget {
               ),
             ),
           if (operations?.error case final error?)
-            CatchBanner.error(
-              message: appErrorMessage(error, l10n: context.l10n),
+            CatchNotice.inline(
+              tone: CatchNoticeTone.danger,
+              body: appErrorMessage(error, l10n: context.l10n),
             ),
         ],
       ),

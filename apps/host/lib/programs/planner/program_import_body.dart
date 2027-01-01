@@ -389,33 +389,25 @@ class HostProgramImportBody extends StatelessWidget {
                       tone: CatchNoticeTone.warning,
                       title: l10n.hostProgramImportDetachTitle,
                       body: l10n.hostProgramImportDetachBody,
-                      footer: CatchStack(
-                        direction: CatchStackDirection.row,
-                        wrap: true,
-                        gap: CatchStackGap.g8,
-                        children: [
-                          CatchButton(
-                            key: const ValueKey<String>(
-                              'host-programme-import-detach-yes',
-                            ),
-                            label: l10n.hostProgramImportDetachConfirm,
-                            size: CatchButtonSize.sm,
-                            status: detach.pending
-                                ? CatchButtonStatus.loading
-                                : CatchButtonStatus.idle,
-                            onPressed: detach.pending ? null : detach.onConfirm,
+                      actions: [
+                        CatchNoticeAction(
+                          key: const ValueKey<String>(
+                            'host-programme-import-detach-yes',
                           ),
-                          CatchButton(
-                            key: const ValueKey<String>(
-                              'host-programme-import-detach-no',
-                            ),
-                            label: l10n.hostProgramImportDetachKeep,
-                            variant: CatchButtonVariant.quiet,
-                            size: CatchButtonSize.sm,
-                            onPressed: detach.pending ? null : detach.onCancel,
+                          label: l10n.hostProgramImportDetachConfirm,
+                          status: detach.pending
+                              ? CatchButtonStatus.loading
+                              : CatchButtonStatus.idle,
+                          onPressed: detach.pending ? null : detach.onConfirm,
+                        ),
+                        CatchNoticeAction(
+                          key: const ValueKey<String>(
+                            'host-programme-import-detach-no',
                           ),
-                        ],
-                      ),
+                          label: l10n.hostProgramImportDetachKeep,
+                          onPressed: detach.pending ? null : detach.onCancel,
+                        ),
+                      ],
                     ),
                 ],
               ],

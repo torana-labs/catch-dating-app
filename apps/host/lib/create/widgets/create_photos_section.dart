@@ -106,10 +106,12 @@ class CreatePhotosRetryRow extends StatelessWidget {
       body: missing > 0
           ? context.l10n.hostCreatePhotosNotAdded(count: missing)
           : context.l10n.hostCreatePhotoChangeNotSaved,
-      action: CatchNoticeAction(
-        label: context.l10n.coreOrderedPhotoPickerActionRetry,
-        onPressed: state.uploadingPhotos || state.working ? null : onRetry,
-      ),
+      actions: [
+        CatchNoticeAction(
+          label: context.l10n.coreOrderedPhotoPickerActionRetry,
+          onPressed: state.uploadingPhotos || state.working ? null : onRetry,
+        ),
+      ],
     );
   }
 }

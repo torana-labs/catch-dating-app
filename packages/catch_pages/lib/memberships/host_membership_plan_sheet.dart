@@ -189,21 +189,20 @@ class _HostMembershipJoinSheetState
               context: AppErrorContext.payments,
             ),
           if (checkout?.state == HostMembershipCheckoutState.authorized)
-            CatchBanner(
-              tone: CatchBannerTone.success,
-              icon: CatchIcons.success,
+            CatchNotice.inline(
+              tone: CatchNoticeTone.success,
               title: l10n.membershipsJoinWelcomeTitle(planName: plan.name),
-              message: l10n.membershipsJoinWelcomeBody,
+              body: l10n.membershipsJoinWelcomeBody,
             )
           else if (checkout?.state == HostMembershipCheckoutState.open)
-            CatchBanner(
+            CatchNotice.inline(
               icon: CatchIcons.openExternal,
               title: prepaid
                   ? l10n.membershipsRenewPendingTitle(provider: providerName)
                   : l10n.membershipsJoinPendingTitle(
                       provider: subscriptionProviderName,
                     ),
-              message: prepaid
+              body: prepaid
                   ? l10n.membershipsJoinPendingBodyProvider(
                       provider: providerName,
                     )
@@ -212,14 +211,12 @@ class _HostMembershipJoinSheetState
                     ),
               actions: [
                 if (checkout!.authorizationUrl case final url?)
-                  CatchButton(
+                  CatchNoticeAction(
                     label: prepaid
                         ? l10n.membershipsRenewReopen(provider: providerName)
                         : l10n.membershipsJoinReopen(
                             provider: subscriptionProviderName,
                           ),
-                    size: CatchButtonSize.md,
-                    variant: CatchButtonVariant.secondary,
                     onPressed: () => ref
                         .read(hostMembershipJoinControllerProvider.notifier)
                         .reopen(url),
@@ -227,11 +224,10 @@ class _HostMembershipJoinSheetState
               ],
             )
           else if (checkout != null)
-            CatchBanner(
-              tone: CatchBannerTone.warning,
-              icon: CatchIcons.warning,
+            CatchNotice.inline(
+              tone: CatchNoticeTone.warning,
               title: l10n.membershipsJoinExpiredTitle,
-              message: l10n.membershipsJoinExpiredBody,
+              body: l10n.membershipsJoinExpiredBody,
             ),
           CatchSection(
             children: [

@@ -4844,7 +4844,7 @@ Future<void> _driveOnboardingContinueValidation(WidgetTester tester) async {
 
 Future<void> _driveOnboardingSetupError(WidgetTester tester) async {
   await tester.dragUntilVisible(
-    find.byType(CatchBanner),
+    find.byType(CatchNotice),
     find.byKey(SetupStepScreen.bodyKey),
     const Offset(0, -240),
   );

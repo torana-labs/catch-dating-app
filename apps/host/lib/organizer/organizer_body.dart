@@ -122,29 +122,20 @@ class OrganizerPageNotice extends StatelessWidget {
         _ => l10n.hostOrganizerTabPageNextShow,
       },
       tone: CatchNoticeTone.neutral,
-      footer: CatchStack(
-        direction: CatchStackDirection.row,
-        gap: CatchStackGap.g8,
-        wrap: true,
-        children: [
-          if (!waitsForOwner)
-            CatchButton(
-              label: state.pageStarted
-                  ? l10n.hostOrganizerTabPageFinishAction
-                  : l10n.hostOrganizerTabPageStartAction,
-              variant: CatchButtonVariant.secondary,
-              size: CatchButtonSize.sm,
-              onPressed: () => onAction(OrganizerAction.editPage),
-            ),
-          CatchButton(
-            key: const ValueKey<String>('organizer-journey'),
-            label: l10n.hostJourneyTitle,
-            variant: CatchButtonVariant.quiet,
-            size: CatchButtonSize.sm,
-            onPressed: () => onAction(OrganizerAction.journey),
+      actions: [
+        if (!waitsForOwner)
+          CatchNoticeAction(
+            label: state.pageStarted
+                ? l10n.hostOrganizerTabPageFinishAction
+                : l10n.hostOrganizerTabPageStartAction,
+            onPressed: () => onAction(OrganizerAction.editPage),
           ),
-        ],
-      ),
+        CatchNoticeAction(
+          key: const ValueKey<String>('organizer-journey'),
+          label: l10n.hostJourneyTitle,
+          onPressed: () => onAction(OrganizerAction.journey),
+        ),
+      ],
     );
   }
 }
@@ -175,38 +166,25 @@ class OrganizerNumbersSection extends StatelessWidget {
             title: l10n.hostOrganizerTabNumbersFailedTitle,
             body: l10n.hostOrganizerTabNumbersFailedBody,
             tone: CatchNoticeTone.warning,
-            footer: CatchStack(
-              direction: CatchStackDirection.row,
-              wrap: true,
-              children: [
-                CatchButton(
-                  label: l10n.hostOrganizerRetry,
-                  variant: CatchButtonVariant.secondary,
-                  size: CatchButtonSize.sm,
-                  onPressed: () => onAction(OrganizerAction.retryNumbers),
-                ),
-              ],
-            ),
+            actions: [
+              CatchNoticeAction(
+                label: l10n.hostOrganizerRetry,
+                onPressed: () => onAction(OrganizerAction.retryNumbers),
+              ),
+            ],
           ),
           OrganizerNumbers.none => CatchNotice.inline(
             key: const ValueKey<String>('organizer-numbers-none'),
             title: l10n.hostOrganizerTabNumbersNoneTitle,
             body: l10n.hostOrganizerTabNumbersNoneBody,
             tone: CatchNoticeTone.neutral,
-            footer: events
-                ? CatchStack(
-                    direction: CatchStackDirection.row,
-                    wrap: true,
-                    children: [
-                      CatchButton(
-                        label: l10n.hostOrganizerTabNumbersNoneAction,
-                        variant: CatchButtonVariant.secondary,
-                        size: CatchButtonSize.sm,
-                        onPressed: () => onAction(OrganizerAction.createEvent),
-                      ),
-                    ],
-                  )
-                : null,
+            actions: [
+              if (events)
+                CatchNoticeAction(
+                  label: l10n.hostOrganizerTabNumbersNoneAction,
+                  onPressed: () => onAction(OrganizerAction.createEvent),
+                ),
+            ],
           ),
           OrganizerNumbers.loading => CatchSkeleton.content(
             child: OrganizerStatGrid(

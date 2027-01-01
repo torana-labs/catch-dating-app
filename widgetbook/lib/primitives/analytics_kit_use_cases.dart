@@ -5,29 +5,25 @@ import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 
 @widgetbook.UseCase(
   name: 'Ready, partial and missing data',
-  type: CatchBanner,
+  type: CatchNotice,
   path: '[Core primitives]/Analytics kit',
 )
-Widget catchBannerSourceReadinessStates(BuildContext context) =>
+Widget catchNoticeSourceReadinessStates(BuildContext context) =>
     WidgetbookCatalogFrame(
       title: 'Source readiness messages',
-      catalogId: 'catch.banner',
+      catalogId: 'catch.notice',
       children: [
-        CatchBanner(
-          tone: CatchBannerTone.success,
-          icon: CatchIcons.success,
-          message: 'Attendance data is ready.',
+        CatchNotice.inline(
+          tone: CatchNoticeTone.success,
+          body: 'Attendance data is ready.',
         ),
-        CatchBanner(
-          tone: CatchBannerTone.warning,
-          icon: CatchIcons.warning,
-          message: 'Recent bookings are still being counted.',
+        CatchNotice.inline(
+          tone: CatchNoticeTone.warning,
+          body: 'Recent bookings are still being counted.',
         ),
-        CatchBanner(
-          tone: CatchBannerTone.warning,
-          icon: CatchIcons.error,
-          message:
-              'Revenue is unavailable until a payment account is connected.',
+        CatchNotice.inline(
+          tone: CatchNoticeTone.warning,
+          body: 'Revenue is unavailable until a payment account is connected.',
         ),
       ],
     );
