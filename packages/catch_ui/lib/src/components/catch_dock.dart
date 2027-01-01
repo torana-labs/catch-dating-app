@@ -163,11 +163,7 @@ class _CatchDockState extends State<CatchDock> {
     final tokens = CatchTokens.of(context);
     final place = widget.placementOf(context);
     final safeBottom = MediaQuery.paddingOf(context).bottom;
-    final gutter = switch (CatchRootScope.sizeClassOf(context)) {
-      CatchWindowSize.compact => GeneratedCatchLayoutTokens.gutterCompact,
-      CatchWindowSize.medium => GeneratedCatchLayoutTokens.gutterMedium,
-      CatchWindowSize.expanded => GeneratedCatchLayoutTokens.gutterExpanded,
-    };
+    final gutter = CatchRootScope.gutterOf(context);
     final screen = _observed ?? CatchScreenScope.maybeOf(context);
     // The page's own ground, or nothing until the page reports it: the
     // scaffold behind the dock then shows through, which is the same colour.
