@@ -80,7 +80,9 @@ class StaffJobsBody extends StatelessWidget {
                     'staff-job-${job.kind.name}-${job.placeId}',
                   ),
                   title: _place(job),
-                  subtitle: job.function == null ? null : _when(l10n, job, state.now),
+                  subtitle: job.function == null
+                      ? null
+                      : _when(l10n, job, state.now),
                   end: CatchRowEnd.value(staffJobRole(l10n, job.kind)),
                   onTap: () => onOpen(job),
                 ),
