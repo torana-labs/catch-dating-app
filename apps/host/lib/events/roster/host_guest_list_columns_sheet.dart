@@ -211,19 +211,19 @@ class _HostGuestListColumnsSheetState extends State<HostGuestListColumnsSheet> {
                 count: ready,
               ),
             ),
-            CatchBadge(
-              label: context.l10n.hostsOperationalRosterNeedsReviewCount(
-                count: needsReview,
+            if (needsReview > 0)
+              CatchBadge(
+                label: context.l10n.hostsOperationalRosterNeedsReviewCount(
+                  count: needsReview,
+                ),
+                tone: CatchBadgeTone.warning,
               ),
-              tone: needsReview == 0
-                  ? CatchBadgeTone.neutral
-                  : CatchBadgeTone.warning,
-            ),
-            CatchBadge(
-              label: context.l10n.hostsOperationalRosterExcludedCount(
-                count: left,
+            if (left > 0)
+              CatchBadge(
+                label: context.l10n.hostsOperationalRosterExcludedCount(
+                  count: left,
+                ),
               ),
-            ),
           ],
         ),
         if (preview.sampleNames.isNotEmpty)

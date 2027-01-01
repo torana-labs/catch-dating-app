@@ -188,7 +188,7 @@ void _registerProfileChoiceEditorsTests() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('prompt answer save failure stays inline with field error', (
+  testWidgets('a failed prompt answer save stays by its answer', (
     tester,
   ) async {
     final repository = FakeProfileEditUserProfileRepository()
@@ -204,7 +204,10 @@ void _registerProfileChoiceEditorsTests() {
       containsPair('answer', 'Updated bio'),
     ]);
     expect(_inlinePromptEditableText(), findsOneWidget);
-    expect(tester.widget<CatchField>(_promptAnswerField(0)).error, isNotNull);
+    expect(
+      find.byKey(const ValueKey('profile-prompt-not-saved-0')),
+      findsOneWidget,
+    );
     expect(find.text('Something went wrong. Try again.'), findsOneWidget);
   });
 
@@ -710,6 +713,75 @@ void _registerProfileChoiceEditorsTests() {
       );
     },
   );
+
+  testWidgets('a prompt answer that did not save can be tried again', (
+    tester,
+  ) async {
+    final repository = FakeProfileEditUserProfileRepository()
+      ..updateError = StateError('Save failed');
+    final user = buildUser(name: 'Asha Rao').copyWith(
+      profilePrompts: const [
+        ProfilePromptAnswer(
+          promptId: 'perfectRun',
+          prompt: 'My perfect event',
+          answer: 'Sunrise loop.',
+        ),
+      ],
+    );
+    repository.latestProfile = user;
+    await _pumpEditableProfileTab(tester, user, repository);
+
+    final answer = find.descendant(
+      of: find.byKey(const ValueKey('profile-prompt-answer-0')),
+      matching: find.byType(EditableText),
+    );
+    await _dragProfileTabUntilVisible(tester, answer);
+    await tester.tap(answer);
+    await tester.pump();
+    await tester.enterText(answer, 'A loop that ends with idli.');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await _pumpProfileSheet(tester);
+
+    expect(find.text('Your answer wasn’t saved'), findsOneWidget);
+    expect(repository.updateHistory, hasLength(1));
+
+    repository.updateError = null;
+    final retry = find.text('Try again');
+    await tester.ensureVisible(retry);
+    await tester.pump();
+    await tester.tap(retry);
+    await _pumpProfileSheet(tester);
+
+    expect(find.text('Your answer wasn’t saved'), findsNothing);
+    expect(repository.updateHistory, hasLength(2));
+  });
+
+  testWidgets('a photo that did not upload says so over the photos', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: CatchPane(
+            child: ProfilePhotosSection(
+              state: SelfProfilePhotoGridState.fromProfile(
+                user: buildUser(name: 'Asha Rao'),
+                uploadState: PhotoUploadState(
+                  uploadError: StateError('Upload failed'),
+                ),
+              ),
+              onSlotTapped: (_) {},
+              onReorderPhoto: (_, _) {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Your photo wasn’t saved'), findsOneWidget);
+    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
+  });
 
   testWidgets('multi-choice edit saves before closing', (tester) async {
     final repository = FakeProfileEditUserProfileRepository();

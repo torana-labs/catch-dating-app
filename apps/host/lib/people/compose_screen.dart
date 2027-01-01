@@ -186,12 +186,13 @@ class _HostComposeScreenState extends ConsumerState<HostComposeScreen>
           onTemplate: event == null
               ? null
               : (template) {
+                  // It never replaces what the host wrote.
+                  final written = _message.text.trimRight();
                   _message
-                    ..text = hostComposeTemplateBody(
-                      context.l10n,
-                      template,
-                      event,
-                    )
+                    ..text = [
+                      if (written.isNotEmpty) written,
+                      hostComposeTemplateBody(context.l10n, template, event),
+                    ].join('\n')
                     ..selection = TextSelection.collapsed(
                       offset: _message.text.length,
                     );

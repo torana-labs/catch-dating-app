@@ -43,6 +43,7 @@ import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -240,8 +241,9 @@ Future<void> _openDoorPoster(WidgetTester tester) async {
   await pumpFeatureUi(tester);
 }
 
-Future<void> _closeSheet(WidgetTester tester) async {
-  Navigator.of(tester.element(find.byType(HostDoorPoster))).pop();
+/// Closes the sheet that shows a [T].
+Future<void> _closeSheetOf<T extends Widget>(WidgetTester tester) async {
+  Navigator.of(tester.element(find.byType(T))).pop();
   await pumpFeatureUi(tester);
 }
 
@@ -580,7 +582,7 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     includeOverlays: true,
     providerOverrides: _checkInSources(),
     drive: _openDoorPoster,
-    cleanup: _closeSheet,
+    cleanup: _closeSheetOf<HostDoorPoster>,
     builder: (context) => const HostEventGuestSourcesScreen(request: _request),
   ),
   ScreenCaptureEntry(
@@ -615,7 +617,7 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     includeOverlays: true,
     providerOverrides: _door(() async => _doorStaff()),
     drive: (tester) => _openAdd(tester, 'host-event-staff-add'),
-    cleanup: _closeSheet,
+    cleanup: _closeSheetOf<CatchSheet>,
     builder: (context) => const HostEventDoorScreen(request: _request),
   ),
   ScreenCaptureEntry(
@@ -626,7 +628,7 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     includeOverlays: true,
     providerOverrides: _runDoor(),
     drive: (tester) => _openAdd(tester, 'group-duty.add'),
-    cleanup: _closeSheet,
+    cleanup: _closeSheetOf<CatchSheet>,
     builder: (context) => const HostEventDoorScreen(request: _request),
   ),
   ScreenCaptureEntry(

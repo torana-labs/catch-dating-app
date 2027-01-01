@@ -215,6 +215,14 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
           label: l10n.formProfileReload,
           onPressed: widget.busy ? null : widget.onReload,
         ),
+        footer: _draft.confirmed
+            ? null
+            : CatchText(
+                l10n.formProfileSaveHint,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+                align: TextAlign.center,
+              ),
       ),
       body: Form(
         key: _form,
@@ -245,7 +253,7 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
               CatchSection(
                 title: l10n.formProfileCoreTitle,
                 children: [
-                  for (final field in core) ...[
+                  for (final field in core)
                     if (field.isProfilePhoto && _draft.canUse(field))
                       FormProfilePhotoField(
                         responseId: widget.review.responseId,
@@ -254,38 +262,45 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
                         busy: widget.busy,
                         onChanged: (value) => _select(field, value),
                       )
-                    else if (_draft.canUse(field)) ...[
-                      CatchField.toggle(
-                        copy: catchFieldCopy(l10n),
-                        key: ValueKey('use-${field.questionId}'),
-                        title: field.label,
-                        body: _answer(field),
-                        helperText: l10n.formProfileUseAnswer,
-                        titleMaxLines: 3,
-                        bodyMaxLines: 12,
-                        contractExemption:
-                            'Explicit selection is validated against the owned immutable form proposal.',
-                        value: _draft.selected.contains(field.questionId),
-                        onChanged: widget.busy
-                            ? null
-                            : (value) => _select(field, value),
-                      ),
-                      if (_draft.selected.contains(field.questionId) &&
-                          !FormProfileDraft.requiredKeys.contains(
-                            field.definition?.privateProfilePath,
-                          ))
-                        for (final key in [
-                          field.definition?.privateProfilePath ??
-                              field.canonicalFieldId!,
-                        ])
-                          FormProfileValueField(
-                            fieldKey: key,
-                            label: field.label,
-                            draft: _draft,
-                            controller: _controllerFor(key),
-                            onChanged: (value) => _edit(key, value),
+                    else if (_draft.canUse(field))
+                      // An answer and its editor are one thing, with no line
+                      // between them.
+                      CatchStack(
+                        gap: CatchStackGap.none,
+                        children: [
+                          CatchField.toggle(
+                            copy: catchFieldCopy(l10n),
+                            key: ValueKey('use-${field.questionId}'),
+                            title: field.label,
+                            body: _answer(field),
+                            helperText: l10n.formProfileUseAnswer,
+                            titleMaxLines: 3,
+                            bodyMaxLines: 12,
+                            contractExemption:
+                                'Explicit selection is validated against the owned immutable form proposal.',
+                            value: _draft.selected.contains(field.questionId),
+                            onChanged: widget.busy
+                                ? null
+                                : (value) => _select(field, value),
                           ),
-                    ] else
+                          if (_draft.selected.contains(field.questionId) &&
+                              !FormProfileDraft.requiredKeys.contains(
+                                field.definition?.privateProfilePath,
+                              ))
+                            for (final key in [
+                              field.definition?.privateProfilePath ??
+                                  field.canonicalFieldId!,
+                            ])
+                              FormProfileValueField(
+                                fieldKey: key,
+                                label: field.label,
+                                draft: _draft,
+                                controller: _controllerFor(key),
+                                onChanged: (value) => _edit(key, value),
+                              ),
+                        ],
+                      )
+                    else
                       CatchText(
                         field.isVerifiedPhone
                             ? l10n.formProfilePhoneAuthority
@@ -293,29 +308,34 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
                         variant: CatchTextVariant.bodySmall,
                         tone: CatchTextTone.secondary,
                       ),
-                  ],
                 ],
               ),
             CatchSection(
               title: l10n.formProfileBasicsTitle,
+              // Fields have edges of their own, so no lines stand between them.
               children: [
-                CatchText(
-                  l10n.formProfileBasicsDescription,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
+                CatchStack(
+                  gap: CatchStackGap.g16,
+                  children: [
+                    CatchText(
+                      l10n.formProfileBasicsDescription,
+                      variant: CatchTextVariant.bodySmall,
+                      tone: CatchTextTone.secondary,
+                    ),
+                    for (final entry in {
+                      'displayName': l10n.formProfileDisplayName,
+                      'dateOfBirth': l10n.formProfileBirthDate,
+                      'gender': l10n.formProfileGender,
+                    }.entries)
+                      FormProfileValueField(
+                        fieldKey: entry.key,
+                        label: entry.value,
+                        draft: _draft,
+                        controller: _controllerFor(entry.key),
+                        onChanged: (value) => _edit(entry.key, value),
+                      ),
+                  ],
                 ),
-                for (final entry in {
-                  'displayName': l10n.formProfileDisplayName,
-                  'dateOfBirth': l10n.formProfileBirthDate,
-                  'gender': l10n.formProfileGender,
-                }.entries)
-                  FormProfileValueField(
-                    fieldKey: entry.key,
-                    label: entry.value,
-                    draft: _draft,
-                    controller: _controllerFor(entry.key),
-                    onChanged: (value) => _edit(entry.key, value),
-                  ),
               ],
             ),
             if (card.isNotEmpty)

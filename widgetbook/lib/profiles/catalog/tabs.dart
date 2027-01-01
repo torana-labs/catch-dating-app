@@ -19,25 +19,17 @@ Widget profileTabContentStates(BuildContext context) {
     contractId: 'screen.profile.edit_tab.content',
     children: [
       WidgetbookProfileStateCard(
-        label: 'list body builder',
+        label: 'in a scrolling pane',
         child: WidgetbookProfileSectionFrame(
           height: WidgetbookPreviewLayout.profileExpandedPreviewHeight,
-          child: ProfileTabBody(
-            user: widgetbookProfileViewer,
-            uploadState: widgetbookProfileIdlePhotoUploadState,
-            builder: (context, children) => ListView(
-              padding: const EdgeInsets.fromLTRB(
-                CatchSpacing.screenPx,
-                CatchSpacing.s4,
-                CatchSpacing.screenPx,
-                CatchSpacing.s7,
-              ),
-              children: children,
+          child: CatchPane(
+            child: ProfileTabBody(
+              user: widgetbookProfileViewer,
+              uploadState: widgetbookProfileIdlePhotoUploadState,
+              saver: widgetbookProfileFieldSaver,
+              onEditPhoto: (_) {},
+              onReorderPhoto: (_) {},
             ),
-            saver: widgetbookProfileFieldSaver,
-            onEditPhoto: (_) {},
-            onDeletePhoto: (_) {},
-            onReorderPhoto: (_) {},
           ),
         ),
       ),
@@ -59,17 +51,10 @@ Widget profileEditorStates(BuildContext context) {
         label: 'wired to the profile controllers',
         child: WidgetbookProfileSectionFrame(
           height: WidgetbookPreviewLayout.profileExpandedPreviewHeight,
-          child: ProfileEditor(
-            user: widgetbookProfileViewer,
-            uploadState: widgetbookProfileIdlePhotoUploadState,
-            builder: (context, children) => ListView(
-              padding: const EdgeInsets.fromLTRB(
-                CatchSpacing.screenPx,
-                CatchSpacing.s4,
-                CatchSpacing.screenPx,
-                CatchSpacing.s7,
-              ),
-              children: children,
+          child: CatchPane(
+            child: ProfileEditor(
+              user: widgetbookProfileViewer,
+              uploadState: widgetbookProfileIdlePhotoUploadState,
             ),
           ),
         ),

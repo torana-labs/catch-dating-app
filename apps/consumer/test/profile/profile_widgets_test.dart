@@ -6,6 +6,7 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/profile/profile_edit_screen.dart';
 import 'package:catch_consumer_app/profile/profile_editor.dart';
 import 'package:catch_consumer_app/profile/profile_screen.dart';
+import 'package:catch_consumer_app/profile/self_profile_edit_tab_state.dart';
 import 'package:catch_consumer_app/profile/shared/photo_grid.dart';
 import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
 import 'package:catch_consumer_app/profile/widgets/inline_editor_save.dart';
@@ -48,13 +49,11 @@ Widget _profileTab(UserProfile user) {
     child: MaterialApp(
       theme: AppTheme.light,
       home: Scaffold(
-        body: ProfileEditor(
-          user: user,
-          uploadState: const PhotoUploadState(),
-          builder: (context, children) => ListView(
-            key: const ValueKey('profile-tab-scroll-view'),
-            padding: CatchInsets.pageBody.copyWith(left: 0, right: 0),
-            children: children,
+        body: CatchPane(
+          key: const ValueKey('profile-tab-scroll-view'),
+          child: ProfileEditor(
+            user: user,
+            uploadState: const PhotoUploadState(),
           ),
         ),
       ),
@@ -143,13 +142,11 @@ Widget _editableProfileTab(
       child: MaterialApp(
         theme: AppTheme.light,
         home: Scaffold(
-          body: ProfileEditor(
-            user: user,
-            uploadState: const PhotoUploadState(),
-            builder: (context, children) => ListView(
-              key: const ValueKey('profile-tab-scroll-view'),
-              padding: CatchInsets.pageBody.copyWith(left: 0, right: 0),
-              children: children,
+          body: CatchPane(
+            key: const ValueKey('profile-tab-scroll-view'),
+            child: ProfileEditor(
+              user: user,
+              uploadState: const PhotoUploadState(),
             ),
           ),
         ),

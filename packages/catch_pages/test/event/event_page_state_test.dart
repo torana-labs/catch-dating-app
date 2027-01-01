@@ -413,7 +413,8 @@ void main() {
 
     expect(reviews.single.rating, '5 stars');
     expect(reviews.single.body, 'Even better the second time.');
-    expect(reviews.single.meta, contains('See you next week.'));
+    expect(reviews.single.reply, contains('See you next week.'));
+    expect(reviews.single.meta, isNot(contains('See you')));
   });
 
   test('a review just written shows before the record has it', () {

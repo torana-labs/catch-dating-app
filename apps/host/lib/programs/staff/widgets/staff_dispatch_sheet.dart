@@ -14,8 +14,8 @@ class StaffDispatchChoice {
 }
 
 /// Sending a car, contained over dispatch with no scrim so the cars behind
-/// stay readable: the number plate, the vehicle, the vendor, parties still
-/// inside to wait for, who goes where, and Dispatch now.
+/// stay readable: who goes where, the number plate, the vehicle, the vendor,
+/// parties still inside to wait for, and Dispatch now.
 class StaffDispatchSheet extends StatelessWidget {
   const StaffDispatchSheet({
     super.key,
@@ -95,6 +95,11 @@ class StaffDispatchSheet extends StatelessWidget {
       ),
       child: CatchStack(
         children: [
+          CatchText(
+            summary,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
           if (error case final message?)
             CatchNotice.inline(tone: CatchNoticeTone.danger, body: message),
           CatchTextField(
@@ -166,11 +171,6 @@ class StaffDispatchSheet extends StatelessWidget {
               ],
             ),
           ],
-          CatchText(
-            summary,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
         ],
       ),
     );

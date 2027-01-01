@@ -2,6 +2,7 @@ import 'package:catch_host_app/people/conversation/conversation_body.dart';
 import 'package:catch_host_app/people/messages_groups.dart';
 import 'package:catch_host_app/people/messages_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_pages/chat/widgets/chat_loading_body.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -74,14 +75,14 @@ class HostGroupThreadBody extends StatelessWidget {
             ),
           ),
         Expanded(
-          child: thread == null
+          child: thread == null && threads.loading
+              ? const ChatLoadingBody()
+              : thread == null
               // Not in the sends loaded so far: still reading, unable to
               // read, or further back.
               ? CatchPane(
                   child: CatchPageBody(
-                    child: threads.loading
-                        ? const CatchLoadingIndicator()
-                        : threads.failed
+                    child: threads.failed
                         ? CatchErrorState(
                             title: l10n.hostPeopleMessagesErrorTitle,
                             message: l10n.hostPeopleMessagesErrorBody,

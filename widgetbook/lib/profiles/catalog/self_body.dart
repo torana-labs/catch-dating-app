@@ -102,13 +102,10 @@ Widget profileScreenSelfSectionStates(BuildContext context) {
         label: 'edit tab complete profile',
         child: WidgetbookProfileSectionFrame(
           height: WidgetbookPreviewLayout.profileExpandedPreviewHeight,
-          child: ProfileEditor(
-            user: widgetbookProfileViewer,
-            uploadState: widgetbookProfileIdlePhotoUploadState,
-            builder: (context, children) => ListView(
-              key: const ValueKey('profile-tab-scroll-view'),
-              padding: CatchInsets.pageBody.copyWith(left: 0, right: 0),
-              children: children,
+          child: CatchPane(
+            child: ProfileEditor(
+              user: widgetbookProfileViewer,
+              uploadState: widgetbookProfileIdlePhotoUploadState,
             ),
           ),
         ),
@@ -117,19 +114,16 @@ Widget profileScreenSelfSectionStates(BuildContext context) {
         label: 'edit tab incomplete profile',
         child: WidgetbookProfileSectionFrame(
           height: WidgetbookPreviewLayout.profilePhonePreviewHeight,
-          child: ProfileEditor(
-            user: widgetbookProfileIncompleteViewer,
-            uploadState: widgetbookProfileIdlePhotoUploadState,
-            builder: (context, children) => ListView(
-              key: const ValueKey('profile-tab-scroll-view'),
-              padding: CatchInsets.pageBody.copyWith(left: 0, right: 0),
-              children: children,
+          child: CatchPane(
+            child: ProfileEditor(
+              user: widgetbookProfileIncompleteViewer,
+              uploadState: widgetbookProfileIdlePhotoUploadState,
             ),
           ),
         ),
       ),
       WidgetbookProfileStateCard(
-        label: 'photo grid loading and delete disabled',
+        label: 'photo grid loading',
         child: WidgetbookProfileSectionFrame(
           height: WidgetbookPreviewLayout.profileSectionPreviewHeight,
           child: Padding(
@@ -138,7 +132,6 @@ Widget profileScreenSelfSectionStates(BuildContext context) {
               profilePhotos:
                   widgetbookProfileIncompleteViewer.effectiveProfilePhotos,
               loadingIndices: const {1},
-              canDeletePhotos: false,
               onSlotTapped: (_) {},
             ),
           ),
@@ -157,13 +150,10 @@ Widget profileScreenSelfSectionStates(BuildContext context) {
           height: WidgetbookPreviewLayout.profileEditorPreviewHeight,
           child: WidgetbookMediaOverride(
             textScaler: const TextScaler.linear(1.45),
-            child: ProfileEditor(
-              user: _longContentViewer,
-              uploadState: widgetbookProfileIdlePhotoUploadState,
-              builder: (context, children) => ListView(
-                key: const ValueKey('profile-tab-scroll-view'),
-                padding: CatchInsets.pageBody.copyWith(left: 0, right: 0),
-                children: children,
+            child: CatchPane(
+              child: ProfileEditor(
+                user: _longContentViewer,
+                uploadState: widgetbookProfileIdlePhotoUploadState,
               ),
             ),
           ),

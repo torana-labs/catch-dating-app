@@ -54,7 +54,6 @@
       "eventFormat.activityDetails.routePlan.paceGroups",
       "eventFormat.activityDetails.routePlan.roleKinds",
       "eventFormat.activityDetails.routePlan.stopKinds",
-      "itinerary.items.offsetMinutes",
       "itinerary.items.routeDistanceMeters"
     ],
     "createEventRehearsalCallablePayload": [

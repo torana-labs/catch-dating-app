@@ -7,6 +7,7 @@ import {CatchButton, type CatchButtonStatus} from "./CatchButton";
 import {CatchGroundProvider} from "./CatchGroundProvider";
 import {catchGroundIsNight} from "./catchCoreVocabulary";
 import {useCatch} from "./catchRootContext";
+import {CatchRowEndContext} from "./catchRowEndContext";
 import {CatchIcon} from "./CatchIcon";
 import {CatchText} from "./CatchText";
 import styles from "./CatchNotice.module.css";
@@ -111,11 +112,13 @@ function CatchNoticeInline({actions = [], body, icon, title, tone = "status"}: C
         <CatchText variant="body-small">{body}</CatchText>
         {actions.length > 0 ? (
           <CatchGroundProvider ground={tone === "neutral" && ground === tile ? "nested" : tile}>
-            <span className={styles.inlineActions}>
-              {actions.map(({label, onPressed, status}) => (
-                <CatchButton key={label} label={label} onPressed={onPressed} size="sm" status={status} variant="secondary" />
-              ))}
-            </span>
+            <CatchRowEndContext.Provider value>
+              <span className={styles.inlineActions}>
+                {actions.map(({label, onPressed, status}) => (
+                  <CatchButton key={label} label={label} onPressed={onPressed} status={status} variant="secondary" />
+                ))}
+              </span>
+            </CatchRowEndContext.Provider>
           </CatchGroundProvider>
         ) : null}
       </div>
@@ -178,9 +181,11 @@ function CatchNoticeFloating({notice, dismissLabel, onDismiss}: CatchNoticeFloat
     <div className={styles.notice} data-on={ground} data-tone={tone}>
       {body}
       {action ? (
-        <span className={styles.action}>
-          <CatchButton label={action.actionLabel ?? ""} onPressed={action.onAction ?? null} size="sm" variant="secondary" />
-        </span>
+        <CatchRowEndContext.Provider value>
+          <span className={styles.action}>
+            <CatchButton label={action.actionLabel ?? ""} onPressed={action.onAction ?? null} variant="secondary" />
+          </span>
+        </CatchRowEndContext.Provider>
       ) : null}
       {dismissible ? (
         <button aria-label={dismissLabel} className={styles.dismiss} onClick={onDismiss} title={dismissLabel} type="button">
