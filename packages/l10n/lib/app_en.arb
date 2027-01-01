@@ -21226,6 +21226,8 @@
   "@doorStaffCheckInUntil": {"description": "Door: how long this staff phone may check in.", "placeholders": {"time": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.door"},
   "doorStaffSeeUntil": "You can see this list until {time}",
   "@doorStaffSeeUntil": {"description": "Door: how long this staff phone may see the list.", "placeholders": {"time": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.door"},
+  "doorErrorTitle": "The guest list didn’t load",
+  "@doorErrorTitle": {"description": "Door: the guests could not be read, as a title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.door"},
   "doorEmpty": "Nobody is here yet.",
   "@doorEmpty": {"description": "A door list of guests who are in, when it is empty.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.door", "x-max-chars": 32},
   "doorEmptyArriving": "Everyone is here.",

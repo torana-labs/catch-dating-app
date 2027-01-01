@@ -22,9 +22,7 @@ import 'package:catch_host_app/events/roster/host_operational_roster_section.dar
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -217,36 +215,28 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
     final format = event == null
         ? null
         : catchFormatForActivity(event.eventFormat.activityKind);
-    final Widget body = state.status == DoorStatus.error
-        ? CatchLocalizedErrorState(
-            state.error!,
-            context: AppErrorContext.event,
-            onRetry: () => ref
-                .read(hostDoorReadActionsProvider)
-                .retryDoorReads(widget.eventId, manage: access.manage),
-          )
-        : DoorBody(
-            state: state,
-            format: format,
-            onFilter: _session.setFilter,
-            onSearch: _session.setQuery,
-            onLabel: _session.setLabel,
-            onGuestAction: (guest) =>
-                unawaited(_guard(() => _session.act(guest), guest.attendeeId)),
-            onScan: _openScanner,
-            onOpenGuest: access.checkIn
-                ? (guest) => unawaited(_openGuest(guest, event))
-                : null,
-            onHideDone: _session.letGo,
-            failure: _failure,
-            onRetrySync: () => unawaited(_guard(_session.flushOutbox)),
-            onDiscardRefused: () => unawaited(_guard(_session.discardRefused)),
-            onRetryReads: () => ref
-                .read(hostDoorReadActionsProvider)
-                .retryDoorReads(widget.eventId, manage: access.manage),
-            claims: claims,
-            access: access,
-          );
+    final body = DoorBody(
+      state: state,
+      format: format,
+      onFilter: _session.setFilter,
+      onSearch: _session.setQuery,
+      onLabel: _session.setLabel,
+      onGuestAction: (guest) =>
+          unawaited(_guard(() => _session.act(guest), guest.attendeeId)),
+      onScan: _openScanner,
+      onOpenGuest: access.checkIn
+          ? (guest) => unawaited(_openGuest(guest, event))
+          : null,
+      onHideDone: _session.letGo,
+      failure: _failure,
+      onRetrySync: () => unawaited(_guard(_session.flushOutbox)),
+      onDiscardRefused: () => unawaited(_guard(_session.discardRefused)),
+      onRetryReads: () => ref
+          .read(hostDoorReadActionsProvider)
+          .retryDoorReads(widget.eventId, manage: access.manage),
+      claims: claims,
+      access: access,
+    );
     final scan = access.checkIn
         ? CatchDockAction(
             label: l10n.doorScanTicket,
