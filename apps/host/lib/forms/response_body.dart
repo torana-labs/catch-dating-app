@@ -181,16 +181,12 @@ class HostResponseBody extends StatelessWidget {
             ),
           if (state.showNote)
             CatchFormScope(
-              limits: {
-                'note': CatchContractConstraints
-                    .reviewOrganizerApplicationCallablePayloadReviewNote
-                    .limits,
-              },
+              limits: _limits,
               child: CatchSection(
                 children: [
                   CatchTextField.paragraph(
                     key: const ValueKey<String>('host-response-note'),
-                    field: 'note',
+                    field: _ResponseField.note,
                     label: l10n.hostFormsResponseNote,
                     help: l10n.hostFormsResponseNotePlaceholder,
                     lines: 2,
@@ -205,3 +201,12 @@ class HostResponseBody extends StatelessWidget {
     );
   }
 }
+
+enum _ResponseField { note }
+
+final _limits = <Object, CatchFieldLimits>{
+  _ResponseField.note: CatchContractConstraints
+      .reviewOrganizerApplicationCallablePayloadReviewNote
+      .limits
+      .whenGiven,
+};

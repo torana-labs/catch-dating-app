@@ -77,14 +77,9 @@
       "phoneE164"
     ],
     "createOrganizerFormAutomationCallablePayload": [
-      "actions.items.campaignId",
-      "actions.items.eventId",
-      "actions.items.kind",
-      "actions.items.tagId",
       "actions.items.webhookUrl",
       "enabled",
-      "name",
-      "trigger"
+      "name"
     ],
     "createOrganizerPostCallablePayload": [
       "text"
