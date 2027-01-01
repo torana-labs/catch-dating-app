@@ -248,7 +248,7 @@ class _OrganizerMomentsScreenState
   String _momentSummary(BuildContext context, OrganizerMoment moment) {
     final l = context.l10n;
     return [
-      _initiationSummary(context, moment.initiation),
+      _initiationSummary(context, moment.initiation, widget.scope.kind),
       _audienceLabel(l, moment.audience.kind),
       _actionLabel(l, moment.action.kind),
     ].join(' · ');
@@ -282,6 +282,7 @@ String _initiationLabel(
 String _initiationSummary(
   BuildContext context,
   OrganizerMomentInitiation initiation,
+  OrganizerMomentScopeKind scope,
 ) => switch (initiation.kind) {
   OrganizerMomentInitiationKind.manual =>
     context.l10n.hostMomentInitiationManual,
@@ -293,13 +294,14 @@ String _initiationSummary(
               DateTime.fromMillisecondsSinceEpoch(initiation.atMillis!),
             ),
     ),
-  OrganizerMomentInitiationKind.anchored =>
-    '${_offsetSummary(context, initiation.offsetMinutes ?? 0)} '
-        '${_anchorLabel(context.l10n, initiation.anchorKind)}',
-  OrganizerMomentInitiationKind.triggered =>
-    context.l10n.hostMomentInitiationTriggered(
-      trigger: _triggerLabel(context.l10n, initiation.triggerKind),
-    ),
+  OrganizerMomentInitiationKind.anchored => [
+    _anchorLabel(context.l10n, initiation.anchorKind, scope),
+    ?_offsetSummary(context, initiation.offsetMinutes ?? 0),
+  ].join(', '),
+  OrganizerMomentInitiationKind.triggered => _triggerLabel(
+    context.l10n,
+    initiation.triggerKind,
+  ),
 };
 
 /// How long before or after something a message goes, in minutes.
@@ -308,24 +310,31 @@ const _leads = [
   ...[30, 60, 180, 1440],
 ];
 
-String _offsetSummary(BuildContext context, int offset) {
+/// "30 min before"; nothing when it goes out at that very time.
+String? _offsetSummary(BuildContext context, int offset) {
   final length = CatchCopyScope.of(context).duration(offset.abs());
   if (offset < 0) return context.l10n.hostMomentOffsetBefore(length: length);
   if (offset > 0) return context.l10n.hostMomentOffsetAfter(length: length);
-  return context.l10n.hostMomentOffsetAt;
+  return null;
 }
 
-String _anchorLabel(AppLocalizations l, OrganizerMomentAnchorKind? anchor) =>
-    switch (anchor) {
-      OrganizerMomentAnchorKind.scopeStart => l.hostMomentAnchorScopeStart,
-      OrganizerMomentAnchorKind.scopeEnd => l.hostMomentAnchorScopeEnd,
-      OrganizerMomentAnchorKind.functionStart =>
-        l.hostMomentAnchorFunctionStart,
-      OrganizerMomentAnchorKind.functionEnd => l.hostMomentAnchorFunctionEnd,
-      OrganizerMomentAnchorKind.rsvpDeadline => l.hostMomentAnchorRsvpDeadline,
-      OrganizerMomentAnchorKind.travelLegTime => l.hostMomentAnchorTravelLeg,
-      null => '—',
-    };
+String _anchorLabel(
+  AppLocalizations l,
+  OrganizerMomentAnchorKind? anchor,
+  OrganizerMomentScopeKind scope,
+) => switch (anchor) {
+  OrganizerMomentAnchorKind.scopeStart => l.hostMomentAnchorScopeStart(
+    scope: scope.name,
+  ),
+  OrganizerMomentAnchorKind.scopeEnd => l.hostMomentAnchorScopeEnd(
+    scope: scope.name,
+  ),
+  OrganizerMomentAnchorKind.functionStart => l.hostMomentAnchorFunctionStart,
+  OrganizerMomentAnchorKind.functionEnd => l.hostMomentAnchorFunctionEnd,
+  OrganizerMomentAnchorKind.rsvpDeadline => l.hostMomentAnchorRsvpDeadline,
+  OrganizerMomentAnchorKind.travelLegTime => l.hostMomentAnchorTravelLeg,
+  null => '—',
+};
 
 String _triggerLabel(AppLocalizations l, OrganizerMomentTriggerKind? trigger) =>
     switch (trigger) {
