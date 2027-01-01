@@ -2,8 +2,8 @@ import 'package:catch_host_app/live/live_body.dart';
 import 'package:catch_host_app/live/live_night_alerts_state.dart';
 import 'package:catch_host_app/live/live_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -21,6 +21,7 @@ class HostLiveNeedsBody extends StatelessWidget {
     this.error,
     this.onRetry,
     this.alerts = const HostLiveNightAlerts(),
+    this.placeErrors = const {},
   });
 
   final List<HostLiveNeed> needs;
@@ -37,6 +38,9 @@ class HostLiveNeedsBody extends StatelessWidget {
   /// Guests left out of every group, then open intro requests, above the
   /// needs.
   final HostLiveNightAlerts alerts;
+
+  /// Why a late arrival found no place, by the need it is.
+  final Map<String, Object> placeErrors;
 
   @override
   Widget build(BuildContext context) {
@@ -56,19 +60,10 @@ class HostLiveNeedsBody extends StatelessWidget {
           title: l10n.eventSuccessControlRoomExclusionAlertTitle,
           children: [
             for (final person in alerts.leftOut)
-              CatchIndexRow(
+              CatchPersonRow(
                 key: ValueKey<String>('host-live-left-out-${person.uid}'),
-                title:
-                    person.name ??
-                    l10n.eventSuccessEventSuccessHostSharedVisiblecopyAttendee,
-                leading: CatchAvatar(
-                  size: GeneratedCatchSizeTokens.avatarSm,
-                  name: person.name ?? '',
-                  imageUrl: person.photoUrl,
-                ),
-                marker: CatchIndexRowTone.warning,
-                onTap: null,
-                end: const CatchRowEnd.none(),
+                name: person.name,
+                imageUrl: person.photoUrl,
               ),
           ],
         ),
@@ -78,25 +73,18 @@ class HostLiveNeedsBody extends StatelessWidget {
           title: l10n.eventSuccessEventSuccessHostSharedTextHelpMeSayHi,
           children: [
             for (final intro in alerts.intros)
-              CatchIndexRow(
+              CatchPersonRow(
                 key: ValueKey<String>('host-live-intro-${intro.id}'),
-                title:
-                    intro.requesterName ??
-                    l10n.eventSuccessEventSuccessHostSharedVisiblecopyAttendee,
-                subtitle: l10n
-                    .eventSuccessEventSuccessHostSharedVisiblecopyAskedForHelpMeeting(
-                      targetName:
-                          intro.targetName ??
-                          l10n.eventSuccessEventSuccessHostSharedVisiblecopyThisAttendee,
-                    ),
-                body: intro.note,
-                leading: CatchAvatar(
-                  size: GeneratedCatchSizeTokens.avatarSm,
-                  name: intro.requesterName ?? '',
-                  imageUrl: intro.requesterPhotoUrl,
-                ),
-                onTap: null,
-                end: const CatchRowEnd.none(),
+                name: intro.requesterName,
+                imageUrl: intro.requesterPhotoUrl,
+                support: [
+                  l10n.eventSuccessEventSuccessHostSharedVisiblecopyAskedForHelpMeeting(
+                    targetName:
+                        intro.targetName ??
+                        l10n.eventSuccessEventSuccessHostSharedVisiblecopyThisAttendee,
+                  ),
+                  ?intro.note,
+                ].join('\n'),
               ),
           ],
         ),
@@ -116,13 +104,19 @@ class HostLiveNeedsBody extends StatelessWidget {
       if (needs.isNotEmpty)
         CatchSection(
           children: [
-            for (final need in needs)
+            for (final need in needs) ...[
+              if (placeErrors[need.id] case final error?)
+                CatchLocalizedErrorBanner(
+                  error,
+                  context: AppErrorContext.event,
+                ),
               HostLiveNeedRow(
                 key: ValueKey<String>('host-live-needs-${need.id}'),
                 need: need,
                 now: now,
                 onAction: () => onOpenNeed(need),
               ),
+            ],
           ],
         ),
     ], lane: CatchPageBodySize.reading);

@@ -148,13 +148,10 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
     keepNewestMutationFailure(ref, stepMutations);
     final steps = [for (final mutation in stepMutations) ref.watch(mutation)];
     final placeErrors = <String, Object>{
-      for (final need in state.needs)
-        if (need is HostLiveArrivalNeed)
-          need.id: ?failedMutationError(
-            ref.watch(
-              EventSuccessController.resolveLateArrivalMutation(need.id),
-            ),
-          ),
+      for (final need in state.needs.whereType<HostLiveArrivalNeed>())
+        need.id: ?failedMutationError(
+          ref.watch(EventSuccessController.resolveLateArrivalMutation(need.id)),
+        ),
     };
     final changes = [for (final (_, change) in hostMatchesChanges) change];
     keepNewestMutationFailure(ref, changes);
