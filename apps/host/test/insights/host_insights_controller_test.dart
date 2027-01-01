@@ -194,6 +194,24 @@ void main() {
     expect(state.stats[3].figure, isNull);
   });
 
+  test('ticket sales take the currency the events sold in', () {
+    HostInsightsStat? sales(HostAnalyticsReport report) =>
+        hostInsightsStateFor(
+              report,
+              range: HostInsightsRange.thirtyDays,
+              currencyCode: 'NPR',
+            ).stats
+            .where((s) => s.kind == HostInsightsStatKind.ticketSales)
+            .firstOrNull;
+    expect(
+      sales(
+        _report(topEvents: [_row('a', booked: 1, fillRate: 10)]),
+      )?.currencyCode,
+      'INR',
+    );
+    expect(sales(_report())?.currencyCode, 'NPR');
+  });
+
   group('hostInsightsController', () {
     const request = HostInsightsRequest(
       organizerId: 'org-1',

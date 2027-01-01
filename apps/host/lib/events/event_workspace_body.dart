@@ -257,11 +257,6 @@ class HostEventWorkspaceBody extends StatelessWidget {
               sales.round(),
               currencyCode: event.currency,
             ),
-            note: state.ticketsSold == null
-                ? null
-                : context.l10n.hostEventSettingsTicketsSold(
-                    count: state.ticketsSold!,
-                  ),
           ),
       ],
     );

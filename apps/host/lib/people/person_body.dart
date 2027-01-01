@@ -295,7 +295,14 @@ class _HostPersonStats extends StatelessWidget {
           value: NumberFormat.simpleCurrency(
             locale: moneyFormatLocale(locale, spent.currency),
             name: spent.currency,
-            decimalDigits: 0,
+            decimalDigits:
+                spent.amountMinor %
+                        currencyDefinitionForCode(
+                          spent.currency,
+                        ).minorUnitFactor ==
+                    0
+                ? 0
+                : null,
           ).format(currencyMajorUnits(spent.amountMinor, spent.currency)),
           note: l10n.hostPeopleStatSpentNote,
         ),

@@ -129,6 +129,11 @@ void main() {
     expect(find.text('Check the bill'), findsOneWidget);
   });
 
+  test('a bill shows the part of a rupee a check found', () {
+    expect(hostProgramMoney(200000, 'INR'), '₹2,000');
+    expect(hostProgramMoney(199950, 'INR'), '₹1,999.50');
+  });
+
   testWidgets('photos show one tile per album and add from the phone', (
     tester,
   ) async {

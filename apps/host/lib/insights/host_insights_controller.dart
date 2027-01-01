@@ -164,17 +164,14 @@ HostInsightsState hostInsightsStateFor(
   required String currencyCode,
   int? refreshFailedMinutes,
 }) {
-  final cards = {for (final card in report.summaryCards) card.id: card};
   HostInsightsStat? stat(
     String id,
     HostInsightsStatKind kind, {
     String? currencyCode,
     HostAnalyticsFigure? figure,
   }) {
-    final card = cards[id];
-    if (card == null || card.status == HostAnalyticsMetricStatus.missing) {
-      return null;
-    }
+    final card = report.metric(id);
+    if (card == null) return null;
     return HostInsightsStat(
       kind: kind,
       value: card.value,
@@ -201,7 +198,7 @@ HostInsightsState hostInsightsStateFor(
       ?stat(
         HostAnalyticsMetricIds.revenue,
         HostInsightsStatKind.ticketSales,
-        currencyCode: currencyCode,
+        currencyCode: report.moneyCurrency(market: currencyCode),
       ),
       ?stat(
         HostAnalyticsMetricIds.cameBackRate,

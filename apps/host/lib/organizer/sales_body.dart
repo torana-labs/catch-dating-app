@@ -310,10 +310,7 @@ class HostSaleRow extends StatelessWidget {
     return CatchIndexRow(
       title: name,
       titleMaxLines: 2,
-      subtitle: l10n.hostSalesRowDetail(
-        item: hostSaleItemName(l10n, sale),
-        tickets: sale.placeCount,
-      ),
+      subtitle: hostSaleDetail(l10n, sale),
       meta: refund == null
           ? date
           : l10n.hostSalesRowRefund(date: date, status: refund.label),
@@ -340,6 +337,15 @@ CatchIndexRowBadge? hostSaleBadge(
     tone: CatchBadgeTone.danger,
   ),
 };
+
+/// What a sale bought and how many tickets; a form fee buys none.
+String hostSaleDetail(AppLocalizations l10n, HostSale sale) =>
+    sale.purpose == HostSalePurpose.form
+    ? hostSaleItemName(l10n, sale)
+    : l10n.hostSalesRowDetail(
+        item: hostSaleItemName(l10n, sale),
+        tickets: sale.placeCount,
+      );
 
 /// What a sale bought, falling back to its kind when the source names
 /// nothing.

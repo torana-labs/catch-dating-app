@@ -501,6 +501,36 @@ void main() {
       );
       expect(find.textContaining('refund on its way'), findsOneWidget);
     });
+
+    testWidgets('adds up refunds per currency and leaves none out', (
+      tester,
+    ) async {
+      Payment refunding(String id, String currency, int due) =>
+          _payment(
+            id: id,
+            orderId: 'order-$id',
+            eventId: 'event-1',
+            status: PaymentStatus.completed,
+            createdAt: DateTime(2025, 4, 8),
+          ).copyWith(
+            currency: currency,
+            cancellationRefund: PaymentCancellationRefund(
+              state: PaymentCancellationRefundState.pending,
+              targetAmountMinor: due,
+              confirmedAmountMinor: 0,
+            ),
+          );
+      await _pumpPaymentHistory(
+        tester,
+        payments: [
+          refunding('a', 'INR', 50000),
+          refunding('b', 'USD', 1200),
+          refunding('c', 'INR', 25000),
+        ],
+        events: {'event-1': buildEvent()},
+      );
+      expect(find.text(r'₹750 · $12 in refunds on their way'), findsOneWidget);
+    });
   });
 }
 
