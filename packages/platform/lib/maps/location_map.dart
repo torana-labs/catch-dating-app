@@ -3,8 +3,6 @@ import 'dart:typed_data';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_platform/maps/google_maps_coordinates.dart';
 import 'package:catch_ui/catch_ui.dart' show CatchRootScope;
-import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform;
 import 'package:google_maps_flutter/google_maps_flutter.dart' as gmaps;
 import 'package:material_ui/material_ui.dart';
 
@@ -190,24 +188,6 @@ class LocationMapController {
     return animate
         ? _controller.animateCamera(update)
         : _controller.moveCamera(update);
-  }
-
-  /// Projects a geographic coordinate into this map widget's logical pixels.
-  ///
-  /// Android's native Maps SDK reports physical pixels while iOS reports
-  /// points, so the wrapper owns that platform normalization instead of
-  /// leaking it into map feature code.
-  Future<Offset> screenOffsetFor(
-    LocationCoordinate coordinate, {
-    required double devicePixelRatio,
-  }) async {
-    final point = await _controller.getScreenCoordinate(
-      coordinate.toGoogleMapsLatLng(),
-    );
-    final scale = defaultTargetPlatform == TargetPlatform.android
-        ? devicePixelRatio
-        : 1.0;
-    return Offset(point.x / scale, point.y / scale);
   }
 }
 
