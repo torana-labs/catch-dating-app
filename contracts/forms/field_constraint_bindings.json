@@ -11,8 +11,6 @@
       "instagramHandle",
       "inviteCode",
       "referralSource",
-      "role",
-      "wantsToHost",
       "whyCatch"
     ],
     "addOrganizerManagerCallablePayload": [
@@ -214,7 +212,6 @@
       "exploreDistanceFilter",
       "exploreHighRatedOnly",
       "exploreJoinedOnly",
-      "onboardingDateOfBirthText",
       "suvbotTesterPhoneNumber"
     ],
     "onboardingDraftDocument": [
@@ -237,6 +234,7 @@
       "definition.messagingConsent.organizerMarketingWhatsapp",
       "definition.messagingConsent.organizerOperationsWhatsapp",
       "definition.messagingConsent.organizerWhatsapp",
+      "definition.payment.amountPaise",
       "definition.payment.connectionId",
       "definition.payment.description",
       "definition.payment.refundPolicy",
@@ -247,9 +245,6 @@
       "definition.sections.items.questions.items.prefillPolicy",
       "definition.sections.items.questions.items.privacyClass",
       "definition.sections.items.questions.items.validation.patternPreset"
-    ],
-    "organizerFormVersionDocument": [
-      "definition.sections.items.questions.items.options"
     ],
     "overrideEventSuccessGroupsCallablePayload": [
       "rounds.items.groups.items.label",
@@ -297,7 +292,6 @@
     ],
     "recordEventDoorPaymentCallablePayload": [
       "amountMinor",
-      "method",
       "note",
       "reference"
     ],
@@ -340,6 +334,9 @@
     ],
     "setReviewResponseCallablePayload": [
       "message"
+    ],
+    "submitSafetyAppealCallablePayload": [
+      "text"
     ],
     "transferEventAssistanceGroupCallablePayload": [
       "command.payload.decision.expiresAtMillis",

@@ -24,7 +24,6 @@ part 'catch_field_input_configuration.dart';
 part 'catch_field_properties.dart';
 part 'catch_field_render.dart';
 part 'catch_field_row_modes.dart';
-part 'catch_field_secondary_action.dart';
 part 'catch_field_state.dart';
 
 /// Design-system `Field`: the unified field primitive for row, text-entry,
@@ -47,7 +46,6 @@ final class CatchField<T> extends StatefulWidget
   const CatchField.read({
     CatchFieldCopy? copy,
     Key? key,
-    CatchFieldSecondaryAction? secondaryAction,
     Set<WidgetState> states = const <WidgetState>{},
     String? title,
     String? body,
@@ -68,7 +66,6 @@ final class CatchField<T> extends StatefulWidget
   }) : this._row(
          copy: copy,
          key: key,
-         secondaryAction: secondaryAction,
          states: states,
          title: title,
          body: body,
@@ -756,7 +753,6 @@ final class CatchField<T> extends StatefulWidget
     this.leading,
     this.leadingExtent,
     this.status = CatchFieldStatus.idle,
-    CatchFieldSecondaryAction? secondaryAction,
     int titleMaxLines = 1,
     int bodyMaxLines = 2,
     bool contentRow = false,
@@ -796,7 +792,6 @@ final class CatchField<T> extends StatefulWidget
        meta = null,
        trailing = null,
        _config = (
-         secondaryAction: secondaryAction,
          titleMaxLines: titleMaxLines,
          bodyMaxLines: bodyMaxLines,
          contentRow: contentRow,

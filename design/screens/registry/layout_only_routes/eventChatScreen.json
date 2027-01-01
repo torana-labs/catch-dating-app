@@ -12,5 +12,5 @@
       "topEdge": "route-chrome"
     }
   ],
-  "reason": "An event group chat is a pushed route: a CatchScreen with the tool top bar, Back, the schedule line and the composer dock (RbAppGroupChat). On a wide window the inbox shows it beside the list instead."
+  "reason": "An event group chat is a pushed route: a CatchScreen.thread with the tool top bar, Back, one \"…\" menu, the schedule line and the composer, which takes the place of the tab bar (RbAppGroupChat). On a wide window the inbox shows it beside the list instead."
 }

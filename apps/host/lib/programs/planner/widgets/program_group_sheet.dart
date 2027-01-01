@@ -93,43 +93,28 @@ class _HostProgramGroupSheetState extends State<HostProgramGroupSheet> {
                 value: _dimension,
                 onChanged: (value) => setState(() => _dimension = value),
               ),
-              CatchControlField(
-                label: l10n.programsGuestsGroupHotel,
-                child: hotels.isEmpty
-                    ? CatchText(
-                        l10n.programsGuestsNoHotelsAvailable,
-                        variant: CatchTextVariant.bodySmall,
-                        tone: CatchTextTone.secondary,
-                      )
-                    : CatchStack(
-                        direction: CatchStackDirection.row,
-                        gap: CatchStackGap.g6,
-                        wrap: true,
-                        children: [
-                          CatchChip.choice(
-                            key: const ValueKey<String>(
-                              'host-programme-group-no-hotel',
-                            ),
-                            label: l10n.programsGuestsGroupNoHotel,
-                            selected: _hotelId == null,
-                            mode: CatchChipMode.single,
-                            size: CatchChipSize.sm,
-                            onPressed: () => setState(() => _hotelId = null),
-                          ),
-                          for (final (id, name) in hotels)
-                            CatchChip.choice(
-                              key: ValueKey<String>(
-                                'host-programme-group-hotel-$id',
-                              ),
-                              label: name,
-                              selected: _hotelId == id,
-                              mode: CatchChipMode.single,
-                              size: CatchChipSize.sm,
-                              onPressed: () => setState(() => _hotelId = id),
-                            ),
-                        ],
-                      ),
-              ),
+              if (hotels.isEmpty)
+                CatchControlField(
+                  label: l10n.programsGuestsGroupHotel,
+                  child: CatchText(
+                    l10n.programsGuestsNoHotelsAvailable,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  ),
+                )
+              else
+                CatchChoiceField<String>(
+                  key: const ValueKey<String>('host-programme-group-hotel'),
+                  label: l10n.programsGuestsGroupHotel,
+                  optional: true,
+                  placeholder: l10n.programsGuestsGroupNoHotel,
+                  value: _hotelId,
+                  options: [
+                    for (final (id, name) in hotels)
+                      CatchSelectionMenuItem(value: id, label: name),
+                  ],
+                  onChanged: (id) => setState(() => _hotelId = id),
+                ),
             ],
           ),
         ],

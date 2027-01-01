@@ -119,7 +119,7 @@
           "md",
           "lg"
         ],
-        "notes": "0, 12, 16 or 20. Null takes the block's default: none for plain, lg for spotlight, floating and a band's top and bottom, sm for a nested tile, otherwise md. A band's sides keep the size class gutter."
+        "notes": "0, 12, 16 or 20. Null takes the block's default: none for plain, lg for floating and a band's top and bottom, sm for a nested tile, otherwise md. A band's sides keep the size class gutter."
       },
       {
         "name": "onPress",

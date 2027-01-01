@@ -264,9 +264,6 @@ class CatchEventCard extends StatelessWidget {
                 block: CatchSurfaceBlock.spotlight,
                 color: _surfaceColor(format),
                 aspect: aspect,
-                padding: compact
-                    ? CatchSurfacePadding.md
-                    : CatchSurfacePadding.lg,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,

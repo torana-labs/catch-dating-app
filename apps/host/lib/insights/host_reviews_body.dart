@@ -1,10 +1,10 @@
 import 'package:catch_host_app/insights/host_reviews_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/reviews/host_event_review_row.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 
 /// The organizer's reviews: the ones to answer or all of them, under the
 /// event each is about. Someone who may not edit the page reads them.
@@ -122,9 +122,7 @@ class HostReviewsBody extends StatelessWidget {
                   : event.title,
               kicker: switch (event.date) {
                 null => null,
-                final date => DateFormat.yMMMd(
-                  Localizations.localeOf(context).toLanguageTag(),
-                ).format(date),
+                final date => AppTimeFormatters.monthDayYear(date),
               },
               children: [
                 for (final review in event.reviews)

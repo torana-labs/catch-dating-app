@@ -6,6 +6,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_payments/domain/organizer_refund.dart';
 import 'package:catch_payments/domain/payment_markets.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
@@ -311,9 +312,7 @@ class HostSaleRow extends StatelessWidget {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final name = sale.guestName ?? l10n.hostSalesGuest;
-    final date = DateFormat.MMMd(
-      locale,
-    ).addPattern(DateFormat.jm(locale).pattern, ', ').format(sale.capturedAt);
+    final date = AppTimeFormatters.monthDayTime(sale.capturedAt);
     final refund = hostSaleBadge(l10n, sale.status);
     return CatchIndexRow(
       title: name,

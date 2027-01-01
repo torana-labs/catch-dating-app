@@ -22,14 +22,12 @@ import 'package:flutter/widgets.dart';
 
 /// The event's guests in board order: the lists with their counts, four
 /// numbers, the labels the chosen list can be narrowed to, its
-/// rows with their pile or Offer, and Message all and Download the list.
+/// rows with their pile or Offer.
 /// Asked is sorted into the team's piles before anyone hears; its dock sends
 /// them. Picking several turns the rows into ticks.
 ///
 /// Tapping a guest opens them ([onGuest]); on the waitlist, Offer the next
 /// places offers every open place at once when there are two or more.
-/// Blocked from your events, under the actions, opens who the organiser has
-/// stopped booking ([onBlocked]).
 class HostEventGuestsBody extends StatelessWidget {
   const HostEventGuestsBody({
     super.key,
@@ -38,17 +36,13 @@ class HostEventGuestsBody extends StatelessWidget {
     required this.onList,
     required this.onLetIn,
     required this.onOffer,
-    required this.onMessageAll,
-    required this.onDownload,
     required this.onRetry,
     this.label = HostRosterInsightFilter.all,
     this.onLabel,
     this.pending = const <String>{},
-    this.downloading = false,
     this.offeringAll = false,
     this.onOfferAll,
     this.onGuest,
-    this.onBlocked,
     this.pile = HostPileFilter.toSort,
     this.onPile,
     this.onMove,
@@ -75,10 +69,6 @@ class HostEventGuestsBody extends StatelessWidget {
   /// Opens a guest who has an account; null leaves the rows still.
   final ValueChanged<HostEventGuest>? onGuest;
 
-  /// Opens who the organiser has blocked from their events; null hides it.
-  final VoidCallback? onBlocked;
-  final VoidCallback onMessageAll;
-  final VoidCallback onDownload;
   final VoidCallback onRetry;
 
   /// The pile Asked lists.
@@ -102,7 +92,6 @@ class HostEventGuestsBody extends StatelessWidget {
 
   /// Guests whose Let in or Offer is on its way.
   final Set<String> pending;
-  final bool downloading;
 
   /// Offer the next places is on its way.
   final bool offeringAll;
@@ -328,32 +317,6 @@ class HostEventGuestsBody extends StatelessWidget {
               l10n.hostSortNobodyTold,
               variant: CatchTextVariant.bodySmall,
               tone: CatchTextTone.secondary,
-            ),
-          CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g8,
-            railWidth: CatchStackSize.fit,
-            children: [
-              CatchButton(
-                label: l10n.hostEventsGuestsMessageAll(count: state.booked),
-                leading: CatchIcon(CatchIcons.chat),
-                fullWidth: true,
-                onPressed: state.booked == 0 ? null : onMessageAll,
-              ),
-              CatchButton(
-                label: l10n.hostEventsGuestsDownload,
-                variant: CatchButtonVariant.secondary,
-                leading: CatchIcon(CatchIcons.download),
-                onPressed: downloading ? null : onDownload,
-              ),
-            ],
-          ),
-          if (onBlocked case final onBlocked?)
-            CatchButton(
-              key: const ValueKey<String>('host-event-guests-blocked'),
-              label: l10n.hostEventsGuestsBlockedLink,
-              variant: CatchButtonVariant.quiet,
-              onPressed: onBlocked,
             ),
         ],
       ),

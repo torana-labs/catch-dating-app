@@ -518,6 +518,13 @@ abstract final class CatchIcons {
     fontPackage: _fontPackage,
   );
 
+  /// Something already saved for later.
+  static IconData get bookmarkSaved => const IconData(
+    0xe51f,
+    fontFamily: _fontFamily,
+    fontPackage: _fontPackage,
+  );
+
   /// Like, favorite or interest.
   static IconData get like => const IconData(
     0xe0f2,

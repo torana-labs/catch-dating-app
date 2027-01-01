@@ -20,6 +20,7 @@ import 'package:catch_host_app/forms/offer_body.dart';
 import 'package:catch_host_app/forms/offer_payment_request_controller.dart';
 import 'package:catch_host_app/forms/offer_state.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
@@ -509,7 +510,7 @@ class _HostOfferFrameState extends ConsumerState<_HostOfferFrame> {
           : l10n.hostFormsOfferCancel,
       onPressed: state.canCancel
           ? _workspace.cancelPreparation
-          : () => Navigator.of(context).maybePop(),
+          : () => hostWorkspaceBack(context),
     );
     final selected = state.selected;
     final payment = selected?.manual;
@@ -609,7 +610,7 @@ class _HostOfferFrameState extends ConsumerState<_HostOfferFrame> {
         return CatchDock(
           primary: CatchDockAction(
             label: l10n.hostFormsOfferDone,
-            onPressed: () => Navigator.of(context).maybePop(),
+            onPressed: () => hostWorkspaceBack(context),
           ),
         );
       case HostOfferStage.loading ||

@@ -51,11 +51,11 @@ void main() {
       await pumpFeatureUi(tester);
     }
 
-    await pick(CreateEventFormKeys.routeShape, 'Loop');
+    await pick(CreateEventFormKeys.routeShape, 'Back where you started');
     expect(plan!.routeShape, RouteShape.loop);
-    await pick(CreateEventFormKeys.routeShape, 'Point to point');
+    await pick(CreateEventFormKeys.routeShape, 'Somewhere else');
     expect(plan!.routeShape, RouteShape.pointToPoint);
-    await pick(CreateEventFormKeys.routeLiveTracking, 'Host only');
+    await pick(CreateEventFormKeys.routeLiveTracking, 'Only the host’s phone');
     expect(plan!.liveTrackingPolicy.mode, RouteLiveTrackingMode.hostOnly);
   });
 }

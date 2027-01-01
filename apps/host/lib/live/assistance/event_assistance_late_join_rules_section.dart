@@ -67,7 +67,7 @@ class EventAssistanceLateJoinRulesSection extends StatelessWidget {
           CatchFieldLanes.single(
             child: CatchPickerField(
               label: l10n.eventAssistanceLateJoinCutoff,
-              text: lateJoinTimeLabel(context, at),
+              text: lateJoinTimeLabel(at),
               icon: CatchIcons.date,
               onOpen: enabled && setup.eventEnd > serverTime
                   ? onChooseCutoff

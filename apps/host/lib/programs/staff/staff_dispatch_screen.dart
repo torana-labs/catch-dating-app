@@ -75,11 +75,6 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
   String? get operationsPickupPointId => widget.pickupPointId;
 
   @override
-  void dispose() {
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final operations = watchOperations();

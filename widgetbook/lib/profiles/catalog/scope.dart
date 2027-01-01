@@ -258,9 +258,6 @@ class _PublicProfileMutationSeederState
       case WidgetbookProfilePublicProfileMutationMode.blockError:
         _runError(PublicProfileController.blockUserMutation, 'Block failed');
         break;
-      case WidgetbookProfilePublicProfileMutationMode.reportError:
-        _runError(PublicProfileController.reportUserMutation, 'Report failed');
-        break;
     }
   }
 
@@ -282,11 +279,7 @@ class _PublicProfileMutationSeederState
   Widget build(BuildContext context) => widget.child;
 }
 
-enum WidgetbookProfilePublicProfileMutationMode {
-  blockPending,
-  blockError,
-  reportError,
-}
+enum WidgetbookProfilePublicProfileMutationMode { blockPending, blockError }
 
 class _SettingsPlaceholder extends StatelessWidget {
   const _SettingsPlaceholder();

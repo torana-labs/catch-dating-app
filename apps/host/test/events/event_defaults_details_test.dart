@@ -84,15 +84,12 @@ void main() {
       onChange: saved.add,
     );
     expect(find.text('1h 30m'), findsOneWidget);
-    for (final (title, key) in [
-      ('Usual duration', 'event-defaults-clear-duration'),
-      ('Usual venue', 'event-defaults-clear-venue'),
-      ('How long an offer stays open', 'event-defaults-clear-validity'),
+    for (final key in [
+      'event-defaults-duration',
+      'event-defaults-venue',
+      'event-defaults-offer-validity',
     ]) {
-      await _open(tester, title);
-      await tester.ensureVisible(find.byKey(ValueKey<String>(key)));
-      await tester.tap(find.byKey(ValueKey<String>(key)));
-      await pumpFeatureUi(tester);
+      await _clear(tester, key);
     }
     expect(saved[0].usualDurationMinutes, isNull);
     expect(saved[1].preferredVenueId, isNull);
@@ -141,21 +138,19 @@ void main() {
       preferences: chosen,
       venues: [_venue('mill', 'Mill Hall')],
     );
-    expect(find.text('Mill Hall'), findsWidgets);
-    await _open(tester, 'Usual venue');
-    expect(
-      find.byKey(const ValueKey<String>('event-defaults-clear-venue')),
-      findsOneWidget,
-    );
+    expect(find.text('Mill Hall'), findsOneWidget);
     // A place since removed can still be cleared.
     await tester.pumpWidget(const SizedBox());
-    await _pump(tester, preferences: chosen, venues: const []);
-    expect(find.text('Chosen'), findsOneWidget);
-    await _open(tester, 'Usual venue');
-    expect(
-      find.byKey(const ValueKey<String>('event-defaults-clear-venue')),
-      findsOneWidget,
+    final saved = <ManagerEventSetupPreferences>[];
+    await _pump(
+      tester,
+      preferences: chosen,
+      venues: const [],
+      onChange: saved.add,
     );
+    expect(find.text('Chosen'), findsOneWidget);
+    await _clear(tester, 'event-defaults-venue');
+    expect(saved.single.preferredVenueId, isNull);
   });
 
   testWidgets('with no saved places it says where to save one', (tester) async {
@@ -180,12 +175,8 @@ void main() {
       tester,
       preferences: const ManagerEventSetupPreferences(usualDurationMinutes: 90),
     );
-    await _open(tester, 'Usual duration');
-    final choices = tester.widget<CatchChoiceInput<int?>>(
-      find.descendant(
-        of: find.byKey(const ValueKey<String>('event-defaults-duration')),
-        matching: find.byType(CatchChoiceInput<int?>),
-      ),
+    final choices = tester.widget<CatchChoiceField<int>>(
+      find.byKey(const ValueKey<String>('event-defaults-duration')),
     );
     expect(choices.onChanged, isNull);
     expect(tester.takeException(), isNull);
@@ -267,9 +258,13 @@ OrganizerEventVenue _venue(String id, String name) => OrganizerEventVenue(
 );
 
 /// Opens the setting called [title].
-Future<void> _open(WidgetTester tester, String title) async {
-  await tester.ensureVisible(find.text(title));
-  await tester.tap(find.text(title));
+Future<void> _clear(WidgetTester tester, String key) async {
+  final cross = find.descendant(
+    of: find.byKey(ValueKey<String>(key)),
+    matching: find.byIcon(CatchIcons.clear),
+  );
+  await ensureCentered(tester, cross);
+  await tester.tap(cross);
   await pumpFeatureUi(tester);
 }
 

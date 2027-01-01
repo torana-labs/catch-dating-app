@@ -87,7 +87,7 @@ describe("CatchButton at the end of a row", () => {
     render(<>
       <CatchIndexRow action={{label: "Copy", onPressed: () => undefined}} title="Web address" />
       <CatchIndexRow title="Night Owls" trailing={open("Open the row")} />
-      <CatchTable columns={[{key: "name", label: "Host"}, {key: "id", label: "", render: () => open("Open the line")}]} label="Hosts" rows={[{id: "a", name: "Night Owls"}]} />
+      <CatchTable columns={[{key: "name", label: "Host"}, {key: "id", label: "Actions", render: () => open("Open the line")}]} label="Hosts" rows={[{id: "a", name: "Night Owls"}]} />
     </>);
     for (const name of ["Copy", "Open the row", "Open the line"]) {
       expect(screen.getByRole("button", {name}).dataset, name).toMatchObject({place: "row", size: "sm", variant: "secondary"});
