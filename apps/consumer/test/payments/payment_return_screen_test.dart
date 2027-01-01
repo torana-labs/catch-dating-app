@@ -209,7 +209,7 @@ void main() {
       tester,
       payment: () async => _data(PaymentStatus.refunded),
     );
-    expect(find.text('Booking cancelled'), findsWidgets);
+    expect(find.text('Booking canceled'), findsWidgets);
     expect(find.text("You're in."), findsNothing);
   });
 

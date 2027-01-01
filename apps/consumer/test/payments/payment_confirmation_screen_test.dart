@@ -225,7 +225,7 @@ void main() {
         organizer: buildOrganizer(),
         payment: payment,
       );
-      expect(find.text('Booking cancelled'), findsWidgets);
+      expect(find.text('Booking canceled'), findsWidgets);
       expect(find.text("You're in."), findsNothing);
       expect(find.text('Open Stripe checkout'), findsNothing);
       expect(find.text('View payment history'), findsOneWidget);

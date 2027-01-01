@@ -408,7 +408,7 @@ void main() {
       expect(exactCode.retryable, isTrue);
       expect(
         exactCode.message,
-        'Verification was cancelled. Please try again when ready.',
+        'Verification was canceled. Please try again when ready.',
       );
       expect(exactCode.message, isNot(contains('interaction')));
       expect(exactCode.debugMessage, contains(rawCancelMessage));

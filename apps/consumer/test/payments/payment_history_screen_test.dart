@@ -40,7 +40,7 @@ void main() {
         12500,
         'Partially refunded',
       ),
-      (PaymentCancellationRefundState.complete, 0, 0, 'Booking cancelled'),
+      (PaymentCancellationRefundState.complete, 0, 0, 'Booking canceled'),
       (
         PaymentCancellationRefundState.reviewRequired,
         25000,

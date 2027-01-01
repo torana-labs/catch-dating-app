@@ -317,7 +317,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Cancelled event', skipOffstage: false), findsOneWidget);
+    expect(find.text('Canceled event', skipOffstage: false), findsOneWidget);
     final name = tester.widget<CatchField>(
       find.byKey(const ValueKey('create-name'), skipOffstage: false),
     );

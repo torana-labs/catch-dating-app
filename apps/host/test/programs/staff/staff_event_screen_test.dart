@@ -121,7 +121,7 @@ void main() {
 
     expect(find.byType(DoorScreen), findsNothing);
     expect(find.text('Quiz night'), findsOneWidget);
-    expect(find.text('This event was cancelled'), findsOneWidget);
+    expect(find.text('This event was canceled'), findsOneWidget);
     expect(find.text('There’s nobody to check in.'), findsOneWidget);
   });
 

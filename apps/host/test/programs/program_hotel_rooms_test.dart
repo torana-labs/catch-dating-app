@@ -187,7 +187,7 @@ void main() {
     expect(tester.widget<TextField>(find.byType(TextField)).readOnly, isTrue);
     expect(find.text('Held'), findsNothing);
     expect(find.text('Confirmed'), findsNothing);
-    expect(find.text('Cancelled'), findsNothing);
+    expect(find.text('Canceled'), findsNothing);
     await tester.tap(find.text('Checked out'));
     await tester.tap(find.text('Save stay'));
     await pumpFeatureUi(tester);

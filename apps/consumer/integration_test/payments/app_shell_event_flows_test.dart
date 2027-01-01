@@ -183,7 +183,7 @@ void main() {
     await pumpMutationUi(tester);
 
     expect(eventRepository.cancelledEventId, run.id);
-    expect(find.text('Booking cancelled.'), findsOneWidget);
+    expect(find.text('Booking canceled.'), findsOneWidget);
   });
 
   testWidgets('event detail joins a waitlist for a full event', (tester) async {
