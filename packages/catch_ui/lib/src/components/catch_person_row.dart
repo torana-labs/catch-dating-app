@@ -102,11 +102,11 @@ class CatchPersonRow extends StatelessWidget {
               ),
             )
           : action ??
-          (value != null
-              ? CatchRowEnd.value(value)
-              : onTap == null
-              ? const CatchRowEnd.none()
-              : const CatchRowEnd.opens()),
+                (value != null
+                    ? CatchRowEnd.value(value)
+                    : onTap == null
+                    ? const CatchRowEnd.none()
+                    : const CatchRowEnd.opens()),
     );
     if (!_picks) return row;
     // One checkbox to a screen reader, not a button beside a checkbox.
