@@ -1,8 +1,9 @@
+import {time, weekdayDayMonthTime} from "@catch/web-data/dates";
 import {CatchBadge, CatchIndexRow, CatchSection, CatchStack, CatchText, type CatchMarkerProps} from "@catch/web-ui";
 import {getProgramVendorRunSheet, type ProgramVendorRunSheetCallableResponse} from "../../../shared/firebase/firebase";
 import {programmeLinkCopy, programmeRunSheetCopy as copy} from "../../../content/programmes";
 import {ProgrammeLinkFrame} from "./ProgrammeLinkFrame";
-import {programmeDayTime, programmeDays, programmeTime, type ProgrammeLinkCredential, type ProgrammeLinkScreen} from "../model/programmeLinkModel";
+import {programmeDays, type ProgrammeLinkCredential, type ProgrammeLinkScreen} from "../model/programmeLinkModel";
 import {useProgrammeLinkRead} from "../controllers/useProgrammeLinkRead";
 
 export type RunSheetView = ProgramVendorRunSheetCallableResponse;
@@ -70,7 +71,7 @@ export function ProgrammeRunSheetView({screen, refresh, refreshing, now}: {
                   const state = states.get(fn.functionId) ?? "later";
                   return (
                     <CatchIndexRow density="compact" key={fn.functionId} marker={markers[state]} status={statusLabels[state]}
-                      subtitle={fn.venueName || undefined} time={programmeTime(fn.startsAtMillis, zone)} title={fn.name} wrap />
+                      subtitle={fn.venueName || undefined} time={time(fn.startsAtMillis, zone)} title={fn.name} wrap />
                   );
                 })}
               </CatchSection>
@@ -79,7 +80,7 @@ export function ProgrammeRunSheetView({screen, refresh, refreshing, now}: {
               <CatchSection note={copy.tripsNote(sheet.trips.length)} title={copy.trips}>
                 {[...sheet.trips].sort((a, b) => (a.departedAtMillis ?? 0) - (b.departedAtMillis ?? 0)).map((trip) => (
                   <CatchIndexRow density="compact" key={trip.tripId}
-                    meta={trip.departedAtMillis === null ? undefined : programmeDayTime(trip.departedAtMillis, zone)}
+                    meta={trip.departedAtMillis === null ? undefined : weekdayDayMonthTime(trip.departedAtMillis, zone)}
                     status={copy.status[trip.status]} statusTone={trip.status === "arrived" ? "success" : "secondary"}
                     subtitle={copy.tripSubtitle(trip.plateDisplay, trip.passengerCount)}
                     title={copy.tripTitle(trip.pickupLabel, trip.destinationLabel)} wrap />

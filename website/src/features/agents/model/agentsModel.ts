@@ -1,3 +1,4 @@
+import {dateTime, monthDayTime, monthDayYear, type TimeZone} from "@catch/web-data/dates";
 import {interpolateContent as fill} from "@content/interpolate";
 import {brand} from "@content/brand";
 import {agentActionLabels, agentConnectCopy, agentNameFallbacks, connectedAgentsCopy} from "../../../content/agents";
@@ -87,10 +88,8 @@ export function requestLead(connection: AgentConnection): string {
   return fill(agentConnectCopy.request.lead, {redirectHost: shownName(connection.redirectHost, agentName(connection.clientName))});
 }
 
-/** In the reader's own time zone, as Dec 12, 2026. */
-export function dayLabel(iso: string, timeZone?: string): string {
-  return new Intl.DateTimeFormat("en-US", {dateStyle: "medium", timeZone}).format(new Date(iso));
-}
+/** In the reader's own time zone unless it is given one: 12 Dec 2026. */
+export const dayLabel = (iso: string, timeZone?: TimeZone): string => monthDayYear(iso, timeZone);
 
 export function connectedByLabel(agent: ConnectedAgent, timeZone?: string): string {
   const date = dayLabel(agent.connectedAt, timeZone);
@@ -114,11 +113,11 @@ export function withScopes(list: ListAgentConnectionsCallableResponse, connectio
     agents: organizer.agents.map((agent) => agent.connectionId === connectionId ? {...agent, scopes} : agent)}))};
 }
 
-/** In the reader's own time zone, as Dec 12, 2026, 3:04 PM. */
-export function momentLabel(iso: string, timeZone?: string): string {
-  return new Intl.DateTimeFormat("en-US", {dateStyle: "medium", timeStyle: "short", timeZone}).format(new Date(iso))
-    .replace(/\u202f/gu, " ");
-}
+/** 12 Dec 2026 · 3:04 PM, for a list of what happened. */
+export const momentLabel = (iso: string, timeZone?: TimeZone): string => dateTime(iso, timeZone);
+
+/** 12 Dec, 3:04 PM, for a deadline inside a sentence. */
+export const deadlineLabel = (iso: string, timeZone?: TimeZone): string => monthDayTime(iso, timeZone);
 
 /** The approval a link names (?approval=), or null when it holds none. */
 export function linkedApprovalId(search: string): string | null {

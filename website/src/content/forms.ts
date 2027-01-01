@@ -1,3 +1,4 @@
+import {dateTime, readerTimeZone} from "@catch/web-data/dates";
 import {brand} from "./brand.ts";
 import {formatMinorAmount} from "./markets/money";
 
@@ -10,8 +11,7 @@ export const publicFormsCopy = {
   reuseHelp: "Choose one of your responses to this form, then select the answers you want to use. Your current answers are kept. Consent and WhatsApp choices are never copied.",
   reuseSourceLabel: "Previous response",
   reuseSourcePlaceholder: "Choose a response",
-  reuseSourceDate: (millis: number) => "Submitted " + new Intl.DateTimeFormat(undefined,
-    {dateStyle: "medium", timeStyle: "short"}).format(millis),
+  reuseSourceDate: (millis: number) => `Submitted ${dateTime(millis, readerTimeZone)}`,
   reuseLoading: "Checking your previous responses",
   reuseLoadMore: "Show more previous responses",
   reuseEmpty: "No previous response to this form was found in the responses checked so far.",

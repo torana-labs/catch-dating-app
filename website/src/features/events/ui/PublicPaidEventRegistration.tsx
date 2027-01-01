@@ -1,3 +1,4 @@
+import {pastDate, shortWeekday, time, type TimeZone} from "@catch/web-data/dates";
 import {canPay} from "../../../shared/payments/nextAction";
 import {
   CatchButton,
@@ -42,12 +43,8 @@ import {AddToCalendar} from "./AddToCalendar";
 const noop = () => undefined;
 const money = formatMinorAmount;
 /** A booking's date with its day, and its year only when that is not this one; on the guest's own clock without a zone. */
-const date = (value: number, timeZone?: string | null) =>
-  new Intl.DateTimeFormat(undefined, {
-    timeZone: timeZone ?? undefined,
-    weekday: "short", day: "numeric", month: "short",
-    year: new Date(value).getFullYear() === new Date().getFullYear() ? undefined : "numeric", hour: "numeric", minute: "2-digit",
-  }).format(value);
+const date = (value: number, timeZone?: TimeZone) =>
+  `${shortWeekday(value, timeZone)} ${pastDate(value, timeZone)}, ${time(value, timeZone)}`;
 
 export function PublicPaidEventRegistration({
   eventId,

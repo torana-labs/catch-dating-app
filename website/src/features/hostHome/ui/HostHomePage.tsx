@@ -22,7 +22,7 @@ import {SignInButton} from "../../account/ui/SignInSheet";
 import {rupees, trialText} from "../../hostBilling/model/hostBillingModel";
 import {NewEventForm} from "../../hostStart/ui/NewEventForm";
 import {useStoreBadges} from "../../marketing/controllers/useAppDownloadCtas";
-import {tryItLocalDate} from "../../tryIt/model/tryItModel";
+import {tryItLocalDate, tryItLocalTime} from "../../tryIt/model/tryItModel";
 import {useHostHomeController, type HomeList, type HostHomeController} from "../controllers/useHostHomeController";
 import type {HomeEvent} from "../model/hostHomeModel";
 
@@ -81,7 +81,7 @@ function EventList({title, empty, list, href, status}: {title: string; empty: st
           !list.events.length ? <CatchIndexRow density="regular" title={empty} wrap /> :
             list.events.map((event) => (
               <CatchIndexRow density="regular" href={href(event)} key={event.eventId} status={status} title={event.name ?? copy.drafts.unnamed} wrap
-                subtitle={event.localDate && event.localStartTime ? fill(copy.when, {date: tryItLocalDate(event.localDate), time: event.localStartTime}) : undefined} />
+                subtitle={event.localDate && event.localStartTime ? fill(copy.when, {date: tryItLocalDate(event.localDate), time: tryItLocalTime(event.localStartTime)}) : undefined} />
             ))}
     </CatchSection>
   );

@@ -1,3 +1,4 @@
+import {monthYear} from "@catch/web-data/dates";
 import {CatchIndexRow, CatchRating, CatchSurface, CatchText} from "@catch/web-ui";
 import {publicPageReviewCopy as copy} from "../../../content/publicPages";
 
@@ -60,8 +61,5 @@ export function PublicPageReviewRow({review}: {review: PublicPageReview}) {
 /** "Oct 2026", or nothing for a time that does not parse. */
 function monthLabel(iso: string): string {
   const millis = Date.parse(iso);
-  if (!Number.isFinite(millis)) return "";
-  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {timeZone: "UTC", month: "short", year: "numeric"})
-    .formatToParts(new Date(millis)).map((part) => [part.type, part.value]));
-  return `${parts.month} ${parts.year}`;
+  return Number.isFinite(millis) ? monthYear(millis, "UTC") : "";
 }
