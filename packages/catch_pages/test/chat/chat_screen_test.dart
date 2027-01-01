@@ -33,6 +33,7 @@ import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -280,6 +281,7 @@ Future<void> pumpConsumerMatchChat(
   WidgetTester tester, {
   FakeConversationRepository? conversationRepository,
   FakeSafetyRepository? safetyRepository,
+  String matchId = 'match-1',
   String? initialDraftText,
   ValueChanged<String>? onDraftChanged,
 }) async {
@@ -307,7 +309,7 @@ Future<void> pumpConsumerMatchChat(
       child: CatchNoticeTestApp(
         theme: AppTheme.light,
         home: ChatScreen(
-          matchId: 'match-1',
+          matchId: matchId,
           otherProfile: otherProfile,
           initialDraftText: initialDraftText,
           onDraftChanged: onDraftChanged,
@@ -1169,29 +1171,68 @@ void main() {
   });
 
   group('ChatScreen', () {
-    testWidgets('a chat that is gone says so and names nobody', (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          retry: (_, _) => null,
-          overrides: [
-            uidProvider.overrideWith((ref) => Stream.value('runner-1')),
-            matchRepositoryProvider.overrideWithValue(FakeMatchRepository()),
-            conversationRepositoryProvider.overrideWithValue(
-              FakeConversationRepository(),
+    for (final (how, matches) in [
+      ('missing', FakeMatchRepository()),
+      // What the rules answer once a chat is blocked.
+      (
+        'refused',
+        FakeMatchRepository(
+          matchStream: () => Stream.error(
+            FirebaseException(
+              plugin: 'cloud_firestore',
+              code: 'permission-denied',
             ),
-          ],
-          child: CatchNoticeTestApp(
-            theme: AppTheme.light,
-            home: const ChatScreen(matchId: 'match-1'),
           ),
         ),
-      );
-      await pumpFeatureUi(tester);
+      ),
+    ]) {
+      testWidgets('a $how chat is gone and names nobody', (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            retry: (_, _) => null,
+            overrides: [
+              uidProvider.overrideWith((ref) => Stream.value('runner-1')),
+              matchRepositoryProvider.overrideWithValue(matches),
+              conversationRepositoryProvider.overrideWithValue(
+                FakeConversationRepository(),
+              ),
+            ],
+            child: CatchNoticeTestApp(
+              theme: AppTheme.light,
+              home: const ChatScreen(matchId: 'match-1'),
+            ),
+          ),
+        );
+        await pumpFeatureUi(tester);
 
-      expect(find.text('This chat is no longer here'), findsOneWidget);
-      expect(find.text('Go back'), findsOneWidget);
-      expect(find.byType(TextField), findsNothing);
-      expect(find.byType(CatchAvatar), findsNothing);
+        expect(find.text('This chat is no longer here'), findsOneWidget);
+        expect(find.text('Go back'), findsOneWidget);
+        expect(find.byType(TextField), findsNothing);
+        expect(find.byType(CatchAvatar), findsNothing);
+      });
+    }
+
+    testWidgets('what failed in one chat is not said in another', (
+      tester,
+    ) async {
+      final conversations = FakeConversationRepository(failSends: true);
+      const failure = 'Something went wrong. Try again.';
+      await pumpConsumerMatchChat(
+        tester,
+        conversationRepository: conversations,
+      );
+      await tester.enterText(find.byType(TextField), 'Still here');
+      await tester.pump();
+      await tester.tap(find.byIcon(CatchIcons.send));
+      await pumpFeatureUi(tester);
+      expect(find.text(failure), findsOneWidget);
+
+      await pumpConsumerMatchChat(
+        tester,
+        conversationRepository: conversations,
+        matchId: 'match-2',
+      );
+      expect(find.text(failure), findsNothing);
     });
 
     testWidgets('hydrates the other profile without route extra', (

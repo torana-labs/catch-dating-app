@@ -222,7 +222,8 @@ void main() {
         'CATCH_HELP_URL': 'https://example.com/help',
       });
       addTearDown(AppConfig.resetLegalUrlDefinesOverrideForTesting);
-      Uri? opened;
+      final opened = <Uri>[];
+      final opening = Completer<void>();
       await _pumpPaymentHistory(
         tester,
         payments: [
@@ -237,7 +238,8 @@ void main() {
         ],
         events: {'event-5': buildEvent(id: 'event-5')},
         launchUrl: (uri, {mode = LaunchMode.platformDefault}) async {
-          opened = uri;
+          opened.add(uri);
+          await opening.future;
           return true;
         },
       );
@@ -248,9 +250,13 @@ void main() {
       await tester.ensureVisible(help);
       await tester.pump();
       await tester.tap(help);
+      await tester.tap(help);
+      opening.complete();
       await pumpFeatureUi(tester);
 
-      expect(opened, Uri.parse('https://example.com/help'));
+      // A second tap opens nothing more and leaves the page under the sheet.
+      expect(opened, [Uri.parse('https://example.com/help')]);
+      expect(find.byType(PaymentHistoryScreen), findsOneWidget);
       expect(
         find.textContaining('Contact ${Brand.name} support'),
         findsNothing,
