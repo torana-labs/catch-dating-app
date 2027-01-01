@@ -471,8 +471,11 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 // says why.
                 onDistanceFilterSelected: (filter) async {
                   final failure = await notifier.applyDistanceFilter(filter);
-                  if (!sheetContext.mounted) return;
-                  setSheetState(() => locationFailure = failure);
+                  if (sheetContext.mounted) {
+                    setSheetState(() => locationFailure = failure);
+                  } else if (failure != null && mounted) {
+                    _showLocationFailure(failure);
+                  }
                 },
                 locationFailure: locationFailure,
                 onOpenSettings: () => unawaited(

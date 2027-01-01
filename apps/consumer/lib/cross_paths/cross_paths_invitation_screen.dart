@@ -6,9 +6,9 @@ import 'package:catch_connections/domain/cross_paths_invitation.dart';
 import 'package:catch_connections/domain/cross_paths_pair_hold.dart';
 import 'package:catch_consumer_app/cross_paths/cross_paths_invitation_controller.dart';
 import 'package:catch_consumer_app/cross_paths/cross_paths_invitation_unavailable_state.dart';
+import 'package:catch_consumer_app/cross_paths/widgets/cross_paths_invitation_action_row.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_events/domain/event_extensions.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -212,7 +212,7 @@ class _InvitationDetailBody extends ConsumerWidget {
                   writeFailure(error),
                   context: AppErrorContext.explore,
                 ),
-              _InvitationActions(
+              CrossPathsInvitationActionRow(
                 invitation: invitation,
                 isRecipient: isRecipient,
                 loading: mutation.isLoading,
@@ -224,6 +224,13 @@ class _InvitationDetailBody extends ConsumerWidget {
                 ),
                 onCancel: () =>
                     _cancel(context, invitationController, analytics),
+                onOpenPlan: switch (invitation.conversationId) {
+                  final conversation? => () => context.pushNamed(
+                    Routes.chatScreen.name,
+                    pathParameters: {'matchId': conversation},
+                  ),
+                  null => null,
+                },
               ),
             ],
           ),
@@ -286,102 +293,6 @@ class _InvitationDetailBody extends ConsumerWidget {
     } on Object {
       // The notice over the buttons says why.
     }
-  }
-}
-
-/// The answer to an invitation. Only the button that was pressed changes
-/// while it saves; the other waits without changing its look.
-class _InvitationActions extends StatefulWidget {
-  const _InvitationActions({
-    required this.invitation,
-    required this.isRecipient,
-    required this.loading,
-    required this.onRespond,
-    required this.onCancel,
-  });
-
-  final CrossPathsInvitation invitation;
-  final bool isRecipient;
-  final bool loading;
-  final ValueChanged<bool> onRespond;
-  final VoidCallback onCancel;
-
-  @override
-  State<_InvitationActions> createState() => _InvitationActionsState();
-}
-
-class _InvitationActionsState extends State<_InvitationActions> {
-  bool _accepting = false;
-
-  void _respond(bool accept) {
-    if (widget.loading) return;
-    setState(() => _accepting = accept);
-    widget.onRespond(accept);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final invitation = widget.invitation;
-    final loading = widget.loading;
-    if (invitation.status == CrossPathsInvitationStatus.pending &&
-        widget.isRecipient) {
-      return CatchStack(
-        children: [
-          CatchButton(
-            label: context.l10n.crossPathsInvitationScreenActionAccept,
-            fullWidth: true,
-            status: loading && _accepting
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed: () => _respond(true),
-          ),
-          CatchButton(
-            label: context.l10n.crossPathsInvitationScreenActionDecline,
-            fullWidth: true,
-            variant: CatchButtonVariant.secondary,
-            status: loading && !_accepting
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed: () => _respond(false),
-          ),
-        ],
-      );
-    }
-    if (invitation.status == CrossPathsInvitationStatus.pending) {
-      return CatchButton(
-        label: context.l10n.crossPathsInvitationActionCancel,
-        fullWidth: true,
-        status: (loading) ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-        variant: CatchButtonVariant.secondary,
-        onPressed: widget.onCancel,
-      );
-    }
-    if (invitation.status == CrossPathsInvitationStatus.accepted) {
-      return CatchStack(
-        children: [
-          CatchButton(
-            label: context.l10n.crossPathsInvitationActionOpenPlan,
-            fullWidth: true,
-            onPressed: invitation.conversationId == null
-                ? null
-                : () => context.pushNamed(
-                    Routes.chatScreen.name,
-                    pathParameters: {'matchId': invitation.conversationId!},
-                  ),
-          ),
-          CatchButton(
-            label: context.l10n.crossPathsInvitationScreenActionCancelPlan,
-            fullWidth: true,
-            variant: CatchButtonVariant.secondary,
-            status: (loading)
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed: widget.onCancel,
-          ),
-        ],
-      );
-    }
-    return const SizedBox.shrink();
   }
 }
 

@@ -6,6 +6,7 @@ import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -89,11 +90,16 @@ void main() {
     Future<void> pick(String field, String option) async {
       final box = find.byKey(ValueKey<String>('explore-filter-$field'));
       await tester.ensureVisible(box);
-      await tester.pumpAndSettle();
+      await pumpFeatureUi(tester);
       await tester.tap(box);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(option).last);
-      await tester.pumpAndSettle();
+      await pumpFeatureUi(tester);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(CatchSelectionSheet<String?>),
+          matching: find.text(option),
+        ),
+      );
+      await pumpFeatureUi(tester);
     }
 
     await pick('activity', 'Dinner');
