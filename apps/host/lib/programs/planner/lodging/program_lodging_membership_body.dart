@@ -74,6 +74,7 @@ class HostProgramLodgingMembershipBody extends StatelessWidget {
                 'host-programme-lodging-member-guest',
               ),
               label: l10n.hostProgramLodgingGuest,
+              placeholder: l10n.hostProgramLodgingPickGuest,
               value: membership?.guestId,
               options: [
                 for (final guest in catalog.rows('guests'))

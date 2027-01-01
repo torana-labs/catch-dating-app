@@ -118,6 +118,7 @@ class _HostProgramLodgingSetupBodyState
           children: [
             CatchChoiceField<String>(
               label: l10n.hostProgramLodgingGuest,
+              placeholder: l10n.hostProgramLodgingPickGuest,
               value: _guest,
               options: named('guests'),
               onChanged: (v) => setState(() => _selectGuest(v)),
@@ -248,6 +249,7 @@ class _HostProgramLodgingSetupBodyState
             ),
             CatchChoiceField<String>(
               label: l10n.hostProgramLodgingPinHotel,
+              placeholder: l10n.hostProgramLodgingAnyHotel,
               value: _pinHotel,
               options: named('hotels'),
               optional: true,
@@ -255,6 +257,7 @@ class _HostProgramLodgingSetupBodyState
             ),
             CatchChoiceField<String>(
               label: l10n.hostProgramLodgingPinRoom,
+              placeholder: l10n.hostProgramLodgingAnyRoom,
               value: _pinRoom,
               options: rooms,
               optional: true,
@@ -476,6 +479,7 @@ class _HostProgramLodgingSetupBodyState
           children: [
             CatchChoiceField<String>(
               label: l10n.hostProgramLodgingGroup,
+              placeholder: l10n.hostProgramLodgingPickGroup,
               value: _group,
               options: named('groups'),
               onChanged: (v) => setState(() {
@@ -543,6 +547,7 @@ class _HostProgramLodgingSetupBodyState
               ),
               CatchChoiceField<String>(
                 label: l10n.hostProgramLodgingInventory,
+                placeholder: l10n.hostProgramLodgingPickRoom,
                 value: _adoptUnit,
                 options: rooms,
                 onChanged: (v) => setState(() => _adoptUnit = v),
