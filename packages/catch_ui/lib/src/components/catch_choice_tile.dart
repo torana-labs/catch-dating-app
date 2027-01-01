@@ -284,22 +284,27 @@ class _CatchChoiceTileState extends State<CatchChoiceTile> {
               // The rail sets a day tile's width, so a weekday or date too
               // wide at a large text scale shrinks to fit on one line
               // instead of breaking mid-word; at normal size nothing changes.
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: CatchText(
-                  title,
-                  variant: CatchTextVariant.labelBadge,
-                  maxLines: 1,
+              // The line keeps its height, so a week's days stand level.
+              IntrinsicHeight(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: CatchText(
+                    title,
+                    variant: CatchTextVariant.labelBadge,
+                    maxLines: 1,
+                  ),
                 ),
               ),
               if (hasSubtitle)
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: CatchText(
-                    subtitle,
-                    variant: CatchTextVariant.displayXs,
-                    numeric: true,
-                    maxLines: 1,
+                IntrinsicHeight(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: CatchText(
+                      subtitle,
+                      variant: CatchTextVariant.displayXs,
+                      numeric: true,
+                      maxLines: 1,
+                    ),
                   ),
                 ),
               ?trailing,

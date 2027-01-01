@@ -59,6 +59,36 @@ void main() {
     });
   }
 
+  testWidgets('days stand level when a wide number shrinks to fit', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        scale: 1.5,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final day in ['8', '28'])
+              SizedBox(
+                width: 46,
+                child: CatchChoiceTile(
+                  title: 'Wed',
+                  subtitle: day,
+                  variant: CatchChoiceTileVariant.day,
+                  onTap: () {},
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+    final [one, two] = [
+      for (final tile in find.byType(CatchChoiceTile).evaluate())
+        tester.getSize(find.byWidget(tile.widget)),
+    ];
+    expect(two.height, one.height);
+  });
+
   testWidgets(
     'one checked target includes copy, keyboard action and disabled state',
     (tester) async {
