@@ -72,6 +72,11 @@ Check: audit `brandFont`.
   above it, the title or the view switcher.
 - One thing scrolls the page: the screen frame. `docs/app_architecture.md`
   owns the screen frame, the scroll owner and the body recipes.
+- **Wide windows.** The sides grow to 32 from 600 wide and to 48 from 840, and
+  sections stand 40 apart. Reading and forms stay in a centered column of 600
+  (`lane`). From 960 what belongs beside the page stands in a second column of
+  360 (`aside`); on a narrower window it follows below. Nothing is there only
+  on a wide window.
 - A section's heading lines up with the text of its rows: at the page edge over
   a plain list, 16 in over a box.
 - A section does not repeat a title the top bar or the selected tab already
@@ -80,7 +85,7 @@ Check: audit `brandFont`.
   subject, so a bar title that says the same waits until the heading has
   scrolled away, and a picture never carries the name again. Rows and cards
   about other events or people name their own. Host is a tool: its tables and
-  boards may repeat a value on every row.
+  boards may repeat a value on every row, unless the heading already says it.
 
 Check: the screen sweep (a section off its page edge); the
 `catch_section_adds_no_side_margin` lint; audit `edge`, `gap`, `boxEdge` and `repeat`; the
@@ -220,6 +225,8 @@ together), `bar20`, `styles`; the raw text style lints.
   is its own piece, 2 apart, with 16 corners at the ends of the list and 4
   between rows. Paragraphs that follow each other share a piece.
 - Never a box inside a box of the same grey.
+- A spotlight holds the thing itself: the person to find, the ticket, the score.
+  It never announces it, and the block below does not say it again.
 - A tile is never empty. With no data it shows one line of text or is left
   out.
 - Corners are 0, 4 (only between a list's rows on Android), 6 (only on a
@@ -327,6 +334,8 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
 - A choice that reveals more fields has a short label naming the decision,
   and says what it does in its support text. A validation error opens
   whatever hides the field it belongs to: a collapsed group or another step.
+- A choice that can't change anymore keeps its chosen option as clear as before.
+  Only the options nobody chose fade, and a line says why it is fixed.
 - **One job, one control.** A segmented control switches between views of one
   list. Chips filter or multi-pick. Choice cards pick one option that needs a
   sentence of explanation. When the choice is the whole screen, tapping a card
