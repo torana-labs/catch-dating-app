@@ -209,7 +209,7 @@ export const eventRuntimeSocialMissionCopy = {
     "pairedRotations.light": "Ask your next partner what shot they are trying to improve.",
     "teamRotations.light": "Ask which round they wanted more questions from.",
     "seatedTable.light": "Ask what dish they would order again.",
-    "freeFormMixer.light": "Ask what answer from tonight surprised them.",
+    "freeFormMixer.light": "Ask what answer from today surprised them.",
     "hostLedProgram.light": "Ask what made them say yes to this event.",
     "openFormat.light": "Ask what made them say yes to this event.",
     "shared.personal": "Take turns sharing something you changed your mind about recently and what shifted it.",
