@@ -5,12 +5,15 @@ import 'package:catch_host_app/programs/planner/program_message_body.dart';
 import 'package:catch_host_app/programs/planner/program_messages_body.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/programs_home_body.dart';
+import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_programmes/domain/program_live_models.dart';
 import 'package:catch_programmes/domain/program_message_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/parts/host_events_program_row.dart';
+import 'package:catch_programmes/parts/program_brand_format.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -327,6 +330,23 @@ void main() {
     expect(plannerBrandedProgram.branding.creditLine, 'Meher Shah Weddings');
   });
 
+  test('every brand color is named after the color it is drawn in', () {
+    final l10n = AppLocalizationsEn();
+    expect(
+      {
+        for (final color in ProgramBrandColor.values)
+          programBrandFormat(color): hostProgramBrandColorLabel(l10n, color),
+      },
+      {
+        CatchFormat.nightsOut: 'Rani pink',
+        CatchFormat.dinner: 'Rose',
+        CatchFormat.courts: 'Mehendi green',
+        CatchFormat.games: 'Haldi yellow',
+        CatchFormat.run: 'Marigold',
+      },
+    );
+  });
+
   testWidgets('branding picks a colour and hides the credit', (tester) async {
     ProgramBranding? changed;
     bool? shown;
@@ -344,7 +364,7 @@ void main() {
     );
     expect(find.text('Planned by Meher Shah Weddings'), findsOneWidget);
     await tester.tap(find.text('Haldi yellow'));
-    expect(changed?.color, ProgramBrandColor.haldi);
+    expect(changed?.color, ProgramBrandColor.rose);
     await tester.tap(
       find.byKey(const ValueKey('host-programme-branding-show')),
     );
