@@ -22,7 +22,8 @@
       "new": ["CatchChoiceField"],
       "most": 13, "instead": "A chip filters a list or picks several. Pick one from two or three short words in a segmented control, from cards when each needs a sentence, and from a CatchChoiceField otherwise."
     },
-    {"id": "buttonSize", "what": "A button picks its own size", "old": ["CatchButton*"], "with": ["size"], "new": []},
+    {"id": "buttonSize", "what": "A button picks its own size", "old": ["CatchButton*"], "with": ["size"], "new": ["CatchToolRow", "CatchToolButton", "CatchToolMenu"],
+      "most": 40, "instead": "Leave the size out: the place decides it. At the end of a row use the row's action, in a message CatchNotice.inline, above a list a CatchToolRow. Anywhere else a button is 48 tall, and words without a box are a quiet button."},
     {
       "id": "leavingErrors", "what": "A failure said in a message that leaves by itself after a few seconds",
       "old": ["showCatchNoticeError", "listenToCatchMutationErrors", "showCatchNotice"], "danger": ["showCatchNotice"], "new": [],

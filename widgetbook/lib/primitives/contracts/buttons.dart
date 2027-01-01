@@ -737,12 +737,12 @@ Widget catchToolRowContractStates(BuildContext context) {
         child: CatchToolRow(
           children: [
             CatchToolMenu<String>(
-              label: 'Households',
-              items: const [
-                CatchMenuItem(value: 'people', label: 'People'),
-                CatchMenuItem(value: 'households', label: 'Households'),
+              options: const [
+                CatchOption(value: 'people', label: 'People'),
+                CatchOption(value: 'households', label: 'Households'),
               ],
-              onSelected: (_) {},
+              selected: 'households',
+              onChanged: (_) {},
             ),
             CatchChip.selectable(
               label: 'No reply',
@@ -832,12 +832,12 @@ Widget catchToolMenuContractStates(BuildContext context) {
         child: Align(
           alignment: AlignmentDirectional.centerStart,
           child: CatchToolMenu<String>(
-            label: 'People',
-            items: const [
-              CatchMenuItem(value: 'people', label: 'People'),
-              CatchMenuItem(value: 'households', label: 'Households'),
+            options: const [
+              CatchOption(value: 'people', label: 'People'),
+              CatchOption(value: 'households', label: 'Households'),
             ],
-            onSelected: (_) {},
+            selected: 'people',
+            onChanged: (_) {},
           ),
         ),
       ),

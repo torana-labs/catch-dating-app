@@ -3,6 +3,7 @@ import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_count_badge.dart';
 import 'package:catch_ui/src/components/catch_menu.dart';
 import 'package:catch_ui/src/components/catch_menu_item.dart';
+import 'package:catch_ui/src/components/catch_option.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/primitives/catch_icon.dart';
 import 'package:catch_ui/src/primitives/catch_stack.dart';
@@ -73,24 +74,37 @@ class CatchToolButton extends StatelessWidget {
 class CatchToolMenu<T> extends StatelessWidget {
   const CatchToolMenu({
     super.key,
-    required this.label,
-    required this.items,
-    required this.onSelected,
+    required this.options,
+    required this.selected,
+    required this.onChanged,
     this.semanticsLabel,
   });
 
-  /// The view that shows now.
-  final String label;
-  final List<CatchMenuItem<T>> items;
-  final ValueChanged<T> onSelected;
+  /// The views the list has.
+  final List<CatchOption<T>> options;
+
+  /// The view that shows now, which the button names and the menu marks.
+  final T selected;
+  final ValueChanged<T> onChanged;
   final String? semanticsLabel;
 
   @override
   Widget build(BuildContext context) => CatchMenu<T>.anchored(
-    items: items,
-    onSelected: (value, _) => onSelected(value),
+    items: [
+      for (final option in options)
+        CatchMenuItem(
+          value: option.value,
+          label: option.label,
+          sublabel: option.disabledReason,
+          icon: option.icon,
+          enabled: option.enabled,
+          variant: CatchMenuItemVariant.choice,
+          selected: option.value == selected,
+        ),
+    ],
+    onSelected: (value, _) => onChanged(value),
     builder: (context, menu, _) => CatchButton.tool(
-      label: label,
+      label: options.firstWhere((option) => option.value == selected).label,
       semanticsLabel: semanticsLabel,
       trailing: CatchIcon(CatchIcons.expand, size: CatchIconSize.xs),
       onPressed: () => menu.isOpen ? menu.close() : menu.open(),

@@ -3,6 +3,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/pump_helpers.dart';
+
 Future<void> _pump(WidgetTester tester, Widget child, {double width = 350}) =>
     tester.pumpWidget(
       MaterialApp(
@@ -100,21 +102,31 @@ void main() {
       CatchToolRow(
         children: [
           CatchToolMenu<String>(
-            label: 'People',
-            items: const [
-              CatchMenuItem(value: 'people', label: 'People', selected: true),
-              CatchMenuItem(value: 'households', label: 'Households'),
+            options: const [
+              CatchOption(value: 'people', label: 'People'),
+              CatchOption(value: 'households', label: 'Households'),
             ],
-            onSelected: (value) => picked = value,
+            selected: 'people',
+            onChanged: (value) => picked = value,
           ),
         ],
       ),
     );
     expect(find.text('Households'), findsNothing);
     await tester.tap(find.text('People'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
+    expect(
+      [
+        for (final item in tester.widgetList<CatchMenuRow<String>>(
+          find.byType(CatchMenuRow<String>),
+        ))
+          item.item.selected,
+      ],
+      [true, false],
+      reason: 'the menu marks the view in the list',
+    );
     await tester.tap(find.text('Households'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(picked, 'households');
     expect(find.text('Households'), findsNothing);
   });

@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/components/catch_action_row.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -74,6 +75,42 @@ void main() {
     );
     await tester.tap(find.text('Publish'));
     expect(published, 1);
+  });
+
+  testWidgets('a footer with one quiet action draws it outlined and full', (
+    tester,
+  ) async {
+    var done = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CatchRoot(
+          theme: CatchThemeMode.day,
+          child: Material(
+            child: Center(
+              child: SizedBox(
+                width: 350,
+                child: CatchActionRow(
+                  secondary: CatchDockAction(
+                    label: 'Done',
+                    onPressed: () => done++,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final button = _button(tester, 'Done');
+    expect(button.variant, CatchButtonVariant.secondary);
+    final face = find.byKey(const ValueKey('catch_button.face'));
+    expect(tester.getSize(face), const Size(350, 48));
+    final decoration =
+        tester.widget<DecoratedBox>(face).decoration as BoxDecoration;
+    expect(decoration.color, Colors.transparent);
+    expect((decoration.border! as Border).top.color.a, 1);
+    await tester.tap(find.text('Done'));
+    expect(done, 1);
   });
 
   testWidgets('a summary replaces the secondary action', (tester) async {

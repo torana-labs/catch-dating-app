@@ -5,7 +5,6 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_dock_action.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
-import 'package:catch_ui/src/primitives/catch_line_width.dart';
 import 'package:flutter/widgets.dart';
 
 /// The one or two buttons that end a page or a sheet.
@@ -32,22 +31,40 @@ class CatchActionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final CatchActionRow(:primary, :secondary) = this;
+    // Beside the main action its words start on the content's edge; alone it is
+    // outlined and fills the row.
+    final secondaryButton = secondary == null
+        ? null
+        : CatchButton(
+            key: secondary.key,
+            label: secondary.label,
+            onPressed: secondary.onPressed,
+            variant: primary == null
+                ? CatchButtonVariant.secondary
+                : CatchButtonVariant.quiet,
+            foregroundColor: secondary.destructive
+                ? CatchTokens.of(context).danger
+                : null,
+            fullWidth: primary == null,
+            status: secondary.loading
+                ? CatchButtonStatus.loading
+                : CatchButtonStatus.idle,
+            leading: secondary.icon == null ? null : Icon(secondary.icon),
+          );
     final Widget actions;
-    if (secondary == null) {
-      actions = CatchPrimaryActionButton(primary!);
-    } else if (primary == null) {
-      actions = _secondaryButton(
-        context,
-        secondary,
-        variant: CatchButtonVariant.secondary,
-        fullWidth: true,
-      );
+    if (primary == null) {
+      actions = secondaryButton!;
+    } else if (secondaryButton == null) {
+      actions = CatchPrimaryActionButton(primary);
     } else {
       final primaryButton = CatchPrimaryActionButton(primary);
-      final secondaryButton = _secondaryButton(context, secondary);
       final primaryWidth = math.max(
         CatchDockTokens.primaryMinWidth,
-        primaryButton.lineWidthOf(context),
+        CatchButton(
+          label: primary.label,
+          onPressed: null,
+          leading: primary.icon == null ? null : Icon(primary.icon),
+        ).lineWidthOf(context),
       );
       final secondaryWidth = secondaryButton.lineWidthOf(context);
       actions = LayoutBuilder(
@@ -75,51 +92,16 @@ class CatchActionRow extends StatelessWidget {
     }
     return AbsorbPointer(absorbing: isBusy(primary, secondary), child: actions);
   }
-
-  /// The button of the action beside the main one: words that start on the
-  /// content's edge, or an outlined button that fills the row it has alone.
-  static CatchButton _secondaryButton(
-    BuildContext context,
-    CatchDockAction action, {
-    CatchButtonVariant variant = CatchButtonVariant.quiet,
-    bool fullWidth = false,
-  }) => CatchButton(
-    key: action.key,
-    label: action.label,
-    onPressed: action.onPressed,
-    variant: variant,
-    foregroundColor: action.destructive ? CatchTokens.of(context).danger : null,
-    fullWidth: fullWidth,
-    status: action.loading ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-    leading: action.icon == null ? null : Icon(action.icon),
-  );
 }
 
 /// The filled button of the main action, as wide as the row it stands in.
-class CatchPrimaryActionButton extends StatelessWidget
-    implements CatchLineWidth {
+class CatchPrimaryActionButton extends StatelessWidget {
   const CatchPrimaryActionButton(this.action, {super.key});
 
   final CatchDockAction action;
 
   @override
-  bool get fullWidth => true;
-
-  @override
-  bool get bare => false;
-
-  @override
-  double lineWidthOf(BuildContext context) =>
-      _button(context).lineWidthOf(context);
-
-  @override
-  double leastLineWidthOf(BuildContext context) =>
-      _button(context).leastLineWidthOf(context);
-
-  @override
-  Widget build(BuildContext context) => _button(context);
-
-  CatchButton _button(BuildContext context) {
+  Widget build(BuildContext context) {
     final accent =
         action.accentColor == null &&
             action.emphasis == CatchDockActionEmphasis.accent

@@ -2,6 +2,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 const _rail = Key('rail');
 const _page = Key('page');
@@ -75,6 +76,48 @@ void main() {
       });
     }
   }
+
+  testWidgets('words without a box stand 16 from the button beside them', (
+    tester,
+  ) async {
+    Future<double> between(
+      CatchButtonVariant second, {
+      bool wrap = false,
+    }) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CatchRoot(
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 400,
+                child: CatchStack(
+                  direction: CatchStackDirection.row,
+                  gap: CatchStackGap.g8,
+                  wrap: wrap,
+                  children: [
+                    CatchButton(key: _page, label: 'Save', onPressed: () {}),
+                    CatchButton(
+                      key: _rail,
+                      label: 'Discard',
+                      onPressed: () {},
+                      variant: second,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      return tester.getRect(find.byKey(_rail)).left -
+          tester.getRect(find.byKey(_page)).right;
+    }
+
+    expect(await between(CatchButtonVariant.secondary), 8);
+    expect(await between(CatchButtonVariant.quiet), 16);
+    expect(await between(CatchButtonVariant.quiet, wrap: true), 16);
+  });
 
   testWidgets('a fit rail keeps its own width and centres the row', (
     tester,
