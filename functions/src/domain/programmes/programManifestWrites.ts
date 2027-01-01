@@ -49,7 +49,8 @@ export function buildManifestWrites(
     if (existing && (existing.programId !== programId ||
         existing.organizerId !== organizerId)) {
       throw new HttpsError("failed-precondition",
-        "Guest ownership needs reconciliation.");
+        "Some of these guests aren’t in this program. Refresh and choose " +
+          "them again.");
     }
     const context = programGuestFieldContext(programId, organizerId,
       plan.guestId, existing ?? {programId, organizerId});

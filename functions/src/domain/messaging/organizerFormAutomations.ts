@@ -866,7 +866,7 @@ export async function processOrganizerAutomationRun(
       ) {
         throw new HttpsError(
           "failed-precondition",
-          "Automation or source changed.",
+          "This automation changed. Refresh and try again.",
         );
       }
       await requireOrganizerManager({
@@ -1216,7 +1216,7 @@ async function validateAutomationInput(
       if (!action.webhookUrl || !action.webhookSecret) {
         throw new HttpsError(
           "invalid-argument",
-          "Webhooks need a URL and signing secret.",
+          "Enter a web address and a signing secret.",
         );
       }
       publicWebhookUrl(action.webhookUrl);
@@ -1269,7 +1269,7 @@ async function validateAutomationInput(
       ) {
         throw new HttpsError(
           "invalid-argument",
-          "Choose a configured WhatsApp draft message.",
+          "Choose a WhatsApp draft that’s ready to send.",
         );
       }
       await validateAutomationCampaignRecipe(

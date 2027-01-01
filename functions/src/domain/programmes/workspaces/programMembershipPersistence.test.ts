@@ -74,7 +74,7 @@ test("manual writer rejects a foreign selected pointer before any mutation",
     await assert.rejects(db.runTransaction((tx) => planManualMembership({
       ...source, db, tx, guest: {groupIds: ["family"],
         membershipSelections: [{groupId: "family", assertionId: id}]},
-      currentRevision: 2, nextRevision: 3})), /needs reconciliation/);
+      currentRevision: 2, nextRevision: 3})), /This guest’s details couldn’t be read/u);
     assert.equal(fake.getDoc("programGuests/guest"), undefined);
     assert.equal(membershipAssertionMatches(undefined, id, {
       workspaceRef: {kind: "program", id: "program"}, organizerId: "org",
