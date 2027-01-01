@@ -1,7 +1,6 @@
 import 'package:catch_audience/domain/host_roster_import.dart';
 import 'package:catch_host_app/events/roster/host_roster_import_copy.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,63 +9,43 @@ class HostRosterMappingField extends StatelessWidget {
     super.key,
     required this.field,
     required this.headers,
-    required this.rows,
+    required this.columnHints,
     required this.value,
     required this.onChanged,
-    this.columnHints,
   });
 
   final HostRosterField field;
   final List<String> headers;
-  final List<List<String>> rows;
+
+  /// What each column of [headers] holds: the file is read on the server, so
+  /// there are no values to show.
+  final List<String> columnHints;
   final int? value;
   final ValueChanged<int?> onChanged;
 
-  /// What each column holds, shown under the choice when [rows] carries no
-  /// values (a file read on the server).
-  final List<String>? columnHints;
-
   @override
   Widget build(BuildContext context) {
-    final selectedValue = value ?? -1;
-    final options = [-1, ...List.generate(headers.length, (index) => index)];
-    final samples = selectedValue < 0
-        ? const <String>[]
-        : rows
-              .map(
-                (row) =>
-                    selectedValue < row.length ? row[selectedValue].trim() : '',
-              )
-              .where((sample) => sample.isNotEmpty)
-              .take(2)
-              .toList(growable: false);
+    final selected = value;
     return CatchMenu<int>.anchored(
       items: [
-        for (final option in options)
+        for (var option = -1; option < headers.length; option++)
           CatchMenuItem<int>(
             value: option,
             label: option == -1
                 ? context.l10n.hostsOperationalRosterDoNotImport
                 : headers[option],
-            selected: option == selectedValue,
+            selected: option == (selected ?? -1),
             variant: CatchMenuItemVariant.choice,
           ),
       ],
       onSelected: (option, _) => onChanged(option == -1 ? null : option),
-      builder: (context, controller, _) => CatchFieldLanes.single(
-        child: CatchField.nav(
-          copy: catchFieldCopy(context.l10n),
-          title: hostRosterFieldCopy(context, field),
-          body: samples.isNotEmpty
-              ? samples.join(' · ')
-              : selectedValue >= 0 && selectedValue < (columnHints?.length ?? 0)
-              ? columnHints![selectedValue]
-              : null,
-          valueText: selectedValue == -1
-              ? context.l10n.hostsOperationalRosterDoNotImport
-              : headers[selectedValue],
-          onTap: controller.isOpen ? controller.close : controller.open,
-        ),
+      builder: (context, controller, _) => CatchLinkRow(
+        title: hostRosterFieldCopy(context, field),
+        support: selected == null ? null : columnHints[selected],
+        value: selected == null
+            ? context.l10n.hostsOperationalRosterDoNotImport
+            : headers[selected],
+        onTap: controller.isOpen ? controller.close : controller.open,
       ),
     );
   }

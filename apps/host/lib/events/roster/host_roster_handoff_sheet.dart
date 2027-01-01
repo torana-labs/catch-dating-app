@@ -24,41 +24,33 @@ class HostRosterHandoffSheet extends StatelessWidget {
           ),
         CatchSection(
           children: [
-            CatchField.read(
-              copy: catchFieldCopy(context.l10n),
-              title: context.l10n.hostsOperationalRosterForwardEmail,
-              body:
+            CatchFactRow(
+              label: context.l10n.hostsOperationalRosterForwardEmail,
+              value:
                   emailAlias ??
                   context.l10n.hostsOperationalRosterForwardNotAvailable,
-              icon: CatchIcons.email,
-              actions: emailAlias == null
+              action: emailAlias == null
                   ? null
-                  : CatchButton(
+                  : CatchRowEndAction(
                       label: context.l10n.hostsOperationalRosterForwardCopy,
                       onPressed: () => unawaited(onCopy(emailAlias)),
-                      size: CatchButtonSize.md,
-                      variant: CatchButtonVariant.quiet,
                     ),
             ),
-            CatchField.read(
-              copy: catchFieldCopy(context.l10n),
-              title: context.l10n.hostsOperationalRosterForwardWhatsapp,
-              body: whatsappNumber == null || whatsappMessage == null
+            CatchFactRow(
+              label: context.l10n.hostsOperationalRosterForwardWhatsapp,
+              value: whatsappNumber == null || whatsappMessage == null
                   ? context.l10n.hostsOperationalRosterForwardNotAvailable
                   : context.l10n.hostsOperationalRosterForwardWhatsappBody(
                       whatsappNumber: whatsappNumber,
                       whatsappMessage: whatsappMessage,
                     ),
-              icon: CatchIcons.send,
-              actions: whatsappNumber == null || whatsappMessage == null
+              action: whatsappNumber == null || whatsappMessage == null
                   ? null
-                  : CatchButton(
+                  : CatchRowEndAction(
                       label: context.l10n.hostsOperationalRosterForwardCopy,
                       onPressed: () => unawaited(
                         onCopy('$whatsappNumber\n$whatsappMessage'),
                       ),
-                      size: CatchButtonSize.md,
-                      variant: CatchButtonVariant.quiet,
                     ),
             ),
           ],

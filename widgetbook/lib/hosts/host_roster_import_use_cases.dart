@@ -13,11 +13,6 @@ import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 import '../preview_layout_contracts.dart';
 
 const _headers = ['Guest', 'Email', 'Ticket'];
-const _rows = [
-  ['Asha Shah', 'asha@example.com', 'General'],
-  ['Ravi Rao', 'ravi@example.com', 'VIP'],
-];
-
 @widgetbook.UseCase(
   name: 'Adds, updates, and identity conflicts',
   type: HostRosterIntakeReviewSheet,
@@ -187,7 +182,11 @@ Widget hostRosterMappingFieldStates(BuildContext context) =>
               child: HostRosterMappingField(
                 field: HostRosterField.displayName,
                 headers: _headers,
-                rows: _rows,
+                columnHints: const [
+                  'Text',
+                  'Looks like email addresses',
+                  'Text',
+                ],
                 value: mapped ? 0 : null,
                 onChanged: (_) {},
               ),

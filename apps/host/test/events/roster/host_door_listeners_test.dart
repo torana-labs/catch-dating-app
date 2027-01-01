@@ -67,7 +67,7 @@ HostProviderSetup _setup({
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('guest intake listens to provider setup once it opens', (
+  testWidgets('guest sources listen to the booking site while they show', (
     tester,
   ) async {
     final setups = StreamController<HostProviderSetup>.broadcast();
@@ -83,19 +83,13 @@ void main() {
           }),
         ],
         child: _app(
-          const HostGuestIntakeField(
+          const HostOperationalRosterSection(
             eventId: _eventId,
             organizerId: _organizerId,
             bookingProvider: ExternalBookingProvider.luma,
           ),
         ),
       ),
-    );
-    await pumpFeatureUi(tester);
-    expect(listens, 0);
-
-    await tester.tap(
-      find.byKey(const ValueKey<String>('host_event_guest_intake_field')),
     );
     // The setup is loading: its indicator animates until the first delivery.
     await tester.pump();

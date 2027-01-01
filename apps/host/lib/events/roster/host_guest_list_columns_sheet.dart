@@ -152,13 +152,12 @@ class _HostGuestListColumnsSheetState extends State<HostGuestListColumnsSheet> {
                 ? preview.headline
                 : preview.lines.join('\n'),
           ),
-        CatchFieldLanes.divided(
+        CatchSection(
           children: [
             for (final field in HostRosterField.values)
               HostRosterMappingField(
                 field: field,
                 headers: preview.headers,
-                rows: const [],
                 columnHints: hints,
                 value: _mapping[field],
                 onChanged: (value) {
@@ -202,43 +201,29 @@ class _HostGuestListColumnsSheetState extends State<HostGuestListColumnsSheet> {
             ),
           ],
         ),
-        Wrap(
-          spacing: CatchSpacing.s2,
-          runSpacing: CatchSpacing.s2,
-          children: [
-            CatchBadge(
-              label: context.l10n.hostsOperationalRosterPreviewCount(
-                count: ready,
-              ),
-            ),
-            if (needsReview > 0)
-              CatchBadge(
-                label: context.l10n.hostsOperationalRosterNeedsReviewCount(
-                  count: needsReview,
-                ),
-                tone: CatchBadgeTone.warning,
-              ),
-            if (left > 0)
-              CatchBadge(
-                label: context.l10n.hostsOperationalRosterExcludedCount(
-                  count: left,
-                ),
-              ),
-          ],
-        ),
-        if (preview.sampleNames.isNotEmpty)
+        if (ready + needsReview + left > 0)
           CatchSection(
-            children: [
-              for (final name in preview.sampleNames)
-                CatchIndexRow(
-                  leading: CatchAvatar.system(
-                    size: CatchAvatarSize.md,
-                    name: name,
+            footer: preview.sampleNames.isEmpty
+                ? null
+                : CatchText(
+                    preview.sampleNames.join(' · '),
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
                   ),
-                  title: name,
-                  end: const CatchRowEnd.none(),
-                  onTap: null,
-                ),
+            children: [
+              CatchText(
+                [
+                  context.l10n.hostsOperationalRosterPreviewCount(count: ready),
+                  if (needsReview > 0)
+                    context.l10n.hostsOperationalRosterNeedsReviewCount(
+                      count: needsReview,
+                    ),
+                  if (left > 0)
+                    context.l10n.hostsOperationalRosterExcludedCount(
+                      count: left,
+                    ),
+                ].join(' · '),
+              ),
             ],
           ),
       ],

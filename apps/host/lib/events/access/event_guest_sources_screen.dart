@@ -20,7 +20,7 @@ import 'package:material_ui/material_ui.dart';
 /// outside Catch.
 ///
 /// Every control is the old event screen's own: [HostPublicRegistrationField]
-/// (`configureEventRegistration`), [HostGuestIntakeField]
+/// (`configureEventRegistration`), [HostOperationalRosterSection]
 /// (`importGuestList`, `importEventAttendees`, the Luma provider
 /// callables, `createEventRosterHandoff`) and [HostEventCheckInQrSection]
 /// (`createEventVenueSession`).
@@ -75,16 +75,12 @@ class HostEventGuestSourcesScreen extends ConsumerWidget {
                   mutation: registration,
                   onChanged: (on) => setRegistration(event, on),
                 ),
-                CatchSection(
-                  children: [
-                    HostGuestIntakeField(
-                      eventId: event.id,
-                      organizerId: event.organizerId,
-                      bookingProvider: event.eventOrigin?.provider,
-                      suggestedRevenueAmountMinor: event.priceInPaise,
-                      revenueCurrency: event.currency,
-                    ),
-                  ],
+                HostOperationalRosterSection(
+                  eventId: event.id,
+                  organizerId: event.organizerId,
+                  bookingProvider: event.eventOrigin?.provider,
+                  suggestedRevenueAmountMinor: event.priceInPaise,
+                  revenueCurrency: event.currency,
                 ),
                 if (event.isExternalCompanion && event.hasWebRuntime)
                   CatchSection(

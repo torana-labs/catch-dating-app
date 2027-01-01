@@ -29,8 +29,7 @@ Widget hostBookingProviderSectionStates(BuildContext context) =>
       title: 'HostBookingProviderSection',
       catalogId: 'host.booking_provider',
       children: [
-        for (final (label, value) in <(String, AsyncValue<HostProviderSetup>?)>[
-          ('Not opened', null),
+        for (final (label, value) in <(String, AsyncValue<HostProviderSetup>)>[
           ('Loading', const AsyncLoading()),
           (
             'Unavailable',
@@ -45,13 +44,12 @@ Widget hostBookingProviderSectionStates(BuildContext context) =>
               child: HostBookingProviderSection(
                 value: value,
                 provider: ExternalBookingProvider.luma,
-                mutationPending: false,
-                allowChanges: true,
+                busy: null,
+                error: null,
                 onRetry: _noop,
                 onConnect: _noop,
                 onSync: _noop,
                 onDisconnect: _noop,
-                onImport: _noop,
               ),
             ),
           ),
@@ -166,12 +164,12 @@ Widget hostManualAttendeeSheetState(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'Intake source states',
-  type: HostGuestIntakeSettingsField,
+  type: HostGuestIntakeSection,
   path: '[P1 product surfaces]/Host/Roster',
 )
-Widget hostGuestIntakeSettingsFieldStates(BuildContext context) =>
+Widget hostGuestIntakeSectionStates(BuildContext context) =>
     WidgetbookScrollCatalogFrame(
-      title: 'HostGuestIntakeSettingsField',
+      title: 'HostGuestIntakeSection',
       catalogId: 'host.guest_intake_settings',
       children: [
         for (final (label, provider, setup, importing)
@@ -201,15 +199,11 @@ Widget hostGuestIntakeSettingsFieldStates(BuildContext context) =>
           WidgetbookPageStateCard(
             label: label,
             child: WidgetbookContentFrame(
-              child: HostGuestIntakeSettingsField(
-                importing: importing,
-                creatingHandoff: false,
-                providerMutationPending: false,
-                showsProviderSource: provider != null,
+              child: HostGuestIntakeSection(
+                busy: importing ? HostGuestIntakeAction.importing : null,
+                failure: null,
                 providerSetup: setup,
                 bookingProvider: provider,
-                mutationError: null,
-                onOpenChanged: (_) {},
                 onImport: _noop,
                 onResume: null,
                 onAddGuest: _noop,
@@ -226,12 +220,12 @@ Widget hostGuestIntakeSettingsFieldStates(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'Stateful intake owner',
-  type: HostGuestIntakeField,
+  type: HostOperationalRosterSection,
   path: '[P1 product surfaces]/Host/Roster',
 )
-Widget hostGuestIntakeFieldState(BuildContext context) => _RosterScope(
+Widget hostOperationalRosterSectionState(BuildContext context) => _RosterScope(
   child: WidgetbookContentFrame(
-    child: HostGuestIntakeField(
+    child: HostOperationalRosterSection(
       eventId: _previewEventId,
       organizerId: _previewOrganizerId,
       bookingProvider: ExternalBookingProvider.luma,

@@ -4,7 +4,6 @@ import 'package:catch_host_app/events/roster/host_roster_import_copy.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -149,43 +148,33 @@ class _HostRosterIntakeReviewSheetState
       [
         Semantics(
           liveRegion: true,
-          child: Wrap(
-            spacing: CatchSpacing.s2,
-            runSpacing: CatchSpacing.s2,
-            children: [
-              for (final (label, count, tone) in [
+          child: CatchText(
+            [
+              for (final (kind, count) in [
                 for (final kind in const [
                   'add',
                   'update',
                   'unchanged',
                   'excluded',
                 ])
-                  (
-                    _kindLabel(context, kind),
-                    _review.counts[kind] ?? 0,
-                    CatchBadgeTone.neutral,
-                  ),
+                  (kind, _review.counts[kind] ?? 0),
                 (
-                  _kindLabel(context, 'needsReview'),
+                  'needsReview',
                   (_review.counts['needsReview'] ?? 0) +
                       (_review.counts['identityConflict'] ?? 0),
-                  CatchBadgeTone.warning,
                 ),
               ])
                 if (count > 0)
-                  CatchBadge(
-                    label: context.l10n.hostsOperationalRosterIntakeCount(
-                      kind: label,
-                      count: count,
-                    ),
-                    tone: tone,
+                  context.l10n.hostsOperationalRosterIntakeCount(
+                    kind: _kindLabel(context, kind),
+                    count: count,
                   ),
-            ],
+            ].join(' · '),
           ),
         ),
         if (unresolved > 0)
           CatchNotice.inline(
-            tone: CatchNoticeTone.danger,
+            tone: CatchNoticeTone.warning,
             body: context.l10n.hostsOperationalRosterIntakeExceptions(
               count: unresolved,
             ),
@@ -216,12 +205,11 @@ class _HostRosterIntakeReviewSheetState
               variant: CatchButtonVariant.quiet,
             ),
           ),
-        CatchFieldLanes.divided(
+        CatchSection(
           children: [
             for (final row in _review.rows)
-              CatchField.read(
-                copy: catchFieldCopy(context.l10n),
-                title: row.displayName.trim().isEmpty
+              CatchFactRow(
+                label: row.displayName.trim().isEmpty
                     ? context.l10n.hostsOperationalRosterIntakeRow(
                         row: row.sourceRowNumber,
                       )
@@ -229,8 +217,7 @@ class _HostRosterIntakeReviewSheetState
                         name: row.displayName,
                         row: row.sourceRowNumber,
                       ),
-                body: _rowBody(context, row),
-                bodyMaxLines: 14,
+                value: _rowBody(context, row),
               ),
           ],
         ),
