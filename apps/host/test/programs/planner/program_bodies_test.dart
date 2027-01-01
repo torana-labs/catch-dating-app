@@ -9,6 +9,7 @@ import 'package:catch_host_app/programs/planner/program_travel_body.dart';
 import 'package:catch_host_app/programs/planner/program_trips_body.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -240,11 +241,13 @@ void main() {
     await tester.tap(dev);
     expect(opened, 'dev');
     await tester.tap(
-      find.descendant(
-        of: find.byKey(const ValueKey('host-program-guests-layout')),
-        matching: find.text('Households'),
-      ),
+      find.byKey(const ValueKey('host-program-guests-layout')),
     );
+    await pumpFeatureUi(tester);
+    await tester.tap(
+      find.textContaining(RegExp(r'^Households \d+$')),
+    );
+    await pumpFeatureUi(tester);
     expect(layout, HostProgramGuestLayout.households);
   });
 
