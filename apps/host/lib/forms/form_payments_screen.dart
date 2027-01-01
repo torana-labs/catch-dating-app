@@ -69,6 +69,7 @@ class _HostFormPaymentsScreenState
     final body = value.hasError && page == null
         ? CatchLocalizedErrorState(
             value.error!,
+            title: l10n.hostFormPaymentsLoadFailed,
             context: AppErrorContext.forms,
             onRetry: () => ref.invalidate(provider),
           )

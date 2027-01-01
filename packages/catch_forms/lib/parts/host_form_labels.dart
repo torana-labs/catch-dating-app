@@ -39,15 +39,6 @@ String hostFormKindNote(AppLocalizations l10n, HostFormPurpose purpose) =>
       HostFormPurpose.survey => l10n.hostFormsKindSurveyNote,
     };
 
-/// The kind badge's tone on a form row.
-CatchBadgeTone hostFormKindTone(HostFormPurpose purpose) => switch (purpose) {
-  HostFormPurpose.application => CatchBadgeTone.info,
-  HostFormPurpose.registration => CatchBadgeTone.social,
-  HostFormPurpose.intake => CatchBadgeTone.warning,
-  HostFormPurpose.feedback => CatchBadgeTone.success,
-  HostFormPurpose.waiver || HostFormPurpose.survey => CatchBadgeTone.neutral,
-};
-
 /// Whether the form is taking answers, in the host's words.
 String hostFormStatusText(
   AppLocalizations l10n,

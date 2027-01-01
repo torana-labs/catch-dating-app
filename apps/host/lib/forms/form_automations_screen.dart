@@ -83,6 +83,7 @@ class _HostFormAutomationsScreenState
       body = CatchPageBody.screen(
         child: CatchLocalizedErrorState(
           value.error!,
+          title: l10n.hostFormAutomationsLoadFailed,
           context: AppErrorContext.forms,
           onRetry: () => ref.invalidate(provider),
         ),

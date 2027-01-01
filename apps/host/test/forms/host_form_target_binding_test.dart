@@ -110,6 +110,38 @@ void main() {
     },
   );
 
+  test('typing in one field is one step to undo', () async {
+    final container = ProviderContainer(
+      overrides: [
+        uidProvider.overrideWith((ref) => Stream.value('host-one')),
+        firebaseAuthProvider.overrideWithValue(_Auth('host-one')),
+        hostFormsRepositoryProvider.overrideWithValue(_TargetRepository()),
+      ],
+    );
+    addTearDown(container.dispose);
+    addTearDown(container.listen(uidProvider, (_, _) {}).close);
+    await container.read(uidProvider.future);
+    final provider = hostFormEditorControllerProvider('org', 'form');
+    addTearDown(container.listen(provider, (_, _) {}).close);
+    await container.read(provider.future);
+    final editor = container.read(provider.notifier);
+    HostFormDefinition draft() =>
+        container.read(provider).requireValue.editor.definition;
+
+    for (final text in ['S', 'Su', 'Sun']) {
+      editor.updateMetadata(title: text);
+    }
+    editor
+      ..updateMetadata(description: 'A')
+      ..updateMetadata(description: 'A run');
+    editor.undo();
+    expect(draft().title, 'Sun');
+    expect(draft().description, isNull);
+    editor.undo();
+    expect(draft().title, 'Community intake');
+    expect(container.read(provider).requireValue.canUndo, isFalse);
+  });
+
   test(
     'event target survives draft serialization and changes only explicitly',
     () {

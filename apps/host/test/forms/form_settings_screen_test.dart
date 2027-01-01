@@ -9,6 +9,7 @@ import 'package:catch_host_app/forms/host_form_payment_controller.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -27,17 +28,18 @@ void main() {
   ) async {
     await _pump(tester);
     final organizer = find.byWidgetPredicate(
-      (w) => w is CatchField && w.title == 'Your announcements and updates',
+      (w) =>
+          w is CatchSettingRow && w.title == 'Your announcements and updates',
     );
     final platform = find.byWidgetPredicate(
       (w) =>
-          w is CatchField &&
+          w is CatchSettingRow &&
           w.title == '${Brand.name}’s recommendations and updates',
     );
     expect(organizer, findsOneWidget);
     expect(platform, findsOneWidget);
     for (final field in [organizer, platform]) {
-      expect(tester.widget<CatchField>(field).toggled, isFalse);
+      expect(tester.widget<CatchSettingRow>(field).value, isFalse);
     }
     expect(
       find.textContaining('Applicants can choose either, both, or neither'),
@@ -51,7 +53,7 @@ void main() {
     for (final title in [
       'Form title',
       'Who can answer',
-      'No payment required',
+      'Ask for a fee',
       'Show questions only when needed',
     ]) {
       await ensureCentered(tester, find.text(title));
@@ -64,17 +66,13 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a title edit saves into the draft when the field blurs', (
-    tester,
-  ) async {
+  testWidgets('a title goes into the draft as it is typed', (tester) async {
     final controller = await _pump(tester);
     final title = find.descendant(
-      of: find.byKey(const ValueKey('form-title-Saturday Social application')),
+      of: find.byKey(const ValueKey('form-title')),
       matching: find.byType(EditableText),
     );
-    await tester.enterText(title, '  Sunday Social application  ');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.enterText(title, 'Sunday Social application');
     await pumpFeatureUi(tester);
     expect(controller.metadataTitles, contains('Sunday Social application'));
   });
@@ -120,6 +118,30 @@ void main() {
     );
   });
 
+  testWidgets('a form that can not be published says why over the button', (
+    tester,
+  ) async {
+    final controller = await _pump(tester);
+    controller.refusal = StateError('offline');
+    await tester.tap(find.text('Review & publish'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.byKey(const ValueKey('host-form-review-publish')));
+    await pumpFeatureUi(tester);
+
+    final failure = find.descendant(
+      of: find.byType(CatchDock),
+      matching: find.byType(CatchLocalizedErrorBanner),
+    );
+    expect(failure, findsOneWidget);
+
+    controller.refusal = null;
+    await tester.tap(find.text('Review & publish'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.byKey(const ValueKey('host-form-review-publish')));
+    await pumpFeatureUi(tester);
+    expect(failure, findsNothing);
+  });
+
   testWidgets('the menu pauses a published form', (tester) async {
     final controller = await _pump(tester, published: true);
 
@@ -155,36 +177,41 @@ void main() {
     expect(controller.redos, 1);
   });
 
-  testWidgets('a logic rule is added from the sheet and removed from its row', (
-    tester,
-  ) async {
-    final controller = await _pump(tester);
+  testWidgets(
+    'a logic rule is added from a sheet, and read and removed in another',
+    (tester) async {
+      final controller = await _pump(tester);
 
-    await ensureCentered(tester, find.text('Add rule'));
-    await tester.tap(find.text('Add rule'));
-    await pumpFeatureUi(tester);
-    await tester.enterText(
-      find.descendant(
-        of: find.byKey(const ValueKey('logic-value-question_1')),
-        matching: find.byType(EditableText),
-      ),
-      'Asha',
-    );
-    await pumpFeatureUi(tester);
-    final save = find.byKey(const ValueKey('host-form-logic-save'));
-    await tester.ensureVisible(save);
-    await pumpFeatureUi(tester);
-    await tester.tap(save);
-    await pumpFeatureUi(tester);
-    expect(controller.logicRules, hasLength(1));
-    expect(controller.logicRules.single.condition.questionId, 'question_1');
+      await ensureCentered(tester, find.text('Add rule'));
+      await tester.tap(find.text('Add rule'));
+      await pumpFeatureUi(tester);
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const ValueKey('logic-value-question_1')),
+          matching: find.byType(EditableText),
+        ),
+        'Asha',
+      );
+      await pumpFeatureUi(tester);
+      final save = find.byKey(const ValueKey('host-form-logic-save'));
+      await tester.ensureVisible(save);
+      await pumpFeatureUi(tester);
+      await tester.tap(save);
+      await pumpFeatureUi(tester);
+      expect(controller.logicRules, hasLength(1));
+      expect(controller.logicRules.single.condition.questionId, 'question_1');
 
-    final remove = find.widgetWithText(CatchButton, 'Remove rule');
-    await ensureCentered(tester, remove);
-    await tester.tap(remove);
-    await pumpFeatureUi(tester);
-    expect(controller.logicRules, isEmpty);
-  });
+      final rule = find.byKey(const ValueKey('host-form-logic-rule-rule_1'));
+      await ensureCentered(tester, rule);
+      await tester.tap(rule);
+      await pumpFeatureUi(tester);
+      // The sheet says which answer it waits for.
+      expect(find.text('equals Asha'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('host-form-logic-remove')));
+      await pumpFeatureUi(tester);
+      expect(controller.logicRules, isEmpty);
+    },
+  );
 
   testWidgets('settings fit at text scale 2', (tester) async {
     await _pump(tester, textScale: 2);
@@ -279,6 +306,9 @@ class _Recorded {
   final List<String> metadataTitles = [];
   final List<HostFormLifecycleAction> lifecycle = [];
   bool published = false;
+
+  /// Why publishing fails; null lets it through.
+  Object? refusal;
   int undos = 0;
   int redos = 0;
   List<HostFormLogicRule> logicRules = const [];
@@ -371,7 +401,13 @@ class _SettingsEditor extends HostFormEditorController {
   void redo() => _recorded.redos++;
 
   @override
-  Future<bool> publish() async => _recorded.published = true;
+  Future<bool> publish() async {
+    final refusal = _recorded.refusal;
+    state = AsyncData(
+      state.requireValue.copyWith(error: refusal, clearError: refusal == null),
+    );
+    return _recorded.published = refusal == null;
+  }
 
   @override
   Future<bool> setLifecycle(HostFormLifecycleAction action) async {

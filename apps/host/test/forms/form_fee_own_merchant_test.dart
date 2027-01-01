@@ -89,10 +89,10 @@ void main() {
       find.byKey(const ValueKey<String>('host-form-connect')),
       findsNothing,
     );
-    final edit = tester.widget<CatchButton>(
+    final edit = tester.widget<CatchLinkRow>(
       find.byKey(const ValueKey<String>('host-form-fee-edit')),
     );
-    expect(edit.onPressed, isNotNull);
+    expect(edit.onTap, isNotNull);
   });
 
   testWidgets('until the merchant account is ready the fee cannot be added', (
@@ -100,10 +100,10 @@ void main() {
   ) async {
     final l10n = await _pumpSection(tester, _nepal(ready: false));
     expect(find.text(l10n.hostFormPaymentOwnMerchantSetupRequired), findsOne);
-    final edit = tester.widget<CatchButton>(
+    final edit = tester.widget<CatchLinkRow>(
       find.byKey(const ValueKey<String>('host-form-fee-edit')),
     );
-    expect(edit.onPressed, isNull);
+    expect(edit.onTap, isNull);
   });
 
   testWidgets('a route the app cannot set up yet says fees are not ready, '
@@ -177,7 +177,8 @@ void main() {
       matching: find.byType(EditableText),
     );
     await tester.enterText(amount, '0.99');
-    await tester.pump();
+    FocusManager.instance.primaryFocus?.unfocus();
+    await pumpFeatureUi(tester);
     expect(find.textContaining('Enter between'), findsOne);
     await tester.tap(find.byKey(const ValueKey<String>('host-form-fee-save')));
     await pumpFeatureUi(tester);

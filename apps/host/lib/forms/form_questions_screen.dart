@@ -1,5 +1,4 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_forms/domain/forms/host_form_question.dart';
 import 'package:catch_host_app/forms/form_question_sheet.dart';
 import 'package:catch_host_app/forms/form_questions_body.dart';
 import 'package:catch_host_app/forms/form_questions_state.dart';
@@ -16,18 +15,15 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// A form's questions under their sections: one tile each with Required or
-/// Optional and its choices, each section's sheet (title, Add a question,
-/// move, remove), Add a section, Add a question with every answer type,
-/// Save questions and Discard.
+/// A form's questions under their sections, each opening its sheet, with Add
+/// question per section, each section's sheet (title, move, remove), Add
+/// section, Save questions and Discard.
 ///
 /// Every edit goes through the form editor controller, which keeps the
 /// draft and saves it; Save questions saves now, Discard undoes this
 /// visit's edits, Undo and Redo step through them one at a time, and
-/// Preview opens the form as people see it. A question's More settings
-/// sheet edits its answer type, help text, person field, profile use,
-/// place, answer rules, data classification, prefill and host view. When
-/// the form changed elsewhere, Reload reads it again.
+/// Preview opens the form as people see it. When the form changed elsewhere,
+/// Reload reads it again.
 class HostFormQuestionsScreen extends ConsumerStatefulWidget {
   const HostFormQuestionsScreen({
     super.key,
@@ -45,8 +41,6 @@ class HostFormQuestionsScreen extends ConsumerStatefulWidget {
 
 class _HostFormQuestionsScreenState
     extends ConsumerState<HostFormQuestionsScreen> {
-  String? _open;
-
   HostFormEditorController get _editor => ref.read(
     hostFormEditorControllerProvider(
       widget.organizerId,
@@ -72,7 +66,6 @@ class _HostFormQuestionsScreenState
         : HostFormQuestionsState(
             status: HostFormQuestionsStatus.content,
             questions: HostFormQuestionsState.slots(editor.editor.definition),
-            openQuestionId: _open,
             save: switch (editor.saveState) {
               HostFormSaveState.saved => HostFormQuestionsSave.saved,
               HostFormSaveState.dirty => HostFormQuestionsSave.unsaved,
@@ -87,60 +80,25 @@ class _HostFormQuestionsScreenState
               for (final issue in editor.editor.validationIssues) issue.message,
             ],
             blocked: editor.hasBlockingValidationErrors,
-            busy: editor.operationInProgress,
           );
     final body = value.hasError && editor == null
         ? CatchLocalizedErrorState(
             value.error!,
+            title: l10n.hostFormLoadFailed,
             context: AppErrorContext.forms,
             onRetry: _editor.reload,
           )
         : HostFormQuestionsBody(
             state: state,
-            onOpen: (slot) => setState(
-              () => _open = _open == slot.question.questionId
-                  ? null
-                  : slot.question.questionId,
-            ),
-            onRequiredChanged: (slot, required) => _editor.updateQuestion(
-              slot.sectionIndex,
-              slot.questionIndex,
-              required: required,
-            ),
-            onLabelChanged: (slot, label) => _editor.updateQuestion(
-              slot.sectionIndex,
-              slot.questionIndex,
-              label: label,
-            ),
-            onOptionChanged: (slot, index, label) => _editor.updateOption(
-              slot.sectionIndex,
-              slot.questionIndex,
-              index,
-              label: label,
-            ),
-            onAddOption: (slot) =>
-                _editor.addOption(slot.sectionIndex, slot.questionIndex),
-            onRemove: (slot) {
-              setState(() => _open = null);
-              _editor.removeQuestion(slot.sectionIndex, slot.questionIndex);
-            },
-            onAdd: (kind) => _add(kind, editor),
-            onRetrySave: _save,
-            onSettings: (slot) => showHostFormQuestionSheet(
-              context,
-              organizerId: widget.organizerId,
-              formId: widget.formId,
-              questionId: slot.question.questionId,
-            ),
+            onOpen: (slot) => _openQuestion(slot.question.questionId),
+            onAdd: _add,
             onEditSection: (sectionId) => showHostFormSectionSheet(
               context,
               organizerId: widget.organizerId,
               formId: widget.formId,
               sectionId: sectionId,
-              onAddQuestion: (index) => _pickAndAdd(editor, index),
             ),
             onAddSection: _editor.addSection,
-            onMoreKinds: () => _pickAndAdd(editor, null),
             onReload: _editor.reload,
           );
     return CatchRoot(
@@ -156,17 +114,13 @@ class _HostFormQuestionsScreenState
                 key: const ValueKey<String>('host-form-questions-undo'),
                 icon: CatchIcons.undo,
                 tooltip: l10n.hostFormUndo,
-                onPressed: editor.canUndo && !editor.operationInProgress
-                    ? _editor.undo
-                    : null,
+                onPressed: editor.canUndo ? _editor.undo : null,
               ),
               CatchIconAction.toolbar(
                 key: const ValueKey<String>('host-form-questions-redo'),
                 icon: CatchIcons.redo,
                 tooltip: l10n.hostFormRedo,
-                onPressed: editor.canRedo && !editor.operationInProgress
-                    ? _editor.redo
-                    : null,
+                onPressed: editor.canRedo ? _editor.redo : null,
               ),
             ],
           ],
@@ -185,50 +139,39 @@ class _HostFormQuestionsScreenState
         dock: editor == null
             ? null
             : CatchDock(
+                header: state.save == HostFormQuestionsSave.failed
+                    ? CatchNotice.inline(
+                        body: l10n.hostFormsQuestionsSaveFailed,
+                        tone: CatchNoticeTone.danger,
+                      )
+                    : null,
                 primary: CatchDockAction(
                   label: l10n.hostFormsQuestionsSave,
                   loading: state.save == HostFormQuestionsSave.saving,
-                  onPressed: state.busy ? null : _save,
+                  onPressed: _save,
                 ),
                 secondary: CatchDockAction(
                   label: l10n.hostFormsQuestionsDiscard,
-                  onPressed: editor.canUndo && !state.busy ? _discard : null,
+                  onPressed: editor.canUndo ? _discard : null,
                 ),
               ),
       ),
     );
   }
 
-  /// Adds a question of the kind picked from every answer type, to the
-  /// section at [sectionIndex] or else the last section.
-  Future<void> _pickAndAdd(
-    HostFormEditorState? editor,
-    int? sectionIndex,
-  ) async {
+  Future<void> _openQuestion(String questionId) => showHostFormQuestionSheet(
+    context,
+    organizerId: widget.organizerId,
+    formId: widget.formId,
+    questionId: questionId,
+  );
+
+  /// Adds a question of a kind picked first to the section at [sectionIndex],
+  /// then opens it.
+  Future<void> _add(int sectionIndex) async {
     final kind = await showHostFormKindPicker(context);
     if (kind == null || !mounted) return;
-    _add(kind, editor, sectionIndex: sectionIndex);
-  }
-
-  void _add(
-    HostFormQuestionKind kind,
-    HostFormEditorState? editor, {
-    int? sectionIndex,
-  }) {
-    final sections = ref
-        .read(
-          hostFormEditorControllerProvider(widget.organizerId, widget.formId),
-        )
-        .asData
-        ?.value
-        .editor
-        .definition
-        .sections;
-    if (editor == null || sections == null || sections.isEmpty) return;
-    final target = sectionIndex != null && sectionIndex < sections.length
-        ? sectionIndex
-        : sections.length - 1;
-    _editor.addQuestion(target, kind);
+    _editor.addQuestion(sectionIndex, kind);
     final added = ref
         .read(
           hostFormEditorControllerProvider(widget.organizerId, widget.formId),
@@ -237,23 +180,17 @@ class _HostFormQuestionsScreenState
         ?.value
         .editor
         .definition
-        .sections[target]
-        .questions
+        .sections
+        .elementAtOrNull(sectionIndex)
+        ?.questions
         .lastOrNull;
-    setState(() => _open = added?.questionId);
+    if (added != null) await _openQuestion(added.questionId);
   }
 
   Future<void> _save() async {
     final saved = await _editor.saveNow();
-    if (!mounted) return;
-    if (saved) {
+    if (saved && mounted) {
       showCatchNotice(context, context.l10n.hostFormsQuestionsSaved);
-    } else {
-      showCatchNoticeError(
-        context,
-        StateError(context.l10n.hostFormsQuestionsSaveFailed),
-        errorContext: AppErrorContext.forms,
-      );
     }
   }
 
@@ -271,7 +208,6 @@ class _HostFormQuestionsScreenState
     ) {
       _editor.undo();
     }
-    setState(() => _open = null);
   }
 
   /// The editor keeps this many undo steps.

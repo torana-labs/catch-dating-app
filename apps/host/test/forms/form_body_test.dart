@@ -5,7 +5,7 @@ import 'package:catch_host_app/forms/form_detail_body.dart';
 import 'package:catch_host_app/forms/form_questions_body.dart';
 import 'package:catch_host_app/forms/form_questions_state.dart';
 import 'package:catch_host_app/forms/form_state.dart';
-import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -108,7 +108,8 @@ void main() {
       expect(find.text('Waiting for you'), findsOneWidget);
       expect(find.text('3 to review'), findsOneWidget);
       expect(find.text('Tara Menon'), findsOneWidget);
-      expect(find.text('See all 61 answers'), findsOneWidget);
+      expect(find.text('Answers'), findsOneWidget);
+      expect(find.text('61'), findsNWidgets(2));
       expect(find.text('Add them to People'), findsOneWidget);
       expect(find.text('Send them a message'), findsOneWidget);
       expect(find.text('Share the form'), findsOneWidget);
@@ -120,7 +121,7 @@ void main() {
         ),
       );
       expect(calls.letIn.single.entryId, 'entry-tara');
-      await tester.tap(find.text('See all 61 answers'));
+      await tester.tap(find.byKey(const ValueKey('host-form-see-all')));
       await tester.tap(find.text('Change what happens'));
       await tester.ensureVisible(find.text('Edit questions'));
       await tester.tap(find.text('Share the form'));
@@ -169,15 +170,42 @@ void main() {
       expect(calls.letIn, isEmpty);
     });
 
+    testWidgets('a failure to let someone in stands over their row, and a '
+        'failed publish over the page', (tester) async {
+      await _pumpForm(
+        tester,
+        HostFormState(
+          status: HostFormStatus.content,
+          form: formSummary(),
+          waiting: formEntries,
+          letInFailures: {'application-ishaan': StateError('full')},
+          publishFailure: 'Not published.',
+        ),
+      );
+      final failure = tester.getRect(find.byType(CatchLocalizedErrorBanner));
+      expect(
+        failure.top,
+        greaterThan(tester.getRect(find.text('Tara Menon')).bottom),
+      );
+      expect(
+        failure.bottom,
+        lessThan(tester.getRect(find.text('Ishaan Bose')).top),
+      );
+      expect(find.text('Not published.'), findsOneWidget);
+    });
+
     testWidgets('loading draws a skeleton', (tester) async {
       await _pumpForm(tester, const HostFormState.loading());
-      expect(find.byType(CatchSkeleton), findsOneWidget);
+      expect(find.byType(CatchSkeleton), findsWidgets);
     });
   });
 
   group('Questions', () {
     final questions = HostFormQuestionsState(
       status: HostFormQuestionsStatus.content,
+      sections: const [
+        HostFormQuestionsSection(sectionId: 'about', title: 'About you'),
+      ],
       questions: [
         HostFormQuestionSlot(
           sectionIndex: 0,
@@ -201,121 +229,31 @@ void main() {
       ],
     );
 
-    testWidgets('one tile per question with its kind, requirement and '
-        'choices, then Add a question', (tester) async {
-      final added = <HostFormQuestionKind>[];
+    testWidgets('one row per question with its kind, whether it must be '
+        'answered and its choices, each opening it', (tester) async {
+      final opened = <String>[];
+      final added = <int>[];
       await pumpFormsBody(
         tester,
         HostFormQuestionsBody(
           state: questions,
-          onOpen: (_) {},
-          onRequiredChanged: (_, _) {},
-          onLabelChanged: (_, _) {},
-          onOptionChanged: (_, _, _) {},
-          onAddOption: (_) {},
-          onRemove: (_) {},
+          onOpen: (slot) => opened.add(slot.question.questionId),
           onAdd: added.add,
-          onRetrySave: () {},
+          onEditSection: (_) {},
+          onAddSection: () {},
+          onReload: () {},
         ),
       );
 
-      expect(
-        find.text('What should we call you on the night?'),
-        findsOneWidget,
-      );
       expect(find.text('Short answer · Required'), findsOneWidget);
-      expect(find.text('Choices · pick any · Optional'), findsOneWidget);
-      expect(find.textContaining('Vegetarian'), findsOneWidget);
-      expect(find.text('Add a question'), findsOneWidget);
-
-      await tester.ensureVisible(
-        find.byKey(const ValueKey('host-forms-add-date')),
-      );
-      await tester.tap(find.byKey(const ValueKey('host-forms-add-date')));
-      expect(added, [HostFormQuestionKind.date]);
-    });
-
-    testWidgets('an open question edits its wording, Required and choices', (
-      tester,
-    ) async {
-      final labels = <String>[];
-      final options = <(int, String)>[];
-      final required = <(String, bool)>[];
-      var addOption = 0;
-      var removed = 0;
-      await pumpFormsBody(
-        tester,
-        HostFormQuestionsBody(
-          state: HostFormQuestionsState(
-            status: HostFormQuestionsStatus.content,
-            questions: questions.questions,
-            openQuestionId: 'food',
-          ),
-          onOpen: (_) {},
-          onRequiredChanged: (slot, value) =>
-              required.add((slot.question.questionId, value)),
-          onLabelChanged: (_, label) => labels.add(label),
-          onOptionChanged: (_, index, label) => options.add((index, label)),
-          onAddOption: (_) => addOption++,
-          onRemove: (_) => removed++,
-          onAdd: (_) {},
-          onRetrySave: () {},
-        ),
-      );
-
-      await tester.enterText(
-        find.byKey(const ValueKey('host-forms-question-label-food')),
-        'Any food needs?',
-      );
-      await tester.enterText(
-        find.byKey(const ValueKey('host-forms-option-food-1')),
-        'Veg',
-      );
-      for (final target in [
-        find.byKey(const ValueKey('host-forms-question-required-food')),
-        find.text('Add a choice'),
-        find.text('Remove question'),
-      ]) {
-        await ensureCentered(tester, target);
-        await tester.tap(target);
-        await pumpFeatureUi(tester);
-      }
-      expect(required, [('food', true)]);
-      expect(labels.last, 'Any food needs?');
-      expect(options.last, (1, 'Veg'));
-      expect([addOption, removed], [1, 1]);
-    });
-
-    testWidgets('a failed save says so with Try again', (tester) async {
-      var retried = 0;
-      await pumpFormsBody(
-        tester,
-        HostFormQuestionsBody(
-          state: const HostFormQuestionsState(
-            status: HostFormQuestionsStatus.content,
-            save: HostFormQuestionsSave.failed,
-          ),
-          onOpen: (_) {},
-          onRequiredChanged: (_, _) {},
-          onLabelChanged: (_, _) {},
-          onOptionChanged: (_, _, _) {},
-          onAddOption: (_) {},
-          onRemove: (_) {},
-          onAdd: (_) {},
-          onRetrySave: () => retried++,
-        ),
-      );
-
       expect(
-        find.text('Your questions weren’t saved. Try again.'),
+        find.text('Choices · pick any · Optional\nNone · Vegetarian · Jain'),
         findsOneWidget,
       );
-      expect(
-        find.text('No questions yet. Add the first one below.'),
-        findsOneWidget,
-      );
-      await tester.tap(find.text('Try again'));
-      expect(retried, 1);
+      await tester.tap(find.text('What should we call you on the night?'));
+      await tester.tap(find.text('Add question'));
+      expect(opened, ['name']);
+      expect(added, [0]);
     });
   });
 }

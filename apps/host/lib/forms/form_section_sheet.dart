@@ -3,8 +3,9 @@ import 'package:catch_forms/parts/host_form_labels.dart';
 import 'package:catch_host_app/forms/form_question_sheet.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -38,12 +39,10 @@ class HostFormKindPicker extends StatelessWidget {
           title: l10n.hostFormRecommendedQuestionTypes,
           children: [
             for (final kind in hostFormRecommendedKinds)
-              CatchIndexRow(
+              CatchLinkRow(
                 key: ValueKey<String>('host-form-kind-${kind.name}'),
                 title: hostFormQuestionKindText(l10n, kind),
                 onTap: () => Navigator.of(context).pop(kind),
-                density: CatchIndexRowSize.compact,
-                end: const CatchRowEnd.opens(),
               ),
           ],
         ),
@@ -52,12 +51,10 @@ class HostFormKindPicker extends StatelessWidget {
           children: [
             for (final kind in HostFormQuestionKind.values)
               if (!hostFormRecommendedKinds.contains(kind))
-                CatchIndexRow(
+                CatchLinkRow(
                   key: ValueKey<String>('host-form-kind-${kind.name}'),
                   title: hostFormQuestionKindText(l10n, kind),
                   onTap: () => Navigator.of(context).pop(kind),
-                  density: CatchIndexRowSize.compact,
-                  end: const CatchRowEnd.opens(),
                 ),
           ],
         ),
@@ -68,15 +65,14 @@ class HostFormKindPicker extends StatelessWidget {
   }
 }
 
-/// Opens one section's sheet over the question builder: its title, Add a
-/// question to it, moving it up or down and removing it. The sheet reads
+/// Opens one section's sheet over the question builder: its title, moving it
+/// up or down and removing it. The sheet reads
 /// the live draft by section id, so it follows the section as it moves.
 Future<void> showHostFormSectionSheet(
   BuildContext context, {
   required String organizerId,
   required String formId,
   required String sectionId,
-  required ValueChanged<int> onAddQuestion,
 }) => showCatchBottomSheet<void>(
   context: context,
   builder: (sheetContext) => Consumer(
@@ -98,10 +94,6 @@ Future<void> showHostFormSectionSheet(
         questionCount: sections[index].questions.length,
         sectionId: sectionId,
         onTitleChanged: (title) => editor.updateSection(index, title: title),
-        onAddQuestion: () {
-          close();
-          onAddQuestion(index);
-        },
         onMove: (delta) => editor.moveSection(index, delta),
         onRemove: () {
           close();
@@ -122,7 +114,6 @@ class HostFormSectionSheet extends StatelessWidget {
     required this.questionCount,
     required this.sectionId,
     required this.onTitleChanged,
-    required this.onAddQuestion,
     required this.onMove,
     required this.onRemove,
   });
@@ -135,7 +126,6 @@ class HostFormSectionSheet extends StatelessWidget {
   final int questionCount;
   final String sectionId;
   final ValueChanged<String> onTitleChanged;
-  final VoidCallback onAddQuestion;
 
   /// Moves the section by -1 (up) or 1 (down).
   final ValueChanged<int> onMove;
@@ -144,59 +134,47 @@ class HostFormSectionSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
     return CatchSheet.sections(
       [
-        CatchSection(
-          dividers: CatchSectionPlacement.none,
-          children: [
-            CatchField.input(
-              key: ValueKey<String>(
-                'host-form-section-title-$sectionId-$title',
+        CatchFormScope(
+          limits: {
+            'title': CatchContractConstraints
+                .organizerFormDraftDocumentDefinitionSectionsItemsTitle
+                .limits,
+          },
+          child: CatchSection(
+            children: [
+              CatchTextField(
+                key: ValueKey<String>('host-form-section-title-$sectionId'),
+                field: 'title',
+                label: l10n.hostFormSectionTitleLabel,
+                value: title,
+                onChanged: onTitleChanged,
               ),
-              copy: copy,
-              title: l10n.hostFormSectionTitleLabel,
-              initialValue: title,
-              contractExemption:
-                  'The backend form definition validates sections.',
-              onBlur: (value) => onTitleChanged(value.trim()),
-            ),
-          ],
+            ],
+          ),
         ),
-        CatchStack(
-          gap: CatchStackGap.g8,
-          children: [
-            CatchButton(
-              key: ValueKey<String>('host-form-section-add-$sectionId'),
-              label: l10n.hostFormAddQuestion,
-              variant: CatchButtonVariant.secondary,
-              leading: CatchIcon(CatchIcons.add),
-              fullWidth: true,
-              onPressed: onAddQuestion,
-            ),
-            CatchStack(
-              direction: CatchStackDirection.row,
-              gap: CatchStackGap.g8,
-              equal: true,
-              children: [
-                CatchButton(
-                  key: ValueKey<String>('host-form-section-up-$sectionId'),
-                  label: l10n.hostFormMoveSectionUp,
-                  variant: CatchButtonVariant.quiet,
-                  fullWidth: true,
-                  onPressed: index == 0 ? null : () => onMove(-1),
-                ),
-                CatchButton(
-                  key: ValueKey<String>('host-form-section-down-$sectionId'),
-                  label: l10n.hostFormMoveSectionDown,
-                  variant: CatchButtonVariant.quiet,
-                  fullWidth: true,
-                  onPressed: index == count - 1 ? null : () => onMove(1),
-                ),
-              ],
-            ),
-          ],
-        ),
+        if (count > 1)
+          CatchStack(
+            direction: CatchStackDirection.row,
+            equal: true,
+            children: [
+              CatchButton(
+                key: ValueKey<String>('host-form-section-up-$sectionId'),
+                label: l10n.hostFormMoveUp,
+                variant: CatchButtonVariant.secondary,
+                fullWidth: true,
+                onPressed: index == 0 ? null : () => onMove(-1),
+              ),
+              CatchButton(
+                key: ValueKey<String>('host-form-section-down-$sectionId'),
+                label: l10n.hostFormMoveDown,
+                variant: CatchButtonVariant.secondary,
+                fullWidth: true,
+                onPressed: index == count - 1 ? null : () => onMove(1),
+              ),
+            ],
+          ),
         if (count > 1)
           CatchSection(
             children: [

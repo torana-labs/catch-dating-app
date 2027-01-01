@@ -154,6 +154,9 @@ Widget hostFormBuilderCapture() => _frame(
   body: HostFormQuestionsBody(
     state: HostFormQuestionsState(
       status: HostFormQuestionsStatus.content,
+      sections: const [
+        HostFormQuestionsSection(sectionId: 'about', title: 'About you'),
+      ],
       questions: [
         for (final (index, question) in [
           formQuestion(
@@ -194,13 +197,10 @@ Widget hostFormBuilderCapture() => _frame(
       ],
     ),
     onOpen: (_) {},
-    onRequiredChanged: (_, _) {},
-    onLabelChanged: (_, _) {},
-    onOptionChanged: (_, _, _) {},
-    onAddOption: (_) {},
-    onRemove: (_) {},
     onAdd: (_) {},
-    onRetrySave: () {},
+    onEditSection: (_) {},
+    onAddSection: () {},
+    onReload: () {},
   ),
   dock: (l10n) => CatchDock(
     primary: CatchDockAction(
@@ -494,7 +494,6 @@ Widget hostFormShareCapture() => _frame(
   ),
   body: HostFormShareBody(
     url: '${Brand.webOrigin}/lanternlane/join-the-run/',
-    onCopy: () {},
     onShare: (_) {},
   ),
 );

@@ -95,6 +95,9 @@ class HostFormEditorController extends _$HostFormEditorController
   @override
   int _generation = 0;
   int _idCounter = 0;
+
+  /// The field last typed in; null after any other edit.
+  String? _typed;
   @override
   final List<HostFormDefinition> _undoStack = [];
   @override
@@ -209,6 +212,26 @@ class HostFormEditorController extends _$HostFormEditorController
       consentVersion: consentVersion,
       retentionCopy: retentionCopy,
     ),
+    typed: [
+      if (title != null) 'title',
+      if (description != null || clearDescription) 'description',
+      if (completionTitle != null) 'completionTitle',
+      if (completionMessage != null || clearCompletionMessage)
+        'completionMessage',
+      // The next action clears the label and link it has no use for.
+      if (completionAction == null) ...[
+        if (completionActionLabel != null || clearCompletionActionLabel)
+          'completionActionLabel',
+        if (completionActionUrl != null || clearCompletionActionUrl)
+          'completionActionUrl',
+      ],
+      if (activityKind != null || clearActivityKind) 'activityKind',
+      if (setResponseLimit) 'responseLimit',
+      if (closedMessage != null || clearClosedMessage) 'closedMessage',
+      if (consentCopy != null) 'consentCopy',
+      if (consentVersion != null) 'consentVersion',
+      if (retentionCopy != null) 'retentionCopy',
+    ].join(),
   );
 
   void updateSection(
@@ -225,7 +248,7 @@ class HostFormEditorController extends _$HostFormEditorController
       pageBreak: pageBreak,
     );
     return definition.replaceSection(sectionIndex, section);
-  });
+  }, typed: title == null ? null : 'section/$sectionIndex');
 
   void addSection() => _mutate(
     (definition) => definition.addSection(
@@ -270,31 +293,75 @@ class HostFormEditorController extends _$HostFormEditorController
     bool? usedForGrouping,
     bool? allowsOther,
     HostFormQuestionValidation? validation,
-  }) => _mutate((definition) {
-    final currentSection = definition.sections[sectionIndex];
-    final question = currentSection.questions[questionIndex].copyWith(
+  }) => _mutate(
+    (definition) {
+      final currentSection = definition.sections[sectionIndex];
+      final question = currentSection.questions[questionIndex].copyWith(
+        label: label,
+        helpText: helpText,
+        clearHelpText: clearHelpText,
+        kind: kind,
+        required: required,
+        canonicalFieldId: canonicalFieldId,
+        clearCanonicalField: clearCanonicalField,
+        privacyClass: privacyClass,
+        prefillPolicy: prefillPolicy,
+        hostPresentation: hostPresentation,
+        answerDestination: answerDestination,
+        eventProfileAudience: eventProfileAudience,
+        usedForGrouping: usedForGrouping,
+        allowsOther: allowsOther,
+        validation: validation,
+      );
+      final section = currentSection.replaceQuestion(questionIndex, question);
+      final updated = definition.replaceSection(sectionIndex, section);
+      return eventProfileAudience == true && !updated.eventProfileEnabled
+          ? updated.withEventProfileEnabled(true)
+          : updated;
+    },
+    typed: _typedQuestion(
+      sectionIndex,
+      questionIndex,
       label: label,
       helpText: helpText,
       clearHelpText: clearHelpText,
-      kind: kind,
-      required: required,
-      canonicalFieldId: canonicalFieldId,
-      clearCanonicalField: clearCanonicalField,
-      privacyClass: privacyClass,
-      prefillPolicy: prefillPolicy,
-      hostPresentation: hostPresentation,
-      answerDestination: answerDestination,
-      eventProfileAudience: eventProfileAudience,
-      usedForGrouping: usedForGrouping,
-      allowsOther: allowsOther,
       validation: validation,
-    );
-    final section = currentSection.replaceQuestion(questionIndex, question);
-    final updated = definition.replaceSection(sectionIndex, section);
-    return eventProfileAudience == true && !updated.eventProfileEnabled
-        ? updated.withEventProfileEnabled(true)
-        : updated;
-  });
+    ),
+  );
+
+  /// What an edit to a question types in: its wording, its help or one of its
+  /// answer rules; null for anything else.
+  String? _typedQuestion(
+    int sectionIndex,
+    int questionIndex, {
+    required String? label,
+    required String? helpText,
+    required bool clearHelpText,
+    required HostFormQuestionValidation? validation,
+  }) {
+    final before = state
+        .asData
+        ?.value
+        .editor
+        .definition
+        .sections[sectionIndex]
+        .questions[questionIndex]
+        .validation
+        .toJson();
+    final field = label != null
+        ? 'label'
+        : helpText != null || clearHelpText
+        ? 'help'
+        : validation
+              ?.toJson()
+              .entries
+              .where((rule) => '${rule.value}' != '${before?[rule.key]}')
+              .map((rule) => rule.key)
+              .firstOrNull;
+    return field == null || field == 'patternPreset'
+        ? null
+        : 'question/$sectionIndex/$questionIndex/$field';
+  }
 
   void removeQuestion(int sectionIndex, int questionIndex) =>
       _mutate((definition) {
@@ -355,7 +422,7 @@ class HostFormEditorController extends _$HostFormEditorController
       sectionIndex,
       currentSection.replaceQuestion(questionIndex, question),
     );
-  });
+  }, typed: 'option/$sectionIndex/$questionIndex/$optionIndex');
 
   void addOption(int sectionIndex, int questionIndex) => _mutate((definition) {
     final currentSection = definition.sections[sectionIndex];
@@ -544,8 +611,9 @@ class HostFormEditorController extends _$HostFormEditorController
 
   @override
   void _mutate(
-    HostFormDefinition Function(HostFormDefinition definition) transform,
-  ) {
+    HostFormDefinition Function(HostFormDefinition definition) transform, {
+    String? typed,
+  }) {
     if (!editorBoundTo(_editorAccountId)) {
       unawaited(reload());
       return;
@@ -554,8 +622,12 @@ class HostFormEditorController extends _$HostFormEditorController
     if (current == null || current.operationInProgress) return;
     final definition = transform(current.editor.definition);
     if (identical(definition, current.editor.definition)) return;
-    _undoStack.add(current.editor.definition);
-    if (_undoStack.length > 50) _undoStack.removeAt(0);
+    // Typing in one field is one step to undo, not one for each letter.
+    if (typed == null || typed.isEmpty || typed != _typed) {
+      _undoStack.add(current.editor.definition);
+      if (_undoStack.length > 50) _undoStack.removeAt(0);
+    }
+    _typed = typed;
     _redoStack.clear();
     _replaceLocalDefinition(current, definition);
   }
@@ -569,6 +641,7 @@ class HostFormEditorController extends _$HostFormEditorController
     if (current == null || current.operationInProgress || _undoStack.isEmpty) {
       return;
     }
+    _typed = null;
     final definition = _undoStack.removeLast();
     _redoStack.add(current.editor.definition);
     _replaceLocalDefinition(current, definition);
@@ -583,6 +656,7 @@ class HostFormEditorController extends _$HostFormEditorController
     if (current == null || current.operationInProgress || _redoStack.isEmpty) {
       return;
     }
+    _typed = null;
     final definition = _redoStack.removeLast();
     _undoStack.add(current.editor.definition);
     _replaceLocalDefinition(current, definition);

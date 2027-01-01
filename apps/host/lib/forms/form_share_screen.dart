@@ -1,3 +1,4 @@
+import 'package:catch_forms/domain/forms/host_form_share.dart';
 import 'package:catch_host_app/forms/form_share_body.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -12,11 +13,11 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Sharing one form: its link with Copy, and WhatsApp, Story and Embed.
+/// Sharing one form: its link and embed code with Copy, WhatsApp, and the
+/// phone's own share sheet.
 ///
 /// Reads the form's share assets (its public link and embed snippet) and
-/// the form's title. Copy and Embed use the clipboard, WhatsApp opens a
-/// WhatsApp message with the link, and Story opens the system share sheet.
+/// the form's title.
 class HostFormShareScreen extends ConsumerStatefulWidget {
   const HostFormShareScreen({
     super.key,
@@ -36,6 +37,9 @@ class _HostFormShareScreenState extends ConsumerState<HostFormShareScreen> {
   String get organizerId => widget.organizerId;
   String get formId => widget.formId;
 
+  /// What the last press could not do.
+  (HostFormShareTarget, String)? _failure;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -51,38 +55,14 @@ class _HostFormShareScreenState extends ConsumerState<HostFormShareScreen> {
     final body = assets.hasError && value == null
         ? CatchLocalizedErrorState(
             assets.error!,
+            title: l10n.hostFormLinkLoadFailed,
             context: AppErrorContext.forms,
             onRetry: () => ref.invalidate(assetsProvider),
           )
         : HostFormShareBody(
             url: value?.canonicalUrl,
-            onCopy: () => _copy(value!.canonicalUrl, l10n.hostFormsShareCopied),
-            onShare: (target) async {
-              final url = value!.canonicalUrl;
-              switch (target) {
-                case HostFormShareTarget.whatsapp:
-                  await _run(
-                    () => ref
-                        .read(externalLinkControllerProvider)
-                        .openExternal(
-                          Uri.https('wa.me', '/', <String, String>{
-                            'text': url,
-                          }),
-                        ),
-                  );
-                case HostFormShareTarget.story:
-                  await _run(
-                    () => ref
-                        .read(externalShareControllerProvider)
-                        .shareText(text: url, subject: title),
-                  );
-                case HostFormShareTarget.embed:
-                  await _copy(
-                    value.embedSnippet,
-                    l10n.hostFormsShareEmbedCopied,
-                  );
-              }
-            },
+            failure: _failure,
+            onShare: (target) => _share(value!, target, title),
           );
     return CatchRoot(
       child: CatchScreen(
@@ -97,18 +77,47 @@ class _HostFormShareScreenState extends ConsumerState<HostFormShareScreen> {
     );
   }
 
-  Future<void> _copy(String text, String confirmation) => _run(() async {
+  Future<void> _share(
+    HostFormShareAssets assets,
+    HostFormShareTarget target,
+    String? title,
+  ) async {
+    final l10n = context.l10n;
+    final url = assets.canonicalUrl;
+    setState(() => _failure = null);
+    try {
+      switch (target) {
+        case HostFormShareTarget.link:
+          await _copy(url, l10n.hostFormsShareCopied);
+        case HostFormShareTarget.embed:
+          await _copy(assets.embedSnippet, l10n.hostFormsShareEmbedCopied);
+        case HostFormShareTarget.whatsapp:
+          final opened = await ref
+              .read(externalLinkControllerProvider)
+              .openExternal(
+                Uri.https('wa.me', '/', <String, String>{'text': url}),
+              );
+          if (!opened && mounted) {
+            setState(
+              () => _failure = (target, l10n.hostFormsShareWhatsappFailed),
+            );
+          }
+        case HostFormShareTarget.apps:
+          await ref
+              .read(externalShareControllerProvider)
+              .shareText(text: url, subject: title);
+      }
+    } on Object catch (error) {
+      if (mounted) {
+        setState(() => _failure = (target, appErrorMessage(error, l10n: l10n)));
+      }
+    }
+  }
+
+  Future<void> _copy(String text, String confirmation) async {
     await ref.read(clipboardControllerProvider).copyText(text);
     if (mounted) {
       showCatchNotice(context, confirmation, tone: CatchNoticeTone.success);
-    }
-  });
-
-  Future<void> _run(Future<void> Function() action) async {
-    try {
-      await action();
-    } on Object catch (error) {
-      if (mounted) showCatchNoticeError(context, error);
     }
   }
 }

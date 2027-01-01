@@ -1,7 +1,6 @@
 import 'package:catch_forms/domain/forms/host_form_definition.dart';
 import 'package:catch_forms/domain/forms/host_form_question.dart';
 import 'package:catch_forms/domain/forms/host_form_section.dart';
-import 'package:catch_forms/parts/host_form_question_tile.dart';
 import 'package:catch_host_app/forms/form_question_sheet.dart';
 import 'package:catch_host_app/forms/form_questions_body.dart';
 import 'package:catch_host_app/forms/form_questions_state.dart';
@@ -11,7 +10,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,6 +18,19 @@ import '../support/forms/forms_fixtures.dart';
 /// Records every draft command the question sheet sends.
 class _Editor extends Fake implements HostFormEditorController {
   final updates = <Map<String, Object?>>[];
+  final choices = <(int, String?)>[];
+  var addedChoices = 0;
+
+  @override
+  void updateOption(
+    int sectionIndex,
+    int questionIndex,
+    int optionIndex, {
+    String? label,
+  }) => choices.add((optionIndex, label));
+
+  @override
+  void addOption(int sectionIndex, int questionIndex) => addedChoices++;
   final moves = <(int, int, int)>[];
   final sectionMoves = <(String, int)>[];
   final removed = <(int, int)>[];
@@ -50,6 +61,8 @@ class _Editor extends Fake implements HostFormEditorController {
     HostFormQuestionValidation? validation,
   }) => updates.add({
     'at': (sectionIndex, questionIndex),
+    'label': ?label,
+    'required': ?required,
     'helpText': ?helpText,
     'kind': ?kind,
     'usedForGrouping': ?usedForGrouping,
@@ -196,7 +209,7 @@ void main() {
         'Minimum characters',
         'Maximum characters',
         'Text format',
-        'Custom validation message',
+        'What to say when an answer doesn’t fit',
         'Data classification',
         'Prefill behavior',
         'Where you see this answer',
@@ -207,35 +220,52 @@ void main() {
       expect(find.text('Minimum value'), findsNothing);
     });
 
-    testWidgets('help text and rules save when they lose focus', (
-      tester,
-    ) async {
-      final editor = await _pumpSheet(tester, section: 0, question: 1);
+    testWidgets(
+      'the wording, whether it is needed, help text and rules save as they '
+      'change',
+      (tester) async {
+        final editor = await _pumpSheet(tester, section: 0, question: 1);
 
-      expect(find.text('Minimum value'), findsOneWidget);
-      expect(find.text('Maximum value'), findsOneWidget);
-      await tester.enterText(
-        find.byKey(const ValueKey('host-form-rule-min-number-teams-null')),
-        '2.5',
-      );
-      await tester.enterText(
-        find.byKey(const ValueKey('host-form-question-help-teams-null')),
-        'Count yourself in',
-      );
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.tap(find.text('Answer rules'));
-      await pumpFeatureUi(tester);
+        expect(find.text('Minimum value'), findsOneWidget);
+        expect(find.text('Maximum value'), findsOneWidget);
+        await tester.enterText(
+          find.byKey(const ValueKey('host-form-rule-min-number')),
+          '2.5',
+        );
+        await tester.enterText(
+          find.byKey(const ValueKey('host-form-question-help-teams')),
+          'Count yourself in',
+        );
+        await tester.enterText(
+          find.byKey(const ValueKey('host-form-question-label-teams')),
+          'How many are you?',
+        );
+        await tester.tap(
+          find.byKey(const ValueKey('host-form-question-required-teams')),
+        );
+        await pumpFeatureUi(tester);
 
-      final validation = editor.updates
-          .map((update) => update['validation'])
-          .whereType<HostFormQuestionValidation>()
-          .last;
-      expect(validation.minNumber, 2.5);
-      expect(
-        editor.updates.map((update) => update['helpText']).whereType<String>(),
-        contains('Count yourself in'),
-      );
-    });
+        expect(
+          editor.updates.map((update) => update['label']),
+          contains('How many are you?'),
+        );
+        expect(
+          editor.updates.map((update) => update['required']),
+          contains(true),
+        );
+        final validation = editor.updates
+            .map((update) => update['validation'])
+            .whereType<HostFormQuestionValidation>()
+            .last;
+        expect(validation.minNumber, 2.5);
+        expect(
+          editor.updates
+              .map((update) => update['helpText'])
+              .whereType<String>(),
+          contains('Count yourself in'),
+        );
+      },
+    );
 
     testWidgets('a question that can shape groups has a switch for it', (
       tester,
@@ -288,12 +318,19 @@ void main() {
     });
 
     testWidgets('a file question limits files, size and types', (tester) async {
-      await _pumpSheet(tester, section: 1, question: 0);
+      final editor = await _pumpSheet(tester, section: 1, question: 0);
 
       expect(find.text('Maximum files'), findsOneWidget);
-      expect(find.text('Maximum size per file (MB)'), findsOneWidget);
-      expect(find.text('Allowed types (comma separated)'), findsOneWidget);
-      expect(find.text('Move up'), findsOneWidget);
+      expect(find.text('Largest file'), findsOneWidget);
+      final pdf = find.text('PDF');
+      await ensureCentered(tester, pdf);
+      await tester.tap(pdf);
+      await pumpFeatureUi(tester);
+      expect(
+        (editor.updates.last['validation']! as HostFormQuestionValidation)
+            .allowedMimeTypes,
+        ['application/pdf'],
+      );
     });
 
     testWidgets('moves the question and removes it', (tester) async {
@@ -334,7 +371,7 @@ void main() {
     });
   });
 
-  group('Removing a choice', () {
+  group('Choices', () {
     HostFormDefinition withChoices(List<String> choices) =>
         _definition().replaceSection(
           0,
@@ -353,6 +390,25 @@ void main() {
     // The button's own label comes first; its visible word may follow it.
     Finder remove(String choice) =>
         find.bySemanticsLabel(RegExp('^Remove ${RegExp.escape(choice)}'));
+
+    testWidgets('each choice is reworded in place, and another added', (
+      tester,
+    ) async {
+      final editor = await _pumpSheet(
+        tester,
+        section: 0,
+        question: 0,
+        definition: withChoices(['Easy', 'Steady']),
+      );
+
+      await tester.enterText(
+        find.byKey(const ValueKey('host-form-option-pace-1')),
+        'Fast',
+      );
+      await tester.tap(find.text('Add a choice'));
+      expect(editor.choices, [(1, 'Fast')]);
+      expect(editor.addedChoices, 1);
+    });
 
     testWidgets('each choice has a Remove that names it', (tester) async {
       final editor = await _pumpSheet(
@@ -415,148 +471,70 @@ void main() {
       issues: issues,
     );
 
-    testWidgets('groups questions under their sections, with Edit, Add a '
-        'section and every answer type', (tester) async {
+    testWidgets('groups questions under their sections, each with Edit and '
+        'Add question', (tester) async {
       final edited = <String>[];
-      final settings = <String>[];
+      final opened = <String>[];
+      final added = <int>[];
       var addSection = 0;
-      var moreKinds = 0;
+      await pumpFormsBody(
+        tester,
+        HostFormQuestionsBody(
+          state: state(),
+          onOpen: (slot) => opened.add(slot.question.questionId),
+          onAdd: added.add,
+          onEditSection: edited.add,
+          onAddSection: () => addSection++,
+          onReload: () {},
+        ),
+      );
+
+      expect(find.text('About you'), findsOneWidget);
+      final night = find.byKey(const ValueKey('host-forms-section-night'));
+      for (final label in ['Edit', 'Your photos', 'Add question']) {
+        await tester.tap(
+          find.descendant(of: night, matching: find.text(label)),
+        );
+      }
+      await tester.tap(find.byKey(const ValueKey('host-forms-add-section')));
+      expect(edited, ['night']);
+      expect(opened, ['files']);
+      expect(added, [1]);
+      expect(addSection, 1);
+    });
+
+    testWidgets('a question and a choice with no wording still have a name', (
+      tester,
+    ) async {
+      final blank = _definition().replaceSection(
+        0,
+        HostFormSection.create(sectionId: 'about', title: '').addQuestion(
+          formQuestion(
+            'pace',
+            '',
+            kind: HostFormQuestionKind.singleChoice,
+            choices: ['Easy', ''],
+          ),
+        ),
+      );
       await pumpFormsBody(
         tester,
         HostFormQuestionsBody(
           state: HostFormQuestionsState(
             status: HostFormQuestionsStatus.content,
-            questions: HostFormQuestionsState.slots(definition),
-            sections: HostFormQuestionsState.sectionsOf(definition),
-            openQuestionId: 'name',
+            questions: HostFormQuestionsState.slots(blank),
+            sections: HostFormQuestionsState.sectionsOf(blank),
           ),
           onOpen: (_) {},
-          onRequiredChanged: (_, _) {},
-          onLabelChanged: (_, _) {},
-          onOptionChanged: (_, _, _) {},
-          onAddOption: (_) {},
-          onRemove: (_) {},
           onAdd: (_) {},
-          onRetrySave: () {},
-          onSettings: (slot) => settings.add(slot.question.questionId),
-          onEditSection: edited.add,
-          onAddSection: () => addSection++,
-          onMoreKinds: () => moreKinds++,
+          onEditSection: (_) {},
+          onAddSection: () {},
+          onReload: () {},
         ),
       );
-
-      expect(find.text('About you'), findsOneWidget);
-      expect(find.text('On the night'), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byKey(const ValueKey('host-forms-section-night')),
-          matching: find.text('Your photos'),
-        ),
-        findsOneWidget,
-      );
-      await tester.tap(
-        find.descendant(
-          of: find.byKey(const ValueKey('host-forms-section-night')),
-          matching: find.text('Edit'),
-        ),
-      );
-      await tester.tap(
-        find.byKey(const ValueKey('host-forms-question-settings-name')),
-      );
-      await tester.ensureVisible(
-        find.byKey(const ValueKey('host-forms-add-section')),
-      );
-      await tester.tap(find.byKey(const ValueKey('host-forms-add-section')));
-      await tester.ensureVisible(
-        find.byKey(const ValueKey('host-forms-add-more')),
-      );
-      await tester.tap(find.byKey(const ValueKey('host-forms-add-more')));
-
-      expect(edited, ['night']);
-      expect(settings, ['name']);
-      expect([addSection, moreKinds], [1, 1]);
-    });
-
-    testWidgets('clearing a question or a choice to retype it keeps the '
-        'builder open', (tester) async {
-      var draft = _definition().replaceSection(
-        0,
-        HostFormSection.create(
-          sectionId: 'about',
-          title: 'About you',
-        ).addQuestion(
-          formQuestion(
-            'pace',
-            'Untitled question',
-            kind: HostFormQuestionKind.singleChoice,
-            choices: ['Easy', 'Steady'],
-          ),
-        ),
-      );
-      String? openQuestionId = 'pace';
-      void replace(HostFormQuestion question) {
-        final section = draft.sections.first.replaceQuestion(0, question);
-        draft = draft.replaceSection(0, section);
-      }
-
-      HostFormQuestion pace() => draft.sections.first.questions.first;
-      await pumpFormsBody(
-        tester,
-        StatefulBuilder(
-          builder: (context, setState) => HostFormQuestionsBody(
-            state: HostFormQuestionsState(
-              status: HostFormQuestionsStatus.content,
-              questions: HostFormQuestionsState.slots(draft),
-              sections: HostFormQuestionsState.sectionsOf(draft),
-              openQuestionId: openQuestionId,
-            ),
-            onOpen: (_) => setState(() => openQuestionId = null),
-            onRequiredChanged: (_, _) {},
-            onLabelChanged: (_, label) =>
-                setState(() => replace(pace().copyWith(label: label))),
-            onOptionChanged: (_, index, label) => setState(
-              () => replace(
-                pace().replaceOption(
-                  index,
-                  pace().options[index].copyWith(label: label),
-                ),
-              ),
-            ),
-            onAddOption: (_) {},
-            onRemove: (_) {},
-            onAdd: (_) {},
-            onRetrySave: () {},
-          ),
-        ),
-      );
-      final wording = find.byKey(
-        const ValueKey('host-forms-question-label-pace'),
-      );
-      final choice = find.byKey(const ValueKey('host-forms-option-pace-1'));
-
-      await tester.enterText(wording, '');
-      await tester.enterText(choice, '');
-      await tester.pump();
-
-      expect(tester.takeException(), isNull);
+      expect(find.text('Section 1'), findsOneWidget);
       expect(find.text('A new question'), findsOneWidget);
-      expect(pace().label, isEmpty);
-      expect(pace().options.last.label, isEmpty);
-
-      await tester.enterText(wording, 'Your pace');
-      await tester.pump();
-      expect(pace().label, 'Your pace');
-
-      // Closed, a choice with no wording still has a name.
-      await tester.tap(
-        find.descendant(
-          of: find.byType(CatchIndexRow),
-          matching: find.text('Your pace'),
-        ),
-      );
-      await tester.pump();
-      expect(tester.takeException(), isNull);
-      expect(find.textContaining('Choice 2'), findsOneWidget);
+      expect(find.textContaining('Easy · Choice 2'), findsOneWidget);
     });
 
     testWidgets('a conflict offers Reload and issues show their count', (
@@ -571,13 +549,9 @@ void main() {
             issues: const ['Add a label to every question.'],
           ),
           onOpen: (_) {},
-          onRequiredChanged: (_, _) {},
-          onLabelChanged: (_, _) {},
-          onOptionChanged: (_, _, _) {},
-          onAddOption: (_) {},
-          onRemove: (_) {},
           onAdd: (_) {},
-          onRetrySave: () {},
+          onEditSection: (_) {},
+          onAddSection: () {},
           onReload: () => reloaded++,
         ),
       );
@@ -591,12 +565,9 @@ void main() {
   });
 
   group('Section sheet and answer types', () {
-    testWidgets('renames, adds to, moves and removes a section', (
-      tester,
-    ) async {
+    testWidgets('renames, moves and removes a section', (tester) async {
       final titles = <String>[];
       final moves = <int>[];
-      var added = 0;
       var removed = 0;
       await pumpFormsBody(
         tester,
@@ -608,7 +579,6 @@ void main() {
             questionCount: 2,
             sectionId: 'about',
             onTitleChanged: titles.add,
-            onAddQuestion: () => added++,
             onMove: moves.add,
             onRemove: () => removed++,
           ),
@@ -616,11 +586,8 @@ void main() {
       );
 
       await tester.enterText(
-        find.byKey(const ValueKey('host-form-section-title-about-About you')),
-        'Who you are ',
-      );
-      await tester.tap(
-        find.byKey(const ValueKey('host-form-section-add-about')),
+        find.byKey(const ValueKey('host-form-section-title-about')),
+        'Who you are',
       );
       await tester.tap(
         find.byKey(const ValueKey('host-form-section-up-about')),
@@ -635,7 +602,7 @@ void main() {
 
       expect(titles, ['Who you are']);
       expect(moves, [1]);
-      expect([added, removed], [1, 1]);
+      expect(removed, 1);
     });
 
     testWidgets('the picker lists all thirteen answer types', (tester) async {
@@ -652,58 +619,5 @@ void main() {
         );
       }
     });
-  });
-
-  group('Question tile', () {
-    for (final scale in [1.0, 2.0]) {
-      testWidgets('the whole question reads at 375 wide, text x$scale', (
-        tester,
-      ) async {
-        tester.view.physicalSize = const Size(375, 900);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        await tester.pumpWidget(
-          MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(textScaler: TextScaler.linear(scale)),
-              child: child!,
-            ),
-            home: CatchRoot(
-              child: CatchScreen(
-                body: CatchPageBody.screen(
-                  child: HostFormQuestionTile(
-                    question: formQuestion(
-                      'name',
-                      'What should we call you on the night?',
-                      required: true,
-                    ),
-                    open: false,
-                    onOpen: () {},
-                    onRequiredChanged: (_) {},
-                    onLabelChanged: (_) {},
-                    onOptionChanged: (_, _) {},
-                    onAddOption: () {},
-                    onRemove: () {},
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-        await pumpFeatureUi(tester);
-
-        expect(tester.takeException(), isNull);
-        final title = find.text('What should we call you on the night?');
-        final paragraph = tester.renderObject<RenderParagraph>(
-          find.descendant(of: title, matching: find.byType(RichText)),
-        );
-        expect(paragraph.didExceedMaxLines, isFalse);
-        expect(find.text('Short answer · Required'), findsOneWidget);
-      });
-    }
   });
 }

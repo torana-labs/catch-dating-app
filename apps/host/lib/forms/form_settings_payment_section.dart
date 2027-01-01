@@ -10,9 +10,8 @@ import 'package:catch_payments/domain/payment_markets.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/forms/field_currency.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -48,14 +47,19 @@ class HostFormSettingsPaymentSection extends ConsumerWidget {
         title: l10n.hostFormPaymentTitle,
         children: [
           if (value.hasError)
-            CatchLocalizedErrorState(
+            CatchLocalizedErrorBanner(
               value.error!,
               context: AppErrorContext.forms,
-              mode: CatchErrorStateMode.compact,
               onRetry: () => ref.invalidate(provider),
             )
           else
-            const CatchLoadingIndicator(),
+            CatchSkeleton.content(
+              child: CatchLinkRow(
+                title: l10n.hostFormPaymentConfigure,
+                support: l10n.hostFormPaymentHelp,
+                onTap: () {},
+              ),
+            ),
         ],
       );
     }
@@ -119,174 +123,149 @@ class HostFormFeeSection extends StatelessWidget {
               ready.isNotEmpty;
     final phoneVerified =
         definition.identityPolicy == HostFormIdentityPolicy.phoneVerified;
-    final busy = state.pending;
-    return CatchSection(
-      title: l10n.hostFormPaymentTitle,
-      dividers: CatchSectionPlacement.none,
+    final provider = signInPaymentProvider.label;
+    final running = state.running;
+    final refreshing =
+        running == HostFormPaymentConnectionAction.refresh ||
+        running == HostFormPaymentConnectionAction.list;
+    final connecting = running == HostFormPaymentConnectionAction.begin;
+    final accounts = oauth && setup.available;
+    final connected = setup.liveConnections.isNotEmpty;
+    final reconnects =
+        connected && setup.connectionState != HostPaymentConnectionState.ready;
+    final check = CatchLinkRow(
+      key: const ValueKey<String>('host-form-payment-refresh'),
+      title: l10n.hostFormPaymentRefresh,
+      busy: refreshing,
+      onTap: onRefresh,
+    );
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
-        CatchText(
-          fee == null
-              ? l10n.hostFormPaymentHelp
-              : l10n.hostFormPaymentPublishHelp,
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
-        ),
-        CatchIndexRow(
-          key: const ValueKey<String>('host-form-fee'),
-          title: fee == null
-              ? l10n.hostFormPaymentFree
-              : '${fee.amountText} · ${fee.description}',
-          titleMaxLines: 3,
-          subtitle: fee?.refundPolicy,
-          onTap: null,
-          end: const CatchRowEnd.none(),
-        ),
-        CatchButton(
-          key: const ValueKey<String>('host-form-fee-edit'),
-          label: fee == null
-              ? l10n.hostFormPaymentConfigure
-              : l10n.hostFormPaymentEdit,
-          variant: CatchButtonVariant.secondary,
-          fullWidth: true,
-          onPressed: busy || !canCollect || !phoneVerified
-              ? null
-              : () => unawaited(_edit(context, ready)),
-        ),
-        if (fee != null)
-          CatchButton(
-            key: const ValueKey<String>('host-form-fee-remove'),
-            label: l10n.hostFormPaymentRemove,
-            variant: CatchButtonVariant.quiet,
-            fullWidth: true,
-            onPressed: busy ? null : () => onChanged(null),
-          ),
-        if (!phoneVerified)
-          CatchNotice.inline(
-            title: l10n.hostFormIdentityLabel,
-            body: l10n.hostFormPaymentPhoneRequired,
-            tone: CatchNoticeTone.warning,
-          ),
-        if (throughCatch)
-          CatchNotice.inline(
-            title: l10n.hostFormPaymentCatchCollection,
-            body: collection!.ready
-                ? l10n.hostFormPaymentCatchCollectionHelp
-                : l10n.hostFormPaymentCatchSetupRequired,
-          )
-        else if (ownMerchant)
-          CatchNotice.inline(
-            key: const ValueKey<String>('host-form-own-merchant'),
-            title: l10n.hostFormPaymentOwnMerchantCollection,
-            body: collection!.ready
-                ? l10n.hostFormPaymentOwnMerchantCollectionHelp
-                : l10n.hostFormPaymentOwnMerchantSetupRequired,
-            tone: collection.ready
-                ? CatchNoticeTone.status
-                : CatchNoticeTone.warning,
-          )
-        else if (!oauth || !setup.available)
-          CatchNotice.inline(
-            key: const ValueKey<String>('host-form-payment-not-ready'),
-            title: l10n.hostFormPaymentNotReadyTitle,
-            body: !oauth
-                ? l10n.hostFormPaymentCollectionUnavailable
-                : l10n.hostFormPaymentUnavailable(
-                    providerLabel: signInPaymentProvider.label,
-                  ),
-          )
-        else ...[
-          // The same single organizer account as Payouts: events, forms and
-          // memberships all collect through it.
-          for (final connection in setup.liveConnections) ...[
-            CatchIndexRow(
-              key: ValueKey<String>(
-                'host-form-connection-${connection.connectionId}',
+        CatchSection(
+          title: l10n.hostFormPaymentTitle,
+          children: [
+            // What stands in the way of a fee, or who takes it.
+            if (!phoneVerified)
+              CatchNotice.inline(
+                title: l10n.hostFormIdentityLabel,
+                body: l10n.hostFormPaymentPhoneRequired,
+                tone: CatchNoticeTone.warning,
               ),
-              title:
-                  connection.accountId ??
-                  l10n.hostFormPaymentConnect(
-                    providerLabel: signInPaymentProvider.label,
-                  ),
-              subtitle:
-                  '${_connectionStatus(l10n, connection)} · '
-                  '${connection.mode == HostFormPaymentMode.test ? l10n.hostFormPaymentTest : l10n.hostFormPaymentLive}',
-              onTap: null,
-              end: const CatchRowEnd.none(),
-            ),
-            CatchButton(
-              key: ValueKey<String>(
-                'host-form-disconnect-${connection.connectionId}',
+            if (throughCatch)
+              CatchNotice.inline(
+                title: l10n.hostFormPaymentCatchCollection,
+                body: collection!.ready
+                    ? l10n.hostFormPaymentCatchCollectionHelp
+                    : l10n.hostFormPaymentCatchSetupRequired,
+              )
+            else if (ownMerchant)
+              CatchNotice.inline(
+                key: const ValueKey<String>('host-form-own-merchant'),
+                title: l10n.hostFormPaymentOwnMerchantCollection,
+                body: collection!.ready
+                    ? l10n.hostFormPaymentOwnMerchantCollectionHelp
+                    : l10n.hostFormPaymentOwnMerchantSetupRequired,
+                tone: collection.ready
+                    ? CatchNoticeTone.status
+                    : CatchNoticeTone.warning,
+              )
+            else if (!accounts)
+              CatchNotice.inline(
+                key: const ValueKey<String>('host-form-payment-not-ready'),
+                title: l10n.hostFormPaymentNotReadyTitle,
+                body: !oauth
+                    ? l10n.hostFormPaymentCollectionUnavailable
+                    : l10n.hostFormPaymentUnavailable(providerLabel: provider),
+              )
+            else if (ready.isEmpty)
+              CatchNotice.inline(
+                title: l10n.hostFormPaymentConfigure,
+                body: l10n.hostFormPaymentConnectionRequired(
+                  providerLabel: provider,
+                ),
+                tone: CatchNoticeTone.warning,
               ),
-              label: l10n.hostFormPaymentDisconnect,
-              variant: CatchButtonVariant.quiet,
-              fullWidth: true,
-              onPressed: busy
-                  ? null
-                  : () => unawaited(
-                      _confirmDisconnect(context, connection.connectionId),
-                    ),
+            CatchLinkRow(
+              key: const ValueKey<String>('host-form-fee-edit'),
+              title: fee == null
+                  ? l10n.hostFormPaymentConfigure
+                  : '${fee.amountText} · ${fee.description}',
+              support: fee == null
+                  ? l10n.hostFormPaymentHelp
+                  : '${fee.refundPolicy}\n${l10n.hostFormPaymentPublishHelp}',
+              onTap: canCollect && phoneVerified
+                  ? () => unawaited(_edit(context, ready))
+                  : null,
             ),
+            if (!accounts) ...[
+              if (state.error case final error?)
+                CatchLocalizedErrorBanner(
+                  error,
+                  context: AppErrorContext.forms,
+                ),
+              check,
+            ],
+            if (fee != null)
+              CatchLinkRow(
+                key: const ValueKey<String>('host-form-fee-remove'),
+                title: l10n.hostFormPaymentRemove,
+                destructive: true,
+                onTap: () => onChanged(null),
+              ),
           ],
-          if (setup.liveConnections.isEmpty) ...[
-            CatchText(
-              l10n.hostFormPaymentConnectHelp(
-                providerLabel: signInPaymentProvider.label,
-              ),
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
-            CatchButton(
-              key: const ValueKey<String>('host-form-connect'),
-              label: l10n.hostFormPaymentConnect(
-                providerLabel: signInPaymentProvider.label,
-              ),
-              leading: CatchIcon(CatchIcons.openExternal),
-              fullWidth: true,
-              status: busy ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-              onPressed: busy ? null : onConnect,
-            ),
-          ] else if (setup.connectionState !=
-              HostPaymentConnectionState.ready) ...[
-            CatchText(
-              l10n.hostFormPaymentConnectHelp(
-                providerLabel: signInPaymentProvider.label,
-              ),
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
-            CatchButton(
-              key: const ValueKey<String>('host-form-reconnect'),
-              label: l10n.hostPayoutsProviderReconnectTitle(
-                providerLabel: signInPaymentProvider.label,
-              ),
-              leading: CatchIcon(CatchIcons.openExternal),
-              fullWidth: true,
-              status: busy ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-              onPressed: busy ? null : onReconnect,
-            ),
-          ],
-          if (ready.isEmpty)
-            CatchNotice.inline(
-              title: l10n.hostFormPaymentConfigure,
-              body: l10n.hostFormPaymentConnectionRequired(
-                providerLabel: signInPaymentProvider.label,
-              ),
-              tone: CatchNoticeTone.warning,
-            ),
-        ],
-        CatchIndexRow(
-          key: const ValueKey<String>('host-form-payment-refresh'),
-          title: l10n.hostFormPaymentRefresh,
-          icon: CatchIcons.refresh,
-          onTap: busy ? null : onRefresh,
-          end: const CatchRowEnd.opens(),
         ),
-        if (state.error case final error?)
-          CatchLocalizedErrorState(
-            error,
-            context: AppErrorContext.forms,
-            mode: CatchErrorStateMode.compact,
-            onRetry: onRefresh,
+        // The same single organizer account as Payouts: events, forms and
+        // memberships all collect through it.
+        if (accounts)
+          CatchSection(
+            title: l10n.hostFormPaymentAccount(providerLabel: provider),
+            children: [
+              for (final connection in setup.liveConnections)
+                CatchFactRow(
+                  key: ValueKey<String>(
+                    'host-form-connection-${connection.connectionId}',
+                  ),
+                  label: connection.accountId ?? provider,
+                  value:
+                      '${_connectionStatus(l10n, connection)}\n'
+                      '${connection.mode == HostFormPaymentMode.test ? l10n.hostFormPaymentTest : l10n.hostFormPaymentLive}',
+                ),
+              if (state.error case final error?)
+                CatchLocalizedErrorBanner(
+                  error,
+                  context: AppErrorContext.forms,
+                ),
+              if (!connected || reconnects)
+                CatchLinkRow(
+                  key: ValueKey<String>(
+                    connected ? 'host-form-reconnect' : 'host-form-connect',
+                  ),
+                  title: connected
+                      ? l10n.hostPayoutsProviderReconnectTitle(
+                          providerLabel: provider,
+                        )
+                      : l10n.hostFormPaymentConnect(providerLabel: provider),
+                  support: l10n.hostFormPaymentConnectHelp(
+                    providerLabel: provider,
+                  ),
+                  busy: connecting,
+                  onTap: connected ? onReconnect : onConnect,
+                ),
+              check,
+              for (final connection in setup.liveConnections)
+                CatchLinkRow(
+                  key: ValueKey<String>(
+                    'host-form-disconnect-${connection.connectionId}',
+                  ),
+                  title: l10n.hostFormPaymentDisconnect,
+                  destructive: true,
+                  busy: running == HostFormPaymentConnectionAction.disconnect,
+                  onTap: () => unawaited(
+                    _confirmDisconnect(context, connection.connectionId),
+                  ),
+                ),
+            ],
           ),
       ],
     );
@@ -404,10 +383,8 @@ class _HostFormFeeSheetState extends State<HostFormFeeSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
     final amount = _amount;
     final CatchFieldLimits(:min!, :max!) = _feeLimits[_FeeField.amount]!;
-    final inRange = amount == null || amount >= min && amount <= max;
     final currency =
         widget.currency ?? widget.payment?.currency ?? defaultCurrencyCode;
     final description = (_description ?? l10n.hostFormPaymentDescriptionDefault)
@@ -416,11 +393,10 @@ class _HostFormFeeSheetState extends State<HostFormFeeSheet> {
     final canSave =
         (widget._fixedAccount || _connectionId != null) &&
         amount != null &&
-        inRange &&
+        amount >= min &&
+        amount <= max &&
         description.isNotEmpty &&
-        description.length <= 160 &&
-        refund.isNotEmpty &&
-        refund.length <= 1000;
+        refund.isNotEmpty;
     final selected = widget.connections
         .where((c) => c.connectionId == _connectionId)
         .firstOrNull;
@@ -428,43 +404,40 @@ class _HostFormFeeSheetState extends State<HostFormFeeSheet> {
       limits: _feeLimits,
       child: CatchSheet.sections(
         [
-          CatchSection(
-            dividers: CatchSectionPlacement.none,
-            children: [
-              if (widget._fixedAccount)
-                CatchField.read(
-                  copy: copy,
-                  title: widget.collectThroughCatch
+          if (widget._fixedAccount)
+            CatchSection(
+              children: [
+                CatchFactRow(
+                  label: widget.collectThroughCatch
                       ? l10n.hostFormPaymentCatchCollection
                       : l10n.hostFormPaymentOwnMerchantCollection,
-                  body: widget.collectionMode == HostFormPaymentMode.test
+                  value: widget.collectionMode == HostFormPaymentMode.test
                       ? l10n.hostFormPaymentTest
                       : l10n.hostFormPaymentLive,
-                )
-              else
-                CatchField<String>.select(
-                  copy: copy,
-                  title: l10n.hostFormPaymentAccount(
+                ),
+              ],
+            ),
+          CatchSection(
+            children: [
+              if (!widget._fixedAccount)
+                CatchChoiceField<String>(
+                  label: l10n.hostFormPaymentAccount(
                     providerLabel: signInPaymentProvider.label,
                   ),
                   value: _connectionId,
-                  values: [for (final c in widget.connections) c.connectionId],
-                  contract: CatchContractConstraints
-                      .organizerFormDraftDocumentDefinitionPaymentConnectionId,
-                  contractValueBuilder: (value) => value,
-                  itemLabelBuilder: (value) =>
-                      widget.connections
-                          .firstWhere((c) => c.connectionId == value)
-                          .accountId ??
-                      value,
-                  helperText: selected == null
+                  options: [
+                    for (final connection in widget.connections)
+                      CatchSelectionMenuItem(
+                        value: connection.connectionId,
+                        label: connection.accountId ?? connection.connectionId,
+                      ),
+                  ],
+                  help: selected == null
                       ? null
                       : selected.mode == HostFormPaymentMode.test
                       ? l10n.hostFormPaymentTest
                       : l10n.hostFormPaymentLive,
-                  onChanged: (value) {
-                    if (value != null) setState(() => _connectionId = value);
-                  },
+                  onChanged: (value) => setState(() => _connectionId = value),
                 ),
               CatchMoneyField(
                 key: const ValueKey<String>('host-form-fee-amount'),
@@ -472,38 +445,21 @@ class _HostFormFeeSheetState extends State<HostFormFeeSheet> {
                 label: l10n.hostFormPaymentAmount,
                 currency: fieldCurrency(currency),
                 amount: amount,
-                error: inRange
-                    ? null
-                    : l10n.hostFormPaymentAmountRange(
-                        min: formatMinorCurrency(
-                          min.toInt(),
-                          currencyCode: currency,
-                        ),
-                        max: formatMinorCurrency(
-                          max.toInt(),
-                          currencyCode: currency,
-                        ),
-                      ),
                 onChanged: (amount) => setState(() => _amount = amount),
               ),
-              CatchField.input(
+              CatchTextField(
                 key: const ValueKey<String>('host-form-fee-description'),
-                copy: copy,
-                title: l10n.hostFormPaymentDescription,
-                initialValue: description,
-                contract: CatchContractConstraints
-                    .organizerFormDraftDocumentDefinitionPaymentDescription,
+                field: _FeeField.description,
+                label: l10n.hostFormPaymentDescription,
+                value: _description ?? l10n.hostFormPaymentDescriptionDefault,
                 onChanged: (value) => setState(() => _description = value),
               ),
-              CatchField.input(
+              CatchTextField.paragraph(
                 key: const ValueKey<String>('host-form-fee-refund'),
-                copy: copy,
-                title: l10n.hostFormPaymentRefundPolicy,
-                initialValue: _refundPolicy,
-                maxLines: 4,
-                helperText: l10n.hostFormPaymentRefundHelp,
-                contract: CatchContractConstraints
-                    .organizerFormDraftDocumentDefinitionPaymentRefundPolicy,
+                field: _FeeField.refundPolicy,
+                label: l10n.hostFormPaymentRefundPolicy,
+                value: _refundPolicy,
+                help: l10n.hostFormPaymentRefundHelp,
                 onChanged: (value) => setState(() => _refundPolicy = value),
               ),
             ],
@@ -531,10 +487,16 @@ class _HostFormFeeSheetState extends State<HostFormFeeSheet> {
   }
 }
 
-enum _FeeField { amount }
+enum _FeeField { amount, description, refundPolicy }
 
-final _feeLimits = {
+final _feeLimits = <Object, CatchFieldLimits>{
   _FeeField.amount: CatchContractConstraints
       .organizerFormDraftDocumentDefinitionPaymentAmountPaise
+      .limits,
+  _FeeField.description: CatchContractConstraints
+      .organizerFormDraftDocumentDefinitionPaymentDescription
+      .limits,
+  _FeeField.refundPolicy: CatchContractConstraints
+      .organizerFormDraftDocumentDefinitionPaymentRefundPolicy
       .limits,
 };

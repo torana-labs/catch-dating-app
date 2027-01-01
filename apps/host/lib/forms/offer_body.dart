@@ -1,27 +1,13 @@
 import 'package:catch_forms/domain/forms/host_event_offer.dart';
 import 'package:catch_host_app/forms/form_samples.dart';
+import 'package:catch_host_app/forms/host_event_time.dart';
 import 'package:catch_host_app/forms/offer_request_section.dart';
 import 'package:catch_host_app/forms/offer_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
-import 'package:catch_platform/time/time_formatters.dart';
-import 'package:catch_platform/time/time_zone_calendar.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-
-/// [at] on the event's own clock, wherever this phone is. The zone is named
-/// only when the two clocks differ.
-String hostOfferTime(DateTime at, {required String? timezone}) {
-  final here = at.toLocal();
-  final there = timezone != null && isIanaTimeZone(timezone)
-      ? timeZoneCalendarDateAtInstant(at, timezone)
-      : here;
-  final time = AppTimeFormatters.dateTime(there);
-  return there.timeZoneOffset == here.timeZoneOffset
-      ? time
-      : '$time ${there.timeZoneName}';
-}
 
 /// An offer's status in the host's words.
 String hostOfferStatusText(AppLocalizations l10n, HostOfferStatus? status) =>
