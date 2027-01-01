@@ -417,24 +417,27 @@ void main() {
       expect(names(), ['dp']);
     });
 
-    test('a failed check in from the list leaves the row ready again', () async {
-      final sub = container.listen(
-        doorControllerProvider(doorEventId),
-        (_, _) {},
-      );
-      addTearDown(sub.close);
-      attendees.add([doorAttendee('dp', 'Dev Patel')]);
-      await flushTestEventQueue();
-      roster.gate = Completer<void>()..completeError(StateError('offline'));
-      await expectLater(
-        container
-            .read(doorSessionProvider(doorEventId).notifier)
-            .act(_guest(sub.read(), 'dp')),
-        throwsStateError,
-      );
-      expect(_guest(sub.read(), 'dp').keptUnder, isNull);
-      expect(_guest(sub.read(), 'dp').canAct, isTrue);
-    });
+    test(
+      'a failed check in from the list leaves the row ready again',
+      () async {
+        final sub = container.listen(
+          doorControllerProvider(doorEventId),
+          (_, _) {},
+        );
+        addTearDown(sub.close);
+        attendees.add([doorAttendee('dp', 'Dev Patel')]);
+        await flushTestEventQueue();
+        roster.gate = Completer<void>()..completeError(StateError('offline'));
+        await expectLater(
+          container
+              .read(doorSessionProvider(doorEventId).notifier)
+              .act(_guest(sub.read(), 'dp')),
+          throwsStateError,
+        );
+        expect(_guest(sub.read(), 'dp').keptUnder, isNull);
+        expect(_guest(sub.read(), 'dp').canAct, isTrue);
+      },
+    );
 
     test('a failed check in puts the row back', () async {
       final sub = container.listen(

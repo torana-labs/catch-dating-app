@@ -350,7 +350,7 @@ class DoorBody extends StatelessWidget {
                   ?accessLine,
                   search,
                   if (!failedInList) ?failed,
-            ?refused,
+                  ?refused,
                   ?claims,
                   filters,
                   if (labels?.hasLabels ?? false) ?labels,

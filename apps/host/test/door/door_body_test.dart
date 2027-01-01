@@ -102,7 +102,10 @@ void main() {
   });
 
   testWidgets('in shows who came in, and a guest opens', (tester) async {
-    final calls = await _pump(tester, doorBoardState(filter: DoorFilter.checkedIn));
+    final calls = await _pump(
+      tester,
+      doorBoardState(filter: DoorFilter.checkedIn),
+    );
 
     expect(find.text('Kabir Rao'), findsOneWidget);
     expect(find.text('Aanya Sharma'), findsOneWidget);
