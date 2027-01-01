@@ -21,6 +21,19 @@ class ProgramGuestGroupsSection extends StatelessWidget {
   /// Opens a group, or a new group for null.
   final ValueChanged<ProgramGuestGroupRow?>? onEditGroup;
 
+  String _about(AppLocalizations l10n, ProgramGuestGroupRow group) => [
+    l10n.programsGuestsGroupMembers(count: group.memberCount),
+    if (group.hotelId case final hotelId?)
+      l10n.programsGuestsGroupHotelSummary(
+        hotel:
+            hotels
+                .where((hotel) => hotel.hotelId == hotelId)
+                .firstOrNull
+                ?.name ??
+            l10n.programsGuestsHotelUnavailable,
+      ),
+  ].join(' · ');
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -37,27 +50,19 @@ class ProgramGuestGroupsSection extends StatelessWidget {
       empty: groups == null ? null : l10n.programsGuestsGroupsEmpty,
       children: [
         for (final group in groups ?? const <ProgramGuestGroupRow>[])
-          CatchIndexRow(
-            key: ValueKey<String>('host-programme-group-${group.groupId}'),
-            title: group.label,
-            titleMaxLines: 2,
-            subtitle: [
-              l10n.programsGuestsGroupMembers(count: group.memberCount),
-              if (group.hotelId case final hotelId?)
-                l10n.programsGuestsGroupHotelSummary(
-                  hotel:
-                      hotels
-                          .where((hotel) => hotel.hotelId == hotelId)
-                          .firstOrNull
-                          ?.name ??
-                      l10n.programsGuestsHotelUnavailable,
-                ),
-            ].join(' · '),
-            onTap: edit == null ? null : () => edit(group),
-            end: edit != null
-                ? const CatchRowEnd.opens()
-                : const CatchRowEnd.none(),
-          ),
+          if (edit == null)
+            CatchFactRow(
+              key: ValueKey<String>('host-programme-group-${group.groupId}'),
+              label: group.label,
+              value: _about(l10n, group),
+            )
+          else
+            CatchLinkRow(
+              key: ValueKey<String>('host-programme-group-${group.groupId}'),
+              title: group.label,
+              support: _about(l10n, group),
+              onTap: () => edit(group),
+            ),
       ],
     );
   }

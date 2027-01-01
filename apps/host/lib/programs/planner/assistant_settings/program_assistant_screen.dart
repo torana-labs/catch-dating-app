@@ -7,7 +7,6 @@ import 'package:catch_host_app/programs/planner/program_format.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_programmes/data/program_assistant_views_repository.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:catch_programmes/domain/program_whatsapp_models.dart';
@@ -36,11 +35,15 @@ class _HostProgramAssistantScreenState
     extends ConsumerState<HostProgramAssistantScreen> {
   bool _busy = false;
   bool _previewing = false;
+  bool _previewFailed = false;
   ProgramAssistantPreview? _preview;
+  ProgramAssistantSettingsChange? _failed;
 
   Future<void> _try(String text) async {
-    final l10n = context.l10n;
-    setState(() => _previewing = true);
+    setState(() {
+      _previewing = true;
+      _previewFailed = false;
+    });
     ProgramAssistantPreview? result;
     try {
       result = await ref
@@ -58,24 +61,20 @@ class _HostProgramAssistantScreenState
     if (!mounted) return;
     setState(() {
       _previewing = false;
-      if (result != null) _preview = result;
+      _previewFailed = result == null;
+      _preview = result;
     });
-    if (result == null) {
-      showCatchNotice(
-        context,
-        l10n.hostProgramInboxTryItFailed,
-        tone: CatchNoticeTone.danger,
-      );
-    }
   }
 
   Future<void> _change(
     ProgramAssistantSettings current,
     ProgramAssistantSettingsChange change,
   ) async {
-    final l10n = context.l10n;
+    // Each change is fenced by the revision the one before it returns.
+    if (_busy) return;
     final container = ProviderScope.containerOf(context, listen: false);
-    setState(() => _busy = true);
+    _busy = true;
+    setState(() => _failed = null);
     var ok = true;
     try {
       await ref
@@ -93,14 +92,8 @@ class _HostProgramAssistantScreenState
     }
     container.invalidate(programAssistantSettingsProvider(widget.programId));
     if (!mounted) return;
-    setState(() => _busy = false);
-    if (!ok) {
-      showCatchNotice(
-        context,
-        l10n.hostProgramInboxSaveFailed,
-        tone: CatchNoticeTone.danger,
-      );
-    }
+    _busy = false;
+    if (!ok) setState(() => _failed = change);
   }
 
   @override
@@ -126,9 +119,10 @@ class _HostProgramAssistantScreenState
               ? HostProgramStatus.loading
               : HostProgramStatus.ready,
           settings: settings,
-          busy: _busy,
+          failed: _failed,
           preview: _preview,
           previewing: _previewing,
+          previewFailed: _previewFailed,
           onTry: (text) => unawaited(_try(text)),
           onSavedReplies: () => unawaited(
             manageHostProgramSavedReplies(context, programId: widget.programId),

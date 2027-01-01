@@ -10,9 +10,9 @@ const _exemption =
     'Assistant settings travel with updateProgramAssistantSettings, which '
     'validates every field against its contract.';
 
-/// The guest assistant (RbProgAssistant): the wedding's number, whether the
-/// assistant answers, what it may answer and read, who everything else
-/// goes to and how soon, its languages and what it never does.
+/// The guest assistant (RbProgAssistant): whether it answers, the wedding's
+/// number, what it may answer and read, its languages, who everything else
+/// goes to and how soon, and what it never does.
 class HostProgramAssistantBody extends StatelessWidget {
   const HostProgramAssistantBody({
     super.key,
@@ -24,7 +24,8 @@ class HostProgramAssistantBody extends StatelessWidget {
     required this.onSavedReplies,
     this.preview,
     this.previewing = false,
-    this.busy = false,
+    this.previewFailed = false,
+    this.failed,
   });
 
   final HostProgramStatus status;
@@ -39,11 +40,14 @@ class HostProgramAssistantBody extends StatelessWidget {
   /// The last "Try it" result, if any.
   final ProgramAssistantPreview? preview;
   final bool previewing;
+  final bool previewFailed;
 
   /// Saves one change; the screen fences it with the settings revision.
   final ValueChanged<ProgramAssistantSettingsChange> onChange;
   final VoidCallback onRetry;
-  final bool busy;
+
+  /// The last change, when it was not saved; its section says so.
+  final ProgramAssistantSettingsChange? failed;
 
   @override
   Widget build(BuildContext context) {
@@ -112,228 +116,161 @@ class HostProgramAssistantBody extends StatelessWidget {
     ];
     return CatchPageBody.screen(
       children: [
+        _AssistantSettingsSection(
+          failed: failed?.enabled != null,
+          children: [
+            CatchSettingRow(
+              key: const ValueKey<String>('host-programme-assistant-on'),
+              title: l10n.hostProgramInboxAssistantOn,
+              support: l10n.hostProgramInboxAssistantOnNote,
+              value: settings.enabled,
+              contractExemption: _exemption,
+              onChanged: (on) =>
+                  onChange(ProgramAssistantSettingsChange(enabled: on)),
+            ),
+          ],
+        ),
         CatchSection(
           title: l10n.hostProgramInboxAssistantNumber,
+          note: sender != null && !sender.boundToProgram
+              ? l10n.hostProgramInboxAssistantSharedNumber
+              : l10n.hostProgramInboxAssistantNumberNote,
           children: [
-            CatchIndexRow(
+            CatchFactRow(
               key: const ValueKey<String>('host-programme-assistant-number'),
-              icon: CatchIcons.chat,
-              iconTone: sender?.connected == true
-                  ? CatchIndexRowTone.success
-                  : CatchIndexRowTone.warning,
-              title:
+              label:
                   sender?.displayPhoneNumber ??
                   l10n.hostProgramInboxAssistantNoNumber,
-              subtitle: sender?.verifiedName == null
-                  ? null
-                  : l10n.hostProgramInboxAssistantShowsAs(
-                      name: sender!.verifiedName!,
-                    ),
-              end: CatchRowEnd.value(
+              value: [
                 sender?.connected == true
                     ? l10n.hostProgramInboxAssistantConnected
                     : l10n.hostProgramInboxAssistantNotConnected,
-                tone: sender?.connected == true
-                    ? CatchIndexRowTone.success
-                    : CatchIndexRowTone.warning,
-              ),
-              onTap: null,
-            ),
-            CatchText(
-              sender != null && !sender.boundToProgram
-                  ? l10n.hostProgramInboxAssistantSharedNumber
-                  : l10n.hostProgramInboxAssistantNumberNote,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
+                if (sender?.verifiedName case final name?)
+                  l10n.hostProgramInboxAssistantShowsAs(name: name),
+              ].join('\n'),
             ),
           ],
         ),
-        CatchSection(
-          children: [
-            CatchIndexRow(
-              key: const ValueKey<String>('host-programme-assistant-saved'),
-              icon: CatchIcons.edit,
-              title: l10n.hostProgramSavedReplies,
-              subtitle: l10n.hostProgramSavedRepliesRowNote,
-              end: const CatchRowEnd.opens(),
-              onTap: onSavedReplies,
-            ),
-          ],
-        ),
-        CatchSection(
-          children: [
-            CatchIndexRow(
-              title: l10n.hostProgramInboxAssistantOn,
-              subtitle: l10n.hostProgramInboxAssistantOnNote,
-              onTap: null,
-              end: CatchRowEnd.control(
-                CatchToggleInput(
-                  key: const ValueKey<String>('host-programme-assistant-on'),
-                  value: settings.enabled,
-                  semanticLabel: l10n.hostProgramInboxAssistantOn,
-                  contractExemption: _exemption,
-                  onChanged: busy
-                      ? null
-                      : (on) => onChange(
-                          ProgramAssistantSettingsChange(enabled: on),
-                        ),
-                ),
-              ),
-            ),
-          ],
-        ),
-        CatchSection(
+        _AssistantSettingsSection(
           title: l10n.hostProgramInboxAssistantMayAnswer,
+          failed: failed?.answerTopics != null,
           children: [
             for (final (topic, title, note) in topics)
-              CatchIndexRow(
+              CatchSettingRow(
+                key: ValueKey<String>(
+                  'host-programme-assistant-topic-${topic.name}',
+                ),
                 title: title,
-                subtitle: note,
-                onTap: null,
-                end: CatchRowEnd.control(
-                  CatchToggleInput(
-                    key: ValueKey<String>(
-                      'host-programme-assistant-topic-${topic.name}',
-                    ),
-                    value: settings.answerTopics.contains(topic),
-                    semanticLabel: title,
-                    contractExemption: _exemption,
-                    onChanged: busy
-                        ? null
-                        : (on) => onChange(
-                            ProgramAssistantSettingsChange(
-                              answerTopics: toggled(
-                                settings.answerTopics,
-                                topic,
-                                on,
-                              ),
-                            ),
-                          ),
+                support: note,
+                value: settings.answerTopics.contains(topic),
+                contractExemption: _exemption,
+                onChanged: (on) => onChange(
+                  ProgramAssistantSettingsChange(
+                    answerTopics: toggled(settings.answerTopics, topic, on),
                   ),
                 ),
               ),
           ],
         ),
-        CatchSection(
+        _AssistantSettingsSection(
           title: l10n.hostProgramInboxAssistantReads,
+          failed: failed?.attachmentReads != null,
           children: [
             for (final (attachment, title, note) in reads)
-              CatchIndexRow(
+              CatchSettingRow(
+                key: ValueKey<String>(
+                  'host-programme-assistant-read-${attachment.name}',
+                ),
                 title: title,
-                subtitle: note,
-                onTap: null,
-                end: CatchRowEnd.control(
-                  CatchToggleInput(
-                    key: ValueKey<String>(
-                      'host-programme-assistant-read-${attachment.name}',
+                support: note,
+                value: settings.attachmentReads.contains(attachment),
+                contractExemption: _exemption,
+                onChanged: (on) => onChange(
+                  ProgramAssistantSettingsChange(
+                    attachmentReads: toggled(
+                      settings.attachmentReads,
+                      attachment,
+                      on,
                     ),
-                    value: settings.attachmentReads.contains(attachment),
-                    semanticLabel: title,
-                    contractExemption: _exemption,
-                    onChanged: busy
-                        ? null
-                        : (on) => onChange(
-                            ProgramAssistantSettingsChange(
-                              attachmentReads: toggled(
-                                settings.attachmentReads,
-                                attachment,
-                                on,
-                              ),
-                            ),
-                          ),
                   ),
                 ),
               ),
           ],
         ),
-        CatchSection(
+        _AssistantSettingsSection(
+          title: l10n.hostProgramInboxLanguages,
+          failed: failed?.languages != null,
+          children: [
+            for (final language in ProgramAssistantLanguage.values)
+              CatchSettingRow(
+                key: ValueKey<String>(
+                  'host-programme-assistant-language-${language.name}',
+                ),
+                title: hostProgramInboxLanguageName(l10n, language),
+                value: settings.languages.contains(language),
+                contractExemption: _exemption,
+                // It always answers in at least one.
+                onChanged:
+                    settings.languages.length == 1 &&
+                        settings.languages.contains(language)
+                    ? null
+                    : (on) => onChange(
+                        ProgramAssistantSettingsChange(
+                          languages: toggled(settings.languages, language, on),
+                        ),
+                      ),
+              ),
+          ],
+        ),
+        _AssistantSettingsSection(
           title: l10n.hostProgramInboxEverythingElse,
           empty: l10n.hostProgramInboxNoStaff,
+          failed: failed?.escalationStaffUids != null,
           children: [
             for (final member in settings.staff)
-              CatchIndexRow(
-                title: member.displayName ?? member.uid,
-                leading: CatchAvatar.system(
-                  size: CatchAvatarSize.sm,
-                  name: member.displayName ?? '',
+              CatchPersonRow.pick(
+                key: ValueKey<String>(
+                  'host-programme-assistant-staff-${member.uid}',
                 ),
-                onTap: null,
-                end: CatchRowEnd.control(
-                  CatchToggleInput(
-                    key: ValueKey<String>(
-                      'host-programme-assistant-staff-${member.uid}',
+                name: member.displayName,
+                selected: settings.escalationStaffUids.contains(member.uid),
+                onChanged: (on) => onChange(
+                  ProgramAssistantSettingsChange(
+                    escalationStaffUids: toggled(
+                      settings.escalationStaffUids,
+                      member.uid,
+                      on,
                     ),
-                    value: settings.escalationStaffUids.contains(member.uid),
-                    semanticLabel: member.displayName ?? member.uid,
-                    contractExemption: _exemption,
-                    onChanged: busy
-                        ? null
-                        : (on) => onChange(
-                            ProgramAssistantSettingsChange(
-                              escalationStaffUids: toggled(
-                                settings.escalationStaffUids,
-                                member.uid,
-                                on,
-                              ),
-                            ),
-                          ),
                   ),
                 ),
               ),
           ],
         ),
-        CatchControlField(
-          label: l10n.hostProgramInboxReplyWithin,
-          child: CatchPageTabBar<ProgramAssistantReplyWithin>.segmented(
-            key: const ValueKey<String>('host-programme-assistant-within'),
-            label: l10n.hostProgramInboxReplyWithin,
-            selected: settings.replyWithin,
-            options: [
-              for (final (value, label) in within)
-                CatchOption(value: value, label: label),
-            ],
-            onChanged: busy
-                ? null
-                : (value) => onChange(
-                    ProgramAssistantSettingsChange(replyWithin: value),
-                  ),
-          ),
+        _AssistantSettingsSection(
+          title: l10n.hostProgramInboxReplyWithin,
+          failed: failed?.replyWithin != null,
+          children: [
+            for (final (value, label) in within)
+              CatchChoiceRow(
+                key: ValueKey<String>(
+                  'host-programme-assistant-within-${value.name}',
+                ),
+                title: label,
+                selected: settings.replyWithin == value,
+                contractExemption: _exemption,
+                onTap: () => onChange(
+                  ProgramAssistantSettingsChange(replyWithin: value),
+                ),
+              ),
+          ],
         ),
         CatchSection(
-          title: l10n.hostProgramInboxLanguages,
-          note: l10n.hostProgramInboxLanguagesNote,
-          dividers: CatchSectionPlacement.none,
           children: [
-            CatchStack(
-              direction: CatchStackDirection.row,
-              gap: CatchStackGap.g6,
-              wrap: true,
-              children: [
-                for (final language in ProgramAssistantLanguage.values)
-                  CatchChip.choice(
-                    key: ValueKey<String>(
-                      'host-programme-assistant-language-${language.name}',
-                    ),
-                    label: hostProgramInboxLanguageName(l10n, language),
-                    selected: settings.languages.contains(language),
-                    mode: CatchChipMode.multiple,
-                    size: CatchChipSize.sm,
-                    onPressed:
-                        busy ||
-                            (settings.languages.length == 1 &&
-                                settings.languages.contains(language))
-                        ? null
-                        : () => onChange(
-                            ProgramAssistantSettingsChange(
-                              languages: toggled(
-                                settings.languages,
-                                language,
-                                !settings.languages.contains(language),
-                              ),
-                            ),
-                          ),
-                  ),
-              ],
+            CatchLinkRow(
+              key: const ValueKey<String>('host-programme-assistant-saved'),
+              title: l10n.hostProgramSavedReplies,
+              support: l10n.hostProgramSavedRepliesRowNote,
+              onTap: onSavedReplies,
             ),
           ],
         ),
@@ -347,7 +284,16 @@ class HostProgramAssistantBody extends StatelessWidget {
               sendLabel: l10n.hostProgramInboxTryItSend,
               onSend: previewing ? null : onTry,
             ),
-            if (preview case final result?)
+            if (previewFailed)
+              CatchNotice.inline(
+                key: const ValueKey<String>(
+                  'host-programme-assistant-try-failed',
+                ),
+                tone: CatchNoticeTone.danger,
+                icon: CatchIcons.error,
+                body: l10n.hostProgramInboxTryItFailed,
+              )
+            else if (preview case final result?)
               HostProgramAssistantPreview(
                 preview: result,
                 senderName: sender?.verifiedName,
@@ -358,17 +304,46 @@ class HostProgramAssistantBody extends StatelessWidget {
           title: l10n.hostProgramInboxNeverDoes,
           children: [
             for (final rule in settings.neverDoes)
-              CatchIndexRow(
-                icon: CatchIcons.block,
-                title: hostProgramAssistantNeverDoesText(l10n, rule),
-                onTap: null,
-                end: const CatchRowEnd.none(),
+              CatchFactRow(
+                label: hostProgramAssistantNeverDoesText(l10n, rule),
+                value: null,
               ),
           ],
         ),
       ],
     );
   }
+}
+
+/// One group of settings, which says under its rows that the last change to
+/// them was not saved.
+class _AssistantSettingsSection extends StatelessWidget {
+  const _AssistantSettingsSection({
+    this.title,
+    this.empty,
+    required this.failed,
+    required this.children,
+  });
+
+  final String? title;
+  final String? empty;
+  final bool failed;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => CatchSection(
+    title: title,
+    empty: empty,
+    footer: failed
+        ? CatchNotice.inline(
+            key: const ValueKey<String>('host-programme-assistant-not-saved'),
+            tone: CatchNoticeTone.danger,
+            icon: CatchIcons.error,
+            body: context.l10n.hostProgramInboxSaveFailed,
+          )
+        : null,
+    children: children,
+  );
 }
 
 String hostProgramAssistantNeverDoesText(

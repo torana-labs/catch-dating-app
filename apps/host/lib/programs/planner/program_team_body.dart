@@ -68,15 +68,6 @@ class HostProgramTeamBody extends StatelessWidget {
     }
     final members = team.staff.members;
     final invites = team.invites ?? const <ProgramStaffInvite>[];
-    // Counts that include the invites are unknown when those can't be read.
-    String withInvites(int count) =>
-        team.invites == null ? '—' : '${count + invites.length}';
-    final active = members
-        .where((m) => m.status == ProgramStaffStatus.active)
-        .length;
-    final waiting = members
-        .where((m) => m.status == ProgramStaffStatus.approvalRequired)
-        .length;
     HostProgramTeamGroup groupOf(Iterable<ProgramStaffDuty> duties) =>
         duties.isEmpty
         ? HostProgramTeamGroup.running
@@ -93,22 +84,6 @@ class HostProgramTeamBody extends StatelessWidget {
     }
     return CatchPageBody.screen(
       children: [
-        CatchMetricSection(
-          children: [
-            CatchMetricTile.stat(
-              label: l10n.hostProgramTeamPeople,
-              value: withInvites(members.length),
-            ),
-            CatchMetricTile.stat(
-              label: l10n.hostProgramTeamJoined,
-              value: '$active',
-            ),
-            CatchMetricTile.stat(
-              label: l10n.hostProgramTeamWaiting,
-              value: withInvites(waiting),
-            ),
-          ],
-        ),
         CatchNotice.inline(
           tone: CatchNoticeTone.neutral,
           icon: CatchIcons.protected,
@@ -147,22 +122,16 @@ class HostProgramTeamBody extends StatelessWidget {
               children: [
                 for (final member
                     in byGroup[group] ?? const <ProgramStaffMember>[])
-                  CatchIndexRow(
+                  CatchPersonRow(
                     key: ValueKey<String>('host-programme-staff-${member.uid}'),
-                    leading: CatchAvatar.system(
-                      size: CatchAvatarSize.md,
-                      name: member.displayName,
-                    ),
-                    title: member.displayName,
-                    subtitle: [
+                    name: member.displayName,
+                    support: [
                       for (final duty in member.duties)
                         programDutyLabel(l10n, duty.duty),
                     ].join(' · '),
+                    // Only someone who can't work yet, or any more, is marked.
                     badge: switch (member.status) {
-                      ProgramStaffStatus.active => CatchIndexRowBadge(
-                        label: l10n.hostProgramTeamJoinedBadge,
-                        tone: CatchBadgeTone.success,
-                      ),
+                      ProgramStaffStatus.active => null,
                       ProgramStaffStatus.approvalRequired => CatchIndexRowBadge(
                         label: l10n.hostProgramTeamInvitedBadge,
                         emphasis: CatchBadgeEmphasis.outline,
@@ -174,26 +143,24 @@ class HostProgramTeamBody extends StatelessWidget {
                         label: l10n.hostProgramTeamRemovedBadge,
                       ),
                     },
-                    end:
+                    action:
                         onRemove == null ||
                             member.status == ProgramStaffStatus.revoked
-                        ? const CatchRowEnd.none()
-                        : CatchRowEnd.action(
+                        ? null
+                        : CatchRowEndAction(
                             label: l10n.hostProgramTeamRemove,
+                            semanticLabel: l10n.hostProgramTeamRemoveTitle(
+                              name: member.displayName,
+                            ),
                             onPressed: () => onRemove!(member),
                           ),
-                    onTap: null,
                   ),
                 for (final invite
                     in invitesByGroup[group] ?? const <ProgramStaffInvite>[])
-                  CatchIndexRow(
+                  CatchPersonRow(
                     key: ValueKey<String>('host-programme-invite-${invite.id}'),
-                    leading: CatchAvatar.system(
-                      size: CatchAvatarSize.md,
-                      name: invite.name,
-                    ),
-                    title: invite.name,
-                    subtitle: [
+                    name: invite.name,
+                    support: [
                       for (final duty in invite.duties)
                         programDutyLabel(l10n, duty),
                     ].join(' · '),
@@ -201,9 +168,6 @@ class HostProgramTeamBody extends StatelessWidget {
                       label: l10n.hostProgramTeamInvitedBadge,
                       emphasis: CatchBadgeEmphasis.outline,
                     ),
-                    end: onInvite == null
-                        ? const CatchRowEnd.none()
-                        : const CatchRowEnd.opens(),
                     onTap: onInvite == null ? null : () => onInvite!(invite),
                   ),
               ],

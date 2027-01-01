@@ -1,7 +1,6 @@
 import 'package:catch_host_app/programs/planner/widgets/program_journey_guests_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_programmes/domain/program_departures_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
@@ -149,7 +148,7 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
     _ => null,
   };
 
-  late final _flight = TextEditingController(text: _saved?.flightNumber);
+  late String _flight = _saved?.flightNumber ?? '';
   late String _destination = switch (_saved) {
     final saved? when saved.hotelId == null => saved.hotelName,
     _ => '',
@@ -176,20 +175,14 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
   final Set<String> _guestIds = {};
   bool _oneCar = true;
 
-  @override
-  void dispose() {
-    _flight.dispose();
-    super.dispose();
-  }
-
   /// The designator without the space people type: "6E 2134" is 6E2134.
   String get _flightNumber =>
-      _flight.text.replaceAll(RegExp(r'\s'), '').toUpperCase();
+      _flight.replaceAll(RegExp(r'\s'), '').toUpperCase();
 
   /// The saved number stays as it is until someone edits it.
   bool get _flightReady =>
       _flightNumber.isEmpty ||
-      _flight.text == _saved?.flightNumber ||
+      _flight == _saved?.flightNumber ||
       _designator.hasMatch(_flightNumber);
 
   bool get _toHotel => _hotelId != null && _hotelId != _elsewhere;
@@ -214,9 +207,7 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
   void _save() {
     final day = _day;
     final time = _time;
-    final flight = _flight.text == _saved?.flightNumber
-        ? _flight.text
-        : _flightNumber;
+    final flight = _flight == _saved?.flightNumber ? _flight : _flightNumber;
     Navigator.of(context).pop(
       HostProgramJourneyDraft(
         guestIds: [
@@ -244,7 +235,6 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
     final saved = _saved;
     final leaving = widget.leaving;
     final several = _guestIds.length > 1;
@@ -369,21 +359,15 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
                 : null,
             dividers: CatchSectionPlacement.none,
             children: [
-              CatchField.input(
+              CatchTextField(
                 key: const ValueKey<String>('host-program-journey-flight'),
-                copy: copy,
-                title: l10n.hostProgramJourneyFlight,
-                inputHint: l10n.hostProgramJourneyFlightHint,
-                contractExemption:
-                    'Checked against the flight designator before saving.',
-                labelMode: CatchFieldLabelTextMode.optional,
-                maxLength: 10,
-                textCapitalization: TextCapitalization.characters,
-                controller: _flight,
-                errorText: _flightReady
-                    ? null
-                    : l10n.hostProgramJourneyFlightHelp,
-                onChanged: (_) => setState(() {}),
+                label: l10n.hostProgramJourneyFlight,
+                example: l10n.hostProgramJourneyFlightHint,
+                mode: CatchTextFieldMode.capitals,
+                optional: true,
+                value: _flight,
+                error: _flightReady ? null : l10n.hostProgramJourneyFlightHelp,
+                onChanged: (value) => setState(() => _flight = value),
               ),
               CatchDateField(
                 key: const ValueKey<String>('host-program-journey-day'),

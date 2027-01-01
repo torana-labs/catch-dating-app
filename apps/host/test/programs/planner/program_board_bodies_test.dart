@@ -111,13 +111,22 @@ void main() {
         hasSender: true,
         hasReplyBy: hasReplyBy,
         onChanged: (draft) => changed = draft,
-        onPickDate: () {},
+        today: plannerNow,
       ),
     );
+    final tie = find.byKey(const ValueKey('host-programme-message-tie'));
     await pump(hasReplyBy: false);
+    await tester.tap(tie);
+    await pumpFeatureUi(tester);
+    expect(find.text('A flight'), findsOneWidget);
     expect(find.text('Reply by'), findsNothing);
+    await tester.tap(find.text('A flight'));
+    await pumpFeatureUi(tester);
     await pump(hasReplyBy: true);
+    await tester.tap(tie);
+    await pumpFeatureUi(tester);
     await tester.tap(find.text('Reply by'));
+    await pumpFeatureUi(tester);
     expect(changed?.anchorKind, ProgramMessageAnchorKind.deadline);
     expect(programDeadlineMessageOffsets, contains(changed?.offsetMinutes));
   });
@@ -170,7 +179,7 @@ void main() {
         hostName: 'Aditi and Kabir',
         hasSender: true,
         onChanged: (draft) => changed = draft,
-        onPickDate: () {},
+        today: plannerNow,
       ),
     );
     await pump(
@@ -271,7 +280,7 @@ void main() {
         hostName: 'Aditi and Kabir',
         hasSender: false,
         onChanged: (draft) => changed = draft,
-        onPickDate: () {},
+        today: plannerNow,
       ),
     );
     expect(

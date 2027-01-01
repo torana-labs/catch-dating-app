@@ -508,3 +508,6 @@ String? _lastName(String name) {
 
 int _groupRank(ProgramGuestGroupRow group) =>
     (group.dimension == 'side' ? 0 : 1) * 1000 + (group.sortOrder ?? 999);
+
+/// The last day a date field of a program offers.
+DateTime programLastPickableDay(DateTime today) => DateTime(today.year + 10);

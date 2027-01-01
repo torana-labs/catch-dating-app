@@ -137,23 +137,17 @@ void main() {
     expect(find.text('Aditi weds Kabir'), findsOneWidget);
 
     // The reply-by date is cleared, then another is picked.
-    final replyRow = find.byKey(const ValueKey('host-programme-details-reply'));
-    Future<void> pick() async {
-      await tester.tap(replyRow);
-      await pumpFeatureUi(tester);
-      tester.widget<CatchCalendar>(find.byType(CatchCalendar)).onChanged!(
-        DateTime(plannerNow.year, plannerNow.month, plannerNow.day),
-      );
-      await pumpFeatureUi(tester);
-      await tester.tap(find.byKey(const ValueKey('host-programme-day-use')));
-      await pumpFeatureUi(tester);
-    }
-
-    expect(find.text('Not set'), findsNothing);
-    await tester.tap(find.text('Clear'));
+    CatchDateField replyBy() => tester.widget<CatchDateField>(
+      find.byKey(const ValueKey('host-programme-details-reply')),
+    );
+    expect(replyBy().value, isNotNull);
+    replyBy().onChanged!(null);
     await pumpFeatureUi(tester);
-    expect(find.text('Not set'), findsOneWidget);
-    await pick();
+    expect(replyBy().value, isNull);
+    replyBy().onChanged!(
+      DateTime(plannerNow.year, plannerNow.month, plannerNow.day),
+    );
+    await pumpFeatureUi(tester);
 
     failure = null;
     await tester.tap(save);

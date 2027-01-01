@@ -162,10 +162,10 @@ class _HostProgramSavedReplySheetState
               ),
               children: [
                 for (final language in missing)
-                  CatchIndexRow(
-                    title: hostProgramInboxLanguageName(l10n, language),
-                    onTap: null,
-                    end: CatchRowEnd.action(
+                  CatchFactRow(
+                    label: hostProgramInboxLanguageName(l10n, language),
+                    value: null,
+                    action: CatchRowEndAction(
                       key: ValueKey<String>(
                         'host-programme-saved-reply-add-${language.name}',
                       ),

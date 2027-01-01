@@ -29,6 +29,39 @@ void main() {
     expect(plannerAssistantSettings.staff, hasLength(2));
   });
 
+  testWidgets('a change that was not saved says so under its own rows', (
+    tester,
+  ) async {
+    Future<void> pump(ProgramAssistantSettingsChange? failed) =>
+        pumpPlannerBody(
+          tester,
+          HostProgramAssistantBody(
+            status: HostProgramStatus.ready,
+            settings: plannerAssistantSettings,
+            failed: failed,
+            onChange: (_) {},
+            onRetry: () {},
+            onSavedReplies: () {},
+            onTry: (_) {},
+          ),
+        );
+    final said = find.text('That setting wasn’t saved. Try again.');
+    await pump(null);
+    expect(said, findsNothing);
+    await pump(const ProgramAssistantSettingsChange(enabled: false));
+    expect(
+      tester.getTopLeft(said).dy,
+      lessThan(tester.getTopLeft(find.text('+91 98765 01234')).dy),
+    );
+    await pump(const ProgramAssistantSettingsChange(languages: []));
+    expect(
+      tester.getTopLeft(said).dy,
+      greaterThan(
+        tester.getTopLeft(find.text('It answers in these languages')).dy,
+      ),
+    );
+  });
+
   testWidgets('the settings show the number and save each change', (
     tester,
   ) async {
@@ -45,21 +78,24 @@ void main() {
       ),
     );
     expect(find.text('+91 98765 01234'), findsOneWidget);
-    expect(find.text('Shows as “Aditi and Kabir’s wedding”'), findsOneWidget);
-    expect(find.text('Connected'), findsOneWidget);
+    expect(
+      find.text('Connected\nShows as “Aditi and Kabir’s wedding”'),
+      findsOneWidget,
+    );
     expect(find.text('Meher Shah'), findsOneWidget);
-    expect(find.text('Never shares another guest’s details'), findsOneWidget);
+    expect(find.text('Share another guest’s details'), findsOneWidget);
     await tester.tap(
       find.byKey(const ValueKey<String>('host-programme-assistant-on')),
     );
     expect(changes.last.enabled, isFalse);
+    await tester.ensureVisible(find.text('An hour'));
     await tester.tap(find.text('An hour'));
     expect(changes.last.replyWithin, ProgramAssistantReplyWithin.hour);
-    await tester.tap(
-      find.byKey(
-        const ValueKey<String>('host-programme-assistant-language-gu'),
-      ),
+    final gujarati = find.byKey(
+      const ValueKey<String>('host-programme-assistant-language-gu'),
     );
+    await tester.ensureVisible(gujarati);
+    await tester.tap(gujarati);
     expect(changes.last.languages, [
       ProgramAssistantLanguage.en,
       ProgramAssistantLanguage.hi,

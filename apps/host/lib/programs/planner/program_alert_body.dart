@@ -49,15 +49,13 @@ class HostProgramAlertBody extends StatelessWidget {
           title: l10n.hostProgramMessageWhat,
           note: l10n.hostProgramAlertBody,
           children: [
-            CatchIndexRow(
-              title: alert.title,
-              subtitle: switch (alert.trigger) {
-                final trigger? => hostProgramAlertWhen(l10n, trigger),
-                null => null,
-              },
-              meta: hostProgramAlertAudience(l10n, alert),
-              end: const CatchRowEnd.none(),
-              onTap: null,
+            CatchFactRow(
+              label: alert.title,
+              value: [
+                if (alert.trigger case final trigger?)
+                  hostProgramAlertWhen(l10n, trigger),
+                hostProgramAlertAudience(l10n, alert),
+              ].join('\n'),
             ),
           ],
         ),

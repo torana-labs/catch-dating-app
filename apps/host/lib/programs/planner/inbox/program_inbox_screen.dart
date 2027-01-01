@@ -12,7 +12,6 @@ import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_programmes/data/program_assistant_views_repository.dart';
 import 'package:catch_programmes/data/program_inbox_views_repository.dart';
 import 'package:catch_programmes/data/program_snapshot_reader.dart';
@@ -52,6 +51,8 @@ class _HostProgramInboxScreenState extends ConsumerState<HostProgramInboxScreen>
   late String? _threadId = widget.initialThreadId;
   String? _cannedReplyId;
   bool _busy = false;
+  String? _handlingError;
+  String? _replyError;
   final _composer = TextEditingController();
 
   @override
@@ -119,20 +120,41 @@ class _HostProgramInboxScreenState extends ConsumerState<HostProgramInboxScreen>
     );
   }
 
-  Future<void> _run(Future<void> Function() action, String failure) async {
-    setState(() => _busy = true);
+  /// Runs [action]. A failure stays on the conversation, by what was pressed,
+  /// until the next one.
+  Future<void> _run(
+    Future<void> Function() action,
+    String failure, {
+    bool handling = false,
+  }) async {
+    if (_busy) return;
+    final threadId = _threadId;
+    setState(() {
+      _busy = true;
+      _clearErrors();
+    });
     var ok = true;
     try {
-      // provider-graph: ownership-widget-async-callback:_HostProgramInboxScreenState._run:await:action watch CAT156 -- Each action is a programInboxCommandsProvider command; _run only holds the screen's busy flag, refreshes the thread and shows a failure notice. No loaded data, authority or retry identity lives here; it moves to a generated mutation with the inbox's CAT156 migration.
+      // provider-graph: ownership-widget-async-callback:_HostProgramInboxScreenState._run:await:action watch CAT156 -- Each action is a programInboxCommandsProvider command; _run only holds the screen's busy flag, refreshes the thread and says what failed. No loaded data, authority or retry identity lives here; it moves to a generated mutation with the inbox's CAT156 migration.
       await action();
     } on Object {
       ok = false;
     }
     if (!mounted) return;
-    setState(() => _busy = false);
-    if (!ok) {
-      showCatchNotice(context, failure, tone: CatchNoticeTone.danger);
-    }
+    setState(() {
+      _busy = false;
+      if (ok || _threadId != threadId) return;
+      if (handling) {
+        _handlingError = failure;
+      } else {
+        _replyError = failure;
+      }
+    });
+  }
+
+  void _clearErrors() {
+    _handlingError = null;
+    _replyError = null;
   }
 
   /// Sends a reply. The composer clears itself as it hands the text over, so
@@ -188,6 +210,8 @@ class _HostProgramInboxScreenState extends ConsumerState<HostProgramInboxScreen>
             state: state,
           ),
       context.l10n.hostProgramInboxHandlingFailed,
+      // Marked handled from the notice over the box, so it fails there.
+      handling: state == null,
     ),
   );
 
@@ -267,6 +291,8 @@ class _HostProgramInboxScreenState extends ConsumerState<HostProgramInboxScreen>
           composer: _composer,
           now: ref.watch(appClockProvider).now(),
           busy: _busy,
+          handlingError: _handlingError,
+          replyError: _replyError,
           onBack: _back,
           onSettings: () => openHostProgramPage(
             context,
@@ -276,12 +302,14 @@ class _HostProgramInboxScreenState extends ConsumerState<HostProgramInboxScreen>
           onFilter: (filter) => setState(() => _filter = filter),
           onSelect: (row) => setState(() {
             _threadId = row.threadId;
+            _clearErrors();
             leaveDraft();
             _composer.clear();
             _cannedReplyId = null;
           }),
           onCloseThread: () => setState(() {
             _threadId = null;
+            _clearErrors();
             leaveDraft();
             _composer.clear();
           }),

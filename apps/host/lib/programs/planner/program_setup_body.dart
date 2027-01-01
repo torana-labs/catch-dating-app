@@ -1,10 +1,21 @@
 import 'package:catch_host_app/programs/planner/program_setup_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_phone_field.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
+
+enum _SetupField { name, address, contact, code, terminal, zone, instructions }
+
+const _setupLimits = <Object, CatchFieldLimits>{
+  _SetupField.name: CatchFieldLimits(required: true, maxLength: 140),
+  _SetupField.address: CatchFieldLimits(maxLength: 300),
+  _SetupField.contact: CatchFieldLimits(maxLength: 140),
+  _SetupField.code: CatchFieldLimits(maxLength: 3),
+  _SetupField.terminal: CatchFieldLimits(maxLength: 40),
+  _SetupField.zone: CatchFieldLimits(maxLength: 140),
+  _SetupField.instructions: CatchFieldLimits(maxLength: 500),
+};
 
 /// A hotel, pickup point or car vendor form in board order. It keeps
 /// nothing: every keystroke goes back through [onChanged].
@@ -36,71 +47,65 @@ class HostProgramSetupBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
-    CatchField field(
-      String id,
-      String title,
+    CatchTextField field(
+      _SetupField id,
+      String label,
       String value,
       HostProgramSetupDraft Function(String) update, {
-      IconData? icon,
-      TextInputType? keyboardType,
-      int maxLength = 140,
+      CatchTextFieldMode mode = CatchTextFieldMode.sentence,
+      bool optional = true,
       String? error,
-    }) => CatchField.input(
-      key: ValueKey<String>('host-programme-setup-$id-$revision'),
-      copy: copy,
-      title: title,
-      contractExemption: 'Programme setup field the planner types.',
-      initialValue: value,
-      leading: icon == null ? null : CatchIcon(icon),
-      keyboardType: keyboardType,
-      maxLength: maxLength,
-      errorText: error,
+    }) => CatchTextField(
+      key: ValueKey<String>('host-programme-setup-${id.name}-$revision'),
+      field: id,
+      label: label,
+      value: value,
+      mode: mode,
+      optional: optional,
+      error: error,
       onChanged: (text) => onChanged(update(text)),
     );
     final fields = switch (kind) {
       HostProgramSetupKind.hotel => [
         field(
-          'name',
+          _SetupField.name,
           l10n.hostProgramSetupHotel,
           draft.name,
           (v) => draft.copyWith(name: v),
-          icon: CatchIcons.hotel,
+          mode: CatchTextFieldMode.name,
+          optional: false,
         ),
-        CatchIndexRow(
+        CatchPickerField(
           key: const ValueKey<String>('host-programme-setup-map'),
+          label: l10n.hostProgramFunctionMap,
+          text: draft.pin?.address ?? draft.pin?.name,
+          placeholder: l10n.hostProgramFunctionMapEmpty,
           icon: CatchIcons.map,
-          title: l10n.hostProgramFunctionMap,
-          subtitle:
-              draft.pin?.address ??
-              draft.pin?.name ??
-              l10n.hostProgramFunctionMapEmpty,
-          end: const CatchRowEnd.opens(),
-          onTap: onPickPlace,
+          onOpen: onPickPlace,
         ),
         field(
-          'address',
+          _SetupField.address,
           l10n.hostProgramSetupAddress,
           draft.address,
           (v) => draft.copyWith(address: v),
-          maxLength: 300,
         ),
         field(
-          'contact',
+          _SetupField.contact,
           l10n.hostProgramSetupReception,
           draft.contact,
           (v) => draft.copyWith(contact: v),
-          keyboardType: TextInputType.phone,
+          mode: CatchTextFieldMode.dial,
         ),
       ],
       HostProgramSetupKind.pickup => [
-        CatchPageTabBar<HostProgramPickupKind>.segmented(
-          selected: draft.pickupKind,
+        CatchChoiceField<HostProgramPickupKind>(
+          key: const ValueKey<String>('host-programme-setup-kind'),
           label: l10n.hostProgramSetupKind,
+          value: draft.pickupKind,
           onChanged: (value) => onChanged(draft.copyWith(pickupKind: value)),
           options: [
             for (final value in HostProgramPickupKind.values)
-              CatchOption<HostProgramPickupKind>(
+              CatchSelectionMenuItem(
                 value: value,
                 label: switch (value) {
                   HostProgramPickupKind.airport => l10n.hostProgramSetupAirport,
@@ -112,11 +117,12 @@ class HostProgramSetupBody extends StatelessWidget {
           ],
         ),
         field(
-          'name',
+          _SetupField.name,
           l10n.hostProgramSetupWhere,
           draft.name,
           (v) => draft.copyWith(name: v),
-          icon: CatchIcons.arrivals,
+          mode: CatchTextFieldMode.name,
+          optional: false,
         ),
         if (draft.pickupKind == HostProgramPickupKind.airport)
           CatchStack(
@@ -124,90 +130,83 @@ class HostProgramSetupBody extends StatelessWidget {
             equal: true,
             children: [
               field(
-                'code',
+                _SetupField.code,
                 l10n.hostProgramSetupCode,
                 draft.code,
                 (v) => draft.copyWith(code: v),
-                maxLength: 3,
+                mode: CatchTextFieldMode.capitals,
                 error: draft.codeReady
                     ? null
                     : l10n.hostProgramSetupCodeInvalid,
               ),
               field(
-                'terminal',
+                _SetupField.terminal,
                 l10n.hostProgramSetupTerminal,
                 draft.terminal,
                 (v) => draft.copyWith(terminal: v),
-                maxLength: 40,
               ),
             ],
           ),
         field(
-          'zone',
+          _SetupField.zone,
           l10n.hostProgramSetupGreeters,
           draft.meetingZone,
           (v) => draft.copyWith(meetingZone: v),
         ),
         field(
-          'instructions',
+          _SetupField.instructions,
           l10n.hostProgramSetupInstructions,
           draft.instructions,
           (v) => draft.copyWith(instructions: v),
-          maxLength: 500,
         ),
       ],
       HostProgramSetupKind.vendor => [
         field(
-          'name',
+          _SetupField.name,
           l10n.hostProgramSetupVendor,
           draft.name,
           (v) => draft.copyWith(name: v),
-          icon: CatchIcons.taxi,
+          mode: CatchTextFieldMode.name,
+          optional: false,
         ),
-        CatchStack(
-          gap: CatchStackGap.g16,
-          children: [
-            field(
-              'contact',
-              l10n.hostProgramSetupContact,
-              draft.contact,
-              (v) => draft.copyWith(contact: v),
-            ),
-            ProgramPhoneField(
-              key: ValueKey<String>('host-programme-setup-phone-$revision'),
-              title: l10n.hostProgramSetupPhone,
-              onChanged: (v) => onChanged(draft.copyWith(phone: v)),
-            ),
-          ],
+        field(
+          _SetupField.contact,
+          l10n.hostProgramSetupContact,
+          draft.contact,
+          (v) => draft.copyWith(contact: v),
+        ),
+        ProgramPhoneField(
+          key: ValueKey<String>('host-programme-setup-phone-$revision'),
+          title: l10n.hostProgramSetupPhone,
+          onChanged: (v) => onChanged(draft.copyWith(phone: v)),
         ),
       ],
     };
-    return CatchPageBody.screen(
-      children: [
-        CatchSection(dividers: CatchSectionPlacement.none, children: fields),
-        if (vendors case final vendors?
-            when kind == HostProgramSetupKind.vendor)
-          CatchSection(
-            title: l10n.hostProgramSetupVendors,
-            empty: l10n.hostProgramSetupVendorsEmpty,
-            children: [
-              for (final vendor in vendors)
-                CatchIndexRow(
-                  key: ValueKey<String>(
-                    'host-programme-vendor-${vendor.vendorId}',
-                  ),
-                  icon: CatchIcons.taxi,
-                  title: vendor.name,
-                  end: CatchRowEnd.value(
-                    vendor.boundToProgram
+    return CatchFormScope(
+      limits: _setupLimits,
+      child: CatchPageBody.screen(
+        children: [
+          CatchSection(dividers: CatchSectionPlacement.none, children: fields),
+          if (vendors case final vendors?
+              when kind == HostProgramSetupKind.vendor)
+            CatchSection(
+              title: l10n.hostProgramSetupVendors,
+              empty: l10n.hostProgramSetupVendorsEmpty,
+              children: [
+                for (final vendor in vendors)
+                  CatchFactRow(
+                    key: ValueKey<String>(
+                      'host-programme-vendor-${vendor.vendorId}',
+                    ),
+                    label: vendor.name,
+                    value: vendor.boundToProgram
                         ? l10n.hostProgramSetupVendorHere
                         : null,
                   ),
-                  onTap: null,
-                ),
-            ],
-          ),
-      ],
+              ],
+            ),
+        ],
+      ),
     );
   }
 }
