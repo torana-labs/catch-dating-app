@@ -37,9 +37,9 @@ Options:
   --max-height <points>   Full-page height cap. Default 10000.
   --pixel-ratio <ratio>   PNG pixel ratio. Default 1.
   --clock <moment>        The moment every picture is drawn at, in UTC. Default
-                          ${DEFAULT_CLOCK}. Needs Linux and libfaketime
-                          (apt install faketime); without it the pictures show
-                          the real time, and the run says so.
+                          ${DEFAULT_CLOCK}. Needs Linux and a C compiler;
+                          without them the pictures show the real time, and the
+                          run says so.
   --run-id <id>           Run directory name. Default: a timestamp.
   --out <dir>             Parent of run directories. Default build/ui_audit/<app>.
   --baseline <run-dir>    Compare with an earlier run (a run directory, or
@@ -160,8 +160,8 @@ function renderRun(opts, runDir) {
   if (fs.existsSync(path.join(repoRoot, ".dart_tool", "package_config.json"))) args.push("--no-pub");
   console.log(`Rendering ${opts.ids ? opts.ids.length + " capture(s)" : "every capture"} of the ${opts.app} catalog into ${path.relative(repoRoot, runDir)}`);
   const started = Date.now();
-  const clock = fixedClockEnv(opts.clock);
-  if (!clock) console.warn("These pictures show the real time: nothing here can stop the clock. On Linux, run: apt install faketime");
+  const clock = fixedClockEnv(opts.clock, path.join(runDir, "_probe"));
+  if (!clock) console.warn("These pictures show the real time: fixing the date needs Linux and a C compiler (cc).");
   const result = spawnSync("flutter", args, {
     cwd: packageDir,
     stdio: "inherit",

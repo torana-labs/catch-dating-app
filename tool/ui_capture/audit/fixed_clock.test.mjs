@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
-import {execFileSync} from "node:child_process";
+import {spawnSync} from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import test from "node:test";
 import {DEFAULT_CLOCK, fixedClockEnv, parseClock} from "./lib/fixed_clock.mjs";
 import {parseCli} from "./run.mjs";
 
-const library = "/usr/lib/x86_64-linux-gnu/faketime/libfaketimeMT.so.1";
+const canBuild = process.platform === "linux" && spawnSync("cc", ["--version"]).status === 0;
 
 test("every picture is drawn at one moment unless the run names another", () => {
   assert.equal(parseCli(["--app", "host"]).clock, DEFAULT_CLOCK);
@@ -12,25 +15,26 @@ test("every picture is drawn at one moment unless the run names another", () => 
   for (const wrong of ["tomorrow", "2026-10-27", "2026-13-40T00:00:00"]) assert.throws(() => parseClock(wrong), /--clock/u);
 });
 
-test("the Flutter run gets the fixed date, and keeps real timeouts and file times", () => {
-  const env = fixedClockEnv(DEFAULT_CLOCK, {platform: "linux", exists: file => file === library, env: {}});
-  assert.equal(env.LD_PRELOAD, library);
-  assert.equal(env.FAKETIME, "2026-10-27 18:00:00");
-  assert.equal(env.FAKETIME_DONT_FAKE_MONOTONIC, "1");
-  assert.equal(env.NO_FAKE_STAT, "1");
-  assert.equal(env.TZ, "UTC");
+test("a machine that can't fix the date says so instead of guessing", t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fixed-clock-"));
+  t.after(() => fs.rmSync(dir, {recursive: true}));
+  assert.equal(fixedClockEnv(DEFAULT_CLOCK, dir, {platform: "darwin"}), null);
+  assert.equal(fixedClockEnv(DEFAULT_CLOCK, dir, {platform: "linux", run: () => ({status: 1})}), null);
 });
 
-test("a machine that can't stop the clock says so instead of guessing", () => {
-  assert.equal(fixedClockEnv(DEFAULT_CLOCK, {platform: "darwin", exists: () => true}), null);
-  assert.equal(fixedClockEnv(DEFAULT_CLOCK, {platform: "linux", exists: () => false}), null);
-});
-
-test("a process started with it reads the fixed date", {skip: fixedClockEnv(DEFAULT_CLOCK) === null}, () => {
-  const now = execFileSync(process.execPath, ["-e", "console.log(new Date().toISOString())"], {
-    env: {...process.env, ...fixedClockEnv(DEFAULT_CLOCK)}, encoding: "utf8",
-  });
-  assert.equal(now.trim(), `${DEFAULT_CLOCK}.000Z`);
+test("only the process that draws reads the fixed date", {skip: !canBuild}, t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fixed-clock-"));
+  t.after(() => fs.rmSync(dir, {recursive: true}));
+  const env = {...process.env, ...fixedClockEnv(DEFAULT_CLOCK, dir)};
+  const code = path.join(dir, "now.c");
+  fs.writeFileSync(code, '#include <stdio.h>\n#include <sys/time.h>\nint main(void) { struct timeval t; gettimeofday(&t, 0); printf("%ld", (long)t.tv_sec); return 0; }\n');
+  const secondsIn = name => {
+    const program = path.join(dir, name);
+    assert.equal(spawnSync("cc", ["-o", program, code]).status, 0);
+    return Number(spawnSync(program, {env, encoding: "utf8"}).stdout);
+  };
+  assert.equal(secondsIn("flutter_tester"), Date.parse(`${DEFAULT_CLOCK}Z`) / 1000);
+  assert.ok(Math.abs(secondsIn("dart") - Date.now() / 1000) < 60);
 });
 
 test("--same-pictures needs a run to compare with", () => {

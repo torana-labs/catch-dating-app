@@ -1,17 +1,17 @@
 // One moment for every picture. About ninety places in the apps ask the phone
 // for the time themselves, so a fixture can't answer them, and a picture drawn
-// tomorrow would show another date. libfaketime answers for the whole Flutter
-// run. It runs on Linux, in the cloud and in CI; a Mac refuses it, so
-// there the pictures show the real time.
+// tomorrow would show another date. fixed_clock.c answers Dart's question in
+// the process that draws. It needs Linux and a C compiler, which the cloud
+// machines and CI have; elsewhere the pictures show the real time.
 import fs from "node:fs";
+import path from "node:path";
+import {spawnSync} from "node:child_process";
+import {fileURLToPath} from "node:url";
 
 /** When every picture is drawn: a Tuesday evening, in UTC. */
 export const DEFAULT_CLOCK = "2026-10-27T18:00:00";
 
-const LIBRARIES = [
-  "/usr/lib/x86_64-linux-gnu/faketime/libfaketimeMT.so.1",
-  "/usr/lib/aarch64-linux-gnu/faketime/libfaketimeMT.so.1",
-];
+const source = fileURLToPath(new URL("fixed_clock.c", import.meta.url));
 
 /** `value` as the moment to draw at, or an error that says the form. */
 export function parseClock(value) {
@@ -21,18 +21,18 @@ export function parseClock(value) {
   return value;
 }
 
-/** The environment that stops the clock at `clock` in the Flutter run, or null where nothing can. */
-export function fixedClockEnv(clock, {platform = process.platform, exists = fs.existsSync, env = process.env} = {}) {
+/**
+ * The environment that fixes the date at `clock` in the process that draws,
+ * after building the library into `buildDir`; null where that can't be done.
+ */
+export function fixedClockEnv(clock, buildDir, {platform = process.platform, env = process.env, run = spawnSync} = {}) {
   if (platform !== "linux") return null;
-  const library = LIBRARIES.find(file => exists(file));
-  if (!library) return null;
+  fs.mkdirSync(buildDir, {recursive: true});
+  const library = path.join(buildDir, "fixed_clock.so");
+  if (run("cc", ["-shared", "-fPIC", "-O2", "-o", library, source], {stdio: "inherit"}).status !== 0) return null;
   return {
     LD_PRELOAD: [library, env.LD_PRELOAD].filter(Boolean).join(":"),
-    FAKETIME: clock.replace("T", " "),
-    // Timeouts and file times stay real. The Flutter tool gets the date too:
-    // Dart crashes in a process that libfaketime is told to leave alone.
-    FAKETIME_DONT_FAKE_MONOTONIC: "1",
-    NO_FAKE_STAT: "1",
+    UI_AUDIT_CLOCK: String(Date.parse(`${clock}Z`) / 1000),
     TZ: "UTC",
   };
 }
