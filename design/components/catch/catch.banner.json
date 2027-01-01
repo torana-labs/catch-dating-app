@@ -64,7 +64,7 @@
       "CatchNoticeTone",
       "CatchNoticeAction",
       "CatchButton.row",
-      "CatchTextVariant.labelAction",
+      "CatchTextVariant.labelButton",
       "CatchTextVariant.bodySmall"
     ],
     "goldens": [

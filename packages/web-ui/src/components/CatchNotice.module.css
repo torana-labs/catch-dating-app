@@ -41,7 +41,7 @@
 /*
  * Flutter CatchNotice: the floating block (white with a shadow, 24 corners,
  * the tile at night) with 12px padding and a 36px icon circle in the tone's
- * tint. The title is label-action and the message body-small ink2, 2px under
+ * tint. The title is label-button and the message body-small ink2, 2px under
  * it, 12px after the lead; the action, the button a row ends in, sits 8px
  * after the copy, or 12px under it when the notice is narrow; the dismiss
  * control is a 48px target with an 18px ink2 glyph.

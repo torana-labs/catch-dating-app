@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_baseline_overhang_layout.dart';
 import 'package:catch_ui/src/components/catch_badge.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_sheet_header.dart';
@@ -348,7 +349,9 @@ class CatchSheet extends StatelessWidget {
         padding: pinFooter && footer != null
             ? effectivePadding.copyWith(bottom: 0)
             : effectivePadding,
-        child: Column(
+        // The header's button takes its taps outside the title's line too.
+        child: CatchOverhangStack(
+          direction: Axis.vertical,
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: _standard
               ? CrossAxisAlignment.stretch

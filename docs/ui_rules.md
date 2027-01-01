@@ -150,8 +150,8 @@ builds a text style.
 | `body` | 15 / 400 | Sentences, values at the end of a row |
 | `body-small` | 14 / 400 | Dense secondary text, the sentence under the title of a sheet, a question or a message |
 | `body-meta` | 13 / 400 | Second line of a row, hints, captions, field support text |
-| `label-button` | 15 / 600 | Large buttons |
-| `label-action` | 14 / 600 | Small buttons, chips, field labels, text links, the title of a message over the page |
+| `label-button` | 15 / 600 | Large buttons, the title of a message over the page and of the strip |
+| `label-action` | 14 / 600 | Small buttons, chips, field labels, text links |
 | `label-kicker` | 13 / 600 | Kickers, tile labels |
 | `label-top-bar-context` | 13 / 600 | The context line above the bar title |
 | `body-top-bar-status` | 13 / 400 | The status line under the bar title |

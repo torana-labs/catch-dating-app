@@ -286,7 +286,7 @@ only. Tracking is in em, so it scales with the size.
 | `title-bar` | 17px | 1.3 | 700 | 0 | Card, sheet and panel titles |
 | `title-row` | 16px | 1.35 | 600 | 0 | List row titles and names |
 | `title-top-bar` | 20px | 1.25 | 600 | −0.01em | Every top bar's title |
-| `label-button` | 15px | 1.3 | 600 | 0 | Large and medium button labels |
+| `label-button` | 15px | 1.3 | 600 | 0 | Large and medium button labels, the title of a message over the page and of the strip |
 | `label-action` | 14px | 1.3 | 600 | 0 | Small buttons, chips, text links |
 | `label-kicker` | 13px | 1.35 | 600 | 0 | Kickers, field labels, small grey labels |
 | `label-top-bar-context` | 13px | 1.35 | 600 | 0 | A pushed top bar's context line (reads label-kicker's values) |

@@ -61,8 +61,9 @@ class CatchNotice extends StatelessWidget {
   final bool _inline;
   final List<CatchNoticeAction> _actions;
 
-  /// A message over the page is short, so its title is a label.
-  static const CatchTextVariant _titleRole = CatchTextVariant.labelAction;
+  /// A message over the page is short, so its title is a label: as tall as the
+  /// sentence under it, and bold.
+  static const CatchTextVariant _titleRole = CatchTextVariant.labelButton;
   static const EdgeInsets _floatingInset = EdgeInsets.all(CatchSpacing.s3);
 
   /// Caller-resolved accessibility copy for the optional dismiss control.

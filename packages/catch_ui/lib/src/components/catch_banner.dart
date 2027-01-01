@@ -51,7 +51,7 @@ class CatchBanner extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: CatchLayout.noticeTitleMessageGap,
             children: [
-              CatchText(status.label, variant: CatchTextVariant.labelAction),
+              CatchText(status.label, variant: CatchTextVariant.labelButton),
               CatchText(status.message, variant: CatchTextVariant.bodySmall),
             ],
           ),

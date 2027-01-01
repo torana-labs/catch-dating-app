@@ -208,7 +208,7 @@
       "CatchSurface",
       "CatchButton.row",
       "CatchIconAction",
-      "CatchTextVariant.labelAction",
+      "CatchTextVariant.labelButton",
       "CatchTextVariant.titleRow",
       "CatchTextVariant.bodySmall"
     ],
@@ -246,7 +246,7 @@
       "What went wrong shows where it happened: a failed save or send is a danger CatchNotice.inline above its button, a failed list the last row of its section, a field the line under it, and a page that did not load CatchErrorState.",
       "Notice text wraps and action placement follows measured label widths at the active text scale. CatchIconAction.plain owns dismiss feedback; the overlay pauses expiry during pointer, hover and focus interaction, provides F6/Shift+F6 focus transfer without autofocus, and supplies the Tooltip overlay ancestor.",
       "CatchNotice.inline is the system Notice: a tinted block in the flow with its icon, optional title, body and actions. It takes no button of the caller's own. The unnamed constructor stays the floating, dismissible notice the notice host shows.",
-      "The floating notice is the floating block: white with a shadow, a tile at night, its tone in a 36px round icon. Its title is label-action, its message body-small and its action the button a row ends in."
+      "The floating notice is the floating block: white with a shadow, a tile at night, its tone in a 36px round icon. Its title is label-button, never smaller than its message in body-small, and its action the button a row ends in."
     ]
   },
   "governance": {

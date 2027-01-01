@@ -150,7 +150,7 @@ function CatchNoticeFloating({notice, dismissLabel, onDismiss}: CatchNoticeFloat
         <span aria-hidden="true" className={`${styles.lead} ${styles.icon}`}>{notice.icon ?? <CatchIcon name={toneGlyph[tone]} size={20} />}</span>
       )}
       <span className={styles.copy}>
-        <CatchText tone="primary" variant="label-action">{notice.title}</CatchText>
+        <CatchText tone="primary" variant="label-button">{notice.title}</CatchText>
         {notice.message ? <>{" "}<CatchText tone="secondary" variant="body-small">{notice.message}</CatchText></> : null}
       </span>
     </>
