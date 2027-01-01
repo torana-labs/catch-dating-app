@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /**
- * Run the CI gates that apply to the current change, derived from the workflow
- * definitions rather than from a hand-maintained list.
+ * Run what CI would run for the current change, derived from the workflow
+ * definitions rather than from a hand-maintained list. A pull request runs only
+ * the quick set and the merge queue runs every affected lane, so this plans as
+ * the queue does: run it before the push, not after (AGENTS.md).
  *
  *   node tool/harness/verify_local.mjs --base origin/main            # run them
  *   node tool/harness/verify_local.mjs --base origin/main --list     # show them
@@ -37,7 +39,7 @@ import {loadToolsManifest} from "../lib/tools_manifest.mjs";
 const WORKFLOW_DIR = ".github/workflows";
 
 function parseArgs(argv) {
-  const args = {base: "origin/main", head: "HEAD", mode: "pr", full: false,
+  const args = {base: "origin/main", head: "HEAD", mode: "merge_group", full: false,
     commitWindow: false, preflight: false, list: false, json: false, targets: []};
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -234,7 +236,7 @@ function collectGates(targets, context) {
         changedPaths: context.changedPaths ?? [],
         manifest: loadToolsManifest({root: process.cwd()}),
         componentGraph: read("tool/harness/component_graph.json"),
-        mode: context.mode ?? "pr",
+        mode: context.mode ?? "merge_group",
         full: context.full ?? true,
       });
       if (tools.mode !== "full" && !tools.toolIds.length) throw new Error("Affected Tools plan is empty.");

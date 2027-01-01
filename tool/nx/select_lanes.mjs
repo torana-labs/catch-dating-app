@@ -19,7 +19,7 @@ import {fileURLToPath} from "node:url";
 import {queueOnlyCiTargets} from "../harness/lib/component_graph.mjs";
 import {describeChange} from "./manifest_diff.mjs";
 import {touchesToolsManifest} from "../lib/tools_manifest.mjs";
-import {callerGraph, comparedLanes, nativeBuildInput, nxAffected, readManifestChange, selectNxLanes, workflowLanes}
+import {callerGraph, comparedLanes, macLanes, nativeBuildInput, nxAffected, readManifestChange, selectNxLanes, workflowLanes}
   from "./lanes.mjs";
 // The planner's lanes, a shadow line in the summary until the planner is retired.
 import {compare, narrowedPlanner, plannerManifestLanes} from "./shadow_plan.mjs";
@@ -34,8 +34,8 @@ const buildPlatforms = {
   flutter_web_smoke: "-web-smoke",
 };
 
-/** The native app build lanes; flutter_web_smoke is the queue's Dart-only check. */
-export const nativeBuildLanes = ["flutter_build_android", "flutter_build_ios", "flutter_build_web"];
+/** The native app build lanes a Linux runner can run; flutter_web_smoke is the queue's Dart-only check. */
+export const nativeBuildLanes = ["flutter_build_android", "flutter_build_web"];
 export {nativeBuildInput};
 
 /**
@@ -95,8 +95,21 @@ export function applyLanes(plan, lanes) {
 /** The app roles the builds need: those the build targets name. */
 export const appRolesOf = (plan) => [...new Set(plan.operations.buildTargets.map((target) => target.split("-")[0]))].sort();
 
-/** Every lane a run can execute in this mode: pull requests leave the queue-only lanes to the queue. */
-export const everyLane = (mode) => comparedLanes.filter((lane) => mode !== "pr" || !queueOnlyCiTargets.includes(lane));
+/** The lanes a dispatch asked for by name (`--only`), whatever changed: the website train's validation. */
+export function onlyLanes(value) {
+  const lanes = value.split(",").filter(Boolean).sort();
+  if (lanes.length === 0 || lanes.some((lane) => !comparedLanes.includes(lane) || macLanes.includes(lane))) {
+    throw new Error(`--only names no lane this run can execute: ${value}`);
+  }
+  return lanes;
+}
+
+/**
+ * Every lane a run can execute in this mode. Pull requests leave the queue-only
+ * lanes to the queue, and no mode Nx chooses for uses a Mac.
+ */
+export const everyLane = (mode) => comparedLanes.filter((lane) => !macLanes.includes(lane) &&
+  (mode !== "pr" || !queueOnlyCiTargets.includes(lane)));
 
 /**
  * The lanes Nx selects alone, or every lane with the reason when Nx could
@@ -121,7 +134,7 @@ export function chooseLanes({mode, alone, plannerLanes, result, nxError = null, 
     const decided = selectAlone({mode, nxSelected: result?.nxLanes ?? [], failure: nxError,
       unmappedTasks: result?.unmappedTasks ?? [], unknownPaths});
     return {lanes: decided.lanes, selection: decided.reason ? "every-lane" : "nx",
-      warning: decided.reason ? `Every lane runs: ${decided.reason}` : null};
+      warning: decided.reason ? `Every lane runs${mode === "pr" ? " in the merge queue" : ""}: ${decided.reason}` : null};
   }
   if (nxError) {
     return {lanes: plannerLanes.filter((lane) => comparedLanes.includes(lane)).sort(), selection: "planner",
@@ -182,10 +195,29 @@ function reportMainShadow(input) {
   }
 }
 
+/** Records the selection in the plan artifact and the job's outputs. */
+function writeSelection({args, plan, lanes, selection, unexplained = 0}) {
+  fs.writeFileSync(args.plan, `${JSON.stringify(plan, null, 2)}\n`);
+  const outputs = [
+    ...comparedLanes.map((lane) => `${lane}=${lanes.includes(lane)}`),
+    `app_roles=${JSON.stringify(appRolesOf(plan))}`,
+    `build_targets=${JSON.stringify(plan.operations.buildTargets)}`,
+    `lane_selection=${selection}`,
+    `planner_unexplained=${unexplained}`,
+  ];
+  fs.appendFileSync(args["github-output"], `${outputs.join("\n")}\n`);
+}
+
 async function main(argv) {
   const args = {};
   for (let index = 0; index < argv.length; index += 2) args[argv[index].slice(2)] = argv[index + 1];
   const plan = JSON.parse(fs.readFileSync(args.plan, "utf8"));
+  if (args.only !== undefined) {
+    const lanes = onlyLanes(args.only);
+    writeSelection({args, plan: applyLanes(plan, lanes), lanes, selection: "only"});
+    console.log(`Lanes asked for by name: ${lanes.join(", ")}`);
+    return;
+  }
   let changedFiles = null;
   let historyError = null;
   try {
@@ -211,10 +243,12 @@ async function main(argv) {
   const planner = manifestPlanner ? narrowedPlanner({plannerLanes: manifestPlanner, changedFiles, mode: plan.mode})
     : {lanes: plan.operations.ciTargets ?? [], sources: plan.operationSources?.ciTargets ?? []};
   let result = null;
+  let affected = null;
   let nxError = historyError;
   if (!nxError) {
     try {
-      result = compare({plannerLanes: planner.lanes, plannerSources: planner.sources, ...nxAffected({base: args.base, head: args.head}),
+      affected = nxAffected({base: args.base, head: args.head});
+      result = compare({plannerLanes: planner.lanes, plannerSources: planner.sources, ...affected,
         mode: plan.mode, changedFiles, manifestChange: change});
     } catch (error) {
       nxError = error.message.split("\n")[0];
@@ -234,19 +268,17 @@ async function main(argv) {
   const shadowLanes = fullShadow.lanes.filter((entry) => !lanes.includes(entry.lane));
   const shadow = {lanes: shadowLanes, unexplained: shadowLanes.filter((entry) => entry.rule === "UNEXPLAINED").length};
   // Recorded in the uploaded plan artifact too, for the weekly metrics (#1819).
-  const next = {...applyLanes(plan, lanes), laneSelection: {selection, nxLanes: result?.nxLanes ?? null,
-    plannerOnly: shadow.lanes, plannerUnexplained: shadow.unexplained}};
-  fs.writeFileSync(args.plan, `${JSON.stringify(next, null, 2)}\n`);
-  const outputs = [
-    ...comparedLanes.map((lane) => `${lane}=${lanes.includes(lane)}`),
-    `app_roles=${JSON.stringify(appRolesOf(next))}`,
-    `build_targets=${JSON.stringify(next.operations.buildTargets)}`,
-    `lane_selection=${selection}`,
-    `planner_unexplained=${shadow.unexplained}`,
-  ];
-  fs.appendFileSync(args["github-output"], `${outputs.join("\n")}\n`);
+  // A pull request runs none of its lanes, so it also names those the merge
+  // queue will run for this change.
+  const queueLanes = plan.mode === "pr" && affected
+    ? [...selectNxLanes({...affected, mode: "merge_group", changedFiles, manifestChange: change}).lanes].sort() : null;
+  const next = {...applyLanes(plan, lanes), ...(queueLanes ? {queueDeferredCiTargets: queueLanes} : {}),
+    laneSelection: {selection, nxLanes: result?.nxLanes ?? null,
+      plannerOnly: shadow.lanes, plannerUnexplained: shadow.unexplained}};
+  writeSelection({args, plan: next, lanes, selection, unexplained: shadow.unexplained});
   const extra = shadow.lanes.map((entry) => `${entry.lane} (${entry.rule})`);
   const text = `### Lane selection (${plan.mode}: ${selection})\n\n- Lanes: ${lanes.join(", ") || "none"}\n` +
+    `${plan.mode === "pr" ? `- The merge queue will run: ${queueLanes ? queueLanes.join(", ") || "none" : "every lane the change affects"}\n` : ""}` +
     `- Nx: ${result ? result.nxLanes.join(", ") || "none" : "unavailable"}\n` +
     `- Planner would also run: ${extra.join(", ") || "nothing"}\n- Unexplained planner-only lanes: ${shadow.unexplained}\n`;
   console.log(text);
