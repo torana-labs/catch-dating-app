@@ -46,7 +46,7 @@ class CatchActionRow extends StatelessWidget {
         : CatchButton(
             key: secondary.key,
             label: secondary.label,
-            onPressed: secondary.onPressed,
+            onPressed: secondary.pressedWhile(primary?.loading ?? false),
             variant: primary == null
                 ? CatchButtonVariant.secondary
                 : CatchButtonVariant.quiet,
@@ -65,7 +65,10 @@ class CatchActionRow extends StatelessWidget {
     } else if (secondaryButton == null) {
       actions = CatchPrimaryActionButton(primary);
     } else {
-      final primaryButton = CatchPrimaryActionButton(primary);
+      final primaryButton = CatchPrimaryActionButton(
+        primary,
+        waits: secondary!.loading,
+      );
       final primaryWidth = math.max(
         CatchDockTokens.primaryMinWidth,
         CatchButton(
@@ -112,9 +115,12 @@ class CatchActionRow extends StatelessWidget {
 
 /// The filled button of the main action, as wide as the row it stands in.
 class CatchPrimaryActionButton extends StatelessWidget {
-  const CatchPrimaryActionButton(this.action, {super.key});
+  const CatchPrimaryActionButton(this.action, {super.key, this.waits = false});
 
   final CatchDockAction action;
+
+  /// Whether the action beside it is being done.
+  final bool waits;
 
   @override
   Widget build(BuildContext context) {
@@ -126,7 +132,7 @@ class CatchPrimaryActionButton extends StatelessWidget {
     return CatchButton(
       key: action.key,
       label: action.label,
-      onPressed: action.onPressed,
+      onPressed: action.pressedWhile(waits),
       fullWidth: true,
       accentColor: action.accentColor,
       backgroundColor: accent?.accent,

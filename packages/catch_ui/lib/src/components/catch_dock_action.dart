@@ -25,6 +25,11 @@ class CatchDockAction {
   /// Null disables the action.
   final VoidCallback? onPressed;
 
+  /// [onPressed], or nothing at all while another action is being done: the
+  /// button keeps its look, and no finger or key starts a second one.
+  VoidCallback? pressedWhile(bool otherRuns) =>
+      otherRuns && onPressed != null ? () {} : onPressed;
+
   /// A leading icon.
   final IconData? icon;
 

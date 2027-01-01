@@ -1,6 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/components/catch_action_row.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -198,6 +199,15 @@ void main() {
         );
         await tester.tapAt(tester.getCenter(save));
         await tester.tapAt(tester.getCenter(publish));
+        // Nor does a keyboard start the one that waits.
+        for (var at = 0; at < 3; at++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pump();
+          if (find.byKey(const ValueKey('catch_button.focus_ring')).evaluate()
+              case [_]) {
+            await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+          }
+        }
         expect(pressed, isEmpty, reason: '$width, second runs: $secondRuns');
         await tester.tap(find.text('What changes?'));
         expect(pressed, ['header']);
