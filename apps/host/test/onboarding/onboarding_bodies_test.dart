@@ -184,6 +184,25 @@ void main() {
       expect(find.text('Connected'), findsOneWidget);
     });
 
+    testWidgets('only a page with nothing connected is told to skip', (
+      tester,
+    ) async {
+      for (final status in HostSetupPayoutStatus.values) {
+        await pump(tester, status);
+        final skippable = switch (status) {
+          HostSetupPayoutStatus.loading ||
+          HostSetupPayoutStatus.connecting ||
+          HostSetupPayoutStatus.connected => false,
+          _ => true,
+        };
+        expect(
+          find.textContaining('Only running free events'),
+          skippable ? findsOneWidget : findsNothing,
+          reason: status.name,
+        );
+      }
+    });
+
     testWidgets('a pending request cannot be sent twice', (tester) async {
       expect(
         await pump(tester, HostSetupPayoutStatus.notConnected, pending: true),
