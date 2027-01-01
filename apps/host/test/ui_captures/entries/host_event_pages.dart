@@ -255,9 +255,13 @@ List<Object> _checkInSources() => [
 ];
 
 Future<void> _showCheckInCode(WidgetTester tester) async {
-  final row = find.byKey(const ValueKey('host-event-check-in-qr'));
   // At large text it starts below the screen.
-  await tester.scrollUntilVisible(row, 200);
+  final row = find.byKey(
+    const ValueKey('host-event-check-in-qr'),
+    skipOffstage: false,
+  );
+  await tester.ensureVisible(row);
+  await pumpFeatureUi(tester);
   await tester.tap(row);
   await pumpFeatureUi(tester);
 }
