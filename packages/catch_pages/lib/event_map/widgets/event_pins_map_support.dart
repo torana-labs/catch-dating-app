@@ -223,20 +223,6 @@ double _clusterCellDegrees(double zoom) {
 }
 
 @visibleForTesting
-LocationCoordinate eventMapCoordinateNorthOf(
-  LocationCoordinate center, {
-  required double distanceMeters,
-}) {
-  const earthRadiusMeters = 6371008.8;
-  final latitudeDeltaDegrees =
-      (distanceMeters / earthRadiusMeters) * (180 / math.pi);
-  return LocationCoordinate(
-    (center.latitude + latitudeDeltaDegrees).clamp(-90.0, 90.0),
-    center.longitude,
-  );
-}
-
-@visibleForTesting
 List<LocationCoordinate> eventMapRingBoundsCoordinates(
   LocationCoordinate center, {
   required double distanceMeters,

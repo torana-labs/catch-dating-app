@@ -179,12 +179,13 @@ class _InvitationDetailBody extends ConsumerWidget {
                 key: const ValueKey('cross-paths-invitation-event'),
                 title: event.title,
                 date: CatchIndexRowDate(
-                  day: EventFormatters.shortWeekday(event.startTime),
-                  date: '${event.startTime.day}',
+                  day: EventFormatters.shortMonth(event.localStartTime),
+                  date: '${event.localStartTime.day}',
                   format: catchFormatForActivity(event.activityKind),
                 ),
                 support:
-                    '${EventFormatters.time(event.startTime)} · '
+                    '${EventFormatters.shortWeekday(event.localStartTime)}, '
+                    '${EventFormatters.time(event.localStartTime)} · '
                     '${event.meetingPoint}',
                 onTap: () => context.pushNamed(
                   Routes.eventDetailScreen.name,

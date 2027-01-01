@@ -167,7 +167,10 @@ void main() {
       expect(find.text('Later in December'), findsOneWidget);
       expect(find.byType(HostEventsFunctionRow), findsNWidgets(3));
       expect(find.text('Brunch'), findsNothing);
-      expect(find.textContaining('4:00 PM · Lakeview Haveli · '), findsOneWidget);
+      expect(
+        find.textContaining('4:00 PM · Lakeview Haveli · '),
+        findsOneWidget,
+      );
       await tester.tap(find.text('Sangeet'));
       final entry = calls.single as HostEventsFunctionEntry;
       expect(entry.program.programId, 'wedding');

@@ -35,7 +35,6 @@ class ExploreFilterSheetState {
     required this.distanceOptions,
     required this.areaOptions,
     required this.actionLabel,
-    required this.actionLoading,
   });
 
   factory ExploreFilterSheetState.from({
@@ -54,7 +53,6 @@ class ExploreFilterSheetState {
         feedLoading: feedLoading,
         l10n: l10n,
       ),
-      actionLoading: feedLoading && viewModel == null,
     );
   }
 
@@ -62,7 +60,6 @@ class ExploreFilterSheetState {
   final List<ExploreDistanceFilterOption> distanceOptions;
   final List<String> areaOptions;
   final String actionLabel;
-  final bool actionLoading;
 }
 
 String _exploreFilterSheetActionLabel(
@@ -70,11 +67,13 @@ String _exploreFilterSheetActionLabel(
   required bool feedLoading,
   required AppLocalizations l10n,
 }) {
-  if (viewModel == null && feedLoading) {
-    return l10n.exploreExploreFilterRailLabelUpdatingPlans;
+  if (viewModel == null) {
+    return feedLoading
+        ? l10n.exploreExploreFilterRailLabelUpdatingPlans
+        : l10n.exploreExploreFilterRailLabelShowEvents;
   }
-  final count = viewModel?.count ?? 0;
-  return viewModel?.isExhaustive == false
+  final count = viewModel.count;
+  return viewModel.isExhaustive == false
       ? l10n.exploreExploreFilterRailLabelShowPlansPlus(count: count)
       : l10n.exploreExploreFilterRailLabelShowPlans(count: count);
 }

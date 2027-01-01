@@ -269,8 +269,9 @@ class ExploreFilterSheet extends StatelessWidget {
               onPressed: onClearFilters,
             ),
       primary: CatchDockAction(
+        // It only closes the sheet, so it never counts as busy: a busy button
+        // would lock the filters over it while the events load.
         label: sheetState.actionLabel,
-        loading: sheetState.actionLoading,
         onPressed: () => Navigator.of(context).pop(),
       ),
     );

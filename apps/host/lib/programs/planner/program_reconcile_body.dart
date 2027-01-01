@@ -354,7 +354,10 @@ CatchBadge hostProgramBillBadge(
     label: l10n.hostProgramBillNoTrip,
     tone: CatchBadgeTone.warning,
   ),
-  ProgramBillCheck.voided => CatchBadge(label: l10n.hostProgramBillVoided),
+  ProgramBillCheck.voided => CatchBadge(
+    label: l10n.hostProgramBillVoided,
+    tone: CatchBadgeTone.warning,
+  ),
   ProgramBillCheck.duplicate => CatchBadge(
     label: l10n.hostProgramBillDuplicate,
     tone: CatchBadgeTone.warning,

@@ -106,6 +106,35 @@ void main() {
     expect(filters.activityTag, ActivityKind.dinner.name);
   });
 
+  testWidgets('the filters can be changed while the events load', (
+    tester,
+  ) async {
+    var toggled = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: ExploreFilterSheet(
+            state: ExploreFilterSheetState.from(
+              filters: const ExploreFilterSelection(),
+              sourceOrganizers: const [],
+              l10n: _l10n,
+              feedLoading: true,
+            ),
+            onToggleHighRatedOnly: () => toggled += 1,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Updating events'), findsOneWidget);
+    await tester.ensureVisible(_selectChip('Rated 4.5+'));
+    await tester.pump();
+    await tester.tap(_selectChip('Rated 4.5+'));
+    expect(toggled, 1);
+  });
+
   testWidgets('a distance that could not be used says why, beside it', (
     tester,
   ) async {

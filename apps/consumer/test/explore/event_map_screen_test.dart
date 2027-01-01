@@ -26,16 +26,6 @@ import 'package:google_maps_flutter/google_maps_flutter.dart' as gmaps;
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  test('distance-ring geography projects a northern radius edge', () {
-    final north = eventMapCoordinateNorthOf(
-      const LocationCoordinate(22.72, 75.86),
-      distanceMeters: 1000,
-    );
-
-    expect(north.latitude, closeTo(22.728993, 0.00001));
-    expect(north.longitude, 75.86);
-  });
-
   test('distance-ring geography exposes all camera-fit bounds', () {
     final bounds = eventMapRingBoundsCoordinates(
       const LocationCoordinate(22.72, 75.86),

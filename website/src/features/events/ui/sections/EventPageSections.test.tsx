@@ -90,6 +90,7 @@ describe("Event page sections", () => {
 
   it("says an event has ended", () => {
     render(<EventPageMain view={view(fullEventPage, Date.parse("2026-11-23T00:00:00.000Z"))} />);
+    expect(screen.queryByText("27 going")).toBeNull();
     expect(screen.getByText("This event has ended")).toBeTruthy();
     expect(headingsOf()).toEqual(["More from this organizer", "What people say"]);
   });

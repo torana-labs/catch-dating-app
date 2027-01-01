@@ -511,7 +511,7 @@ class _ExploreBodyState extends State<ExploreBody> {
                           'explore-organizer-${entry.organizer.id}',
                         ),
                         name: entry.organizer.name,
-                        support: _organizerLine(l10n, entry.organizer),
+                        support: _organizerLine(entry.organizer),
                         imageUrl: entry.organizer.logoPhotoUrl,
                         onTap: () => body.onOpenOrganizer(entry),
                         action: switch (entry.follow) {
@@ -758,22 +758,20 @@ String _joined(Iterable<String?> parts) => parts
     .where((part) => part.isNotEmpty)
     .join(' · ');
 
-/// What an organiser does and where: "Pub quiz in Khar". The first tag that
-/// is not a place says the first; with no tag the area stands alone.
-String _organizerLine(AppLocalizations l10n, Organizer organizer) {
+/// Up to two of the organiser's own tags and its area, leaving out tags that
+/// only name the place. The host wrote the tags, so they stay as written.
+String _organizerLine(Organizer organizer) {
   final area = organizer.area.trim();
   final places = {
     organizer.location.trim().toLowerCase(),
     cityLabel(organizer.location.trim()).toLowerCase(),
     area.toLowerCase(),
   };
-  final tag = organizer.tags
-      .map((tag) => tag.trim())
-      .where((tag) => tag.isNotEmpty && !places.contains(tag.toLowerCase()))
-      .firstOrNull;
-  if (tag == null) return area;
-  final what = '${tag[0].toUpperCase()}${tag.substring(1)}';
-  return area.isEmpty
-      ? what
-      : l10n.exploreOrganizerWhatWhere(what: what, area: area);
+  return _joined([
+    ...organizer.tags
+        .map((tag) => tag.trim())
+        .where((tag) => tag.isNotEmpty && !places.contains(tag.toLowerCase()))
+        .take(2),
+    area,
+  ]);
 }

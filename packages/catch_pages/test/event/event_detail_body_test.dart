@@ -174,6 +174,7 @@ void main() {
     ]) {
       expect(find.byType(section), findsNothing, reason: '$section');
     }
+    expect(find.textContaining(' going'), findsNothing);
   });
 
   testWidgets('opens the organizer and messages the host', (tester) async {
@@ -263,6 +264,7 @@ void main() {
     for (final section in [EventWelcomeSection, EventGettingThereSection]) {
       expect(find.byType(section), findsNothing, reason: '$section');
     }
+    expect(find.textContaining(' going'), findsNothing);
     await tester.tap(find.text(l10n.reviewsReviewsSectionLabelWriteAReview));
     expect(wrote, 1);
   });

@@ -108,8 +108,6 @@ class MapCircle {
     required this.strokeWidth,
     required this.strokeColor,
     this.fillColor,
-    this.consumeTapEvents = false,
-    this.onTap,
   });
 
   final String id;
@@ -120,8 +118,6 @@ class MapCircle {
 
   /// The disc's fill; null leaves it unfilled, a ring only.
   final Color? fillColor;
-  final bool consumeTapEvents;
-  final VoidCallback? onTap;
 }
 
 class MapPolyline {
@@ -320,8 +316,6 @@ gmaps.Circle _googleCircle(MapCircle circle) {
     strokeWidth: circle.strokeWidth,
     strokeColor: circle.strokeColor,
     fillColor: circle.fillColor ?? const Color(0x00000000),
-    consumeTapEvents: circle.consumeTapEvents,
-    onTap: circle.onTap,
   );
 }
 

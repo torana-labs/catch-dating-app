@@ -408,6 +408,8 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
                     if (card != null)
                       Flexible(
                         child: SingleChildScrollView(
+                          // The map beside it keeps its taps and drags.
+                          hitTestBehavior: HitTestBehavior.deferToChild,
                           padding: sheetInset,
                           child: card,
                         ),
@@ -415,6 +417,8 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
                     else if (emptyState != null)
                       Flexible(
                         child: SingleChildScrollView(
+                          // The map beside it keeps its taps and drags.
+                          hitTestBehavior: HitTestBehavior.deferToChild,
                           padding: emptyInset,
                           child: emptyState,
                         ),

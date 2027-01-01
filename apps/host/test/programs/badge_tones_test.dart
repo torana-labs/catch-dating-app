@@ -12,6 +12,8 @@ import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/programs/planner_fixtures.dart';
+
 /// One meaning per tone (docs/ui_rules.md R8). Yellow asks the host to look;
 /// pink is new; red is failed or stopped; a plain fact has no color.
 void main() {
@@ -49,6 +51,17 @@ void main() {
       TransportTripStatus.voided: CatchBadgeTone.neutral,
       TransportTripStatus.cancelled: CatchBadgeTone.danger,
     });
+    CatchBadgeTone onTheRoad({required bool late}) => programTripBadge(
+      l10n,
+      plannerTrips.firstWhere(
+        (trip) =>
+            trip.status == TransportTripStatus.enRoute &&
+            programTripNeedsLook(trip, plannerNow) == late,
+      ),
+      plannerNow,
+    ).tone;
+    expect(onTheRoad(late: false), CatchBadgeTone.info);
+    expect(onTheRoad(late: true), CatchBadgeTone.warning);
   });
 
   test('a bill asks for a look only where something is off', () {
@@ -62,7 +75,7 @@ void main() {
         ProgramBillCheck.amountDiffers: CatchBadgeTone.warning,
         ProgramBillCheck.noRate: CatchBadgeTone.neutral,
         ProgramBillCheck.noTrip: CatchBadgeTone.warning,
-        ProgramBillCheck.voided: CatchBadgeTone.neutral,
+        ProgramBillCheck.voided: CatchBadgeTone.warning,
         ProgramBillCheck.duplicate: CatchBadgeTone.warning,
       },
     );

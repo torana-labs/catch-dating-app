@@ -4345,6 +4345,8 @@
     "x-owner": "product",
     "x-surface": "explore.presentation.widgets.explore_filter_rail"
   },
+  "exploreExploreFilterRailLabelShowEvents": "Show events",
+  "@exploreExploreFilterRailLabelShowEvents": {"description": "Explore filters: closes the sheet when the events did not load, so their number is not known.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.filters"},
   "exploreExploreFilterRailLabelShowPlans": "{count, plural, =1{Show 1 event} other{Show {count} events}}",
   "@exploreExploreFilterRailLabelShowPlans": {
     "description": "Filter sheet footer with the exhaustive live Explore result count.",
@@ -26813,8 +26815,6 @@
   "@exploreOrganizersShowAll": {"description": "Explore organizers section: link under the list that shows every organizer.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation", "placeholders": {"count": {"type": "int"}}},
   "exploreOrganizersShowFewer": "Show fewer",
   "@exploreOrganizersShowFewer": {"description": "Explore organizers section: link that collapses the list again.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
-  "exploreOrganizerWhatWhere": "{what} in {area}",
-  "@exploreOrganizerWhatWhere": {"description": "What an organizer does and where, such as Pub quiz in Khar.", "placeholders": {"what": {"type": "String"}, "area": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.organizers"},
   "exploreFollow": "Follow",
   "@exploreFollow": {"description": "Explore organizer row: follow action.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
   "exploreFollowing": "Following",
