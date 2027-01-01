@@ -359,8 +359,8 @@ module.exports = {
   "an organizer signs in to Razorpay, and later leaves it": async (t) => {
     const {step} = t;
     await t.without("organizerPaymentConnections");
-    t.providers.openSecrets({ORGANIZER_CREDENTIALS: "none yet",
-      FORM_RAZORPAY_PARTNER_CONFIG: {schema: "catch.form-razorpay-partner/v2", clientId: "sample-client", clientSecret: "sample-client-key", mode: "test", credentialSecretId: "ORGANIZER_CREDENTIALS", webhookSecret: "s".repeat(40)}});
+    t.providers.openSecrets({SAMPLE_CREDENTIALS: "none yet",
+      FORM_RAZORPAY_PARTNER_CONFIG: {schema: "catch.form-razorpay-partner/v2", clientId: "sample-client", clientSecret: "sample-client-key", mode: "test", credentialSecretId: "SAMPLE_CREDENTIALS", webhookSecret: "s".repeat(40)}});
     t.providers.openRazorpaySignIn("acc_SampleStory0002");
     const signIn = async () => {
       const begun = await step("manageOrganizerFormPaymentConnection", "owner", {...at, action: "begin", connectionId: null});
