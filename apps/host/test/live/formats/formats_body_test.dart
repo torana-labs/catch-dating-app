@@ -105,7 +105,7 @@ void main() {
           onRetry: () {},
         ),
       );
-      expect(find.text('against'), findsNWidgets(2));
+      expect(find.textContaining(' against '), findsNWidgets(2));
       expect(find.textContaining('min on court ·'), findsNWidgets(2));
       expect(find.text('Biggest gap in court time'), findsOneWidget);
     });
@@ -124,7 +124,11 @@ void main() {
         ),
         size: hostFormatsTabletSize,
       );
-      expect(find.text('Round 4 of 8 · rotate in 9:40'), findsOneWidget);
+      expect(find.text('Rotate in 9:40'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Court 1')).dy,
+        tester.getTopLeft(find.text('Court 2')).dy,
+      );
       expect(find.text('Coming up'), findsOneWidget);
       expect(find.text('Court 3'), findsOneWidget);
     });
@@ -196,11 +200,17 @@ void main() {
     );
     await tester.pump();
     expect(drafts.last.courts, 5);
-    await tester.tap(
-      find.byKey(const ValueKey('formats-setup-aim-closeGames')),
+    final closeGames = find.byKey(
+      const ValueKey('formats-setup-aim-closeGames'),
     );
+    await tester.ensureVisible(closeGames);
+    await pumpFeatureUi(tester);
+    await tester.tap(closeGames);
     expect(drafts.last.aim, HostFormatsCourtsAim.closeGames);
-    await tester.tap(find.byKey(const ValueKey('formats-setup-rules')));
+    final answers = find.byKey(const ValueKey('formats-setup-rules'));
+    await tester.ensureVisible(answers);
+    await pumpFeatureUi(tester);
+    await tester.tap(answers);
     expect(rules, 1);
   });
 
@@ -318,7 +328,7 @@ void main() {
       ),
       theme: CatchThemeMode.day,
     );
-    expect(find.text('Around 6:30 a km'), findsOneWidget);
+    expect(find.textContaining('Around 6:30 a km'), findsOneWidget);
     expect(find.text('Send pods to runners'), findsNothing);
     await tester.tap(
       find.descendant(
@@ -347,7 +357,7 @@ void main() {
       theme: CatchThemeMode.day,
     );
     expect(find.text('Your level'), findsOneWidget);
-    expect(find.text('41 of 48 agreed'), findsOneWidget);
+    expect(find.textContaining('41 of 48 agreed'), findsOneWidget);
     expect(find.text('Consent'), findsOneWidget);
     await tester.tap(find.text('Add a question'));
     expect(added, 1);
@@ -407,9 +417,18 @@ void main() {
       final field = find.byKey(ValueKey('formats-typed-$answer'));
       await tester.ensureVisible(field);
       await pumpFeatureUi(tester);
-      await tester.tap(field);
+      tester
+          .widget<CatchPickerField>(
+            find.descendant(of: field, matching: find.byType(CatchPickerField)),
+          )
+          .onOpen!();
       await pumpFeatureUi(tester);
-      await tester.tap(find.widgetWithText(CatchMenuRow<Object?>, label));
+      await tester.tap(
+        find.descendant(
+          of: find.byWidgetPredicate((widget) => widget is CatchSelectionSheet),
+          matching: find.text(label),
+        ),
+      );
       await pumpFeatureUi(tester);
     }
 

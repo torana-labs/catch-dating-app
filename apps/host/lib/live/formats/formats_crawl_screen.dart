@@ -17,8 +17,8 @@ import 'package:catch_host_app/people/compose_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -88,19 +88,8 @@ class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
     final state = ref.watch(
       hostFormatsCrawlControllerProvider(widget.organizer, event),
     );
-    final sending = ref.watch(HostComposeCommands.sendMutation).isPending;
-    final changingStop = ref
-        .watch(HostFormatsCrawlCommands.changeStopMutation)
-        .isPending;
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [
-        HostComposeCommands.sendMutation,
-        HostFormatsCrawlCommands.changeStopMutation,
-      ],
-      errorContext: AppErrorContext.event,
-    );
+    final send = ref.watch(HostComposeCommands.sendMutation);
+    final change = ref.watch(HostFormatsCrawlCommands.changeStopMutation);
     final next = state.status == HostFormatsCrawlStatus.running
         ? state.nextStop(now)
         : null;
@@ -169,7 +158,8 @@ class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
                     ),
                     stop: next,
                     number: state.stops.indexOf(next) + 1,
-                    sending: changingStop,
+                    sending: change.isPending,
+                    error: failedMutationError(change),
                     onChange: (title, address, message) => unawaited(
                       _changeStop(
                         state,
@@ -186,7 +176,8 @@ class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
                     to: next,
                     host: widget.organizer.name,
                     leave: _leave,
-                    sending: sending,
+                    sending: send.isPending,
+                    error: failedMutationError(send),
                     onLeave: (leave) => setState(() {
                       _leave = leave;
                       _requestId = null;
@@ -240,7 +231,7 @@ class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
             ),
       );
     } on Object {
-      // The mutation's error shows as a notice.
+      // The sheet says it.
       return;
     }
     if (!mounted) return;
@@ -269,7 +260,7 @@ class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
             ),
       );
     } on Object {
-      // The mutation's error shows as a notice.
+      // The sheet says it.
       return;
     }
     if (!mounted) return;

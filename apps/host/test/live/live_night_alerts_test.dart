@@ -150,10 +150,7 @@ void main() {
 
     expect(find.text('Some guests have nobody to meet'), findsOneWidget);
     expect(find.text('Neel Shah'), findsOneWidget);
-    expect(
-      find.text('Asked for help meeting Dev\nBy the bar'),
-      findsOneWidget,
-    );
+    expect(find.text('Asked for help meeting Dev\nBy the bar'), findsOneWidget);
     expect(
       tester.getTopLeft(find.text('Neel Shah')).dy,
       lessThan(tester.getTopLeft(find.text('Zoya')).dy),

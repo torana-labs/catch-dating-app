@@ -2,16 +2,14 @@ import 'package:catch_host_app/live/formats/formats_clock.dart';
 import 'package:catch_host_app/live/formats/formats_courts_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/parts/formats_court_row.dart';
-import 'package:catch_live/parts/formats_person_row.dart';
-import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The court board in board order. On a phone one column: the round in the
-/// courts colour with its clock and Rotate now, On court, Sitting out and
-/// Fair so far. On an expanded window the operations layout: the stage
-/// (the round, its meter, Rotate now and the courts two by two) beside the
-/// side pane (Sitting out and Coming up).
+/// The court board in board order: the round in the courts color with its
+/// clock and Rotate now, On court, Sitting out, Coming up and Fair so far.
+/// On a wide window the courts stand two by two and the rest beside them.
 ///
 /// There is no Pause: the plan has no paused state to record (GAP-Z3).
 class HostFormatsCourtsBody extends StatelessWidget {
@@ -24,6 +22,8 @@ class HostFormatsCourtsBody extends StatelessWidget {
     required this.onRetry,
     this.rotating = false,
     this.onEditRotations,
+    this.rotateError,
+    this.editError,
   });
 
   final HostFormatsCourtsState state;
@@ -40,35 +40,27 @@ class HostFormatsCourtsBody extends StatelessWidget {
   /// Moves players between rounds by hand; null hides Edit rotations.
   final VoidCallback? onEditRotations;
 
+  /// Why the last round was not sent, and why the rotations did not open.
+  final Object? rotateError;
+  final Object? editError;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final expanded =
-        CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
-    switch (state.status) {
-      case HostFormatsCourtsStatus.loading:
-        return CatchSkeleton.content(
-          child: HostFormatsCourtsBody(
-            state: HostFormatsCourtsState.sample,
-            now: now,
-            onRotate: onRotate,
-            onSetUp: onSetUp,
-            onRetry: onRetry,
-          ),
-        );
-      case HostFormatsCourtsStatus.error:
-        return CatchPageBody(
-          child: CatchErrorState(
+    return CatchDataBody<HostFormatsCourtsState>(
+      data: switch (state.status) {
+        HostFormatsCourtsStatus.loading => const CatchData.loading(),
+        HostFormatsCourtsStatus.error => CatchData.failed(
+          CatchErrorState(
             title: l10n.hostFormatsErrorTitle,
             message: l10n.hostFormatsErrorBody,
             retryLabel: l10n.hostFormatsRetry,
             onRetry: onRetry,
           ),
-        );
-      case HostFormatsCourtsStatus.noPlan ||
-          HostFormatsCourtsStatus.noRotations:
-        return CatchPageBody(
-          child: CatchEmptyState(
+        ),
+        HostFormatsCourtsStatus.noPlan ||
+        HostFormatsCourtsStatus.noRotations => CatchData.empty(
+          CatchEmptyState(
             icon: CatchIcons.rules,
             title: l10n.hostFormatsCourtsEmptyTitle,
             message: l10n.hostFormatsCourtsEmptyBody,
@@ -80,246 +72,100 @@ class HostFormatsCourtsBody extends StatelessWidget {
               ),
             ],
           ),
-        );
-      case HostFormatsCourtsStatus.running:
-        break;
-    }
-    final left = state.endsAt?.difference(now);
-    final clock = left == null
-        ? null
-        : left.isNegative
-        ? l10n.hostFormatsOver(time: formatsClock(-left))
-        : l10n.hostFormatsLeft(time: formatsClock(left));
-    final rotate = _RotateButton(
-      state: state,
-      rotating: rotating,
-      onRotate: onRotate,
-      fullWidth: !expanded,
-    );
-    final edit = onEditRotations == null || rotating
-        ? null
-        : CatchSectionAction(
-            label: l10n.eventSuccessEventSuccessHostOverridesLabelEditRotations,
-            onPressed: onEditRotations,
-          );
-    final sitting = CatchSection(
-      title: l10n.hostFormatsSittingOut,
-      // Beside the courts on a tablet, Edit rotations sits here.
-      action: expanded ? edit : null,
-      note: l10n.hostFormatsSittingOutNote(count: state.sitters.length),
-      empty: l10n.hostFormatsSittingOutNone,
-      children: [
-        for (final sitter in state.sitters)
-          FormatsPersonRow(
-            key: ValueKey<String>('formats-sitter-${sitter.name}'),
-            name: sitter.name,
-            subtitle: l10n.hostFormatsCourtMinutes(
-              on: sitter.minutesOn,
-              off: sitter.minutesOff,
+        ),
+        HostFormatsCourtsStatus.running => CatchData.ready(state),
+      },
+      sample: HostFormatsCourtsState.sample,
+      sectionsBuilder: (state) => [
+        _CourtsSpotlight(
+          state: state,
+          left: state.endsAt?.difference(now),
+          rotating: rotating,
+          onRotate: onRotate,
+        ),
+        if (rotateError case final error?)
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
+        CatchSection(
+          title: l10n.hostFormatsOnCourt,
+          columns: 2,
+          action: switch (onEditRotations) {
+            final edit? => CatchSectionAction(
+              label:
+                  l10n.eventSuccessEventSuccessHostOverridesLabelEditRotations,
+              onPressed: edit,
             ),
-            end: expanded
-                ? const CatchRowEnd.none()
-                : switch (sitter.next) {
-                    HostFormatsSitOutNext.plays => CatchRowEnd.value(
-                      l10n.hostFormatsPlaysNext,
-                      tone: CatchIndexRowTone.success,
-                    ),
-                    HostFormatsSitOutNext.outAgain => CatchRowEnd.value(
-                      l10n.hostFormatsOutAgain,
-                      tone: CatchIndexRowTone.warning,
-                    ),
-                  },
-          ),
-      ],
-    );
-    final roundLabel = state.roundIndex < 0
-        ? l10n.hostFormatsRoundFirst(total: state.rounds)
-        : l10n.hostFormatsRound(
-            number: state.roundIndex + 1,
-            total: state.rounds,
-          );
-    final progress = _progress(left);
-
-    if (expanded) {
-      final courtRows = <Widget>[];
-      for (var i = 0; i < state.courts.length; i += 2) {
-        courtRows.add(
-          CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
-            children: [
-              for (final court in state.courts.skip(i).take(2))
-                FormatsCourtTile(
-                  key: ValueKey<String>('formats-court-${court.index}'),
-                  index: court.index,
-                  players: court.players,
-                  opponents: court.opponents,
-                ),
-            ],
-          ),
-        );
-      }
-      return CatchPageBody(
-        child: CatchPaneLayout(
-          pattern: CatchPaneLayoutMode.operations,
+            null => null,
+          },
           children: [
-            CatchPane(
-              child: CatchStack(
-                gap: CatchStackGap.g16,
-                children: [
-                  CatchStack(
-                    direction: CatchStackDirection.row,
-                    gap: CatchStackGap.g24,
-                    align: CatchStackAlign.end,
-                    justify: CatchStackJustify.between,
-                    children: [
-                      Expanded(
-                        child: CatchStack(
-                          children: [
-                            CatchText(
-                              clock == null
-                                  ? roundLabel
-                                  : left!.isNegative || state.lastRound
-                                  ? '$roundLabel · $clock'
-                                  : l10n.hostFormatsRoundRotateIn(
-                                      round: roundLabel,
-                                      time: formatsClock(left),
-                                    ),
-                              variant: CatchTextVariant.displaySection,
-                            ),
-                            CatchMeter(
-                              value: progress * 100,
-                              label: l10n.hostFormatsTimeInGame,
-                            ),
-                          ],
-                        ),
-                      ),
-                      rotate,
-                    ],
-                  ),
-                  ...courtRows,
-                ],
+            if (editError case final error?)
+              CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
+            for (final court in state.courts)
+              FormatsCourtRow(
+                key: ValueKey<String>('formats-court-${court.index}'),
+                index: court.index,
+                players: court.players,
+                opponents: court.opponents,
               ),
-            ),
-            CatchPane(
-              child: CatchStack(
-                gap: CatchStackGap.g20,
-                children: [
-                  sitting,
-                  CatchSection(
-                    title: l10n.hostFormatsComingUp,
-                    children: [
-                      CatchIndexRow(
-                        title: l10n.hostFormatsNextRound,
-                        subtitle: _nextRound(context),
-                        titleMaxLines: 2,
-                        onTap: null,
-                        end: const CatchRowEnd.none(),
-                        density: CatchIndexRowSize.compact,
-                      ),
-                    ],
+          ],
+        ),
+      ],
+      asideBuilder: (state) => [
+        CatchSection(
+          title: l10n.hostFormatsSittingOut,
+          note: l10n.hostFormatsSittingOutNote(count: state.sitters.length),
+          empty: l10n.hostFormatsSittingOutNone,
+          children: [
+            for (final sitter in state.sitters)
+              CatchPersonRow(
+                key: ValueKey<String>('formats-sitter-${sitter.name}'),
+                name: sitter.name,
+                support: l10n.hostFormatsCourtMinutes(
+                  on: sitter.minutesOn,
+                  off: sitter.minutesOff,
+                ),
+                badge: switch (sitter.next) {
+                  HostFormatsSitOutNext.plays => CatchIndexRowBadge(
+                    label: l10n.hostFormatsPlaysNext,
+                    tone: CatchBadgeTone.success,
                   ),
-                ],
+                  HostFormatsSitOutNext.outAgain => CatchIndexRowBadge(
+                    label: l10n.hostFormatsOutAgain,
+                    tone: CatchBadgeTone.warning,
+                  ),
+                },
+              ),
+          ],
+        ),
+        CatchSection(
+          title: l10n.hostFormatsComingUp,
+          children: [
+            CatchFactRow(
+              label: l10n.hostFormatsNextRound,
+              value: _nextRound(context),
+            ),
+          ],
+        ),
+        CatchSection(
+          title: l10n.hostFormatsFairSoFar,
+          children: [
+            CatchFactRow(
+              label: l10n.hostFormatsStatNewPartners,
+              value: '${state.newPartners}',
+            ),
+            CatchFactRow(
+              label: l10n.hostFormatsStatRepeats,
+              value: '${state.repeatPartners}',
+            ),
+            CatchFactRow(
+              label: l10n.hostFormatsStatCourtTimeApart,
+              value: l10n.hostFormatsMinutesShort(
+                minutes: state.courtTimeApartMinutes,
               ),
             ),
           ],
         ),
-      );
-    }
-    return CatchPageBody(
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [
-          CatchSurface(
-            block: CatchSurfaceBlock.spotlight,
-            color: CatchSurfaceColor.courts,
-            child: CatchStack(
-              children: [
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  justify: CatchStackJustify.between,
-                  gap: CatchStackGap.g8,
-                  children: [
-                    Flexible(
-                      child: CatchText(
-                        roundLabel,
-                        variant: CatchTextVariant.labelKicker,
-                        maxLines: 1,
-                      ),
-                    ),
-                    // The big line under it has the time, but not on the last
-                    // round.
-                    if (clock != null && state.lastRound)
-                      CatchText(
-                        clock,
-                        variant: CatchTextVariant.labelKicker,
-                        numeric: true,
-                      ),
-                  ],
-                ),
-                CatchText(
-                  state.roundIndex < 0
-                      ? l10n.hostFormatsFirstRoundReady
-                      : state.lastRound
-                      ? l10n.hostFormatsLastRound
-                      : left != null && left.isNegative
-                      ? clock!
-                      : l10n.hostFormatsRotateIn(
-                          time: formatsClock(left ?? Duration.zero),
-                        ),
-                  variant: CatchTextVariant.displayLg,
-                ),
-                CatchMeter(
-                  value: progress * 100,
-                  label: l10n.hostFormatsTimeInGame,
-                ),
-                rotate,
-              ],
-            ),
-          ),
-          CatchSection(
-            title: l10n.hostFormatsOnCourt,
-            action: edit,
-            children: [
-              for (final court in state.courts)
-                FormatsCourtRow(
-                  key: ValueKey<String>('formats-court-${court.index}'),
-                  index: court.index,
-                  players: court.players,
-                  opponents: court.opponents,
-                ),
-            ],
-          ),
-          sitting,
-          CatchSection(
-            title: l10n.hostFormatsFairSoFar,
-            children: [
-              CatchFactRow(
-                label: l10n.hostFormatsStatNewPartners,
-                value: '${state.newPartners}',
-              ),
-              CatchFactRow(
-                label: l10n.hostFormatsStatRepeats,
-                value: '${state.repeatPartners}',
-              ),
-              CatchFactRow(
-                label: l10n.hostFormatsStatCourtTimeApart,
-                value: l10n.hostFormatsMinutesShort(
-                  minutes: state.courtTimeApartMinutes,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+      ],
     );
-  }
-
-  double _progress(Duration? left) {
-    if (left == null || state.roundIndex < 0) return 0;
-    final length = state.intervalMinutes * 60;
-    if (length <= 0) return 1;
-    return (1 - left.inSeconds / length).clamp(0, 1).toDouble();
   }
 
   String _nextRound(BuildContext context) {
@@ -334,33 +180,96 @@ class HostFormatsCourtsBody extends StatelessWidget {
   }
 }
 
-/// Rotate now: sends the next round to every phone, or Start round 1
-/// before the first. Off on the last round and until the next is made.
-class _RotateButton extends StatelessWidget {
-  const _RotateButton({
+/// The round in the courts color: its clock, how much of it is played, and
+/// Rotate now, which sends the next round to every phone, or Start round 1
+/// before the first. It is off on the last round and until the next is made.
+class _CourtsSpotlight extends StatelessWidget {
+  const _CourtsSpotlight({
     required this.state,
+    required this.left,
     required this.rotating,
     required this.onRotate,
-    required this.fullWidth,
   });
 
   final HostFormatsCourtsState state;
+
+  /// What is left of the round playing now; null before the first.
+  final Duration? left;
   final bool rotating;
   final VoidCallback onRotate;
-  final bool fullWidth;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final ready = state.nextReady && !state.lastRound;
-    return CatchButton(
-      key: const ValueKey<String>('formats-courts-rotate'),
-      label: state.roundIndex < 0
-          ? l10n.hostFormatsStartFirstRound
-          : l10n.hostFormatsRotateNow,
-      fullWidth: fullWidth,
-      status: rotating ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-      onPressed: ready && !rotating ? onRotate : null,
+    final left = this.left;
+    final clock = left == null
+        ? null
+        : left.isNegative
+        ? l10n.hostFormatsOver(time: formatsClock(-left))
+        : l10n.hostFormatsLeft(time: formatsClock(left));
+    final length = state.intervalMinutes * 60;
+    final played = left == null || state.roundIndex < 0
+        ? 0
+        : length <= 0
+        ? 1
+        : (1 - left.inSeconds / length).clamp(0, 1);
+    return CatchSurface(
+      block: CatchSurfaceBlock.spotlight,
+      color: CatchSurfaceColor.courts,
+      child: CatchStack(
+        children: [
+          CatchStack(
+            direction: CatchStackDirection.row,
+            justify: CatchStackJustify.between,
+            children: [
+              Flexible(
+                child: CatchText(
+                  state.roundIndex < 0
+                      ? l10n.hostFormatsRoundFirst(total: state.rounds)
+                      : l10n.hostFormatsRound(
+                          number: state.roundIndex + 1,
+                          total: state.rounds,
+                        ),
+                  variant: CatchTextVariant.labelKicker,
+                  maxLines: 1,
+                ),
+              ),
+              // The big line under it has the time, but not on the last
+              // round.
+              if (clock != null && state.lastRound)
+                CatchText(
+                  clock,
+                  variant: CatchTextVariant.labelKicker,
+                  numeric: true,
+                ),
+            ],
+          ),
+          CatchText(
+            state.roundIndex < 0
+                ? l10n.hostFormatsFirstRoundReady
+                : state.lastRound
+                ? l10n.hostFormatsLastRound
+                : left != null && left.isNegative
+                ? clock!
+                : l10n.hostFormatsRotateIn(
+                    time: formatsClock(left ?? Duration.zero),
+                  ),
+            variant: CatchTextVariant.displayLg,
+          ),
+          CatchMeter(value: played * 100, label: l10n.hostFormatsTimeInGame),
+          CatchButton(
+            key: const ValueKey<String>('formats-courts-rotate'),
+            label: state.roundIndex < 0
+                ? l10n.hostFormatsStartFirstRound
+                : l10n.hostFormatsRotateNow,
+            fullWidth: true,
+            status: rotating
+                ? CatchButtonStatus.loading
+                : CatchButtonStatus.idle,
+            onPressed: state.nextReady && !state.lastRound ? onRotate : null,
+          ),
+        ],
+      ),
     );
   }
 }

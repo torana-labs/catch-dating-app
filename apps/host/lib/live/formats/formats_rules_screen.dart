@@ -10,8 +10,8 @@ import 'package:catch_host_app/live/formats/widgets/formats_rule_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/actions/event_success_controller.dart';
 import 'package:catch_live/domain/event_success_assignment_features.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,14 +52,8 @@ class _HostFormatsRulesScreenState
     final l10n = context.l10n;
     final event = widget.event;
     final state = ref.watch(hostFormatsRulesControllerProvider(event));
-    final saving = ref
-        .watch(EventSuccessController.configureAssignmentFeaturesMutation)
-        .isPending;
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [EventSuccessController.configureAssignmentFeaturesMutation],
-      errorContext: AppErrorContext.event,
+    final save = ref.watch(
+      EventSuccessController.configureAssignmentFeaturesMutation,
     );
     final open = _sheet && state.status == HostFormatsRulesStatus.ready;
     return PopScope(
@@ -96,7 +90,8 @@ class _HostFormatsRulesScreenState
                   current: _editing?.rule,
                   coverage: _editing?.coverage,
                   typedAnswers: _editing?.typedAnswers,
-                  saving: saving,
+                  saving: save.isPending,
+                  error: failedMutationError(save),
                   onSave: (rule, typed) => unawaited(_save(state, rule, typed)),
                   onRemove: () => unawaited(_save(state, null, null)),
                 )
@@ -153,7 +148,7 @@ class _HostFormatsRulesScreenState
             ),
       );
     } on Object {
-      // The mutation's error shows as a notice.
+      // The sheet says it.
       return;
     }
     if (!mounted) return;
