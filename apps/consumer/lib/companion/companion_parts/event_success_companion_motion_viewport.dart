@@ -38,25 +38,3 @@ class CompanionStageTransitionViewport extends StatelessWidget {
     );
   }
 }
-
-/// One answer on the stage: a single-choice chip.
-class CompanionBouncyChip extends StatelessWidget {
-  const CompanionBouncyChip({
-    super.key,
-    required this.label,
-    required this.active,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool active;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) => CatchChip.choice(
-    label: label,
-    selected: active,
-    mode: CatchChipMode.single,
-    onPressed: onTap,
-  );
-}

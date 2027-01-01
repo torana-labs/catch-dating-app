@@ -1,13 +1,11 @@
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/program_travel_state.dart';
-import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 
 /// Where a Travel row or link leads.
 enum HostProgramTravelLink {
@@ -21,8 +19,9 @@ enum HostProgramTravelLink {
 }
 
 /// Travel in board order: three numbers, Needs you, the busiest day as a
-/// chart, arrivals and departures by day, pickup points, hotels, car companies, suggested
-/// cars and trips, and Open the live airport desk.
+/// chart, arrivals and departures by day and suggested cars. Beside them on a
+/// wide window, under them on a phone: car trips, the live airport desk, pickup
+/// points, hotels and car companies.
 class HostProgramTravelBody extends StatelessWidget {
   const HostProgramTravelBody({
     super.key,
@@ -56,169 +55,243 @@ class HostProgramTravelBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (state.status != HostProgramStatus.ready) {
-      return HostProgramStateBody(status: state.status, onRetry: onRetry);
-    }
-    final detail = state.program.detail!;
-    final busiest = state.busiest;
-    final needsYou = state.needsYou;
-    final groups = state.plan?.groups ?? const <TransportGroupSuggestion>[];
-    final trips = state.trips?.trips;
-    return CatchPageBody.screen(
-      children: [
-        CatchMetricSection(
-          children: [
-            CatchMetricTile.stat(
-              label: l10n.hostProgramTravelFlying,
-              value: '${state.flyingIn}',
-            ),
-            CatchMetricTile.stat(
-              label: l10n.hostProgramTravelWithFlight,
-              value: '${state.withFlight}',
-            ),
-            CatchMetricTile.stat(
-              label: l10n.hostProgramTravelMissing,
-              value: '${state.missing ?? '–'}',
-              noteTone: CatchMetricTileTone.warning,
-            ),
-          ],
+    // Two rows of grey shapes for a list that is still on its way, while the
+    // rest of the page is here.
+    final loading = [
+      for (var row = 0; row < 2; row++)
+        const CatchSkeleton.content(
+          child: CatchLinkRow(
+            title: CatchSkeleton.sampleRecordTitle,
+            value: CatchSkeleton.sampleMetadataText,
+            onTap: null,
+          ),
         ),
-        if (needsYou.isNotEmpty)
-          CatchSection(
-            title: l10n.hostProgramTravelNeedsYou,
+    ];
+    return CatchDataBody<HostProgramTravelState>(
+      data: switch (state.status) {
+        HostProgramStatus.loading => const CatchData.loading(),
+        HostProgramStatus.error => CatchData.failed(
+          CatchErrorState(
+            title: l10n.hostProgramPageErrorTitle,
+            message: l10n.hostProgramErrorBody,
+            retryLabel: l10n.hostProgramRetry,
+            onRetry: onRetry,
+          ),
+        ),
+        HostProgramStatus.ready => CatchData.ready(state),
+      },
+      sample: hostProgramTravelSample,
+      sectionsBuilder: (state) {
+        final busiest = state.busiest;
+        return [
+          CatchMetricSection(
             children: [
-              for (final row in needsYou)
-                CatchIndexRow(
-                  key: ValueKey<String>(
-                    'host-programme-travel-need-${row.legId}',
-                  ),
-                  marker: CatchIndexRowTone.warning,
-                  title: row.partyTitle,
-                  subtitle: _needLine(l10n, row),
-                  onTap: () => onOpenArrival(row),
-                  end: const CatchRowEnd.opens(),
-                ),
+              CatchMetricTile.stat(
+                label: l10n.hostProgramTravelFlying,
+                value: '${state.flyingIn}',
+              ),
+              CatchMetricTile.stat(
+                label: l10n.hostProgramTravelWithFlight,
+                value: '${state.withFlight}',
+              ),
+              CatchMetricTile.stat(
+                label: l10n.hostProgramTravelMissing,
+                value: '${state.missing ?? '–'}',
+              ),
             ],
           ),
-        if (busiest != null)
-          CatchSection(
-            title: l10n.hostProgramTravelBusiest(
-              day: AppTimeFormatters.weekdayDayMonth(busiest.day),
-            ),
-            note: l10n.hostProgramPeople(count: busiest.people),
-            children: [
-              CatchBarIndicator.chart(
-                label: l10n.hostProgramTravelChart(
-                  day: AppTimeFormatters.weekdayDayMonth(busiest.day),
-                ),
-                bars: [
-                  for (final (hour, people) in state.windows(busiest.day))
-                    CatchBarIndicatorBar(
-                      label: DateFormat.j().format(
-                        DateTime(
-                          busiest.day.year,
-                          busiest.day.month,
-                          busiest.day.day,
-                          hour,
-                        ),
-                      ),
-                      value: people,
+          if (state.needsYou.isNotEmpty ||
+              _failure(HostProgramTravelPart.needsYou) != null)
+            CatchSection(
+              title: l10n.hostProgramTravelNeedsYou,
+              children: [
+                if (_failure(HostProgramTravelPart.needsYou)
+                    case final message?)
+                  CatchNotice.inline(
+                    key: const ValueKey<String>(
+                      'host-programme-travel-failure',
                     ),
-                ],
+                    tone: CatchNoticeTone.danger,
+                    body: message,
+                  ),
+                for (final row in state.needsYou)
+                  CatchTaskRow(
+                    key: ValueKey<String>(
+                      'host-programme-travel-need-${row.legId}',
+                    ),
+                    tone: CatchIndexRowTone.warning,
+                    title: row.partyTitle,
+                    support: _needLine(l10n, row),
+                    onTap: () => onOpenArrival(row),
+                  ),
+              ],
+            ),
+          if (busiest != null)
+            CatchSection(
+              title: l10n.hostProgramTravelBusiest(
+                day: AppTimeFormatters.weekdayDayMonth(busiest.day),
               ),
+              note: l10n.hostProgramPeople(count: busiest.people),
+              children: [
+                CatchBarIndicator.chart(
+                  label: l10n.hostProgramTravelChart(
+                    day: AppTimeFormatters.weekdayDayMonth(busiest.day),
+                  ),
+                  bars: [
+                    for (final (hour, people) in state.windows(busiest.day))
+                      CatchBarIndicatorBar(
+                        label: AppTimeFormatters.hour(
+                          DateTime(
+                            busiest.day.year,
+                            busiest.day.month,
+                            busiest.day.day,
+                            hour,
+                          ),
+                        ),
+                        value: people,
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          CatchSection(
+            title: l10n.hostProgramTravelByDay,
+            action: CatchSectionAction(
+              label: l10n.hostProgramJourneyNew,
+              onPressed: () => onLink(HostProgramTravelLink.addArrival),
+            ),
+            empty: l10n.hostProgramTravelByDayEmpty,
+            children: [
+              if (_failure(HostProgramTravelPart.arrivals) case final message?)
+                CatchNotice.inline(
+                  key: const ValueKey<String>('host-programme-travel-failure'),
+                  tone: CatchNoticeTone.danger,
+                  body: message,
+                ),
+              for (final day in state.days)
+                CatchLinkRow(
+                  key: ValueKey<String>(
+                    'host-programme-travel-day-${day.day.toIso8601String()}',
+                  ),
+                  title: AppTimeFormatters.weekdayDayMonth(day.day),
+                  value: l10n.hostProgramPeople(count: day.people),
+                  onTap: () => onOpenDay(day.day),
+                ),
             ],
           ),
-        CatchSection(
-          title: l10n.hostProgramTravelByDay,
-          action: CatchSectionAction(
-            label: l10n.hostProgramAdd,
-            onPressed: () => onLink(HostProgramTravelLink.addArrival),
+          CatchSection(
+            title: l10n.hostProgramTravelLeavingByDay,
+            // A departure leaves from a hotel, and one added before the others
+            // are read could be a second one for the same guest.
+            action: state.hotels.isEmpty || state.departures == null
+                ? null
+                : CatchSectionAction(
+                    label: l10n.hostProgramDepartureNew,
+                    onPressed: () => onLink(HostProgramTravelLink.addDeparture),
+                  ),
+            empty: state.hotels.isEmpty
+                ? l10n.hostProgramTravelLeavingNoHotel
+                : l10n.hostProgramTravelLeavingEmpty,
+            children: [
+              if (_failure(HostProgramTravelPart.departures)
+                  case final message?)
+                CatchNotice.inline(
+                  key: const ValueKey<String>('host-programme-travel-failure'),
+                  tone: CatchNoticeTone.danger,
+                  body: message,
+                ),
+              if (state.departuresError case final error?)
+                CatchLocalizedErrorBanner(
+                  error,
+                  key: const ValueKey<String>(
+                    'host-programme-departures-error',
+                  ),
+                  onRetry: onRetry,
+                )
+              else if (state.departures == null)
+                ...loading,
+              for (final (:day, :people) in state.departureDays)
+                CatchLinkRow(
+                  key: ValueKey<String>(
+                    'host-programme-travel-leaving-'
+                    '${day?.toIso8601String() ?? 'none'}',
+                  ),
+                  title: day == null
+                      ? l10n.hostProgramTravelNoTimeYet
+                      : AppTimeFormatters.weekdayDayMonth(day),
+                  value: l10n.hostProgramPeople(count: people),
+                  onTap: () => onOpenDepartureDay(day),
+                ),
+            ],
           ),
-          empty: l10n.hostProgramTravelByDayEmpty,
-          children: [
-            for (final day in state.days)
-              CatchIndexRow(
-                key: ValueKey<String>(
-                  'host-programme-travel-day-${day.day.toIso8601String()}',
+          CatchSection(
+            title: l10n.hostProgramTravelCars,
+            empty: l10n.hostProgramTravelCarsEmpty,
+            children: [
+              if (state.planError case final error?)
+                CatchLocalizedErrorBanner(
+                  error,
+                  key: const ValueKey<String>('host-programme-cars-error'),
+                  onRetry: onRetry,
+                )
+              else if (state.plan == null)
+                ...loading,
+              for (final group
+                  in state.plan?.groups ?? const <TransportGroupSuggestion>[])
+                CatchFactRow(
+                  key: ValueKey<String>(
+                    'host-programme-car-${group.legIds.join('-')}',
+                  ),
+                  label: group.vehicleClassLabel,
+                  value: [
+                    l10n.hostProgramTravelCarLine(
+                      hotel: group.destinationLabel,
+                      time: AppTimeFormatters.time(group.earliestCurbAt),
+                    ),
+                    l10n.hostProgramPeople(count: group.passengers),
+                  ].join(' · '),
                 ),
-                date: CatchIndexRowDate(
-                  day: AppTimeFormatters.shortWeekday(day.day),
-                  date: '${day.day.day}',
-                ),
-                title: AppTimeFormatters.weekdayDayMonth(day.day),
-                badge: day == busiest
-                    ? CatchIndexRowBadge(
-                        label: l10n.hostProgramTravelBusiestBadge,
-                      )
-                    : null,
-                end: CatchRowEnd.value(
-                  l10n.hostProgramPeople(count: day.people),
-                ),
-                onTap: () => onOpenDay(day.day),
-              ),
-          ],
-        ),
+            ],
+          ),
+        ];
+      },
+      asideBuilder: (state) => [
         CatchSection(
-          title: l10n.hostProgramTravelLeavingByDay,
-          // A departure leaves from a hotel, and one added before the others
-          // are read could be a second one for the same guest.
-          action: detail.hotels.isEmpty || state.departures == null
-              ? null
-              : CatchSectionAction(
-                  label: l10n.hostProgramAdd,
-                  onPressed: () => onLink(HostProgramTravelLink.addDeparture),
-                ),
-          empty: state.departures == null
-              ? null
-              : detail.hotels.isEmpty
-              ? l10n.hostProgramTravelLeavingNoHotel
-              : l10n.hostProgramTravelLeavingEmpty,
           children: [
-            if (state.departuresError case final error?)
-              CatchLocalizedErrorBanner(
-                error,
-                key: const ValueKey<String>('host-programme-departures-error'),
-                onRetry: onRetry,
-              )
-            else if (state.departures == null)
-              const CatchLoadingIndicator(),
-            for (final (:day, :people) in state.departureDays)
-              CatchIndexRow(
-                key: ValueKey<String>(
-                  'host-programme-travel-leaving-'
-                  '${day?.toIso8601String() ?? 'none'}',
+            CatchLinkRow(
+              key: const ValueKey<String>('host-programme-trips'),
+              title: l10n.hostProgramTravelTrips,
+              support: switch (state.trips?.trips) {
+                final trips? => l10n.hostProgramTravelTripsBody(
+                  count: trips.length,
                 ),
-                date: day == null
-                    ? CatchIndexRowDate.none(CatchIcons.time)
-                    : CatchIndexRowDate(
-                        day: AppTimeFormatters.shortWeekday(day),
-                        date: '${day.day}',
-                      ),
-                title: day == null
-                    ? l10n.hostProgramTravelNoTimeYet
-                    : AppTimeFormatters.weekdayDayMonth(day),
-                end: CatchRowEnd.value(l10n.hostProgramPeople(count: people)),
-                onTap: () => onOpenDepartureDay(day),
+                null => null,
+              },
+              onTap: () => onLink(HostProgramTravelLink.trips),
+            ),
+            if (onOpenDesk case final open?)
+              CatchLinkRow(
+                key: const ValueKey<String>('host-programme-travel-desk'),
+                title: l10n.hostProgramTravelDesk,
+                onTap: open,
               ),
           ],
         ),
         CatchSection(
           title: l10n.hostProgramTravelPickups,
           action: CatchSectionAction(
-            label: l10n.hostProgramAdd,
+            label: l10n.hostProgramTravelAddPickup,
             onPressed: () => onLink(HostProgramTravelLink.addPickup),
           ),
           empty: l10n.hostProgramTravelPickupsEmpty,
           children: [
-            for (final point in detail.pickupPoints)
-              CatchIndexRow(
+            for (final point in state.pickupPoints)
+              CatchLinkRow(
                 key: ValueKey<String>(
                   'host-programme-pickup-${point.pickupPointId}',
                 ),
-                icon: CatchIcons.arrivals,
                 title: point.label,
-                subtitle: point.meetingZone,
-                end: const CatchRowEnd.opens(),
+                support: point.meetingZone,
                 onTap: () => onOpenPickup(point),
               ),
           ],
@@ -226,26 +299,23 @@ class HostProgramTravelBody extends StatelessWidget {
         CatchSection(
           title: l10n.hostProgramTravelHotels,
           action: CatchSectionAction(
-            label: l10n.hostProgramAdd,
+            label: l10n.hostProgramTravelAddHotel,
             onPressed: () => onLink(HostProgramTravelLink.addHotel),
           ),
           empty: l10n.hostProgramTravelHotelsEmpty,
           children: [
-            for (final hotel in detail.hotels)
-              CatchIndexRow(
+            for (final hotel in state.hotels)
+              CatchLinkRow(
                 key: ValueKey<String>('host-programme-hotel-${hotel.hotelId}'),
-                icon: CatchIcons.hotel,
                 title: hotel.name,
-                subtitle: hotel.address,
-                end: const CatchRowEnd.opens(),
+                support: hotel.address,
                 onTap: () => onOpenHotel(hotel),
               ),
-            if (detail.hotels.isNotEmpty)
-              CatchIndexRow(
+            if (state.hotels.isNotEmpty)
+              CatchLinkRow(
                 key: const ValueKey<String>('host-programme-rooms'),
                 title: l10n.hostProgramTravelRooms,
-                subtitle: l10n.hostProgramTravelRoomsBody,
-                end: const CatchRowEnd.opens(),
+                support: l10n.hostProgramTravelRoomsBody,
                 onTap: () => onLink(HostProgramTravelLink.rooms),
               ),
           ],
@@ -253,14 +323,17 @@ class HostProgramTravelBody extends StatelessWidget {
         CatchSection(
           title: l10n.hostProgramTravelVendors,
           action: CatchSectionAction(
-            label: l10n.hostProgramAdd,
+            label: l10n.hostProgramTravelAddVendor,
             onPressed: () => onLink(HostProgramTravelLink.addVendor),
           ),
-          // No car companies is an answer only once they are read.
-          empty: state.vendors == null
-              ? null
-              : l10n.hostProgramTravelVendorsEmpty,
+          empty: l10n.hostProgramTravelVendorsEmpty,
           children: [
+            if (_failure(HostProgramTravelPart.vendors) case final message?)
+              CatchNotice.inline(
+                key: const ValueKey<String>('host-programme-travel-failure'),
+                tone: CatchNoticeTone.danger,
+                body: message,
+              ),
             if (state.vendorsError case final error?)
               CatchLocalizedErrorBanner(
                 error,
@@ -268,75 +341,26 @@ class HostProgramTravelBody extends StatelessWidget {
                 onRetry: onRetry,
               )
             else if (state.vendors == null)
-              const CatchLoadingIndicator(),
+              ...loading,
             for (final vendor in state.vendors ?? const <ProgramVendorOption>[])
-              CatchIndexRow(
+              CatchLinkRow(
                 key: ValueKey<String>(
                   'host-programme-vendor-${vendor.vendorId}',
                 ),
-                icon: CatchIcons.taxi,
                 title: vendor.name,
-                end: const CatchRowEnd.opens(),
                 onTap: () => onOpenVendor(vendor),
               ),
           ],
         ),
-        CatchSection(
-          title: l10n.hostProgramTravelCars,
-          // No cars is an answer only once the plan is read.
-          empty: state.plan == null ? null : l10n.hostProgramTravelCarsEmpty,
-          children: [
-            if (state.planError case final error?)
-              CatchLocalizedErrorBanner(
-                error,
-                key: const ValueKey<String>('host-programme-cars-error'),
-                onRetry: onRetry,
-              )
-            else if (state.plan == null)
-              const CatchLoadingIndicator(),
-            for (final group in groups)
-              CatchIndexRow(
-                key: ValueKey<String>(
-                  'host-programme-car-${group.legIds.join('-')}',
-                ),
-                icon: CatchIcons.taxi,
-                title: group.vehicleClassLabel,
-                subtitle: l10n.hostProgramTravelCarLine(
-                  hotel: group.destinationLabel,
-                  time: AppTimeFormatters.time(group.earliestCurbAt),
-                ),
-                end: CatchRowEnd.value(
-                  l10n.hostProgramPeople(count: group.passengers),
-                ),
-                onTap: null,
-              ),
-          ],
-        ),
-        CatchSection(
-          children: [
-            CatchIndexRow(
-              key: const ValueKey<String>('host-programme-trips'),
-              icon: CatchIcons.route,
-              title: l10n.hostProgramTravelTrips,
-              subtitle: trips == null
-                  ? null
-                  : l10n.hostProgramTravelTripsBody(count: trips.length),
-              end: const CatchRowEnd.opens(),
-              onTap: () => onLink(HostProgramTravelLink.trips),
-            ),
-          ],
-        ),
-        CatchButton(
-          key: const ValueKey<String>('host-programme-travel-desk'),
-          label: l10n.hostProgramTravelDesk,
-          variant: CatchButtonVariant.secondary,
-          leading: CatchIcon(CatchIcons.live),
-          fullWidth: true,
-          onPressed: onOpenDesk,
-        ),
       ],
     );
   }
+
+  /// What a sheet opened from [part] could not save.
+  String? _failure(HostProgramTravelPart part) => switch (state.failure) {
+    (part: final failed, :final message) when failed == part => message,
+    _ => null,
+  };
 }
 
 String _needLine(AppLocalizations l10n, ArrivalsRosterRow row) {

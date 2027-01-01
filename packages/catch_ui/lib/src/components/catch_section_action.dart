@@ -6,23 +6,31 @@ import 'package:flutter/widgets.dart';
 @immutable
 class CatchSectionAction {
   /// Something the section does in place: "New", "Edit", "Refresh".
-  const CatchSectionAction({required this.label, this.onPressed})
-    : _kind = _SectionActionKind.acts;
+  const CatchSectionAction({
+    required this.label,
+    this.onPressed,
+    this.busy = false,
+  }) : _kind = _SectionActionKind.acts;
 
   /// A link that goes to another screen: "All 14". It ends in a chevron, as a
   /// row that opens does.
   const CatchSectionAction.opens({required this.label, this.onPressed})
-    : _kind = _SectionActionKind.opens;
+    : busy = false,
+      _kind = _SectionActionKind.opens;
 
   /// A short fact about the section, with nothing to tap: "3 before doors".
   const CatchSectionAction.fact(this.label)
-    : _kind = _SectionActionKind.fact,
+    : busy = false,
+      _kind = _SectionActionKind.fact,
       onPressed = null;
 
   final String label;
 
   /// Null disables a link.
   final VoidCallback? onPressed;
+
+  /// It is being done: a spinner takes the label's place, at the same width.
+  final bool busy;
   final _SectionActionKind _kind;
 
   /// Whether it goes to another screen.

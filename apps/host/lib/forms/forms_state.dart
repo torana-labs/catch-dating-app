@@ -2,9 +2,8 @@ import 'package:catch_forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_forms/domain/forms/host_form_summary.dart';
 import 'package:flutter/foundation.dart';
 
-/// Where the forms list is: reading, showing the forms (perhaps none), or
-/// unable to read them.
-enum HostFormsStatus { loading, content, error }
+/// Where the forms list is: reading, or showing the forms (perhaps none).
+enum HostFormsStatus { loading, content }
 
 /// Everything the Forms tab shows, as plain values.
 @immutable
@@ -19,7 +18,6 @@ class HostFormsState {
     this.canLoadMore = false,
     this.loadingMore = false,
     this.loadMoreError,
-    this.error,
   });
 
   const HostFormsState.loading({
@@ -72,5 +70,4 @@ class HostFormsState {
   final bool canLoadMore;
   final bool loadingMore;
   final Object? loadMoreError;
-  final Object? error;
 }

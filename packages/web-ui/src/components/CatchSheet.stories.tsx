@@ -32,7 +32,7 @@ function Launcher({label, props}: Variant) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <CatchButton label={`Open ${label}`} onPressed={() => setOpen(true)} size="md" variant="secondary" />
+      <CatchButton label={`Open ${label}`} onPressed={() => setOpen(true)} variant="secondary" />
       <CatchSheet {...props} onClose={() => setOpen(false)} open={open} />
     </>
   );

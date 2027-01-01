@@ -1,3 +1,4 @@
+import {readerTimeZoneName, time, weekdayDayMonth} from "@catch/web-data/dates";
 import type {
   BookWalkthroughCallablePayload,
   BookWalkthroughCallableResponse,
@@ -44,34 +45,20 @@ function validDate(iso: string): Date | null {
   return Number.isFinite(date.getTime()) ? date : null;
 }
 
-function clock(date: Date, timeZone: string): string {
-  return new Intl.DateTimeFormat("en-US", {timeZone, hour: "numeric", minute: "2-digit"}).format(date);
-}
-
-function dayOf(date: Date, timeZone: string): string {
-  return new Intl.DateTimeFormat("en-GB", {timeZone, weekday: "short", day: "numeric", month: "short"}).format(date);
-}
-
 /** A slot's start in India time as the buttons read it: "4:00 PM". */
 export function walkthroughIndiaTime(startAt: string): string {
   const date = validDate(startAt);
-  return date ? clock(date, walkthroughTimeZone) : startAt;
+  return date ? time(date, walkthroughTimeZone) : startAt;
 }
 
 /** A slot's India-time day as the day buttons read it: "Mon 23 Nov". */
 export function walkthroughIndiaDay(startAt: string): string {
   const date = validDate(startAt);
-  return date ? dayOf(date, walkthroughTimeZone) : startAt;
+  return date ? weekdayDayMonth(date, walkthroughTimeZone) : startAt;
 }
 
 /** The visitor's IANA time zone, or null when the browser does not say. */
-export function visitorTimeZone(): string | null {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
-  } catch {
-    return null;
-  }
-}
+export const visitorTimeZone = readerTimeZoneName;
 
 /**
  * A slot's start on the visitor's clock, when that clock is not on India
@@ -83,10 +70,10 @@ export function walkthroughLocalTime(startAt: string, timeZone: string | null): 
   const date = validDate(startAt);
   if (!date || !timeZone || timeZone === walkthroughTimeZone) return null;
   try {
-    const local = clock(date, timeZone);
-    const localDay = dayOf(date, timeZone);
-    if (local === clock(date, walkthroughTimeZone) && localDay === dayOf(date, walkthroughTimeZone)) return null;
-    return localDay === dayOf(date, walkthroughTimeZone) ? local : `${localDay}, ${local}`;
+    const local = time(date, timeZone);
+    const localDay = weekdayDayMonth(date, timeZone);
+    if (local === time(date, walkthroughTimeZone) && localDay === weekdayDayMonth(date, walkthroughTimeZone)) return null;
+    return localDay === weekdayDayMonth(date, walkthroughTimeZone) ? local : `${localDay}, ${local}`;
   } catch {
     return null;
   }

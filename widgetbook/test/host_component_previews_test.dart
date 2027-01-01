@@ -12,9 +12,9 @@ import 'package:widgetbook_workspace/hosts/operations/manage_components.dart';
 void main() {
   final cases = <(WidgetBuilder, Type, int)>[
     (hostAddGuestsSectionListStates, HostAddGuestsSectionList, 4),
-    (hostGuestIntakeFieldState, HostAddGuestsSectionList, 1),
+    (hostOperationalRosterSectionState, HostAddGuestsSectionList, 1),
     (hostRuntimeClaimListState, HostRuntimeClaimList, 1),
-    (hostEventLiveLocationFieldStates, CatchField, 1),
+    (hostEventLiveLocationFieldStates, CatchSettingRow, 1),
   ];
   for (final (index, (builder, type, count)) in cases.indexed) {
     testWidgets('case $index: $type renders offline', (tester) async {
@@ -41,7 +41,7 @@ void main() {
         expect(
           find.descendant(
             of: find.byType(HostEventLiveLocationField),
-            matching: find.byType(CatchField),
+            matching: find.byType(CatchSettingRow),
           ),
           findsOneWidget,
         );

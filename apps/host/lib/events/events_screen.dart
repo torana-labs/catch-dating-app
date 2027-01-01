@@ -113,7 +113,7 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
     } else if (organizer == null && organizers != null) {
       pending = CatchPageBody.screen(
         child: CatchEmptyState(
-          icon: CatchIcons.people,
+          icon: CatchIcons.organizer,
           title: l10n.hostEventsNoOrganizerTitle,
           message: l10n.hostEventsNoOrganizerBody,
           actions: [

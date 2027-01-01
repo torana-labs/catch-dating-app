@@ -155,7 +155,7 @@ function renderChoose(controller: Controller) {
 function renderCode(controller: Controller, listing: DirectoryOrganizer) {
   const {attempt} = controller;
   if (!attempt) return null;
-  const other = <CatchStack align="start"><CatchButton label={copy.otherMethod} onPressed={controller.chooseAgain} size="sm" variant="quiet" /></CatchStack>;
+  const other = <CatchStack align="start"><CatchButton label={copy.otherMethod} onPressed={controller.chooseAgain} variant="quiet" /></CatchStack>;
   if (controller.expired) {
     return (
       <CatchStack gap={16}>

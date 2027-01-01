@@ -120,6 +120,7 @@ class _ProfilePhotoEditorScreenState
   }
 
   Future<void> _replaceImage() async {
+    if (_saving || _deleting || _loadingImage) return;
     await _pickReplacementImage();
   }
 
@@ -269,20 +270,24 @@ class _ProfilePhotoEditorScreenState
               // The one thing to fill in, so it needn't say it is optional.
               CatchFormScope(
                 limits: const {},
-                child: CatchChoiceField<String>(
-                  key: const ValueKey('profile-photo-prompt-field'),
-                  label: context
-                      .l10n
-                      .imageUploadsProfilePhotoEditorScreenTitlePhotoPrompt,
-                  placeholder: context
-                      .l10n
-                      .imageUploadsProfilePhotoEditorScreenLabelNoPrompt,
-                  optional: true,
-                  value: _promptId,
-                  options: promptOptions,
-                  onChanged: _saving || _deleting
-                      ? null
-                      : (promptId) => setState(() => _promptId = promptId),
+                // The save took the prompt as it was, and its list would be in
+                // the way when the page closes after it.
+                child: AbsorbPointer(
+                  absorbing: _saving || _deleting,
+                  child: CatchChoiceField<String>(
+                    key: const ValueKey('profile-photo-prompt-field'),
+                    label: context
+                        .l10n
+                        .imageUploadsProfilePhotoEditorScreenTitlePhotoPrompt,
+                    placeholder: context
+                        .l10n
+                        .imageUploadsProfilePhotoEditorScreenLabelNoPrompt,
+                    optional: true,
+                    value: _promptId,
+                    options: promptOptions,
+                    onChanged: (promptId) =>
+                        setState(() => _promptId = promptId),
+                  ),
                 ),
               ),
               gapH20,
@@ -320,7 +325,7 @@ class _ProfilePhotoEditorScreenState
                     : context
                           .l10n
                           .imageUploadsProfilePhotoEditorScreenLabelChangePhoto,
-                onPressed: _saving || _deleting ? null : _replaceImage,
+                onPressed: _replaceImage,
                 leading: CatchIcon(CatchIcons.photos, size: CatchIconSize.md),
                 variant: CatchButtonVariant.secondary,
                 fullWidth: true,

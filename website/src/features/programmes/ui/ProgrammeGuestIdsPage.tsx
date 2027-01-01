@@ -75,7 +75,7 @@ export function ProgrammeGuestIdsView({screen, refresh, refreshing, draft, open,
               {draft.pending ? null : (
                 <CatchStack align="start">
                   <CatchButton label={guestIdNeeded(member) ? copy.add : copy.replace(member.displayName)}
-                    onPressed={() => open(member.guestId)} size="sm" variant="quiet" />
+                    onPressed={() => open(member.guestId)} variant="quiet" />
                 </CatchStack>
               )}
             </CatchSurface>

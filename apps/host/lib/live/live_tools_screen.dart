@@ -101,62 +101,56 @@ class HostLiveToolsScreen extends ConsumerWidget {
           kicker: event.title,
           title: l10n.hostLiveTools,
         ),
-        body: CatchPageBody.screen(
-          child: CatchStack(
-            gap: CatchStackGap.section,
-            children: [
-              for (final tool in tools)
-                switch (tool) {
-                  HostLiveTool.cues => EventSuccessConversationCueCard(
-                    title: l10n
-                        .eventSuccessEventSuccessHostLiveTitleConversationCues,
-                    subtitle: runtime!.socialMissionsEnabled
-                        ? l10n.eventSuccessEventSuccessHostLiveSubtitleUseOneWhenThe
-                        : l10n.eventSuccessEventSuccessHostLiveSubtitleCloseWithOneSuggested,
-                    cues: runtime.socialMissionsEnabled
-                        ? EventSuccessConversationCueLibrary.liveCuesFor(
-                            event: event,
-                            plan: plan!,
-                            l10n: l10n,
-                            activeStep: runtime.runOfShowSteps.isEmpty
-                                ? null
-                                : runtime.runOfShowSteps[plan.activeStepIndex
-                                      .clamp(
-                                        0,
-                                        runtime.runOfShowSteps.length - 1,
-                                      )],
-                          )
-                        : EventSuccessConversationCueLibrary.postEventOpenersFor(
-                            event,
-                            l10n: l10n,
-                          ),
-                  ),
-                  HostLiveTool.settings => EventAssistanceLiveSettingsSection(
-                    event: event,
-                  ),
-                  HostLiveTool.movement => EventAssistanceLiveMovementSection(
-                    event: event,
-                  ),
-                  HostLiveTool.groups => EventAssistanceLiveGroupsSection(
-                    event: event,
-                    attendees: attendees!,
-                  ),
-                  HostLiveTool.breaks => EventAssistanceBreaksSection(
-                    event: event,
-                    attendees: attendees!,
-                  ),
-                  HostLiveTool.help => EventAssistanceLiveHelpSection(
-                    organizerId: event.organizerId,
-                    eventId: event.id,
-                  ),
-                  HostLiveTool.deliveries => EventAssistanceLiveDeliverySection(
-                    organizerId: event.organizerId,
-                    eventId: event.id,
-                  ),
-                },
-            ],
-          ),
-        ),
+        body: CatchPageBody.sections([
+          for (final tool in tools)
+            switch (tool) {
+              HostLiveTool.cues => EventSuccessConversationCueCard(
+                title:
+                    l10n.eventSuccessEventSuccessHostLiveTitleConversationCues,
+                subtitle: runtime!.socialMissionsEnabled
+                    ? l10n.eventSuccessEventSuccessHostLiveSubtitleUseOneWhenThe
+                    : l10n.eventSuccessEventSuccessHostLiveSubtitleCloseWithOneSuggested,
+                cues: runtime.socialMissionsEnabled
+                    ? EventSuccessConversationCueLibrary.liveCuesFor(
+                        event: event,
+                        plan: plan!,
+                        l10n: l10n,
+                        activeStep: runtime.runOfShowSteps.isEmpty
+                            ? null
+                            : runtime.runOfShowSteps[plan.activeStepIndex.clamp(
+                                0,
+                                runtime.runOfShowSteps.length - 1,
+                              )],
+                      )
+                    : EventSuccessConversationCueLibrary.postEventOpenersFor(
+                        event,
+                        l10n: l10n,
+                      ),
+              ),
+              HostLiveTool.settings => EventAssistanceLiveSettingsSection(
+                event: event,
+              ),
+              HostLiveTool.movement => EventAssistanceLiveMovementSection(
+                event: event,
+              ),
+              HostLiveTool.groups => EventAssistanceLiveGroupsSection(
+                event: event,
+                attendees: attendees!,
+              ),
+              HostLiveTool.breaks => EventAssistanceBreaksSection(
+                event: event,
+                attendees: attendees!,
+              ),
+              HostLiveTool.help => EventAssistanceLiveHelpSection(
+                organizerId: event.organizerId,
+                eventId: event.id,
+              ),
+              HostLiveTool.deliveries => EventAssistanceLiveDeliverySection(
+                organizerId: event.organizerId,
+                eventId: event.id,
+              ),
+            },
+        ]),
       ),
     );
   }

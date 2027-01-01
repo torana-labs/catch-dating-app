@@ -4,8 +4,8 @@ import 'package:catch_pages/live_room/event_success_conversation_cue_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// Conversation cues for the room: the title and moment above, then the
-/// first three cues as rows, each with its context badge.
+/// Conversation cues for the room: the first three, and the moment they are
+/// for at the end of the title.
 class EventSuccessConversationCueCard extends StatelessWidget {
   const EventSuccessConversationCueCard({
     super.key,
@@ -22,65 +22,29 @@ class EventSuccessConversationCueCard extends StatelessWidget {
   Widget build(BuildContext context) {
     if (cues.isEmpty) return const SizedBox.shrink();
     final moment = cues.first.moment;
-    return CatchSurface(
-      padding: CatchSurfacePadding.md,
-      child: CatchStack(
-        children: [
-          CatchStack(
-            gap: CatchStackGap.g4,
-            children: [
-              CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                wrap: true,
-                align: CatchStackAlign.center,
-                children: [
-                  CatchText(title, variant: CatchTextVariant.titleBar),
-                  CatchBadge(
-                    label: moment.label(context.l10n),
-                    icon: switch (moment) {
-                      EventSuccessConversationCueMoment.live =>
-                        CatchIcons.conversations,
-                      EventSuccessConversationCueMoment.postEvent =>
-                        CatchIcons.chat,
-                    },
-                  ),
-                ],
-              ),
-              if (subtitle case final subtitle?)
-                CatchText(
-                  subtitle,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                ),
-            ],
-          ),
-          CatchSection(
-            children: [
-              for (final cue in cues.take(3)) ConversationCueRow(cue: cue),
-            ],
-          ),
-        ],
-      ),
+    return CatchSection(
+      title: title,
+      note: moment.label(context.l10n),
+      footer: switch (subtitle) {
+        final subtitle? => CatchText(
+          subtitle,
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.secondary,
+        ),
+        null => null,
+      },
+      children: [for (final cue in cues.take(3)) ConversationCueRow(cue: cue)],
     );
   }
 }
 
-/// One cue: its title and context, and what to say under them.
+/// One cue: its title, when it suits, and what to say.
 class ConversationCueRow extends StatelessWidget {
   const ConversationCueRow({super.key, required this.cue});
 
   final EventSuccessConversationCue cue;
 
   @override
-  Widget build(BuildContext context) {
-    return CatchIndexRow(
-      title: cue.title,
-      titleMaxLines: 2,
-      subtitle: cue.body,
-      badge: CatchIndexRowBadge(label: cue.contextLabel),
-      onTap: null,
-      end: const CatchRowEnd.none(),
-    );
-  }
+  Widget build(BuildContext context) =>
+      CatchFactRow(label: cue.title, value: '${cue.contextLabel}\n${cue.body}');
 }

@@ -39,16 +39,13 @@ class CatchSkeleton extends StatelessWidget {
 
   /// Rounded-rectangle card placeholder.
   ///
-  /// Defaults to full width with a 120 px height — a reasonable proxy for a
+  /// It is as wide as its place, and 120 px high by default — a reasonable proxy for a
   /// `CatchSurface` card or another content shell.
-  factory CatchSkeleton.card({
-    double? width,
-    double height = CatchLayout.skeletonCardHeight,
-  }) {
+  factory CatchSkeleton.card({double height = CatchLayout.skeletonCardHeight}) {
     return CatchSkeleton._(
       child: Builder(
         builder: (context) => Container(
-          width: width ?? double.infinity,
+          width: double.infinity,
           height: height,
           decoration: BoxDecoration(
             color: CatchTokens.of(context).tile,
@@ -92,37 +89,6 @@ class CatchSkeleton extends StatelessWidget {
             color: CatchTokens.of(context).tile,
             borderRadius: BorderRadius.circular(CatchRadius.xs),
           ),
-        ),
-      ),
-    );
-  }
-
-  /// Multi-line text block placeholder.
-  ///
-  /// Renders [lines] rows with decreasing width (last line at 60%).
-  factory CatchSkeleton.textBlock({int lines = 3}) {
-    return CatchSkeleton._(
-      child: Builder(
-        builder: (context) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (var i = 0; i < lines; i++)
-              Padding(
-                padding: EdgeInsets.only(
-                  bottom: i < lines - 1 ? CatchSpacing.s2 : CatchSpacing.s0,
-                ),
-                child: FractionallySizedBox(
-                  widthFactor: i == lines - 1 ? 0.6 : 1.0,
-                  child: Container(
-                    height: CatchLayout.skeletonTextHeight,
-                    decoration: BoxDecoration(
-                      color: CatchTokens.of(context).tile,
-                      borderRadius: BorderRadius.circular(CatchRadius.xs),
-                    ),
-                  ),
-                ),
-              ),
-          ],
         ),
       ),
     );

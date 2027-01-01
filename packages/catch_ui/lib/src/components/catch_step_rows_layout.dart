@@ -172,7 +172,14 @@ class _CatchStepRowsLayoutState extends State<CatchStepRowsLayout> {
                   : Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: piece,
+                      children: [
+                        for (final (index, row) in piece.indexed)
+                          if (index > 0 &&
+                              piece[index - 1] is CatchSectionNotice)
+                            CatchSectionSurfaceLayout(below: false, child: row)
+                          else
+                            row,
+                      ],
                     ),
             ),
         ],
@@ -206,7 +213,9 @@ class _CatchStepRowsLayoutState extends State<CatchStepRowsLayout> {
                 key: rows[index].key == null
                     ? null
                     : ValueKey<Key>(rows[index].key!),
-                above: lineOver(index),
+                above:
+                    lineOver(index) ||
+                    index > 0 && rows[index - 1] is CatchSectionNotice,
                 below:
                     lineOver(index + 1) ||
                     lineUnderLast && index == rows.length - 1,

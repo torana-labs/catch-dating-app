@@ -1,92 +1,92 @@
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+
+enum _Field { name, party }
+
+final _limits = <Object, CatchFieldLimits>{
+  _Field.name: CatchContractConstraints
+      .createProgramWalkInCallablePayloadDisplayName
+      .limits
+      .needed,
+  _Field.party: CatchContractConstraints
+      .createProgramWalkInCallablePayloadPartySize
+      .limits,
+};
 
 /// Adding a walk-in at a function's door: their name, how many came and
 /// Add and check in.
-class StaffWalkInSheet extends StatelessWidget {
+class StaffWalkInSheet extends StatefulWidget {
   const StaffWalkInSheet({
     super.key,
-    required this.name,
-    required this.onNameChanged,
-    required this.party,
-    required this.onParty,
-    required this.busy,
+    required this.saving,
     required this.onAdd,
     required this.onClose,
+    this.error,
   });
 
-  final TextEditingController name;
-  final ValueChanged<String> onNameChanged;
-  final int party;
-  final ValueChanged<int> onParty;
-  final bool busy;
-  final VoidCallback onAdd;
+  final bool saving;
+
+  /// Adds the person named, with how many came.
+  final void Function(String name, int party) onAdd;
   final VoidCallback onClose;
+  final String? error;
+
+  @override
+  State<StaffWalkInSheet> createState() => _StaffWalkInSheetState();
+}
+
+class _StaffWalkInSheetState extends State<StaffWalkInSheet> {
+  String _name = '';
+  int _party = 1;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchSheet.contained(
-      key: const ValueKey<String>('staff-walk-in-sheet'),
-      title: l10n.hostStaffDoorAddWalkIn,
-      footer: CatchStack(
-        gap: CatchStackGap.g8,
-        children: [
-          CatchButton(
-            key: const ValueKey<String>('staff-walk-in-add'),
-            label: l10n.hostStaffDoorWalkInAdd(count: party),
-            fullWidth: true,
-            status: busy ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-            onPressed: busy || name.text.trim().isEmpty ? null : onAdd,
-          ),
-          CatchButton(
-            label: l10n.hostStaffClose,
-            variant: CatchButtonVariant.quiet,
-            fullWidth: true,
-            onPressed: onClose,
-          ),
-        ],
-      ),
-      child: CatchStack(
-        children: [
-          CatchFieldLanes.single(
-            child: CatchField.input(
-              key: const ValueKey<String>('staff-walk-in-name'),
-              copy: catchFieldCopy(l10n),
-              title: l10n.hostStaffDoorWalkInName,
-              contract: CatchContractConstraints
-                  .createProgramWalkInCallablePayloadDisplayName,
-              controller: name,
-              onChanged: onNameChanged,
-              textCapitalization: TextCapitalization.words,
-            ),
-          ),
-          CatchStack(
-            direction: CatchStackDirection.row,
-            align: CatchStackAlign.center,
+    final name = _name.trim();
+    return CatchFormScope(
+      limits: _limits,
+      child: CatchSheet.sections(
+        key: const ValueKey<String>('staff-walk-in-sheet'),
+        [
+          CatchSection(
+            dividers: CatchSectionPlacement.none,
             children: [
-              Expanded(
-                child: CatchText(
-                  l10n.hostStaffDoorWalkInParty,
-                  variant: CatchTextVariant.labelAction,
-                ),
+              CatchTextField(
+                key: const ValueKey<String>('staff-walk-in-name'),
+                label: l10n.hostStaffDoorWalkInName,
+                field: _Field.name,
+                mode: CatchTextFieldMode.name,
+                autofocus: true,
+                value: _name,
+                onChanged: (name) => setState(() => _name = name),
               ),
-              CatchStepper(
+              CatchStepperField(
                 key: const ValueKey<String>('staff-walk-in-party'),
-                value: party,
-                min: 1,
-                max: 20,
-                onChanged: (value) => onParty(value.toInt()),
+                title: l10n.hostStaffDoorCame,
+                value: _party,
+                field: _Field.party,
                 decreaseSemanticLabel: l10n.hostStaffDoorFewer,
                 increaseSemanticLabel: l10n.hostStaffDoorMore,
+                onChanged: (party) => setState(() => _party = party),
               ),
             ],
           ),
         ],
+        title: l10n.hostStaffDoorAddWalkIn,
+        error: widget.error,
+        primary: CatchDockAction(
+          key: const ValueKey<String>('staff-walk-in-add'),
+          label: l10n.hostStaffDoorWalkInAdd(count: _party),
+          loading: widget.saving,
+          onPressed: name.isEmpty ? null : () => widget.onAdd(name, _party),
+        ),
+        secondary: CatchDockAction(
+          label: l10n.hostStaffClose,
+          onPressed: widget.onClose,
+        ),
       ),
     );
   }

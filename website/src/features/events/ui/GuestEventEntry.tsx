@@ -87,8 +87,8 @@ export function GuestEventEntryView({eventId, controller: c, startLabel, terms, 
       {guest?.action === "registered" ? team : null}
       {notifications}
       <CatchStack direction="row" gap={8} wrap>
-        <CatchButton label={copy.refresh} onPressed={() => c.refresh()} size="sm" variant="quiet" />
-        <CatchButton label={copy.changeAccount} onPressed={() => void c.changeAccount()} size="sm" variant="quiet" />
+        <CatchButton label={copy.refresh} onPressed={() => c.refresh()} variant="quiet" />
+        <CatchButton label={copy.changeAccount} onPressed={() => void c.changeAccount()} variant="quiet" />
       </CatchStack>
     </CatchStack>
   );

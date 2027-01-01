@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_help_decision_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_help_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_live_help_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_help_section.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -114,10 +114,7 @@ void main() {
           expect(find.text(guest), findsOneWidget);
           await capture('queue');
           await tap(find.byKey(ValueKey('help.request.$id')));
-          expect(
-            find.byType(EventAssistanceHelpDecisionSection),
-            findsOneWidget,
-          );
+          expect(find.byType(EventAssistanceHelpForm), findsOneWidget);
           await tap(find.byKey(const ValueKey('help.choose.transfer')));
           final confirm = find.byKey(const ValueKey('help.confirm'));
           expect(tester.widget<CatchButton>(confirm).onPressed, isNull);
@@ -140,14 +137,21 @@ void main() {
             );
           }
           await pumpFeatureUi(tester);
-          expect(
-            find.byKey(const ValueKey('help.choose.resolve')),
-            findsNothing,
-          );
-          expect(find.text('You chose: Give to Priya'), findsOneWidget);
+          expect(confirm, findsNothing);
+          expect(find.text('Priya'), findsOneWidget);
           await tap(find.text('Done'));
           await tap(find.byKey(ValueKey('help.pending.$id')));
-          expect(find.text('You chose: Give to Priya'), findsOneWidget);
+          // The choice stays in view and can't be swapped for another.
+          await tap(find.byKey(const ValueKey('help.choose.resolve')));
+          expect(
+            tester
+                .widget<CatchChoiceRow>(
+                  find.byKey(const ValueKey('help.choose.transfer')),
+                )
+                .selected,
+            isTrue,
+          );
+          expect(find.text('Priya'), findsOneWidget);
           await tap(find.text('Save it again'));
           if (practice) {
             expect(rehearsal.writes.last.change, same(original));
@@ -160,7 +164,7 @@ void main() {
           expect(find.text('Saved.'), findsOneWidget);
           await tap(find.text('Done'));
           expect(find.text('Check this was saved'), findsNothing);
-          expect(find.text('Helping: Priya'), findsOneWidget);
+          expect(find.textContaining('Helping: Priya'), findsOneWidget);
           await tap(find.byKey(ValueKey('help.request.$id')));
           await tap(find.byKey(const ValueKey('help.choose.resolve')));
           await tap(confirm);

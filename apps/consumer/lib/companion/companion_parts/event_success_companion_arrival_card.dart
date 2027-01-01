@@ -87,7 +87,7 @@ class _FirstHelloCheckInCardState extends State<FirstHelloCheckInCard>
               status: (starting)
                   ? CatchButtonStatus.loading
                   : CatchButtonStatus.idle,
-              onPressed: starting || widget.onStart == null ? null : _start,
+              onPressed: widget.onStart == null ? null : _start,
               fullWidth: true,
             ),
             CatchButton(
@@ -98,7 +98,7 @@ class _FirstHelloCheckInCardState extends State<FirstHelloCheckInCard>
               status: (skipping)
                   ? CatchButtonStatus.loading
                   : CatchButtonStatus.idle,
-              onPressed: starting || skipping ? null : widget.onSkip,
+              onPressed: widget.onSkip == null ? null : _skip,
               fullWidth: true,
             ),
           ],
@@ -114,9 +114,9 @@ class _FirstHelloCheckInCardState extends State<FirstHelloCheckInCard>
         saving: saving,
         skipping: skipping,
         error: widget.actionState.error,
-        onAnswerSelected: (answerId) => setState(() => _answerId = answerId),
+        onAnswerSelected: _answer,
         onComplete: widget.onComplete == null ? null : _complete,
-        onSkip: widget.onSkip,
+        onSkip: widget.onSkip == null ? null : _skip,
       ),
     );
     if (!_celebrating) return card;
@@ -132,9 +132,25 @@ class _FirstHelloCheckInCardState extends State<FirstHelloCheckInCard>
     );
   }
 
+  /// Starting, checking in and skipping each end the other two.
+  bool get _busy =>
+      widget.actionState.startPending ||
+      widget.actionState.completePending ||
+      widget.actionState.skipPending ||
+      _starting ||
+      _saving;
+
+  void _answer(String answerId) {
+    if (!_busy) setState(() => _answerId = answerId);
+  }
+
+  void _skip() {
+    if (!_busy) widget.onSkip?.call();
+  }
+
   Future<void> _start() async {
     final onStart = widget.onStart;
-    if (onStart == null) return;
+    if (onStart == null || _busy) return;
     setState(() => _starting = true);
     try {
       await onStart();
@@ -148,7 +164,7 @@ class _FirstHelloCheckInCardState extends State<FirstHelloCheckInCard>
   Future<void> _complete(String answerId) async {
     final mission = widget.mission;
     final onComplete = widget.onComplete;
-    if (mission == null || onComplete == null) return;
+    if (mission == null || onComplete == null || _busy) return;
     setState(() {
       _saving = true;
       _celebrating = true;
@@ -208,23 +224,18 @@ class FirstHelloMissionEditor extends StatelessWidget {
     final l10n = context.l10n;
     return CatchStack(
       children: [
-        CatchText(
-          l10n.companionFirstHelloAnswer,
-          variant: CatchTextVariant.titleRow,
-        ),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          wrap: true,
-          gap: CatchStackGap.g8,
-          children: [
-            for (final option in mission.answerOptions)
-              CompanionBouncyChip(
-                label: option.label,
-                active: selectedAnswerId == option.id,
-                onTap: saving ? null : () => onAnswerSelected(option.id),
-              ),
-          ],
-        ),
+        if (mission.answerOptions.isNotEmpty)
+          CatchControlField(
+            label: l10n.companionFirstHelloAnswer,
+            child: CatchAnswerInput<String>(
+              options: [
+                for (final option in mission.answerOptions)
+                  CatchOption(value: option.id, label: option.label),
+              ],
+              value: selectedAnswerId,
+              onChanged: onAnswerSelected,
+            ),
+          ),
         if (error case final error?)
           CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
         CatchButton(
@@ -232,7 +243,7 @@ class FirstHelloMissionEditor extends StatelessWidget {
               .eventSuccessEventSuccessCompanionArrivalMissionLabelCompleteCheckIn,
           leading: CatchIcon(CatchIcons.check),
           status: (saving) ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-          onPressed: selectedAnswerId == null || saving || onComplete == null
+          onPressed: selectedAnswerId == null || onComplete == null
               ? null
               : () => onComplete!(selectedAnswerId!),
           fullWidth: true,
@@ -245,7 +256,7 @@ class FirstHelloMissionEditor extends StatelessWidget {
           status: (skipping)
               ? CatchButtonStatus.loading
               : CatchButtonStatus.idle,
-          onPressed: saving || skipping ? null : onSkip,
+          onPressed: onSkip,
           fullWidth: true,
         ),
       ],

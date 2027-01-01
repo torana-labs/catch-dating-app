@@ -38,9 +38,6 @@ class HostGroupThreadRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final size = this.size;
     final badge = this.badge;
-    // At large text the end column would leave the name no room, so its
-    // facts go under the message.
-    final stacked = MediaQuery.textScalerOf(context).scale(1) >= 1.6;
     return CatchIndexRow(
       title: name,
       titleMaxLines: 2,
@@ -55,7 +52,6 @@ class HostGroupThreadRow extends StatelessWidget {
         ground: CatchBandGround.paper,
         variant: CatchAvatarVariant.square,
       ),
-      meta: stacked ? [time, ?size].join(' · ') : null,
       semanticLabel: [name, ?badge, preview, time, ?size].join(', '),
       end: CatchRowEnd.value(time, detail: size),
       density: CatchIndexRowSize.compact,

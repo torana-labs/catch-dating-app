@@ -7,8 +7,7 @@ import 'package:flutter/widgets.dart';
 /// Where the planner home is: reading, showing, or unable to read.
 enum HostProgramsHomeStatus { loading, ready, error }
 
-/// The planner home (RbProgHome): totals across the organiser's
-/// programs, one row per program with its replies bar, then the archived
+/// The planner home (RbProgHome): one row per program, then the archived
 /// ones, each with Restore for its creator while its details still exist.
 class HostProgramsHomeBody extends StatelessWidget {
   const HostProgramsHomeBody({
@@ -17,113 +16,104 @@ class HostProgramsHomeBody extends StatelessWidget {
     required this.programs,
     required this.now,
     required this.onOpen,
+    required this.createLabel,
+    required this.onCreate,
     required this.onRetry,
     this.onRestore,
-    this.restoringId,
+    this.restoringIds = const {},
   });
 
   final HostProgramsHomeStatus status;
   final List<OrganizerProgramListRow> programs;
   final DateTime now;
   final ValueChanged<OrganizerProgramListRow> onOpen;
+
+  /// What the bar calls starting one, which the empty page says too.
+  final String createLabel;
+  final VoidCallback onCreate;
   final VoidCallback onRetry;
 
   /// Brings an archived program back; null offers no Restore.
   final ValueChanged<OrganizerProgramListRow>? onRestore;
 
-  /// The program being restored.
-  final String? restoringId;
+  /// The programs being restored; their buttons wait.
+  final Set<String> restoringIds;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final restore = onRestore;
-    switch (status) {
-      case HostProgramsHomeStatus.loading:
-        return const CatchPageBody.screen(child: CatchLoadingIndicator());
-      case HostProgramsHomeStatus.error:
-        return CatchPageBody.screen(
-          child: CatchErrorState(
+    return CatchDataBody<List<OrganizerProgramListRow>>(
+      data: switch (status) {
+        HostProgramsHomeStatus.loading => const CatchData.loading(),
+        HostProgramsHomeStatus.error => CatchData.failed(
+          CatchErrorState(
             title: l10n.hostProgramsErrorTitle,
             message: l10n.hostProgramErrorBody,
             retryLabel: l10n.hostProgramRetry,
             onRetry: onRetry,
           ),
-        );
-      case HostProgramsHomeStatus.ready:
-        break;
-    }
-    final active = [
-      for (final row in programs)
-        if (!row.isArchived) row,
-    ];
-    final archived = [
-      for (final row in programs)
-        if (row.isArchived) row,
-    ];
-    final guests = active.fold<int>(0, (sum, r) => sum + (r.guestCount ?? 0));
-    final flying = active.fold<int>(
-      0,
-      (sum, r) => sum + (r.flyingInCount ?? 0),
-    );
-    return CatchPageBody.screen(
-      children: [
-        CatchMetricSection(
-          children: [
-            CatchMetricTile.stat(
-              label: l10n.hostProgramsHomeStatPrograms,
-              value: '${active.length}',
-            ),
-            CatchMetricTile.stat(
-              label: l10n.hostProgramsHomeStatGuests,
-              value: '$guests',
-            ),
-            CatchMetricTile.stat(
-              label: l10n.hostProgramsHomeStatFlying,
-              value: '$flying',
-            ),
-          ],
         ),
-        CatchSection(
-          title: l10n.hostProgramsHomeYours,
-          empty: l10n.hostProgramsHomeEmpty,
-          children: [
-            for (final row in active)
-              HostProgramsHomeRow(
-                key: ValueKey<String>('host-programmes-home-${row.programId}'),
-                program: row,
-                now: now,
-                onTap: () => onOpen(row),
-              ),
-          ],
-        ),
-        if (archived.isNotEmpty)
-          CatchSection(
-            key: const ValueKey<String>('host-programmes-home-archived'),
-            title: l10n.hostProgramsHomeArchived,
-            children: [
-              for (final row in archived)
-                HostProgramsHomeRow(
-                  key: ValueKey<String>(
-                    'host-programmes-home-${row.programId}',
-                  ),
-                  program: row,
-                  now: now,
-                  onTap: () => onOpen(row),
-                  restoring: restoringId == row.programId,
-                  onRestore: restore != null && row.canUnarchiveAt(now)
-                      ? () => restore(row)
-                      : null,
-                ),
-            ],
+        HostProgramsHomeStatus.ready when programs.isEmpty => CatchData.empty(
+          CatchEmptyState(
+            icon: CatchIcons.date,
+            title: l10n.hostProgramsHomeEmpty,
+            message: l10n.hostProgramsHomeEmptyBody,
+            actions: [CatchButton(label: createLabel, onPressed: onCreate)],
           ),
+        ),
+        HostProgramsHomeStatus.ready => CatchData.ready(programs),
+      },
+      sample: [
+        for (var index = 0; index < 3; index++)
+          OrganizerProgramListRow(
+            programId: 'loading-$index',
+            title: CatchSkeleton.sampleRecordTitle,
+            kind: '',
+            status: 'active',
+            timezone: 'Asia/Kolkata',
+            revision: 0,
+            startsAt: now,
+            guestCount: 200,
+          ),
+      ],
+      sectionsBuilder: (programs) => [
+        for (final (title, rows) in [
+          (
+            l10n.hostProgramsHomeYours,
+            programs.where((row) => !row.isArchived),
+          ),
+          (
+            l10n.hostProgramsHomeArchived,
+            programs.where((row) => row.isArchived),
+          ),
+        ])
+          if (rows.isNotEmpty)
+            CatchSection(
+              title: title,
+              children: [
+                for (final row in rows)
+                  HostProgramsHomeRow(
+                    key: ValueKey<String>(
+                      'host-programmes-home-${row.programId}',
+                    ),
+                    program: row,
+                    now: now,
+                    onTap: () => onOpen(row),
+                    restoring: restoringIds.contains(row.programId),
+                    onRestore: restore != null && row.canUnarchiveAt(now)
+                        ? () => restore(row)
+                        : null,
+                  ),
+              ],
+            ),
       ],
     );
   }
 }
 
-/// One program: its date, name, guests and flights, how soon it is, and
-/// how many guests replied. An archived one says until when it can come
+/// One program: its date and name, its guests, how many replied and fly in,
+/// and how soon it is. An archived one says until when it can come
 /// back and ends in Restore, or only opens when it cannot.
 class HostProgramsHomeRow extends StatelessWidget {
   const HostProgramsHomeRow({
@@ -150,56 +140,56 @@ class HostProgramsHomeRow extends StatelessWidget {
     final endsAt = program.endsAt;
     final today = DateTime(now.year, now.month, now.day);
     final days = startsAt?.difference(today).inDays;
-    final replied = program.repliedShare;
     final restorable = onRestore != null;
+    final support = [
+      if (program.guestCount case final guests? when guests > 0)
+        l10n.hostEventsProgramGuests(count: guests),
+      if (program.repliedShare case final replied? when replied > 0)
+        l10n.hostProgramsHomeReplied(percent: (replied * 100).round()),
+      if (program.flyingInCount case final flying? when flying > 0)
+        l10n.hostEventsProgramFlying(count: flying),
+    ].join(' · ');
+    final date = startsAt == null
+        ? CatchIndexRowDate.none(CatchIcons.date)
+        : CatchIndexRowDate(
+            day: AppTimeFormatters.shortMonth(startsAt),
+            date: '${startsAt.day}',
+          );
+    if (!restorable) {
+      return CatchEventRow(
+        title: program.title,
+        date: date,
+        support: support.isEmpty ? null : support,
+        status: program.isArchived
+            ? null
+            : endsAt != null && endsAt.isBefore(today)
+            ? l10n.hostProgramsHomeEnded
+            : days != null && days > 0
+            ? l10n.hostProgramsHomeLiveIn(count: days)
+            : l10n.hostProgramsHomeLiveNow,
+        onTap: onTap,
+      );
+    }
+    // It opens, and has the one button: the event row takes only the first.
     return CatchIndexRow(
       title: program.title,
       onTap: onTap,
-      date: startsAt == null
-          ? CatchIndexRowDate.none(CatchIcons.date)
-          : CatchIndexRowDate(
-              day: '${startsAt.day}',
-              date: AppTimeFormatters.shortMonth(startsAt),
-            ),
-      subtitle: [
-        if (program.guestCount case final guests?)
-          l10n.hostEventsProgramGuests(count: guests),
-        if (program.flyingInCount case final flying? when flying > 0)
-          l10n.hostEventsProgramFlying(count: flying),
-      ].join(' · '),
-      meta: switch (program.anonymizeAt) {
-        final until? when restorable => context.l10n.hostProgramsHomeRestoreBy(
-          date: AppTimeFormatters.weekdayDayMonth(until),
+      date: date,
+      meta: [
+        if (program.anonymizeAt case final until?)
+          l10n.hostProgramsHomeRestoreBy(
+            date: AppTimeFormatters.weekdayDayMonth(until),
+          ),
+        if (support.isNotEmpty) support,
+      ].join('\n'),
+      end: CatchRowEnd.action(
+        key: ValueKey<String>(
+          'host-programmes-home-restore-${program.programId}',
         ),
-        _ when program.isArchived => null,
-        _ =>
-          endsAt != null && endsAt.isBefore(today)
-              ? l10n.hostProgramsHomeEnded
-              : days != null && days > 0
-              ? l10n.hostProgramsHomeLiveIn(count: days)
-              : l10n.hostProgramsHomeLiveNow,
-      },
-      end: restorable
-          ? CatchRowEnd.action(
-              key: ValueKey<String>(
-                'host-programmes-home-restore-${program.programId}',
-              ),
-              label: context.l10n.hostProgramsHomeRestore,
-              semanticLabel: context.l10n.hostProgramsHomeRestoreNamed(
-                name: program.title,
-              ),
-              onPressed: restoring ? null : onRestore,
-            )
-          : const CatchRowEnd.opens(),
-      progress: replied == null
-          ? null
-          : CatchIndexRowProgress(
-              value: (replied * 100).round(),
-              label: l10n.hostProgramsHomeReplied(
-                name: program.title,
-                percent: (replied * 100).round(),
-              ),
-            ),
+        label: l10n.hostProgramsHomeRestore,
+        semanticLabel: l10n.hostProgramsHomeRestoreNamed(name: program.title),
+        onPressed: restoring ? null : onRestore,
+      ),
     );
   }
 }

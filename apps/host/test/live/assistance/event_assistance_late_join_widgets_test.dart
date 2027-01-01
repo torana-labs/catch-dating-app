@@ -3,8 +3,8 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_late_join_destination_field.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_late_join_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_late_join_destination_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_late_join_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_live_settings_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/data/event_assistance_late_join_setting_repository.dart';
@@ -98,16 +98,16 @@ void main() {
         }
 
         await tap(find.byKey(const ValueKey('lateJoin.open')));
-        expect(find.byType(EventAssistanceLateJoinSection), findsOneWidget);
+        expect(find.byType(EventAssistanceLateJoinForm), findsOneWidget);
         expect(
-          find.byType(EventAssistanceLateJoinDestinationField),
+          find.byType(EventAssistanceLateJoinDestinationSection),
           findsNothing,
         );
         expect(repository.writes, isEmpty);
         await capture('summary');
-        await tap(find.byKey(const ValueKey('lateJoin.customize')));
+        await tap(find.text('Change'));
         expect(
-          find.byType(EventAssistanceLateJoinDestinationField),
+          find.byType(EventAssistanceLateJoinDestinationSection),
           findsOneWidget,
         );
         expect(repository.writes, isEmpty);
@@ -194,7 +194,7 @@ void main() {
       await pumpFeatureUi(tester);
       auth.add(null);
       await pumpFeatureUi(tester);
-      expect(find.byType(EventAssistanceLateJoinSection), findsNothing);
+      expect(find.byType(EventAssistanceLateJoinForm), findsNothing);
       expect(find.text('Check again'), findsNothing);
       expect(
         find.byKey(const ValueKey('lateJoin.pending.event:whole')),

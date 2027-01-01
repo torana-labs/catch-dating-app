@@ -389,43 +389,44 @@ class EventYourBookingSection extends StatelessWidget {
           : l10n.eventPageYourBookingTitle,
       children: [
         if (state.companion && !checkInOpen)
-          CatchIndexRow(
+          CatchLinkRow(
             icon: CatchIcons.magic,
             title: l10n.eventsEventDetailBodyTitleEventCompanion,
-            subtitle: over
+            support: over
                 ? l10n.eventPageCompanionAfter
                 : l10n.eventPageCompanionBefore,
-            end: const CatchRowEnd.opens(),
             onTap: onOpenCompanion,
           ),
-        if (state.chat != EventPageChat.hidden)
-          CatchIndexRow(
+        if (state.chat == EventPageChat.open)
+          CatchLinkRow(
             icon: CatchIcons.chat,
             title: l10n.eventChatTitle,
-            subtitle: state.chat == EventPageChat.failed
-                ? l10n.eventPageChatFailed
-                : over
-                ? l10n.eventPageChatAfter
-                : l10n.eventChatEntryBody,
-            end: state.chat == EventPageChat.failed
-                ? CatchRowEnd.action(
-                    label: l10n.eventPageChatRetry,
-                    onPressed: onRetryChat,
-                  )
-                : const CatchRowEnd.opens(),
-            onTap: state.chat == EventPageChat.failed ? null : onOpenChat,
+            support: over ? l10n.eventPageChatAfter : l10n.eventChatEntryBody,
+            onTap: onOpenChat,
           ),
         if (state.canLeave || state.preferences)
-          CatchIndexRow(
+          CatchLinkRow(
             icon: CatchIcons.settings,
             title: state.canLeave
                 ? l10n.eventPageManageTitle
                 : l10n.eventPagePreferencesTitle,
-            subtitle: state.canLeave
+            support: state.canLeave
                 ? l10n.eventPageManageBody
                 : l10n.eventPagePreferencesBody,
-            end: const CatchRowEnd.opens(),
             onTap: onManage,
+          ),
+        // Last, or it would read as the reason for the row under it.
+        if (state.chat == EventPageChat.failed)
+          CatchNotice.inline(
+            tone: CatchNoticeTone.danger,
+            title: l10n.eventChatTitle,
+            body: l10n.eventPageChatFailed,
+            actions: [
+              CatchNoticeAction(
+                label: l10n.eventPageChatRetry,
+                onPressed: onRetryChat,
+              ),
+            ],
           ),
       ],
     );
@@ -462,21 +463,19 @@ class EventWelcomeSection extends StatelessWidget {
         CatchSection(
           children: [
             for (final item in welcome)
-              CatchIndexRow(
-                title: switch (item) {
+              CatchFactRow(
+                label: switch (item) {
                   EventPageWelcome.introductions =>
                     l10n.eventPageWelcomeHelloTitle,
                   EventPageWelcome.sharedActivities =>
                     l10n.eventPageWelcomeTogetherTitle,
                 },
-                body: switch (item) {
+                value: switch (item) {
                   EventPageWelcome.introductions =>
                     l10n.eventPageWelcomeHelloBody,
                   EventPageWelcome.sharedActivities =>
                     l10n.eventPageWelcomeTogetherBody,
                 },
-                end: const CatchRowEnd.none(),
-                onTap: null,
               ),
           ],
         ),
@@ -575,12 +574,7 @@ class EventGoodToKnowSection extends StatelessWidget {
     title: context.l10n.eventsEventDetailOverviewSectionTitleGoodToKnow,
     children: [
       for (final note in notes)
-        CatchIndexRow(
-          title: note.label,
-          body: note.body,
-          end: const CatchRowEnd.none(),
-          onTap: null,
-        ),
+        CatchFactRow(label: note.label, value: note.body),
     ],
   );
 }

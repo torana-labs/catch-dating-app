@@ -1,25 +1,25 @@
+import 'package:catch_host_app/programs/staff/staff_kept_rows.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/domain/program_operations.dart';
 import 'package:catch_programmes/parts/staff_dispatch_car_card.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 
-/// One suggested car with its parties named from the roster and whether
-/// this phone already sent it.
+/// One suggested car with its parties named from the roster and where it
+/// stands.
 @immutable
 class StaffDispatchCarState {
   const StaffDispatchCarState({
     required this.group,
     required this.parties,
-    required this.sent,
+    this.stage = StaffDispatchCarStage.open,
     this.seats,
   });
 
   final TransportGroupSuggestion group;
   final List<StaffDispatchParty> parties;
 
-  /// A dispatch for these parties waits in this phone's outbox.
-  final bool sent;
+  final StaffDispatchCarStage stage;
   final int? seats;
 }
 
@@ -33,6 +33,8 @@ class StaffDispatchState {
   const StaffDispatchState({
     required this.status,
     this.cars = const <StaffDispatchCarState>[],
+    this.toSend = 0,
+    this.moved = false,
     this.unplaced = const <TransportUnassignedReason>[],
     this.savedAt,
   });
@@ -43,41 +45,55 @@ class StaffDispatchState {
   /// Cars of the usual shape, drawn grey while the real ones load.
   static final sample = StaffDispatchState(
     status: StaffDispatchStatus.content,
-    cars: [_sampleCar, _sampleCar],
+    cars: [_sampleCar('1'), _sampleCar('2')],
+    toSend: 2,
   );
 
   const StaffDispatchState.error() : this(status: StaffDispatchStatus.error);
 
   /// Names each suggestion's parties from [roster] (when it has loaded) and
-  /// marks the cars [outbox] already holds a dispatch for.
+  /// marks the cars [outbox] already holds a dispatch for. A car that [kept]
+  /// already showed stays in its place; [sent] are the ones sent from here.
   factory StaffDispatchState.fromPlan(
     ProgramTransportPlan plan, {
     required ProgramOperationOutboxSummary outbox,
     required List<ProgramVehicleClass> vehicleClasses,
     ProgramArrivalsRoster? roster,
+    StaffKeptRows<TransportGroupSuggestion>? kept,
+    Set<String> sent = const {},
     DateTime? savedAt,
   }) {
     final rows = {
       for (final row in roster?.rows ?? const <ArrivalsRosterRow>[])
         row.legId: row,
     };
-    final queuedLegs = {
-      for (final entry in outbox.entries)
-        if (entry.kind == ProgramOperationKind.dispatch)
-          ...(entry.payload['legIds']! as List).cast<String>(),
-    };
+    final queued = _legsIn(outbox, ProgramOperationOutboxStatus.pending);
+    final refused = staffRefusedLegs(outbox);
     final seats = {
       for (final vehicle in vehicleClasses)
         vehicle.id: vehicle.passengerCapacity,
     };
+    final now = {
+      for (final group in plan.groups) group.legIds.join('-'): group,
+    };
+    kept?.show(now);
+    final shown = {...?kept?.places, ...now};
     return StaffDispatchState(
       status: StaffDispatchStatus.content,
       cars: [
-        for (final group in plan.groups)
+        for (final MapEntry(key: id, value: group) in shown.entries)
           StaffDispatchCarState(
             group: group,
             seats: seats[group.vehicleClassId],
-            sent: group.legIds.any(queuedLegs.contains),
+            stage: group.legIds.any(refused.contains)
+                ? StaffDispatchCarStage.refused
+                : group.legIds.any(queued.contains)
+                ? StaffDispatchCarStage.saved
+                : sent.contains(id)
+                ? StaffDispatchCarStage.sent
+                : now.containsKey(id)
+                ? StaffDispatchCarStage.open
+                : StaffDispatchCarStage.changed,
             parties: [
               for (final legId in group.legIds)
                 if (rows[legId] case final row?)
@@ -89,6 +105,11 @@ class StaffDispatchState {
             ],
           ),
       ],
+      toSend: [
+        for (final MapEntry(key: id, value: group) in now.entries)
+          if (!sent.contains(id) && !group.legIds.any(queued.contains)) id,
+      ].length,
+      moved: !listEquals([...shown.keys], [...now.keys]),
       unplaced: [for (final item in plan.unassigned) item.reason],
       savedAt: savedAt,
     );
@@ -97,6 +118,12 @@ class StaffDispatchState {
   final StaffDispatchStatus status;
   final List<StaffDispatchCarState> cars;
 
+  /// How many cars the plan has still to send.
+  final int toSend;
+
+  /// A car has gone, or others have come between, since the page drew them.
+  final bool moved;
+
   /// Why each party the plan could not place was left out.
   final List<TransportUnassignedReason> unplaced;
 
@@ -104,15 +131,29 @@ class StaffDispatchState {
   final DateTime? savedAt;
 }
 
+/// The parties of the cars the server refused, until someone looks at them.
+Set<String> staffRefusedLegs(ProgramOperationOutboxSummary outbox) =>
+    _legsIn(outbox, ProgramOperationOutboxStatus.needsReview);
+
+Set<String> _legsIn(
+  ProgramOperationOutboxSummary outbox,
+  ProgramOperationOutboxStatus status,
+) => {
+  for (final entry in outbox.entries)
+    if (entry.kind == ProgramOperationKind.dispatch && entry.status == status)
+      ...(entry.payload['legIds']! as List).cast<String>(),
+};
+
 const _sampleParty = StaffDispatchParty(
   title: CatchSkeleton.samplePersonName,
   passengers: 2,
   ready: true,
 );
 
-final _sampleCar = StaffDispatchCarState(
+// Each car needs its own id: the page builds its keys from them.
+StaffDispatchCarState _sampleCar(String id) => StaffDispatchCarState(
   group: TransportGroupSuggestion(
-    legIds: const ['loading'],
+    legIds: ['loading-$id'],
     partyIds: const [],
     destinationHotelId: null,
     destinationLabel: CatchSkeleton.sampleLocationText,
@@ -127,6 +168,5 @@ final _sampleCar = StaffDispatchCarState(
     waitOverdue: false,
   ),
   seats: 6,
-  sent: false,
   parties: const [_sampleParty, _sampleParty],
 );

@@ -53,7 +53,7 @@ test("text sizes and weights outside the rules are found, bar titles apart", () 
 test("a size and a weight that no role has together are found", () => {
   const set = (s, w) => {
     const m = cleanPage();
-    m.pieces.push({i: 3, n: "CatchChip", p: 1, r: [20, 160, 80, 38]});
+    m.pieces.push({i: 3, n: "CatchChip", p: 1, r: [20, 160, 80, 36]});
     m.texts.push({o: 3, r: [36, 170, 48, 18], s, w, f: "SF Pro", c: "", t: "Runs"});
     return scoreMeasurement(m, rules).findings;
   };
@@ -162,8 +162,8 @@ test("outlines on non-controls and shadows on non-floating pieces are found", ()
   const m = cleanPage();
   m.pieces.push({i: 3, n: "CatchBadge", p: 1, r: [20, 330, 60, 22], label: "Open"});
   m.boxes.push({o: 3, r: [20, 330, 60, 22], k: "bg", c: "ffffffff", rad: 9999, bw: 1, bs: 4, bc: "ff141114", sh: 0});
-  m.pieces.push({i: 4, n: "CatchChip", p: 1, r: [100, 330, 60, 38]});
-  m.boxes.push({o: 4, r: [100, 330, 60, 38], k: "bg", c: "ff141114", rad: 9999, bw: 0, bs: 0, bc: "", sh: 1});
+  m.pieces.push({i: 4, n: "CatchChip", p: 1, r: [100, 330, 60, 36]});
+  m.boxes.push({o: 4, r: [100, 330, 60, 36], k: "bg", c: "ff141114", rad: 9999, bw: 0, bs: 0, bc: "", sh: 1});
   m.pieces.push({i: 5, n: "CatchDock", p: -1, r: [0, 700, 390, 112]});
   m.boxes.push({o: 5, r: [0, 700, 390, 112], k: "bg", c: "ffffffff", rad: 0, bw: 0, bs: 0, bc: "", sh: 1});
   const c = count(m);
@@ -275,7 +275,7 @@ test("ranking splits a screen's own problems from kit-wide ones", () => {
   assert.deepEqual(screenIssues(findings, 1024, rules), [], "gap and edge count only on phone widths");
   const kit = kitFindings(findings, rules);
   assert.deepEqual(kit.map(k => k.key), ["btnH|CatchButton|34"]);
-  assert.match(kit[0].text, /34 tall; the rules allow 48, 40, 36, 32/u);
+  assert.match(kit[0].text, /34 tall; the rules allow 48, 36/u);
 });
 
 test("the brand font rule holds only in the apps it names", () => {

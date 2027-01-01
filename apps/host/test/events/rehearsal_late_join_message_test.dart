@@ -15,7 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'rehearsal_late_join_test.dart' show lateJoinBootstrap;
+import '../support/events/rehearsal_late_join_fixtures.dart';
 
 void main() {
   Future<_Repository> pump(WidgetTester tester) async {

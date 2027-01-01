@@ -6,6 +6,7 @@ import 'package:catch_pages/profile/public_profile_controller.dart';
 import 'package:catch_pages/profile/public_profile_screen_state.dart';
 import 'package:catch_pages/profile/public_profile_screen_view_model.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_profiles/data/public_profile_repository.dart';
@@ -80,15 +81,14 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
       if (confirmed != true) return;
       if (!context.mounted) return;
 
-      try {
-        await PublicProfileController.blockUserMutation.run(ref, (tx) async {
-          await tx
-              .get(publicProfileControllerProvider.notifier)
-              .blockUser(targetUserId: profile.uid);
-        });
-      } catch (_) {
-        return;
-      }
+      PublicProfileController.blockUserMutation
+          .run(
+            ref,
+            (tx) => tx
+                .get(publicProfileControllerProvider.notifier)
+                .blockUser(targetUserId: profile.uid),
+          )
+          .ignore();
     }
 
     Future<void> report(PublicProfile profile) => showPersonReportSheet(
@@ -128,12 +128,8 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
       }
     });
 
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      // A report that fails says so in its own sheet.
-      mutations: [PublicProfileController.blockUserMutation],
-    );
+    // A report that fails says so in its own sheet.
+    final block = ref.watch(PublicProfileController.blockUserMutation);
     final safety = screenState.enableSafetyActions && profile != null;
     return CatchRoot(
       // The profile scrolls in its own pane, as it does in a card, and every
@@ -151,24 +147,54 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
                   label: context.l10n.publicProfileOwnEdit,
                   onPressed: widget.onEditOwn,
                 )
-              : screenState.showSafetyActions
+              : block.isPending && screenState.showSafetyActions
+              // Pressed in the menu, which has closed by then.
               ? CatchTopBarAction(
                   label:
-                      context.l10n.publicProfilePublicProfileScreenLabelReport,
-                  onPressed: safety ? () => report(profile) : null,
+                      context.l10n.publicProfilePublicProfileScreenLabelBlock,
+                  status: CatchButtonStatus.loading,
+                  onPressed: () {},
                 )
               : null,
           actions: [
-            if (screenState.showSafetyActions)
-              CatchIconAction.toolbar(
-                key: const ValueKey<String>('public-profile-block'),
-                tooltip:
-                    context.l10n.publicProfilePublicProfileScreenLabelBlock,
-                icon: CatchIcons.block,
-                onPressed: safety ? () => confirmBlock(profile) : null,
+            if (screenState.showSafetyActions && !block.isPending)
+              CatchActionMenu<VoidCallback>(
+                key: const ValueKey<String>('public-profile-menu'),
+                tooltip: context.l10n.publicProfileActions,
+                onSelected: (run) => run(),
+                items: [
+                  CatchActionMenuItem(
+                    value: () {
+                      if (safety) unawaited(report(profile));
+                    },
+                    label: context
+                        .l10n
+                        .publicProfilePublicProfileScreenLabelReport,
+                    icon: CatchIcons.flag,
+                  ),
+                  CatchActionMenuItem(
+                    value: () {
+                      if (safety) unawaited(confirmBlock(profile));
+                    },
+                    label:
+                        context.l10n.publicProfilePublicProfileScreenLabelBlock,
+                    icon: CatchIcons.block,
+                    isDestructive: true,
+                  ),
+                ],
               ),
           ],
         ),
+        // Block is in the menu, which has closed by then, so what failed
+        // stands at the bottom, in view wherever the profile is scrolled to.
+        dock: block.hasError
+            ? CatchDock.custom(
+                child: CatchLocalizedErrorBanner.mutation(
+                  mutation: block,
+                  context: AppErrorContext.profile,
+                ),
+              )
+            : null,
         body: NotificationListener<ScrollNotification>(
           key: _bodyKey,
           onNotification: _onScroll,
@@ -263,7 +289,6 @@ class PublicProfileBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return ProfileSurface(
       profile: profile,
-      mode: ProfileSurfaceMode.publicProfile,
       headerKey: headerKey,
       viewerProfile: viewerProfile?.uid == profile.uid ? null : viewerProfile,
       sharedRunTitle: sharedRunTitle,

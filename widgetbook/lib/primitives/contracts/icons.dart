@@ -24,7 +24,6 @@ Widget catchIconTileContractStates(BuildContext context) {
       'sized',
       'error',
       'custom-icon',
-      'compact-error',
     ],
     children: [
       WidgetbookContractStateCard(
@@ -55,10 +54,6 @@ Widget catchIconTileContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'custom-icon',
         child: CatchIconTile.error(icon: CatchIcons.info),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'compact-error',
-        child: CatchIconTile.error(size: 40, iconSize: 20),
       ),
       WidgetbookContractStateCard(
         label: 'icon styles',

@@ -12,6 +12,7 @@ import 'package:catch_payments/domain/payment_markets.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,17 +23,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// sign-in (Razorpay in India), it reads that connection through the payouts
 /// connection controller, and Connect runs its `connect` (or `reconnect`
 /// for a stale connection), which opens the provider's sign-in. Elsewhere it
-/// names the market's first provider and where to connect it. Finish and
-/// Skip for now both move to Done: payouts can be connected later from
-/// Getting paid.
+/// names the market's first provider and where to connect it. Skip for now,
+/// or Finish where there is nothing to connect, moves to Done: payouts can be
+/// connected later from Getting paid.
 class HostSetupPaymentsScreen extends ConsumerWidget {
   const HostSetupPaymentsScreen({
     super.key,
     required this.organizerId,
     required this.onFinish,
+    this.logoMissing = false,
   });
 
   final String organizerId;
+
+  /// The page was just made, but its logo did not upload.
+  final bool logoMissing;
   final VoidCallback onFinish;
 
   @override
@@ -63,7 +68,10 @@ class HostSetupPaymentsScreen extends ConsumerWidget {
             _ => HostSetupPayoutStatus.notInApp,
           }
         : hostSetupPayoutStatus(setup);
-    final error = value?.error ?? (value == null ? setup?.error : null);
+    final providerLabel = (signIn ?? suggested).label;
+    final connectError = value?.error;
+    final offersConnect =
+        status.canConnect || status == HostSetupPayoutStatus.loading;
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('host-setup-payments'),
@@ -78,39 +86,58 @@ class HostSetupPaymentsScreen extends ConsumerWidget {
               total: HostSetupState.stepCount,
             ),
           ),
+          // In the bar, so it also works while the sign-in is being opened.
+          action: offersConnect
+              ? CatchTopBarAction(
+                  label: l10n.hostOnboardingPaymentsSkip,
+                  onPressed: onFinish,
+                )
+              : null,
         ),
         body: HostSetupPaymentsBody(
           status: status,
-          providerLabel: (signIn ?? suggested).label,
-          pending: value?.pending ?? false,
-          error: error == null
-              ? null
-              : appErrorMessage(
-                  error,
-                  l10n: l10n,
-                  context: AppErrorContext.payments,
-                ),
-          onConnect: () {
-            final notifier = ref.read(provider.notifier);
-            unawaited(
-              status == HostSetupPayoutStatus.needsReconnect
-                  ? notifier.reconnect()
-                  : notifier.connect(),
-            );
-          },
+          providerLabel: providerLabel,
+          logoMissing: logoMissing,
+          error: value == null ? setup?.error : null,
+          onRetry: () => ref.invalidate(provider),
         ),
-        dock: CatchDock(
-          primary: CatchDockAction(
-            label: l10n.hostOnboardingPaymentsFinish,
-            onPressed: onFinish,
-          ),
-          secondary: status == HostSetupPayoutStatus.connected
-              ? null
-              : CatchDockAction(
-                  label: l10n.hostOnboardingPaymentsSkip,
+        dock: !offersConnect
+            ? CatchDock(
+                primary: CatchDockAction(
+                  label: l10n.hostOnboardingPaymentsFinish,
                   onPressed: onFinish,
                 ),
-        ),
+              )
+            : CatchDock(
+                header: connectError == null
+                    ? null
+                    : CatchLocalizedErrorBanner(
+                        connectError,
+                        context: AppErrorContext.payments,
+                      ),
+                primary: CatchDockAction(
+                  key: const ValueKey<String>('host-setup-connect'),
+                  label: status == HostSetupPayoutStatus.needsReconnect
+                      ? l10n.hostOnboardingPaymentsReconnect(
+                          providerLabel: providerLabel,
+                        )
+                      : l10n.hostOnboardingPaymentsConnect(
+                          providerLabel: providerLabel,
+                        ),
+                  icon: CatchIcons.openExternal,
+                  loading: value?.pending ?? false,
+                  onPressed: status.canConnect
+                      ? () {
+                          final notifier = ref.read(provider.notifier);
+                          unawaited(
+                            status == HostSetupPayoutStatus.needsReconnect
+                                ? notifier.reconnect()
+                                : notifier.connect(),
+                          );
+                        }
+                      : null,
+                ),
+              ),
       ),
     );
   }
@@ -123,7 +150,7 @@ HostSetupPayoutStatus hostSetupPayoutStatus(
   final setup = value.value?.setup;
   if (setup == null) {
     return value.hasError
-        ? HostSetupPayoutStatus.unavailable
+        ? HostSetupPayoutStatus.failed
         : HostSetupPayoutStatus.loading;
   }
   if (!setup.available) return HostSetupPayoutStatus.unavailable;

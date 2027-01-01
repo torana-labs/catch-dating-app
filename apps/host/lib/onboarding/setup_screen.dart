@@ -15,9 +15,9 @@ import 'package:catch_organizers/domain/organizer_draft.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_context.dart' as app_ops;
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,6 +41,12 @@ class HostSetupScreen extends ConsumerStatefulWidget {
 
 class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
   PickedOrganizerProfileImage? _logo;
+
+  /// Why the last pick brought no logo.
+  Object? _logoError;
+
+  /// The page was made, but its logo did not upload.
+  bool _logoMissing = false;
 
   @override
   void initState() {
@@ -79,6 +85,7 @@ class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
     final organizer = claim.organizer;
     final role = claim.role;
     if (!claim.canSend || organizer == null || role == null) return;
+    FocusManager.instance.primaryFocus?.unfocus();
     String? requestId;
     try {
       await HostOrganizerClaimController.requestMutation.run(ref, (tx) async {
@@ -97,7 +104,7 @@ class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
     }
     final sent = requestId;
     if (!mounted || sent == null) return;
-    ref.read(hostSetupControllerProvider.notifier).claimSent(sent);
+    ref.read(hostSetupControllerProvider.notifier).claimSent(sent, organizer);
   }
 
   /// The website's claim page, where Instagram or Luma proves the page is
@@ -156,6 +163,7 @@ class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
   }
 
   Future<void> _pickLogo() async {
+    setState(() => _logoError = null);
     final PickedOrganizerProfileImage? picked;
     // Read before the pick: a failed pick that returns after the screen
     // closed is still logged.
@@ -177,7 +185,7 @@ class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
         ),
         logError: logger,
       );
-      if (mounted) showCatchNoticeError(context, error);
+      if (mounted) setState(() => _logoError = error);
       return;
     }
     if (!mounted || picked == null) return;
@@ -188,7 +196,9 @@ class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
   Future<void> _create() async {
     final state = ref.read(hostSetupControllerProvider);
     if (!state.detailsComplete) return;
+    FocusManager.instance.primaryFocus?.unfocus();
     final draft = state.draft;
+    final logger = ref.read(errorLoggerProvider);
     CreatedOrganizer? result;
     try {
       await CreateOrganizerController.submitMutation.run(ref, (tx) async {
@@ -203,35 +213,28 @@ class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
               profileImage: _logo?.image,
               signupSource: draft.signupSource,
             );
+        // The page exists, also for a host who left setup meanwhile, so the
+        // draft goes; one left behind stops nothing.
+        try {
+          await tx
+              .get(createOrganizerDraftControllerProvider.notifier)
+              .deleteDraft();
+        } on Object catch (error, stackTrace) {
+          logger.logError(
+            error,
+            stackTrace,
+            reason: 'delete the organizer draft',
+          );
+        }
       });
     } catch (_) {
-      // The mutation holds the error; the details step shows it.
+      // The mutation holds the error; the step on screen shows it.
       return;
     }
     final created = result;
     if (!mounted || created == null) return;
-    if (created.logoMissing) {
-      showCatchNotice(context, context.l10n.hostOnboardingLogoNotAdded);
-    }
+    _logoMissing = created.logoMissing;
     ref.read(hostSetupControllerProvider.notifier).created(created.organizerId);
-    final logger = ref.read(errorLoggerProvider);
-    unawaited(
-      CreateOrganizerDraftController.deleteDraftMutation
-          .run(
-            ref,
-            (tx) => tx
-                .get(createOrganizerDraftControllerProvider.notifier)
-                .deleteDraft(),
-          )
-          .catchError(
-            // The organizer exists, so a draft left behind stops nothing.
-            (Object error, StackTrace stackTrace) => logger.logError(
-              error,
-              stackTrace,
-              reason: 'delete the organizer draft',
-            ),
-          ),
-    );
   }
 
   @override
@@ -257,11 +260,16 @@ class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
       HostSetupStep.details => HostSetupDetailsScreen(
         onPickLogo: () => unawaited(_pickLogo()),
         logoBytes: _logo?.bytes,
+        logoError: switch (_logoError) {
+          null => null,
+          final error => appErrorMessage(error, l10n: context.l10n),
+        },
         onCreate: () => unawaited(_create()),
       ),
       HostSetupStep.payments when organizerId != null =>
         HostSetupPaymentsScreen(
           organizerId: organizerId,
+          logoMissing: _logoMissing,
           onFinish: ref.read(hostSetupControllerProvider.notifier).finish,
         ),
       HostSetupStep.done when organizerId != null => HostSetupDoneScreen(

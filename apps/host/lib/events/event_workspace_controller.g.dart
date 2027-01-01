@@ -185,7 +185,7 @@ final class HostEventWorkspaceControllerProvider
 }
 
 String _$hostEventWorkspaceControllerHash() =>
-    r'9cd1bd8f1253a639658b813b5c09b7f74cf521f7';
+    r'eeb068413bc5728a9e1870c180dcc99626467b01';
 
 /// The event workspace: the event, its roster insight view and tonight's
 /// plan through their listeners; the door team from the staff

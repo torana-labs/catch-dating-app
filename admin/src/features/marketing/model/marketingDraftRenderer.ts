@@ -1,3 +1,4 @@
+import {monthDay} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import type {
   MarketingContentDraft,
@@ -591,10 +592,7 @@ function canvasFont(
 function formatExportWeek(weekStart: string): string {
   const parsed = new Date(`${weekStart}T00:00:00.000Z`);
   if (Number.isNaN(parsed.getTime())) return weekStart;
-  return new Intl.DateTimeFormat("en-IN", {
-    day: "2-digit",
-    month: "short",
-  }).format(parsed).toUpperCase();
+  return monthDay(parsed, "UTC").toUpperCase();
 }
 
 function sanitizeDownloadName(value: string): string {

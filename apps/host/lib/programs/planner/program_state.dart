@@ -1,5 +1,7 @@
 import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_programmes/domain/program_calendar.dart';
 import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 
 enum HostProgramStatus { loading, error, ready }
@@ -25,11 +27,15 @@ class HostProgramCell {
     required this.kind,
     required this.coming,
     required this.invited,
+    this.noReply = 0,
   });
 
   final HostProgramCellKind kind;
   final int coming;
   final int invited;
+
+  /// How many of those invited have not answered.
+  final int noReply;
 }
 
 /// One household with its members, the side and groups it belongs to, and
@@ -153,6 +159,60 @@ class HostProgramState {
       detail = null,
       guests = null,
       error = null;
+
+  /// The shape of a program page while it loads, never shown as text.
+  static final sample = HostProgramState(
+    status: HostProgramStatus.ready,
+    detail: OrganizerProgramDetail(
+      program: OrganizerProgramSettings(
+        programId: '',
+        organizerId: '',
+        kind: ProgramKind.wedding,
+        title: CatchSkeleton.sampleRecordTitle,
+        timezone: 'Asia/Kolkata',
+        status: ProgramStatus.active,
+        startsAt: DateTime(2026),
+        endsAt: DateTime(2026, 1, 3),
+        capabilities: const [],
+        revision: 0,
+      ),
+      functions: [
+        for (var index = 0; index < 4; index++)
+          OrganizerFunctionDetail(
+            functionId: 'loading-$index',
+            name: CatchSkeleton.sampleMetadataText,
+            // Far enough apart that the schedule finds nothing to warn about.
+            startsAt: DateTime(2026, 1, 1 + index ~/ 2, 10 + index % 2 * 8),
+            endsAt: DateTime(2026, 1, 1 + index ~/ 2, 12 + index % 2 * 8),
+            venueName: CatchSkeleton.sampleLocationText,
+            status: ProgramFunctionStatus.scheduled,
+            invitationMode: 'allGuests',
+            checkInEnabled: false,
+            revision: 0,
+          ),
+      ],
+      pickupPoints: const [],
+      hotels: const [],
+      counts: const {'guests': 200, 'households': 80},
+    ),
+    guests: ProgramGuestListPage(
+      programId: '',
+      groups: const [],
+      households: const [],
+      functionGuests: const [],
+      guests: [
+        for (var index = 0; index < 6; index++)
+          ProgramGuestRow(
+            guestId: 'loading-$index',
+            displayName: CatchSkeleton.samplePersonName,
+            groupIds: const [],
+            invitationStatus: 'invited',
+            rsvpStatus: 'pending',
+            revision: 0,
+          ),
+      ],
+    ),
+  );
 
   final HostProgramStatus status;
 
@@ -294,6 +354,7 @@ class HostProgramState {
                 : HostProgramCellKind.none,
             coming: coming,
             invited: invited,
+            noReply: pending,
           ),
         );
       }
@@ -448,3 +509,14 @@ String? _lastName(String name) {
 
 int _groupRank(ProgramGuestGroupRow group) =>
     (group.dimension == 'side' ? 0 : 1) * 1000 + (group.sortOrder ?? 999);
+
+/// The last day a date field of a program offers.
+DateTime programLastPickableDay(DateTime today) => DateTime(today.year + 10);
+
+/// The day it is at [instant] in [timezone], as the plain date a date field
+/// takes. A zoned date compares by instant, and the phone's own midnight is
+/// another one.
+DateTime programLocalDay(DateTime instant, String timezone) {
+  final local = programCalendarDateAtInstant(instant, timezone);
+  return DateTime(local.year, local.month, local.day);
+}

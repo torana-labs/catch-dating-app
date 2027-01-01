@@ -37,22 +37,19 @@ import 'package:catch_forms/domain/forms/host_form_definition.dart';
 import 'package:catch_forms/domain/forms/host_form_editor.dart';
 import 'package:catch_forms/domain/forms/host_form_response.dart';
 import 'package:catch_forms/domain/forms/host_form_summary.dart';
-import 'package:catch_host_app/create/create_basics_screen.dart';
 import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_editor_screen.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_handlers.dart';
 import 'package:catch_host_app/create/create_plan_body.dart';
-import 'package:catch_host_app/create/create_plan_screen.dart';
 import 'package:catch_host_app/create/create_policy_handlers.dart';
 import 'package:catch_host_app/create/create_route_screen.dart';
 import 'package:catch_host_app/create/create_share_screen.dart';
-import 'package:catch_host_app/create/create_tickets_screen.dart';
 import 'package:catch_host_app/create/create_whats_left_screen.dart';
-import 'package:catch_host_app/create/create_when_screen.dart';
 import 'package:catch_host_app/create/edit_event_route_screen.dart';
 import 'package:catch_host_app/create/edit_event_screen.dart';
 import 'package:catch_host_app/create/widgets/create_calendar_sheet.dart';
+import 'package:catch_host_app/create/widgets/create_step_layout.dart';
 import 'package:catch_host_app/door/door_scan_screen.dart';
 import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_host_app/events/event_route_screen.dart';
@@ -178,9 +175,13 @@ import 'entries/host_advocates_phone.dart';
 import 'entries/host_application_detail.dart';
 import 'entries/host_application_sort.dart';
 import 'entries/host_application_supper.dart';
+import 'entries/host_assistance_setup.dart';
+import 'entries/host_assistance_sheets.dart';
 import 'entries/host_automations_phone.dart';
+import 'entries/host_campaign_form.dart';
 import 'entries/host_campaign_phone.dart';
 import 'entries/host_chat_pages.dart';
+import 'entries/host_conversation_phone.dart';
 import 'entries/host_crawl_sweep.dart';
 import 'entries/host_create_brands.dart';
 import 'entries/host_create_colleges.dart';
@@ -233,6 +234,7 @@ import 'entries/host_formats_rules_first_time_fragment.dart';
 import 'entries/host_formats_rules_phone.dart';
 import 'entries/host_groups_back_run.dart';
 import 'entries/host_groups_back_trek.dart';
+import 'entries/host_guest_list_sheets.dart';
 import 'entries/host_home_dashboard.dart';
 import 'entries/host_insights_phone.dart';
 import 'entries/host_live_console.dart';
@@ -254,9 +256,12 @@ import 'entries/host_live_scores_phone.dart';
 import 'entries/host_live_scores_standings_fragment.dart';
 import 'entries/host_live_scores_team_fragment.dart';
 import 'entries/host_live_scores_third_team_fragment.dart';
+import 'entries/host_lodging_pages.dart';
+import 'entries/host_matches_pages.dart';
 import 'entries/host_mix_teams.dart';
 import 'entries/host_offsite_arrivals.dart';
 import 'entries/host_offsite_hotel_desk.dart';
+import 'entries/host_onboarding_states.dart';
 import 'entries/host_organizer_agents.dart';
 import 'entries/host_organizer_memberships.dart';
 import 'entries/host_organizer_pages.dart';
@@ -280,6 +285,7 @@ import 'entries/host_programme_message_phone.dart';
 import 'entries/host_programme_reconcile_desktop.dart';
 import 'entries/host_programme_rooms_desktop.dart';
 import 'entries/host_rehearsal_phone.dart';
+import 'entries/host_rehearsal_sheets.dart';
 import 'entries/host_report_courts.dart';
 import 'entries/host_report_run.dart';
 import 'entries/host_report_supper.dart';
@@ -299,6 +305,7 @@ import 'entries/host_sheets.dart';
 import 'entries/host_staff_arrivals_phone.dart';
 import 'entries/host_staff_departures_phone.dart';
 import 'entries/host_staff_door_phone.dart';
+import 'entries/host_staff_pages.dart';
 import 'entries/host_state_pages.dart';
 import 'entries/host_today_needs_you_fragment.dart';
 import 'entries/host_waitlist_phone.dart';
@@ -638,8 +645,8 @@ final _createHandlers = CreateHandlers(
   onAddPhoto: () {},
   onDate: _ignore,
   onPickDate: () {},
-  onStart: () {},
-  onEnd: () {},
+  onStart: _ignore,
+  onEnd: _ignore,
   onMultiDay: _ignore,
   onEndDate: () {},
   onPlace: () {},
@@ -666,9 +673,8 @@ final _createHandlers = CreateHandlers(
   onEditStep: _ignore,
   onAddStep: () {},
   onCopyLink: () {},
-  onPrint: () {},
-  onShareStory: () {},
-  onShareWhatsApp: () {},
+  onDoorPoster: () {},
+  onShareLink: () {},
   onDone: () {},
   onPhoto: _ignore,
   onRetryPhotos: () {},
@@ -1397,16 +1403,16 @@ class _HostEditEventMutationCaptureState
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _started) return;
       _started = true;
-      HostEventBookingController.updateHostedEventMutation.reset(ref);
+      final mutation = HostEventBookingController.updateHostedEventMutation(
+        _dashboardEditableHostEvent.id,
+      );
+      mutation.reset(ref);
       switch (widget.mode) {
         case _HostEditEventMutationCaptureMode.submitPending:
-          _runPending(HostEventBookingController.updateHostedEventMutation);
+          _runPending(mutation);
           break;
         case _HostEditEventMutationCaptureMode.submitError:
-          _runError(
-            HostEventBookingController.updateHostedEventMutation,
-            StateError('Capture host event update failed'),
-          );
+          _runError(mutation, StateError('Capture host event update failed'));
           break;
       }
     });
@@ -2545,16 +2551,25 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
   ...hostChatPageCaptures,
   ...hostEventPageCaptures,
   hostCampaignFormCapture,
+  ...hostConversationCaptures,
   hostDoorPaymentQrCapture,
   hostFormatsCrawlChangePhoneCapture,
   ...hostOrganizerAgentCaptures,
   ...hostOrganizerTeamAccessCaptures,
   ...hostOrganizerTabStateCaptures,
   ...hostOrganizerPageCaptures,
+  ...hostOnboardingStateCaptures,
+  ...matchesCaptures,
   ...hostPeopleOfferPageCaptures,
   ...hostStatePageCaptures,
   ...hostWorkPageCaptures,
   ...hostProgramSheetCaptures,
+  ...hostLodgingPageCaptures,
+  ...hostStaffPageCaptures,
+  ...hostAssistanceSheetCaptures,
+  ...hostAssistanceSetupCaptures,
+  ...hostGuestListSheetCaptures,
+  ...hostRehearsalSheetCaptures,
   ScreenCaptureEntry(
     id: 'host_programme_phone',
     routeIds: const <String>['hostProgramWorkspaceScreen'],
@@ -2799,7 +2814,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['hostCreateEventScreen'],
     device: CaptureDevice.claudePhone390,
     builder: (context) => _createCapture(
-      CreateBasicsScreen(
+      CreateStepLayout(
+        today: _createToday,
         state: _createState(CreateStep.basics),
         handlers: _createHandlers,
       ),
@@ -2811,7 +2827,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.claudePhone390,
     includeOverlays: true,
     builder: (context) => _createCapture(
-      CreateBasicsScreen(
+      CreateStepLayout(
+        today: _createToday,
         state: _createState(CreateStep.basics),
         handlers: _createHandlers,
       ),
@@ -2823,7 +2840,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['hostCreateEventScreen'],
     device: CaptureDevice.claudePhone390,
     builder: (context) => _createCapture(
-      CreateBasicsScreen(
+      CreateStepLayout(
+        today: _createToday,
         state: _createState(CreateStep.basics, draft: _emptyDraft),
         handlers: _createHandlers,
       ),
@@ -2834,7 +2852,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['hostCreateEventScreen'],
     device: CaptureDevice.claudePhone390,
     builder: (context) => _createCapture(
-      CreateWhenScreen(
+      CreateStepLayout(
         state: _createState(CreateStep.when),
         handlers: _createHandlers,
         today: _createToday,
@@ -2847,12 +2865,12 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['hostCreateEventScreen'],
     device: CaptureDevice.claudePhone390,
     builder: (context) => _createCapture(
-      CreateWhenScreen(
+      CreateStepLayout(
         state: _createState(CreateStep.when),
         handlers: _createHandlers,
         today: _createToday,
         enableNetworkTiles: false,
-        calendarSheet: CreateCalendarSheet(
+        overlay: CreateCalendarSheet(
           today: _createToday,
           value: DateTime(2026, 11, 3),
           marked: [
@@ -2871,7 +2889,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['hostCreateEventScreen'],
     device: CaptureDevice.claudePhone390,
     builder: (context) => _createCapture(
-      CreateWhenScreen(
+      CreateStepLayout(
         state: _createMultiDayState,
         handlers: _createHandlers,
         today: _createToday,
@@ -2884,12 +2902,12 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['hostCreateEventScreen'],
     device: CaptureDevice.claudePhone390,
     builder: (context) => _createCapture(
-      CreateWhenScreen(
+      CreateStepLayout(
         state: _createMultiDayState,
         handlers: _createHandlers,
         today: _createToday,
         enableNetworkTiles: false,
-        calendarSheet: CreateCalendarSheet(
+        overlay: CreateCalendarSheet(
           picks: CreateCalendar.endDate,
           draft: _createMultiDayState.draft,
           today: _createToday,
@@ -2910,7 +2928,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['hostCreateEventScreen'],
     device: CaptureDevice.claudePhone390,
     builder: (context) => _createCapture(
-      CreateTicketsScreen(
+      CreateStepLayout(
+        today: _createToday,
         state: _createState(CreateStep.tickets),
         handlers: _createHandlers,
       ),
@@ -2921,7 +2940,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['hostCreateEventScreen'],
     device: CaptureDevice.claudePhone390,
     builder: (context) => _createCapture(
-      CreatePlanScreen(
+      CreateStepLayout(
+        today: _createToday,
         state: _createState(CreateStep.plan),
         handlers: _createHandlers,
       ),
@@ -2933,7 +2953,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.claudePhone390,
     includeOverlays: true,
     builder: (context) => _createCapture(
-      CreatePlanScreen(
+      CreateStepLayout(
+        today: _createToday,
         state: _createState(CreateStep.plan),
         handlers: _createHandlers,
       ),
@@ -2945,7 +2966,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['hostCreateEventScreen'],
     device: CaptureDevice.claudePhone390,
     builder: (context) => _createCapture(
-      CreatePlanScreen(
+      CreateStepLayout(
+        today: _createToday,
         state: _createState(
           CreateStep.plan,
           draft: _createDraft.copyWith(

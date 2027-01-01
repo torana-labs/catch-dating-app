@@ -659,6 +659,22 @@ final hostWorkPageCaptures = <ScreenCaptureEntry>[
     ),
   ),
   ScreenCaptureEntry(
+    id: 'host_work_hotel_rooms_stay_sheet',
+    routeIds: const <String>['hostWorkHotelRoomsScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _hotelRooms(AsyncData(_rooms(any: true))),
+    includeOverlays: true,
+    drive: (tester) async {
+      await tester.tap(find.text('Neha Mehra'));
+      await pumpFeatureUi(tester);
+    },
+    builder: (context) => const ProgramHotelRoomsScreen(
+      programId: staffProgramId,
+      hotelId: staffHotelId,
+    ),
+  ),
+  ScreenCaptureEntry(
     id: 'host_work_hotel_rooms_empty',
     routeIds: const <String>['hostWorkHotelRoomsScreen'],
     device: CaptureDevice.claudePhone390,

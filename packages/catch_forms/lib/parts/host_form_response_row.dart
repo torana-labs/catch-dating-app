@@ -77,8 +77,8 @@ String hostFormAgo(AppLocalizations l10n, DateTime at, DateTime now) {
   return l10n.hostFormsAgoDays(count: age.inDays);
 }
 
-/// One answer in Responses: the person, their highlighted answers, when they
-/// sent it and from where, and where it stands.
+/// One answer in a list: the person, where they stand, their highlighted
+/// answers and how long ago they sent them.
 class HostFormResponseRow extends StatelessWidget {
   const HostFormResponseRow({
     super.key,
@@ -88,9 +88,8 @@ class HostFormResponseRow extends StatelessWidget {
     this.action,
   }) : waiting = false;
 
-  /// One person waiting in Applications: how long they have waited ends the
-  /// row. Everyone listed waits, so only someone already in review wears a
-  /// badge.
+  /// One person waiting in Applications. Everyone listed waits, so only
+  /// someone already in review wears a badge.
   const HostFormResponseRow.waiting({
     super.key,
     required this.entry,
@@ -112,41 +111,31 @@ class HostFormResponseRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final name = hostFormEntryName(entry);
-    final review = entry.application?.reviewStatus;
-    final withdrawn =
-        entry.response?.status == HostFormResponseStatus.withdrawn;
     final answers = hostFormEntryAnswers(entry);
-    return CatchIndexRow(
-      title: name ?? l10n.hostFormsAnonymous,
-      onTap: onTap,
-      density: CatchIndexRowSize.compact,
-      leading: CatchAvatar.system(size: CatchAvatarSize.md, name: name ?? ''),
-      subtitle: answers.isEmpty ? null : answers,
-      meta: action == null && !waiting
-          ? '${hostFormAgo(l10n, entry.submittedAt, now)} · '
-                '${hostFormEntrySource(l10n, entry)}'
-          : null,
+    final plain = action == null && !waiting;
+    final review =
+        entry.application?.reviewStatus ??
+        (entry.response?.status == HostFormResponseStatus.withdrawn
+            ? HostApplicationReviewStatus.withdrawn
+            : null);
+    return CatchPersonRow(
+      name: hostFormEntryName(entry) ?? l10n.hostFormsAnonymous,
+      support: [
+        if (answers.isNotEmpty) answers,
+        if (plain) hostFormEntrySource(l10n, entry),
+      ].join(' · '),
       badge:
-          action != null ||
-              waiting && review != HostApplicationReviewStatus.inReview
-          ? null
-          : review != null
+          review != null &&
+              (plain ||
+                  waiting && review == HostApplicationReviewStatus.inReview)
           ? CatchIndexRowBadge(
               label: hostFormReviewText(l10n, review),
               tone: hostFormReviewTone(review),
             )
-          : withdrawn
-          ? CatchIndexRowBadge(
-              label: hostFormReviewText(
-                l10n,
-                HostApplicationReviewStatus.withdrawn,
-              ),
-            )
           : null,
-      end: waiting
-          ? CatchRowEnd.value(hostFormAgo(l10n, entry.submittedAt, now))
-          : action ?? const CatchRowEnd.opens(),
+      value: action == null ? hostFormAgo(l10n, entry.submittedAt, now) : null,
+      action: action,
+      onTap: onTap,
     );
   }
 }

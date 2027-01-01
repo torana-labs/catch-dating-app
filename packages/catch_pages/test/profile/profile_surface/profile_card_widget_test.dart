@@ -1,12 +1,9 @@
-import 'package:catch_connections/domain/swipe.dart';
 import 'package:catch_pages/profile/profile_surface/profile_body.dart';
 import 'package:catch_pages/profile/profile_surface/profile_surface.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
-import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,8 +35,6 @@ void main() {
   testWidgets(
     'ProfileSurface renders polished missing-photo state in light mode',
     (tester) async {
-      final semantics = tester.ensureSemantics();
-
       await tester.pumpWidget(_profileCardHarness(theme: AppTheme.light));
       await tester.pump();
 
@@ -62,11 +57,6 @@ void main() {
       expect(find.text('Looking for'), findsNothing);
       // The relationship goal stays on the profile but is never shown.
       expect(find.text('Something casual'), findsNothing);
-      expect(
-        tester.getSemantics(find.byType(ProfileSurface)).hint,
-        'Preview how your profile appears to other runners. Scroll to read the full profile.',
-      );
-      semantics.dispose();
       expect(tester.takeException(), isNull);
     },
   );
@@ -84,41 +74,32 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-    'ProfileSurface resolves canonical city ids in every profile mode',
-    (tester) async {
-      final profile = buildPublicProfile(
-        name: 'Suvrat',
-        age: 26,
-      ).copyWith(city: 'in-dl-delhi-ncr', occupation: 'Product designer');
+  testWidgets('ProfileSurface resolves canonical city ids', (tester) async {
+    final profile = buildPublicProfile(
+      name: 'Suvrat',
+      age: 26,
+    ).copyWith(city: 'in-dl-delhi-ncr', occupation: 'Product designer');
 
-      for (final mode in ProfileSurfaceMode.values) {
-        await tester.pumpWidget(
-          ProviderScope(
-            child: MaterialApp(
-              theme: AppTheme.light,
-              home: Scaffold(
-                body: SizedBox(
-                  width: 390,
-                  height: 844,
-                  child: ProfileSurface(profile: profile, mode: mode),
-                ),
-              ),
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: SizedBox(
+              width: 390,
+              height: 844,
+              child: ProfileSurface(profile: profile),
             ),
           ),
-        );
-        await tester.pump();
+        ),
+      ),
+    );
+    await tester.pump();
 
-        expect(
-          find.text('Product designer · Delhi NCR'),
-          findsOneWidget,
-          reason: mode.name,
-        );
-        expect(find.text('IN-DL-DELHI-NCR'), findsNothing, reason: mode.name);
-        expect(tester.takeException(), isNull, reason: mode.name);
-      }
-    },
-  );
+    expect(find.text('Product designer · Delhi NCR'), findsOneWidget);
+    expect(find.text('IN-DL-DELHI-NCR'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('ProfileSurface tolerates text scale 1.5 in light and dark', (
     tester,
@@ -191,46 +172,6 @@ void main() {
     expect(find.text('A perfect event with me looks like...'), findsNothing);
     expect(find.text('Manan, 26'), findsOneWidget);
     expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('ProfileSurface hides reaction controls outside Catches', (
-    tester,
-  ) async {
-    final profile = buildPublicProfile(name: 'Manan', age: 26);
-
-    for (final mode in [
-      ProfileSurfaceMode.preview,
-      ProfileSurfaceMode.publicProfile,
-    ]) {
-      await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            theme: AppTheme.light,
-            home: Scaffold(
-              body: SizedBox(
-                width: 340,
-                height: 620,
-                child: ProfileSurface(
-                  profile: profile,
-                  mode: mode,
-                  onReact: (_, _) {},
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-
-      expect(
-        findByTooltip('Like A perfect event with me looks like...'),
-        findsNothing,
-      );
-      expect(
-        findByTooltip('Comment on A perfect event with me looks like...'),
-        findsNothing,
-      );
-    }
   });
 
   testWidgets(
@@ -338,143 +279,4 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
-
-  testWidgets('ProfileSurface surfaces section reaction controls in Catches', (
-    tester,
-  ) async {
-    ProfileReactionTarget? reactedTarget;
-    String? reactedComment;
-    final profile = buildPublicProfile(
-      name: 'Manan',
-      age: 26,
-    ).copyWith(city: 'in-mp-indore');
-
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: Scaffold(
-            body: SizedBox(
-              width: 340,
-              height: 620,
-              child: ProfileSurface(
-                profile: profile,
-                mode: ProfileSurfaceMode.catches,
-                onReact: (target, comment) {
-                  reactedTarget = target;
-                  reactedComment = comment;
-                },
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pump();
-
-    await tester.ensureVisible(
-      findByTooltip('Like A perfect event with me looks like...'),
-    );
-    await tester.tap(
-      findByTooltip('Like A perfect event with me looks like...'),
-    );
-    await tester.pump();
-
-    expect(reactedTarget?.id, 'profile-prompt-perfectRun');
-    expect(reactedTarget?.type, SwipeReactionTargetType.profilePrompt);
-    expect(reactedComment, isNull);
-  });
-
-  testWidgets('ProfileSurface lets users react to compatibility signals', (
-    tester,
-  ) async {
-    tester.view.devicePixelRatio = 1.0;
-    tester.view.physicalSize = const Size(800, 900);
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    ProfileReactionTarget? reactedTarget;
-    final viewer = buildUser().copyWith(languages: const [Language.english]);
-    final profile = buildPublicProfile(
-      name: 'Manan',
-      age: 26,
-    ).copyWith(languages: const [Language.english]);
-
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: Scaffold(
-            body: SizedBox(
-              width: 340,
-              height: 740,
-              child: ProfileSurface(
-                profile: profile,
-                mode: ProfileSurfaceMode.catches,
-                viewerProfile: viewer,
-                onReact: (target, _) {
-                  reactedTarget = target;
-                },
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pump();
-
-    await tester.ensureVisible(findByTooltip('Like What you have in common'));
-    await tester.tap(findByTooltip('Like What you have in common'));
-    await tester.pump();
-
-    expect(reactedTarget?.id, 'compatibility');
-    expect(reactedTarget?.type, SwipeReactionTargetType.compatibility);
-  });
-
-  testWidgets('ProfileSurface comment sheet sends a block-specific comment', (
-    tester,
-  ) async {
-    ProfileReactionTarget? reactedTarget;
-    String? reactedComment;
-    final profile = buildPublicProfile(name: 'Manan', age: 26);
-
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: Scaffold(
-            body: SizedBox(
-              width: 340,
-              height: 620,
-              child: ProfileSurface(
-                profile: profile,
-                mode: ProfileSurfaceMode.catches,
-                onReact: (target, comment) {
-                  reactedTarget = target;
-                  reactedComment = comment;
-                },
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pump();
-
-    await tester.ensureVisible(
-      findByTooltip('Comment on A perfect event with me looks like...'),
-    );
-    await tester.tap(
-      findByTooltip('Comment on A perfect event with me looks like...'),
-    );
-    await pumpFeatureUi(tester);
-
-    await tester.enterText(find.byType(TextField), 'This is a great hook.');
-    await tester.pump();
-    await tester.tap(find.text('Send like'));
-    await pumpFeatureUi(tester);
-
-    expect(reactedTarget?.id, 'profile-prompt-perfectRun');
-    expect(reactedComment, 'This is a great hook.');
-  });
 }

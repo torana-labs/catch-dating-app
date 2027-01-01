@@ -7,8 +7,9 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/media/ordered_photo_picker.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -76,23 +77,29 @@ void main() {
       today: _today,
       onDate: (_) {},
       onPickDate: () {},
-      onStart: () => calls.add('start'),
-      onEnd: () => calls.add('end'),
+      onStart: (time) => calls.add('start ${time.hour}:${time.minute}'),
+      onEnd: (time) => calls.add('end ${time.hour}:${time.minute}'),
       onMultiDay: (on) => calls.add('more than one day: $on'),
       onEndDate: () => calls.add('end date'),
       onPlace: () {},
       onDirections: (_) {},
     );
 
-    /// The value's own text entry, which would scroll a time it cannot fit.
-    void expectWhole(WidgetTester tester, Key field) {
-      final entry = tester.state<EditableTextState>(
-        find.descendant(
-          of: find.byKey(field),
-          matching: find.byType(EditableText),
-        ),
+    /// The time in the box is on one line and not cut.
+    void expectWhole(WidgetTester tester, Key field, String time) {
+      final shown = tester.renderObject<RenderParagraph>(
+        find.descendant(of: find.byKey(field), matching: find.text(time)),
       );
-      expect(entry.renderEditable.maxScrollExtent, 0);
+      expect(shown.didExceedMaxLines, isFalse);
+      expect(shown.size.width, greaterThanOrEqualTo(shown.textSize.width));
+    }
+
+    /// Opens the picker of a field and keeps the time it opened on.
+    Future<void> pick(WidgetTester tester, Key field) async {
+      await tester.tap(find.byKey(field));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('OK'));
+      await pumpFeatureUi(tester);
     }
 
     for (final width in [320.0, 390.0]) {
@@ -105,12 +112,12 @@ void main() {
         expect(ends.top, starts.top);
         expect(ends.width, starts.width);
         expect(ends.left, greaterThan(starts.right));
-        expectWhole(tester, _starts);
-        expectWhole(tester, _ends);
+        expectWhole(tester, _starts, '7:30 PM');
+        expectWhole(tester, _ends, '10:00 PM');
 
-        await tester.tap(find.byKey(_starts));
-        await tester.tap(find.byKey(_ends));
-        expect(calls, ['start', 'end']);
+        await pick(tester, _starts);
+        await pick(tester, _ends);
+        expect(calls, ['start 19:30', 'end 22:0']);
       });
     }
 
@@ -127,8 +134,8 @@ void main() {
       final ends = tester.getRect(find.byKey(_ends));
       expect(ends.top, greaterThanOrEqualTo(starts.bottom));
       expect(ends.left, starts.left);
-      expectWhole(tester, _starts);
-      expectWhole(tester, _ends);
+      expectWhole(tester, _starts, '7:30 PM');
+      expectWhole(tester, _ends, '10:00 PM');
     });
 
     testWidgets('unset times show the empty hint, and the end waits', (
@@ -136,12 +143,23 @@ void main() {
     ) async {
       final calls = <String>[];
       await _pump(tester, body(_state(), calls), width: 320);
-      expect(find.text('Add a start'), findsOneWidget);
-      expect(find.text('Add an end'), findsOneWidget);
+      expect(find.text('Choose a time'), findsNWidgets(2));
       await tester.tap(find.byKey(_ends));
-      expect(calls, isEmpty);
-      await tester.tap(find.byKey(_starts));
-      expect(calls, ['start']);
+      await pumpFeatureUi(tester);
+      expect(find.text('OK'), findsNothing);
+      await pick(tester, _starts);
+      expect(calls, ['start 19:30']);
+    });
+
+    testWidgets('an end after midnight names its day', (tester) async {
+      await _pump(tester, body(_state(start: '23:00'), []), width: 390);
+      expect(
+        find.descendant(
+          of: find.byKey(_ends),
+          matching: find.textContaining('28 Oct'),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a newly picked start replaces both times', (tester) async {
@@ -158,11 +176,12 @@ void main() {
       final node = find.semantics.byPredicate((node) {
         final data = node.getSemanticsData();
         return data.label.contains(_l10n.hostCreateStarts) &&
-            data.value.contains('7:30') &&
+            '${data.label} ${data.value}'.contains('7:30') &&
             data.hasAction(SemanticsAction.tap);
       });
       tester.semantics.tap(node);
-      expect(calls, ['start']);
+      await pumpFeatureUi(tester);
+      expect(find.text('OK'), findsOneWidget);
       semantics.dispose();
     });
   });

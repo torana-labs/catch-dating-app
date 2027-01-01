@@ -1,17 +1,13 @@
-import 'package:catch_connections/domain/swipe.dart';
 import 'package:catch_pages/profile/profile_surface/profile_body.dart';
 import 'package:catch_pages/profile/profile_surface/profile_view.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_test_support/goldens/golden_pump.dart';
 import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Phase 2 flagship Profile — golden-iterated in isolation, rendered in the
-/// Catches register (reactable) so the per-section like/comment controls and
-/// every section type are part of the visual contract. The hero photo is a
-/// bundled fixture asset (offline-deterministic) warmed via `precache`.
+/// The flagship Profile, golden-iterated in isolation, with every section type
+/// part of the visual contract. The hero photo is a bundled fixture asset (offline-deterministic) warmed via `precache`.
 /// Profile identity/copy comes from the checked sales demo persona projection so
 /// captures, seed data, and this flagship golden share the same persona source.
 /// Regenerate: flutter test --update-goldens apps/consumer/test/goldens/profile_view_test.dart
@@ -26,10 +22,8 @@ void main() {
       'profile_redesign',
       size: const Size(440, 1820),
       precache: const <ImageProvider<Object>>[_heroImage],
-      builder: (context) => ProfileBody(
-        data: _profileViewFromPersona(_persona),
-        onReact: (target, comment) {},
-      ),
+      builder: (context) =>
+          ProfileBody(data: _profileViewFromPersona(_persona)),
     );
   }, tags: const ['golden']);
 
@@ -42,10 +36,7 @@ void main() {
       size: const Size(440, 2440),
       textScale: 1.1,
       precache: const <ImageProvider<Object>>[_heroImage],
-      builder: (context) => ProfileBody(
-        data: _denseLongProfileView(),
-        onReact: (target, comment) {},
-      ),
+      builder: (context) => ProfileBody(data: _denseLongProfileView()),
     );
   }, tags: const ['golden']);
 
@@ -62,12 +53,6 @@ void main() {
   }, tags: const ['golden']);
 }
 
-ProfileReactionTarget _target(
-  String id,
-  SwipeReactionTargetType type,
-  String label,
-) => ProfileReactionTarget(id: id, type: type, label: label, preview: label);
-
 ProfileView _profileViewFromPersona(PublicProfile profile) {
   final photoCaption = profile.effectiveProfilePhotos
       .skip(1)
@@ -78,11 +63,6 @@ ProfileView _profileViewFromPersona(PublicProfile profile) {
     name: profile.name,
     age: profile.age,
     heroPhotoUrl: _heroImageUrl,
-    heroReaction: _target(
-      'hero',
-      SwipeReactionTargetType.heroPhoto,
-      'Main photo',
-    ),
     kicker: 'Was at · sales demo roster',
     metaLine: [
       profile.occupation,
@@ -90,77 +70,53 @@ ProfileView _profileViewFromPersona(PublicProfile profile) {
       profile.city,
     ].nonNulls.join(' · '),
     sections: <ProfileSectionData>[
-      ProfileCompatibilitySectionData(
+      const ProfileCompatibilitySectionData(
         title: 'Why you might click',
-        reasons: const <String>[
+        reasons: <String>[
           'Shared event context from the sales demo roster',
           'Structured prompts and approved profile photos',
           'Projection-backed profile details',
         ],
-        confidence: const <String>['Verified photos', 'Active this week'],
-        reaction: _target(
-          'compatibility',
-          SwipeReactionTargetType.compatibility,
-          'Why you might click',
-        ),
+        confidence: <String>['Verified photos', 'Active this week'],
       ),
       for (final prompt in profile.profilePrompts.take(2))
         ProfilePromptSectionData(
           question: prompt.displayPrompt,
           answer: prompt.answer,
-          reaction: _target(
-            'prompt-${prompt.promptId}',
-            SwipeReactionTargetType.profilePrompt,
-            prompt.displayPrompt,
-          ),
         ),
-      ProfilePhotoSectionData(
-        imageUrl: _heroImageUrl,
-        caption: photoCaption,
-        reaction: _target('photo-2', SwipeReactionTargetType.photo, 'Photo 2'),
-      ),
+      ProfilePhotoSectionData(imageUrl: _heroImageUrl, caption: photoCaption),
       ProfileFactsSectionData(
         title: 'Details',
-        facts: <ProfileFact>[
+        facts: [
           if (profile.occupation case final occupation?)
-            ProfileFact(icon: CatchIcons.work, text: occupation),
+            (label: 'Job title', value: occupation),
           if (profile.height case final height?)
-            ProfileFact(icon: CatchIcons.measure, text: '$height cm'),
+            (label: 'Height', value: '$height cm'),
           if (profile.company case final company?)
-            ProfileFact(icon: CatchIcons.business, text: company),
+            (label: 'Company', value: company),
         ],
-        reaction: _target(
-          'details',
-          SwipeReactionTargetType.details,
-          'Details',
-        ),
       ),
     ],
   );
 }
 
 ProfileView _denseLongProfileView() {
-  return ProfileView(
+  return const ProfileView(
     name: 'Ananya Rajagopalan-Merchant',
     age: 31,
     heroPhotoUrl: _heroImageUrl,
-    heroReaction: _target(
-      'hero-dense',
-      SwipeReactionTargetType.heroPhoto,
-      'Main photo',
-    ),
     kicker: 'Was at · all-city social half shakeout',
     metaLine:
         'Urban planner · Lower Parel · 4 mutual clubs · Usually dawn miles',
     sections: <ProfileSectionData>[
       ProfileCompatibilitySectionData(
         title: 'Why you might click',
-        reasons: const <String>[
+        reasons: <String>[
           'You both keep easy runs social and save harder efforts for planned workout days.',
           'Both profiles mention coffee, route planning, and low-pressure introductions after events.',
           'Recent attendance overlaps across community runs without exposing private location history.',
         ],
-        confidence: const <String>[
+        confidence: <String>[
           'Verified photos',
           'Active this week',
           'Shared event',
@@ -168,97 +124,59 @@ ProfileView _denseLongProfileView() {
           'Prompt-rich',
           'Runner since 2021',
         ],
-        reaction: _target(
-          'compatibility-dense',
-          SwipeReactionTargetType.compatibility,
-          'Why you might click',
-        ),
       ),
       ProfilePromptSectionData(
         question: 'My perfect event looks like',
         answer:
             'A route with one quiet stretch, one place where the whole pack regroups, and enough time after for unhurried coffee.',
-        reaction: _target(
-          'prompt-perfect-event-dense',
-          SwipeReactionTargetType.profilePrompt,
-          'My perfect event looks like',
-        ),
       ),
       ProfilePromptSectionData(
         question: 'After an event, I am usually',
         answer:
             'Trying to remember everyone I spoke to, sending the route to friends, and pretending I did not plan the bakery stop.',
-        reaction: _target(
-          'prompt-after-event-dense',
-          SwipeReactionTargetType.profilePrompt,
-          'After an event, I am usually',
-        ),
       ),
       ProfilePromptSectionData(
         question: 'My green flag is',
         answer:
             'Someone who can keep a conversation alive at recovery pace and still notice when the group needs to slow down.',
-        reaction: _target(
-          'prompt-green-flag-dense',
-          SwipeReactionTargetType.profilePrompt,
-          'My green flag is',
-        ),
       ),
       ProfilePhotoSectionData(
         imageUrl: _heroImageUrl,
         caption:
             'The one hill on the route that everyone complains about and secretly wants to repeat.',
-        reaction: _target(
-          'photo-hill-dense',
-          SwipeReactionTargetType.photo,
-          'Hill photo',
-        ),
       ),
       ProfilePhotoSectionData(
         imageUrl: _heroImageUrl,
         caption:
             'Post-run table evidence: medals, two extra coffees, and a route map covered in notes.',
-        reaction: _target(
-          'photo-coffee-dense',
-          SwipeReactionTargetType.photo,
-          'Coffee photo',
-        ),
       ),
       ProfileFactsSectionData(
         title: 'Details',
-        facts: <ProfileFact>[
-          ProfileFact(
-            icon: CatchIcons.work,
-            text: 'Urban planner focused on walkable neighborhoods',
+        facts: [
+          (
+            label: 'Job title',
+            value: 'Urban planner focused on walkable neighborhoods',
           ),
-          ProfileFact(
-            icon: CatchIcons.business,
-            text: 'Designs safer street pilots with community groups',
+          (
+            label: 'Company',
+            value: 'Designs safer street pilots with community groups',
           ),
-          ProfileFact(icon: CatchIcons.measure, text: '168 cm'),
-          ProfileFact(
-            icon: CatchIcons.education,
-            text: 'Masters in urban design',
-          ),
+          (label: 'Height', value: '168 cm'),
+          (label: 'Education', value: 'Masters in urban design'),
         ],
-        reaction: _target(
-          'details-dense',
-          SwipeReactionTargetType.details,
-          'Details',
-        ),
       ),
     ],
   );
 }
 
 ProfileView _missingPhotoProfileView() {
-  return ProfileView(
+  return const ProfileView(
     name: 'Maya Shah',
     age: 29,
     kicker: 'Was at · neighborhood 5K',
     metaLine: 'Product lead · Bandra · Prefers morning runs',
     sections: <ProfileSectionData>[
-      const ProfileCompatibilitySectionData(
+      ProfileCompatibilitySectionData(
         title: 'Why you might click',
         reasons: <String>[
           'Both of you use events for relaxed, in-person introductions.',
@@ -266,21 +184,21 @@ ProfileView _missingPhotoProfileView() {
         ],
         confidence: <String>['Shared event', 'Current run preferences'],
       ),
-      const ProfilePromptSectionData(
+      ProfilePromptSectionData(
         question: 'My perfect event looks like',
         answer:
             'A friendly 5K where people wait at turns and nobody treats the first kilometer like a race.',
       ),
-      const ProfilePhotoSectionData(
+      ProfilePhotoSectionData(
         imageUrl: null,
         caption:
             'Photo caption remains readable when the image fallback shows.',
       ),
       ProfileFactsSectionData(
         title: 'Details',
-        facts: <ProfileFact>[
-          ProfileFact(icon: CatchIcons.work, text: 'Product lead'),
-          ProfileFact(icon: CatchIcons.measure, text: '162 cm'),
+        facts: [
+          (label: 'Job title', value: 'Product lead'),
+          (label: 'Height', value: '162 cm'),
         ],
       ),
     ],

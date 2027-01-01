@@ -132,18 +132,23 @@ void main() {
     await pumpPeopleBody(
       tester,
       HostPeopleDesktopBody(
-        state: peopleState(),
-        person: personState(),
-        selectedContactId: 'rk',
-        onSearch: calls.searches.add,
-        onFilters: () => filters++,
-        onSelectPerson: calls.people.add,
-        onMessagePerson: () => calls.message++,
-        onAddTag: () => calls.tag++,
-        onLoadMore: () => calls.more++,
-        onRetry: () => calls.retry++,
-        onRetryPersonHistory: () {},
-        onRetryPerson: () => calls.retry++,
+        list: HostPeopleBody(
+          state: peopleState(),
+          selectedContactId: 'rk',
+          onSearch: calls.searches.add,
+          onFilters: () => filters++,
+          onOpenPerson: calls.people.add,
+          onLoadMore: () => calls.more++,
+          onRetry: () => calls.retry++,
+        ),
+        person: HostPersonBody(
+          state: personState(),
+          pane: true,
+          onMessage: () => calls.message++,
+          onAddTag: () => calls.tag++,
+          onRetry: () => calls.retry++,
+          onRetryHistory: () {},
+        ),
       ),
       size: peopleDesktop,
     );
@@ -176,14 +181,12 @@ void main() {
     var tag = 0;
     await pumpPeopleBody(
       tester,
-      CatchPageBody(
-        child: HostPersonBody(
-          state: personState(),
-          onMessage: () => message++,
-          onAddTag: () => tag++,
-          onRetryHistory: () {},
-          onRetry: () {},
-        ),
+      HostPersonBody(
+        state: personState(),
+        onMessage: () => message++,
+        onAddTag: () => tag++,
+        onRetryHistory: () {},
+        onRetry: () {},
       ),
     );
 
@@ -207,17 +210,15 @@ void main() {
   testWidgets('a person with no nights says so', (tester) async {
     await pumpPeopleBody(
       tester,
-      CatchPageBody(
-        child: HostPersonBody(
-          state: HostPersonState(
-            status: HostPersonStatus.ready,
-            detail: peopleDetail(events: const [], nights: 0, tags: const []),
-          ),
-          onMessage: () {},
-          onAddTag: () {},
-          onRetryHistory: () {},
-          onRetry: () {},
+      HostPersonBody(
+        state: HostPersonState(
+          status: HostPersonStatus.ready,
+          detail: peopleDetail(events: const [], nights: 0, tags: const []),
         ),
+        onMessage: () {},
+        onAddTag: () {},
+        onRetryHistory: () {},
+        onRetry: () {},
       ),
     );
     expect(find.text('No events with you yet'), findsOneWidget);

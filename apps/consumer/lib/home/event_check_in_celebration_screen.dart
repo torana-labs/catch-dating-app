@@ -29,17 +29,14 @@ class EventCheckInCelebrationScreen extends StatelessWidget {
       icon: CatchIcons.location,
       details: [
         CelebrationDetail(
-          icon: CatchIcons.activity,
           label: context.l10n.eventsEventCheckInCelebrationScreenLabelEvent,
           value: event.title,
         ),
         CelebrationDetail(
-          icon: CatchIcons.time,
           label: context.l10n.eventsEventCheckInCelebrationScreenLabelStarts,
           value: event.timeRangeLabel,
         ),
         CelebrationDetail(
-          icon: CatchIcons.location,
           label: context.l10n.eventsEventCheckInCelebrationScreenLabelMeetPoint,
           value: event.locationName,
         ),

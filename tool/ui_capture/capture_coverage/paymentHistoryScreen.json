@@ -14,7 +14,7 @@
     "payment_history_populated",
     "payment_history_receipt_sheet",
     "payment_history_failed_signup_receipt_sheet",
-    "payment_history_support_snackbar",
+    "payment_history_help_failure",
     "payment_history_missing_event_title",
     "payment_history_event_title_loading",
     "payment_history_event_title_error",

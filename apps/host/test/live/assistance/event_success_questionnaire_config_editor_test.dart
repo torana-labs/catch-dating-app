@@ -6,11 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('previews every question pack before an explicit commit', (
-    tester,
-  ) async {
+  testWidgets('a picked set shows its questions', (tester) async {
     var value = const EventSuccessQuestionnaireConfig.defaultTemplate();
-
     await _pumpEditor(tester, value: value, onChanged: (next) => value = next);
 
     expect(find.text("Tonight I'm most up for"), findsOneWidget);
@@ -21,70 +18,57 @@ void main() {
       findsOneWidget,
     );
 
-    await _openQuestionSetField(tester);
-    expect(_choice('Balanced', selected: true), findsOneWidget);
-
-    _invokeChoice(tester, 'Playful');
-    await tester.pump();
-
-    expect(value.templateId, EventSuccessQuestionnairePackLibrary.balancedId);
-    expect(find.text('The conversations I enjoy most are'), findsOneWidget);
-    expect(
-      find.text('Quick banter · Ones that build slowly · A playful challenge'),
-      findsOneWidget,
-    );
-
-    await _tapCommitAction(tester, 'Cancel');
-    expect(value.templateId, EventSuccessQuestionnairePackLibrary.balancedId);
-    expect(find.text("Tonight I'm most up for"), findsOneWidget);
-
-    await _openQuestionSetField(tester);
-    _invokeChoice(tester, 'Playful');
-    await tester.pump();
-    await _tapCommitAction(tester, 'Done');
-
+    await _choose(tester, 'Playful');
     expect(value.templateId, EventSuccessQuestionnairePackLibrary.flirtyId);
     expect(find.text('The conversations I enjoy most are'), findsOneWidget);
   });
 
-  testWidgets('custom questions use one collapsed field editor at a time', (
+  testWidgets('own questions change as they are typed and never go blank', (
     tester,
   ) async {
     var value = const EventSuccessQuestionnaireConfig.customTemplate();
-
+    final before = value.customQuestions.first.prompt;
     await _pumpEditor(tester, value: value, onChanged: (next) => value = next);
 
-    expect(find.text('I usually connect with someone through'), findsOneWidget);
-    expect(find.text('Conversation'), findsOneWidget);
-    expect(_openExplicitSaveFields(tester), isEmpty);
-
-    final firstQuestion = _field('Question 1');
-    await tester.ensureVisible(firstQuestion);
-    await tester.tap(firstQuestion);
-    await tester.pump(kThemeAnimationDuration);
-    expect(_openExplicitSaveFields(tester), hasLength(1));
-
-    final firstQuestionInput = find.descendant(
-      of: firstQuestion,
+    final prompt = find.descendant(
+      of: find.byKey(
+        ValueKey(
+          'custom-questionnaire-question-${value.customQuestions.first.id}-prompt',
+        ),
+      ),
       matching: find.byType(TextField),
     );
-    await tester.enterText(firstQuestionInput, 'A staged prompt');
-    await _tapCommitAction(tester, 'Cancel');
+    await tester.ensureVisible(prompt);
+    await tester.enterText(prompt, 'What made you laugh this week?');
+    await tester.pump();
     expect(
       value.customQuestions.first.prompt,
-      'I usually connect with someone through',
+      'What made you laugh this week?',
     );
-    expect(find.text('I usually connect with someone through'), findsOneWidget);
 
-    await tester.ensureVisible(firstQuestion);
-    await tester.tap(firstQuestion);
-    await tester.pump(kThemeAnimationDuration);
-    await tester.enterText(firstQuestionInput, 'A committed prompt');
-    await _tapCommitAction(tester, 'Done');
+    await tester.enterText(prompt, '');
+    await tester.pump();
+    expect(value.customQuestions.first.prompt, before);
+    expect(
+      find.text('Write something here. Until then we keep the last wording.'),
+      findsOneWidget,
+    );
+  });
 
-    expect(value.customQuestions.first.prompt, 'A committed prompt');
-    expect(find.text('A committed prompt'), findsOneWidget);
-    expect(_openExplicitSaveFields(tester), isEmpty);
+  testWidgets('own questions survive a look at another set', (tester) async {
+    var value = const EventSuccessQuestionnaireConfig.customTemplate();
+    await _pumpEditor(tester, value: value, onChanged: (next) => value = next);
+    final before = value.customQuestions.length;
+    final add = find.byKey(const ValueKey('custom-question-add'));
+    await tester.ensureVisible(add);
+    await tester.tap(add);
+    await tester.pump();
+    expect(value.customQuestions, hasLength(before + 1));
+
+    await _choose(tester, 'Playful');
+    expect(value.usesCustom, isFalse);
+    await _choose(tester, 'Custom');
+    expect(value.customQuestions, hasLength(before + 1));
   });
 }
 
@@ -115,47 +99,11 @@ Future<void> _pumpEditor(
   );
 }
 
-void _invokeChoice(WidgetTester tester, String label) {
-  tester.widgetList<CatchChoiceRow>(_choice(label)).last.onTap!();
-}
-
-Future<void> _openQuestionSetField(WidgetTester tester) async {
-  final field = _field('Question set');
-  await tester.ensureVisible(field);
-  await tester.tap(field);
-  await tester.pump(kThemeAnimationDuration);
-  await tester.pump();
-}
-
-Future<void> _tapCommitAction(WidgetTester tester, String label) async {
-  final key = label == 'Done' ? 'catch-field-done' : 'catch-field-cancel';
-  final action = find.byKey(ValueKey(key));
-  await tester.ensureVisible(action);
-  tester.widget<CatchFieldCommitButton>(action).onPressed!();
-  await tester.pump(kThemeAnimationDuration);
-  await tester.pump();
-}
-
-List<Element> _openExplicitSaveFields(WidgetTester tester) => find
-    .ancestor(
-      of: find.byType(CatchFieldCommitButton),
-      matching: find.byWidgetPredicate(
-        (widget) => widget is CatchField && widget.open == true,
-      ),
-    )
-    .evaluate()
-    .toSet()
-    .toList(growable: false);
-
-Finder _field(String title) => find.byWidgetPredicate(
-  (widget) => widget is CatchField && widget.title == title,
-);
-
-Finder _choice(String label, {bool? selected}) {
-  return find.byWidgetPredicate(
-    (widget) =>
-        widget is CatchChoiceRow &&
-        widget.title == label &&
-        (selected == null || widget.selected == selected),
+Future<void> _choose(WidgetTester tester, String label) async {
+  final tile = find.byWidgetPredicate(
+    (widget) => widget is CatchChoiceRow && widget.title == label,
   );
+  await tester.ensureVisible(tile);
+  await tester.tap(tile);
+  await tester.pump();
 }

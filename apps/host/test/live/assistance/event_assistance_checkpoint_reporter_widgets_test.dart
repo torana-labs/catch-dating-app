@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_request_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_request_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_checkpoint_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -154,14 +154,10 @@ void main() {
             );
           }
           await pumpFeatureUi(tester);
-          await tap(find.byKey(const ValueKey('checkpoint.request.done')));
+          await tap(find.byKey(const ValueKey('assistance.done')));
           await tap(manage);
           expect(find.text('Try again'), findsOneWidget);
           expect(find.text(practice ? 'You' : 'Priya'), findsOneWidget);
-          expect(
-            find.byKey(const ValueKey('checkpoint.request.reporter')),
-            findsNothing,
-          );
           await tap(find.text('Try again'));
           if (practice) {
             expect(
@@ -174,16 +170,13 @@ void main() {
             live.confirm();
           }
           await pumpFeatureUi(tester);
-          expect(find.text('Saved. You can see it above.'), findsOneWidget);
-          expect(
-            find.text('Who checks: ${practice ? 'You' : 'Priya'}'),
-            findsOneWidget,
-          );
+          expect(find.text('Saved.'), findsOneWidget);
+          expect(find.text(practice ? 'You' : 'Priya'), findsOneWidget);
           expect(live.writes.length + rehearsal.writes.length, 2);
           auth.add(null);
           await pumpFeatureUi(tester);
           expect(
-            find.byType(EventAssistanceCheckpointRequestSection),
+            find.byType(EventAssistanceCheckpointRequestForm),
             findsNothing,
           );
           expect(tester.takeException(), isNull);

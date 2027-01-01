@@ -41,17 +41,10 @@ class HostEventShareScreen extends ConsumerStatefulWidget {
 }
 
 class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
-  final TextEditingController _label = TextEditingController();
   String _newLabel = '';
 
   /// The named link whose Copy or Turn off was pressed last.
   String? _pressedLinkId;
-
-  @override
-  void dispose() {
-    _label.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -149,7 +142,9 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
                     );
                 },
                 newLabel: _newLabel,
-                labelController: _label,
+                creating: ref
+                    .watch(HostEventManageController.createInviteLinkMutation)
+                    .isPending,
                 onNewLabel: (value) => setState(() => _newLabel = value),
                 pending: pending,
                 onCreate: inviteCode == null
@@ -242,7 +237,6 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
       return;
     }
     if (!mounted) return;
-    _label.clear();
     setState(() => _newLabel = '');
     showCatchNotice(context, l10n.hostEventsShareCopiedNamed(label: made));
   }

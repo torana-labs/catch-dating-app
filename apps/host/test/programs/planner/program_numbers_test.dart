@@ -1,4 +1,4 @@
-import 'package:catch_host_app/programs/planner/parts/program_household_reply_row.dart';
+import 'package:catch_host_app/programs/planner/parts/program_reply_line.dart';
 import 'package:catch_host_app/programs/planner/program_attendance_body.dart';
 import 'package:catch_host_app/programs/planner/program_guests_body.dart';
 import 'package:catch_host_app/programs/planner/program_reports_state.dart';
@@ -6,6 +6,7 @@ import 'package:catch_host_app/programs/planner/program_share_body.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/staff/staff_guests_body.dart';
 import 'package:catch_host_app/programs/staff/staff_guests_state.dart';
+import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -239,16 +240,14 @@ void main() {
       _guests(plannerGuests, onEdit: (guest) => opened = guest),
     );
     final arjun = find.byKey(const ValueKey('staff-guests-guest-arjun'));
-    final declined = plannerFunctions.last.name;
-    final coming = [
-      for (final function in plannerFunctions.take(plannerFunctions.length - 1))
-        function.name,
-    ].join(', ');
+    // Only what is not a yes, and nothing about what he is not invited to.
     expect(
-      find.descendant(
-        of: arjun,
-        matching: find.text('Coming: $coming\nNot coming: $declined'),
-      ),
+      find.descendant(of: arjun, matching: find.text('Not coming: Reception')),
+      findsOneWidget,
+    );
+    final imran = find.byKey(const ValueKey('staff-guests-guest-imran'));
+    expect(
+      find.descendant(of: imran, matching: find.text('No reply')),
       findsOneWidget,
     );
     await tester.ensureVisible(arjun);
@@ -304,30 +303,71 @@ void main() {
   });
 
   for (final layout in HostProgramGuestLayout.values) {
-    testWidgets('at large text the answers of ${layout.name} are in words, so '
-        'no function is cut', (tester) async {
-      tester.platformDispatcher.textScaleFactorTestValue = 2;
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      Widget body() => HostProgramGuestsBody(
-        state: plannerState,
-        layout: layout,
-        onLayout: (_) {},
-        filter: HostProgramGuestFilter.all,
-        onFilter: (_) {},
-        onOpenHousehold: (_) {},
-        onRetry: () {},
+    testWidgets('the ${layout.name} list says each answer in words', (
+      tester,
+    ) async {
+      await pumpPlannerBody(
+        tester,
+        HostProgramGuestsBody(
+          state: plannerState,
+          layout: layout,
+          onLayout: (_) {},
+          filter: HostProgramGuestFilter.all,
+          onFilter: (_) {},
+          onOpenHousehold: (_) {},
+          onRetry: () {},
+        ),
       );
-      await pumpPlannerBody(tester, body(), size: const Size(390, 9000));
-      expect(find.byType(ProgramGridHeader), findsNothing);
+      expect(find.textContaining(RegExp(r'^No reply\b')), findsWidgets);
       expect(
-        find.textContaining('No reply: Mehendi, Sangeet, Wedding, Reception'),
+        find.textContaining(switch (layout) {
+          HostProgramGuestLayout.people => 'Coming to all 5',
+          // Everyone in it answered, and one of them said no.
+          HostProgramGuestLayout.households => 'Some of them: Reception',
+        }),
         findsWidgets,
       );
       expect(tester.takeException(), isNull);
-
-      tester.platformDispatcher.textScaleFactorTestValue = 1;
-      await pumpPlannerBody(tester, body(), size: const Size(390, 9000));
-      expect(find.byType(ProgramGridHeader), findsOneWidget);
     });
   }
+
+  test('a household says no reply while anyone in it still owes one', () {
+    final l10n = AppLocalizationsEn();
+    final names = [for (final f in plannerState.functions) f.name];
+    String line(String id) => programHouseholdReplyLine(
+      l10n,
+      names: names,
+      cells: plannerState.household(id)!.cells,
+    );
+    // Two of the three Kapoors are coming; Dev has not said.
+    expect(line('kapoor'), 'No reply: Mehendi');
+    expect(line('khan'), 'No reply');
+  });
+
+  test('before there are functions nothing is said about answers', () {
+    expect(
+      programReplyLine(
+        AppLocalizationsEn(),
+        names: const [],
+        replies: const [],
+      ),
+      isEmpty,
+    );
+  });
+
+  test('a page about one household says every answer', () {
+    expect(
+      programReplyLine(
+        AppLocalizationsEn(),
+        names: const ['Mehendi', 'Haldi', 'Reception'],
+        replies: const [
+          HostProgramReply.coming,
+          HostProgramReply.notInvited,
+          HostProgramReply.declined,
+        ],
+        all: true,
+      ),
+      'Not coming: Reception · Coming: Mehendi · Not invited: Haldi',
+    );
+  });
 }

@@ -43,12 +43,9 @@ class HostSaleScreen extends StatelessWidget {
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           back: CatchTopBarBack(label: l10n.hostOrganizerBack),
-          kicker: l10n.hostSalesRowDetail(
-            item: hostSaleItemName(l10n, sale),
-            tickets: sale.placeCount,
-          ),
+          kicker: hostSaleDetail(l10n, sale),
           title: sale.guestName ?? l10n.hostSalesGuest,
-          status: hostSaleBadge(l10n, sale.status)?.label,
+          status: hostSaleBadge(l10n, sale)?.label,
         ),
         body: CatchPageBody.screen(
           children: [

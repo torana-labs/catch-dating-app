@@ -498,27 +498,6 @@ void _registerCatchPrimitivesCompositionTests() {
     expect(find.byIcon(CatchIcons.check), findsOneWidget);
   });
 
-  testWidgets('CatchAvatar composes obscured initials fallback renderers', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(const CatchAvatar(size: 48, name: 'Private guest', obscured: true)),
-    );
-
-    expect(find.text('PG'), findsOneWidget);
-    expect(find.byType(CatchAvatarViewport), findsNWidgets(2));
-    expect(
-      tester
-          .widgetList<CatchAvatarViewport>(find.byType(CatchAvatarViewport))
-          .where(
-            (viewport) => viewport.mode == CatchAvatarViewportMode.obscured,
-          ),
-      hasLength(1),
-    );
-    expect(find.byType(ImageFiltered), findsOneWidget);
-    expect(find.byType(CatchAvatarInitialsSurface), findsOneWidget);
-  });
-
   testWidgets('CatchAvatar keeps its initials when a supplied logo fails', (
     tester,
   ) async {
@@ -577,41 +556,6 @@ void _registerCatchPrimitivesCompositionTests() {
     );
     // The old teardrop glyph is gone.
     expect(find.byIcon(CatchIcons.location), findsNothing);
-  });
-
-  testWidgets('CatchDistanceOverlay renders tappable map radius label', (
-    tester,
-  ) async {
-    var taps = 0;
-
-    await tester.pumpWidget(
-      _wrap(CatchDistanceOverlay(label: 'WITHIN 3 KM', onTap: () => taps++)),
-    );
-
-    expect(find.text('WITHIN 3 KM'), findsOneWidget);
-
-    await tester.tap(find.text('WITHIN 3 KM'));
-    await tester.pump();
-
-    expect(taps, 1);
-  });
-
-  testWidgets('CatchDistanceOverlay is reusable over native maps', (
-    tester,
-  ) async {
-    var taps = 0;
-    await tester.pumpWidget(
-      _wrap(
-        CatchDistanceOverlay.label(
-          label: 'Within 5 km · tap to change',
-          onTap: () => taps += 1,
-        ),
-      ),
-    );
-
-    expect(find.text('Within 5 km · tap to change'), findsOneWidget);
-    await tester.tap(find.text('Within 5 km · tap to change'));
-    expect(taps, 1);
   });
 
   testWidgets('CatchNetworkImage composes branded fallback renderer', (

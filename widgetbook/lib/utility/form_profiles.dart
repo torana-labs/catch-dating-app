@@ -64,6 +64,7 @@ Widget formProfilesBodyStates(BuildContext context) =>
                     back: CatchTopBarBack(label: 'Back'),
                   ),
                   body: FormProfilesBody(
+                    onFindEvents: () {},
                     forms: entry.value,
                     onOpen: (_) {},
                     onLoadMore: () {},

@@ -2,15 +2,14 @@
   "id": "catch.screen_body.scroll_terminal_gap",
   "symbol": "CatchScrollTerminalGap",
   "file": "packages/catch_ui/lib/src/patterns/catch_scroll_terminal_gap.dart",
-  "summary": "Box and sliver terminal space includes caller breathing room and shell or device obstruction, with explicit safe-area opt-out.",
+  "summary": "Box and sliver terminal space includes the page's end and shell or device obstruction, with explicit safe-area opt-out.",
   "states": [
     "box-body",
     "sliver-body",
     "safe-area",
     "floating-navigation",
     "anchored-navigation",
-    "no-navigation",
-    "explicit-extra"
+    "no-navigation"
   ],
   "governance": {
     "conceptRole": "member",
@@ -26,6 +25,6 @@
     "comparedWith": [
       "catch.screen_body"
     ],
-    "reason": "The page-body parent pads content and publishes field geometry. This member is the final empty space in a scroll body, computed from navigation obstruction and device safe area. It contains no child and therefore uses Gap; box/sliver output and explicit extra space are recipes of this one responsibility."
+    "reason": "The page-body parent pads content and publishes field geometry. This member is the final empty space in a scroll body, computed from navigation obstruction and device safe area. It contains no child and therefore uses Gap; box and sliver output are recipes of this one responsibility."
   }
 }

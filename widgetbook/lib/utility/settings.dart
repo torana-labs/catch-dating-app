@@ -319,7 +319,12 @@ class _SettingsMutationSeederState
         _runPending(AuthSessionController.signOutMutation);
         break;
       case _SettingsMutationMode.unblockError:
-        _runError(SettingsController.unblockUserMutation, 'Unblock failed');
+        _runError(
+          SettingsController.unblockUserMutation(
+            UtilitySurfaceFixtures.blockedUsers.first.uid,
+          ),
+          'Unblock failed',
+        );
         break;
     }
   }

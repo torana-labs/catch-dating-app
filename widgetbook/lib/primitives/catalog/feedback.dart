@@ -229,14 +229,6 @@ Widget catchErrorDetailsAccordionCatalogStates(BuildContext context) {
           details: 'StateError: Widgetbook sample framework failure',
         ),
       ),
-      WidgetbookCatalogStateCard(
-        label: 'expanded',
-        child: CatchErrorDetailsAccordion(
-          label: context.l10n.coreCatchFrameworkErrorViewTextDeveloperDetails,
-          details: 'StateError: Widgetbook sample framework failure',
-          initiallyExpanded: true,
-        ),
-      ),
     ],
   );
 }
@@ -307,7 +299,7 @@ class _NoticeQueuePreviewController extends CatchNoticeController {
       title: 'Preferences saved',
       message: 'Your changes are ready.',
       tone: CatchNoticeTone.success,
-      person: CatchPersonAvatarItem(name: 'Ananya Rao', initials: 'AR'),
+      person: CatchPersonAvatarItem(name: 'Ananya Rao'),
       duration: null,
     ),
   ]);

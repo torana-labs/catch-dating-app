@@ -39,7 +39,7 @@ function Turn({turn, controller}: {turn: AskOutmoreTurn; controller: AskOutmoreC
           {state.name === "failed" ? <CatchText as="p" tone="danger" variant="body">{copy.failed}</CatchText> : null}
         </CatchStack>
         {state.name === "failed" ? (
-          <CatchStack align="start"><CatchButton label={copy.retry} onPressed={controller.busy ? null : () => controller.retry(turn)} size="sm" variant="secondary" /></CatchStack>
+          <CatchStack align="start"><CatchButton label={copy.retry} onPressed={controller.busy ? null : () => controller.retry(turn)} variant="secondary" /></CatchStack>
         ) : null}
         {state.name === "answered" ? (
           <CatchStack gap={4}>

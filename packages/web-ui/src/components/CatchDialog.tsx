@@ -107,8 +107,8 @@ export function CatchDialog(props: CatchDialogProps) {
           {message ? <p className={styles.message} id={messageId}>{message}</p> : null}
           {props.children}
           <div className={styles.actions}>
-            <CatchButton label={props.cancel?.label ?? "Cancel"} onPressed={props.cancel?.onPressed ?? onClose} size="md" variant="secondary" />
-            <CatchButton label={props.confirm.label} onPressed={props.confirm.onPressed} size="md"
+            <CatchButton label={props.cancel?.label ?? "Cancel"} onPressed={props.cancel?.onPressed ?? onClose} variant="secondary" />
+            <CatchButton label={props.confirm.label} onPressed={props.confirm.onPressed}
               variant={props.confirm.tone === "danger" ? "danger" : "primary"} />
           </div>
         </div>

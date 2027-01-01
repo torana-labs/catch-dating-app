@@ -22,7 +22,7 @@ enum CatchMarkerSize {
 
 /// The marker's colour. [format] takes the marker's own format, then the
 /// nearest root's, then run.
-enum CatchMarkerTone { ink, muted, success, warning, danger, info, format }
+enum CatchMarkerTone { ink, muted, success, warning, danger, format }
 
 /// Dots, rings, checks and numbers: status lights, plan steps, legend keys.
 ///
@@ -38,16 +38,19 @@ class CatchMarker extends StatefulWidget {
     this.tone = CatchMarkerTone.ink,
     this.format,
     this.live = false,
-    this.value,
-  }) : assert(variant != CatchMarkerVariant.number || value != null);
+  }) : assert(
+         variant != CatchMarkerVariant.number,
+         'CatchMarker.number draws a number.',
+       ),
+       value = null;
 
   /// A numbered step, such as the editor's step rail.
   const CatchMarker.number(
     int this.value, {
     super.key,
     this.tone = CatchMarkerTone.ink,
-    this.format,
   }) : variant = CatchMarkerVariant.number,
+       format = null,
        size = CatchMarkerSize.md,
        live = false;
 
@@ -57,7 +60,7 @@ class CatchMarker extends StatefulWidget {
   final CatchFormat? format;
   final bool live;
 
-  /// The number a [CatchMarkerVariant.number] marker shows.
+  /// The number a [CatchMarker.number] shows.
   final int? value;
 
   /// The extent of a check or a number.
@@ -80,7 +83,6 @@ class CatchMarker extends StatefulWidget {
       CatchMarkerTone.success => t.formatCourts,
       CatchMarkerTone.warning => t.formatGames,
       CatchMarkerTone.danger => t.formatRun,
-      CatchMarkerTone.info => t.indigo,
       CatchMarkerTone.format =>
         (format ?? CatchRootScope.maybeOf(context)?.format ?? CatchFormat.run)
             .accent,

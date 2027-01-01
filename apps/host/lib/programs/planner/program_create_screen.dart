@@ -80,8 +80,7 @@ class HostProgramCreateScreen extends ConsumerWidget {
   }
 }
 
-/// The form over one create transaction: it keeps the title field and the
-/// day sheets, shows [view] and sends every change through [onEdit].
+/// The form over one create transaction: it shows [view] and sends every change through [onEdit].
 class HostProgramCreateForm extends StatefulWidget {
   const HostProgramCreateForm({
     super.key,
@@ -103,35 +102,12 @@ class HostProgramCreateForm extends StatefulWidget {
 }
 
 class _HostProgramCreateFormState extends State<HostProgramCreateForm> {
-  late final _title = TextEditingController(text: widget.view.values.title);
-
-  @override
-  void dispose() {
-    _title.dispose();
-    super.dispose();
-  }
-
-  Future<void> _pickDay(HostProgramCreateDay which) async {
+  void _setDay(HostProgramCreateDay which, DateTime day) {
     final values = widget.view.values;
-    final l10n = context.l10n;
-    final first = which == HostProgramCreateDay.first;
-    final day = await showCatchBottomSheet<DateTime>(
-      context: context,
-      builder: (_) => HostProgramDaySheet(
-        title: first
-            ? l10n.hostProgramCreateFirstDay
-            : l10n.hostProgramCreateLastDay,
-        today: widget.now,
-        value: first ? values.startsAt : values.endsAt ?? values.startsAt,
-        min: first ? null : values.startsAt,
-      ),
-    );
-    if (day == null || !mounted || widget.view.fieldsLocked) return;
-    final current = widget.view.values;
     widget.onEdit(
-      first
-          ? current.copyWith(startsAt: day)
-          : current.copyWith(
+      which == HostProgramCreateDay.first
+          ? values.copyWith(startsAt: day)
+          : values.copyWith(
               endsAt: DateTime(day.year, day.month, day.day, 23, 59),
             ),
     );
@@ -216,12 +192,12 @@ class _HostProgramCreateFormState extends State<HostProgramCreateForm> {
             values: view.values,
             showErrors: view.showErrors,
             locked: view.fieldsLocked,
-            titleField: _title,
             error: error,
             onKind: (kind) => widget.onEdit(view.values.copyWith(kind: kind)),
             onTitle: (title) =>
                 widget.onEdit(view.values.copyWith(title: title)),
-            onDay: (which) => unawaited(_pickDay(which)),
+            today: widget.now,
+            onDay: _setDay,
             onTimezone: (timezone) =>
                 widget.onEdit(view.values.copyWith(timezone: timezone)),
           ),

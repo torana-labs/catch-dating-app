@@ -55,10 +55,7 @@ void main() {
                   ),
                 (
                   'new match',
-                  const CatchStatusIndicator(
-                    size: CatchSpacing.s2,
-                    semanticsLabel: 'New match',
-                  ),
+                  const CatchStatusIndicator(size: CatchSpacing.s2),
                 ),
               ])
                 SizedBox(

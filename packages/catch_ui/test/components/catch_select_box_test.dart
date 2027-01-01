@@ -246,32 +246,29 @@ void main() {
 
   testWidgets('a section gives selects and inputs the same edges and leaves '
       'out the lines around them', (tester) async {
-    for (final container in CatchSectionVariant.values) {
-      await tester.pumpWidget(
-        _wrap(
-          CatchSection(
-            container: container,
-            children: [
-              _input(),
-              _select(value: 'Bar'),
-            ],
-          ),
+    await tester.pumpWidget(
+      _wrap(
+        CatchSection(
+          children: [
+            _input(),
+            _select(value: 'Bar'),
+          ],
         ),
-      );
-      await pumpUi(tester);
-      _expectSameBox(tester);
-      expect(
-        find.descendant(
-          of: find.byType(CatchSection),
-          matching: find.byWidgetPredicate(
-            (widget) =>
-                widget is CatchDivider &&
-                widget.variant == CatchDividerVariant.fieldRow,
-          ),
+      ),
+    );
+    await pumpUi(tester);
+    _expectSameBox(tester);
+    expect(
+      find.descendant(
+        of: find.byType(CatchSection),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is CatchDivider &&
+              widget.variant == CatchDividerVariant.fieldRow,
         ),
-        findsNothing,
-      );
-    }
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('rows that open or read and the floating select keep no box', (

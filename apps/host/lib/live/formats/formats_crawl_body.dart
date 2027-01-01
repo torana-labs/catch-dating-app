@@ -1,9 +1,9 @@
 import 'package:catch_host_app/live/formats/formats_crawl_state.dart';
+import 'package:catch_host_app/live/matches/matches_body.dart'
+    show matchesTimelineCopy;
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_live/parts/formats_person_row.dart';
-import 'package:catch_live/parts/formats_stop_row.dart';
+import 'package:catch_live/domain/live_plan_step_status.dart';
 import 'package:catch_platform/time/time_formatters.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -83,22 +83,19 @@ class HostFormatsCrawlBody extends StatelessWidget {
                 CatchStack(
                   direction: CatchStackDirection.row,
                   justify: CatchStackJustify.between,
-                  gap: CatchStackGap.g8,
+                  wrap: true,
                   children: [
-                    Flexible(
-                      child: CatchText(
-                        stop == null
-                            ? l10n.hostFormatsCrawlBefore(
-                                total: state.stops.length,
-                              )
-                            : l10n.hostFormatsCrawlKicker(
-                                number: current + 1,
-                                total: state.stops.length,
-                                time: AppTimeFormatters.time(stop.startsAt),
-                              ),
-                        variant: CatchTextVariant.labelKicker,
-                        maxLines: 1,
-                      ),
+                    CatchText(
+                      stop == null
+                          ? l10n.hostFormatsCrawlBefore(
+                              total: state.stops.length,
+                            )
+                          : l10n.hostFormatsCrawlKicker(
+                              number: current + 1,
+                              total: state.stops.length,
+                              time: AppTimeFormatters.time(stop.startsAt),
+                            ),
+                      variant: CatchTextVariant.labelKicker,
                     ),
                     if (next != null)
                       CatchText(
@@ -135,18 +132,24 @@ class HostFormatsCrawlBody extends StatelessWidget {
           ),
           CatchSection(
             title: l10n.hostFormatsCrawlRoute,
-            timeline: true,
-            dividers: CatchSectionPlacement.none,
             children: [
-              for (final (index, item) in state.stops.indexed)
-                FormatsStopRow(
-                  key: ValueKey<String>('formats-stop-${item.stop.id}'),
-                  stop: item.stop,
-                  startsAt: item.startsAt,
-                  status: state.stopStatus(index, now),
-                  format: CatchFormat.nightsOut,
-                  address: item.changed ? item.address : null,
-                ),
+              CatchTimelineList(
+                copy: matchesTimelineCopy(l10n),
+                steps: [
+                  for (final (index, item) in state.stops.indexed)
+                    CatchSectionStep(
+                      title: item.stop.title,
+                      time: AppTimeFormatters.clock(item.startsAt),
+                      subtitle: item.place,
+                      status: switch (state.stopStatus(index, now)) {
+                        LivePlanStepStatus.done => CatchSectionStepStatus.done,
+                        LivePlanStepStatus.now =>
+                          CatchSectionStepStatus.current,
+                        LivePlanStepStatus.next => CatchSectionStepStatus.next,
+                      },
+                    ),
+                ],
+              ),
             ],
           ),
           if (state.groups.isNotEmpty)
@@ -154,19 +157,12 @@ class HostFormatsCrawlBody extends StatelessWidget {
               title: l10n.hostFormatsCrawlGroups,
               children: [
                 for (final group in state.groups)
-                  CatchIndexRow(
+                  CatchFactRow(
                     key: ValueKey<String>('formats-group-${group.label}'),
-                    title: group.label,
-                    onTap: null,
-                    density: CatchIndexRowSize.compact,
-                    end: CatchRowEnd.value(
-                      l10n.hostFormatsCrawlGroupHere(
-                        here: group.here,
-                        total: group.total,
-                      ),
-                      tone: group.here >= group.total
-                          ? CatchIndexRowTone.success
-                          : CatchIndexRowTone.warning,
+                    label: group.label,
+                    value: l10n.hostFormatsCrawlGroupHere(
+                      here: group.here,
+                      total: group.total,
                     ),
                   ),
               ],
@@ -181,43 +177,42 @@ class HostFormatsCrawlBody extends StatelessWidget {
             empty: l10n.hostFormatsCrawlEveryoneHere,
             children: [
               for (final person in state.missing.take(missingShown))
-                FormatsPersonRow(
+                CatchPersonRow(
                   key: ValueKey<String>('formats-missing-${person.name}'),
                   name: person.name,
-                  subtitle: person.group,
-                  end: CatchRowEnd.action(
+                  support: person.group,
+                  action: CatchRowEndAction(
                     label: l10n.hostFormatsMessage,
                     onPressed: onMessage,
                   ),
                 ),
             ],
           ),
-          if (onTools case final onTools?)
-            CatchButton(
-              key: const ValueKey<String>('formats-crawl-tools'),
-              label: l10n.hostLiveTools,
-              variant: CatchButtonVariant.secondary,
-              leading: CatchIcon(CatchIcons.settings),
-              fullWidth: true,
-              onPressed: onTools,
-            ),
-          if (onGuests case final onGuests?)
-            CatchButton(
-              key: const ValueKey<String>('formats-crawl-guests'),
-              label: l10n.hostLiveViewGuests,
-              variant: CatchButtonVariant.secondary,
-              leading: CatchIcon(CatchIcons.people),
-              fullWidth: true,
-              onPressed: onGuests,
-            ),
-          if (onSweep case final onSweep?)
-            CatchButton(
-              key: const ValueKey<String>('formats-crawl-sweep'),
-              label: l10n.hostFormatsCrawlSweep,
-              variant: CatchButtonVariant.secondary,
-              fullWidth: true,
-              onPressed: onSweep,
-            ),
+          CatchSection(
+            children: [
+              if (onTools case final onTools?)
+                CatchLinkRow(
+                  key: const ValueKey<String>('formats-crawl-tools'),
+                  title: l10n.hostLiveTools,
+                  icon: CatchIcons.settings,
+                  onTap: onTools,
+                ),
+              if (onGuests case final onGuests?)
+                CatchLinkRow(
+                  key: const ValueKey<String>('formats-crawl-guests'),
+                  title: l10n.hostLiveViewGuests,
+                  icon: CatchIcons.people,
+                  onTap: onGuests,
+                ),
+              if (onSweep case final onSweep?)
+                CatchLinkRow(
+                  key: const ValueKey<String>('formats-crawl-sweep'),
+                  title: l10n.hostFormatsCrawlSweep,
+                  icon: CatchIcons.flag,
+                  onTap: onSweep,
+                ),
+            ],
+          ),
         ];
       },
     );

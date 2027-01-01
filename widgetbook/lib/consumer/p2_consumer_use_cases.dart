@@ -270,19 +270,12 @@ class _FiltersBodyFrame extends StatelessWidget {
           kicker: 'Who you see after an event',
           title: 'Filters',
           back: const CatchTopBarBack(close: true, label: 'Close filters'),
-          action: CatchTopBarAction(
-            label: 'Reset',
-            onPressed: saving ? null : _noopTap,
-          ),
+          action: const CatchTopBarAction(label: 'Reset', onPressed: _noopTap),
         ),
         dock: CatchDock(
-          secondary: CatchDockAction(
-            label: 'Cancel',
-            onPressed: saving ? null : _noopTap,
-          ),
           primary: CatchDockAction(
             label: 'Apply filters',
-            onPressed: saving ? null : _noopTap,
+            onPressed: _noopTap,
             loading: saving,
           ),
         ),
@@ -290,7 +283,6 @@ class _FiltersBodyFrame extends StatelessWidget {
           state: FiltersBodyState(
             ageRange: ageRange,
             interestedIn: interestedIn,
-            saving: saving,
           ),
           onAgeRangeChanged: _ignoreRange,
           onGenderToggled: _ignoreGender,

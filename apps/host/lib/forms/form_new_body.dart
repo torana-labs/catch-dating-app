@@ -26,47 +26,44 @@ class HostFormNewBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final creating = state.creatingTemplateId;
-    return CatchPageBody.screen(
-      children: [
-        if (state.failed)
-          CatchNotice.inline(
-            body: l10n.hostFormsNewFailed,
-            tone: CatchNoticeTone.danger,
-          ),
-        if (state.choices.isEmpty)
-          CatchText(l10n.hostFormsNewNoTemplates, tone: CatchTextTone.secondary)
-        else
-          HostChoiceSection(
-            question: state.templates
-                ? l10n.hostFormsNewTemplatesTitle
-                : l10n.hostFormsNewQuestion,
-            children: [
-              for (final choice in state.choices)
-                HostChoiceCard(
-                  key: ValueKey<String>('host-form-new-${choice.templateId}'),
-                  title:
-                      choice.title ?? hostFormKindLabel(l10n, choice.purpose),
-                  body: choice.title == null
-                      ? hostFormKindNote(l10n, choice.purpose)
-                      : [
-                          hostFormKindLabel(l10n, choice.purpose),
-                          ?choice.description,
-                        ].join(' · '),
-                  loading: choice.templateId == creating,
-                  onTap: creating != null
-                      ? null
-                      : () => onChoose(choice.templateId),
-                ),
-              if (!state.templates)
-                HostChoiceCard(
-                  key: const ValueKey<String>('host-form-new-templates'),
-                  title: l10n.hostFormsNewTemplatesTitle,
-                  body: l10n.hostFormsNewTemplatesNote,
-                  onTap: creating != null ? null : onTemplates,
-                ),
-            ],
-          ),
-      ],
-    );
+    return CatchPageBody.sections([
+      HostChoiceSection(
+        question: state.templates
+            ? l10n.hostFormsNewTemplatesTitle
+            : l10n.hostFormsNewQuestion,
+        children: [
+          for (final choice in state.choices) ...[
+            if (choice.templateId == state.failedTemplateId)
+              CatchNotice.inline(
+                body: l10n.hostFormsNewFailed,
+                tone: CatchNoticeTone.danger,
+              ),
+            HostChoiceCard(
+              key: ValueKey<String>('host-form-new-${choice.templateId}'),
+              title: choice.title ?? hostFormKindLabel(l10n, choice.purpose),
+              body: choice.title == null
+                  ? hostFormKindNote(l10n, choice.purpose)
+                  : [
+                      hostFormKindLabel(l10n, choice.purpose),
+                      ?choice.description,
+                    ].join(' · '),
+              loading: choice.templateId == creating,
+              onTap: () {
+                if (creating == null) onChoose(choice.templateId);
+              },
+            ),
+          ],
+          if (!state.templates)
+            HostChoiceCard(
+              key: const ValueKey<String>('host-form-new-templates'),
+              title: l10n.hostFormsNewTemplatesTitle,
+              body: l10n.hostFormsNewTemplatesNote,
+              onTap: () {
+                if (creating == null) onTemplates();
+              },
+            ),
+        ],
+      ),
+    ]);
   }
 }

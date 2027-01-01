@@ -1,17 +1,24 @@
 import 'dart:async';
 
+import 'package:catch_audience/data/crm/host_campaign_repository.dart';
+import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
+import 'package:catch_audience/domain/crm/host_send_summary.dart';
+import 'package:catch_audience/domain/crm/host_whatsapp_thread.dart';
 import 'package:catch_host_app/people/automations_screen.dart';
 import 'package:catch_host_app/people/messages_filter_sheet.dart';
 import 'package:catch_host_app/people/messages_menu.dart';
+import 'package:catch_host_app/people/messages_state.dart';
 import 'package:catch_host_app/people/people_screen.dart';
 import 'package:catch_host_app/people/sends/sends_screen.dart';
 import 'package:catch_host_app/routing/host_router.dart' as app_router;
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
+import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,11 +26,36 @@ import 'package:material_ui/material_ui.dart';
 import '../support/people/people_captures.dart';
 import '../support/people/people_fixtures.dart';
 
+/// The older pages asked for, by where they come from.
+final _asked = <String>[];
+
+class _Sends extends HostSendPages {
+  @override
+  Stream<LivePages<HostSendSummary>> build(String organizerId) =>
+      const Stream.empty();
+
+  @override
+  void loadMore() => _asked.add('sends');
+}
+
+class _Whatsapp extends HostWhatsappThreadPages {
+  @override
+  Stream<LivePages<HostWhatsappThreadSummary>> build(String organizerId) =>
+      const Stream.empty();
+
+  @override
+  void loadMore() => _asked.add('whatsapp');
+}
+
 /// Switching the People tab's views (People, Messages, Forms) changes the
 /// view, never the page: before, Messages lived on another route, so the
 /// whole screen slid in and its header and filters reset.
 void main() {
-  Future<GoRouter> pump(WidgetTester tester) async {
+  Future<GoRouter> pump(
+    WidgetTester tester, {
+    List<Override> overrides = const [],
+    HostMessagesState? messages,
+  }) async {
     tester.view.physicalSize = const Size(390, 1240);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -66,7 +98,8 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          ...hostPeopleCaptureOverrides(),
+          ...hostPeopleCaptureOverrides(messages: messages),
+          ...overrides,
           appClockProvider.overrideWithValue(AppClock.custom(() => peopleNow)),
         ],
         child: MaterialApp.router(
@@ -240,10 +273,34 @@ void main() {
     await tester.tap(find.text('Done'));
     await pumpFeatureUi(tester);
     expect(find.byType(HostMessagesFilterSheet), findsNothing);
-    expect(find.text('Showing'), findsOneWidget);
+    expect(find.text('Clear'), findsOneWidget);
     await tester.tap(find.text('Clear'));
     await pumpFeatureUi(tester);
-    expect(find.text('Showing'), findsNothing);
+    expect(find.text('Clear'), findsNothing);
+  });
+
+  testWidgets('loading more asks every source that has more or failed, and no '
+      'other', (tester) async {
+    _asked.clear();
+    await pump(
+      tester,
+      messages: HostMessagesState(
+        status: HostMessagesStatus.ready,
+        threads: messagesState().threads,
+        moreWhatsapp: HostMessagesMore.failed,
+        moreSends: HostMessagesMore.more,
+      ),
+      overrides: [
+        hostSendPagesProvider(peopleOrganizer.id).overrideWith(_Sends.new),
+        hostWhatsappThreadPagesProvider(
+          peopleOrganizer.id,
+        ).overrideWith(_Whatsapp.new),
+      ],
+    );
+    await tester.tap(switcherItem('Messages'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Try again'));
+    expect(_asked, ['whatsapp', 'sends']);
   });
 
   testWidgets('a plain inbox link opens the People route on Messages', (

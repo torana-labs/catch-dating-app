@@ -3,7 +3,7 @@ import 'package:catch_pages/reviews/review_keys.dart';
 import 'package:catch_pages/reviews/review_star_copy.dart';
 import 'package:catch_pages/reviews/write_review_controller.dart';
 import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
@@ -53,7 +53,7 @@ class WriteReviewSheet extends ConsumerStatefulWidget {
 
 class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
   late int _rating;
-  late final TextEditingController _commentController;
+  late String _comment;
   bool _didResetMutations = false;
 
   bool get _isEdit => widget.existingReview != null;
@@ -62,9 +62,7 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
   void initState() {
     super.initState();
     _rating = widget.existingReview?.rating ?? 0;
-    _commentController = TextEditingController(
-      text: widget.existingReview?.comment ?? '',
-    );
+    _comment = widget.existingReview?.comment ?? '';
   }
 
   @override
@@ -74,12 +72,6 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
     _didResetMutations = true;
     WriteReviewController.submitMutation.reset(ref);
     WriteReviewController.deleteMutation.reset(ref);
-  }
-
-  @override
-  void dispose() {
-    _commentController.dispose();
-    super.dispose();
   }
 
   Future<void> _submit() async {
@@ -95,7 +87,7 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
               reviewerUserId: widget.reviewer.uid,
               reviewerName: widget.reviewer.name,
               rating: _rating,
-              comment: _commentController.text.trim(),
+              comment: _comment.trim(),
               existingReview: widget.existingReview,
             );
       });
@@ -160,19 +152,17 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
             optionHintBuilder: (stars) => reviewStarOptionHint(l10n, stars),
             optionKeyBuilder: ReviewKeys.ratingStar,
           ),
-          CatchFieldLanes.single(
-            child: CatchField.input(
-              copy: catchFieldCopy(l10n),
+          CatchFormScope(
+            limits: _reviewLimits,
+            child: CatchTextField.paragraph(
               key: ReviewKeys.commentField,
-              title: l10n.reviewsWriteReviewSheetTitleReview,
-              contract: CatchContractConstraints
-                  .createEventReviewCallablePayloadComment,
-              labelMode: CatchFieldLabelTextMode.optional,
-              controller: _commentController,
-              maxLines: 3,
-              placeholder:
+              field: _ReviewField.comment,
+              label: l10n.reviewsWriteReviewSheetTitleReview,
+              example:
                   l10n.reviewsWriteReviewSheetPlaceholderShareYourExperience,
-              textCapitalization: TextCapitalization.sentences,
+              optional: true,
+              value: _comment,
+              onChanged: (comment) => setState(() => _comment = comment),
             ),
           ),
         ],
@@ -205,3 +195,14 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
       ref.read(WriteReviewController.submitMutation).isPending ||
       ref.read(WriteReviewController.deleteMutation).isPending;
 }
+
+enum _ReviewField { rating, comment }
+
+/// The stars are the one thing to give, so the words say they are optional.
+final _reviewLimits = <_ReviewField, CatchFieldLimits>{
+  _ReviewField.rating: const CatchFieldLimits(required: true),
+  _ReviewField.comment: CatchContractConstraints
+      .createEventReviewCallablePayloadComment
+      .limits
+      .whenGiven,
+};

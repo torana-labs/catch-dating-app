@@ -38,7 +38,7 @@ export function OrganizerReviewsSection({controller}: {controller: OrganizerPage
         </CatchSection>
       </CatchSection>
       {reviews.note ? <CatchText as="p" tone="secondary" variant="body-small">{reviews.note}</CatchText> : null}
-      {review && !review.open ? <CatchStack align="start"><CatchButton label={copy.writeReview} onPressed={review.toggle} size="md" variant="secondary" /></CatchStack> : null}
+      {review && !review.open ? <CatchStack align="start"><CatchButton label={copy.writeReview} onPressed={review.toggle} variant="secondary" /></CatchStack> : null}
       {review?.open ? <OrganizerReviewForm review={review} /> : null}
     </CatchStack>
   );

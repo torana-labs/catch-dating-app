@@ -1,7 +1,7 @@
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/domain/program_operations.dart';
-import 'package:catch_programmes/parts/staff_function_row.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -51,11 +51,18 @@ String staffArrivalSummary(AppLocalizations l10n, ArrivalsRosterRow row) => [
   l10n.hostStaffArrivalsPeople(count: row.passengers),
   l10n.hostStaffArrivalsFor(destination: row.destinationLabel),
   if (row.luggageUnits > 0) l10n.hostStaffArrivalsBags(count: row.luggageUnits),
-  if (row.claimedByMe)
-    l10n.hostStaffArrivalsYours
-  else if (row.claimedByDisplay case final name? when name.isNotEmpty)
-    l10n.hostStaffArrivalsWith(name: name),
+  ?_who(l10n, row),
 ].join(' · ');
+
+/// Who has the party: "yours", or "with" a colleague.
+String? _who(AppLocalizations l10n, ArrivalsRosterRow row) => row.claimedByMe
+    ? l10n.hostStaffArrivalsYours
+    : switch (row.claimedByDisplay) {
+        final name? when name.isNotEmpty => l10n.hostStaffArrivalsWith(
+          name: name,
+        ),
+        _ => null,
+      };
 
 /// The flight and terminal a party comes in on: "6E 2134 from DEL · T1".
 String? staffArrivalFlight(AppLocalizations l10n, ArrivalsRosterRow row) {
@@ -71,50 +78,26 @@ String? staffArrivalFlight(AppLocalizations l10n, ArrivalsRosterRow row) {
   ].join(' · ');
 }
 
-/// The flight's state as a row status and its tone.
-(String, CatchIndexRowTone) staffArrivalFlightStatus(
-  AppLocalizations l10n,
-  ArrivalsRosterRow row,
-) => switch (row.unavailableReason) {
-  TimingUnavailableReason.diverted => (
-    l10n.hostStaffArrivalsDiverted,
-    CatchIndexRowTone.danger,
-  ),
-  TimingUnavailableReason.cancelled => (
-    l10n.hostStaffArrivalsCancelled,
-    CatchIndexRowTone.danger,
-  ),
-  _ => switch (row.flightStatus) {
-    TravelLegFlightStatus.landed => (
-      l10n.hostStaffArrivalsLanded,
-      CatchIndexRowTone.success,
-    ),
-    TravelLegFlightStatus.delayed => (
-      l10n.hostStaffArrivalsLate,
-      CatchIndexRowTone.warning,
-    ),
-    TravelLegFlightStatus.diverted => (
-      l10n.hostStaffArrivalsDiverted,
-      CatchIndexRowTone.danger,
-    ),
-    TravelLegFlightStatus.cancelled => (
-      l10n.hostStaffArrivalsCancelled,
-      CatchIndexRowTone.danger,
-    ),
-    TravelLegFlightStatus.enroute || TravelLegFlightStatus.scheduled => (
-      l10n.hostStaffArrivalsOnTime,
-      CatchIndexRowTone.neutral,
-    ),
-    TravelLegFlightStatus.unknown => (
-      l10n.hostStaffArrivalsNoEstimate,
-      CatchIndexRowTone.neutral,
-    ),
-  },
-};
+/// What the flight is doing, in a word.
+String staffArrivalFlightStatus(AppLocalizations l10n, ArrivalsRosterRow row) =>
+    switch (row.unavailableReason) {
+      TimingUnavailableReason.diverted => l10n.hostStaffArrivalsDiverted,
+      TimingUnavailableReason.cancelled => l10n.hostStaffArrivalsCancelled,
+      _ => switch (row.flightStatus) {
+        TravelLegFlightStatus.landed => l10n.hostStaffArrivalsLanded,
+        TravelLegFlightStatus.delayed => l10n.hostStaffArrivalsLate,
+        TravelLegFlightStatus.diverted => l10n.hostStaffArrivalsDiverted,
+        TravelLegFlightStatus.cancelled => l10n.hostStaffArrivalsCancelled,
+        TravelLegFlightStatus.enroute ||
+        TravelLegFlightStatus.scheduled => l10n.hostStaffArrivalsOnTime,
+        TravelLegFlightStatus.unknown => l10n.hostStaffArrivalsNoEstimate,
+      },
+    };
 
-/// One party on the greeter's roster: at the curb with its claim, or still
-/// landing with its curb time and flight. The row's button is the party's
-/// first move; tapping the row opens every move.
+/// One party on the greeter's roster: at the curb with who has them, or still
+/// landing with their time and flight. The row's button is the party's next
+/// move; tapping the row opens every move. Handing a party back is only
+/// there, so a second tap on Take never undoes the first.
 class StaffArrivalRow extends StatelessWidget {
   const StaffArrivalRow({
     super.key,
@@ -123,7 +106,7 @@ class StaffArrivalRow extends StatelessWidget {
     required this.onOpen,
     this.queued,
     this.blocked = false,
-    this.landing = false,
+    this.busy = false,
   });
 
   final ArrivalsRosterRow row;
@@ -134,51 +117,76 @@ class StaffArrivalRow extends StatelessWidget {
   /// The party takes no new move until its saved change is sent or looked at.
   final bool blocked;
 
-  /// Still landing: the row leads with the curb time and the flight.
-  final bool landing;
+  /// The last move is still being saved.
+  final bool busy;
   final ValueChanged<StaffArrivalMove> onMove;
   final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final moves = staffArrivalMoves(row);
-    final first = moves.firstOrNull;
-    final (status, tone) = staffArrivalFlightStatus(l10n, row);
-    final flight = staffArrivalFlight(l10n, row);
-    return CatchIndexRow(
-      title: row.partyTitle,
-      subtitle: landing
+    final move = staffArrivalMoves(row).firstOrNull;
+    final status = staffArrivalFlightStatus(l10n, row);
+    final left =
+        row.readiness == TravelLegReadiness.dispatched ||
+        row.readiness == TravelLegReadiness.arrived;
+    final landing = !left && row.readiness != TravelLegReadiness.ready;
+    final wrong =
+        row.needsAttention || row.flightStatus == TravelLegFlightStatus.delayed;
+    return CatchPersonRow(
+      name: row.partyTitle,
+      support: landing
           ? [
-              ?flight,
+              if (row.curbAt case final at?)
+                AppTimeFormatters.time(at.toLocal()),
+              ?row.flightNumber,
               l10n.hostStaffArrivalsPeople(count: row.passengers),
+              if (!wrong) status,
+              ?_who(l10n, row),
+              l10n.hostStaffArrivalsFor(destination: row.destinationLabel),
             ].join(' · ')
           : staffArrivalSummary(l10n, row),
-      time: landing && row.curbAt != null ? staffClock(row.curbAt!) : null,
-      meta: landing ? status : null,
-      metaTone: tone,
-      badge: switch (queued) {
-        null => null,
-        ProgramOperationOutboxStatus.needsReview => CatchIndexRowBadge(
-          label: l10n.hostStaffRefused,
-          tone: CatchBadgeTone.danger,
-          icon: CatchIcons.offline,
-        ),
-        _ => CatchIndexRowBadge(
-          label: l10n.hostStaffNotSent,
-          tone: CatchBadgeTone.warning,
-          icon: CatchIcons.offline,
-        ),
-      },
-      titleMaxLines: 2,
-      density: landing ? CatchIndexRowSize.compact : CatchIndexRowSize.regular,
+      badge:
+          staffQueuedBadge(l10n, queued) ??
+          (landing && wrong
+              ? CatchIndexRowBadge(
+                  label: status,
+                  tone: row.needsAttention
+                      ? CatchBadgeTone.danger
+                      : CatchBadgeTone.warning,
+                )
+              : null),
       onTap: onOpen,
-      end: first == null
-          ? const CatchRowEnd.opens()
-          : CatchRowEnd.action(
-              label: staffArrivalMoveLabel(l10n, first),
-              onPressed: blocked ? null : () => onMove(first),
+      value: left ? l10n.hostStaffDispatchSent : null,
+      action:
+          left ||
+              move != StaffArrivalMove.claim && move != StaffArrivalMove.ready
+          ? null
+          : CatchRowEndAction(
+              label: busy
+                  ? l10n.coreCatchFieldLabelSaving
+                  : staffArrivalMoveLabel(l10n, move!),
+              onPressed: blocked || busy ? null : () => onMove(move!),
             ),
     );
   }
 }
+
+/// A change this phone holds and the server has not taken, as a badge; null
+/// when there is none.
+CatchIndexRowBadge? staffQueuedBadge(
+  AppLocalizations l10n,
+  ProgramOperationOutboxStatus? queued,
+) => switch (queued) {
+  null => null,
+  ProgramOperationOutboxStatus.needsReview => CatchIndexRowBadge(
+    label: l10n.hostStaffRefused,
+    tone: CatchBadgeTone.danger,
+    icon: CatchIcons.offline,
+  ),
+  ProgramOperationOutboxStatus.pending => CatchIndexRowBadge(
+    label: l10n.hostStaffNotSent,
+    tone: CatchBadgeTone.warning,
+    icon: CatchIcons.offline,
+  ),
+};

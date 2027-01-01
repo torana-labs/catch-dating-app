@@ -23,8 +23,6 @@ void main() {
     expect(state.savedInterestedIn, {Gender.woman});
     expect(state.content.ageRange, const RangeValues(25, 60));
     expect(state.content.interestedIn, {Gender.woman, Gender.nonBinary});
-    expect(state.content.saving, isFalse);
-    expect(state.resetEnabled, isTrue);
     expect(state.applyEnabled, isTrue);
     expect(state.saveRequest.uid, user.uid);
     expect(state.saveRequest.minAgePreference, 25);
@@ -32,7 +30,7 @@ void main() {
     expect(state.saveRequest.interestedInGenderNames, ['woman', 'nonBinary']);
   });
 
-  test('FiltersPreferencesState keeps pending mutation controls disabled', () {
+  test('FiltersPreferencesState does not apply twice', () {
     final user = buildUser().copyWith(
       minAgePreference: 18,
       maxAgePreference: 99,
@@ -43,8 +41,6 @@ void main() {
 
     expect(state.content.ageRange, const RangeValues(18, 60));
     expect(state.content.interestedIn, {Gender.man});
-    expect(state.resetEnabled, isFalse);
     expect(state.applyEnabled, isFalse);
-    expect(state.content.saving, isTrue);
   });
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:catch_host_app/programs/staff/staff_arrivals_body.dart';
 import 'package:catch_host_app/programs/staff/staff_arrivals_state.dart';
+import 'package:catch_host_app/programs/staff/staff_kept_rows.dart';
 import 'package:catch_host_app/programs/staff/staff_operations.dart';
 import 'package:catch_host_app/programs/staff/widgets/staff_arrival_sheet.dart';
 import 'package:catch_host_app/programs/staff/widgets/staff_operations_notice_list.dart';
@@ -54,6 +55,7 @@ class StaffArrivalsScreen extends ConsumerStatefulWidget {
 class _StaffArrivalsScreenState extends ConsumerState<StaffArrivalsScreen>
     with StaffOperationsScreen<StaffArrivalsScreen> {
   String? _openLegId;
+  final _kept = StaffKeptRows<StaffArrivalPlace>();
 
   @override
   String get operationsProgramId => widget.programId;
@@ -78,12 +80,13 @@ class _StaffArrivalsScreenState extends ConsumerState<StaffArrivalsScreen>
         StaffArrivalsState.fromRoster(
           value.value,
           outbox: operations.outbox,
+          kept: _kept,
           savedAt: value.snapshotAt,
         ),
       CatchAsyncState(hasError: true) => const StaffArrivalsState.error(),
       _ => const StaffArrivalsState.loading(),
     };
-    final errorMessage = operationsErrorMessage(operations);
+    final notices = operationsNotices(operations, savedAt: state.savedAt);
     final access = catchAsyncStateFromAsyncValue(
       ref.watch(programWorkEntryProvider(widget.programId, null)),
     ).value?.value;
@@ -96,11 +99,17 @@ class _StaffArrivalsScreenState extends ConsumerState<StaffArrivalsScreen>
           dispatch: true,
           now: ref.read(programProjectionClockProvider)(),
         );
-    final open = [
-      ...state.needsYou,
-      ...state.atCurb,
-      ...state.landing,
-    ].where((arrival) => arrival.row.legId == _openLegId).firstOrNull;
+    saving.settle(
+      (id) => switch (state.arrivals
+          .where((arrival) => arrival.row.legId == id)
+          .firstOrNull) {
+        final arrival? => _look(arrival.row),
+        null => null,
+      },
+    );
+    final open = state.arrivals
+        .where((arrival) => arrival.row.legId == _openLegId)
+        .firstOrNull;
     return CatchRoot(
       theme: CatchThemeMode.night,
       format: CatchFormat.nightsOut,
@@ -125,24 +134,10 @@ class _StaffArrivalsScreenState extends ConsumerState<StaffArrivalsScreen>
         ),
         body: StaffArrivalsBody(
           state: state,
-          notices:
-              StaffOperationsNoticeList.shows(
-                outbox: operations.outbox,
-                savedAt: state.savedAt,
-                errorMessage: errorMessage,
-              )
-              ? StaffOperationsNoticeList(
-                  savedAt: state.savedAt,
-                  outbox: operations.outbox,
-                  busy: operations.busy,
-                  errorMessage: errorMessage,
-                  onSync: () => syncOperations(operations),
-                  onReview: () => reviewOperations(operations),
-                  onSaveCopy: saveCopyOf(operations),
-                )
-              : null,
           onMove: (row, move) => unawaited(_move(operations, row, move)),
           onOpen: (row) => setState(() => _openLegId = row.legId),
+          onUpdate: () => setState(_kept.clear),
+          saving: saving.ids,
           onRetry: () => ref.invalidate(
             programArrivalsStreamProvider(
               widget.programId,
@@ -154,7 +149,7 @@ class _StaffArrivalsScreenState extends ConsumerState<StaffArrivalsScreen>
             ? null
             : StaffArrivalSheet(
                 row: open.row,
-                blocked: open.blocked || operations.busy,
+                blocked: open.blocked || saving.ids.contains(open.row.legId),
                 onMove: (move) {
                   setState(() => _openLegId = null);
                   unawaited(_move(operations, open.row, move));
@@ -164,9 +159,12 @@ class _StaffArrivalsScreenState extends ConsumerState<StaffArrivalsScreen>
         dock: canDispatch
             ? CatchDock(
                 placement: CatchDockPlacement.bar,
+                header: notices == null
+                    ? null
+                    : StaffOperationsNoticeList(notices),
                 primary: CatchDockAction(
                   label: l10n.hostStaffArrivalsOpenDispatch(
-                    count: state.atCurb.length,
+                    count: state.curbParties,
                   ),
                   icon: CatchIcons.taxi,
                   onPressed: () => context.pushNamed(
@@ -179,7 +177,9 @@ class _StaffArrivalsScreenState extends ConsumerState<StaffArrivalsScreen>
                   ),
                 ),
               )
-            : null,
+            : notices == null
+            ? null
+            : CatchDock.custom(child: StaffOperationsNoticeList(notices)),
       ),
     );
   }
@@ -188,9 +188,14 @@ class _StaffArrivalsScreenState extends ConsumerState<StaffArrivalsScreen>
     StaffOperations operations,
     ArrivalsRosterRow row,
     StaffArrivalMove move,
-  ) async {
-    await operationsController(
-      operations.accountId,
-    )?.observe(row, staffArrivalWireAction(move));
-  }
+  ) => act(
+    row.legId,
+    operations.accountId,
+    (controller) => controller.observe(row, staffArrivalWireAction(move)),
+    before: _look(row),
+  );
+
+  /// What a move changes about a party.
+  static Object _look(ArrivalsRosterRow row) =>
+      (row.revision, row.readiness, row.claimedByMe, row.claimedByDisplay);
 }

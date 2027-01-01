@@ -104,7 +104,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('markers replace the numbers and tags take the accent', (
+  testWidgets('markers replace the numbers and tags take the primary', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -112,7 +112,6 @@ void main() {
         theme: CatchTheme.light,
         home: const Scaffold(
           body: CatchStepList(
-            accent: Color(0xFF8A2F12),
             steps: [
               CatchStepRowData(
                 marker: '5:45',
@@ -128,7 +127,7 @@ void main() {
     expect(find.text('01'), findsNothing);
     expect(find.text('5:45'), findsOneWidget);
     final tag = tester.widget<Text>(find.text('Bag drop and water'));
-    expect(tag.style?.color, const Color(0xFF8A2F12));
+    expect(tag.style?.color, CatchTokens.light.primary);
     final marker = tester.getRect(find.text('10:30'));
     final title = tester.getRect(find.text('Breakfast'));
     expect(marker.right, lessThan(title.left));

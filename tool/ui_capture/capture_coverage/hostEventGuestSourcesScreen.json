@@ -7,7 +7,13 @@
     "host_event_guest_sources_blocked",
     "host_event_guest_sources_loading",
     "host_event_guest_sources_check_in_qr",
-    "host_event_guest_sources_door_poster"
+    "host_event_guest_sources_door_poster",
+    "host_event_guest_sources_to_connect",
+    "host_event_guest_sources_update_failed",
+    "host_guest_add_failed",
+    "host_guest_list_columns",
+    "host_guest_list_check",
+    "host_guest_list_forward"
   ],
   "reason": "The route's own screen has deterministic captures with full data and in its loading state. No error capture: the page keeps its spinner when the event cannot be read. No empty state: the page shows one record or one set of settings."
 }

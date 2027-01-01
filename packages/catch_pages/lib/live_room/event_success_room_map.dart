@@ -281,9 +281,7 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
               ),
       );
     }
-    Widget content(bool canDrag) => CatchSectionList(
-      emptyStateOmitted: true,
-      gap: CatchSpacing.s3,
+    Widget content(bool canDrag) => CatchStack(
       children: [
         if (widget.showHeader)
           CatchSection(
@@ -364,7 +362,6 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
                   profile: profileByUid[assignment.uid],
                   unitLabel: unitById(assignment.layoutUnitId)?.label,
                   selected: _selected?.uid == assignment.uid,
-                  pending: _pending,
                   canDrag: canDrag,
                   onSelect: _selectAssignment,
                 ),
@@ -578,7 +575,7 @@ class _EventSuccessSelectedPlacementCard extends StatelessWidget {
               unitLabel: destinationUnit!.label,
             ),
       status: (pending) ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-      onPressed: pending ? null : onMove,
+      onPressed: onMove,
       fullWidth: true,
     );
     final stackedHeader = Column(
@@ -625,7 +622,9 @@ class _EventSuccessSelectedPlacementCard extends StatelessWidget {
                   contract: CatchContractConstraints
                       .eventSuccessSpatialActionCallablePayloadScope,
                   contractValueBuilder: (value) => value.name,
-                  onChanged: pending ? null : onScopeChanged,
+                  onChanged: (scope) {
+                    if (!pending) onScopeChanged(scope);
+                  },
                   showDivider: false,
                 ),
               ),

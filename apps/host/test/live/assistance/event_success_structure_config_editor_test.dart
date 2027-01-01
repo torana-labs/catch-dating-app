@@ -173,11 +173,31 @@ void main() {
     );
 
     expect(find.text('How the room is grouped'), findsOneWidget);
-    expect(_field('Group people into'), findsOneWidget);
-    expect(_field('Attendance target'), findsNothing);
-    expect(_field('Group count'), findsNothing);
-    expect(find.text('22 per group'), findsNothing);
-    expect(find.text('1 whole group'), findsNothing);
+    expect(find.byType(CatchChoiceRow), findsWidgets);
+    expect(find.byType(CatchStepperField), findsNothing);
+    expect(find.byKey(const ValueKey('structure.count')), findsNothing);
+  });
+
+  testWidgets('the number of tables is worked out until the host sets it', (
+    tester,
+  ) async {
+    var value = const EventSuccessStructureConfig(
+      unitKind: EventSuccessUnitKind.tables,
+      unitSize: 6,
+    );
+    await _pumpEditor(tester, () => value, (next) => value = next);
+    expect(find.byType(CatchStepperField), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Fixed'));
+    await tester.tap(find.text('Fixed'));
+    await tester.pump();
+    expect(value.unitCount, 4);
+    expect(find.byType(CatchStepperField), findsNWidgets(2));
+
+    await tester.ensureVisible(find.text('Auto'));
+    await tester.tap(find.text('Auto'));
+    await tester.pump();
+    expect(value.unitCount, isNull);
   });
 }
 
@@ -222,7 +242,5 @@ Finder _picked(String field, String option) =>
     find.descendant(of: _field(field), matching: find.text(option));
 
 Finder _field(String title) => find.byWidgetPredicate(
-  (widget) =>
-      widget is CatchField && widget.title == title ||
-      widget is CatchChoiceField && widget.label == title,
+  (widget) => widget is CatchChoiceField && widget.label == title,
 );

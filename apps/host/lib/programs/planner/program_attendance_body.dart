@@ -93,28 +93,22 @@ class HostProgramAttendanceBody extends StatelessWidget {
           ),
           children: [
             if (report.functions.isNotEmpty)
-              CatchIndexRow(
+              CatchTaskRow.action(
                 key: const ValueKey<String>('host-programme-attendance-export'),
-                icon: CatchIcons.download,
                 title: l10n.hostProgramAttendanceExport,
-                titleMaxLines: 2,
-                subtitle: l10n.hostProgramAttendanceExportBody,
-                end: CatchRowEnd.action(
+                support: l10n.hostProgramAttendanceExportBody,
+                action: CatchRowEndAction(
                   label: l10n.hostProgramAttendanceExportAction,
                   onPressed: exporting ? null : onExport,
                 ),
-                onTap: null,
               ),
-            CatchIndexRow(
+            CatchTaskRow.action(
               key: const ValueKey<String>('host-programme-attendance-archive'),
-              icon: CatchIcons.archive,
               title: l10n.hostProgramAttendanceArchive,
-              titleMaxLines: 2,
-              end: CatchRowEnd.action(
+              action: CatchRowEndAction(
                 label: l10n.hostProgramAttendanceArchiveAction,
                 onPressed: archiving ? null : onArchive,
               ),
-              onTap: null,
             ),
           ],
         ),

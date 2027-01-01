@@ -7,9 +7,13 @@ import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 
+/// Why nobody can write in a chat now.
+enum HostChatComposerBlock { loading, unavailable, closed }
+
 class HostChatScreenState {
   const HostChatScreenState({
     required this.name,
+    required this.nameKnown,
     required this.photoUrl,
     required this.otherUid,
     required this.profile,
@@ -25,10 +29,14 @@ class HostChatScreenState {
     required this.messageOtherName,
     required this.messagesRetryIntent,
     required this.suvbotActionsRetryIntent,
-    required this.composerDisabledReason,
+    required this.composerBlock,
   });
 
   final String name;
+
+  /// False until the other person has loaded: [name] is then a word for the
+  /// chat, and nobody's face goes beside it.
+  final bool nameKnown;
   final String? photoUrl;
   final String? otherUid;
   final PublicProfile? profile;
@@ -44,7 +52,7 @@ class HostChatScreenState {
   final String messageOtherName;
   final HostChatRetryIntent? messagesRetryIntent;
   final HostChatRetryIntent? suvbotActionsRetryIntent;
-  final String? composerDisabledReason;
+  final HostChatComposerBlock? composerBlock;
 
   HostChatActionIntent? intentForThreadAction(ChatThreadAction action) {
     if (!threadActions.contains(action) ||
@@ -102,7 +110,7 @@ class HostChatScreenState {
     final photoUrl = isSuvbot
         ? null
         : hostProfile?.avatarUrl ?? profile?.primaryPhotoThumbnailUrl;
-    final composerDisabledReason = _chatComposerDisabledReason(
+    final composerBlock = _composerBlock(
       matchAsync: matchAsync,
       match: match,
       now: now ?? DateTime.now(),
@@ -116,6 +124,7 @@ class HostChatScreenState {
 
     return HostChatScreenState(
       name: name,
+      nameKnown: isSuvbot || hostProfile != null || profile != null,
       photoUrl: photoUrl,
       otherUid: isSuvbot ? null : otherUid,
       profile: isSuvbot ? null : profile,
@@ -146,7 +155,7 @@ class HostChatScreenState {
           isSuvbot && suvbotActionsAsync.status == CatchAsyncStatus.error
           ? HostChatRetryIntent.reloadSuvbotActions
           : null,
-      composerDisabledReason: composerDisabledReason,
+      composerBlock: composerBlock,
     );
   }
 }
@@ -200,19 +209,20 @@ class HostChatRouteError {
   final HostChatRetryIntent retryIntent;
 }
 
-String? _chatComposerDisabledReason({
+HostChatComposerBlock? _composerBlock({
   required CatchAsyncState<Match?> matchAsync,
   required Match? match,
   required DateTime now,
 }) {
-  if (matchAsync.status == CatchAsyncStatus.error) return 'Chat unavailable.';
-  if (matchAsync.status == CatchAsyncStatus.loading) return 'Loading chat...';
-  if (match == null) return 'Chat unavailable.';
+  if (matchAsync.status == CatchAsyncStatus.loading) {
+    return HostChatComposerBlock.loading;
+  }
+  if (match == null) return HostChatComposerBlock.unavailable;
   if (match.isBlocked ||
       match.isClosed ||
       (match.isCrossPathsEventPlan &&
           match.eventPlanExpiresAt?.isBefore(now) == true)) {
-    return 'This chat is closed.';
+    return HostChatComposerBlock.closed;
   }
   return null;
 }

@@ -10,7 +10,7 @@ import {useCatchViewport} from "./catchViewportContext";
 import styles from "./CatchTopBar.module.css";
 
 /** A labelled action: a link with href, or a button with onPressed. */
-export interface CatchTopBarAction {
+export interface CatchTopBarLink {
   label: string;
   href?: string;
   /** Null disables a button action, as in Flutter. */
@@ -39,10 +39,10 @@ export interface CatchTopBarContact {
 
 /**
  * The bar's one labelled button, such as "New event" or "Save changes". The
- * bar sizes it as Flutter's does, md on compact windows and sm on the wide
- * row; the screen picks only its label, variant and status.
+ * bar sizes it, 36 on every window; the screen picks only its label, variant
+ * and status.
  */
-export interface CatchTopBarButton {
+export interface CatchTopBarAction {
   label: string;
   /** Null disables the button, as in Flutter. A link button may leave it out. */
   onPressed?: (() => void) | null;
@@ -59,13 +59,13 @@ export interface CatchTopBarButton {
    * the icon with the label as its accessible name and tooltip. `icon` needs
    * an icon.
    */
-  compact?: CatchTopBarButtonMode;
+  compact?: CatchTopBarActionMode;
 }
 
-/** How a CatchTopBarButton shows on a compact top bar row. */
-export type CatchTopBarButtonMode = "button" | "icon";
+/** How a CatchTopBarAction shows on a compact top bar row. */
+export type CatchTopBarActionMode = "button" | "icon";
 
-export interface CatchTopBarBack extends CatchTopBarAction {
+export interface CatchTopBarBack extends CatchTopBarLink {
   /** Draw a close mark instead of a back arrow. */
   close?: boolean;
 }
@@ -84,9 +84,9 @@ export interface CatchTopBarProps {
   kicker?: ReactNode;
   back?: CatchTopBarBack;
   /** A text action on the right ("Reset", "Preview", "Save"). */
-  action?: CatchTopBarAction;
+  action?: CatchTopBarLink;
   /** The one labelled button, after the text action; the bar sizes it. */
-  button?: CatchTopBarButton;
+  button?: CatchTopBarAction;
   /** Small icon buttons and menus on the right, after the button. */
   actions?: ReactNode;
   /** step: where the flow is. */
@@ -94,7 +94,7 @@ export interface CatchTopBarProps {
   /** live: the badge, such as "Live · 9:04 PM". */
   live?: ReactNode;
   /** site: page links beside the wordmark; they fold away on phones. */
-  links?: readonly CatchTopBarAction[];
+  links?: readonly CatchTopBarLink[];
   /** site: where the wordmark goes. */
   homeHref?: string;
   /** site: the links' accessible name. */
@@ -113,7 +113,7 @@ export interface CatchTopBarProps {
   /** site: a contact link before the account control, such as WhatsApp on host pages. */
   contact?: CatchTopBarContact;
   /** site: entries the phone menu adds after the links, such as the account entry the bar drops under 600px. */
-  menuExtras?: readonly CatchTopBarAction[];
+  menuExtras?: readonly CatchTopBarLink[];
   /**
    * site: a whole phone menu (under 600px) in place of the built-in Menu
    * dropdown, such as a signed-in reader's account sheet that also lists the
@@ -128,14 +128,14 @@ export interface CatchTopBarProps {
   wideActions?: ReactNode;
 }
 
-function BarIconButton({action, icon}: {action: CatchTopBarAction; icon: "back" | "close"}) {
+function BarIconButton({action, icon}: {action: CatchTopBarLink; icon: "back" | "close"}) {
   const content = <CatchIcon name={icon} size={20} />;
   return action.href
     ? <a aria-label={action.label} className={styles.iconButton} href={action.href} onClick={action.onPressed ?? undefined}>{content}</a>
     : <button aria-label={action.label} className={styles.iconButton} onClick={action.onPressed ?? undefined} type="button">{content}</button>;
 }
 
-function TextAction({action}: {action: CatchTopBarAction}) {
+function TextAction({action}: {action: CatchTopBarLink}) {
   const onPressed = action.onPressed ?? undefined;
   return action.href
     ? <a className={styles.textAction} href={action.href} onClick={onPressed}>{action.label}</a>
@@ -143,7 +143,7 @@ function TextAction({action}: {action: CatchTopBarAction}) {
 }
 
 /** site: a page link as the canvas sets it, plain text in the header's link type. */
-function SiteLink({action}: {action: CatchTopBarAction}) {
+function SiteLink({action}: {action: CatchTopBarLink}) {
   const onPressed = action.onPressed ?? undefined;
   return action.href
     ? <a aria-current={action.current ? "page" : undefined} className={styles.siteLink} href={action.href} onClick={onPressed}>{action.label}</a>
@@ -229,7 +229,7 @@ export function CatchTopBar({variant = "tool", title, kicker, back, action, butt
       leadingIcon={button.icon}
       newTab={button.newTab}
       onPressed={button.onPressed}
-      size={sizeClass === "compact" ? "md" : "sm"}
+      size="sm"
       status={button.status}
       variant={button.variant}
     />
