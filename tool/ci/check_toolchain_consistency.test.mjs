@@ -5,6 +5,7 @@ import path from "node:path";
 import {spawnSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 import test from "node:test";
+import YAML from "yaml";
 
 const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
 const inputs = [
@@ -45,6 +46,24 @@ function fixture(t, {xcode, firebase}) {
 
 test("checked-in dependency and Xcode pins are compatible", () => {
   const result = check(repoRoot);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+// The Tools preflight checks out only the files it lists, and only the merge
+// queue runs it, so a file missing there shows nowhere else.
+test("the pins pass on exactly the files the Tools preflight checks out", (t) => {
+  const {jobs} = YAML.parse(fs.readFileSync(path.join(repoRoot, ".github/workflows/tools-ci.yml"), "utf8"));
+  const steps = jobs.preflight.steps;
+  assert.ok(steps.some((step) => step.run === `bash ${inputs[0]}`));
+  const listed = steps.find((step) => step.uses?.startsWith("actions/checkout@")).with["sparse-checkout"].trim().split("\n");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "catch-toolchain-"));
+  t.after(() => fs.rmSync(root, {recursive: true, force: true}));
+  for (const input of [...inputs, ...listed.filter((entry) => !entry.endsWith("/")).map((entry) => entry.slice(1))]) {
+    if (!listed.some((entry) => `/${input}` === entry || entry.endsWith("/") && `/${input}`.startsWith(entry))) continue;
+    fs.mkdirSync(path.dirname(path.join(root, input)), {recursive: true});
+    fs.copyFileSync(path.join(repoRoot, input), path.join(root, input));
+  }
+  const result = check(root);
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
 

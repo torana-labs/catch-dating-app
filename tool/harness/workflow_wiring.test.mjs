@@ -218,10 +218,10 @@ const toolPreflightCheckoutClosure = [
   "/.github/actions/load-toolchain/action.yml",
   "/functions/package.json",
   "/pubspec.yaml",
+  "/.github/workflows/_mac-release-checks.yml",
   "/.github/workflows/app-build-matrix.yml",
   "/.github/workflows/mobile-beta.yml",
   "/.github/workflows/mobile-production.yml",
-  "/.github/workflows/visual-integration-ci.yml",
 ];
 const affectedIndexCheckoutClosure = [
   "/tool/",
