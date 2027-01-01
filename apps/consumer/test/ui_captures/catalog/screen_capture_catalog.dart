@@ -1147,10 +1147,6 @@ class _FiltersBodyCapture extends StatelessWidget {
           ),
         ),
         dock: CatchDock(
-          secondary: CatchDockAction(
-            label: 'Cancel',
-            onPressed: saving ? null : _noopFiltersTap,
-          ),
           primary: CatchDockAction(
             label: 'Apply filters',
             onPressed: saving ? null : _noopFiltersTap,
