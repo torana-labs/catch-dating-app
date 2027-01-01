@@ -424,7 +424,6 @@ class HostRuntimeClaimRow extends StatelessWidget {
         CatchButton(
           label: context.l10n.hostsOperationalRosterClaimReject,
           variant: CatchButtonVariant.quiet,
-          size: CatchButtonSize.sm,
           onPressed: ready ? onReject : null,
         ),
       ],

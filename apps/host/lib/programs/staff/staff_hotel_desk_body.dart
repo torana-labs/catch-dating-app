@@ -115,7 +115,6 @@ class StaffHotelDeskBody extends StatelessWidget {
           CatchButton(
             label: l10n.hostStaffHotelFirstPage,
             variant: CatchButtonVariant.quiet,
-            size: CatchButtonSize.md,
             onPressed: onFirstPage,
           ),
         CatchSection(

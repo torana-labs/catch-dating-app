@@ -91,7 +91,8 @@ enum CatchStackPlacement { start, end }
 /// equal row, or beside a [CatchStackSize.fit] rail, they give up some of the
 /// space beside their labels, and stack whenever a label would still not fit
 /// on one line ([CatchLineWidth]). [wrap] flows the
-/// children onto new runs with the gap between runs too.
+/// children onto new runs with the gap between runs too. Beside words without
+/// a box ([CatchLineWidth.bare]) a row's children stand at least 16 apart.
 ///
 /// [railWidth] (rows only, two children) keeps one child at a fixed rail
 /// width, the child on [railSide] (the end by default), while the other takes
@@ -197,6 +198,11 @@ class CatchStack extends StatelessWidget {
       for (final child in children)
         if (child case final CatchLineWidth button) button else null,
     ];
+    // Words without a box read as part of the box 8 px beside them.
+    final besideWords =
+        isRow && !isEqual && buttons.any((button) => button?.bare ?? false)
+        ? math.max(spacing, CatchSpacing.s4)
+        : spacing;
     final minShare = isEqual && !_isGridLine
         ? buttons.nonNulls
               .map((button) => button.leastLineWidthOf(context))
@@ -310,7 +316,7 @@ class CatchStack extends StatelessWidget {
     if (wrap) {
       return Wrap(
         direction: axis,
-        spacing: spacing,
+        spacing: besideWords,
         runSpacing: spacing,
         alignment: switch (justify) {
           null || CatchStackJustify.start => WrapAlignment.start,
@@ -356,7 +362,7 @@ class CatchStack extends StatelessWidget {
     final baseline = crossAlign == CatchStackAlign.baseline && isRow;
     return Flex(
       direction: axis,
-      spacing: spacing,
+      spacing: besideWords,
       mainAxisSize: isRow ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: mainAlign,
       crossAxisAlignment: switch (crossAlign) {

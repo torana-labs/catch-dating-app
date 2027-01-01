@@ -81,7 +81,6 @@ class HostFormShareBody extends StatelessWidget {
                   HostFormShareTarget.embed => CatchIcons.link,
                 }),
                 variant: CatchButtonVariant.secondary,
-                size: CatchButtonSize.md,
                 fullWidth: true,
                 onPressed: url == null ? null : () => onShare(target),
               ),

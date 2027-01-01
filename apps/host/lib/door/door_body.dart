@@ -209,13 +209,11 @@ class DoorBody extends StatelessWidget {
                     label: l10n.doorRefusedRetry,
                     onPressed: onRetrySync,
                     variant: CatchButtonVariant.secondary,
-                    size: CatchButtonSize.md,
                   ),
                   CatchButton(
                     label: l10n.doorRefusedDiscard,
                     onPressed: onDiscardRefused,
                     variant: CatchButtonVariant.quiet,
-                    size: CatchButtonSize.md,
                   ),
                 ],
               ),

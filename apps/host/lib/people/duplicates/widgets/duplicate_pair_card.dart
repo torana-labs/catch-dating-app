@@ -148,7 +148,6 @@ class HostDuplicatePairCard extends StatelessWidget {
                   ),
                   label: l10n.hostPeopleDuplicatesDifferent,
                   variant: CatchButtonVariant.quiet,
-                  size: CatchButtonSize.sm,
                   onPressed: busy ? null : onDifferent,
                 ),
               ],

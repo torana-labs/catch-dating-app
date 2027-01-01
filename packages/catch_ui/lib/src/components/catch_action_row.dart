@@ -5,9 +5,8 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_dock_action.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
-import 'package:catch_ui/src/foundations/catch_text_styles.dart';
+import 'package:catch_ui/src/primitives/catch_line_width.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show MaterialTapTargetSize;
 
 /// The one or two buttons that end a page or a sheet.
 ///
@@ -33,48 +32,24 @@ class CatchActionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final CatchActionRow(:primary, :secondary) = this;
-    final tokens = CatchTokens.of(context);
     final Widget actions;
     if (secondary == null) {
       actions = CatchPrimaryActionButton(primary!);
     } else if (primary == null) {
-      actions = CatchButton(
-        key: secondary.key,
-        label: secondary.label,
-        onPressed: secondary.onPressed,
+      actions = _secondaryButton(
+        context,
+        secondary,
         variant: CatchButtonVariant.secondary,
-        foregroundColor: secondary.destructive ? tokens.danger : null,
         fullWidth: true,
-        status: secondary.loading
-            ? CatchButtonStatus.loading
-            : CatchButtonStatus.idle,
-        leading: secondary.icon == null ? null : Icon(secondary.icon),
       );
     } else {
       final primaryButton = CatchPrimaryActionButton(primary);
-      final secondaryButton = CatchButton.text(
-        key: secondary.key,
-        label: secondary.label,
-        onPressed: secondary.onPressed,
-        foregroundColor: secondary.destructive ? tokens.danger : tokens.ink,
-        textStyle: CatchTextStyles.buttonMd(context),
-        // No padding before the label, so it starts on the content's edge.
-        padding: const EdgeInsetsDirectional.only(end: CatchSpacing.s2),
-        alignment: AlignmentDirectional.centerStart,
-        minimumSize: const Size(0, CatchButtonTokens.largeHeight),
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        status: secondary.loading
-            ? CatchButtonStatus.loading
-            : CatchButtonStatus.idle,
-      );
+      final secondaryButton = _secondaryButton(context, secondary);
       final primaryWidth = math.max(
         CatchDockTokens.primaryMinWidth,
-        CatchButton.minimumLabelWidth(context, primary.label) +
-            (primary.icon == null ? 0 : CatchDockTokens.primaryIconReserve),
+        primaryButton.lineWidthOf(context),
       );
-      final secondaryWidth =
-          CatchButton.minimumLabelWidth(context, secondary.label) -
-          CatchButtonTokens.largePaddingX * 2;
+      final secondaryWidth = secondaryButton.lineWidthOf(context);
       actions = LayoutBuilder(
         builder: (context, constraints) {
           final row = constraints.maxWidth;
@@ -93,36 +68,58 @@ class CatchActionRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
                   spacing: CatchDockTokens.stackedGap,
-                  children: [
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: secondaryButton,
-                    ),
-                    primaryButton,
-                  ],
+                  children: [secondaryButton, primaryButton],
                 );
         },
       );
     }
     return AbsorbPointer(absorbing: isBusy(primary, secondary), child: actions);
   }
+
+  /// The button of the action beside the main one: words that start on the
+  /// content's edge, or an outlined button that fills the row it has alone.
+  static CatchButton _secondaryButton(
+    BuildContext context,
+    CatchDockAction action, {
+    CatchButtonVariant variant = CatchButtonVariant.quiet,
+    bool fullWidth = false,
+  }) => CatchButton(
+    key: action.key,
+    label: action.label,
+    onPressed: action.onPressed,
+    variant: variant,
+    foregroundColor: action.destructive ? CatchTokens.of(context).danger : null,
+    fullWidth: fullWidth,
+    status: action.loading ? CatchButtonStatus.loading : CatchButtonStatus.idle,
+    leading: action.icon == null ? null : Icon(action.icon),
+  );
 }
 
 /// The filled button of the main action, as wide as the row it stands in.
-class CatchPrimaryActionButton extends StatelessWidget {
-  const CatchPrimaryActionButton(
-    this.action, {
-    super.key,
-    this.size = CatchButtonSize.lg,
-    this.fullWidth = true,
-  });
+class CatchPrimaryActionButton extends StatelessWidget
+    implements CatchLineWidth {
+  const CatchPrimaryActionButton(this.action, {super.key});
 
   final CatchDockAction action;
-  final CatchButtonSize size;
-  final bool fullWidth;
 
   @override
-  Widget build(BuildContext context) {
+  bool get fullWidth => true;
+
+  @override
+  bool get bare => false;
+
+  @override
+  double lineWidthOf(BuildContext context) =>
+      _button(context).lineWidthOf(context);
+
+  @override
+  double leastLineWidthOf(BuildContext context) =>
+      _button(context).leastLineWidthOf(context);
+
+  @override
+  Widget build(BuildContext context) => _button(context);
+
+  CatchButton _button(BuildContext context) {
     final accent =
         action.accentColor == null &&
             action.emphasis == CatchDockActionEmphasis.accent
@@ -132,8 +129,7 @@ class CatchPrimaryActionButton extends StatelessWidget {
       key: action.key,
       label: action.label,
       onPressed: action.onPressed,
-      size: size,
-      fullWidth: fullWidth,
+      fullWidth: true,
       accentColor: action.accentColor,
       backgroundColor: accent?.accent,
       foregroundColor: accent?.ink,

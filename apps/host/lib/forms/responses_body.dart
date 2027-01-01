@@ -112,7 +112,6 @@ class HostResponsesBody extends StatelessWidget {
                   label: l10n.hostCustomersClearFilter,
                   leading: CatchIcon(CatchIcons.close),
                   variant: CatchButtonVariant.quiet,
-                  size: CatchButtonSize.sm,
                   onPressed: onClearFilters,
                 ),
               if (onOpenQuery != null)

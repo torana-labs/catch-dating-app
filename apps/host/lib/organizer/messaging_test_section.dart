@@ -87,7 +87,6 @@ class _OrganizerMessagingTestSectionState
                 key: const ValueKey<String>('organizer-messaging-test'),
                 label: widget.sendLabel,
                 variant: CatchButtonVariant.secondary,
-                size: CatchButtonSize.md,
                 status: widget.sending
                     ? CatchButtonStatus.loading
                     : CatchButtonStatus.idle,

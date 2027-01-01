@@ -107,7 +107,6 @@ class HostResponsesQueryBody extends StatelessWidget {
               label: l10n.hostResponseQueryReviewInbox,
               leading: CatchIcon(CatchIcons.back),
               variant: CatchButtonVariant.quiet,
-              size: CatchButtonSize.sm,
               onPressed: onExit,
             ),
             CatchButton(
@@ -138,7 +137,6 @@ class HostResponsesQueryBody extends StatelessWidget {
                 label: l10n.hostFiltersResetAll,
                 leading: CatchIcon(CatchIcons.close),
                 variant: CatchButtonVariant.quiet,
-                size: CatchButtonSize.sm,
                 onPressed: loading ? _wait : onClearFilter,
               ),
           ],
@@ -219,7 +217,6 @@ class HostResponsesQueryBody extends StatelessWidget {
                       ),
                       label: l10n.hostResponseQueryClearSelection,
                       variant: CatchButtonVariant.quiet,
-                      size: CatchButtonSize.sm,
                       onPressed: onClearSelection,
                     ),
                   ],
@@ -302,7 +299,6 @@ class HostResponsesQueryBody extends StatelessWidget {
                       key: const ValueKey<String>('response-export-retry'),
                       label: l10n.hostFormExportStillPreparing,
                       variant: CatchButtonVariant.quiet,
-                      size: CatchButtonSize.sm,
                       onPressed: onRetryExport,
                     ),
                   if (export.status == HostResponseExportStatus.ready &&

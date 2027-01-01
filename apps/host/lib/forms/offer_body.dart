@@ -158,7 +158,6 @@ class HostOfferBody extends StatelessWidget {
                 key: const ValueKey<String>('host-offer-change-event'),
                 label: l10n.hostEventOfferChangeEvent,
                 variant: CatchButtonVariant.quiet,
-                size: CatchButtonSize.sm,
                 onPressed: state.busy ? null : onChangeEvent,
               ),
             HostOfferEventPicker(
@@ -171,7 +170,6 @@ class HostOfferBody extends StatelessWidget {
               CatchButton(
                 label: l10n.hostFormsOfferMoreEvents,
                 variant: CatchButtonVariant.quiet,
-                size: CatchButtonSize.sm,
                 onPressed: state.busy ? null : onLoadMoreEvents,
               ),
             if (create != null && event == null)
@@ -280,7 +278,6 @@ class HostOfferBody extends StatelessWidget {
             key: const ValueKey<String>('host-offer-close-existing'),
             label: l10n.hostEventOfferExisting,
             variant: CatchButtonVariant.quiet,
-            size: CatchButtonSize.sm,
             leading: CatchIcon(CatchIcons.back),
             onPressed: state.busy ? null : onCloseExisting,
           ),
@@ -728,7 +725,6 @@ class _HostOfferAdmission extends StatelessWidget {
                   _ => l10n.hostFormsLetIn,
                 },
                 variant: CatchButtonVariant.secondary,
-                size: CatchButtonSize.md,
                 status: admission.busy
                     ? CatchButtonStatus.loading
                     : CatchButtonStatus.idle,

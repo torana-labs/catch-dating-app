@@ -180,7 +180,6 @@ class HostConnectionCard extends StatelessWidget {
                     variant: mainCommand
                         ? CatchButtonVariant.primary
                         : CatchButtonVariant.secondary,
-                    size: CatchButtonSize.md,
                     trailing: command.opensBrowser
                         ? CatchIcon(CatchIcons.openExternal)
                         : null,

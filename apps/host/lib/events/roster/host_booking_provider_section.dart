@@ -124,7 +124,6 @@ class HostBookingProviderSection extends StatelessWidget {
                         status: (mutationPending)
                             ? CatchButtonStatus.loading
                             : CatchButtonStatus.idle,
-                        size: CatchButtonSize.md,
                         leading: CatchIcon(CatchIcons.key),
                       )
                     else
@@ -135,14 +134,12 @@ class HostBookingProviderSection extends StatelessWidget {
                         status: (mutationPending)
                             ? CatchButtonStatus.loading
                             : CatchButtonStatus.idle,
-                        size: CatchButtonSize.md,
                         leading: CatchIcon(CatchIcons.sync),
                       ),
                     CatchButton(
                       label:
                           context.l10n.hostsOperationalRosterProviderDisconnect,
                       onPressed: mutationPending ? null : onDisconnect,
-                      size: CatchButtonSize.md,
                       variant: CatchButtonVariant.quiet,
                     ),
                   ],
@@ -188,14 +185,12 @@ class HostBookingProviderSection extends StatelessWidget {
                       status: (mutationPending)
                           ? CatchButtonStatus.loading
                           : CatchButtonStatus.idle,
-                      size: CatchButtonSize.md,
                       leading: CatchIcon(CatchIcons.key),
                     ),
                   if (entry.capabilities.fileImport)
                     CatchButton(
                       label: context.l10n.hostsOperationalRosterProviderImport,
                       onPressed: mutationPending ? null : onImport,
-                      size: CatchButtonSize.md,
                       variant: CatchButtonVariant.secondary,
                       leading: CatchIcon(CatchIcons.upload),
                     ),

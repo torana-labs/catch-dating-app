@@ -172,7 +172,6 @@ class EventAssistanceHelpQueueSection extends StatelessWidget {
                 CatchButton(
                   label: l10n.eventAssistanceHelpReload,
                   variant: CatchButtonVariant.quiet,
-                  size: CatchButtonSize.sm,
                   onPressed: onReload,
                 ),
               ],

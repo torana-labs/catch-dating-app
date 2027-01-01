@@ -114,7 +114,6 @@ class OrganizerPageEditBody extends StatelessWidget {
                   key: ValueKey<String>('page-edit-drop-${upload.id}'),
                   label: l10n.coreOrderedPhotoPickerActionRemove,
                   variant: CatchButtonVariant.quiet,
-                  size: CatchButtonSize.sm,
                   onPressed: state.mediaPending
                       ? null
                       : () => onDropUpload(upload.id),

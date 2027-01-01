@@ -1,6 +1,6 @@
 part of 'catch_button.dart';
 
-// The button's sizes and colours, by size and by variant.
+// The button's sizes and colours, by place and by variant.
 
 class _ButtonSizeSpec {
   const _ButtonSizeSpec({
@@ -18,7 +18,15 @@ class _ButtonSizeSpec {
   /// button past [height].
   final double paddingY;
 
-  /// The chip a list row ends in ([CatchButton.row]).
+  /// On the page, in a block and in the dock.
+  static const _ButtonSizeSpec page = _ButtonSizeSpec(
+    height: CatchButtonTokens.largeHeight,
+    padding: CatchButtonTokens.largePaddingX,
+    textStyle: CatchTextStyles.buttonMd,
+    paddingY: CatchSpacing.s2,
+  );
+
+  /// At the end of a row, in a notice, in a pane's header and in a toolbar.
   static const _ButtonSizeSpec row = _ButtonSizeSpec(
     height: CatchButtonTokens.rowHeight,
     padding: CatchButtonTokens.rowPaddingX,
@@ -26,32 +34,15 @@ class _ButtonSizeSpec {
     paddingY: CatchSpacing.s1,
   );
 
-  // D20: S 32, M 40 and L 48; labels are 15/600, or 13/600 at S. S pads 4
-  // above and below its label so one line paints 32, as D22 keeps it.
-  static _ButtonSizeSpec from(CatchButtonSize size) => switch (size) {
-    CatchButtonSize.sm => const _ButtonSizeSpec(
-      height: CatchButtonTokens.smallHeight,
-      padding: CatchButtonTokens.smallPaddingX,
-      textStyle: _smallLabel,
-      paddingY: CatchSpacing.s1,
-    ),
-    CatchButtonSize.md => const _ButtonSizeSpec(
-      height: CatchButtonTokens.mediumHeight,
-      padding: CatchButtonTokens.mediumPaddingX,
-      textStyle: CatchTextStyles.buttonSm,
-      paddingY: CatchSpacing.s2,
-    ),
-    CatchButtonSize.lg => const _ButtonSizeSpec(
-      height: CatchButtonTokens.largeHeight,
-      padding: CatchButtonTokens.largePaddingX,
-      textStyle: CatchTextStyles.buttonMd,
-      paddingY: CatchSpacing.s2,
-    ),
-  };
+  /// Words without a box: they start where the content starts, and only their
+  /// tap target is taller than they are.
+  static _ButtonSizeSpec get words => _ButtonSizeSpec(
+    height: CatchPlatformTokens.minimumInteractiveExtent,
+    padding: CatchSpacing.s0,
+    textStyle: CatchTextStyles.buttonMd,
+    paddingY: CatchSpacing.s2,
+  );
 }
-
-TextStyle _smallLabel(BuildContext context) =>
-    CatchTextStyles.bodyS(context).copyWith(fontWeight: FontWeight.w600);
 
 TextStyle _rowLabel(BuildContext context) =>
     CatchTextVariant.labelAction.style(CatchRootScope.sizeClassOf(context));
