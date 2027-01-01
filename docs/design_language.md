@@ -823,8 +823,11 @@ that detaches the explanation from the options it describes.
   enlarge phone components. The canonical Host contract lives in
   [`app_architecture.md#host-adaptive-workspace-specification`](app_architecture.md#host-adaptive-workspace-specification).
 - **Motion:** route motion through `CatchMotion` and
-  `package:catch_ui/catch_ui.dart`. Use `catchSelectionHaptic()` for
-  discrete choices, `catchTransitionHaptic()` for map/sheet state changes,
+  `package:catch_ui/catch_ui.dart`. The kit's controls call
+  `catchSelectionHaptic()` themselves when a finger changes a choice that
+  stays on screen ([ui_rules.md, R13](ui_rules.md#r13-motion)); a screen calls
+  it only for a choice the kit does not draw, such as a map pin. Use
+  `catchTransitionHaptic()` for map/sheet state changes,
   `CatchRevealViewport` for calm card-to-detail routes, and
   `CatchHeroViewport` for hero flights. Avoid
   raw `Duration(...)`, ad-hoc `Hero`, and direct `HapticFeedback` in product UI
