@@ -412,6 +412,7 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
   | Answers for one person or thing: Yes, Maybe, No | Answer buttons (`CatchAnswerInput`) |
   | Makes something happen | A button, a link beside a heading, a row that opens, or a line in the "…" menu |
   | Shows another view of one list, under the screen's pages | A `CatchToolMenu` that names the view and opens the others |
+  | Sets what a map measures, such as the distance around you | `CatchToolMenu.floating`, which names the value and opens the others |
   | Turns one thing on or off | Switch |
   | Sets one thing with two to four short values: a period, a list or a map | Segmented control. It filters nothing |
   | Picks one option that needs a sentence | Choice rows (`CatchChoiceRow`, R6) |

@@ -211,6 +211,7 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
     IconData? icon,
     required this.label,
     this.value,
+    this.trailing,
     required VoidCallback this.onPressed,
     this.semanticsLabel,
   }) : assert(label.trim().isNotEmpty, 'label must not be empty'),
@@ -238,7 +239,6 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
        _chosen = null,
        _faceHeight = null,
        leading = null,
-       trailing = null,
        variant = CatchButtonVariant.secondary,
        size = CatchButtonSize.lg,
        status = CatchButtonStatus.idle,
@@ -473,6 +473,7 @@ class _CatchButtonState extends State<CatchButton> {
                     ),
                   ),
                 ],
+                if (widget.trailing case final trailing?) ...[gapW8, trailing],
               ],
             ),
           );
