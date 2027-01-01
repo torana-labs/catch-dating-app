@@ -71,6 +71,7 @@ Future<_Calls> _pump(
   WidgetTester tester,
   HostEventReportState state, {
   List<HostEventReportDownload> downloads = HostEventReportDownload.values,
+  Object? downloadError,
 }) async {
   tester.view.physicalSize = const Size(390, 2400);
   tester.view.devicePixelRatio = 1;
@@ -89,6 +90,7 @@ Future<_Calls> _pump(
             onChoose: () => calls.choose++,
             downloads: downloads,
             onDownload: calls.downloads.add,
+            downloadError: downloadError,
           ),
         ),
       ),
@@ -258,6 +260,18 @@ void main() {
     );
     expect(find.text('No ratings yet'), findsOneWidget);
     expect(find.text('No reviews yet.'), findsOneWidget);
+  });
+
+  testWidgets('a failed download stays above the downloads', (tester) async {
+    await _pump(tester, _content(), downloadError: StateError('no file'));
+    await tester.pump(const Duration(seconds: 10));
+    final notice = find.byKey(
+      const ValueKey<String>('host-event-report-download-error'),
+    );
+    expect(
+      tester.getBottomLeft(notice).dy,
+      lessThan(tester.getTopLeft(find.text('Downloads')).dy),
+    );
   });
 
   testWidgets('loading keeps the heading over a skeleton', (tester) async {

@@ -23,9 +23,12 @@ import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -72,29 +75,14 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
     final l10n = context.l10n;
     final request = widget.request;
     final state = ref.watch(hostEventPlanControllerProvider(request));
-    final saving = ref.watch(HostEventCommands.savePlanMutation).isPending;
-    final savingStep = ref
-        .watch(HostEventPlanCommands.saveStepMutation)
-        .isPending;
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [
-        HostEventCommands.savePlanMutation,
-        HostEventCommands.guestOptionsMutation,
-        HostEventPlanCommands.saveStepMutation,
-        EventSuccessController.upsertLayoutMutation,
-      ],
-      errorContext: AppErrorContext.event,
-    );
+    final savePlan = ref.watch(HostEventCommands.savePlanMutation);
+    final saveStep = ref.watch(HostEventPlanCommands.saveStepMutation);
     final editing = _editing;
     final options = {...state.options, ..._changed};
     final plan = state.plan;
     final profile = state.profile;
     final run = _run ?? plan?.hostDraft;
-    final savingGuests = ref
-        .watch(HostEventCommands.guestOptionsMutation)
-        .isPending;
+    final saveGuests = ref.watch(HostEventCommands.guestOptionsMutation);
     final target = _target ?? state.targetAttendees;
     final layoutId = _layoutId ?? state.layoutId;
     final dirty =
@@ -123,7 +111,8 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
               : const {},
           messages: plan.messages,
           guestPhotos: plan.guestPhotos,
-          onChanged: savingGuests
+          saveError: failedMutationError(saveGuests),
+          onChanged: saveGuests.isPending
               ? null
               : (messages, {required guestPhotos}) => unawaited(
                   _saveGuestOptions(messages, guestPhotos: guestPhotos),
@@ -168,6 +157,7 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
           usesWholeGroup: false,
           enabled: state.editable,
           isSavingLayout: upsertLayout.isPending,
+          saveError: failedMutationError(upsertLayout),
           onSelected: (id) => setState(() => _layoutId = id),
           onSaveLayout: (layout) =>
               EventSuccessController.upsertLayoutMutation.run(
@@ -227,7 +217,8 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
                   ),
                   step: editing.step,
                   isNew: editing.isNew,
-                  saving: savingStep,
+                  saving: saveStep.isPending,
+                  saveError: failedMutationError(saveStep),
                   onSave: (step) => unawaited(
                     _saveStep(
                       editing.isNew
@@ -246,23 +237,22 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
           dock: !state.editable || plan == null
               ? null
               : CatchDock(
+                  header: savePlan is MutationError
+                      ? CatchLocalizedErrorBanner.mutation(
+                          mutation: savePlan,
+                          context: AppErrorContext.event,
+                        )
+                      : null,
                   primary: CatchDockAction(
                     label: l10n.hostEventsPlanSave,
-                    loading: saving,
-                    onPressed: dirty && !saving
+                    loading: savePlan.isPending,
+                    onPressed: dirty && !savePlan.isPending
                         ? () => unawaited(_save(options))
                         : null,
                   ),
                   secondary: CatchDockAction(
                     label: l10n.hostEventsPlanUndo,
-                    onPressed: dirty
-                        ? () => setState(() {
-                            _changed.clear();
-                            _target = null;
-                            _layoutId = null;
-                            _run = null;
-                          })
-                        : null,
+                    onPressed: dirty ? _undo : null,
                   ),
                 ),
         ),
@@ -270,8 +260,20 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
     );
   }
 
+  void _undo() {
+    HostEventCommands.savePlanMutation.reset(ref);
+    setState(() {
+      _changed.clear();
+      _target = null;
+      _layoutId = null;
+      _run = null;
+    });
+  }
+
   /// Opens the editor on the step at [index], or on a new last step.
   void _openStep(HostEventPlanState state, int? index) {
+    // What went wrong with another step says nothing about this one.
+    HostEventPlanCommands.saveStepMutation.reset(ref);
     final steps = state.planSteps;
     setState(() {
       _stepRequestId = null;
@@ -310,7 +312,7 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
             ),
       );
     } on Object {
-      // The mutation's error shows as a notice.
+      // The mutation's error shows beside what saves it.
       return;
     }
     if (!mounted) return;
@@ -348,7 +350,7 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
             ),
       );
     } on Object {
-      // The mutation's error shows as a notice.
+      // The mutation's error shows beside what saves it.
     }
   }
 
@@ -371,7 +373,7 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
             ),
       );
     } on Object {
-      // The mutation's error shows as a notice.
+      // The mutation's error shows beside what saves it.
       return;
     }
     if (!mounted) return;

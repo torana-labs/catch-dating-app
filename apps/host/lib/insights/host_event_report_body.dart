@@ -6,6 +6,8 @@ import 'package:catch_host_app/insights/host_event_report_state.dart';
 import 'package:catch_insights/parts/host_analytics_metric_tile.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/reviews/host_event_review_row.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -25,6 +27,7 @@ class HostEventReportBody extends StatelessWidget {
     required this.onChoose,
     this.downloads = HostEventReportDownload.values,
     required this.onDownload,
+    this.downloadError,
     this.photos,
   });
 
@@ -39,6 +42,9 @@ class HostEventReportBody extends StatelessWidget {
   /// The exports this viewer may have, in the order shown.
   final List<HostEventReportDownload> downloads;
   final ValueChanged<HostEventReportDownload> onDownload;
+
+  /// Why the last download did not work.
+  final Object? downloadError;
 
   /// The photos the host team shares with checked-in guests, after what
   /// guests said; null leaves them out.
@@ -190,6 +196,12 @@ class HostEventReportBody extends StatelessWidget {
           ],
         ),
       ?photos,
+      if (downloadError case final error?)
+        CatchLocalizedErrorBanner(
+          error,
+          key: const ValueKey<String>('host-event-report-download-error'),
+          context: AppErrorContext.event,
+        ),
       CatchSection(
         title: l10n.hostEventReportDownloadsTitle,
         children: [

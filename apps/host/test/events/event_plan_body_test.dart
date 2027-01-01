@@ -119,6 +119,48 @@ void main() {
     expect(steps.single.durationMinutes, 12);
   });
 
+  testWidgets('a failed step save stays over Save, with what was typed', (
+    tester,
+  ) async {
+    Widget sheet(Object? error) => HostEventPlanStepSheet(
+      step: const EventSuccessPlanStep(
+        stepId: 'playbook-0',
+        title: 'Arrivals',
+        durationMinutes: 15,
+      ),
+      isNew: false,
+      onSave: (_) {},
+      saveError: error,
+    );
+    await _pump(tester, const SizedBox.shrink(), overlay: sheet(null));
+    expect(find.byType(CatchNotice), findsNothing);
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('host-event-plan-step-title')),
+        matching: find.byType(EditableText),
+      ),
+      'Doors',
+    );
+
+    await _pump(
+      tester,
+      const SizedBox.shrink(),
+      overlay: sheet(StateError('not saved')),
+    );
+    await tester.pump(const Duration(seconds: 10));
+    expect(find.text('Doors'), findsOneWidget);
+    expect(
+      tester.getBottomLeft(find.byType(CatchNotice)).dy,
+      lessThan(
+        tester
+            .getTopLeft(
+              find.byKey(const ValueKey<String>('host-event-plan-step-save')),
+            )
+            .dy,
+      ),
+    );
+  });
+
   testWidgets('the step sheet saves the typed step', (tester) async {
     final saved = <EventSuccessPlanStep>[];
     var removed = 0;

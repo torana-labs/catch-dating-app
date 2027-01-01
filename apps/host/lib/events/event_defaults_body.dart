@@ -7,7 +7,9 @@ import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
@@ -27,6 +29,7 @@ class HostEventDefaultsBody extends StatelessWidget {
     this.onChange,
     this.onRetryUpdate,
     this.saving = false,
+    this.saveError,
     this.venues,
     this.marketCurrency = defaultCurrencyCode,
     this.marketTimeZone = defaultTimeZone,
@@ -48,6 +51,9 @@ class HostEventDefaultsBody extends StatelessWidget {
 
   /// A defaults save is on its way.
   final bool saving;
+
+  /// Why the last save did not go through.
+  final Object? saveError;
 
   /// The organizer's saved places, to name the usual one; null until read.
   final List<OrganizerEventVenue>? venues;
@@ -142,6 +148,12 @@ class HostEventDefaultsBody extends StatelessWidget {
             HostEventDefaultsPendingNotice(
               key: const ValueKey<String>('event-defaults-unresolved'),
               onRetry: saving ? null : retry,
+            )
+          else if (saveError case final error?)
+            CatchLocalizedErrorBanner(
+              error,
+              key: const ValueKey<String>('event-defaults-save-error'),
+              context: AppErrorContext.organizer,
             ),
           CatchMeter(
             key: const ValueKey<String>('event-defaults-set'),
