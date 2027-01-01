@@ -6,6 +6,7 @@ import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/people/host_audience_controller.dart';
+import 'package:catch_host_app/people/sends/campaign_loading_section.dart';
 import 'package:catch_host_app/people/sends/sends_detail_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
@@ -189,7 +190,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
               ),
               mode: CatchErrorStateMode.inline,
             )
-          : const CatchLoadingIndicator();
+          : const HostCampaignLoadingSection();
     }
     final connection = setup.connection;
     final approved = setup.approvedTemplates;
@@ -226,7 +227,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
       );
     }
     if (savedAudiences.status == CatchAsyncStatus.loading) {
-      return const CatchLoadingIndicator();
+      return const HostCampaignLoadingSection();
     }
     final audiences = savedAudiences.value?.audiences ?? const [];
     if (audiences.isEmpty) {
