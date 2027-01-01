@@ -83,7 +83,7 @@ class HostFormatsCourtsBody extends StatelessWidget {
           rotating: rotating,
           onRotate: onRotate,
         ),
-        if (rotateError case final error?)
+        if (rotateError ?? editError case final error?)
           CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
         CatchSection(
           title: l10n.hostFormatsOnCourt,
@@ -97,8 +97,6 @@ class HostFormatsCourtsBody extends StatelessWidget {
             null => null,
           },
           children: [
-            if (editError case final error?)
-              CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
             for (final court in state.courts)
               FormatsCourtRow(
                 key: ValueKey<String>('formats-court-${court.index}'),

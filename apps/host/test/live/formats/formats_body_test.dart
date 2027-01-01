@@ -127,7 +127,7 @@ void main() {
       expect(find.text('Rotate in 9:40'), findsOneWidget);
       expect(
         tester.getTopLeft(find.text('Court 1')).dy,
-        tester.getTopLeft(find.text('Court 2')).dy,
+        tester.getTopLeft(find.text('Court 3')).dy,
       );
       expect(find.text('Coming up'), findsOneWidget);
       expect(find.text('Court 3'), findsOneWidget);

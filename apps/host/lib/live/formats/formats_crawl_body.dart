@@ -83,21 +83,19 @@ class HostFormatsCrawlBody extends StatelessWidget {
                 CatchStack(
                   direction: CatchStackDirection.row,
                   justify: CatchStackJustify.between,
+                  wrap: true,
                   children: [
-                    Flexible(
-                      child: CatchText(
-                        stop == null
-                            ? l10n.hostFormatsCrawlBefore(
-                                total: state.stops.length,
-                              )
-                            : l10n.hostFormatsCrawlKicker(
-                                number: current + 1,
-                                total: state.stops.length,
-                                time: AppTimeFormatters.time(stop.startsAt),
-                              ),
-                        variant: CatchTextVariant.labelKicker,
-                        maxLines: 1,
-                      ),
+                    CatchText(
+                      stop == null
+                          ? l10n.hostFormatsCrawlBefore(
+                              total: state.stops.length,
+                            )
+                          : l10n.hostFormatsCrawlKicker(
+                              number: current + 1,
+                              total: state.stops.length,
+                              time: AppTimeFormatters.time(stop.startsAt),
+                            ),
+                      variant: CatchTextVariant.labelKicker,
                     ),
                     if (next != null)
                       CatchText(

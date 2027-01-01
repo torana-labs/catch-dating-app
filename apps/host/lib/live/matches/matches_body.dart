@@ -196,25 +196,20 @@ class HostMatchesBody extends StatelessWidget {
     // scrolls stands around that.
     final waits = change.running != null;
     return CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded
-        ? CatchPageBody(
-            child: CatchPaneLayout(
-              pattern: CatchPaneLayoutMode.operations,
-              children: [
-                for (final sections in [
-                  [?offline, if (redraw == null) ?leftOut, onNow, upNext, done],
-                  [needsYou, ?missing, finish, links, ?redraw, footer],
-                ])
-                  CatchPane(
-                    child: AbsorbPointer(
-                      absorbing: waits,
-                      child: CatchStack(
-                        gap: CatchStackGap.section,
-                        children: sections,
-                      ),
-                    ),
+        ? CatchPaneLayout(
+            pattern: CatchPaneLayoutMode.operations,
+            children: [
+              for (final sections in [
+                [?offline, if (redraw == null) ?leftOut, onNow, upNext, done],
+                [needsYou, ?missing, finish, links, ?redraw, footer],
+              ])
+                CatchPane(
+                  child: AbsorbPointer(
+                    absorbing: waits,
+                    child: CatchPageBody.sections(sections),
                   ),
-              ],
-            ),
+                ),
+            ],
           )
         : AbsorbPointer(
             absorbing: waits,

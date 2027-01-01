@@ -262,24 +262,19 @@ class HostLiveBody extends StatelessWidget {
               ],
             )
           : null;
-      return CatchPageBody(
-        child: CatchPaneLayout(
-          pattern: CatchPaneLayoutMode.operations,
-          children: [
-            CatchPane(
-              child: CatchStack(
-                gap: CatchStackGap.section,
-                children: [spotlight, ?actions, ?scores, message],
-              ),
-            ),
-            CatchPane(
-              child: CatchStack(
-                gap: CatchStackGap.section,
-                children: [stats, needs, plan],
-              ),
-            ),
-          ],
-        ),
+      return CatchPaneLayout(
+        pattern: CatchPaneLayoutMode.operations,
+        children: [
+          CatchPane(
+            child: CatchPageBody.sections([
+              spotlight,
+              ?actions,
+              ?scores,
+              message,
+            ]),
+          ),
+          CatchPane(child: CatchPageBody.sections([stats, needs, plan])),
+        ],
       );
     }
     return CatchPageBody.sections([
