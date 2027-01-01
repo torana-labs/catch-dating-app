@@ -386,7 +386,7 @@ void main() {
       _state(isMember: true),
       handlers: OrganizerFollowHandlers(
         onUnfollow: () => unfollows++,
-        onToggleNotifications: () => toggles++,
+        onToggleNotifications: (_) => toggles++,
       ),
     );
 
@@ -401,6 +401,7 @@ void main() {
   testWidgets('the notifications switch shows what was asked from the tap on', (
     tester,
   ) async {
+    final asked = <bool>[];
     Future<void> show({
       bool on = false,
       bool busy = false,
@@ -413,7 +414,7 @@ void main() {
             enabled: on,
             busy: busy,
             failed: failed,
-            onToggle: () {},
+            onToggle: asked.add,
           ),
         ),
       ),
@@ -431,6 +432,7 @@ void main() {
     await tester.tap(toggle);
     await show(on: true, failed: true);
     expect(value(), isTrue);
+    expect(asked, [true, false]);
   });
 
   testWidgets('a tablet keeps every section in one reading lane', (

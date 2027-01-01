@@ -24,7 +24,7 @@ class OrganizerFollowHandlers {
   final VoidCallback? onFollow;
   final VoidCallback? onUnfollow;
   final VoidCallback? onSignIn;
-  final VoidCallback? onToggleNotifications;
+  final ValueChanged<bool>? onToggleNotifications;
 }
 
 /// The page's cover: a past night's photo, or the organizer's format color
@@ -328,7 +328,7 @@ class OrganizerNotificationsRow extends StatefulWidget {
   final bool enabled;
 
   /// Null locks the switch.
-  final VoidCallback? onToggle;
+  final ValueChanged<bool>? onToggle;
 
   /// A change is on its way, so a tap now is ignored.
   final bool busy;
@@ -365,7 +365,7 @@ class _OrganizerNotificationsRowState extends State<OrganizerNotificationsRow> {
           : (value) {
               if (widget.busy) return;
               setState(() => _asked = value);
-              toggle();
+              toggle(value);
             },
     );
   }

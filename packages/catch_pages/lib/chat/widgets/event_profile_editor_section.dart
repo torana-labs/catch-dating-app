@@ -89,6 +89,8 @@ class _EventProfileEditorSectionState extends State<EventProfileEditorSection> {
 
   void _ask(_Asked asked, VoidCallback run) {
     if (widget.state.busy) return;
+    // An open keyboard would go on writing into what is already on its way.
+    FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _asked = asked);
     run();
   }

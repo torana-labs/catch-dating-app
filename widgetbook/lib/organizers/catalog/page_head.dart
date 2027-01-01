@@ -17,7 +17,7 @@ const _handlers = OrganizerFollowHandlers(
   onFollow: widgetbookNoop,
   onUnfollow: widgetbookNoop,
   onSignIn: widgetbookNoop,
-  onToggleNotifications: widgetbookNoop,
+  onToggleNotifications: widgetbookIgnoreBool,
 );
 
 OrganizerDetailFollowState _followState({
@@ -238,14 +238,14 @@ Widget organizerNotificationsRowStates(BuildContext context) {
         label: 'on',
         child: OrganizerNotificationsRow(
           enabled: true,
-          onToggle: widgetbookNoop,
+          onToggle: widgetbookIgnoreBool,
         ),
       ),
       WidgetbookPageStateCard(
         label: 'off',
         child: OrganizerNotificationsRow(
           enabled: false,
-          onToggle: widgetbookNoop,
+          onToggle: widgetbookIgnoreBool,
         ),
       ),
     ],
