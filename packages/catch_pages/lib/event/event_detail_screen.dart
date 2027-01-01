@@ -20,6 +20,8 @@ import 'package:catch_pages/event/event_detail_dock.dart';
 import 'package:catch_pages/event/event_detail_route_transition.dart';
 import 'package:catch_pages/event/event_detail_screen_state.dart';
 import 'package:catch_pages/event/event_detail_view_model.dart';
+import 'package:catch_pages/event/event_entry_controller.dart';
+import 'package:catch_pages/event/event_entry_section.dart';
 import 'package:catch_pages/event/event_entry_surface.dart';
 import 'package:catch_pages/event/event_manage_booking_sheet.dart';
 import 'package:catch_pages/event/event_page_fallback.dart';
@@ -279,7 +281,24 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
               price: price,
             );
       final booked = eventDetailHoldsPlace(participation);
-      final entry = guest == null || (!booked && widget.invitedTo == null)
+      final invited = widget.invitedTo != null;
+      // Left out while there is nothing to say, so the page keeps one gap
+      // between its sections.
+      final entry =
+          guest == null ||
+              (!booked && !invited) ||
+              !EventEntrySection.says(
+                ref
+                    .watch(
+                      eventEntryControllerProvider(
+                        event.id,
+                        booked: booked,
+                        invitedTo: widget.invitedTo,
+                      ),
+                    )
+                    .value,
+                invited: invited,
+              )
           ? null
           : EventEntrySurface(
               event: event,
@@ -384,15 +403,18 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       overPhoto = true;
       isSaved = vm.isSaved;
       savePending = saveMutation.isPending;
-      onToggleSaved = () => _toggleSavedEvent(
-        context,
-        event: event,
-        organizerId: widget.organizerId,
-        userProfile: vm.userProfile,
-        isAuthenticated: vm.isAuthenticated,
-        isSaved: vm.isSaved,
-        now: now,
-      );
+      // Nobody saves an event that is over, but one saved before can go.
+      onToggleSaved = state.isOver && !vm.isSaved
+          ? null
+          : () => _toggleSavedEvent(
+              context,
+              event: event,
+              organizerId: widget.organizerId,
+              userProfile: vm.userProfile,
+              isAuthenticated: vm.isAuthenticated,
+              isSaved: vm.isSaved,
+              now: now,
+            );
       onShare = shareEvent;
       calendarInStatus = status != null;
       onAddToCalendar =
@@ -483,7 +505,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       );
     } else if (vmState.isLoading) {
       title = opening?.title;
-      overPhoto = opening != null;
+      overPhoto = true;
       body = EventDetailLoadingBody(opening: opening, heroTag: widget.heroTag);
     } else if (vmState.hasError) {
       body = CatchLocalizedErrorState(
