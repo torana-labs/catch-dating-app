@@ -14,7 +14,8 @@ import {program} from "../payments/hostMemberships/testFixture";
 import {requestAccountDeletionHandler, type AccountDeletionDeps} from
   "../safety/accountDeletion";
 import {assertOwnerMayDeleteAccount, closeOrganizerHandler,
-  closeOwnedOrganizers, type CloseOrganizerSteps} from "./closeOrganizer";
+  closeOwnedOrganizers, previewAccountDeletionHandler,
+  type CloseOrganizerSteps} from "./closeOrganizer";
 import {updateOrganizerHandler} from "./mutateOrganizer";
 
 // An owner closes an organizer, or deletes the account that owns it, on a
@@ -75,6 +76,10 @@ const member = (id: string, patch: Record<string, unknown> = {}) =>
   db.doc(`hostMemberships/${id}`).set({organizerId, uid: id,
     billing: "subscription", status: "active", cancelAtPeriodEnd: false,
     ...patch});
+const preview = (uid = "owner") => previewAccountDeletionHandler(
+  {...(uid ? {auth: {uid}} : {}), data: null} as CallableRequest<unknown>,
+  {db: () => db, now: () => now, checkRateLimit: async () => undefined,
+    steps});
 const mayDelete = () =>
   assertOwnerMayDeleteAccount({db, uid: "owner", nowMillis: now}, steps);
 
@@ -172,9 +177,10 @@ emulated("an owner with a team hands over or closes before deleting",
   async () => {
     await db.doc(`organizers/${organizerId}`)
       .update({hostUserIds: ["owner", "host"]});
-    await assert.rejects(mayDelete(), {message: "You own Driftwood Bay " +
-      "Runners. Hand it to someone on your team or close it, then you can " +
-      "delete your account."});
+    const refusal = "You own Driftwood Bay Runners. In Outmore Host, hand it " +
+      "to someone on your team or close it. Then you can delete your account.";
+    await assert.rejects(mayDelete(), {message: refusal});
+    assert.deepEqual(await preview(), {refusal, closesOrganizers: []});
     await db.doc(`organizers/${organizerId}`).update({ownerUserId: "host"});
     await mayDelete();
     await db.doc(`organizers/${organizerId}`).update({ownerUserId: "owner"});
@@ -185,13 +191,24 @@ emulated("an owner with a team hands over or closes before deleting",
 emulated("an owner alone settles what is open; then deleting closes it",
   async () => {
     await event("one");
-    await assert.rejects(mayDelete(), {message: "You own Driftwood Bay " +
-      "Runners. Cancel its upcoming event first, then you can delete your " +
-      "account."});
-    await assert.rejects(deletion(), /Cancel its upcoming event first/u);
+    await member("one");
+    await member("two");
+    const refusal = "You own Driftwood Bay Runners, which has 1 upcoming " +
+      "event and 2 members still being charged. In Outmore Host, hand it to " +
+      "someone on your team or close it. Then you can delete your account.";
+    await assert.rejects(deletion(), {message: refusal});
+    assert.deepEqual(await preview(), {refusal, closesOrganizers: []});
     assert.equal((await db.doc("deletedUsers/owner").get()).exists, false);
     await event("one", {status: "cancelled"});
-    await mayDelete();
+    await member("one", {status: "expired"});
+    await member("two", {status: "expired"});
+    // The app says it before asking, and looking changes nothing.
+    assert.deepEqual(await preview(), {refusal: null,
+      closesOrganizers: ["Driftwood Bay Runners"]});
+    assert.equal((await organizer()).status, "active");
+    assert.deepEqual(await preview("someone"), {refusal: null,
+      closesOrganizers: []});
+    await assert.rejects(preview(""), /signed in/u);
     assert.deepEqual(await deletion(), {deleted: true});
     const left = await organizer();
     assert.equal(left.status, "archived");

@@ -1,3 +1,4 @@
+import * as admin from "firebase-admin";
 import {CallableRequest} from "firebase-functions/v2/https";
 import {queueAccessApplicationErasure} from
   "../../../surfaces/admin/accessApplicationErasure";
@@ -16,12 +17,14 @@ import {
   queueInviteOwnerErasure,
   queueSentInviteErasure,
 } from "../../../domain/events/inviteLinkErasure";
-import {assertOwnerMayDeleteAccount, closeOwnedOrganizers} from
+import {assertOwnerMayDeleteAccount, closeOwnedOrganizers,
+  previewAccountDeletionHandler} from
   "../../../domain/organizers/closeOrganizer";
 import {closeOrganizerSteps} from
   "../../organizers/wiring/closeOrganizer";
 import {callable, noPayload} from "../../../platform/callables/callable";
 import {signedIn} from "../../../platform/callables/policies";
+import {checkRateLimit} from "../../../platform/callables/rateLimit";
 import {
   accountDeletionPlatformDeps,
   requestAccountDeletionHandler,
@@ -58,4 +61,13 @@ export const requestAccountDeletion = callable({
       assertMayAsk: (params) =>
         assertOwnerMayDeleteAccount(params, closeOrganizerSteps),
     }),
+});
+
+export const previewAccountDeletion = callable({
+  name: "previewAccountDeletion",
+  policy: signedIn,
+  input: noPayload,
+  handler: (request) => previewAccountDeletionHandler(request, {
+    db: () => admin.firestore(), now: Date.now, checkRateLimit,
+    steps: closeOrganizerSteps}),
 });

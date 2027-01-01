@@ -9,6 +9,7 @@ import {logHiddenCause} from "../../platform/callables/hiddenCause";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
 import {requireDoc, validateCallableWithAjv} from
   "../../platform/callables/validation";
+import {BRAND} from "../../platform/generated/brand";
 import type {CloseOrganizerCallablePayload} from
   "../../platform/generated/closeOrganizerCallablePayload";
 import type {OrganizerDocument} from
@@ -165,35 +166,88 @@ async function ownedOpenOrganizers(db: Db, uid: string):
     .map(([id, organizer]) => ({id, organizer}));
 }
 
+/** What deleting this account means for the organizers it owns. */
+export interface OwnedOrganizersReview {
+  /** Why the deletion has to wait, or null. */
+  refusal: {message: string; organizerId: string} | null;
+  /** Organizers that deleting closes, by name. */
+  closes: string[];
+}
+
+/**
+ * With a team there is someone to hand an organizer to. Alone, its owner has
+ * to act only while guests or members are owed something; otherwise deleting
+ * closes the organizer itself (closeOwnedOrganizers).
+ *
+ * A deletion under way passes: that account can no longer hand anything over.
+ */
+export async function reviewOwnedOrganizers(input: {
+  db: Db; uid: string; nowMillis: number;
+}, steps: CloseOrganizerSteps): Promise<OwnedOrganizersReview> {
+  const {db, uid, nowMillis} = input;
+  const closes: string[] = [];
+  if ((await db.collection("deletedUsers").doc(uid).get()).exists) {
+    return {refusal: null, closes};
+  }
+  for (const {id, organizer} of await ownedOpenOrganizers(db, uid)) {
+    const {events, members} = await openBusiness(db, id, nowMillis, steps);
+    const open = [
+      ...(events > 0 ? [counted(events, "upcoming event")] : []),
+      ...(members > 0 ?
+        [`${counted(members, "member")} still being charged`] : []),
+    ].join(" and ");
+    if (!open && !organizerManagerUserIds(organizer)
+      .some((host) => host !== uid)) {
+      closes.push(organizer.name);
+      continue;
+    }
+    return {closes, refusal: {organizerId: id, message:
+      `You own ${organizer.name}${open ? `, which has ${open}` : ""}. In ` +
+      `${BRAND.stores.hostAppName}, hand it to someone on your team or ` +
+      "close it. Then you can delete your account."}};
+  }
+  return {refusal: null, closes};
+}
+
 /**
  * Asks an owner to settle their organizers before they delete their account.
- * With a team there is someone to hand it to. Alone, it is refused only
- * while guests or members are owed something; otherwise deleting closes the
- * organizer itself (closeOwnedOrganizers).
  *
  * Only the person's own request asks this. Deletion itself never stops for
- * it, so staff can still delete an account for a privacy request. A deletion
- * under way passes too: that account can no longer hand anything over.
+ * it, so staff can still delete an account for a privacy request.
  */
 export async function assertOwnerMayDeleteAccount(input: {
   db: Db; uid: string; nowMillis: number;
 }, steps: CloseOrganizerSteps): Promise<void> {
-  const {db, uid, nowMillis} = input;
-  if ((await db.collection("deletedUsers").doc(uid).get()).exists) return;
-  for (const {id, organizer} of await ownedOpenOrganizers(db, uid)) {
-    const details = {reason: "ownsOrganizer", organizerId: id};
-    if (organizerManagerUserIds(organizer).some((host) => host !== uid)) {
-      throw new HttpsError("failed-precondition",
-        `You own ${organizer.name}. Hand it to someone on your team or ` +
-          "close it, then you can delete your account.", details);
-    }
-    const first = firstStep(await openBusiness(db, id, nowMillis, steps));
-    if (first) {
-      throw new HttpsError("failed-precondition",
-        `You own ${organizer.name}. ${first}, then you can delete your ` +
-          "account.", details);
-    }
+  const {refusal} = await reviewOwnedOrganizers(input, steps);
+  if (refusal) {
+    throw new HttpsError("failed-precondition", refusal.message,
+      {reason: "ownsOrganizer", organizerId: refusal.organizerId});
   }
+}
+
+/** What an app shows before it asks someone to confirm their deletion. */
+export interface AccountDeletionPreview {
+  refusal: string | null;
+  closesOrganizers: string[];
+}
+
+/**
+ * Tells the app, before it asks, whether deleting would be refused and which
+ * organizers it would close. It changes nothing, and the deletion checks
+ * again. It is a call of its own, so a server without it can only answer
+ * that it does not exist.
+ */
+export async function previewAccountDeletionHandler(
+  request: CallableRequest<unknown>, deps: CloseOrganizerDeps):
+  Promise<AccountDeletionPreview> {
+  const uid = requireAuth(request);
+  const db = deps.db();
+  await deps.checkRateLimit(db, uid, "previewAccountDeletion", {
+    maxRequests: 30, windowMs: 60 * 60 * 1000});
+  const {refusal, closes} = await reviewOwnedOrganizers({db, uid,
+    nowMillis: deps.now()}, deps.steps);
+  return {refusal: refusal?.message ?? null,
+    closesOrganizers: refusal ? [] : closes};
 }
 
 /**

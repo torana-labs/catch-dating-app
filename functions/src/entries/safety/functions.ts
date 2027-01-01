@@ -2,7 +2,7 @@
 // (read by functions/scripts/functionExports.cjs).
 
 export {blockUser, unblockUser, onBlockCreated} from "../../domain/safety/blocking";
-export {requestAccountDeletion} from "./wiring/accountDeletion";
+export {previewAccountDeletion, requestAccountDeletion} from "./wiring/accountDeletion";
 export {reportEventHostPhoto, reportGuest, reportUser} from
   "./wiring/accountActions";
 export {
