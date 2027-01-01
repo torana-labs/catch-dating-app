@@ -41,13 +41,13 @@ describe("CatchTopBar", () => {
 });
 
 describe("CatchTopBar button", () => {
-  it("sizes the one button for the window, md on phones and sm on the wide row", () => {
+  it("draws the one button 36 tall on every window", () => {
     const bar = <CatchTopBar button={{label: "New event", icon: "add", onPressed: () => undefined}} title="Events" variant="tab-home" />;
-    render(<CatchViewport sizeClass="compact" topBar={bar} />);
-    expect(screen.getByRole("button", {name: "New event"}).dataset.size).toBe("md");
-    cleanup();
-    render(<CatchViewport sizeClass="expanded" topBar={bar} />);
-    expect(screen.getByRole("button", {name: "New event"}).dataset.size).toBe("sm");
+    for (const sizeClass of ["compact", "expanded"] as const) {
+      render(<CatchViewport sizeClass={sizeClass} topBar={bar} />);
+      expect(screen.getByRole("button", {name: "New event"}).dataset.size, sizeClass).toBe("sm");
+      cleanup();
+    }
   });
 
   it("puts the button after the text action and before the icon actions", () => {

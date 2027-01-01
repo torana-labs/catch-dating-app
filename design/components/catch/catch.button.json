@@ -161,7 +161,7 @@
           "sm",
           "lg"
         ],
-        "notes": "How tall the button is, which its place decides: lg is 48, on the page, in a block and in the dock; sm is 36, in a row of tools. Retiring: a screen names no size. The web still has a middle one (md, 40)."
+        "notes": "How tall the button is, which its place decides: lg is 48, on the page, in a block and in the dock; sm is 36, in a row of tools. Retiring in the apps: a screen names no size. On the web a page still names sm where a button stands in a row of tools or under a row."
       },
       {
         "name": "leading",

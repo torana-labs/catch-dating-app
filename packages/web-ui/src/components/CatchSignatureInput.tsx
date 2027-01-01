@@ -134,11 +134,10 @@ export function CatchSignatureInput({
         value={typedName}
       />
       <CatchStack direction="row" gap={8} wrap>
-        <CatchButton label={clearLabel} onPressed={disabled ? null : clear} size="md" variant="secondary" />
+        <CatchButton label={clearLabel} onPressed={disabled ? null : clear} variant="secondary" />
         <CatchButton
           label={saveLabel}
           onPressed={disabled || (!hasInk && !typedName.trim()) ? null : () => void save()}
-          size="md"
         />
       </CatchStack>
       {status ? <CatchText as="p" role="status" tone="secondary" variant="body-small">{status}</CatchText> : null}

@@ -85,7 +85,7 @@ function SystemOrganizerCard({name, initials, logoUrl, color = "games", meta, fo
     <CatchSurface className={styles.system}>
       {href ? <a className={styles.main} href={href}>{identity}</a> : <span className={styles.main}>{identity}</span>}
       {onFollow ? (
-        <CatchButton label={following ? followingLabel : followLabel} onPressed={onFollow} size="sm" variant={following ? "secondary" : "primary"} />
+        <CatchButton label={following ? followingLabel : followLabel} onPressed={onFollow} size="sm" variant="secondary" />
       ) : null}
     </CatchSurface>
   );

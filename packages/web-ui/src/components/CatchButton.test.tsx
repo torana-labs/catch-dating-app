@@ -101,7 +101,7 @@ describe("CatchButton at the end of a row", () => {
       <CatchTable columns={[{key: "name", label: "Host"}, {key: "id", label: "Actions", render: () => open("Open the line")}]} label="Hosts" rows={[{id: "a", name: "Night Owls"}]} />
     </>);
     for (const name of ["Copy", "Open the row", "Open the line"]) {
-      expect(screen.getByRole("button", {name}).dataset, name).toMatchObject({place: "row", size: "sm", variant: "secondary"});
+      expect(screen.getByRole("button", {name}).dataset, name).toMatchObject({size: "sm", variant: "secondary"});
     }
   });
 
@@ -110,9 +110,8 @@ describe("CatchButton at the end of a row", () => {
       <CatchIndexRow title="Terms" trailing={<CatchButton label="Read" onPressed={() => undefined} recipe="text" />} />
       <CatchButton label="Save" onPressed={() => undefined} />
     </>);
-    expect(screen.getByRole("button", {name: "Read"}).dataset.place).toBeUndefined();
+    expect(screen.getByRole("button", {name: "Read"}).dataset).toMatchObject({recipe: "text"});
     expect(screen.getByRole("button", {name: "Save"}).dataset).toMatchObject({size: "lg"});
-    expect(screen.getByRole("button", {name: "Save"}).dataset.place).toBeUndefined();
   });
 });
 

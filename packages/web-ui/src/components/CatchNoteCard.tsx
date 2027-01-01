@@ -46,7 +46,7 @@ export function CatchNoteCard({when, body, pinned = false, pinnedLabel = "Pinned
         {photo ? <img alt={photo.alt} className={styles.photo} decoding="async" loading="lazy" src={photo.src} /> : null}
         {action ? (
           <div className={styles.action}>
-            <CatchButton href={action.href} label={action.label} size="sm" trailingIcon="forward" variant="secondary" />
+            <CatchButton href={action.href} label={action.label} trailingIcon="forward" variant="secondary" />
           </div>
         ) : null}
       </CatchGroundScope>
