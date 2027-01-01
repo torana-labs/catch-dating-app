@@ -118,6 +118,24 @@ void main() {
       expect(find.byKey(const ValueKey('your-plans-days')), findsNothing);
     });
 
+    testWidgets('a week keeps to one line at double text', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final run = buildEvent(
+        id: 'run',
+        startTime: _now.add(const Duration(days: 1)),
+      );
+      await _pumpCalendar(tester, signedUp: [run]);
+
+      final days = find.byType(CatchChoiceTile);
+      final lefts = [
+        for (final element in days.evaluate().take(7))
+          tester.getTopLeft(find.byWidget(element.widget)).dx,
+      ];
+      expect(lefts.toSet(), hasLength(7));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('shows bookings and saves', (tester) async {
       final run = buildEvent(
         id: 'run',

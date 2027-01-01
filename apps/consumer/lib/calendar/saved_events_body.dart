@@ -46,8 +46,8 @@ class SavedEventsBody extends StatelessWidget {
         when: CatchSkeleton.sampleTimestampText,
         place: CatchSkeleton.sampleTimestampText,
       );
-      return CatchPageBody(
-        child: CatchSkeleton.content(
+      return CatchPageBody.sections([
+        CatchSkeleton.content(
           child: CatchStack(
             gap: CatchStackGap.section,
             children: [
@@ -67,7 +67,7 @@ class SavedEventsBody extends StatelessWidget {
             ],
           ),
         ),
-      );
+      ]);
     }
 
     if (saves.isEmpty) {
@@ -121,72 +121,64 @@ class SavedEventsBody extends StatelessWidget {
     };
 
     final later = saves.later;
-    return CatchPageBody(
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [
-          if (next != null)
-            CatchSection(
-              key: const ValueKey<String>('saved-next'),
-              title: l10n.eventsSavedNext,
-              dividers: CatchSectionPlacement.none,
-              children: [
-                if (compact)
-                  cards[next.eventId]!
-                else
-                  CatchRail(
-                    label: l10n.eventsSavedNext,
-                    itemWidth: CatchLayout.recommendationRailItemMinWidth,
-                    wrap: wrap,
-                    children: [cards[next.eventId]!],
-                  ),
-              ],
+    return CatchPageBody.sections([
+      if (next != null)
+        CatchSection(
+          key: const ValueKey<String>('saved-next'),
+          title: l10n.eventsSavedNext,
+          dividers: CatchSectionPlacement.none,
+          children: [
+            if (compact)
+              cards[next.eventId]!
+            else
+              CatchRail(
+                label: l10n.eventsSavedNext,
+                itemWidth: CatchLayout.recommendationRailItemMinWidth,
+                wrap: wrap,
+                children: [cards[next.eventId]!],
+              ),
+          ],
+        ),
+      if (later.isNotEmpty)
+        CatchSection(
+          key: const ValueKey<String>('saved-later'),
+          title: l10n.eventsSavedLater,
+          dividers: CatchSectionPlacement.none,
+          children: [
+            CatchRail(
+              label: l10n.eventsSavedLater,
+              itemWidth: CatchLayout.recommendationRailItemMinWidth,
+              wrap: wrap,
+              children: [for (final event in later) cards[event.eventId]!],
             ),
-          if (later.isNotEmpty)
-            CatchSection(
-              key: const ValueKey<String>('saved-later'),
-              title: l10n.eventsSavedLater,
-              dividers: CatchSectionPlacement.none,
-              children: [
-                CatchRail(
-                  label: l10n.eventsSavedLater,
-                  itemWidth: CatchLayout.recommendationRailItemMinWidth,
-                  wrap: wrap,
-                  children: [for (final event in later) cards[event.eventId]!],
-                ),
-              ],
+          ],
+        ),
+      if (saves.past.isNotEmpty)
+        CatchSection(
+          key: const ValueKey<String>('saved-gone-by'),
+          title: l10n.eventsSavedGoneBy,
+          dividers: CatchSectionPlacement.none,
+          children: [
+            CatchRail(
+              label: l10n.eventsSavedGoneBy,
+              itemWidth: CatchLayout.recommendationRailItemMinWidth,
+              wrap: wrap,
+              children: [for (final event in saves.past) cards[event.eventId]!],
             ),
-          if (saves.past.isNotEmpty)
-            CatchSection(
-              key: const ValueKey<String>('saved-gone-by'),
-              title: l10n.eventsSavedGoneBy,
-              dividers: CatchSectionPlacement.none,
-              children: [
-                CatchRail(
-                  label: l10n.eventsSavedGoneBy,
-                  itemWidth: CatchLayout.recommendationRailItemMinWidth,
-                  wrap: wrap,
-                  children: [
-                    for (final event in saves.past) cards[event.eventId]!,
-                  ],
-                ),
-              ],
-            ),
-          // With nothing left to come, the page still leads somewhere.
-          if (next == null)
-            CatchButton(
-              label: l10n.sharedActionFindEvents,
-              fullWidth: true,
-              onPressed: onFindEvents,
-            ),
-          CatchText(
-            l10n.eventsSavedPrivate,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
-        ],
+          ],
+        ),
+      // With nothing left to come, the page still leads somewhere.
+      if (next == null)
+        CatchButton(
+          label: l10n.sharedActionFindEvents,
+          onPressed: onFindEvents,
+        ),
+      CatchText(
+        l10n.eventsSavedPrivate,
+        variant: CatchTextVariant.bodySmall,
+        tone: CatchTextTone.secondary,
       ),
-    );
+    ]);
   }
 }
 

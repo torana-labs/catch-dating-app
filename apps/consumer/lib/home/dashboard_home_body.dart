@@ -406,23 +406,8 @@ class DashboardHomeBody extends StatelessWidget {
     final yours = <Widget>[nextUp, ?afterEvent, ?week];
     final discover = <Widget>[?nearYouSection, ?followingSection];
 
-    if (size == CatchWindowSize.expanded) {
-      return CatchPageBody(
-        child: CatchPaneLayout(
-          pattern: CatchPaneLayoutMode.feed,
-          children: [
-            CatchStack(gap: CatchStackGap.g28, children: yours),
-            CatchStack(gap: CatchStackGap.g28, children: discover),
-          ],
-        ),
-      );
-    }
-    return CatchPageBody(
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [...yours, ...discover],
-      ),
-    );
+    // The page stands discovery beside the plans where there is room.
+    return CatchPageBody.sections(yours, aside: discover);
   }
 }
 
@@ -481,24 +466,21 @@ class DashboardHomeSkeleton extends StatelessWidget {
       onTap: null,
       end: const CatchRowEnd.none(),
     );
-    return CatchPageBody(
-      child: CatchSkeleton.content(
-        child: CatchStack(
-          gap: CatchStackGap.section,
-          children: [
-            CatchEventCard(
-              title: l10n.dashboardHomeNextUp,
-              format: CatchFormat.games,
-              when: l10n.dashboardHomeTonight,
-              place: l10n.dashboardHomeLaterThisWeek,
-            ),
-            CatchSection(
-              title: l10n.dashboardHomeLaterThisWeek,
-              children: [row, row],
-            ),
-          ],
+    return CatchPageBody.sections([
+      CatchSkeleton.content(
+        child: CatchEventCard(
+          title: l10n.dashboardHomeNextUp,
+          format: CatchFormat.games,
+          when: l10n.dashboardHomeTonight,
+          place: l10n.dashboardHomeLaterThisWeek,
         ),
       ),
-    );
+      CatchSkeleton.content(
+        child: CatchSection(
+          title: l10n.dashboardHomeLaterThisWeek,
+          children: [row, row],
+        ),
+      ),
+    ]);
   }
 }

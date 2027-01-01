@@ -532,7 +532,6 @@ void main() {
         size: CatchWindowSize.expanded,
       );
 
-      expect(find.byType(CatchPaneLayout), findsOneWidget);
       final plans = tester.getTopLeft(
         find.byKey(const ValueKey<String>('dashboard-home-nothing-booked')),
       );
