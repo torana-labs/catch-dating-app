@@ -203,10 +203,7 @@ class HostProgramFunctionSpotlightHeader extends StatelessWidget {
                   (l10n.hostProgramFunctionNoReply, replies.noReply),
                 ])
                   if (count > 0)
-                    CatchMetricTile.stat(
-                      label: label,
-                      value: '$count',
-                    ),
+                    CatchMetricTile.stat(label: label, value: '$count'),
               ],
             ),
         ],
