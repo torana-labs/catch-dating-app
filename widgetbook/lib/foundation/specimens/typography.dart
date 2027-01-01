@@ -49,12 +49,6 @@ class FoundationTypographyTokens extends StatelessWidget {
           child: _TypeStack(
             rows: [
               _TypeSpec(
-                'titleL',
-                'Professional profile',
-                CatchTextStyles.titleL(context),
-              ),
-
-              _TypeSpec(
                 'bodyM',
                 'Smaller long-form copy for cards, sheets, and explanations.',
                 CatchTextStyles.bodyM(context),

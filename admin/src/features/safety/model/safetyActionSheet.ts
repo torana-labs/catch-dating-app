@@ -34,7 +34,7 @@ export const ACTION_STEPS: ActionStep[] = [
     subtitle: "No messages or group chats for a while. They can still book.",
     ownerOnly: false, durations: [7, 30, null]},
   {kind: "suspend", title: "Suspend",
-    subtitle: `Signed out of ${brand.name} for a while. Future bookings cancelled; ` +
+    subtitle: `Signed out of ${brand.name} for a while. Future bookings canceled; ` +
       "organizers asked to refund.",
     ownerOnly: true, durations: [7, 30, null]},
   {kind: "ban", title: "Ban",
@@ -79,7 +79,7 @@ export function defaultActionMessage(input: {
       `post in group chats ${span}.`;
   case "suspend":
     return `Something you did broke ${rule}. Your account is suspended ` +
-      `${span}, and your upcoming bookings are cancelled.`;
+      `${span}, and your upcoming bookings are canceled.`;
   case "ban":
     return `Something you did broke ${rule}. Your account is closed and ` +
       `can't be used again on ${brand.name}.`;
