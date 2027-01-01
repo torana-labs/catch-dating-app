@@ -91,7 +91,7 @@ void main() {
       ).readAsStringSync(),
       allOf(
         contains('sublabel: option.description(l10n)'),
-        contains('CatchChoiceTile('),
+        contains('support: policyFor(option).attendeeSummary'),
       ),
       reason: 'Who can come and refunds explain each option.',
     );
