@@ -63,10 +63,6 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
   /// How the event runs, as changed here and not yet saved.
   EventSuccessHostDraft? _run;
 
-  /// The step in the editor sheet, and whether it is new; null when the
-  /// sheet is down.
-  ({EventSuccessPlanStep step, bool isNew, int index})? _editing;
-
   /// One request id per edit, so a retry cannot apply it twice.
   String? _stepRequestId;
 
@@ -76,8 +72,6 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
     final request = widget.request;
     final state = ref.watch(hostEventPlanControllerProvider(request));
     final savePlan = ref.watch(HostEventCommands.savePlanMutation);
-    final saveStep = ref.watch(HostEventPlanCommands.saveStepMutation);
-    final editing = _editing;
     final options = {...state.options, ..._changed};
     final plan = state.plan;
     final profile = state.profile;
@@ -168,94 +162,63 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
               ),
         ),
     ];
-    return PopScope(
-      canPop: editing == null,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && editing != null) setState(() => _editing = null);
-      },
-      child: CatchRoot(
-        child: CatchScreen(
-          key: const ValueKey<String>('host-event-plan-screen'),
-          topBar: CatchTopBar(
-            variant: CatchTopBarVariant.tool,
-            back: CatchTopBarBack(label: l10n.hostEventsBack),
-            title: l10n.hostEventsLinkPlan,
-            kicker: state.eventTitle,
-            action: CatchTopBarAction(
-              label: l10n.hostEventsPlanRehearse,
-              onPressed: () => context.pushNamed(
-                Routes.hostEventRehearsalStartScreen.name,
-                pathParameters: {'organizerId': request.organizerId},
-                queryParameters: {'eventId': request.eventId},
-              ),
+    return CatchRoot(
+      child: CatchScreen(
+        key: const ValueKey<String>('host-event-plan-screen'),
+        topBar: CatchTopBar(
+          variant: CatchTopBarVariant.tool,
+          back: CatchTopBarBack(label: l10n.hostEventsBack),
+          title: l10n.hostEventsLinkPlan,
+          kicker: state.eventTitle,
+          action: CatchTopBarAction(
+            label: l10n.hostEventsPlanRehearse,
+            onPressed: () => context.pushNamed(
+              Routes.hostEventRehearsalStartScreen.name,
+              pathParameters: {'organizerId': request.organizerId},
+              queryParameters: {'eventId': request.eventId},
             ),
           ),
-          body: HostEventPlanBody(
-            state: state,
-            options: options,
-            setup: setup,
-            onOption: (option, on) => setState(() => _changed[option] = on),
-            onRetry: () {
-              ref.invalidate(watchEventProvider(request.eventId));
-              ref.invalidate(watchEventSuccessPlanProvider(request.eventId));
-            },
-            onEditStep: (index) => _openStep(state, index),
-            onAddStep: () => _openStep(state, null),
-            onEditEvent: () => context.pushNamed(
-              Routes.hostAppEditEventScreen.name,
-              pathParameters: {
-                'organizerId': request.organizerId,
-                'eventId': request.eventId,
-              },
-            ),
-          ),
-          overlay: editing == null
-              ? null
-              : HostEventPlanStepSheet(
-                  key: ValueKey<String>(
-                    'host-event-plan-step-sheet-${editing.step.stepId}',
-                  ),
-                  step: editing.step,
-                  isNew: editing.isNew,
-                  saving: saveStep.isPending,
-                  saveError: failedMutationError(saveStep),
-                  onSave: (step) => unawaited(
-                    _saveStep(
-                      editing.isNew
-                          ? HostEventPlanStepAdd(step, atIndex: editing.index)
-                          : HostEventPlanStepChange(step),
-                    ),
-                  ),
-                  onRemove: state.steps.length > 1
-                      ? () => unawaited(
-                          _saveStep(
-                            HostEventPlanStepRemove(editing.step.stepId),
-                          ),
-                        )
-                      : null,
-                ),
-          dock: !state.editable || plan == null
-              ? null
-              : CatchDock(
-                  header: savePlan is MutationError
-                      ? CatchLocalizedErrorBanner.mutation(
-                          mutation: savePlan,
-                          context: AppErrorContext.event,
-                        )
-                      : null,
-                  primary: CatchDockAction(
-                    label: l10n.hostEventsPlanSave,
-                    loading: savePlan.isPending,
-                    onPressed: dirty && !savePlan.isPending
-                        ? () => unawaited(_save(options))
-                        : null,
-                  ),
-                  secondary: CatchDockAction(
-                    label: l10n.hostEventsPlanUndo,
-                    onPressed: dirty ? _undo : null,
-                  ),
-                ),
         ),
+        body: HostEventPlanBody(
+          state: state,
+          options: options,
+          setup: setup,
+          onOption: (option, on) => setState(() => _changed[option] = on),
+          onRetry: () {
+            ref.invalidate(watchEventProvider(request.eventId));
+            ref.invalidate(watchEventSuccessPlanProvider(request.eventId));
+          },
+          onEditStep: (index) => _openStep(state, index),
+          onAddStep: () => _openStep(state, null),
+          onEditEvent: () => context.pushNamed(
+            Routes.hostAppEditEventScreen.name,
+            pathParameters: {
+              'organizerId': request.organizerId,
+              'eventId': request.eventId,
+            },
+          ),
+        ),
+        dock: !state.editable || plan == null
+            ? null
+            : CatchDock(
+                header: savePlan is MutationError
+                    ? CatchLocalizedErrorBanner.mutation(
+                        mutation: savePlan,
+                        context: AppErrorContext.event,
+                      )
+                    : null,
+                primary: CatchDockAction(
+                  label: l10n.hostEventsPlanSave,
+                  loading: savePlan.isPending,
+                  onPressed: dirty && !savePlan.isPending
+                      ? () => unawaited(_save(options))
+                      : null,
+                ),
+                secondary: CatchDockAction(
+                  label: l10n.hostEventsPlanUndo,
+                  onPressed: dirty ? _undo : null,
+                ),
+              ),
       ),
     );
   }
@@ -274,27 +237,54 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
   void _openStep(HostEventPlanState state, int? index) {
     // What went wrong with another step says nothing about this one.
     HostEventPlanCommands.saveStepMutation.reset(ref);
+    _stepRequestId = null;
     final steps = state.planSteps;
-    setState(() {
-      _stepRequestId = null;
-      _editing = index == null
-          ? (
-              step: EventSuccessPlanStep(
-                stepId: 'host-${DateTime.now().microsecondsSinceEpoch}',
-                title: '',
-                durationMinutes: 10,
+    final isNew = index == null;
+    final step = isNew
+        ? EventSuccessPlanStep(
+            stepId: 'host-${DateTime.now().microsecondsSinceEpoch}',
+            title: '',
+            durationMinutes: 10,
+          )
+        : steps[index];
+    unawaited(
+      showCatchBottomSheet<void>(
+        context: context,
+        builder: (sheetContext) => Consumer(
+          builder: (_, ref, _) {
+            final save = ref.watch(HostEventPlanCommands.saveStepMutation);
+            Future<void> run(HostEventPlanStepEdit edit) async {
+              if (!await _saveStep(edit) || !sheetContext.mounted) return;
+              Navigator.of(sheetContext).pop();
+            }
+
+            return HostEventPlanStepSheet(
+              step: step,
+              isNew: isNew,
+              saving: save.isPending,
+              saveError: failedMutationError(save),
+              onSave: (step) => unawaited(
+                run(
+                  isNew
+                      ? HostEventPlanStepAdd(step, atIndex: steps.length)
+                      : HostEventPlanStepChange(step),
+                ),
               ),
-              isNew: true,
-              index: steps.length,
-            )
-          : (step: steps[index], isNew: false, index: index);
-    });
+              onRemove: state.steps.length > 1
+                  ? () => unawaited(run(HostEventPlanStepRemove(step.stepId)))
+                  : null,
+            );
+          },
+        ),
+      ),
+    );
   }
 
-  Future<void> _saveStep(HostEventPlanStepEdit edit) async {
+  /// Whether the edit went through.
+  Future<bool> _saveStep(HostEventPlanStepEdit edit) async {
     final state = ref.read(hostEventPlanControllerProvider(widget.request));
     final plan = state.plan;
-    if (plan == null) return;
+    if (plan == null) return false;
     final saved = context.l10n.hostEventsPlanStepSaved;
     final requestId = _stepRequestId ??= hostEventRequestId();
     try {
@@ -313,14 +303,11 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
       );
     } on Object {
       // The mutation's error shows beside what saves it.
-      return;
+      return false;
     }
-    if (!mounted) return;
-    setState(() {
-      _editing = null;
-      _stepRequestId = null;
-    });
-    showCatchNotice(context, saved);
+    _stepRequestId = null;
+    if (mounted) showCatchNotice(context, saved);
+    return true;
   }
 
   /// The saved plan run the way the host has it now.

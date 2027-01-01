@@ -142,17 +142,22 @@ class _HostRehearsalLateJoinSheetState
             movement: movementState?.value,
             movementError: movementState?.error,
           );
-    final Widget body;
+    final List<Widget> sections;
     if (snapshot == null || actor == null) {
       final error = pageState.error;
-      body = error == null
-          ? const CatchLoadingIndicator()
-          : CatchLocalizedErrorBanner(error, onRetry: _reloadReview);
+      sections = [
+        if (error == null)
+          const CatchLoadingIndicator()
+        else
+          CatchLocalizedErrorBanner(error, onRetry: _reloadReview),
+      ];
     } else if (plan == null || choices == null || selection == null) {
-      body = CatchText(
-        l10n.hostEventRehearsalStaffReadOnly,
-        tone: CatchTextTone.secondary,
-      );
+      sections = [
+        CatchText(
+          l10n.hostEventRehearsalStaffReadOnly,
+          tone: CatchTextTone.secondary,
+        ),
+      ];
     } else {
       final movement = movementState?.value;
       final draft = plan.draft;
@@ -222,64 +227,56 @@ class _HostRehearsalLateJoinSheetState
                 ),
               ),
       );
-      body = message == null
-          ? directions
-          : CatchStack(
-              gap: CatchStackGap.g24,
-              children: [
-                directions,
-                HostRehearsalLateJoinMessageSection(
-                  canSend:
-                      message.lifecycle == RehearsalMessageLifecycle.active,
-                  attempts: actor.assistanceDelivery?.attempts ?? const [],
-                  conflicting:
-                      actor.assistanceDelivery?.conflictingEvidence ?? false,
-                  held: _held(form),
-                  onSend: settled
-                      ? (outcome) => _command(
-                          fresh,
-                          (editor) => editor.select(
-                            RehearsalDispatchMessage(
-                              actorId: actor.actorId,
-                              messageId: message.messageId,
-                              outcome: outcome,
-                            ),
-                          ),
-                        )
-                      : null,
-                  onReport: settled
-                      ? (attemptId, outcome) => _command(
-                          fresh,
-                          (editor) => editor.select(
-                            RehearsalRecordReceipt(
-                              actorId: actor.actorId,
-                              messageId: message.messageId,
-                              attemptId: attemptId,
-                              outcome: outcome,
-                            ),
-                          ),
-                        )
-                      : null,
-                ),
-              ],
-            );
+      sections = [
+        directions,
+        if (message != null)
+          HostRehearsalLateJoinMessageSection(
+            canSend: message.lifecycle == RehearsalMessageLifecycle.active,
+            attempts: actor.assistanceDelivery?.attempts ?? const [],
+            conflicting: actor.assistanceDelivery?.conflictingEvidence ?? false,
+            held: _held(form),
+            onSend: settled
+                ? (outcome) => _command(
+                    fresh,
+                    (editor) => editor.select(
+                      RehearsalDispatchMessage(
+                        actorId: actor.actorId,
+                        messageId: message.messageId,
+                        outcome: outcome,
+                      ),
+                    ),
+                  )
+                : null,
+            onReport: settled
+                ? (attemptId, outcome) => _command(
+                    fresh,
+                    (editor) => editor.select(
+                      RehearsalRecordReceipt(
+                        actorId: actor.actorId,
+                        messageId: message.messageId,
+                        attemptId: attemptId,
+                        outcome: outcome,
+                      ),
+                    ),
+                  )
+                : null,
+          ),
+      ];
     }
     return PopScope(
       canPop: editorState.canDismiss,
-      child: CatchSheet.standard(
+      child: CatchSheet.sections(
+        sections,
         title: actor?.displayName ?? l10n.hostRehearsalLateJoinTitle,
         subtitle: l10n.hostRehearsalLateJoinTitle,
-        badge: l10n.hostEventRehearsalBadge,
-        badgeTone: CatchBadgeTone.danger,
-        footer: CatchButton.sheet(
+        action: CatchSectionAction.fact(l10n.hostEventRehearsalBadge),
+        secondary: CatchDockAction(
           key: const ValueKey<String>('host-rehearsal-late-join-done'),
           label: l10n.eventAssistanceLateJoinDone,
-          role: CatchButtonEmphasis.dismiss,
           onPressed: editorState.canDismiss
               ? () => Navigator.of(context).pop()
               : null,
         ),
-        child: body,
       ),
     );
   }

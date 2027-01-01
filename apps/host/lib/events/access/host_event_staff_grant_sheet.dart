@@ -44,54 +44,55 @@ class _HostEventStaffGrantSheetState extends State<HostEventStaffGrantSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        CatchFieldLanes.divided(
+          children: [
+            CatchField.input(
+              copy: catchFieldCopy(context.l10n),
+              title: context.l10n.hostsEventStaffPhone,
+              contract: CatchContractConstraints
+                  .grantEventStaffCallablePayloadPhoneNumber,
+              controller: _phoneController,
+              keyboardType: TextInputType.phone,
+              errorText: _showPhoneError
+                  ? context.l10n.hostsEventStaffPhoneRequired
+                  : null,
+            ),
+            CatchMenu<HostEventStaffGrantWindow>.anchored(
+              items: [
+                for (final window in HostEventStaffGrantWindow.values)
+                  CatchMenuItem<HostEventStaffGrantWindow>(
+                    value: window,
+                    label: _windowLabel(context, window),
+                    selected: window == _window,
+                    variant: CatchMenuItemVariant.choice,
+                  ),
+              ],
+              onSelected: (window, _) => setState(() => _window = window),
+              builder: (context, controller, _) => CatchFieldLanes.single(
+                child: CatchField.nav(
+                  copy: catchFieldCopy(context.l10n),
+                  title: context.l10n.hostsEventStaffAccessDuration,
+                  valueText: _windowLabel(context, _window),
+                  onTap: controller.isOpen ? controller.close : controller.open,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
       title: widget.judge
           ? context.l10n.hostMatchesJudgeTitle
           : context.l10n.hostsEventStaffGrantTitle,
       subtitle: widget.judge
           ? context.l10n.hostMatchesJudgeSubtitle
           : context.l10n.hostsEventStaffGrantSubtitle,
-      footer: CatchButton.sheet(
-        role: CatchButtonEmphasis.commit,
+      primary: CatchDockAction(
         label: widget.judge
             ? context.l10n.hostMatchesJudgeAction
             : context.l10n.hostsEventStaffGrantAction,
         onPressed: _submit,
-      ),
-      child: CatchFieldLanes.divided(
-        children: [
-          CatchField.input(
-            copy: catchFieldCopy(context.l10n),
-            title: context.l10n.hostsEventStaffPhone,
-            contract: CatchContractConstraints
-                .grantEventStaffCallablePayloadPhoneNumber,
-            controller: _phoneController,
-            keyboardType: TextInputType.phone,
-            errorText: _showPhoneError
-                ? context.l10n.hostsEventStaffPhoneRequired
-                : null,
-          ),
-          CatchMenu<HostEventStaffGrantWindow>.anchored(
-            items: [
-              for (final window in HostEventStaffGrantWindow.values)
-                CatchMenuItem<HostEventStaffGrantWindow>(
-                  value: window,
-                  label: _windowLabel(context, window),
-                  selected: window == _window,
-                  variant: CatchMenuItemVariant.choice,
-                ),
-            ],
-            onSelected: (window, _) => setState(() => _window = window),
-            builder: (context, controller, _) => CatchFieldLanes.single(
-              child: CatchField.nav(
-                copy: catchFieldCopy(context.l10n),
-                title: context.l10n.hostsEventStaffAccessDuration,
-                valueText: _windowLabel(context, _window),
-                onTap: controller.isOpen ? controller.close : controller.open,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
