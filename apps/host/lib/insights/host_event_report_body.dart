@@ -87,7 +87,6 @@ class HostEventReportBody extends StatelessWidget {
             ),
         ],
       ),
-      lane: CatchPageBodySize.reading,
       sectionsBuilder: (state) {
         final came = state.came;
         final stayInTouch = state.stayInTouch;
@@ -170,14 +169,16 @@ class HostEventReportBody extends StatelessWidget {
               title:
                   l10n.eventSuccessEventSuccessFeatureBlocksTextImproveNextTime,
               children: [
-                for (final recommendation in coach.recommendations.take(4))
-                  CatchFactRow(
-                    key: ValueKey<String>(
-                      'host-event-coach-${recommendation.id}',
-                    ),
-                    label: recommendation.title,
-                    value: recommendation.rationale,
-                  ),
+                CatchStepList(
+                  key: const ValueKey<String>('host-event-coach-advice'),
+                  steps: [
+                    for (final advice in coach.recommendations.take(4))
+                      CatchStepRowData(
+                        title: advice.title,
+                        body: advice.rationale,
+                      ),
+                  ],
+                ),
               ],
             ),
           if (state.reviews case final reviews?)
