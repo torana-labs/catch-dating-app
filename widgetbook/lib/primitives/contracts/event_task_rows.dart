@@ -55,6 +55,16 @@ Widget catchEventRowContractStates(BuildContext context) =>
               support: '7:00 PM',
               onTap: null,
             ),
+            CatchEventRow(
+              title: 'A wedding by the lake',
+              date: CatchIndexRowDate(day: 'Nov', date: '14'),
+              support: 'Bring it back by Sun 15 Nov',
+              action: CatchRowEndAction(
+                label: 'Restore',
+                onPressed: widgetbookNoop,
+              ),
+              onTap: widgetbookNoop,
+            ),
           ],
         ),
       ],
