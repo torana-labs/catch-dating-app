@@ -24,11 +24,6 @@ void main() {
             children: [
               const CatchDivider.section(),
               const CatchDivider.fieldRow(),
-              CatchDivider.section(
-                indent: 16,
-                endIndent: 24,
-                color: CatchTokens.of(context).primary,
-              ),
               const CatchTicketDivider(),
               CatchTicketDivider(
                 height: 32,

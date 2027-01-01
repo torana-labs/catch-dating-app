@@ -132,14 +132,14 @@ Widget catchTableWave3States(BuildContext context) {
             CatchTableRow.cells(
               cells: [
                 CatchTableCell.text('Airport to Haveli, 11:40'),
-                CatchTableCell.number(1284, text: '1,284'),
+                CatchTableCell.number(1284),
               ],
             ),
             CatchTableRow.cells(
               cells: [
                 CatchTableCell.text(
                   'Two guests missing',
-                  tone: CatchTableCellTone.warning,
+                  tone: CatchTableCellTone.secondary,
                 ),
                 CatchTableCell.number(7),
               ],

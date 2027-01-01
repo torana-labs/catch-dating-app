@@ -105,14 +105,6 @@ void main() {
       enabled: activate != null,
       onRemove: () => activate?.call(),
     ),
-    'compact control shell': (activate) => CatchControlSurface(
-      key: _controlKey,
-      size: CatchControlSurfaceSize.compact,
-      semanticButton: true,
-      enabled: activate != null,
-      onTap: activate,
-      child: const Text('Go'),
-    ),
   };
 
   for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {

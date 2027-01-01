@@ -15,46 +15,29 @@ enum CatchTablePlacement { start, end }
 
 /// What a [CatchTable] column holds, as the system Table column kind: [text],
 /// a two-line [title], right-aligned [number] figures or a [badge]. A
-/// [number] column places its label and cells at the end unless told
-/// otherwise.
+/// [number] column places its label and cells at the end.
 enum CatchTableColumnVariant { text, title, number, badge }
 
-/// One column of a [CatchTable]: header label, what it holds, its share of
-/// the width (or a fixed [width]) and the placement of its label and cells.
+/// One column of a [CatchTable]: header label, what it holds and its share of
+/// the width.
 @immutable
 class CatchTableColumn {
   const CatchTableColumn({
     required this.label,
     this.flex = 1,
-    this.width,
-    this.placement,
     this.variant = CatchTableColumnVariant.text,
-    this.labelInset = 0,
   });
 
   final String label;
 
-  /// The share of the width left after the fixed columns.
+  /// The share of the table's width.
   final int flex;
-
-  /// A fixed width in logical pixels; wins over [flex].
-  final double? width;
-
-  /// Null places a [CatchTableColumnVariant.number] column at the end and
-  /// every other column at the start.
-  final CatchTablePlacement? placement;
   final CatchTableColumnVariant variant;
 
-  /// Leading inset for the header label, for example to align it with cell
-  /// text that follows an avatar.
-  final double labelInset;
-
-  /// [placement], or the one [variant] implies.
-  CatchTablePlacement get resolvedPlacement =>
-      placement ??
-      (variant == CatchTableColumnVariant.number
-          ? CatchTablePlacement.end
-          : CatchTablePlacement.start);
+  /// Figures stand at the end, everything else at the start.
+  CatchTablePlacement get placement => variant == CatchTableColumnVariant.number
+      ? CatchTablePlacement.end
+      : CatchTablePlacement.start;
 }
 
 /// Data table: a sentence-case header in the small grey label voice over
@@ -62,9 +45,8 @@ class CatchTableColumn {
 /// table's edges, as the system Table draws it on the web.
 ///
 /// Columns are published through [CatchTableScope], so each [CatchTableRow]
-/// lays its cells out against the same widths. [emptyBuilder] replaces the
-/// rows below the header when there is nothing to list. [label] names the
-/// table for screen readers.
+/// lays its cells out against the same widths. [label] names the table for
+/// screen readers.
 ///
 /// The system Table passes data: columns with a [CatchTableColumnVariant]
 /// and rows built with [CatchTableRow.cells].
@@ -73,13 +55,11 @@ class CatchTable extends StatelessWidget {
     super.key,
     required this.columns,
     this.children = const [],
-    this.emptyBuilder,
     this.label,
   });
 
   final List<CatchTableColumn> columns;
   final List<Widget> children;
-  final WidgetBuilder? emptyBuilder;
 
   /// The table caption read aloud: "Guests by household".
   final String? label;
@@ -101,54 +81,23 @@ class CatchTable extends StatelessWidget {
               children: [
                 for (final (index, column) in columns.indexed) ...[
                   if (index > 0) const SizedBox(width: CatchSpacing.s2),
-                  if (column.width case final width?)
-                    SizedBox(
-                      width: width,
-                      child: Text(
-                        column.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign:
-                            column.resolvedPlacement == CatchTablePlacement.end
-                            ? TextAlign.right
-                            : null,
-                        style: headerStyle,
-                      ),
-                    )
-                  else
-                    Expanded(
-                      flex: column.flex,
-                      child: Padding(
-                        padding: EdgeInsets.only(left: column.labelInset),
-                        child: Text(
-                          column.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign:
-                              column.resolvedPlacement ==
-                                  CatchTablePlacement.end
-                              ? TextAlign.right
-                              : null,
-                          style: headerStyle,
-                        ),
-                      ),
+                  Expanded(
+                    flex: column.flex,
+                    child: Text(
+                      column.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: column.placement == CatchTablePlacement.end
+                          ? TextAlign.right
+                          : null,
+                      style: headerStyle,
                     ),
+                  ),
                 ],
               ],
             ),
           ),
-          if (emptyBuilder case final buildEmpty?)
-            DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: t.line)),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: CatchSpacing.s4),
-                child: buildEmpty(context),
-              ),
-            )
-          else
-            CatchStepRowsLayout(children: children),
+          CatchStepRowsLayout(children: children),
         ],
       ),
     );
@@ -180,7 +129,7 @@ class CatchTableRow extends StatelessWidget {
           Column(
             crossAxisAlignment:
                 index < columns.length &&
-                    columns[index].resolvedPlacement == CatchTablePlacement.end
+                    columns[index].placement == CatchTablePlacement.end
                 ? CrossAxisAlignment.end
                 : CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -206,9 +155,6 @@ class CatchTableRow extends StatelessWidget {
             tone: switch (cell.tone) {
               null => CatchTextTone.primary,
               CatchTableCellTone.secondary => CatchTextTone.secondary,
-              CatchTableCellTone.success => CatchTextTone.success,
-              CatchTableCellTone.warning => CatchTextTone.warning,
-              CatchTableCellTone.danger => CatchTextTone.danger,
             },
             numeric: cell.variant == CatchTableCellVariant.number,
             maxLines: 2,
@@ -221,31 +167,17 @@ class CatchTableRow extends StatelessWidget {
         children: [
           for (final (index, cell) in children.indexed) ...[
             if (index > 0) const SizedBox(width: CatchSpacing.s2),
-            if (index < columns.length && columns[index].width != null)
-              SizedBox(
-                width: columns[index].width,
-                child: Align(
-                  alignment:
-                      columns[index].resolvedPlacement ==
-                          CatchTablePlacement.end
-                      ? Alignment.centerRight
-                      : Alignment.centerLeft,
-                  child: cell,
-                ),
-              )
-            else
-              Expanded(
-                flex: index < columns.length ? columns[index].flex : 1,
-                child: Align(
-                  alignment:
-                      index < columns.length &&
-                          columns[index].resolvedPlacement ==
-                              CatchTablePlacement.end
-                      ? Alignment.centerRight
-                      : Alignment.centerLeft,
-                  child: cell,
-                ),
+            Expanded(
+              flex: index < columns.length ? columns[index].flex : 1,
+              child: Align(
+                alignment:
+                    index < columns.length &&
+                        columns[index].placement == CatchTablePlacement.end
+                    ? Alignment.centerRight
+                    : Alignment.centerLeft,
+                child: cell,
               ),
+            ),
           ],
         ],
       ),

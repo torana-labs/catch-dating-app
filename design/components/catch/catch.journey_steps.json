@@ -75,10 +75,7 @@
     ],
     "states": [
       "numbered-trace",
-      "titles-only",
-      "accented",
-      "long-copy",
-      "timed"
+      "long-copy"
     ],
     "slots": [],
     "tokens": [

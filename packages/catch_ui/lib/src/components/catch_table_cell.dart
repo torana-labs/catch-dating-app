@@ -5,9 +5,8 @@ import 'package:flutter/foundation.dart';
 /// figures or a [badge].
 enum CatchTableCellVariant { text, title, number, badge }
 
-/// The colour of a text cell: [secondary] for quiet values, the status tones
-/// for a value that needs a look ("2 missing").
-enum CatchTableCellTone { secondary, success, warning, danger }
+/// The colour of a text cell: [secondary] for quiet values.
+enum CatchTableCellTone { secondary }
 
 /// One data cell of a [CatchTableRow.cells] row, as the system Table cell.
 @immutable
@@ -27,12 +26,9 @@ class CatchTableCell {
       tone = null,
       badge = null;
 
-  /// Tabular figures; [text] is the caller-formatted [value] ("1,284"), or
-  /// the value as written when it is null.
-  const CatchTableCell.number(num this.value, {String? text})
-    : // The public argument stays `text`; the field is private.
-      // ignore: prefer_initializing_formals
-      _text = text,
+  /// Tabular figures.
+  const CatchTableCell.number(num this.value)
+    : _text = null,
       variant = CatchTableCellVariant.number,
       tone = null,
       subtitle = null,

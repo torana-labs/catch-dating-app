@@ -19,7 +19,7 @@
     "InputContainer",
     "FieldBox"
   ],
-  "summary": "Token-backed control containment with stable sizing, typed validation/focus status, disabled fill and optional button semantics.",
+  "summary": "Token-backed control containment with stable sizing, a focused look and a disabled fill.",
   "dart": {
     "symbol": "CatchControlSurface",
     "file": "packages/catch_ui/lib/src/primitives/catch_control_surface.dart",
@@ -82,19 +82,6 @@
         "dartType": "bool"
       },
       {
-        "name": "onTap",
-        "type": "callback",
-        "required": false,
-        "dartType": "VoidCallback?"
-      },
-      {
-        "name": "semanticButton",
-        "type": "bool",
-        "required": false,
-        "default": false,
-        "dartType": "bool"
-      },
-      {
         "name": "status",
         "type": "enum",
         "required": false,
@@ -102,8 +89,7 @@
         "dartType": "CatchControlSurfaceStatus",
         "values": [
           "resting",
-          "focused",
-          "error"
+          "focused"
         ]
       }
     ],
@@ -111,9 +97,7 @@
       "surface-md",
       "raised-compact",
       "focused",
-      "error",
-      "disabled",
-      "semantic-button"
+      "disabled"
     ],
     "slots": [
       {
