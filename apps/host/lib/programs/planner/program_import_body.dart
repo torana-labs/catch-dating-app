@@ -173,8 +173,8 @@ class HostProgramImportBody extends StatelessWidget {
         CatchSection(
           dividers: CatchSectionPlacement.none,
           children: [
-            // No contract: each line becomes a guest's own fields.
             CatchTextField.paragraph(
+              // No contract: each line becomes a guest's own fields.
               key: const ValueKey<String>('host-program-guest-names'),
               label: l10n.hostProgramAddGuestsNames,
               help: l10n.hostProgramAddGuestsNamesHelp,
