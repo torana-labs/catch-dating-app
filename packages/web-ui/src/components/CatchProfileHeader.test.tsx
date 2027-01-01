@@ -5,15 +5,13 @@ import {CatchProfileHeader} from "./CatchProfileHeader";
 afterEach(cleanup);
 
 describe("CatchProfileHeader", () => {
-  it("names the profile in a heading with its seal, headline, meta and stats", () => {
+  it("names the profile in a heading with its seal, headline and stats", () => {
     const {container} = render(
       <CatchProfileHeader
         coverAlt="Runners at sunset"
         coverUrl="/cover.jpg"
         headline="Social runs on the sea face."
-        meta="Bandra West, Mumbai"
         monogram="LL"
-        monogramGround="coral"
         name="Lantern Lane Runners"
         stats={[{label: "followers", value: "2,140"}, {label: "events hosted", value: "12"}]}
         verifiedLabel="Claimed by the organizer"
@@ -23,7 +21,6 @@ describe("CatchProfileHeader", () => {
     expect(screen.getByRole("img", {name: "Claimed by the organizer"})).toBeTruthy();
     expect(screen.getByRole("img", {name: "Runners at sunset"}).getAttribute("src")).toBe("/cover.jpg");
     expect(screen.getByText("Social runs on the sea face.")).toBeTruthy();
-    expect(screen.getByText("Bandra West, Mumbai")).toBeTruthy();
     expect(container.querySelector("p:last-of-type")?.textContent).toBe("2,140 followers12 events hosted");
     // The monogram repeats the name, so it is hidden from assistive tech.
     expect(container.querySelector("[data-initials='LL']")?.closest("[aria-hidden='true']")).toBeTruthy();
@@ -87,8 +84,8 @@ describe("CatchProfileHeader", () => {
   });
 
   it("renders the caller's actions under the identity", () => {
-    render(<CatchProfileHeader actions={<button type="button">Follow</button>} name="Lantern Lane Runners" nameElement="h2" />);
-    expect(screen.getByRole("heading", {level: 2})).toBeTruthy();
+    render(<CatchProfileHeader actions={<button type="button">Follow</button>} name="Lantern Lane Runners" />);
+    expect(screen.getByRole("heading", {level: 1})).toBeTruthy();
     expect(screen.getByRole("button", {name: "Follow"})).toBeTruthy();
   });
 });

@@ -39,18 +39,11 @@
       "states": [
         "photo",
         "fallback-initials",
-        "activity-context",
-        "activity-dim",
         "ring",
-        "status-dot",
         "square",
-        "count",
-        "veiled-run",
-        "veiled-dinner",
         "monogram",
         "monogram-display",
         "dark",
-        "status-checked-in",
         "system-sizes",
         "system-colors"
       ],
@@ -60,10 +53,18 @@
             "editable"
           ],
           "reason": "Hosts change their logo in the app; the website has no picture to change."
+        },
+        {
+          "states": [
+            "status-dot",
+            "status-checked-in",
+            "count"
+          ],
+          "reason": "No web page shows a status dot or an overflow count."
         }
       ]
     },
-    "notes": "CatchAvatar.count and .monogram are recipe=\"count\" | \"monogram\" on the one component; the veiled recipe and the activity colors are the web's alone. Avatars render aria-hidden: the name beside them carries the identity, as in the board rows and review items. A photo that fails to load falls back to initials, as Flutter's errorBuilder does."
+    "notes": "CatchAvatar.system and .monogram are recipe=\"system\" | \"monogram\" on the one component; a system avatar's color always comes from the name. Avatars render aria-hidden: the name beside them carries the identity, as in the board rows and review items. A photo that fails to load falls back to initials, as Flutter's errorBuilder does."
   },
   "design": {
     "figma": {
@@ -140,7 +141,8 @@
           "online",
           "checkedIn",
           "away"
-        ]
+        ],
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "variant",
@@ -155,27 +157,12 @@
         ]
       },
       {
-        "name": "colors",
-        "type": "object",
-        "required": false,
-        "tsType": "CatchAvatarColors",
-        "notes": "Web only: the caller's accent, deep and soft activity colors."
-      },
-      {
-        "name": "dim",
-        "type": "bool",
-        "required": false,
-        "default": false,
-        "tsType": "boolean",
-        "notes": "Web only: a muted activity avatar."
-      },
-      {
         "name": "countLabelBuilder",
         "type": "callback",
         "required": false,
         "dartType": "String Function(int)?",
         "tsType": "(index: number) => string",
-        "notes": "Required by CatchAvatar.count and CatchAvatarRow; formats the actual overflow count using caller-owned copy."
+        "notes": "Required by CatchAvatar.count and CatchAvatarRow; formats the actual overflow count using caller-owned copy. Apps only: no web page sets it."
       },
       {
         "name": "count",
@@ -183,7 +170,7 @@
         "required": false,
         "dartType": "int",
         "tsType": "number",
-        "notes": "Only available through CatchAvatar.count."
+        "notes": "Only available through CatchAvatar.count. Apps only: no web page sets it."
       },
       {
         "name": "ground",
@@ -218,7 +205,7 @@
           "courts",
           "nightsOut"
         ],
-        "notes": "CatchAvatar.system: the fill behind the initials; null picks one from the name, so a person keeps the same colour.",
+        "notes": "CatchAvatar.system: the fill behind the initials; null picks one from the name, so a person keeps the same colour. Apps only: no web page sets it.",
         "tsType": "CatchAvatarColor"
       },
       {
@@ -326,7 +313,7 @@
   "surfaceComparisons": [
     {
       "entry": "website:shared_profile_header",
-      "reason": "The organiser page's identity block: a cover photo or ground, a monogram over its foot, the name with an optional seal, a tag, badges, the headline, meta and stats lines and the caller's actions, in the board's rail or the page's hero. It draws the monogram through catch.person_avatar, the cover through catch.detail_media's hero image and its words in catch.text; it is a profile header, not an avatar, image assembly or text role, and implements none of their contracts."
+      "reason": "The organiser page's identity block: a cover photo or ground, a monogram over its foot, the name with an optional seal, a tag, badges, the headline, a stats line and the caller's actions, in the board's rail or the page's hero. It draws the monogram through catch.person_avatar, the cover through catch.detail_media's hero image and its words in catch.text; it is a profile header, not an avatar, image assembly or text role, and implements none of their contracts."
     },
     {
       "entry": "website:shared_story_section",

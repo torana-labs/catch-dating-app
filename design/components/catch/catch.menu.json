@@ -132,7 +132,8 @@
         "type": "object",
         "required": false,
         "dartType": "Offset",
-        "tsType": "{x: number; y: number}"
+        "tsType": "{x: number; y: number}",
+        "notes": "Apps only: no web page sets it."
       }
     ],
     "states": [

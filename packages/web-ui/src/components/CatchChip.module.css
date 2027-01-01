@@ -3,9 +3,6 @@
  * chipParity.test.ts pins its values. A chosen chip shows by its fill alone.
  */
 .chip {
-  --catch-chip-icon-size: 14px;
-  --catch-chip-fill-accent: var(--catch-chip-activity-deep, var(--catch-theme-primary));
-  --catch-chip-solid-ink: var(--catch-chip-activity-ink, var(--catch-theme-primary-ink));
   --catch-chip-resting-border: color-mix(in srgb, var(--catch-theme-ink3) 90%, var(--catch-theme-ink));
 
   display: inline-flex;
@@ -38,7 +35,6 @@
   align-items: center;
   min-width: 0;
   max-width: 100%;
-  gap: var(--catch-space-s2);
   box-sizing: border-box;
   min-height: 36px;
   padding: var(--catch-space-s1) var(--catch-space-micro14);
@@ -53,23 +49,14 @@
 }
 .chip.control .surface { border-color: var(--catch-chip-resting-border); }
 .chip[data-selected] .surface {
-  border-color: var(--catch-chip-fill-accent);
-  background: var(--catch-chip-fill-accent);
-  color: var(--catch-chip-solid-ink);
+  border-color: var(--catch-theme-primary);
+  background: var(--catch-theme-primary);
+  color: var(--catch-theme-primary-ink);
 }
 :global([data-catch-theme="dark"]) .chip {
   --catch-chip-resting-border: var(--catch-theme-ink3);
 }
-.chip .surface > span:not(.icon) { min-width: 0; overflow-wrap: anywhere; }
-.chip .icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: var(--catch-chip-icon-size);
-  height: var(--catch-chip-icon-size);
-}
-.chip .icon svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: var(--catch-stroke-emphasis); stroke-linecap: round; stroke-linejoin: round; }
+.chip .surface > span { min-width: 0; overflow-wrap: anywhere; }
 .chip .surface::before { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; content: ""; }
 @media (hover: hover) {
   .chip.control:enabled:hover .surface::before { background: currentColor; opacity: var(--catch-opacity-control-overlay-hover); }
@@ -87,8 +74,6 @@
 @media (prefers-reduced-motion: reduce) {
   .chip .surface { transition: none; }
 }
-
-.chip .semanticLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /*
  * The system Chip (.c-chip): the same 36px pill with the control line, in
@@ -158,16 +143,6 @@
 .system[data-format="nightsOut"], .dot[data-dot="nightsOut"] { --catch-system-chip-accent: var(--catch-format-nights-out-accent); }
 
 .count { font-variant-numeric: tabular-nums; font-weight: 600; opacity: 0.66; }
-.system[data-kind="input"]:not(button) { cursor: default; }
-.system[data-kind="input"][data-disabled] { opacity: var(--catch-opacity-disabled); }
-.inputLabel, .remove { margin: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
-.inputLabel { display: inline-flex; align-items: center; gap: inherit; }
-.remove { display: inline-flex; margin-right: -6px; border-radius: var(--catch-radius-pill); opacity: 0.7; }
-@media (hover: hover) {
-  .remove:hover { opacity: 1; }
-}
-.inputLabel:disabled, .remove:disabled { cursor: not-allowed; }
-.inputLabel:focus-visible, .remove:focus-visible { outline: var(--catch-stroke-focus) solid var(--catch-theme-focus); outline-offset: var(--catch-space-micro2); }
 
 @media (prefers-reduced-motion: reduce) {
   .system { transition: none; }

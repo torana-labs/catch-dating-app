@@ -35,10 +35,17 @@
         "partial",
         "active-caret",
         "complete",
-        "custom-length",
-        "no-caret",
         "error",
         "dark"
+      ],
+      "flutterStates": [
+        {
+          "states": [
+            "custom-length",
+            "no-caret"
+          ],
+          "reason": "Apps only: every code on the web has six digits and shows its caret."
+        }
       ]
     },
     "notes": "Digit cells over one transparent native input with autocomplete one-time-code and a numeric keyboard, so paste, SMS autofill and screen readers use one text field, as in Flutter. Flutter's controller has no React prop; value is the web's optional controlled code, and the component keeps its own otherwise."
@@ -68,14 +75,15 @@
         "default": 6,
         "dartType": "int?",
         "tsType": "number",
-        "notes": "Exact contract length takes precedence; otherwise length defaults to six."
+        "notes": "Exact contract length takes precedence; otherwise length defaults to six. Apps only: no web page sets it."
       },
       {
         "name": "active",
         "type": "number",
         "required": false,
         "dartType": "int?",
-        "tsType": "number"
+        "tsType": "number",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "caret",
@@ -83,7 +91,8 @@
         "required": false,
         "default": true,
         "dartType": "bool",
-        "tsType": "boolean"
+        "tsType": "boolean",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "height",
@@ -97,7 +106,8 @@
         "type": "number",
         "required": false,
         "dartType": "double",
-        "tsType": "number"
+        "tsType": "number",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "controller",
@@ -153,14 +163,16 @@
         "type": "object",
         "required": false,
         "dartType": "CatchContractFieldConstraints?",
-        "tsType": "CatchContractFieldConstraints"
+        "tsType": "CatchContractFieldConstraints",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "contractExemption",
         "type": "string",
         "required": false,
         "dartType": "String?",
-        "tsType": "string"
+        "tsType": "string",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "inputKey",

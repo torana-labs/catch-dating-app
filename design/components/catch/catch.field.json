@@ -304,7 +304,7 @@
           "plain",
           "obscured"
         ],
-        "notes": "Passes the canonical native text-concealment axis to CatchTextInput. Obscured entry remains single-line."
+        "notes": "Passes the canonical native text-concealment axis to CatchTextInput. Obscured entry remains single-line. Apps only: no web page sets it."
       },
       {
         "name": "variant",
@@ -345,7 +345,7 @@
         "required": false,
         "dartType": "Widget?",
         "tsType": "ReactNode",
-        "notes": "Caller-owned leading content: semantic content for rows, or a native input prefix. Row icon and custom leading content are mutually exclusive."
+        "notes": "Caller-owned leading content: semantic content for rows, or a native input prefix. Row icon and custom leading content are mutually exclusive. Apps only: no web page sets it."
       },
       {
         "name": "child",
@@ -559,7 +559,8 @@
           "neutral",
           "brand",
           "success"
-        ]
+        ],
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "error",
@@ -622,7 +623,7 @@
         "required": false,
         "dartType": "String?",
         "tsType": "string",
-        "notes": "Uncontrolled starting value; the select recipe takes the starting item."
+        "notes": "Uncontrolled starting value; the select recipe takes the starting item. Apps only: no web page sets it."
       },
       {
         "name": "value",
@@ -675,7 +676,8 @@
         "required": false,
         "default": false,
         "dartType": "bool",
-        "tsType": "boolean"
+        "tsType": "boolean",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "values",
@@ -935,7 +937,6 @@
       "states": [
         "empty",
         "populated",
-        "helper-success",
         "error",
         "read-only",
         "inactive",
@@ -943,7 +944,6 @@
         "select",
         "select-hint",
         "hidden-label",
-        "leading",
         "prefix",
         "suffix",
         "dark",
@@ -967,12 +967,6 @@
             "valid"
           ],
           "drawnBy": "populated"
-        },
-        {
-          "states": [
-            "edit-success-helper"
-          ],
-          "drawnBy": "helper-success"
         },
         {
           "states": [
@@ -1078,10 +1072,16 @@
             "explicit-save-error"
           ],
           "reason": "The apps save a row at a time; a web form saves once, from its own button."
+        },
+        {
+          "states": [
+            "edit-success-helper"
+          ],
+          "reason": "Apps only: no web page colors its helper text."
         }
       ]
     },
-    "notes": "React implements CatchField.input and CatchField.select as recipe=\"input\" | \"select\" on one component. The input recipe takes a controlled value where Flutter passes a controller, renders a text area when maxLines is not 1, and adds native min, max, step, pattern and minLength. The select recipe keys options through itemValueBuilder because web options are strings, and takes labelMode where Flutter's select takes showLabel. Native form attributes (id, name, form, required, autoComplete) pass through. Inside a Website v2 CatchGroundCard the field takes the boards' boxed input at rest from the card's --catch-field-rest-fill, --catch-field-rest-line and --catch-field-rest-stroke (field.restLineAlpha, field.restTintOnDarkAlpha); elsewhere it stays the quiet row. Flutter's always-editable CatchField.input now draws the boxed input (label above, 52px box, radius 10, field line) everywhere; the React recipe has not followed yet. The phone recipe (issue #2144) puts the dialling code in a chip that opens CatchFieldCountryList, and checks the number as a mobile number in its country; its lane, CatchFieldPhone, loads on first use so the country metadata stays out of pages without a phone field."
+    "notes": "React implements CatchField.input and CatchField.select as recipe=\"input\" | \"select\" on one component. The input recipe takes a controlled value where Flutter passes a controller, renders a text area when maxLines is not 1, and adds native min, max and pattern. The select recipe keys options through itemValueBuilder because web options are strings, and takes labelMode where Flutter's select takes showLabel. Native form attributes (id, required, autoComplete) pass through. Inside a Website v2 CatchGroundCard the field takes the boards' boxed input at rest from the card's --catch-field-rest-fill, --catch-field-rest-line and --catch-field-rest-stroke (field.restLineAlpha, field.restTintOnDarkAlpha); elsewhere it stays the quiet row. Flutter's always-editable CatchField.input now draws the boxed input (label above, 52px box, radius 10, field line) everywhere; the React recipe has not followed yet. The phone recipe (issue #2144) puts the dialling code in a chip that opens CatchFieldCountryList, and checks the number as a mobile number in its country; its lane, CatchFieldPhone, loads on first use so the country metadata stays out of pages without a phone field."
   },
   "level": "L3",
   "roleNoun": "Field",

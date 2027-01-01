@@ -24,11 +24,11 @@ describe("CatchStoryCard", () => {
     expect(screen.getByRole("article").dataset.pressable).toBe("");
   });
 
-  it("shows a photo with its alternative text, or the ground without one", () => {
+  it("shows a photo with its alternative text, or a paper box without one", () => {
     const {container, rerender} = render(<CatchStoryCard image="/photo.jpg" imageAlt="A sample photo" title="Story" />);
     expect(screen.getByRole("img", {name: "A sample photo"}).getAttribute("src")).toBe("/photo.jpg");
-    rerender(<CatchStoryCard ground="mint" title="Story" />);
+    rerender(<CatchStoryCard title="Story" />);
     expect(container.querySelector("img")).toBeNull();
-    expect(container.querySelector("[data-ground='mint']")).not.toBeNull();
+    expect(container.querySelector("[data-ground='paper']")).not.toBeNull();
   });
 });

@@ -30,10 +30,7 @@ describe("CatchTopBar", () => {
     expect(onBack).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps the phone shapes: a step counter with segments, and close only for a moment", () => {
-    render(<CatchViewport sizeClass="compact" topBar={<CatchTopBar step={{index: 2, total: 4}} title="Your page" variant="step" />} />);
-    expect(screen.getByRole("img", {name: "Step 2 of 4"}).children).toHaveLength(4);
-    cleanup();
+  it("keeps close only for a moment", () => {
     render(<CatchTopBar back={{label: "Close", onPressed: () => undefined}} title="Ignored" variant="moment" />);
     expect(screen.getByRole("button", {name: "Close"})).toBeTruthy();
     expect(screen.queryByRole("heading")).toBeNull();

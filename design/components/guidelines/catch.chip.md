@@ -6,7 +6,7 @@ Small round labels you tap to filter a list or to pick several.
 Use chips to filter a list or to pick several. A chip never answers for a person, makes something happen, switches the view, picks exactly one, or only says something: R7 in `docs/ui_rules.md` names the control for each.
 
 ## What you provide
-`label`, `kind`, `selected`, `dot` (a format), `colourWhenSelected`, `leadingIcon`, `leading`, `count`, `onPressed`, `onRemove`, `href`.
+`label`, `kind`, `selected`, `dot` (a format), `colourWhenSelected`, `count`, `onPressed`. In the apps only: `leading` and `onRemove`, because no web page sets them.
 
 ## How it adapts
 White with no outline on a tile; translucent white on a coloured spotlight; night look on dark. A format chip can fill with its event colour when selected; a check then takes the dot's place, at the same width.

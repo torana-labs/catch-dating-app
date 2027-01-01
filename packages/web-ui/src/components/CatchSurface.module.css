@@ -27,9 +27,6 @@
 .surface[data-pad="md"] { padding: var(--catch-space-s4); }
 .surface[data-pad="lg"] { padding: var(--catch-space-s5); }
 
-/* aspect: a fixed shape, content at the bottom. */
-.surface[data-aspect] { justify-content: flex-end; }
-
 /* The sheet spells nightsOut `nights-out`. */
 .surface[data-format="run"] { --catch-accent: var(--catch-format-run-accent); --catch-accent-ink: var(--catch-format-run-ink); }
 .surface[data-format="dinner"] { --catch-accent: var(--catch-format-dinner-accent); --catch-accent-ink: var(--catch-format-dinner-ink); }
@@ -322,10 +319,9 @@
   --catch-field-radius: var(--catch-website-radius-field);
 }
 
-/* onPress or href: the whole block presses, as the system's .c-pressable. */
+/* href: the whole block presses, as the system's .c-pressable. */
 .pressable {
   width: 100%;
-  appearance: none;
   cursor: pointer;
   transition: transform var(--catch-duration-instant) var(--catch-motion-standard-curve);
 }

@@ -34,9 +34,6 @@
         "empty",
         "filled",
         "focused",
-        "disabled",
-        "collapsed",
-        "expanded",
         "large-text"
       ],
       "flutterStates": [
@@ -55,26 +52,22 @@
         },
         {
           "states": [
-            "expanding-collapsed"
-          ],
-          "drawnBy": "collapsed"
-        },
-        {
-          "states": [
-            "expanding-expanded"
-          ],
-          "drawnBy": "expanded"
-        },
-        {
-          "states": [
             "filter",
             "filter-applied"
           ],
           "component": "catch.workspace_header"
+        },
+        {
+          "states": [
+            "disabled",
+            "expanding-collapsed",
+            "expanding-expanded"
+          ],
+          "reason": "Apps only: no web page turns its search off, or opens it from an icon."
         }
       ]
     },
-    "notes": "Flutter's two constructors map to recipe=\"field\" | \"expanding\", in the same field corner. copy carries the localized search label, clear tooltip and close label that Flutter reads from its localizations. Explore, the claim page and the city picker use the field recipe."
+    "notes": "The web draws Flutter's fixed field only, in the same field corner. copy carries the localized search label and clear tooltip that Flutter reads from its localizations; its close label has no use on the web. Explore, the claim page and the city picker use it."
   },
   "design": {
     "figma": {
@@ -132,7 +125,8 @@
         "required": false,
         "default": true,
         "dartType": "bool",
-        "tsType": "boolean"
+        "tsType": "boolean",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "status",
@@ -141,7 +135,7 @@
         "default": "expanded",
         "dartType": "CatchSearchFieldStatus",
         "tsType": "CatchSearchFieldStatus",
-        "notes": "Only .expanding accepts the requested visibility state; explicit progress retains precedence during transitions. The fixed field is always visible and cannot expose an empty close action.",
+        "notes": "Only .expanding accepts the requested visibility state; explicit progress retains precedence during transitions. The fixed field is always visible and cannot expose an empty close action. Apps only: no web page sets it.",
         "values": [
           "collapsed",
           "expanded"
@@ -152,14 +146,16 @@
         "type": "callback",
         "required": false,
         "dartType": "VoidCallback?",
-        "tsType": "() => void"
+        "tsType": "() => void",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "onCloseSearch",
         "type": "callback",
         "required": false,
         "dartType": "VoidCallback?",
-        "tsType": "() => void"
+        "tsType": "() => void",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "collapsedExtent",
@@ -168,7 +164,7 @@
         "default": "CatchIconAction.navSize",
         "dartType": "double",
         "tsType": "number",
-        "notes": "Expanding-mode visual request. Collapsed allocation is clamped to the platform target; heightFor(context) also accounts for the scaled text line box."
+        "notes": "Expanding-mode visual request. Collapsed allocation is clamped to the platform target; heightFor(context) also accounts for the scaled text line box. Apps only: no web page sets it."
       },
       {
         "name": "onFilter",

@@ -2,11 +2,9 @@
  * Flutter CatchSkeleton and catchSkeletonEffect: shapes in the raised color
  * with a surface shimmer every 1200ms, solid under reduced motion. A card is
  * full width, 120px tall at radius md; a box takes radius xs; a text line is
- * 14px tall; a text block puts 8px between lines and ends at 60% width.
- * Content keeps the real layout and paints its text and media as shapes.
+ * 14px tall; a row puts 8px between its title and a shorter line.
  */
-.shade,
-.content :where(h1, h2, h3, h4, h5, h6, p, span, a, li, dt, dd, label, small, strong, em, time, button, img, svg, video) {
+.shade {
   background: linear-gradient(90deg, var(--catch-theme-tile) 30%, var(--catch-theme-ground) 50%, var(--catch-theme-tile) 70%) 100% 0 / 300% 100%;
   animation: catch-skeleton-shimmer 1200ms linear infinite;
 }
@@ -31,38 +29,20 @@
   gap: var(--catch-space-s2);
 }
 
-.block > :last-child { width: 60%; }
-
 .rows {
   display: flex;
   flex-direction: column;
   gap: var(--catch-space-s5);
 }
 
-.rows .block > :last-child { width: 24%; }
-
-.content :where(*) {
-  border-color: transparent;
-  box-shadow: none;
-  color: transparent;
-}
-
-.content :where(h1, h2, h3, h4, h5, h6, p, span, a, li, dt, dd, label, small, strong, em, time, button, img, svg, video) {
-  border-radius: var(--catch-radius-xs);
-  box-decoration-break: clone;
-}
-
-/* Media keep their box and lose their pixels, so the shade fills it. */
-.content :where(img, video) { object-position: -100vw 0; }
-.content :where(svg) * { visibility: hidden; }
+.block > :last-child { width: 24%; }
 
 @keyframes catch-skeleton-shimmer {
   to { background-position: 0 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shade,
-  .content :where(h1, h2, h3, h4, h5, h6, p, span, a, li, dt, dd, label, small, strong, em, time, button, img, svg, video) {
+  .shade {
     animation: none;
     background: var(--catch-theme-tile);
   }

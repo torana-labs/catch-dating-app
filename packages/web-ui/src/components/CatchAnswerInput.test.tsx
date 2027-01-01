@@ -35,7 +35,8 @@ describe("CatchAnswerInput", () => {
     expect(dart).toContain("const edges = CatchSpacing.s4;");
     expect(css).toContain("var(--catch-answer-label) + 2 * var(--catch-space-s2)");
     expect(dart).toContain("label + CatchButtonTokens.rowPaddingX * 2");
-    expect(css).toContain("var(--catch-answer-label) + 2 * var(--catch-space-micro14)");
+    expect(css).toContain("--catch-answer-sides: calc(2 * var(--catch-space-micro14));");
+    expect(css).toContain("var(--catch-answer-label) + var(--catch-answer-sides)");
     expect(css).toContain("border-radius: var(--catch-radius-button);");
   });
 });

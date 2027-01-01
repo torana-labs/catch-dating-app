@@ -4,8 +4,9 @@ import {useId, useState} from "react";
 import {starCount, starGlyphPath} from "./CatchRating";
 import styles from "./CatchStarInput.module.css";
 
-interface CatchStarInputBase {
-  disabled?: boolean;
+export interface CatchStarInputProps {
+  /** The id of the visible text that names the group. */
+  labelledBy: string;
   /** Called with the chosen number of stars, 1 to 5. */
   onChanged: (value: number) => void;
   /** The accessible name of each choice, such as "4 stars". */
@@ -14,24 +15,18 @@ interface CatchStarInputBase {
   value: number;
 }
 
-/** The group is named by visible text (`labelledBy`) or by `label`. */
-export type CatchStarInputProps = CatchStarInputBase &
-  ({label: string; labelledBy?: never} | {label?: never; labelledBy: string});
-
 /**
  * Five star choices as native radios: arrow keys move between them, and the
  * stars up to the hovered or chosen one fill.
  */
-export function CatchStarInput({disabled = false, label, labelledBy, onChanged, optionLabel, value}: CatchStarInputProps) {
+export function CatchStarInput({labelledBy, onChanged, optionLabel, value}: CatchStarInputProps) {
   const name = useId();
   const [hovered, setHovered] = useState(0);
-  const shown = disabled ? value : hovered || value;
+  const shown = hovered || value;
   return (
     <div
-      aria-label={label}
       aria-labelledby={labelledBy}
       className={styles.input}
-      data-disabled={disabled || undefined}
       onMouseLeave={() => setHovered(0)}
       role="radiogroup"
     >
@@ -43,7 +38,6 @@ export function CatchStarInput({disabled = false, label, labelledBy, onChanged, 
               aria-label={optionLabel(stars)}
               checked={value === stars}
               className={styles.radio}
-              disabled={disabled}
               name={name}
               onChange={() => onChanged(stars)}
               type="radio"

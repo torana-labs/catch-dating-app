@@ -1,5 +1,5 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {useId, useState} from "react";
+import {useState} from "react";
 import {expect, userEvent, within} from "storybook/test";
 import {ReferenceComparison} from "../stories/referenceScreens";
 import {StoryPage} from "../stories/websiteV2Story";
@@ -19,36 +19,18 @@ type Story = StoryObj<typeof meta>;
 
 function Places({initial = 1, max = 4, min = 1}: {initial?: number; max?: number; min?: number}) {
   const [places, setPlaces] = useState(initial);
-  const labelId = useId();
   return (
     <CatchStack align="center" direction="row" justify="between" gap={12}>
-      <CatchText id={labelId} tone="primary" variant="title-row">Places</CatchText>
+      <CatchText tone="primary" variant="title-row">Places</CatchText>
       <CatchStepper
         decreaseSemanticLabel="One fewer place"
         increaseSemanticLabel="One more place"
-        labelledBy={labelId}
         max={max}
         min={min}
         onChanged={setPlaces}
         value={places}
       />
     </CatchStack>
-  );
-}
-
-function Distance() {
-  const [km, setKm] = useState(5);
-  return (
-    <CatchStepper
-      decreaseSemanticLabel="Half a kilometer less"
-      increaseSemanticLabel="Half a kilometer more"
-      max={42.2}
-      min={0}
-      onChanged={setKm}
-      step={0.5}
-      unit="km"
-      value={km}
-    />
   );
 }
 
@@ -68,8 +50,7 @@ function Guests() {
 
 /**
  * catch.number_stepper on the web: bounded at the minimum and maximum, a
- * decimal step with a unit, a formatted value, and
- * disabled, on light and dark.
+ * formatted value, and disabled, on light and dark.
  */
 export const Contract: Story = {
   render: () => {
@@ -77,7 +58,6 @@ export const Contract: Story = {
       <CatchStack gap={28}>
         <Places />
         <Places initial={4} />
-        <Distance />
         <Guests />
         <CatchStepper decreaseSemanticLabel="One fewer place" enabled={false} increaseSemanticLabel="One more place" onChanged={() => undefined} value={2} />
       </CatchStack>
@@ -103,7 +83,7 @@ export const Keyboard: Story = {
     await userEvent.keyboard("{Enter}");
     await userEvent.keyboard(" ");
     await userEvent.keyboard("{Enter}");
-    await expect(canvas.getByRole("group", {name: "Places"})).toHaveTextContent("4");
+    await expect(canvas.getByText("4")).toBeVisible();
     await expect(more).toBeDisabled();
     await expect(fewer).toBeEnabled();
   },

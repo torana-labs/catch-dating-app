@@ -1,4 +1,3 @@
-import type {CSSProperties} from "react";
 import {CatchText} from "./CatchText";
 import styles from "./CatchStepList.module.css";
 
@@ -7,25 +6,24 @@ export interface CatchStepRowData {
   body?: string;
   /** Replaces the step's automatic number, such as a time of day. */
   marker?: string;
-  /** A short note under the body in the accent color. */
+  /** A short note under the body in the theme primary. */
   tag?: string;
 }
 
 export interface CatchStepListProps {
   steps: readonly CatchStepRowData[];
-  /** A CSS color for the numbers, nodes and tags; the theme primary by default. */
-  accent?: string;
 }
 
 /**
  * Flutter's CatchStepList: ordered rows with automatic numbers or markers, a
- * node on a connecting trace, and the step's title, body and tag. The final
- * row has no trailing connector.
+ * node on a connecting trace, and the step's title, body and tag. Numbers,
+ * nodes and tags take the theme primary. The final row has no trailing
+ * connector.
  */
-export function CatchStepList({steps, accent}: CatchStepListProps) {
+export function CatchStepList({steps}: CatchStepListProps) {
   if (steps.length === 0) return null;
   return (
-    <ol className={styles.list} role="list" style={accent ? ({"--catch-step-accent": accent} as CSSProperties) : undefined}>
+    <ol className={styles.list} role="list">
       {steps.map((step, index) => (
         <li className={styles.step} key={`${index}-${step.title}`}>
           <span className={styles.index}>{step.marker ?? String(index + 1).padStart(2, "0")}</span>

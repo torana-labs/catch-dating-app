@@ -70,13 +70,8 @@
         {
           "states": [
             "segmented-label",
-            "segmented-mono",
-            "segmented-operational",
             "segmented-selected",
-            "segmented-disabled",
-            "segmented-accented",
-            "segmented-trailing",
-            "segmented-summary"
+            "segmented-disabled"
           ],
           "drawnBy": "segmented"
         },
@@ -88,21 +83,36 @@
         },
         {
           "states": [
-            "allow-empty-selection",
-            "retain-final-selection",
-            "form-validation"
-          ],
-          "reason": "Selection rules, not looks: CatchChoiceInput.test.tsx covers clearing, keeping the last choice and checking a form before it is sent."
-        },
-        {
-          "states": [
             "semantic-keys"
           ],
           "reason": "Flutter's widget keys for tests; the web finds a choice by its role and name."
+        },
+        {
+          "states": [
+            "segmented-mono",
+            "segmented-operational",
+            "segmented-accented",
+            "segmented-trailing",
+            "segmented-summary"
+          ],
+          "reason": "Apps only: no web page sets a variant, an accent or a trailing part, so the web draws the label rail."
+        },
+        {
+          "states": [
+            "allow-empty-selection",
+            "form-validation"
+          ],
+          "reason": "Apps only: no web page lets a choice clear or checks it on submit."
+        },
+        {
+          "states": [
+            "retain-final-selection"
+          ],
+          "reason": "A selection rule, not a look: CatchChoiceInput.test.tsx covers keeping the last choice."
         }
       ]
     },
-    "notes": "The styled choice group, as in Flutter: the choice, described, form and segmented recipes share cardinality and callbacks."
+    "notes": "The styled choice group, as in Flutter: the choice, described, form and segmented recipes share cardinality and callbacks. A web group is never optional, always keeps its last choice, and draws the segmented recipe as the label rail."
   },
   "design": {
     "figma": {
@@ -176,7 +186,7 @@
         "default": false,
         "dartType": "bool",
         "tsType": "boolean",
-        "notes": "Explicit clearing policy for compact and form recipes; optional-label copy never changes it."
+        "notes": "Explicit clearing policy for compact and form recipes; optional-label copy never changes it. Apps only: no web page sets it."
       },
       {
         "name": "autoClose",
@@ -220,7 +230,7 @@
           "operational",
           "summary"
         ],
-        "notes": "Segmented recipe only."
+        "notes": "Segmented recipe only. Apps only: no web page sets it."
       },
       {
         "name": "accent",
@@ -228,7 +238,7 @@
         "required": false,
         "dartType": "Color?",
         "tsType": "string",
-        "notes": "Segmented recipe only."
+        "notes": "Segmented recipe only. Apps only: no web page sets it."
       },
       {
         "name": "trailing",
@@ -236,7 +246,7 @@
         "required": false,
         "dartType": "Widget?",
         "tsType": "ReactNode",
-        "notes": "Segmented recipe only."
+        "notes": "Segmented recipe only. Apps only: no web page sets it."
       },
       {
         "name": "scrollable",
@@ -245,7 +255,7 @@
         "default": false,
         "dartType": "bool",
         "tsType": "boolean",
-        "notes": "Forces horizontal scrolling for non-summary variants. False still permits content-driven overflow when scaled labels and targets do not fit; summary choices wrap. Segmented recipe only."
+        "notes": "Forces horizontal scrolling for non-summary variants. False still permits content-driven overflow when scaled labels and targets do not fit; summary choices wrap. Segmented recipe only. Apps only: no web page sets it."
       }
     ],
     "states": [
@@ -280,7 +290,7 @@
           "catch.badge",
           "catch.icon_button"
         ],
-        "notes": "Use only for compact metadata or a single adjacent action."
+        "notes": "Use only for compact metadata or a single adjacent action. Apps only: no web page sets it."
       }
     ],
     "tokens": [

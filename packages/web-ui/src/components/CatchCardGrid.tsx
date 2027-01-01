@@ -1,8 +1,7 @@
 "use client";
 
 import {useId, useState, type HTMLAttributes, type ReactNode} from "react";
-import {catchBandActions, catchBandColor, catchBandKickerAccent, type CatchBandAction, type CatchBandLink} from "./catchBandParts";
-import type {CatchTextTone} from "./catchCoreVocabulary";
+import {catchBandActions, catchBandColor, catchBandKickerAccent, type CatchBandAction} from "./catchBandParts";
 import {CatchBadge} from "./CatchBadge";
 import {CatchBandHeader, type CatchKickerAccent} from "./CatchBandHeader";
 import {CatchButton} from "./CatchButton";
@@ -10,11 +9,9 @@ import {CatchIcon} from "./CatchIcon";
 import type {CatchIconName} from "../icons/catchIconRoles";
 import {CatchEmptyState} from "./CatchEmptyState";
 import {CatchHeroImage} from "./CatchHeroImage";
-import {CatchLinkedText} from "./CatchLinkedText";
 import {CatchOrganizerCard, type CatchOrganizerCardProps} from "./CatchOrganizerCard";
 import {CatchPlanCard, type CatchPlanCardProps} from "./CatchPlanCard";
 import {CatchReviewItem, type CatchReviewItemProps} from "./CatchReviewItem";
-import {CatchStack} from "./CatchStack";
 import {CatchStoryCard, type CatchStoryCardProps} from "./CatchStoryCard";
 import {CatchSurface} from "./CatchSurface";
 import {CatchText} from "./CatchText";
@@ -127,14 +124,11 @@ export type CatchCardGridItems =
   | {kind: "format"; items: readonly CatchCardGridFormat[]};
 
 interface CatchCardGridBaseProps extends Omit<HTMLAttributes<HTMLElement>, "children" | "className" | "color" | "style" | "title"> {
-  /** The headline. Without one, give the band a label. Resolved copy. */
-  title?: string;
-  /** The band's accessible name when it has no headline. */
-  label?: string;
+  /** The headline. Resolved copy. */
+  title: string;
   /** Defaults to 2; 1 when the grid opens its page, as a directory does. */
   level?: 1 | 2;
   kicker?: string;
-  kickerTone?: CatchTextTone;
   /** The kicker's accent on white, paper and ink; defaults to the kit's (pink, coral on ink). A color ground takes its secondary ink. */
   kickerAccent?: CatchKickerAccent;
   lead?: string;
@@ -148,12 +142,6 @@ interface CatchCardGridBaseProps extends Omit<HTMLAttributes<HTMLElement>, "chil
   empty?: CatchCardGridEmpty;
   /** D20 buttons under the cards. */
   actions?: readonly CatchBandAction[];
-  /**
-   * The link to everything the cards stand for, such as "See all 14 plans in
-   * Mumbai", under the cards where a reader finishes scanning; never beside
-   * the heading (21 Nov 2026).
-   */
-  moreLink?: CatchBandLink;
   /** Chip links under the cards, such as more formats. */
   chips?: readonly CatchCardGridChip[];
   /** Titled rows of chip links after the chips, each list named by its title. */
@@ -265,38 +253,36 @@ function cards(props: CatchCardGridItems, heading: "h2" | "h3"): {id: string; no
 }
 
 /**
- * A band of cards (the playbook kit's card grid): an optional
- * CatchBandHeader, a filters slot, a row of links, then plan, organizer,
+ * A band of cards (the playbook kit's card grid): a
+ * CatchBandHeader, a filters slot, then plan, organizer,
  * city, review, story or person cards, up to `columns` across and as many
  * as fit on a narrower page (each card keeps its kind's minimum width), an empty state when there are none, an optional
  * footer row the page fills (such as a notify bar), and D20 actions.
  * Entry tiles and format cards are the homepage's (six tiles across, then
- * three, then two as the grid narrows; five format cards in a rail), with chip links under them, and a
- * header can carry one button across from it.
+ * three, then two as the grid narrows; five format cards in a rail), with chip links under them.
  * Plans, organizers, reviews and stories draw through their library cards
  * (CatchPlanCard, CatchOrganizerCard, CatchReviewItem, CatchStoryCard).
  * It is presentational: the page fetches and filters, and passes the items.
- * The band is a section named by its headline, or by its label without one.
+ * The band is a section named by its headline.
  */
 export function CatchCardGrid(props: CatchCardGridProps) {
   const {
-    title, label, level = 2, kicker, kickerTone, kickerAccent, lead, align = "start", filters, last, empty, actions, moreLink, chips, chipGroups, footer,
+    title, level = 2, kicker, kickerAccent, lead, align = "start", filters, last, empty, actions, chips, chipGroups, footer,
     columns = 3, compactColumns = 1, layout = "grid", ground, kind, items, ...rest
   } = props;
   const titleId = `${useId()}-title`;
-  const heading = title ? (level === 1 ? "h2" : "h3") : "h2";
+  const heading = level === 1 ? "h2" : "h3";
   const list = cards({kind, items} as CatchCardGridItems, heading);
   return (
     <CatchSurface
       {...rest}
-      aria-label={title ? undefined : label}
-      aria-labelledby={title ? titleId : undefined}
+      aria-labelledby={titleId}
       as="section"
       block="band"
       color={catchBandColor(ground)}
       data-kind={kind}
     >
-      {title ? <CatchBandHeader align={align} kicker={kicker} kickerAccent={catchBandKickerAccent(kickerAccent, ground, "pink")} kickerTone={kickerTone} lead={lead} level={level} size={level === 1 ? "hero" : "section"} title={title} titleId={titleId} /> : null}
+      <CatchBandHeader align={align} kicker={kicker} kickerAccent={catchBandKickerAccent(ground, "pink", kickerAccent)} lead={lead} level={level} size={level === 1 ? "hero" : "section"} title={title} titleId={titleId} />
       {filters != null ? <div className={styles.filters} data-align={align}>{filters}</div> : null}
       {list.length > 0 ? (
         <div className={styles.frame}>
@@ -308,7 +294,6 @@ export function CatchCardGrid(props: CatchCardGridProps) {
       ) : empty ? (
         <CatchEmptyState actions={empty.actions} announce="polite" message={empty.message} surface title={empty.title} />
       ) : null}
-      {moreLink && list.length > 0 ? <CatchLinkedText parts={[{label: moreLink.label, href: moreLink.href, arrow: true}]} tone="primary" variant="body-small" /> : null}
       {chips && chips.length > 0 ? <ChipList chips={chips} /> : null}
       {chipGroups?.filter((group) => group.chips.length > 0).map((group, index) => (
         <div className={styles.chipGroup} key={group.title}>

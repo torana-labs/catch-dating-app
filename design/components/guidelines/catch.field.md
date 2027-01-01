@@ -25,7 +25,7 @@ A form puts one `CatchFormScope` around its fields with the limits of each, and 
 `CatchField.input` and its relatives still work and are being replaced.
 
 ## What you provide
-`label`, `help`, `error`, `kind` (text, phone, number, email, textarea, select, date, search, code), `size` (lg 52, md 44), `prefix`, `suffix`, `leadingIcon`, `counter` with `maxLength`, `options`, `length`, plus the usual input props.
+`label`, `help`, `error`, `kind` (text, phone, number, email, textarea, select, date, search, code), `size` (lg 52, md 44), `prefix`, `suffix`, `counter` with `maxLength`, `options`, `length`, plus the usual input props.
 
 ## How it adapts
 White on day and on tiles, the raised night tile on dark. Search fields are pills on the grey tile.

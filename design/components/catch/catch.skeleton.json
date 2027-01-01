@@ -38,11 +38,19 @@
         "card",
         "box",
         "text",
-        "derived-content",
-        "dark"
+        "dark",
+        "rows"
+      ],
+      "flutterStates": [
+        {
+          "states": [
+            "derived-content"
+          ],
+          "reason": "No web page paints a skeleton from its own content; it draws shapes or rows."
+        }
       ]
     },
-    "notes": "Each named constructor is shape=\"...\" on the one component, and CatchSkeleton.content is shape=\"content\". Skeletonizer's derived paint is approximated in CSS: inside content, text and media keep their boxes and take the shimmer while the subtree is inert and hidden from assistive technology."
+    "notes": "Each named constructor is shape=\"...\" on the one component. rows is the web's own: a named progressbar whose every row is a title over a shorter line. Skeletonizer's paint is approximated in CSS."
   },
   "design": {
     "figma": {
@@ -68,13 +76,14 @@
         "required": false,
         "default": "card",
         "dartType": "CatchSkeleton constructor",
-        "tsType": "\"card\" | \"box\" | \"text\" | \"textBlock\"",
+        "tsType": "\"card\" | \"box\" | \"text\" | \"rows\"",
         "values": [
           "card",
           "box",
           "text",
-          "textBlock"
-        ]
+          "rows"
+        ],
+        "notes": "Web only: rows, a list of titles over shorter lines. Apps only: CatchSkeleton.content."
       },
       {
         "name": "width",

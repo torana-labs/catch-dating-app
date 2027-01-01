@@ -1,12 +1,11 @@
 "use client";
 
-import {type CSSProperties, type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState} from "react";
-import {CatchChip, type CatchChipAccent, type CatchChipMode} from "./CatchChip";
+import {type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState} from "react";
+import {CatchChip, type CatchChipMode} from "./CatchChip";
 import {CatchChoiceTile} from "./CatchChoiceTile";
 import {CatchText} from "./CatchText";
 import styles from "./CatchChoiceInput.module.css";
 
-export type CatchChoiceInputVariant = "label" | "mono" | "operational" | "summary";
 export interface CatchOption<T> {
   value: T;
   label: string;
@@ -15,57 +14,29 @@ export interface CatchOption<T> {
   enabled?: boolean;
   disabledReason?: string;
 }
-export interface CatchFieldLabelTextCopy {
-  optionalLabel: string;
-  optionalSuffix: string;
-  optionalSemantics: (label: string) => string;
-}
-type Accent = CatchChipAccent;
 interface CheckedProps<T> {
   values: readonly T[];
   itemLabelBuilder: (value: T) => string;
   selected: ReadonlySet<T>;
   onChanged: ((value: ReadonlySet<T>) => void) | null;
   mode: CatchChipMode;
-  allowEmptySelection?: boolean;
-  itemAccentBuilder?: (value: T) => Accent | undefined;
 }
 export type CatchChoiceInputProps<T> =
   | (CheckedProps<T> & {recipe?: "choice"})
-  | (Omit<CheckedProps<T>, "mode" | "allowEmptySelection" | "itemAccentBuilder"> & {
+  | (Omit<CheckedProps<T>, "mode"> & {
       recipe: "described"; itemSubtitleBuilder: (value: T) => string})
-  | (CheckedProps<T> & {recipe: "form"; label: string | null; copy: CatchFieldLabelTextCopy;
-      isOptional?: boolean; onValidate?: (value: ReadonlySet<T>) => string | null})
+  | (CheckedProps<T> & {recipe: "form"; label: string | null})
   | {recipe: "segmented"; options: readonly CatchOption<T>[]; selected: T | null;
-      onChanged?: ((value: T) => void) | null; variant?: CatchChoiceInputVariant;
-      accent?: Accent; trailing?: ReactNode; scrollable?: boolean; showDivider?: boolean};
+      onChanged?: ((value: T) => void) | null};
 
 /** Shared caller-owned cardinality. Schema projection, item keys and Flutter
- * field-close/pager notifications remain native-only. Form validates on submit. */
+ * field-close/pager notifications remain native-only. */
 export function CatchChoiceInput<T>(props: CatchChoiceInputProps<T>) {
   const id = useId();
-  const root = useRef<HTMLDivElement>(null);
   const rail = useRef<HTMLDivElement>(null);
-  const latest = useRef(props);
-  latest.current = props;
-  const [error, setError] = useState<string | null>(null);
   const [railOverflows, setRailOverflows] = useState(false);
   const selectedIndex = props.recipe === "segmented"
     ? props.options.findIndex((option) => Object.is(option.value, props.selected)) : -1;
-  useEffect(() => {
-    const parent = root.current?.closest("form");
-    const validate = (event: Event) => {
-      const current = latest.current;
-      if (current.recipe !== "form") return;
-      const supported = new Set([...current.selected].filter((value) => current.values.includes(value)));
-      const next = current.onValidate?.(supported) ?? null;
-      setError(next);
-      if (next) { event.preventDefault(); event.stopPropagation(); root.current?.querySelector<HTMLButtonElement>("button:enabled")?.focus(); }
-    };
-    parent?.addEventListener("submit", validate, true);
-    return () => parent?.removeEventListener("submit", validate, true);
-  }, [props.recipe]);
-  const segmentedVariant = props.recipe === "segmented" ? props.variant : undefined;
   useEffect(() => {
     const container = rail.current;
     const target = container?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
@@ -79,7 +50,7 @@ export function CatchChoiceInput<T>(props: CatchChoiceInputProps<T>) {
     const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(reveal);
     observer?.observe(container); observer?.observe(target);
     return () => observer?.disconnect();
-  }, [selectedIndex, segmentedVariant]);
+  }, [selectedIndex]);
 
   // A scrolling rail must stay reachable by keyboard (axe
   // scrollable-region-focusable). Its options are the tab stops while any is
@@ -110,28 +81,20 @@ export function CatchChoiceInput<T>(props: CatchChoiceInputProps<T>) {
   }
 
   if (props.recipe === "segmented") {
-    const variant = props.variant ?? "label";
     for (const option of props.options) {
       if (option.enabled === false && !option.disabledReason) throw new TypeError("Disabled CatchOption requires its reason");
     }
-    const accent = props.accent;
-    if (accent !== undefined && !/^(social-run|running|walking|pickleball|padel|tennis|badminton|cycling|spin-class|yoga|strength-training|dinner|pub-quiz|bar-crawl|singles-mixer|open-activity)$/.test(accent)) {
-      throw new TypeError("Choice accent must name an activity token");
-    }
     const noneEnabled = props.onChanged == null || props.options.every((option) => option.enabled === false);
-    return <div className={styles.segmented} data-variant={variant} data-divider={props.showDivider !== false || undefined}
-      style={accent ? {"--catch-choice-accent": `var(--catch-activity-${accent}-accent)`} as CSSProperties : undefined}>
-      <div className={styles.rail} ref={rail} data-scrollable={props.scrollable || undefined}
-        tabIndex={noneEnabled && railOverflows ? 0 : undefined}>
+    return <div className={styles.segmented}>
+      <div className={styles.rail} ref={rail} tabIndex={noneEnabled && railOverflows ? 0 : undefined}>
         {props.options.map((option, index) => <button key={index} type="button" className={styles.option}
           aria-pressed={Object.is(option.value, props.selected)} aria-label={option.semanticLabel}
           disabled={props.onChanged == null || option.enabled === false} title={option.enabled === false ? option.disabledReason : undefined}
           data-selected={Object.is(option.value, props.selected) || undefined} onClick={() => props.onChanged?.(option.value)}>
           {option.icon ? <span className={styles.icon} aria-hidden="true">{option.icon}</span> : null}
-          <span className={styles.label}>{variant === "mono" ? option.label.toUpperCase() : option.label}</span>
+          <span className={styles.label}>{option.label}</span>
         </button>)}
       </div>
-      {props.trailing ? <span className={styles.trailing}>{props.trailing}</span> : null}
     </div>;
   }
 
@@ -141,32 +104,24 @@ export function CatchChoiceInput<T>(props: CatchChoiceInputProps<T>) {
   function pick(value: T) {
     if (props.recipe === "segmented" || props.onChanged === null) return;
     const next = new Set(selected);
-    const allowEmpty = "allowEmptySelection" in props && props.allowEmptySelection;
     if (mode === "multiple") {
-      if (next.has(value)) { if (!allowEmpty && next.size === 1) return; next.delete(value); }
+      if (next.has(value)) { if (next.size === 1) return; next.delete(value); }
       else next.add(value);
-    } else { const wasSelected = next.has(value); next.clear(); if (!wasSelected || !allowEmpty) next.add(value); }
+    } else { next.clear(); next.add(value); }
     props.onChanged(next);
-    if (props.recipe === "form" && error) setError(props.onValidate?.(next) ?? null);
   }
   const label = props.recipe === "form" ? props.label : null;
-  const optional = props.recipe === "form" && props.isOptional;
   const group = <div className={props.recipe === "described" ? styles.described : styles.choices}
-    role={mode === "single" ? "radiogroup" : "group"} aria-labelledby={label ? `${id}-label` : undefined}
-    aria-describedby={error ? `${id}-error` : undefined} aria-invalid={error ? true : undefined} onKeyDown={navigate}>
+    role={mode === "single" ? "radiogroup" : "group"} aria-labelledby={label ? `${id}-label` : undefined} onKeyDown={navigate}>
     {props.values.map((value, index) => props.recipe === "described"
       ? <CatchChoiceTile key={index} title={props.itemLabelBuilder(value)} subtitle={props.itemSubtitleBuilder(value)}
           selected={selected.has(value)} onTap={props.onChanged === null ? null : () => pick(value)} />
       : <CatchChip key={index} recipe="choice" label={props.itemLabelBuilder(value)} mode={mode}
-          selected={selected.has(value)} accent={props.itemAccentBuilder?.(value)} onPressed={props.onChanged === null ? null : () => pick(value)} />)}
+          selected={selected.has(value)} onPressed={props.onChanged === null ? null : () => pick(value)} />)}
   </div>;
-  return <div ref={root} className={styles.field}>
+  return <div className={styles.field}>
     {/* D21: normalize the native ink3 caption to the adjacent readable ink2 role. */}
-    {label ? <CatchText id={`${id}-label`} variant="label-action" tone={error ? "danger" : "secondary"}
-      aria-label={optional && props.recipe === "form" ? props.copy.optionalSemantics(label) : undefined}>
-      {label}{optional && props.recipe === "form" ? <span aria-hidden="true">{props.copy.optionalSuffix}</span> : null}
-    </CatchText> : null}
+    {label ? <CatchText id={`${id}-label`} variant="label-action" tone="secondary">{label}</CatchText> : null}
     {group}
-    {error ? <CatchText id={`${id}-error`} variant="body-small" tone="danger" role="alert">{error}</CatchText> : null}
   </div>;
 }

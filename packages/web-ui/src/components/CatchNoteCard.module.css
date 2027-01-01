@@ -1,6 +1,5 @@
 /*
  * Proposal WebOrgNote: a note on the theme tile with a large tile's radius.
- * The photo is a 2:1 crop at the note's full width.
  */
 .note {
   display: flex;
@@ -13,7 +12,6 @@
   border-radius: var(--catch-radius-lg);
   background: var(--catch-theme-tile);
   color: var(--catch-theme-ink);
-  list-style: none;
 }
 
 .head {
@@ -22,13 +20,3 @@
   justify-content: space-between;
   gap: var(--catch-space-s3);
 }
-
-.photo {
-  display: block;
-  width: 100%;
-  aspect-ratio: 2 / 1;
-  border-radius: var(--catch-radius-md);
-  object-fit: cover;
-}
-
-.action { display: flex; }

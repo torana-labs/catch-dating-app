@@ -8,7 +8,6 @@ const css = read("./CatchChip.module.css");
 const ts = read("./CatchChip.tsx");
 const buttonTokens = read("../../../catch_tokens/lib/src/components/catch_button_tokens.dart");
 const layout = read("../../../catch_tokens/lib/src/semantic/catch_layout.dart");
-const icons = read("../../../catch_tokens/lib/src/primitives/catch_icon_size.dart");
 const tokens = read("../../../web-config/generated/catch-tokens.css");
 const opacity = read("../../../catch_tokens/lib/src/semantic/catch_opacity.dart");
 function luminance(hex: string) {
@@ -17,15 +16,12 @@ function luminance(hex: string) {
   return channels.reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
 }
 describe("CatchChip Dart parity", () => {
-  it("maps the three native constructors to typed recipes", () => {
-    for (const name of ["selectable", "choice", "removable"]) {
-      expect(dart).toContain(`const CatchChip.${name}(`); expect(ts).toContain(`recipe: "${name}"`);
-    }
+  it("maps the native constructors a web page uses to typed recipes", () => {
+    for (const name of ["selectable", "choice", "removable"]) expect(dart).toContain(`const CatchChip.${name}(`);
+    for (const name of ["selectable", "choice"]) expect(ts).toContain(`recipe: "${name}"`);
+    // Apps only: no web page removes a chip or colors it by activity.
+    expect(ts).not.toMatch(/onRemove|accent/);
     expect(ts).toContain('CatchChipMode = "single" | "multiple"');
-  });
-  it("pins icon geometry to its actual native constants", () => {
-    const icon = Number(icons.match(/static const double sm = ([\d.]+);/)?.[1]);
-    expect(css).toContain(`--catch-chip-icon-size: ${icon}px;`);
   });
   it("uses the native text roles and token padding instead of surface typography", () => {
     expect(dart).toContain("CatchTextVariant.labelAction");
@@ -55,12 +51,6 @@ describe("CatchChip Dart parity", () => {
     expect(css).toContain("var(--catch-opacity-control-overlay-hover)");
     expect(css).toMatch(/prefers-reduced-motion: reduce[\s\S]*transition: none/);
   });
-  it("uses the decided deep-fill policy", () => {
-    expect(css).toContain("--catch-chip-fill-accent: var(--catch-chip-activity-deep, var(--catch-theme-primary))");
-    expect(css).not.toContain("--catch-chip-fill-accent: var(--catch-chip-activity-accent");
-    expect(ts).toContain('"--catch-chip-activity-ink": "#FFFFFF"');
-    expect(ts).not.toContain("darkInkActivities");
-  });
   it("requires 4.5:1 label contrast on every activity fill, the same in both themes", () => {
     const known = [...tokens.matchAll(/--catch-activity-([a-z-]+)-accent: #([A-Fa-f0-9]{6});/g)];
     expect(known).toHaveLength(16);
@@ -69,7 +59,6 @@ describe("CatchChip Dart parity", () => {
       expect(value, name).toBeDefined(); return value!;
     };
     for (const [, name] of known) {
-      expect(ts).toContain(`"${name}"`);
       const a = luminance("FFFFFF"), b = luminance(token(`activity-${name}-deep`));
       expect((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), name).toBeGreaterThanOrEqual(4.5);
     }

@@ -55,7 +55,7 @@
         "required": false,
         "dartType": "Widget?",
         "tsType": "ReactNode",
-        "notes": "A price, a date, a count; it replaces the secondary action in a bar or card."
+        "notes": "A price, a date, a count; it replaces the secondary action in a bar or card. Apps only: no web page sets it."
       },
       {
         "name": "placement",
@@ -89,7 +89,7 @@
         "type": "widget",
         "required": false,
         "tsType": "ReactNode",
-        "notes": "Web only: in the pane recipe, what happens after the decision, in place of the summary."
+        "notes": "Web only: in the pane recipe, what happens after the decision."
       },
       {
         "name": "header",
@@ -216,19 +216,11 @@
       "story": "packages/web-ui/src/components/CatchDock.stories.tsx",
       "exportName": "Contract",
       "states": [
-        "android-anchored",
-        "leading-content",
-        "catch-line",
-        "footnote",
-        "loading",
-        "disabled",
         "custom",
-        "custom-no-safe-area",
-        "embedded",
         "pane"
       ]
     },
-    "notes": "Recipes utility (Flutter's default constructor; children is Flutter's child), primary, pageAction and primaryContent. The web has no Cupertino floating chrome, so primary always draws the anchored recipe (ios-floating is Flutter-only), and the caller places the dock: CatchStickyAside fixes it to the bottom edge on phones. BottomActionOverlay (scroll-overlay) has no web member yet. buttonKey is a Flutter mechanism. The footnote is ink2 because Flutter's ink3 is under 4.5:1. The pane recipe is design system v15's Dock placement=\"pane\": the decision bar at the foot of a detail pane with a note field, the next line, and danger, secondary and primary actions. Flutter retired those recipes for the system placements and CatchDock.custom; the web keeps them until its port."
+    "notes": "Recipes utility (CatchDock.custom; children is Flutter's child, with the bar's padding, line and safe area) and pane. The caller places the dock: CatchStickyAside fixes it to the bottom edge on phones. Apps only: the one-action dock, its summary and its bar and card placements; no web page sets them. BottomActionOverlay (scroll-overlay) has no web member yet. The pane recipe is design system v15's Dock placement=\"pane\": the decision bar at the foot of a detail pane with a note field, the next line, and danger, secondary and primary actions."
   },
   "level": "L3",
   "roleNoun": "Dock",

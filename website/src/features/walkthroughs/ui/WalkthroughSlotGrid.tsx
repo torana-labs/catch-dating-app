@@ -4,9 +4,6 @@ import {interpolateContent as fill} from "@content/interpolate";
 import {walkthroughBookingCopy as copy} from "@content/walkthroughBooking";
 import {walkthroughIndiaTime, walkthroughLocalTime, type WalkthroughSlots} from "../model/walkthroughModel";
 
-/** The choice groups are never optional here, so their optional wording is never shown. */
-const requiredLabelCopy = {optionalLabel: "", optionalSuffix: "", optionalSemantics: (label: string) => label};
-
 /**
  * The open slots, grouped by day: a radio group of days, then a radio group
  * of that day's times in India time. Arrow keys move through each group and
@@ -30,7 +27,6 @@ function WalkthroughSlotGrid({slots, day, slotStartAt, timeZone, onDay, onSlot}:
   return (
     <CatchStack gap={16}>
       <CatchChoiceInput<string>
-        copy={requiredLabelCopy}
         itemLabelBuilder={(date) => slots.days.find((entry) => entry.date === date)?.label ?? date}
         label={copy.day}
         mode="single"
@@ -41,7 +37,6 @@ function WalkthroughSlotGrid({slots, day, slotStartAt, timeZone, onDay, onSlot}:
       />
       <CatchStack gap={8}>
         <CatchChoiceInput<string>
-          copy={requiredLabelCopy}
           itemLabelBuilder={walkthroughIndiaTime}
           label={copy.time}
           mode="single"

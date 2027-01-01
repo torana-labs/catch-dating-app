@@ -33,12 +33,11 @@
       "states": [
         "numbered-trace",
         "titles-only",
-        "accented",
         "timed",
         "dark"
       ]
     },
-    "notes": "An ordered list whose rows share one subgrid, so the widest number or marker sets the column as Flutter's measured index does. accent is a CSS colour; the caller picks one that reads on its ground."
+    "notes": "An ordered list whose rows share one subgrid, so the widest number or marker sets the column as Flutter's measured index does. Numbers, nodes and tags take the theme primary."
   },
   "design": {
     "figma": {
@@ -64,13 +63,6 @@
         "required": true,
         "dartType": "List<CatchStepRowData>",
         "tsType": "CatchStepRowData[]"
-      },
-      {
-        "name": "accent",
-        "type": "color",
-        "required": false,
-        "tsType": "string",
-        "notes": "Web only: the colour of the numbers, nodes and tags; Flutter takes primary."
       }
     ],
     "states": [

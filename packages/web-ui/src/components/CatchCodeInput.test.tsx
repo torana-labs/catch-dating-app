@@ -27,10 +27,10 @@ describe("CatchCodeInput", () => {
     expect(cells(container)[3].dataset.active).toBe("true");
   });
 
-  it("takes its exact length from the contract and has no active cell when complete", () => {
-    const {container} = render(<CatchCodeInput {...base} contract={{maxLength: 4, minLength: 4, path: "otp.code"}} length={6} value="123456" />);
-    expect(cells(container)).toHaveLength(4);
-    expect(cells(container).map((cell) => cell.textContent).join("")).toBe("1234");
+  it("keeps six digits and has no active cell when complete", () => {
+    const {container} = render(<CatchCodeInput {...base} value="1234567" />);
+    expect(cells(container)).toHaveLength(6);
+    expect(cells(container).map((cell) => cell.textContent).join("")).toBe("123456");
     expect(cells(container).some((cell) => cell.dataset.active)).toBe(false);
   });
 
@@ -66,11 +66,10 @@ describe("CatchCodeInput", () => {
     expect([input.selectionStart, input.selectionEnd]).toEqual([0, 6]);
   });
 
-  it("omits the caret when asked and applies custom geometry", () => {
-    const {container} = render(<CatchCodeInput {...base} caret={false} gap={6} height={48} />);
-    expect(container.querySelector("[aria-hidden='true'] span span")).toBeNull();
+  it("takes its height from the page", () => {
+    const {container} = render(<CatchCodeInput {...base} height={48} />);
+    expect(container.querySelector("[aria-hidden='true'] span span")).not.toBeNull();
     const root = container.firstElementChild as HTMLElement;
     expect(root.style.getPropertyValue("--catch-code-height")).toBe("48px");
-    expect(root.style.getPropertyValue("--catch-code-gap")).toBe("6px");
   });
 });
