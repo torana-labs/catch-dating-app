@@ -73,13 +73,6 @@
   "contract": {
     "props": [
       {
-        "name": "strokeWidth",
-        "type": "number",
-        "required": false,
-        "dartType": "double",
-        "tsType": "number"
-      },
-      {
         "name": "color",
         "type": "color",
         "required": false,

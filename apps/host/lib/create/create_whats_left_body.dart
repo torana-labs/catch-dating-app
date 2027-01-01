@@ -51,8 +51,8 @@ class CreateWhatsLeftBody extends StatelessWidget {
       if (planned) CreateStep.plan,
     ];
     final name = (state.draft.name ?? '').trim();
-    return CatchSectionList(
-      emptyStateOmitted: true,
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
         CatchStack(
           children: [

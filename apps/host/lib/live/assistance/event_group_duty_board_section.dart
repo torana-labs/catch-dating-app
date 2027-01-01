@@ -50,8 +50,8 @@ class EventGroupDutyBoardSection extends StatelessWidget {
         DateTime.fromMillisecondsSinceEpoch(group.validUntil),
       ),
     );
-    return CatchSectionList(
-      emptyStateOmitted: true,
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
         CatchSection(
           title: label,

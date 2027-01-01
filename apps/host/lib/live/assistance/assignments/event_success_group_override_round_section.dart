@@ -41,8 +41,8 @@ class EventSuccessGroupOverrideRoundSection extends StatelessWidget {
       for (final guest in guests)
         if (round.groupOf(guest.uid) == null) guest,
     ];
-    return CatchSectionList(
-      emptyStateOmitted: true,
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
         for (final group in round.groups)
           EventSuccessGroupMembersSection(

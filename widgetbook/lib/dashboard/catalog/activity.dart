@@ -113,6 +113,7 @@ List<NotificationDayGroup> _notificationDayGroups() {
       label: 'Today',
       rows: [
         NotificationRowDisplay(
+          id: 'notification-0',
           type: ActivityNotificationType.eventReminder,
           title: 'Event starts tomorrow',
           subtitle: 'Sea Face Social meets at Carter Road Jetty.',
@@ -121,6 +122,7 @@ List<NotificationDayGroup> _notificationDayGroups() {
           isUnread: true,
         ),
         NotificationRowDisplay(
+          id: 'notification-1',
           type: ActivityNotificationType.match,
           title: 'You picked each other',
           subtitle: 'You and Riya picked each other after Sunday socials.',
@@ -136,6 +138,7 @@ List<NotificationDayGroup> _notificationDayGroups() {
       label: 'Earlier',
       rows: [
         NotificationRowDisplay(
+          id: 'notification-2',
           type: ActivityNotificationType.organizerUpdate,
           title: 'New club update',
           subtitle: 'Sea Face Social added a monsoon breakfast run.',

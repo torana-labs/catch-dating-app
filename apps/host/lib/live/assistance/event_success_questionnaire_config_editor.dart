@@ -39,8 +39,8 @@ class _EventSuccessQuestionnaireConfigEditorState
     if (value.usesCustom) _own = value;
     final selected = value.usesCustom ? _customQuestionSetId : value.templateId;
     final questions = value.pack.questions;
-    return CatchSectionList(
-      emptyStateOmitted: true,
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
         CatchSection(
           title: l10n
@@ -124,8 +124,8 @@ class CustomQuestionnaireSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final questions = value.customQuestions;
-    return CatchSectionList(
-      emptyStateOmitted: true,
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
         CatchSection(
           title:

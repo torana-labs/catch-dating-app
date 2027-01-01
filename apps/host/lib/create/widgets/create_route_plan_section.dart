@@ -47,8 +47,8 @@ class CreateRoutePlanSection extends StatelessWidget {
     final l10n = context.l10n;
     final plan = this.plan;
     final locked = onChanged == null;
-    return CatchSectionList(
-      emptyStateOmitted: true,
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
         CatchSection(
           title: l10n.hostsRouteEventPlanSectionTitle,

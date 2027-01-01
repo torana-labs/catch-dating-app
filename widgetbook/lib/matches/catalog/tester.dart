@@ -31,20 +31,15 @@ Widget matchTesterSheetStates(BuildContext context) {
           label: 'ready for phone input',
           child: _MatchTesterSheetFrame(action: action),
         ),
-        WidgetbookPageStateCard(
-          label: 'pending submit',
-          child: _MatchTesterSheetFrame(action: action, pending: true),
-        ),
       ],
     ),
   );
 }
 
 class _MatchTesterSheetFrame extends StatelessWidget {
-  const _MatchTesterSheetFrame({required this.action, this.pending = false});
+  const _MatchTesterSheetFrame({required this.action});
 
   final SuvbotActionItem action;
-  final bool pending;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +55,6 @@ class _MatchTesterSheetFrame extends StatelessWidget {
                 alignment: Alignment.bottomCenter,
                 child: MatchTesterSheet(
                   action: action,
-                  pending: pending,
                   onTextAction: (_, _) async {},
                 ),
               ),

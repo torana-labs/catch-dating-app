@@ -76,12 +76,11 @@ class YouBody extends StatelessWidget {
             block: CatchSurfaceBlock.spotlight,
             color: CatchSurfaceColor.ink,
             padding: CatchSurfacePadding.sm,
-            child: CatchIndexRow(
+            child: CatchLinkRow(
               icon: CatchIcons.host,
               title: l10n.youHostTitle,
-              subtitle: l10n.youHostSubtitle(hostApp: Brand.storesHostAppName),
+              support: l10n.youHostSubtitle(hostApp: Brand.storesHostAppName),
               onTap: () => onOpen(YouDestination.hostApp),
-              end: const CatchRowEnd.opens(),
             ),
           ),
         ],
@@ -212,12 +211,11 @@ class YouStrengthSection extends StatelessWidget {
         ),
         for (final suggestion in quality.suggestions)
           if (suggestion.kind.copy(l10n) case (:final title, :final detail))
-            CatchIndexRow(
+            CatchTaskRow(
               key: ValueKey<String>('you-strength-${suggestion.kind.name}'),
               title: title,
-              body: detail,
+              support: detail,
               onTap: onEdit,
-              end: const CatchRowEnd.opens(),
             ),
       ],
     );
@@ -281,12 +279,11 @@ class YouPlaceList extends StatelessWidget {
     return CatchSection(
       children: [
         for (final (destination, title, subtitle) in rows)
-          CatchIndexRow(
+          CatchLinkRow(
             key: ValueKey<String>('you-row-${destination.name}'),
             title: title,
-            subtitle: subtitle,
+            support: subtitle,
             onTap: () => onOpen(destination),
-            end: const CatchRowEnd.opens(),
           ),
       ],
     );
@@ -333,11 +330,10 @@ class YouSkeleton extends StatelessWidget {
                 l10n.youFormsTitle,
                 l10n.youPaymentsTitle,
               ])
-                CatchIndexRow(
+                CatchLinkRow(
                   title: title,
-                  subtitle: l10n.youSettingsSubtitle,
+                  support: l10n.youSettingsSubtitle,
                   onTap: null,
-                  end: const CatchRowEnd.none(),
                 ),
             ],
           ),

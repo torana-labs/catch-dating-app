@@ -16,6 +16,7 @@ class PaymentReceiptSheet extends StatelessWidget {
     required this.eventTitle,
     this.eventTime,
     this.onHelp,
+    this.helpFailed = false,
   });
 
   final Payment payment;
@@ -26,6 +27,9 @@ class PaymentReceiptSheet extends StatelessWidget {
   /// When the night starts; null when its card did not load.
   final DateTime? eventTime;
   final VoidCallback? onHelp;
+
+  /// The help page did not open, so the sheet says how to reach support.
+  final bool helpFailed;
 
   @override
   Widget build(BuildContext context) {
@@ -69,42 +73,31 @@ class PaymentReceiptSheet extends StatelessWidget {
         CatchSection(
           children: [
             if (eventTime case final eventTime?)
-              CatchIndexRow(
-                title: l10n.paymentsReceiptEventDate,
-                subtitle: AppTimeFormatters.dateTime(eventTime),
-                density: CatchIndexRowSize.compact,
-                onTap: null,
-                end: const CatchRowEnd.none(),
+              CatchFactRow(
+                label: l10n.paymentsReceiptEventDate,
+                value: AppTimeFormatters.dateTime(eventTime),
               ),
             if (payment.status != PaymentStatus.pending &&
                 payment.status != PaymentStatus.failed)
-              CatchIndexRow(
-                title: l10n.paymentsPaymentHistoryScreenTitleDate,
-                subtitle: AppTimeFormatters.dateTime(
+              CatchFactRow(
+                label: l10n.paymentsPaymentHistoryScreenTitleDate,
+                value: AppTimeFormatters.dateTime(
                   payment.completedAt ?? payment.createdAt,
                 ),
-                density: CatchIndexRowSize.compact,
-                onTap: null,
-                end: const CatchRowEnd.none(),
               ),
-            CatchIndexRow(
-              title: l10n.paymentsPaymentHistoryScreenTitlePaymentId,
-              subtitle: payment.paymentId,
-              density: CatchIndexRowSize.compact,
-              onTap: null,
-              end: const CatchRowEnd.none(),
+            CatchFactRow(
+              label: l10n.paymentsPaymentHistoryScreenTitlePaymentId,
+              value: payment.paymentId,
             ),
-            CatchIndexRow(
-              title: l10n.paymentsPaymentHistoryScreenTitleOrderId,
-              subtitle: payment.orderId,
-              density: CatchIndexRowSize.compact,
-              onTap: null,
-              end: const CatchRowEnd.none(),
+            CatchFactRow(
+              label: l10n.paymentsPaymentHistoryScreenTitleOrderId,
+              value: payment.orderId,
             ),
           ],
         ),
       ],
       title: eventTitle ?? l10n.coreAppErrorMessageVisiblecopyEventUnavailable,
+      error: helpFailed ? l10n.paymentsHistorySupportMessage : null,
       primary: needsHelp
           ? CatchDockAction(
               label: l10n.paymentsPaymentHistoryScreenLabelGetHelpWithThis,

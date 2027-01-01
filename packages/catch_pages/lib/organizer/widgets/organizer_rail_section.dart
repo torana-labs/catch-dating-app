@@ -127,19 +127,15 @@ class OrganizerLinksSection extends StatelessWidget {
       child: CatchSection(
         children: [
           for (final link in links)
-            CatchIndexRow(
+            CatchLinkRow(
               key: ValueKey<String>('organizer-link-${link.id}'),
               icon: organizerPageLinkIcon(link),
               title: link.label,
-              titleMaxLines: 2,
-              subtitle: link.subtitle ?? link.address,
-              end: openLink == null
-                  ? const CatchRowEnd.none()
-                  : const CatchRowEnd.opens(),
+              support: link.subtitle ?? link.address,
               onTap: openLink == null ? null : () => openLink(link),
             ),
           for (final action in actions)
-            CatchIndexRow(
+            CatchLinkRow(
               key: ValueKey<String>('organizer-social-${action.kind.name}'),
               icon: switch (action.kind) {
                 OrganizerContactActionKind.instagram => CatchIcons.link,
@@ -152,10 +148,7 @@ class OrganizerLinksSection extends StatelessWidget {
                 OrganizerContactActionKind.phone => l10n.organizerPageCall,
                 OrganizerContactActionKind.email => l10n.organizerPageEmail,
               },
-              subtitle: action.label,
-              end: openAction == null
-                  ? const CatchRowEnd.none()
-                  : const CatchRowEnd.opens(),
+              support: action.label,
               onTap: openAction == null ? null : () => openAction(action),
             ),
         ],

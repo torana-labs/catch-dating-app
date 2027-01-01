@@ -4,6 +4,7 @@ import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/onboarding/onboarding_controller.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -51,9 +52,7 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
       completionOnly: widget.completionOnly,
       eventRequirements: widget.eventRequirements,
       isSaving: mutation.isPending,
-      saveErrorMessage: mutation.hasError
-          ? mutationErrorMessage(mutation, l10n: context.l10n)
-          : null,
+      saveError: failedMutationError(mutation),
       dateOfBirth: _selectedDate,
       today: DateTime.now(),
       l10n: context.l10n,
@@ -63,10 +62,8 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
   void _submit() {
     if (ref.read(OnboardingController.saveProfileMutation).isPending) return;
     setState(() => _submitted = true);
-    if (!_formKey.currentState!.validate() ||
-        _state().validateDateOfBirth() != null) {
-      return;
-    }
+    final named = _formKey.currentState!.validate();
+    if (!named || _state().validateDateOfBirth() != null) return;
 
     final controller = ref.read(onboardingControllerProvider.notifier);
     if (!widget.completionOnly) {
@@ -142,9 +139,7 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
                     mode: CatchTextFieldMode.firstName,
                     autofocus: _firstName.isEmpty,
                     value: _firstName,
-                    onChanged: state.isSaving
-                        ? null
-                        : (name) => setState(() => _firstName = name),
+                    onChanged: (name) => setState(() => _firstName = name),
                   ),
                 if (state.asksName)
                   CatchTextField(
@@ -155,9 +150,7 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
                     optional: true,
                     mode: CatchTextFieldMode.lastName,
                     value: _lastName,
-                    onChanged: state.isSaving
-                        ? null
-                        : (name) => setState(() => _lastName = name),
+                    onChanged: (name) => setState(() => _lastName = name),
                   ),
                 CatchDateField(
                   key: OnboardingFormKeys.dateOfBirth,
@@ -180,8 +173,8 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
                 ),
               ],
             ),
-            if (state.saveErrorMessage case final message?)
-              CatchNotice.inline(tone: CatchNoticeTone.danger, body: message),
+            if (state.saveError case final error?)
+              CatchLocalizedErrorBanner(error, title: l10n.onboardingNotSaved),
           ],
         ),
       ),

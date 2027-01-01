@@ -141,8 +141,7 @@
   },
   "handoff": {
     "allowedChildren": [
-      "catch.screen_body",
-      "catch.section_stack"
+      "catch.screen_body"
     ],
     "notes": [
       "Prefer content-shaped skeletons when the eventual layout is known.",

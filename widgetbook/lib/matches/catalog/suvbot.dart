@@ -88,13 +88,6 @@ Widget suvbotResetActionRowPrimitiveStates(BuildContext context) {
           label: 'destructive reset actions',
           child: _SuvbotResetActionRowsFrame(actions: resetActions),
         ),
-        WidgetbookPageStateCard(
-          label: 'pending disabled',
-          child: _SuvbotResetActionRowsFrame(
-            actions: resetActions,
-            pending: true,
-          ),
-        ),
       ],
     ),
   );
@@ -140,13 +133,9 @@ class _SuvbotDockPrimitiveFrame extends StatelessWidget {
 }
 
 class _SuvbotResetActionRowsFrame extends StatelessWidget {
-  const _SuvbotResetActionRowsFrame({
-    required this.actions,
-    this.pending = false,
-  });
+  const _SuvbotResetActionRowsFrame({required this.actions});
 
   final List<SuvbotActionItem> actions;
-  final bool pending;
 
   @override
   Widget build(BuildContext context) {
@@ -170,11 +159,7 @@ class _SuvbotResetActionRowsFrame extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       for (final (index, action) in actions.indexed) ...[
-                        SuvbotResetActionRow(
-                          action: action,
-                          pending: pending,
-                          onTap: () {},
-                        ),
+                        SuvbotResetActionRow(action: action, onTap: () {}),
                         if (index != actions.length - 1)
                           const CatchDivider.fieldRow(indent: 0),
                       ],

@@ -239,8 +239,8 @@ class _OrganizerMomentEditScreenState
                 key: _formKey,
                 child: CatchFormScope(
                   limits: _momentLimits,
-                  child: CatchSectionList(
-                    emptyStateOmitted: true,
+                  child: CatchStack(
+                    gap: CatchStackGap.section,
                     children: [
                       if (listsError ?? setupError case final error?)
                         CatchLocalizedErrorBanner(

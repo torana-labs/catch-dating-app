@@ -23,8 +23,8 @@ class EventAssistanceMovementSection extends StatelessWidget {
     final l10n = context.l10n;
     final title = l10n.eventAssistanceMovementTitle;
     final several = groups.length > 1;
-    return CatchSectionList(
-      emptyStateOmitted: true,
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
         for (final group in groups)
           CatchSection(

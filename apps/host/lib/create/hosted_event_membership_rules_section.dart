@@ -99,8 +99,8 @@ class _HostedEventMembershipRulesEditorState
     final opensAt = rules.generalSaleOpensAt;
     return CatchFormScope(
       limits: createFieldLimits,
-      child: CatchSectionList(
-        emptyStateOmitted: true,
+      child: CatchStack(
+        gap: CatchStackGap.section,
         children: [
           CatchSection(
             key: const ValueKey('hosted-event-membership-rules'),

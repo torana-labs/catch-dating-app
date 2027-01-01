@@ -614,21 +614,20 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
     expect(find.textContaining('Bad state: boom'), findsOneWidget);
   });
 
-  testWidgets('CatchErrorDetailsAccordion renders expanded details', (
-    tester,
-  ) async {
+  testWidgets('CatchErrorDetailsAccordion opens its details', (tester) async {
     await tester.pumpWidget(
       _wrap(
         CatchErrorDetailsAccordion(
           label: AppLocalizationsEn()
               .coreCatchFrameworkErrorViewTextDeveloperDetails,
           details: 'debug exception details',
-          initiallyExpanded: true,
         ),
       ),
     );
 
-    expect(find.text('Developer details'), findsOneWidget);
+    expect(find.text('debug exception details'), findsNothing);
+    await tester.tap(find.text('Developer details'));
+    await pumpFeatureUi(tester);
     expect(find.text('debug exception details'), findsOneWidget);
   });
 

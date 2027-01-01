@@ -50,8 +50,8 @@ class EventRunSettingsEditor extends StatelessWidget {
     final result = draft.result;
     final kind = progression?.kind;
     final structure = draft.structureConfig;
-    return CatchSectionList(
-      emptyStateOmitted: true,
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
         if (enabled)
           CatchSection(

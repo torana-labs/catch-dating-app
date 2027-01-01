@@ -105,9 +105,7 @@ Widget catchLoadingIndicatorContractStates(BuildContext context) {
         label: 'small',
         child: SizedBox.square(
           dimension: WidgetbookPreviewLayout.loadingIndicatorSmallExtent,
-          child: CatchLoadingIndicator(
-            strokeWidth: CatchStroke.progressIndicator,
-          ),
+          child: CatchLoadingIndicator(),
         ),
       ),
       WidgetbookContractStateCard(

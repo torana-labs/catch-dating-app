@@ -55,8 +55,8 @@ class CreateEditorScreen extends StatelessWidget {
     );
     final form = header == null
         ? stepForm
-        : CatchSectionList(
-            emptyStateOmitted: true,
+        : CatchStack(
+            gap: CatchStackGap.section,
             children: [
               header,
               // What changes while an edit is sent would be lost with it.

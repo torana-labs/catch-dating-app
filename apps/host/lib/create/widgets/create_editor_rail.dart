@@ -70,8 +70,8 @@ class CreateEditorPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final preview = CreatePreview.of(context, state);
-    return CatchSectionList(
-      emptyStateOmitted: true,
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
         CatchSection(
           title: context.l10n.hostCreateWhatGuestsSee,

@@ -51,21 +51,19 @@ void main() {
     expect(pressed, 1);
   });
 
-  testWidgets('an uploading tile shows its stripes label and takes no press', (
-    tester,
-  ) async {
+  testWidgets('an uploading tile says so and takes no press', (tester) async {
     var pressed = 0;
     await _pump(
       tester,
       CatchPhotoGridTile(
         label: 'Photo 3 uploading',
         loading: true,
-        placeholderLabel: 'PHOTO 03',
+        placeholderLabel: 'Uploading…',
         onPress: () => pressed++,
       ),
     );
 
-    expect(find.text('PHOTO 03'), findsOneWidget);
+    expect(find.text('Uploading…'), findsOneWidget);
     expect(find.byType(CatchLoadingIndicator), findsOneWidget);
     // A loading tile ignores the press, so press where it is drawn.
     await tester.tapAt(tester.getCenter(find.byType(CatchPhotoGridTile)));

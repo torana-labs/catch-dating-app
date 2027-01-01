@@ -26,8 +26,8 @@ class EventSuccessStructureConfigEditor extends StatelessWidget {
     final l10n = context.l10n;
     final grouped = value.unitKind != EventSuccessUnitKind.wholeGroup;
     final estimatedUnitCount = value.estimatedUnitCount(targetAttendeeCount);
-    return CatchSectionList(
-      emptyStateOmitted: true,
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
         if (!enabled)
           CatchNotice.inline(

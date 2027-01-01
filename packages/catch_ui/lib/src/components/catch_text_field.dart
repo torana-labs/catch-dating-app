@@ -134,6 +134,7 @@ class CatchTextField extends StatelessWidget with CatchOutlinedField {
         CatchTextFieldMode.lastName => const [AutofillHints.familyName],
         CatchTextFieldMode.email => const [AutofillHints.email],
         CatchTextFieldMode.web => const [AutofillHints.url],
+        CatchTextFieldMode.handle => const [AutofillHints.username],
         _ => null,
       },
     );

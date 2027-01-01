@@ -123,8 +123,8 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
     final cancellation = editCancellationPolicy(draft);
     final priceProblem = problems.contains(CreateProblem.demandPricing);
     final capProblem = problems.contains(CreateProblem.cohortCaps);
-    return CatchSectionList(
-      emptyStateOmitted: true,
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
         CatchSection(
           dividers: CatchSectionPlacement.none,

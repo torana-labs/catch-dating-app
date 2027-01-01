@@ -84,8 +84,8 @@ class CreateBasicsBody extends StatelessWidget {
         edit == null && draft.activityKind == ActivityKind.openActivity.name;
     return CatchFormScope(
       limits: createFieldLimits,
-      child: CatchSectionList(
-        emptyStateOmitted: true,
+      child: CatchStack(
+        gap: CatchStackGap.section,
         children: [
           if (showTitle)
             CatchText(

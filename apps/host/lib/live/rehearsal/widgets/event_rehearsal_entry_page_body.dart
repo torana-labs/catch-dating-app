@@ -31,8 +31,8 @@ class EventRehearsalEntryPageBody extends StatelessWidget {
         : source == null
         ? l10n.hostRehearsalSampleDescription
         : l10n.hostRehearsalCopiedDescription;
-    return CatchSectionList(
-      emptyStateOmitted: true,
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
         CatchStack(
           gap: CatchStackGap.g8,

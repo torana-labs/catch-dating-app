@@ -89,8 +89,8 @@ class HostRehearsalLateJoinForm extends StatelessWidget {
     final choices = {
       for (final o in rehearsalOutcomeChoices) rehearsalOutcomeKey(o): o,
     };
-    return CatchSectionList(
-      emptyStateOmitted: true,
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
         CatchSection(
           children: [

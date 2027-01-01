@@ -72,6 +72,8 @@ void main() {
     bool invited = false,
     bool failed = false,
     Object? error,
+    bool shareFailed = false,
+    bool pending = false,
   }) async {
     final taps = <String>[];
     await tester.pumpWidget(
@@ -82,8 +84,9 @@ void main() {
             view: view,
             invited: invited,
             failed: failed,
-            pending: false,
+            pending: pending,
             error: error,
+            shareFailed: shareFailed,
             onRetry: () => taps.add('retry'),
             onStart: () => taps.add('start'),
             onJoin: (id) => taps.add('join $id'),
@@ -93,7 +96,7 @@ void main() {
         ),
       ),
     );
-    await pumpFeatureUi(tester);
+    pending ? await tester.pump() : await pumpFeatureUi(tester);
     return taps;
   }
 
@@ -105,11 +108,40 @@ void main() {
     expect(find.byType(CatchSection), findsNothing);
   });
 
+  testWidgets('while leaving is on its way, only Leave changes', (
+    tester,
+  ) async {
+    final taps = await show(tester, _view(mine: _mine));
+    await tester.tap(find.text('Leave'));
+    expect(taps, ['leave']);
+    await show(tester, _view(mine: _mine), pending: true);
+    CatchRowEndAction? leave() =>
+        tester.widget<CatchFactRow>(find.byType(CatchFactRow)).action;
+    expect(leave()!.onPressed, isNull);
+    expect(
+      tester.widget<CatchLinkRow>(find.byType(CatchLinkRow)).onTap,
+      isNotNull,
+    );
+  });
+
   testWidgets('a change that failed says so over the team', (tester) async {
     await show(tester, _view(mine: _mine), error: StateError('offline'));
     expect(
       tester.getBottomLeft(find.byType(CatchNotice)).dy,
       lessThan(tester.getTopLeft(find.text(_mine.name)).dy),
+    );
+  });
+
+  testWidgets('a share that failed says so over Share', (tester) async {
+    await show(tester, _view(mine: _mine), shareFailed: true);
+    final notice = tester.getRect(find.byType(CatchNotice));
+    expect(
+      notice.top,
+      greaterThan(tester.getTopLeft(find.text(_mine.name)).dy),
+    );
+    expect(
+      notice.bottom,
+      lessThanOrEqualTo(tester.getTopLeft(find.text(_l10n.eventEntryShare)).dy),
     );
   });
 

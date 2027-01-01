@@ -69,8 +69,8 @@ class _EventSuccessSetupBodyState extends State<EventSuccessSetupBody> {
         draft.isModuleSelected(EventSuccessModuleCatalog.guidedRotations.id) ||
         draft.isModuleSelected(EventSuccessModuleCatalog.liveReveal.id) ||
         draft.structureConfig.unitKind != EventSuccessUnitKind.wholeGroup;
-    return CatchSectionList(
-      emptyStateOmitted: true,
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
         CatchSection(
           title: l10n.eventSuccessEventSuccessHostSetupTitleYourPlan,
@@ -206,8 +206,8 @@ class EventSuccessStageSection extends StatelessWidget {
     final switches = on(EventSuccessModuleCatalog.guidedRotations);
     final reveals = on(EventSuccessModuleCatalog.liveReveal);
     final structure = draft.structureConfig;
-    return CatchSectionList(
-      emptyStateOmitted: true,
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
         if (tools.isNotEmpty)
           CatchSection(

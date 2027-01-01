@@ -103,8 +103,8 @@ class HostAddGuestsSectionList extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final failure = this.failure;
-    return CatchSectionList(
-      emptyStateOmitted: true,
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
         CatchSection(
           key: const ValueKey<String>('host_event_guest_intake_field'),

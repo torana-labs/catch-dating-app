@@ -44,6 +44,8 @@ class CatchSettingRow extends StatelessWidget implements CatchSettingsEntry {
     final onChanged = this.onChanged;
     return CatchIndexRow(
       title: title,
+      // What is switched on is read whole: a form question runs to 240 letters.
+      titleMaxLines: 12,
       meta: support,
       onTap: onChanged == null ? null : () => onChanged(!value),
       end: CatchRowEnd.control(

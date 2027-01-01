@@ -1121,7 +1121,7 @@ The state viewport does not select responsive layouts or own state content.
 
 Screen-level padding belongs at the screen/body boundary, not scattered across
 unrelated child widgets. Use `CatchInsets`, `CatchGaps`, `CatchPageBody`,
-`CatchSectionList`, and other semantic layout primitives described below.
+`CatchStack`, and other semantic layout primitives described below.
 
 If a parent owns a `CustomScrollView`, async loading/error/empty/data branches
 should usually be sliver-native. Box widgets can still be used at composition
@@ -1148,8 +1148,7 @@ Screen composition is a closed family, not a per-feature assembly exercise:
   `CatchPageBody` recipe, which owns the readable lane and gutters.
 - A section-composed page lists its sections in `CatchPageBody.sections`,
   which spaces them, with a second column's in `aside`; the screen frame
-  scrolls it. Older pages still put `CatchSectionList.responsive` in
-  `CatchPageBody.screen`. Navigation depth uses `CatchNavigationViewport`
+  scrolls it. Navigation depth uses `CatchNavigationViewport`
   with route-owned ordered levels; expanded layouts retain the entire path in
   a horizontally scrollable strip with pointer/keyboard resizing. Compact
   layouts show the active pane without changing the navigation destination.
@@ -1537,24 +1536,14 @@ captures. Reference images alone cannot reopen or bypass this boundary.
 
 **Section-page composition**
 
-`CatchSectionList` owns ordered complete sections. Its `.inset`, `.sliver`,
-`.responsive`, and `.panes` recipes preserve their distinct layout protocols
-through named constructors. Every constructor declares an empty-state owner
-or explicit omission; a recipe must not duplicate its parent's gutter or scroll
-owner. Section delimiters stay with `CatchSection`.
-
-Section-based non-sliver routes put `CatchSectionList.responsive` in
-`CatchPageBody.screen` instead of rebuilding screen gutters, a
-content clamp, field visibility, and terminal shell clearance independently:
-the body owns gutters, and the screen frame owns the page scroll, its terminal
-clearance and the field-visibility obstruction. The route explicitly chooses either a centered
-reading lane or `adaptiveTwoColumn`; there is no automatic rule that turns
-every wide form into two columns. Adaptive composition measures the page's
-remaining local width after rail/sidebar chrome and screen gutters. At the
-named 660 px component threshold, complete `CatchSection` blocks move into
-their declared primary or secondary lane; below it, including narrow split
-windows, the original list order returns in one capped column. The layout never
-splits a section or teaches `CatchField` about the viewport.
+A page lists its complete sections in `CatchPageBody.sections`, which spaces
+them, owns the gutters and may cap them at the reading lane. What belongs in a
+second column goes in `aside`: from 960 px of the page's own width it stands
+beside the rest, and below that it follows them. The screen frame owns the page
+scroll, its terminal clearance and the field-visibility obstruction. Inside a
+part of a page, such as a sheet or a form, `CatchStack` with the section gap
+spaces sections. Section delimiters stay with `CatchSection`, and the layout
+never splits a section or teaches `CatchField` about the viewport.
 
 **Workspace geometry and input**
 
@@ -2002,9 +1991,7 @@ Placement rules additionally cover top-bar action ownership, shell-owned tab
 scaffolds, field/section context, explicit collection empty-state policy,
 AsyncValue loading/error coverage, raw error surfaces, and feature-local shell
 measurement. Every Catch analyzer diagnostic is now a zero-tolerance CI
-failure. `CatchSectionList` makes the empty-state decision explicit in its API:
-callers provide `emptyBuilder` or name the deliberate
-`emptyStateOmitted: true` opt-out.
+failure.
 
 Cross-file rules use
 `tool/architecture/check_ui_composition_contracts.dart`, which resolves every

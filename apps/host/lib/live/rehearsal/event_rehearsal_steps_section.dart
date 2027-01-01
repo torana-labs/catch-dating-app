@@ -81,8 +81,8 @@ class _EventRehearsalStepsSectionState
       if (open) unawaited(_apply(change));
     }
 
-    return CatchSectionList(
-      emptyStateOmitted: true,
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
         if (operation.kind == RehearsalRuntimeOperationKind.step &&
             operation.error != null)

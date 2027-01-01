@@ -86,12 +86,6 @@ void main() {
         Column(children: _guests()),
       ], title: 'Guests'),
     ),
-    'a grid of cards': Material(
-      child: CatchPaneLayout(
-        pattern: CatchPaneLayoutMode.browse,
-        children: _guests(),
-      ),
-    ),
     'a rail': Material(
       child: CatchRail(
         label: 'Guests',

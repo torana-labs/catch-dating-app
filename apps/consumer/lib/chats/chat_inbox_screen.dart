@@ -135,15 +135,9 @@ class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
                     child: CatchSection(
                       children: [
                         for (var row = 0; row < 4; row++)
-                          CatchIndexRow(
-                            leading: CatchAvatar.system(
-                              size: CatchAvatarSize.md,
-                              name: l.chatsViewPeople,
-                            ),
-                            title: l.chatsViewPeople,
-                            subtitle: l.chatsEmptyStateNoCatchesTitle,
-                            onTap: null,
-                            end: const CatchRowEnd.none(),
+                          CatchPersonRow(
+                            name: l.chatsViewPeople,
+                            support: l.chatsEmptyStateNoCatchesTitle,
                           ),
                       ],
                     ),

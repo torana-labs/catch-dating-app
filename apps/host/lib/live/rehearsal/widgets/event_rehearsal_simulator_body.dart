@@ -67,8 +67,8 @@ class _EventRehearsalSimulatorBodyState
         context: AppErrorContext.event,
       ),
     };
-    return CatchSectionList(
-      emptyStateOmitted: true,
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
         CatchSection(
           title: l10n.hostEventRehearsalSimulationTitle,
@@ -219,8 +219,8 @@ class EventRehearsalRecapSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchSectionList(
-      emptyStateOmitted: true,
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
         CatchSection(
           title: l10n.hostEventRehearsalRecapTitle,

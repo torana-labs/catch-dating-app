@@ -5264,6 +5264,8 @@
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
+  "publicProfileActions": "More",
+  "@publicProfileActions": {"description": "Tooltip of the menu on someone’s profile that holds Report and Block.", "x-audience": "consumer", "x-owner": "product", "x-surface": "public_profile"},
   "publicProfilePublicProfileScreenTitleProfileUnavailable": "This profile is no longer on Outmore",
   "@publicProfilePublicProfileScreenTitleProfileUnavailable": {
     "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (title).",
@@ -6755,16 +6757,6 @@
     "x-owner": "product",
     "x-surface": "image_uploads.shared.photo_slot"
   },
-  "imageUploadsPhotoSlotTextPhotoPadleft": "Photo {padLeft}",
-  "@imageUploadsPhotoSlotTextPhotoPadleft": {
-    "description": "Product copy used by apps/consumer/lib/profile/shared/photo_slot.dart (Text).",
-    "placeholders": {
-      "padLeft": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "image_uploads.shared.photo_slot"
-  },
   "imageUploadsProfilePhotoEditorScreenCatchbuttonDeletePhotoValue1": "Delete photo {value1}",
   "@imageUploadsProfilePhotoEditorScreenCatchbuttonDeletePhotoValue1": {
     "description": "Product copy used by apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart (CatchButton).",
@@ -7191,6 +7183,10 @@
     "x-owner": "product",
     "x-surface": "event_success"
   },
+  "companionQuestionAnswer": "Your answer",
+  "@companionQuestionAnswer": {"description": "Label of the list of answers under a question before an event.", "x-audience": "consumer", "x-owner": "product", "x-surface": "companion"},
+  "companionQuestionChoose": "Choose one",
+  "@companionQuestionChoose": {"description": "Shown in the list of answers while none is chosen.", "x-audience": "consumer", "x-owner": "product", "x-surface": "companion"},
   "companionQuestionNext": "Next",
   "@companionQuestionNext": {
     "description": "Event companion: Goes to the next question.",
@@ -8348,6 +8344,8 @@
     "x-owner": "product",
     "x-surface": "onboarding.presentation.setup.setup_steps"
   },
+  "onboardingNotSaved": "Your answers aren’t saved yet",
+  "@onboardingNotSaved": {"description": "Title over why saving an onboarding step did not work.", "x-audience": "consumer", "x-owner": "product", "x-surface": "onboarding"},
   "onboardingSetupYouTitle": "What should people call you?",
   "@onboardingSetupYouTitle": {
     "description": "Setup step 1 title.",
@@ -8928,6 +8926,8 @@
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
+  "profileLifestyleFact": "{topic}: {answer}",
+  "@profileLifestyleFact": {"description": "One lifestyle answer on a profile, with what it is about: \"Drinking: Socially\".", "placeholders": {"topic": {"type": "String"}, "answer": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile"},
   "userProfileSelfProfileEditEmptyDrinking": "Do you drink?",
   "@userProfileSelfProfileEditEmptyDrinking": {"description": "Shown in the empty Drinking row of the profile editor, in place of the label.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.self_profile_edit"},
   "userProfileSelfProfileEditEmptySmoking": "Do you smoke?",
@@ -9828,13 +9828,6 @@
     "x-owner": "product",
     "x-surface": "dashboard.presentation.notifications_list_state"
   },
-  "onboardingNameDobPageStateVisiblecopyFirstName": "First name",
-  "@onboardingNameDobPageStateVisiblecopyFirstName": {
-    "description": "Product copy used by apps/consumer/lib/onboarding/pages/name_dob_page_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.name_dob_page_state"
-  },
   "swipesProfileViewMapperTitleProfileSignals": "Good to know",
   "@swipesProfileViewMapperTitleProfileSignals": {
     "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (title).",
@@ -9989,6 +9982,8 @@
     "x-owner": "product",
     "x-surface": "dashboard.presentation.widgets.event_focus_rail"
   },
+  "dashboardCheckInFailed": "You’re not checked in yet",
+  "@dashboardCheckInFailed": {"description": "Title over why checking in on the home page did not work.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard"},
   "dashboardEventFocusRailLabelDirections": "Directions",
   "@dashboardEventFocusRailLabelDirections": {
     "description": "Product copy used by apps/consumer/lib/home/widgets/event_focus_list.dart (label).",
@@ -19273,6 +19268,8 @@
   "@messagingPermissionsCatchMarketing": {"description": "Participant Outmore marketing WhatsApp purpose.", "x-audience": "consumer", "x-owner": "legal", "x-surface": "safety.presentation.messaging_permissions"},
   "messagingPermissionsStopPurpose": "Stop these messages",
   "@messagingPermissionsStopPurpose": {"description": "Withdraw one WhatsApp purpose while leaving other purposes unchanged.", "x-audience": "consumer", "x-owner": "legal", "x-surface": "safety.presentation.messaging_permissions"},
+  "messagingPermissionsStopShort": "Stop",
+  "@messagingPermissionsStopShort": {"description": "WhatsApp permissions: the small button at the end of one kind of message. A screen reader hears messagingPermissionsStopPurpose.", "x-audience": "consumer", "x-owner": "product", "x-surface": "safety.presentation.messaging_permissions"},
   "messagingPermissionsRefresh": "Refresh permissions",
   "@messagingPermissionsRefresh": {"description": "Participant-owned WhatsApp permission controls.", "x-audience": "consumer", "x-owner": "product", "x-surface": "safety.presentation.messaging_permissions"},
   "messagingPermissionsSettingsHelp": "Manage Outmore and organizer WhatsApp updates separately.",
@@ -19333,8 +19330,8 @@
   "@youActivityViewsFrom": {"description": "Your activity note under profile views: how many different people viewed.", "placeholders": {"count": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
   "youActivityViewsComing": "After your next event",
   "@youActivityViewsComing": {"description": "Your activity note under profile views while they are still being collected.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
-  "youActivityChats": "Chats started",
-  "@youActivityChats": {"description": "Your activity stat tile: conversations the guest or someone else opened.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
+  "youActivityChats": "Chats",
+  "@youActivityChats": {"description": "Your activity stat tile: chats the guest has with people they met.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
   "youActivityByDay": "Events by day",
   "@youActivityByDay": {"description": "Your activity section title over the events chart, split by day.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
   "youActivityByWeek": "Events by week",
@@ -26406,13 +26403,19 @@
     "x-owner": "product",
     "x-surface": "chats.presentation.chat"
   },
-  "chatEmptyReplyGuest": "Reply about the event.",
+  "chatEmptyReplyGuest": "Write about the event.",
   "@chatEmptyReplyGuest": {
     "description": "Empty chat with a guest who has a question, as the host sees it.",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "chats.presentation.chat"
   },
+  "chatGone": "This chat is no longer here",
+  "@chatGone": {"description": "A chat that was opened from an old link or notification.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats"},
+  "chatShareNothing": "Send a message before sharing a card.",
+  "@chatShareNothing": {"description": "Chat: said when someone wants to share a card of a chat that has no message yet.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.chat_screen"},
+  "chatReported": "Report submitted for {name}.",
+  "@chatReported": {"description": "Chat: said after a person was reported from the chat menu.", "placeholders": {"name": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.chat_screen"},
   "chatEmptyPlan": "Make a plan for the event.",
   "@chatEmptyPlan": {
     "description": "Empty chat between two people planning to go to the same event.",
@@ -26440,7 +26443,7 @@
   "@eventChatReadOnlyKicker": {"description": "Event group conversation: kicker when the group no longer takes messages.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.event_chat"},
   "eventChatOpensOn": "Opens {date}",
   "@eventChatOpensOn": {"description": "Event group conversation: kicker before the group opens; date is a weekday, day and month.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.event_chat", "placeholders": {"date": {"type": "String"}}},
-  "eventChatOpenUntil": "Open until {date}, then read-only",
+  "eventChatOpenUntil": "Open until {date}",
   "@eventChatOpenUntil": {"description": "Event group conversation: kicker while the group is open and has a closing date; date is a weekday, day and month.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.event_chat", "placeholders": {"date": {"type": "String"}}},
   "eventChatAnnounce": "Send as an announcement",
   "@eventChatAnnounce": {"description": "Event chat composer, hosts only: megaphone button that makes the next message an announcement.", "x-audience": "shared", "x-owner": "product", "x-surface": "chats.presentation.event_chat"},

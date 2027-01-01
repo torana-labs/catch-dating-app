@@ -71,9 +71,9 @@ class _HostRehearsalLateJoinMessageSectionState
           in rehearsalOutcomeChoices.whereType<RehearsalConfirmedOutcome>())
         rehearsalOutcomeKey(o): o,
     };
-    return CatchSectionList(
+    return CatchStack(
       key: const ValueKey<String>('host-rehearsal-late-join-message'),
-      emptyStateOmitted: true,
+      gap: CatchStackGap.section,
       children: [
         CatchSection(
           title: l10n.hostPracticeMessageTitle,

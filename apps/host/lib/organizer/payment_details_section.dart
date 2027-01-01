@@ -189,8 +189,8 @@ class _OrganizerPaymentDetailsSectionListState
     final payee = transfer.enabled && transfer.rail == rail?.name
         ? transfer.payee
         : null;
-    return CatchSectionList(
-      emptyStateOmitted: true,
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
         if (widget.onRetryUpdate case final retry?)
           HostEventDefaultsPendingNotice(

@@ -57,8 +57,8 @@ class CreatePlanBody extends StatelessWidget {
     final steps = state.plan;
     final locked = state.locked;
     final start = createMinutes(state.draft.eventLocalStartTime);
-    return CatchSectionList(
-      emptyStateOmitted: true,
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
         if (showTitle)
           CatchText(

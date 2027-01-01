@@ -1,5 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
+import 'package:catch_ui/src/components/catch_notice.dart';
+import 'package:catch_ui/src/components/catch_notice_tone.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_gap.dart';
@@ -8,7 +10,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// Presentation-only card preview and share action.
 ///
-/// The caller owns capture, sharing state, platform export and error handling.
+/// The caller owns capture, sharing state and platform export, and says in
+/// [error] why a share failed.
 /// [onShare] receives the button context so an app adapter can anchor native UI.
 class CatchShareCardSheet extends StatelessWidget {
   const CatchShareCardSheet({
@@ -19,6 +22,7 @@ class CatchShareCardSheet extends StatelessWidget {
     required this.footnote,
     required this.onShare,
     this.isSharing = false,
+    this.error,
     this.maxWidth = CatchLayout.richShareCardWidth,
   });
 
@@ -31,6 +35,9 @@ class CatchShareCardSheet extends StatelessWidget {
   final String footnote;
   final ValueChanged<BuildContext> onShare;
   final bool isSharing;
+
+  /// Why the card was not shared, over the button.
+  final String? error;
   final double maxWidth;
 
   @override
@@ -67,6 +74,10 @@ class CatchShareCardSheet extends StatelessWidget {
               style: CatchTextStyles.supporting(context, color: t.ink2),
             ),
             gapH16,
+            if (error case final error?) ...[
+              CatchNotice.inline(body: error, tone: CatchNoticeTone.danger),
+              gapH12,
+            ],
             Builder(
               builder: (buttonContext) => CatchButton(
                 key: shareButtonKey,

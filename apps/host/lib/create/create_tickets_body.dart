@@ -89,8 +89,8 @@ class CreateTicketsBody extends StatelessWidget {
     final admission = editAdmissionPreset(draft);
     return CatchFormScope(
       limits: createFieldLimits,
-      child: CatchSectionList(
-        emptyStateOmitted: true,
+      child: CatchStack(
+        gap: CatchStackGap.section,
         children: [
           if (showTitle)
             CatchText(
@@ -207,8 +207,8 @@ class CreateTicketsBody extends StatelessWidget {
               summary: _termsSummary(context, state),
               // A field in here that needs an answer opens it.
               open: problems.any(_termsProblems.contains),
-              child: CatchSectionList(
-                emptyStateOmitted: true,
+              child: CatchStack(
+                gap: CatchStackGap.section,
                 children: [
                   EditEventPolicySection(state: state, handlers: policy),
                   CatchSection(

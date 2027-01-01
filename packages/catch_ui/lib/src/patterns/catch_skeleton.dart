@@ -39,16 +39,13 @@ class CatchSkeleton extends StatelessWidget {
 
   /// Rounded-rectangle card placeholder.
   ///
-  /// Defaults to full width with a 120 px height — a reasonable proxy for a
+  /// It is as wide as its place, and 120 px high by default — a reasonable proxy for a
   /// `CatchSurface` card or another content shell.
-  factory CatchSkeleton.card({
-    double? width,
-    double height = CatchLayout.skeletonCardHeight,
-  }) {
+  factory CatchSkeleton.card({double height = CatchLayout.skeletonCardHeight}) {
     return CatchSkeleton._(
       child: Builder(
         builder: (context) => Container(
-          width: width ?? double.infinity,
+          width: double.infinity,
           height: height,
           decoration: BoxDecoration(
             color: CatchTokens.of(context).tile,

@@ -375,8 +375,8 @@ class _HostOfferReview extends StatelessWidget {
     final l10n = context.l10n;
     final expiresAt = state.expiresAt;
     final amount = state.amount;
-    return CatchSectionList(
-      emptyStateOmitted: true,
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
         CatchSection(
           title: l10n.hostFormsOfferWhoGetsIt,
@@ -462,8 +462,8 @@ class _HostOfferSelected extends StatelessWidget {
     final message = selected.message;
     final manual = selected.manual;
     final admission = selected.admission;
-    return CatchSectionList(
-      emptyStateOmitted: true,
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
         CatchSection(
           children: [
@@ -580,8 +580,8 @@ class _HostOfferManual extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchSectionList(
-      emptyStateOmitted: true,
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
         CatchSection(
           title: l10n.hostFormsOfferPaymentTitle,

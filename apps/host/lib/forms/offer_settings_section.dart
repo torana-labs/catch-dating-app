@@ -203,8 +203,8 @@ class HostOfferSettingsDetailsSection extends StatelessWidget {
       ),
     );
     if (mode != HostOfferSettingsMode.reusablePage) return fields;
-    return CatchSectionList(
-      emptyStateOmitted: true,
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
         fields,
         CatchSettingRow(

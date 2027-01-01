@@ -76,7 +76,7 @@ class EventChatDirectoryRowList extends StatelessWidget {
       key: const ValueKey<String>('chats-event-groups'),
       children: [
         for (final room in rooms)
-          CatchIndexRow(
+          CatchEventRow(
             key: ValueKey<String>('event-chat-${room.eventId}'),
             date: switch (room.eventStartAtMillis) {
               final millis? => _dateOf(
@@ -85,7 +85,7 @@ class EventChatDirectoryRowList extends StatelessWidget {
               null => CatchIndexRowDate.none(CatchIcons.people),
             },
             title: room.title,
-            subtitle: !room.isRoomOpen
+            support: !room.isRoomOpen
                 ? l.eventChatsWaiting
                 : room.profileClaimRequired
                 ? l.eventChatsReviewProfile
@@ -94,7 +94,6 @@ class EventChatDirectoryRowList extends StatelessWidget {
                 : l.eventChatsReady,
             selected: room.eventId == selectedEventId,
             onTap: () => onSelected(room.eventId),
-            end: const CatchRowEnd.opens(),
           ),
       ],
     );

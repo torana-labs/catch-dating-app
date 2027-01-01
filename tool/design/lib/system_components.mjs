@@ -37,7 +37,7 @@ export const systemComponents = Object.freeze({
   Notice: {symbol: "CatchNotice", records: ["catch.notice", "catch.banner"], readme: "Notice"},
   EmptyState: {symbol: "CatchEmptyState", records: ["catch.empty_state", "catch.error_state"], readme: "EmptyState"},
   ListRow: {symbol: "CatchIndexRow", records: ["catch.index_row"], readme: "ListRow", parts: ["DateTile"]},
-  Section: {symbol: "CatchSection", records: ["catch.section", "catch.section_stack"], readme: "Section", parts: ["SectionHeader"]},
+  Section: {symbol: "CatchSection", records: ["catch.section"], readme: "Section", parts: ["SectionHeader"]},
   Rail: {symbol: "CatchRail", records: ["catch.rail"], readme: "Rail"},
   Table: {symbol: "CatchTable", records: ["catch.table"], readme: "Table"},
   Accordion: {symbol: "CatchAccordion", records: ["catch.accordion"], readme: "Accordion"},

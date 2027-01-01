@@ -116,8 +116,8 @@ class CreateWhenBody extends StatelessWidget {
     final offersSaved = state.hasSavedPlaces && onSavedPlaces != null;
     return CatchFormScope(
       limits: createFieldLimits,
-      child: CatchSectionList(
-        emptyStateOmitted: true,
+      child: CatchStack(
+        gap: CatchStackGap.section,
         children: [
           if (showTitle)
             CatchText(

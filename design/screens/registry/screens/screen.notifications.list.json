@@ -157,12 +157,12 @@
     {
       "id": "notifications_mark_all_read_error",
       "status": "captured",
-      "notes": "Activity route capture with mark-all-read mutation failure surfaced through branded snackbar feedback."
+      "notes": "Activity route capture with a failed Mark all read, said at the top of the page."
     },
     {
       "id": "notifications_deep_link_error",
       "status": "captured",
-      "notes": "Activity route capture with notification deep-link failure surfaced through branded snackbar feedback."
+      "notes": "Activity route capture with a notification that did not open, said over its row."
     }
   ],
   "states": [
@@ -305,7 +305,7 @@
       "tests": [
         "apps/consumer/test/home/dashboard_screen_test.dart"
       ],
-      "nextAction": "Add more malformed/deleted route-target variants only if product wants disabled rows instead of snackbar fallback.",
+      "nextAction": "Add more malformed/deleted route-target variants only if product wants disabled rows instead of the notice over the row.",
       "previewIds": [
         "NotificationRow/Row states"
       ]
@@ -314,7 +314,7 @@
       "id": "deep_link_failures",
       "kind": "error",
       "status": "captured",
-      "source": "ActivityScreen owns row route side effects; failed notification routes are caught and surfaced through branded snackbar feedback instead of disappearing silently.",
+      "source": "ActivityScreen owns row route side effects; failed notification routes are caught and said over the row that was pressed.",
       "captureIds": [
         "notifications_deep_link_error"
       ],

@@ -35,8 +35,8 @@ class CreateShareBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final preview = CreatePreview.of(context, state);
     final l10n = context.l10n;
-    return CatchSectionList(
-      emptyStateOmitted: true,
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
         CatchStack(
           align: CatchStackAlign.start,

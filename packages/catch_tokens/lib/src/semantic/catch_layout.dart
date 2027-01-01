@@ -42,8 +42,6 @@ abstract final class CatchLayout {
   static const double avatarLabelContentScale = 0.7;
   static const double distanceRingDefaultSize = 170.0;
   static const double distanceRingStrokeWidth = 1.2;
-  static const double fieldRowVerticalPadding =
-      CatchFieldTokens.rowVerticalPadding;
   static const double fieldRowTextLaneInset = CatchFieldTokens.textLaneInset;
   static const double fieldTrailingValueMaxWidth =
       CatchFieldTokens.trailingValueMaxWidth;

@@ -10,6 +10,7 @@ import 'package:catch_profiles/domain/public_profile.dart';
 class HostChatScreenState {
   const HostChatScreenState({
     required this.name,
+    required this.nameKnown,
     required this.photoUrl,
     required this.otherUid,
     required this.profile,
@@ -29,6 +30,10 @@ class HostChatScreenState {
   });
 
   final String name;
+
+  /// False until the other person has loaded: [name] is then a word for the
+  /// chat, and nobody's face goes beside it.
+  final bool nameKnown;
   final String? photoUrl;
   final String? otherUid;
   final PublicProfile? profile;
@@ -116,6 +121,7 @@ class HostChatScreenState {
 
     return HostChatScreenState(
       name: name,
+      nameKnown: isSuvbot || hostProfile != null || profile != null,
       photoUrl: photoUrl,
       otherUid: isSuvbot ? null : otherUid,
       profile: isSuvbot ? null : profile,
