@@ -12,6 +12,7 @@ class CatchFieldInput extends StatelessWidget {
   const CatchFieldInput({
     super.key,
     required this.configuration,
+    required this.copy,
     required this.formFieldKey,
     required this.controller,
     required this.focusNode,
@@ -31,6 +32,7 @@ class CatchFieldInput extends StatelessWidget {
   });
 
   final CatchFieldInputConfiguration configuration;
+  final CatchFieldCopy copy;
   final GlobalKey<FormFieldState<String>> formFieldKey;
   final TextEditingController controller;
   final FocusNode focusNode;
@@ -85,7 +87,7 @@ class CatchFieldInput extends StatelessWidget {
     final addSemanticLabel = emptyValueText == null
         ? null
         : configuration.labelMode.isOptional
-        ? configuration.copy.label.optionalSemantics(emptyValueText!)
+        ? copy.label.optionalSemantics(emptyValueText!)
         : emptyValueText;
     final semanticLabelOverride = explicitSave && inlineAddAtRest
         ? addSemanticLabel ?? configuration.title
@@ -95,7 +97,7 @@ class CatchFieldInput extends StatelessWidget {
       key: formFieldKey,
       initialValue: controller.text,
       validator: (value) => CatchContractFieldPolicy.validateText(
-        copy: configuration.copy.validation,
+        copy: copy.validation,
         label: configuration.title ?? '',
         value: value ?? '',
         contract: configuration.contract,
@@ -147,7 +149,7 @@ class CatchFieldInput extends StatelessWidget {
             : configuration.labelMode == CatchFieldLabelTextMode.hiddenOptional;
         final effectiveSemanticLabel =
             announcesOptional && semanticLabel != null
-            ? configuration.copy.label.optionalSemantics(semanticLabel)
+            ? copy.label.optionalSemantics(semanticLabel)
             : semanticLabel;
 
         final effectiveFocused =
@@ -294,7 +296,7 @@ class CatchFieldInput extends StatelessWidget {
                 ? null
                 : CatchFieldTrailingRow.inputSuffix(
                     controller: controller,
-                    clearTooltip: configuration.copy.clearTooltip(_title),
+                    clearTooltip: copy.clearTooltip(_title),
                     actions: configuration.actions,
                     trailing: configuration.trailing,
                     showClearButton: configuration.showClearButton,
@@ -390,7 +392,7 @@ class CatchFieldInput extends StatelessWidget {
         if (_outlined) {
           final unit = configuration.leadingUnit;
           return CatchFieldBoxLayout(
-            copy: configuration.copy.label,
+            copy: copy.label,
             label: configuration.labelMode.showsLabel ? _title : null,
             labelMode: configuration.labelMode,
             labelMaxLines: configuration.titleMaxLines,
@@ -433,7 +435,7 @@ class CatchFieldInput extends StatelessWidget {
 
         if (rowBody) {
           final body = CatchFieldContentRow.value(
-            labelCopy: configuration.copy.label,
+            labelCopy: copy.label,
             titleMaxLines: configuration.titleMaxLines,
             isOptional:
                 configuration.labelMode.isOptional &&
@@ -515,7 +517,7 @@ class CatchFieldInput extends StatelessWidget {
             if (effectiveShowLabel &&
                 !_useFloatingLabel(effectiveVariant, effectiveShowLabel)) ...[
               CatchFieldLabelText.inline(
-                copy: configuration.copy.label,
+                copy: copy.label,
                 label: _title ?? '',
                 style: CatchFieldContentRow.captionStyle(
                   context,
