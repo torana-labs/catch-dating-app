@@ -172,6 +172,8 @@ class YourPlansBody extends StatelessWidget {
                       'your-plans-day-${stripDay.date.month}-${stripDay.date.day}',
                     ),
                     variant: CatchChoiceTileVariant.day,
+                    contractExemption:
+                        'Narrows Your plans to one day; nothing is saved.',
                     title: weekday.format(stripDay.date),
                     subtitle: '${stripDay.date.day}',
                     trailing: stripDay.booked
