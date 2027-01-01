@@ -1,6 +1,6 @@
 import 'package:catch_kernel/phone_countries.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/forms/phone_field.dart';
+import 'package:catch_platform/forms/phone_number_field.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -21,7 +21,7 @@ class _HeldState extends State<_Held> {
   late PhoneParts _value = widget.start;
 
   @override
-  Widget build(BuildContext context) => PhoneField(
+  Widget build(BuildContext context) => PhoneNumberField(
     label: 'Phone',
     value: _value,
     onChanged: (value) {

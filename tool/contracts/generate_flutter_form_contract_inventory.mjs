@@ -176,7 +176,7 @@ export function scanCatchFieldCalls({source, file = "fixture.dart"}) {
       symbol: () => "formMultiChoiceRow",
     },
     {
-      expression: /\bPhoneField\s*\(/g,
+      expression: /\bPhoneNumberField\s*\(/g,
       symbol: () => "phoneField",
     },
     {

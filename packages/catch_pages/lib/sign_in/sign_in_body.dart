@@ -3,7 +3,7 @@ import 'package:catch_pages/sign_in/auth_form_keys.dart';
 import 'package:catch_pages/sign_in/auth_step_screen.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
-import 'package:catch_platform/forms/phone_field.dart';
+import 'package:catch_platform/forms/phone_number_field.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/startup/startup_animation_scope.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -168,7 +168,7 @@ class SignInBody extends StatelessWidget {
       children: [
         CatchFormScope(
           limits: _limits,
-          child: PhoneField(
+          child: PhoneNumberField(
             key: AuthFormKeys.phoneField,
             field: _SignInField.phone,
             label: l10n.authPhoneFieldLabel,

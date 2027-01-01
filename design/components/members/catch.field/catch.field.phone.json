@@ -21,8 +21,7 @@
   "naming": {
     "useCase": "Phone",
     "comparedWith": [
-      "catch.field.text",
-      "catch.field.country_code_picker"
+      "catch.field.text"
     ],
     "reason": "TextField holds one value. PhoneField holds two that are one answer, the country and the number, behind one label. The country code picker is its chip alone."
   }

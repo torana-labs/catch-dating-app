@@ -8,7 +8,7 @@ import 'package:catch_pages/sign_in/auth_form_keys.dart';
 import 'package:catch_pages/sign_in/sign_in_body.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
-import 'package:catch_platform/forms/phone_field.dart';
+import 'package:catch_platform/forms/phone_number_field.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/onboarding_test_helpers.dart';
@@ -124,7 +124,7 @@ void main() {
       // The Host app's two sentences about itself stay out of the guest app.
       expect(find.byKey(AuthFormKeys.hostPitch), findsNothing);
       expect(find.byKey(AuthFormKeys.sendCode), findsOneWidget);
-      expect(find.byType(PhoneField), findsOneWidget);
+      expect(find.byType(PhoneNumberField), findsOneWidget);
       expect(find.text('Your mobile number'), findsOneWidget);
       expect(
         find.text(

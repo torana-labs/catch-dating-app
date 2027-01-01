@@ -7,7 +7,7 @@ import 'package:catch_pages/sign_in/auth_step_screen.dart';
 import 'package:catch_pages/sign_in/sign_in_body.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/forms/phone_field.dart';
+import 'package:catch_platform/forms/phone_number_field.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
@@ -503,7 +503,7 @@ class _WidgetbookAuthRepository implements AuthRepository {
 
 @widgetbook.UseCase(
   name: 'Phone number states',
-  type: PhoneField,
+  type: PhoneNumberField,
   path: '[P3 utility surfaces]/Auth',
 )
 Widget phoneFieldStates(BuildContext context) {
@@ -512,7 +512,7 @@ Widget phoneFieldStates(BuildContext context) {
     String number = '9800000003',
     String? error,
     bool locked = false,
-  }) => PhoneField(
+  }) => PhoneNumberField(
     label: 'Your mobile number',
     value: (dialCode: dialCode, number: number),
     error: error,
@@ -520,7 +520,7 @@ Widget phoneFieldStates(BuildContext context) {
   );
 
   return WidgetbookContractFrame(
-    title: 'PhoneField',
+    title: 'PhoneNumberField',
     contractId: 'screen.auth.phone_number',
     states: const ['resting', 'empty', 'other-market', 'error', 'disabled'],
     children: [

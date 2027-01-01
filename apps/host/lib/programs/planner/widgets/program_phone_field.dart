@@ -1,7 +1,7 @@
 import 'package:catch_host_app/programs/planner/program_phone.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/forms/phone_field.dart';
+import 'package:catch_platform/forms/phone_number_field.dart';
 import 'package:catch_platform/phone/phone_dial_codes.dart';
 import 'package:flutter/widgets.dart';
 
@@ -43,7 +43,7 @@ class _ProgramPhoneFieldState extends State<ProgramPhoneField> {
       canRequestFocus: false,
       skipTraversal: true,
       onFocusChange: (focused) => setState(() => _left = !focused),
-      child: PhoneField(
+      child: PhoneNumberField(
         // No contract: programPhoneReady checks the whole number.
         key: widget.inputKey,
         label: widget.title,

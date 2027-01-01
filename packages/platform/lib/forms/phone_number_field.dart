@@ -13,8 +13,8 @@ typedef PhoneParts = ({String dialCode, String number});
 ///
 /// Countries can share a dial code, so it keeps the one that was picked while
 /// the code stays its own.
-class PhoneField extends StatefulWidget with CatchOutlinedField {
-  const PhoneField({
+class PhoneNumberField extends StatefulWidget with CatchOutlinedField {
+  const PhoneNumberField({
     super.key,
     required this.label,
     required this.value,
@@ -42,10 +42,10 @@ class PhoneField extends StatefulWidget with CatchOutlinedField {
   final VoidCallback? onDone;
 
   @override
-  State<PhoneField> createState() => _PhoneFieldState();
+  State<PhoneNumberField> createState() => _PhoneNumberFieldState();
 }
 
-class _PhoneFieldState extends State<PhoneField> {
+class _PhoneNumberFieldState extends State<PhoneNumberField> {
   String? _picked;
 
   @override

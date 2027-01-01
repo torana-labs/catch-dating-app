@@ -259,10 +259,10 @@
       "id": "country_selector",
       "kind": "populated",
       "status": "captured",
-      "source": "SignInBody's PhoneField opens the country list and is bound to AuthController.countryCode, which resets sendOtpMutation on change.",
+      "source": "SignInBody's PhoneNumberField opens the country list and is bound to AuthController.countryCode, which resets sendOtpMutation on change.",
       "previewIds": [
         "AuthScreen/Screen states",
-        "PhoneField/Phone number states"
+        "PhoneNumberField/Phone number states"
       ],
       "captureIds": [
         "auth_country_picker_open",
