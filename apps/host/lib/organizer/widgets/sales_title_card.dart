@@ -51,7 +51,6 @@ class HostSalesTitleCard extends StatelessWidget {
           ),
           CatchStack(
             direction: CatchStackDirection.row,
-            gap: CatchStackGap.g8,
             children: [
               CatchIconAction(
                 key: const ValueKey<String>('host-sales-previous'),

@@ -5,21 +5,24 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'host_key_connection_controller.g.dart';
 
+/// What the host can ask of a key-based connection.
+enum HostKeyConnectionCommand { refresh, connect, check, disconnect }
+
 /// An organizer's connections to one key-based provider, as the server last
 /// reported them. Never holds the secret key.
 @immutable
 class HostKeyConnectionState {
   const HostKeyConnectionState({
     required this.connections,
-    this.pending = false,
+    this.running,
     this.error,
   });
 
   /// Newest first, disconnected ones included.
   final List<OrganizerKeyConnection> connections;
 
-  /// A connect, check or disconnect is running.
-  final bool pending;
+  /// The command on its way; another waits until it is done.
+  final HostKeyConnectionCommand? running;
 
   /// The last command failed; [connections] are the ones before it.
   final Object? error;
@@ -53,6 +56,7 @@ class HostKeyConnectionController extends _$HostKeyConnectionController {
       ref.read(organizerKeyConnectionRepositoryProvider);
 
   Future<void> refresh() => _run(
+    HostKeyConnectionCommand.refresh,
     () => _repository.list(provider: provider, organizerId: organizerId),
   );
 
@@ -62,6 +66,7 @@ class HostKeyConnectionController extends _$HostKeyConnectionController {
     final key = secretKey.trim();
     if (key.isEmpty) return Future.value();
     return _run(
+      HostKeyConnectionCommand.connect,
       () => _repository.connect(
         provider: provider,
         organizerId: organizerId,
@@ -71,6 +76,7 @@ class HostKeyConnectionController extends _$HostKeyConnectionController {
   }
 
   Future<void> check(String connectionId) => _run(
+    HostKeyConnectionCommand.check,
     () => _repository.check(
       provider: provider,
       organizerId: organizerId,
@@ -79,6 +85,7 @@ class HostKeyConnectionController extends _$HostKeyConnectionController {
   );
 
   Future<void> disconnect(String connectionId) => _run(
+    HostKeyConnectionCommand.disconnect,
     () => _repository.disconnect(
       provider: provider,
       organizerId: organizerId,
@@ -87,12 +94,16 @@ class HostKeyConnectionController extends _$HostKeyConnectionController {
   );
 
   Future<void> _run(
+    HostKeyConnectionCommand running,
     Future<List<OrganizerKeyConnection>> Function() command,
   ) async {
     final current = state.asData?.value;
-    if (current == null || current.pending) return;
+    if (current == null || current.running != null) return;
     state = AsyncData(
-      HostKeyConnectionState(connections: current.connections, pending: true),
+      HostKeyConnectionState(
+        connections: current.connections,
+        running: running,
+      ),
     );
     try {
       final connections = await command();

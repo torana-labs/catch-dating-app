@@ -4,7 +4,6 @@ import 'package:catch_host_app/organizer/sales_body.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_sales.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -36,7 +35,6 @@ class HostSaleScreen extends StatelessWidget {
     String less(int minor) =>
         minor == 0 ? money(0) : l10n.hostSalesMinus(amount: money(minor));
     final paymentId = sale.providerPaymentId;
-    final fieldCopy = catchFieldCopy(l10n);
     return CatchRoot(
       child: CatchScreen(
         key: ValueKey<String>('host-sale-screen-${sale.paymentId}'),
@@ -48,6 +46,7 @@ class HostSaleScreen extends StatelessWidget {
           status: hostSaleBadge(l10n, sale)?.label,
         ),
         body: CatchPageBody.screen(
+          lane: CatchPageBodySize.reading,
           children: [
             CatchMetricSection(
               children: [
@@ -60,40 +59,34 @@ class HostSaleScreen extends StatelessWidget {
             CatchSection(
               key: const ValueKey<String>('host-sale-money'),
               children: [
-                CatchField.read(
-                  copy: fieldCopy,
-                  title: l10n.hostSalePaid,
-                  valueText: money(sale.amountMinor),
+                CatchFactRow(
+                  label: l10n.hostSalePaid,
+                  value: money(sale.amountMinor),
                 ),
                 if (sale.refundedMinor > 0)
-                  CatchField.read(
-                    copy: fieldCopy,
-                    title: l10n.hostSaleRefunded,
-                    valueText: less(sale.refundedMinor),
+                  CatchFactRow(
+                    label: l10n.hostSaleRefunded,
+                    value: less(sale.refundedMinor),
                   ),
-                CatchField.read(
-                  copy: fieldCopy,
-                  title: l10n.hostSaleFee,
-                  valueText: less(sale.providerFeeMinor),
+                CatchFactRow(
+                  label: l10n.hostSaleFee,
+                  value: less(sale.providerFeeMinor),
                 ),
-                CatchField.read(
-                  copy: fieldCopy,
-                  title: l10n.hostSalePaidAt,
-                  valueText: AppTimeFormatters.dateTime(sale.capturedAt),
-                  valueMaxLines: 2,
+                CatchFactRow(
+                  label: l10n.hostSalePaidAt,
+                  value: AppTimeFormatters.dateTime(sale.capturedAt),
                 ),
                 if (paymentId != null)
-                  CatchIndexRow(
+                  CatchFactRow(
                     key: const ValueKey<String>('host-sale-payment-id'),
-                    title: l10n.hostSalePaymentId,
-                    subtitle: paymentId,
-                    end: CatchRowEnd.action(
+                    label: l10n.hostSalePaymentId,
+                    value: paymentId,
+                    action: CatchRowEndAction(
                       key: const ValueKey<String>('host-sale-copy-id'),
                       label: l10n.hostSaleCopy,
                       semanticLabel: l10n.hostSaleCopyPaymentId,
                       onPressed: () => unawaited(_copy(context, paymentId)),
                     ),
-                    onTap: null,
                   ),
               ],
             ),

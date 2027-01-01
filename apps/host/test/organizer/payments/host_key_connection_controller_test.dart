@@ -103,7 +103,7 @@ void main() {
     final state = container.read(provider).requireValue;
     expect(state.connections, [_ready]);
     expect(state.ready, isTrue);
-    expect(state.pending, isFalse);
+    expect(state.running, isNull);
     expect(state.error, isNull);
   });
 
@@ -130,7 +130,7 @@ void main() {
       final state = container.read(provider).requireValue;
       expect(state.error, isA<OrganizerKeyRejectedException>());
       expect(state.connections, [_ready]);
-      expect(state.pending, isFalse);
+      expect(state.running, isNull);
     },
   );
 
@@ -167,14 +167,14 @@ void main() {
 
     repository.pending = Completer<List<OrganizerKeyConnection>>();
     final connect = container.read(provider.notifier).connect('live_key_1');
-    expect(container.read(provider).requireValue.pending, isTrue);
+    expect(container.read(provider).requireValue.running, isNotNull);
     await container.read(provider.notifier).check('kpc_ready');
     await container.read(provider.notifier).refresh();
     expect(repository.calls, ['list', 'connect']);
 
     repository.pending!.complete(const [_ready]);
     await connect;
-    expect(container.read(provider).requireValue.pending, isFalse);
+    expect(container.read(provider).requireValue.running, isNull);
     expect(container.read(provider).requireValue.connections, [_ready]);
   });
 }

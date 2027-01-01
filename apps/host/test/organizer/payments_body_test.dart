@@ -367,18 +367,21 @@ void main() {
       ]);
     });
 
-    testWidgets('a running command disables both commands', (tester) async {
-      await _pump(
+    testWidgets('while a command runs, nothing else is sent', (tester) async {
+      final calls = await _pump(
         tester,
         us(HostPaymentConnectionState.connecting, pending: true),
       );
-      for (final name in ['connect', 'refresh']) {
-        expect(
-          tester.widget<CatchButton>(button(name)).onPressed,
-          isNull,
-          reason: name,
-        );
-      }
+      expect(
+        tester.widget<CatchButton>(button('connect')).status,
+        CatchButtonStatus.loading,
+      );
+      expect(
+        tester.widget<CatchButton>(button('refresh')).status,
+        CatchButtonStatus.idle,
+      );
+      await tester.tap(button('refresh'));
+      expect(calls.connections, isEmpty);
     });
 
     testWidgets('a failed command keeps the state and says so', (tester) async {

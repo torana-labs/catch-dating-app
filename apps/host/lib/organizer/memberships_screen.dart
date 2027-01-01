@@ -12,9 +12,8 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_payments/data/host_membership_admin_repository.dart';
 import 'package:catch_payments/domain/host_membership_plan.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,26 +23,45 @@ import 'package:material_ui/material_ui.dart';
 /// Paid memberships for one organizer: the programme, payouts, the billing
 /// pause and the plans, through the existing memberships controller. A plan
 /// opens on its own screen; payouts open Getting paid.
-class OrganizerMembershipsScreen extends ConsumerWidget {
+class OrganizerMembershipsScreen extends ConsumerStatefulWidget {
   const OrganizerMembershipsScreen({super.key, required this.organizerId});
 
   final String organizerId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<OrganizerMembershipsScreen> createState() =>
+      _OrganizerMembershipsScreenState();
+}
+
+class _OrganizerMembershipsScreenState
+    extends ConsumerState<OrganizerMembershipsScreen> {
+  /// The command sent last from here: the one that runs or that failed.
+  OrganizerMembershipsAction? _sent;
+
+  String get organizerId => widget.organizerId;
+
+  @override
+  Widget build(BuildContext context) {
     void act(
       BuildContext context,
       OrganizerMembershipsAction action,
       String currencyCode,
     ) {
       final provider = hostMembershipsControllerProvider(organizerId);
-      void run(HostMembershipProgramCommand command) => unawaited(
-        HostMembershipsController.programMutation
-            .run(ref, (tx) => tx.get(provider.notifier).runProgram(command))
-            .catchError((Object _) {
-              // The mutation listener shows the error.
-            }),
-      );
+      void run(HostMembershipProgramCommand command) {
+        if (ref.read(HostMembershipsController.programMutation).isPending) {
+          return;
+        }
+        setState(() => _sent = action);
+        unawaited(
+          HostMembershipsController.programMutation
+              .run(ref, (tx) => tx.get(provider.notifier).runProgram(command))
+              .catchError((Object _) {
+                // The page says it above what failed.
+              }),
+        );
+      }
+
       switch (action) {
         case OrganizerMembershipsAction.enable:
           run(HostMembershipProgramCommand.enable);
@@ -75,15 +93,9 @@ class OrganizerMembershipsScreen extends ConsumerWidget {
     );
     final scope = read.scope;
     final organizer = scope?.organizer;
-    final pending = ref
-        .watch(HostMembershipsController.programMutation)
-        .isPending;
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [HostMembershipsController.programMutation],
-      errorContext: AppErrorContext.payments,
-    );
+    final command = ref.watch(HostMembershipsController.programMutation);
+    final sent = _sent;
+    final failed = failedMutationError(command);
     final member = scope == null || organizer == null
         ? null
         : ref.watch(
@@ -111,7 +123,10 @@ class OrganizerMembershipsScreen extends ConsumerWidget {
         state: OrganizerMembershipsState(
           program: value.value?.program,
           plans: value.value?.plans ?? const <HostMembershipPlan>[],
-          pending: pending,
+          running: command.isPending ? sent : null,
+          failure: sent == null || failed == null
+              ? null
+              : (action: sent, error: failed),
           error: value.error,
         ),
         currency: currencyCode,

@@ -308,6 +308,7 @@ class _HostMembershipPlanScreenState
           body: CatchFormScope(
             limits: _planLimits,
             child: CatchPageBody.screen(
+              lane: CatchPageBodySize.reading,
               children: [
                 if (mutation.hasError)
                   CatchLocalizedErrorBanner.mutation(

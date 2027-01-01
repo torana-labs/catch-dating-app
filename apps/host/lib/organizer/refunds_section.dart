@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_host_app/organizer/sales_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/organizer_refund.dart';
@@ -17,7 +19,7 @@ class OrganizerRefundsSection extends StatelessWidget {
     required this.now,
     required this.onConfirm,
     this.ownerName,
-    this.confirming = false,
+    this.confirmingId,
     this.failed = false,
   });
 
@@ -31,8 +33,8 @@ class OrganizerRefundsSection extends StatelessWidget {
   /// Who makes the refunds, when it isn't the reader.
   final String? ownerName;
 
-  /// One is being recorded, so no other can start.
-  final bool confirming;
+  /// The payment whose refund is being recorded; the others wait for it.
+  final String? confirmingId;
 
   /// The last one could not be recorded.
   final bool failed;
@@ -59,6 +61,7 @@ class OrganizerRefundsSection extends StatelessWidget {
     }
 
     Future<void> confirm(OrganizerRefund refund) async {
+      if (confirmingId != null) return;
       final confirmed = await showCatchAdaptiveDialog<bool>(
         context: context,
         title: l10n.hostOrganizerRefundConfirmTitle(amount: money(refund)),
@@ -75,9 +78,20 @@ class OrganizerRefundsSection extends StatelessWidget {
       if (confirmed == true) onConfirm?.call(refund);
     }
 
+    String support(OrganizerRefund refund) => [
+      detail(refund),
+      l10n.hostOrganizerRefundDue(days: refund.daysDueAt(now)),
+    ].join(' · ');
+
     return CatchStack(
       key: const ValueKey<String>('host-sales-refunds'),
       children: [
+        if (failed)
+          CatchNotice.inline(
+            key: const ValueKey<String>('host-sales-refunds-failed'),
+            body: l10n.hostOrganizerRefundFailed,
+            tone: CatchNoticeTone.danger,
+          ),
         CatchSection(
           title: l10n.hostOrganizerRefundsTitle,
           note: onConfirm == null
@@ -85,27 +99,29 @@ class OrganizerRefundsSection extends StatelessWidget {
               : l10n.hostOrganizerRefundsNote,
           children: [
             for (final refund in refunds)
-              CatchIndexRow(
-                key: ValueKey<String>('host-sales-refund-${refund.paymentId}'),
-                title: money(refund),
-                subtitle: detail(refund),
-                meta: l10n.hostOrganizerRefundDue(days: refund.daysDueAt(now)),
-                onTap: null,
-                end: onConfirm == null
-                    ? const CatchRowEnd.none()
-                    : CatchRowEnd.action(
-                        label: l10n.hostOrganizerRefundMarkRefunded,
-                        onPressed: confirming ? null : () => confirm(refund),
-                      ),
-              ),
+              if (onConfirm == null)
+                CatchFactRow(
+                  key: ValueKey<String>(
+                    'host-sales-refund-${refund.paymentId}',
+                  ),
+                  label: support(refund),
+                  value: money(refund),
+                )
+              else
+                CatchTaskRow.action(
+                  key: ValueKey<String>(
+                    'host-sales-refund-${refund.paymentId}',
+                  ),
+                  title: money(refund),
+                  support: support(refund),
+                  action: CatchRowEndAction(
+                    label: l10n.hostOrganizerRefundMarkRefunded,
+                    busy: refund.paymentId == confirmingId,
+                    onPressed: () => unawaited(confirm(refund)),
+                  ),
+                ),
           ],
         ),
-        if (failed)
-          CatchNotice.inline(
-            key: const ValueKey<String>('host-sales-refunds-failed'),
-            body: l10n.hostOrganizerRefundFailed,
-            tone: CatchNoticeTone.warning,
-          ),
       ],
     );
   }

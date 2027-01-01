@@ -255,7 +255,7 @@ class HostSalesBody extends StatelessWidget {
           OrganizerRefundsSection(
             refunds: toMake,
             now: state.now ?? state.currentMonth.firstDay,
-            confirming: state.confirmingRefundId != null,
+            confirmingId: state.confirmingRefundId,
             failed: state.refundsError != null,
             ownerName: state.ownerName,
             onConfirm: state.isOwner

@@ -3,7 +3,7 @@ import 'package:catch_host_app/organizer/payments/host_key_connection_section.da
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/organizer_key_connection.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -59,9 +59,9 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('No Khalti merchant account yet?'), findsOneWidget);
-      expect(_badge('Not set up'), findsOneWidget);
+      expect(_badge('Not connected'), findsOneWidget);
       expect(_input(tester).obscureText, isTrue);
-      expect(_field(tester, 'Connect Khalti').onTap, isNull);
+      expect(_button(tester, 'Connect Khalti').onPressed, isNull);
       _readable(tester);
 
       await tester.enterText(_inputFinder, 'live_secret_key_example');
@@ -101,38 +101,26 @@ void main() {
         ],
       ),
     );
-    expect(_badge('Ready'), findsOneWidget);
-    expect(find.text('Khalti merchant account'), findsOneWidget);
-    expect(_field(tester, 'Khalti merchant account').body, contains('Live'));
+    expect(_badge('Ready for payments'), findsOneWidget);
+    expect(find.text('Live payments'), findsOneWidget);
     expect(find.text('No Khalti merchant account yet?'), findsNothing);
-    expect(
-      _field(tester, 'Connect Khalti').body,
-      contains('replaces the one in use'),
-    );
+    expect(find.textContaining('replaces the one in use'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Check again'));
     await pumpFeatureUi(tester);
     await tester.tap(find.text('Check again'));
     expect(calls.checked, ['kpc_example']);
 
-    final disconnectRow = find.descendant(
-      of: find.byType(CatchField),
-      matching: find.text('Disconnect account'),
-    );
-    await tester.ensureVisible(disconnectRow);
+    await tester.ensureVisible(find.text('Disconnect account'));
     await pumpFeatureUi(tester);
-    await tester.tap(disconnectRow);
+    await tester.tap(find.text('Disconnect account'));
     await pumpFeatureUi(tester);
     expect(
       find.textContaining('stops new checkouts through Khalti'),
       findsOneWidget,
     );
-    await tester.tap(
-      find.descendant(
-        of: find.byType(CatchButton),
-        matching: find.text('Disconnect account'),
-      ),
-    );
+    expect(find.text('Disconnect Khalti?'), findsOneWidget);
+    await tester.tap(find.text('Disconnect'));
     await pumpFeatureUi(tester);
     expect(calls.disconnected, ['kpc_example']);
     _readable(tester);
@@ -161,10 +149,7 @@ void main() {
         find.textContaining('Khalti no longer accepts the key you saved'),
         findsOneWidget,
       );
-      expect(
-        _field(tester, 'Khalti merchant account').body,
-        contains('Test mode'),
-      );
+      expect(find.textContaining('Test mode'), findsOneWidget);
       _readable(tester);
     });
   }
@@ -196,23 +181,41 @@ void main() {
       ),
     );
     expect(find.textContaining('Khalti did not accept'), findsNothing);
-    expect(find.byType(CatchLocalizedErrorState), findsOneWidget);
+    expect(find.byType(CatchLocalizedErrorBanner), findsOneWidget);
   });
 
-  testWidgets('a running command blocks every action', (tester) async {
-    await _pump(
+  testWidgets('while a check runs, only its button shows it and nothing else '
+      'is sent', (tester) async {
+    final calls = await _pump(
       tester,
       settle: false,
       state: HostKeyConnectionState(
         connections: [_connection(OrganizerKeyConnectionStatus.ready)],
-        pending: true,
+        running: HostKeyConnectionCommand.check,
       ),
     );
+    expect(
+      tester
+          .widget<CatchButton>(
+            find.byKey(const ValueKey('host-key-connection-check')),
+          )
+          .status,
+      CatchButtonStatus.loading,
+    );
+    expect(_button(tester, 'Connect Khalti').status, CatchButtonStatus.idle);
     await tester.enterText(_inputFinder, 'live_secret_key_example');
     await tester.pump();
-    expect(_field(tester, 'Connect Khalti').onTap, isNull);
-    expect(_field(tester, 'Check again').onTap, isNull);
-    expect(_field(tester, 'Disconnect account').onTap, isNull);
+    await tester.ensureVisible(find.text('Connect Khalti'));
+    await tester.pump();
+    await tester.tap(find.text('Connect Khalti'));
+    await tester.ensureVisible(find.text('Disconnect account'));
+    await tester.pump();
+    await tester.tap(find.text('Disconnect account'));
+    await tester.pump();
+    expect(calls.connected, isEmpty);
+    expect(find.text('Disconnect Khalti?'), findsNothing);
+    // What was pasted waits for the check to end.
+    expect(_input(tester).controller.text, 'live_secret_key_example');
   });
 }
 
@@ -227,9 +230,9 @@ EditableText _input(WidgetTester tester) =>
 Finder _badge(String label) =>
     find.byWidgetPredicate((w) => w is CatchBadge && w.label == label);
 
-CatchField _field(WidgetTester tester, String title) =>
-    tester.widget<CatchField>(
-      find.byWidgetPredicate((w) => w is CatchField && w.title == title),
+CatchButton _button(WidgetTester tester, String label) =>
+    tester.widget<CatchButton>(
+      find.byWidgetPredicate((w) => w is CatchButton && w.label == label),
     );
 
 Future<_Calls> _pump(
