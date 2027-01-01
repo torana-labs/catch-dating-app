@@ -153,20 +153,17 @@ class _EventRehearsalSetupSectionState
                 selected: _actorCount,
                 onSelected: (count) => setState(() => _actorCount = count),
               ),
-              CatchField<EventRehearsalModule>.choices(
-                copy: catchFieldCopy(context.l10n),
-                title: context.l10n.hostEventRehearsalModules,
-                contract: CatchContractConstraints
-                    .updateEventRehearsalSetupCallablePayloadSetupModuleIds,
-                contractValueBuilder: (module) => module.name,
-                values: EventRehearsalModule.values,
-                itemLabelBuilder: (module) =>
-                    eventRehearsalModuleLabel(context.l10n, module),
-                selected: _modules,
-                mode: CatchChipMode.multiple,
-                disclosureMode: CatchFieldMode.localExpanded,
-                onSelectionChanged: (selection) =>
-                    setState(() => _modules = selection),
+              CatchMultiChoiceField<EventRehearsalModule>(
+                label: context.l10n.hostEventRehearsalModules,
+                values: _modules,
+                options: [
+                  for (final module in EventRehearsalModule.values)
+                    CatchSelectionMenuItem(
+                      value: module,
+                      label: eventRehearsalModuleLabel(context.l10n, module),
+                    ),
+                ],
+                onChanged: (modules) => setState(() => _modules = modules),
               ),
             ],
           ),

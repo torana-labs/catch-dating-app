@@ -38,6 +38,7 @@ class CatchStepperField extends StatefulWidget with CatchOutlinedField {
     required this.value,
     required this.onChanged,
     this.field,
+    this.help,
     this.min,
     this.max,
     this.decreaseSemanticLabel,
@@ -61,6 +62,7 @@ class CatchStepperField extends StatefulWidget with CatchOutlinedField {
   /// What the form calls this field; its bounds come from there
   /// (`CatchFormScope`), unless [min] and [max] say otherwise.
   final Object? field;
+  final String? help;
   final int? min;
   final int? max;
 
@@ -186,6 +188,7 @@ class _CatchStepperFieldState extends State<CatchStepperField> {
         key: widget.inputKey,
         copy: widget.copy,
         title: widget.title,
+        helperText: widget.help,
         contract: widget.contract,
         contractExemption: widget.contractExemption,
         controller: _controller,

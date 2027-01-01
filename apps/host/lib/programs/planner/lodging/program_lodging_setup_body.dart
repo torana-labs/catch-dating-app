@@ -213,19 +213,18 @@ class _HostProgramLodgingSetupBodyState
                     : '';
               }),
             ),
-            CatchField<String>.choices(
-              copy: copy,
-              title: l10n.hostProgramLodgingDemand,
-              contract: CatchContractConstraints
-                  .programLodgingConfigDocumentPartiesItemsGuestIdsItems,
-              mode: CatchChipMode.multiple,
-              values: _draft
-                  .rows('demand')
-                  .map((d) => requiredString(d, 'guestId'))
-                  .toList(),
-              selected: _sharing,
-              itemLabelBuilder: (id) => label('guests', id),
-              onSelectionChanged: (v) => setState(() => _sharing = v),
+            CatchMultiChoiceField<String>(
+              label: l10n.hostProgramLodgingDemand,
+              values: _sharing,
+              options: [
+                for (final row in _draft.rows('demand'))
+                  if (requiredString(row, 'guestId') case final id)
+                    CatchSelectionMenuItem(
+                      value: id,
+                      label: label('guests', id),
+                    ),
+              ],
+              onChanged: (ids) => setState(() => _sharing = ids),
             ),
             CatchField.toggle(
               copy: copy,
@@ -397,20 +396,16 @@ class _HostProgramLodgingSetupBodyState
               variant: CatchTextVariant.bodySmall,
               tone: CatchTextTone.secondary,
             ),
-            CatchField<String>.choices(
-              copy: copy,
-              title: l10n.hostProgramLodgingResources,
-              contract: CatchContractConstraints
-                  .programLodgingConfigDocumentRoomsItemsResourceIdsItems,
-              mode: CatchChipMode.multiple,
-              allowEmptySelection: true,
-              values: _draft
-                  .rows('rooms')
-                  .map((r) => requiredString(r, 'id'))
-                  .toList(),
-              selected: _components,
-              itemLabelBuilder: _roomLabel,
-              onSelectionChanged: (v) => setState(() => _components = v),
+            CatchMultiChoiceField<String>(
+              label: l10n.hostProgramLodgingResources,
+              optional: true,
+              values: _components,
+              options: [
+                for (final row in _draft.rows('rooms'))
+                  if (requiredString(row, 'id') case final id)
+                    CatchSelectionMenuItem(value: id, label: _roomLabel(id)),
+              ],
+              onChanged: (ids) => setState(() => _components = ids),
             ),
             CatchField.input(
               copy: copy,
@@ -492,21 +487,19 @@ class _HostProgramLodgingSetupBodyState
                     : stringList(existing.single['parentIds']).toSet();
               }),
             ),
-            CatchField<String>.choices(
-              copy: copy,
-              title: l10n.hostProgramLodgingParents,
-              contract: CatchContractConstraints
-                  .programLodgingConfigDocumentGroupParentsItemsParentIdsItems,
-              mode: CatchChipMode.multiple,
-              allowEmptySelection: true,
-              values: catalog
-                  .rows('groups')
-                  .map((g) => requiredString(g, 'id'))
-                  .where((id) => id != _group)
-                  .toList(),
-              selected: _parents,
-              itemLabelBuilder: (id) => label('groups', id),
-              onSelectionChanged: (v) => setState(() => _parents = v),
+            CatchMultiChoiceField<String>(
+              label: l10n.hostProgramLodgingParents,
+              optional: true,
+              values: _parents,
+              options: [
+                for (final row in catalog.rows('groups'))
+                  if (requiredString(row, 'id') case final id when id != _group)
+                    CatchSelectionMenuItem(
+                      value: id,
+                      label: label('groups', id),
+                    ),
+              ],
+              onChanged: (ids) => setState(() => _parents = ids),
             ),
             CatchButton(
               label: l10n.hostProgramLodgingAddNesting,

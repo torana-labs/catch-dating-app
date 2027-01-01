@@ -249,6 +249,69 @@ void main() {
     expect(opened, 1);
   });
 
+  testWidgets('several of a few are chips in view, and the last one stays', (
+    tester,
+  ) async {
+    var values = {60, 120};
+    Future<void> show({bool optional = false}) => tester.pumpWidget(
+      _app(
+        StatefulBuilder(
+          builder: (context, setState) => CatchMultiChoiceField<int>(
+            label: 'Lengths',
+            values: values,
+            options: _lengths,
+            optional: optional,
+            onChanged: (next) => setState(() => values = next),
+          ),
+        ),
+      ),
+    );
+    await show();
+    await tester.tap(find.text('1 hour'));
+    await pumpUi(tester);
+    expect(values, {120});
+    await tester.tap(find.text('2 hours'));
+    await pumpUi(tester);
+    expect(values, {120}, reason: 'a field that needs an answer keeps one');
+    await show(optional: true);
+    await tester.tap(find.text('2 hours'));
+    await pumpUi(tester);
+    expect(values, isEmpty);
+  });
+
+  testWidgets('several of a long list are ticked in a sheet with a search', (
+    tester,
+  ) async {
+    _useWindow(tester, const Size(390, 812));
+    var values = {3};
+    await tester.pumpWidget(
+      _app(
+        StatefulBuilder(
+          builder: (context, setState) => CatchMultiChoiceField<int>(
+            label: 'Rooms',
+            values: values,
+            options: [
+              for (var room = 1; room <= 40; room++)
+                CatchSelectionMenuItem(value: room, label: 'Room $room'),
+            ],
+            onChanged: (next) => setState(() => values = next),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Room 3'));
+    await pumpUi(tester);
+    await tester.enterText(find.byType(TextField), '27');
+    await pumpUi(tester);
+    await tester.tap(find.text('Room 27'));
+    await pumpUi(tester);
+    expect(values, {3, 27});
+    await tester.tap(find.text('Done'));
+    await pumpUi(tester);
+    expect(find.byType(CatchMultiChoiceSheet<int>), findsNothing);
+    expect(find.text('Room 3, Room 27'), findsOneWidget);
+  });
+
   testWidgets('locked, it opens nothing', (tester) async {
     await tester.pumpWidget(
       _app(

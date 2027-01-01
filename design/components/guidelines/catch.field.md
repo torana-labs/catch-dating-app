@@ -14,6 +14,7 @@ In Flutter each kind of value has its own field, with `label`, `help`, `error` a
 - `CatchStepperField` for a small count people step through.
 - `CatchDurationField` for how long something takes, from steps that make sense for it. Its label never names a unit.
 - `CatchChoiceField` for one of 3 or more choices in a list. A list over 15 opens with a search.
+- `CatchMultiChoiceField` for several choices at once. Up to 8 stay in view as chips; a longer list opens in a sheet.
 - `CatchPickerField` for a value with a picker of its own, such as a place on a map.
 - `CurrencyField` and `PhoneNumberField`, in `catch_platform/forms`, for a currency picked by name and a phone number. `PhoneNumberField` draws the kit's `CatchPhoneField`.
 - `CatchControlField` for a control that is no box: a strip of days, a row of choices, a set of photos. It gives it the same label, help and error.

@@ -184,26 +184,25 @@ class _EventBookSheetState extends ConsumerState<EventBookSheet> {
             ),
             CatchSection(
               children: [
-                CatchField<PreferredDistance>.choices(
-                  copy: catchFieldCopy(l10n),
+                CatchMultiChoiceField<PreferredDistance>(
                   key: EventBookSheetKeys.distances,
-                  title: l10n.eventRunQuestionsDistance,
-                  contract: CatchContractConstraints
-                      .updateUserProfilePatchActivityPreferencesRunningPreferredDistances,
-                  contractValueBuilder: (value) => value.name,
-                  values: PreferredDistance.values,
-                  itemLabelBuilder: (value) => value.label,
-                  selected: _distances,
-                  onSelectionChanged: saving
+                  label: l10n.eventRunQuestionsDistance,
+                  optional: true,
+                  values: _distances,
+                  options: [
+                    for (final distance in PreferredDistance.values)
+                      CatchSelectionMenuItem(
+                        value: distance,
+                        label: distance.label,
+                      ),
+                  ],
+                  onChanged: saving
                       ? null
                       : (next) => setState(() {
                           _distances
                             ..clear()
                             ..addAll(next);
                         }),
-                  mode: CatchChipMode.multiple,
-                  allowEmptySelection: true,
-                  disclosureMode: CatchFieldMode.controlledExpanded,
                 ),
               ],
             ),

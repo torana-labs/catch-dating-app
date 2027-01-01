@@ -86,21 +86,19 @@ class HostProgramLodgingMembershipBody extends StatelessWidget {
               onChanged: busy ? null : (id) => onChooseGuest(id!),
             ),
             if (membership != null)
-              CatchField<String>.choices(
+              CatchMultiChoiceField<String>(
                 key: const ValueKey<String>(
                   'host-programme-lodging-member-groups',
                 ),
-                copy: copy,
-                title: l10n.hostProgramLodgingGroups,
-                contract: CatchContractConstraints
-                    .programLodgingConfigDocumentGroupParentsItemsParentIdsItems,
-                body: membership.label,
-                mode: CatchChipMode.multiple,
-                allowEmptySelection: true,
-                values: groups.keys.toList(),
-                selected: selectedGroups,
-                itemLabelBuilder: (id) => groups[id]!,
-                onSelectionChanged: busy ? null : onGroupsChanged,
+                label: l10n.hostProgramLodgingGroups,
+                help: membership.label,
+                optional: true,
+                values: selectedGroups,
+                options: [
+                  for (final MapEntry(key: id, value: name) in groups.entries)
+                    CatchSelectionMenuItem(value: id, label: name),
+                ],
+                onChanged: busy ? null : onGroupsChanged,
               ),
           ],
         ),
