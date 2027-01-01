@@ -1,0 +1,24 @@
+{
+  "id": "ui-capture:old-ways",
+  "category": "ui-capture",
+  "path": "tool/ui_capture/audit/old_ways.mjs",
+  "impactPaths": [
+    "tool/ui_capture/audit/old_ways*",
+    "tool/ui_capture/audit/lib/old_ways.mjs"
+  ],
+  "command": "node tool/ui_capture/audit/old_ways.mjs",
+  "surface": "local-read",
+  "status": "active",
+  "role": "finder",
+  "description": "Says, per folder of screens, how much still uses a kit piece or option that a new piece replaces (tool/ui_capture/audit/old_ways.json). --folder goes file by file and --json prints the numbers. It reads the source and draws nothing.",
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node"
+    ]
+  },
+  "checks": [
+    "node --check tool/ui_capture/audit/old_ways.mjs",
+    "node --test tool/ui_capture/audit/old_ways.test.mjs"
+  ]
+}

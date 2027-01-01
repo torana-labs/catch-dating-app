@@ -12,7 +12,6 @@ abstract interface class CatchFieldInputConfiguration {
   String? get badgeLabel;
   CatchBadgeTone? get badgeTone;
   CatchContractFieldConstraints? get contract;
-  CatchFieldCopy get copy;
   String? get error;
   String? get errorText;
   String? get helperText;

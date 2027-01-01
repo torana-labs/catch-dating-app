@@ -51,9 +51,9 @@ describe("private invitation contract", () => {
     expect(paymentCopy(payment).title).toBe("Checking your payment");
     expect(paymentCopy({...payment, status: "admitted"}).title).toBe("You’re on the guest list");
     expect(paymentCopy({...payment, status: "refundPending", cancellationReason: "eventCancelled"}).title)
-      .toBe("The event was cancelled");
+      .toBe("The event was canceled");
     expect(paymentCopy({...payment, status: "refunded", cancellationReason: "eventCancelled"}).body)
-      .toContain("event was cancelled");
+      .toContain("event was canceled");
     expect(() => assertOfferResponse({grant: null, serverTimeMillis: 1000,
       payment: {...payment, status: "admitted", cancellationReason: "eventCancelled"}})).toThrow();
   });
@@ -170,7 +170,7 @@ describe("offer response and authored schema", () => {
       status: "checkoutReady", checkout: {...checkout, amountPaise: 10001}}})],
     ["cancellation reason on a captured payment", response({payment: {...payment,
       cancellationReason: "eventCancelled"}})],
-    ["cancelled payment without guest cancellation", response({payment: {...payment,
+    ["canceled payment without guest cancellation", response({payment: {...payment,
       status: "cancelled", cancellationReason: "eventCancelled"}})],
     ["SDK checkout without checkout", response({payment: {...payment, status: "checkoutReady",
       nextAction: {type: "sdkCheckout", provider: "razorpay"}}})],

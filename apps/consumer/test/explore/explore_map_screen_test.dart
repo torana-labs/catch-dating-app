@@ -463,7 +463,9 @@ void main() {
       await pumpFeatureUi(tester);
 
       expect(
-        find.text('Location is unavailable. You can still browse the map.'),
+        find.text(
+          'We can’t find where you are. You can still look around the map.',
+        ),
         findsOneWidget,
       );
       final container = ProviderScope.containerOf(

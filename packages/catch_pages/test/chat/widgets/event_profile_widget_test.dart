@@ -175,7 +175,7 @@ void main() {
         await capture(tester, 'editor-${dark ? 'dark' : 'light'}-$scale');
         final save = find.widgetWithText(
           CatchButton,
-          'Preview what event members can see',
+          'See what people in this chat see',
         );
         await tester.ensureVisible(save);
         await pumpFeatureUi(tester);
@@ -239,7 +239,7 @@ void main() {
       await pumpFeatureUi(tester);
       final save = find.widgetWithText(
         CatchButton,
-        'Preview what event members can see',
+        'See what people in this chat see',
       );
       await tester.ensureVisible(save);
       await tester.pump();
@@ -272,7 +272,7 @@ void main() {
       expect(tester.widget<CatchToggleInput>(toggle('drink')).value, false);
       final save = find.widgetWithText(
         CatchButton,
-        'Preview what event members can see',
+        'See what people in this chat see',
       );
       await tester.ensureVisible(save);
       await tester.pump();
@@ -338,7 +338,7 @@ void main() {
     await pumpFeatureUi(tester);
     final preview = find.widgetWithText(
       CatchButton,
-      'Preview what event members can see',
+      'See what people in this chat see',
     );
     await tester.ensureVisible(preview);
     await tester.pump();
@@ -380,7 +380,7 @@ void main() {
     await pumpFeatureUi(tester);
     final preview = find.widgetWithText(
       CatchButton,
-      'Preview what event members can see',
+      'See what people in this chat see',
     );
     await tester.ensureVisible(preview);
     await tester.pump();
@@ -427,7 +427,7 @@ void main() {
     await pumpFeatureUi(tester);
     final preview = find.widgetWithText(
       CatchButton,
-      'Preview what event members can see',
+      'See what people in this chat see',
     );
     await tester.ensureVisible(preview);
     await tester.pump();
@@ -469,7 +469,7 @@ void main() {
     await pumpFeatureUi(tester);
     final preview = find.widgetWithText(
       CatchButton,
-      'Preview what event members can see',
+      'See what people in this chat see',
     );
     await tester.ensureVisible(preview);
     await tester.pump();

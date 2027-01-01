@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_badge.dart';
+import 'package:catch_ui/src/components/catch_baseline_overhang_layout.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_sheet_header.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
@@ -13,21 +14,17 @@ import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Opens a [CatchSheet] over the page. How it looks, its corners, handle and
+/// barrier included, is the kit's and the same for every sheet.
 Future<T?> showCatchBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   bool isScrollControlled = true,
   bool useSafeArea = true,
   bool useRootNavigator = true,
-  Color? backgroundColor = Colors.transparent,
   bool isDismissible = true,
   bool enableDrag = true,
   RouteSettings? routeSettings,
-  Color? barrierColor,
-  BoxConstraints? constraints,
-  ShapeBorder? shape,
-  Clip? clipBehavior,
-  bool? showDragHandle,
 }) {
   return showModalBottomSheet<T>(
     context: context,
@@ -35,19 +32,16 @@ Future<T?> showCatchBottomSheet<T>({
     isScrollControlled: isScrollControlled,
     useSafeArea: useSafeArea,
     useRootNavigator: useRootNavigator,
-    backgroundColor: backgroundColor,
+    // The sheet draws its own ground.
+    backgroundColor: Colors.transparent,
     isDismissible: isDismissible,
     enableDrag: enableDrag,
     routeSettings: routeSettings,
     // The SDK's sheet fell back to black54 when no theme set a barrier;
     // material_ui's Material 3 default is a lighter scrim. Keep Catch's.
-    barrierColor:
-        barrierColor ??
-        CatchTokens.editorialBlack.withValues(alpha: CatchOpacity.sheetBarrier),
-    constraints: constraints,
-    shape: shape,
-    clipBehavior: clipBehavior,
-    showDragHandle: showDragHandle,
+    barrierColor: CatchTokens.editorialBlack.withValues(
+      alpha: CatchOpacity.sheetBarrier,
+    ),
   );
 }
 
@@ -249,6 +243,11 @@ class CatchSheet extends StatelessWidget {
   /// space, but cannot remove the sheet-owned terminal safe region.
   final EdgeInsetsGeometry? padding;
 
+  /// A sheet stands on the bottom edge of the screen, so it is square there.
+  static const _dockedCorners = BorderRadius.vertical(
+    top: Radius.circular(CatchRadius.xl),
+  );
+
   @override
   Widget build(BuildContext context) {
     if (_contained) return _containedSheet(context);
@@ -258,11 +257,9 @@ class CatchSheet extends StatelessWidget {
       return FractionallySizedBox(
         heightFactor: _pageHeightFraction,
         child: ClipRRect(
-          borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(CatchLayout.sheetTopRadius),
-          ),
+          borderRadius: _dockedCorners,
           child: ColoredBox(
-            color: CatchTokens.of(context).bg,
+            color: CatchTokens.of(context).ground,
             child: Column(
               children: [
                 Padding(
@@ -338,7 +335,7 @@ class CatchSheet extends StatelessWidget {
       bottom: math.max(requestedPadding.bottom, minimumBottomPadding),
     );
     final right = (badge?.isNotEmpty ?? false)
-        ? CatchBadge.functional(label: badge!, tone: badgeTone)
+        ? CatchBadge(label: badge!, tone: badgeTone)
         : trailing;
     final hasHeader =
         (title?.isNotEmpty ?? false) || glyph != null || right != null;
@@ -346,18 +343,15 @@ class CatchSheet extends StatelessWidget {
     final content = CatchPaintSurface(
       emphasis: CatchSurfaceEmphasis.floating,
       duration: Duration.zero,
-      borderRadius: const BorderRadius.only(
-        topLeft: Radius.circular(CatchLayout.sheetTopRadius),
-        topRight: Radius.circular(CatchLayout.sheetTopRadius),
-        bottomLeft: Radius.circular(CatchLayout.sheetBottomRadius),
-        bottomRight: Radius.circular(CatchLayout.sheetBottomRadius),
-      ),
+      borderRadius: _dockedCorners,
       child: Padding(
         key: const ValueKey<String>('catch-bottom-sheet-content-padding'),
         padding: pinFooter && footer != null
             ? effectivePadding.copyWith(bottom: 0)
             : effectivePadding,
-        child: Column(
+        // The header's button takes its taps outside the title's line too.
+        child: CatchOverhangStack(
+          direction: Axis.vertical,
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: _standard
               ? CrossAxisAlignment.stretch
@@ -415,9 +409,7 @@ class CatchSheet extends StatelessWidget {
                 maxWidth: CatchLayout.maxContentWidth,
               ),
               child: ClipRRect(
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(CatchLayout.sheetTopRadius),
-                ),
+                borderRadius: _dockedCorners,
                 child: pinFooter && footer != null
                     ? CatchPaintSurface(
                         emphasis: CatchSurfaceEmphasis.floating,
@@ -477,7 +469,7 @@ class CatchSheet extends StatelessWidget {
     final kicker = this.kicker;
     final footer = this.footer;
     final radius = scrim
-        ? const BorderRadius.vertical(top: Radius.circular(CatchRadius.xl))
+        ? _dockedCorners
         : BorderRadius.circular(CatchRadius.xl);
     Widget panel = DecoratedBox(
       decoration: BoxDecoration(

@@ -1026,7 +1026,10 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
       );
     }
 
-    if (catchRawControlConstructors.contains(typeName)) {
+    if (catchRawControlConstructors.contains(typeName) &&
+        !_rawControlOwnerPaths.entries.any(
+          (owner) => owner.value == typeName && path.endsWith(owner.key),
+        )) {
       _reportAtNode(
         node,
         CatchUiLayoutRules.noRawMaterialControl,

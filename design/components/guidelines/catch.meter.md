@@ -9,7 +9,7 @@ Use **progress** for how far along something is, **cap** when a limit matters (t
 `value`, `max`, `kind`, `thickness` (4, 6, 8), `fill`, `format`, `label` (required, read aloud), `showLabel`, `limit`.
 
 ## How it adapts
-The track is grey on white, white on a tile, translucent white on colour and dim on night.
+The track is grey on white, white on a tile, translucent white on colour and dim on night. A stack's muted share is the track's grey on white, and a darker grey on a tile so it still shows.
 
 ## States and motion
 The fill eases over 500 ms when the value changes.

@@ -1,8 +1,15 @@
 {
   "id": "catch.index_row",
-  "verification": {
-    "vehicle": "widgetbook-contract",
-    "reason": "The compiler refuses a CatchIndexRow without an end, so no lint is needed; its Widgetbook contract shows every ending."
+  "enforcement": {
+    "code": "catch_no_raw_material_control",
+    "vehicle": "plugin",
+    "replaces": [
+      "ListTile"
+    ],
+    "replacement": "CatchIndexRow",
+    "steeringGroup": "control",
+    "steeringCode": "catch_no_raw_material_control",
+    "probeSeed": "ListTile()"
   },
   "name": "CatchIndexRow",
   "status": "active",

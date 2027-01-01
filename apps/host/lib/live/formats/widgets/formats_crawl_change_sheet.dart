@@ -1,7 +1,6 @@
 import 'package:catch_host_app/live/formats/formats_crawl_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -96,10 +95,9 @@ class _HostFormatsCrawlChangeSheetState
               ),
             ],
           ),
-          CatchChatBubble(
+          CatchMessagePreview(
+            title: l10n.hostFormatsPreviewTitle,
             text: message,
-            variant: CatchChatBubbleVariant.host,
-            format: CatchFormat.nightsOut,
           ),
         ],
       ),

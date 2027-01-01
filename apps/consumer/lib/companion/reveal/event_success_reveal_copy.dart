@@ -33,25 +33,15 @@ EventSuccessGroupRotationSlot? eventSuccessRevealGroupSlotForRound(
   return null;
 }
 
-String eventSuccessRevealCompatibilityLabel(String value) => switch (value) {
-  'mutual_interest' => 'Mutual interest',
-  'questionnaire_match' => 'Shared clue',
-  'balanced' => 'Balanced',
-  'social' => 'Social fit',
-  'mixed' => 'Mixed group',
-  _ => 'Host fit',
-};
-
 String eventSuccessRevealCompatibilityExplanation(String value) =>
     switch (value) {
-      'mutual_interest' => 'You both showed stronger interest for this round.',
+      'mutual_interest' => 'A good match for both of you.',
       'questionnaire_match' =>
-        'You share an event answer that can make this round easier to start.',
-      'balanced' => 'Balanced by the host for variety and comfort.',
-      'social' => 'A lightweight social pairing for this format.',
-      'mixed' =>
-        'A group fit balanced across shared interests and social signals.',
-      _ => 'Adjusted by the host for the live room.',
+        'You gave a similar answer to one of the questions.',
+      'balanced' => 'Picked to give everyone a good mix.',
+      'social' => 'Someone to spend this round with.',
+      'mixed' => 'A group with a few things in common.',
+      _ => 'Picked by the host.',
     };
 
 bool eventSuccessRevealIsStrongCompatibilitySignal(String value) =>
@@ -59,17 +49,10 @@ bool eventSuccessRevealIsStrongCompatibilitySignal(String value) =>
 
 String eventSuccessRevealSkipLabel(EventSuccessRevealAssignmentKind kind) =>
     kind == EventSuccessRevealAssignmentKind.rotations
-    ? 'Skip rotations'
-    : 'Skip micro-pods';
+    ? 'Don’t pair me up'
+    : 'Leave me out of groups';
 
 String eventSuccessRevealJoinLabel(EventSuccessRevealAssignmentKind kind) =>
     kind == EventSuccessRevealAssignmentKind.rotations
-    ? 'Join rotations'
-    : 'Join micro-pods';
-
-extension EventSuccessRevealCapitalization on String {
-  String get capitalized {
-    if (isEmpty) return this;
-    return '${this[0].toUpperCase()}${substring(1)}';
-  }
-}
+    ? 'Pair me up with people'
+    : 'Put me in a group';

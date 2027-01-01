@@ -2,11 +2,11 @@
 import 'dart:io';
 
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/phone/country_dial_code_picker.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/repo_file.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/support/capture_pump.dart';
+import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -62,7 +62,9 @@ void main() {
     );
   });
 
-  testWidgets('a capture opens the country list the app opens', (tester) async {
+  testWidgets('a capture opens a dialog drawn with the SDK Material', (
+    tester,
+  ) async {
     final output = Directory.systemTemp.createTempSync('catch-sdk-bridge-');
     addTearDown(() => output.deleteSync(recursive: true));
     await captureCatchWidget(
@@ -77,7 +79,7 @@ void main() {
     );
   });
 
-  testWidgets('a feature test app opens the country list the app opens', (
+  testWidgets('a feature test app opens a dialog drawn with the SDK Material', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -96,20 +98,17 @@ void main() {
   });
 }
 
+/// A package that still draws its dialog with the SDK's Material widgets.
 class _Picker extends StatelessWidget {
   const _Picker();
 
   @override
-  Widget build(BuildContext context) => CountryDialCodePicker(
-    dialCode: '+91',
-    countryIso: 'IN',
-    searchHint: 'Search',
-    onChanged: (_) {},
-  );
+  Widget build(BuildContext context) =>
+      CountryCodePicker(initialSelection: 'IN', onChanged: (_) {});
 }
 
 Future<void> _openCountryList(WidgetTester tester) async {
-  await tester.tap(find.byType(CountryDialCodePicker));
+  await tester.tap(find.byType(CountryCodePicker));
   await tester.pump();
   await pumpFeatureUiFor(tester, const Duration(milliseconds: 300));
   expect(tester.takeException(), isNull);

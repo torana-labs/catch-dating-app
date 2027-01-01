@@ -143,7 +143,7 @@ void main() {
     expect(find.textContaining('Woman · Indore'), findsOneWidget);
     expect(find.textContaining('in-mp-indore'), findsNothing);
     expect(find.text('Quiz team captain and slow runner.'), findsOneWidget);
-    expect(find.textContaining('Instagram @asha.runs · your age'), findsOne);
+    expect(find.textContaining('@asha.runs on Instagram. Your age'), findsOne);
     expect(find.byKey(const ValueKey('you-host-spotlight')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

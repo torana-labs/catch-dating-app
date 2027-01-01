@@ -20,6 +20,24 @@ final youFormsCaptures = <ScreenCaptureEntry>[
     builder: (context) => const FormProfilesScreen(),
   ),
   ScreenCaptureEntry(
+    id: 'form_profiles_more',
+    routeIds: const <String>['formProfilesScreen'],
+    device: CaptureDevice.reviewPhone,
+    providerOverrides: <Object>[
+      formProfilesControllerProvider.overrideWith(_CaptureMoreForms.new),
+    ],
+    builder: (context) => const FormProfilesScreen(),
+  ),
+  ScreenCaptureEntry(
+    id: 'form_profiles_more_failed',
+    routeIds: const <String>['formProfilesScreen'],
+    device: CaptureDevice.reviewPhone,
+    providerOverrides: <Object>[
+      formProfilesControllerProvider.overrideWith(_CaptureMoreFormsFailed.new),
+    ],
+    builder: (context) => const FormProfilesScreen(),
+  ),
+  ScreenCaptureEntry(
     id: 'form_profiles_empty',
     routeIds: const <String>['formProfilesScreen'],
     device: CaptureDevice.reviewPhone,
@@ -47,6 +65,21 @@ class _CaptureForms extends FormProfilesController {
   @override
   Future<FormProfilesState> build() async =>
       FormProfilesState(page: FormProfilePage(items: _forms, nextCursor: null));
+}
+
+class _CaptureMoreForms extends FormProfilesController {
+  @override
+  Future<FormProfilesState> build() async => FormProfilesState(
+    page: FormProfilePage(items: _forms, nextCursor: 'next'),
+  );
+}
+
+class _CaptureMoreFormsFailed extends FormProfilesController {
+  @override
+  Future<FormProfilesState> build() async => FormProfilesState(
+    page: FormProfilePage(items: _forms, nextCursor: 'next'),
+    error: StateError('capture'),
+  );
 }
 
 class _CaptureNoForms extends FormProfilesController {

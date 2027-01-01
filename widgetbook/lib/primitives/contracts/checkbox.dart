@@ -21,8 +21,13 @@ Widget catchCheckboxInputContractStates(
     'description',
     'semantic-labelled',
     'long-copy',
+    'mark',
   ],
   children: [
+    WidgetbookContractStateCard(
+      label: 'mark',
+      child: const CatchCheckboxInput.mark(value: true, enabled: true),
+    ),
     for (final value in [false, true])
       WidgetbookContractStateCard(
         label: value ? 'checked' : 'unchecked',

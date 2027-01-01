@@ -40,9 +40,9 @@ class HostOrganizerJourneySection extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (journey.waitingClaim) ...[
-          CatchBanner(
+          CatchNotice.inline(
             title: l10n.hostJourneyWaitingTitle,
-            message: l10n.hostJourneyWaitingBody,
+            body: l10n.hostJourneyWaitingBody,
           ),
           const SizedBox(height: CatchSpacing.s4),
         ],

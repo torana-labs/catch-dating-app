@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_audience/data/crm/host_saved_audience_repository.dart';
+import 'package:catch_audience/domain/crm/host_crm_summary.dart';
 import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
 import 'package:catch_audience/domain/crm/host_saved_audience_filter_options.dart';
 import 'package:catch_audience/parts/host_door_guest_row.dart';
@@ -86,10 +87,12 @@ import 'package:catch_host_app/live/rehearsal/event_rehearsal_entry_view_model.d
 import 'package:catch_host_app/live/rehearsal/host_event_rehearsal_start_screen.dart';
 import 'package:catch_host_app/onboarding/create_organizer_controller.dart';
 import 'package:catch_host_app/onboarding/create_organizer_draft_controller.dart';
+import 'package:catch_host_app/onboarding/host_landing.dart';
 import 'package:catch_host_app/onboarding/setup_state.dart';
 import 'package:catch_host_app/organizer/edit/host_organizer_edit_controller.dart';
 import 'package:catch_host_app/organizer/host_profile_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
+import 'package:catch_host_app/organizer/selection/host_organizer_switcher_sheet.dart';
 import 'package:catch_host_app/organizer/team/host_team_management_controller.dart';
 import 'package:catch_host_app/people/add_person_screen.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
@@ -158,8 +161,10 @@ import 'package:flutter_test/flutter_test.dart'
     show Fake, WidgetTester, expect, find, findsOneWidget;
 import 'package:material_ui/material_ui.dart';
 
+import '../support/events/event_membership_rules_fixture.dart';
 import '../support/events/events_fixtures.dart' as events_fixtures;
 import '../support/forms/forms_captures.dart';
+import '../support/forms/forms_fixtures.dart' show formAnalytics;
 import '../support/live/formats_captures.dart';
 import '../support/live/live_captures.dart';
 import '../support/onboarding/onboarding_captures.dart';
@@ -197,6 +202,7 @@ import 'entries/host_door_arriving_regular_fragment.dart';
 import 'entries/host_door_crawl.dart';
 import 'entries/host_door_in.dart';
 import 'entries/host_door_offline_phone.dart';
+import 'entries/host_door_payment.dart';
 import 'entries/host_door_run.dart';
 import 'entries/host_door_staff_phone.dart';
 import 'entries/host_door_supper.dart';
@@ -297,6 +303,7 @@ import 'entries/host_work_pages.dart';
 import 'shared/door_capture.dart';
 import 'shared/host_insights_capture.dart';
 import 'shared/host_live_capture.dart';
+import 'shared/host_quiet_reads.dart';
 import 'shared/host_routed_shell_capture.dart';
 
 export 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
@@ -552,10 +559,12 @@ List<Object> _hostTodayCaptureOverrides() => [
     },
     attentionByOrganizer: {hostTodayOrganizer.id: _hostTodayAttentionItems},
   ),
-  watchEventAttendeesProvider(hostTodayTonight.id)
-      .overrideWith((ref) => Stream.value(_hostTodayAttendees)),
-  hostEventRosterInsightsProvider(hostTodayTonight.id)
-      .overrideWith((ref) => Stream.value(_hostTodayRoster)),
+  watchEventAttendeesProvider(
+    hostTodayTonight.id,
+  ).overrideWith((ref) => Stream.value(_hostTodayAttendees)),
+  hostEventRosterInsightsProvider(
+    hostTodayTonight.id,
+  ).overrideWith((ref) => Stream.value(_hostTodayRoster)),
 ];
 
 // The create flow boards: each step screen with the trivia night from the
@@ -889,16 +898,18 @@ List<Object> _hostReportCaptureOverrides() => [
   hostPhotosReadyControllerProvider.overrideWith2(
     (_) => _HostReportPhotosReadyController(),
   ),
-  watchReviewsForEventProvider(_hostReportEvent.id)
-      .overrideWith((ref) => Stream.value(_hostReportReviews)),
+  watchReviewsForEventProvider(
+    _hostReportEvent.id,
+  ).overrideWith((ref) => Stream.value(_hostReportReviews)),
   watchActiveEventsForOrganizerProvider(
     ActiveOrganizerEventsQuery(
       organizerId: hostTodayOrganizer.id,
       day: _hostReportNow,
     ),
   ).overrideWith((ref) => Stream.value([_hostReportNext])),
-  eventHostPhotoAlbumProvider(_hostReportEvent.id)
-      .overrideWith((ref) async => _hostReportPhotoAlbum),
+  eventHostPhotoAlbumProvider(
+    _hostReportEvent.id,
+  ).overrideWith((ref) async => _hostReportPhotoAlbum),
 ];
 
 /// Three shared photos, drawn from the capture fixture portraits.
@@ -1003,7 +1014,9 @@ class _HostOrganizersMutationCaptureState
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // The screen has to follow an action before it can show it.
+      await Future<void>.delayed(const Duration(milliseconds: 200));
       if (!mounted || _started) return;
       _started = true;
       _resetMutations();
@@ -1167,10 +1180,12 @@ List<Object> _hostCreateEventProviderOverrides({
       organizerValue ?? AsyncData<Organizer?>(resolvedOrganizer),
     ),
     deviceLocationProvider.overrideWith(CaptureDeviceLocation.new),
-    watchOrganizerEventVenuesProvider(resolvedOrganizer.id)
-        .overrideWith((ref) => Stream.value(const <OrganizerEventVenue>[])),
-    watchOrganizerEventSuccessLayoutsProvider(resolvedOrganizer.id)
-        .overrideWith((ref) => Stream.value(const <EventSuccessLayout>[])),
+    watchOrganizerEventVenuesProvider(
+      resolvedOrganizer.id,
+    ).overrideWith((ref) => Stream.value(const <OrganizerEventVenue>[])),
+    watchOrganizerEventSuccessLayoutsProvider(
+      resolvedOrganizer.id,
+    ).overrideWith((ref) => Stream.value(const <EventSuccessLayout>[])),
     eventDraftRepositoryProvider.overrideWithValue(
       HostFixtureEventDraftRepository(drafts: drafts),
     ),
@@ -1205,11 +1220,13 @@ List<Object> _hostEditEventProviderOverrides({
     watchOrganizerProvider(_dashboardHostOrganizer.id).overrideWithValue(
       organizerValue ?? AsyncData<Organizer?>(_dashboardHostOrganizer),
     ),
-    watchEventProvider(effectiveEvent.id)
-        .overrideWithValue(eventValue ?? AsyncData<Event?>(effectiveEvent)),
+    watchEventProvider(
+      effectiveEvent.id,
+    ).overrideWithValue(eventValue ?? AsyncData<Event?>(effectiveEvent)),
     watchEventPrivateAccessProvider(effectiveEvent.id).overrideWithValue(
       privateAccessValue ?? const AsyncData<EventPrivateAccess?>(null),
     ),
+    eventWithoutMembershipRules(effectiveEvent.id),
     deviceLocationProvider.overrideWith(CaptureDeviceLocation.new),
     eventRepositoryProvider.overrideWith((ref) => FakeEventRepository()),
   ];
@@ -1224,6 +1241,31 @@ enum _HostProfileMutationCaptureMode {
   saveOffline,
   signOutError,
   signOutOffline,
+}
+
+/// Opens the switcher the shell opens from the Organizer tab: Today itself
+/// names no organizer.
+Future<void> _openOrganizerSwitcher(
+  WidgetTester tester, {
+  required List<Organizer> organizers,
+  required String selectedOrganizerId,
+}) async {
+  unawaited(
+    showHostOrganizerSwitcherSheet(
+      context: tester.element(find.byType(HostTodayScreen)),
+      uid: HostOperationsFixtures.hostUid,
+      organizers: organizers,
+      selectedOrganizerId: selectedOrganizerId,
+    ),
+  );
+  await pumpFeatureUi(tester);
+}
+
+Future<void> _closeOrganizerSwitcher(WidgetTester tester) async {
+  final sheet = find.byType(HostOrganizerSwitcherSheet).evaluate();
+  if (sheet.isEmpty) return;
+  Navigator.of(sheet.first).pop();
+  await pumpFeatureUi(tester);
 }
 
 class _HostProfileMutationCapture extends ConsumerStatefulWidget {
@@ -1440,12 +1482,15 @@ List<Object> _hostManageRouteProviderOverrides({
     watchOrganizerProvider(effectiveOrganizer.id).overrideWithValue(
       organizerValue ?? AsyncData<Organizer?>(effectiveOrganizer),
     ),
-    watchEventProvider(effectiveEvent.id)
-        .overrideWithValue(eventValue ?? AsyncData<Event?>(effectiveEvent)),
-    watchEventParticipationRosterProvider(effectiveEvent.id)
-        .overrideWith((ref) => Stream.value(roster)),
-    watchEventParticipationsForEventProvider(effectiveEvent.id)
-        .overrideWith((ref) => Stream.value(effectiveParticipations)),
+    watchEventProvider(
+      effectiveEvent.id,
+    ).overrideWithValue(eventValue ?? AsyncData<Event?>(effectiveEvent)),
+    watchEventParticipationRosterProvider(
+      effectiveEvent.id,
+    ).overrideWith((ref) => Stream.value(roster)),
+    watchEventParticipationsForEventProvider(
+      effectiveEvent.id,
+    ).overrideWith((ref) => Stream.value(effectiveParticipations)),
     watchEventPrivateAccessProvider(effectiveEvent.id).overrideWithValue(
       privateAccessValue ??
           AsyncData<EventPrivateAccess?>(HostOperationsFixtures.privateAccess),
@@ -1457,14 +1502,18 @@ List<Object> _hostManageRouteProviderOverrides({
     watchEventSuccessPlanProvider(
       effectiveEvent.id,
     ).overrideWithValue(planValue ?? const AsyncData<EventSuccessPlan?>(null)),
-    watchEventSuccessAssignmentsProvider(effectiveEvent.id)
-        .overrideWith((ref) => Stream.value(assignments)),
-    watchEventSuccessRotationAssignmentsProvider(effectiveEvent.id)
-        .overrideWith((ref) => Stream.value(rotationAssignments)),
-    watchEventSuccessPreferencesProvider(effectiveEvent.id)
-        .overrideWith((ref) => Stream.value(preferences)),
-    watchEventSuccessWingmanRequestsProvider(effectiveEvent.id)
-        .overrideWith((ref) => Stream.value(wingmanRequests)),
+    watchEventSuccessAssignmentsProvider(
+      effectiveEvent.id,
+    ).overrideWith((ref) => Stream.value(assignments)),
+    watchEventSuccessRotationAssignmentsProvider(
+      effectiveEvent.id,
+    ).overrideWith((ref) => Stream.value(rotationAssignments)),
+    watchEventSuccessPreferencesProvider(
+      effectiveEvent.id,
+    ).overrideWith((ref) => Stream.value(preferences)),
+    watchEventSuccessWingmanRequestsProvider(
+      effectiveEvent.id,
+    ).overrideWith((ref) => Stream.value(wingmanRequests)),
     if (assignments.isNotEmpty)
       eventSuccessAssignmentPeerProfilesProvider(
         eventSuccessPeerUidsKey(
@@ -1569,7 +1618,10 @@ Widget _hostManageRouteCapture({
 }
 
 Future<void> _verifyScheduleLockedCapture(WidgetTester tester) async {
-  expect(find.text('Schedule locked', skipOffstage: false), findsOneWidget);
+  expect(
+    find.text('The date and time are fixed', skipOffstage: false),
+    findsOneWidget,
+  );
   expect(
     find.byKey(const ValueKey('create-locked-schedule'), skipOffstage: false),
     findsOneWidget,
@@ -1929,6 +1981,7 @@ Map<String, Object?> _hostFormBuilderAuditDefinition() => {
   'title': 'Saturday Social application',
   'description': 'A concise application for the next Saturday Social.',
   'purpose': 'application',
+  'defaultTargetKind': 'organizer',
   'identityPolicy': 'emailOrPhoneVerified',
   'sections': [
     {
@@ -2479,6 +2532,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
   ...hostSeriesDatesCaptures,
   ...hostChatPageCaptures,
   ...hostEventPageCaptures,
+  hostDoorPaymentQrCapture,
   ...hostOrganizerAgentCaptures,
   ...hostOrganizerTeamAccessCaptures,
   ...hostOrganizerTabStateCaptures,
@@ -3159,6 +3213,13 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       role: AppRole.host,
       child: HostTodayScreen(initialOrganizerId: 'design-host-cohost-club'),
     ),
+    includeOverlays: true,
+    drive: (tester) => _openOrganizerSwitcher(
+      tester,
+      organizers: HostOperationsFixtures.organizers,
+      selectedOrganizerId: 'design-host-cohost-club',
+    ),
+    cleanup: _closeOrganizerSwitcher,
   ),
   ScreenCaptureEntry(
     id: 'host_home_long_club_names',
@@ -3183,6 +3244,16 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         initialOrganizerId: _hostHomeLongNameOwnerOrganizer.id,
       ),
     ),
+    includeOverlays: true,
+    drive: (tester) => _openOrganizerSwitcher(
+      tester,
+      organizers: [
+        _hostHomeLongNameOwnerOrganizer,
+        _hostHomeLongNameCoHostedOrganizer,
+      ],
+      selectedOrganizerId: _hostHomeLongNameOwnerOrganizer.id,
+    ),
+    cleanup: _closeOrganizerSwitcher,
   ),
   ScreenCaptureEntry(
     id: 'host_home_signed_out',
@@ -3235,10 +3306,14 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'host_home_empty_clubs',
     routeIds: const <String>['hostHomeScreen'],
     device: CaptureDevice.reviewTall,
-    providerOverrides: hostOperationsProviderOverrides(
-      hostedOrganizers: const <Organizer>[],
-      ownedOrganizers: const <Organizer>[],
-    ),
+    providerOverrides: [
+      ...hostOperationsProviderOverrides(
+        hostedOrganizers: const <Organizer>[],
+        ownedOrganizers: const <Organizer>[],
+      ),
+      // They came back from the landing, so Today no longer sends them there.
+      hostLandingRoutedProvider.overrideWithBuild((ref, notifier) => true),
+    ],
     builder: (context) =>
         const AppRoleCapture(role: AppRole.host, child: HostTodayScreen()),
   ),
@@ -3252,8 +3327,12 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
             const AsyncLoading<List<Event>>(),
       },
     ),
-    builder: (context) =>
-        const AppRoleCapture(role: AppRole.host, child: HostTodayScreen()),
+    builder: (context) => AppRoleCapture(
+      role: AppRole.host,
+      child: HostTodayScreen(
+        initialOrganizerId: HostOperationsFixtures.primaryOrganizer.id,
+      ),
+    ),
   ),
   ScreenCaptureEntry(
     id: 'host_home_events_error',
@@ -3267,8 +3346,12 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         ),
       },
     ),
-    builder: (context) =>
-        const AppRoleCapture(role: AppRole.host, child: HostTodayScreen()),
+    builder: (context) => AppRoleCapture(
+      role: AppRole.host,
+      child: HostTodayScreen(
+        initialOrganizerId: HostOperationsFixtures.primaryOrganizer.id,
+      ),
+    ),
   ),
   ScreenCaptureEntry(
     id: 'host_home_events_offline',
@@ -3505,6 +3588,19 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       // The report never answers; the controller is held loading directly.
       hostInsightsControllerProvider.overrideWith(
         (ref, request) => HostInsightsState.loading(request.range),
+      ),
+      // What the page counts beside the report is on its way too.
+      watchReviewsForOrganizerProvider.overrideWith(
+        (ref, organizerId) => const Stream.empty(),
+      ),
+      hostedEventCountProvider.overrideWith(
+        (ref, organizerId) => Completer<int>().future,
+      ),
+      hostCrmSummaryProvider.overrideWith(
+        (ref, organizerId) => Completer<HostCrmSummary>().future,
+      ),
+      watchOrganizerProvider('design-host-sea-face').overrideWith(
+        (ref) => Stream.value(HostOperationsFixtures.primaryOrganizer),
       ),
     ],
     builder: (context) => const AppRoleCapture(
@@ -3928,8 +4024,10 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['hostOrganizerTeamScreen'],
     device: CaptureDevice.reviewTall,
     providerOverrides: _organizerCaptureOverrides(),
-    builder: (context) =>
-        AppRoleCapture(role: AppRole.host, child: organizerSettingsCapture()),
+    builder: (context) => AppRoleCapture(
+      role: AppRole.host,
+      child: organizerProfileEditCapture(),
+    ),
   ),
   ScreenCaptureEntry(
     id: 'host_team_save_profile_pending',
@@ -3940,7 +4038,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       mode: _HostProfileMutationCaptureMode.savePending,
       child: AppRoleCapture(
         role: AppRole.host,
-        child: organizerSettingsCapture(),
+        child: organizerProfileEditCapture(),
       ),
     ),
   ),
@@ -3953,7 +4051,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       mode: _HostProfileMutationCaptureMode.saveError,
       child: AppRoleCapture(
         role: AppRole.host,
-        child: organizerSettingsCapture(),
+        child: organizerProfileEditCapture(),
       ),
     ),
   ),
@@ -3966,7 +4064,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       mode: _HostProfileMutationCaptureMode.saveOffline,
       child: AppRoleCapture(
         role: AppRole.host,
-        child: organizerSettingsCapture(),
+        child: organizerProfileEditCapture(),
       ),
     ),
   ),
@@ -4482,12 +4580,14 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     // still.
     disableAnimations: true,
     providerOverrides: [
+      ...quietLiveRoomReads(),
       uidProvider.overrideWith((ref) => Stream.value(captureViewerUid)),
       watchUserProfileProvider.overrideWith(
         (ref) => Stream.value(captureViewer),
       ),
-      watchEventProvider(_hostLiveRoomReferenceEvent.id)
-          .overrideWith((ref) => Stream.value(_hostLiveRoomReferenceEvent)),
+      watchEventProvider(
+        _hostLiveRoomReferenceEvent.id,
+      ).overrideWith((ref) => Stream.value(_hostLiveRoomReferenceEvent)),
       eventParticipationRepositoryProvider.overrideWithValue(
         _hostLiveReferenceParticipationRepository,
       ),
@@ -4497,26 +4597,30 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       publicProfileRepositoryProvider.overrideWithValue(
         _hostLiveReferencePublicProfileRepository,
       ),
-      watchEventSuccessPlanProvider(_hostLiveRoomReferenceEvent.id)
-          .overrideWith((ref) => Stream.value(_hostLiveRoomReferencePlan)),
+      watchEventSuccessPlanProvider(
+        _hostLiveRoomReferenceEvent.id,
+      ).overrideWith((ref) => Stream.value(_hostLiveRoomReferencePlan)),
       watchEventSuccessSelectedLayoutProvider(
         organizerId: _hostLiveRoomReferenceEvent.organizerId,
         layoutId: _hostLiveRoomReferenceLayout.layoutId,
       ).overrideWith((ref) => Stream.value(_hostLiveRoomReferenceLayout)),
-      watchEventParticipationRosterProvider(_hostLiveRoomReferenceEvent.id)
-          .overrideWith((ref) => Stream.value(_hostLiveRoomRoster)),
-      watchEventSuccessAssignmentsProvider(_hostLiveRoomReferenceEvent.id)
-          .overrideWith((ref) => Stream.value(_hostLiveRoomAssignments)),
+      watchEventParticipationRosterProvider(
+        _hostLiveRoomReferenceEvent.id,
+      ).overrideWith((ref) => Stream.value(_hostLiveRoomRoster)),
+      watchEventSuccessAssignmentsProvider(
+        _hostLiveRoomReferenceEvent.id,
+      ).overrideWith((ref) => Stream.value(_hostLiveRoomAssignments)),
       watchEventSuccessRotationAssignmentsProvider(
         _hostLiveRoomReferenceEvent.id,
       ).overrideWith((ref) => Stream.value(const <EventSuccessAssignment>[])),
       watchEventSuccessPreferencesProvider(
         _hostLiveRoomReferenceEvent.id,
       ).overrideWith((ref) => Stream.value(const <EventSuccessPreference>[])),
-      watchEventSuccessWingmanRequestsProvider(_hostLiveRoomReferenceEvent.id)
-          .overrideWith(
-            (ref) => Stream.value(const <EventSuccessWingmanRequest>[]),
-          ),
+      watchEventSuccessWingmanRequestsProvider(
+        _hostLiveRoomReferenceEvent.id,
+      ).overrideWith(
+        (ref) => Stream.value(const <EventSuccessWingmanRequest>[]),
+      ),
     ],
     builder: (context) => HostLiveScreen(
       organizer: _hostLiveReferenceOrganizer,
@@ -4588,7 +4692,12 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       organizerId: HostOperationsFixtures.primaryOrganizer.id,
       formId: 'saturday-social-application',
     ),
-    providerOverrides: _audienceCaptureFormOverrides(published: true),
+    providerOverrides: [
+      ..._audienceCaptureFormOverrides(published: true),
+      hostFormAnalyticsProvider.overrideWith(
+        (ref, request) => Stream.value(formAnalytics),
+      ),
+    ],
     includeOverlays: true,
   ),
   ScreenCaptureEntry(
@@ -4849,9 +4958,9 @@ ScreenCaptureEntry findScreenCapture(String id) {
   // Host captures speak in Host's register, as HostPlatformApp sets it.
   CatchRoot.defaultRegister = hostRegister;
   final marketing = marketingScreenCaptures[id];
-  if (marketing != null) return marketing();
+  if (marketing != null) return withQuietReads(marketing());
   for (final entry in screenCaptureCatalog) {
-    if (entry.id == id) return entry;
+    if (entry.id == id) return withQuietReads(entry);
   }
   throw ArgumentError.value(id, 'id', 'Unknown screen capture id.');
 }

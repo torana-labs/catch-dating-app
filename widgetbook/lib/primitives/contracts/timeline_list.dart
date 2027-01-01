@@ -20,6 +20,8 @@ Widget catchTimelineListContractStates(BuildContext context) =>
         'current-warning',
         'current-danger',
         'next',
+        'times',
+        'opens',
       ],
       children: [
         for (final (label, tone) in const [
@@ -54,5 +56,36 @@ Widget catchTimelineListContractStates(BuildContext context) =>
               ],
             ),
           ),
+        const WidgetbookContractStateCard(
+          label: 'times',
+          description: 'The plan of a night. A step that opens has a chevron.',
+          child: CatchTimelineList(
+            copy: _copy,
+            steps: [
+              CatchSectionStep(
+                time: '7:30',
+                title: 'Doors and hellos',
+                subtitle: '30 min',
+                status: CatchSectionStepStatus.done,
+                onTap: widgetbookNoop,
+              ),
+              CatchSectionStep(
+                time: '8:00',
+                title: 'Quiz rounds',
+                subtitle: '100 min',
+                meta: 'Now',
+                status: CatchSectionStepStatus.current,
+                onTap: widgetbookNoop,
+              ),
+              CatchSectionStep(
+                time: '9:40',
+                title: 'Goodbyes',
+                subtitle: '20 min',
+                status: CatchSectionStepStatus.next,
+                onTap: widgetbookNoop,
+              ),
+            ],
+          ),
+        ),
       ],
     );

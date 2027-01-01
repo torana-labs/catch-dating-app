@@ -3,6 +3,7 @@ import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
+import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:catch_ui/src/primitives/catch_dashed_outline_painter.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
@@ -100,6 +101,24 @@ class _CatchChoiceTileState extends State<CatchChoiceTile> {
   void didUpdateWidget(CatchChoiceTile oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.onTap == null) _focused = false;
+    if (_tapped && widget.selected != oldWidget.selected) {
+      _tapped = false;
+      catchSelectionHaptic();
+    }
+  }
+
+  var _tapped = false;
+
+  /// A tap ticks once it has changed the choice: one that picks or takes out
+  /// this tile, and not one on the tile already picked or on an add card.
+  VoidCallback? get _tap {
+    final onTap = widget.onTap;
+    if (onTap == null) return null;
+    return () {
+      _tapped = true;
+      onTap();
+      WidgetsBinding.instance.addPostFrameCallback((_) => _tapped = false);
+    };
   }
 
   @override
@@ -117,7 +136,7 @@ class _CatchChoiceTileState extends State<CatchChoiceTile> {
     if (variant != null) return _system(context, t, variant);
 
     final surface = CatchPaintSurface(
-      onTap: widget.onTap,
+      onTap: _tap,
       onFocusChange: (focused) {
         if (_focused != focused) setState(() => _focused = focused);
       },
@@ -182,7 +201,7 @@ class _CatchChoiceTileState extends State<CatchChoiceTile> {
         widget.title,
         if (widget.subtitle?.isNotEmpty == true) widget.subtitle!,
       ].join('\n'),
-      onTap: widget.onTap,
+      onTap: _tap,
       child: surface,
     );
   }
@@ -417,7 +436,7 @@ class _CatchChoiceTileState extends State<CatchChoiceTile> {
         child: card,
       );
     }
-    final onTap = widget.onTap;
+    final onTap = _tap;
     return Semantics(
       container: true,
       excludeSemantics: true,
@@ -430,7 +449,11 @@ class _CatchChoiceTileState extends State<CatchChoiceTile> {
       label: [title, if (hasSubtitle) subtitle, ?meta].join('\n'),
       onTap: onTap,
       child: Opacity(
-        opacity: onTap == null ? CatchOpacity.disabledControl : 1,
+        // Fading means "you cannot have this". What is chosen is what holds,
+        // also when it cannot change, so it never fades.
+        opacity: onTap == null && !selected
+            ? CatchOpacity.disabledControl
+            : 1,
         child: Focus(
           canRequestFocus: onTap != null,
           onFocusChange: (focused) {

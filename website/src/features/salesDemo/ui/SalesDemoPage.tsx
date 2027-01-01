@@ -1,10 +1,10 @@
 import {
-  CatchBanner,
   CatchButton,
   CatchFormStepList,
   type CatchFormStepListStatus,
   CatchGroundCard,
   CatchIndexRow,
+  CatchNotice,
   CatchPhoneCodeStep,
   CatchSection,
   CatchSkeleton,
@@ -85,7 +85,7 @@ function SalesDemoInvitation({invitationId, api, auth}: {
   const inSample = Boolean(controller.session && !skipped);
   const title = ready?.organizer ? fill(salesDemoCopy.yourPageIsReady, {name: ready.organizer.name}) :
     ready ? salesDemoCopy.yourSetupIsReady : preview.preview.headline;
-  return <EventBookingFrame banner={ready && !inSample ? undefined : <CatchBanner message={preview.notice} tone="warning" />}
+  return <EventBookingFrame banner={ready && !inSample ? undefined : <CatchNotice body={preview.notice} recipe="inline" tone="warning" />}
     body={ready ? salesDemoCopy.readyIntro : preview.preview.scenario}
     card={false} kicker={salesDemoCopy.privateWorkflowPreview} title={title}>
     {inSample ? <>

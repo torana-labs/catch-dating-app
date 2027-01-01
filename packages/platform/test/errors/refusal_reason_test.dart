@@ -38,7 +38,7 @@ void main() {
       expect(_said(code, message), message);
       expect(
         appErrorDescriptor(_refused(code, message), l10n: _l10n).title,
-        'Action unavailable',
+        'You can’t do that right now',
       );
     }
   });

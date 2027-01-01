@@ -406,7 +406,7 @@ void main() {
       expect(find.text('Due today'), findsOneWidget);
       expect(
         find.text(
-          'Your payment provider can’t send these for you. Refund each guest '
+          'Your payment service can’t send these for you. Refund each guest '
           'there, then mark it done.',
         ),
         findsOneWidget,

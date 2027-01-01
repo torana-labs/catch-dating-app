@@ -219,52 +219,46 @@ class PaymentPendingCheckoutBody extends StatelessWidget {
             onPressed: onBackToEvent,
           ),
         ),
-        body: CatchPageBody(
-          child: CatchStack(
-            gap: CatchStackGap.section,
+        body: CatchPageBody.sections([
+          CatchStack(
+            gap: CatchStackGap.g8,
             children: [
-              CatchStack(
-                gap: CatchStackGap.g8,
-                children: [
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: CatchBadge(
-                      label: status,
-                      tone: failed || cancelled
-                          ? CatchBadgeTone.danger
-                          : CatchBadgeTone.warning,
-                    ),
-                  ),
-                  CatchText(title, variant: CatchTextVariant.pageTitle),
-                  CatchText(message, tone: CatchTextTone.secondary),
-                ],
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: CatchBadge(
+                  label: status,
+                  tone: failed || cancelled
+                      ? CatchBadgeTone.danger
+                      : CatchBadgeTone.warning,
+                ),
               ),
-              CatchSection(
-                children: [
-                  CatchField.read(
-                    copy: catchFieldCopy(l10n),
-                    title: l10n.eventsEventJoinedCelebrationScreenLabelWhen,
-                    valueText:
-                        '${event.longDateLabel} · ${event.timeRangeLabel}',
-                  ),
-                  CatchField.read(
-                    copy: catchFieldCopy(l10n),
-                    title: l10n.eventsEventJoinedCelebrationScreenLabelWhere,
-                    valueText: event.locationName,
-                  ),
-                  CatchField.read(
-                    copy: catchFieldCopy(l10n),
-                    title: l10n.paymentsPendingCheckoutAmount,
-                    valueText: EventFormatters.priceInPaise(
-                      data.amountInPaise,
-                      currencyCode: data.currency,
-                    ),
-                  ),
-                ],
+              CatchText(title, variant: CatchTextVariant.pageTitle),
+              CatchText(message, tone: CatchTextTone.secondary),
+            ],
+          ),
+          CatchSection(
+            children: [
+              CatchField.read(
+                copy: catchFieldCopy(l10n),
+                title: l10n.eventsEventJoinedCelebrationScreenLabelWhen,
+                valueText: '${event.longDateLabel} · ${event.timeRangeLabel}',
+              ),
+              CatchField.read(
+                copy: catchFieldCopy(l10n),
+                title: l10n.eventsEventJoinedCelebrationScreenLabelWhere,
+                valueText: event.locationName,
+              ),
+              CatchField.read(
+                copy: catchFieldCopy(l10n),
+                title: l10n.paymentsPendingCheckoutAmount,
+                valueText: EventFormatters.priceInPaise(
+                  data.amountInPaise,
+                  currencyCode: data.currency,
+                ),
               ),
             ],
           ),
-        ),
+        ]),
         dock: onOpenCheckout == null
             ? CatchDock(primary: historyAction)
             : CatchDock(

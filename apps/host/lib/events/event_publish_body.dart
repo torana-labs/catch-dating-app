@@ -99,7 +99,8 @@ class HostEventPublishBody extends StatelessWidget {
                 title: context.l10n.hostEventSettingsLinkTitle,
                 subtitle: canReach
                     ? context.l10n.hostEventSettingsLinkBody
-                    : l10n.hostEventsPublishNotReady,
+                    // Everyone, just above, says what is missing.
+                    : null,
                 selected: visibility == HostEventVisibility.link,
                 contractExemption:
                     'A publication choice committed by its own command.',

@@ -214,7 +214,7 @@
     "dartRoles": [
       "CatchSurface",
       "CatchSurfaceBlock.spotlight",
-      "CatchBadge.solid",
+      "CatchBadge",
       "CatchText",
       "CatchAvatarRow",
       "CatchMetricValue",

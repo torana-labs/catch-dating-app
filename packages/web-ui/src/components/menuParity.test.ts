@@ -30,22 +30,21 @@ describe("CatchMenu parity", () => {
   });
 
   it("sets the copy in Flutter's roles and colours", () => {
-    expect(row).toContain(": CatchTextStyles.titleS(context, color: color)");
-    expect(ts).toContain('variant="label-action"');
+    expect(row).toContain("variant: CatchTextVariant.bodyInput,");
+    expect(ts).toContain('variant="body-input"');
     expect(row).toContain("const SizedBox(height: CatchSpacing.micro2)");
     expect(css).toContain("gap: var(--catch-space-micro2);");
-    expect(row).toMatch(/CatchTextStyles\.bodyS\(\s*context,\s*color: t\.ink3,?\s*\)/);
-    // The web sublabel is ink2: Flutter's ink3 is under 4.5:1 on the surface (a Flutter gap).
+    expect(row).toContain("variant: CatchTextVariant.bodyMeta,");
     expect(ts).toContain('tone="secondary" maxLines={2} variant="body-meta"');
-    expect(row).toContain("if (!item.enabled) return t.ink3;");
+    expect(row).toContain("if (!item.enabled) return CatchTextTone.tertiary;");
     expect(css).toContain(".row:disabled { color: var(--catch-theme-ink3); cursor: default; }");
-    expect(row).toContain("if (item.danger) return t.danger;");
+    expect(row).toContain("item.danger ? CatchTextTone.danger : CatchTextTone.primary");
     expect(css).toContain(".row[data-danger] { color: var(--catch-theme-danger); }");
   });
 
   it("draws Flutter's floating panel inside the viewport inset", () => {
-    expect(menu).toContain("radius: CatchRadius.md,\n      borderRole: CatchBorderRole.boundary,");
-    expect(css).toContain("border-radius: var(--catch-radius-md);");
+    expect(menu).toContain("radius: CatchRadius.xl,\n      borderRole: CatchBorderRole.boundary,");
+    expect(css).toContain("border-radius: var(--catch-radius-xl);");
     expect(layout).toContain("menuViewportInset = CatchSpacing.s4");
     expect(placement).toContain("export const catchAnchoredViewportInset = 16;");
     expect(ts).toContain("catchAnchoredPlacement(rect,");

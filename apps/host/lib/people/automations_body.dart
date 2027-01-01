@@ -3,11 +3,13 @@ import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_host_app/events/event_defaults_pending_notice.dart';
 import 'package:catch_host_app/people/automations_state.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_messaging/parts/messaging_switch_row.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
+
+/// Why these switches name no field of a data contract.
+const _exemption = 'Automatic message on or off.';
 
 /// Automatic messages: what goes out around each event, starting with the
 /// two built-in messages; the rules that keep people coming; Add an automatic
@@ -83,19 +85,21 @@ class HostAutomationsBody extends StatelessWidget {
             empty: l10n.hostPeopleAutomationsEmpty,
             children: [
               if (eventMessages case final HostEventMessagesReady messages) ...[
-                MessagingSwitchRow(
+                CatchSettingRow(
                   key: const ValueKey<String>('host-automations-reminder'),
                   title: l10n.hostEventSettingsArrival,
-                  note: l10n.hostEventSettingsArrivalBody,
+                  support: l10n.hostEventSettingsArrivalBody,
+                  contractExemption: _exemption,
                   value: messages.reminder,
                   onChanged: save == null
                       ? null
                       : (on) => save(messages.withMessages(reminder: on)),
                 ),
-                MessagingSwitchRow(
+                CatchSettingRow(
                   key: const ValueKey<String>('host-automations-thanks'),
                   title: l10n.hostEventSettingsThankYou,
-                  note: l10n.hostEventSettingsThankYouBody,
+                  support: l10n.hostEventSettingsThankYouBody,
+                  contractExemption: _exemption,
                   value: messages.thanks,
                   onChanged: save == null
                       ? null
@@ -112,7 +116,10 @@ class HostAutomationsBody extends StatelessWidget {
           ),
           CatchSection(
             title: l10n.hostPeopleAutomationsKeepingTitle,
-            note: l10n.hostPeopleAutomationsKeepingKicker,
+            // Each message says when it goes; only an empty list needs telling.
+            note: state.keepingPeople.isEmpty
+                ? l10n.hostPeopleAutomationsKeepingKicker
+                : null,
             empty: l10n.hostPeopleAutomationsEmpty,
             children: [
               for (final rule in state.keepingPeople)
@@ -131,22 +138,17 @@ class HostAutomationsBody extends StatelessWidget {
             onPressed: onAdd,
           ),
           CatchSection(
-            title: l10n.hostPeopleAutomationsWhatsappSection,
             children: [
-              CatchIndexRow(
+              CatchLinkRow(
                 key: const ValueKey<String>('host-automations-whatsapp'),
                 title: l10n.hostPeopleAutomationsWhatsapp,
-                subtitle: _whatsappNote(context),
-                onTap: onWhatsapp,
-                end: switch (state.whatsappOn) {
-                  true => CatchRowEnd.value(
-                    l10n.hostOrganizerPaymentAccountConnected,
-                  ),
-                  false => CatchRowEnd.value(
-                    l10n.hostOrganizerPaymentAccountNotConnected,
-                  ),
-                  null => const CatchRowEnd.opens(),
+                support: _whatsappNote(context),
+                value: switch (state.whatsappOn) {
+                  true => l10n.hostOrganizerPaymentAccountConnected,
+                  false => l10n.hostOrganizerPaymentAccountNotConnected,
+                  null => null,
                 },
+                onTap: onWhatsapp,
               ),
             ],
           ),
@@ -185,10 +187,11 @@ class HostAutomationRuleRow extends StatelessWidget {
   final void Function(HostFormAutomationRule rule, bool enabled) onSwitch;
 
   @override
-  Widget build(BuildContext context) => MessagingSwitchRow(
+  Widget build(BuildContext context) => CatchSettingRow(
     key: ValueKey<String>('host-automation-${rule.ruleId}'),
     title: rule.name,
-    note: hostAutomationTrigger(context.l10n, rule.trigger),
+    support: hostAutomationTrigger(context.l10n, rule.trigger),
+    contractExemption: _exemption,
     value: rule.enabled,
     onChanged: changing ? null : (enabled) => onSwitch(rule, enabled),
   );

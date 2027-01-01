@@ -168,6 +168,7 @@ class _HostProgramDetailsScreenState
         body: draft == null
             ? HostProgramStateBody(
                 status: state.status,
+                errorTitle: context.l10n.hostProgramErrorTitle,
                 onRetry: () => ref
                     .read(hostProgramReadActionsProvider)
                     .refresh(hostProgramReads(widget.programId)),

@@ -16,7 +16,7 @@ void main() {
         currentUserParticipation: null,
       );
 
-      expect(content.title, 'Picks aren’t available');
+      expect(content.title, 'You can’t pick people here');
     });
 
     test('explains that Catches opens after the event ends', () {
@@ -32,7 +32,7 @@ void main() {
         ),
       );
 
-      expect(content.title, 'Event in progress');
+      expect(content.title, 'The event isn’t over yet');
       expect(
         content.message,
         'After the event, you have 24 hours to pick people you’d like to see again.',
@@ -56,7 +56,7 @@ void main() {
         ),
       );
 
-      expect(content.title, 'Picks aren’t available');
+      expect(content.title, 'You can’t pick people here');
       expect(
         content.message,
         'You can pick people from events you checked in to.',

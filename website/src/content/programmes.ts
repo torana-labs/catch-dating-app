@@ -134,7 +134,7 @@ export const programmeDriverTripCopy = {
   party: (name: string, count: number) => `${name} · ${count}`,
   bags: (count: number) => count === 1 ? "1 bag" : `${count} bags`,
   directions: "Directions",
-  status: {enRoute: "On the way", arrived: "Arrived", cancelled: "Cancelled", voided: "Cancelled"} as Record<string, string>,
+  status: {enRoute: "On the way", arrived: "Arrived", cancelled: "Canceled", voided: "Canceled"} as Record<string, string>,
 };
 
 export const programmeRunSheetCopy = {
@@ -150,7 +150,7 @@ export const programmeRunSheetCopy = {
   tripSubtitle: (plate: string | null, people: number) =>
     [plate, people === 1 ? "1 person" : `${people} people`].filter(Boolean).join(" · "),
   nothing: "Nothing on the run sheet yet",
-  status: {enRoute: "On the way", arrived: "Arrived", cancelled: "Cancelled", voided: "Cancelled"} as Record<string, string>,
+  status: {enRoute: "On the way", arrived: "Arrived", cancelled: "Canceled", voided: "Canceled"} as Record<string, string>,
 };
 
 export const programmeHampersCopy = {

@@ -25,13 +25,13 @@ const layoutValue = (name: string) => layout.match(new RegExp(`${name} = ([^;]+)
 
 describe("CatchSheet parity", () => {
   it("keeps the radius, padding, grabber and header rhythm", () => {
-    expect(layoutValue("sheetTopRadius")).toBe("26.0");
-    expect(sheetCss).toContain("border-radius: 26px 26px 0 0;");
+    expect(sheet).toContain("_dockedCorners = BorderRadius.vertical(\n    top: Radius.circular(CatchRadius.xl),\n  );");
+    expect(sheetCss).toContain("border-radius: var(--catch-radius-xl) var(--catch-radius-xl) 0 0;");
     expect(layoutValue("sheetTopPadding")).toBe("CatchSpacing.micro10");
-    expect(layoutValue("sheetHorizontalPadding")).toBe("22.0");
+    expect(layoutValue("sheetHorizontalPadding")).toBe("CatchSpacing.screenPx");
     expect(layoutValue("sheetBottomPadding")).toBe("26.0");
     expect(layoutValue("sheetBottomSafeAreaGap")).toBe("CatchSpacing.s4");
-    expect(sheetCss).toContain("padding: var(--catch-space-micro10) 22px max(26px, calc(env(safe-area-inset-bottom) + var(--catch-space-s4)));");
+    expect(sheetCss).toContain("padding: var(--catch-space-micro10) var(--catch-layout-page-gutter) max(26px, calc(env(safe-area-inset-bottom) + var(--catch-space-s4)));");
     expect(layoutValue("sheetGrabberWidth")).toBe("CatchSpacing.s10");
     expect(layoutValue("sheetGrabberHeight")).toBe("CatchSpacing.s1");
     expect(layoutValue("sheetGrabberBottomMargin")).toBe("CatchSpacing.s4");
@@ -41,8 +41,8 @@ describe("CatchSheet parity", () => {
     expect(layoutValue("sheetHeaderGap")).toBe("CatchSpacing.s3");
     expect(layoutValue("sheetGlyphTileSize")).toBe("CatchSpacing.s11");
     expect(sheetCss).toContain(`width: ${spacing("s11")}px;`);
-    expect(layoutValue("sheetGlyphTileRadius")).toBe("CatchSpacing.s3");
-    expect(sheetCss).toContain(`border-radius: ${spacing("s3")}px;`);
+    expect(header).toContain("borderRadius: BorderRadius.circular(CatchRadius.sm)");
+    expect(sheetCss).toContain("border-radius: var(--catch-radius-sm);");
     expect(layoutValue("sheetViewportMaxHeightFraction")).toBe("0.9");
     expect(sheetCss).toContain(".sheet[data-bounded] .surface { max-height: 90dvh; }");
     expect(layoutValue("maxContentWidth")).toBe("600");
@@ -52,15 +52,16 @@ describe("CatchSheet parity", () => {
   });
 
   it("sets the header copy in Flutter's roles", () => {
-    expect(header).toContain("CatchTextStyles.titleL(context)");
-    expect(sheetTs).toContain('variant="title-top-bar"');
-    expect(header).toContain("? CatchTextStyles.bodyS(context, color: t.ink2)\n                      : CatchTextStyles.bodyM(context, color: t.ink2)");
-    expect(sheetTs).toContain('variant={glyph != null ? "body-meta" : "body-small"}');
-    expect(header).toContain("branded ? gapH2 : gapH6");
+    expect(header).toContain("variant: CatchTextVariant.titleBar,");
+    expect(sheetTs).toContain('variant="title-bar"');
+    expect(header).toContain("variant: CatchTextVariant.bodySmall,\n                  tone: CatchTextTone.secondary,");
+    expect(sheetTs).toContain('tone="secondary" variant="body-small"');
+    expect(header).toContain("gapH2,");
+    expect(sheetCss).toMatch(/\.heading \{[^}]*gap: var\(--catch-space-micro2\);/);
     expect(sheet).toContain("CatchButton.sheet(\n            label: _filterCloseLabel,");
     expect(sheetTs).toContain('recipe="sheet" role="dismiss"');
-    expect(sheet).toContain("CatchBadge.functional(label: badge!, tone: badgeTone)");
-    expect(sheetTs).toContain('<CatchBadge label={badge} recipe="functional" tone={badgeTone} />');
+    expect(sheet).toContain("CatchBadge(label: badge!, tone: badgeTone)");
+    expect(sheetTs).toContain('<CatchBadge label={badge} tone={badgeTone} />');
   });
 });
 

@@ -44,7 +44,7 @@ class CrossPathsInvitationScreen extends ConsumerWidget {
         ),
         body: CatchPageBody.screen(
           child: invitationAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => const CatchLoadingIndicator(),
             // The rules refuse an invitation that is gone or someone else's.
             error: (error, _) => isPermissionDenied(error)
                 ? const CrossPathsInvitationUnavailableState()
@@ -90,7 +90,7 @@ class _InvitationDetail extends ConsumerWidget {
     if (profileState.isLoading ||
         eventState.isLoading ||
         pairHoldState.isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const CatchLoadingIndicator();
     }
     if (profileState.hasError ||
         eventState.hasError ||
@@ -429,13 +429,17 @@ class _PairHoldPanelState extends ConsumerState<_PairHoldPanel> {
           gapH8,
           CatchText(
             context.l10n.crossPathsPairInventoryBookingStates(
-              requesterStatus: _bookingStatusLabel(
+              viewerStatus: _bookingStatusLabel(
                 context,
-                hold.requesterBookingStatus,
+                isRequester
+                    ? hold.requesterBookingStatus
+                    : hold.attendeeBookingStatus,
               ),
-              attendeeStatus: _bookingStatusLabel(
+              otherStatus: _bookingStatusLabel(
                 context,
-                hold.attendeeBookingStatus,
+                isRequester
+                    ? hold.attendeeBookingStatus
+                    : hold.requesterBookingStatus,
               ),
             ),
             variant: CatchTextVariant.bodySmall,

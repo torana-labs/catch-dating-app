@@ -1,5 +1,7 @@
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/failed_reads.dart';
+import 'package:catch_test_support/ui_captures/support/capture_app_frame.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -57,36 +59,70 @@ bool isErrorStateWidget(Widget widget) =>
     widget is CatchFrameworkErrorState ||
     widget is CatchLocalizedErrorBanner;
 
+/// The failure a picture shows: the error widgets on screen and the reads
+/// behind them.
+typedef ShownErrorState = ({List<String> widgets, List<String> reads});
+
+/// What is wrong with a picture: the [error] it shows, and whether a dialog,
+/// sheet or page on top of the screen is [cutOff] from it because the capture
+/// does not set `includeOverlays`.
+typedef CaptureHealth = ({ShownErrorState? error, bool cutOff});
+
+/// The app error state on the screen of [tester], or null when there is none.
+///
+/// It is one when an error widget is on screen, or when a screen has put a
+/// failed read into words (`isExplained`), whichever widget it used, or when
+/// the band above the screen says that some of it did not load.
+ShownErrorState? shownErrorState(
+  WidgetTester tester,
+  CaptureFailureObserver observer,
+) {
+  final widgets = {
+    for (final element in find.byWidgetPredicate(isErrorStateWidget).evaluate())
+      '${element.widget.runtimeType}',
+  };
+  // Failures no part of the screen speaks for: the band above it does.
+  final frame = find.byType(CaptureAppFrame).evaluate().firstOrNull;
+  final unexplained = frame == null
+      ? const <Object>[]
+      : ProviderScope.containerOf(
+          frame,
+          listen: false,
+        ).read(unexplainedFailuresProvider);
+  final said = [
+    for (final failure in observer.failures)
+      if (isExplained(failure.error) ||
+          isExplained(failure.cause) ||
+          unexplained.contains(failure.error))
+        failure,
+  ];
+  if (widgets.isEmpty && said.isEmpty) return null;
+  final reads = {
+    for (final (:provider, error: _, :cause)
+        in said.isEmpty ? observer.failures : said)
+      '$provider: ${'$cause'.split('\n').first}',
+  };
+  return (widgets: [...widgets], reads: [...reads]);
+}
+
 /// Fails when the screen on [tester] shows one of the app's error states.
 ///
 /// A marketing picture goes on the public website, and a capture whose fixture
 /// misses a provider override still renders: the screen catches the failure
-/// and draws "Something went wrong". So the picture is refused when an error
-/// widget is on screen, or when a screen has put a failed read into words
-/// (`isExplained`), whichever widget it used.
+/// and draws "Something went wrong". So the picture is refused when it shows
+/// an error state ([shownErrorState]).
 void expectNoErrorState(
   WidgetTester tester, {
   required String id,
   required CaptureFailureObserver observer,
 }) {
-  final shown = <String>[
-    for (final element in find.byWidgetPredicate(isErrorStateWidget).evaluate())
-      '${element.widget.runtimeType}',
-  ];
-  final explained = [
-    for (final failure in observer.failures)
-      if (isExplained(failure.error) || isExplained(failure.cause)) failure,
-  ];
-  if (shown.isEmpty && explained.isEmpty) return;
-  final failures = {
-    for (final (:provider, error: _, :cause)
-        in explained.isEmpty ? observer.failures : explained)
-      '  $provider: ${'$cause'.split('\n').first}',
-  };
+  final shown = shownErrorState(tester, observer);
+  if (shown == null) return;
+  final (:widgets, :reads) = shown;
   fail(
     'The marketing capture $id shows an app error state'
-    '${shown.isEmpty ? '' : ' (${shown.toSet().join(', ')})'}.\n'
+    '${widgets.isEmpty ? '' : ' (${widgets.join(', ')})'}.\n'
     'Answer the failed reads in its providerOverrides:\n'
-    '${failures.isEmpty ? '  no provider failed; the fixture state holds the error' : failures.join('\n')}',
+    '${reads.isEmpty ? '  no provider failed; the fixture state holds the error' : [for (final read in reads) '  $read'].join('\n')}',
   );
 }

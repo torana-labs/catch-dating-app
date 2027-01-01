@@ -3373,7 +3373,12 @@ Every editable canonical control and descriptor instance under production
 `build/reports/flutter_form_contract_inventory.json`. The scanner
 recognizes `CatchField`, `CatchChipField`, selectable chips, option groups/cards,
 range sliders, toggles, OTP entry, direct and top-bar search fields,
-`CatchForm*Row`, and the retained self-profile descriptors. It fails when a
+`CatchForm*Row`, and the retained self-profile descriptors. `CatchTextField`,
+`CatchNumberField`, `CatchMoneyField` and `CatchStepperField` name themselves
+with `field:` and take their limits from the form's one map
+(`CreateField.name: CatchContractConstraints.x.limits`), so the scanner looks
+the name up there; one that saves nothing says why in a `// No contract:`
+comment among its arguments. The scanner fails when a
 control lacks its generated contract, a typed choice lacks its serializer, a
 range lacks either endpoint, or an exemption is not explicit. The current two
 exemptions are disclosure-only Host analytics controls, not editable form

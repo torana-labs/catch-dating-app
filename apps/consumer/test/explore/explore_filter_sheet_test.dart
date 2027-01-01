@@ -125,14 +125,14 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('3 km · events only'), findsOneWidget);
+    expect(find.text('Events within 3 km'), findsOneWidget);
     expect(find.text('Bandra'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('explore-applied-distance')));
     await tester.pump();
 
     expect(filters.distanceFilter, ExploreDistanceFilter.any);
-    expect(find.text('3 km · events only'), findsNothing);
+    expect(find.text('Events within 3 km'), findsNothing);
     expect(find.text('Bandra'), findsOneWidget);
   });
 }

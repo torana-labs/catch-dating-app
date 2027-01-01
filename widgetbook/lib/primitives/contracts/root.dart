@@ -77,6 +77,53 @@ Widget catchRootScopeContractStates(BuildContext context) {
   );
 }
 
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchCopyScope,
+  path: '[Core primitives]/Foundations',
+)
+Widget catchCopyScopeContractStates(BuildContext context) {
+  return WidgetbookContractFrame(
+    title: 'CatchCopyScope',
+    contractId: 'catch.root.copy_scope',
+    states: const ['scoped', 'unscoped'],
+    children: [
+      WidgetbookContractStateCard(
+        label: 'scoped',
+        description: "Both fields say the scope's words.",
+        child: CatchCopyScope(
+          copy: CatchCopy(
+            field: CatchCopy.english.field,
+            search: CatchSearchFieldCopy(
+              searchLabel: 'Rechercher',
+              clearTooltip: (label) => 'Effacer $label',
+              closeSearchLabel: 'Fermer la recherche',
+              filterLabel: 'Filtrer',
+              filterCountLabel: (count) => 'Filtrer, $count',
+            ),
+            datePicker: CatchCopy.english.datePicker,
+            timePicker: CatchCopy.english.timePicker,
+            fewer: CatchCopy.english.fewer,
+            more: CatchCopy.english.more,
+            noName: CatchCopy.english.noName,
+          ),
+          child: CatchStack(
+            children: [
+              const CatchSearchField(),
+              CatchSearchField(onFilter: () {}),
+            ],
+          ),
+        ),
+      ),
+      const WidgetbookContractStateCard(
+        label: 'unscoped',
+        description: 'Plain English, so a test or a story needs no setup.',
+        child: CatchSearchField(),
+      ),
+    ],
+  );
+}
+
 /// What the root publishes, in its own ground, ink and type.
 class _RootReadout extends StatelessWidget {
   const _RootReadout();

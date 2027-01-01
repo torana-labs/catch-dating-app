@@ -1,7 +1,6 @@
 import {brand} from "@catch/brand";
 import {
   CatchButton,
-  CatchIcon,
   CatchNotice,
   CatchNoticeRegion,
   CatchStack,
@@ -112,8 +111,8 @@ function ActionResults({error, notice, onDismissError, onDismissNotice}: {
 }) {
   return (
     <CatchNoticeRegion label="Results">
-      {error ? <CatchNotice dismissLabel="Dismiss" notice={{icon: <CatchIcon name="error" size={20} />, id: "error", title: error, tone: "danger"}} onDismiss={onDismissError} /> : null}
-      {notice ? <CatchNotice dismissLabel="Dismiss" notice={{icon: <CatchIcon name="success" size={20} />, id: "notice", title: notice, tone: "success"}} onDismiss={onDismissNotice} /> : null}
+      {error ? <CatchNotice dismissLabel="Dismiss" notice={{id: "error", title: error, tone: "danger"}} onDismiss={onDismissError} /> : null}
+      {notice ? <CatchNotice dismissLabel="Dismiss" notice={{id: "notice", title: notice, tone: "success"}} onDismiss={onDismissNotice} /> : null}
     </CatchNoticeRegion>
   );
 }

@@ -9,6 +9,7 @@ import 'package:catch_payments/data/payment_repository.dart';
 import 'package:catch_payments/data/razorpay_checkout.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_test_support/app_shell/kit_copy_check.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -29,6 +30,14 @@ void main() {
       );
     },
   );
+
+  testWidgets('the app gives the kit its words', (tester) async {
+    await expectAppGivesKitWords(
+      tester,
+      const ConsumerPlatformApp(),
+      overrideRouter: consumerGoRouterProvider.overrideWithValue,
+    );
+  });
 
   testWidgets('reusable platform overrides expose native checkout', (
     tester,

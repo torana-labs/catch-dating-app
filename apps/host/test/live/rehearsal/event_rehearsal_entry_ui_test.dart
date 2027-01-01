@@ -55,18 +55,18 @@ void main() {
         );
         await pumpFeatureUi(tester);
         expect(find.text('Rehearse your next event'), findsOneWidget);
-        expect(find.text('Normal flow'), findsOneWidget);
+        expect(find.text('Everything goes well'), findsOneWidget);
         expect(find.byType(TextField), findsNothing);
         expect(find.text('Start rehearsal'), findsOneWidget);
         expect(tester.takeException(), isNull);
         await _capture(tester, 'entry-$width-$scale-$dark');
-        await tester.ensureVisible(find.text('Customise rehearsal'));
+        await tester.ensureVisible(find.text('Change the rehearsal'));
         await tester.pump();
-        await tester.tap(find.text('Customise rehearsal'));
+        await tester.tap(find.text('Change the rehearsal'));
         await pumpFeatureUi(tester);
-        expect(find.text('24 attendees from this event'), findsOneWidget);
+        expect(find.text('24 guests from this event'), findsOneWidget);
         expect(find.text('Event title'), findsNothing);
-        expect(find.text('Number of simulated guests'), findsNothing);
+        expect(find.text('Number of made-up guests'), findsNothing);
         expect(tester.takeException(), isNull);
         await _capture(tester, 'customise-$width-$scale-$dark');
         await tester.ensureVisible(find.text('Event details'));
@@ -86,15 +86,15 @@ void main() {
   ) async {
     await tester.pumpWidget(_app(_Harness(configuration: _configuration())));
     await pumpFeatureUi(tester);
-    await tester.ensureVisible(find.text('Customise rehearsal'));
+    await tester.ensureVisible(find.text('Change the rehearsal'));
     await tester.pump();
-    await tester.tap(find.text('Customise rehearsal'));
+    await tester.tap(find.text('Change the rehearsal'));
     await pumpFeatureUi(tester);
-    await tester.ensureVisible(find.text('Use simulated guests'));
-    await tester.tap(find.text('Use simulated guests'));
+    await tester.ensureVisible(find.text('Use made-up guests'));
+    await tester.tap(find.text('Use made-up guests'));
     await pumpFeatureUi(tester);
     final countField = find.descendant(
-      of: find.widgetWithText(CatchField, 'Number of simulated guests'),
+      of: find.widgetWithText(CatchField, 'Number of made-up guests'),
       matching: find.byType(TextField),
     );
     await tester.ensureVisible(countField);
@@ -102,18 +102,21 @@ void main() {
     await tester.tap(find.text('Done'));
     await pumpFeatureUi(tester);
     expect(find.text('Custom settings · Edit or reset'), findsOneWidget);
-    await tester.ensureVisible(find.text('Customise rehearsal'));
+    await tester.ensureVisible(find.text('Change the rehearsal'));
     await tester.pump();
-    await tester.tap(find.text('Customise rehearsal'));
+    await tester.tap(find.text('Change the rehearsal'));
     await pumpFeatureUi(tester);
     expect(find.text('31'), findsOneWidget);
     await tester.ensureVisible(find.text('Reset to default settings'));
     await tester.tap(find.text('Reset to default settings'));
     await pumpFeatureUi(tester);
-    expect(find.text('Number of simulated guests'), findsNothing);
+    expect(find.text('Number of made-up guests'), findsNothing);
     await tester.tap(find.text('Done'));
     await pumpFeatureUi(tester);
-    expect(find.text('Guests, event details and playbook'), findsOneWidget);
+    expect(
+      find.text('Guests, event details and what’s included'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('invalid count stays in settings with a visible correction', (
@@ -121,19 +124,19 @@ void main() {
   ) async {
     await tester.pumpWidget(_app(_Harness(configuration: _configuration())));
     await pumpFeatureUi(tester);
-    await tester.ensureVisible(find.text('Customise rehearsal'));
+    await tester.ensureVisible(find.text('Change the rehearsal'));
     await tester.pump();
-    await tester.tap(find.text('Customise rehearsal'));
+    await tester.tap(find.text('Change the rehearsal'));
     await pumpFeatureUi(tester);
-    await tester.ensureVisible(find.text('Use simulated guests'));
-    await tester.tap(find.text('Use simulated guests'));
+    await tester.ensureVisible(find.text('Use made-up guests'));
+    await tester.tap(find.text('Use made-up guests'));
     await pumpFeatureUi(tester);
     await tester.ensureVisible(
-      find.widgetWithText(CatchField, 'Number of simulated guests'),
+      find.widgetWithText(CatchField, 'Number of made-up guests'),
     );
     await tester.enterText(
       find.descendant(
-        of: find.widgetWithText(CatchField, 'Number of simulated guests'),
+        of: find.widgetWithText(CatchField, 'Number of made-up guests'),
         matching: find.byType(TextField),
       ),
       '51',

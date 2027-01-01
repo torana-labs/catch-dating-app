@@ -146,7 +146,7 @@ void main() {
 
     await _save(tester);
     expect(moments.saved, isEmpty);
-    expect(find.text('Pick the duty.'), findsOneWidget);
+    expect(find.text('Pick a job.'), findsOneWidget);
 
     await _pick(tester, 'moment-audience-duty', 'Door');
     await _save(tester);

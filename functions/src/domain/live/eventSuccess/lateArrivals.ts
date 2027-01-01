@@ -92,7 +92,7 @@ export function resolveEventSuccessLateArrivalDraft(params: {
   if (alreadyAssigned) {
     return {
       status: "insertedIntoOpenPair",
-      reason: "You are already placed in the next prepared round.",
+      reason: "You already have a place in the next round.",
       changed: false,
       drafts,
     };
@@ -147,8 +147,7 @@ export function resolveEventSuccessLateArrivalDraft(params: {
       }));
       return {
         status: "insertedIntoOpenPair",
-        reason: "A guest who may have left was replaced " +
-          "in the next prepared round.",
+        reason: "You're in the next round, in a place that opened up.",
         changed: true,
         drafts: stableDrafts(remaining),
       };
@@ -214,8 +213,7 @@ export function resolveEventSuccessLateArrivalDraft(params: {
       }));
       return {
         status: "insertedIntoOpenPair",
-        reason: "A planned sit-out became an open pair " +
-          "in the next prepared round.",
+        reason: "You're in the next round, with someone who was sitting out.",
         changed: true,
         drafts: stableDrafts(drafts),
       };
@@ -264,7 +262,7 @@ export function resolveEventSuccessLateArrivalDraft(params: {
     }));
     return {
       status: "extendedUnit",
-      reason: "You were added to a prepared group that still had room.",
+      reason: "You're in a group that had room.",
       changed: true,
       drafts: stableDrafts(drafts),
     };
@@ -272,8 +270,7 @@ export function resolveEventSuccessLateArrivalDraft(params: {
 
   return {
     status: "heldForNextRound",
-    reason: "The current round is already published or its prepared units " +
-      "are full. You will join the next round.",
+    reason: "This round has started or is full. You'll join the next round.",
     changed: false,
     drafts: stableDrafts(drafts),
   };
@@ -719,8 +716,8 @@ function refreshAssignmentSummary(
   ])].sort();
   const assignedRoundCount = rotationSlots.length + groupSlots.length;
   value.peerUids = peerUids;
-  value.displayTitle = `${assignedRoundCount} guided rotation${
-    assignedRoundCount === 1 ? "" : "s"}`;
+  value.displayTitle = `${assignedRoundCount} ${
+    assignedRoundCount === 1 ? "round" : "rounds"} with a partner`;
   value.displaySubtitle = `${peerUids.length} ${
     peerUids.length === 1 ? "person" : "people"}${
     sitOutSlots.length === 0 ? "" : ` · ${sitOutSlots.length} break${

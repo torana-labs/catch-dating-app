@@ -31,7 +31,7 @@ void main() {
     );
 
     expect(
-      find.textContaining('${Brand.name} has no page of yours yet'),
+      find.textContaining('This is where guests find you'),
       findsOneWidget,
     );
     expect(find.text('Where you run things'), findsOneWidget);
@@ -182,6 +182,25 @@ void main() {
     testWidgets('connected shows the badge and no button', (tester) async {
       expect(await pump(tester, HostSetupPayoutStatus.connected), 0);
       expect(find.text('Connected'), findsOneWidget);
+    });
+
+    testWidgets('only a page with nothing connected is told to skip', (
+      tester,
+    ) async {
+      for (final status in HostSetupPayoutStatus.values) {
+        await pump(tester, status);
+        final skippable = switch (status) {
+          HostSetupPayoutStatus.loading ||
+          HostSetupPayoutStatus.connecting ||
+          HostSetupPayoutStatus.connected => false,
+          _ => true,
+        };
+        expect(
+          find.textContaining('Only running free events'),
+          skippable ? findsOneWidget : findsNothing,
+          reason: status.name,
+        );
+      }
     });
 
     testWidgets('a pending request cannot be sent twice', (tester) async {

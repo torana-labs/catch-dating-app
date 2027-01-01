@@ -118,11 +118,11 @@ void main() {
       );
       expect(find.text('7 at the curb'), findsOneWidget);
       expect(find.text('The Sharma family, 5 people'), findsOneWidget);
-      await tester.tap(find.text('Let go'));
+      await tester.tap(find.text('Hand back'));
       await tester.tap(
         find.descendant(
           of: find.byKey(const ValueKey<String>('staff-arrival-kapoor')),
-          matching: find.text('Claim'),
+          matching: find.text('Take'),
         ),
       );
       expect(moves, [
@@ -260,6 +260,49 @@ void main() {
       await tester.tap(find.text('Check in 2'));
       expect(checkIns, [('mehra', 3), ('shah', 2)]);
     });
+
+    for (final (filter, anyoneIn, text) in [
+      (StaffDoorFilter.expected, true, 'Everyone is here.'),
+      (StaffDoorFilter.expected, false, 'No guests yet.'),
+      (StaffDoorFilter.checkedIn, false, 'Nobody is here yet.'),
+      (StaffDoorFilter.walkIns, false, 'No walk-ins yet.'),
+    ]) {
+      testWidgets('an empty list says "$text"', (tester) async {
+        final full = staffDoorView();
+        await _pump(
+          tester,
+          StaffDoorBody(
+            state: StaffDoorState(
+              status: StaffDoorStatus.content,
+              filter: filter,
+              view: ProgramDoorView(
+                programId: full.programId,
+                functionId: full.functionId,
+                serverTime: full.serverTime,
+                accessExpiresAt: full.accessExpiresAt,
+                function: full.function,
+                counts: full.counts,
+                journal: const [],
+                guests: [
+                  if (anyoneIn)
+                    ...full.guests.where((guest) => guest.isCheckedIn).take(1),
+                ],
+              ),
+            ),
+            party: 1,
+            onFilter: (_) {},
+            onSearch: (_) {},
+            onSelect: (_) {},
+            onParty: (_) {},
+            onCheckIn: (_, _) {},
+            onUndo: (_) {},
+            onNoShow: (_) {},
+            onRetry: () {},
+          ),
+        );
+        expect(find.text(text), findsOneWidget);
+      });
+    }
 
     test('Walk-ins counts the guests not invited and the unsent ones', () {
       final state = StaffDoorState(
