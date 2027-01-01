@@ -2,6 +2,8 @@ import 'package:catch_ui/src/components/catch_avatar.dart';
 import 'package:catch_ui/src/components/catch_index_row.dart';
 import 'package:catch_ui/src/components/catch_index_row_parts.dart';
 import 'package:catch_ui/src/components/catch_row_end.dart';
+import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
+import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:flutter/widgets.dart';
 
 /// One person in a list: their picture, their name with at most one badge,
@@ -26,7 +28,9 @@ class CatchPersonRow extends StatelessWidget {
          'A person row ends in a value or an action, not both.',
        );
 
-  final String name;
+  /// Null or blank when it is not known: the row then says so in the kit's own
+  /// words, with a person icon where the picture goes.
+  final String? name;
 
   /// Their photo; null draws their initials.
   final String? imageUrl;
@@ -46,23 +50,30 @@ class CatchPersonRow extends StatelessWidget {
   final bool selected;
 
   @override
-  Widget build(BuildContext context) => CatchIndexRow(
-    title: name,
-    leading: CatchAvatar.system(
-      size: CatchAvatarSize.md,
-      name: name,
-      imageUrl: imageUrl,
-    ),
-    subtitle: support,
-    badge: badge,
-    selected: selected,
-    onTap: onTap,
-    end:
-        action ??
-        (value != null
-            ? CatchRowEnd.value(value)
-            : onTap == null
-            ? const CatchRowEnd.none()
-            : const CatchRowEnd.opens()),
-  );
+  Widget build(BuildContext context) {
+    final name = this.name?.trim() ?? '';
+    final pictured = name.isNotEmpty || (imageUrl?.isNotEmpty ?? false);
+    return CatchIndexRow(
+      title: name.isEmpty ? CatchCopyScope.of(context).noName : name,
+      leading: pictured
+          ? CatchAvatar.system(
+              size: CatchAvatarSize.md,
+              name: name,
+              imageUrl: imageUrl,
+            )
+          : null,
+      icon: pictured ? null : CatchIcons.person,
+      subtitle: support,
+      badge: badge,
+      selected: selected,
+      onTap: onTap,
+      end:
+          action ??
+          (value != null
+              ? CatchRowEnd.value(value)
+              : onTap == null
+              ? const CatchRowEnd.none()
+              : const CatchRowEnd.opens()),
+    );
+  }
 }

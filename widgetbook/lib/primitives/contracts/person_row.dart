@@ -12,7 +12,15 @@ Widget catchPersonRowContractStates(BuildContext context) =>
     const WidgetbookContractFrame(
       title: 'One person in a list',
       contractId: 'catch.index_row.person',
-      states: ['opens', 'value', 'action', 'read-only', 'badge', 'selected'],
+      states: [
+        'opens',
+        'value',
+        'action',
+        'read-only',
+        'badge',
+        'selected',
+        'no-name',
+      ],
       children: [
         CatchSection(
           title: 'People',
@@ -42,6 +50,7 @@ Widget catchPersonRowContractStates(BuildContext context) =>
               ),
             ),
             CatchPersonRow(name: 'Manan Iyer'),
+            CatchPersonRow(name: null, support: 'Removed Sun 18 Oct'),
           ],
         ),
       ],

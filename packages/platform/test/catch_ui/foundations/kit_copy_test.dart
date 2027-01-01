@@ -5,9 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Every word in [copy], with its sentences filled in.
 Map<String, String?> _words(CatchCopy copy) {
-  final CatchCopy(:field, :search, :datePicker, :timePicker) = copy;
+  final CatchCopy(:field, :search, :datePicker, :timePicker, :noName) = copy;
   final validation = field.validation;
   return {
+    'no name': noName,
     'optional': field.label.optionalLabel,
     'optional suffix': field.label.optionalSuffix,
     'optional spoken': field.label.optionalSemantics('Name'),

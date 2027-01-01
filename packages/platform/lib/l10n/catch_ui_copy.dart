@@ -12,6 +12,7 @@ CatchCopy catchCopy(AppLocalizations l10n) => _copies[l10n] ??= CatchCopy(
   search: catchSearchFieldCopy(l10n),
   datePicker: catchDatePickerCopy(l10n),
   timePicker: catchTimePickerCopy(l10n),
+  noName: l10n.sharedPersonNoName,
 );
 
 final _copies = Expando<CatchCopy>();

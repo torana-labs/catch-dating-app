@@ -13486,6 +13486,8 @@
     "x-owner": "product",
     "x-surface": "events.presentation.event_location_map_body_screen"
   },
+  "sharedPersonNoName": "No name",
+  "@sharedPersonNoName": {"description": "Stands in for a person whose record has no name.", "x-audience": "shared", "x-owner": "product", "x-surface": "shared.people"},
   "sharedSearchLabel": "Search",
   "@sharedSearchLabel": {"description": "Shared search field placeholder and accessibility label.", "x-audience": "shared", "x-owner": "product", "x-surface": "core.widgets.catch_search_field"},
   "sharedActionDelete": "Delete",
@@ -27951,8 +27953,6 @@
   "@hostPeopleRemovedOn": {"description": "When a person was removed from People.", "placeholders": {"date": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleRemovedLimit": "Only the last 100 people removed are listed.",
   "@hostPeopleRemovedLimit": {"description": "Under the Removed people list when more were removed than it holds.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
-  "hostPeopleRemovedNoName": "No name",
-  "@hostPeopleRemovedNoName": {"description": "A removed person whose record has no name.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleRestore": "Restore",
   "@hostPeopleRestore": {"description": "Brings a removed person back to People.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleRestored": "{name} is back in People",

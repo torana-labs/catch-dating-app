@@ -23,6 +23,7 @@ final _french = CatchCopy(
     doneLabel: 'OK',
   ),
   timePicker: CatchCopy.english.timePicker,
+  noName: 'Sans nom',
 );
 
 Widget _app(Widget child, {CatchCopy? copy}) => MaterialApp(
