@@ -198,7 +198,7 @@ List<Object> _sources(AsyncValue<Event?> event) => [
   ).overrideWithValue(AsyncData<Organizer?>(_organizer)),
 ];
 
-/// Run outside Outmore, with the page guests check in on.
+/// Run outside the app, with the page guests check in on.
 final _checkInEvent = _event.copyWith(
   eventOrigin: const EventOrigin(
     mode: EventOriginMode.externalCompanion,
