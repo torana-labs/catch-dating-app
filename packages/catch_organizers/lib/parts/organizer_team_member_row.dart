@@ -31,10 +31,7 @@ class OrganizerTeamMemberRow extends StatelessWidget {
       imageUrl: host.avatarUrl,
     ),
     badge: isOwner
-        ? CatchIndexRowBadge(
-            label: context.l10n.hostOrganizerTeamRoleOwner,
-            tone: CatchBadgeTone.warning,
-          )
+        ? CatchIndexRowBadge(label: context.l10n.hostOrganizerTeamRoleOwner)
         : null,
     onTap: onTap,
     end: onTap == null ? const CatchRowEnd.none() : const CatchRowEnd.opens(),
