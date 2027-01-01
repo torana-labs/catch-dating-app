@@ -96,7 +96,11 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
     final view = state.view;
     final currency = _currency(view?.organizerId);
     final selected = state.doorOpen ? state.selected : null;
-    final notices = operationsNotices(operations, savedAt: state.savedAt);
+    final notices = operationsNotices(
+      operations,
+      savedAt: state.savedAt,
+      errorInSheet: _sheetFailed && (_addingWalkIn || selected != null),
+    );
     final sheetError = _sheetFailed ? operationsErrorMessage(operations) : null;
     return CatchRoot(
       theme: CatchThemeMode.night,

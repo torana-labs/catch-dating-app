@@ -118,7 +118,11 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
       CatchAsyncState(hasError: true) => const StaffDispatchState.error(),
       _ => const StaffDispatchState.loading(),
     };
-    final notices = operationsNotices(operations, savedAt: state.savedAt);
+    final notices = operationsNotices(
+      operations,
+      savedAt: state.savedAt,
+      errorInSheet: _sending != null && _error != null,
+    );
     final suggested =
         plan.value?.value.groups ?? const <TransportGroupSuggestion>[];
     final openCar = widget.openCar;

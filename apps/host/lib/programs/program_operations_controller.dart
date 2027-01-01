@@ -133,8 +133,16 @@ class ProgramOperationsController extends _$ProgramOperationsController {
     action,
   ) async {
     if (!_current) return false;
+    if (state.asData == null && state.isLoading) {
+      // Tapped before the phone has read its saved work.
+      try {
+        await future;
+      } on Object {
+        return false; // The state says why.
+      }
+    }
     final current = state.asData?.value;
-    if (current == null) return false;
+    if (!_current || current == null) return false;
     state = AsyncData(
       ProgramOperationsState(outbox: current.outbox, busy: true),
     );

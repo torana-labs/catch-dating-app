@@ -102,8 +102,15 @@ mixin StaffOperationsScreen<T extends ConsumerStatefulWidget>
 
   /// What the page says when it is not plainly live, for its dock: a notice that
   /// comes or goes there moves nothing on the page. Null when there is nothing.
-  Widget? operationsNotices(StaffOperations operations, {DateTime? savedAt}) {
-    final errorMessage = operationsErrorMessage(operations);
+  /// An open sheet whose own try failed says so itself ([errorInSheet]).
+  Widget? operationsNotices(
+    StaffOperations operations, {
+    DateTime? savedAt,
+    bool errorInSheet = false,
+  }) {
+    final errorMessage = errorInSheet
+        ? null
+        : operationsErrorMessage(operations);
     return savedAt == null &&
             operations.outbox.entries.isEmpty &&
             errorMessage == null
