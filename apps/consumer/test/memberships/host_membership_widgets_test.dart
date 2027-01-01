@@ -89,9 +89,40 @@ void main() {
       );
       expect(button('pause').status, CatchButtonStatus.loading);
       expect(button('cancelAtPeriodEnd').status, CatchButtonStatus.idle);
-      expect(button('pause').onPressed, isNull);
-      expect(button('cancelAtPeriodEnd').onPressed, isNull);
+      // The other button keeps its look, and a tap on it waits.
+      expect(button('cancelAtPeriodEnd').onPressed, isNotNull);
+      for (final action in ['pause', 'cancelAtPeriodEnd']) {
+        final key = ValueKey('host-membership-$action-$testMembershipId');
+        await tester.ensureVisible(find.byKey(key));
+        await tester.tap(find.byKey(key));
+        await tester.pump();
+      }
       expect(actions, isEmpty);
+    });
+
+    testWidgets('a change that failed says so with its own membership', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          MyMembershipsList(
+            state: MyMembershipsState.from(
+              memberships: [testMembership(savedInPaise: 50000)],
+            ),
+            now: testNow,
+            error: StateError('synthetic'),
+            failedId: testMembershipId,
+            onAction: (_, _) {},
+          ),
+        ),
+      );
+      await pumpFeatureUi(tester);
+      final notice = find.byType(CatchNotice);
+      expect(notice, findsOneWidget);
+      expect(
+        tester.getTopLeft(notice).dy,
+        greaterThan(tester.getTopLeft(find.text('Sunday Runners')).dy),
+      );
     });
 
     testWidgets('explains a host billing pause and offers no actions', (

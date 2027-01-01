@@ -73,33 +73,21 @@ class PaymentReceiptSheet extends StatelessWidget {
         CatchSection(
           children: [
             if (eventTime case final eventTime?)
-              CatchIndexRow(
-                title: l10n.paymentsReceiptEventDate,
-                subtitle: AppTimeFormatters.dateTime(eventTime),
-                density: CatchIndexRowSize.compact,
-                onTap: null,
-                end: const CatchRowEnd.none(),
+              CatchFactRow(
+                label: l10n.paymentsReceiptEventDate,
+                value: AppTimeFormatters.dateTime(eventTime),
               ),
-            CatchIndexRow(
-              title: l10n.paymentsPaymentHistoryScreenTitleDate,
-              subtitle: AppTimeFormatters.dateTime(payment.createdAt),
-              density: CatchIndexRowSize.compact,
-              onTap: null,
-              end: const CatchRowEnd.none(),
+            CatchFactRow(
+              label: l10n.paymentsPaymentHistoryScreenTitleDate,
+              value: AppTimeFormatters.dateTime(payment.createdAt),
             ),
-            CatchIndexRow(
-              title: l10n.paymentsPaymentHistoryScreenTitlePaymentId,
-              subtitle: payment.paymentId,
-              density: CatchIndexRowSize.compact,
-              onTap: null,
-              end: const CatchRowEnd.none(),
+            CatchFactRow(
+              label: l10n.paymentsPaymentHistoryScreenTitlePaymentId,
+              value: payment.paymentId,
             ),
-            CatchIndexRow(
-              title: l10n.paymentsPaymentHistoryScreenTitleOrderId,
-              subtitle: payment.orderId,
-              density: CatchIndexRowSize.compact,
-              onTap: null,
-              end: const CatchRowEnd.none(),
+            CatchFactRow(
+              label: l10n.paymentsPaymentHistoryScreenTitleOrderId,
+              value: payment.orderId,
             ),
           ],
         ),

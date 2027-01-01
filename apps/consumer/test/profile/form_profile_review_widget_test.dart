@@ -177,7 +177,6 @@ void main() {
       FormProfileReviewPageBody(
         review: reviewFixture(
           current: {'displayName': 'Sara Demo', 'dateOfBirth': '1994-06-15'},
-          fields: const [],
         ),
         onSave: saved.add,
         onReload: () {},

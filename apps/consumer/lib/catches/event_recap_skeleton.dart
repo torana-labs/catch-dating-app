@@ -49,12 +49,9 @@ class EventRecapPeopleSkeleton extends StatelessWidget {
       gap: CatchStackGap.none,
       children: [
         for (var index = 0; index < 3; index += 1)
-          CatchIndexRow(
-            leading: CatchAvatar.system(size: CatchAvatarSize.sm),
-            title: CatchSkeleton.sampleRecordTitle,
-            subtitle: CatchSkeleton.sampleDateText,
-            onTap: null,
-            end: const CatchRowEnd.none(),
+          const CatchPersonRow(
+            name: CatchSkeleton.sampleRecordTitle,
+            support: CatchSkeleton.sampleDateText,
           ),
       ],
     ),

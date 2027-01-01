@@ -201,39 +201,31 @@ class DashboardHomeBody extends StatelessWidget {
             child: CatchSection(
               children: [
                 for (final window in viewModel.windowedEvents)
-                  CatchIndexRow(
+                  CatchLinkRow(
                     key: ValueKey<String>(
                       'dashboard-home-window-${window.event.eventId}',
                     ),
                     icon: CatchIcons.people,
-                    iconTone: CatchIndexRowTone.success,
                     title: l10n.dashboardHomeStayInTouchTitle(
                       eventName: window.event.title,
                     ),
-                    subtitle: l10n.dashboardHomeStayInTouchBody,
-                    titleMaxLines: 2,
+                    support: l10n.dashboardHomeStayInTouchBody,
                     onTap: () => actions.onStayInTouch(window.event),
-                    end: CatchRowEnd.value(
-                      l10n.dashboardHomeHoursLeft(
-                        hours: _hoursLeft(window.windowClosesAt, now),
-                      ),
-                      tone: CatchIndexRowTone.warning,
+                    value: l10n.dashboardHomeHoursLeft(
+                      hours: _hoursLeft(window.windowClosesAt, now),
                     ),
                   ),
                 if (review != null)
-                  CatchIndexRow(
+                  CatchLinkRow(
                     key: ValueKey<String>(
                       'dashboard-home-review-${review.eventId}',
                     ),
                     icon: CatchIcons.feedback,
-                    iconTone: CatchIndexRowTone.info,
                     title: l10n.dashboardHomeReviewTitle(
                       eventName: review.title,
                     ),
-                    subtitle: l10n.dashboardHomeReviewBody,
-                    titleMaxLines: 2,
+                    support: l10n.dashboardHomeReviewBody,
                     onTap: () => actions.onReview(review),
-                    end: const CatchRowEnd.opens(),
                   ),
               ],
             ),
