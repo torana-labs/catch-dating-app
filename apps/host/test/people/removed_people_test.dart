@@ -75,6 +75,7 @@ Future<void> _openRemoved(WidgetTester tester, _Contacts contacts) async {
         theme: AppTheme.light,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        builder: catchNoticeOverlayBuilder,
         home: hostPeopleCapture(),
       ),
     ),
