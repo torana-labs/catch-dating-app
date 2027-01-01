@@ -37,7 +37,6 @@ class _HostPersonNotesSectionState extends State<HostPersonNotesSection> {
     final shown = _older ? notes : notes.take(1);
     return CatchSection(
       title: l10n.hostPeopleNotesTitle,
-      note: widget.pane ? null : l10n.hostPeopleNotesNote,
       action: CatchSectionAction(
         label: l10n.hostPeopleAddTag,
         onPressed: widget.onAddTag,
@@ -82,12 +81,11 @@ class _HostPersonNotesSectionState extends State<HostPersonNotesSection> {
             variant: CatchTextVariant.bodyMeta,
             tone: CatchTextTone.secondary,
           ),
-        if (widget.pane)
-          CatchText(
-            l10n.hostPeopleNotesNote,
-            variant: CatchTextVariant.bodyMeta,
-            tone: CatchTextTone.secondary,
-          ),
+        CatchText(
+          l10n.hostPeopleNotesNote,
+          variant: CatchTextVariant.bodyMeta,
+          tone: CatchTextTone.secondary,
+        ),
       ],
     );
   }
