@@ -256,35 +256,46 @@ class _HostMembershipJoinSheetState
                   ),
                 )
               else
-                CatchField.read(
-                  copy: catchFieldCopy(l10n),
-                  title: l10n.membershipsJoinBillingTitle,
-                  valueText: intervalPrice(price, _interval),
-                  icon: CatchIcons.payment,
+                CatchFactRow(
+                  label: l10n.membershipsJoinBillingTitle,
+                  value: intervalPrice(price, _interval),
                 ),
+            ],
+          ),
+          // What the plan gives, apart from what it costs.
+          CatchSection(
+            children: [
               for (final benefit in plan.benefits)
-                CatchField.read(
-                  copy: catchFieldCopy(l10n),
+                CatchIndexRow(
                   title: hostMembershipBenefitLabel(l10n, benefit),
                   icon: CatchIcons.check,
+                  titleMaxLines: 3,
+                  onTap: null,
+                  end: const CatchRowEnd.none(),
                 ),
               for (final perk in plan.perks)
-                CatchField.read(
-                  copy: catchFieldCopy(l10n),
+                CatchIndexRow(
                   title: perk,
                   icon: CatchIcons.spark,
+                  titleMaxLines: 3,
+                  onTap: null,
+                  end: const CatchRowEnd.none(),
                 ),
               if (plan.trialDays > 0)
-                CatchField.read(
-                  copy: catchFieldCopy(l10n),
+                CatchIndexRow(
                   title: l10n.membershipsJoinTrial(days: plan.trialDays),
                   icon: CatchIcons.time,
+                  titleMaxLines: 3,
+                  onTap: null,
+                  end: const CatchRowEnd.none(),
                 ),
               if (plan.isFull)
-                CatchField.read(
-                  copy: catchFieldCopy(l10n),
+                CatchIndexRow(
                   title: l10n.membershipsPlanFull,
                   icon: CatchIcons.warning,
+                  titleMaxLines: 3,
+                  onTap: null,
+                  end: const CatchRowEnd.none(),
                 ),
             ],
           ),
