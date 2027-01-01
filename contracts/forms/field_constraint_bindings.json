@@ -27,8 +27,7 @@
       "eventId"
     ],
     "configureEventAssignmentFeaturesCallablePayload": [
-      "rules.items.mode",
-      "rules.items.questionId"
+      "rules.items.mode"
     ],
     "configureEventOfferPreferencesCallablePayload": [
       "intents.expectedAmountMinor.value",

@@ -22306,7 +22306,7 @@
   "@hostNewMessageFollowersUsed": {"description": "New message card note with no updates left.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostNewMessageUnavailable": "This could not be checked. Try again in a moment.",
   "@hostNewMessageUnavailable": {"description": "New message card note after a failed read.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
-  "hostTodayApplicationsTitle": "Review {count} applications",
+  "hostTodayApplicationsTitle": "{count, plural, =1{Review 1 application} other{Review {count} applications}}",
   "@hostTodayApplicationsTitle": {"description": "Today row for several applications waiting, two at least.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today", "placeholders": {"count": {"type": "int"}}},
   "hostTodayApplicationsTwo": "{first} and {second} are waiting",
   "@hostTodayApplicationsTwo": {"description": "Today applications row with two people.", "placeholders": {"first": {"type": "String"}, "second": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
