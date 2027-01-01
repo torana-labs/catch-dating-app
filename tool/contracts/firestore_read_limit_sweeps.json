@@ -3,6 +3,13 @@
   "issue": "https://github.com/torana-labs/catch-dating-app/issues/1055",
   "sites": [
     {
+      "path": "functions/src/domain/organizers/closeOrganizer.ts",
+      "function": "ownedOpenOrganizers",
+      "collection": "organizers",
+      "count": 2,
+      "reason": "Account deletion must find every organizer the account owns, by either ownership field, so none is left without an owner."
+    },
+    {
       "path": "functions/src/domain/messaging/eventNotices/people.ts",
       "function": "peopleWithPlaces",
       "collection": "eventAttendees",

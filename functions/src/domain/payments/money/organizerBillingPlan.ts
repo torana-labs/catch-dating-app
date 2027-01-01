@@ -356,6 +356,21 @@ async function cancelToolsOnly(deps: PlanDeps, organizerId: string,
 }
 
 /**
+ * Ends the tools-only plan of an organizer that closes, as its owner would.
+ * Without one, or when it already ends, there is nothing to do.
+ * @param {string} organizerId Organizer.
+ * @param {string} uid Its owner.
+ * @param {PlanDeps} deps Dependencies.
+ */
+export async function endToolsOnlyPlan(organizerId: string, uid: string,
+  deps: PlanDeps = defaultPlanDeps): Promise<void> {
+  const plan = await readBillingPlan(deps.db(), organizerId);
+  if (plan?.plan !== "toolsOnly" || plan.status === "ended" ||
+      plan.endsAtMillis !== null) return;
+  await cancelToolsOnly(deps, organizerId, plan, uid);
+}
+
+/**
  * Marks a tools-only purchase paid once Razorpay says its link is paid in
  * full. A purchase cancelled before it was paid is honoured all the same:
  * the host paid, so the plan becomes active.

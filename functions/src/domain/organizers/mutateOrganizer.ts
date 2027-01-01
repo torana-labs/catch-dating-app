@@ -10,6 +10,7 @@ import {
 } from "../../platform/generated/validators/updateOrganizerInput";
 import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
+import {assertOrganizerOpen} from "../../platform/access/organizerClosed";
 import {isOrganizerOwner} from "../../platform/access/organizerHosts";
 import {assertOrganizerCan} from
   "../../platform/access/organizerManagerAuthority";
@@ -191,6 +192,7 @@ function assertCanUpdateOrganizer(
     "OrganizerDocument"
   );
   if (fields.publicListingEnabled === true) {
+    assertOrganizerOpen(organizer);
     const requiredPublicFields = [
       organizer.name,
       organizer.description,

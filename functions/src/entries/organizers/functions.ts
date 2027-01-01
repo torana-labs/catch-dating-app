@@ -24,6 +24,7 @@ export {
   setOrganizerHostPermissions,
   transferOrganizerOwnership,
 } from "../../domain/organizers/manageOrganizerTeam";
+export {closeOrganizer} from "./wiring/closeOrganizer";
 export {createOrganizerPost} from "../../domain/messaging/organizerPosts";
 export {dispatchPendingOrganizerFollowerUpdates} from
   "../../domain/messaging/organizerPostDelivery";

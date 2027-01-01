@@ -155,6 +155,7 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `createOrganizer` | `src/domain/organizers/` | Create a canonical organizer and follow it as owner |
 | `updateOrganizer` | `src/domain/organizers/` | Organizer-owned canonical mutation surface |
 | `addOrganizerManager` / `removeOrganizerManager` / `transferOrganizerOwnership` | `src/domain/organizers/` | Organizer team and ownership management surface |
+| `closeOrganizer` | `src/entries/organizers/wiring/closeOrganizer.ts` | Takes an organizer offline for good when its owner closes it, once no guest or member is owed anything. |
 | `setOrganizerHostPermissions` | `src/domain/organizers/manageOrganizerTeam.ts` | Owner-only: saves what one host may do, and what their connected agents may do within that |
 | `followOrganizer` / `unfollowOrganizer` / `setOrganizerNotificationPreference` | `src/domain/organizers/` | Follow/unfollow an organizer and manage follower notifications |
 | `createOrganizerPost` | `src/domain/messaging/` | Moderated, idempotent organizer follower update with quota, durable delivery operation and bounded immediate fan-out |
@@ -374,6 +375,7 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `updateUserProfile` | `src/domain/profiles/` | Profile patch callable with generated contract validation |
 | `blockUser` / `unblockUser` | `src/domain/safety/` | Block/unblock another user |
 | `requestAccountDeletion` | `src/entries/safety/wiring/` | Anonymize + delete user data |
+| `previewAccountDeletion` | `src/entries/safety/wiring/` | Says, before anyone confirms, why a deletion would wait and which organizers it would close; changes nothing |
 | `adminListSupportConversations` / `adminGetSupportConversation` / `adminUpdateSupportConversation` / `adminRecordSupportMessage` / `adminListSupportSavedReplies` / `adminUpsertSupportSavedReply` | `src/domain/messaging/supportInbox/adminSupport.ts` | Support inbox for ops: WhatsApp and Instagram messages that are not nominations, and logged emails, as one conversation per person per channel with owner, waiting time, links and saved replies |
 | `reportUser` / `reportGuest` | `src/domain/safety/reporting.ts` | File a safety report (guest, or organizer and team); acknowledged at once, deadlines attached, severe reasons restrict at once |
 | `adminTakeAccountSafetyAction` / `adminLiftAccountSafetyAction` / `adminListAccountSafetyActions` / `expireAccountSafetyActions` | `src/domain/safety/accountActions.ts` | Warn and restrict (ops), suspend and ban (owner), enforced at sign-in, messaging and booking; suspensions and bans cancel future bookings; expiry every 15 minutes |
