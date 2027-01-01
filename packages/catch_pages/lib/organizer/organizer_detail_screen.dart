@@ -345,7 +345,7 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
                 }
               },
             ),
-          HostOrganizerDetailNotFound() => CatchErrorState(
+          HostOrganizerDetailNotFound() => CatchEmptyState(
             title: AppConfig.appRole.isHost
                 ? context.l10n.pagePreviewUnavailableTitle
                 : context
