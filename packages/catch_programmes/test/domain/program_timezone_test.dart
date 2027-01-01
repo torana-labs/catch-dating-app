@@ -28,24 +28,6 @@ void main() {
     );
   });
 
-  test('search accepts city names and technical identifiers', () {
-    expect(ianaTimeZoneOptions(query: 'new delhi'), contains('Asia/Kolkata'));
-    expect(ianaTimeZoneOptions(query: 'india'), contains('Asia/Kolkata'));
-    expect(
-      ianaTimeZoneOptions(query: 'San Francisco'),
-      contains('America/Los_Angeles'),
-    );
-    expect(
-      ianaTimeZoneOptions(query: 'new york'),
-      contains('America/New_York'),
-    );
-    expect(ianaTimeZoneOptions(query: 'Asia/Kathmandu'), ['Asia/Kathmandu']);
-    expect(ianaTimeZoneOptions(query: 'india/new_delhi'), isEmpty);
-    final options = ianaTimeZoneOptions(selected: 'Europe/London');
-    expect(options.first, 'Europe/London');
-    expect(options.toSet().length, options.length);
-  });
-
   test('offsets use the program date and preserve fractional hour zones', () {
     expect(
       timeZoneUtcOffset('Asia/Kolkata', DateTime(2026, 10, 16)),

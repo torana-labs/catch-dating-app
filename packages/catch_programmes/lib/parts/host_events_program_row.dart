@@ -45,9 +45,9 @@ class HostEventsProgramRow extends StatelessWidget {
       final share? => (share * 100).round(),
       null => null,
     };
-    return CatchIndexRow(
+    return CatchEventRow(
       title: program.title,
-      meta: [
+      support: [
         ...parts,
         if (replied != null) l10n.hostEventsProgramReplied(percent: replied),
       ].join(' · '),
@@ -62,7 +62,6 @@ class HostEventsProgramRow extends StatelessWidget {
               format: programBrandFormat(program.brandColor),
             ),
       onTap: onTap,
-      end: const CatchRowEnd.opens(),
     );
   }
 }

@@ -45,18 +45,22 @@ class HostGroupThreadBody extends StatelessWidget {
     final thread = threads.threads
         .where((thread) => thread.id == threadId)
         .firstOrNull;
+    final failed = threads.more == HostMessagesMore.failed;
     final older = threads.more == HostMessagesMore.none
         ? null
-        : CatchButton(
-            key: const ValueKey<String>('host-group-older'),
-            label: threads.more == HostMessagesMore.failed
-                ? l10n.sharedActionTryAgain
-                : l10n.hostSendsLoadMore,
-            variant: CatchButtonVariant.secondary,
-            status: threads.more == HostMessagesMore.loading
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed: threads.more == HostMessagesMore.loading ? null : onMore,
+        : CatchSection(
+            more: CatchSectionMore(
+              key: const ValueKey<String>('host-group-older'),
+              label: failed
+                  ? l10n.sharedActionTryAgain
+                  : l10n.hostSendsLoadMore,
+              error: failed ? l10n.hostSendsMoreError : null,
+              status: threads.more == HostMessagesMore.loading
+                  ? CatchButtonStatus.loading
+                  : CatchButtonStatus.idle,
+              onPressed: onMore,
+            ),
+            children: const [],
           );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -81,25 +85,23 @@ class HostGroupThreadBody extends StatelessWidget {
               // Not in the sends loaded so far: still reading, unable to
               // read, or further back.
               ? CatchPane(
-                  child: CatchPageBody(
-                    child: threads.failed
-                        ? CatchErrorState(
-                            title: l10n.hostPeopleMessagesErrorTitle,
-                            message: l10n.hostPeopleMessagesErrorBody,
-                            retryLabel: l10n.hostPeopleRetry,
-                            onRetry: onRetry,
-                            mode: CatchErrorStateMode.inline,
-                          )
-                        : CatchStack(
-                            children: [
-                              CatchEmptyState(
-                                icon: CatchIcons.send,
-                                title: l10n.hostMessagesGroupMissingTitle,
-                              ),
-                              ?older,
-                            ],
-                          ),
-                  ),
+                  child: CatchPageBody.sections([
+                    if (threads.failed)
+                      CatchErrorState(
+                        title: l10n.hostPeopleMessagesErrorTitle,
+                        message: l10n.hostPeopleMessagesErrorBody,
+                        retryLabel: l10n.hostPeopleRetry,
+                        onRetry: onRetry,
+                        mode: CatchErrorStateMode.inline,
+                      )
+                    else ...[
+                      CatchEmptyState(
+                        icon: CatchIcons.conversations,
+                        title: l10n.hostMessagesGroupMissingTitle,
+                      ),
+                      ?older,
+                    ],
+                  ]),
                 )
               : CatchMessageList<HostGroupMessage>(
                   storageKey: PageStorageKey<String>('host-group-$threadId'),
@@ -154,12 +156,9 @@ class HostGroupMessageBubble extends StatelessWidget {
     final l10n = context.l10n;
     final landed = hostGroupMessageDelivery(l10n, message);
     if (message.kind == HostGroupMessageKind.campaign) {
-      return CatchIndexRow(
+      return CatchLinkRow(
         title: hostGroupMessageSummary(l10n, message),
-        subtitle: landed,
-        icon: CatchIcons.send,
-        end: const CatchRowEnd.opens(),
-        density: CatchIndexRowSize.compact,
+        support: landed,
         onTap: () => onCampaign(message.id),
       );
     }

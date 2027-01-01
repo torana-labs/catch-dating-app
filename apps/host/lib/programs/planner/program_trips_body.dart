@@ -35,10 +35,9 @@ class HostProgramTripFilter {
   int get hashCode => Object.hash(vendor, needsLook);
 }
 
-/// A trip that was voided or cancelled, or is still on the road after its
+/// A trip that was cancelled, or is still on the road after its
 /// expected arrival.
 bool programTripNeedsLook(ProgramTripSummary trip, DateTime now) =>
-    trip.status == TransportTripStatus.voided ||
     trip.status == TransportTripStatus.cancelled ||
     (trip.status == TransportTripStatus.enRoute &&
         (trip.estimatedArriveAt?.isBefore(now) ?? false));
@@ -102,10 +101,7 @@ class HostProgramTripsBody extends StatelessWidget {
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [
-        CatchStack(
-          direction: CatchStackDirection.row,
-          equal: true,
-          minShare: 96,
+        CatchMetricSection(
           children: [
             CatchMetricTile.stat(
               label: l10n.hostProgramTripsTrips,
@@ -153,7 +149,6 @@ class HostProgramTripsBody extends StatelessWidget {
               key: const ValueKey<String>('host-programme-trips-export'),
               label: l10n.hostProgramTripsExport,
               variant: CatchButtonVariant.secondary,
-              size: CatchButtonSize.md,
               leading: CatchIcon(CatchIcons.download),
               status: exporting
                   ? CatchButtonStatus.loading
@@ -254,26 +249,31 @@ CatchBadge programTripBadge(
   AppLocalizations l10n,
   ProgramTripSummary trip,
   DateTime now,
-) => switch (trip.status) {
-  TransportTripStatus.arrived => CatchBadge(
-    label: l10n.hostProgramTripsArrived,
-    tone: CatchBadgeTone.success,
-  ),
-  TransportTripStatus.voided => CatchBadge(
-    label: l10n.hostProgramTripsVoided,
-    tone: CatchBadgeTone.warning,
-  ),
-  TransportTripStatus.cancelled => CatchBadge(
-    label: l10n.hostProgramTripsCancelled,
-    tone: CatchBadgeTone.warning,
-  ),
-  TransportTripStatus.enRoute when programTripNeedsLook(trip, now) =>
-    CatchBadge(label: l10n.hostProgramTripsLate, tone: CatchBadgeTone.warning),
-  TransportTripStatus.enRoute => CatchBadge(
-    label: l10n.hostProgramTripsOnTheRoad,
-    tone: CatchBadgeTone.info,
-  ),
-};
+) {
+  final late =
+      trip.status == TransportTripStatus.enRoute &&
+      programTripNeedsLook(trip, now);
+  return CatchBadge(
+    label: switch (trip.status) {
+      TransportTripStatus.arrived => l10n.hostProgramTripsArrived,
+      TransportTripStatus.voided => l10n.hostProgramTripsVoided,
+      TransportTripStatus.cancelled => l10n.hostProgramTripsCancelled,
+      TransportTripStatus.enRoute when late => l10n.hostProgramTripsLate,
+      TransportTripStatus.enRoute => l10n.hostProgramTripsOnTheRoad,
+    },
+    tone: late ? CatchBadgeTone.warning : programTripStatusTone(trip.status),
+  );
+}
+
+/// What a trip's state means. Someone may still wait for a canceled car; a
+/// voided trip was put right by hand.
+CatchBadgeTone programTripStatusTone(TransportTripStatus status) =>
+    switch (status) {
+      TransportTripStatus.arrived => CatchBadgeTone.success,
+      TransportTripStatus.enRoute => CatchBadgeTone.info,
+      TransportTripStatus.cancelled => CatchBadgeTone.danger,
+      TransportTripStatus.voided => CatchBadgeTone.neutral,
+    };
 
 /// [programTripBadge] as a row draws it.
 CatchIndexRowBadge programTripRowBadge(

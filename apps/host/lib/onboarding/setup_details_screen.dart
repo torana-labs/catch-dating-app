@@ -67,7 +67,7 @@ class HostSetupDetailsScreen extends ConsumerWidget {
             logoBytes: logoBytes,
             logoError: logoError,
             onDescriptionChanged: setup.setDescription,
-            onToggleFormat: setup.toggleFormat,
+            onFormatsChanged: setup.setFormats,
             onSignupSourceChanged: setup.setSignupSource,
           ),
         ),

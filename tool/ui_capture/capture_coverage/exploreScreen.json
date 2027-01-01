@@ -15,6 +15,7 @@
     "explore_offline",
     "explore_search_query",
     "explore_filters_active",
+    "explore_filter_sheet",
     "explore_joined_clubs",
     "explore_for_you",
     "explore_unclaimed_host_projection",
@@ -26,5 +27,5 @@
     "explore_expanded",
     "explore_launching_city"
   ],
-  "reason": "Explore discovery route captures cover the week feed, signed-out inside the tab shell, signed-in followed organisers, the For you picks, the cover-story contrast floor, loading, organiser source error, feed error, offline, empty city, no-search, filters with no results, active search, active filters, unclaimed host projection, Cross Paths person and profile-preview states, medium and expanded windows, a city launching soon, text-scale, and reduced-motion states."
+  "reason": "Explore discovery route captures cover the week feed, signed-out inside the tab shell, signed-in followed organisers, the For you picks, the cover-story contrast floor, loading, organiser source error, feed error, offline, empty city, no-search, filters with no results, active search, active filters, the filter sheet, unclaimed host projection, Cross Paths person and profile-preview states, medium and expanded windows, a city launching soon, text-scale, and reduced-motion states."
 }

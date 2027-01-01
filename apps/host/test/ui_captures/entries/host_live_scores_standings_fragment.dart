@@ -23,7 +23,7 @@ final hostLiveScoresStandingsFragmentCapture = ScreenCaptureEntry(
   builder: hostLiveScoresPhoneCapture.builder,
   fragment: CaptureFragment(
     find: () =>
-        nearestFragment(find.text('Standings if you save now'), CatchSurface),
+        nearestFragment(find.text('Top 3 if you save now'), CatchSection),
     padding: fragmentCardPadding,
   ),
 );

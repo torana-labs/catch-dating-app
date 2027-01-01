@@ -118,13 +118,15 @@ class EventRehearsalStaffSection extends ConsumerWidget {
                             body: groupId == null
                                 ? l10n.hostEventRehearsalStaffNoDuty
                                 : '${staff.groups[groupId]?.label ?? l10n.hostEventRehearsalStaffFormerGroup} · ${assistanceGroupDutyLabel(l10n, operator.duties[groupId]!.duty)}\n${operator.duties[groupId]!.expiresAt <= staff.serverTime || operator.duties[groupId]!.sourceHash != staff.groups[groupId]?.sourceHash ? l10n.hostEventRehearsalStaffExpired : l10n.hostEventRehearsalStaffUntil(time: DateFormat.jm(Localizations.localeOf(context).toLanguageTag()).format(DateTime.fromMillisecondsSinceEpoch(operator.duties[groupId]!.expiresAt)))}',
-                            actions: Wrap(
+                            actions: CatchStack(
+                              direction: CatchStackDirection.row,
+                              gap: CatchStackGap.g8,
+                              wrap: true,
                               children: [
                                 if (staff.canAssign)
                                   CatchButton(
                                     label: l10n.hostEventRehearsalStaffEdit,
                                     variant: CatchButtonVariant.quiet,
-                                    size: CatchButtonSize.md,
                                     onPressed: () => open(
                                       review,
                                       operatorId: operator.id,
@@ -135,7 +137,6 @@ class EventRehearsalStaffSection extends ConsumerWidget {
                                   CatchButton(
                                     label: l10n.hostEventRehearsalStaffRemove,
                                     variant: CatchButtonVariant.quiet,
-                                    size: CatchButtonSize.md,
                                     onPressed: () => open(
                                       review,
                                       operatorId: operator.id,

@@ -481,9 +481,10 @@ content) and `shadow-dialog` (dialogs).
 alias of `radius-sm`) in every framework: the labelled button, the icon button,
 the stepper's buttons and the website's dock and header actions (owner
 decision, 14 Dec 2026, amending D26). Chips, badges, avatars, switches and
-segmented items stay round on `radius-pill`. Heights are `control-lg`,
-`control-md` and `control-sm` (48, 40 and 32px). There are six variants: primary,
-secondary, ghost, quiet, accent and danger. Secondary carries a `stroke-control`
+segmented items stay round on `radius-pill`. In the
+Flutter kit the place decides the height, 48 or 36 (R7 in `docs/ui_rules.md`);
+on the web it is `control-lg`, `control-md` or `control-sm` (48, 40 and 32px).
+There are six variants: primary, secondary, ghost, quiet, accent and danger. Secondary carries a `stroke-control`
 (1.5px) outline in `controlLine`. Hover is `opacity-hover` (4%) and press is
 `opacity-pressed` (8%) with a 0.98 scale. Transform takes `duration-instant`
 (100ms) and colour takes `duration-quick` (160ms). A label is never drawn
@@ -610,12 +611,12 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   `catch_top_bar_button_uses_slot` lint.
 - Screen hierarchy follows one control per level. Shell destinations express
   product-level navigation; `CatchViewScreen` switches peer views within one
-  destination. A small fixed set of terse,
-  mutually-exclusive filters uses `CatchChoiceInput.segmented`; longer, numerous, or
-  dynamic mutually-exclusive filters open `CatchMenu.anchored` or a selection sheet so
-  options do not disappear beyond the viewport. Selectable chips express
-  independent binary or multi-select values, not scalar scope or lifecycle
-  rails. A list's search is one fixed `CatchSearchField`, the list's first
+  destination, as words with a line under the open one. Two to four groups of a
+  list with a count each are its `CatchMetricPicker`; without counts they are
+  chips. Longer, numerous, or dynamic mutually-exclusive filters open
+  `CatchMenu.anchored` or a selection sheet so options do not disappear beyond
+  the viewport. `CatchPageTabBar.segmented` sets one short value, such as a
+  period, and filters nothing. A list's search is one fixed `CatchSearchField`, the list's first
   row, and its filters open from the Filter button inside that field. On a
   wide window Explore still puts the same field in its top bar through
   `CatchTopBarSearch`.
@@ -811,7 +812,7 @@ selection rule above.
 Mutually exclusive options with per-option guidance use
 `CatchField.optionCards`: the selected title owns the collapsed value, and
 each expanded title plus description stays inside one clickable
-`CatchChoiceTile`. Standalone groups use `CatchChoiceInput.described` so they
+`CatchChoiceRow`. Standalone groups use `CatchChoiceInput.described` so they
 share selection and spacing with the field recipe. Do not put only the selected description in the field body;
 that detaches the explanation from the options it describes.
 

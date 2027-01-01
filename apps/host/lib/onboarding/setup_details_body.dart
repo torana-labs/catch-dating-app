@@ -17,7 +17,7 @@ class HostSetupDetailsBody extends StatelessWidget {
     required this.state,
     required this.onPickLogo,
     required this.onDescriptionChanged,
-    required this.onToggleFormat,
+    required this.onFormatsChanged,
     required this.onSignupSourceChanged,
     this.logoBytes,
     this.logoError,
@@ -30,7 +30,7 @@ class HostSetupDetailsBody extends StatelessWidget {
   /// The picked logo, which uploads once the page exists.
   final Uint8List? logoBytes;
   final ValueChanged<String> onDescriptionChanged;
-  final ValueChanged<HostSetupFormat> onToggleFormat;
+  final ValueChanged<Set<HostSetupFormat>> onFormatsChanged;
 
   /// One tap on an answer; null is Skip.
   final ValueChanged<OrganizerSignupSource?> onSignupSourceChanged;
@@ -78,26 +78,20 @@ class HostSetupDetailsBody extends StatelessWidget {
               example: l10n.hostOnboardingDetailsAboutPlaceholder,
               onChanged: onDescriptionChanged,
             ),
-            CatchControlField(
+            CatchMultiChoiceField<HostSetupFormat>(
+              key: const ValueKey<String>('host-setup-formats'),
               label: l10n.hostOnboardingDetailsFormats,
               optional: true,
-              child: CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                wrap: true,
-                children: [
-                  for (final format in HostSetupFormat.values)
-                    CatchChip.choice(
-                      key: ValueKey<String>('host-setup-format-${format.name}'),
-                      label: _formatLabel(l10n, format),
-                      selected: formats.contains(format),
-                      mode: CatchChipMode.multiple,
-                      dot: _catchFormat(format),
-                      colourWhenSelected: true,
-                      onPressed: () => onToggleFormat(format),
-                    ),
-                ],
-              ),
+              values: formats,
+              options: [
+                for (final format in HostSetupFormat.values)
+                  CatchSelectionMenuItem(
+                    value: format,
+                    label: _formatLabel(l10n, format),
+                    format: _catchFormat(format),
+                  ),
+              ],
+              onChanged: onFormatsChanged,
             ),
             CatchChoiceField<OrganizerSignupSource>(
               key: const ValueKey<String>('host-setup-signup-source'),

@@ -199,7 +199,6 @@ class _OrganizerPaymentDetailsSectionListState
           ),
         CatchSection(
           title: l10n.hostEventsDefaultsHowGuestsPay,
-          dividers: CatchSectionPlacement.spaced,
           footer: CatchText(
             l10n.hostEventsDefaultsHowGuestsPayBody,
             variant: CatchTextVariant.bodySmall,
@@ -213,15 +212,14 @@ class _OrganizerPaymentDetailsSectionListState
               EventCollectionPreference.manualInstructions,
               null,
             ])
-              CatchChoiceTile(
+              CatchChoiceRow(
                 key: ValueKey<String>(
                   option == null
                       ? 'event-defaults-clear-collection'
                       : 'host-event-defaults-${option.name}',
                 ),
-                variant: CatchChoiceTileVariant.row,
                 title: _collectionTitle(l10n, option),
-                subtitle: _collectionBody(l10n, option),
+                support: _collectionBody(l10n, option),
                 selected: chosen == option,
                 contractExemption:
                     'An organizer default committed by its own command.',

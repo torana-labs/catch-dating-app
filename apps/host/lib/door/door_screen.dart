@@ -12,6 +12,7 @@ import 'package:catch_events/domain/event_runtime_claim_request.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_host_app/door/door_body.dart';
 import 'package:catch_host_app/door/door_controller.dart';
+import 'package:catch_host_app/door/door_guest_sheet.dart';
 import 'package:catch_host_app/door/door_payment_controller.dart';
 import 'package:catch_host_app/door/door_payment_sheet.dart';
 import 'package:catch_host_app/door/door_scan_screen.dart';
@@ -84,7 +85,7 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (widget.initialFilter case final filter?) _session.setFilter(filter);
-      unawaited(_guard(_session.loadOutbox));
+      unawaited(_inBackground(_session.loadOutbox));
       unawaited(_session.heartbeat());
     });
     _heartbeat = Timer.periodic(
@@ -94,7 +95,7 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
     ref.listenManual(appConnectivityProvider, (_, next) {
       final results = next.asData?.value;
       if (results != null && !connectivityResultsAreOffline(results)) {
-        unawaited(_guard(_session.flushOutbox));
+        unawaited(_inBackground(_session.flushOutbox));
       }
     });
   }
@@ -104,6 +105,9 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
     _heartbeat?.cancel();
     super.dispose();
   }
+
+  /// What last did not go through, shown where it happened.
+  DoorFailure? _failure;
 
   /// The guest whose claim review is on its way.
   String? _reviewingClaim;
@@ -115,7 +119,10 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
   }) async {
     if (_reviewingClaim != null) return;
     final l10n = context.l10n;
-    setState(() => _reviewingClaim = claim.uid);
+    setState(() {
+      _reviewingClaim = claim.uid;
+      _failure = null;
+    });
     try {
       await DoorSession.reviewClaimMutation.run(
         ref,
@@ -135,7 +142,7 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
             : l10n.hostsOperationalRosterClaimRejected,
       );
     } on Object catch (error) {
-      if (mounted) showCatchNoticeError(context, error);
+      if (mounted) setState(() => _failure = (error: error, attendeeId: null));
     } finally {
       if (mounted) setState(() => _reviewingClaim = null);
     }
@@ -162,7 +169,7 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
           result: state.scanned,
           onTicket: _session.scanTicket,
           onNext: _session.clearScanned,
-          onUndo: () => unawaited(_guard(_session.undoScanned)),
+          onUndo: () => unawaited(_undoScanned(state.scannedAttendeeId)),
           onClose: () {
             _session.clearScanned();
             setState(() => _scanning = false);
@@ -224,11 +231,14 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
             onFilter: _session.setFilter,
             onSearch: _session.setQuery,
             onLabel: _session.setLabel,
-            onGuestAction: (guest) => unawaited(_act(guest)),
+            onGuestAction: (guest) =>
+                unawaited(_guard(() => _session.act(guest), guest.attendeeId)),
             onScan: _openScanner,
-            onGuestPayment: access.checkIn && event != null
-                ? (guest) => unawaited(_recordPayment(guest, event))
+            onOpenGuest: access.checkIn
+                ? (guest) => unawaited(_openGuest(guest, event))
                 : null,
+            onHideDone: _session.letGo,
+            failure: _failure,
             onRetrySync: () => unawaited(_guard(_session.flushOutbox)),
             onDiscardRefused: () => unawaited(_guard(_session.discardRefused)),
             onRetryReads: () => ref
@@ -300,18 +310,29 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
 
   void _openScanner() => setState(() => _scanning = true);
 
-  Future<void> _act(HostDoorGuest guest) async {
-    final uid = guest.userId;
-    await _guard(
-      () => switch (guest.status) {
-        HostDoorGuestStatus.arriving || HostDoorGuestStatus.checkedIn =>
-          _session.toggleAttendance(guest.attendeeId),
-        HostDoorGuestStatus.asked when uid != null => _session.letIn(uid),
-        HostDoorGuestStatus.waitlist when uid != null => _session.offer(uid),
-        HostDoorGuestStatus.asked ||
-        HostDoorGuestStatus.waitlist => Future<void>.value(),
-      },
+  /// Opens a guest who is coming, to record a payment, or one who is in, to
+  /// undo that or record a payment.
+  Future<void> _openGuest(HostDoorGuest guest, Event? event) async {
+    if (guest.status != HostDoorGuestStatus.checkedIn) {
+      if (event != null) await _recordPayment(guest, event);
+      return;
+    }
+    final choice = await showDoorGuestSheet(
+      context,
+      eventId: widget.eventId,
+      manage: widget.access.manage,
+      guest: guest,
+      mayPay: event != null,
     );
+    if (!mounted) return;
+    switch (choice) {
+      case DoorGuestChoice.undo:
+        await _guard(() => _session.undo(guest.attendeeId), guest.attendeeId);
+      case DoorGuestChoice.pay when event != null:
+        await _recordPayment(guest, event);
+      case DoorGuestChoice.pay || null:
+        break;
+    }
   }
 
   DoorPayeeProvider _payee(Event event) => doorPayeeProvider(
@@ -394,18 +415,40 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
     }
   }
 
-  /// Runs a door command and shows its failure as a notice.
-  Future<void> _guard(Future<void> Function() command) async {
+  /// Undoes the last scanned ticket. The scanner has no list to say a failure
+  /// in, so it then closes.
+  Future<void> _undoScanned(String? attendeeId) async {
+    await _guard(_session.undoScanned, attendeeId);
+    if (mounted && _failure != null) setState(() => _scanning = false);
+  }
+
+  /// Runs a door command and keeps its failure on the page, over
+  /// [attendeeId]'s row when it is about one guest.
+  Future<void> _guard(
+    Future<void> Function() command, [
+    String? attendeeId,
+  ]) async {
+    if (_failure != null) setState(() => _failure = null);
+    try {
+      // provider-graph: ownership-widget-async-callback:_DoorScreenState._guard:await:command watch CAT156 -- Every command is one of DoorSession's own, which owns the write and its flight. The screen keeps only what last failed, to show it over the guest it was for, and that ends with the screen.
+      await command();
+    } on Object catch (error) {
+      _fail(error, attendeeId);
+    }
+  }
+
+  /// Runs what nobody asked for, such as sending again once back online. It
+  /// leaves a failure the host may not have read yet.
+  Future<void> _inBackground(Future<void> Function() command) async {
     try {
       await command();
-    } catch (error) {
-      if (mounted) {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.event,
-        );
-      }
+    } on Object catch (error) {
+      if (_failure == null) _fail(error, null);
     }
+  }
+
+  void _fail(Object error, String? attendeeId) {
+    if (!mounted) return;
+    setState(() => _failure = (error: error, attendeeId: attendeeId));
   }
 }

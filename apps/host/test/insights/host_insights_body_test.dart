@@ -101,7 +101,7 @@ Future<_Calls> _pump(
 
 void main() {
   testWidgets('thirty days shows the stats, weekly bookings, sources and the '
-      'fullest nights in board order', (tester) async {
+      'fullest events in board order', (tester) async {
     final calls = await _pump(tester, _content(HostInsightsRange.thirtyDays));
 
     expect(find.text('312'), findsOneWidget);

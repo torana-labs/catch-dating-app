@@ -26,7 +26,11 @@ List<CreateProblem> createNeeds(CreateFlowState state) {
   return [
     if ((draft.name ?? '').trim().isEmpty) CreateProblem.name,
     if (state.format == null) CreateProblem.format,
-    if (run && (distance == null || distance <= 0)) CreateProblem.distance,
+    if (run &&
+        (distance == null ||
+            distance <= 0 ||
+            distance > createFieldLimits[CreateField.distance]!.max!))
+      CreateProblem.distance,
     if (run && draft.paceName == null) CreateProblem.pace,
     if (draft.eventLocalDate == null) CreateProblem.date,
     if (draft.eventLocalStartTime == null) CreateProblem.start,

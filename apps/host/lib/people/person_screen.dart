@@ -1,19 +1,16 @@
 import 'dart:async';
 
-import 'package:catch_audience/domain/crm/host_audience_contact_detail.dart';
 import 'package:catch_connections/data/match_repository.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_controller.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_screen.dart';
-import 'package:catch_host_app/people/host_audience_controller.dart';
 import 'package:catch_host_app/people/host_customers_controller.dart';
 import 'package:catch_host_app/people/messages_screen.dart';
 import 'package:catch_host_app/people/person_actions.dart';
 import 'package:catch_host_app/people/person_body.dart';
 import 'package:catch_host_app/people/person_controller.dart';
 import 'package:catch_host_app/people/person_state.dart';
-import 'package:catch_host_app/people/widgets/people_text_sheet.dart';
 import 'package:catch_host_app/people/widgets/person_menu.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -58,13 +55,7 @@ class HostPersonScreen extends ConsumerWidget {
       ref,
       mutations: [
         HostPeopleCommands.messageMutation,
-        HostPeopleCommands.noteMutation,
-        HostAudienceController.prepareManualSendMutation,
-        HostPeopleCommands.tagsMutation,
         HostDuplicateCommands.undoMutation,
-        HostCustomersController.noteEditMutation,
-        HostCustomersController.callMutation,
-        HostCustomersController.detailsMutation,
         HostCustomersController.removeMutation,
       ],
       errorContext: AppErrorContext.organizer,
@@ -176,53 +167,6 @@ Future<void> messageHostPerson(
       scope: eventIds.isEmpty
           ? const HostInboxScope.general()
           : HostInboxScope.event(eventIds.last),
-    );
-  } on Object {
-    // The mutation is watched for errors, which the screen shows.
-  }
-}
-
-/// Asks for a tag and adds it to the person's tags.
-Future<void> addHostPersonTag(
-  BuildContext context,
-  HostAudienceContactDetail detail,
-) async {
-  // Captured before any await: the screen may close while the write runs.
-  final container = ProviderScope.containerOf(context, listen: false);
-  final l10n = context.l10n;
-  if (detail.manualTags.length >= HostPeopleCommands.tagLimit) {
-    showCatchNotice(
-      context,
-      l10n.hostPeopleTagLimit(count: HostPeopleCommands.tagLimit),
-      tone: CatchNoticeTone.warning,
-    );
-    return;
-  }
-  final label = await showCatchBottomSheet<String>(
-    context: context,
-    builder: (_) => HostPeopleTextSheet(
-      title: l10n.hostPeopleAddTag,
-      fieldTitle: l10n.hostPeopleTagField,
-      saveLabel: l10n.hostPeopleAddTagSave,
-      maxLength: 40,
-    ),
-  );
-  if (label == null || !context.mounted) return;
-  final labels = [
-    for (final tag in detail.manualTags) tag.label,
-    if (!detail.manualTags.any((tag) => tag.label == label)) label,
-  ];
-  try {
-    await HostPeopleCommands.tagsMutation.run(
-      container,
-      (tx) => tx
-          .get(hostPeopleCommandsProvider)
-          .setTags(
-            organizerId: detail.organizerId,
-            contactId: detail.contactId,
-            expectedRevision: detail.revision,
-            labels: labels,
-          ),
     );
   } on Object {
     // The mutation is watched for errors, which the screen shows.

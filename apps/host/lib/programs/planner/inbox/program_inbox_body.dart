@@ -85,6 +85,11 @@ class HostProgramInboxBody extends StatelessWidget {
         onRetry: onRetry,
       );
     }
+    String nameOf(ProgramWhatsappFilter filter) => switch (filter) {
+      ProgramWhatsappFilter.needsYou => l10n.hostProgramInboxNeedsYou,
+      ProgramWhatsappFilter.handled => l10n.hostProgramInboxHandled,
+      ProgramWhatsappFilter.all => l10n.hostProgramInboxAll,
+    };
     final list = CatchPane(
       child: CatchPageBody(
         child: CatchStack(
@@ -96,38 +101,31 @@ class HostProgramInboxBody extends StatelessWidget {
                 label: l10n.hostProgramBackToProgram,
                 onPressed: onBack,
               ),
-              trailing: CatchIconAction(
-                key: const ValueKey<String>('host-programme-inbox-settings'),
-                tooltip: l10n.hostProgramInboxSettings,
-                variant: CatchIconActionVariant.plain,
-                onPressed: onSettings,
-                child: CatchIcon(CatchIcons.settings),
-              ),
+              actions: [
+                CatchIconAction.toolbar(
+                  key: const ValueKey<String>('host-programme-inbox-settings'),
+                  icon: CatchIcons.settings,
+                  tooltip: l10n.hostProgramInboxSettings,
+                  onPressed: onSettings,
+                ),
+              ],
             ),
-            CatchPageTabBar<ProgramWhatsappFilter>.segmented(
+            CatchMetricPicker<ProgramWhatsappFilter>(
               selected: filter,
               label: l10n.hostProgramInboxShow,
-              size: CatchPageTabBarSize.sm,
               onChanged: onFilter,
               options: [
-                CatchOption<ProgramWhatsappFilter>(
-                  value: ProgramWhatsappFilter.needsYou,
-                  label: l10n.hostProgramInboxSegmentCount(
-                    label: l10n.hostProgramInboxNeedsYou,
-                    count: inbox.needsYou,
+                for (final value in ProgramWhatsappFilter.values)
+                  CatchOption(
+                    value: value,
+                    label: nameOf(value),
+                    count: switch (value) {
+                      ProgramWhatsappFilter.needsYou => inbox.needsYou,
+                      ProgramWhatsappFilter.handled => inbox.handled,
+                      ProgramWhatsappFilter.all =>
+                        inbox.needsYou + inbox.handled,
+                    },
                   ),
-                ),
-                CatchOption<ProgramWhatsappFilter>(
-                  value: ProgramWhatsappFilter.handled,
-                  label: l10n.hostProgramInboxSegmentCount(
-                    label: l10n.hostProgramInboxHandled,
-                    count: inbox.handled,
-                  ),
-                ),
-                CatchOption<ProgramWhatsappFilter>(
-                  value: ProgramWhatsappFilter.all,
-                  label: l10n.hostProgramInboxAll,
-                ),
               ],
             ),
             if (inbox.sender == null)
@@ -137,6 +135,12 @@ class HostProgramInboxBody extends StatelessWidget {
                 body: l10n.hostProgramInboxNoNumber,
               ),
             CatchSection(
+              title: nameOf(filter),
+              footer: CatchText(
+                l10n.hostProgramInboxFooter,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
               empty: l10n.hostProgramInboxEmpty,
               children: [
                 for (final row in inbox.threads)
@@ -163,11 +167,6 @@ class HostProgramInboxBody extends StatelessWidget {
                     onTap: () => onSelect(row),
                   ),
               ],
-            ),
-            CatchText(
-              l10n.hostProgramInboxFooter,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
             ),
           ],
         ),
@@ -274,28 +273,13 @@ class HostProgramInboxThreadSection extends StatelessWidget {
             label: l10n.hostProgramInboxTitle,
             onPressed: onClose,
           ),
-          trailing: CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g8,
-            children: [
-              if (household != null)
-                CatchButton(
-                  key: const ValueKey<String>(
-                    'host-programme-inbox-open-household',
-                  ),
-                  label: l10n.hostProgramInboxOpenHousehold,
-                  variant: CatchButtonVariant.secondary,
-                  size: CatchButtonSize.sm,
-                  onPressed: () => onOpenHousehold(household.householdId),
-                ),
-              if (!summary.unknownSender)
-                CatchButton(
+          button: summary.unknownSender
+              ? null
+              : CatchTopBarAction(
                   key: const ValueKey<String>('host-programme-inbox-handling'),
                   label: handBack
                       ? l10n.hostProgramInboxHandBack
                       : l10n.hostProgramInboxTakeOver,
-                  variant: CatchButtonVariant.secondary,
-                  size: CatchButtonSize.sm,
                   onPressed: busy
                       ? null
                       : () => onHandling(
@@ -306,21 +290,15 @@ class HostProgramInboxThreadSection extends StatelessWidget {
                           null,
                         ),
                 ),
-            ],
-          ),
         ),
         if (household != null)
-          CatchIndexRow(
-            title: guestName,
-            subtitle: l10n.hostProgramInboxRepliesFor(
+          CatchPersonRow(
+            key: const ValueKey<String>('host-programme-inbox-open-household'),
+            name: guestName,
+            support: l10n.hostProgramInboxRepliesFor(
               count: household.guestCount,
             ),
-            leading: CatchAvatar.system(
-              size: CatchAvatarSize.sm,
-              name: guestName,
-            ),
-            onTap: null,
-            end: const CatchRowEnd.none(),
+            onTap: () => onOpenHousehold(household.householdId),
           ),
         if (thread.truncated)
           CatchText(

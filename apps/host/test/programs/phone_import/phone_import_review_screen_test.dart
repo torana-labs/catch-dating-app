@@ -201,12 +201,22 @@ void main() {
     addTearDown(controller.dispose);
     await _mount(tester, controller);
     await _tap(tester, 'phone-import-pick', settle: false);
-    for (final key in ['phone-import-add-member', 'phone-import-discard']) {
-      expect(
-        tester.widget<CatchButton>(find.byKey(ValueKey(key))).onPressed,
-        isNull,
-      );
-    }
+    expect(
+      tester
+          .widget<CatchButton>(
+            find.byKey(const ValueKey('phone-import-add-member')),
+          )
+          .onPressed,
+      isNull,
+    );
+    expect(
+      tester
+          .widget<CatchLinkRow>(
+            find.byKey(const ValueKey('phone-import-discard')),
+          )
+          .onTap,
+      isNull,
+    );
     picker.pending!.complete(
       PhoneContactPickerResult(PhoneContactPickerStatus.cancelled),
     );

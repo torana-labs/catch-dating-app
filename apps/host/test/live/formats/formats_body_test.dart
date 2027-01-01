@@ -75,6 +75,8 @@ void main() {
       );
       expect(find.text('Round 4 of 8'), findsOneWidget);
       expect(find.text('Rotate in 9:40'), findsOneWidget);
+      // The time is the same on every court, so it stands there once.
+      expect(find.textContaining('9:40'), findsOneWidget);
       expect(find.text('Court 1'), findsOneWidget);
       expect(find.text('Court 4'), findsOneWidget);
       expect(find.text('Sitting out'), findsOneWidget);
@@ -105,7 +107,7 @@ void main() {
       );
       expect(find.text('against'), findsNWidgets(2));
       expect(find.textContaining('min on court ·'), findsNWidgets(2));
-      expect(find.text('most court time apart'), findsOneWidget);
+      expect(find.text('Biggest gap in court time'), findsOneWidget);
     });
 
     testWidgets('on a tablet the courts sit two by two beside Coming up', (
@@ -228,9 +230,7 @@ void main() {
     expect(
       find.descendant(
         of: notice,
-        matching: find.text(
-          'About 18 min on court each · 34 on the bench per round',
-        ),
+        matching: find.text('About 18 min on court each'),
       ),
       findsOneWidget,
     );
@@ -264,6 +264,7 @@ void main() {
     );
     expect(find.text('Mix the teams'), findsOneWidget);
     expect(find.text('Table 2 · Harbour Lights'), findsOneWidget);
+    expect(find.textContaining('people at 4 tables.'), findsOneWidget);
     expect(find.text('Keep the team names'), findsNothing);
     await tester.tap(find.text('Shuffle again'));
     expect(shuffled, 1);
@@ -322,7 +323,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byKey(const ValueKey('formats-unplaced-attendee-anika')),
-        matching: find.text('Steady'),
+        matching: find.text('Add'),
       ),
     );
     expect(placed, [('Anika Rao', 'Steady')]);
@@ -348,7 +349,7 @@ void main() {
     expect(find.text('Your level'), findsOneWidget);
     expect(find.text('41 of 48 agreed'), findsOneWidget);
     expect(find.text('Consent'), findsOneWidget);
-    await tester.tap(find.text('Add'));
+    await tester.tap(find.text('Add a question'));
     expect(added, 1);
     await tester.tap(find.text('Your level'));
     expect(opened.single.question, 'Your level');

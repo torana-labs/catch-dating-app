@@ -37,6 +37,7 @@ void main() {
     );
     await tester.tap(find.byKey(CreateEventFormKeys.routePlanSummary));
     await pumpFeatureUi(tester);
+    expect(find.byKey(CreateEventFormKeys.routePlanSummary), findsNothing);
 
     Future<void> pick(Key field, String option) async {
       await tester.ensureVisible(find.byKey(field));

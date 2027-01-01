@@ -78,6 +78,7 @@ class HostAnalyticsNightRow extends StatelessWidget {
     final start = night.startTime;
     final capacity = night.capacity;
     final fill = night.fillPercent;
+    final full = fill != null && fill >= 100;
     final booked = capacity == null
         ? l10n.hostInsightsNightBooked(booked: night.booked)
         : l10n.hostInsightsNightBookedOf(
@@ -103,9 +104,10 @@ class HostAnalyticsNightRow extends StatelessWidget {
             ),
       status: fill == null
           ? null
-          : fill >= 100
+          : full
           ? l10n.hostTodayWeekFull
           : l10n.hostInsightsNightFill(percent: fill),
+      statusTone: full ? CatchIndexRowTone.success : CatchIndexRowTone.neutral,
       meter: capacity == null || capacity <= 0
           ? null
           : CatchIndexRowProgress(

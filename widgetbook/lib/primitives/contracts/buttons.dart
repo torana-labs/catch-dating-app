@@ -27,7 +27,6 @@ Widget catchButtonContractStates(BuildContext context) {
       'loading',
       'full-width',
       'with-icon',
-      'rounded',
       'large-text',
       'reduced-motion',
       'command',
@@ -143,15 +142,6 @@ Widget catchButtonContractStates(BuildContext context) {
         child: CatchButton(
           label: 'Add to calendar',
           leading: Icon(CatchIcons.addToCalendar),
-          onPressed: widgetbookNoop,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'rounded editorial bar',
-        child: CatchButton(
-          label: 'Review & publish',
-          mode: CatchButtonMode.rounded,
-          fullWidth: true,
           onPressed: widgetbookNoop,
         ),
       ),
