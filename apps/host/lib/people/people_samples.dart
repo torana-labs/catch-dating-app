@@ -4,13 +4,16 @@ import 'package:catch_audience/domain/crm/host_contact_merge.dart';
 import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_audience/domain/crm/host_customer_revenue.dart';
 import 'package:catch_audience/domain/crm/host_customer_timeline.dart';
+import 'package:catch_audience/domain/crm/host_removed_person.dart';
 import 'package:catch_audience/domain/crm/host_saved_audience.dart';
 import 'package:catch_audience/domain/crm/host_saved_audience_definition.dart';
+import 'package:catch_audience/domain/crm/host_whatsapp_thread.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_host_app/people/automations_state.dart';
 import 'package:catch_host_app/people/compose_state.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_state.dart';
+import 'package:catch_host_app/people/messages_state.dart';
 import 'package:catch_host_app/people/people_state.dart';
 import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_host_app/people/saved_group_state.dart';
@@ -249,3 +252,41 @@ final hostComposeSample = HostComposeState(
   ),
   booked: 20,
 );
+
+final hostMessagesSample = HostMessagesState(
+  status: HostMessagesStatus.ready,
+  threads: [
+    for (var thread = 0; thread < 6; thread += 1)
+      HostMessageThread(
+        personId: 'sample-$thread',
+        name: CatchSkeleton.samplePersonName,
+        preview: CatchSkeleton.sampleDescriptionText,
+        at: _sampleDate,
+      ),
+  ],
+);
+
+final hostRemovedPeopleSample = HostRemovedPeople(
+  truncated: false,
+  people: [
+    for (var person = 0; person < 3; person += 1)
+      HostRemovedPerson(
+        contactId: 'sample-$person',
+        displayName: CatchSkeleton.samplePersonName,
+        removedAt: _sampleDate,
+        revision: 0,
+      ),
+  ],
+);
+
+final hostPersonHistorySample = [
+  for (var message = 0; message < 3; message += 1)
+    HostCustomerReplyTimelineEntry(
+      timelineId: 'sample-$message',
+      occurredAt: _sampleDate,
+      transport: HostCustomerReplyTransport.catchChat,
+      threadId: 'sample',
+      direction: HostWhatsappMessageDirection.inbound,
+      bodyPreview: CatchSkeleton.sampleDescriptionText,
+    ),
+];

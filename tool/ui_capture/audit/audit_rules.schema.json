@@ -126,9 +126,12 @@
     "header": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["topBar"],
+      "required": ["topBar", "page", "sheetTitle"],
       "properties": {
-        "topBar": {"type": "string"}
+        "comment": {"type": "string"},
+        "topBar": {"type": "string", "minLength": 1},
+        "page": {"type": "string", "minLength": 1},
+        "sheetTitle": {"type": "string", "minLength": 1}
       }
     },
     "brandFont": {

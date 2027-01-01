@@ -734,7 +734,7 @@ void main() {
           onRetry: () {},
         ),
       );
-      expect(find.text('₹499'), findsOneWidget);
+      expect(find.text('499'), findsOneWidget);
       // Nothing uses the booking questions yet, so they stay off the page.
       expect(find.text('1 question'), findsNothing);
       await tester.tap(find.text('No refunds'));

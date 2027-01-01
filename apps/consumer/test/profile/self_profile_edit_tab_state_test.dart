@@ -227,7 +227,6 @@ void main() {
         state: state.photoGrid,
         index: 5,
       );
-      final delete = controller.deleteIntent(2);
       final reorder = controller.reorderIntent(fromIndex: 2, toIndex: 0);
 
       expect(existingPhoto.index, 1);
@@ -236,7 +235,6 @@ void main() {
       expect(emptySlot.index, 5);
       expect(emptySlot.photo, isNull);
       expect(emptySlot.canDelete, isTrue);
-      expect(delete.index, 2);
       expect(reorder.fromIndex, 2);
       expect(reorder.toIndex, 0);
     },

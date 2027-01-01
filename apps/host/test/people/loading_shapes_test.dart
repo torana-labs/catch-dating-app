@@ -1,13 +1,21 @@
 import 'package:catch_host_app/people/automations_body.dart';
 import 'package:catch_host_app/people/automations_state.dart';
+import 'package:catch_host_app/people/compose_body.dart';
+import 'package:catch_host_app/people/compose_state.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_body.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_state.dart';
+import 'package:catch_host_app/people/messages_body.dart';
+import 'package:catch_host_app/people/messages_state.dart';
 import 'package:catch_host_app/people/people_state.dart';
 import 'package:catch_host_app/people/person_body.dart';
 import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_host_app/people/saved_group_body.dart';
 import 'package:catch_host_app/people/saved_group_state.dart';
+import 'package:catch_host_app/people/sends/sends_body.dart';
+import 'package:catch_host_app/people/sends/sends_state.dart';
 import 'package:catch_host_app/people/widgets/people_scope_body.dart';
+import 'package:catch_host_app/people/widgets/removed_people_sheet.dart';
+import 'package:catch_pages/chat/widgets/chat_loading_body.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -48,6 +56,42 @@ void main() {
       onLoadMore: () {},
       onRetry: () {},
     ),
+    'New message': HostComposeBody(
+      state: const HostComposeState.loading(),
+      organizerName: 'Lantern Lane',
+      audience: HostComposeAudience.booked,
+      message: TextEditingController(),
+      onAudience: (_) {},
+      onEvent: (_) {},
+      onRetry: () {},
+    ),
+    'Messages': HostMessagesBody(
+      state: const HostMessagesState(status: HostMessagesStatus.loading),
+      now: DateTime(2026),
+      onFilters: () {},
+      onClearFilters: () {},
+      onOpenThread: (_) {},
+      onRetry: () {},
+    ),
+    'Sent messages': HostSendsBody(
+      state: const HostSendsState(tasksStatus: HostSendsReadStatus.error),
+      onChoose: () {},
+      onSettings: () {},
+      onOpen: (_) {},
+      onLoadMore: () {},
+      onOpenTask: (_) {},
+      onReplan: (_) {},
+      onLoadMoreTasks: () {},
+      onRetry: () {},
+    ),
+    'removed people': HostRemovedPeopleSheet(
+      removed: null,
+      failed: false,
+      restoring: false,
+      onRestore: (_) {},
+      onRetry: () {},
+    ),
+    'a chat': const SizedBox(height: 600, child: ChatLoadingBody()),
     'the People tab': HostPeopleScopeBody(
       organizer: const HostPeopleOrganizer(scope: HostPeopleScope.loading),
       onRetry: () {},

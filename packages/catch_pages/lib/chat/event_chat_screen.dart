@@ -5,8 +5,10 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_messaging/domain/event_chat_timing.dart';
 import 'package:catch_pages/chat/event_chat_controller.dart';
+import 'package:catch_pages/chat/widgets/chat_loading_body.dart';
 import 'package:catch_pages/chat/widgets/event_chat_page_body.dart';
 import 'package:catch_platform/app_config.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -388,8 +390,10 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     final manage = current == null || manageActions.isEmpty
         ? null
         : CatchActionMenu<EventChatAction>(
+            // The members' own menu is the dots beside it.
             key: const ValueKey<String>('event-chat-manage'),
-            tooltip: l.eventChatTitle,
+            icon: CatchIcons.settings,
+            tooltip: l.eventChatManage,
             enabled: !current.busy,
             items: [
               for (final action in manageActions)
@@ -425,6 +429,13 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     final body = CatchAsyncBoundary<EventChatState>(
       value: value,
       retainDataOn: const {},
+      loadingBuilder: (_) => const ChatLoadingBody(),
+      errorBuilder: (context, error, _, onRetry) => CatchErrorState(
+        title: l.eventChatFailed,
+        message: appErrorMessage(error, l10n: l),
+        retryLabel: l.sharedActionTryAgain,
+        onRetry: onRetry,
+      ),
       onRetry: () => unawaited(_controller.refresh()),
       builder: (context, state) => EventChatPageBody(
         state: state,

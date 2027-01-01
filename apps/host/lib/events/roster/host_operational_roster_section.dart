@@ -13,6 +13,7 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_runtime_claim_request.dart';
 import 'package:catch_host_app/events/roster/host_booking_provider_section.dart';
 import 'package:catch_host_app/events/roster/host_guest_list_columns_sheet.dart';
+import 'package:catch_host_app/events/roster/host_guest_list_saved_sheet.dart';
 import 'package:catch_host_app/events/roster/host_luma_connection_sheet.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_controller.dart';
 import 'package:catch_host_app/events/roster/host_roster_import_copy.dart';

@@ -77,8 +77,8 @@
       {
         "name": "message",
         "type": "string",
-        "required": true,
-        "dartType": "String",
+        "required": false,
+        "dartType": "String?",
         "tsType": "string"
       },
       {
