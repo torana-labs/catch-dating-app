@@ -53,6 +53,8 @@ export function CatchPageTabBar({options, selected: active, onChanged, size = "m
       if (stacked) element.setAttribute("data-stack", "");
     };
     update();
+    // A late font can widen the words without the bar changing size.
+    void document.fonts?.ready.then(update);
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(update);
     observer.observe(element);
@@ -65,13 +67,15 @@ export function CatchPageTabBar({options, selected: active, onChanged, size = "m
   }, [answer, index, overflows]);
   const sliding = fill && !overflows && !answer;
   const step = (event: KeyboardEvent<HTMLDivElement>) => {
+    // Alt or Cmd with an arrow is the browser's own shortcut.
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const by = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[event.key];
     if (!by) return;
     event.preventDefault();
     const items = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
-    const next = items[(items.indexOf(event.target as HTMLButtonElement) + by + items.length) % items.length];
-    next?.focus();
-    next?.click();
+    // It only moves there: picking is for Space or Enter, so passing an answer
+    // never throws away what was typed for another.
+    items[(items.indexOf(event.target as HTMLButtonElement) + by + items.length) % items.length]?.focus();
   };
   return (
     <div

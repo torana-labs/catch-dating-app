@@ -447,7 +447,7 @@
         "default": "idle",
         "dartType": "CatchFieldStatus",
         "tsType": "CatchFieldStatus",
-        "notes": "Canonical save state for trailing feedback, disclosure interaction lock, commit actions and accessibility announcements. Saving disables choices, option cards and steppers. A visible commit bar owns the sole progress indicator; otherwise the trailing lane owns it. Saved remains a trailing success tick. Direct input edit permissions remain caller-owned.",
+        "notes": "Canonical save state for trailing feedback, disclosure interaction lock, commit actions and accessibility announcements. Saving disables option cards. A visible commit bar owns the sole progress indicator; otherwise the trailing lane owns it. Saved remains a trailing success tick. Direct input edit permissions remain caller-owned.",
         "values": [
           "idle",
           "saving",
@@ -1024,12 +1024,6 @@
             "option-cards-explanatory"
           ],
           "component": "catch.option_card"
-        },
-        {
-          "states": [
-            "stepper-open"
-          ],
-          "component": "catch.number_stepper"
         },
         {
           "states": [
