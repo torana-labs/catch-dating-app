@@ -11,7 +11,7 @@ Wrap every list in a Section. Put rows straight inside; never wrap one in side p
 A part of a page that didn't load is a section with no rows whose `more` carries the `error` and a "Try again". The rest of the page stays.
 
 ## How it adapts
-The title is a responsive section title: 24 on phones and tablets, 30 on desktops; in Host it is 17 on iPhone, the size of a row's title, and 14 on Android, both in the quieter ink. A link or note that would squeeze the title drops under it. Inside a tile the lines inset with the rows. Rows meet at a hairline; anything else in a section (chips, a note, a map, text) gets 12 px before and after from the section, so content never sits flush against its neighbour. A list holding a selected row is a pick list, like the sidebar: no lines, rows 2 px apart, no chevrons, the choice as a pill. On phones, with nothing selected, the same list keeps its lines.
+The title is a responsive section title: 24 on phones and tablets, 30 on desktops; in Host it is 17 on iPhone, the size of a row's title, and 14 on Android, both in the quieter ink. A link or note that would squeeze the title drops under it. Inside a tile the lines inset with the rows. Rows meet at a hairline; anything else in a section (chips, a note, a map, text) gets 12 px before and after from the section, so content never sits flush against its neighbour; in the apps it is 16, the same as at the box's sides. A list holding a selected row is a pick list, like the sidebar: no lines, rows 2 px apart, no chevrons, the choice as a pill. On phones, with nothing selected, the same list keeps its lines.
 
 ## States and motion
 Static; rows animate in.

@@ -86,6 +86,9 @@
 .part[data-fill="muted"],
 .key[data-fill="muted"] { background: var(--catch-theme-track); }
 
+/* The track is one step off the tile's own grey, so a share would vanish. */
+.meter:is([data-on="tile"], [data-on="nested"]) :is(.part, .key)[data-fill="muted"] { background: var(--catch-theme-switch-off); }
+
 .part[data-fill="indigo"],
 .key[data-fill="indigo"] { background: var(--catch-theme-indigo); }
 
