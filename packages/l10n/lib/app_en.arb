@@ -5634,21 +5634,21 @@
   "safetySettingsScreenTitleEventReminders": "Event reminders",
   "@safetySettingsScreenTitleEventReminders": {
     "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
-    "x-audience": "consumer",
+    "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenTitleEventChangesAndCancellations": "Event changes and cancellations",
   "@safetySettingsScreenTitleEventChangesAndCancellations": {
     "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
-    "x-audience": "consumer",
+    "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenTitleOrganizerAnnouncements": "Organizer announcements",
   "@safetySettingsScreenTitleOrganizerAnnouncements": {
     "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
-    "x-audience": "consumer",
+    "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
@@ -16583,14 +16583,6 @@
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 24
   },
-  "hostMomentAnchorId": "Anchor ID",
-  "@hostMomentAnchorId": {
-    "description": "Anchor id field label (function or leg).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.events.presentation.moments",
-    "x-max-chars": 24
-  },
   "hostMomentOffset": "Minutes before or after",
   "@hostMomentOffset": {
     "description": "Anchor offset field label; negative fires before.",
@@ -16614,17 +16606,17 @@
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 24
   },
-  "hostMomentFunctionId": "Function ID",
-  "@hostMomentFunctionId": {
-    "description": "Function id field label.",
+  "hostMomentFunction": "Function",
+  "@hostMomentFunction": {
+    "description": "Field label: which of the program’s functions.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 24
   },
-  "hostMomentFunctionIdRequired": "Pick the function.",
-  "@hostMomentFunctionIdRequired": {
-    "description": "Validation copy when a function-scoped audience lacks a function id.",
+  "hostMomentFunctionRequired": "Pick the function.",
+  "@hostMomentFunctionRequired": {
+    "description": "Validation copy when a message about a function names none.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments"
@@ -16713,13 +16705,13 @@
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments"
   },
-  "hostMomentScopeIds": "Only staff at these places (their IDs, with commas)",
-  "@hostMomentScopeIds": {
-    "description": "Staff duty scope ids field label.",
+  "hostMomentPlaces": "Only staff at these places",
+  "@hostMomentPlaces": {
+    "description": "Field label: functions, pickup points and hotels that narrow who gets it.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments",
-    "x-max-chars": 24
+    "x-max-chars": 32
   },
   "hostMomentActionSection": "What it does",
   "@hostMomentActionSection": {
@@ -16737,23 +16729,39 @@
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 24
   },
-  "hostMomentConnectionId": "ID of the WhatsApp number that sends it",
-  "@hostMomentConnectionId": {
-    "description": "Messaging connection field label.",
+  "hostMomentPlacesAll": "Everyone with this job",
+  "@hostMomentPlacesAll": {
+    "description": "Value of the places field while none is picked.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.events.presentation.moments",
+    "x-max-chars": 40
+  },
+  "hostMomentNumber": "WhatsApp number",
+  "@hostMomentNumber": {
+    "description": "Field label: the number that sends it.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 24
   },
-  "hostMomentTemplateId": "ID of the message to send",
-  "@hostMomentTemplateId": {
-    "description": "Message template field label.",
+  "hostMomentTemplate": "Message to send",
+  "@hostMomentTemplate": {
+    "description": "Field label: which approved message it sends.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 24
   },
-  "hostMomentTemplateRequired": "Pick the connection and template.",
+  "hostMomentGone": "No longer available",
+  "@hostMomentGone": {
+    "description": "A function, place or number a saved message names that has gone since.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.events.presentation.moments",
+    "x-max-chars": 32
+  },
+  "hostMomentTemplateRequired": "Pick the number and the message.",
   "@hostMomentTemplateRequired": {
     "description": "Validation copy when a template action lacks ids.",
     "x-audience": "host",
@@ -16776,13 +16784,48 @@
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 24
   },
-  "hostMomentPreferenceKey": "Which notification setting it follows",
-  "@hostMomentPreferenceKey": {
-    "description": "Push preference key field label.",
+  "hostMomentNotificationSetting": "Guests who turned off “{setting}” don’t get it.",
+  "@hostMomentNotificationSetting": {
+    "description": "Help under the kind of notification: the setting guests turn it off by.",
+    "placeholders": {"setting": {"type": "String", "example": "Event reminders"}},
     "x-audience": "host",
     "x-owner": "product",
-    "x-surface": "hosts.events.presentation.moments",
-    "x-max-chars": 24
+    "x-surface": "hosts.events.presentation.moments"
+  },
+  "hostMomentNotificationRequired": "Pick the kind of notification.",
+  "@hostMomentNotificationRequired": {
+    "description": "Validation copy when a push has no kind.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.events.presentation.moments"
+  },
+  "hostMomentNotificationReminder": "Event reminder",
+  "@hostMomentNotificationReminder": {
+    "description": "A kind of notification a host can have sent.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.events.presentation.moments"
+  },
+  "hostMomentNotificationChanged": "Event details changed",
+  "@hostMomentNotificationChanged": {
+    "description": "A kind of notification a host can have sent.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.events.presentation.moments"
+  },
+  "hostMomentNotificationUpdate": "Organizer announcement",
+  "@hostMomentNotificationUpdate": {
+    "description": "A kind of notification a host can have sent.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.events.presentation.moments"
+  },
+  "hostMomentNotificationFeedback": "How was it?",
+  "@hostMomentNotificationFeedback": {
+    "description": "A kind of notification a host can have sent: asks guests to rate the event.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.events.presentation.moments"
   },
   "hostMomentSeverity": "How urgent",
   "@hostMomentSeverity": {
