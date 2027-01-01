@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/components/catch_field_activity_notification.dart';
+import 'package:catch_ui/src/components/catch_field_text_lines.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/semantics.dart';

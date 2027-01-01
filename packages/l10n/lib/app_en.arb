@@ -536,8 +536,6 @@
   "@hostOnboardingSignupSourceTeamOutreach": {"description": "Organizer setup how-did-you-hear chip: the Outmore team contacted them.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
   "hostOnboardingSignupSourceOther": "Somewhere else",
   "@hostOnboardingSignupSourceOther": {"description": "Organizer setup how-did-you-hear chip: any other source.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
-  "hostOnboardingSignupSourceSkip": "Skip",
-  "@hostOnboardingSignupSourceSkip": {"description": "Organizer setup how-did-you-hear chip that leaves the question unanswered; selected until an answer is picked.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
   "hostOnboardingPageKicker": "Your page",
   "@hostOnboardingPageKicker": {"description": "Organizer setup kicker over the page link tile.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
   "hostOnboardingDetailsPagePending": "Your link is made when you finish",
@@ -1645,22 +1643,6 @@
     "x-owner": "product",
     "x-surface": "auth.phone.country_picker",
     "x-max-chars": 24
-  },
-  "authNoCountryMatches": "No country matches",
-  "@authNoCountryMatches": {
-    "description": "Shown in the country list when the search finds nothing.",
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "auth.phone.country_picker",
-    "x-max-chars": 40
-  },
-  "authSearchCountryHint": "Search countries",
-  "@authSearchCountryHint": {
-    "description": "Search hint in the country-code picker.",
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "auth.phone.country_picker",
-    "x-max-chars": 32
   },
   "authSendCodeAction": "Send code",
   "@authSendCodeAction": {
@@ -5550,21 +5532,21 @@
   "safetySettingsScreenTitleEventReminders": "Event reminders",
   "@safetySettingsScreenTitleEventReminders": {
     "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
-    "x-audience": "consumer",
+    "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenTitleEventChangesAndCancellations": "Event changes and cancellations",
   "@safetySettingsScreenTitleEventChangesAndCancellations": {
     "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
-    "x-audience": "consumer",
+    "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenTitleOrganizerAnnouncements": "Organizer announcements",
   "@safetySettingsScreenTitleOrganizerAnnouncements": {
     "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
-    "x-audience": "consumer",
+    "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
@@ -13410,8 +13392,6 @@
   "@hostsOperationalRosterRevenueFallbackHelp": {"description": "Provenance disclosure for an organizer-entered revenue fallback.", "x-audience": "host", "x-owner": "legal", "x-surface": "hosts.presentation.widgets.host_roster_import_sheet"},
   "hostsOperationalRosterRevenueFallbackEventPrice": "Optional. The event price is {amount}; enter it only if it’s close to what these guests paid. We save it as your estimate.",
   "@hostsOperationalRosterRevenueFallbackEventPrice": {"description": "Event price suggestion without automatically claiming it as paid revenue.", "placeholders": {"amount": {"type": "String"}}, "x-audience": "host", "x-owner": "legal", "x-surface": "hosts.presentation.widgets.host_roster_import_sheet"},
-  "hostsOperationalRosterRevenueFallbackInvalid": "Enter an amount of 0 or more and a three-letter currency, such as INR.",
-  "@hostsOperationalRosterRevenueFallbackInvalid": {"description": "Validation for the organizer-entered revenue fallback.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_roster_import_sheet"},
   "hostsOperationalRosterFieldStatus": "Booking status",
   "@hostsOperationalRosterFieldStatus": {"description": "Roster mapping field for attendee status.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_roster_import_sheet"},
   "hostsOperationalRosterDoNotImport": "Leave out",
@@ -16003,14 +15983,6 @@
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 24
   },
-  "hostMomentAnchorId": "Anchor ID",
-  "@hostMomentAnchorId": {
-    "description": "Anchor id field label (function or leg).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.events.presentation.moments",
-    "x-max-chars": 24
-  },
   "hostMomentOffset": "Minutes before or after",
   "@hostMomentOffset": {
     "description": "Anchor offset field label; negative fires before.",
@@ -16034,17 +16006,17 @@
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 24
   },
-  "hostMomentFunctionId": "Function ID",
-  "@hostMomentFunctionId": {
-    "description": "Function id field label.",
+  "hostMomentFunction": "Function",
+  "@hostMomentFunction": {
+    "description": "Field label: which of the program’s functions.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 24
   },
-  "hostMomentFunctionIdRequired": "Pick the function.",
-  "@hostMomentFunctionIdRequired": {
-    "description": "Validation copy when a function-scoped audience lacks a function id.",
+  "hostMomentFunctionRequired": "Pick the function.",
+  "@hostMomentFunctionRequired": {
+    "description": "Validation copy when a message about a function names none.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments"
@@ -16133,13 +16105,13 @@
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments"
   },
-  "hostMomentScopeIds": "Only staff at these places (their IDs, with commas)",
-  "@hostMomentScopeIds": {
-    "description": "Staff duty scope ids field label.",
+  "hostMomentPlaces": "Only staff at these places",
+  "@hostMomentPlaces": {
+    "description": "Field label: functions, pickup points and hotels that narrow who gets it.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments",
-    "x-max-chars": 24
+    "x-max-chars": 32
   },
   "hostMomentActionSection": "What it does",
   "@hostMomentActionSection": {
@@ -16157,23 +16129,39 @@
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 24
   },
-  "hostMomentConnectionId": "ID of the WhatsApp number that sends it",
-  "@hostMomentConnectionId": {
-    "description": "Messaging connection field label.",
+  "hostMomentPlacesAll": "Everyone with this job",
+  "@hostMomentPlacesAll": {
+    "description": "Value of the places field while none is picked.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.events.presentation.moments",
+    "x-max-chars": 40
+  },
+  "hostMomentNumber": "WhatsApp number",
+  "@hostMomentNumber": {
+    "description": "Field label: the number that sends it.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 24
   },
-  "hostMomentTemplateId": "ID of the message to send",
-  "@hostMomentTemplateId": {
-    "description": "Message template field label.",
+  "hostMomentTemplate": "Message to send",
+  "@hostMomentTemplate": {
+    "description": "Field label: which approved message it sends.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 24
   },
-  "hostMomentTemplateRequired": "Pick the connection and template.",
+  "hostMomentGone": "No longer available",
+  "@hostMomentGone": {
+    "description": "A function, place or number a saved message names that has gone since.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.events.presentation.moments",
+    "x-max-chars": 32
+  },
+  "hostMomentTemplateRequired": "Pick the number and the message.",
   "@hostMomentTemplateRequired": {
     "description": "Validation copy when a template action lacks ids.",
     "x-audience": "host",
@@ -16196,13 +16184,48 @@
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 24
   },
-  "hostMomentPreferenceKey": "Which notification setting it follows",
-  "@hostMomentPreferenceKey": {
-    "description": "Push preference key field label.",
+  "hostMomentNotificationSetting": "Guests who turned off “{setting}” don’t get it.",
+  "@hostMomentNotificationSetting": {
+    "description": "Help under the kind of notification: the setting guests turn it off by.",
+    "placeholders": {"setting": {"type": "String", "example": "Event reminders"}},
     "x-audience": "host",
     "x-owner": "product",
-    "x-surface": "hosts.events.presentation.moments",
-    "x-max-chars": 24
+    "x-surface": "hosts.events.presentation.moments"
+  },
+  "hostMomentNotificationRequired": "Pick the kind of notification.",
+  "@hostMomentNotificationRequired": {
+    "description": "Validation copy when a push has no kind.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.events.presentation.moments"
+  },
+  "hostMomentNotificationReminder": "Event reminder",
+  "@hostMomentNotificationReminder": {
+    "description": "A kind of notification a host can have sent.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.events.presentation.moments"
+  },
+  "hostMomentNotificationChanged": "Event details changed",
+  "@hostMomentNotificationChanged": {
+    "description": "A kind of notification a host can have sent.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.events.presentation.moments"
+  },
+  "hostMomentNotificationUpdate": "Organizer announcement",
+  "@hostMomentNotificationUpdate": {
+    "description": "A kind of notification a host can have sent.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.events.presentation.moments"
+  },
+  "hostMomentNotificationFeedback": "How was it?",
+  "@hostMomentNotificationFeedback": {
+    "description": "A kind of notification a host can have sent: asks guests to rate the event.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.events.presentation.moments"
   },
   "hostMomentSeverity": "How urgent",
   "@hostMomentSeverity": {
@@ -21266,8 +21289,6 @@
   "@hostsEventDefaultsClearCollection": {"description": "Manager-only organizer event setup preference; requires authorized revision-fenced read and save.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_operations.host_organizer_spoke_screens"},
   "hostsEventDefaultsCurrency": "Currency",
   "@hostsEventDefaultsCurrency": {"description": "Manager-only organizer event setup preference; requires authorized revision-fenced read and save.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_operations.host_organizer_spoke_screens"},
-  "hostsEventDefaultsInvalidCurrency": "Use a three-letter currency code.",
-  "@hostsEventDefaultsInvalidCurrency": {"description": "Manager-only organizer event setup preference; requires authorized revision-fenced read and save.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_operations.host_organizer_spoke_screens"},
   "hostsEventDefaultsPaymentInstructions": "Payment instructions",
   "@hostsEventDefaultsPaymentInstructions": {"description": "Manager-only organizer event setup preference; requires authorized revision-fenced read and save.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_operations.host_organizer_spoke_screens"},
   "hostsEventDefaultsPaymentInstructionsHint": "New events start with this text",

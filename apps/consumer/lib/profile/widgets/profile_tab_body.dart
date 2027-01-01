@@ -102,51 +102,58 @@ class _ProfileTabBodyState extends State<ProfileTabBody> {
         ),
     ];
 
-    return CatchPageBody.sections([
-      ProfilePhotosSection(
-        state: editState.photoGrid,
-        onSlotTapped: (index) => widget.onEditPhoto(
-          photoActions.editorRequest(state: editState.photoGrid, index: index),
-        ),
-        onReorderPhoto: (fromIndex, toIndex) => widget.onReorderPhoto(
-          photoActions.reorderIntent(fromIndex: fromIndex, toIndex: toIndex),
-        ),
-      ),
-      CatchSection(
-        title: context.l10n.userProfileProfileTabTitlePrompts,
-        note: context.l10n
-            .userProfileProfileTabVisiblecopyCompletedpromptcountOfMaxprofilepromptanswersAnswered(
-              completedPromptCount: editState.completedPromptCount,
-              maxProfilePromptAnswers: maxProfilePromptAnswers,
+    // Nothing here has to be filled in, so no field says it is optional.
+    return CatchFormScope(
+      limits: const {},
+      child: CatchPageBody.sections([
+        ProfilePhotosSection(
+          state: editState.photoGrid,
+          onSlotTapped: (index) => widget.onEditPhoto(
+            photoActions.editorRequest(
+              state: editState.photoGrid,
+              index: index,
             ),
-        dividers: CatchSectionPlacement.none,
-        children: [CatchStack(children: prompts)],
-      ),
-      CatchFormList<UpdateUserProfilePatch>(
-        fieldCopy: catchFieldCopy(context.l10n),
-        title: context.l10n.userProfileProfileTabTitleAboutYou,
-        rows: editState.aboutSectionRows,
-        accordion: _fieldAccordion,
-        onSave: _saveAboutPatch,
-        errorTextBuilder: _profileSaveErrorText,
-      ),
-      CatchSection(
-        title: context.l10n.userProfileProfileTabTitleLifestyle,
-        children: [
-          for (final row in editState.lifestyleRows)
-            ProfileFieldRow(
-              descriptor: row,
-              isExpanded: _fieldAccordion.isExpanded,
-              onToggle: _fieldAccordion.toggle,
-              onSaved: _fieldAccordion.collapse,
-              onCancel: _fieldAccordion.collapse,
-              saver: widget.saver,
-            ),
-        ],
-      ),
-      // Who sees the answers above, on the same screen as the answers.
-      ProfileAnswerVisibilitySection(user: widget.user, saver: widget.saver),
-    ], lane: CatchPageBodySize.reading);
+          ),
+          onReorderPhoto: (fromIndex, toIndex) => widget.onReorderPhoto(
+            photoActions.reorderIntent(fromIndex: fromIndex, toIndex: toIndex),
+          ),
+        ),
+        CatchSection(
+          title: context.l10n.userProfileProfileTabTitlePrompts,
+          note: context.l10n
+              .userProfileProfileTabVisiblecopyCompletedpromptcountOfMaxprofilepromptanswersAnswered(
+                completedPromptCount: editState.completedPromptCount,
+                maxProfilePromptAnswers: maxProfilePromptAnswers,
+              ),
+          dividers: CatchSectionPlacement.none,
+          children: [CatchStack(children: prompts)],
+        ),
+        CatchFormList<UpdateUserProfilePatch>(
+          fieldCopy: catchFieldCopy(context.l10n),
+          title: context.l10n.userProfileProfileTabTitleAboutYou,
+          rows: editState.aboutSectionRows,
+          accordion: _fieldAccordion,
+          onSave: _saveAboutPatch,
+          errorTextBuilder: _profileSaveErrorText,
+        ),
+        CatchSection(
+          title: context.l10n.userProfileProfileTabTitleLifestyle,
+          children: [
+            for (final row in editState.lifestyleRows)
+              ProfileFieldRow(
+                descriptor: row,
+                isExpanded: _fieldAccordion.isExpanded,
+                onToggle: _fieldAccordion.toggle,
+                onSaved: _fieldAccordion.collapse,
+                onCancel: _fieldAccordion.collapse,
+                saver: widget.saver,
+              ),
+          ],
+        ),
+        // Who sees the answers above, on the same screen as the answers.
+        ProfileAnswerVisibilitySection(user: widget.user, saver: widget.saver),
+      ], lane: CatchPageBodySize.reading),
+    );
   }
 }
 

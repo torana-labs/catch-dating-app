@@ -41,10 +41,11 @@ const EDITABLE_SYMBOLS = new Set([
   "numberField",
   "moneyField",
   "stepperField",
+  "phoneField",
 ]);
 
 /** Fields that find their limits in the form above them, by the name they give. */
-const FORM_FIELD_SYMBOLS = new Set(["textField", "numberField", "moneyField", "stepperField"]);
+const FORM_FIELD_SYMBOLS = new Set(["textField", "numberField", "moneyField", "stepperField", "phoneField"]);
 
 export function buildFormContractInventory({repoRoot = DEFAULT_ROOT} = {}) {
   const callsites = [];
@@ -173,6 +174,10 @@ export function scanCatchFieldCalls({source, file = "fixture.dart"}) {
     {
       expression: /CatchFormMultiChoiceRow(?:<[^>]+>)?\s*\(/g,
       symbol: () => "formMultiChoiceRow",
+    },
+    {
+      expression: /\bPhoneNumberField\s*\(/g,
+      symbol: () => "phoneField",
     },
     {
       expression: /CatchTextField(?:\.paragraph)?\s*\(/g,

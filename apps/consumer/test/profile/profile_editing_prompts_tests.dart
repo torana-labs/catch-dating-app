@@ -165,7 +165,7 @@ void _registerProfileEditingPromptsTests() {
         of: heightTile,
         matching: find.textContaining('Optional'),
       ),
-      findsOneWidget,
+      findsNothing,
     );
     expect(find.text('Cancel'), findsOneWidget);
 
