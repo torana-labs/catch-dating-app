@@ -49,35 +49,32 @@ class HostFormatsCrawlBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    switch (state.status) {
-      case HostFormatsCrawlStatus.loading:
-        return const CatchPageBody(child: CatchLoadingIndicator());
-      case HostFormatsCrawlStatus.error:
-        return CatchPageBody(
-          child: CatchErrorState(
+    return CatchDataBody<HostFormatsCrawlState>(
+      data: switch (state.status) {
+        HostFormatsCrawlStatus.loading => const CatchData.loading(),
+        HostFormatsCrawlStatus.error => CatchData.failed(
+          CatchErrorState(
             title: l10n.hostFormatsErrorTitle,
             message: l10n.hostFormatsErrorBody,
             retryLabel: l10n.hostFormatsRetry,
             onRetry: onRetry,
           ),
-        );
-      case HostFormatsCrawlStatus.noRoute:
-        return CatchPageBody(
-          child: CatchEmptyState(
+        ),
+        HostFormatsCrawlStatus.noRoute => CatchData.empty(
+          CatchEmptyState(
             icon: CatchIcons.route,
             title: l10n.hostFormatsCrawlNoRouteTitle,
             message: l10n.hostFormatsCrawlNoRouteBody,
           ),
-        );
-      case HostFormatsCrawlStatus.running:
-        break;
-    }
+        ),
+        HostFormatsCrawlStatus.running => CatchData.ready(state),
+      },
+      sample: HostFormatsCrawlState.sample,
+      sectionsBuilder: (state) {
     final current = state.currentIndex(now);
     final stop = current < 0 ? null : state.stops[current];
     final next = state.nextStop(now);
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
+    return [
         CatchSurface(
           block: CatchSurfaceBlock.spotlight,
           color: CatchSurfaceColor.nightsOut,
@@ -160,7 +157,6 @@ class HostFormatsCrawlBody extends StatelessWidget {
                 CatchIndexRow(
                   key: ValueKey<String>('formats-group-${group.label}'),
                   title: group.label,
-                  icon: CatchIcons.people,
                   onTap: null,
                   density: CatchIndexRowSize.compact,
                   end: CatchRowEnd.value(
@@ -222,7 +218,8 @@ class HostFormatsCrawlBody extends StatelessWidget {
             fullWidth: true,
             onPressed: onSweep,
           ),
-      ],
+      ];
+      },
     );
   }
 }

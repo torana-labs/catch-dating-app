@@ -34,9 +34,11 @@ class FormatsStopRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final location = stop.location;
     final where = (address ?? location?.address)?.trim();
+    final place = where == null || where.isEmpty ? location?.name : where;
     return CatchIndexRow(
       title: stop.title,
-      subtitle: where == null || where.isEmpty ? location?.name : where,
+      // A stop is often named after its place, which needs no second line.
+      subtitle: place?.trim() == stop.title.trim() ? null : place,
       onTap: null,
       density: CatchIndexRowSize.compact,
       time: DateFormat(

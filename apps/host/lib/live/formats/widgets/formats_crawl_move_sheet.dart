@@ -74,12 +74,14 @@ class HostFormatsCrawlMoveSheet extends StatelessWidget {
             ),
           if (from?.stop.location != null && to.stop.location != null)
             _MoveMap(from: from!, to: to),
-          CatchSurface(
-            child: CatchSection(
+            CatchSection(
               children: [
                 CatchIndexRow(
                   title: to.stop.title,
-                  subtitle: where ?? to.stop.location?.name,
+                  subtitle: switch (where ?? to.stop.location?.name) {
+                    final place when place == to.stop.title => null,
+                    final place => place,
+                  },
                   titleMaxLines: 2,
                   onTap: null,
                   density: CatchIndexRowSize.roomy,
@@ -119,7 +121,6 @@ class HostFormatsCrawlMoveSheet extends StatelessWidget {
                 ),
               ],
             ),
-          ),
           CatchMessagePreview(
             title: l10n.hostFormatsPreviewTitle,
             note: l10n.hostMessagePreviewFrom(name: host),

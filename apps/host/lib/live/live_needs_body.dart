@@ -41,24 +41,7 @@ class HostLiveNeedsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final groups = <(String, List<HostLiveNeed>)>[
-      (
-        l10n.hostLiveNeedsGuestsAsked,
-        needs.whereType<HostLiveHelpNeed>().toList(),
-      ),
-      (
-        l10n.hostLiveNeedsArrivals,
-        needs.whereType<HostLiveArrivalNeed>().toList(),
-      ),
-      (
-        l10n.hostLiveNeedsMessages,
-        needs.whereType<HostLiveDeliveryNeed>().toList(),
-      ),
-    ];
-    return CatchPageBody(
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [
+    return CatchPageBody.sections([
           CatchText(
             l10n.hostLiveNeedsPageTitle,
             variant: CatchTextVariant.pageTitle,
@@ -129,22 +112,19 @@ class HostLiveNeedsBody extends StatelessWidget {
               empty: checking || error != null ? null : l10n.hostLiveNeedsEmpty,
               children: const [],
             ),
-          for (final (label, items) in groups)
-            if (items.isNotEmpty)
-              CatchSection(
-                kicker: label,
-                children: [
-                  for (final need in items)
-                    HostLiveNeedRow(
-                      key: ValueKey<String>('host-live-needs-${need.id}'),
-                      need: need,
-                      now: now,
-                      onAction: () => onOpenNeed(need),
-                    ),
-                ],
-              ),
-        ],
-      ),
-    );
+          // Each row says what happened, so the kinds need no headings.
+          if (needs.isNotEmpty)
+            CatchSection(
+              children: [
+                for (final need in needs)
+                  HostLiveNeedRow(
+                    key: ValueKey<String>('host-live-needs-${need.id}'),
+                    need: need,
+                    now: now,
+                    onAction: () => onOpenNeed(need),
+                  ),
+              ],
+            ),
+    ], lane: CatchPageBodySize.reading);
   }
 }

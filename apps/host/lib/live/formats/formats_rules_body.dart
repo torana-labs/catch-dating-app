@@ -27,27 +27,26 @@ class HostFormatsRulesBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    switch (state.status) {
-      case HostFormatsRulesStatus.loading:
-        return const CatchPageBody(child: CatchLoadingIndicator());
-      case HostFormatsRulesStatus.error:
-        return CatchPageBody(
-          child: CatchErrorState(
+    return CatchDataBody<HostFormatsRulesState>(
+      data: switch (state.status) {
+        HostFormatsRulesStatus.loading => const CatchData.loading(),
+        HostFormatsRulesStatus.error => CatchData.failed(
+          CatchErrorState(
             title: l10n.hostFormatsErrorTitle,
             message: l10n.hostFormatsErrorBody,
             retryLabel: l10n.hostFormatsRetry,
             onRetry: onRetry,
           ),
-        );
-      case HostFormatsRulesStatus.ready:
-        break;
-    }
-    return CatchPageBody.screen(
-      children: [
+        ),
+        HostFormatsRulesStatus.ready => CatchData.ready(state),
+      },
+      sample: HostFormatsRulesState.sample,
+      sectionsBuilder: (state) {
+    return [
         CatchSection(
           title: l10n.hostFormatsRulesAnswers,
           action: state.canAdd
-              ? CatchSectionAction(label: l10n.hostFormatsAdd, onPressed: onAdd)
+              ? CatchSectionAction(label: l10n.hostFormatsRulesAdd, onPressed: onAdd)
               : null,
           empty: state.canAdd
               ? l10n.hostFormatsRulesNone
@@ -71,7 +70,8 @@ class HostFormatsRulesBody extends StatelessWidget {
           tone: CatchNoticeTone.neutral,
           icon: CatchIcons.protected,
         ),
-      ],
+      ];
+      },
     );
   }
 }

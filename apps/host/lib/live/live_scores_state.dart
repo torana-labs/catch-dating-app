@@ -1,5 +1,6 @@
 import 'package:catch_formats/formats.dart';
 import 'package:catch_live/domain/event_success_standings.dart';
+import 'package:catch_ui/catch_ui.dart' show CatchSkeleton;
 import 'package:flutter/foundation.dart';
 
 /// Where the scores screen is: still reading, entering the next round,
@@ -65,6 +66,17 @@ class HostLiveScoresState {
 
   const HostLiveScoresState.loading()
     : this(status: HostLiveScoresStatus.loading);
+
+  /// What the page's outlines are drawn from while it loads.
+  static const sample = HostLiveScoresState(
+    status: HostLiveScoresStatus.ready,
+    units: [
+      HostLiveScoreUnit(id: 'loading-1', label: CatchSkeleton.samplePersonName),
+      HostLiveScoreUnit(id: 'loading-2', label: CatchSkeleton.samplePersonName),
+      HostLiveScoreUnit(id: 'loading-3', label: CatchSkeleton.samplePersonName),
+      HostLiveScoreUnit(id: 'loading-4', label: CatchSkeleton.samplePersonName),
+    ],
+  );
 
   final HostLiveScoresStatus status;
 

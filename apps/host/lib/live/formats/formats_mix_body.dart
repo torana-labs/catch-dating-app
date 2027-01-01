@@ -43,34 +43,31 @@ class HostFormatsMixBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    switch (state.status) {
-      case HostFormatsMixStatus.loading:
-        return const CatchPageBody(child: CatchLoadingIndicator());
-      case HostFormatsMixStatus.error:
-        return CatchPageBody(
-          child: CatchErrorState(
+    return CatchDataBody<HostFormatsMixState>(
+      data: switch (state.status) {
+        HostFormatsMixStatus.loading => const CatchData.loading(),
+        HostFormatsMixStatus.error => CatchData.failed(
+          CatchErrorState(
             title: l10n.hostFormatsErrorTitle,
             message: l10n.hostFormatsErrorBody,
             retryLabel: l10n.hostFormatsRetry,
             onRetry: onRetry,
           ),
-        );
-      case HostFormatsMixStatus.noPlan:
-        return CatchPageBody(
-          child: CatchEmptyState(
+        ),
+        HostFormatsMixStatus.noPlan => CatchData.empty(
+          CatchEmptyState(
             icon: CatchIcons.rules,
             title: l10n.hostFormatsNoPlanTitle,
             message: l10n.hostFormatsNoPlanBody,
           ),
-        );
-      case HostFormatsMixStatus.running:
-        break;
-    }
+        ),
+        HostFormatsMixStatus.running => CatchData.ready(state),
+      },
+      sample: HostFormatsMixState.sample,
+      sectionsBuilder: (state) {
     final startsAt = state.stepStartsAt;
     final tables = state.tables.length;
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
+    return [
         CatchSurface(
           block: CatchSurfaceBlock.spotlight,
           color: CatchSurfaceColor.games,
@@ -100,38 +97,23 @@ class HostFormatsMixBody extends StatelessWidget {
             ],
           ),
         ),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          equal: true,
-          minShare: 96,
-          children: [
-            CatchMetricTile.stat(
-              label: state.forContests
-                  ? l10n.hostMatchesGroupsStatPeople
-                  : l10n.hostFormatsStatSeated,
-              value: '${state.seated}',
-            ),
-            CatchMetricTile.stat(
-              label: state.forContests
-                  ? l10n.hostMatchesGroupsStat
-                  : l10n.hostFormatsStatTables,
-              value: '$tables',
-            ),
-            CatchMetricTile.stat(
-              label: state.forContests
-                  ? l10n.hostMatchesGroupsStatEach
-                  : l10n.hostFormatsStatPerTable,
-              value: tables == 0
-                  ? '0'
-                  : (state.seated / tables).toStringAsFixed(1),
-            ),
-          ],
-        ),
         CatchSection(
           title: state.forContests
               ? l10n.hostMatchesGroupsList
               : l10n.hostFormatsNewTables,
-          note: state.waiting ? l10n.hostFormatsOnlyYouSee : null,
+          note: [
+            if (state.tables.isNotEmpty)
+              state.forContests
+                  ? l10n.hostMatchesGroupsCount(
+                      people: state.seated,
+                      teams: tables,
+                    )
+                  : l10n.hostFormatsTablesCount(
+                      people: state.seated,
+                      tables: tables,
+                    ),
+            if (state.waiting) l10n.hostFormatsOnlyYouSee,
+          ].join(' '),
           action: CatchSectionAction(
             label: l10n.hostFormatsShuffleAgain,
             onPressed: shuffling || state.countingDown ? null : onShuffle,
@@ -153,7 +135,9 @@ class HostFormatsMixBody extends StatelessWidget {
         if (onEditTables != null && state.editable.isNotEmpty)
           CatchButton(
             key: const ValueKey<String>('formats-mix-edit-tables'),
-            label: l10n.eventSuccessEventSuccessHostOverridesLabelEditGroups,
+            label: state.forContests
+                ? l10n.hostMatchesGroupsEdit
+                : l10n.hostFormatsTablesEdit,
             variant: CatchButtonVariant.secondary,
             leading: CatchIcon(CatchIcons.edit),
             fullWidth: true,
@@ -182,7 +166,8 @@ class HostFormatsMixBody extends StatelessWidget {
           ),
         if (state.compatibility && state.plan != null)
           EventSuccessCompatibilitySection(plan: state.plan!),
-      ],
+      ];
+      },
     );
   }
 }

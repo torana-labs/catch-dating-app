@@ -47,7 +47,15 @@ class HostFormatsCourtsBody extends StatelessWidget {
         CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
     switch (state.status) {
       case HostFormatsCourtsStatus.loading:
-        return const CatchPageBody(child: CatchLoadingIndicator());
+        return CatchSkeleton.content(
+          child: HostFormatsCourtsBody(
+            state: HostFormatsCourtsState.sample,
+            now: now,
+            onRotate: onRotate,
+            onSetUp: onSetUp,
+            onRetry: onRetry,
+          ),
+        );
       case HostFormatsCourtsStatus.error:
         return CatchPageBody(
           child: CatchErrorState(
@@ -148,7 +156,6 @@ class HostFormatsCourtsBody extends StatelessWidget {
                   index: court.index,
                   players: court.players,
                   opponents: court.opponents,
-                  status: clock,
                 ),
             ],
           ),
@@ -174,11 +181,11 @@ class HostFormatsCourtsBody extends StatelessWidget {
                             CatchText(
                               clock == null
                                   ? roundLabel
+                                  : left!.isNegative || state.lastRound
+                                  ? '$roundLabel · $clock'
                                   : l10n.hostFormatsRoundRotateIn(
                                       round: roundLabel,
-                                      time: formatsClock(
-                                        left!.isNegative ? Duration.zero : left,
-                                      ),
+                                      time: formatsClock(left),
                                     ),
                               variant: CatchTextVariant.displaySection,
                             ),
@@ -242,7 +249,9 @@ class HostFormatsCourtsBody extends StatelessWidget {
                         maxLines: 1,
                       ),
                     ),
-                    if (clock != null)
+                    // The big line under it has the time, but not on the last
+                    // round.
+                    if (clock != null && state.lastRound)
                       CatchText(
                         clock,
                         variant: CatchTextVariant.labelKicker,
@@ -255,12 +264,10 @@ class HostFormatsCourtsBody extends StatelessWidget {
                       ? l10n.hostFormatsFirstRoundReady
                       : state.lastRound
                       ? l10n.hostFormatsLastRound
+                      : left != null && left.isNegative
+                      ? clock!
                       : l10n.hostFormatsRotateIn(
-                          time: formatsClock(
-                            left == null || left.isNegative
-                                ? Duration.zero
-                                : left,
-                          ),
+                          time: formatsClock(left ?? Duration.zero),
                         ),
                   variant: CatchTextVariant.displayLg,
                 ),
@@ -282,36 +289,26 @@ class HostFormatsCourtsBody extends StatelessWidget {
                   index: court.index,
                   players: court.players,
                   opponents: court.opponents,
-                  status: clock,
                 ),
             ],
           ),
           sitting,
           CatchSection(
             title: l10n.hostFormatsFairSoFar,
-            dividers: CatchSectionPlacement.none,
             children: [
-              CatchStack(
-                direction: CatchStackDirection.row,
-                equal: true,
-                // The longest label takes four lines in a narrower tile.
-                minShare: 104,
-                children: [
-                  CatchMetricTile.stat(
-                    label: l10n.hostFormatsStatNewPartners,
-                    value: '${state.newPartners}',
-                  ),
-                  CatchMetricTile.stat(
-                    label: l10n.hostFormatsStatRepeats,
-                    value: '${state.repeatPartners}',
-                  ),
-                  CatchMetricTile.stat(
-                    label: l10n.hostFormatsStatCourtTimeApart,
-                    value: l10n.hostFormatsMinutesShort(
-                      minutes: state.courtTimeApartMinutes,
-                    ),
-                  ),
-                ],
+              CatchFactRow(
+                label: l10n.hostFormatsStatNewPartners,
+                value: '${state.newPartners}',
+              ),
+              CatchFactRow(
+                label: l10n.hostFormatsStatRepeats,
+                value: '${state.repeatPartners}',
+              ),
+              CatchFactRow(
+                label: l10n.hostFormatsStatCourtTimeApart,
+                value: l10n.hostFormatsMinutesShort(
+                  minutes: state.courtTimeApartMinutes,
+                ),
               ),
             ],
           ),

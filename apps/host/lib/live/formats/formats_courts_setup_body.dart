@@ -38,38 +38,36 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    switch (state.status) {
-      case HostFormatsCourtsSetupStatus.loading:
-        return const CatchPageBody(child: CatchLoadingIndicator());
-      case HostFormatsCourtsSetupStatus.error:
-        return CatchPageBody(
-          child: CatchErrorState(
+    return CatchDataBody<HostFormatsCourtsSetupState>(
+      data: switch (state.status) {
+        HostFormatsCourtsSetupStatus.loading => const CatchData.loading(),
+        HostFormatsCourtsSetupStatus.error => CatchData.failed(
+          CatchErrorState(
             title: l10n.hostFormatsErrorTitle,
             message: l10n.hostFormatsErrorBody,
             retryLabel: l10n.hostFormatsRetry,
             onRetry: onRetry,
           ),
-        );
-      case HostFormatsCourtsSetupStatus.noPlan:
-        return CatchPageBody(
-          child: CatchEmptyState(
+        ),
+        HostFormatsCourtsSetupStatus.noPlan => CatchData.empty(
+          CatchEmptyState(
             icon: CatchIcons.rules,
             title: l10n.hostFormatsNoPlanTitle,
             message: l10n.hostFormatsNoPlanBody,
           ),
-        );
-      case HostFormatsCourtsSetupStatus.ready:
-        break;
-    }
+        ),
+        HostFormatsCourtsSetupStatus.ready => CatchData.ready(state),
+      },
+      sample: HostFormatsCourtsSetupState.sample,
+      lane: CatchPageBodySize.reading,
+      sectionsBuilder: (state) {
     final editable = state.editable;
     final rounds = state.roundsFor(draft.minutes);
     final playing = state.playingFor(draft.courts);
     final out = state.players - playing;
     final courtTime = state.courtTimeFor(draft);
-    return CatchPageBody.screen(
-      children: [
-        CatchSurface(
-          child: CatchSection(
+    return [
+        CatchSection(
             children: [
               CatchIndexRow(
                 title: l10n.hostFormatsCourtsCourts,
@@ -120,36 +118,63 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
               ),
             ],
           ),
+        CatchSection(
+          key: const ValueKey<String>('formats-setup-preview'),
+          title: l10n.hostFormatsPreview,
+          note: state.players > 0
+              ? out > 0
+                    ? l10n.hostFormatsCourtsSplit(
+                        players: state.players,
+                        courts: draft.courts,
+                        playing: playing,
+                        out: out,
+                      )
+                    : l10n.hostFormatsCourtsEveryonePlays(
+                        players: state.players,
+                        courts: draft.courts,
+                      )
+              : null,
+          footer: state.previewed
+              ? null
+              : CatchText(
+                  l10n.hostFormatsPreviewNone,
+                  variant: CatchTextVariant.bodyMeta,
+                  tone: CatchTextTone.secondary,
+                ),
+          children: [
+            if (courtTime != null)
+              CatchIndexRow(
+                key: const ValueKey<String>('formats-setup-court-time'),
+                // The note above says how many sit out.
+                title: l10n.hostFormatsCourtsFairTime(
+                  minutes: courtTime.aboutMinutes,
+                  bench: 0,
+                ),
+                subtitle: l10n.hostFormatsCourtsFairRange(
+                  min: courtTime.minMinutes,
+                  max: courtTime.maxMinutes,
+                  rounds: courtTime.rounds,
+                ),
+                titleMaxLines: 2,
+                onTap: null,
+                end: const CatchRowEnd.none(),
+              ),
+            if (state.previewed) ...[
+              CatchFactRow(
+                label: l10n.hostFormatsPreviewPartners,
+                value: '${state.newPartners}',
+              ),
+              CatchFactRow(
+                label: l10n.hostFormatsPreviewRounds,
+                value: '${state.roundsPlayed}',
+              ),
+              CatchFactRow(
+                label: l10n.hostFormatsStatRepeats,
+                value: '${state.repeatPartners}',
+              ),
+            ],
+          ],
         ),
-        if (state.players > 0)
-          CatchNotice.inline(
-            body: out > 0
-                ? l10n.hostFormatsCourtsSplit(
-                    players: state.players,
-                    courts: draft.courts,
-                    playing: playing,
-                    out: out,
-                  )
-                : l10n.hostFormatsCourtsEveryonePlays(
-                    players: state.players,
-                    courts: draft.courts,
-                  ),
-            icon: CatchIcons.info,
-          ),
-        if (courtTime != null)
-          CatchNotice.inline(
-            key: const ValueKey<String>('formats-setup-court-time'),
-            title: l10n.hostFormatsCourtsFairTime(
-              minutes: courtTime.aboutMinutes,
-              bench: courtTime.benchPerRound,
-            ),
-            body: l10n.hostFormatsCourtsFairRange(
-              min: courtTime.minMinutes,
-              max: courtTime.maxMinutes,
-              rounds: courtTime.rounds,
-            ),
-            icon: CatchIcons.time,
-          ),
         CatchSection(
           title: l10n.hostFormatsAimTitle,
           dividers: CatchSectionPlacement.spaced,
@@ -198,44 +223,8 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
         ),
         if (ruleResults.isNotEmpty)
           HostFormatsRuleResultsSection(results: ruleResults),
-        CatchSurface(
-          child: CatchStack(
-            children: [
-              CatchText(
-                l10n.hostFormatsPreview,
-                variant: CatchTextVariant.labelKicker,
-              ),
-              if (state.previewed)
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  equal: true,
-                  children: [
-                    CatchMetricTile.stat(
-                      label: l10n.hostFormatsPreviewPartners,
-                      value: '${state.newPartners}',
-                      mode: CatchMetricTileMode.plain,
-                    ),
-                    CatchMetricTile.stat(
-                      label: l10n.hostFormatsPreviewRounds,
-                      value: '${state.roundsPlayed}',
-                      mode: CatchMetricTileMode.plain,
-                    ),
-                    CatchMetricTile.stat(
-                      label: l10n.hostFormatsStatRepeats,
-                      value: '${state.repeatPartners}',
-                      mode: CatchMetricTileMode.plain,
-                    ),
-                  ],
-                )
-              else
-                CatchText(
-                  l10n.hostFormatsPreviewNone,
-                  variant: CatchTextVariant.bodySmall,
-                ),
-            ],
-          ),
-        ),
-      ],
+      ];
+      },
     );
   }
 }
