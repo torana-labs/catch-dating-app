@@ -27,6 +27,7 @@ Future<_Calls> _pump(
   DoorState state, {
   Size size = const Size(390, 1400),
   DoorAccess access = const DoorAccess(),
+  DoorFailure? failure,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -50,6 +51,7 @@ Future<_Calls> _pump(
             onRetrySync: () => calls.retries++,
             onDiscardRefused: () => calls.discards++,
             access: access,
+            failure: failure,
           ),
         ),
       ),
@@ -147,6 +149,37 @@ void main() {
     expect(find.text('3 of 6 in'), findsOneWidget);
     await tester.tap(find.text('Hide 1 done'));
     expect(calls.hides, 1);
+  });
+
+  testWidgets('a check-in that failed says so over that guest, and anything '
+      'else over the list', (tester) async {
+    final error = StateError('offline');
+    final banner = find.byKey(const ValueKey<String>('door-failure'));
+    final row = find.byKey(const ValueKey<String>('door-guest-rk'));
+    await _pump(
+      tester,
+      doorBoardState(),
+      failure: (error: error, attendeeId: 'rk'),
+    );
+    final before = find.byKey(const ValueKey<String>('door-guest-dp'));
+    expect(
+      tester.getRect(banner).top,
+      greaterThanOrEqualTo(tester.getRect(before).bottom),
+    );
+    expect(
+      tester.getRect(banner).bottom,
+      lessThanOrEqualTo(tester.getRect(row).top),
+    );
+
+    await _pump(
+      tester,
+      doorBoardState(),
+      failure: (error: error, attendeeId: null),
+    );
+    expect(
+      tester.getRect(banner).bottom,
+      lessThanOrEqualTo(tester.getRect(before).top),
+    );
   });
 
   testWidgets('asked shows Let in and waitlist shows Offer', (tester) async {

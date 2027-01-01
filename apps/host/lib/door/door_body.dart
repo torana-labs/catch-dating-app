@@ -36,6 +36,7 @@ class DoorBody extends StatelessWidget {
     this.onRetryReads,
     this.onOpenGuest,
     this.onHideDone,
+    this.failure,
     this.claims,
     this.format,
     this.access = const DoorAccess(),
@@ -56,6 +57,10 @@ class DoorBody extends StatelessWidget {
 
   /// Takes the rows that are done out of the list.
   final VoidCallback? onHideDone;
+
+  /// What last did not go through. It stands over the guest it is about, or
+  /// over the list, until the next thing the host does.
+  final DoorFailure? failure;
 
   /// Sends the attendance changes this phone holds again.
   final VoidCallback onRetrySync;
@@ -230,6 +235,17 @@ class DoorBody extends StatelessWidget {
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           );
+    final failure = this.failure;
+    final failed = failure == null
+        ? null
+        : CatchLocalizedErrorBanner(
+            failure.error,
+            key: const ValueKey<String>('door-failure'),
+            context: AppErrorContext.event,
+          );
+    final failedInList =
+        failure != null &&
+        state.shown.any((guest) => guest.attendeeId == failure.attendeeId);
     final requestsShown = state.filtersRequests
         ? requests
         : const CatchAsyncState<void>.data(null);
@@ -269,7 +285,8 @@ class DoorBody extends StatelessWidget {
             context: AppErrorContext.event,
             onRetry: onRetryReads,
           ),
-        for (final guest in state.shown)
+        for (final guest in state.shown) ...[
+          if (guest.attendeeId == failure?.attendeeId) ?failed,
           HostDoorGuestRow(
             key: ValueKey<String>('door-guest-${guest.attendeeId}'),
             guest: guest,
@@ -277,6 +294,7 @@ class DoorBody extends StatelessWidget {
             onAction: _mayAct(guest) ? () => onGuestAction(guest) : null,
             onTap: _mayOpen(guest) ? () => onOpenGuest!(guest) : null,
           ),
+        ],
       ],
     );
 
@@ -284,6 +302,7 @@ class DoorBody extends StatelessWidget {
     if (state.guests.isEmpty &&
         requests.hasData &&
         refused == null &&
+        failed == null &&
         claims == null) {
       return CatchEmptyState(
         key: const ValueKey<String>('door-nobody'),
@@ -304,6 +323,7 @@ class DoorBody extends StatelessWidget {
             ),
             // Scanning is the button at the bottom.
             search,
+            if (!failedInList) ?failed,
             ?refused,
             ?claims,
             filters,
@@ -329,7 +349,8 @@ class DoorBody extends StatelessWidget {
                   meter,
                   ?accessLine,
                   search,
-                  ?refused,
+                  if (!failedInList) ?failed,
+            ?refused,
                   ?claims,
                   filters,
                   if (labels?.hasLabels ?? false) ?labels,

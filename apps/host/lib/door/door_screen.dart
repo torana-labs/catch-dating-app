@@ -106,6 +106,9 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
     super.dispose();
   }
 
+  /// What last did not go through, shown where it happened.
+  DoorFailure? _failure;
+
   /// The guest whose claim review is on its way.
   String? _reviewingClaim;
 
@@ -116,7 +119,10 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
   }) async {
     if (_reviewingClaim != null) return;
     final l10n = context.l10n;
-    setState(() => _reviewingClaim = claim.uid);
+    setState(() {
+      _reviewingClaim = claim.uid;
+      _failure = null;
+    });
     try {
       await DoorSession.reviewClaimMutation.run(
         ref,
@@ -136,7 +142,7 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
             : l10n.hostsOperationalRosterClaimRejected,
       );
     } on Object catch (error) {
-      if (mounted) showCatchNoticeError(context, error);
+      if (mounted) setState(() => _failure = (error: error, attendeeId: null));
     } finally {
       if (mounted) setState(() => _reviewingClaim = null);
     }
@@ -226,12 +232,15 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
             onSearch: _session.setQuery,
             onLabel: _session.setLabel,
             onGuestAction: (guest) =>
-                unawaited(_guard(() => _session.act(guest))),
+                unawaited(
+                  _guard(() => _session.act(guest), guest.attendeeId),
+                ),
             onScan: _openScanner,
             onOpenGuest: access.checkIn
                 ? (guest) => unawaited(_openGuest(guest, event))
                 : null,
             onHideDone: _session.letGo,
+            failure: _failure,
             onRetrySync: () => unawaited(_guard(_session.flushOutbox)),
             onDiscardRefused: () => unawaited(_guard(_session.discardRefused)),
             onRetryReads: () => ref
@@ -319,7 +328,10 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
     switch (choice) {
       case DoorGuestChoice.undo:
         _session.letGo(guest.attendeeId);
-        await _guard(() => _session.toggleAttendance(guest.attendeeId));
+        await _guard(
+          () => _session.toggleAttendance(guest.attendeeId),
+          guest.attendeeId,
+        );
       case DoorGuestChoice.pay when event != null:
         await _recordPayment(guest, event);
       case DoorGuestChoice.pay || null:
@@ -407,17 +419,22 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
     }
   }
 
-  /// Runs a door command and shows its failure as a notice.
-  Future<void> _guard(Future<void> Function() command) async {
+  /// Runs a door command and keeps its failure on the page, over
+  /// [attendeeId]'s row when it is about one guest. The scanner has no list
+  /// to show it in, so it closes.
+  Future<void> _guard(
+    Future<void> Function() command, [
+    String? attendeeId,
+  ]) async {
+    if (_failure != null) setState(() => _failure = null);
     try {
       await command();
-    } catch (error) {
+    } on Object catch (error) {
       if (mounted) {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.event,
-        );
+        setState(() {
+          _failure = (error: error, attendeeId: attendeeId);
+          _scanning = false;
+        });
       }
     }
   }

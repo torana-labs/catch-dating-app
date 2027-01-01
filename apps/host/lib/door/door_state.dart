@@ -78,6 +78,9 @@ class DoorPayee {
   final String note;
 }
 
+/// Something at the door that did not go through, and the guest it was for.
+typedef DoorFailure = ({Object error, String? attendeeId});
+
 /// Everything the door body shows, as plain values.
 @immutable
 class DoorState {
