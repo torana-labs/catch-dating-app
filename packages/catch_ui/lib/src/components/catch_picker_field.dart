@@ -114,7 +114,7 @@ class _CatchPickerFieldState extends State<CatchPickerField> {
         container: true,
         button: true,
         enabled: enabled,
-        label: widget.optional
+        label: widget.optional && CatchFormScope.saysOptional(context)
             ? copy.label.optionalSemantics(widget.label)
             : widget.label,
         value: text,

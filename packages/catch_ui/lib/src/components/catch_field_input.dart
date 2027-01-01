@@ -90,7 +90,8 @@ class CatchFieldInput extends StatelessWidget {
         : null;
     final addSemanticLabel = emptyValueText == null
         ? null
-        : configuration.labelMode.isOptional
+        : configuration.labelMode.isOptional &&
+              CatchFormScope.saysOptional(context)
         ? copy.label.optionalSemantics(emptyValueText!)
         : emptyValueText;
     final semanticLabelOverride = explicitSave && inlineAddAtRest
@@ -152,7 +153,9 @@ class CatchFieldInput extends StatelessWidget {
             ? configuration.labelMode.isOptional
             : configuration.labelMode == CatchFieldLabelTextMode.hiddenOptional;
         final effectiveSemanticLabel =
-            announcesOptional && semanticLabel != null
+            announcesOptional &&
+                semanticLabel != null &&
+                CatchFormScope.saysOptional(context)
             ? copy.label.optionalSemantics(semanticLabel)
             : semanticLabel;
 

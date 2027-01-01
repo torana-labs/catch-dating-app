@@ -113,100 +113,104 @@ class _ProfileTabBodyState extends State<ProfileTabBody> {
     ];
 
     return widget.builder(context, [
-      CatchSectionList(
-        emptyStateOmitted: true,
-        children: [
-          CatchPageBody(
-            padding: CatchInsets.pageHorizontal,
-            child: CatchSection(
-              title: context.l10n.profileCoreDetailsTitle,
-              children: [
-                CatchText(
-                  context.l10n.profileCoreDetailsBody,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                ),
-              ],
-            ),
-          ),
-          CatchPageBody(
-            padding: CatchInsets.pageHorizontal,
-            child: ProfilePhotosSection(
-              state: editState.photoGrid,
-              onSlotTapped: (index) => widget.onEditPhoto(
-                photoActions.editorRequest(
-                  state: editState.photoGrid,
-                  index: index,
-                ),
-              ),
-              onDeletePhoto: (index) =>
-                  widget.onDeletePhoto(photoActions.deleteIntent(index)),
-              onReorderPhoto: (fromIndex, toIndex) => widget.onReorderPhoto(
-                photoActions.reorderIntent(
-                  fromIndex: fromIndex,
-                  toIndex: toIndex,
-                ),
+      // Nothing here has to be filled in, so no field says it is optional.
+      CatchFormScope(
+        limits: const {},
+        child: CatchSectionList(
+          emptyStateOmitted: true,
+          children: [
+            CatchPageBody(
+              padding: CatchInsets.pageHorizontal,
+              child: CatchSection(
+                title: context.l10n.profileCoreDetailsTitle,
+                children: [
+                  CatchText(
+                    context.l10n.profileCoreDetailsBody,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  ),
+                ],
               ),
             ),
-          ),
-          CatchPageBody(
-            padding: CatchInsets.pageHorizontal,
-            child: CatchSection(
-              title: context.l10n.userProfileProfileTabTitlePrompts,
-              note: context.l10n
-                  .userProfileProfileTabVisiblecopyCompletedpromptcountOfMaxprofilepromptanswersAnswered(
-                    completedPromptCount: editState.completedPromptCount,
-                    maxProfilePromptAnswers: maxProfilePromptAnswers,
+            CatchPageBody(
+              padding: CatchInsets.pageHorizontal,
+              child: ProfilePhotosSection(
+                state: editState.photoGrid,
+                onSlotTapped: (index) => widget.onEditPhoto(
+                  photoActions.editorRequest(
+                    state: editState.photoGrid,
+                    index: index,
                   ),
-              dividers: CatchSectionPlacement.none,
-              children: [
-                for (var index = 0; index < prompts.length; index++)
-                  Padding(
-                    padding: index == 0
-                        ? _firstPromptPadding
-                        : _promptCardPadding,
-                    child: prompts[index],
+                ),
+                onDeletePhoto: (index) =>
+                    widget.onDeletePhoto(photoActions.deleteIntent(index)),
+                onReorderPhoto: (fromIndex, toIndex) => widget.onReorderPhoto(
+                  photoActions.reorderIntent(
+                    fromIndex: fromIndex,
+                    toIndex: toIndex,
                   ),
-              ],
+                ),
+              ),
             ),
-          ),
-          CatchPageBody(
-            padding: CatchInsets.pageHorizontal,
-            child: CatchFormList<UpdateUserProfilePatch>(
-              fieldCopy: catchFieldCopy(context.l10n),
-              title: context.l10n.userProfileProfileTabTitleAboutYou,
-              rows: editState.aboutSectionRows,
-              accordion: _fieldAccordion,
-              onSave: _saveAboutPatch,
-              errorTextBuilder: _profileSaveErrorText,
+            CatchPageBody(
+              padding: CatchInsets.pageHorizontal,
+              child: CatchSection(
+                title: context.l10n.userProfileProfileTabTitlePrompts,
+                note: context.l10n
+                    .userProfileProfileTabVisiblecopyCompletedpromptcountOfMaxprofilepromptanswersAnswered(
+                      completedPromptCount: editState.completedPromptCount,
+                      maxProfilePromptAnswers: maxProfilePromptAnswers,
+                    ),
+                dividers: CatchSectionPlacement.none,
+                children: [
+                  for (var index = 0; index < prompts.length; index++)
+                    Padding(
+                      padding: index == 0
+                          ? _firstPromptPadding
+                          : _promptCardPadding,
+                      child: prompts[index],
+                    ),
+                ],
+              ),
             ),
-          ),
-          CatchPageBody(
-            padding: CatchInsets.pageHorizontal,
-            child: CatchSection(
-              title: context.l10n.userProfileProfileTabTitleLifestyle,
-              children: [
-                for (final row in editState.lifestyleRows)
-                  ProfileFieldRow(
-                    descriptor: row,
-                    isExpanded: _fieldAccordion.isExpanded,
-                    onToggle: _fieldAccordion.toggle,
-                    onSaved: _fieldAccordion.collapse,
-                    onCancel: _fieldAccordion.collapse,
-                    saver: widget.saver,
-                  ),
-              ],
+            CatchPageBody(
+              padding: CatchInsets.pageHorizontal,
+              child: CatchFormList<UpdateUserProfilePatch>(
+                fieldCopy: catchFieldCopy(context.l10n),
+                title: context.l10n.userProfileProfileTabTitleAboutYou,
+                rows: editState.aboutSectionRows,
+                accordion: _fieldAccordion,
+                onSave: _saveAboutPatch,
+                errorTextBuilder: _profileSaveErrorText,
+              ),
             ),
-          ),
-          // Who sees the answers above, on the same screen as the answers.
-          CatchPageBody(
-            padding: CatchInsets.pageHorizontal,
-            child: ProfileAnswerVisibilitySection(
-              user: widget.user,
-              saver: widget.saver,
+            CatchPageBody(
+              padding: CatchInsets.pageHorizontal,
+              child: CatchSection(
+                title: context.l10n.userProfileProfileTabTitleLifestyle,
+                children: [
+                  for (final row in editState.lifestyleRows)
+                    ProfileFieldRow(
+                      descriptor: row,
+                      isExpanded: _fieldAccordion.isExpanded,
+                      onToggle: _fieldAccordion.toggle,
+                      onSaved: _fieldAccordion.collapse,
+                      onCancel: _fieldAccordion.collapse,
+                      saver: widget.saver,
+                    ),
+                ],
+              ),
             ),
-          ),
-        ],
+            // Who sees the answers above, on the same screen as the answers.
+            CatchPageBody(
+              padding: CatchInsets.pageHorizontal,
+              child: ProfileAnswerVisibilitySection(
+                user: widget.user,
+                saver: widget.saver,
+              ),
+            ),
+          ],
+        ),
       ),
       gapH32,
     ]);

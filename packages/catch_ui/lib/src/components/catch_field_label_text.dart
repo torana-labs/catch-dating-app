@@ -3,6 +3,7 @@ import 'package:catch_ui/src/components/catch_badge.dart';
 import 'package:catch_ui/src/components/catch_field_label_text_mode.dart';
 import 'package:catch_ui/src/components/catch_field_label_text_size.dart';
 import 'package:catch_ui/src/components/catch_field_text_lines.dart';
+import 'package:catch_ui/src/components/catch_form_scope.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -46,7 +47,6 @@ class CatchFieldLabelText extends StatelessWidget {
   final String label;
   final CatchFieldLabelTextCopy copy;
   final CatchFieldLabelTextMode mode;
-  bool get isOptional => mode.isOptional;
   final bool hasError;
   final CatchFieldLabelTextSize size;
   final bool inlineOptional;
@@ -55,6 +55,7 @@ class CatchFieldLabelText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isOptional = mode.isOptional && CatchFormScope.saysOptional(context);
     if (!mode.showsLabel) {
       return Semantics(
         label: isOptional ? copy.optionalSemantics(label) : label,

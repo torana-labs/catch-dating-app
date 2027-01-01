@@ -54,7 +54,61 @@ TextField _box(WidgetTester tester) =>
 
 String _text(WidgetTester tester) => _box(tester).controller!.text;
 
+/// Every field that says it is optional, in a form with [limits] or in none.
+Widget _optionalFields(Map<Object, CatchFieldLimits>? limits, {double? scale}) {
+  final fields = Column(
+    children: [
+      CatchTextField(
+        label: 'Note',
+        value: '',
+        optional: true,
+        onChanged: (_) {},
+      ),
+      CatchPickerField(
+        label: 'Place',
+        text: 'Mill Hall',
+        optional: true,
+        onOpen: () {},
+        onClear: () {},
+      ),
+    ],
+  );
+  return MaterialApp(
+    theme: CatchTheme.light,
+    builder: (context, child) => MediaQuery.withClampedTextScaling(
+      minScaleFactor: scale ?? 1,
+      child: child!,
+    ),
+    home: Scaffold(
+      body: limits == null
+          ? fields
+          : CatchFormScope(limits: limits, child: fields),
+    ),
+  );
+}
+
 void main() {
+  group('"Optional"', () {
+    testWidgets('marks the exception: only a form that needs something, or no '
+        'form, says it', (tester) async {
+      await tester.pumpWidget(_optionalFields(_limits));
+      expect(find.text(' · Optional'), findsNWidgets(2));
+      await tester.pumpWidget(_optionalFields(null));
+      expect(find.text(' · Optional'), findsNWidgets(2));
+
+      await tester.pumpWidget(
+        _optionalFields(const {_Field.note: CatchFieldLimits(maxLength: 40)}),
+      );
+      expect(find.textContaining('Optional'), findsNothing);
+      expect(find.bySemanticsLabel(RegExp('optional')), findsNothing);
+      expect(
+        find.byTooltip('Clear Place'),
+        findsOneWidget,
+        reason: 'a choice can still be taken out',
+      );
+    });
+  });
+
   group('CatchTextField', () {
     testWidgets('takes its limits from the form', (tester) async {
       final reported = <String>[];

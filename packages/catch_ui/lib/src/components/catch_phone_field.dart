@@ -127,7 +127,7 @@ class _CatchPhoneFieldState extends State<CatchPhoneField> {
       ),
     );
     final input = Semantics(
-      label: widget.optional
+      label: widget.optional && CatchFormScope.saysOptional(context)
           ? copy.label.optionalSemantics(widget.label)
           : widget.label,
       child: CatchTextInput(
