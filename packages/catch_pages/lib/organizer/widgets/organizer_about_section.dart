@@ -156,16 +156,8 @@ class OrganizerClaimSection extends StatelessWidget {
       title: l10n.organizerPageClaimTitle,
       children: [
         if (page.claimPath != null)
-          CatchIndexRow(
-            title: l10n.organizerPageClaim,
-            end: const CatchRowEnd.opens(),
-            onTap: onClaim,
-          ),
-        CatchIndexRow(
-          title: l10n.organizerPageReport,
-          end: const CatchRowEnd.opens(),
-          onTap: onReport,
-        ),
+          CatchLinkRow(title: l10n.organizerPageClaim, onTap: onClaim),
+        CatchLinkRow(title: l10n.organizerPageReport, onTap: onReport),
       ],
     );
   }

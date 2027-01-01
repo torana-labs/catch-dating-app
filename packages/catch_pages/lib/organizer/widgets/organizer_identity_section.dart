@@ -200,8 +200,9 @@ class OrganizerHeroImage extends StatelessWidget {
   }
 }
 
-/// The heading under a photo, what an unclaimed page is, the women-led label, their line about themselves, and one line of numbers that each have
-/// data behind them.
+/// The heading under a photo, what an unclaimed page is, the women-led label,
+/// their line about themselves, and one line of numbers that each have data
+/// behind them.
 class OrganizerIdentitySection extends StatelessWidget {
   const OrganizerIdentitySection({
     super.key,

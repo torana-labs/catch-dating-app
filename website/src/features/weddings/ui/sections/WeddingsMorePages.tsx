@@ -17,7 +17,7 @@ export function WeddingsMorePages({current}: {current?: WeddingsDetailPageId}) {
             })}
           </CatchSection>
         </CatchStack>
-        <CatchSurface block="spotlight" color="dinner" padding="lg">
+        <CatchSurface block="spotlight" color="dinner">
           <CatchStack gap={16}>
             <CatchText variant="label-kicker">{copy.sampleKicker}</CatchText>
             <CatchText as="h3" variant="display-lg">{copy.sampleTitle}</CatchText>

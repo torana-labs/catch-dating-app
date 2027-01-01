@@ -212,24 +212,26 @@ class _EventEntryNameSheetState extends State<EventEntryNameSheet> {
     final start = widget.kind == EventEntryKind.pair
         ? l10n.eventEntryPairStart
         : l10n.eventEntryTeamStart;
-    return CatchSheet.standard(
-      title: start,
-      footer: CatchButton(label: start, onPressed: _submit, fullWidth: true),
-      child: CatchFieldLanes.single(
-        child: CatchField.input(
-          copy: catchFieldCopy(l10n),
-          title: l10n.eventEntryName,
-          contractExemption:
-              'manageEventEntry checks the name; its limit joins the bindings.',
-          labelMode: CatchFieldLabelTextMode.optional,
-          controller: _name,
-          maxLength: _maxLength,
-          helperText: l10n.eventEntryNameHint,
-          textCapitalization: TextCapitalization.words,
-          textInputAction: TextInputAction.done,
-          onSubmitted: (_) => _submit(),
+    return CatchSheet.sections(
+      [
+        CatchFieldLanes.single(
+          child: CatchField.input(
+            copy: catchFieldCopy(l10n),
+            title: l10n.eventEntryName,
+            contractExemption:
+                'manageEventEntry checks the name; its limit joins the bindings.',
+            labelMode: CatchFieldLabelTextMode.optional,
+            controller: _name,
+            maxLength: _maxLength,
+            helperText: l10n.eventEntryNameHint,
+            textCapitalization: TextCapitalization.words,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _submit(),
+          ),
         ),
-      ),
+      ],
+      title: start,
+      primary: CatchDockAction(label: start, onPressed: _submit),
     );
   }
 }
