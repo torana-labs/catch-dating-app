@@ -151,7 +151,9 @@ import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
 import 'package:catch_reviews/data/reviews_repository.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_safety/data/safety_repository.dart';
+import 'package:catch_safety/domain/person_report_reason.dart';
 import 'package:catch_safety/parts/block_user_dialog.dart';
+import 'package:catch_safety/parts/person_report_sheet.dart';
 import 'package:catch_test_support/design_fixtures/event_success_companion_fixtures.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/design_fixtures/matches_chat_surface_fixtures.dart';
@@ -1742,9 +1744,6 @@ class _PublicProfileReportMutationCaptureState
         case _PublicProfileReportMutationMode.success:
           _runSuccess(PublicProfileController.reportUserMutation);
           break;
-        case _PublicProfileReportMutationMode.error:
-          _runError(PublicProfileController.reportUserMutation);
-          break;
       }
     });
   }
@@ -1763,22 +1762,11 @@ class _PublicProfileReportMutationCaptureState
     );
   }
 
-  void _runError(Mutation<void> mutation) {
-    unawaited(
-      mutation
-          .run(ref, (_) async {
-            await Future<void>.delayed(const Duration(milliseconds: 50));
-            throw StateError('report failed');
-          })
-          .catchError((_) {}),
-    );
-  }
-
   @override
   Widget build(BuildContext context) => _publicProfileCapture();
 }
 
-enum _PublicProfileReportMutationMode { pending, blockPending, success, error }
+enum _PublicProfileReportMutationMode { pending, blockPending, success }
 
 Completer<void>? _publicProfileReportPendingCompleter;
 
@@ -1797,8 +1785,9 @@ class _PublicProfileReportSheetCapture extends StatelessWidget {
   Widget build(BuildContext context) {
     return Align(
       alignment: Alignment.bottomCenter,
-      child: PublicProfileReportSheet(
-        profileName: ProfileSurfaceFixtures.targetPublicProfile.name,
+      child: PersonReportSheet(
+        name: ProfileSurfaceFixtures.targetPublicProfile.name,
+        onSend: (_) async => throw StateError('Capture report failed'),
       ),
     );
   }
@@ -2789,38 +2778,6 @@ class _HostChatBlockDialogCaptureState
 
   @override
   Widget build(BuildContext context) => widget.child;
-}
-
-class _HostChatReportFailureNoticeCapture extends StatelessWidget {
-  const _HostChatReportFailureNoticeCapture();
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        _hostChatCapture(),
-        const Align(
-          alignment: Alignment.bottomCenter,
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: EdgeInsets.all(CatchSpacing.s3),
-              // The ink toast: night text on an ink spotlight.
-              child: CatchSurface(
-                block: CatchSurfaceBlock.spotlight,
-                color: CatchSurfaceColor.ink,
-                padding: CatchSurfacePadding.md,
-                child: CatchText(
-                  'Unable to submit report. Please try again.',
-                  variant: CatchTextVariant.titleRow,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 }
 
 class _HostChatSafetyPendingMenuCapture extends StatelessWidget {
@@ -9041,13 +8998,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => _hostChatCapture(),
   ),
   ScreenCaptureEntry(
-    id: 'host_chat_report_failure_snackbar',
-    routeIds: const <String>['hostChatScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _hostChatProviderOverrides(),
-    builder: (context) => const _HostChatReportFailureNoticeCapture(),
-  ),
-  ScreenCaptureEntry(
     id: 'host_chat_block_confirm_dialog',
     routeIds: const <String>['hostChatScreen'],
     device: CaptureDevice.iphone17Pro,
@@ -9175,18 +9125,21 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
   ),
   ScreenCaptureEntry(
-    id: 'public_profile_report_failure_snackbar',
-    routeIds: const <String>['publicProfileScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: _publicProfileProviderOverrides(),
-    builder: (context) => const _PublicProfileReportMutationCapture(
-      mode: _PublicProfileReportMutationMode.error,
-    ),
-  ),
-  ScreenCaptureEntry(
     id: 'public_profile_report_sheet',
     routeIds: const <String>['publicProfileScreen'],
     device: CaptureDevice.reviewPhone,
+    builder: (context) => const _PublicProfileReportSheetCapture(),
+  ),
+  ScreenCaptureEntry(
+    id: 'public_profile_report_failed',
+    routeIds: const <String>['publicProfileScreen'],
+    device: CaptureDevice.reviewPhone,
+    drive: (tester) async {
+      await tester.tap(find.byKey(const ValueKey(PersonReportReason.threats)));
+      await tester.pump();
+      await tester.tap(find.byKey(PersonReportSheet.sendKey));
+      await tester.pump();
+    },
     builder: (context) => const _PublicProfileReportSheetCapture(),
   ),
   ScreenCaptureEntry(

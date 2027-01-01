@@ -8,6 +8,7 @@ import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.
         ManageOrganizerGuestBlockCallableRequest,
         ReportGuestCallableRequest;
 import 'package:catch_safety/domain/organizer_guest_block.dart';
+import 'package:catch_safety/domain/person_report_reason.dart';
 import 'package:catch_safety/domain/safety_tags.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -15,18 +16,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 export 'package:catch_safety/domain/organizer_guest_block.dart';
 
 part 'organizer_guest_safety_repository.g.dart';
-
-/// Why a host reports a guest. Each value is the report reason code the
-/// server stores.
-enum OrganizerGuestReportReason {
-  unsafeBehaviour('unsafe_behaviour'),
-  harassment('harassment'),
-  other('other');
-
-  const OrganizerGuestReportReason(this.code);
-
-  final String code;
-}
 
 /// Safety commands an organiser runs about a guest: report them to Catch,
 /// stop them booking the organiser events, and list who is stopped.
@@ -43,7 +32,7 @@ class OrganizerGuestSafetyRepository {
     required String organizerId,
     required String? eventId,
     required String targetUserId,
-    required OrganizerGuestReportReason reason,
+    required PersonReportReason reason,
     String? notes,
   }) => withBackendErrorContext(
     () => _functions
