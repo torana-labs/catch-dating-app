@@ -63,29 +63,27 @@ class _HostGroupDutySheetState extends State<HostGroupDutySheet> {
                   : null,
             ),
             if (widget.groups.length > 1)
-              CatchChoiceField<String>(
-                label: l10n.hostEventRehearsalStaffGroup,
+              CatchField<String>.select(
+                copy: catchFieldCopy(l10n),
+                title: l10n.hostEventRehearsalStaffGroup,
+                contractExemption:
+                    "One of the event's own groups; the server checks it again.",
+                values: [for (final group in widget.groups) group.id],
                 value: _groupId,
-                options: [
-                  for (final group in widget.groups)
-                    CatchSelectionMenuItem(value: group.id, label: group.label),
-                ],
-                onChanged: (id) => setState(() => _groupId = id!),
+                itemLabelBuilder: (id) =>
+                    widget.groups.firstWhere((group) => group.id == id).label,
+                onChanged: (id) => setState(() => _groupId = id ?? _groupId),
               ),
-            CatchChoiceField<AssistanceGroupDuty>(
-              label: l10n.hostEventRehearsalStaffDuty,
-              help: assistanceGroupDutyBody(l10n, _duty),
+            CatchField<AssistanceGroupDuty>.select(
+              copy: catchFieldCopy(l10n),
+              title: l10n.hostEventRehearsalStaffDuty,
+              contractExemption:
+                  'One of the fixed group duties; the server checks it again.',
+              values: assistanceGroupDutiesFor(paceGroup: widget.paceGroups),
               value: _duty,
-              options: [
-                for (final duty in assistanceGroupDutiesFor(
-                  paceGroup: widget.paceGroups,
-                ))
-                  CatchSelectionMenuItem(
-                    value: duty,
-                    label: assistanceGroupDutyLabel(l10n, duty),
-                  ),
-              ],
-              onChanged: (duty) => setState(() => _duty = duty!),
+              itemLabelBuilder: (duty) => assistanceGroupDutyLabel(l10n, duty),
+              helperText: assistanceGroupDutyBody(l10n, _duty),
+              onChanged: (duty) => setState(() => _duty = duty ?? _duty),
             ),
           ],
         ),

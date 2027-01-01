@@ -12825,18 +12825,6 @@
   "@exploreRecommendationsTitleForYou": {"description": "Explore: heading over the rail of events picked for the viewer.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
   "eventsLocationPickerSelectedPlace": "this place",
   "@eventsLocationPickerSelectedPlace": {"description": "Fallback label for a selected autocomplete result.", "x-audience": "shared", "x-owner": "product", "x-surface": "events.presentation.location_picker_screen"},
-  "hostEventsCheckInQrOpens": "The code shows here from {when}, 10 minutes before the start.",
-  "@hostEventsCheckInQrOpens": {
-    "description": "In the place of the check-in QR, until check-in opens.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "guest sources",
-    "placeholders": {
-      "when": {
-        "type": "String"
-      }
-    }
-  },
   "eventsLocationPickerNothingFound": "We didn’t find a place by that name. Try another one, or tap the map.",
   "@eventsLocationPickerNothingFound": {
     "description": "Under the place search, when it found nothing.",
@@ -13258,6 +13246,10 @@
   "@hostsHostOrganizerPublicationBodyWebsiteOnly": {"description": "Explains website-only organizer visibility.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_operations.host_organizer_edit_tab"},
   "hostsHostPublicRegistrationTitle": "Outmore registration",
   "@hostsHostPublicRegistrationTitle": {"description": "Host public event registration control title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_event_manage_screen"},
+  "hostsHostPublicRegistrationSubtitleEnabled": "Guests can register on Outmore",
+  "@hostsHostPublicRegistrationSubtitleEnabled": {"description": "Enabled website registration state.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_event_manage_screen"},
+  "hostsHostPublicRegistrationSubtitleDisabled": "Closed",
+  "@hostsHostPublicRegistrationSubtitleDisabled": {"description": "Disabled website registration state.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_event_manage_screen"},
   "hostsHostPublicRegistrationStatusOpen": "Open",
   "@hostsHostPublicRegistrationStatusOpen": {"description": "Open website registration badge.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_event_manage_screen"},
   "hostsHostPublicRegistrationStatusOff": "Off",

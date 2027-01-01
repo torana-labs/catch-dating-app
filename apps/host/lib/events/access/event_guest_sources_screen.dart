@@ -8,6 +8,7 @@ import 'package:catch_host_app/events/roster/host_operational_roster_section.dar
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_awaited_body.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -68,31 +69,47 @@ class HostEventGuestSourcesScreen extends ConsumerWidget {
                 eventRead,
                 organizerRead,
               ], errorContext: AppErrorContext.event)
-            : CatchPageBody.sections([
-                HostPublicRegistrationField(
-                  organizer: organizer,
-                  event: event,
-                  mutation: registration,
-                  onChanged: (on) => setRegistration(event, on),
-                ),
-                HostOperationalRosterSection(
-                  eventId: event.id,
-                  organizerId: event.organizerId,
-                  bookingProvider: event.eventOrigin?.provider,
-                  suggestedRevenueAmountMinor: event.priceInPaise,
-                  revenueCurrency: event.currency,
-                ),
-                if (event.isExternalCompanion && event.hasWebRuntime)
-                  CatchSection(
-                    title: l10n.hostsHostEventAttendancePanelTitleCheckInQr,
-                    footer: CatchText(
-                      l10n.hostsHostEventAttendancePanelBodyCheckInQr,
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.secondary,
+            : CatchPageBody.screen(
+                child: CatchStack(
+                  gap: CatchStackGap.section,
+                  children: [
+                    CatchSection(
+                      children: [
+                        HostPublicRegistrationField(
+                          organizer: organizer,
+                          event: event,
+                          mutation: registration,
+                          onChanged: (on) => setRegistration(event, on),
+                        ),
+                      ],
                     ),
-                    children: [HostEventCheckInQrSection(event: event)],
-                  ),
-              ]),
+                    HostOperationalRosterSection(
+                      eventId: event.id,
+                      organizerId: event.organizerId,
+                      bookingProvider: event.eventOrigin?.provider,
+                      suggestedRevenueAmountMinor: event.priceInPaise,
+                      revenueCurrency: event.currency,
+                    ),
+                    if (event.isExternalCompanion && event.hasWebRuntime)
+                      CatchSection(
+                        children: [
+                          CatchField.control(
+                            copy: catchFieldCopy(l10n),
+                            title: l10n
+                                .hostsHostEventAttendancePanelTitleCheckInQr,
+                            body:
+                                l10n.hostsHostEventAttendancePanelBodyCheckInQr,
+                            icon: CatchIcons.qrCode,
+                            contractExemption:
+                                'Disclosure-only public runtime URL and QR; '
+                                'no editable value is submitted or persisted.',
+                            child: HostEventCheckInQrSection(event: event),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
       ),
     );
   }

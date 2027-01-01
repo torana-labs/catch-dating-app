@@ -5,8 +5,8 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_payments/domain/payment_markets.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -71,53 +71,74 @@ class HostPublicRegistrationField extends StatelessWidget {
     final enabled =
         event.publicRegistrationEnabled &&
         event.publicRegistrationMode != EventPublicRegistrationMode.closed;
-    final l10n = context.l10n;
-    return CatchSection(
-      key: const ValueKey<String>('host_event_website_registration_field'),
-      footer: CatchStack(
-        children: [
-          CatchText(
-            !supportsStandaloneRegistration
-                ? l10n.hostsHostPublicRegistrationBodyUnsupported
-                : !organizerPublished
-                ? l10n.hostsHostPublicRegistrationBodyNeedsPage
-                : event.priceInPaise > 0
-                ? l10n.hostsHostPublicRegistrationBodyPaid
-                : l10n.hostsHostPublicRegistrationBodyPublished,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
-          if (failedMutationError(mutation) case final error?)
-            CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
-          CatchButton(
-            label: enabled
-                ? l10n.hostsHostPublicRegistrationActionDisable
-                : event.priceInPaise > 0
-                ? l10n.hostsHostPublicRegistrationActionEnablePaid
-                : l10n.hostsHostPublicRegistrationActionEnable,
-            onPressed:
-                (!organizerPublished || !supportsStandaloneRegistration) &&
-                    !enabled
-                ? null
-                : () => onChanged(!enabled),
-            status: mutation.isPending
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            variant: enabled
-                ? CatchButtonVariant.secondary
-                : CatchButtonVariant.primary,
-            fullWidth: true,
-          ),
-        ],
-      ),
-      children: [
-        CatchFactRow(
-          label: l10n.hostsHostPublicRegistrationTitle,
-          value: enabled
-              ? l10n.hostsHostPublicRegistrationStatusOpen
-              : l10n.hostsHostPublicRegistrationStatusOff,
+    return CatchFieldLanes.single(
+      child: CatchField.control(
+        copy: catchFieldCopy(context.l10n),
+        key: const ValueKey<String>('host_event_website_registration_field'),
+        title: context.l10n.hostsHostPublicRegistrationTitle,
+        body: enabled
+            ? context.l10n.hostsHostPublicRegistrationSubtitleEnabled
+            : context.l10n.hostsHostPublicRegistrationSubtitleDisabled,
+        icon: CatchIcons.web,
+        contractExemption:
+            'Disclosure and mutation surface for server-owned public event '
+            'registration; the field itself does not persist a scalar value.',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: CatchBadge(
+                label: enabled
+                    ? context.l10n.hostsHostPublicRegistrationStatusOpen
+                    : context.l10n.hostsHostPublicRegistrationStatusOff,
+                tone: enabled ? CatchBadgeTone.success : CatchBadgeTone.neutral,
+              ),
+            ),
+            gapH8,
+            CatchText(
+              !supportsStandaloneRegistration
+                  ? context.l10n.hostsHostPublicRegistrationBodyUnsupported
+                  : !organizerPublished
+                  ? context.l10n.hostsHostPublicRegistrationBodyNeedsPage
+                  : event.priceInPaise > 0
+                  ? context.l10n.hostsHostPublicRegistrationBodyPaid
+                  : context.l10n.hostsHostPublicRegistrationBodyPublished,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
+            gapH12,
+            CatchButton(
+              label: enabled
+                  ? context.l10n.hostsHostPublicRegistrationActionDisable
+                  : event.priceInPaise > 0
+                  ? context.l10n.hostsHostPublicRegistrationActionEnablePaid
+                  : context.l10n.hostsHostPublicRegistrationActionEnable,
+              onPressed:
+                  mutation.isPending ||
+                      ((!organizerPublished ||
+                              !supportsStandaloneRegistration) &&
+                          !enabled)
+                  ? null
+                  : () => onChanged(!enabled),
+              status: (mutation.isPending)
+                  ? CatchButtonStatus.loading
+                  : CatchButtonStatus.idle,
+              variant: enabled
+                  ? CatchButtonVariant.secondary
+                  : CatchButtonVariant.primary,
+              fullWidth: true,
+            ),
+            if (mutation.hasError) ...[
+              gapH8,
+              CatchLocalizedErrorBanner(
+                (mutation as MutationError).error,
+                context: AppErrorContext.event,
+              ),
+            ],
+          ],
         ),
-      ],
+      ),
     );
   }
 }

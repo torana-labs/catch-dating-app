@@ -375,7 +375,15 @@ Future<void> _updateGuests(WidgetTester tester) async {
   await pumpFeatureUi(tester);
 }
 
+Future<void> _showCheckInCode(WidgetTester tester) async {
+  await tester.ensureVisible(find.text('Check-in QR'));
+  await pumpFeatureUi(tester);
+  await tester.tap(find.text('Check-in QR'));
+  await pumpFeatureUi(tester);
+}
+
 Future<void> _openDoorPoster(WidgetTester tester) async {
+  await _showCheckInCode(tester);
   final button = find.byKey(const ValueKey('host_event_door_poster'));
   await tester.ensureVisible(button);
   await tester.tap(button);
@@ -746,6 +754,7 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
     providerOverrides: _checkInSources(),
+    drive: _showCheckInCode,
     builder: (context) => const HostEventGuestSourcesScreen(request: _request),
   ),
   ScreenCaptureEntry(
