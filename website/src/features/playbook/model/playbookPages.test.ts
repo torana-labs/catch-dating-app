@@ -208,10 +208,10 @@ describe("playbook page indexes", () => {
     expect(page.meta.noindex).toBe(false);
   });
 
-  it("indexes only the pages the owner approved for search (18 and 19 Nov 2026); the walkthrough request form stays out", async () => {
+  it("indexes only the pages the owner approved for search (18 and 19 Nov 2026, 1 Jan 2027); the walkthrough request form stays out", async () => {
     expect((await approvedPlaybookPaths()).sort()).toEqual([
       "/about/", "/app/", "/host/brands/", "/host/colleges/", "/host/communities/", "/host/creators/", "/host/demo/",
-      "/host/facilities/", "/host/first-event/", "/host/nightlife/", "/host/outdoors/", "/host/quiz-nights/",
+      "/host/facilities/", "/host/first-event/", "/host/is-it-right-for-you/", "/host/nightlife/", "/host/outdoors/", "/host/quiz-nights/",
       "/host/racket-sports/", "/host/run-clubs/", "/host/start/", "/host/studios/", "/host/supper-clubs/", "/host/switch/",
       "/host/teams/", "/host/venues/", "/host/workshops/", "/how-it-works/",
       "/playbooks/", "/playbooks/quiz-night/", "/playbooks/racket-sports/", "/playbooks/run-club/", "/playbooks/supper-club/",
@@ -429,10 +429,10 @@ describe("playbook page indexes", () => {
     }
   });
 
-  it("states on /host/is-it-right-for-you/ only facts the product's own sources hold, and stays out of search until the owner approves it", async () => {
+  it("states on /host/is-it-right-for-you/ only facts the product's own sources hold, and is open to search", async () => {
     const page = (await loadPlaybookPage(resolvePlaybookPage("/host/is-it-right-for-you/")!))!;
     expect(pendingPlaybookBindings(page)).toEqual([]);
-    expect(page.meta.noindex).toBe(true);
+    expect(page.meta.noindex).toBe(false);
     const text = JSON.stringify(page);
     const {rate, cap, trialDays, foundingTrialDays} = hostPricingFacts;
     expect(new Set(text.match(/₹[\d,]+/gu))).toEqual(new Set([cap]));
@@ -444,6 +444,8 @@ describe("playbook page indexes", () => {
     for (const {label} of cities) expect(text, label).not.toContain(label);
     const places = repo("contracts/callables/create_event_payload.schema.json").properties.capacityLimit.maximum as number;
     expect(text).toContain(`Up to ${places.toLocaleString("en")}`);
+    // The fee includes GST, as /pricing/ says too.
+    expect(text).toContain("already inside the 5% and the cap, never added on top");
     // Once the guest app ships, the line that says it hasn't must go.
     expect(text.includes("guest app isn’t out yet")).toBe(!guestAppLive);
   });

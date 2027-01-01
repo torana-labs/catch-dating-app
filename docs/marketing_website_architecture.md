@@ -406,7 +406,7 @@ that uses a section or option no kit component draws yet
   app line against the store links. It says hosting is open across India and
   names no city (owner, 31 Dec 2026). GST, Razorpay and the messaging
   lines have no such check, so update them and the table's `checked` date by
-  hand. It is noindex until the owner approves it.
+  hand. It is indexed (owner, 1 Jan 2027).
 - **Shelved pages.** A page that is written but must not be served yet sits
   in its section's shelf (`shelvedResourcesPlaybookPages` in
   `content/playbook/pages/resources/index.ts`) instead of its index. No
