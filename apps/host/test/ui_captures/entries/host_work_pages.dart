@@ -141,15 +141,18 @@ List<Object> _hotelRooms(AsyncValue<ProgramHotelRooms> rooms) => [
 
 // ---- Guests ---------------------------------------------------------------
 
+final _coordinatorAccess = programWorkEntryProvider(staffProgramId, null)
+    .overrideWithValue(
+      AsyncData((
+        value: _access(ProgramStaffDuty.programCoordinator),
+        snapshotAt: null,
+        snapshotExpiresAt: null,
+      )),
+    );
+
 List<Object> _guests(AsyncValue<ProgramGuestListPage> page) => [
   ..._staff(),
-  programWorkEntryProvider(staffProgramId, null).overrideWithValue(
-    AsyncData((
-      value: _access(ProgramStaffDuty.programCoordinator),
-      snapshotAt: null,
-      snapshotExpiresAt: null,
-    )),
-  ),
+  _coordinatorAccess,
   programGuestListProvider(staffProgramId).overrideWithValue(page),
   programGuestGroupListProvider(
     staffProgramId,
@@ -329,6 +332,7 @@ class _GuestListFile implements HostRosterFileService {
 List<Object> _fileImport({bool readable = true}) => [
   ..._staff(),
   ...plannerProgramReads,
+  _coordinatorAccess,
   hostRosterFileServiceProvider.overrideWithValue(
     _GuestListFile(readable: readable),
   ),
@@ -842,6 +846,7 @@ final hostWorkPageCaptures = <ScreenCaptureEntry>[
     disableAnimations: true,
     providerOverrides: [
       ..._staff(),
+      ...plannerProgramReads,
       hostRosterFileServiceProvider.overrideWithValue(
         const _GuestListFile(readable: true),
       ),

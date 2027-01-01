@@ -5,6 +5,7 @@ import 'package:catch_audience/data/crm/host_saved_audience_repository.dart';
 import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
 import 'package:catch_audience/domain/crm/host_saved_audience_filter_options.dart';
 import 'package:catch_bookings/data/event_staff_presence_repository.dart';
+import 'package:catch_bookings/data/host_attendance_outbox.dart';
 import 'package:catch_events/data/event_runtime_claim_repository.dart';
 import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
 import 'package:catch_events/data/organizer_event_venue_repository.dart';
@@ -13,7 +14,14 @@ import 'package:catch_host_app/events/host_events_timeline_controller.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_controller.dart';
 import 'package:catch_insights/data/host_today_preference_repository.dart';
 import 'package:catch_insights/domain/host_today_preference.dart';
+import 'package:catch_live/data/event_assistance_cases_repository.dart';
+import 'package:catch_live/data/event_assistance_deliveries_repository.dart';
+import 'package:catch_live/data/event_success_presence_reads.dart';
 import 'package:catch_live/data/event_success_repository.dart';
+import 'package:catch_live/domain/event_assistance_case_scope.dart';
+import 'package:catch_live/domain/event_assistance_cases_page.dart';
+import 'package:catch_live/domain/event_assistance_deliveries_page.dart';
+import 'package:catch_live/domain/event_assistance_delivery_scope.dart';
 import 'package:catch_organizers/data/host_event_staff_repository.dart';
 import 'package:catch_organizers/data/organizer_entitlement_repository.dart';
 import 'package:catch_organizers/data/organizer_journey_repository.dart';
@@ -27,10 +35,14 @@ import 'package:catch_platform/persistence/on_device_storage_provider.dart';
 import 'package:catch_programmes/data/host_work_repository.dart';
 import 'package:catch_programmes/data/program_staff_invites_repository.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
+import 'package:catch_test_support/event_success/event_assistance_cases_fixtures.dart';
+import 'package:catch_test_support/event_success/event_assistance_deliveries_fixtures.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart' show Fake;
+
+import 'door_capture.dart' show CaptureHostAttendanceOutboxStore;
 
 /// What the reads beside a screen's subject answer when a capture says
 /// nothing about them: the host is signed in, and has no plan, invites,
@@ -90,6 +102,9 @@ List<Override> _quietReads() => [
   watchPendingEventRuntimeClaimsProvider.overrideWith(
     (ref, eventId) => Stream.value(const []),
   ),
+  hostAttendanceOutboxStoreProvider.overrideWithValue(
+    CaptureHostAttendanceOutboxStore(),
+  ),
   eventStaffPresenceRepositoryProvider.overrideWithValue(_NoHelpers()),
   watchOrganizersHostedByProvider.overrideWith(
     (ref, uid) => Stream.value([HostOperationsFixtures.primaryOrganizer]),
@@ -116,6 +131,27 @@ List<Override> _quietReads() => [
   hostDuplicateReviewPagesProvider.overrideWith2((_) => _NoDuplicates()),
 ];
 
+/// What a live room answers when its capture is about the room alone: nobody
+/// has scored, been moved, arrived late or asked for help.
+List<Override> quietLiveRoomReads() => [
+  watchEventSuccessStandingsProvider.overrideWith(
+    (ref, eventId) => Stream.value(null),
+  ),
+  watchEventSuccessRotationDraftsProvider.overrideWith(
+    (ref, eventId) => Stream.value(const []),
+  ),
+  eventSuccessPresenceHeartbeatsProvider.overrideWith(
+    (ref, request) => Stream.value(const []),
+  ),
+  eventSuccessLateArrivalPlacementsProvider.overrideWith(
+    (ref, request) => Stream.value(const []),
+  ),
+  eventAssistanceCasesRepositoryProvider.overrideWithValue(_NoCases()),
+  eventAssistanceDeliveriesRepositoryProvider.overrideWithValue(
+    _NoDeliveries(),
+  ),
+];
+
 /// A host who said they need no setup steps.
 final class _NoSetup implements HostTodayPreferenceRepository {
   const _NoSetup();
@@ -139,6 +175,23 @@ final class _NoHelpers extends Fake implements EventStaffPresenceRepository {
 
   @override
   Future<void> heartbeat(String eventId) async {}
+}
+
+/// Nobody asked for help and every message arrived.
+final class _NoCases extends Fake implements EventAssistanceCasesRepository {
+  @override
+  Stream<EventAssistanceCasesPage> watchPage(
+    EventAssistanceCaseQuery query, {
+    required String actorUid,
+  }) => Stream.value(casesPage(query: query, rows: const []));
+}
+
+final class _NoDeliveries extends Fake
+    implements EventAssistanceDeliveriesRepository {
+  @override
+  Stream<EventAssistanceDeliveriesPage> watchPage(
+    EventAssistanceDeliveryQuery query,
+  ) => Stream.value(deliveryPage(query: query, rows: const []));
 }
 
 final class _NoDuplicates extends HostDuplicateReviewPages {

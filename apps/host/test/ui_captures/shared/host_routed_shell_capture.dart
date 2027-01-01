@@ -1,7 +1,7 @@
 // Capture fi// Capture fi// Capture fixtur// Capture fixtures sh// Capture fixtures shared by more than one catalog entry. Only the entries
 // that import this file depend on it.
 
-import 'dart:async';
+import 'dart:async' hide AsyncError;
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_bookings/data/host_attendance_outbox.dart';
@@ -36,7 +36,7 @@ import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
-    show AsyncData, AsyncValue;
+    show AsyncData, AsyncError, AsyncLoading, AsyncValue;
 import 'package:flutter_test/flutter_test.dart' show Fake;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -163,9 +163,13 @@ List<Object> hostOperationsProviderOverrides({
 
   return [
     watchActiveEventsForOrganizerProvider.overrideWith(
-      (ref, query) => Stream.value(
-        timelineEventsByOrganizer[query.organizerId] ?? const <Event>[],
-      ),
+      (ref, query) => switch (organizerEvents[query.organizerId]) {
+        AsyncError(:final error) => Stream.error(error),
+        AsyncLoading() => const Stream.empty(),
+        _ => Stream.value(
+          timelineEventsByOrganizer[query.organizerId] ?? const <Event>[],
+        ),
+      },
     ),
     hostOrganizerRequestsProvider.overrideWith(
       (ref, organizerId) =>

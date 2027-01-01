@@ -162,6 +162,7 @@ import 'package:material_ui/material_ui.dart';
 import '../support/events/event_membership_rules_fixture.dart';
 import '../support/events/events_fixtures.dart' as events_fixtures;
 import '../support/forms/forms_captures.dart';
+import '../support/forms/forms_fixtures.dart' show formAnalytics;
 import '../support/live/formats_captures.dart';
 import '../support/live/live_captures.dart';
 import '../support/onboarding/onboarding_captures.dart';
@@ -1974,6 +1975,7 @@ Map<String, Object?> _hostFormBuilderAuditDefinition() => {
   'title': 'Saturday Social application',
   'description': 'A concise application for the next Saturday Social.',
   'purpose': 'application',
+  'defaultTargetKind': 'organizer',
   'identityPolicy': 'emailOrPhoneVerified',
   'sections': [
     {
@@ -3568,6 +3570,9 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       hostInsightsControllerProvider.overrideWith(
         (ref, request) => HostInsightsState.loading(request.range),
       ),
+      watchOrganizerProvider('design-host-sea-face').overrideWith(
+        (ref) => Stream.value(HostOperationsFixtures.primaryOrganizer),
+      ),
     ],
     builder: (context) => const AppRoleCapture(
       role: AppRole.host,
@@ -4546,6 +4551,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     // still.
     disableAnimations: true,
     providerOverrides: [
+      ...quietLiveRoomReads(),
       uidProvider.overrideWith((ref) => Stream.value(captureViewerUid)),
       watchUserProfileProvider.overrideWith(
         (ref) => Stream.value(captureViewer),
@@ -4657,7 +4663,12 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       organizerId: HostOperationsFixtures.primaryOrganizer.id,
       formId: 'saturday-social-application',
     ),
-    providerOverrides: _audienceCaptureFormOverrides(published: true),
+    providerOverrides: [
+      ..._audienceCaptureFormOverrides(published: true),
+      hostFormAnalyticsProvider.overrideWith(
+        (ref, request) => Stream.value(formAnalytics),
+      ),
+    ],
     includeOverlays: true,
   ),
   ScreenCaptureEntry(
