@@ -86,16 +86,19 @@ class CatchTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
-    Widget heading(CatchTableColumn column) => CatchText(
-      column.label,
-      variant: CatchTextVariant.labelKicker,
-      tone: CatchTextTone.secondary,
-      align: column.resolvedPlacement == CatchTablePlacement.end
-          ? TextAlign.right
-          : null,
-      maxLines: 1,
-      fitWords: true,
-    );
+    final headings = [
+      for (final column in columns)
+        CatchText(
+          column.label,
+          variant: CatchTextVariant.labelKicker,
+          tone: CatchTextTone.secondary,
+          align: column.resolvedPlacement == CatchTablePlacement.end
+              ? TextAlign.right
+              : null,
+          maxLines: 1,
+          fitWords: true,
+        ),
+    ];
 
     final table = CatchTableScope(
       columns: columns,
@@ -110,13 +113,13 @@ class CatchTable extends StatelessWidget {
                 for (final (index, column) in columns.indexed) ...[
                   if (index > 0) const SizedBox(width: CatchSpacing.s2),
                   if (column.width case final width?)
-                    SizedBox(width: width, child: heading(column))
+                    SizedBox(width: width, child: headings[index])
                   else
                     Expanded(
                       flex: column.flex,
                       child: Padding(
                         padding: EdgeInsets.only(left: column.labelInset),
-                        child: heading(column),
+                        child: headings[index],
                       ),
                     ),
                 ],

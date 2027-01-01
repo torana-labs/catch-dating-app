@@ -8,7 +8,6 @@ export 'src/components/catch_component_layout.dart';
 export 'src/components/catch_dock_tokens.dart';
 export 'src/components/catch_field_tokens.dart';
 export 'src/components/catch_record_tokens.dart';
-export 'src/components/catch_section_tokens.dart';
 export 'src/components/catch_startup_tokens.dart';
 export 'src/components/catch_tab_bar_tokens.dart';
 export 'src/components/catch_title_card_tokens.dart';
