@@ -209,14 +209,6 @@ Finder _catchChip(String label) => find.byWidgetPredicate(
       widget is CatchChip && widget.mode != null && widget.label == label,
 );
 
-int _loadingCatchButtonCount(WidgetTester tester) => find
-    .descendant(
-      of: find.byKey(const ValueKey('catch-field-done')),
-      matching: find.byKey(const ValueKey('catch-field-spinner')),
-    )
-    .evaluate()
-    .length;
-
 int _promptAnswerSavingCount(int index) => find
     .descendant(
       of: _promptAnswerField(index),
