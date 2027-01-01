@@ -19,16 +19,12 @@
     "balanceOrganizerApplicationsCallablePayload": [
       "balance.goals.items.people"
     ],
-    "commitEventOffersCallablePayload": [
-      "eventId"
-    ],
     "configureEventAssignmentFeaturesCallablePayload": [
       "rules.items.mode",
       "rules.items.questionId"
     ],
     "configureEventOfferPreferencesCallablePayload": [
       "intents.expectedAmountMinor.value",
-      "intents.offerValidityMinutes.value",
       "intents.paymentInstructions.value",
       "intents.paymentLink.value.url"
     ],

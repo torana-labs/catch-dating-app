@@ -443,11 +443,11 @@ class HostResponsesQueryConditionCard extends StatelessWidget {
               onChanged: (value) => onReplace(path, withValues(value: value)),
             ),
           ),
-        // No contract: the server checks each value against its question.
         if (typed)
           for (final bound in range ? const [true, false] : const [null])
             if (number)
               CatchNumberField(
+                // No contract: the server checks it against its question.
                 key: ValueKey<String>('response-value-$key-$bound'),
                 label: boundLabel(bound),
                 value: boundValue(bound) as num?,
@@ -464,6 +464,7 @@ class HostResponsesQueryConditionCard extends StatelessWidget {
               )
             else
               CatchTextField(
+                // No contract: the server checks it against its question.
                 key: ValueKey<String>('response-value-$key-$bound'),
                 label: boundLabel(bound),
                 value: '${boundValue(bound) ?? ''}',

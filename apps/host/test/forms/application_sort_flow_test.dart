@@ -227,7 +227,7 @@ void main() {
     await tester.tap(find.text('Count by an answer'));
     await pumpFeatureUi(tester);
     await tap(tester, 'host-balance-question');
-    await tester.tap(find.text('I am joining as'));
+    await tester.tap(find.text('Which side will you join?'));
     await pumpFeatureUi(tester);
     await tester.tap(find.bySemanticsLabel('More Women'));
     await pumpFeatureUi(tester);

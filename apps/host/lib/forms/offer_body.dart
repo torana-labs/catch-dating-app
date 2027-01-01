@@ -201,9 +201,9 @@ class HostOfferBody extends StatelessWidget {
         CatchSection(
           children: [
             for (final person in state.personal)
-              // No contract: the offer command checks the organizer's own link,
-              // and no charge is started.
               CatchTextField(
+                // No contract: the offer command checks the organizer's own
+                // link, and no charge is started.
                 key: ValueKey<String>('host-offer-link-${person.id}'),
                 label: l10n.hostFormsOfferPaymentLink(
                   name: person.name ?? l10n.hostFormsAnonymous,
@@ -611,7 +611,8 @@ class _HostOfferManual extends StatelessWidget {
             limits: _manualLimits,
             child: CatchTextField(
               key: const ValueKey<String>('host-offer-reference'),
-              field: 'text',
+              // No contract: a reference or a note, never a link or a token.
+              field: _ManualField.text,
               label: l10n.hostFormsOfferPaymentReference,
               help: l10n.hostEventOfferNoReservation,
               value: reference,
@@ -623,7 +624,8 @@ class _HostOfferManual extends StatelessWidget {
             limits: _manualLimits,
             child: CatchTextField(
               key: const ValueKey<String>('host-offer-review-note'),
-              field: 'text',
+              // No contract: a reference or a note, never a link or a token.
+              field: _ManualField.text,
               label: l10n.hostFormsOfferPaymentNote,
               value: note,
               onChanged: onNote,
@@ -642,9 +644,8 @@ class _HostOfferManual extends StatelessWidget {
     );
   }
 
-  // No contract: the server records a reference or a note of this length.
   static const _manualLimits = <Object, CatchFieldLimits>{
-    'text': CatchFieldLimits(maxLength: hostOfferReferenceLimit),
+    _ManualField.text: CatchFieldLimits(maxLength: hostOfferReferenceLimit),
   };
 }
 
@@ -699,3 +700,5 @@ class _HostOfferAdmission extends StatelessWidget {
     );
   }
 }
+
+enum _ManualField { text }
