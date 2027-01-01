@@ -97,8 +97,8 @@ void main() {
     (
       'how many still fit on WhatsApp',
       const FollowerWhatsappAllowance(limit: 4, days: 30, left: 1),
-      '1 of 4 updates left in 30 days. After that, updates go out in the app '
-          'only.',
+      'You can send 1 more on WhatsApp. The limit is 4 in any 30 days. Past '
+          'that, updates go out in the app only.',
     ),
     (
       'when the next one fits, and that this one is for the app only',

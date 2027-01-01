@@ -1,5 +1,5 @@
 import 'package:catch_host_app/programs/planner/program_messages_body.dart';
-import 'package:catch_host_app/programs/planner/widgets/program_whatsapp_question.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_whatsapp_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
@@ -108,7 +108,7 @@ class HostProgramMessageBody extends StatelessWidget {
             body: l10n.hostProgramMessageNoSender,
           ),
         if (onConfirmWhatsapp case final onConfirm? when whatsapp.asks)
-          HostProgramWhatsappQuestion(kind: kind, onConfirm: onConfirm),
+          HostProgramWhatsappSection(kind: kind, onConfirm: onConfirm),
         CatchSection(
           title: l10n.hostProgramMessageWhen,
           dividers: CatchSectionPlacement.spaced,

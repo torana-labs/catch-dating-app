@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:catch_host_app/programs/planner/program_message_body.dart';
 import 'package:catch_host_app/programs/planner/program_messages_body.dart';
-import 'package:catch_host_app/programs/planner/widgets/program_whatsapp_question.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_whatsapp_section.dart';
 import 'package:catch_programmes/domain/program_message_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -51,7 +51,7 @@ void main() {
       final answer = Completer<void>();
       await pumpPlannerBody(
         tester,
-        HostProgramWhatsappQuestion(
+        HostProgramWhatsappSection(
           kind: kind,
           onConfirm: (version) {
             sent.add(version);
@@ -68,7 +68,9 @@ void main() {
       expect(sent, [version], reason: 'a second tap sends nothing more');
       answer.complete();
       await pumpFeatureUi(tester);
-      expect(find.text(question), findsNothing);
+      await tester.tapAt(button);
+      await tester.pump();
+      expect(sent, [version], reason: 'busy until the page leaves it out');
     });
   }
 
@@ -78,7 +80,7 @@ void main() {
     var tries = 0;
     await pumpPlannerBody(
       tester,
-      HostProgramWhatsappQuestion(
+      HostProgramWhatsappSection(
         kind: ProgramKind.wedding,
         onConfirm: (_) async {
           if (++tries == 1) throw StateError('No answer');
@@ -91,7 +93,7 @@ void main() {
     await tester.tap(_agreed);
     await pumpFeatureUi(tester);
     expect(tries, 2);
-    expect(find.text(_wedding), findsNothing);
+    await tester.tap(find.byKey(_button), warnIfMissed: false);
   });
 
   testWidgets('a message asks and says who gets it only where it is held', (

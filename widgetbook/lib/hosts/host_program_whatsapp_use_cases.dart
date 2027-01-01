@@ -1,4 +1,4 @@
-import 'package:catch_host_app/programs/planner/widgets/program_whatsapp_question.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_whatsapp_section.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -16,7 +16,7 @@ Widget _question(
 }) => CatchRoot(
   format: CatchFormat.nightsOut,
   child: CatchPageBody.screen(
-    child: HostProgramWhatsappQuestion(
+    child: HostProgramWhatsappSection(
       kind: kind,
       onConfirm: onConfirm ?? (_) async {},
     ),
@@ -25,7 +25,7 @@ Widget _question(
 
 @widgetbook.UseCase(
   name: 'A wedding',
-  type: HostProgramWhatsappQuestion,
+  type: HostProgramWhatsappSection,
   path: _path,
 )
 Widget hostProgramWhatsappWedding(BuildContext context) =>
@@ -33,7 +33,7 @@ Widget hostProgramWhatsappWedding(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'A company event',
-  type: HostProgramWhatsappQuestion,
+  type: HostProgramWhatsappSection,
   path: _path,
 )
 Widget hostProgramWhatsappCompany(BuildContext context) =>
@@ -41,7 +41,7 @@ Widget hostProgramWhatsappCompany(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'An answer that is not saved',
-  type: HostProgramWhatsappQuestion,
+  type: HostProgramWhatsappSection,
   path: _path,
 )
 Widget hostProgramWhatsappFailure(BuildContext context) => _question(

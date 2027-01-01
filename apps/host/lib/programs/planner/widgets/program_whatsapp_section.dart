@@ -13,9 +13,9 @@ String hostProgramWhatsappTerms(ProgramKind kind) =>
     kind == ProgramKind.wedding ? 'wedding-whatsapp-v1' : 'company-whatsapp-v1';
 
 /// Asks the host once whether this program's guests agreed to hear from them
-/// on WhatsApp. Gone once the answer is stored.
-class HostProgramWhatsappQuestion extends StatefulWidget {
-  const HostProgramWhatsappQuestion({
+/// on WhatsApp. The page leaves it out once the program holds the answer.
+class HostProgramWhatsappSection extends StatefulWidget {
+  const HostProgramWhatsappSection({
     super.key,
     required this.kind,
     required this.onConfirm,
@@ -27,14 +27,13 @@ class HostProgramWhatsappQuestion extends StatefulWidget {
   final Future<void> Function(String termsVersion) onConfirm;
 
   @override
-  State<HostProgramWhatsappQuestion> createState() =>
-      _HostProgramWhatsappQuestionState();
+  State<HostProgramWhatsappSection> createState() =>
+      _HostProgramWhatsappSectionState();
 }
 
-class _HostProgramWhatsappQuestionState
-    extends State<HostProgramWhatsappQuestion> {
+class _HostProgramWhatsappSectionState
+    extends State<HostProgramWhatsappSection> {
   bool _saving = false;
-  bool _saved = false;
   Object? _error;
 
   Future<void> _confirm() async {
@@ -44,19 +43,21 @@ class _HostProgramWhatsappQuestionState
       _error = null;
     });
     try {
-      // provider-graph: ownership-widget-async-callback:_HostProgramWhatsappQuestionState._confirm:await:widget.onConfirm watch CAT156 -- The planner's commands controller owns the write; this notice only holds its busy flag and its failure until the program's own read says it is stored.
+      // provider-graph: ownership-widget-async-callback:_HostProgramWhatsappSectionState._confirm:await:widget.onConfirm watch CAT156 -- The planner's commands controller owns the write; this notice only holds its busy flag and its failure until the program's own read says it is stored.
       await widget.onConfirm(hostProgramWhatsappTerms(widget.kind));
-      if (mounted) setState(() => _saved = true);
+      // Busy until the program's own read says so and the page leaves this out.
     } on Object catch (error) {
-      if (mounted) setState(() => _error = error);
-    } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _error = error;
+        });
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_saved) return const SizedBox.shrink();
     final l10n = context.l10n;
     final wedding = widget.kind == ProgramKind.wedding;
     final error = _error;

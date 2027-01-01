@@ -149,6 +149,10 @@ class HostSendsReadActions {
 
   final Ref _ref;
 
+  /// Counts again what can still go to followers after an update went out.
+  void followerUpdateSent(String organizerId) =>
+      _ref.invalidate(followerUpdateAllowanceProvider(organizerId));
+
   /// Reads Sends again after a failure.
   void retryHostSendsReads(String organizerId) => _ref
     ..invalidate(hostSendPagesProvider(organizerId))

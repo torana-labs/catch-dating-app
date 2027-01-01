@@ -455,7 +455,7 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
     if (posted) await draft.drop();
     kept.close();
     if (!mounted || !posted) return;
-    ref.invalidate(followerUpdateAllowanceProvider(organizerId));
+    ref.read(hostSendsReadActionsProvider).followerUpdateSent(organizerId);
     _sent();
   }
 
