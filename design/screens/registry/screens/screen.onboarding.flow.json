@@ -697,7 +697,7 @@
           "catch.field",
           "catch.chip",
           "catch.option_card",
-          "catch.banner"
+          "catch.notice"
         ],
         "states": [
           "setup_you_step",

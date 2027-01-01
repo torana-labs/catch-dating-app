@@ -50,18 +50,14 @@ class OrganizerBillBody extends StatelessWidget {
         if (bills == null && state.error != null)
           CatchNotice.inline(
             key: const ValueKey<String>('bill-unreadable'),
-            title: l10n.hostOrganizerBillsFailedTitle,
-            body: l10n.hostOrganizerBillsFailedBody,
+            body: l10n.hostOrganizerBillsFailedTitle,
             tone: CatchNoticeTone.warning,
-            footer: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: CatchButton(
+            actions: [
+              CatchNoticeAction(
                 label: l10n.hostOrganizerRetry,
-                variant: CatchButtonVariant.secondary,
-                size: CatchButtonSize.sm,
                 onPressed: onRetry,
               ),
-            ),
+            ],
           )
         else if (bills == null)
           CatchSkeleton.content(

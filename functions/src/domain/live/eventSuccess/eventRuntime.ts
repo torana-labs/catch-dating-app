@@ -367,7 +367,7 @@ export async function claimEventRuntimeAccessHandler(
     if (attendee?.status === "cancelled") {
       throw new HttpsError(
         "failed-precondition",
-        "Your registration was cancelled. Ask the host for help."
+        "Your booking was canceled. Ask the host for help."
       );
     }
 

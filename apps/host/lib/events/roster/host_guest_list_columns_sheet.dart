@@ -163,19 +163,31 @@ class _HostGuestListColumnsSheetState extends State<HostGuestListColumnsSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CatchBanner(message: [preview.headline, ...preview.lines].join('\n')),
+          CatchNotice.inline(
+            title: preview.lines.isEmpty ? null : preview.headline,
+            body: preview.lines.isEmpty
+                ? preview.headline
+                : preview.lines.join('\n'),
+          ),
           if (preview.needsMapping) ...[
             gapH8,
-            CatchBanner.error(message: context.l10n.hostsGuestListNeedsName),
+            CatchNotice.inline(
+              tone: CatchNoticeTone.danger,
+              body: context.l10n.hostsGuestListNeedsName,
+            ),
           ],
           if (_checking) ...[
             gapH8,
-            CatchBanner(message: context.l10n.hostsGuestListChecking),
+            CatchNotice.inline(
+              tone: CatchNoticeTone.neutral,
+              body: context.l10n.hostsGuestListChecking,
+            ),
           ],
           if (_error != null) ...[
             gapH8,
-            CatchBanner.error(
-              message: appErrorMessage(_error!, l10n: context.l10n),
+            CatchNotice.inline(
+              tone: CatchNoticeTone.danger,
+              body: appErrorMessage(_error!, l10n: context.l10n),
             ),
           ],
           gapH12,
@@ -246,7 +258,6 @@ class _HostGuestListColumnsSheetState extends State<HostGuestListColumnsSheet> {
                 label: context.l10n.hostsOperationalRosterPreviewCount(
                   count: ready,
                 ),
-                tone: CatchBadgeTone.brand,
               ),
               CatchBadge(
                 label: context.l10n.hostsOperationalRosterNeedsReviewCount(

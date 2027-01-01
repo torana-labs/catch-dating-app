@@ -198,7 +198,7 @@ export function HostSignUp() {
       <CatchStack gap={16}>
         {first ? (
           <CatchStack align="start" gap={8}>
-            <CatchBadge label={copy.card.kicker} size="sm" tone="success" />
+            <CatchBadge label={copy.card.kicker} tone="success" />
             <CatchText as="h2" variant="title-bar">{copy.card.title}</CatchText>
             <CatchText as="p" tone="secondary" variant="body">{copy.card.lead}</CatchText>
           </CatchStack>

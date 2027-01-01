@@ -28,11 +28,11 @@ void main() {
       ),
     );
 
-    expect(find.text('ORGANIZER ON CATCH'), findsOneWidget);
+    expect(find.text('ORGANIZER ON OUTMORE'), findsOneWidget);
     expect(find.text('Stride Social'), findsOneWidget);
     expect(find.text('Bandra, Mumbai'), findsOneWidget);
     expect(find.text('24 followers'), findsOneWidget);
-    expect(find.text('CATCH'), findsOneWidget);
+    expect(find.text('OUTMORE'), findsOneWidget);
   });
 
   testWidgets('the share sheet exports a png with the organiser link', (

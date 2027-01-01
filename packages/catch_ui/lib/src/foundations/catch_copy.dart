@@ -22,6 +22,7 @@ class CatchCopy {
     required this.more,
     required this.noMatches,
     required this.duration,
+    required this.noName,
   });
 
   final CatchFieldCopy field;
@@ -38,6 +39,9 @@ class CatchCopy {
 
   /// A length of time in the largest unit that fits it whole: "1 day".
   final String Function(Duration length) duration;
+
+  /// Stands in for a person whose name is not known.
+  final String noName;
 
   /// What the pieces say outside every scope, as in a test or a story. It
   /// matches the app's own English word for word.
@@ -85,6 +89,7 @@ class CatchCopy {
     more: _more,
     noMatches: 'No matches',
     duration: _duration,
+    noName: 'No name',
   );
 }
 

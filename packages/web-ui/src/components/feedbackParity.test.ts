@@ -10,6 +10,7 @@ const read = (relative: string) => fs.readFileSync(fileURLToPath(new URL(relativ
 const loading = read("../../../catch_ui/lib/src/primitives/catch_loading_indicator.dart");
 const skeleton = read("../../../catch_ui/lib/src/patterns/catch_skeleton.dart");
 const empty = read("../../../catch_ui/lib/src/components/catch_empty_state.dart");
+const stateLayout = read("../../../catch_ui/lib/src/components/catch_state_layout.dart");
 const field = read("../../../catch_tokens/lib/src/components/catch_field_tokens.dart");
 const layout = read("../../../catch_tokens/lib/src/semantic/catch_layout.dart");
 const opacity = read("../../../catch_tokens/lib/src/semantic/catch_opacity.dart");
@@ -63,21 +64,30 @@ describe("CatchEmptyState parity", () => {
   it("keeps the stacked and inline spacing, styles and padding", () => {
     expect(empty).toContain("this.padding = const EdgeInsets.symmetric(horizontal: CatchSpacing.s6)");
     expect(emptyCss).toContain("padding-inline: var(--catch-space-s6);");
-    expect(empty).toContain("if (iconData != null) gapH12,");
-    expect(emptyCss).toContain("> * + .title,");
-    expect(empty).toMatch(/if \(_hasText\(titleText\)\)\s*gapH6/);
-    expect(emptyCss).toContain(".empty[data-variant=\"stacked\"] > .title + p { margin-top: var(--catch-space-micro6); }");
+    // Stacked is the layout an error shares.
+    expect(stateLayout).toContain("size: CatchLayout.errorIconExtent,");
+    expect(layout).toContain("errorIconExtent = CatchSpacing.s16");
+    const glyph = Number(stateLayout.match(/_glyph = (\d+);/)?.[1]);
+    expect(emptyCss).toContain(`--catch-icon-tile-box: ${spacing("s16")}px;\n  --catch-icon-tile-glyph: ${glyph}px;\n  color: var(--catch-theme-ink2);`);
+    expect(stateLayout).toContain("iconColor: t.ink2,");
+    expect(stateLayout).toContain("spacing: CatchSpacing.s5,");
+    expect(emptyCss).toContain('.empty[data-variant="stacked"] > * + * { margin-top: var(--catch-space-s5); }');
+    expect(stateLayout).toContain("spacing: CatchSpacing.s1,");
+    expect(emptyCss).toContain('.empty[data-variant="stacked"] > .title + p { margin-top: var(--catch-space-s1); }');
+    const width = Number(stateLayout.match(/_maxWidth = (\d+);/)?.[1]);
+    expect(emptyCss).toContain(`max-width: ${width}px;`);
+    expect(stateLayout).toContain("variant: CatchTextVariant.titleBar,");
+    expect(emptyTs).toContain('variant={stacked ? "title-bar" : "title-row"}');
     expect(empty).toContain("if (_hasText(titleText)) gapH8,");
     expect(emptyCss).toContain(".empty[data-variant=\"inline\"] > .title + p { margin-top: var(--catch-space-s2); }");
-    expect(empty).toContain("if (actionWidget != null) ...[gapH16, actionWidget]");
+    expect(empty).toMatch(/if \(actions\.isNotEmpty\) \.\.\.\[\s+gapH16,/);
     expect(emptyCss).toContain("margin-top: var(--catch-space-s4);");
-    expect(empty).toContain("spacing: CatchSpacing.s3,\n            runSpacing: CatchSpacing.s2,");
+    expect(empty).toMatch(/spacing: CatchSpacing\.s3,\s+runSpacing: CatchSpacing\.s2,/);
     expect(emptyCss).toContain("gap: var(--catch-space-s2) var(--catch-space-s3);");
     expect(empty).toContain("Icon(iconData, size: CatchIconSize.md, color: t.ink3)");
     expect(emptyCss).toContain(`width: ${Number(icon.match(/static const double md = ([\d.]+);/)?.[1])}px;`);
     expect(empty).toContain("CatchTextStyles.cardTitle(context)");
-    expect(emptyTs).toContain('variant="title-row"');
-    expect(empty).toContain("CatchTextStyles.bodyS(context, color: t.ink2)");
-    expect(emptyTs).toContain('variant={stacked ? "body-meta" : "body-small"}');
+    expect(empty).toContain("CatchTextStyles.supporting(context, color: t.ink2)");
+    expect(emptyTs).toContain('variant={stacked ? "body" : "body-small"}');
   });
 });

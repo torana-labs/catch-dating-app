@@ -14,6 +14,7 @@ Map<String, String?> _words(CatchCopy copy) {
     :more,
     :noMatches,
     :duration,
+    :noName,
   ) = copy;
   final validation = field.validation;
   return {
@@ -22,6 +23,7 @@ Map<String, String?> _words(CatchCopy copy) {
       '$minutes minutes': duration(Duration(minutes: minutes)),
     'fewer': fewer('Places'),
     'more': more('Places'),
+    'no name': noName,
     'optional': field.label.optionalLabel,
     'optional suffix': field.label.optionalSuffix,
     'optional spoken': field.label.optionalSemantics('Name'),

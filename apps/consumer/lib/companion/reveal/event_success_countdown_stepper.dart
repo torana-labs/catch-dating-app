@@ -36,7 +36,6 @@ class EventSuccessCountdownStepper extends StatelessWidget {
             ),
             EventSuccessProgressStatus.current => CatchBadge(
               label: item.label,
-              tone: CatchBadgeTone.gold,
               emphasis: CatchBadgeEmphasis.solid,
               icon: item.icon,
             ),

@@ -90,7 +90,7 @@ void main() {
     plans.fails = true;
     await tester.tap(find.text('Save plan'));
     await pumpFeatureUi(tester);
-    expect(find.byType(CatchBanner), findsOneWidget);
+    expect(find.byType(CatchNotice), findsOneWidget);
     expect(find.text('Regulars'), findsOneWidget);
 
     plans.fails = false;

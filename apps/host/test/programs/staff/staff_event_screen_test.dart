@@ -121,13 +121,8 @@ void main() {
 
     expect(find.byType(DoorScreen), findsNothing);
     expect(find.text('Quiz night'), findsOneWidget);
-    expect(find.text('This event was cancelled'), findsOneWidget);
-    expect(
-      find.text(
-        'Its roster can no longer be changed from the staff workspace.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('This event was canceled'), findsOneWidget);
+    expect(find.text('There’s nobody to check in.'), findsOneWidget);
   });
 
   testWidgets('no access shows the error with a retry', (tester) async {

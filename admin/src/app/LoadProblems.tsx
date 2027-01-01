@@ -18,7 +18,7 @@ export function LoadProblems() {
   if (!count) return null;
   return (
     <CatchNotice
-      action={{label: "Try again", onPressed: () => failed().forEach((query) => void query.fetch().catch(() => undefined))}}
+      actions={[{label: "Try again", onPressed: () => failed().forEach((query) => void query.fetch().catch(() => undefined))}]}
       body="Something here may be missing or out of date."
       recipe="inline"
       title="Part of this page didn't load"

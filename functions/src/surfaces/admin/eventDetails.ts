@@ -366,7 +366,7 @@ export async function adminUpdateEventDetailsHandler(
     if (before.status === "cancelled") {
       throw new HttpsError(
         "failed-precondition",
-        "Cancelled events cannot be edited from admin details."
+        "This event was canceled, so you can't edit it."
       );
     }
     const organizerRef = db.collection("organizers")

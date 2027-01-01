@@ -909,7 +909,7 @@ export async function cancelCrossPathsInvitationOrPlanHandler(
       id: activityNotificationId("crossPathsPlanCancelled", data.invitationId),
       uid: notifyUid,
       type: "crossPathsPlanCancelled",
-      title: "Event plan cancelled",
+      title: "Event plan canceled",
       body: "Your Cross Paths event plan is now closed.",
       createdAt: now,
       eventId: invitation.eventId,
@@ -925,7 +925,7 @@ export async function cancelCrossPathsInvitationOrPlanHandler(
       db,
       uid: notifyUid,
       type: "crossPathsPlanCancelled",
-      title: pairReleased ? "Pair spot released" : "Event plan cancelled",
+      title: pairReleased ? "Pair spot released" : "Event plan canceled",
       body: pairReleased ?
         "Your Cross Paths pair reservation is no longer active." :
         "Your Cross Paths event plan is now closed.",

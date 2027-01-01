@@ -81,6 +81,6 @@ void main() {
     );
     await pumpFeatureUi(tester);
 
-    expect(find.byType(CatchBanner), findsOneWidget);
+    expect(find.byType(CatchNotice), findsOneWidget);
   });
 }

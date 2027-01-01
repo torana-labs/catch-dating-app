@@ -207,6 +207,12 @@ void main() {
           null,
         ),
         (
+          CatchTextFieldMode.firstName,
+          TextInputType.text,
+          TextCapitalization.words,
+          null,
+        ),
+        (
           CatchTextFieldMode.email,
           TextInputType.emailAddress,
           TextCapitalization.none,

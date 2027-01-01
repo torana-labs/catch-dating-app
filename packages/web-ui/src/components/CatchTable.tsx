@@ -113,7 +113,7 @@ export function CatchTable<T extends object>({
       const marker = value as unknown as CatchTableCellMarker;
       return <span aria-label={marker.label} className={styles.marker} data-tone={marker.tone ?? "neutral"} role="img" />;
     }
-    if (column.kind === "badge" && isRecord(value)) return <CatchBadge size="sm" {...(value as unknown as CatchBadgeProps)} />;
+    if (column.kind === "badge" && isRecord(value)) return <CatchBadge {...(value as unknown as CatchBadgeProps)} />;
     if (isRecord(value) && "text" in value) {
       const text = value as unknown as CatchTableCellText;
       return <span className={styles.text} data-tone={text.tone}>{text.text}</span>;

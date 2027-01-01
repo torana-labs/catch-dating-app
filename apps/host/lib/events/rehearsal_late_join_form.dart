@@ -398,20 +398,24 @@ class HostRehearsalLateJoinForm extends StatelessWidget {
             CatchNotice.inline(
               tone: CatchNoticeTone.warning,
               body: l10n.eventAssistanceRuntimeRetryBody,
-              action: CatchNoticeAction(
-                label: l10n.eventAssistanceLateJoinRetry,
-                onPressed: onRetry,
-              ),
+              actions: [
+                CatchNoticeAction(
+                  label: l10n.eventAssistanceLateJoinRetry,
+                  onPressed: onRetry,
+                ),
+              ],
             ),
           ],
           HostRehearsalLateJoinPhase.refresh => [
             CatchNotice.inline(
               tone: CatchNoticeTone.warning,
               body: l10n.eventAssistanceLateJoinRefreshBody,
-              action: CatchNoticeAction(
-                label: l10n.eventAssistanceLateJoinReload,
-                onPressed: onReload,
-              ),
+              actions: [
+                CatchNoticeAction(
+                  label: l10n.eventAssistanceLateJoinReload,
+                  onPressed: onReload,
+                ),
+              ],
             ),
           ],
           HostRehearsalLateJoinPhase.applied => [

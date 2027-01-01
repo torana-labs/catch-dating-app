@@ -55,6 +55,22 @@ abstract final class CatchIcons {
     matchTextDirection: true,
   );
 
+  /// Step to the one before, such as the previous month.
+  static IconData get previous => const IconData(
+    0xe06e,
+    fontFamily: _fontFamily,
+    fontPackage: _fontPackage,
+    matchTextDirection: true,
+  );
+
+  /// Step to the one after, such as the next month.
+  static IconData get next => const IconData(
+    0xe06f,
+    fontFamily: _fontFamily,
+    fontPackage: _fontPackage,
+    matchTextDirection: true,
+  );
+
   /// Expand a collapsed section or open a picker.
   static IconData get expand => const IconData(
     0xe06d,
@@ -455,11 +471,10 @@ abstract final class CatchIcons {
   );
 
   /// Share a link or item. iOS uses the system share mark.
-  static IconData get share => const IconData(
-    0xe156,
-    fontFamily: _fontFamily,
-    fontPackage: _fontPackage,
-  );
+  static IconData get share => switch (defaultTargetPlatform) {
+    TargetPlatform.iOS => _shareIos,
+    _ => _shareOther,
+  };
 
   /// A link or URL.
   static IconData get link => const IconData(
@@ -1648,12 +1663,18 @@ abstract final class CatchIcons {
     fontFamily: _fontFamily,
     fontPackage: _fontPackage,
   );
+  static IconData get _shareOther => const IconData(
+    0xe156,
+    fontFamily: _fontFamily,
+    fontPackage: _fontPackage,
+  );
 
-  /// The share role as drawn on [platform], defaulting to the current platform.
+  /// The share role as drawn on [platform]. [share] follows the current
+  /// platform by itself.
   static IconData platformShare({TargetPlatform? platform}) {
     return switch (platform ?? defaultTargetPlatform) {
       TargetPlatform.iOS => _shareIos,
-      _ => share,
+      _ => _shareOther,
     };
   }
 }

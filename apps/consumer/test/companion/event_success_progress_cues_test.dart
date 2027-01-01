@@ -52,7 +52,7 @@ void main() {
     final badges = tester.widgetList<CatchBadge>(find.byType(CatchBadge));
     expect(badges.map((badge) => (badge.tone, badge.emphasis)), [
       (CatchBadgeTone.success, CatchBadgeEmphasis.soft),
-      (CatchBadgeTone.gold, CatchBadgeEmphasis.solid),
+      (CatchBadgeTone.neutral, CatchBadgeEmphasis.solid),
       (CatchBadgeTone.neutral, CatchBadgeEmphasis.outline),
     ]);
   });
