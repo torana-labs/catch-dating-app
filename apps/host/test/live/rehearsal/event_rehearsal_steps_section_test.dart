@@ -17,6 +17,10 @@ void main() {
   final rehearsal = practiceStepsRehearsal();
 
   Future<_Repository> pump(WidgetTester tester) async {
+    // A phone, where a field opens its list as a sheet.
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final repository = _Repository(rehearsal);
     await tester.pumpWidget(
       ProviderScope(
