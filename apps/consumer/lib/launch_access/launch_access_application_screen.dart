@@ -48,23 +48,21 @@ class LaunchAccessApplicationScreen extends ConsumerWidget {
           value: uidAsync,
           builder: (context, uid) {
             if (uid == null || uid.isEmpty) {
-              return CatchPageBody.sections([
-                CatchEmptyState(
-                  icon: CatchIcons.mobile,
-                  title: l10n
-                      .launchAccessLaunchAccessApplicationScreenTitleVerifyYourPhone,
-                  message: l10n
-                      .launchAccessLaunchAccessApplicationScreenMessagePhoneVerificationIsRequired,
-                  actions: [
-                    CatchButton(
-                      label: l10n.sharedActionSignIn,
-                      onPressed: () => context.go(
-                        signInLocation(from: Routes.launchAccessScreen.path),
-                      ),
+              return CatchEmptyState(
+                icon: CatchIcons.mobile,
+                title: l10n
+                    .launchAccessLaunchAccessApplicationScreenTitleVerifyYourPhone,
+                message: l10n
+                    .launchAccessLaunchAccessApplicationScreenMessagePhoneVerificationIsRequired,
+                actions: [
+                  CatchButton(
+                    label: l10n.sharedActionSignIn,
+                    onPressed: () => context.go(
+                      signInLocation(from: Routes.launchAccessScreen.path),
                     ),
-                  ],
-                ),
-              ]);
+                  ),
+                ],
+              );
             }
             return CatchAsyncBoundary<LaunchAccessApplication?>(
               value: ref.watch(watchLaunchAccessApplicationProvider(uid)),
@@ -78,25 +76,22 @@ class LaunchAccessApplicationScreen extends ConsumerWidget {
                   return LaunchAccessApplicationForm(application: application);
                 }
                 final approved = application.status.unlocksProfileCreation;
-                return CatchPageBody.sections([
-                  CatchEmptyState(
-                    icon: approved ? CatchIcons.success : CatchIcons.pending,
-                    title: approved
-                        ? l10n.launchAccessApprovedTitle
-                        : application.status.label,
-                    message: approved
-                        ? l10n.launchAccessLaunchAccessApplicationScreenMessageAccessIsApprovedProfile
-                        : l10n.launchAccessLaunchAccessApplicationScreenMessageYourApplicationIsSaved,
-                    actions: [
-                      if (approved)
-                        CatchButton(
-                          label: l10n.sharedActionFindEvents,
-                          onPressed: () =>
-                              context.go(Routes.exploreScreen.path),
-                        ),
-                    ],
-                  ),
-                ]);
+                return CatchEmptyState(
+                  icon: approved ? CatchIcons.success : CatchIcons.pending,
+                  title: approved
+                      ? l10n.launchAccessApprovedTitle
+                      : application.status.label,
+                  message: approved
+                      ? l10n.launchAccessLaunchAccessApplicationScreenMessageAccessIsApprovedProfile
+                      : l10n.launchAccessLaunchAccessApplicationScreenMessageYourApplicationIsSaved,
+                  actions: [
+                    if (approved)
+                      CatchButton(
+                        label: l10n.sharedActionFindEvents,
+                        onPressed: () => context.go(Routes.exploreScreen.path),
+                      ),
+                  ],
+                );
               },
             );
           },
