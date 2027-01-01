@@ -58,7 +58,7 @@ class HostSetupDetailsScreen extends ConsumerWidget {
           onPickLogo: submit.isPending ? null : onPickLogo,
           logoBytes: logoBytes,
           onDescriptionChanged: setup.setDescription,
-          onToggleFormat: setup.toggleFormat,
+          onFormatsChanged: setup.setFormats,
           onSignupSourceChanged: setup.setSignupSource,
           createError: submit.hasError
               ? mutationErrorMessage(submit, l10n: l10n)

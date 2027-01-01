@@ -52,7 +52,7 @@ void main() {
   testWidgets('Check your details shows the logo, the formats and the link', (
     tester,
   ) async {
-    final formats = <HostSetupFormat>[];
+    final formats = <Set<HostSetupFormat>>[];
     var logo = 0;
     await pumpOnboardingBody(
       tester,
@@ -60,7 +60,7 @@ void main() {
         state: onboardingState(step: HostSetupStep.details),
         onPickLogo: () => logo++,
         onDescriptionChanged: (_) {},
-        onToggleFormat: formats.add,
+        onFormatsChanged: formats.add,
         onSignupSourceChanged: (_) {},
         createError: 'Could not create the page.',
       ),
@@ -84,7 +84,9 @@ void main() {
 
     await tester.tap(find.text('Social runs'));
     await tester.tap(find.byKey(const ValueKey('host-setup-logo')));
-    expect(formats, [HostSetupFormat.run]);
+    expect(formats, [
+      {HostSetupFormat.run},
+    ]);
     expect(logo, 1);
   });
 
@@ -101,7 +103,7 @@ void main() {
         ),
         onPickLogo: () {},
         onDescriptionChanged: (_) {},
-        onToggleFormat: (_) {},
+        onFormatsChanged: (_) {},
         onSignupSourceChanged: answers.add,
       ),
     );

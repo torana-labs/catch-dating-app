@@ -134,6 +134,7 @@ class CreateBasicsBody extends StatelessWidget {
                     sublabel: context.l10n.hostCreateFormatNote(
                       format: option.name,
                     ),
+                    format: option.tint,
                   ),
               ],
               onChanged: (option) {

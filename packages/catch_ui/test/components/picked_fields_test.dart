@@ -319,6 +319,59 @@ void main() {
     expect(find.text('Room 3, Room 27'), findsOneWidget);
   });
 
+  testWidgets('each of several choices shows the color of its format', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: CatchTheme.light,
+        home: Scaffold(
+          body: CatchMultiChoiceField<CatchFormat>(
+            label: 'What you run',
+            values: const {CatchFormat.run},
+            options: const [
+              CatchSelectionMenuItem(
+                value: CatchFormat.games,
+                label: 'Quizzes',
+                format: CatchFormat.games,
+              ),
+              CatchSelectionMenuItem(
+                value: CatchFormat.run,
+                label: 'Social runs',
+                format: CatchFormat.run,
+              ),
+            ],
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    // The picked chip fills with its color, and a check takes the dot's place.
+    final dot = find.byWidgetPredicate(
+      (widget) =>
+          widget is DecoratedBox &&
+          widget.decoration is BoxDecoration &&
+          (widget.decoration as BoxDecoration).shape == BoxShape.circle &&
+          (widget.decoration as BoxDecoration).color ==
+              CatchFormat.games.accent,
+    );
+    expect(
+      find.descendant(
+        of: find.widgetWithText(CatchChip, 'Quizzes'),
+        matching: dot,
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.widgetWithText(CatchChip, 'Social runs'),
+        matching: find.byIcon(CatchIcons.check),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a format puts its dot before the label, open and closed', (
     tester,
   ) async {
