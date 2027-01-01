@@ -176,7 +176,7 @@
       "header": 18,
       "brandFont": 13,
       "edge": 14,
-      "gap": 97,
+      "gap": 98,
       "badgeSentence": 45,
       "looseRow": 0,
       "repeat": 0,
@@ -185,7 +185,7 @@
       "styles": 47,
       "boxEdge": 2,
       "controlSize": 2,
-      "cut": 97,
+      "cut": 98,
       "broken": 0,
       "overflow": 0,
       "cutLargeText": 1,
@@ -270,8 +270,8 @@
         "cut": 6
       },
       "hostEventPlanScreen": {
-        "gap": 2,
-        "cut": 3
+        "gap": 3,
+        "cut": 4
       },
       "hostEventPublicationScreen": {
         "cut": 6
