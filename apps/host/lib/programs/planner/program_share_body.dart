@@ -127,12 +127,9 @@ class HostProgramShareBody extends StatelessWidget {
             note: l10n.hostProgramShareCatererNote,
             children: [
               for (final function in functions)
-                CatchIndexRow(
-                  title: state.functionName(function.functionId),
-                  end: CatchRowEnd.value(
-                    l10n.hostProgramPeople(count: function.expectedHeads),
-                  ),
-                  onTap: null,
+                CatchFactRow(
+                  label: state.functionName(function.functionId),
+                  value: l10n.hostProgramPeople(count: function.expectedHeads),
                 ),
             ],
           ),
@@ -141,15 +138,12 @@ class HostProgramShareBody extends StatelessWidget {
             title: l10n.hostProgramShareFoodNeeds,
             children: [
               for (final row in counts.foodNeeds)
-                CatchIndexRow(
+                CatchFactRow(
                   key: ValueKey<String>(
                     'host-programme-share-food-${row.need.name}',
                   ),
-                  title: _foodNeedLabel(l10n, row.need),
-                  end: CatchRowEnd.value(
-                    l10n.hostProgramPeople(count: row.guests),
-                  ),
-                  onTap: null,
+                  label: _foodNeedLabel(l10n, row.need),
+                  value: l10n.hostProgramPeople(count: row.guests),
                 ),
             ],
           ),
@@ -158,15 +152,12 @@ class HostProgramShareBody extends StatelessWidget {
           title: l10n.hostProgramShareWaiting,
           children: [
             for (final function in waiting)
-              CatchIndexRow(
+              CatchFactRow(
                 key: ValueKey<String>(
                   'host-programme-share-waiting-${function.functionId}',
                 ),
-                title: state.functionName(function.functionId),
-                end: CatchRowEnd.value(
-                  l10n.hostProgramPeople(count: function.rsvpPending),
-                ),
-                onTap: null,
+                label: state.functionName(function.functionId),
+                value: l10n.hostProgramPeople(count: function.rsvpPending),
               ),
           ],
         ),

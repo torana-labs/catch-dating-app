@@ -25,34 +25,24 @@ class _EventCheckInQrScannerSheetState
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final errorText = _errorText;
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        CatchSurface(
+          padding: CatchSurfacePadding.none,
+          aspect: 1,
+          child: EventCheckInQrViewport(
+            eventId: widget.eventId,
+            onResult: _handleScanResult,
+          ),
+        ),
+      ],
       title: l10n.eventSuccessEventSuccessCompanionLiveCardsTextScanHostQr,
-      glyph: CatchIcons.scanQr,
-      trailing: CatchIconAction.icon(
-        icon: CatchIcons.close,
-        variant: CatchIconActionVariant.plain,
-        tooltip: l10n.eventSuccessEventSuccessCompanionLiveCardsMessageClose,
-        onPressed: () => Navigator.of(context).maybePop(),
-      ),
-      child: CatchStack(
-        children: [
-          CatchSurface(
-            padding: CatchSurfacePadding.none,
-            aspect: 1,
-            child: EventCheckInQrViewport(
-              eventId: widget.eventId,
-              onResult: _handleScanResult,
-            ),
-          ),
-          if (errorText != null)
-            CatchNotice.inline(tone: CatchNoticeTone.warning, body: errorText),
-          CatchText(
-            l10n.eventSuccessEventSuccessCompanionLiveCardsTextLocationStillVerifiesThe,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
-        ],
+      subtitle: l10n
+          .eventSuccessEventSuccessCompanionLiveCardsTextLocationStillVerifiesThe,
+      error: _errorText,
+      secondary: CatchDockAction(
+        label: l10n.eventSuccessEventSuccessCompanionLiveCardsMessageClose,
+        onPressed: () => unawaited(Navigator.of(context).maybePop()),
       ),
     );
   }
@@ -76,11 +66,7 @@ class _EventCheckInQrScannerSheetState
               .eventSuccessEventSuccessCompanionLiveCardsVisiblecopyThisQrBelongsTo,
         );
       case EventCheckInQrScanResult.printableJoinOnly:
-        setState(
-          () => _errorText = context
-              .l10n
-              .eventSuccessEventSuccessCompanionLiveCardsTextLocationStillVerifiesThe,
-        );
+        setState(() => _errorText = context.l10n.companionPrintedCode);
       case EventCheckInQrScanResult.matchedVenueSession:
         unawaited(HapticFeedback.lightImpact());
         Navigator.of(context).maybePop(scan.venueSessionToken);

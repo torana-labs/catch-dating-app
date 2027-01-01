@@ -4,6 +4,7 @@
   "priority": "P1",
   "captureIds": [
     "host_event_rehearsal",
+    "host_event_rehearsal_end_failed",
     "host_event_rehearsal_ended",
     "host_event_rehearsal_loading",
     "host_event_rehearsal_error",

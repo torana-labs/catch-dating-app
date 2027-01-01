@@ -4,7 +4,6 @@ import 'package:catch_consumer_app/onboarding/pages/onboarding_photos_step.dart'
 import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
 import 'package:catch_consumer_app/profile/profile_edit_screen.dart';
 import 'package:catch_consumer_app/profile/shared/photo_grid_keys.dart';
-import 'package:catch_pages/onboarding/onboarding_step.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/profile_photo.dart';
@@ -24,7 +23,6 @@ void main() {
     'the photos step': const OnboardingPhotosBody(
       frame: SetupStepFrame(
         topBar: OnboardingTopBarState(
-          step: OnboardingStep.photos,
           title: 'Photos',
           subtitle: null,
           stepNumber: 1,

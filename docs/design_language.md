@@ -438,12 +438,12 @@ tiers within one list.
 - **Poster → organizers: canonical.** Organizers announce a recurring scene; The organizer page follows the page the
   website shares, and `CatchPosterImage` frames a picture on event pages and
   share cards. The four-layout poster card had no screen left and was removed.
-- **Polaroid → people: canonical.** `CatchPolaroid` reserves the instant
-  photograph for a person: portrait media, quiet identity caption, and optional
-  context overlay. The shared Profile hero is the reference adopter. A future
-  Cross Paths rail may attach the relevant event-ticket stub, but it must not
-  expose identifiable attendees until its relationship and consent source is
-  approved.
+- **A person: two parts of the app, two looks.** On a profile every photo fills
+  its card to the round corners, and the name and facts stand under the first
+  one (`ProfilePhotoCard`). In Explore a person is one composed piece, photo,
+  name and plan, so people read apart from events and organizers. Until that
+  piece is chosen, Explore and the invitation keep `CatchPolaroid`. It shows
+  nobody without an approved relationship and consent source.
 
 ---
 
@@ -486,7 +486,9 @@ segmented items stay round on `radius-pill`. Heights are `control-lg`,
 secondary, ghost, quiet, accent and danger. Secondary carries a `stroke-control`
 (1.5px) outline in `controlLine`. Hover is `opacity-hover` (4%) and press is
 `opacity-pressed` (8%) with a 0.98 scale. Transform takes `duration-instant`
-(100ms) and colour takes `duration-quick` (160ms).
+(100ms) and colour takes `duration-quick` (160ms). A label is never drawn
+smaller than its text style: it takes a second line, or the buttons beside each
+other stack (R7 in `docs/ui_rules.md`).
 
 ### 7.1 Boxes, lines and shadows
 
@@ -597,13 +599,13 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   `CatchDock` with `placement: bar`; callers do not estimate action or
   safe-area heights.
 - Top-bar actions go in `CatchTopBar`'s slots, which own their gaps and
-  sizes; callers do not compose parallel header rows. A quiet text action
-  goes in `action`, the one labelled button in `button` (`CatchTopBarButton`,
-  sized by the bar for the window, or drawn as a labelled icon on a compact
-  row when its label does not fit beside the title, or whenever it asks for
-  `CatchTopBarButtonMode.icon`), and icon actions and
-  menus in `actions`,
-  with overflow last. A `CatchViewScreen` view puts its button in
+  look; callers do not compose parallel header rows. Every control is 48 tall
+  in the same bordered capsule, never filled: one icon is a circle, and icons
+  share a capsule with the label after them. The main labelled action goes in
+  `button` and a second one in `action` (both `CatchTopBarAction`; the main one
+  becomes its icon on a compact row when its label does not fit beside the
+  title, or whenever it asks for `CatchTopBarActionMode.icon`), and icon actions
+  and menus in `actions`, with the one overflow menu last. A `CatchViewScreen` view puts its button in
   `CatchScreenView.button`. A `CatchButton` inside either `actions` fails the
   `catch_top_bar_button_uses_slot` lint.
 - Screen hierarchy follows one control per level. Shell destinations express
@@ -710,11 +712,10 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   drawn over its fill or photo. `CatchTheme` gives the SDK's own controls the
   same 4% hover and 8% press. A raw `InkWell` belongs only to those owners.
 - Titles, field headings and labels are sentence case. Small capitals appear
-  only on the organizer share card and the photo card (`CatchPolaroid`).
+  only on the organizer share card and the Explore photo card (`CatchPolaroid`).
 - `CatchField` owns row interaction, states, navigation disclosure and semantics.
-  `CatchFieldSecondaryAction` is one quiet icon command with its own target,
-  such as copying a reference. `CatchFieldLanes` remains for headerless
-  editors. A native text or choice control, message bubble, map canvas, media,
+  A value with one action of its own, such as copying a reference, is a
+  `CatchFactRow`. `CatchFieldLanes` remains for headerless editors. A native text or choice control, message bubble, map canvas, media,
   chart or global navigation rail is not an ordinary row; those keep their own
   primitive and can still be a section's child.
 - Loading keeps the loaded section and wraps its real rows in
@@ -1017,8 +1018,8 @@ lists its steps and what is left beside the form, so it skips that screen.
 Only a draft that is on this phone alone can be deleted there, and it asks first.
 
 Draft rows are ordinary `CatchIndexRow`s: the name is the title, the date tile
-shows the day once there is one, and the line under it says what is left or that
-the draft is on this phone. Blocking source policy and rendered geometry tests
+shows the day, or a pencil until there is one, and the line under it says what
+is left or that the draft is on this phone. Blocking source policy and rendered geometry tests
 for sheets are in `catch_bottom_sheet_policy_test.dart`; shared sheet tests cover
 action roles and persistent dismissal at small viewports and 200% text.
 

@@ -3,6 +3,7 @@ import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_profiles/data/image_upload_repository.dart';
 import 'package:catch_safety/data/safety_repository.dart';
+import 'package:catch_safety/domain/person_report_reason.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -18,7 +19,6 @@ class ChatController extends _$ChatController {
   static final sendMessageMutation = Mutation<void>();
   static final sendImageMutation = Mutation<void>();
   static final blockUserMutation = Mutation<void>();
-  static final reportUserMutation = Mutation<void>();
 
   @override
   void build() {}
@@ -98,6 +98,7 @@ class ChatController extends _$ChatController {
   Future<void> reportUser({
     required String targetUserId,
     required String matchId,
+    required PersonReportReason reason,
   }) async {
     await ref
         .read(safetyRepositoryProvider)
@@ -105,7 +106,7 @@ class ChatController extends _$ChatController {
           targetUserId: targetUserId,
           source: 'chat',
           contextId: matchId,
-          reasonCode: 'chat_safety_concern',
+          reasonCode: reason.code,
         );
   }
 }

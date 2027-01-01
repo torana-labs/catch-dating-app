@@ -154,11 +154,13 @@ void main() {
       'Step-free entrance',
     );
     await enter(tester, CreateEventFormKeys.included, 'Water and a guide');
-    final fast = find.text('Fast', skipOffstage: false);
-    await tester.ensureVisible(fast);
+    final pace = find.byKey(const ValueKey('create-pace'), skipOffstage: false);
+    await tester.ensureVisible(pace);
     await tester.pump();
-    await tester.tap(fast);
-    await tester.pump();
+    await tester.tap(pace);
+    await pumpFeatureUi(tester);
+    await tester.tap(find.byKey(const ValueKey<Object?>('fast')));
+    await pumpFeatureUi(tester);
 
     await save(tester);
 

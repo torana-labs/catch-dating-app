@@ -148,7 +148,7 @@ final class HostDuplicatesControllerProvider
   /// The duplicate review page for one of its two lists.
   HostDuplicatesControllerProvider._({
     required HostDuplicatesControllerFamily super.from,
-    required (String, HostDuplicatesView) super.argument,
+    required (String, HostDuplicatesFilter) super.argument,
   }) : super(
          retry: null,
          name: r'hostDuplicatesControllerProvider',
@@ -175,7 +175,7 @@ final class HostDuplicatesControllerProvider
 
   @override
   HostDuplicatesState create(Ref ref) {
-    final argument = this.argument as (String, HostDuplicatesView);
+    final argument = this.argument as (String, HostDuplicatesFilter);
     return hostDuplicatesController(ref, argument.$1, argument.$2);
   }
 
@@ -200,7 +200,7 @@ final class HostDuplicatesControllerProvider
 }
 
 String _$hostDuplicatesControllerHash() =>
-    r'67d8a3da7e3578981d85c9df4dbeb7012c8505c2';
+    r'8231afcb09f4d2b1d7d7f7076786bf094876a5fe';
 
 /// The duplicate review page for one of its two lists.
 
@@ -208,7 +208,7 @@ final class HostDuplicatesControllerFamily extends $Family
     with
         $FunctionalFamilyOverride<
           HostDuplicatesState,
-          (String, HostDuplicatesView)
+          (String, HostDuplicatesFilter)
         > {
   HostDuplicatesControllerFamily._()
     : super(
@@ -223,7 +223,7 @@ final class HostDuplicatesControllerFamily extends $Family
 
   HostDuplicatesControllerProvider call(
     String organizerId,
-    HostDuplicatesView view,
+    HostDuplicatesFilter view,
   ) => HostDuplicatesControllerProvider._(
     argument: (organizerId, view),
     from: this,

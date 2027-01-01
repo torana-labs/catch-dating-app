@@ -19,7 +19,7 @@ Map<String, String?> _words(CatchCopy copy) {
   final validation = field.validation;
   return {
     'no matches': noMatches,
-    for (final minutes in [0, 1, 45, 60, 90, 120, 1440, 1500, 2880])
+    for (final minutes in [0, 1, 45, 60, 90, 120, 195, 1440, 1500, 2880])
       '$minutes minutes': duration(minutes),
     'fewer': fewer('Places'),
     'more': more('Places'),

@@ -11,6 +11,11 @@ abstract final class CatchLayout {
   /// Center full-bleed page bodies in a width-clamped [ConstrainedBox].
   static const double maxContentWidth = 600;
 
+  /// One step of a flow on a wide window: the reading lane with the phone's
+  /// margins on both sides.
+  static const double stepColumnWidth =
+      maxContentWidth + pageBodyHorizontalGutters;
+
   /// A leaf remains usable before another navigation ancestor is revealed.
   static const double workspaceDetailMinWidth = 360;
 

@@ -27,6 +27,7 @@ import 'package:catch_host_app/forms/sort/application_sort_state.dart';
 import 'package:catch_host_app/forms/sort/widgets/answer_sheet.dart';
 import 'package:catch_host_app/forms/sort/widgets/balance_sheet.dart';
 import 'package:catch_host_app/forms/sort/widgets/pile_choice_row.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -261,7 +262,7 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
             title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
             message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
             retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
-            onRetry: () => context.go(Routes.authScreen.path),
+            onRetry: () => hostSwitchTo(context, Routes.authScreen),
           ),
         ),
       );

@@ -193,7 +193,7 @@ class HostProgramTravelBody extends StatelessWidget {
                   '${day?.toIso8601String() ?? 'none'}',
                 ),
                 date: day == null
-                    ? null
+                    ? CatchIndexRowDate.none(CatchIcons.time)
                     : CatchIndexRowDate(
                         day: AppTimeFormatters.shortWeekday(day),
                         date: '${day.day}',

@@ -141,7 +141,7 @@ class _ImmersiveCelebrationFrame extends StatelessWidget {
 
 final _whenCelebrationDetail = CelebrationDetail(
   label: 'When',
-  value: 'Sun, 22 Jun - 6:30 AM',
+  value: 'Sun 22 Jun - 6:30 AM',
   icon: CatchIcons.date,
 );
 

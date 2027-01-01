@@ -147,7 +147,6 @@ void main() {
       await tester.tap(find.text('Single'));
       await _pumpFieldMotion(tester);
       await tester.tap(find.text('Option 2').hitTestable());
-      await tester.tap(find.byKey(const ValueKey('catch-field-done')));
       await _pumpFieldMotion(tester);
       expect(saved, [2]);
 
