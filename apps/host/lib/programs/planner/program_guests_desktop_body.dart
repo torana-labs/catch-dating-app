@@ -109,25 +109,28 @@ class HostProgramGuestsDesktopBody extends StatelessWidget {
                       ? l10n.hostProgramGuestsColumnHousehold
                       : l10n.hostProgramGuestsColumnGuest,
                   variant: CatchTableColumnVariant.title,
-                  flex: 3,
+                  flex: 4,
                 ),
                 byHousehold
                     ? CatchTableColumn(
                         label: l10n.hostProgramStatGuests,
                         variant: CatchTableColumnVariant.number,
+                        flex: 2,
                       )
                     : CatchTableColumn(
                         label: l10n.hostProgramGuestsColumnHousehold,
-                        flex: 2,
+                        flex: 3,
                       ),
                 for (final function in functions)
                   CatchTableColumn(
                     label: function.name,
                     variant: CatchTableColumnVariant.badge,
+                    // Wide enough for "No reply" from a small tablet on.
+                    flex: 2,
                   ),
                 CatchTableColumn(
                   label: l10n.hostProgramGuestsColumnGroups,
-                  flex: 3,
+                  flex: 4,
                 ),
               ],
               children: [

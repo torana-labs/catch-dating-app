@@ -488,8 +488,19 @@
       "dimension",
       "label"
     ],
+    "upsertProgramHotelCallablePayload": [
+      "address",
+      "name",
+      "receptionContact"
+    ],
     "upsertProgramHouseholdCallablePayload": [
       "label"
+    ],
+    "upsertProgramPickupPointCallablePayload": [
+      "instructions",
+      "label",
+      "meetingZone",
+      "terminal"
     ],
     "upsertProgramRoomBlockCallablePayload": [
       "label",
@@ -504,6 +515,10 @@
     "upsertProgramWhatsappCannedReplyCallablePayload": [
       "label",
       "variants.items.text"
+    ],
+    "upsertTransportVendorCallablePayload": [
+      "contactName",
+      "name"
     ]
   }
 }

@@ -114,10 +114,18 @@ class HostProgramAssistantBody extends StatelessWidget {
         if (item != value) item,
       if (on) value,
     ];
+    final notSaved = CatchNotice.inline(
+      key: const ValueKey<String>('host-programme-assistant-not-saved'),
+      tone: CatchNoticeTone.danger,
+      icon: CatchIcons.error,
+      body: l10n.hostProgramInboxSaveFailed,
+    );
     return CatchPageBody.screen(
       children: [
-        _AssistantSettingsSection(
-          failed: failed.any((change) => change.enabled != null),
+        CatchSection(
+          footer: failed.any((change) => change.enabled != null)
+              ? notSaved
+              : null,
           children: [
             CatchSettingRow(
               key: const ValueKey<String>('host-programme-assistant-on'),
@@ -151,9 +159,11 @@ class HostProgramAssistantBody extends StatelessWidget {
             ),
           ],
         ),
-        _AssistantSettingsSection(
+        CatchSection(
           title: l10n.hostProgramInboxAssistantMayAnswer,
-          failed: failed.any((change) => change.answerTopics != null),
+          footer: failed.any((change) => change.answerTopics != null)
+              ? notSaved
+              : null,
           children: [
             for (final (topic, title, note) in topics)
               CatchSettingRow(
@@ -172,9 +182,11 @@ class HostProgramAssistantBody extends StatelessWidget {
               ),
           ],
         ),
-        _AssistantSettingsSection(
+        CatchSection(
           title: l10n.hostProgramInboxAssistantReads,
-          failed: failed.any((change) => change.attachmentReads != null),
+          footer: failed.any((change) => change.attachmentReads != null)
+              ? notSaved
+              : null,
           children: [
             for (final (attachment, title, note) in reads)
               CatchSettingRow(
@@ -197,7 +209,7 @@ class HostProgramAssistantBody extends StatelessWidget {
               ),
           ],
         ),
-        _AssistantSettingsSection(
+        CatchSection(
           title: l10n.hostProgramInboxLanguages,
           note: settings.languages.length == 1
               ? l10n.hostProgramInboxLanguagesLast
@@ -207,7 +219,9 @@ class HostProgramAssistantBody extends StatelessWidget {
                     settings.languages.first,
                   ),
                 ),
-          failed: failed.any((change) => change.languages != null),
+          footer: failed.any((change) => change.languages != null)
+              ? notSaved
+              : null,
           children: [
             for (final language in ProgramAssistantLanguage.values)
               CatchSettingRow(
@@ -230,10 +244,12 @@ class HostProgramAssistantBody extends StatelessWidget {
               ),
           ],
         ),
-        _AssistantSettingsSection(
+        CatchSection(
           title: l10n.hostProgramInboxEverythingElse,
           empty: l10n.hostProgramInboxNoStaff,
-          failed: failed.any((change) => change.escalationStaffUids != null),
+          footer: failed.any((change) => change.escalationStaffUids != null)
+              ? notSaved
+              : null,
           children: [
             for (final member in settings.staff)
               CatchPersonRow.pick(
@@ -254,9 +270,11 @@ class HostProgramAssistantBody extends StatelessWidget {
               ),
           ],
         ),
-        _AssistantSettingsSection(
+        CatchSection(
           title: l10n.hostProgramInboxReplyWithin,
-          failed: failed.any((change) => change.replyWithin != null),
+          footer: failed.any((change) => change.replyWithin != null)
+              ? notSaved
+              : null,
           children: [
             for (final (value, label) in within)
               CatchChoiceRow(
@@ -321,40 +339,6 @@ class HostProgramAssistantBody extends StatelessWidget {
       ],
     );
   }
-}
-
-/// One group of settings, which says under its rows that the last change to
-/// them was not saved.
-class _AssistantSettingsSection extends StatelessWidget {
-  const _AssistantSettingsSection({
-    this.title,
-    this.note,
-    this.empty,
-    required this.failed,
-    required this.children,
-  });
-
-  final String? title;
-  final String? note;
-  final String? empty;
-  final bool failed;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => CatchSection(
-    title: title,
-    note: note,
-    empty: empty,
-    footer: failed
-        ? CatchNotice.inline(
-            key: const ValueKey<String>('host-programme-assistant-not-saved'),
-            tone: CatchNoticeTone.danger,
-            icon: CatchIcons.error,
-            body: context.l10n.hostProgramInboxSaveFailed,
-          )
-        : null,
-    children: children,
-  );
 }
 
 String hostProgramAssistantNeverDoesText(
