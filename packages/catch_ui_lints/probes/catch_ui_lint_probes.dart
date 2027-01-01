@@ -27,6 +27,8 @@ class GeneratedCatchUiLintProbe extends StatelessWidget {
         CircularProgressIndicator(),
         // catch.menu: catch_no_raw_button_control
         PopupMenuButton<void>(itemBuilder: (_) => const []),
+        // catch.meter: catch_no_raw_material_control
+        LinearProgressIndicator(),
         // catch.range_slider: catch_no_raw_button_control
         Slider(value: 0.5, onChanged: (_) {}),
         // catch.surface: catch_no_raw_material_control

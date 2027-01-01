@@ -113,6 +113,7 @@
       "catch.chip",
       "catch.confirm_dialog",
       "catch.index_row",
+      "catch.meter",
       "catch.tab_rail",
       "catch.top_bar"
     ],
@@ -222,7 +223,7 @@
   },
   "generatedProbeMinimums": {
     "catch_no_raw_button_control": 5,
-    "catch_no_raw_material_control": 9
+    "catch_no_raw_material_control": 10
   },
   "generatedProbeComponents": [
     {
@@ -260,6 +261,10 @@
     {
       "component": "catch.menu",
       "code": "catch_no_raw_button_control"
+    },
+    {
+      "component": "catch.meter",
+      "code": "catch_no_raw_material_control"
     },
     {
       "component": "catch.range_slider",

@@ -50,7 +50,7 @@ const catchRawControlReplacements = <String, String>{
   'CupertinoNavigationBar': 'CatchTopBar inside a CatchScreen',
   'FilterChip': 'CatchChip',
   'InputChip': 'CatchChip',
-  'LinearProgressIndicator': 'CatchLoadingIndicator',
+  'LinearProgressIndicator': 'CatchMeter',
   'ListTile': 'CatchIndexRow',
   'NavigationBar': 'CatchPageTabBar or CatchTabBar',
   'RawChip': 'CatchChip',
