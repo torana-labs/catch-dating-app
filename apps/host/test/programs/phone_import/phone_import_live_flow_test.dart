@@ -421,6 +421,111 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('only what was pressed shows that it is saving, and a second '
+      'person can be added meanwhile', (tester) async {
+    final f = _Fixture();
+    addTearDown(() => f.close(tester));
+    _contacts([
+      ('synthetic-one', 'Asha', ['+12025550100']),
+      ('synthetic-two', 'Dad', ['+12025550101']),
+      ('synthetic-three', 'Priya', ['+12025550102']),
+    ]);
+    await f.mount(tester);
+    await _tap(tester, 'phone-import-pick');
+    final pile = tester
+        .widget<PhoneImportReviewScreen>(find.byType(PhoneImportReviewScreen))
+        .controller;
+    final [asha, dad, _] = pile.entries;
+    final answers = [Completer<void>(), Completer<void>()];
+    var lots = 0;
+    f.functions.respond = (name, payload) async {
+      if (name == 'getProgramWorkAccess') return _liveAccess();
+      if (payload['mode'] == 'commit') await answers[lots++].future;
+      return _result(payload);
+    };
+    await _tap(tester, 'phone-import-add-${asha.id}');
+    await tester.tap(find.text('Add to guest list'));
+    await pumpFeatureUi(tester);
+    expect(find.text('Saving…'), findsOneWidget);
+    await _tap(tester, 'phone-import-add-${dad.id}');
+    expect(find.text('Saving…'), findsNWidgets(2));
+    expect(find.text('Add'), findsOneWidget);
+    for (final answer in answers) {
+      answer.complete();
+      await pumpFeatureUi(tester);
+    }
+    expect(_commits(f), hasLength(2));
+    expect(find.text('2 of 3 on the guest list'), findsOneWidget);
+    expect(find.text('Priya'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a lost answer stays on its page while it is checked, and says '
+      'when that failed too', (tester) async {
+    final f = _Fixture();
+    addTearDown(() => f.close(tester));
+    await f.retryStore.save(_batch());
+    await f.mount(tester);
+    expect(find.text('Synthetic guest'), findsOneWidget);
+    final gate = Completer<void>();
+    f.functions.respond = (name, payload) async {
+      await gate.future;
+      throw FirebaseFunctionsException(
+        code: 'unavailable',
+        message: 'Synthetic offline',
+      );
+    };
+    await _tap(tester, 'phone-import-retry');
+    expect(find.text('We didn’t hear back'), findsOneWidget);
+    expect(find.byKey(const ValueKey('phone-import-error')), findsNothing);
+    gate.complete();
+    await pumpFeatureUi(tester);
+    expect(find.byKey(const ValueKey('phone-import-error')), findsOneWidget);
+    await _tap(tester, 'phone-import-dismiss');
+    expect(find.text('We didn’t hear back'), findsNothing);
+    expect(await f.retryStore.load('client', 'wedding'), isNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('someone refused says why and can be added again as they are', (
+    tester,
+  ) async {
+    final f = _Fixture();
+    addTearDown(() => f.close(tester));
+    _contacts([
+      ('synthetic-one', 'Asha', ['+12025550100']),
+    ]);
+    await f.mount(tester);
+    await _tap(tester, 'phone-import-pick');
+    final answer = f.functions.respond;
+    f.functions.respond = (name, payload) async =>
+        name == 'getProgramWorkAccess'
+        ? _liveAccess()
+        : _result(
+            payload,
+            errors: [
+              {'index': 0, 'message': 'Synthetic conflict'},
+            ],
+          );
+    await _tap(tester, 'phone-import-add-ready');
+    await tester.tap(find.text('Add to guest list'));
+    await pumpFeatureUi(tester);
+    expect(_commits(f), isEmpty);
+    f.functions.respond = answer;
+    await tester.tap(find.text('Asha'));
+    await pumpFeatureUi(tester);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('phone-import-person-sheet')),
+        matching: find.text('Synthetic conflict'),
+      ),
+      findsOneWidget,
+    );
+    await _tap(tester, 'phone-import-person-add');
+    expect(_commits(f), hasLength(1));
+    expect(find.text('Everyone is on the guest list'), findsOneWidget);
+  });
+
   testWidgets('losing the wedding drops what was picked for it', (
     tester,
   ) async {

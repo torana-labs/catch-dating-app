@@ -65,6 +65,10 @@ class PhoneImportSubmissionController extends ChangeNotifier {
   AppException? _error;
   bool _disposed = false;
   bool _initialized = false;
+  bool _addingAll = false;
+  bool _checking = false;
+  bool _dismissing = false;
+  Future<void> _turn = Future.value();
 
   PhoneImportSubmissionPhase get phase => _phase;
 
@@ -72,10 +76,15 @@ class PhoneImportSubmissionController extends ChangeNotifier {
   PhoneImportBatch? get batch => _batch;
   AppException? get error => _error;
   bool get canAdd =>
-      _initialized &&
-      _phase == PhoneImportSubmissionPhase.review &&
-      !review.picking;
+      _phase == PhoneImportSubmissionPhase.review ||
+      _phase == PhoneImportSubmissionPhase.adding;
   bool get canRetry => _phase == PhoneImportSubmissionPhase.retry;
+
+  /// What the host pressed last and still waits for: everyone ready going on
+  /// the list, the lost lot being checked, or left alone.
+  bool get addingAll => _addingAll;
+  bool get checking => _checking;
+  bool get dismissing => _dismissing;
 
   Future<void> initialize() async {
     if (_initialized || _disposed) return;
@@ -99,16 +108,49 @@ class PhoneImportSubmissionController extends ChangeNotifier {
     }
   }
 
-  /// Adds every ready person, or only [id]. Returns how many are now on the
-  /// guest list who were not before.
+  /// Runs [work] once what was asked before it is done.
+  Future<T> _inTurn<T>(Future<T> Function() work) async {
+    final before = _turn;
+    final done = Completer<void>();
+    _turn = done.future;
+    await before;
+    try {
+      return await work();
+    } finally {
+      done.complete();
+    }
+  }
+
+  /// Adds every ready person, or only [id], after whoever is on the way.
+  /// Returns how many are now on the guest list who were not before.
   Future<int> add([String? id]) async {
     if (!canAdd || _disposed) return 0;
-    final wanted = [
+    final wanted = {
       for (final entry in review.ready)
-        if (id == null || entry.id == id) entry,
-    ];
+        if ((id == null || entry.id == id) && !review.sending(entry)) entry.id,
+    };
     if (wanted.isEmpty) return 0;
     _error = null;
+    if (id == null) _addingAll = true;
+    review.startSending(wanted);
+    final added = await _inTurn(() => _add(wanted));
+    if (id == null) _addingAll = false;
+    review.stopSending(wanted);
+    _tell();
+    return added;
+  }
+
+  Future<int> _add(Set<String> ids) async {
+    final wanted = [
+      for (final entry in review.ready)
+        if (ids.contains(entry.id)) entry,
+    ];
+    // An answer lost since leaves everyone after it in the pile.
+    if (_disposed ||
+        wanted.isEmpty ||
+        _phase != PhoneImportSubmissionPhase.review) {
+      return 0;
+    }
     _setPhase(PhoneImportSubmissionPhase.adding);
     var added = 0;
     for (var start = 0; start < wanted.length; start += lotSize) {
@@ -209,10 +251,19 @@ class PhoneImportSubmissionController extends ChangeNotifier {
   /// Sends the saved lot again as it was. The same guests are never added
   /// twice. Returns how many are on the guest list with it.
   Future<int> retry() async {
+    if (!canRetry || _checking || _disposed) return 0;
+    _checking = true;
+    _error = null;
+    _tell();
+    final added = await _inTurn(_retry);
+    _checking = false;
+    _tell();
+    return added;
+  }
+
+  Future<int> _retry() async {
     final batch = _batch;
     if (!canRetry || _disposed || batch == null) return 0;
-    _error = null;
-    _setPhase(PhoneImportSubmissionPhase.adding);
     try {
       final checked = await adapter.preview(batch);
       if (_disposed) return 0;
@@ -238,10 +289,18 @@ class PhoneImportSubmissionController extends ChangeNotifier {
   /// Stops asking about the saved lot. Whoever was in it is still in the
   /// pile, and adding someone who did go through does not repeat them.
   Future<void> dismissPending() async {
+    if (!canRetry || _dismissing || _disposed) return;
+    _dismissing = true;
+    _error = null;
+    _tell();
+    await _inTurn(_dismiss);
+    _dismissing = false;
+    _tell();
+  }
+
+  Future<void> _dismiss() async {
     final batch = _batch;
     if (!canRetry || _disposed || batch == null) return;
-    _error = null;
-    _setPhase(PhoneImportSubmissionPhase.adding);
     try {
       await retryStore.clear(batch);
       if (_disposed) return;
@@ -267,7 +326,11 @@ class PhoneImportSubmissionController extends ChangeNotifier {
 
   void _setPhase(PhoneImportSubmissionPhase value) {
     _phase = value;
-    review.setSubmissionLocked(value != PhoneImportSubmissionPhase.review);
+    review.setSubmissionLocked(!canAdd);
+    _tell();
+  }
+
+  void _tell() {
     if (!_disposed) notifyListeners();
   }
 

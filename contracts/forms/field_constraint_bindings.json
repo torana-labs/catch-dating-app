@@ -172,6 +172,10 @@
       "rows.items.partySize",
       "rows.items.phone"
     ],
+    "importProgramManifestCallablePayload": [
+      "rows.items.displayName",
+      "rows.items.householdLabel"
+    ],
     "inviteProgramStaffCallablePayload": [
       "displayName"
     ],

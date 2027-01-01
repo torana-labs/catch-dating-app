@@ -287,11 +287,11 @@ void main() {
     final entry = controller.entries.single;
     picker.pending = Completer();
     final pick = controller.pickContacts();
-    expect(controller.interactionLocked, isTrue);
+    expect(controller.picking, isTrue);
     picker.pending!.completeError(PlatformException(code: 'native_failure'));
     await pick;
     expect(controller.notice, PhoneImportNotice.failed);
-    expect(controller.interactionLocked, isFalse);
+    expect(controller.picking, isFalse);
     expect(controller.entries.single, same(entry));
     picker.pending = null;
     await controller.pickContacts();
@@ -299,25 +299,33 @@ void main() {
     expect(picker.calls, 3);
   });
 
-  test('nothing else changes while the picker is open', () async {
-    await select([
-      contact('one', 'Asha', ['+12025550101']),
-    ]);
-    picker.pending = Completer();
-    final future = controller.pickContacts();
-    await controller.pickContacts();
-    controller
-      ..rename(controller.entries.single.id, 'Changed')
-      ..remove(controller.entries.single.id)
-      ..addHouseholdMember(name: 'Ignored');
-    expect(names(controller.entries), ['Asha']);
-    expect(picker.calls, 2);
-    picker.pending!.complete(
-      PhoneContactPickerResult(PhoneContactPickerStatus.cancelled),
-    );
-    await future;
-    expect(controller.picking, isFalse);
-  });
+  test(
+    'the pile can change while the picker is open, and it opens once',
+    () async {
+      await select([
+        contact('one', 'Asha', ['+12025550101']),
+      ]);
+      picker.pending = Completer();
+      final future = controller.pickContacts();
+      await controller.pickContacts();
+      controller
+        ..rename(controller.entries.single.id, 'Asha Sen')
+        ..addHouseholdMember(name: 'Synthetic child');
+      expect(picker.calls, 2);
+      picker.pending!.complete(
+        PhoneContactPickerResult(PhoneContactPickerStatus.selected, [
+          contact('two', 'Ravi', ['+12025550102']),
+        ]),
+      );
+      await future;
+      expect(names(controller.entries), [
+        'Asha Sen',
+        'Synthetic child',
+        'Ravi',
+      ]);
+      expect(controller.picking, isFalse);
+    },
+  );
 
   test('clearing the list ignores a pick still on its way', () async {
     controller.addHouseholdMember(name: 'Synthetic child');

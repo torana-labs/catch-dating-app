@@ -404,34 +404,96 @@ void main() {
     expect(submission.canAdd, isFalse);
   });
 
-  test(
-    'nothing changes and nothing goes twice while people are added',
-    () async {
-      await pick();
-      final started = Completer<void>();
-      final response = Completer<Object?>();
-      late Map<String, Object?> payload;
-      functions.respond = (name, call) async {
-        if (name == 'getProgramWorkAccess') return _access();
-        if (call['mode'] == 'preview') return _result(call);
-        payload = call;
-        started.complete();
-        return response.future;
-      };
-      final pending = submission.add();
-      await started.future;
-      review
-        ..rename(review.entries.first.id, 'Ignored edit')
-        ..addHouseholdMember(name: 'Ignored guest')
-        ..discard();
-      expect(await submission.add(), 0);
-      expect(await submission.retry(), 0);
-      expect(left(), ['Guest 0', 'Guest 1', 'Guest 2']);
-      expect(sent('commit'), hasLength(1));
-      response.complete(_result(payload));
-      expect(await pending, 3);
-    },
-  );
+  test('who is on the way stays as they are and nobody goes twice', () async {
+    await pick();
+    final started = Completer<void>();
+    final response = Completer<Object?>();
+    late Map<String, Object?> payload;
+    functions.respond = (name, call) async {
+      if (name == 'getProgramWorkAccess') return _access();
+      if (call['mode'] == 'preview') return _result(call);
+      payload = call;
+      started.complete();
+      return response.future;
+    };
+    final pending = submission.add();
+    await started.future;
+    review
+      ..rename(review.entries.first.id, 'Ignored edit')
+      ..remove(review.entries.last.id)
+      ..discard();
+    expect(await submission.add(), 0);
+    expect(await submission.retry(), 0);
+    expect(left(), ['Guest 0', 'Guest 1', 'Guest 2']);
+    expect(sent('commit'), hasLength(1));
+    response.complete(_result(payload));
+    expect(await pending, 3);
+  });
+
+  test('someone added while others are on the way goes after them', () async {
+    await pick();
+    final [first, second, third] = [...review.entries];
+    final commits = <Completer<void>>[Completer(), Completer()];
+    var sentLots = 0;
+    functions.respond = (name, call) async {
+      if (name == 'getProgramWorkAccess') return _access();
+      if (call['mode'] == 'commit') await commits[sentLots++].future;
+      return _result(call);
+    };
+    final one = submission.add(first.id);
+    final two = submission.add(second.id);
+    await pumpEventQueue();
+    expect(sent('commit'), hasLength(1));
+    expect(review.sending(first) && review.sending(second), isTrue);
+    expect(submission.addingAll, isFalse);
+    // Everyone else can still be changed, and new people can come.
+    review
+      ..rename(third.id, 'Guest 2, renamed')
+      ..rename(second.id, 'Ignored edit')
+      ..addHouseholdMember(name: '');
+    commits.first.complete();
+    expect(await one, 1);
+    await pumpEventQueue();
+    expect(rowNames(sent('commit').last), ['Guest 1']);
+    commits.last.complete();
+    expect(await two, 1);
+    expect(left(), ['Guest 2, renamed', '']);
+    expect(review.here, hasLength(2));
+  });
+
+  test('a lost answer keeps who was waiting behind it in the pile', () async {
+    await pick();
+    final [first, second, _] = [...review.entries];
+    loseCommits();
+    final one = submission.add(first.id);
+    final two = submission.add(second.id);
+    expect([await one, await two], [0, 0]);
+    expect(sent('commit'), hasLength(1));
+    expect(submission.canRetry, isTrue);
+    expect(review.here, hasLength(3));
+  });
+
+  test('a failure stays while the next person is added', () async {
+    await pick();
+    final [first, second, _] = [...review.entries];
+    functions.respond = (name, call) async {
+      if (name == 'getProgramWorkAccess') return _access();
+      if (rowNames(call).contains('Guest 0')) {
+        throw FirebaseFunctionsException(
+          code: 'unavailable',
+          message: 'Synthetic offline',
+        );
+      }
+      return _result(call);
+    };
+    final one = submission.add(first.id);
+    final two = submission.add(second.id);
+    expect([await one, await two], [0, 1]);
+    expect(submission.error, isNotNull);
+    answer();
+    expect(await submission.add(first.id), 1);
+    expect(submission.error, isNull);
+  });
 
   test(
     'an answer after leaving changes nothing here and keeps the lot',
