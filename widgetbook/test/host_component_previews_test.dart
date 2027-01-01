@@ -29,8 +29,8 @@ void main() {
           home: Builder(builder: builder),
         ),
       );
-      await pumpFeatureUi(tester);
-      // Settle the overridden streams and futures behind stateful owners.
+      // One preview shows a row at work, whose spinner never settles. This is
+      // time enough for the overridden streams and futures behind stateful owners.
       await pumpFeatureUiFor(tester, const Duration(seconds: 1));
       expect(tester.takeException(), isNull);
       expect(
