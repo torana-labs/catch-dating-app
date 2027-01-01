@@ -230,9 +230,7 @@ void main() {
     expect(
       find.descendant(
         of: notice,
-        matching: find.text(
-          'About 18 min on court each',
-        ),
+        matching: find.text('About 18 min on court each'),
       ),
       findsOneWidget,
     );

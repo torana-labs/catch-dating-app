@@ -48,7 +48,9 @@ const _scores = HostLiveScoresState(
 );
 
 void main() {
-  testWidgets('needs list help, late arrivals and messages together', (tester) async {
+  testWidgets('needs list help, late arrivals and messages together', (
+    tester,
+  ) async {
     final opened = <HostLiveNeed>[];
     await _pump(
       tester,
