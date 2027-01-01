@@ -22,11 +22,7 @@ Widget catchStatColumnCatalogStates(BuildContext context) {
         child: const WidgetbookContractWrap(
           children: [
             CatchMetricTile.stat(value: '12', label: 'Going'),
-            CatchMetricTile.stat(
-              value: '4',
-              label: 'Left',
-              mode: CatchMetricTileMode.plain,
-            ),
+            CatchMetricTile.stat(value: '4', label: 'Left'),
             CatchMetricTile.stat(
               value: '86%',
               label: 'Return rate',

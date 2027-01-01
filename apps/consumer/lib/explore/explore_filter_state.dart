@@ -4,26 +4,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/device/device_location.dart';
 
-/// Why a distance could not be used, and whether the phone's settings can put
-/// it right.
-({String message, bool settings}) exploreLocationFailureCopy(
-  AppLocalizations l10n,
-  DeviceLocationFailure failure,
-) => switch (failure) {
-  DeviceLocationFailure.servicesDisabled => (
-    message: l10n.exploreExploreMapScreenMessageLocationServicesDisabled,
-    settings: true,
-  ),
-  DeviceLocationFailure.permissionDeniedForever => (
-    message: l10n.exploreExploreMapScreenMessageLocationPermissionDeniedForever,
-    settings: true,
-  ),
-  _ => (
-    message: l10n.exploreExploreMapScreenMessageLocationUnavailable,
-    settings: false,
-  ),
-};
-
 class ExploreFilterRailState {
   const ExploreFilterRailState({
     required this.activeCount,
@@ -55,7 +35,6 @@ class ExploreFilterSheetState {
     required this.distanceOptions,
     required this.areaOptions,
     required this.actionLabel,
-    required this.actionLoading,
   });
 
   factory ExploreFilterSheetState.from({
@@ -74,7 +53,6 @@ class ExploreFilterSheetState {
         feedLoading: feedLoading,
         l10n: l10n,
       ),
-      actionLoading: feedLoading && viewModel == null,
     );
   }
 
@@ -82,7 +60,6 @@ class ExploreFilterSheetState {
   final List<ExploreDistanceFilterOption> distanceOptions;
   final List<String> areaOptions;
   final String actionLabel;
-  final bool actionLoading;
 }
 
 String _exploreFilterSheetActionLabel(
@@ -90,11 +67,13 @@ String _exploreFilterSheetActionLabel(
   required bool feedLoading,
   required AppLocalizations l10n,
 }) {
-  if (viewModel == null && feedLoading) {
-    return l10n.exploreExploreFilterRailLabelUpdatingPlans;
+  if (viewModel == null) {
+    return feedLoading
+        ? l10n.exploreExploreFilterRailLabelUpdatingPlans
+        : l10n.exploreExploreFilterRailLabelShowEvents;
   }
-  final count = viewModel?.count ?? 0;
-  return viewModel?.isExhaustive == false
+  final count = viewModel.count;
+  return viewModel.isExhaustive == false
       ? l10n.exploreExploreFilterRailLabelShowPlansPlus(count: count)
       : l10n.exploreExploreFilterRailLabelShowPlans(count: count);
 }
@@ -156,3 +135,20 @@ List<String> _areaOptions(
   return areas.toList()
     ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
 }
+
+/// Whether only the phone's settings can turn location on again.
+bool exploreLocationNeedsSettings(DeviceLocationFailure failure) =>
+    failure == DeviceLocationFailure.servicesDisabled ||
+    failure == DeviceLocationFailure.permissionDeniedForever;
+
+/// Why Explore can't tell how far events are.
+String exploreLocationFailureMessage(
+  AppLocalizations l10n,
+  DeviceLocationFailure failure,
+) => switch (failure) {
+  DeviceLocationFailure.servicesDisabled =>
+    l10n.exploreExploreMapScreenMessageLocationServicesDisabled,
+  DeviceLocationFailure.permissionDeniedForever =>
+    l10n.exploreExploreMapScreenMessageLocationPermissionDeniedForever,
+  _ => l10n.exploreExploreMapScreenMessageLocationUnavailable,
+};

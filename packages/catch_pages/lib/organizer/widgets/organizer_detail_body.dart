@@ -99,7 +99,7 @@ class OrganizerDetailBody extends StatelessWidget {
     final compact =
         CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact;
     final opening = this.opening;
-    List<Widget> draw(List<OrganizerPageSection> sections) => [
+    List<Widget> draw(Iterable<OrganizerPageSection> sections) => [
       for (final section in sections)
         if (state.shows(section))
           CatchSkeleton.content(
@@ -113,8 +113,7 @@ class OrganizerDetailBody extends StatelessWidget {
     const layout = OrganizerPageLayout.page;
     final hero = draw(layout.hero);
     final rail = draw(layout.rail);
-    final main = [
-      ...draw(layout.main),
+    final closing = [
       // The ways out of a page built from public pages come after the page.
       if (!page.isClaimed)
         OrganizerClaimSection(page: page, onClaim: onClaim, onReport: onReport),
@@ -131,7 +130,8 @@ class OrganizerDetailBody extends StatelessWidget {
               children: [
                 CatchStack(gap: CatchStackGap.g20, children: hero),
                 ...rail,
-                ...main,
+                ...draw(layout.main),
+                ...closing,
               ],
             ),
           ),
@@ -151,19 +151,15 @@ class OrganizerDetailBody extends StatelessWidget {
             gap: CatchStackGap.section,
             children: [
               OrganizerTopSection(body: this, bleed: false),
-              // Follow sits beside who they are, at the rail's width; below
-              // expanded it stacks under it.
-              if (hero case [final only])
-                only
-              else
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  gap: CatchStackGap.g40,
-                  align: CatchStackAlign.end,
-                  collapseBelow: CatchWindowSize.expanded,
-                  railWidth: CatchStackSize.wide,
-                  children: hero,
+              ...draw(
+                layout.hero.where(
+                  (section) => section != OrganizerPageSection.follow,
                 ),
+              ),
+              // The first column holds what a guest does here: follow, book
+              // the next date, pick a later one. What the organizer is like
+              // stands beside it. Below expanded they stack in the order the
+              // phone has.
               CatchStack(
                 direction: CatchStackDirection.row,
                 gap: CatchStackGap.g48,
@@ -171,8 +167,41 @@ class OrganizerDetailBody extends StatelessWidget {
                 railSide: CatchStackPlacement.start,
                 railWidth: CatchStackSize.wide,
                 children: [
-                  CatchStack(gap: CatchStackGap.g16, children: rail),
-                  CatchStack(gap: CatchStackGap.section, children: main),
+                  CatchStack(
+                    gap: CatchStackGap.section,
+                    children: [
+                      CatchStack(
+                        gap: CatchStackGap.g16,
+                        children: [
+                          ...draw(
+                            layout.hero.where(
+                              (section) =>
+                                  section == OrganizerPageSection.follow,
+                            ),
+                          ),
+                          ...rail,
+                        ],
+                      ),
+                      ...draw(
+                        layout.main.where(
+                          (section) =>
+                              section == OrganizerPageSection.moreDates,
+                        ),
+                      ),
+                    ],
+                  ),
+                  CatchStack(
+                    gap: CatchStackGap.section,
+                    children: [
+                      ...draw(
+                        layout.main.where(
+                          (section) =>
+                              section != OrganizerPageSection.moreDates,
+                        ),
+                      ),
+                      ...closing,
+                    ],
+                  ),
                 ],
               ),
             ],

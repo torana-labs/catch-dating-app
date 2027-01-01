@@ -4,10 +4,8 @@ import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/onboarding/onboarding_controller.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
-import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -60,20 +58,6 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
       today: DateTime.now(),
       l10n: context.l10n,
     );
-  }
-
-  Future<void> _pickDate(SetupYouDatePickerRequest request) async {
-    if (ref.read(OnboardingController.saveProfileMutation).isPending) return;
-    final picked = await showCatchDatePicker(
-      copy: catchDatePickerCopy(context.l10n),
-      context: context,
-      initialDate: request.initialDate,
-      firstDate: request.firstDate,
-      lastDate: request.lastDate,
-      title: request.title,
-    );
-    if (picked == null || !mounted) return;
-    setState(() => _selectedDate = picked);
   }
 
   void _submit() {
@@ -169,22 +153,24 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
                     value: _lastName,
                     onChanged: (name) => setState(() => _lastName = name),
                   ),
-                CatchPickerField(
+                CatchDateField(
                   key: OnboardingFormKeys.dateOfBirth,
                   label: l10n.onboardingSetupYouLabelBirthday,
-                  optional: !state.birthdayRequired,
-                  text: switch (_selectedDate) {
-                    null => null,
-                    final date => [
-                      AppTimeFormatters.monthDayYear(date),
-                      if (state.age case final age?)
-                        l10n.onboardingSetupYouAge(age: age),
-                    ].join(' · '),
-                  },
-                  icon: CatchIcons.date,
                   help: l10n.onboardingSetupYouHelpBirthday,
                   error: _submitted ? state.validateDateOfBirth() : null,
-                  onOpen: () => _pickDate(state.datePickerRequest),
+                  optional: !state.birthdayRequired,
+                  weekday: false,
+                  note: state.age == null
+                      ? null
+                      : l10n.onboardingSetupYouAge(age: state.age!),
+                  value: _selectedDate,
+                  opensOn: DateTime(2000),
+                  first: DateTime(1920),
+                  last: state.latestDateOfBirth,
+                  // A day picked while the profile saves is dropped.
+                  onChanged: (day) {
+                    if (!_state().isSaving) setState(() => _selectedDate = day);
+                  },
                 ),
               ],
             ),

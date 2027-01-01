@@ -48,9 +48,6 @@
       "constraints.minAge",
       "eventFormat.activityDetails.publicDetails.accessibility",
       "eventFormat.activityDetails.publicDetails.included",
-      "eventFormat.activityDetails.routePlan.paceGroups",
-      "eventFormat.activityDetails.routePlan.roleKinds",
-      "eventFormat.activityDetails.routePlan.stopKinds",
       "itinerary.items.routeDistanceMeters"
     ],
     "createEventRehearsalCallablePayload": [
@@ -62,7 +59,6 @@
     "createOrganizerCallablePayload": [
       "area",
       "description",
-      "hostDefaults.eventPolicy.admissionPreset",
       "hostDefaults.eventPolicy.dynamicPricingEnabled",
       "hostDefaults.eventPolicy.dynamicPricingMaxInPaise",
       "hostDefaults.eventPolicy.dynamicPricingStepInPaise",
@@ -76,8 +72,10 @@
     "createOrganizerContactCallablePayload": [
       "displayName",
       "email",
-      "initialNote",
-      "phoneE164"
+      "initialNote"
+    ],
+    "createOrganizerContactNoteCallablePayload": [
+      "body"
     ],
     "createOrganizerFormAutomationCallablePayload": [
       "actions.items.campaignId",
@@ -108,10 +106,7 @@
       "displayName"
     ],
     "eventAssistanceLateJoinInput": [
-      "policy.destination.permittedCheckpointIds",
-      "policy.destination.permittedStopIds",
-      "policy.maxMessagesPerEpisode",
-      "policy.minimumMinutesBetweenMessages"
+      "policy.maxMessagesPerEpisode"
     ],
     "eventDocument": [
       "itinerary",
@@ -144,7 +139,6 @@
       "structureConfig.clusterActivityAttributes",
       "structureConfig.maxPairMeetings",
       "structureConfig.unitCount",
-      "structureConfig.unitKind",
       "structureConfig.unitSize",
       "targetAttendeeCount"
     ],
@@ -214,12 +208,10 @@
       "eventSuccessLiveCardIncluded",
       "eventSuccessModuleSelected",
       "eventSuccessQuestionnaireMode",
-      "exploreActivityTag",
-      "exploreArea",
-      "exploreDistanceFilter",
-      "exploreHighRatedOnly",
-      "exploreJoinedOnly",
       "suvbotTesterPhoneNumber"
+    ],
+    "mutateOrganizerContactCallablePayload": [
+      "manualTags.items"
     ],
     "onboardingDraftDocument": [
       "firstName",
@@ -264,6 +256,9 @@
     "placesAutocompleteCallablePayload": [
       "input"
     ],
+    "prepareOrganizerManualSendTaskCallablePayload": [
+      "prefillText"
+    ],
     "profilePromptAnswer": [
       "answer"
     ],
@@ -279,11 +274,6 @@
       "flightStatus",
       "readiness",
       "unavailableReason"
-    ],
-    "programLodgingConfigDocument": [
-      "groupParents.items.parentIds.items",
-      "parties.items.guestIds.items",
-      "rooms.items.resourceIds.items"
     ],
     "programTransportPlanCallableResponse": [
       "groups.items.readiness",
@@ -306,6 +296,9 @@
       "amountMinor",
       "note",
       "reference"
+    ],
+    "recordOrganizerContactOutreachCallablePayload": [
+      "note"
     ],
     "requestOrganizerClaimCallablePayload": [
       "requesterName"
@@ -374,7 +367,6 @@
       "setup.durationMinutes",
       "setup.hostGoal",
       "setup.locationName",
-      "setup.moduleIds",
       "setup.title"
     ],
     "updateOrganizerCallablePayload": [
@@ -418,7 +410,6 @@
       "intents.admissionPreset.value"
     ],
     "updateUserProfilePatch": [
-      "activityPreferences.running.preferredDistances",
       "children",
       "city",
       "company",
@@ -460,12 +451,7 @@
       "units.items.shape"
     ],
     "upsertOrganizerCampaignCallablePayload": [
-      "eventId",
-      "inviteDestinationKind",
-      "messageClass",
-      "name",
-      "savedAudienceId",
-      "templateId"
+      "name"
     ],
     "upsertOrganizerMomentCallablePayload": [
       "action.duty",
@@ -482,6 +468,9 @@
       "initiation.triggerKind",
       "name",
       "sense"
+    ],
+    "upsertOrganizerSavedAudienceCallablePayload": [
+      "name"
     ],
     "upsertProgramFunctionCallablePayload": [
       "checkInEnabled",

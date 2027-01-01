@@ -211,9 +211,12 @@ class ScreenSweep {
           .where((it) => it.kind == 'refused')
           .where((it) => it.door == 'call' || it.door == 'commit')
           .firstOrNull;
+      final shown = texts;
       if (refused != null &&
-          texts.difference(before).isEmpty &&
-          !before.any(_saysFailed.hasMatch)) {
+          shown.difference(before).isEmpty &&
+          !before.any(_saysFailed.hasMatch) &&
+          // A second try is refused in the words of the first, which stay.
+          !shown.contains(refused.why.replaceFirst(_refusalCode, '').trim())) {
         note('says nothing though ${refused.name} was refused: ${refused.why}');
       }
     });
@@ -236,6 +239,9 @@ class ScreenSweep {
   );
 
   static final _ours = RegExp(r'package:catch_(?!test_support)');
+
+  /// The code before the sentence of a refusal: `failed-precondition: `.
+  static final _refusalCode = RegExp(r'^[a-z-]+: ');
 
   /// The widget that drew [node].
   String _maker(SemanticsNode node) {

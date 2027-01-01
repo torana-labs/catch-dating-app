@@ -1,10 +1,9 @@
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
-import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_profiles/domain/form_profile_draft.dart';
+import 'package:catch_profiles/domain/profile_validation.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -44,27 +43,16 @@ class FormProfileValueField extends StatelessWidget with CatchOutlinedField {
         : FormProfileDraft.choices(key);
 
     if (FormProfileDraft.severalKeys.contains(key)) {
-      final chosen = value is List ? value.cast<String>() : const <String>[];
-      return CatchControlField(
+      return CatchMultiChoiceField<String>(
         key: fieldValueKey,
         label: label,
-        child: CatchStack(
-          direction: CatchStackDirection.row,
-          wrap: true,
-          gap: CatchStackGap.g6,
-          children: [
-            for (final MapEntry(key: id, value: name) in choices.entries)
-              CatchChip.choice(
-                label: name,
-                selected: chosen.contains(id),
-                mode: CatchChipMode.multiple,
-                onPressed: () => onChanged([
-                  for (final other in choices.keys)
-                    if ((other == id) != chosen.contains(other)) other,
-                ]),
-              ),
-          ],
-        ),
+        optional: true,
+        values: value is List ? value.cast<String>().toSet() : const {},
+        options: [
+          for (final MapEntry(key: id, value: name) in choices.entries)
+            CatchSelectionMenuItem(value: id, label: name),
+        ],
+        onChanged: (values) => onChanged(values.toList()),
       );
     }
     if (choices.isNotEmpty) {
@@ -81,18 +69,22 @@ class FormProfileValueField extends StatelessWidget with CatchOutlinedField {
       );
     }
     if (key == 'dateOfBirth') {
-      final date = value is String ? DateTime.tryParse(value) : null;
-      return CatchPickerField(
+      final birthday = draft.birthday;
+      return CatchDateField(
         key: fieldValueKey,
         label: label,
-        text: date == null ? null : AppTimeFormatters.monthDayYear(date),
-        icon: CatchIcons.date,
+        value: birthday,
+        weekday: false,
+        opensOn: DateTime(2000),
+        // The server takes ages up to 120.
+        first: DateTime(DateTime.now().year - 120),
+        last: latestAllowedDateOfBirth(today: DateTime.now()),
         help: l10n.formProfileDateHint,
         // A date that is there is too late: say the age, not that it is missing.
-        error: missing == null || date == null
+        error: missing == null || birthday == null
             ? missing
             : l10n.formProfileDateHint,
-        onOpen: () => _pickBirthDate(context, date),
+        onChanged: (day) => onChanged(day!.toIso8601String().split('T').first),
       );
     }
 
@@ -144,25 +136,4 @@ class FormProfileValueField extends StatelessWidget with CatchOutlinedField {
           number < (limits.min ?? number) || number > (limits.max ?? number),
         _ => false,
       };
-
-  Future<void> _pickBirthDate(BuildContext context, DateTime? date) async {
-    final newest = FormProfileDraft.latestBirthDate(DateTime.now());
-    // The server takes ages up to 120.
-    final oldest = DateTime(newest.year - 102);
-    final picked = await showCatchDatePicker(
-      copy: catchDatePickerCopy(context.l10n),
-      context: context,
-      initialDate: date == null || date.isAfter(newest)
-          ? newest
-          : date.isBefore(oldest)
-          ? oldest
-          : date,
-      firstDate: oldest,
-      lastDate: newest,
-      title: label,
-    );
-    if (picked != null) {
-      onChanged(picked.toIso8601String().split('T').first);
-    }
-  }
 }

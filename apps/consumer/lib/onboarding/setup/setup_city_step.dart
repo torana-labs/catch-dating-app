@@ -91,43 +91,38 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
         ),
       ),
       children: [
+        // One question in two groups: the places open now, then the ones to
+        // come, with the way out at the end of the last.
         for (final (label, options, last) in [
           (l10n.onboardingSetupCityOpen, state.open, state.soon.isEmpty),
           (l10n.onboardingSetupCityLaunchingSoon, state.soon, true),
         ])
           if (options.isNotEmpty)
-            CatchControlField(
-              label: label,
-              child: CatchStack(
-                gap: CatchStackGap.g8,
-                align: CatchStackAlign.stretch,
-                children: [
-                  for (final option in options)
-                    CatchChoiceTile(
-                      variant: CatchChoiceTileVariant.row,
-                      title: option.label,
-                      contract:
-                          CatchContractConstraints.updateUserProfilePatchCity,
-                      contractValue: option.marketId,
-                      selected: state.selected == option,
-                      onTap: () {
-                        if (!saving) _pick(option.marketId);
-                      },
-                    ),
-                  if (last)
-                    CatchChoiceTile(
-                      variant: CatchChoiceTileVariant.row,
-                      title: l10n.onboardingSetupCitySomewhereElse,
-                      subtitle: l10n.onboardingSetupCitySomewhereElseNote,
-                      contractExemption:
-                          'Somewhere else clears the city field.',
-                      selected: state.somewhereElse,
-                      onTap: () {
-                        if (!saving) _pick(null);
-                      },
-                    ),
-                ],
-              ),
+            CatchSection(
+              title: label,
+              children: [
+                for (final option in options)
+                  CatchChoiceRow(
+                    title: option.label,
+                    contract:
+                        CatchContractConstraints.updateUserProfilePatchCity,
+                    contractValue: option.marketId,
+                    selected: state.selected == option,
+                    onTap: () {
+                      if (!saving) _pick(option.marketId);
+                    },
+                  ),
+                if (last)
+                  CatchChoiceRow(
+                    title: l10n.onboardingSetupCitySomewhereElse,
+                    support: l10n.onboardingSetupCitySomewhereElseNote,
+                    contractExemption: 'Somewhere else clears the city field.',
+                    selected: state.somewhereElse,
+                    onTap: () {
+                      if (!saving) _pick(null);
+                    },
+                  ),
+              ],
             ),
         CatchControlField(
           label: l10n.onboardingSetupCityMessages,

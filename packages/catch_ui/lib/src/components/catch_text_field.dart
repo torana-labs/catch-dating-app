@@ -39,9 +39,9 @@ class CatchTextField extends StatelessWidget with CatchOutlinedField {
     this.error,
     this.optional = false,
     this.example,
+    this.autofocus = false,
     this.lines = 3,
   }) : mode = CatchTextFieldMode.sentence,
-       autofocus = false,
        onDone = null,
        assert(lines > 1, 'One line is a CatchTextField.');
 
@@ -66,7 +66,7 @@ class CatchTextField extends StatelessWidget with CatchOutlinedField {
   final CatchTextFieldMode mode;
   final int lines;
 
-  /// Opens the keyboard with the page, when this is its first question.
+  /// Opens the keyboard with the page or sheet, when this is its first question.
   final bool autofocus;
 
   /// The keyboard's done key, when it does something.

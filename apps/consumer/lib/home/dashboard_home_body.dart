@@ -327,7 +327,6 @@ class DashboardHomeBody extends StatelessWidget {
                   key: actionKey('explore'),
                   label: l10n.dashboardHomeSeeMoreOnExplore,
                   variant: CatchButtonVariant.quiet,
-                  size: CatchButtonSize.sm,
                   trailing: CatchIcon(CatchIcons.forward),
                   onPressed: actions.onExplore,
                 ),

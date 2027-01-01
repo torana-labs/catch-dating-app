@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_connections/data/cross_paths_repository.dart';
 import 'package:catch_connections/domain/cross_paths_invitation.dart';
 import 'package:catch_connections/domain/cross_paths_pair_hold.dart';
 import 'package:catch_connections/domain/cross_paths_suggestion.dart';
+import 'package:catch_consumer_app/cross_paths/cross_paths_invitation_controller.dart';
 import 'package:catch_consumer_app/cross_paths/cross_paths_invitation_screen.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
@@ -33,6 +36,42 @@ void main() {
     await tester.scrollUntilVisible(find.text('Decline'), 120);
     await tester.pump();
     expect(find.text('Decline'), findsOneWidget);
+  });
+
+  testWidgets('only the answer that was pressed shows it is saving', (
+    tester,
+  ) async {
+    final fixture = _fixture();
+    final answers = <bool>[];
+    await _pumpInvitation(
+      tester,
+      fixture.invitation,
+      fixture,
+      onAnswer: answers.add,
+    );
+    CatchButton button(String label) =>
+        tester.widget<CatchButton>(find.widgetWithText(CatchButton, label));
+
+    await tester.scrollUntilVisible(find.text('Decline'), 120);
+    await tester.pump();
+    await tester.tap(find.text('Decline'));
+    await tester.pump();
+
+    final accept = button('Accept and make a plan');
+    expect(answers, [false]);
+    expect(accept.status, CatchButtonStatus.idle);
+    expect(accept.onPressed, isNotNull);
+    expect(
+      tester
+          .widgetList<CatchButton>(find.byType(CatchButton))
+          .where((button) => button.status == CatchButtonStatus.loading),
+      hasLength(1),
+    );
+
+    // A second answer would race the first, so it is not taken.
+    accept.onPressed!();
+    await tester.pump();
+    expect(answers, [false]);
   });
 
   testWidgets('accepted invitation exposes its event plan actions', (
@@ -220,16 +259,38 @@ void main() {
   });
 }
 
+/// Takes an answer and never finishes saving it.
+class _SavingController extends CrossPathsInvitationController {
+  _SavingController(this.onAnswer);
+
+  final ValueChanged<bool> onAnswer;
+
+  @override
+  Future<CrossPathsInvitationReceipt> respond({
+    required String invitationId,
+    required bool accept,
+  }) {
+    onAnswer(accept);
+    state = const AsyncLoading();
+    return Completer<CrossPathsInvitationReceipt>().future;
+  }
+}
+
 Future<void> _pumpInvitation(
   WidgetTester tester,
   CrossPathsInvitation invitation,
   _InvitationFixture fixture, {
   GoRouter? router,
+  ValueChanged<bool>? onAnswer,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         uidProvider.overrideWith((ref) => Stream.value('viewer-1')),
+        if (onAnswer != null)
+          crossPathsInvitationControllerProvider.overrideWith(
+            () => _SavingController(onAnswer),
+          ),
         watchCrossPathsInvitationProvider(
           invitation.id,
         ).overrideWith((ref) => Stream.value(invitation)),

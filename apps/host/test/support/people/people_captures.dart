@@ -175,6 +175,7 @@ Widget hostFilterGroupCapture() => CatchScreen(
     onAtLeast: (_) {},
     onOpenPerson: (_) {},
     onRetry: () {},
+    onMorePeople: () {},
   ),
 );
 
@@ -297,7 +298,6 @@ Widget hostRemovedPeopleCapture() => HostRemovedPeopleSheet(
     ],
   ),
   failed: false,
-  restoring: false,
   onRestore: (_) {},
   onRetry: () {},
 );

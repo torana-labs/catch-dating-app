@@ -6,7 +6,6 @@ import 'package:catch_events/parts/event_activity_visuals.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/device_location.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -122,9 +121,9 @@ class ExploreFilterSheet extends StatelessWidget {
     this.onToggleActivityTag,
     this.onToggleArea,
     this.onClearFilters,
-    this.showJoinedOnly = true,
     this.locationFailure,
     this.onOpenSettings,
+    this.showJoinedOnly = true,
   });
 
   final ExploreFilterSelection filters;
@@ -135,11 +134,15 @@ class ExploreFilterSheet extends StatelessWidget {
   final ValueChanged<String>? onToggleActivityTag;
   final ValueChanged<String>? onToggleArea;
   final VoidCallback? onClearFilters;
-  final bool showJoinedOnly;
 
-  /// Why the last distance could not be used; it stands over the distances.
+  /// Why the distance just picked could not be used. It stands at the
+  /// distance until the viewer picks again.
   final DeviceLocationFailure? locationFailure;
   final VoidCallback? onOpenSettings;
+  final bool showJoinedOnly;
+
+  /// The value of "Any", where nothing is narrowed down.
+  static const _any = '';
 
   @override
   Widget build(BuildContext context) {
@@ -151,153 +154,125 @@ class ExploreFilterSheet extends StatelessWidget {
           l10n: context.l10n,
         );
 
-    final locationCopy = switch (locationFailure) {
-      final failure? => exploreLocationFailureCopy(context.l10n, failure),
-      null => null,
-    };
-    return CatchSheet.standard(
-      title: context.l10n.exploreExploreFilterRailTitleExploreFilters,
-      subtitle: context.l10n.exploreExploreFilterRailSubtitleNarrowTheMapAnd,
-      footer: CatchStack(
-        direction: CatchStackDirection.row,
-        gap: CatchStackGap.g8,
-        equal: true,
-        children: [
-          if (sheetState.activeCount > 0)
-            CatchButton(
-              label: context.l10n.exploreExploreFilterRailLabelClear,
-              variant: CatchButtonVariant.secondary,
-              fullWidth: true,
-              onPressed: onClearFilters,
-            ),
-          CatchButton(
-            label: sheetState.actionLabel,
-            status: (sheetState.actionLoading)
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            fullWidth: true,
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-        ],
-      ),
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [
-          CatchSection(
-            title: context.l10n.exploreExploreFilterRailTextDistanceEventsOnly,
-            children: [
-              if (locationCopy != null)
-                CatchNotice.inline(
-                  tone: CatchNoticeTone.danger,
-                  body: locationCopy.message,
-                  actions: [
-                    if (locationCopy.settings)
-                      CatchNoticeAction(
-                        label: context
-                            .l10n
-                            .exploreExploreMapScreenActionOpenSettings,
-                        onPressed: onOpenSettings,
-                      ),
-                  ],
-                ),
-              Wrap(
-                spacing: CatchSpacing.s2,
-                runSpacing: CatchSpacing.s2,
-                children: [
-                  for (final option in sheetState.distanceOptions)
-                    CatchChip.selectable(
-                      contract: CatchContractConstraints
-                          .mobileFormStateExploreDistanceFilter,
-                      contractValue: option.value.name,
-                      label: option.label,
-                      selected: filters.distanceFilter == option.value,
-                      enabled: onDistanceFilterSelected != null,
-                      onChanged: (_) =>
-                          onDistanceFilterSelected?.call(option.value),
-                    ),
-                ],
-              ),
-            ],
-          ),
-          CatchSection(
-            title: context.l10n.exploreExploreFilterRailTextOrganizers,
-            children: [
-              Wrap(
-                spacing: CatchSpacing.s2,
-                runSpacing: CatchSpacing.s2,
-                children: [
-                  if (showJoinedOnly)
-                    CatchChip.selectable(
-                      key: const ValueKey('explore-filter-joined'),
-                      contract: CatchContractConstraints
-                          .mobileFormStateExploreJoinedOnly,
-                      label: context
-                          .l10n
-                          .exploreExploreFilterRailLabelJoinedOrganizers,
-                      selected: filters.joinedOnly,
-                      enabled: onToggleJoinedOnly != null,
-                      onChanged: (_) => onToggleJoinedOnly?.call(),
-                    ),
-                  CatchChip.selectable(
-                    contract: CatchContractConstraints
-                        .mobileFormStateExploreHighRatedOnly,
-                    label: context.l10n.exploreExploreFilterRailLabelRated45,
-                    selected: filters.highRatedOnly,
-                    enabled: onToggleHighRatedOnly != null,
-                    onChanged: (_) => onToggleHighRatedOnly?.call(),
+    final l10n = context.l10n;
+    final activity = primaryBrowseActivityKinds
+        .where((kind) => _activityFilterActive(filters.activityTag, kind))
+        .firstOrNull;
+    final area = sheetState.areaOptions
+        .where((area) => exploreFilterValuesMatch(filters.area, area))
+        .firstOrNull;
+    final any = CatchSelectionMenuItem<String>(
+      value: _any,
+      label: l10n.exploreExploreScreenStateLabelAny,
+    );
+    // The filters turn one value on or off: Any turns off the one that is on.
+    ValueChanged<String?>? pick(
+      ValueChanged<String>? toggle, {
+      required String? on,
+    }) => toggle == null
+        ? null
+        : (picked) {
+            final value = picked == null || picked == _any ? on : picked;
+            if (value != null) toggle(value);
+          };
+    return CatchSheet.sections(
+      [
+        CatchSection(
+          children: [
+            CatchChoiceField<ExploreDistanceFilter>(
+              key: const ValueKey('explore-filter-distance'),
+              label: l10n.exploreExploreFilterRailTextDistanceEventsOnly,
+              value: filters.distanceFilter,
+              options: [
+                for (final option in sheetState.distanceOptions)
+                  CatchSelectionMenuItem(
+                    value: option.value,
+                    label: option.label,
                   ),
-                ],
-              ),
-            ],
-          ),
-          CatchSection(
-            title: context.l10n.exploreExploreFilterRailTextActivity,
-            children: [
-              Wrap(
-                spacing: CatchSpacing.s2,
-                runSpacing: CatchSpacing.s2,
-                children: [
-                  for (final kind in primaryBrowseActivityKinds)
-                    CatchChip.selectable(
-                      contract: CatchContractConstraints
-                          .mobileFormStateExploreActivityTag,
-                      contractValue: kind.name,
-                      label: kind.label,
-                      selected: _activityFilterActive(
-                        filters.activityTag,
-                        kind,
-                      ),
-                      enabled: onToggleActivityTag != null,
-                      onChanged: (_) => onToggleActivityTag?.call(kind.name),
+              ],
+              onChanged: onDistanceFilterSelected == null
+                  ? null
+                  : (picked) => onDistanceFilterSelected!(
+                      picked ?? ExploreDistanceFilter.any,
+                    ),
+            ),
+            if (locationFailure case final failure?)
+              CatchNotice.inline(
+                tone: CatchNoticeTone.warning,
+                body: exploreLocationFailureMessage(l10n, failure),
+                actions: [
+                  if (exploreLocationNeedsSettings(failure))
+                    CatchNoticeAction(
+                      label: l10n.exploreExploreMapScreenActionOpenSettings,
+                      onPressed: onOpenSettings,
                     ),
                 ],
               ),
-            ],
-          ),
-          if (sheetState.areaOptions.isNotEmpty) ...[
-            CatchSection(
-              title: context.l10n.exploreExploreFilterRailTextArea,
+            CatchChoiceField<String>(
+              key: const ValueKey('explore-filter-activity'),
+              label: l10n.exploreExploreFilterRailTextActivity,
+              value: activity?.name ?? _any,
+              options: [
+                any,
+                for (final kind in primaryBrowseActivityKinds)
+                  CatchSelectionMenuItem(value: kind.name, label: kind.label),
+              ],
+              onChanged: pick(onToggleActivityTag, on: activity?.name),
+            ),
+            if (sheetState.areaOptions.isNotEmpty)
+              CatchChoiceField<String>(
+                key: const ValueKey('explore-filter-area'),
+                label: l10n.exploreExploreFilterRailTextArea,
+                value: area ?? _any,
+                options: [
+                  any,
+                  for (final area in sheetState.areaOptions)
+                    CatchSelectionMenuItem(value: area, label: area),
+                ],
+                onChanged: pick(onToggleArea, on: area),
+              ),
+          ],
+        ),
+        CatchSection(
+          title: l10n.exploreExploreFilterRailTextOrganizers,
+          children: [
+            CatchStack(
+              direction: CatchStackDirection.row,
+              gap: CatchStackGap.g8,
+              wrap: true,
               children: [
-                Wrap(
-                  spacing: CatchSpacing.s2,
-                  runSpacing: CatchSpacing.s2,
-                  children: [
-                    for (final area in sheetState.areaOptions)
-                      CatchChip.selectable(
-                        contract:
-                            CatchContractConstraints.mobileFormStateExploreArea,
-                        contractValue: area,
-                        label: area,
-                        selected: exploreFilterValuesMatch(filters.area, area),
-                        enabled: onToggleArea != null,
-                        onChanged: (_) => onToggleArea?.call(area),
-                      ),
-                  ],
+                if (showJoinedOnly)
+                  CatchChip.choice(
+                    key: const ValueKey('explore-filter-joined'),
+                    label: l10n.exploreExploreFilterRailLabelJoinedOrganizers,
+                    selected: filters.joinedOnly,
+                    mode: CatchChipMode.multiple,
+                    onPressed: onToggleJoinedOnly,
+                  ),
+                CatchChip.choice(
+                  label: l10n.exploreExploreFilterRailLabelRated45,
+                  selected: filters.highRatedOnly,
+                  mode: CatchChipMode.multiple,
+                  onPressed: onToggleHighRatedOnly,
                 ),
               ],
             ),
           ],
-        ],
+        ),
+      ],
+      title: l10n.exploreExploreFilterRailTitleExploreFilters,
+      subtitle: l10n.exploreExploreFilterRailSubtitleNarrowTheMapAnd,
+      action: sheetState.activeCount == 0
+          ? null
+          : CatchSectionAction(
+              label: l10n.exploreExploreFilterRailLabelClear,
+              onPressed: onClearFilters,
+            ),
+      primary: CatchDockAction(
+        // It only closes the sheet, so it never counts as busy: a busy button
+        // would lock the filters over it while the events load.
+        label: sheetState.actionLabel,
+        onPressed: () => Navigator.of(context).pop(),
       ),
     );
   }

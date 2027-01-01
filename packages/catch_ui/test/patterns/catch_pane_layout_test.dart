@@ -91,6 +91,39 @@ void main() {
     expect(live.right - console.left, 1040);
   });
 
+  testWidgets("a pane's page takes its sides and gaps from the pane", (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Widget page(String name) => CatchPane(
+      key: ValueKey(name),
+      child: CatchPageBody.sections([
+        for (final part in ['one', 'two'])
+          SizedBox(key: ValueKey('$name $part'), height: 40),
+      ]),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CatchRoot(
+          child: CatchPaneLayout(
+            pattern: CatchPaneLayoutMode.listDetail,
+            children: [page('list'), page('detail')],
+          ),
+        ),
+      ),
+    );
+    for (final (name, side, gap) in [('list', 20, 28), ('detail', 48, 40)]) {
+      final pane = tester.getRect(find.byKey(ValueKey(name)));
+      final one = tester.getRect(find.byKey(ValueKey('$name one')));
+      final two = tester.getRect(find.byKey(ValueKey('$name two')));
+      expect(one.left - pane.left, side, reason: name);
+      expect(pane.right - one.right, side, reason: name);
+      expect(two.top - one.bottom, gap, reason: name);
+    }
+  });
+
   testWidgets('a feed splits 40 apart from 960 and stacks 24 apart below', (
     tester,
   ) async {

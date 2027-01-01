@@ -77,10 +77,14 @@ class PaymentReceiptSheet extends StatelessWidget {
                 label: l10n.paymentsReceiptEventDate,
                 value: AppTimeFormatters.dateTime(eventTime),
               ),
-            CatchFactRow(
-              label: l10n.paymentsPaymentHistoryScreenTitleDate,
-              value: AppTimeFormatters.dateTime(payment.createdAt),
-            ),
+            if (payment.status != PaymentStatus.pending &&
+                payment.status != PaymentStatus.failed)
+              CatchFactRow(
+                label: l10n.paymentsPaymentHistoryScreenTitleDate,
+                value: AppTimeFormatters.dateTime(
+                  payment.completedAt ?? payment.createdAt,
+                ),
+              ),
             CatchFactRow(
               label: l10n.paymentsPaymentHistoryScreenTitlePaymentId,
               value: payment.paymentId,

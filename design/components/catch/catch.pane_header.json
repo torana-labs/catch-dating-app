@@ -8,7 +8,7 @@
   "status": "active",
   "kind": "composite",
   "tier": "T3",
-  "summary": "The 56 px row that heads one pane of a list and detail layout, as data: a breadcrumb kicker, the title with a muted count and note, a back button and small trailing actions, over one hairline.",
+  "summary": "The top bar of one pane of a list and detail layout, as data: a 56 px row with a breadcrumb kicker, the title with a muted count and note, and back and the actions of a CatchTopBar, over one hairline.",
   "design": {
     "figma": {
       "status": "unmapped",
@@ -55,11 +55,26 @@
         "notes": "A plain back or close button first; null onPressed pops."
       },
       {
-        "name": "trailing",
-        "type": "widget",
+        "name": "action",
+        "type": "object",
         "required": false,
-        "dartType": "Widget?",
-        "notes": "The small actions at the end."
+        "dartType": "CatchTopBarAction?",
+        "notes": "The quieter labelled action, before the main one."
+      },
+      {
+        "name": "button",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchTopBarAction?",
+        "notes": "The pane's main action, last."
+      },
+      {
+        "name": "actions",
+        "type": "list",
+        "required": false,
+        "default": "const []",
+        "dartType": "List<Widget>",
+        "notes": "The icon actions, such as CatchIconAction.toolbar, with at most one CatchActionMenu."
       }
     ],
     "states": [
@@ -70,18 +85,19 @@
     ],
     "slots": [
       {
-        "name": "trailing",
-        "kind": "header-trailing"
+        "name": "actions",
+        "kind": "optional-action-list"
       }
     ],
     "tokens": [
       "theme.light.color.line",
       "theme.light.color.ink2",
-      "size.controlSm"
+      "size.controlMd"
     ],
     "dartRoles": [
       "CatchWorkspaceHeader",
       "CatchTopBarBack",
+      "CatchTopBarAction",
       "CatchLayout.topBarHeight"
     ],
     "goldens": [
@@ -107,7 +123,8 @@
       "catch.icon_button"
     ],
     "notes": [
-      "Put it first in each pane. It sits in a CatchWorkspaceHeader, so pane headers side by side share one height and one hairline. Views, filters and position stay on the React CatchWorkspaceHeader until a board needs them in Flutter."
+      "Put it first in each pane. It is the top bar of that pane: the same back and the same actions, in the bar's own see-through capsules. What decides something, such as accepting a document, is a button in the pane itself.",
+      "It sits in a CatchWorkspaceHeader, so pane headers side by side share one height and one hairline. Views, filters and position stay on the React CatchWorkspaceHeader until a board needs them in Flutter."
     ]
   },
   "governance": {

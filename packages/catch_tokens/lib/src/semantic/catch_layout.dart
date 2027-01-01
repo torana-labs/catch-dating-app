@@ -134,6 +134,9 @@ abstract final class CatchLayout {
   static const double iosPickerToolbarHeight = 52.0;
   static const double iosPickerTitleSidePadding = 96.0;
   static const double noticeMaxWidth = 520.0;
+
+  /// A card floating over a map keeps a phone's width, so the map leads.
+  static const double mapCardMaxWidth = 380.0;
   static const double noticeIconExtent = CatchSpacing.s9;
 
   /// Available strip width (after page gutters) needed for inline actions.
@@ -243,7 +246,6 @@ abstract final class CatchLayout {
   static const double eventActivityStampExtent = 42.0;
   static const double eventActivityStampIconSize = 22.0;
   static const double recommendationRailItemMinWidth = 280.0;
-  static const double eventInfoTileExtent = 44.0;
   static const double chatBubbleMaxWidthFraction = 0.78;
   static const double chatBubbleMaxWidth = 520.0;
   static const double chatShareCardWidth = 360.0;

@@ -14,14 +14,32 @@ import 'package:flutter/widgets.dart';
 /// and three. The tiles of a line are the same height.
 ///
 /// Where three would leave one alone, and on a phone at large text, each tile
-/// takes a line.
+/// takes a line. In a wide window large text asks for wider tiles.
+///
+/// The inner boxes of a card pad less than the tiles of a page, so they stand
+/// closer and three still share the line on the narrowest phone.
 class CatchMetricSection extends MultiChildRenderObjectWidget {
   /// Takes [CatchMetricTile]s, or feature tiles that draw one.
-  const CatchMetricSection({super.key, required super.children});
+  const CatchMetricSection({super.key, required super.children}) : least = null;
+
+  /// As many on a line as [least] wide fit, up to four: a `CatchMetricPicker`,
+  /// which measures what it holds.
+  const CatchMetricSection.fitting({
+    super.key,
+    required double this.least,
+    required super.children,
+  });
+
+  /// The narrowest a tile may be; null takes what a label and a short number
+  /// need.
+  final double? least;
 
   @override
   RenderObject createRenderObject(BuildContext context) => _RenderMetricSection(
     stacked: _stacked(context),
+    scale: _scale(context),
+    inner: least != null || CatchMetricTile.isInner(context),
+    fits: least,
     textDirection: Directionality.of(context),
   );
 
@@ -29,12 +47,22 @@ class CatchMetricSection extends MultiChildRenderObjectWidget {
   void updateRenderObject(BuildContext context, RenderObject renderObject) =>
       (renderObject as _RenderMetricSection)
         ..stacked = _stacked(context)
+        ..scale = _scale(context)
+        ..inner = least != null || CatchMetricTile.isInner(context)
+        ..fits = least
         ..textDirection = Directionality.of(context);
 
-  /// From this text size a share of a phone's line cuts words in half.
-  static bool _stacked(BuildContext context) =>
-      CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact &&
-      MediaQuery.textScalerOf(context).scale(1) >= 1.6;
+  bool _stacked(BuildContext context) =>
+      _scale(context) > 1 &&
+      CatchRootScope.paneClassOf(context) == CatchWindowSize.compact;
+
+  /// How much wider each tile must be than at the usual text size. From 1.6 a
+  /// share of a phone's line cuts words in half.
+  double _scale(BuildContext context) {
+    if (least != null) return 1;
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    return scale >= 1.6 ? scale : 1;
+  }
 }
 
 class _MetricParentData extends ContainerBoxParentData<RenderBox> {}
@@ -43,20 +71,47 @@ class _RenderMetricSection extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _MetricParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _MetricParentData> {
-  _RenderMetricSection({required this._stacked, required this._textDirection});
+  _RenderMetricSection({
+    required this._stacked,
+    required this._scale,
+    required this._inner,
+    required this._fits,
+    required this._textDirection,
+  });
 
-  static const double _gap = CatchSpacing.s3;
+  double get _gap => _inner ? CatchSpacing.s2 : CatchSpacing.s3;
 
   /// The narrowest tile that still holds a label and a short number.
-  static const double _least = 96;
+  double get _least => _fits ?? (_inner ? 84 : 96) * _scale;
 
   /// What each needs before more than three share a line.
-  static const double _roomy = 160;
+  double get _roomy => 160 * _scale;
 
   bool _stacked;
   set stacked(bool value) {
     if (_stacked == value) return;
     _stacked = value;
+    markNeedsLayout();
+  }
+
+  double _scale;
+  set scale(double value) {
+    if (_scale == value) return;
+    _scale = value;
+    markNeedsLayout();
+  }
+
+  bool _inner;
+  set inner(bool value) {
+    if (_inner == value) return;
+    _inner = value;
+    markNeedsLayout();
+  }
+
+  double? _fits;
+  set fits(double? value) {
+    if (_fits == value) return;
+    _fits = value;
     markNeedsLayout();
   }
 
@@ -81,7 +136,10 @@ class _RenderMetricSection extends RenderBox
     int fitting(double tile) => (width + _gap) ~/ (tile + _gap);
     final perLine = _stacked
         ? 1
-        : math.max(fitting(_least).clamp(1, 3), fitting(_roomy));
+        : math.max(
+            fitting(_least).clamp(1, _fits == null ? 3 : 4),
+            fitting(_roomy),
+          );
     final lines = (childCount / perLine).ceil();
     final fewest = childCount ~/ lines;
     if (fewest == 1) {

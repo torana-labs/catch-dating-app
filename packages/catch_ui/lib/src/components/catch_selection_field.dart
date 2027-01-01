@@ -12,6 +12,7 @@ import 'package:catch_ui/src/components/catch_field_support_row_tone.dart';
 import 'package:catch_ui/src/components/catch_field_trailing_row.dart';
 import 'package:catch_ui/src/components/catch_menu.dart';
 import 'package:catch_ui/src/components/catch_menu_item.dart';
+import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_control_surface.dart';
 import 'package:flutter/foundation.dart';
@@ -176,7 +177,7 @@ class _CatchSelectionFieldState extends State<CatchSelectionField> {
             ),
         ];
         final placeholder =
-            widget.placeholder ?? widget.copy.selectPlaceholder(widget.title);
+            widget.placeholder ?? CatchCopyScope.of(context).chooseOne;
         final controller = widget.menuController;
         final VoidCallback? toggleMenu = canOpen
             ? () {

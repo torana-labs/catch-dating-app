@@ -2,6 +2,7 @@ import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_kernel/labelled.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart';
 import 'package:catch_profiles/domain/form_profile.dart';
+import 'package:catch_profiles/domain/profile_validation.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 
 /// Editable review values, isolated from the immutable source submission.
@@ -43,17 +44,21 @@ class FormProfileDraft {
                 keyOf(field) == key,
           );
 
-  /// The birthday of someone who turns 18 on [today].
-  static DateTime latestBirthDate(DateTime today) =>
-      DateTime(today.year - 18, today.month, today.day);
+  /// The birthday, or null where there is none that exists: "1994-02-31"
+  /// reads as a day in March, and nobody was born on it.
+  DateTime? get birthday {
+    final value = profile['dateOfBirth'];
+    final date = value is String ? DateTime.tryParse(value) : null;
+    return date?.toIso8601String().split('T').first == value ? date : null;
+  }
 
   /// Whether [key] is needed and not a value that can be saved.
   bool misses(String key, {required DateTime now}) {
     if (!needs(key)) return false;
     final value = valueOf(key);
     if (key == 'dateOfBirth') {
-      final date = value is String ? DateTime.tryParse(value) : null;
-      return date == null || date.isAfter(latestBirthDate(now));
+      final date = birthday;
+      return date == null || date.isAfter(latestAllowedDateOfBirth(today: now));
     }
     return switch (value) {
       null => true,

@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_field_visibility_scope.dart';
+import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/patterns/catch_screen.dart';
 import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
 import 'package:material_ui/material_ui.dart';
@@ -189,8 +190,10 @@ class CatchPaneLayout extends StatelessWidget {
 /// dismisses the keyboard.
 ///
 /// [child] brings its own insets, usually a `CatchPageBody`, which never
-/// scrolls itself. A card that scrolls a page of its own, such as a profile in
-/// a stack of cards, is a pane too: pass its [controller] and [physics].
+/// scrolls itself and takes its sides and its sections' gaps from the pane's
+/// width, not the window's. A card that scrolls a page of its own, such as a
+/// profile in a stack of cards, is a pane too: pass its [controller] and
+/// [physics].
 class CatchPane extends StatelessWidget {
   const CatchPane({
     super.key,
@@ -222,7 +225,16 @@ class CatchPane extends StatelessWidget {
               top: CatchFieldVisibilityScope.topObstructionOf(context),
               bottom: clearance,
             ),
-            child: RepaintBoundary(child: child),
+            child: CatchRootScope(
+              data:
+                  CatchRootScope.dataOn(
+                    context,
+                    CatchRootScope.groundOf(context),
+                  ).copyWith(
+                    paneClass: CatchWindowSize.fromWidth(constraints.maxWidth),
+                  ),
+              child: RepaintBoundary(child: child),
+            ),
           ),
         ),
       ),

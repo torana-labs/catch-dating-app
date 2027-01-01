@@ -143,6 +143,9 @@ void main() {
       );
       await pumpFeatureUi(tester);
       expect(find.text('Paused by organizer'), findsOneWidget);
+      // The paid period still runs, so it has not ended.
+      expect(find.textContaining('Paid through'), findsOneWidget);
+      expect(find.textContaining('Period ended'), findsNothing);
       expect(find.text('Billing paused by the organizer'), findsOneWidget);
       expect(find.text('Resume membership'), findsNothing);
     });

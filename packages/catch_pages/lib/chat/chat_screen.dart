@@ -371,12 +371,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               key: const ValueKey<String>('chat-pane-header'),
               title: chatState.name,
               kicker: kicker,
-              trailing: CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                align: CatchStackAlign.center,
-                children: [?profileAction, ?menu],
-              ),
+              actions: [?profileAction, ?menu],
             ),
           ),
         Expanded(

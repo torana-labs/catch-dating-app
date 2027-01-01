@@ -74,51 +74,52 @@ class HostFormatsCrawlMoveSheet extends StatelessWidget {
             ),
           if (from?.stop.location != null && to.stop.location != null)
             _MoveMap(from: from!, to: to),
-          CatchSurface(
-            child: CatchSection(
-              children: [
-                CatchIndexRow(
-                  title: to.stop.title,
-                  subtitle: where ?? to.stop.location?.name,
-                  titleMaxLines: 2,
-                  onTap: null,
-                  density: CatchIndexRowSize.roomy,
-                  end: onChange == null
-                      ? const CatchRowEnd.none()
-                      : CatchRowEnd.action(
-                          key: const ValueKey<String>('formats-crawl-change'),
-                          label: l10n.hostFormatsStopChange,
-                          onPressed: sending ? null : onChange,
-                        ),
+          CatchSection(
+            children: [
+              CatchIndexRow(
+                title: to.stop.title,
+                subtitle: switch (where ?? to.stop.location?.name) {
+                  final place when place == to.stop.title => null,
+                  final place => place,
+                },
+                titleMaxLines: 2,
+                onTap: null,
+                density: CatchIndexRowSize.roomy,
+                end: onChange == null
+                    ? const CatchRowEnd.none()
+                    : CatchRowEnd.action(
+                        key: const ValueKey<String>('formats-crawl-change'),
+                        label: l10n.hostFormatsStopChange,
+                        onPressed: sending ? null : onChange,
+                      ),
+              ),
+              CatchIndexRow(
+                title: l10n.hostFormatsMoveLeave,
+                onTap: null,
+                end: const CatchRowEnd.none(),
+                density: CatchIndexRowSize.roomy,
+                footer: CatchPageTabBar<HostFormatsLeave>.segmented(
+                  key: const ValueKey<String>('formats-crawl-leave'),
+                  label: l10n.hostFormatsMoveLeave,
+                  selected: leave,
+                  options: [
+                    CatchOption(
+                      value: HostFormatsLeave.now,
+                      label: l10n.hostFormatsLeaveNow,
+                    ),
+                    CatchOption(
+                      value: HostFormatsLeave.inTen,
+                      label: l10n.hostFormatsLeaveInTen,
+                    ),
+                    CatchOption(
+                      value: HostFormatsLeave.onTime,
+                      label: AppTimeFormatters.time(to.startsAt),
+                    ),
+                  ],
+                  onChanged: onLeave,
                 ),
-                CatchIndexRow(
-                  title: l10n.hostFormatsMoveLeave,
-                  onTap: null,
-                  end: const CatchRowEnd.none(),
-                  density: CatchIndexRowSize.roomy,
-                  footer: CatchPageTabBar<HostFormatsLeave>.segmented(
-                    key: const ValueKey<String>('formats-crawl-leave'),
-                    label: l10n.hostFormatsMoveLeave,
-                    selected: leave,
-                    options: [
-                      CatchOption(
-                        value: HostFormatsLeave.now,
-                        label: l10n.hostFormatsLeaveNow,
-                      ),
-                      CatchOption(
-                        value: HostFormatsLeave.inTen,
-                        label: l10n.hostFormatsLeaveInTen,
-                      ),
-                      CatchOption(
-                        value: HostFormatsLeave.onTime,
-                        label: AppTimeFormatters.time(to.startsAt),
-                      ),
-                    ],
-                    onChanged: onLeave,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
           CatchMessagePreview(
             title: l10n.hostFormatsPreviewTitle,

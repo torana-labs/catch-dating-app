@@ -22,10 +22,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _captureKey = ValueKey('form-profile-capture');
-FormProfileReview _review() => reviewFixture(
+FormProfileReview _review({String birthday = '1994-06-15'}) => reviewFixture(
   current: {
     'displayName': 'Sara Demo',
-    'dateOfBirth': '1994-06-15',
+    'dateOfBirth': birthday,
     'gender': 'woman',
   },
   fields: [
@@ -225,17 +225,34 @@ void main() {
     await tester.tap(find.text('Save these details'));
     await pumpFeatureUi(tester);
     expect(saved, isEmpty);
-    expect(
-      tester
-          .widget<CatchPickerField>(
-            find.byKey(const ValueKey('edit-dateOfBirth')),
-          )
-          .error,
-      'You must be 18 or older.',
-    );
     expect(find.text('Enter a valid value.'), findsOneWidget);
     expect(find.textContaining('is required'), findsNothing);
   });
+  for (final (answer, message) in [
+    ('1994-02-31', 'Enter a valid value.'),
+    ('2024-06-15', 'You must be 18 or older.'),
+  ]) {
+    testWidgets('a date of birth of $answer is not saved', (tester) async {
+      final saved = <ClaimParticipantFormProfileCallableRequest>[];
+      await _pump(
+        tester,
+        FormProfileReviewPageBody(
+          review: _review(birthday: answer),
+          onSave: saved.add,
+          onReload: () {},
+        ),
+      );
+      await _toggle(tester, 'use-occupation');
+      await _toggle(tester, 'confirm-form-profile');
+      await tester.tap(find.text('Save these details'));
+      await pumpFeatureUi(tester);
+      expect(saved, isEmpty);
+      final field = tester.widget<CatchDateField>(
+        find.byKey(const ValueKey('edit-dateOfBirth')),
+      );
+      expect(field.error, message);
+    });
+  }
   testWidgets('rows show who each form went to and whether it is reviewed', (
     tester,
   ) async {

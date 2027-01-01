@@ -4,9 +4,7 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/event/event_run_questions_controller.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -162,26 +160,27 @@ class _EventBookSheetState extends ConsumerState<EventBookSheet> {
               ],
             ),
           ),
-          CatchControlField(
-            key: EventBookSheetKeys.distances,
-            label: l10n.eventRunQuestionsDistance,
-            child: CatchChoiceInput<PreferredDistance>.form(
-              copy: catchFieldLabelTextCopy(l10n),
-              label: null,
-              contract: CatchContractConstraints
-                  .updateUserProfilePatchActivityPreferencesRunningPreferredDistances,
-              contractValueBuilder: (value) => value.name,
-              values: PreferredDistance.values,
-              itemLabelBuilder: (value) => value.label,
-              selected: _distances,
-              mode: CatchChipMode.multiple,
-              allowEmptySelection: true,
-              onChanged: (next) => setState(() {
-                _distances
-                  ..clear()
-                  ..addAll(next);
-              }),
-            ),
+          CatchSection(
+            children: [
+              CatchMultiChoiceField<PreferredDistance>(
+                key: EventBookSheetKeys.distances,
+                label: l10n.eventRunQuestionsDistance,
+                optional: true,
+                values: _distances,
+                options: [
+                  for (final distance in PreferredDistance.values)
+                    CatchSelectionMenuItem(
+                      value: distance,
+                      label: distance.label,
+                    ),
+                ],
+                onChanged: (next) => setState(() {
+                  _distances
+                    ..clear()
+                    ..addAll(next);
+                }),
+              ),
+            ],
           ),
           CatchText(
             l10n.eventRunQuestionsNote,

@@ -29,11 +29,10 @@ import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/cache/cache_policies.dart';
 import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/device/external_links.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/riverpod_ui/provider_settled.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -145,58 +144,49 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     void openMap() => context.pushNamed(Routes.exploreMapScreen.name);
 
     final filtersNotifier = ref.read(exploreFiltersProvider.notifier);
-    final Widget body;
-    if (state.status == ExploreStatus.error) {
-      body = CatchLocalizedErrorState(
-        state.error!,
-        context: AppErrorContext.explore,
-        onRetry: () => _retry(feedState.error, city),
-      );
-    } else {
-      body = ExploreBody(
-        state: state,
-        failures: _failures,
-        now: now,
-        onQueryChanged: setQuery,
-        filterCount: filterButton.activeCount,
-        onFilter: _openFilters,
-        onFormatSelected: (format) =>
-            ref.read(exploreFiltersProvider.notifier).setFormat(format),
-        onTimeSelected: (filter) =>
-            ref.read(exploreFiltersProvider.notifier).setTimeFilter(filter),
-        onOpenEntry: _openEntry,
-        onOpenPersonEvent: (person) => _openCrossPathsEvent(person),
-        onOpenPerson: _openCrossPathsProfile,
-        onPersonSeen: _logCrossPathsImpression,
-        onOpenRecommendation: _openRecommendation,
-        filterActions: ExploreFilterActions(
-          showJoinedOnly: showAccountControls,
-          onDistanceFilterSelected: (filter) =>
-              unawaited(filtersNotifier.applyDistanceFilter(filter)),
-          onToggleJoinedOnly: filtersNotifier.toggleJoinedOnly,
-          onToggleHighRatedOnly: filtersNotifier.toggleHighRatedOnly,
-          onToggleActivityTag: filtersNotifier.toggleActivityTag,
-          onToggleArea: filtersNotifier.toggleArea,
-          onClearFilters: filtersNotifier.clear,
-        ),
-        onOpenOrganizer: (entry) => context.pushNamed(
-          Routes.organizerDetailScreen.name,
-          pathParameters: {'organizerId': entry.organizer.id},
-          extra: entry.organizer,
-        ),
-        onFollow: _follow,
-        onLoadMore: () => unawaited(_loadMore()),
-        onChangeCity: cityPicker.enabled
-            ? () => unawaited(
-                showExploreCityPickerSheet(
-                  context: context,
-                  state: cityPicker,
-                  onSelected: selectCity,
-                ),
-              )
-            : null,
-      );
-    }
+    final body = ExploreBody(
+      state: state,
+      onRetry: () => _retry(feedState.error, city),
+      failures: _failures,
+      now: now,
+      onQueryChanged: setQuery,
+      filterCount: filterButton.activeCount,
+      onFilter: _openFilters,
+      onFormatSelected: (format) =>
+          ref.read(exploreFiltersProvider.notifier).setFormat(format),
+      onTimeSelected: (filter) =>
+          ref.read(exploreFiltersProvider.notifier).setTimeFilter(filter),
+      onOpenEntry: _openEntry,
+      onOpenPersonEvent: (person) => _openCrossPathsEvent(person),
+      onOpenPerson: _openCrossPathsProfile,
+      onPersonSeen: _logCrossPathsImpression,
+      onOpenRecommendation: _openRecommendation,
+      filterActions: ExploreFilterActions(
+        showJoinedOnly: showAccountControls,
+        onDistanceFilterSelected: filtersNotifier.setDistanceFilter,
+        onToggleJoinedOnly: filtersNotifier.toggleJoinedOnly,
+        onToggleHighRatedOnly: filtersNotifier.toggleHighRatedOnly,
+        onToggleActivityTag: filtersNotifier.toggleActivityTag,
+        onToggleArea: filtersNotifier.toggleArea,
+        onClearFilters: filtersNotifier.clear,
+      ),
+      onOpenOrganizer: (entry) => context.pushNamed(
+        Routes.organizerDetailScreen.name,
+        pathParameters: {'organizerId': entry.organizer.id},
+        extra: entry.organizer,
+      ),
+      onFollow: _follow,
+      onLoadMore: () => unawaited(_loadMore()),
+      onChangeCity: cityPicker.enabled
+          ? () => unawaited(
+              showExploreCityPickerSheet(
+                context: context,
+                state: cityPicker,
+                onSelected: selectCity,
+              ),
+            )
+          : null,
+    );
 
     return CatchRoot(
       child: Builder(
@@ -477,17 +467,20 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                   viewModel: liveFeedState.value,
                   feedLoading: liveFeedState.isLoading,
                 ),
-                locationFailure: locationFailure,
-                onOpenSettings: () => unawaited(
-                  ref
-                      .read(deviceLocationProvider.notifier)
-                      .openRecoverySettings(),
-                ),
+                // Without a place the distance stays as it was, and the sheet
+                // says why.
                 onDistanceFilterSelected: (filter) async {
-                  setSheetState(() => locationFailure = null);
                   final failure = await notifier.applyDistanceFilter(filter);
-                  if (!sheetContext.mounted) return;
-                  setSheetState(() => locationFailure = failure);
+                  if (sheetContext.mounted) {
+                    setSheetState(() => locationFailure = failure);
+                  } else if (failure != null && mounted) {
+                    _showLocationFailure(failure);
+                  }
+                },
+                locationFailure: locationFailure,
+                onOpenSettings: () {
+                  _openLocationSettings();
+                  setSheetState(() => locationFailure = null);
                 },
                 onToggleJoinedOnly: showJoined
                     ? notifier.toggleJoinedOnly
@@ -495,7 +488,10 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 onToggleHighRatedOnly: notifier.toggleHighRatedOnly,
                 onToggleActivityTag: notifier.toggleActivityTag,
                 onToggleArea: notifier.toggleArea,
-                onClearFilters: notifier.clear,
+                onClearFilters: () {
+                  notifier.clear();
+                  setSheetState(() => locationFailure = null);
+                },
                 showJoinedOnly: showJoined,
               );
             },
@@ -504,6 +500,24 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       ),
     );
   }
+
+  /// Where the sheet that asked is gone, the page says it.
+  void _showLocationFailure(DeviceLocationFailure failure) {
+    final l10n = context.l10n;
+    final canOpenSettings = exploreLocationNeedsSettings(failure);
+    showCatchNotice(
+      context,
+      exploreLocationFailureMessage(l10n, failure),
+      actionLabel: canOpenSettings
+          ? l10n.exploreExploreMapScreenActionOpenSettings
+          : null,
+      onAction: canOpenSettings ? _openLocationSettings : null,
+    );
+  }
+
+  void _openLocationSettings() => unawaited(
+    ref.read(deviceLocationProvider.notifier).openRecoverySettings(),
+  );
 
   void _scheduleGuestJoinedFilterReset() {
     if (_guestJoinedFilterResetQueued) return;

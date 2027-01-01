@@ -452,7 +452,7 @@ void main() {
   });
 
   testWidgets(
-    'a desktop puts Follow beside who they are and a wide rail at the start',
+    'a desktop puts what a guest does in a rail beside what they are like',
     (tester) async {
       await _pump(
         tester,
@@ -465,15 +465,18 @@ void main() {
       final follow = tester.getRect(find.byType(OrganizerFollowSection));
       final nextUp = tester.getRect(find.byType(OrganizerNextUpSection));
       final events = tester.getRect(find.byType(OrganizerEventsSection));
-      expect(follow.left, greaterThan(identity.right));
-      expect(follow.width, GeneratedCatchLayoutTokens.stackRailWide);
-      expect(nextUp.left, identity.left);
-      expect(nextUp.top, greaterThan(identity.bottom));
-      expect(nextUp.width, GeneratedCatchLayoutTokens.stackRailWide);
-      expect(events.left, greaterThan(nextUp.right));
-      expect(events.top, nextUp.top);
+      final about = tester.getRect(find.byType(OrganizerAboutSection));
+      // Follow, the next date and the later ones, one under another.
+      for (final part in [follow, nextUp, events]) {
+        expect(part.left, identity.left);
+        expect(part.width, GeneratedCatchLayoutTokens.stackRailWide);
+      }
+      expect(follow.top, greaterThan(identity.bottom));
+      expect(nextUp.top, greaterThan(follow.bottom));
+      expect(events.top, greaterThan(nextUp.bottom));
+      expect(about.left, greaterThan(follow.right));
       expect(
-        events.right - nextUp.left,
+        about.right - nextUp.left,
         lessThanOrEqualTo(GeneratedCatchWebsiteTokens.profileContentMax),
       );
     },

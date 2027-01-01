@@ -3,6 +3,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/event/tiles/event_tile_data.dart';
 import 'package:catch_pages/event_map/event_location_map_state.dart';
 import 'package:catch_pages/event_map/event_map_view_model.dart';
+import 'package:catch_pages/event_map/widgets/event_map_card.dart';
 import 'package:catch_pages/event_map/widgets/event_pins_map.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -26,128 +27,131 @@ class EventLocationMapScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
+    final l10n = context.l10n;
+    final address = state.event.effectiveMeetingLocation?.address?.trim();
 
     if (!state.hasExactStartingPoint) {
+      // Nothing failed: the host names a place and sets the point later.
+      final place = [
+        state.locationName,
+        address ?? '',
+      ].where((part) => part.trim().isNotEmpty).join('\n');
       return SafeArea(
-        child: CatchErrorState(
-          title: context
-              .l10n
-              .eventsEventLocationMapBodyScreenTitleLocationUnavailable,
-          message: context
-              .l10n
-              .eventsEventLocationMapBodyScreenMessageThisEventDoesNot,
-          actions: const [CatchErrorBackButton()],
+        child: Center(
+          child: CatchEmptyState(
+            icon: CatchIcons.location,
+            title: place.isEmpty
+                ? l10n.eventsEventLocationMapBodyScreenTitleLocationUnavailable
+                : place,
+            message:
+                l10n.eventsEventLocationMapBodyScreenMessageThisEventDoesNot,
+            actions: [
+              if (place.isNotEmpty)
+                CatchButton(
+                  label:
+                      l10n.eventsEventLocationMapBodyScreenLabelGetDirections,
+                  variant: CatchButtonVariant.secondary,
+                  status: directionsPending
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                  onPressed: directionsPending ? null : onGetDirections,
+                ),
+            ],
+          ),
         ),
       );
     }
 
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: EventPinsMap(
-            items: [
-              EventMapItem(
-                event: state.event,
-                status: EventTileStatus.open,
-                pinLabel: state.locationName,
-              ),
-            ],
-            initialCenter: state.startingPoint!,
-            initialZoom: 15.5,
-            selectedEventId: state.event.id,
-            labelFillsWidth: true,
-            enableNetworkTiles: state.enableNetworkTiles,
+    return EventLocationMapLayout(
+      map: EventPinsMap(
+        items: [
+          EventMapItem(
+            event: state.event,
+            status: EventTileStatus.open,
+            // The card says where it is.
+            pinLabel: '',
           ),
-        ),
-        Positioned(
-          // The sheet floats 8 in from these and clears the home indicator.
-          left: CatchSpacing.s2,
-          right: CatchSpacing.s2,
-          bottom: CatchSpacing.s2,
-          child: SafeArea(
-            top: false,
-            bottom: false,
-            child: CatchSheet.contained(
-              scrim: false,
-              overMap: true,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  gapH8,
-                  Row(
-                    children: [
-                      CatchIconTile(
-                        icon: CatchIcons.location,
-                        iconColor: t.ink,
-                        backgroundColor: t.tile,
-                        size: CatchLayout.eventInfoTileExtent,
-                        iconSize: CatchIconSize.row,
-                      ),
-                      const SizedBox(width: CatchSpacing.s3),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            CatchText(
-                              state.locationName,
-                              variant: CatchTextVariant.titleRow,
-                            ),
-                            if (state.event.effectiveMeetingLocation?.address
-                                    ?.trim()
-                                case final address?
-                                when address.isNotEmpty) ...[
-                              gapH2,
-                              CatchText(
-                                address,
-                                variant: CatchTextVariant.bodySmall,
-                                tone: CatchTextTone.secondary,
-                              ),
-                            ],
-                            if (state.locationNotes != null) ...[
-                              gapH2,
-                              CatchText(
-                                state.locationNotes!,
-                                variant: CatchTextVariant.bodySmall,
-                                tone: CatchTextTone.secondary,
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: CatchSpacing.s3),
-                  if (directionsFailed) ...[
-                    CatchNotice.inline(
-                      tone: CatchNoticeTone.danger,
-                      body: context
-                          .l10n
-                          .eventsEventLocationMapDirectionsOpenFailed,
-                    ),
-                    const SizedBox(height: CatchSpacing.s3),
-                  ],
-                  CatchButton(
-                    label: context
-                        .l10n
-                        .eventsEventLocationMapBodyScreenLabelGetDirections,
-                    leading: CatchIcon(
-                      CatchIcons.directions,
-                      size: CatchIconSize.md,
-                    ),
-                    fullWidth: true,
-                    status: (directionsPending)
-                        ? CatchButtonStatus.loading
-                        : CatchButtonStatus.idle,
-                    onPressed: onGetDirections,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ],
+        ],
+        initialCenter: state.startingPoint!,
+        initialZoom: 15.5,
+        selectedEventId: state.event.id,
+        enableNetworkTiles: state.enableNetworkTiles,
+      ),
+      card: EventLocationMapCard(
+        name: state.locationName,
+        address: address,
+        notes: state.locationNotes,
+        directionsPending: directionsPending,
+        directionsFailed: directionsFailed,
+        onGetDirections: onGetDirections,
+      ),
     );
   }
+}
+
+/// Where an event meets, over its map: the place, its address, what the host
+/// says about finding it, and the way there.
+class EventLocationMapCard extends StatelessWidget {
+  const EventLocationMapCard({
+    super.key,
+    required this.name,
+    this.address,
+    this.notes,
+    this.directionsPending = false,
+    this.directionsFailed = false,
+    this.onGetDirections,
+  });
+
+  final String name;
+  final String? address;
+  final String? notes;
+  final bool directionsPending, directionsFailed;
+  final VoidCallback? onGetDirections;
+
+  @override
+  Widget build(BuildContext context) => EventMapCard(
+    title: name,
+    lines: [?address, ?notes],
+    failure: directionsFailed
+        ? context.l10n.eventsEventLocationMapDirectionsOpenFailed
+        : null,
+    actions: [
+      CatchButton(
+        label: context.l10n.eventsEventLocationMapBodyScreenLabelGetDirections,
+        leading: CatchIcon(CatchIcons.directions, size: CatchIconSize.md),
+        fullWidth: true,
+        status: directionsPending
+            ? CatchButtonStatus.loading
+            : CatchButtonStatus.idle,
+        onPressed: directionsPending ? null : onGetDirections,
+      ),
+    ],
+  );
+}
+
+/// An event's own map edge to edge with its card at the foot, read or still
+/// loading.
+class EventLocationMapLayout extends StatelessWidget {
+  const EventLocationMapLayout({
+    super.key,
+    required this.map,
+    required this.card,
+  });
+
+  final Widget map;
+  final Widget card;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      Positioned.fill(child: map),
+      Positioned(
+        // The card floats 8 in from these and clears the home indicator.
+        left: CatchSpacing.s2,
+        right: CatchSpacing.s2,
+        bottom: CatchSpacing.s2,
+        child: card,
+      ),
+    ],
+  );
 }
