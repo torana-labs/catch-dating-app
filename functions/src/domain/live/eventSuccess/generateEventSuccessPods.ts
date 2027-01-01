@@ -792,7 +792,9 @@ function buildGroupRotationAssignments(params: {
     const rotationNoun = unitSingularLabel(params.unitKind).toLowerCase();
     const title =
       `${slots.length} ${rotationNoun} ` +
-      `${slots.length === 1 ? "round" : "rounds"}`;
+      `rotation${slots.length === 1 ? "" : "s"}`;
+    const intervalLabel =
+      `${params.rotationIntervalMinutes}-minute ${rotationNoun}s`;
     const peerCountLabel =
       `${peerUids.length} ${peerUids.length === 1 ? "person" : "people"}`;
     const docId = groupingAssignmentId(GROUPS_KIND, params.eventId, uid);
@@ -804,7 +806,7 @@ function buildGroupRotationAssignments(params: {
       label: `${unitSingularLabel(params.unitKind)} rotations`,
       displayTitle: title,
       displaySubtitle:
-        `${params.rotationIntervalMinutes} min each · ${peerCountLabel}`,
+        `${intervalLabel} with ${peerCountLabel} across the event.`,
       peerUids,
       unitKind: params.unitKind,
       unitLabel: `${unitSingularLabel(params.unitKind)} rotations`,

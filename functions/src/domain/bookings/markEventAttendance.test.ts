@@ -22,8 +22,8 @@ test(
     assert.deepEqual(result, {userId: "runner-1", attended: true});
     assert.deepEqual(h.notifications, [{
       token: "token-1",
-      title: "Your event guide is ready",
-      body: "Open the guide for your 5 km event from Bandstand.",
+      title: "Your event companion is ready",
+      body: "Open the live guide for your 5 km event from Bandstand.",
       type: "eventCompanionReady",
       eventId: "event-1",
       organizerId: "club-1",

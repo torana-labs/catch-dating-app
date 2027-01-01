@@ -41,46 +41,46 @@ abstract final class EventSuccessPlaybookLibrary {
     runOfShow: [
       EventRunOfShowStep(
         stage: EventSuccessStage.arrival,
-        title: 'Check in and find your pace group',
+        title: 'Check in and pace sort',
         durationMinutes: 10,
-        hostInstruction: 'Scan people in and check their pace groups.',
-        attendeeExperience: 'Arrive, check in and see your pace group.',
+        hostInstruction: 'Scan arrivals and confirm pace groups.',
+        attendeeExperience: 'Arrive, check in, and see your pace pod.',
         moduleIds: ['qr_check_in', 'micro_pods'],
       ),
       EventRunOfShowStep(
         stage: EventSuccessStage.opening,
         title: 'Two-minute welcome',
         durationMinutes: 2,
-        hostInstruction: 'Share the route and a safety note, and say that talking is welcome.',
+        hostInstruction: 'Name the route, safety note, and social permission.',
         attendeeExperience:
-            'Hear the plan. Talking is welcome.',
+            'Know what is happening and that talking is welcome.',
         moduleIds: ['host_script', 'safety_controls'],
       ),
       EventRunOfShowStep(
         stage: EventSuccessStage.activity,
-        title: 'Run in pace groups',
+        title: 'Run in pace pods',
         durationMinutes: 35,
-        hostInstruction: 'Keep the groups together, and phones away during the run.',
-        attendeeExperience: 'Run with a small group at your pace.',
+        hostInstruction: 'Keep pods visible and avoid mid-event phone use.',
+        attendeeExperience: 'Event with a small group that matches your pace.',
         moduleIds: ['micro_pods'],
       ),
       EventRunOfShowStep(
         stage: EventSuccessStage.mixing,
-        title: 'Cool down and chat',
+        title: 'Cooldown social mission',
         durationMinutes: 12,
         hostInstruction:
-            'Offer one thing to talk about before coffee, or before people leave.',
-        attendeeExperience: 'Talk to one more person before you go.',
+            'Offer one optional prompt before coffee or dispersal.',
+        attendeeExperience: 'Get a natural reason to speak to one more person.',
         moduleIds: ['social_missions'],
       ),
       EventRunOfShowStep(
         stage: EventSuccessStage.closing,
-        title: 'Last call for introductions',
+        title: 'Host-help last call',
         durationMinutes: 3,
         hostInstruction:
-            'Tell people you can introduce them to someone.',
+            'Invite checked-in attendees to ask for help with one natural introduction.',
         attendeeExperience:
-            'Ask the host to introduce you while there’s still time.',
+            'Ask the host for help while there is still time to be introduced.',
         moduleIds: ['wingman_requests'],
       ),
     ],
@@ -136,35 +136,35 @@ abstract final class EventSuccessPlaybookLibrary {
     runOfShow: [
       EventRunOfShowStep(
         stage: EventSuccessStage.arrival,
-        title: 'Check in and confirm your level',
+        title: 'Check in and skill confirm',
         durationMinutes: 10,
-        hostInstruction: 'Check courts, arrivals and help for beginners.',
-        attendeeExperience: 'See your first court and partner.',
+        hostInstruction: 'Confirm courts, arrivals, and beginner support.',
+        attendeeExperience: 'Know your first court and partner.',
         moduleIds: ['qr_check_in', 'guided_rotations'],
       ),
       EventRunOfShowStep(
         stage: EventSuccessStage.opening,
-        title: 'Rules and first round',
+        title: 'Rules and first rotation',
         durationMinutes: 5,
-        hostInstruction: 'Explain how long rounds are and how to play fair.',
-        attendeeExperience: 'Hear the rules and find your first partner.',
+        hostInstruction: 'Explain rotation timing and sportsmanship norms.',
+        attendeeExperience: 'Start with a clear partner assignment.',
         moduleIds: ['host_script', 'safety_controls', 'live_reveal'],
       ),
       EventRunOfShowStep(
         stage: EventSuccessStage.activity,
         title: 'Timed partner rounds',
         durationMinutes: 50,
-        hostInstruction: 'Start each round on time and share sitting out fairly.',
+        hostInstruction: 'Advance rotations and handle sit-outs fairly.',
         attendeeExperience:
-            'Play with several people at your level.',
+            'Play with several people at a matched skill level.',
         moduleIds: ['guided_rotations', 'live_reveal'],
       ),
       EventRunOfShowStep(
         stage: EventSuccessStage.closing,
-        title: 'Last game and goodbye',
+        title: 'Final rally and wrap',
         durationMinutes: 8,
-        hostInstruction: 'End with something easy to talk about.',
-        attendeeExperience: 'Talk to people off the court before you go.',
+        hostInstruction: 'Close with a low-pressure social prompt.',
+        attendeeExperience: 'Get one more chance to talk off court.',
         moduleIds: ['social_missions'],
       ),
     ],
@@ -217,30 +217,30 @@ abstract final class EventSuccessPlaybookLibrary {
     runOfShow: [
       EventRunOfShowStep(
         stage: EventSuccessStage.arrival,
-        title: 'Check in and get your team',
+        title: 'Check in and team assignment',
         durationMinutes: 12,
         hostInstruction:
-            'Make mixed teams and give each person a small job.',
-        attendeeExperience: 'Find your team’s table.',
+            'Assign mixed teams and name one lightweight role per person.',
+        attendeeExperience: 'Join a table with a reason to contribute.',
         moduleIds: ['qr_check_in', 'live_reveal'],
       ),
       EventRunOfShowStep(
         stage: EventSuccessStage.activity,
-        title: 'Quiz rounds',
+        title: 'Quiz rounds with role prompts',
         durationMinutes: 60,
-        hostInstruction: 'Give people things to talk about between rounds, not during questions.',
+        hostInstruction: 'Use prompts between rounds, not during questions.',
         attendeeExperience:
-            'Play the quiz with your team.',
+            'Talk through trivia without forced pairing rounds.',
         moduleIds: ['social_missions'],
       ),
       EventRunOfShowStep(
         stage: EventSuccessStage.closing,
-        title: 'Last call for introductions',
+        title: 'Host-help last call',
         durationMinutes: 4,
         hostInstruction:
-            'Offer to introduce people before they leave.',
+            'Offer to help with one introduction before people leave.',
         attendeeExperience:
-            'Ask the host to introduce you before people leave.',
+            'Ask the host for help while the room is still together.',
         moduleIds: ['wingman_requests'],
       ),
     ],
@@ -293,38 +293,38 @@ abstract final class EventSuccessPlaybookLibrary {
     runOfShow: [
       EventRunOfShowStep(
         stage: EventSuccessStage.arrival,
-        title: 'Check in and find your table',
+        title: 'Check in and seating reveal',
         durationMinutes: 12,
         hostInstruction:
-            'Check people in and send them to their first table.',
-        attendeeExperience: 'See your first table and who to start with.',
+            'Confirm arrivals and send attendees to their first table.',
+        attendeeExperience: 'Know the first table and who to start with.',
         moduleIds: ['qr_check_in', 'live_reveal'],
       ),
       EventRunOfShowStep(
         stage: EventSuccessStage.opening,
-        title: 'Welcome and first question',
+        title: 'Welcome and table prompt',
         durationMinutes: 4,
-        hostInstruction: 'Welcome everyone and give each table one easy question.',
-        attendeeExperience: 'Your table gets an easy first question.',
+        hostInstruction: 'Set the tone and give one easy table prompt.',
+        attendeeExperience: 'Have a natural first line at the table.',
         moduleIds: ['host_script', 'safety_controls'],
       ),
       EventRunOfShowStep(
         stage: EventSuccessStage.activity,
-        title: 'Change tables',
+        title: 'Course or seat change',
         durationMinutes: 30,
         hostInstruction:
-            'Only move people when a course or seat change is planned.',
-        attendeeExperience: 'Move to a new table and meet new people.',
+            'Only rotate when the dinner format has a planned course or seat-change moment.',
+        attendeeExperience: 'Meet a new table without managing logistics.',
         moduleIds: ['micro_pods', 'live_reveal'],
       ),
       EventRunOfShowStep(
         stage: EventSuccessStage.closing,
-        title: 'Last call for introductions',
+        title: 'Wrap and host help',
         durationMinutes: 5,
         hostInstruction:
-            'Offer to introduce people before they leave.',
+            'Offer help with one introduction before people leave the table format.',
         attendeeExperience:
-            'Ask the host to introduce you to someone before you go.',
+            'Ask the host for help with a natural introduction before leaving.',
         moduleIds: ['wingman_requests'],
       ),
     ],
@@ -385,9 +385,9 @@ abstract final class EventSuccessPlaybookLibrary {
         title: 'Meet up and first hello',
         durationMinutes: 15,
         hostInstruction:
-            'Check guests in and send each one to say hello to someone new.',
+            'Check guests in and send each one to say hello to someone they have not met.',
         attendeeExperience:
-            'Meet one person and check each other in.',
+            'Meet one person, check each other in, and start the night in a mixed group.',
         moduleIds: ['qr_check_in'],
       ),
       EventRunOfShowStep(
@@ -395,8 +395,8 @@ abstract final class EventSuccessPlaybookLibrary {
         title: 'Welcome and the route',
         durationMinutes: 3,
         hostInstruction:
-            'Share the stops, where to meet if anyone falls behind, and how to stay safe.',
-        attendeeExperience: 'Hear the route and how to find the group.',
+            'Share the stops, the meeting point if anyone falls behind, and safety expectations.',
+        attendeeExperience: 'Know the route and how to find the group.',
         moduleIds: ['host_script', 'safety_controls'],
       ),
       EventRunOfShowStep(
@@ -404,27 +404,27 @@ abstract final class EventSuccessPlaybookLibrary {
         title: 'At a stop',
         durationMinutes: 40,
         hostInstruction:
-            'Let the place do the work, and keep phones away.',
-        attendeeExperience: 'Put your phone away and talk with the group.',
+            'Let the venue carry the conversation; keep phones away.',
+        attendeeExperience: 'Talk with the group without checking your phone.',
       ),
       EventRunOfShowStep(
         stage: EventSuccessStage.mixing,
         title: 'Head to the next stop',
         durationMinutes: 10,
         hostInstruction:
-            'Mark who came along and who left, then move on.',
+            'Mark who left with the group and who departed, then move on.',
         attendeeExperience:
-            'Get one easy question for the walk.',
+            'Get one easy prompt for the walk to the next stop.',
         moduleIds: ['social_missions'],
       ),
       EventRunOfShowStep(
         stage: EventSuccessStage.closing,
-        title: 'Last stop',
+        title: 'Last stop and sweep',
         durationMinutes: 10,
         hostInstruction:
-            'Offer one introduction, then mark every guest as back or gone before the group breaks up.',
+            'Offer one introduction, then mark every guest returned or departed before the group scatters.',
         attendeeExperience:
-            'Ask the host to introduce you to someone before the night ends.',
+            'Ask the host for help with one introduction before the night ends.',
         moduleIds: ['wingman_requests'],
       ),
     ],
@@ -482,8 +482,8 @@ abstract final class EventSuccessPlaybookLibrary {
         stage: EventSuccessStage.arrival,
         title: 'Check in',
         durationMinutes: 10,
-        hostInstruction: 'Check people in and make it easy to come in.',
-        attendeeExperience: 'Arrive and check in.',
+        hostInstruction: 'Confirm arrivals and keep the room easy to enter.',
+        attendeeExperience: 'Arrive and know the host has you checked in.',
         moduleIds: ['qr_check_in'],
       ),
       EventRunOfShowStep(
@@ -491,29 +491,29 @@ abstract final class EventSuccessPlaybookLibrary {
         title: 'Welcome',
         durationMinutes: 3,
         hostInstruction:
-            'Explain the plan and how to stay safe, and say that talking is welcome.',
+            'Explain the format, safety expectations, and social permission.',
         attendeeExperience:
-            'Hear the plan. Talking is welcome.',
+            'Know what is happening and that talking is welcome.',
         moduleIds: ['host_script', 'safety_controls'],
       ),
       EventRunOfShowStep(
         stage: EventSuccessStage.mixing,
-        title: 'A break to talk',
+        title: 'Prompted pause',
         durationMinutes: 8,
         hostInstruction:
-            'Give people one thing to talk about in a break, not during the activity.',
+            'Use one prompt at a natural pause, not during the core activity.',
         attendeeExperience:
-            'Get one easy way to start a conversation.',
+            'Get one easy reason to start another conversation.',
         moduleIds: ['social_missions'],
       ),
       EventRunOfShowStep(
         stage: EventSuccessStage.closing,
-        title: 'Last call for introductions',
+        title: 'Host-help last call',
         durationMinutes: 3,
         hostInstruction:
-            'Offer to introduce people before they leave.',
+            'Offer to help attendees make one introduction before the room disperses.',
         attendeeExperience:
-            'Ask the host to introduce you to someone from the event.',
+            'Ask the host for help with a specific person from the event.',
         moduleIds: ['wingman_requests'],
       ),
     ],
@@ -572,34 +572,34 @@ abstract final class EventSuccessPlaybookLibrary {
         title: 'Quick questions',
         durationMinutes: 4,
         hostInstruction:
-            'Ask things that help people start talking.',
-        attendeeExperience: 'Answer a few questions before you arrive.',
+            'Use questions that set up conversation, not permanence.',
+        attendeeExperience: 'Answer a few prompts before arrival.',
         moduleIds: ['compatibility_questionnaire'],
       ),
       EventRunOfShowStep(
         stage: EventSuccessStage.arrival,
-        title: 'Check in and get a hint',
+        title: 'Check in and clue card',
         durationMinutes: 12,
-        hostInstruction: 'Check people in and give out the first hint.',
-        attendeeExperience: 'Check in and get a hint about who to look for.',
+        hostInstruction: 'Confirm attendance and issue first clue.',
+        attendeeExperience: 'Enter with a playful search prompt.',
         moduleIds: ['qr_check_in', 'compatibility_questionnaire'],
       ),
       EventRunOfShowStep(
         stage: EventSuccessStage.mixing,
-        title: 'Rounds, then suggestions',
+        title: 'Rounds and reveal',
         durationMinutes: 45,
-        hostInstruction: 'Run two or three rounds before you show any suggested matches.',
-        attendeeExperience: 'Meet people first, then see who we suggest.',
+        hostInstruction: 'Run two or three rounds before any match reveal.',
+        attendeeExperience: 'Meet people before seeing suggested matches.',
         moduleIds: ['guided_rotations', 'live_reveal', 'social_missions'],
       ),
       EventRunOfShowStep(
         stage: EventSuccessStage.closing,
-        title: 'Introductions and first messages',
+        title: 'Host-help and openers',
         durationMinutes: 5,
         hostInstruction:
-            'Use people’s answers to start conversations, and offer to introduce people.',
+            'Use compatibility as conversation context and offer help with one introduction.',
         attendeeExperience:
-            'Ask the host to introduce you, and get ideas for what to say.',
+            'Ask for host help while the room is live, then use shared context after matching.',
         moduleIds: ['wingman_requests'],
       ),
     ],

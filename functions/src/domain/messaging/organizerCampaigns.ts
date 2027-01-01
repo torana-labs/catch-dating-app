@@ -704,7 +704,7 @@ export async function cancelOrganizerCampaignHandler(
     ) {
       throw new HttpsError(
         "failed-precondition",
-        "This can't be canceled anymore. Refresh to see where it stands.",
+        "Campaign can no longer be cancelled.",
       );
     }
     tx.update(ref, {
