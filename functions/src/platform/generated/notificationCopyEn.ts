@@ -45,8 +45,8 @@ export const notificationCopyEn = {
     "owner": "product"
   },
   "eventCancelled": {
-    "title": "Event cancelled",
-    "body": "Your {eventLabel} from {locationName} has been cancelled.",
+    "title": "Event canceled",
+    "body": "Your {eventLabel} from {locationName} has been canceled.",
     "audience": "consumer",
     "owner": "product"
   },

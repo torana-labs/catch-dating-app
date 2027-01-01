@@ -109,7 +109,7 @@ export const eventRuntimeCopy = {
   shareNotReady: "Your link isn't ready yet. Try again in a moment.",
   shareOpened: "Choose how to share it.",
   shareCopied: "Your link is copied.",
-  shareCancelled: "Sharing cancelled.",
+  shareCancelled: "Sharing canceled.",
   shareText: (eventTitle: string) => `Join me at ${eventTitle}.`,
   shareManual: (shareUrl: string) => `Copy your personal event link: ${shareUrl}`,
   assignmentTitle: "Who you're with",
