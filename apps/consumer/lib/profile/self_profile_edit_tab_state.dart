@@ -193,6 +193,7 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _basicRows({
       opensOn: defaultHeightCm,
       value: user.height,
       patchForValue: patchFactory.height,
+      contractValue: (value) => '$value',
       contract: CatchContractConstraints.updateUserProfilePatchHeight,
     ),
   ];
