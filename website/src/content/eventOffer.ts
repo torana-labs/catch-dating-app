@@ -23,7 +23,7 @@ export const eventOfferCopy = {
   "retry": "Try again",
   "verifyAnother": "Verify another number",
   "help": "Get help",
-  "confirmed": "Confirmed",
+  "confirmed": "Booked",
   "refund": "Refund",
   "testMode": "Test payment — no real money will be collected.",
   "checkingPayment": "Checking payment",
@@ -85,15 +85,15 @@ export function offerPaymentCopy(status: string, hasCheckout: boolean, cancellat
   if (status === "admitted") return {title: "You’re on the guest list",
     body: "Your payment is confirmed and your place is reserved."};
   if (status === "refunded") return {title: "Your refund is processed",
-    body: "Your place was not confirmed. Your bank may take a few days to show the refund."};
+    body: "You weren’t booked. Your bank may take a few days to show the refund."};
   if (status === "refundPending") return {title: "Your refund is underway",
-    body: "We couldn’t confirm your place. We’re returning your payment. Don’t pay again."};
+    body: "We couldn’t book your place. We’re returning your payment. Don’t pay again."};
   if (status === "expired") return {title: "Your seat hold has ended",
     body: "Your place isn’t reserved. If money was collected, we’ll check it and arrange a refund. Contact the host before trying again."};
   if (status === "reviewRequired") return {title: "We’re reviewing your payment",
     body: "Please contact the host for help. Don’t start another payment while this is being checked."};
   if (hasCheckout) return {title: "Complete your booking",
-    body: `Your seat is held for 15 minutes from checkout start. Admission is confirmed once ${brand.name} verifies payment.`};
+    body: `Your seat is held for 15 minutes from checkout start. You’re booked once ${brand.name} verifies payment.`};
   return {title: "Checking your payment",
     body: "We’re checking with the payment provider. You can refresh this status; please don’t start another payment."};
 }
