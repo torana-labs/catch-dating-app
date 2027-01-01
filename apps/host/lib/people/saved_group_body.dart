@@ -191,23 +191,17 @@ class HostSavedGroupBody extends StatelessWidget {
             children: [
               for (final member in members)
                 if (member.displayName case final displayName?)
-                  CatchIndexRow(
+                  CatchPersonRow(
                     key: ValueKey<String>(
                       'host-group-member-${member.contactId}',
                     ),
-                    title: displayName,
-                    leading: CatchAvatar.system(
-                      size: CatchAvatarSize.md,
-                      name: displayName,
-                    ),
-                    density: CatchIndexRowSize.compact,
+                    name: displayName,
                     onTap: () => onOpenPerson(
                       HostSavedAudiencePreviewContact(
                         contactId: member.contactId,
                         displayName: displayName,
                       ),
                     ),
-                    end: const CatchRowEnd.opens(),
                   )
                 else
                   CatchIndexRow(
@@ -265,18 +259,12 @@ class HostSavedGroupBody extends StatelessWidget {
             empty: l10n.hostPeopleGroupMatchEmpty,
             children: [
               for (final person in preview.sample)
-                CatchIndexRow(
+                CatchPersonRow(
                   key: ValueKey<String>(
                     'host-group-person-${person.contactId}',
                   ),
-                  title: person.displayName,
-                  leading: CatchAvatar.system(
-                    size: CatchAvatarSize.md,
-                    name: person.displayName,
-                  ),
-                  density: CatchIndexRowSize.compact,
+                  name: person.displayName,
                   onTap: () => onOpenPerson(person),
-                  end: const CatchRowEnd.opens(),
                 ),
             ],
           );

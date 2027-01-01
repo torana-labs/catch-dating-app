@@ -48,23 +48,21 @@ class HostRemovedPeopleSheet extends StatelessWidget {
                   empty: l10n.hostPeopleRemovedEmpty,
                   children: [
                     for (final person in removed.people)
-                      CatchIndexRow(
+                      CatchPersonRow(
                         key: ValueKey<String>(
                           'host-removed-person-${person.contactId}',
                         ),
-                        title:
+                        name:
                             person.displayName ?? l10n.hostPeopleRemovedNoName,
-                        subtitle: l10n.hostPeopleRemovedOn(
+                        support: l10n.hostPeopleRemovedOn(
                           date: AppTimeFormatters.weekdayDayMonth(
                             person.removedAt,
                           ),
                         ),
-                        density: CatchIndexRowSize.compact,
-                        end: CatchRowEnd.action(
+                        action: CatchRowEndAction(
                           label: l10n.hostPeopleRestore,
                           onPressed: restoring ? null : () => onRestore(person),
                         ),
-                        onTap: null,
                       ),
                   ],
                 ),
