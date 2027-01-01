@@ -107,7 +107,6 @@ class _HostEventCheckInQrSectionState
           CatchButton(
             label: context.l10n.hostsHostEventAttendancePanelRuntimeShareLabel,
             leading: CatchIcon(CatchIcons.share),
-            size: CatchButtonSize.md,
             variant: CatchButtonVariant.secondary,
             status: _sharing
                 ? CatchButtonStatus.loading
@@ -118,7 +117,6 @@ class _HostEventCheckInQrSectionState
             key: const ValueKey('host_event_door_poster'),
             label: context.l10n.hostsDoorPosterAction,
             leading: CatchIcon(CatchIcons.qrCode),
-            size: CatchButtonSize.md,
             variant: CatchButtonVariant.secondary,
             onPressed: () => unawaited(
               showHostDoorPoster(

@@ -101,13 +101,14 @@ class HostProgramInboxBody extends StatelessWidget {
                 label: l10n.hostProgramBackToProgram,
                 onPressed: onBack,
               ),
-              trailing: CatchIconAction(
-                key: const ValueKey<String>('host-programme-inbox-settings'),
-                tooltip: l10n.hostProgramInboxSettings,
-                variant: CatchIconActionVariant.plain,
-                onPressed: onSettings,
-                child: CatchIcon(CatchIcons.settings),
-              ),
+              actions: [
+                CatchIconAction.toolbar(
+                  key: const ValueKey<String>('host-programme-inbox-settings'),
+                  icon: CatchIcons.settings,
+                  tooltip: l10n.hostProgramInboxSettings,
+                  onPressed: onSettings,
+                ),
+              ],
             ),
             CatchMetricPicker<ProgramWhatsappFilter>(
               selected: filter,
@@ -272,28 +273,13 @@ class HostProgramInboxThreadSection extends StatelessWidget {
             label: l10n.hostProgramInboxTitle,
             onPressed: onClose,
           ),
-          trailing: CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g8,
-            children: [
-              if (household != null)
-                CatchButton(
-                  key: const ValueKey<String>(
-                    'host-programme-inbox-open-household',
-                  ),
-                  label: l10n.hostProgramInboxOpenHousehold,
-                  variant: CatchButtonVariant.secondary,
-                  size: CatchButtonSize.sm,
-                  onPressed: () => onOpenHousehold(household.householdId),
-                ),
-              if (!summary.unknownSender)
-                CatchButton(
+          button: summary.unknownSender
+              ? null
+              : CatchTopBarAction(
                   key: const ValueKey<String>('host-programme-inbox-handling'),
                   label: handBack
                       ? l10n.hostProgramInboxHandBack
                       : l10n.hostProgramInboxTakeOver,
-                  variant: CatchButtonVariant.secondary,
-                  size: CatchButtonSize.sm,
                   onPressed: busy
                       ? null
                       : () => onHandling(
@@ -304,21 +290,15 @@ class HostProgramInboxThreadSection extends StatelessWidget {
                           null,
                         ),
                 ),
-            ],
-          ),
         ),
         if (household != null)
-          CatchIndexRow(
-            title: guestName,
-            subtitle: l10n.hostProgramInboxRepliesFor(
+          CatchPersonRow(
+            key: const ValueKey<String>('host-programme-inbox-open-household'),
+            name: guestName,
+            support: l10n.hostProgramInboxRepliesFor(
               count: household.guestCount,
             ),
-            leading: CatchAvatar.system(
-              size: CatchAvatarSize.sm,
-              name: guestName,
-            ),
-            onTap: null,
-            end: const CatchRowEnd.none(),
+            onTap: () => onOpenHousehold(household.householdId),
           ),
         if (thread.truncated)
           CatchText(

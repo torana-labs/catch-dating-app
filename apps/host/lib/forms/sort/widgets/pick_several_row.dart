@@ -27,31 +27,22 @@ class HostPickSeveralRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final picked = this.picked;
-    return CatchStack(
-      direction: CatchStackDirection.row,
-      gap: CatchStackGap.g8,
-      wrap: true,
+    return CatchToolRow(
       children: [
         if (onPicking != null && (total > 1 || picked != null))
-          CatchButton(
+          CatchToolButton(
             key: const ValueKey<String>('host-sort-pick'),
             label: picked == null
                 ? l10n.hostSortPickSeveral
                 : l10n.hostSortPickDone,
-            leading: CatchIcon(
-              picked == null ? CatchIcons.checklist : CatchIcons.close,
-            ),
-            variant: CatchButtonVariant.secondary,
-            size: CatchButtonSize.sm,
+            icon: picked == null ? CatchIcons.checklist : CatchIcons.close,
             onPressed: onPicking,
           ),
         if (picked != null && onPickAll != null)
-          CatchButton(
+          CatchToolButton(
             key: const ValueKey<String>('host-sort-pick-all'),
             label: l10n.hostSortPickAll,
-            leading: CatchIcon(CatchIcons.selected),
-            variant: CatchButtonVariant.secondary,
-            size: CatchButtonSize.sm,
+            icon: CatchIcons.selected,
             onPressed: picked == total ? null : onPickAll,
           ),
       ],

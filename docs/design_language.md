@@ -481,9 +481,10 @@ content) and `shadow-dialog` (dialogs).
 alias of `radius-sm`) in every framework: the labelled button, the icon button,
 the stepper's buttons and the website's dock and header actions (owner
 decision, 14 Dec 2026, amending D26). Chips, badges, avatars, switches and
-segmented items stay round on `radius-pill`. Heights are `control-lg`,
-`control-md` and `control-sm` (48, 40 and 32px). There are six variants: primary,
-secondary, ghost, quiet, accent and danger. Secondary carries a `stroke-control`
+segmented items stay round on `radius-pill`. In the
+Flutter kit the place decides the height, 48 or 36 (R7 in `docs/ui_rules.md`);
+on the web it is `control-lg`, `control-md` or `control-sm` (48, 40 and 32px).
+There are six variants: primary, secondary, ghost, quiet, accent and danger. Secondary carries a `stroke-control`
 (1.5px) outline in `controlLine`. Hover is `opacity-hover` (4%) and press is
 `opacity-pressed` (8%) with a 0.98 scale. Transform takes `duration-instant`
 (100ms) and colour takes `duration-quick` (160ms). A label is never drawn

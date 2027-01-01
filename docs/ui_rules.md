@@ -140,10 +140,13 @@ scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart` a
 - The small context line above the title names the parent record, or the step
   ("Step 2 of 3") with the progress line under the bar. No context line on a
   tab root or a moment.
-- On a phone's tab and pushed pages the small actions share one capsule, and the
-  main action (`button`) after it is the bar's one solid control. Everywhere
-  else a labeled action is ink text in `label-action`, last in the bar, ending
-  on the page's edge, with bare glyphs before it. Never an outlined button.
+- A bar's actions are 48 tall in its see-through capsules, on every window: the
+  icons and the first label share one, a second label has its own. A label is ink
+  text in `label-action`, never filled: the page's one solid button is its
+  dock's.
+- On a wide window `CatchPaneHeader` is the top bar of its pane: the same back,
+  the same actions. What decides something, such as accepting a document, is a
+  button in the pane itself, under what it is about.
 - The title gives way last. When it and the labels do not both fit on a phone,
   a labeled action with a glyph shows the glyph, then a label takes a second
   line, and only then is the title shortened.
@@ -324,11 +327,18 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
 
 ## R7. Controls
 
-- **Buttons.** Height follows the place: 48 on the page, in a block and in the
-  dock; 36 at the end of a row and in a notice, where it is their action: tile
-  fill, no outline, never primary. A top bar draws its own (R3). Corners 10.
-  Kinds: primary (filled), secondary, quiet (text), danger, and light for use
-  on color.
+- **Buttons.** The place decides the height, never the screen: 48 on the page,
+  in a block and in the dock; 36 at the end of a row, in a notice and in a row
+  of tools, always on the tile fill, with no outline and never primary. A top
+  bar and a pane's header draw their own (R3). Corners 10. Kinds: primary
+  (filled), secondary, quiet, danger, and light for use on color.
+- **A quiet button is words without a box.** Alone on its line its words start
+  where the content starts, and they stand 16 from a button beside them. Its
+  press tint reaches 8 past the words.
+- **A row of tools** stands above a list that has no search field:
+  `CatchToolRow`, with a `CatchToolButton` for each tool (the order, the
+  filters, picking several), a `CatchToolMenu` that names the view, and then
+  the chips that filter with one tap. What the page is for is never a tool.
 - **A button's label never shrinks.** A button that fills its width first gives
   up some of the space beside the label, down to 12 on each side. A label still
   too long takes a second line. Buttons side by side stack instead, as soon as
@@ -347,7 +357,9 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
   card. A choice about the next message is an icon in the box. While it is on, a
   line above the box says what will happen, with a close to take it back, and it
   is over once the message is sent.
-- One primary button per block, and none in a row.
+- One primary button per block, and none in a row. A question fills one of its
+  answers: the one that answers it, or the first red one. Another red answer
+  has an outline and red words.
 - The action that makes something names it: "New event", "Add person", never
   "New" or "Add" alone. An action few people need, such as an export, goes in
   the bar's "…" menu (R3). "…" always opens that menu, never anything else.
@@ -394,7 +406,7 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
   | Filters a list by a label most of its people don't have | A link at the end of the list's heading, which opens the labels |
   | Answers for one person or thing: Yes, Maybe, No | Answer buttons (`CatchAnswerInput`) |
   | Makes something happen | A button, a link beside a heading, a row that opens, or a line in the "…" menu |
-  | Shows another view of one list, under the screen's pages | A button that names the view and opens a menu |
+  | Shows another view of one list, under the screen's pages | A `CatchToolMenu` that names the view and opens the others |
   | Turns one thing on or off | Switch |
   | Sets one thing with two to four short values: a period, a list or a map | Segmented control. It filters nothing |
   | Picks one option that needs a sentence | Choice rows (`CatchChoiceRow`, R6) |

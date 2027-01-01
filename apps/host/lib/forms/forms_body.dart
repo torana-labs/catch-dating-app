@@ -66,7 +66,6 @@ class HostFormsBody extends StatelessWidget {
           CatchButton(
             label: l10n.hostFormsNewForm,
             leading: CatchIcon(CatchIcons.add),
-            size: CatchButtonSize.md,
             onPressed: onCreate,
           ),
         ],

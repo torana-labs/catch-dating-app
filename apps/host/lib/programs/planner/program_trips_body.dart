@@ -149,7 +149,6 @@ class HostProgramTripsBody extends StatelessWidget {
               key: const ValueKey<String>('host-programme-trips-export'),
               label: l10n.hostProgramTripsExport,
               variant: CatchButtonVariant.secondary,
-              size: CatchButtonSize.md,
               leading: CatchIcon(CatchIcons.download),
               status: exporting
                   ? CatchButtonStatus.loading

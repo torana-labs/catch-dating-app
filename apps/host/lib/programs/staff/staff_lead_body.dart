@@ -98,7 +98,6 @@ class StaffLeadBody extends StatelessWidget {
                   key: const ValueKey<String>('staff-lead-door'),
                   label: l10n.hostStaffLeadOpenDoor,
                   variant: CatchButtonVariant.secondary,
-                  size: CatchButtonSize.md,
                   fullWidth: true,
                   onPressed: () => onOpenDoor(lead),
                 ),

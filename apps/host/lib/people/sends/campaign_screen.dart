@@ -299,7 +299,6 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
             key: const ValueKey<String>('host-campaign-clear-schedule'),
             label: l10n.hostSendsClearSchedule,
             variant: CatchButtonVariant.quiet,
-            size: CatchButtonSize.sm,
             onPressed: locked || _busy
                 ? null
                 : () => _pick(() {

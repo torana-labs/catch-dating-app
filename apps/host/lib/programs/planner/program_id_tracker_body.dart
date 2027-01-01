@@ -41,7 +41,8 @@ class HostProgramIdTrackerBody extends StatelessWidget {
     required this.onSendToHotels,
     required this.onRemind,
     required this.onRetry,
-    this.busy = false,
+    this.deciding = const {},
+    this.failed = const {},
   });
 
   final HostProgramStatus status;
@@ -61,8 +62,11 @@ class HostProgramIdTrackerBody extends StatelessWidget {
   final VoidCallback onRemind;
   final VoidCallback onRetry;
 
-  /// A decision is on its way.
-  final bool busy;
+  /// The decision on its way for each guest, by their ID.
+  final Map<String, ProgramGuestIdDecision> deciding;
+
+  /// The names of the guests whose last decision wasn't saved, by their ID.
+  final Map<String, String> failed;
 
   @override
   Widget build(BuildContext context) {
@@ -97,13 +101,16 @@ class HostProgramIdTrackerBody extends StatelessWidget {
                 label: l10n.hostProgramBackToProgram,
                 onPressed: onBack,
               ),
-              trailing: CatchButton(
-                key: const ValueKey<String>('host-programme-ids-send'),
-                label: l10n.hostProgramIdsSend,
-                size: CatchButtonSize.sm,
-                onPressed: onSendToHotels,
-              ),
             ),
+            // The guest who is open says it above their own two buttons.
+            for (final MapEntry(key: guestId, value: name) in failed.entries)
+              if (guestId != selected?.guestId)
+                CatchNotice.inline(
+                  key: ValueKey<String>('host-programme-id-failed-$guestId'),
+                  tone: CatchNoticeTone.danger,
+                  title: name,
+                  body: l10n.hostProgramIdsDecisionFailed,
+                ),
             CatchMetricPicker<HostProgramIdFilter>(
               key: const ValueKey<String>('host-programme-ids-filter'),
               selected: filter,
@@ -123,14 +130,25 @@ class HostProgramIdTrackerBody extends StatelessWidget {
                   ),
               ],
             ),
-            if (tracker.missing > 0)
-              CatchButton(
-                key: const ValueKey<String>('host-programme-ids-remind'),
-                label: l10n.hostProgramIdsRemind(count: tracker.missing),
-                variant: CatchButtonVariant.secondary,
-                fullWidth: true,
-                onPressed: onRemind,
-              ),
+            CatchStack(
+              gap: CatchStackGap.g8,
+              children: [
+                CatchButton(
+                  key: const ValueKey<String>('host-programme-ids-send'),
+                  label: l10n.hostProgramIdsSend,
+                  fullWidth: true,
+                  onPressed: onSendToHotels,
+                ),
+                if (tracker.missing > 0)
+                  CatchButton(
+                    key: const ValueKey<String>('host-programme-ids-remind'),
+                    label: l10n.hostProgramIdsRemind(count: tracker.missing),
+                    variant: CatchButtonVariant.secondary,
+                    fullWidth: true,
+                    onPressed: onRemind,
+                  ),
+              ],
+            ),
             if (tracker.hotels.length > 1)
               CatchRail(
                 label: l10n.hostProgramRoomsHotels,
@@ -192,8 +210,10 @@ class HostProgramIdTrackerBody extends StatelessWidget {
               )
             : _HostProgramIdDetail(
                 row: selected,
-                busy: busy,
+                deciding: deciding[selected.guestId],
+                failed: failed.containsKey(selected.guestId),
                 onDecide: onDecide,
+                onClose: () => onSelect(selected),
               ),
       ),
     );
@@ -208,18 +228,21 @@ class HostProgramIdTrackerBody extends StatelessWidget {
 class _HostProgramIdDetail extends StatelessWidget {
   const _HostProgramIdDetail({
     required this.row,
-    required this.busy,
+    required this.deciding,
+    required this.failed,
     required this.onDecide,
+    required this.onClose,
   });
 
   final ProgramIdTrackerRow row;
-  final bool busy;
+  final ProgramGuestIdDecision? deciding;
+  final bool failed;
   final void Function(ProgramIdTrackerRow, ProgramGuestIdDecision) onDecide;
+  final VoidCallback onClose;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final canDecide = row.status == ProgramGuestIdStatus.submitted && !busy;
     final images = [row.frontUrl, row.backUrl, row.visaUrl].whereType<String>();
     return CatchStack(
       gap: CatchStackGap.g16,
@@ -227,29 +250,9 @@ class _HostProgramIdDetail extends StatelessWidget {
         CatchPaneHeader(
           title: row.displayName,
           kicker: row.hotelName,
-          trailing: CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g8,
-            children: [
-              CatchButton(
-                key: const ValueKey<String>('host-programme-id-accept'),
-                label: l10n.hostProgramIdsAccept,
-                size: CatchButtonSize.sm,
-                leading: CatchIcon(CatchIcons.check),
-                onPressed: canDecide
-                    ? () => onDecide(row, ProgramGuestIdDecision.accept)
-                    : null,
-              ),
-              CatchButton(
-                key: const ValueKey<String>('host-programme-id-ask'),
-                label: l10n.hostProgramIdsAskAgain,
-                variant: CatchButtonVariant.secondary,
-                size: CatchButtonSize.sm,
-                onPressed: canDecide
-                    ? () => onDecide(row, ProgramGuestIdDecision.askAgain)
-                    : null,
-              ),
-            ],
+          back: CatchTopBarBack(
+            label: l10n.hostProgramIdsTitle,
+            onPressed: onClose,
           ),
         ),
         CatchIndexRow(
@@ -296,6 +299,48 @@ class _HostProgramIdDetail extends StatelessWidget {
                   semanticLabel: l10n.hostProgramIdsImage(
                     name: row.displayName,
                   ),
+                ),
+            ],
+          ),
+        if (failed || row.status == ProgramGuestIdStatus.submitted)
+          CatchStack(
+            children: [
+              if (failed)
+                CatchNotice.inline(
+                  key: const ValueKey<String>('host-programme-id-failed'),
+                  tone: CatchNoticeTone.danger,
+                  body: l10n.hostProgramIdsDecisionFailed,
+                ),
+              if (row.status == ProgramGuestIdStatus.submitted)
+                CatchStack(
+                  direction: CatchStackDirection.row,
+                  gap: CatchStackGap.g8,
+                  wrap: true,
+                  children: [
+                    for (final (decision, key, label) in [
+                      (
+                        ProgramGuestIdDecision.accept,
+                        'host-programme-id-accept',
+                        l10n.hostProgramIdsAccept,
+                      ),
+                      (
+                        ProgramGuestIdDecision.askAgain,
+                        'host-programme-id-ask',
+                        l10n.hostProgramIdsAskAgain,
+                      ),
+                    ])
+                      CatchButton(
+                        key: ValueKey<String>(key),
+                        label: label,
+                        variant: decision == ProgramGuestIdDecision.accept
+                            ? CatchButtonVariant.primary
+                            : CatchButtonVariant.secondary,
+                        status: deciding == decision
+                            ? CatchButtonStatus.loading
+                            : CatchButtonStatus.idle,
+                        onPressed: () => onDecide(row, decision),
+                      ),
+                  ],
                 ),
             ],
           ),

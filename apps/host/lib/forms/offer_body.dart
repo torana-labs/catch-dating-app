@@ -271,7 +271,6 @@ class HostOfferBody extends StatelessWidget {
             key: const ValueKey<String>('host-offer-close-existing'),
             label: l10n.hostEventOfferExisting,
             variant: CatchButtonVariant.quiet,
-            size: CatchButtonSize.sm,
             leading: CatchIcon(CatchIcons.back),
             onPressed: state.busy ? null : onCloseExisting,
           ),
@@ -728,7 +727,6 @@ class _HostOfferAdmission extends StatelessWidget {
                   _ => l10n.hostFormsLetIn,
                 },
                 variant: CatchButtonVariant.secondary,
-                size: CatchButtonSize.md,
                 status: admission.busy
                     ? CatchButtonStatus.loading
                     : CatchButtonStatus.idle,

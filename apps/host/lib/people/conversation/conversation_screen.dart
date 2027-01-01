@@ -236,7 +236,7 @@ class _HostConversationScreenState extends ConsumerState<HostConversationScreen>
             .read(hostConversationReadActionsProvider)
             .retryHostConversationReads(widget.request, state);
       },
-      trailing: actions,
+      menu: actions,
     );
     if (widget.presentation == HostConversationPresentation.pane) return body;
     final person = state.person;
