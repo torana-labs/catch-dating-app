@@ -197,7 +197,7 @@ export async function adminUpdateWalkthroughBookingHandler(request: CallableRequ
     });
     if (data.action === "confirm") {
       if (booking.status === "cancelled") {
-        throw refusal("failed-precondition", "This booking was cancelled.", "booking_cancelled");
+        throw refusal("failed-precondition", "This booking was canceled, so you can't confirm it.", "booking_cancelled");
       }
       if (isConfirmed(booking)) return {booking: adminBookingRow(booking), changed: false};
       const confirmed: WalkthroughBookingDocument = {...booking, updatedAt: nowIso,
