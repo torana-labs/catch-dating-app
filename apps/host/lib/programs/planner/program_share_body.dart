@@ -57,9 +57,7 @@ class HostProgramShareBody extends StatelessWidget {
           variant: CatchTextVariant.bodySmall,
           tone: CatchTextTone.secondary,
         ),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          equal: true,
+        CatchMetricSection(
           children: [
             CatchMetricTile.stat(
               label: l10n.hostProgramStatGuests,

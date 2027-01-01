@@ -5,13 +5,14 @@ import 'package:catch_ui/src/components/catch_chip.dart';
 import 'package:catch_ui/src/components/catch_chip_mode.dart';
 import 'package:catch_ui/src/components/catch_choice_button.dart';
 import 'package:catch_ui/src/components/catch_choice_input_variant.dart';
-import 'package:catch_ui/src/components/catch_choice_tile.dart';
+import 'package:catch_ui/src/components/catch_choice_row.dart';
 import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
 import 'package:catch_ui/src/components/catch_contract_field_policy.dart';
 import 'package:catch_ui/src/components/catch_field_choice_picked_notification.dart';
 import 'package:catch_ui/src/components/catch_field_label_text.dart';
 import 'package:catch_ui/src/components/catch_field_label_text_mode.dart';
 import 'package:catch_ui/src/components/catch_option.dart';
+import 'package:catch_ui/src/components/catch_section.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_gap.dart';
 import 'package:material_ui/material_ui.dart';
@@ -667,10 +668,10 @@ class _CatchChoiceInputState<T> extends State<CatchChoiceInput<T>> {
                   accent: widget.itemAccentBuilder?.call(value),
                   onPressed: action,
                 )
-              : CatchChoiceTile(
+              : CatchChoiceRow(
                   key: key,
                   title: label,
-                  subtitle: widget._itemSubtitleBuilder!(value),
+                  support: widget._itemSubtitleBuilder!(value),
                   selected: supportedSelection.contains(value),
                   onTap: action,
                 ),
@@ -678,15 +679,7 @@ class _CatchChoiceInputState<T> extends State<CatchChoiceInput<T>> {
       );
     }
     if (widget._itemSubtitleBuilder != null) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var index = 0; index < items.length; index++) ...[
-            if (index > 0) const SizedBox(height: CatchSpacing.s2),
-            items[index],
-          ],
-        ],
-      );
+      return CatchSection(children: items);
     }
     return SizedBox(
       width: double.infinity,
