@@ -22,6 +22,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+const _keepForm = {
+  CatchAsyncBoundaryMode.refresh,
+  CatchAsyncBoundaryMode.reload,
+  CatchAsyncBoundaryMode.error,
+};
+
 class LaunchAccessApplicationScreen extends ConsumerWidget {
   const LaunchAccessApplicationScreen({super.key});
 
@@ -31,6 +37,9 @@ class LaunchAccessApplicationScreen extends ConsumerWidget {
     return CatchAsyncBoundary<String?>(
       value: ref.watch(uidProvider),
       onRetry: () => ref.invalidate(uidProvider),
+      // A read that fails later, or starts again, must not take a half-filled
+      // form away.
+      retainDataOn: _keepForm,
       loadingBuilder: (_) => const LaunchAccessApplicationForm.loading(),
       errorBuilder: (context, error, _, onRetry) => LaunchAccessStatusBody(
         data: catchDataFailed(
@@ -67,6 +76,7 @@ class LaunchAccessApplicationScreen extends ConsumerWidget {
         return CatchAsyncBoundary<LaunchAccessApplication?>(
           value: ref.watch(provider),
           onRetry: () => ref.invalidate(provider),
+          retainDataOn: _keepForm,
           loadingBuilder: (_) => const LaunchAccessApplicationForm.loading(),
           errorBuilder: (context, error, _, onRetry) => LaunchAccessStatusBody(
             data: catchDataFailed(

@@ -2,7 +2,6 @@ import 'package:catch_consumer_app/home/notification_route.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/activity_notification.dart';
 import 'package:catch_platform/time/time_formatters.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The guest's activity as the page lists it: rows by day, and what is unread.
@@ -36,28 +35,6 @@ class NotificationsListState {
   );
 
   const NotificationsListState._({required this.groups, required this.unread});
-
-  /// Stand-in rows for the page while it loads.
-  static final sample = NotificationsListState._(
-    groups: [
-      NotificationDayGroup(
-        label: CatchSkeleton.sampleDateText,
-        rows: [
-          for (var index = 0; index < 4; index += 1)
-            NotificationRowDisplay(
-              id: 'sample-$index',
-              type: ActivityNotificationType.eventReminder,
-              title: CatchSkeleton.sampleRecordTitle,
-              subtitle: CatchSkeleton.sampleDescriptionText,
-              createdAt: DateTime(2026),
-              timeLabel: '00',
-              isUnread: false,
-            ),
-        ],
-      ),
-    ],
-    unread: const [],
-  );
 
   final List<NotificationDayGroup> groups;
 

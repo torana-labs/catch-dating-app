@@ -49,7 +49,7 @@ void main() {
         routes: [
           GoRoute(
             path: '/start',
-            builder: (_, _) => CompanionRouteStatePage(
+            builder: (_, _) => CompanionUnavailableState(
               state: EventSuccessCompanionRouteState.message(
                 reason: reason,
                 title: 'Title',

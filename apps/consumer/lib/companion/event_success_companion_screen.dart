@@ -340,7 +340,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
     }
 
     if (routeState.status != EventSuccessCompanionRouteStatus.ready) {
-      return CompanionRouteStatePage(
+      return CompanionUnavailableState(
         state: routeState,
         onRetry: companionRouteRetryCallback(routeState),
       );
@@ -392,7 +392,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
       catchAsyncStateFromAsyncValue(arrivalMissionAsync),
     );
     if (routeState.status != EventSuccessCompanionRouteStatus.ready) {
-      return CompanionRouteStatePage(
+      return CompanionUnavailableState(
         state: routeState,
         onRetry: companionRouteRetryCallback(routeState),
       );
@@ -417,7 +417,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
       catchAsyncStateFromAsyncValue(compatibilityAsync),
     );
     if (routeState.status != EventSuccessCompanionRouteStatus.ready) {
-      return CompanionRouteStatePage(
+      return CompanionUnavailableState(
         state: routeState,
         onRetry: companionRouteRetryCallback(routeState),
       );
@@ -503,7 +503,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
       standingsState: standingsState,
     );
     if (routeState.status != EventSuccessCompanionRouteStatus.ready) {
-      return CompanionRouteStatePage(
+      return CompanionUnavailableState(
         state: routeState,
         onRetry: companionRouteRetryCallback(routeState),
       );

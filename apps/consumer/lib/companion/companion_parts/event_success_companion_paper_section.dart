@@ -187,6 +187,7 @@ class CompanionPaperTicket extends ConsumerWidget {
               ),
           codeHint: l10n.eventTicketCodeHint,
           codeLabel: l10n.eventTicketCodeQrLabel,
+          codeSize: CatchQrImageSize.lg,
         ),
         if (code.error case final error? when code.hasError)
           CatchLocalizedErrorBanner(

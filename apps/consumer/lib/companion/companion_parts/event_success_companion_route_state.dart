@@ -3,8 +3,8 @@ part of '../event_success_companion_screen.dart';
 /// The guide while there is none to show: still loading, not loaded, or why
 /// this guest has none and the one way on. The bar names the event as soon as
 /// it is known.
-class CompanionRouteStatePage extends StatelessWidget {
-  const CompanionRouteStatePage({
+class CompanionUnavailableState extends StatelessWidget {
+  const CompanionUnavailableState({
     super.key,
     required this.state,
     required this.onRetry,

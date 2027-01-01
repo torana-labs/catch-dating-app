@@ -9,12 +9,12 @@ import 'preview.dart';
 
 @widgetbook.UseCase(
   name: 'Route states',
-  type: CompanionRouteStatePage,
+  type: CompanionUnavailableState,
   path: '[P1 product surfaces]/Event Success companion',
 )
-Widget companionRouteStatePageStates(BuildContext context) {
+Widget companionUnavailableStateStates(BuildContext context) {
   return WidgetbookPageCatalogFrame(
-    title: 'CompanionRouteStatePage',
+    title: 'CompanionUnavailableState',
     contractId: 'state.event_success.companion.route',
     children: [
       for (final (label, state) in [
@@ -38,7 +38,7 @@ Widget companionRouteStatePageStates(BuildContext context) {
         WidgetbookPageStateCard(
           label: label,
           child: WidgetbookCompanionDeviceFrame(
-            child: CompanionRouteStatePage(
+            child: CompanionUnavailableState(
               state: state,
               onRetry: widgetbookNoop,
             ),

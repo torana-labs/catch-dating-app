@@ -34,6 +34,7 @@ class CatchTicket extends StatelessWidget {
     this.guest,
     this.codeHint,
     this.codeLabel,
+    this.codeSize = CatchQrImageSize.md,
   }) : assert(
          code == null || codeLabel != null,
          'A ticket with a code names it for screen readers.',
@@ -57,6 +58,10 @@ class CatchTicket extends StatelessWidget {
 
   /// What a screen reader calls the QR code. A ticket with a [code] needs one.
   final String? codeLabel;
+
+  /// Large where this is the ticket held up at the door: the code then stands
+  /// over its text.
+  final CatchQrImageSize codeSize;
 
   @override
   Widget build(BuildContext context) {
@@ -128,15 +133,22 @@ class CatchTicket extends StatelessWidget {
                 const CatchTicketDivider(),
                 Padding(
                   padding: const EdgeInsets.all(CatchSpacing.s4),
-                  child: Row(
+                  child: Flex(
+                    direction: codeSize == CatchQrImageSize.lg
+                        ? Axis.vertical
+                        : Axis.horizontal,
+                    mainAxisSize: MainAxisSize.min,
                     spacing: CatchSpacing.s4,
                     children: [
                       CatchQrImage(
                         value: codeValue ?? code,
                         semanticLabel: codeLabel!,
-                        size: CatchQrImageSize.md,
+                        size: codeSize,
                       ),
-                      Expanded(
+                      Flexible(
+                        fit: codeSize == CatchQrImageSize.lg
+                            ? FlexFit.loose
+                            : FlexFit.tight,
                         child: CatchStack(
                           gap: CatchStackGap.g2,
                           children: [

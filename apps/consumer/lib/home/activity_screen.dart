@@ -15,7 +15,6 @@ import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -59,25 +58,15 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
     final markAllReadMutation = ref.watch(
       ActivityController.markAllReadMutation,
     );
+    final now = DateTime.now();
     final state = NotificationsListState(
       notificationsAsync == null
           ? const []
           : catchAsyncStateFromAsyncValue(notificationsAsync).value ?? const [],
-      now: DateTime.now(),
+      now: now,
       l10n: context.l10n,
       markingAllRead: markAllReadMutation.isPending,
     );
-    final l10n = context.l10n;
-    // The page in any of its states, whichever of the two reads says it.
-    ActivityScreenBody page(CatchData<NotificationsListState> data) =>
-        ActivityScreenBody(
-          data: data,
-          notices: notices,
-          error: failedMutationError(markAllReadMutation),
-          failedId: _failedId,
-          onAppeal: (notice) => unawaited(_appeal(notice)),
-          onOpen: _openNotification,
-        );
 
     return CatchRoot(
       child: CatchScreen(
@@ -96,59 +85,33 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                       unawaited(_markAllRead(uid: uid, unread: state.unread)),
                 ),
         ),
-        body: CatchAsyncBoundary<String?>(
-          value: uidAsync,
-          onRetry: () => ref.invalidate(uidProvider),
-          loadingBuilder: (_) => page(const CatchData.loading()),
-          errorBuilder: (context, error, _, onRetry) => page(
-            catchDataFailed(
-              context,
-              error,
-              failed: l10n.dashboardActivitySectionTitleActivityUnavailable,
-              errorContext: AppErrorContext.auth,
-              onRetry: onRetry,
-            ),
-          ),
-          builder: (context, uid) => uid == null
-              ? page(
-                  CatchData.empty(
-                    CatchEmptyState(
-                      icon: CatchIcons.notifications,
-                      title: l10n.dashboardActivitySectionTitleNoActivityYet,
-                      message:
-                          l10n.dashboardActivitySectionMessageSignInAndBook,
-                      actions: [
-                        CatchButton(
-                          label: l10n.sharedActionSignIn,
-                          onPressed: () => context.go(
-                            signInLocation(
-                              from: Routes.notificationsScreen.path,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                )
-              : CatchAsyncBoundary<List<ActivityNotification>>(
-                  value:
-                      notificationsAsync ??
-                      const AsyncLoading<List<ActivityNotification>>(),
-                  onRetry: () =>
-                      ref.invalidate(watchActivityNotificationsProvider(uid)),
-                  loadingBuilder: (_) => page(const CatchData.loading()),
-                  errorBuilder: (context, error, _, onRetry) => page(
-                    catchDataFailed(
-                      context,
-                      error,
-                      failed:
-                          l10n.dashboardActivitySectionTitleActivityUnavailable,
-                      errorContext: AppErrorContext.dashboard,
-                      onRetry: onRetry,
-                    ),
-                  ),
-                  builder: (context, _) => page(CatchData.ready(state)),
+        body: ActivityScreenBody(
+          // Until the guest is known, their sign-in stands for the list.
+          value:
+              notificationsAsync ??
+              switch (uidAsync) {
+                AsyncData() => const AsyncData(null),
+                AsyncError(:final error, :final stackTrace) => AsyncError(
+                  error,
+                  stackTrace,
                 ),
+                AsyncLoading() => const AsyncLoading(),
+              },
+          errorContext: uid == null
+              ? AppErrorContext.auth
+              : AppErrorContext.dashboard,
+          onRetry: () => uid == null
+              ? ref.invalidate(uidProvider)
+              : ref.invalidate(watchActivityNotificationsProvider(uid)),
+          onSignIn: () =>
+              context.go(signInLocation(from: Routes.notificationsScreen.path)),
+          now: now,
+          markingAllRead: markAllReadMutation.isPending,
+          notices: notices,
+          error: failedMutationError(markAllReadMutation),
+          failedId: _failedId,
+          onAppeal: (notice) => unawaited(_appeal(notice)),
+          onOpen: _openNotification,
         ),
       ),
     );
@@ -292,15 +255,28 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
 class ActivityScreenBody extends StatelessWidget {
   const ActivityScreenBody({
     super.key,
-    required this.data,
+    required this.value,
+    required this.now,
+    required this.onRetry,
+    required this.onSignIn,
     required this.onOpen,
+    this.errorContext = AppErrorContext.dashboard,
+    this.markingAllRead = false,
     this.failedId,
     this.notices = const <SafetyNotice>[],
     this.onAppeal,
     this.error,
   });
 
-  final CatchData<NotificationsListState> data;
+  /// What the guest was told, newest first; null while nobody is signed in.
+  final AsyncValue<List<ActivityNotification>?> value;
+  final DateTime now;
+  final bool markingAllRead;
+
+  /// Which read failed: the list, or who is signed in.
+  final AppErrorContext errorContext;
+  final VoidCallback onRetry;
+  final VoidCallback onSignIn;
 
   /// Why Mark all read did not go through; it stands under the bar its button
   /// is in.
@@ -320,23 +296,46 @@ class ActivityScreenBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final appeal = onAppeal;
-    return CatchDataBody<NotificationsListState>(
-      // A page with no more than a notice from the team is not empty.
-      data: switch (data) {
-        CatchDataReady(:final value)
-            when value.groups.isEmpty && notices.isEmpty =>
-          CatchData.empty(
-            CatchEmptyState(
-              icon: CatchIcons.notifications,
-              title: l10n.dashboardActivitySectionTitleNoNewActivity,
-              message:
-                  l10n.dashboardActivitySectionMessageNewCatchesBookingsAnd,
-            ),
-          ),
-        final data => data,
+    return CatchAsyncBody<List<ActivityNotification>?>(
+      value: value,
+      failed: l10n.dashboardActivitySectionTitleActivityUnavailable,
+      errorContext: errorContext,
+      onRetry: onRetry,
+      emptyBuilder: (notifications) {
+        if (notifications == null) {
+          return CatchEmptyState(
+            icon: CatchIcons.notifications,
+            title: l10n.dashboardActivitySectionTitleNoActivityYet,
+            message: l10n.dashboardActivitySectionMessageSignInAndBook,
+            actions: [
+              CatchButton(label: l10n.sharedActionSignIn, onPressed: onSignIn),
+            ],
+          );
+        }
+        // A page with no more than a notice from the team is not empty.
+        if (notices.isNotEmpty ||
+            notifications.any((row) => row.isVisibleInActivity)) {
+          return null;
+        }
+        return CatchEmptyState(
+          icon: CatchIcons.notifications,
+          title: l10n.dashboardActivitySectionTitleNoNewActivity,
+          message: l10n.dashboardActivitySectionMessageNewCatchesBookingsAnd,
+        );
       },
-      sample: NotificationsListState.sample,
-      sectionsBuilder: (state) => [
+      sample: [
+        for (var index = 0; index < 4; index += 1)
+          ActivityNotification(
+            id: 'sample-$index',
+            uid: '',
+            type: ActivityNotificationType.eventReminder,
+            title: CatchSkeleton.sampleRecordTitle,
+            body: CatchSkeleton.sampleDescriptionText,
+            createdAt: now,
+            readAt: now,
+          ),
+      ],
+      sectionsBuilder: (notifications) => [
         if (error case final error?)
           CatchLocalizedErrorBanner(error, context: AppErrorContext.dashboard),
         if (notices.isNotEmpty)
@@ -366,7 +365,12 @@ class ActivityScreenBody extends StatelessWidget {
             ],
           ),
         // The rows under their day: Today, Yesterday, This week, Earlier.
-        for (final group in state.groups)
+        for (final group in NotificationsListState(
+          notifications ?? const [],
+          now: now,
+          l10n: l10n,
+          markingAllRead: markingAllRead,
+        ).groups)
           CatchSection(
             title: group.label,
             children: [

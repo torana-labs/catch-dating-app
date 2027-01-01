@@ -14,7 +14,7 @@ import 'package:flutter/widgets.dart';
 
 /// A guest's matches or stage turn: what they do next, any score waiting for
 /// them, who they play with, and how everyone stands.
-class CompanionMatchesSection extends StatelessWidget {
+class CompanionMatchesSection extends StatefulWidget {
   const CompanionMatchesSection({
     super.key,
     required this.state,
@@ -49,8 +49,30 @@ class CompanionMatchesSection extends StatelessWidget {
   final String? sentContestId;
 
   @override
+  State<CompanionMatchesSection> createState() =>
+      _CompanionMatchesSectionState();
+}
+
+class _CompanionMatchesSectionState extends State<CompanionMatchesSection> {
+  /// A score half typed goes along when its match is called and moves into the
+  /// colored card.
+  final _scoreKeys = <String, GlobalKey>{};
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final CompanionMatchesSection(
+      :state,
+      :now,
+      :color,
+      :onSend,
+      :onRetry,
+      :online,
+      :asOf,
+      :busy,
+      :error,
+      :sentContestId,
+    ) = widget;
     final board = state.board;
     switch (state.status) {
       case CompanionMatchesStatus.loading:
@@ -94,12 +116,14 @@ class CompanionMatchesSection extends StatelessWidget {
         tasks.where((task) => task.contest.id == contest.id).firstOrNull,
       _ => null,
     };
-    CompanionScoreTaskSection score(CompanionScoreTask task) =>
-        CompanionScoreTaskSection(
+    final scores = {
+      for (final task in tasks)
+        task: CompanionScoreTaskSection(
           // A new score to answer starts from what was sent, not from what
           // this phone typed before.
-          key: ValueKey<String>(
-            'companion-score-${task.contest.id}-${task.step.name}',
+          key: _scoreKeys.putIfAbsent(
+            '${task.contest.id}-${task.step.name}',
+            GlobalKey.new,
           ),
           board: board!,
           task: task,
@@ -107,7 +131,8 @@ class CompanionMatchesSection extends StatelessWidget {
           busy: busy && task.contest.id == sentContestId,
           error: task.contest.id == sentContestId ? error : null,
           onSend: (scores) => onSend(task.contest, scores),
-        );
+        ),
+    };
     final mine = state.mine;
     final own = state.own;
     final matches = [
@@ -133,10 +158,10 @@ class CompanionMatchesSection extends StatelessWidget {
           color: color,
           online: online,
           hasTasks: tasks.isNotEmpty,
-          child: inHero == null ? null : score(inHero),
+          child: scores[inHero],
         ),
         for (final task in tasks)
-          if (task != inHero) score(task),
+          if (task != inHero) scores[task]!,
         for (final team in state.playing)
           // Someone who plays alone is already named above.
           if (team.memberNames.length > 1)
@@ -352,13 +377,10 @@ class _CompanionScoreTaskSectionState extends State<CompanionScoreTaskSection> {
     final task = widget.task;
     final contest = task.contest;
     final other = contestSide(l10n, board, contest.sides[1 - task.side]);
-    Widget card(List<Widget> children) {
-      final stack = CatchStack(children: children);
-      return widget.inCard ? stack : CatchSurface(child: stack);
-    }
-
+    final theirs = task.theirs;
+    final List<Widget> children;
     if (_editing) {
-      return card([
+      children = [
         CatchText(
           l10n.guestMatchesEnterTitle,
           variant: CatchTextVariant.titleBar,
@@ -387,11 +409,9 @@ class _CompanionScoreTaskSectionState extends State<CompanionScoreTaskSection> {
             fullWidth: true,
             onPressed: () => setState(() => _editing = false),
           ),
-      ]);
-    }
-    final theirs = task.theirs;
-    if (task.step == CompanionScoreStep.confirm && theirs != null) {
-      return card([
+      ];
+    } else if (task.step == CompanionScoreStep.confirm && theirs != null) {
+      children = [
         CatchText(
           l10n.guestMatchesConfirmTitle,
           variant: CatchTextVariant.titleBar,
@@ -427,47 +447,50 @@ class _CompanionScoreTaskSectionState extends State<CompanionScoreTaskSection> {
           fullWidth: true,
           onPressed: () => setState(() => _editing = true),
         ),
-      ]);
+      ];
+    } else {
+      final score = contestScore(task.own ?? const []);
+      final (title, body) = switch (task.step) {
+        CompanionScoreStep.unsent => (
+          l10n.eventMatchesNotSent,
+          l10n.guestMatchesUnsentBody(score: score),
+        ),
+        CompanionScoreStep.refused => (
+          l10n.guestMatchesRefusedTitle,
+          l10n.guestMatchesRefusedBody(score: score),
+        ),
+        CompanionScoreStep.disputed => (
+          l10n.guestMatchesDisputedTitle,
+          l10n.guestMatchesDisputedBody(
+            own: score,
+            theirs: contestScore(theirs ?? const []),
+          ),
+        ),
+        _ => (
+          l10n.guestMatchesWaiting(name: other),
+          l10n.guestMatchesYouSent(score: score),
+        ),
+      };
+      children = [
+        CatchText(title, variant: CatchTextVariant.titleBar),
+        if (!widget.inCard)
+          CatchText(
+            contestName(l10n, board, contest),
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
+        CatchText(body),
+        CatchButton(
+          key: const ValueKey<String>('companion-score-change'),
+          label: l10n.guestMatchesChange,
+          variant: CatchButtonVariant.secondary,
+          fullWidth: true,
+          onPressed: () => setState(() => _editing = true),
+        ),
+      ];
     }
-    final score = contestScore(task.own ?? const []);
-    final (title, body) = switch (task.step) {
-      CompanionScoreStep.unsent => (
-        l10n.eventMatchesNotSent,
-        l10n.guestMatchesUnsentBody(score: score),
-      ),
-      CompanionScoreStep.refused => (
-        l10n.guestMatchesRefusedTitle,
-        l10n.guestMatchesRefusedBody(score: score),
-      ),
-      CompanionScoreStep.disputed => (
-        l10n.guestMatchesDisputedTitle,
-        l10n.guestMatchesDisputedBody(
-          own: score,
-          theirs: contestScore(theirs ?? const []),
-        ),
-      ),
-      _ => (
-        l10n.guestMatchesWaiting(name: other),
-        l10n.guestMatchesYouSent(score: score),
-      ),
-    };
-    return card([
-      CatchText(title, variant: CatchTextVariant.titleBar),
-      if (!widget.inCard)
-        CatchText(
-          contestName(l10n, board, contest),
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
-        ),
-      CatchText(body),
-      CatchButton(
-        key: const ValueKey<String>('companion-score-change'),
-        label: l10n.guestMatchesChange,
-        variant: CatchButtonVariant.secondary,
-        fullWidth: true,
-        onPressed: () => setState(() => _editing = true),
-      ),
-    ]);
+    final stack = CatchStack(children: children);
+    return widget.inCard ? stack : CatchSurface(child: stack);
   }
 
   void _send() {
