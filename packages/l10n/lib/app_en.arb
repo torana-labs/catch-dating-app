@@ -5437,7 +5437,7 @@
   },
   "publicProfileOwnEdit": "Edit",
   "@publicProfileOwnEdit": {"description": "Button on your own public profile that opens profile editing.", "x-audience": "consumer", "x-owner": "product", "x-surface": "public_profile.presentation.public_profile_screen"},
-  "publicProfileOwnTitle": "How others see you",
+  "publicProfileOwnTitle": "Profile preview",
   "@publicProfileOwnTitle": {"description": "Title of your own public profile.", "x-audience": "consumer", "x-owner": "product", "x-surface": "public_profile.presentation.public_profile_screen"},
   "publicProfilePublicProfileScreenLabelBlock": "Block",
   "@publicProfilePublicProfileScreenLabelBlock": {
