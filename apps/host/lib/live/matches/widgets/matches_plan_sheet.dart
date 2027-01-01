@@ -57,7 +57,7 @@ class _HostMatchesPlanSheetState extends State<HostMatchesPlanSheet> {
               text: AppTimeFormatters.time(
                 _startsAt ?? contest.startsAt ?? board.startsAt,
               ),
-              icon: CatchIcons.schedule,
+              icon: CatchIcons.time,
               onOpen: () => unawaited(_pickTime()),
             ),
           ],

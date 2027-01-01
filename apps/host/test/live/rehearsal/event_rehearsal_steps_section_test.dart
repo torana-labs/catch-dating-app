@@ -62,7 +62,7 @@ void main() {
 
     await tap(tester, 'rehearsal-move-actor-01');
     await tap(tester, 'rehearsal-to');
-    await tester.tap(find.text('Table 2').last);
+    await tester.tap(find.byKey(const ValueKey<Object?>('table-2')));
     await pumpFeatureUi(tester);
     await tap(tester, 'rehearsal-suggest-change');
     final suggested = repository.changes.removeLast();
