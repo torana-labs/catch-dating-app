@@ -66,7 +66,7 @@ void _registerEventSuccessCompanionProfilesTests() {
       // The tool top bar names the event.
       expect(find.text(event.title), findsOneWidget);
       expect(find.text('Something to talk about'), findsNothing);
-      expect(find.text('Recap'), findsOneWidget);
+      expect(find.text('Recap'), findsNothing);
       // Who can see the recap is said once, under its heading.
       expect(find.textContaining('Hosts only see totals'), findsOneWidget);
       expect(find.text('First messages you could send'), findsOneWidget);

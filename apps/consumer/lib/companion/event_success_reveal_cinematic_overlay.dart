@@ -195,9 +195,7 @@ class EventSuccessMarqueeImage extends StatelessWidget {
       EventSuccessMarqueePhase.idle => 0,
     };
     return CatchCelebrationOverlay(
-      semanticLabel:
-          '${context.l10n.eventSuccessEventSuccessCompanionScreenStateVisiblecopySharedReveal} '
-          '${frame.phase.name}',
+      semanticLabel: context.l10n.companionRevealTogether,
       media: ColorFiltered(
         colorFilter: ColorFilter.mode(
           accent.withValues(alpha: CatchOpacity.revealCinematicAssetTint),

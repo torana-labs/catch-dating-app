@@ -18,9 +18,10 @@ import 'package:material_ui/material_ui.dart';
 /// with a dashed edge and a plus, dimmed when [onPress] is null. While
 /// [loading] a filled slot dims under a spinner, and an empty one shows
 /// stripes and [placeholderLabel] ("Photo 01"). A photo has no outline; only
-/// the empty slot and a drag target have an edge. [reorderTarget] draws the selection edge while another photo
-/// is dragged over it. [label] names the whole slot to a screen reader and in
-/// its tooltip; the slot is a button only while it can be pressed.
+/// the empty slot and a drag target have an edge. [reorderTarget] draws the
+/// selection edge while another photo is dragged over it. [label] names the
+/// whole slot to a screen reader and in its tooltip; the slot is a button only
+/// while it can be pressed.
 class CatchPhotoGridTile extends StatelessWidget {
   const CatchPhotoGridTile({
     super.key,

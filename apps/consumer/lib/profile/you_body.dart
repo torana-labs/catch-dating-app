@@ -284,7 +284,6 @@ class YouPlaceList extends StatelessWidget {
       (YouDestination.payments, l10n.youPaymentsTitle, payments),
     ];
     return CatchSection(
-      container: CatchSectionVariant.menu,
       children: [
         for (final (destination, title, subtitle) in rows)
           CatchIndexRow(
@@ -332,7 +331,6 @@ class YouSkeleton extends StatelessWidget {
             ],
           ),
           CatchSection(
-            container: CatchSectionVariant.menu,
             children: [
               for (final title in [
                 l10n.youPlansTitle,

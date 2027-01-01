@@ -82,10 +82,9 @@ void main() {
       ],
     ),
     'a sheet': Material(
-      child: CatchSheet(
-        mode: CatchSheetMode.scrollable,
-        child: Column(children: _guests()),
-      ),
+      child: CatchSheet.sections([
+        Column(children: _guests()),
+      ], title: 'Guests'),
     ),
     'a grid of cards': Material(
       child: CatchPaneLayout(

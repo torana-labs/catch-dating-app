@@ -167,6 +167,8 @@ describe("website account", () => {
     act(() => h.result.current.setCode("123456"));
     api.read.mockImplementation(async (data) => {if (data.action === "complete") throw new Error("offline"); return incomplete;});
     await act(async () => h.result.current.handleSubmit(submit));
+    // The new account has no name yet; its answer must not clear the one just typed.
+    await waitFor(() => expect(h.result.current.account).toEqual(incomplete));
     expect(h.result.current).toMatchObject({stage: "details", verified: true, displayName: "Ada"});
     api.read.mockImplementation(async (data) => data.action === "complete" ? ready : incomplete);
     await act(async () => h.result.current.handleSubmit(submit));
