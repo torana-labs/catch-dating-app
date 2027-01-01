@@ -254,6 +254,7 @@ class _OrganizerMomentEditScreenState
                     title: l.hostMomentWhen,
                     children: [
                       CatchField<OrganizerMomentInitiationKind>.select(
+                        key: const ValueKey('moment-initiation'),
                         copy: catchFieldCopy(l),
                         title: l.hostMomentInitiation,
                         contract: CatchContractConstraints
@@ -283,6 +284,7 @@ class _OrganizerMomentEditScreenState
                       if (_initiationKind ==
                           OrganizerMomentInitiationKind.anchored) ...[
                         CatchField<OrganizerMomentAnchorKind>.select(
+                          key: const ValueKey('moment-anchor'),
                           copy: catchFieldCopy(l),
                           title: l.hostMomentAnchor,
                           contract: CatchContractConstraints
@@ -292,7 +294,8 @@ class _OrganizerMomentEditScreenState
                             _anchorKind,
                             widget.initialMoment?.initiation.anchorKind,
                           }),
-                          itemLabelBuilder: (anchor) => _anchorLabel(l, anchor),
+                          itemLabelBuilder: (anchor) =>
+                              _anchorLabel(l, anchor, widget.scope.kind),
                           value: _anchorKind,
                           states: <WidgetState>{
                             if (_busy) WidgetState.disabled,
@@ -314,9 +317,9 @@ class _OrganizerMomentEditScreenState
                             }.toList()..sort())
                               CatchSelectionMenuItem(
                                 value: minutes,
-                                label: minutes == 0
-                                    ? l.hostMomentOffsetNow
-                                    : _offsetSummary(context, minutes),
+                                label:
+                                    _offsetSummary(context, minutes) ??
+                                    l.hostMomentOffsetNow,
                               ),
                           ],
                           onChanged: _busy
@@ -338,6 +341,7 @@ class _OrganizerMomentEditScreenState
                       if (_initiationKind ==
                           OrganizerMomentInitiationKind.triggered) ...[
                         CatchField<OrganizerMomentTriggerKind>.select(
+                          key: const ValueKey('moment-trigger'),
                           copy: catchFieldCopy(l),
                           title: l.hostMomentTrigger,
                           contract: CatchContractConstraints
