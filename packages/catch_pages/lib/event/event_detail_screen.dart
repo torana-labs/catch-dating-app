@@ -761,41 +761,6 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         );
   }
 
-  void _openOrganizer(String organizerId, bool isHostApp) => unawaited(
-    context.pushNamed(
-      eventDetailOrganizerRouteFor(isHostApp: isHostApp).name,
-      pathParameters: {'organizerId': organizerId},
-    ),
-  );
-
-  void _openMap(String eventId) => unawaited(
-    context.pushNamed(
-      Routes.eventLocationMapScreen.name,
-      pathParameters: {'eventId': eventId},
-    ),
-  );
-
-  /// An imported event has no page here: it opens where it is sold.
-  void _openEvent(PageEvent other, bool isHostApp) {
-    if (other.soldBy case final seller?) {
-      unawaited(
-        ref.read(externalLinkControllerProvider).openExternal(seller.url),
-      );
-      return;
-    }
-    unawaited(
-      context.pushNamed(
-        isHostApp
-            ? Routes.hostAppEventDetailScreen.name
-            : Routes.eventDetailScreen.name,
-        pathParameters: {
-          'organizerId': widget.organizerId,
-          'eventId': other.eventId,
-        },
-      ),
-    );
-  }
-
   bool get _initialEventMatchesRoute =>
       widget.initialEvent != null &&
       widget.initialEvent!.id == widget.eventId &&
