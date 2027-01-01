@@ -42,7 +42,7 @@ export async function requestPhoneSignInCode(phoneNumber: string) {
       verifier
     );
     if (generation !== phoneSignInGeneration) {
-      throw new Error("Phone verification was cancelled. Request a new code.");
+      throw new Error("Phone verification was canceled. Request a new code.");
     }
     phoneConfirmation = confirmation;
   } catch (error) {
