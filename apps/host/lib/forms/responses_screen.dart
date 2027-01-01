@@ -477,7 +477,11 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
                     : (pile) {
                         setState(() => _picked = null);
                         unawaited(
-                          _move(request, {for (final id in picked) id: pile}),
+                          moveHostApplications(
+                            context,
+                            request: request,
+                            piles: {for (final id in picked) id: pile},
+                          ),
                         );
                       },
               ),
@@ -497,9 +501,12 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
           sortTab: _sortTab,
         ),
         onMove: (entry, pile) => unawaited(
-          _move(request, {
-            entry.application!.applicationId: pile,
-          }, name: hostFormEntryName(entry)),
+          moveHostApplications(
+            context,
+            request: request,
+            piles: {entry.application!.applicationId: pile},
+            name: hostFormEntryName(entry),
+          ),
         ),
         picked: picked,
         onPicking: () =>
@@ -583,14 +590,6 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
           onSave: ref.read(_balance.notifier).choose,
         ),
       );
-
-  /// Moves people between piles and offers to put them back.
-  Future<void> _move(
-    HostFormResponseListRequest request,
-    Map<String, HostApplicationPile?> piles, {
-    String? name,
-  }) =>
-      moveHostApplications(context, request: request, piles: piles, name: name);
 
   CatchAsyncState<HostFormResponsesState>? _responses(
     HostFormResponseListRequest? request,
@@ -786,21 +785,19 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
             index: index,
             sortTab: sortTab,
           );
-    if (entry.application case final application?) {
-      context.pushNamed(
-        Routes.hostApplicationDetailScreen.name,
-        pathParameters: {'applicationId': application.applicationId},
-        queryParameters: {'organizerId': widget.organizerId},
-        extra: queue,
-      );
-    } else if (entry.response case final response?) {
-      context.pushNamed(
-        Routes.hostFormResponseDetailScreen.name,
-        pathParameters: {'responseId': response.responseId},
-        queryParameters: {'organizerId': widget.organizerId},
-        extra: queue,
-      );
-    }
+    final application = entry.application?.applicationId;
+    final id = application ?? entry.response?.responseId;
+    if (id == null) return;
+    context.pushNamed(
+      application == null
+          ? Routes.hostFormResponseDetailScreen.name
+          : Routes.hostApplicationDetailScreen.name,
+      pathParameters: {
+        application == null ? 'responseId' : 'applicationId': id,
+      },
+      queryParameters: {'organizerId': widget.organizerId},
+      extra: queue,
+    );
   }
 }
 
