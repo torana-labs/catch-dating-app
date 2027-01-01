@@ -324,6 +324,11 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
   the bar's "…" menu.
 - **Chips.** 38 tall pill, `label-action`, no shadow. A chip filters a list or
   picks several, and does nothing else.
+- **Answers.** An answer about one person or thing, such as Came or Didn't come,
+  is `CatchAnswerInput`: two to four buttons of one width, 36 tall with corners
+  of 10 and 8 apart, in the row button's fill, and the given answer in ink.
+  Pressing the given answer again does something only where the page says so. A
+  label that doesn't fit goes two to a line, or one, before a word is cut.
 - **Switches.** The phone's own, in ink: 51 × 31 on iPhone, 52 × 32 on Android
   and the web. There is no other size.
 - **Fields.** An outlined box with 10 corners. The label sits above in

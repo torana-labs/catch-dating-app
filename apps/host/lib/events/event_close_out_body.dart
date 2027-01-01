@@ -110,8 +110,7 @@ class HostEventCloseOutBody extends StatelessWidget {
                       ? true
                       : marks[attendee.id] ??
                             (state.recordedNoShow(attendee) ? false : null),
-                  onCame: () => onMark(attendee, true),
-                  onNoShow: () => onMark(attendee, false),
+                  onMark: (came) => onMark(attendee, came),
                 ),
             ],
           ),
