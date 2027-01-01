@@ -349,6 +349,7 @@ void _registerCatchPrimitivesErrorAsyncTests() {
     await pumpFeatureUi(tester);
 
     expect(find.text('Something went wrong. Try again.'), findsOneWidget);
+    expect(find.textContaining('Something went wrong'), findsOneWidget);
   });
 
   testWidgets('showCatchNotice publishes a notice in dark mode', (

@@ -38,11 +38,17 @@ class AppErrorDescriptor {
   });
 
   final String title;
+
+  /// A whole sentence, for a place that shows nothing else.
   final String message;
   final IconData icon;
   final String retryLabel;
   final bool retryable;
   final AppErrorSeverity severity;
+
+  /// What to say under the [title]; null when the [message] would only say the
+  /// title again.
+  String? get detail => message.startsWith(title) ? null : message;
 }
 
 final _explained = Expando<bool>('explained errors');
