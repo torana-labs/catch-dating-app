@@ -385,7 +385,7 @@
             "h": "For organisers",
             "paras": [
               "If you sell paid tickets through Catch, you are the seller and merchant of record. You are responsible for running the event as described, honouring the cancellation policy you choose, taxes and any GST invoices owed to guests, and chargebacks and payment disputes.",
-              "To take payments, you connect your own Razorpay account to Catch through Razorpay's OAuth. This authorises Catch to create orders for your events, read payment and refund status, set up payment webhooks on your account, and issue refunds under the event's cancellation policy and when an event is cancelled. Your agreement with Razorpay governs your Razorpay account.",
+              "To take payments, you connect your own Razorpay account to Catch through Razorpay's OAuth. This authorises Catch to take payments for your events, forms and memberships, to create, pause, resume and cancel membership subscriptions, to read payment and refund status, to set up payment notifications on your account, and to issue refunds under the event's cancellation policy, when an event is cancelled, and when a payment did not lead to a booking. Your agreement with Razorpay governs your Razorpay account.",
               "You can disconnect Razorpay at any time. Disconnecting stops new checkouts. Catch may still use the connection to finish refunds and disputes for bookings already paid.",
               "Any fee for Catch's organiser tools is agreed with you separately and billed separately. It is never deducted from guest payments."
             ],
@@ -543,7 +543,7 @@
             "h": "Delete your account in the app",
             "paras": [
               "In the Catch app, open Settings and choose Delete account, then confirm.",
-              "In the Catch Host app, open the Account menu in the top bar and choose Delete account, then confirm.",
+              "In the Catch Host app, open Settings and choose Delete account, then confirm.",
               "Deletion starts when you confirm in either app, and you are signed out when it completes."
             ],
             "list": []
@@ -589,7 +589,7 @@
               "Your connections with the people you have picked each other with end, and those chats are hidden from both people; the message records are retained and may be used for safety and abuse review.",
               "Payment and refund records, for accounting, refunds, disputes, and legal requirements.",
               "Safety reports you made or that involve you, for review.",
-              "Organizer pages, events, guest lists, and business records that belong to an organizer stay with that organizer and its remaining hosts, without a link to your account.",
+              "Organizer pages, events, guest lists, forms you sent and other records that belong to an organizer stay with that organizer and its remaining hosts, without a link to your account.",
               "A minimal deletion record with your account identifier, so the deletion is respected across Catch."
             ]
           },
