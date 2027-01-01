@@ -476,68 +476,60 @@ class _ExploreBodyState extends State<ExploreBody> {
           // Organisers near the viewer: a short list with a link under it
           // that shows the rest in place.
           if (organizers.isNotEmpty)
-            CatchStack(
-              gap: CatchStackGap.g8,
-              align: CatchStackAlign.start,
+            CatchSection(
+              key: const ValueKey<String>('explore-organizers'),
+              title: state.searching
+                  ? l10n.exploreExploreFilterRailTextOrganizers
+                  : l10n.exploreOrganizersTitle,
+              columns: 2,
+              more: organizers.length <= exploreOrganizerPreviewCount
+                  ? null
+                  : CatchSectionMore(
+                      label: _allOrganizers
+                          ? l10n.exploreOrganizersShowFewer
+                          : l10n.exploreOrganizersShowAll(
+                              count: organizers.length,
+                            ),
+                      onPressed: () =>
+                          setState(() => _allOrganizers = !_allOrganizers),
+                    ),
               children: [
-                CatchSection(
-                  key: const ValueKey<String>('explore-organizers'),
-                  title: state.searching
-                      ? l10n.exploreExploreFilterRailTextOrganizers
-                      : l10n.exploreOrganizersTitle,
-                  columns: 2,
-                  children: [
-                    for (final entry in shownOrganizers)
-                      // One child with its row, so both stay in one column.
-                      CatchStack(
-                        children: [
-                          if (body.failures.follow case (
-                            :final organizerId,
-                            :final error,
-                          ) when organizerId == entry.organizer.id)
-                            CatchLocalizedErrorBanner(
-                              error,
-                              context: AppErrorContext.organizer,
+                for (final entry in shownOrganizers)
+                  // One child with its row, so both stay in one column.
+                  CatchStack(
+                    children: [
+                      if (body.failures.follow case (
+                        :final organizerId,
+                        :final error,
+                      ) when organizerId == entry.organizer.id)
+                        CatchLocalizedErrorBanner(
+                          error,
+                          context: AppErrorContext.organizer,
+                        ),
+                      CatchPersonRow(
+                        key: ValueKey<String>(
+                          'explore-organizer-${entry.organizer.id}',
+                        ),
+                        name: entry.organizer.name,
+                        support: _organizerLine(l10n, entry.organizer),
+                        imageUrl: entry.organizer.logoPhotoUrl,
+                        onTap: () => body.onOpenOrganizer(entry),
+                        action: switch (entry.follow) {
+                          ExploreOrganizerMembershipActionState.hidden => null,
+                          ExploreOrganizerMembershipActionState.signInGate ||
+                          ExploreOrganizerMembershipActionState.follow =>
+                            CatchRowEndAction(
+                              label: l10n.exploreFollow,
+                              onPressed: () => body.onFollow(entry),
                             ),
-                          CatchPersonRow(
-                            key: ValueKey<String>(
-                              'explore-organizer-${entry.organizer.id}',
+                          ExploreOrganizerMembershipActionState.following =>
+                            CatchRowEndAction(
+                              label: l10n.exploreFollowing,
+                              onPressed: () => body.onFollow(entry),
                             ),
-                            name: entry.organizer.name,
-                            support: _organizerLine(l10n, entry.organizer),
-                            imageUrl: entry.organizer.logoPhotoUrl,
-                            onTap: () => body.onOpenOrganizer(entry),
-                            action: switch (entry.follow) {
-                              ExploreOrganizerMembershipActionState.hidden =>
-                                null,
-                              ExploreOrganizerMembershipActionState
-                                  .signInGate ||
-                              ExploreOrganizerMembershipActionState.follow =>
-                                CatchRowEndAction(
-                                  label: l10n.exploreFollow,
-                                  onPressed: () => body.onFollow(entry),
-                                ),
-                              ExploreOrganizerMembershipActionState.following =>
-                                CatchRowEndAction(
-                                  label: l10n.exploreFollowing,
-                                  onPressed: () => body.onFollow(entry),
-                                ),
-                            },
-                          ),
-                        ],
+                        },
                       ),
-                  ],
-                ),
-                // The see-all link sits under the rows it extends.
-                if (organizers.length > exploreOrganizerPreviewCount)
-                  CatchButton.text(
-                    label: _allOrganizers
-                        ? l10n.exploreOrganizersShowFewer
-                        : l10n.exploreOrganizersShowAll(
-                            count: organizers.length,
-                          ),
-                    onPressed: () =>
-                        setState(() => _allOrganizers = !_allOrganizers),
+                    ],
                   ),
               ],
             ),
