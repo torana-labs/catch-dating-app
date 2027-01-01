@@ -4,6 +4,7 @@
 // another household's guests, phones, rooms or notes, nor this
 // household's phone numbers, emails or internal staff notes.
 
+import {dayFirst} from "../../../platform/messaging/dayFirst";
 import {groupFunctionsByDay} from "../programSchedule/programTimeline";
 import type {ProgramRsvpStatus} from "../programRsvp/functionInvitation";
 
@@ -148,15 +149,12 @@ function formatTime(millis: number, timeZone: string): string {
 
 function formatDateTime(millis: number | null, timeZone: string): string | null {
   if (millis === null || !Number.isFinite(millis)) return null;
-  return new Intl.DateTimeFormat("en-US", {timeZone, weekday: "short",
-    day: "numeric", month: "short", hour: "numeric", minute: "2-digit"})
-    .format(millis);
+  return dayFirst(millis, timeZone, {weekday: true, time: true});
 }
 
 function formatDate(millis: number | null, timeZone: string): string | null {
   if (millis === null || !Number.isFinite(millis)) return null;
-  return new Intl.DateTimeFormat("en-US", {timeZone, weekday: "short",
-    day: "numeric", month: "short"}).format(millis);
+  return dayFirst(millis, timeZone, {weekday: true});
 }
 
 type ItineraryEntryStatus = "invited" | "attending" | "declined" | "pending";

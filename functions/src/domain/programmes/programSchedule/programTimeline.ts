@@ -1,3 +1,5 @@
+import {dayFirst} from "../../../platform/messaging/dayFirst";
+
 export type ProgramFunctionStatus =
   "scheduled" | "completed" | "cancelled";
 
@@ -41,10 +43,6 @@ export function groupFunctionsByDay(
   const keyFormat = new Intl.DateTimeFormat("en-US", {
     timeZone, year: "numeric", month: "2-digit", day: "2-digit",
   });
-  const labelFormat = new Intl.DateTimeFormat("en-US", {
-    timeZone, weekday: "long", month: "long", day: "numeric",
-    year: "numeric",
-  });
   const groups = new Map<string, ProgramDayGroup>();
   for (const fn of orderFunctions(functions)) {
     const dayKey = dayKeyFor(keyFormat, fn.startsAt);
@@ -52,7 +50,7 @@ export function groupFunctionsByDay(
     if (!group) {
       group = {
         dayKey,
-        label: labelFormat.format(fn.startsAt),
+        label: dayFirst(fn.startsAt, timeZone, {weekday: true, year: true}),
         functions: [],
       };
       groups.set(dayKey, group);

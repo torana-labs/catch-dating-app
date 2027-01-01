@@ -20,7 +20,7 @@ test("the fact pack holds the household's own itinerary, stay, travel and RSVP",
   const haldi = pack.itinerary[1];
   assert.equal(haldi.dressCode, "Yellow");
   assert.equal(haldi.time, "10:00 AM to 12:30 PM");
-  assert.match(haldi.day, /Sunday, December 13/u);
+  assert.match(haldi.day, /Sun 13 Dec 2026/u);
   assert.deepEqual(haldi.guests.map((guest) => guest.status), ["attending", "invited"]);
   assert.deepEqual(pack.rsvp, [{name: "Neha Mehra", status: "attending"},
     {name: "Kamla Mehra", status: "pending"}]);

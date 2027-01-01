@@ -196,7 +196,7 @@ test("a web booking is confirmed by email, and again if booked again",
     assert.equal(h.emails[0].subject, "You're booked: Lantern Supper");
     assert.match(h.emails[0].text, /Your Lantern Supper from Harbour Hall is confirmed\./u);
     assert.match(h.emails[0].text, /Places: 3/u);
-    assert.match(h.emails[0].text, /When: Mon, January 11, 1:30 PM GMT\+5:30/u);
+    assert.match(h.emails[0].text, /When: Mon 11 Jan, 1:30 PM GMT\+5:30/u);
     const left = {...booked, status: "cancelled"};
     assert.equal(await book(booked, left), 0);
     assert.equal(await book(left, {...booked, updatedAt: at(NOW + HOUR)}), 1);
