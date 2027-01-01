@@ -48,7 +48,7 @@ void main() {
     expect(state.profile.email, 'runner@example.com');
     expect(state.blockedAccounts.count, 2);
     expect(state.blockedAccounts.rows.first.name, 'Riya');
-    expect(state.blockedAccounts.rows.last.name, 'Blocked account');
+    expect(state.blockedAccounts.rows.last.name, 'Someone you blocked');
   });
 
   test('keeps preference updates isolated to the selected field', () {

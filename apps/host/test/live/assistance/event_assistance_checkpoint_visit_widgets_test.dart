@@ -189,12 +189,12 @@ void main() {
                 ? find.byKey(const ValueKey('checkpoint.visit.pending'))
                 : guest,
           );
-          expect(find.text('Retry this observation'), findsOneWidget);
+          expect(find.text('Save it again'), findsOneWidget);
           expect(
             find.byKey(const ValueKey('visit.resolve.returned')),
             findsNothing,
           );
-          await tap(find.text('Retry this observation'));
+          await tap(find.text('Save it again'));
           expect(
             practice ? rehearsal.writes.last.change : visits.writes.last.change,
             same(frozen),

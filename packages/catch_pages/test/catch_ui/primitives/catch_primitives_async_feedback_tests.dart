@@ -690,10 +690,7 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
     );
 
     expect(find.text('Something went wrong'), findsOneWidget);
-    expect(
-      find.textContaining('This screen hit a temporary app error'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('This screen stopped working'), findsOneWidget);
     expect(find.text('Developer details'), findsNothing);
     expect(find.textContaining('boom'), findsNothing);
   });

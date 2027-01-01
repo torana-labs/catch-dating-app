@@ -53,6 +53,6 @@ void main() {
       tester.widget<CatchQrImage>(find.byType(CatchQrImage)).value,
       qrData,
     );
-    expect(find.text('Share attendee link'), findsOneWidget);
+    expect(find.text('Share the guest link'), findsOneWidget);
   });
 }

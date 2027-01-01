@@ -18,7 +18,7 @@ void main() {
     );
 
     expect(find.text('Update required'), findsOneWidget);
-    expect(find.textContaining('Please update to continue'), findsOneWidget);
+    expect(find.textContaining('Update to keep using'), findsOneWidget);
     expect(find.byKey(UpdateRequiredKeys.updateNowButton), findsOneWidget);
 
     await tester.tap(find.byKey(UpdateRequiredKeys.updateNowButton));

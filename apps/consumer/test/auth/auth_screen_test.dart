@@ -454,11 +454,11 @@ void main() {
         '123',
       );
       await tester.pump();
-      expect(find.text("That number doesn't look right."), findsNothing);
+      expect(find.text('Enter the full mobile number.'), findsNothing);
       // The keyboard's done key names the problem under the field.
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump();
-      expect(find.text("That number doesn't look right."), findsOneWidget);
+      expect(find.text('Enter the full mobile number.'), findsOneWidget);
 
       // Send code waits for a plausible number.
       await tester.tap(find.byKey(AuthFormKeys.sendCode));
@@ -560,7 +560,7 @@ void main() {
       await pumpFeatureUi(tester);
 
       expect(
-        find.text('That code is invalid. Please try again.'),
+        find.text('That code didn’t match. Check it and try again.'),
         findsOneWidget,
       );
       expect(container.read(AuthController.verifyOtpMutation).isPending, false);

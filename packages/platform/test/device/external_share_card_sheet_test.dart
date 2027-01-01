@@ -85,10 +85,7 @@ void main() {
           .isSharing,
       isFalse,
     );
-    expect(
-      find.text('Something went wrong. Please try again.'),
-      findsOneWidget,
-    );
+    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
