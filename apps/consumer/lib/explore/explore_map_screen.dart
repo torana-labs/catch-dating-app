@@ -5,6 +5,7 @@ import 'package:catch_consumer_app/explore/event_map_screen.dart' show EventMap;
 import 'package:catch_consumer_app/explore/explore_body.dart';
 import 'package:catch_consumer_app/explore/explore_feed_providers.dart';
 import 'package:catch_consumer_app/explore/explore_feed_view_model.dart';
+import 'package:catch_consumer_app/explore/explore_filter_state.dart';
 import 'package:catch_consumer_app/explore/explore_view_model.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
@@ -24,7 +25,6 @@ import 'package:catch_pages/event_map/event_map_view_model.dart'
 import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -64,6 +64,7 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
   String? _lastMarketId;
   AsyncValue<EventMapViewModel>? _lastMap;
   int _overviewRequest = 0;
+  DeviceLocationFailure? _locationFailure;
 
   @override
   void initState() {
@@ -266,6 +267,28 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
         onPressed: changeDistance,
       ),
     );
+    // Why the distance could not be used, over the control that asks for it.
+    final locationNotice = switch (_locationFailure) {
+      final failure? => switch (exploreLocationFailureCopy(l10n, failure)) {
+        (:final message, :final settings) => CatchNotice.inline(
+          key: const ValueKey<String>('explore-map-location-failed'),
+          tone: CatchNoticeTone.danger,
+          body: message,
+          actions: [
+            if (settings)
+              CatchNoticeAction(
+                label: l10n.exploreExploreMapScreenActionOpenSettings,
+                onPressed: () => unawaited(
+                  ref
+                      .read(deviceLocationProvider.notifier)
+                      .openRecoverySettings(),
+                ),
+              ),
+          ],
+        ),
+      },
+      null => null,
+    };
     final emptyState = feed?.isEmpty != true
         ? null
         : CatchEmptyState(
@@ -359,7 +382,16 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
                     top: CatchSpacing.s4,
                     bottom: 0,
                   ),
-                  child: distancePill,
+                  child: locationNotice == null
+                      ? distancePill
+                      : SizedBox(
+                          width: CatchLayout.recommendationRailItemMinWidth,
+                          child: CatchStack(
+                            align: CatchStackAlign.end,
+                            gap: CatchStackGap.g8,
+                            children: [distancePill, locationNotice],
+                          ),
+                        ),
                 ),
               ),
               if (emptyState != null)
@@ -399,6 +431,7 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
                                   setState(() => _overviewRequest += 1),
                               child: CatchIcon(CatchIcons.fitToView),
                             ),
+                          ?locationNotice,
                           // The glyph alone asks for the location; once it is
                           // known the pill always shows the distance a tap
                           // changes.
@@ -497,32 +530,11 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
   }
 
   Future<void> _applyDistanceFilter(ExploreDistanceFilter filter) async {
+    setState(() => _locationFailure = null);
     final failure = await ref
         .read(exploreFiltersProvider.notifier)
         .applyDistanceFilter(filter);
-    if (!mounted || failure == null) return;
-    final l10n = context.l10n;
-    final canOpenSettings =
-        failure == DeviceLocationFailure.servicesDisabled ||
-        failure == DeviceLocationFailure.permissionDeniedForever;
-    showCatchNotice(
-      context,
-      switch (failure) {
-        DeviceLocationFailure.servicesDisabled =>
-          l10n.exploreExploreMapScreenMessageLocationServicesDisabled,
-        DeviceLocationFailure.permissionDeniedForever =>
-          l10n.exploreExploreMapScreenMessageLocationPermissionDeniedForever,
-        _ => l10n.exploreExploreMapScreenMessageLocationUnavailable,
-      },
-      actionLabel: canOpenSettings
-          ? l10n.exploreExploreMapScreenActionOpenSettings
-          : null,
-      onAction: canOpenSettings
-          ? () => unawaited(
-              ref.read(deviceLocationProvider.notifier).openRecoverySettings(),
-            )
-          : null,
-    );
+    if (mounted) setState(() => _locationFailure = failure);
   }
 
   void _select(String? id) {

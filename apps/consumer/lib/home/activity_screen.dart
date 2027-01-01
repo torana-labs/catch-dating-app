@@ -38,6 +38,9 @@ class ActivityScreen extends ConsumerStatefulWidget {
 }
 
 class _ActivityScreenState extends ConsumerState<ActivityScreen> {
+  /// The notification whose page did not open, until another is pressed.
+  String? _failedId;
+
   @override
   Widget build(BuildContext context) {
     final uidAsync = ref.watch(uidProvider);
@@ -94,7 +97,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
           errorBuilder: (context, error, _, onRetry) => ActivityScreenBody(
             state: NotificationsAccessError(error: error),
             onRetry: onRetry,
-            onOpenRoute: _openNotificationRoute,
+            onOpen: _openNotification,
           ),
           builder: (context, uid) {
             if (uid == null) {
@@ -115,12 +118,13 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                   ActivityScreenBody(
                     state: NotificationsActivityError(uid: uid, error: error),
                     onRetry: onBoundaryRetry,
-                    onOpenRoute: _openNotificationRoute,
+                    onOpen: _openNotification,
                   ),
               builder: (context, _) => ActivityScreenBody(
                 state: state,
                 notices: notices,
                 error: failedMutationError(markAllReadMutation),
+                failedId: _failedId,
                 onAppeal: (notice) => unawaited(_appeal(notice)),
                 onRetry: state.uid == null
                     ? null
@@ -129,7 +133,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                           watchActivityNotificationsProvider(state.uid!),
                         );
                       },
-                onOpenRoute: _openNotificationRoute,
+                onOpen: _openNotification,
               ),
             );
           },
@@ -266,8 +270,12 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
     if (sheetContext.mounted) Navigator.of(sheetContext).pop(true);
   }
 
-  void _openNotificationRoute(String route) {
-    openNotificationRoute(context, route);
+  Future<void> _openNotification(NotificationRowDisplay row) async {
+    final route = row.route;
+    if (route == null) return;
+    setState(() => _failedId = null);
+    final opened = await openNotificationRoute(context, route);
+    if (mounted && !opened) setState(() => _failedId = row.id);
   }
 }
 
@@ -287,7 +295,8 @@ class ActivityScreenBody extends StatelessWidget {
     super.key,
     required this.state,
     this.onRetry,
-    required this.onOpenRoute,
+    required this.onOpen,
+    this.failedId,
     this.notices = const <SafetyNotice>[],
     this.onAppeal,
     this.error,
@@ -299,7 +308,10 @@ class ActivityScreenBody extends StatelessWidget {
   /// is in.
   final Object? error;
   final VoidCallback? onRetry;
-  final ValueChanged<String> onOpenRoute;
+  final ValueChanged<NotificationRowDisplay> onOpen;
+
+  /// The notification whose page did not open.
+  final String? failedId;
 
   /// Safety notices from the team, newest first; none hides the section.
   final List<SafetyNotice> notices;
@@ -314,7 +326,8 @@ class ActivityScreenBody extends StatelessWidget {
     final section = ActivitySection.fromState(
       state: state,
       onRetry: onRetry,
-      onOpenRoute: onOpenRoute,
+      onOpen: onOpen,
+      failedId: failedId,
     );
     // A page with nothing but one message shows it in the middle.
     if (notices.isEmpty && state is! NotificationsContent) return section;

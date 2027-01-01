@@ -265,6 +265,49 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
+  testWidgets('times that cannot be used say so and stay over the composer', (
+    tester,
+  ) async {
+    ScheduleFixtureController._actions.clear();
+    final router = GoRouter(
+      initialLocation: '/room',
+      routes: [
+        GoRoute(
+          path: '/room',
+          builder: (_, _) => EventChatScreen(
+            eventId: 'event',
+            pickSchedule: (_) async =>
+                (opensAt: DateTime(2020), closesAt: DateTime(2020)),
+          ),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          uidProvider.overrideWith((_) => Stream.value('maya')),
+          eventChatControllerProvider(
+            'event',
+          ).overrideWith(ScheduleFixtureController.new),
+        ],
+        child: MaterialApp.router(
+          routerConfig: router,
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    await tester.tap(findByTooltip('Chat actions'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Schedule room hours'));
+    await pumpFeatureUiFor(tester, const Duration(seconds: 30));
+    expect(ScheduleFixtureController._actions, isEmpty);
+    expect(find.byType(CatchNotice), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
   testWidgets('schedule picker keeps room authority through modal and saves', (
     tester,
   ) async {

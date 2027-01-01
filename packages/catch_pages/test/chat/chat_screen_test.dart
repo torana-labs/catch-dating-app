@@ -20,6 +20,7 @@ import 'package:catch_pages/chat/chat_screen.dart';
 import 'package:catch_pages/chat/chat_thread_action_controller.dart';
 import 'package:catch_pages/chat/chat_thread_lookup_state.dart';
 import 'package:catch_pages/chat/host_chat_screen_state.dart';
+import 'package:catch_pages/chat/widgets/chat_input.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/error_logger.dart';
@@ -2010,7 +2011,14 @@ void main() {
       await pumpFeatureUi(tester);
 
       expect(safetyRepository.blockCalls, ['guest-1']);
-      expect(find.text('Something went wrong. Try again.'), findsOneWidget);
+      // Over the composer, and still there later.
+      await pumpFeatureUiFor(tester, const Duration(seconds: 30));
+      final said = find.text('Something went wrong. Try again.');
+      expect(said, findsOneWidget);
+      expect(
+        tester.getBottomLeft(said).dy,
+        lessThan(tester.getTopLeft(find.byType(ChatInput)).dy),
+      );
     });
   });
 

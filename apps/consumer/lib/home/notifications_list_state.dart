@@ -76,6 +76,7 @@ final class NotificationDayGroup {
 
 final class NotificationRowDisplay {
   const NotificationRowDisplay({
+    required this.id,
     required this.type,
     required this.title,
     required this.subtitle,
@@ -85,6 +86,7 @@ final class NotificationRowDisplay {
     this.route,
   });
 
+  final String id;
   final ActivityNotificationType type;
   final String title;
   final String subtitle;
@@ -105,6 +107,7 @@ List<NotificationRowDisplay> notificationRowsFromNotifications(
       .where((notification) => notification.isVisibleInActivity)
       .map(
         (notification) => NotificationRowDisplay(
+          id: notification.id,
           type: notification.type,
           title: notification.title,
           subtitle: notification.body,

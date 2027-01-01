@@ -6,6 +6,7 @@ import 'package:catch_pages/profile/public_profile_controller.dart';
 import 'package:catch_pages/profile/public_profile_screen_state.dart';
 import 'package:catch_pages/profile/public_profile_screen_view_model.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_profiles/data/public_profile_repository.dart';
@@ -80,15 +81,14 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
       if (confirmed != true) return;
       if (!context.mounted) return;
 
-      try {
-        await PublicProfileController.blockUserMutation.run(ref, (tx) async {
-          await tx
-              .get(publicProfileControllerProvider.notifier)
-              .blockUser(targetUserId: profile.uid);
-        });
-      } catch (_) {
-        return;
-      }
+      PublicProfileController.blockUserMutation
+          .run(
+            ref,
+            (tx) => tx
+                .get(publicProfileControllerProvider.notifier)
+                .blockUser(targetUserId: profile.uid),
+          )
+          .ignore();
     }
 
     Future<void> report(PublicProfile profile) => showPersonReportSheet(
@@ -128,12 +128,8 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
       }
     });
 
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      // A report that fails says so in its own sheet.
-      mutations: [PublicProfileController.blockUserMutation],
-    );
+    // A report that fails says so in its own sheet.
+    final block = ref.watch(PublicProfileController.blockUserMutation);
     final safety = screenState.enableSafetyActions && profile != null;
     return CatchRoot(
       // The profile scrolls in its own pane, as it does in a card, and every
@@ -169,6 +165,16 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
               ),
           ],
         ),
+        // Block is an icon in the bar, with nothing over it, so what failed
+        // stands at the bottom, in view wherever the profile is scrolled to.
+        dock: block.hasError
+            ? CatchDock.custom(
+                child: CatchLocalizedErrorBanner.mutation(
+                  mutation: block,
+                  context: AppErrorContext.profile,
+                ),
+              )
+            : null,
         body: NotificationListener<ScrollNotification>(
           key: _bodyKey,
           onNotification: _onScroll,

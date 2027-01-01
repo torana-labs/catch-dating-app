@@ -14,11 +14,15 @@ class EventLocationMapScreen extends StatelessWidget {
     required this.state,
     required this.onGetDirections,
     this.directionsPending = false,
+    this.directionsFailed = false,
   });
 
   final EventLocationMapState state;
   final VoidCallback? onGetDirections;
   final bool directionsPending;
+
+  /// The maps app did not open; said over the button.
+  final bool directionsFailed;
 
   @override
   Widget build(BuildContext context) {
@@ -115,6 +119,15 @@ class EventLocationMapScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: CatchSpacing.s3),
+                  if (directionsFailed) ...[
+                    CatchNotice.inline(
+                      tone: CatchNoticeTone.danger,
+                      body: context
+                          .l10n
+                          .eventsEventLocationMapDirectionsOpenFailed,
+                    ),
+                    const SizedBox(height: CatchSpacing.s3),
+                  ],
                   CatchButton(
                     label: context
                         .l10n
@@ -127,7 +140,7 @@ class EventLocationMapScreen extends StatelessWidget {
                     status: (directionsPending)
                         ? CatchButtonStatus.loading
                         : CatchButtonStatus.idle,
-                    onPressed: directionsPending ? null : onGetDirections,
+                    onPressed: onGetDirections,
                   ),
                 ],
               ),

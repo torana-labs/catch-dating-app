@@ -72,6 +72,7 @@ void main() {
     bool invited = false,
     bool failed = false,
     Object? error,
+    bool shareFailed = false,
   }) async {
     final taps = <String>[];
     await tester.pumpWidget(
@@ -84,6 +85,7 @@ void main() {
             failed: failed,
             pending: false,
             error: error,
+            shareFailed: shareFailed,
             onRetry: () => taps.add('retry'),
             onStart: () => taps.add('start'),
             onJoin: (id) => taps.add('join $id'),
@@ -110,6 +112,15 @@ void main() {
     expect(
       tester.getBottomLeft(find.byType(CatchNotice)).dy,
       lessThan(tester.getTopLeft(find.text(_mine.name)).dy),
+    );
+  });
+
+  testWidgets('a share that failed says so over Share', (tester) async {
+    await show(tester, _view(mine: _mine), shareFailed: true);
+    final notice = tester.getRect(find.byType(CatchNotice));
+    expect(
+      notice.top,
+      greaterThan(tester.getTopLeft(find.text(_mine.name)).dy),
     );
   });
 

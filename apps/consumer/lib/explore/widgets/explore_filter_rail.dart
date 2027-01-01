@@ -5,6 +5,7 @@ import 'package:catch_consumer_app/explore/explore_view_model.dart';
 import 'package:catch_events/parts/event_activity_visuals.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -122,6 +123,8 @@ class ExploreFilterSheet extends StatelessWidget {
     this.onToggleArea,
     this.onClearFilters,
     this.showJoinedOnly = true,
+    this.locationFailure,
+    this.onOpenSettings,
   });
 
   final ExploreFilterSelection filters;
@@ -134,6 +137,10 @@ class ExploreFilterSheet extends StatelessWidget {
   final VoidCallback? onClearFilters;
   final bool showJoinedOnly;
 
+  /// Why the last distance could not be used; it stands over the distances.
+  final DeviceLocationFailure? locationFailure;
+  final VoidCallback? onOpenSettings;
+
   @override
   Widget build(BuildContext context) {
     final sheetState =
@@ -144,6 +151,10 @@ class ExploreFilterSheet extends StatelessWidget {
           l10n: context.l10n,
         );
 
+    final locationCopy = switch (locationFailure) {
+      final failure? => exploreLocationFailureCopy(context.l10n, failure),
+      null => null,
+    };
     return CatchSheet.standard(
       title: context.l10n.exploreExploreFilterRailTitleExploreFilters,
       subtitle: context.l10n.exploreExploreFilterRailSubtitleNarrowTheMapAnd,
@@ -175,6 +186,20 @@ class ExploreFilterSheet extends StatelessWidget {
           CatchSection(
             title: context.l10n.exploreExploreFilterRailTextDistanceEventsOnly,
             children: [
+              if (locationCopy != null)
+                CatchNotice.inline(
+                  tone: CatchNoticeTone.danger,
+                  body: locationCopy.message,
+                  actions: [
+                    if (locationCopy.settings)
+                      CatchNoticeAction(
+                        label: context
+                            .l10n
+                            .exploreExploreMapScreenActionOpenSettings,
+                        onPressed: onOpenSettings,
+                      ),
+                  ],
+                ),
               Wrap(
                 spacing: CatchSpacing.s2,
                 runSpacing: CatchSpacing.s2,

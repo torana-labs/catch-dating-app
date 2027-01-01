@@ -2,6 +2,27 @@ import 'package:catch_consumer_app/explore/explore_feed_view_model.dart';
 import 'package:catch_consumer_app/explore/explore_view_model.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_platform/device/device_location.dart';
+
+/// Why a distance could not be used, and whether the phone's settings can put
+/// it right.
+({String message, bool settings}) exploreLocationFailureCopy(
+  AppLocalizations l10n,
+  DeviceLocationFailure failure,
+) => switch (failure) {
+  DeviceLocationFailure.servicesDisabled => (
+    message: l10n.exploreExploreMapScreenMessageLocationServicesDisabled,
+    settings: true,
+  ),
+  DeviceLocationFailure.permissionDeniedForever => (
+    message: l10n.exploreExploreMapScreenMessageLocationPermissionDeniedForever,
+    settings: true,
+  ),
+  _ => (
+    message: l10n.exploreExploreMapScreenMessageLocationUnavailable,
+    settings: false,
+  ),
+};
 
 class ExploreFilterRailState {
   const ExploreFilterRailState({

@@ -40,6 +40,9 @@ class EventChatScreen extends ConsumerStatefulWidget {
 
 class _EventChatScreenState extends ConsumerState<EventChatScreen>
     with WidgetsBindingObserver {
+  /// The times picked for the chat could not be used. It stays over the
+  /// composer until something else is done to the chat.
+  bool _scheduleRefused = false;
   final _draft = TextEditingController();
   final _scroll = CatchMessageListController();
   String? _replyId, _reactionId;
@@ -146,6 +149,7 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
       await _controller.updateAccess(action, reviewedUid: reviewedUid);
       return;
     }
+    setState(() => _scheduleRefused = false);
     final provider = eventChatControllerProvider(widget.eventId);
     final reviewed = ref.read(provider).asData?.value;
     if (reviewed == null ||
@@ -164,7 +168,7 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
         }
         if (!window.opensAt.isAfter(DateTime.now()) ||
             !window.closesAt.isAfter(window.opensAt)) {
-          showCatchNotice(context, context.l10n.eventChatInvalidSchedule);
+          setState(() => _scheduleRefused = true);
           return;
         }
       } else {
@@ -429,6 +433,7 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
         replyId: _replyId,
         reactionId: _reactionId,
         announcement: _announcement,
+        notice: _scheduleRefused ? l.eventChatInvalidSchedule : null,
         onAnnouncementChanged: (value) => setState(() => _announcement = value),
         onSend: () => unawaited(_send(state.uid)),
         onMessageAction: (message, action) =>

@@ -16,6 +16,7 @@ class PaymentReceiptSheet extends StatelessWidget {
     required this.eventTitle,
     this.eventTime,
     this.onHelp,
+    this.helpFailed = false,
   });
 
   final Payment payment;
@@ -26,6 +27,9 @@ class PaymentReceiptSheet extends StatelessWidget {
   /// When the night starts; null when its card did not load.
   final DateTime? eventTime;
   final VoidCallback? onHelp;
+
+  /// The help page did not open, so the sheet says how to reach support.
+  final bool helpFailed;
 
   @override
   Widget build(BuildContext context) {
@@ -101,6 +105,7 @@ class PaymentReceiptSheet extends StatelessWidget {
         ),
       ],
       title: eventTitle ?? l10n.coreAppErrorMessageVisiblecopyEventUnavailable,
+      error: helpFailed ? l10n.paymentsHistorySupportMessage : null,
       primary: needsHelp
           ? CatchDockAction(
               label: l10n.paymentsPaymentHistoryScreenLabelGetHelpWithThis,

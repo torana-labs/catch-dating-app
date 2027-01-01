@@ -1,5 +1,6 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/home/activity_screen.dart';
+import 'package:catch_consumer_app/home/notifications_list_state.dart';
 import 'package:catch_consumer_app/home/notifications_list_view_model.dart';
 import 'package:catch_consumer_app/home/widgets/activity_section.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -115,7 +116,7 @@ Widget activitySectionStates(BuildContext context) {
                 now: DateTime.now(),
               ),
               onRetry: widgetbookNoop,
-              onOpenRoute: _ignoreRoute,
+              onOpen: _ignoreRoute,
             ),
           ),
         ),
@@ -123,7 +124,7 @@ Widget activitySectionStates(BuildContext context) {
   );
 }
 
-void _ignoreRoute(String _) {}
+void _ignoreRoute(NotificationRowDisplay _) {}
 
 Widget notificationRowStates(BuildContext context) {
   return WidgetbookPageCatalogFrame(

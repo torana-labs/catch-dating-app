@@ -37,7 +37,7 @@ Future<void> _pump(
         home: Scaffold(
           body: ActivityScreenBody(
             state: const NotificationsEmpty(uid: 'guest-mira'),
-            onOpenRoute: (_) {},
+            onOpen: (_) {},
             notices: notices,
             onAppeal: onAppeal,
           ),

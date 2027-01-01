@@ -23,6 +23,7 @@ class EventEntrySection extends StatelessWidget {
     required this.onLeave,
     required this.onShare,
     this.error,
+    this.shareFailed = false,
   });
 
   /// Null until it is read.
@@ -43,6 +44,9 @@ class EventEntrySection extends StatelessWidget {
 
   /// Why starting, joining or leaving did not go through.
   final Object? error;
+
+  /// The phone's share sheet did not open; said over Share.
+  final bool shareFailed;
 
   /// Whether there is anything to say: the event takes pairs or teams, and the
   /// guest holds a place or came from a link.
@@ -121,7 +125,12 @@ class EventEntrySection extends StatelessWidget {
                 : const CatchRowEnd.none(),
             onTap: null,
           ),
-          if (view.open && mine.openPlaces > 0)
+          if (view.open && mine.openPlaces > 0) ...[
+            if (shareFailed)
+              CatchNotice.inline(
+                tone: CatchNoticeTone.danger,
+                body: l10n.coreCatchShareCardSheetVisiblecopyUnableToShareThis,
+              ),
             Builder(
               builder: (anchor) => CatchIndexRow(
                 icon: CatchIcons.share,
@@ -131,6 +140,7 @@ class EventEntrySection extends StatelessWidget {
                 onTap: () => onShare(anchor, mine),
               ),
             ),
+          ],
         ],
       );
     }

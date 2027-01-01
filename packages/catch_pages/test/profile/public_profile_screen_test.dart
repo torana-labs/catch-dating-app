@@ -290,7 +290,14 @@ void main() {
       await pumpFeatureUi(tester);
 
       expect(safetyRepository.blockCalls, ['runner-1']);
-      expect(find.text('Something went wrong. Try again.'), findsOneWidget);
+      await pumpFeatureUiFor(tester, const Duration(seconds: 30));
+      expect(
+        find.descendant(
+          of: find.byType(CatchDock),
+          matching: find.text('Something went wrong. Try again.'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('You blocked Riya.'), findsNothing);
     },
   );

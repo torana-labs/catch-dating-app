@@ -11,7 +11,6 @@ import 'package:catch_payments/data/payment_history_repository.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -105,47 +104,38 @@ class PaymentHistoryScreen extends ConsumerWidget {
     );
   }
 
+  /// The receipt stays open when help does not, because support asks for the
+  /// IDs on it.
   Future<void> _openReceipt(
     BuildContext context,
     PaymentHistoryRow row, {
     required Future<bool> Function()? openHelpPage,
-  }) {
-    final l10n = context.l10n;
-    return showCatchBottomSheet<void>(
-      context: context,
-      builder: (sheetContext) => PaymentReceiptSheet(
-        payment: row.payment,
-        eventTitle: row.eventTitle,
-        eventTime: row.card?.startTime,
-        onHelp: () {
-          Navigator.of(sheetContext).pop();
-          unawaited(
-            _openHelp(
-              context,
-              openHelpPage,
-              l10n.paymentsHistorySupportMessage,
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  /// Opens the help page; where there is none or it cannot open, says how to
-  /// reach support with this receipt's IDs instead.
-  Future<void> _openHelp(
-    BuildContext context,
-    Future<bool> Function()? openHelpPage,
-    String fallback,
-  ) async {
-    var opened = false;
-    if (openHelpPage != null) {
-      try {
-        opened = await openHelpPage();
-      } catch (_) {
-        opened = false;
-      }
-    }
-    if (!opened && context.mounted) showCatchNotice(context, fallback);
-  }
+  }) => showCatchBottomSheet<void>(
+    context: context,
+    builder: (_) {
+      var helpFailed = false;
+      return StatefulBuilder(
+        builder: (sheetContext, setSheetState) => PaymentReceiptSheet(
+          payment: row.payment,
+          eventTitle: row.eventTitle,
+          eventTime: row.card?.startTime,
+          helpFailed: helpFailed,
+          onHelp: () async {
+            var opened = false;
+            try {
+              opened = await openHelpPage?.call() ?? false;
+            } on Object {
+              opened = false;
+            }
+            if (!sheetContext.mounted) return;
+            if (opened) {
+              Navigator.of(sheetContext).pop();
+            } else {
+              setSheetState(() => helpFailed = true);
+            }
+          },
+        ),
+      );
+    },
+  );
 }

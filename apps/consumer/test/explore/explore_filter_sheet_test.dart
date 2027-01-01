@@ -3,6 +3,7 @@ import 'package:catch_consumer_app/explore/explore_view_model.dart';
 import 'package:catch_consumer_app/explore/widgets/explore_filter_rail.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
+import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -19,6 +20,32 @@ Finder _selectChip(String label, {bool? active}) => find.byWidgetPredicate(
 );
 
 void main() {
+  testWidgets('a distance without a location says why over the distances', (
+    tester,
+  ) async {
+    var opened = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: ExploreFilterSheet(
+            locationFailure: DeviceLocationFailure.servicesDisabled,
+            onOpenSettings: () => opened += 1,
+          ),
+        ),
+      ),
+    );
+    final notice = find.byType(CatchNotice);
+    expect(
+      tester.getBottomLeft(notice).dy,
+      lessThan(tester.getTopLeft(_selectChip('Any')).dy),
+    );
+    await tester.tap(
+      find.descendant(of: notice, matching: find.text('Open settings')),
+    );
+    expect(opened, 1);
+  });
+
   testWidgets('ExploreFilterSheet toggles secondary filter state', (
     tester,
   ) async {

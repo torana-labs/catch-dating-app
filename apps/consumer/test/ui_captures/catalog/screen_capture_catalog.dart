@@ -133,7 +133,6 @@ import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_platform/riverpod_ui/catch_external_share_sheet.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_profiles/data/image_upload_repository.dart';
 import 'package:catch_profiles/data/onboarding_draft_repository.dart';
@@ -3095,37 +3094,10 @@ class _MatchChatKeyboardInset extends StatelessWidget {
   }
 }
 
-class _MatchChatFeedbackNoticeCapture extends StatelessWidget {
-  const _MatchChatFeedbackNoticeCapture({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        _matchChatCapture(
-          initialDraftText: 'Gallery shortlist first, then coffee after.',
-        ),
-        Align(
-          alignment: Alignment.bottomCenter,
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.all(CatchSpacing.s3),
-              // The ink toast: night text on an ink spotlight.
-              child: CatchSurface(
-                block: CatchSurfaceBlock.spotlight,
-                color: CatchSurfaceColor.ink,
-                padding: CatchSurfacePadding.md,
-                child: CatchText(message, variant: CatchTextVariant.titleRow),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+/// Sends the draft, which the repository refuses.
+Future<void> _driveMatchChatSend(WidgetTester tester) async {
+  await tester.tap(find.bySemanticsLabel('Send message'));
+  await pumpFeatureUi(tester);
 }
 
 class _MatchChatBlockDialogCapture extends StatefulWidget {
@@ -3937,33 +3909,10 @@ class _ActivityMarkAllReadCaptureState
   Widget build(BuildContext context) => const ActivityScreen();
 }
 
-class _ActivityDeepLinkErrorCapture extends StatefulWidget {
-  const _ActivityDeepLinkErrorCapture();
-
-  @override
-  State<_ActivityDeepLinkErrorCapture> createState() =>
-      _ActivityDeepLinkErrorCaptureState();
-}
-
-class _ActivityDeepLinkErrorCaptureState
-    extends State<_ActivityDeepLinkErrorCapture> {
-  bool _shown = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _shown) return;
-      _shown = true;
-      showCatchNoticeError(
-        context,
-        const ExternalActionException('That didn’t open. Try again.'),
-      );
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => const ActivityScreen();
+/// Presses a notification outside a router, so its page cannot open.
+Future<void> _driveNotificationOpen(WidgetTester tester) async {
+  await tester.tap(find.text('Sea Face Social added a new route'));
+  await pumpFeatureUi(tester);
 }
 
 final _paymentHistoryPayments = UtilitySurfaceFixtures.payments;
@@ -4044,9 +3993,13 @@ class _EventPaymentMethodSheetCapture extends StatelessWidget {
 }
 
 class _PaymentReceiptSheetCapture extends StatelessWidget {
-  const _PaymentReceiptSheetCapture({required this.payment});
+  const _PaymentReceiptSheetCapture({
+    required this.payment,
+    this.helpFailed = false,
+  });
 
   final Payment payment;
+  final bool helpFailed;
 
   @override
   Widget build(BuildContext context) {
@@ -4057,43 +4010,11 @@ class _PaymentReceiptSheetCapture extends StatelessWidget {
           payment: payment,
           eventTitle: UtilitySurfaceFixtures.eventTitleForPayment(payment),
           onHelp: payment.signUpFailed ? () {} : null,
+          helpFailed: helpFailed,
         ),
       ),
     );
   }
-}
-
-class _PaymentSupportNoticeCapture extends StatefulWidget {
-  const _PaymentSupportNoticeCapture({required this.payment});
-
-  final Payment payment;
-
-  @override
-  State<_PaymentSupportNoticeCapture> createState() =>
-      _PaymentSupportNoticeCaptureState();
-}
-
-class _PaymentSupportNoticeCaptureState
-    extends State<_PaymentSupportNoticeCapture> {
-  bool _shown = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _shown) return;
-      _shown = true;
-      showCatchNotice(
-        context,
-        'Please contact Catch support for assistance with this booking.',
-        tone: CatchNoticeTone.warning,
-      );
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) =>
-      _PaymentReceiptSheetCapture(payment: widget.payment);
 }
 
 final _settingsBlockedUsers = UtilitySurfaceFixtures.blockedUsers;
@@ -7550,7 +7471,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         AsyncData(guestEventCardsOf(_dashboardSignedUpEvents)),
       ),
     ],
-    builder: (context) => const _ActivityDeepLinkErrorCapture(),
+    builder: (context) => const ActivityScreen(),
+    drive: _driveNotificationOpen,
   ),
   ScreenCaptureEntry(
     id: 'notifications_uid_loading',
@@ -8829,18 +8751,10 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['chatScreen'],
     device: CaptureDevice.iphone17Pro,
     providerOverrides: _matchChatProviderOverrides(),
-    builder: (context) => const _MatchChatFeedbackNoticeCapture(
-      message: 'Unable to send message. Please try again.',
+    builder: (context) => _matchChatCapture(
+      initialDraftText: 'Gallery shortlist first, then coffee after.',
     ),
-  ),
-  ScreenCaptureEntry(
-    id: 'match_chat_report_failure_snackbar',
-    routeIds: const <String>['chatScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _matchChatProviderOverrides(),
-    builder: (context) => const _MatchChatFeedbackNoticeCapture(
-      message: 'Unable to submit report. Please try again.',
-    ),
+    drive: _driveMatchChatSend,
   ),
   ScreenCaptureEntry(
     id: 'match_chat_block_confirm_dialog',
@@ -9813,10 +9727,11 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
   ),
   ScreenCaptureEntry(
-    id: 'payment_history_support_snackbar',
+    id: 'payment_history_help_failure',
     routeIds: const <String>['paymentHistoryScreen'],
     device: CaptureDevice.reviewPhone,
-    builder: (context) => _PaymentSupportNoticeCapture(
+    builder: (context) => _PaymentReceiptSheetCapture(
+      helpFailed: true,
       payment: _paymentHistoryPayments.firstWhere(
         (payment) => payment.signUpFailed,
       ),
