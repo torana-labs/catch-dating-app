@@ -248,12 +248,21 @@ void main() {
     );
     expect(find.text('1 of 24 places'), findsOneWidget);
     expect(find.text('Women'), findsNothing);
-    await tap(tester, 'host-balance-choose');
-    await tap(tester, 'host-balance-question-side');
-    await tester.tap(find.bySemanticsLabel('More Women'));
+    await tester.tap(find.text('Count by an answer'));
+    await pumpFeatureUi(tester);
+    await tap(tester, 'host-balance-question');
+    await tester.tap(find.text('Which side will you join?'));
     await pumpFeatureUi(tester);
     await tester.tap(find.bySemanticsLabel('More Women'));
     await pumpFeatureUi(tester);
+    await tester.tap(find.bySemanticsLabel('More Women'));
+    await pumpFeatureUi(tester);
+    // A save that fails keeps the sheet, with what was chosen.
+    final read = applications.balance;
+    applications.balance = null;
+    await tap(tester, 'host-balance-save');
+    expect(find.bySemanticsLabel('More Women'), findsOneWidget);
+    applications.balance = read;
     await tap(tester, 'host-balance-save');
     expect(applications.balance!.balance!.goals, {'women': 2});
     expect(find.text('1 of 2'), findsOneWidget);

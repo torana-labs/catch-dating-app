@@ -53,7 +53,10 @@ void main() {
       expect(find.text('Not now'), findsNothing);
       expect(find.text('Reviewing'), findsOneWidget);
       expect(find.text('Tara Menon'), findsOneWidget);
-      expect(find.text('Steady pace · 5 km · Instagram'), findsOneWidget);
+      expect(
+        find.textContaining('Steady pace · 5 km · Instagram'),
+        findsOneWidget,
+      );
 
       await tester.enterText(
         find.byKey(const ValueKey('host-responses-search')),
@@ -97,8 +100,6 @@ void main() {
     testWidgets('shows the person, their answers, the payment and the note', (
       tester,
     ) async {
-      final note = TextEditingController(text: 'Knee injury, 5 km loop');
-      addTearDown(note.dispose);
       await pumpFormsBody(
         tester,
         HostResponseBody(
@@ -120,7 +121,8 @@ void main() {
             payment: '₹499.00 · Captured',
             showNote: true,
           ),
-          note: note,
+          note: 'Knee injury, 5 km loop',
+          onNote: (_) {},
           onOpenFile: (_) {},
         ),
       );
@@ -137,8 +139,6 @@ void main() {
     });
 
     testWidgets('an answer nobody reviews has no note', (tester) async {
-      final note = TextEditingController();
-      addTearDown(note.dispose);
       await pumpFormsBody(
         tester,
         HostResponseBody(
@@ -146,7 +146,8 @@ void main() {
             status: HostResponseStatus.content,
             withdrawn: true,
           ),
-          note: note,
+          note: '',
+          onNote: (_) {},
           onOpenFile: (_) {},
         ),
       );

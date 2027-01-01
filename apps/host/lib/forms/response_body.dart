@@ -6,7 +6,10 @@ import 'package:catch_host_app/forms/form_samples.dart';
 import 'package:catch_host_app/forms/response_state.dart';
 import 'package:catch_kernel/phone_display.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -16,7 +19,9 @@ class HostResponseBody extends StatelessWidget {
   const HostResponseBody({
     super.key,
     required this.state,
+    this.failure,
     required this.note,
+    required this.onNote,
     required this.onOpenFile,
     this.onMembership,
     this.onOpenPayment,
@@ -24,8 +29,12 @@ class HostResponseBody extends StatelessWidget {
 
   final HostResponseState state;
 
+  /// What went wrong with a button of the top bar, on a page without a dock.
+  final String? failure;
+
   /// The team note; the screen owns it and sends it with a review.
-  final TextEditingController note;
+  final String note;
+  final ValueChanged<String> onNote;
   final ValueChanged<HostFormAssetDownload> onOpenFile;
 
   /// Runs the membership decision the state offers.
@@ -59,6 +68,8 @@ class HostResponseBody extends StatelessWidget {
               )
             : null;
         return [
+          if (failure case final failure?)
+            CatchNotice.inline(body: failure, tone: CatchNoticeTone.danger),
           CatchStack(
             direction: CatchStackDirection.row,
             gap: CatchStackGap.g16,
@@ -89,43 +100,44 @@ class HostResponseBody extends StatelessWidget {
               ),
             ],
           ),
-          if (state.failed)
-            CatchNotice.inline(
-              body: l10n.hostFormsResponseFailed,
-              tone: CatchNoticeTone.danger,
-            ),
           CatchSection(
             title: l10n.hostFormsResponseAnswers,
             empty: l10n.hostFormsResponseNoAnswers,
             children: [
               for (final answer in state.answers)
-                CatchIndexRow(
-                  title: answer.question,
-                  titleMaxLines: 3,
-                  body: answer.answer ?? l10n.hostFormsResponseBlank,
-                  onTap: null,
-                  density: CatchIndexRowSize.compact,
-                  end: answer.files.isEmpty
-                      ? const CatchRowEnd.none()
-                      : CatchRowEnd.action(
-                          label: l10n.hostFormsResponseOpenFile,
-                          onPressed: () => onOpenFile(answer.files.first),
-                        ),
-                ),
+                if (answer.files.isEmpty)
+                  CatchFactRow(
+                    label: answer.question,
+                    value: answer.answer ?? l10n.hostFormsResponseBlank,
+                  )
+                else
+                  for (final file in answer.files) ...[
+                    if (state.fileFailure == file.downloadUrl)
+                      CatchNotice.inline(
+                        body: l10n.hostFormsResponseFileFailed,
+                        tone: CatchNoticeTone.danger,
+                      ),
+                    CatchFactRow(
+                      label: answer.question,
+                      value: file.fileName,
+                      action: CatchRowEndAction(
+                        label: l10n.hostFormsResponseOpenFile,
+                        semanticLabel:
+                            '${l10n.hostFormsResponseOpenFile} ${file.fileName}',
+                        onPressed: () => onOpenFile(file),
+                      ),
+                    ),
+                  ],
             ],
           ),
           if (state.payment case final payment?)
             CatchSection(
-              title: l10n.hostFormsResponsePayment,
               children: [
-                CatchIndexRow(
+                CatchLinkRow(
                   key: const ValueKey<String>('host-response-payment'),
-                  title: payment,
+                  title: l10n.hostFormsResponsePayment,
+                  support: payment,
                   onTap: onOpenPayment,
-                  density: CatchIndexRowSize.compact,
-                  end: onOpenPayment != null
-                      ? const CatchRowEnd.opens()
-                      : const CatchRowEnd.none(),
                 ),
               ],
             ),
@@ -133,9 +145,8 @@ class HostResponseBody extends StatelessWidget {
             CatchSection(
               title: l10n.hostFormsMembershipTitle,
               children: [
-                CatchIndexRow(
-                  key: const ValueKey<String>('host-response-membership'),
-                  title: switch (membership.state) {
+                CatchFactRow(
+                  label: switch (membership.state) {
                     HostCommunityMembershipState.active =>
                       l10n.hostFormsMembershipActive,
                     HostCommunityMembershipState.revoked =>
@@ -143,55 +154,59 @@ class HostResponseBody extends StatelessWidget {
                     HostCommunityMembershipState.none =>
                       l10n.hostFormsMembershipNone,
                   },
-                  body: switch (membership.state) {
+                  value: switch (membership.state) {
                     HostCommunityMembershipState.active =>
                       l10n.hostFormsMembershipActiveBody,
                     _ when membership.needsApproval =>
                       l10n.hostFormsMembershipNeedsApproval,
                     _ => l10n.hostFormsMembershipGrantBody,
                   },
-                  onTap: null,
-                  density: CatchIndexRowSize.compact,
-                  end: switch (membership.action) {
-                    null => const CatchRowEnd.none(),
-                    HostCommunityMembershipAction.grant && final action =>
-                      CatchRowEnd.action(
-                        label: l10n.hostPeopleAdd,
-                        semanticLabel: l10n.hostFormsMembershipGrant,
-                        onPressed: state.busy || onMembership == null
-                            ? null
-                            : () => onMembership!(action),
-                      ),
-                    final action => CatchRowEnd.action(
-                      label: l10n.hostFormsMembershipRevoke,
-                      onPressed: state.busy || onMembership == null
-                          ? null
-                          : () => onMembership!(action),
-                    ),
-                  },
                 ),
+                if (state.membershipError case final error?)
+                  CatchLocalizedErrorBanner(
+                    error,
+                    context: AppErrorContext.applications,
+                  ),
+                if (membership.action case final action?)
+                  CatchLinkRow(
+                    key: const ValueKey<String>('host-response-membership'),
+                    title: action == HostCommunityMembershipAction.grant
+                        ? l10n.hostFormsMembershipGrant
+                        : l10n.hostFormsMembershipRevokeSave,
+                    destructive: action == HostCommunityMembershipAction.revoke,
+                    busy: state.membershipBusy,
+                    onTap: () => onMembership?.call(action),
+                  ),
               ],
             ),
           if (state.showNote)
-            CatchSection(
-              dividers: CatchSectionPlacement.none,
-              children: [
-                CatchField.input(
-                  key: const ValueKey<String>('host-response-note'),
-                  copy: catchFieldCopy(l10n),
-                  title: l10n.hostFormsResponseNote,
-                  placeholder: l10n.hostFormsResponseNotePlaceholder,
-                  controller: note,
-                  minLines: 2,
-                  maxLines: 4,
-                  contractExemption:
-                      'The team note travels with the application review command, '
-                      'which validates it.',
-                ),
-              ],
+            CatchFormScope(
+              limits: _limits,
+              child: CatchSection(
+                children: [
+                  CatchTextField.paragraph(
+                    key: const ValueKey<String>('host-response-note'),
+                    field: _ResponseField.note,
+                    label: l10n.hostFormsResponseNote,
+                    help: l10n.hostFormsResponseNotePlaceholder,
+                    lines: 2,
+                    value: note,
+                    onChanged: onNote,
+                  ),
+                ],
+              ),
             ),
         ];
       },
     );
   }
 }
+
+enum _ResponseField { note }
+
+final _limits = <Object, CatchFieldLimits>{
+  _ResponseField.note: CatchContractConstraints
+      .reviewOrganizerApplicationCallablePayloadReviewNote
+      .limits
+      .whenGiven,
+};

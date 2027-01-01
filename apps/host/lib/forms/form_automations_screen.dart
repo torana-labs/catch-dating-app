@@ -3,13 +3,13 @@ import 'dart:async';
 import 'package:catch_audience/data/crm/host_saved_audience_repository.dart';
 import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_host_app/forms/form_automation_editor.dart';
+import 'package:catch_host_app/forms/form_automation_labels.dart';
 import 'package:catch_host_app/forms/form_automations_body.dart';
 import 'package:catch_host_app/forms/host_form_operations_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -83,6 +83,7 @@ class _HostFormAutomationsScreenState
       body = CatchPageBody.screen(
         child: CatchLocalizedErrorState(
           value.error!,
+          title: l10n.hostFormAutomationsLoadFailed,
           context: AppErrorContext.forms,
           onRetry: () => ref.invalidate(provider),
         ),
@@ -93,9 +94,15 @@ class _HostFormAutomationsScreenState
         state: state,
         sources: sources,
         onEdit: _edit,
-        onPreset: (name, kind) => unawaited(_preset(name, kind)),
+        onPreset: (kind) => unawaited(
+          ref
+              .read(provider.notifier)
+              .createPreset(
+                name: hostFormAutomationActionText(l10n, kind),
+                kind: kind,
+              ),
+        ),
         onLoadMore: ref.read(provider.notifier).loadMore,
-        onRetry: () => ref.invalidate(provider),
       );
     }
     return CatchRoot(
@@ -118,23 +125,5 @@ class _HostFormAutomationsScreenState
         body: body,
       ),
     );
-  }
-
-  Future<void> _preset(String name, HostFormAutomationActionKind kind) async {
-    final provider = hostFormAutomationsControllerProvider(
-      widget.organizerId,
-      widget.formId,
-    );
-    final saved = await ref
-        .read(provider.notifier)
-        .createPreset(
-          name: name,
-          trigger: HostFormAutomationTrigger.responseSubmitted,
-          actions: [kind],
-        );
-    if (saved || !mounted) return;
-    if (ref.read(provider).asData?.value.error case final error?) {
-      showCatchNoticeError(context, error, errorContext: AppErrorContext.forms);
-    }
   }
 }

@@ -20,7 +20,8 @@ class HostFormState {
     this.waitingPending = false,
     this.lettingIn = const <String>{},
     this.busy = false,
-    this.letInFailed = false,
+    this.letInFailures = const <String, Object>{},
+    this.publishFailure,
     this.versionLine,
     this.latest,
   });
@@ -49,8 +50,11 @@ class HostFormState {
   /// A publish or another form command is running.
   final bool busy;
 
-  /// Letting someone in failed.
-  final bool letInFailed;
+  /// Why the last try to let someone in failed, by application.
+  final Map<String, Object> letInFailures;
+
+  /// Why the form could not be published, until the next try.
+  final String? publishFailure;
 
   /// The published version and what the form is for, as in "Application ·
   /// Version 3"; null before it is published.

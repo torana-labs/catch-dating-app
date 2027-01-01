@@ -19,16 +19,12 @@
     "balanceOrganizerApplicationsCallablePayload": [
       "balance.goals.items.people"
     ],
-    "commitEventOffersCallablePayload": [
-      "eventId"
-    ],
     "configureEventAssignmentFeaturesCallablePayload": [
       "rules.items.mode",
       "rules.items.questionId"
     ],
     "configureEventOfferPreferencesCallablePayload": [
       "intents.expectedAmountMinor.value",
-      "intents.offerValidityMinutes.value",
       "intents.paymentInstructions.value",
       "intents.paymentLink.value.url"
     ],
@@ -79,14 +75,9 @@
       "body"
     ],
     "createOrganizerFormAutomationCallablePayload": [
-      "actions.items.campaignId",
-      "actions.items.eventId",
-      "actions.items.kind",
-      "actions.items.tagId",
       "actions.items.webhookUrl",
       "enabled",
-      "name",
-      "trigger"
+      "name"
     ],
     "createOrganizerPostCallablePayload": [
       "text"
@@ -224,31 +215,38 @@
       "phoneNumber"
     ],
     "organizerFormDraftDocument": [
-      "definition.appearance.preset",
-      "definition.completion.actionKind",
-      "definition.identityPolicy",
-      "definition.logicRules.items.action",
-      "definition.logicRules.items.conditions.items.expectedValues.items",
-      "definition.logicRules.items.conditions.items.operator",
-      "definition.logicRules.items.conditions.items.questionId",
-      "definition.logicRules.items.targetQuestionId",
-      "definition.logicRules.items.targetSectionId",
+      "definition.appearance.activityKind",
+      "definition.availability.closedMessage",
+      "definition.availability.responseLimit",
+      "definition.completion.actionLabel",
+      "definition.completion.actionUrl",
+      "definition.completion.message",
+      "definition.completion.title",
+      "definition.consent.consentCopy",
+      "definition.consent.consentVersion",
+      "definition.consent.retentionCopy",
+      "definition.description",
       "definition.messagingConsent.catchMarketingWhatsapp",
       "definition.messagingConsent.catchWhatsapp",
       "definition.messagingConsent.organizerMarketingWhatsapp",
       "definition.messagingConsent.organizerOperationsWhatsapp",
       "definition.messagingConsent.organizerWhatsapp",
       "definition.payment.amountPaise",
-      "definition.payment.connectionId",
       "definition.payment.description",
       "definition.payment.refundPolicy",
-      "definition.purpose",
-      "definition.sections.items.questions.items.answerDestination",
-      "definition.sections.items.questions.items.hostPresentation",
-      "definition.sections.items.questions.items.kind",
-      "definition.sections.items.questions.items.prefillPolicy",
-      "definition.sections.items.questions.items.privacyClass",
-      "definition.sections.items.questions.items.validation.patternPreset"
+      "definition.sections.items.questions.items.helpText",
+      "definition.sections.items.questions.items.label",
+      "definition.sections.items.questions.items.options.items.label",
+      "definition.sections.items.questions.items.validation.customError",
+      "definition.sections.items.questions.items.validation.maxFileCount",
+      "definition.sections.items.questions.items.validation.maxLength",
+      "definition.sections.items.questions.items.validation.maxNumber",
+      "definition.sections.items.questions.items.validation.maxSelections",
+      "definition.sections.items.questions.items.validation.minLength",
+      "definition.sections.items.questions.items.validation.minNumber",
+      "definition.sections.items.questions.items.validation.minSelections",
+      "definition.sections.items.title",
+      "definition.title"
     ],
     "overrideEventSuccessGroupsCallablePayload": [
       "rounds.items.groups.items.label",
@@ -330,6 +328,9 @@
     ],
     "resolveEventAssistanceCaseCallablePayload": [
       "command.payload.owner"
+    ],
+    "reviewOrganizerApplicationCallablePayload": [
+      "reviewNote"
     ],
     "sendEventBroadcastCallablePayload": [
       "body"

@@ -1,7 +1,15 @@
 import 'package:catch_forms/domain/forms/host_form_automation.dart';
+import 'package:catch_forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_forms/domain/forms/host_form_definition.dart';
+import 'package:catch_forms/domain/forms/host_form_payment.dart';
+import 'package:catch_forms/domain/forms/host_form_payment_record.dart';
 import 'package:catch_forms/domain/forms/host_form_question.dart';
+import 'package:catch_forms/domain/forms/host_form_response.dart';
+import 'package:catch_forms/domain/forms/host_form_summary.dart';
+import 'package:catch_forms/domain/host_application_summary.dart';
+import 'package:catch_host_app/forms/form_state.dart';
 import 'package:catch_host_app/forms/host_form_operations_controller.dart';
+import 'package:catch_host_app/forms/host_form_payments_controller.dart';
 import 'package:catch_host_app/forms/offer_state.dart';
 import 'package:catch_host_app/forms/response_state.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -11,6 +19,20 @@ import 'package:catch_ui/catch_ui.dart';
 final hostFormPreviewSample = HostFormDefinition.fromMap({
   'title': CatchSkeleton.sampleRecordTitle,
   'description': CatchSkeleton.sampleDescriptionText,
+  'purpose': 'application',
+  'identityPolicy': 'phoneVerified',
+  'defaultTargetKind': 'organizer',
+  'availability': const <String, Object?>{},
+  'consent': const {
+    'consentCopy': CatchSkeleton.sampleDescriptionText,
+    'consentVersion': CatchSkeleton.sampleMetadataText,
+    'retentionCopy': CatchSkeleton.sampleDescriptionText,
+  },
+  'completion': const {
+    'title': CatchSkeleton.sampleRecordTitle,
+    'message': CatchSkeleton.sampleDescriptionText,
+    'actionKind': 'none',
+  },
   'appearance': const {'preset': 'minimal', 'activityKind': null},
   'logicRules': const <Object?>[],
   'sections': [
@@ -74,3 +96,78 @@ final hostOfferEventsSample = [
       startsAt: DateTime(2026),
     ),
 ];
+
+HostFormSummary _formSample(int form) => HostFormSummary(
+  organizerId: 'sample',
+  formId: 'sample-$form',
+  title: CatchSkeleton.sampleRecordTitle,
+  description: null,
+  purpose: HostFormPurpose.application,
+  status: HostFormLifecycleStatus.published,
+  templateId: null,
+  publicFormId: 'sample',
+  defaultTargetKind: HostFormTargetKind.organizer,
+  defaultTargetId: null,
+  activeVersionId: 'sample',
+  draftRevision: 1,
+  publishedVersion: 1,
+  submittedResponseCount: 10,
+  consequences: const HostFormConsequences(
+    coverage: HostFormConsequenceCoverage.exact,
+    identityPolicy: null,
+    enabledAutomationActionKinds: {
+      HostFormAutomationActionKind.createCrmContact,
+    },
+  ),
+  updatedAt: DateTime(2026),
+  publishedAt: null,
+  lastResponseAt: null,
+);
+
+final hostFormPaymentsSample = HostFormPaymentsState(
+  items: [
+    for (var payment = 0; payment < 3; payment += 1)
+      HostFormPaymentRecord(
+        paymentId: 'sample-$payment',
+        status: HostFormPaymentStatus.submitted,
+        mode: HostFormPaymentMode.live,
+        amountPaise: 49900,
+        refundedAmountPaise: 0,
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+        receipt: 'sample',
+      ),
+  ],
+  hasMore: false,
+);
+
+final hostFormsSample = [
+  for (var form = 0; form < 3; form += 1) _formSample(form),
+];
+
+final hostFormEntriesSample = [
+  for (var entry = 0; entry < 3; entry += 1)
+    HostFormInboxEntry(
+      entryId: 'sample-$entry',
+      submittedAt: DateTime(2026),
+      application: HostApplicationSummary(
+        applicationId: 'sample-$entry',
+        formId: 'sample',
+        formVersionId: 'sample',
+        targetKind: 'organizer',
+        targetId: 'sample',
+        applicantDisplayName: CatchSkeleton.samplePersonName,
+        reviewStatus: HostApplicationReviewStatus.submitted,
+        sourceKind: HostApplicationSourceKind.native,
+        providerId: null,
+        submittedAt: DateTime(2026),
+        revision: 0,
+      ),
+    ),
+];
+
+final hostFormSample = HostFormState(
+  status: HostFormStatus.content,
+  form: _formSample(0),
+  waiting: hostFormEntriesSample,
+);

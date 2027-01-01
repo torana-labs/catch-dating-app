@@ -1,4 +1,3 @@
-import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_forms/data/event_offer_preferences_repository.dart';
 import 'package:catch_host_app/events/offer_validity_text.dart';
 import 'package:catch_host_app/forms/offer_settings_state.dart';
@@ -7,7 +6,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/forms/currency_field.dart';
 import 'package:catch_platform/forms/field_currency.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -90,27 +88,17 @@ class HostOfferSettingsDetailsSection extends StatelessWidget {
     required this.currency,
     required this.onAmount,
     required this.onCurrency,
-    required this.customValidity,
     required this.pageUrl,
     required this.instructions,
     required this.message,
-    required this.validityCustom,
     required this.validityMinutes,
     required this.reuseAttested,
     required this.expiryMillis,
-    required this.openEditor,
-    required this.instructionsError,
-    required this.onFieldChanged,
+    required this.onPageUrl,
     required this.onValidity,
-    required this.onValidityMinutes,
     required this.onReuseAttested,
-    required this.onInstructionsOpen,
-    required this.onInstructionsCancel,
-    required this.onInstructionsSubmit,
-    required this.onInstructionsChanged,
-    required this.onMessageOpen,
-    required this.onMessageCancel,
-    required this.onMessageSubmit,
+    required this.onInstructions,
+    required this.onMessage,
   });
 
   final HostOfferSettingsMode mode;
@@ -121,44 +109,35 @@ class HostOfferSettingsDetailsSection extends StatelessWidget {
   final String currency;
   final ValueChanged<int?> onAmount;
   final ValueChanged<String> onCurrency;
-  final TextEditingController customValidity;
-  final TextEditingController pageUrl;
-  final TextEditingController instructions;
-  final TextEditingController message;
-  final bool validityCustom;
+
+  /// What is typed so far, as it was typed.
+  final String pageUrl;
+  final String instructions;
+  final String message;
   final int? validityMinutes;
   final bool reuseAttested;
 
   /// When an offer made now would expire; null while unset or past.
   final int? expiryMillis;
-
-  /// Which text drawer is open: `instructions`, `message` or none.
-  final String? openEditor;
-  final String? instructionsError;
-  final VoidCallback onFieldChanged;
-  final void Function({int? minutes, required bool custom}) onValidity;
-  final ValueChanged<String> onValidityMinutes;
+  final ValueChanged<String> onPageUrl;
+  final ValueChanged<int?> onValidity;
   final ValueChanged<bool> onReuseAttested;
-  final ValueChanged<bool> onInstructionsOpen;
-  final VoidCallback onInstructionsCancel;
-  final VoidCallback onInstructionsSubmit;
-  final ValueChanged<String> onInstructionsChanged;
-  final ValueChanged<bool> onMessageOpen;
-  final VoidCallback onMessageCancel;
-  final VoidCallback onMessageSubmit;
+  final ValueChanged<String> onInstructions;
+  final ValueChanged<String> onMessage;
+
+  /// From five minutes to the seven days the server takes at most.
+  static const _lengths = [
+    ...[5, 15, 30, 60, 120, 180, 360, 720],
+    ...[1440, 2880, 4320, 7200, 10080],
+  ];
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
-    final inputMode = editable
-        ? CatchTextInputMode.editable
-        : CatchTextInputMode.inactive;
-    return CatchFormScope(
+    final fields = CatchFormScope(
       limits: _offerLimits,
       child: CatchSection(
         title: l10n.hostOfferPaymentDetailsHeading,
-        dividers: CatchSectionPlacement.none,
         children: [
           if (mode != HostOfferSettingsMode.free) ...[
             CatchMoneyField(
@@ -177,146 +156,86 @@ class HostOfferSettingsDetailsSection extends StatelessWidget {
               onChanged: editable ? onCurrency : null,
             ),
           ],
-          CatchChoiceField<int>(
+          CatchDurationField(
             key: const ValueKey('offer-payment-validity'),
             label: l10n.hostOfferPaymentValidity,
-            help: l10n.hostOfferPaymentValidityHint,
-            value: validityCustom ? hostOfferCustomValidity : validityMinutes,
-            options: [
-              for (final minutes in hostOfferValidityChoices)
-                CatchSelectionMenuItem(
-                  value: minutes,
-                  label: l10n.hostOfferPaymentValidityHours(
-                    hours: minutes ~/ 60,
-                  ),
-                ),
-              CatchSelectionMenuItem(
-                value: hostOfferCustomValidity,
-                label: l10n.hostOfferPaymentValidityCustom,
-              ),
-            ],
-            onChanged: editable
-                ? (minutes) => onValidity(
-                    minutes: minutes == hostOfferCustomValidity
-                        ? null
-                        : minutes,
-                    custom: minutes == hostOfferCustomValidity,
-                  )
-                : null,
+            help: [
+              l10n.hostOfferPaymentValidityHint,
+              if (expiryMillis case final millis?)
+                '${l10n.hostOfferPaymentExpires}: ${AppTimeFormatters.dateTime(DateTime.fromMillisecondsSinceEpoch(millis))}',
+            ].join('\n'),
+            minutes: validityMinutes,
+            steps: _lengths,
+            onChanged: editable ? onValidity : null,
           ),
-          if (validityCustom)
-            CatchField.input(
-              key: const ValueKey('offer-payment-validity-minutes'),
-              copy: copy,
-              title: l10n.hostOfferPaymentValidityMinutes,
-              contract: CatchContractConstraints
-                  .configureEventOfferPreferencesCallablePayloadIntentsOfferValidityMinutesValue,
-              controller: customValidity,
-              inputHint: '5–10080',
-              maxLength: 5,
-              keyboardType: TextInputType.number,
-              inputMode: inputMode,
-              onChanged: editable ? onValidityMinutes : null,
-              onValidate: (text) {
-                final value = int.tryParse(text?.trim() ?? '');
-                return value == null || value < 5 || value > 10080
-                    ? l10n.hostsEventPreferenceInvalidValue
-                    : null;
-              },
-            ),
-          if (expiryMillis case final millis?)
-            CatchIndexRow(
-              key: const ValueKey('offer-payment-expires'),
-              title: l10n.hostOfferPaymentExpires,
-              subtitle: AppTimeFormatters.dateTime(
-                DateTime.fromMillisecondsSinceEpoch(millis),
-              ),
-              icon: CatchIcons.time,
-              onTap: null,
-              end: const CatchRowEnd.none(),
-            ),
-          if (mode == HostOfferSettingsMode.reusablePage) ...[
-            CatchField.input(
+          if (mode == HostOfferSettingsMode.reusablePage)
+            CatchTextField(
               key: const ValueKey('offer-payment-page-url'),
-              copy: copy,
-              title: l10n.hostOfferPaymentPageLink,
-              contract: CatchContractConstraints
-                  .configureEventOfferPreferencesCallablePayloadIntentsPaymentLinkValueUrl,
-              controller: pageUrl,
-              inputHint: l10n.hostsEventDefaultsReusablePageHint,
-              keyboardType: TextInputType.url,
-              inputMode: inputMode,
-              onChanged: editable ? (_) => onFieldChanged() : null,
-              onValidate: (text) =>
-                  isCanonicalPublicPaymentPageUrl(text?.trim() ?? '')
-                  ? null
-                  : l10n.hostsEventDefaultsInvalidReusablePage,
-              helperText: l10n.hostOfferPaymentPageLinkHint,
+              field: _OfferField.pageUrl,
+              label: l10n.hostOfferPaymentPageLink,
+              help: l10n.hostOfferPaymentPageLinkHint,
+              example: l10n.hostsEventDefaultsReusablePageHint,
+              mode: CatchTextFieldMode.web,
+              value: pageUrl,
+              onChanged: editable ? onPageUrl : null,
             ),
-            CatchField.toggle(
-              key: const ValueKey('offer-payment-page-reuse'),
-              copy: copy,
-              title: l10n.hostOfferPaymentPageReuse,
-              contractExemption:
-                  'Host confirmation before an own link is set; not sent.',
-              body: l10n.hostOfferPaymentPageReuseBody,
-              value: reuseAttested,
-              onChanged: editable ? onReuseAttested : null,
-            ),
-          ],
           if (mode == HostOfferSettingsMode.manualInstructions)
-            CatchField.inputActions(
+            CatchTextField.paragraph(
               key: const ValueKey('offer-payment-instructions'),
-              copy: copy,
-              title: l10n.hostsEventDefaultsPaymentInstructions,
-              contract: CatchContractConstraints
-                  .configureEventOfferPreferencesCallablePayloadIntentsPaymentInstructionsValue,
-              controller: instructions,
-              open: openEditor == 'instructions',
-              onOpenChanged: onInstructionsOpen,
-              onCancel: onInstructionsCancel,
-              onSubmit: onInstructionsSubmit,
-              inputHint: l10n.hostOfferPaymentInstructionsHint,
-              maxLength: 1000,
-              minLines: 3,
-              maxLines: 5,
-              error: instructionsError,
-              onChanged: onInstructionsChanged,
-              meta: CatchText(
-                l10n.hostOfferPaymentInstructionsHelper,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
+              field: _OfferField.instructions,
+              label: l10n.hostsEventDefaultsPaymentInstructions,
+              help: l10n.hostOfferPaymentInstructionsHelper,
+              example: l10n.hostOfferPaymentInstructionsHint,
+              value: instructions,
+              onChanged: editable ? onInstructions : null,
             ),
-          CatchField.inputActions(
+          CatchTextField.paragraph(
             key: const ValueKey('offer-payment-message'),
-            copy: copy,
-            title: l10n.hostOfferPaymentMessage,
-            contractExemption:
-                'Optional offer message template; submitting empty clears the '
-                'saved template rather than writing an intent value.',
-            controller: message,
-            open: openEditor == 'message',
-            onOpenChanged: onMessageOpen,
-            onCancel: onMessageCancel,
-            onSubmit: onMessageSubmit,
-            inputHint: l10n.hostOfferPaymentMessageHint,
-            maxLength: 1000,
-            minLines: 3,
-            maxLines: 5,
+            // No contract: an empty message clears the saved one.
+            field: _OfferField.message,
+            label: l10n.hostOfferPaymentMessage,
+            help: l10n.hostOfferPaymentMessageHint,
+            optional: true,
+            value: message,
+            onChanged: editable ? onMessage : null,
           ),
         ],
       ),
     );
+    if (mode != HostOfferSettingsMode.reusablePage) return fields;
+    return CatchSectionList(
+      emptyStateOmitted: true,
+      children: [
+        fields,
+        CatchSettingRow(
+          key: const ValueKey('offer-payment-page-reuse'),
+          title: l10n.hostOfferPaymentPageReuse,
+          support: l10n.hostOfferPaymentPageReuseBody,
+          contractExemption:
+              'Host confirmation before an own link is set; not sent.',
+          value: reuseAttested,
+          onChanged: editable ? onReuseAttested : null,
+        ),
+      ],
+    );
   }
 }
 
-enum _OfferField { amount }
+enum _OfferField { amount, pageUrl, instructions, message }
 
 final _offerLimits = {
   _OfferField.amount: CatchContractConstraints
       .configureEventOfferPreferencesCallablePayloadIntentsExpectedAmountMinorValue
       .limits,
+  _OfferField.pageUrl: CatchContractConstraints
+      .configureEventOfferPreferencesCallablePayloadIntentsPaymentLinkValueUrl
+      .limits
+      .needed,
+  _OfferField.instructions: CatchContractConstraints
+      .configureEventOfferPreferencesCallablePayloadIntentsPaymentInstructionsValue
+      .limits
+      .needed,
+  _OfferField.message: const CatchFieldLimits(maxLength: 1000),
 };
 
 /// How an offer in the chosen mode is confirmed, said plainly before the
@@ -333,7 +252,7 @@ class HostOfferSettingsConfirmationNotice extends StatelessWidget {
       HostOfferSettingsMode.free => (
         l10n.hostOfferPaymentConfirmFreeTitle,
         l10n.hostOfferPaymentConfirmFreeBody,
-        CatchIcons.ticket,
+        CatchIcons.taskDone,
         CatchNoticeTone.success,
       ),
       HostOfferSettingsMode.catchCheckout => (

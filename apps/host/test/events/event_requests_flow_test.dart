@@ -115,7 +115,10 @@ void main() {
     await open(tester, list: HostEventGuestList.asked, asked: several);
     await tester.tap(find.byKey(const ValueKey<String>('host-sort-review')));
     await pumpFeatureUi(tester);
-    expect(find.text('They have a place, and hear now.'), findsOneWidget);
+    expect(
+      find.textContaining('They have a place, and hear now.'),
+      findsOneWidget,
+    );
     await tester.tap(find.byKey(const ValueKey<String>('host-answer-send')));
     await pumpFeatureUi(tester);
     expect(events.answeredRequests, [

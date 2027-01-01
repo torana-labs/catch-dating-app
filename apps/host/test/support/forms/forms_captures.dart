@@ -154,6 +154,9 @@ Widget hostFormBuilderCapture() => _frame(
   body: HostFormQuestionsBody(
     state: HostFormQuestionsState(
       status: HostFormQuestionsStatus.content,
+      sections: const [
+        HostFormQuestionsSection(sectionId: 'about', title: 'About you'),
+      ],
       questions: [
         for (final (index, question) in [
           formQuestion(
@@ -194,13 +197,10 @@ Widget hostFormBuilderCapture() => _frame(
       ],
     ),
     onOpen: (_) {},
-    onRequiredChanged: (_, _) {},
-    onLabelChanged: (_, _) {},
-    onOptionChanged: (_, _, _) {},
-    onAddOption: (_) {},
-    onRemove: (_) {},
     onAdd: (_) {},
-    onRetrySave: () {},
+    onEditSection: (_) {},
+    onAddSection: () {},
+    onReload: () {},
   ),
   dock: (l10n) => CatchDock(
     primary: CatchDockAction(
@@ -223,7 +223,7 @@ Widget hostApplicationsCapture() => _frame(
     back: CatchTopBarBack(label: l10n.hostFormsBack, onPressed: () {}),
   ),
   body: HostApplicationsBody(
-    state: HostApplicationsState.of(formEntries),
+    data: CatchData.ready(HostApplicationsState.of(formEntries)),
     now: formsNow,
     onOpen: (_) {},
     onLoadMore: () {},
@@ -360,7 +360,8 @@ Widget hostResponseCapture([HostResponseStory story = hostRunResponseStory]) =>
           canDecline: true,
           canMessage: true,
         ),
-        note: TextEditingController(),
+        note: '',
+        onNote: (_) {},
         onOpenFile: (_) {},
       ),
       dock: (l10n) => CatchDock(
@@ -426,6 +427,8 @@ Widget hostOfferCapture({bool requestFailed = false}) {
         ),
       ),
       bankChecked: false,
+      reference: '',
+      manualNote: '',
       onChoose: (_) {},
       onLoadMoreEvents: () {},
       onAddToPeople: (_) {},
@@ -496,7 +499,6 @@ Widget hostFormShareCapture() => _frame(
   ),
   body: HostFormShareBody(
     url: '${Brand.webOrigin}/lanternlane/join-the-run/',
-    onCopy: () {},
     onShare: (_) {},
   ),
 );
