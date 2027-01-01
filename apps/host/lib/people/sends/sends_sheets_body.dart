@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_audience/domain/crm/host_communication_plan.dart';
 import 'package:catch_audience/domain/crm/host_manual_send_task.dart';
 import 'package:catch_host_app/people/sends/sends_body.dart';
+import 'package:catch_kernel/phone_display.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -75,14 +76,14 @@ class _HostManualSendSheetState extends State<HostManualSendSheet> {
               CatchLinkRow(
                 key: const ValueKey<String>('host-manual-send-open-again'),
                 title: l10n.hostManualSendTaskOpenAgain,
-                support: _task.phoneE164,
+                support: phoneForReading(_task.phoneE164),
                 busy: _running == _HandoffStep.open,
                 onTap: () => unawaited(_openWhatsapp()),
               )
             else
               CatchFactRow(
                 label: l10n.hostCustomersPhone,
-                value: _task.phoneE164,
+                value: phoneForReading(_task.phoneE164),
               ),
           ],
         ),
