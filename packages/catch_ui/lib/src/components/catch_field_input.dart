@@ -3,6 +3,10 @@ part of 'catch_field.dart';
 /// Placement of a field's native input inside its existing row or underline.
 enum CatchFieldInputMode { standalone, row, explicitSave }
 
+/// A one-line field counts only its last characters before the limit: nobody
+/// needs a count for a name. Longer text counts from the start.
+const _countedEnd = 20;
+
 /// Native input, validation, and text-entry chrome owned by a CatchField.
 ///
 /// The owner supplies immutable configuration and keeps controller, focus,
@@ -380,14 +384,17 @@ class CatchFieldInput extends StatelessWidget {
                 child: sizedInputShell,
               );
 
-        final counterText =
-            configuration.maxLength != null &&
-                (_focused ||
-                    configuration.counter == CatchFieldSupportRowMode.always ||
-                    configuration.states.contains(WidgetState.focused) ||
-                    hasError)
-            ? '${controller.text.characters.length} / ${configuration.maxLength}'
-            : null;
+        final length = controller.text.characters.length;
+        final counterText = switch (configuration.maxLength) {
+          final limit?
+              when configuration.counter == CatchFieldSupportRowMode.always ||
+                  ((_focused ||
+                          configuration.states.contains(WidgetState.focused) ||
+                          hasError) &&
+                      (multiline || limit - length <= _countedEnd)) =>
+            '$length / $limit',
+          _ => null,
+        };
 
         if (_outlined) {
           final unit = configuration.leadingUnit;
