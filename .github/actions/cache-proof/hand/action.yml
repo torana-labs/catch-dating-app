@@ -1,0 +1,5 @@
+name: Hand over the runtime token
+description: Throwaway proof, never merged.
+runs:
+  using: node24
+  main: index.js

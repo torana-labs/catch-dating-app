@@ -1,0 +1,26 @@
+name: Cache proof
+description: Throwaway proof, never merged.
+inputs:
+  expect:
+    description: refused or allowed
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: ./.github/actions/cache-proof/hand
+    - name: Ask the cache service to save, without the cache action
+      shell: bash
+      env:
+        EXPECT: ${{ inputs.expect }}
+      run: |
+        set -uo pipefail
+        key="cache-mode-proof-$GITHUB_RUN_ID-$GITHUB_JOB"
+        version="$(printf '%s' "$key" | sha256sum | cut -d' ' -f1)"
+        code="$(curl -sS -o answer.json -w '%{http_code}' -X POST \
+          -H "Authorization: Bearer $PROOF_TOKEN" -H 'Content-Type: application/json' \
+          -d "{\"key\":\"$key\",\"version\":\"$version\"}" \
+          "${PROOF_URL%/}/twirp/github.actions.results.api.v1.CacheService/CreateCacheEntry")"
+        verdict="$(jq -r 'if .ok == true and ((.signed_upload_url // "") | length > 0) then "allowed" else "refused" end' answer.json || echo unreadable)"
+        echo "job=$GITHUB_JOB http=$code verdict=$verdict expected=$EXPECT"
+        jq -c 'del(.signed_upload_url)' answer.json || head -c 500 answer.json
+        test "$verdict" = "$EXPECT"
