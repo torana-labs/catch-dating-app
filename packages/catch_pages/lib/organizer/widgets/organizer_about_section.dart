@@ -51,7 +51,8 @@ class OrganizerReviewsSection extends StatelessWidget {
   }
 }
 
-/// About: their own words, a row for each fact, and who runs it. A host's row
+/// About: their own words in a box of their own, then a row for each fact and
+/// who runs it. A host's row
 /// opens their profile, with Message where the guest may write to them.
 class OrganizerAboutSection extends StatelessWidget {
   const OrganizerAboutSection({
@@ -77,10 +78,10 @@ class OrganizerAboutSection extends StatelessWidget {
     final facts = organizerPageFacts(page, l10n);
     final viewProfile = onViewHostProfile;
     final message = onMessageHost;
-    return CatchSection(
-      title: l10n.organizerPageAbout,
+    final described = page.description.isNotEmpty;
+    final rows = CatchSection(
+      title: described ? null : l10n.organizerPageAbout,
       children: [
-        if (page.description.isNotEmpty) CatchText(page.description),
         for (final fact in facts)
           CatchIndexRow(
             title: fact.label,
@@ -114,6 +115,16 @@ class OrganizerAboutSection extends StatelessWidget {
                 : const CatchRowEnd.opens(),
             onTap: viewProfile == null ? null : () => viewProfile(host.uid),
           ),
+      ],
+    );
+    if (!described) return rows;
+    return CatchStack(
+      children: [
+        CatchSection(
+          title: l10n.organizerPageAbout,
+          children: [CatchText(page.description)],
+        ),
+        if (facts.isNotEmpty || hosts.isNotEmpty) rows,
       ],
     );
   }

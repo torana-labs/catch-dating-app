@@ -317,6 +317,15 @@ void main() {
     expect(rows, isNot(contains('Instagram')));
     expect(find.text('chat.example/lantern'), findsOneWidget);
 
+    expect(
+      tester
+          .widget<CatchIndexRow>(
+            find.widgetWithText(CatchIndexRow, 'Follow our Instagram'),
+          )
+          .icon,
+      CatchIcons.link,
+    );
+
     await tester.tap(find.text('Join the community'));
     expect(opened, ['chat']);
   });
