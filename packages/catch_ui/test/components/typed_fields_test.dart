@@ -118,6 +118,53 @@ void main() {
   });
 
   group('CatchTextField', () {
+    testWidgets('a two-line box shows all of its example and its text at large '
+        'text', (tester) async {
+      const words =
+          'Could you help us find a natural moment after the cooldown, when '
+          'the others have gone to change?';
+      for (final value in ['', words]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: CatchTheme.light,
+            builder: (context, child) => MediaQuery.withClampedTextScaling(
+              minScaleFactor: 2,
+              child: child!,
+            ),
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: CatchField.input(
+                  key: ValueKey(value),
+                  title: 'Note',
+                  initialValue: value,
+                  inputHint: words,
+                  maxLines: 2,
+                  contractExemption: 'A test.',
+                ),
+              ),
+            ),
+          ),
+        );
+        await pumpUi(tester);
+        if (value.isEmpty) {
+          final hint = tester.renderObject<RenderParagraph>(find.text(words));
+          expect(hint.didExceedMaxLines, isFalse);
+          expect(
+            tester.getSize(find.byType(TextField)).height,
+            greaterThanOrEqualTo(hint.size.height),
+          );
+        } else {
+          final text = tester.state<EditableTextState>(
+            find.byType(EditableText),
+          );
+          expect(
+            text.widget.scrollController?.position.maxScrollExtent ?? 0,
+            0,
+          );
+          expect(text.renderEditable.maxLines, isNull);
+        }
+      }
+    });
     testWidgets('takes its limits from the form', (tester) async {
       final reported = <String>[];
       await tester.pumpWidget(
