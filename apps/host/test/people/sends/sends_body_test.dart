@@ -83,7 +83,7 @@ void main() {
     expect(find.text('Tuesday Trivia Night'), findsOneWidget);
     expect(
       find.text(
-        'Some deliveries need attention · Booked · 24 people · Tue, 27 Oct',
+        'Some messages didn’t arrive · Booked · 24 people · Tue, 27 Oct',
       ),
       findsOneWidget,
     );
@@ -92,7 +92,7 @@ void main() {
     // Unknown setup keeps WhatsApp settings on offer.
     expect(find.text('WhatsApp'), findsOneWidget);
     await tester.tap(find.text('Tuesday Trivia Night'));
-    await tester.tap(find.text('Check options'));
+    await tester.tap(find.text('Check again'));
     expect(opened.single, same(_announcement));
     expect(replanned.single.single.taskId, 'task-1');
   });
@@ -152,7 +152,7 @@ void main() {
     expect(status.dx, title.dx);
     final partial = tester.getTopLeft(
       find.text(
-        'Some deliveries need attention · Booked · 24 people · Tue, 27 Oct',
+        'Some messages didn’t arrive · Booked · 24 people · Tue, 27 Oct',
       ),
     );
     expect(partial.dx, tester.getTopLeft(find.text('Tuesday Trivia Night')).dx);
@@ -184,7 +184,7 @@ void main() {
     expect(said(campaign('scheduled')), 'Scheduled · $sent');
     expect(
       said(campaign('partiallyFailed')),
-      'Some deliveries need attention · $sent',
+      'Some messages didn’t arrive · $sent',
     );
     expect(
       said(campaign('completed', template: 'Weekly invite')),
@@ -196,7 +196,7 @@ void main() {
     ]) {
       expect(
         hostSendTrouble(l10n, campaign(status)),
-        allOf(isNot(status), isNot('Status unavailable')),
+        allOf(isNot(status), isNot('We can’t tell yet')),
       );
     }
     for (final (audience, words) in [
@@ -279,9 +279,6 @@ void main() {
     await pumpFeatureUi(tester);
     expect(find.text('Tuesday Trivia Night'), findsOneWidget);
     expect(find.textContaining('24 people'), findsOneWidget);
-    expect(
-      find.textContaining('Some deliveries need attention'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Some messages didn’t arrive'), findsOneWidget);
   });
 }

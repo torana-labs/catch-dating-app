@@ -41,7 +41,7 @@ void main() {
     // No row of chips and no shortcut rows: the list starts at once.
     expect(find.byType(CatchChip), findsNothing);
     expect(find.text('Automatic messages'), findsNothing);
-    expect(find.text('Sends'), findsNothing);
+    expect(find.text('Sent messages'), findsNothing);
     expect(
       find.byKey(const ValueKey('host-messages-filters-on')),
       findsNothing,
@@ -356,7 +356,7 @@ void main() {
     expect(find.textContaining('You pay what WhatsApp charges'), findsOne);
     await tester.tap(find.text('Reminder the day before'));
     expect(saved, isEmpty);
-    await tester.tap(find.text('Retry previous defaults save'));
+    await tester.tap(find.text('Save it again'));
     expect(retried, 1);
   });
 

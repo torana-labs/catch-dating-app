@@ -165,7 +165,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('Ask to go together'), findsOneWidget);
-    expect(find.text('Join the event to invite'), findsNothing);
+    expect(find.text('Book this event to invite them'), findsNothing);
   });
 }
 

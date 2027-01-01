@@ -77,7 +77,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('Host access required'), findsOneWidget);
+      expect(find.text('You can’t create events here'), findsOneWidget);
       expect(find.byType(CreateScreen), findsNothing);
     });
 
@@ -101,7 +101,7 @@ void main() {
       await pumpFeatureUi(tester);
 
       expect(find.byType(CreateScreen), findsOneWidget);
-      expect(find.text('Host access required'), findsNothing);
+      expect(find.text('You can’t create events here'), findsNothing);
     });
 
     testWidgets('refuses an organizer that disagrees with the path', (
@@ -119,9 +119,9 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('Event setup unavailable'), findsOneWidget);
+      expect(find.text('You can’t set up this event'), findsOneWidget);
       expect(
-        find.text('That organizer does not match this event route.'),
+        find.text('This link belongs to another organizer.'),
         findsOneWidget,
       );
     });

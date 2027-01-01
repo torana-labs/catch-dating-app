@@ -91,8 +91,8 @@ void main() {
         ),
       );
 
-      expect(find.text('No responses match'), findsOneWidget);
-      expect(find.text('No responses yet'), findsNothing);
+      expect(find.text('No answers match'), findsOneWidget);
+      expect(find.text('No answers yet'), findsNothing);
     });
   });
 

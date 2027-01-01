@@ -21,7 +21,7 @@ void main() {
       showsWaitlist: false,
     );
 
-    expect(rows.single.title, 'Demand pricing');
+    expect(rows.single.title, 'The price changes with demand');
     // How the host balances a room is not the page's to say.
     expect(
       rows.map((row) => '${row.title} ${row.body}'.toLowerCase()).join(' '),
@@ -53,11 +53,11 @@ void main() {
     );
     expect(
       rowsFor(EventWaitlistMode.broadcastFirstComeFirstServed).single.body,
-      contains('notified together'),
+      contains('told at the same time'),
     );
     expect(
       rowsFor(EventWaitlistMode.manualReview).single.body,
-      contains('host reviews'),
+      contains('host goes through'),
     );
     expect(rowsFor(EventWaitlistMode.disabled), isEmpty);
     expect(

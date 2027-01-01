@@ -170,7 +170,7 @@ void main() {
         ],
       );
 
-      expect(find.text('Invite required'), findsOneWidget);
+      expect(find.text('You need an invitation'), findsOneWidget);
     });
 
     testWidgets('shows booking errors from the active mutation', (
@@ -214,10 +214,7 @@ void main() {
       expect(uncaughtError, isA<StateError>());
       await tester.pump();
 
-      expect(
-        find.text('Something went wrong. Please try again.'),
-        findsOneWidget,
-      );
+      expect(find.text('Something went wrong. Try again.'), findsOneWidget);
     });
 
     testWidgets('disables paid bookings when the platform is unsupported', (
@@ -245,7 +242,7 @@ void main() {
         ],
       );
 
-      expect(find.text('Paid booking unavailable'), findsOneWidget);
+      expect(find.text('You can’t pay for this right now'), findsOneWidget);
       expect(
         tester.widget<CatchButton>(find.byType(CatchButton)).onPressed,
         isNull,
@@ -570,10 +567,10 @@ void main() {
       await tester.pump();
 
       expect(find.text('Withdraw request'), findsOneWidget);
-      expect(find.text('Join approved event'), findsOneWidget);
+      expect(find.text('Take your place'), findsOneWidget);
       expect(fakeEventRepository.joinedWaitlistEventId, 'event-1');
 
-      await tester.tap(find.text('Join approved event'));
+      await tester.tap(find.text('Take your place'));
       await confirmBookSheet(tester);
       await tester.pump();
 

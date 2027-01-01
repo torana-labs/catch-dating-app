@@ -108,7 +108,7 @@ void main() {
       'responses',
     );
 
-    await tester.tap(view('Responses'));
+    await tester.tap(view('Answers'));
     await pumpUntilFound(tester, find.byType(HostResponsesBody));
     expect(sectionOf(router), 'responses');
     expect(identical(tester.element(screen), before), isTrue);
@@ -126,7 +126,7 @@ void main() {
     final router = await mount(tester, location: results);
     expect(find.byType(HostResponsesResultsBody), findsOneWidget);
 
-    await tester.tap(view('Responses'));
+    await tester.tap(view('Answers'));
     await pumpUntilFound(tester, find.byType(HostResponsesBody));
     expect(sectionOf(router), 'responses');
     expect(router.canPop(), isFalse);

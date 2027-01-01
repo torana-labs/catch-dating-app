@@ -169,16 +169,16 @@ void main() {
     );
     expect(draftChanges, 2);
 
-    await _openField(tester, 'Conversation check defaults');
+    await _openField(tester, 'Who people talked to');
     expect(_choice('Ask everyone to choose', selected: true), findsOneWidget);
-    await _tapChoice(tester, 'Preselect assigned people');
+    await _tapChoice(tester, 'Pick people from their group');
     await tester.pump();
     expect(
       draft.conversationGraphConsentMode,
       EventSuccessConversationGraphConsentMode.optOut,
     );
     expect(
-      _choice('Preselect assigned people', selected: true),
+      _choice('Pick people from their group', selected: true),
       findsOneWidget,
     );
 
@@ -209,13 +209,9 @@ void main() {
     expect(matchClueBounds.left, flowFieldBounds.left);
     expect(matchClueBounds.right, flowFieldBounds.right);
     await _openField(tester, 'Conversation questions');
-    expect(_choice('Clues only', selected: true), findsOneWidget);
+    expect(_choice('Hints only', selected: true), findsOneWidget);
 
-    _invokeChoiceInField(
-      tester,
-      'Conversation questions',
-      'Clues + soft pairing',
-    );
+    _invokeChoiceInField(tester, 'Conversation questions', 'Hints and pairing');
     await tester.pump();
     expect(
       draft.isModuleSelected(
@@ -224,7 +220,7 @@ void main() {
       isTrue,
     );
     expect(draft.compatibilityAffectsRanking, isTrue);
-    expect(_choice('Clues + soft pairing', selected: true), findsOneWidget);
+    expect(_choice('Hints and pairing', selected: true), findsOneWidget);
 
     _invokeChoiceInField(tester, 'Conversation questions', 'Off');
     await tester.pump();

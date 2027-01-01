@@ -72,10 +72,10 @@ void main() {
     expect(find.text('From an ${Brand.name} booking'), findsOneWidget);
     expect(find.text('From a spreadsheet'), findsOneWidget);
     expect(find.text('${Brand.name} account'), findsOneWidget);
-    expect(find.text('Same verified phone'), findsOneWidget);
+    expect(find.text('Same confirmed phone'), findsOneWidget);
     expect(find.text('Both on 2 nights'), findsOneWidget);
-    expect(find.textContaining('A name alone never makes a pair'), findsOne);
-    expect(find.textContaining('more pairs may show up later'), findsOne);
+    expect(find.textContaining('The same name alone doesn’t count'), findsOne);
+    expect(find.textContaining('more may show up later'), findsOne);
 
     await tester.tap(find.byKey(const ValueKey('host-duplicate-merge-pair-1')));
     await tester.tap(
@@ -208,7 +208,7 @@ void main() {
         'that it can be undone, and pops the kept record', (tester) async {
       final popped = await pumpSheet(tester, duplicatePair('pair-1'));
 
-      expect(find.text('Merge these records?'), findsOneWidget);
+      expect(find.text('Are these the same person?'), findsOneWidget);
       expect(
         find.text(
           'Rhea K’s nights, sources and contact details move to Rhea '

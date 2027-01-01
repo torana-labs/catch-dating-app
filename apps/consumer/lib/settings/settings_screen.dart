@@ -170,7 +170,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final l10n = context.l10n;
     final packageInfoAsync = ref.watch(appPackageInfoProvider);
     final packageInfo = catchAsyncStateFromAsyncValue(packageInfoAsync).value;
-    final version = packageInfo?.version ?? '—';
+    final version = packageInfo?.version;
     final userProfileAsync = ref.watch(watchUserProfileProvider);
     final userProfile = catchAsyncStateFromAsyncValue(userProfileAsync).value;
     final blockedUsersAsync = ref.watch(watchBlockedUsersProvider);
@@ -317,12 +317,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     : CatchButtonStatus.idle,
                 onPressed: operationPending ? null : _signOut,
               ),
-              CatchText(
-                l10n.safetySettingsScreenTextVersionMade(version: version),
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.tertiary,
-                align: TextAlign.center,
-              ),
+              if (version != null)
+                CatchText(
+                  l10n.safetySettingsScreenTextVersionMade(version: version),
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.tertiary,
+                  align: TextAlign.center,
+                ),
             ],
           ),
         ),
