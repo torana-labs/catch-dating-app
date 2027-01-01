@@ -10,6 +10,7 @@ import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/app_deep_links.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -40,9 +41,6 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
   var _mutationPending = false;
   Object? _mutationError;
 
-  /// Why the staff link could not be copied; it stays by that link.
-  Object? _copyError;
-
   @override
   void initState() {
     super.initState();
@@ -52,13 +50,16 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final copyError = failedMutationError(
+      ref.watch(HostEventStaffController.copyLinkMutation),
+    );
     final staff = catchAsyncStateFromAsyncValue(_staff);
     final error = staff.error;
     final loading = !staff.hasData && error == null;
     final members = loading ? _sample : staff.value?.members ?? const [];
     return CatchStack(
       children: [
-        if (_copyError case final error?) CatchLocalizedErrorBanner(error),
+        if (copyError != null) CatchLocalizedErrorBanner(copyError),
         CatchSection(
           title: l10n.hostsEventStaffTitle,
           action: CatchSectionAction(
@@ -196,21 +197,22 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
   }
 
   Future<void> _copyLink() async {
-    if (_copyError != null) setState(() => _copyError = null);
+    final link = AppDeepLinks.hostOperatorEvent(widget.eventId).toString();
     try {
-      await ref
-          .read(clipboardControllerProvider)
-          .copyText(AppDeepLinks.hostOperatorEvent(widget.eventId).toString());
-      if (mounted) {
-        showCatchNotice(
-          context,
-          context.l10n.hostsEventStaffLinkCopied,
-          tone: CatchNoticeTone.success,
-        );
-      }
-    } catch (error) {
-      if (mounted) setState(() => _copyError = error);
+      await HostEventStaffController.copyLinkMutation.run(
+        ref,
+        (tx) => tx.get(clipboardControllerProvider).copyText(link),
+      );
+    } on Object {
+      // The section says why, over the link.
+      return;
     }
+    if (!mounted) return;
+    showCatchNotice(
+      context,
+      context.l10n.hostsEventStaffLinkCopied,
+      tone: CatchNoticeTone.success,
+    );
   }
 }
 
