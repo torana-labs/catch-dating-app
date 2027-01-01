@@ -40,6 +40,9 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
   var _mutationPending = false;
   Object? _mutationError;
 
+  /// Why the staff link could not be copied; it stays by that link.
+  Object? _copyError;
+
   @override
   void initState() {
     super.initState();
@@ -55,6 +58,7 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
     final members = loading ? _sample : staff.value?.members ?? const [];
     return CatchStack(
       children: [
+        if (_copyError case final error?) CatchLocalizedErrorBanner(error),
         CatchSection(
           title: l10n.hostsEventStaffTitle,
           action: CatchSectionAction(
@@ -192,6 +196,7 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
   }
 
   Future<void> _copyLink() async {
+    if (_copyError != null) setState(() => _copyError = null);
     try {
       await ref
           .read(clipboardControllerProvider)
@@ -204,7 +209,7 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
         );
       }
     } catch (error) {
-      if (mounted) showCatchNoticeError(context, error);
+      if (mounted) setState(() => _copyError = error);
     }
   }
 }

@@ -34,6 +34,9 @@ class HostEventShareBody extends StatelessWidget {
     this.onCopyInvite,
     this.onTurnOff,
     this.pending = false,
+    this.shareError,
+    this.inviteError,
+    this.createError,
   });
 
   final String? link;
@@ -69,6 +72,13 @@ class HostEventShareBody extends StatelessWidget {
 
   /// An invite link command is on its way.
   final bool pending;
+
+  /// Why the last command did not go through, each where it was pressed: Copy
+  /// or Share, under the named link whose Copy or
+  /// Turn off it was, and making a new one.
+  final Object? shareError;
+  final ({String linkId, Object error})? inviteError;
+  final Object? createError;
 
   @override
   Widget build(BuildContext context) {
@@ -111,6 +121,11 @@ class HostEventShareBody extends StatelessWidget {
                       tone: CatchTextTone.secondary,
                       maxLines: 2,
                     ),
+                    if (shareError case final error?)
+                      CatchLocalizedErrorBanner(
+                        error,
+                        context: AppErrorContext.event,
+                      ),
                     CatchStack(
                       direction: CatchStackDirection.row,
                       gap: CatchStackGap.g8,
@@ -165,12 +180,29 @@ class HostEventShareBody extends StatelessWidget {
                   const CatchLoadingIndicator()
                 else
                   for (final invite in inviteLinks)
-                    HostEventInviteLinkRow(
-                      key: ValueKey<String>('host-event-invite-${invite.id}'),
-                      invite: invite,
-                      pending: pending,
-                      onCopy: onCopyInvite,
-                      onTurnOff: onTurnOff,
+                    CatchStack(
+                      key: ValueKey<String>(
+                        'host-event-invite-item-${invite.id}',
+                      ),
+                      children: [
+                        HostEventInviteLinkRow(
+                          key: ValueKey<String>(
+                            'host-event-invite-${invite.id}',
+                          ),
+                          invite: invite,
+                          pending: pending,
+                          onCopy: onCopyInvite,
+                          onTurnOff: onTurnOff,
+                        ),
+                        if (inviteError case (
+                          :final linkId,
+                          :final error,
+                        ) when linkId == invite.id)
+                          CatchLocalizedErrorBanner(
+                            error,
+                            context: AppErrorContext.event,
+                          ),
+                      ],
                     ),
               ],
             ),
@@ -193,6 +225,11 @@ class HostEventShareBody extends StatelessWidget {
                     onChanged: onNewLabel,
                   ),
                 ),
+                if (createError case final error?)
+                  CatchLocalizedErrorBanner(
+                    error,
+                    context: AppErrorContext.event,
+                  ),
                 CatchButton(
                   key: const ValueKey<String>('host-event-invite-create'),
                   label: l10n.hostEventsShareCreate,
