@@ -129,6 +129,17 @@ test("corner sizes come from the rules, pills and circles pass", () => {
   assert.equal(count(m, r2).corner, 0, "a value added to the rules file is allowed");
 });
 
+test("the small corner is for small pieces only", () => {
+  const {radius, maxSide} = rules.corners.small;
+  const box = (side) => {
+    const m = cleanPage();
+    m.boxes.push({o: 1, r: [20, 300, 200, side], k: "bg", c: "ffffffff", rad: radius, bw: 0, bs: 0, bc: "", sh: 0});
+    return count(m).corner;
+  };
+  assert.equal(box(maxSide), 0);
+  assert.equal(box(maxSide + 1), 1);
+});
+
 test("button, chip and badge heights are read from the rules", () => {
   const m = cleanPage();
   m.pieces.push({i: 3, n: "CatchButton", p: 1, r: [20, 330, 80, 34], variant: "secondary", size: "sm", label: "Edit"});

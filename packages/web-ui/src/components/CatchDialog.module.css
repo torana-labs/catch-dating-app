@@ -1,6 +1,6 @@
 /*
  * Flutter CatchDialog on the web: a 420px surface card with 24px insets and
- * a large radius over a 45% ink scrim. A 20px bold title, a 15px ink2
+ * a floating block's radius over a 45% ink scrim. A 20px bold title, a 15px ink2
  * message, then actions on the right, confirming last; phones stack them
  * full width.
  */
@@ -9,7 +9,7 @@
   width: min(420px, calc(100vw - 32px));
   padding: 0;
   border: 0;
-  border-radius: var(--catch-radius-lg);
+  border-radius: var(--catch-radius-xl);
   background: var(--catch-theme-surface);
   color: var(--catch-theme-ink);
   box-shadow: 0 24px 48px rgba(20, 17, 20, 0.18);

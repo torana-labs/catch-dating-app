@@ -36,9 +36,19 @@
     "corners": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["allowed", "minSide", "pillTolerance"],
+      "required": ["allowed", "small", "minSide", "pillTolerance"],
       "properties": {
         "allowed": {"$ref": "#/$defs/numbers"},
+        "small": {
+          "description": "A corner allowed only on a piece whose shorter side is at most maxSide.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["radius", "maxSide"],
+          "properties": {
+            "radius": {"type": "number", "minimum": 0},
+            "maxSide": {"type": "number", "minimum": 0}
+          }
+        },
         "minSide": {"type": "number", "minimum": 0},
         "pillTolerance": {"type": "number", "minimum": 0}
       }
