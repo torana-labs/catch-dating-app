@@ -77,8 +77,7 @@
     "createOrganizerContactCallablePayload": [
       "displayName",
       "email",
-      "initialNote",
-      "phoneE164"
+      "initialNote"
     ],
     "createOrganizerContactNoteCallablePayload": [
       "body"
@@ -473,12 +472,7 @@
       "units.items.shape"
     ],
     "upsertOrganizerCampaignCallablePayload": [
-      "eventId",
-      "inviteDestinationKind",
-      "messageClass",
-      "name",
-      "savedAudienceId",
-      "templateId"
+      "name"
     ],
     "upsertOrganizerMomentCallablePayload": [
       "action.duty",

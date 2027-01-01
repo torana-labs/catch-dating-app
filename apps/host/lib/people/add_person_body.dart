@@ -48,6 +48,7 @@ class HostAddPersonBody extends StatelessWidget {
           ),
           children: [
             PhoneNumberField(
+              // No contract: a phone field knows its country's length itself.
               key: const ValueKey<String>('host-add-customer-phone'),
               label: l10n.hostCustomersPhone,
               // One of the two is needed, so neither calls itself optional.

@@ -232,6 +232,9 @@ String hostManualReplanBody(
 typedef HostFollowerUpdateSubmit =
     Future<int?> Function({required String requestId, required String text});
 
+/// The typed field here whose length the server limits.
+enum _FollowerUpdateField { text }
+
 /// A follower update: the weekly quota, where it appears, and the update
 /// (500 characters). The server decides how it reaches each follower. Pops
 /// the post response once the callable accepts it.
@@ -268,7 +271,7 @@ class _HostFollowerUpdateSheetState extends State<HostFollowerUpdateSheet>
   late String _requestId = widget.requestIdFactory();
 
   static final _limits = <Object, CatchFieldLimits>{
-    HostFollowerUpdateSheet:
+    _FollowerUpdateField.text:
         CatchContractConstraints.createOrganizerPostCallablePayloadText.limits,
   };
 
@@ -286,7 +289,7 @@ class _HostFollowerUpdateSheetState extends State<HostFollowerUpdateSheet>
           ),
           CatchTextField.paragraph(
             key: const ValueKey<String>('host-follower-update-text'),
-            field: HostFollowerUpdateSheet,
+            field: _FollowerUpdateField.text,
             label: l10n.hostsHostOrganizerToolsTitleUpdate,
             example: l10n.hostsHostOrganizerToolsPlaceholderShareARouteNote,
             value: _text,

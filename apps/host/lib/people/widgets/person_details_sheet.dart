@@ -117,6 +117,7 @@ class _HostPersonDetailsSheetState extends State<HostPersonDetailsSheet>
               ),
               if (_contactEditable) ...[
                 PhoneNumberField(
+                  // No contract: a phone field knows its country's length itself.
                   key: const ValueKey<String>('host-person-details-phone'),
                   label: l10n.hostCustomersPhone,
                   optional: true,

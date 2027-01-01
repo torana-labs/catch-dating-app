@@ -65,6 +65,7 @@ class _HostPeopleTextSheetState extends State<HostPeopleTextSheet>
         [
           if (widget.lines == 1)
             CatchTextField(
+              // No contract: what opens the sheet passes the length on.
               field: HostPeopleTextSheet,
               label: widget.fieldTitle,
               example: widget.placeholder,
@@ -75,6 +76,7 @@ class _HostPeopleTextSheetState extends State<HostPeopleTextSheet>
             )
           else
             CatchTextField.paragraph(
+              // No contract: what opens the sheet passes the length on.
               field: HostPeopleTextSheet,
               label: widget.fieldTitle,
               example: widget.placeholder,

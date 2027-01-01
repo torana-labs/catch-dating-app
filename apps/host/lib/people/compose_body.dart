@@ -9,6 +9,9 @@ import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// The typed field here whose length the server limits.
+enum _ComposeField { message }
+
 /// New message: the event and who of its guests gets it, then the message,
 /// where guests see it, and a ready text to start from.
 class HostComposeBody extends StatelessWidget {
@@ -42,7 +45,7 @@ class HostComposeBody extends StatelessWidget {
   final VoidCallback? onCreateEvent;
 
   static final _limits = <Object, CatchFieldLimits>{
-    HostComposeBody:
+    _ComposeField.message:
         CatchContractConstraints.sendEventBroadcastCallablePayloadBody.limits,
   };
 
@@ -131,7 +134,7 @@ class HostComposeBody extends StatelessWidget {
               ),
               CatchTextField.paragraph(
                 key: const ValueKey<String>('host-compose-message'),
-                field: HostComposeBody,
+                field: _ComposeField.message,
                 label: l10n.hostPeopleComposeMessage,
                 example: l10n.hostPeopleComposePlaceholder,
                 help: l10n.hostInboxAnnouncementDisclosure,

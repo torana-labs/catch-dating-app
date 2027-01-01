@@ -47,6 +47,9 @@ enum _HostInviteDestination {
   final String wireValue;
 }
 
+/// The typed field here whose length the server limits.
+enum _CampaignField { name }
+
 /// A saved-audience WhatsApp Business campaign: name, message type, send
 /// now or at a time, the saved audience, the approved template, the linked
 /// event and invite destination when the template carries an invite, the
@@ -219,11 +222,9 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
     ];
     return CatchFormScope(
       limits: {
-        HostCampaignScreen: CatchContractConstraints
+        _CampaignField.name: CatchContractConstraints
             .upsertOrganizerCampaignCallablePayloadName
             .limits,
-        // No contract: the template names its own blanks, and the contract
-        // limits the set of them, not each one.
         HostWhatsappTemplate: const CatchFieldLimits(maxLength: 240),
       },
       child: CatchDataBody<_CampaignChoices>(
@@ -342,7 +343,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
               children: [
                 CatchTextField(
                   key: const ValueKey<String>('host-campaign-name'),
-                  field: HostCampaignScreen,
+                  field: _CampaignField.name,
                   label: l10n.hostsHostAudienceCampaignName,
                   example: l10n.hostsHostAudienceCampaignNameExample,
                   value: _name,
@@ -458,6 +459,8 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
                 for (final name in blanks)
                   CatchTextField(
                     key: ValueKey<String>('host-campaign-blank-$name'),
+                    // No contract: the template names its own blanks, and the
+                    // contract limits the set of them, not each one.
                     field: HostWhatsappTemplate,
                     label: name,
                     value: _variables[name] ?? '',

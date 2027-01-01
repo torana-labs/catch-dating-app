@@ -11,6 +11,9 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
+/// The typed field here whose length the server limits.
+enum _SavedGroupField { name }
+
 /// A saved group: its name while it is new, its rules (Went to, the filters
 /// and tags, At least N times, In the last N days), and the people it holds,
 /// a page at a time. A hand-picked group has people in place of rules.
@@ -47,7 +50,7 @@ class HostSavedGroupBody extends StatelessWidget {
   static const int most = 20;
 
   static final _limits = <Object, CatchFieldLimits>{
-    HostSavedGroupBody: CatchContractConstraints
+    _SavedGroupField.name: CatchContractConstraints
         .upsertOrganizerSavedAudienceCallablePayloadName
         .limits,
   };
@@ -78,7 +81,7 @@ class HostSavedGroupBody extends StatelessWidget {
           if (name case final name?)
             CatchTextField(
               key: const ValueKey<String>('host-group-name'),
-              field: HostSavedGroupBody,
+              field: _SavedGroupField.name,
               label: l10n.hostPeopleGroupName,
               example: l10n.hostPeopleGroupNamePlaceholder,
               value: name,
