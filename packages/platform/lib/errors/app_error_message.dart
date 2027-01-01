@@ -208,6 +208,7 @@ String _localizedExceptionMessage(
     'club-owner-edit-required' =>
       l10n.coreAppErrorMessageVisiblecopyOnlyTheOrganizerOwner,
     'event-report-too-large' => l10n.eventReportTooLarge,
+    'event-defaults-changed' => l10n.hostEventDefaultsChangedFirst,
     'event-club-required' =>
       l10n.coreAppErrorMessageVisiblecopyChooseAOrganizerBefore,
     'event-meeting-location-required' =>

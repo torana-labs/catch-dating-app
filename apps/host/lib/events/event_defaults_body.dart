@@ -145,6 +145,7 @@ class HostEventDefaultsBody extends StatelessWidget {
             HostEventDefaultsPendingNotice(
               key: const ValueKey<String>('event-defaults-unresolved'),
               onRetry: saving ? null : retry,
+              error: saveError,
             )
           else if (saveError case final error?)
             CatchLocalizedErrorBanner(
