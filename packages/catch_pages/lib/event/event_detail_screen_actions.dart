@@ -13,6 +13,43 @@ mixin _EventDetailScreenActions on ConsumerState<EventDetailScreen> {
         opensReview: opensReview,
       );
 
+  bool _finishesProfileFirst(
+    ProfileCompletionReason reason, {
+    required UserProfile? profile,
+    required DateTime now,
+  }) => finishProfileFirst(
+    context,
+    profile: profile,
+    now: now,
+    reason: reason,
+    from: _ownLocation(opensReview: reason == ProfileCompletionReason.review),
+  );
+
+  void _writeReview({
+    required Event event,
+    required List<Review> reviews,
+    required UserProfile? reviewer,
+    required DateTime now,
+  }) {
+    if (_finishesProfileFirst(
+          ProfileCompletionReason.review,
+          profile: reviewer,
+          now: now,
+        ) ||
+        reviewer == null) {
+      return;
+    }
+    unawaited(
+      showWriteReviewSheet(
+        context: context,
+        organizerId: event.organizerId,
+        eventId: event.id,
+        reviewer: reviewer,
+        existingReview: _ownReview(reviews, reviewer.uid),
+      ),
+    );
+  }
+
   void _toggleSavedEvent(
     BuildContext context, {
     required Event event,
@@ -262,3 +299,6 @@ Future<void> _addEventToCalendar(
     }
   }
 }
+
+Review? _ownReview(List<Review> reviews, String uid) =>
+    reviews.where((review) => review.reviewerUserId == uid).firstOrNull;

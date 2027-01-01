@@ -404,32 +404,12 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         ),
       );
       final reviewer = vm.userProfile;
-      bool finishesProfileFirst(ProfileCompletionReason reason) =>
-          finishProfileFirst(
-            context,
-            profile: reviewer,
-            now: now,
-            reason: reason,
-            from: _ownLocation(
-              opensReview: reason == ProfileCompletionReason.review,
-            ),
-          );
-      void writeReview() {
-        if (finishesProfileFirst(ProfileCompletionReason.review) ||
-            reviewer == null) {
-          return;
-        }
-        unawaited(
-          showWriteReviewSheet(
-            context: context,
-            organizerId: event.organizerId,
-            eventId: event.id,
-            reviewer: reviewer,
-            existingReview: _ownReview(vm.reviews, reviewer.uid),
-          ),
-        );
-      }
-
+      void writeReview() => _writeReview(
+        event: event,
+        reviews: vm.reviews,
+        reviewer: reviewer,
+        now: now,
+      );
       if (widget.opensReview &&
           !_openedReview &&
           socialState.reviews.canWrite &&
@@ -530,7 +510,11 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
             !hostState.canMessage || hostUid == null || hostOrganizerId == null
             ? null
             : () {
-                if (finishesProfileFirst(ProfileCompletionReason.message)) {
+                if (_finishesProfileFirst(
+                  ProfileCompletionReason.message,
+                  profile: reviewer,
+                  now: now,
+                )) {
                   return;
                 }
                 unawaited(
@@ -805,9 +789,6 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       widget.initialEvent!.id == widget.eventId &&
       widget.initialEvent!.organizerId == widget.organizerId;
 }
-
-Review? _ownReview(List<Review> reviews, String uid) =>
-    reviews.where((review) => review.reviewerUserId == uid).firstOrNull;
 
 /// Keeps Event Detail inside the runtime's route family. In particular, a
 /// host preview must never navigate to the consumer-only organizer route.
