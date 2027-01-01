@@ -14,7 +14,7 @@
     "PhotoGridCell",
     "PhotoPlaceholder"
   ],
-  "summary": "One photo, or the place for one, in a profile's photo grid: the graded photo with an edit mark, an optional badge and caption and a delete button; an empty place with a dashed edge and a plus; stripes and a label while an empty place uploads; the selected edge while a photo is dragged over it.",
+  "summary": "One photo, or the place for one, in a profile's photo grid: the graded photo with an edit mark, an optional badge and a delete button; an empty place with a dashed edge and a plus; stripes and a label while an empty place uploads; the selected edge while a photo is dragged over it.",
   "design": {
     "figma": {
       "status": "unmapped",
@@ -75,13 +75,6 @@
         "required": false,
         "dartType": "String?",
         "notes": "Over a photo's top corner, such as MAIN."
-      },
-      {
-        "name": "caption",
-        "type": "string",
-        "required": false,
-        "dartType": "String?",
-        "notes": "Along a photo's foot, such as its prompt."
       },
       {
         "name": "onDelete",
