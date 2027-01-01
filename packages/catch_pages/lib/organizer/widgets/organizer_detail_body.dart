@@ -210,6 +210,7 @@ class OrganizerDetailSection extends StatelessWidget {
           OrganizerFollowSection(
             state: state.followState!,
             handlers: body.followHandlers,
+            failed: body.followError != null,
             showsNote: state.nextEvent != null,
           ),
           if (body.followError case final error?)
@@ -250,7 +251,7 @@ class OrganizerDetailSection extends StatelessWidget {
         page: page,
         hosts: state.hosts,
         messageableHostUids: state.messageableHostUids,
-        isMessageHostPending: state.isMessageHostPending,
+        pendingHostUid: state.pendingHostUid,
         onViewHostProfile: state.isAuthenticated
             ? body.onViewHostProfile
             : null,

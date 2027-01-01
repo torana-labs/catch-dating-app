@@ -63,7 +63,7 @@ class OrganizerAboutSection extends StatelessWidget {
     required this.page,
     required this.hosts,
     required this.messageableHostUids,
-    this.isMessageHostPending = false,
+    this.pendingHostUid,
     this.onViewHostProfile,
     this.onMessageHost,
     this.messageFailure,
@@ -72,7 +72,9 @@ class OrganizerAboutSection extends StatelessWidget {
   final OrganizerPage page;
   final List<OrganizerHostProfile> hosts;
   final Set<String> messageableHostUids;
-  final bool isMessageHostPending;
+
+  /// The host whose Message was pressed, while their chat is being opened.
+  final String? pendingHostUid;
   final OrganizerHostProfileHandler? onViewHostProfile;
   final OrganizerHostMessageHandler? onMessageHost;
   final OrganizerMessageFailure? messageFailure;
@@ -106,10 +108,12 @@ class OrganizerAboutSection extends StatelessWidget {
             action: message != null && messageableHostUids.contains(host.uid)
                 ? CatchRowEndAction(
                     label: l10n.organizerPageMessageHost,
-                    onPressed: () {
-                      if (isMessageHostPending) return;
-                      unawaited(message(context, host));
-                    },
+                    onPressed: host.uid == pendingHostUid
+                        ? null
+                        : () {
+                            if (pendingHostUid != null) return;
+                            unawaited(message(context, host));
+                          },
                   )
                 : null,
             onTap: viewProfile == null ? null : () => viewProfile(host.uid),

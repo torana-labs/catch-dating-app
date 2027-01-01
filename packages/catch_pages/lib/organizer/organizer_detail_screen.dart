@@ -163,7 +163,7 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
         organizerPushNotificationsEnabled:
             currentMembership?.pushNotificationsEnabled ?? false,
         isOrganizerPushMutating: pushMutation.isPending,
-        isMessageHostPending: messageHostMutation.isPending,
+        pendingHostUid: messageHostMutation.isPending ? _messaged : null,
       );
       void openPage(Uri url) =>
           unawaited(ref.read(externalLinkControllerProvider).openExternal(url));

@@ -79,10 +79,24 @@ class _EventProfileEditorSectionState extends State<EventProfileEditorSection> {
     }
   }
 
-  /// What is being saved is fixed, so a change now would be lost.
-  void _edit(VoidCallback change) {
+  /// Nothing can be picked while a change is on its way: it would be lost.
+  void _pick(VoidCallback change) {
     if (!widget.state.busy) setState(change);
   }
+
+  /// What was asked for last; while it is on its way only it shows so.
+  _Asked? _asked;
+
+  void _ask(_Asked asked, VoidCallback run) {
+    if (widget.state.busy) return;
+    setState(() => _asked = asked);
+    run();
+  }
+
+  CatchButtonStatus _statusOf(_Asked button) =>
+      widget.state.busy && _asked == button
+      ? CatchButtonStatus.loading
+      : CatchButtonStatus.idle;
 
   @override
   Widget build(BuildContext context) {
@@ -127,7 +141,7 @@ class _EventProfileEditorSectionState extends State<EventProfileEditorSection> {
                   label: l.eventProfileFirstName,
                   optional: true,
                   value: _draft.firstName ?? '',
-                  onChanged: (name) => _edit(() => _draft.firstName = name),
+                  onChanged: (name) => setState(() => _draft.firstName = name),
                 ),
                 CatchTextField.paragraph(
                   key: const ValueKey('event-profile-introduction'),
@@ -136,7 +150,8 @@ class _EventProfileEditorSectionState extends State<EventProfileEditorSection> {
                   label: l.eventProfileIntroduction,
                   optional: true,
                   value: _draft.introduction ?? '',
-                  onChanged: (text) => _edit(() => _draft.introduction = text),
+                  onChanged: (text) =>
+                      setState(() => _draft.introduction = text),
                 ),
               ],
             ),
@@ -149,7 +164,7 @@ class _EventProfileEditorSectionState extends State<EventProfileEditorSection> {
                       label: l.hostFormPersonFieldName(field: field.id),
                       answer: eventProfileValue(context, field),
                       selected: _draft.coreFieldIds.contains(field.id),
-                      onChanged: (value) => _edit(() {
+                      onChanged: (value) => _pick(() {
                         if (value) {
                           _draft.coreFieldIds.add(field.id);
                         } else {
@@ -176,7 +191,7 @@ class _EventProfileEditorSectionState extends State<EventProfileEditorSection> {
                       label: l.eventProfilePhotoLabel(number: index + 1),
                       selected: _draft.photoId == id,
                       onChanged: (value) =>
-                          _edit(() => _draft.photoId = value ? id : null),
+                          _pick(() => _draft.photoId = value ? id : null),
                     )
                   else
                     CatchText(
@@ -207,11 +222,13 @@ class _EventProfileEditorSectionState extends State<EventProfileEditorSection> {
                           in choices.entries)
                         CatchSelectionMenuItem(value: id, label: title),
                     ],
-                    onChanged: (id) {
-                      if (current.busy) return;
-                      widget.onChooseCard(id == '' ? null : id);
-                    },
+                    onChanged: (id) => _ask(
+                      _Asked.card,
+                      () => widget.onChooseCard(id == '' ? null : id),
+                    ),
                   ),
+                if (current.busy && _asked == _Asked.card)
+                  const CatchLoadingIndicator(),
                 if (choices.isEmpty &&
                     current.nextCursor == null &&
                     current.cardError == null)
@@ -233,7 +250,7 @@ class _EventProfileEditorSectionState extends State<EventProfileEditorSection> {
                           attachment: l.formProfileAttachment,
                         ),
                         selected: _draft.questionIds.contains(field.questionId),
-                        onChanged: (value) => _edit(() {
+                        onChanged: (value) => _pick(() {
                           if (value) {
                             _draft.questionIds.add(field.questionId);
                           } else {
@@ -256,19 +273,19 @@ class _EventProfileEditorSectionState extends State<EventProfileEditorSection> {
               CatchButton(
                 label: l.eventProfileMoreCards,
                 variant: CatchButtonVariant.secondary,
-                onPressed: () {
-                  if (!current.busy) widget.onLoadMore();
-                },
+                status: _statusOf(_Asked.more),
+                onPressed: () => _ask(_Asked.more, widget.onLoadMore),
               ),
             CatchStack(
               children: [
                 CatchButton(
                   label: l.eventProfilePreview,
                   fullWidth: true,
-                  status: current.busy
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  onPressed: () => widget.onSave(_draft.selection()),
+                  status: _statusOf(_Asked.preview),
+                  onPressed: () => _ask(
+                    _Asked.preview,
+                    () => widget.onSave(_draft.selection()),
+                  ),
                 ),
                 CatchText(
                   l.eventProfileEditAgain,
@@ -283,15 +300,16 @@ class _EventProfileEditorSectionState extends State<EventProfileEditorSection> {
               label: l.eventProfileStop,
               fullWidth: true,
               variant: CatchButtonVariant.secondary,
-              onPressed: () {
-                if (!current.busy) widget.onSave(null);
-              },
+              status: _statusOf(_Asked.stop),
+              onPressed: () => _ask(_Asked.stop, () => widget.onSave(null)),
             ),
         ],
       ),
     );
   }
 }
+
+enum _Asked { preview, stop, more, card }
 
 enum _SharedField { firstName, introduction }
 

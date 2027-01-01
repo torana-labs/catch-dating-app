@@ -26,7 +26,9 @@ void main() {
             eyebrow: 'Booking confirmed',
             title: "You're in.",
             message: 'Your spot is confirmed.',
-            details: const [CelebrationDetail(label: 'Where', value: 'Carter Road')],
+            details: const [
+              CelebrationDetail(label: 'Where', value: 'Carter Road'),
+            ],
             note: 'Arrive by the meeting time.',
             primaryAction: CelebrationAction(
               label: 'View event',
