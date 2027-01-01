@@ -22,23 +22,51 @@ class EventContestPoolSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final progression = board.progression;
+    final title = contestPool(l10n, index);
     return CatchSection(
-      title: contestPool(l10n, index),
+      title: title,
       note: progression.kind == EventProgressionKind.poolsThenKnockout
           ? l10n.eventMatchesAdvance(count: progression.advancePerPool)
           : null,
       children: [
-        for (final row in board.pools[index])
-          CatchIndexRow(
-            title: board.entry(row.entryId)?.name ?? '',
-            titleMaxLines: 3,
-            body: l10n.eventMatchesRecord(played: row.played, won: row.won),
-            rank: row.place,
-            density: CatchIndexRowSize.compact,
-            selected: mine.contains(row.entryId),
-            onTap: null,
-            end: CatchRowEnd.value(l10n.eventMatchesPoints(points: row.points)),
-          ),
+        CatchTable(
+          label: title,
+          columns: [
+            CatchTableColumn(
+              label: l10n.eventMatchesColumnName,
+              variant: CatchTableColumnVariant.title,
+              flex: 3,
+            ),
+            for (final label in [
+              l10n.eventMatchesColumnPlayed,
+              l10n.eventMatchesColumnWon,
+              l10n.eventMatchesColumnPoints,
+            ])
+              CatchTableColumn(
+                label: label,
+                variant: CatchTableColumnVariant.number,
+              ),
+          ],
+          children: [
+            for (final row in board.pools[index])
+              CatchTableRow.cells(
+                cells: [
+                  CatchTableCell.title(
+                    l10n.eventMatchesPlaced(
+                      place: row.place,
+                      name: board.entry(row.entryId)?.name ?? '',
+                    ),
+                    subtitle: mine.contains(row.entryId)
+                        ? l10n.eventMatchesYou
+                        : null,
+                  ),
+                  CatchTableCell.number(row.played),
+                  CatchTableCell.number(row.won),
+                  CatchTableCell.number(row.points),
+                ],
+              ),
+          ],
+        ),
       ],
     );
   }

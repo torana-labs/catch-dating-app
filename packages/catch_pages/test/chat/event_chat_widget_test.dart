@@ -310,7 +310,7 @@ void main() {
     for (final reaction in EventChatReaction.values) {
       final button = find.ancestor(
         of: find.text(reaction.emoji),
-        matching: find.byType(CatchChip),
+        matching: find.byType(CatchButton),
       );
       expect(tester.getSize(button).height, greaterThanOrEqualTo(44));
       await tester.tap(button);

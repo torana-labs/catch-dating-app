@@ -3,7 +3,6 @@ import 'package:catch_ui/src/components/catch_index_row.dart';
 import 'package:catch_ui/src/components/catch_section_content_layout.dart';
 import 'package:catch_ui/src/components/catch_step_rows_layout.dart';
 import 'package:catch_ui/src/components/catch_table_cell.dart';
-import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_divider.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
@@ -87,7 +86,16 @@ class CatchTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
-    final headerStyle = CatchTextStyles.kicker(context, color: t.ink2);
+    Widget heading(CatchTableColumn column) => CatchText(
+      column.label,
+      variant: CatchTextVariant.labelKicker,
+      tone: CatchTextTone.secondary,
+      align: column.resolvedPlacement == CatchTablePlacement.end
+          ? TextAlign.right
+          : null,
+      maxLines: 1,
+      fitWords: true,
+    );
 
     final table = CatchTableScope(
       columns: columns,
@@ -102,35 +110,13 @@ class CatchTable extends StatelessWidget {
                 for (final (index, column) in columns.indexed) ...[
                   if (index > 0) const SizedBox(width: CatchSpacing.s2),
                   if (column.width case final width?)
-                    SizedBox(
-                      width: width,
-                      child: Text(
-                        column.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign:
-                            column.resolvedPlacement == CatchTablePlacement.end
-                            ? TextAlign.right
-                            : null,
-                        style: headerStyle,
-                      ),
-                    )
+                    SizedBox(width: width, child: heading(column))
                   else
                     Expanded(
                       flex: column.flex,
                       child: Padding(
                         padding: EdgeInsets.only(left: column.labelInset),
-                        child: Text(
-                          column.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign:
-                              column.resolvedPlacement ==
-                                  CatchTablePlacement.end
-                              ? TextAlign.right
-                              : null,
-                          style: headerStyle,
-                        ),
+                        child: heading(column),
                       ),
                     ),
                 ],
@@ -188,7 +174,8 @@ class CatchTableRow extends StatelessWidget {
               CatchText(
                 cell.text,
                 variant: CatchTextVariant.titleRow,
-                maxLines: 1,
+                maxLines: 3,
+                fitWords: true,
               ),
               if (cell.subtitle case final subtitle?)
                 CatchText(
@@ -211,6 +198,12 @@ class CatchTableRow extends StatelessWidget {
               CatchTableCellTone.danger => CatchTextTone.danger,
             },
             numeric: cell.variant == CatchTableCellVariant.number,
+            // A figure alone says nothing without its column.
+            semanticsLabel:
+                cell.variant == CatchTableCellVariant.number &&
+                    index < columns.length
+                ? '${columns[index].label}: ${cell.text}'
+                : null,
             maxLines: 2,
             fitWords: true,
           ),
