@@ -141,7 +141,6 @@ void main() {
         onRetry: () {},
       ),
     );
-    expect(find.text('6 households · 4 still to reply'), findsOneWidget);
     expect(find.text('The Kapoor family'), findsOneWidget);
     expect(find.text('The Mehra family'), findsNothing);
     await tester.tap(

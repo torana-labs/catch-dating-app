@@ -66,7 +66,7 @@ void main() {
     expect(top('Guests asked'), lessThan(top('Arrived late')));
     expect(top('Arrived late'), lessThan(top('Messages')));
     expect(find.text('Dev did not get a message'), findsOneWidget);
-    await tester.tap(find.text('Retry'));
+    await tester.tap(find.text('Try again'));
     expect(opened.single, isA<HostLiveDeliveryNeed>());
   });
 

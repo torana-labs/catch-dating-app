@@ -20,7 +20,7 @@ export function OrganizerEventsSection({controller}: {controller: OrganizerPageC
       <CatchSection size="lg" title={headings.moreDates}>
         {controller.view.moreDates.map((row) => (
           <CatchIndexRow
-            badge={row.womenLed ? {label: copy.labels.womenLed, tone: "brand"} : undefined}
+            badge={row.womenLed ? {label: copy.labels.womenLed} : undefined}
             chevron={false}
             date={{day: row.date.month, date: row.date.day, format: row.format}}
             density="regular"

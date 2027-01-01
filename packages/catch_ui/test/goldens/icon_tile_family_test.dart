@@ -41,7 +41,6 @@ void main() {
               ),
               CatchEmptyState(
                 icon: CatchIcons.search,
-                iconVariant: CatchIconTileVariant.bubble,
                 title: 'No matches yet',
                 message: 'Try a different filter.',
               ),

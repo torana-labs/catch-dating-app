@@ -59,10 +59,10 @@ void main() {
     expect(find.byType(CatchPageBody), findsOneWidget);
     expect(find.text('Practice · nothing is sent or charged'), findsOneWidget);
     expect(
-      find.text('Your real event and attendees stay unchanged.'),
+      find.text('Your real event and guests don’t change.'),
       findsOneWidget,
     );
-    expect(find.text('Normal flow'), findsOneWidget);
+    expect(find.text('Everything goes well'), findsOneWidget);
     // Start rehearsal stays in the dock, in reach without scrolling.
     expect(
       find.descendant(
@@ -188,7 +188,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Virtual event'), findsOneWidget);
+    expect(find.text('Practice event'), findsOneWidget);
     expect(find.text('Pause'), findsOneWidget);
     expect(find.text('Next moment'), findsOneWidget);
     expect(find.text('+15 min'), findsOneWidget);
@@ -242,13 +242,13 @@ void main() {
     await tester.pumpWidget(_app(simulator(EventRehearsalStatus.draft)));
     await tester.pump();
 
-    expect(find.textContaining('Start the virtual event'), findsOneWidget);
-    await tester.tap(find.text('Apply issue'));
+    expect(find.textContaining('Start the practice event'), findsOneWidget);
+    await tester.tap(find.text('Try it'));
     expect(appliedCount, 0);
 
     await tester.pumpWidget(_app(simulator(EventRehearsalStatus.running)));
     await tester.pump();
-    await tester.tap(find.text('Apply issue'));
+    await tester.tap(find.text('Try it'));
     expect(appliedCount, 1);
   });
 }

@@ -39,7 +39,7 @@ void main() {
             find.bySemanticsLabel(Brand.storesHostAppName),
             findsOneWidget,
           );
-          expect(find.text('Get ${Brand.name}'), findsOneWidget);
+          expect(find.text('Get the guest app'), findsOneWidget);
           final wordmark = tester.getRect(find.byType(CatchWordmark));
           // A new host reads what the app does, between the wordmark and
           // the number.

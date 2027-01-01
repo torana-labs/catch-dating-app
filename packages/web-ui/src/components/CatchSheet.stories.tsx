@@ -33,7 +33,7 @@ type Variant = {label: string; props: WithoutState<CatchSheetProps>};
 const variants: Variant[] = [
   {label: "plain", props: {children: body, subtitle: "One pace group per booking", title: "Choose your pace"}},
   {label: "branded", props: {children: body, glyph: ticket, subtitle: "Sun 23 Nov · 5:45 AM", title: "Your booking"}},
-  {label: "badge", props: {badge: "New", badgeTone: "brand", children: body, title: "Pace groups"}},
+  {label: "badge", props: {badge: "New", badgeTone: "social", children: body, title: "Pace groups"}},
   {label: "action", props: {children: body, footer: <CatchButton fullWidth label="Save pace" onPressed={() => undefined} />, title: "Choose your pace"}},
   {label: "scrollable", props: {children: long, mode: "scrollable", title: "All choices"}},
   {label: "without-grabber", props: {children: body, grabber: false, title: "Choose your pace"}},

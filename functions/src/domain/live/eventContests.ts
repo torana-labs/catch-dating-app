@@ -164,7 +164,8 @@ export async function loadContestState(
   const event = requireScheduledEvent(
     requireDoc<EventDocument>(eventSnap, "EventDocument"));
   if (event.status === "cancelled") {
-    throw refuse("cancelled", "This event has been cancelled.");
+    throw refuse("cancelled",
+      "This event was canceled, so its matches can't change.");
   }
   const plan = requireDoc<EventSuccessPlanDocument>(
     planSnap, "EventSuccessPlanDocument");

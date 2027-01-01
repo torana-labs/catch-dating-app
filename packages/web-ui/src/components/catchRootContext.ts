@@ -17,6 +17,8 @@ export interface CatchContextValue {
   sizeMeasured: boolean;
   /** What the component sits on. */
   ground: CatchGround;
+  /** Whether it sits in a filled box. A floating block is a page of its own, so it clears this. */
+  inBox: boolean;
   /** The event this content is about: accent parts pick up its color. */
   format?: CatchFormat;
   reducedMotion: boolean;
@@ -29,6 +31,7 @@ export const catchContextDefaults: CatchContextValue = {
   sizeClass: "compact",
   sizeMeasured: true,
   ground: "ground",
+  inBox: false,
   reducedMotion: false,
 };
 

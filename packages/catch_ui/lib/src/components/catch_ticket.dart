@@ -1,12 +1,12 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_badge.dart';
+import 'package:catch_ui/src/components/catch_qr_image.dart';
 import 'package:catch_ui/src/components/catch_ticket_divider.dart';
 import 'package:catch_ui/src/primitives/catch_stack.dart';
 import 'package:catch_ui/src/primitives/catch_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 
 /// One fact on a guest ticket, such as When · Tue 3 Nov.
 @immutable
@@ -141,25 +141,11 @@ class CatchTicket extends StatelessWidget {
                   child: Row(
                     spacing: CatchSpacing.s4,
                     children: [
-                      Opacity(
-                        opacity: valid ? 1 : CatchOpacity.guestTicketSpentCode,
-                        child: QrImageView(
-                          data: codeValue ?? code,
-                          semanticsLabel: codeLabel ?? '',
-                          size: CatchLayout.guestTicketQrExtent,
-                          // Ink on white on every ground, as the web draws
-                          // it: some door scanners misread an inverted code.
-                          padding: const EdgeInsets.all(CatchSpacing.s2),
-                          backgroundColor: CatchTokens.editorialWhite,
-                          eyeStyle: QrEyeStyle(
-                            eyeShape: QrEyeShape.square,
-                            color: CatchTokens.light.ink,
-                          ),
-                          dataModuleStyle: QrDataModuleStyle(
-                            dataModuleShape: QrDataModuleShape.square,
-                            color: CatchTokens.light.ink,
-                          ),
-                        ),
+                      CatchQrImage(
+                        value: codeValue ?? code,
+                        semanticLabel: codeLabel ?? '',
+                        size: CatchQrImageSize.md,
+                        spent: !valid,
                       ),
                       Expanded(
                         child: CatchStack(

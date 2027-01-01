@@ -5,23 +5,46 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('badge typography keeps the caller copy case', (tester) async {
-    await tester.pumpWidget(
-      _wrap(
-        const Wrap(
-          children: [
-            CatchBadge(label: 'Ready soon'),
-            CatchBadge.functional(label: 'Ready soon'),
-            CatchBadge.live(label: 'Live now'),
-          ],
-        ),
-      ),
-    );
+  testWidgets('every badge is one height, one text and no outline', (
+    tester,
+  ) async {
+    final badges = <CatchBadge>[
+      for (final tone in CatchBadgeTone.values)
+        for (final emphasis in CatchBadgeEmphasis.values)
+          CatchBadge(label: 'Ready soon', tone: tone, emphasis: emphasis),
+      CatchBadge(label: 'Ready soon', icon: CatchIcons.show),
+      const CatchBadge(label: 'Ready soon', dot: true),
+      const CatchBadge(label: 'Ready soon', format: CatchFormat.run),
+      const CatchBadge.live(label: 'Ready soon'),
+    ];
+    await tester.pumpWidget(_wrap(Wrap(children: badges)));
 
-    // Every badge keeps the caller's sentence case, as the system draws it.
-    expect(find.text('Ready soon'), findsNWidgets(2));
-    expect(find.text('Live now'), findsOneWidget);
-    expect(find.byType(CatchStatusIndicator), findsOneWidget);
+    for (final badge in badges) {
+      final owner = find.byWidget(badge);
+      final name = '${badge.tone.name} ${badge.emphasis.name}';
+      expect(
+        tester.getSize(owner).height,
+        GeneratedCatchSizeTokens.badgeSm,
+        reason: name,
+      );
+      // The caller's own case, in `label-badge`.
+      final style = tester
+          .widget<Text>(
+            find.descendant(of: owner, matching: find.text('Ready soon')),
+          )
+          .style!;
+      const role = GeneratedCatchTypeRoleTokens.labelBadge;
+      expect(
+        (style.fontSize, style.fontWeight),
+        (role.fontSize, role.fontWeight),
+        reason: name,
+      );
+      for (final box in tester.widgetList<DecoratedBox>(
+        find.descendant(of: owner, matching: find.byType(DecoratedBox)),
+      )) {
+        expect((box.decoration as BoxDecoration).border, isNull, reason: name);
+      }
+    }
   });
 
   testWidgets('live badge owns its fill and dot recipe', (tester) async {
@@ -40,47 +63,24 @@ void main() {
     expect(find.text('Live now'), findsOneWidget);
   });
 
-  testWidgets('on-dark badge owns the fixed editorial recipe', (tester) async {
+  testWidgets('a long badge ends in an ellipsis at large text', (tester) async {
     await tester.pumpWidget(
       _wrap(
         SizedBox(
           width: 160,
-          child: CatchBadge.onDark(
-            label: 'Preview only',
-            icon: CatchIcons.show,
-          ),
+          child: CatchBadge(label: 'Preview only', icon: CatchIcons.show),
         ),
         textScale: 2,
       ),
     );
 
-    final decoration =
-        tester
-                .widget<DecoratedBox>(
-                  find.descendant(
-                    of: find.byType(CatchBadge),
-                    matching: find.byType(DecoratedBox),
-                  ),
-                )
-                .decoration
-            as BoxDecoration;
-    final border = decoration.border! as Border;
-
     expect(
-      decoration.color,
-      CatchTokens.editorialWhite.withValues(
-        alpha: CatchOpacity.badgeOnDarkFill,
-      ),
+      tester.widget<Text>(find.text('Preview only')).overflow,
+      TextOverflow.ellipsis,
     );
     expect(
-      border.top.color,
-      CatchTokens.editorialWhite.withValues(
-        alpha: CatchOpacity.badgeOnDarkBorder,
-      ),
-    );
-    expect(
-      tester.widget<Text>(find.text('Preview only')).style?.color,
-      CatchTokens.editorialWhite,
+      tester.getSize(find.byType(CatchBadge)).height,
+      greaterThan(GeneratedCatchSizeTokens.badgeSm),
     );
     expect(tester.takeException(), isNull);
   });

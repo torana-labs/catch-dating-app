@@ -100,10 +100,12 @@ class HostApplicationSortBody extends StatelessWidget {
           CatchNotice.inline(
             body: l10n.hostBalanceFailed,
             tone: CatchNoticeTone.warning,
-            action: CatchNoticeAction(
-              label: l10n.hostFormsTryAgain,
-              onPressed: onRetryTally!,
-            ),
+            actions: [
+              CatchNoticeAction(
+                label: l10n.hostFormsTryAgain,
+                onPressed: onRetryTally!,
+              ),
+            ],
           ),
         HostPileFilterRow(
           selected: tab,
@@ -180,19 +182,18 @@ class HostApplicationSortBody extends StatelessWidget {
           )
         else if (picked != null)
           CatchSection(
-            dividers: CatchSectionPlacement.none,
             children: [
               for (final entry in entries)
-                CatchCheckboxInput(
+                CatchPersonRow.pick(
                   key: ValueKey<String>(
                     'host-sort-pick-${entry.application!.applicationId}',
                   ),
-                  value: picked.contains(entry.application!.applicationId),
-                  label: hostFormEntryName(entry) ?? l10n.hostFormsAnonymous,
-                  description: switch (hostFormEntryAnswers(entry)) {
+                  name: hostFormEntryName(entry) ?? l10n.hostFormsAnonymous,
+                  support: switch (hostFormEntryAnswers(entry)) {
                     '' => hostFormAgo(entry.submittedAt, now),
                     final answers => answers,
                   },
+                  selected: picked.contains(entry.application!.applicationId),
                   onChanged: (_) =>
                       onPick?.call(entry.application!.applicationId),
                 ),
@@ -232,15 +233,21 @@ class HostApplicationSortBody extends StatelessWidget {
           CatchNotice.inline(
             body: l10n.hostFormsLoadMoreFailed,
             tone: CatchNoticeTone.danger,
-            action: CatchNoticeAction(
-              label: l10n.hostFormsTryAgain,
-              onPressed: onLoadMore,
-            ),
+            actions: [
+              CatchNoticeAction(
+                label: l10n.hostFormsTryAgain,
+                onPressed: onLoadMore,
+              ),
+            ],
           ),
         if (!state.loading && state.entries.isNotEmpty)
           CatchText(
-            l10n.hostSortNobodyTold,
-            key: const ValueKey<String>('host-sort-nobody-told'),
+            // Once someone is in or not now, the bar says who has been told.
+            state.count(HostPileFilter.letIn) +
+                        state.count(HostPileFilter.notNow) ==
+                    0
+                ? l10n.hostSortNobodyTold
+                : l10n.hostSortTeamSees,
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           ),

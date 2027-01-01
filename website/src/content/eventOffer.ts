@@ -40,8 +40,8 @@ export const eventOfferCopy = {
   "cancelTitle": "Cancel your place?",
   "confirmCancellation": "Confirm cancellation",
   "keepAdmission": "Keep my place",
-  "noRefund": "No refund applies. Cancelling releases your place and cannot be undone.",
-  "cancelUnavailable": "This admission cannot be cancelled online now. Contact your host for help.",
+  "noRefund": "No refund applies. Canceling releases your place and cannot be undone.",
+  "cancelUnavailable": "This admission cannot be canceled online now. Contact your host for help.",
   "cancelError": "We couldn’t confirm cancellation. Refresh your status, then review the current refund before trying again.",
   "responseError": "We couldn’t verify the invitation response. Please retry."
 } as const;
@@ -71,17 +71,17 @@ export const offerCancellationRefund = (amount: string) => `Your place will be r
 
 export function offerPaymentCopy(status: string, hasCheckout: boolean, cancellationReason: "eventCancelled" | "guestCancelled" | null = null) {
   if (cancellationReason === "guestCancelled" && status === "cancelled") return {
-    title: "Your place is cancelled", body: "Your place was released. No refund applies under the cancellation terms you confirmed."};
+    title: "Your place is canceled", body: "Your place was released. No refund applies under the cancellation terms you confirmed."};
   if (cancellationReason === "guestCancelled" && status === "refundPending") return {
-    title: "Your place is cancelled", body: "Your refund is underway. Don’t pay again."};
+    title: "Your place is canceled", body: "Your refund is underway. Don’t pay again."};
   if (cancellationReason === "guestCancelled" && status === "refunded") return {
-    title: "Your refund is processed", body: "Your place was cancelled. Your bank may take a few days to show the refund."};
+    title: "Your refund is processed", body: "Your place was canceled. Your bank may take a few days to show the refund."};
   if (cancellationReason === "eventCancelled" && status === "refundPending") return {
-    title: "The event was cancelled",
-    body: "Your admission is cancelled and your refund is underway. Don’t pay again."};
+    title: "The event was canceled",
+    body: "Your admission is canceled and your refund is underway. Don’t pay again."};
   if (cancellationReason === "eventCancelled" && status === "refunded") return {
     title: "Your refund is processed",
-    body: "The event was cancelled. Your bank may take a few days to show the refund."};
+    body: "The event was canceled. Your bank may take a few days to show the refund."};
   if (status === "admitted") return {title: "You’re on the guest list",
     body: "Your payment is confirmed and your place is reserved."};
   if (status === "refunded") return {title: "Your refund is processed",

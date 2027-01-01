@@ -27,7 +27,8 @@
     "event_detail_booking_attended",
     "event_detail_booking_past",
     "event_detail_booking_cancelled",
-    "guest_book_sheet"
+    "guest_book_sheet",
+    "event_detail_booking_ticket"
   ],
   "reason": "Canonical event detail captured across standard, photo, check-in, loading, missing, error, guest, offline, accessibility, settled booking-state variants, and booking/cancel mutation pending, success snackbar, and failure feedback plus the sheet that asks how to pay; reused by calendar, saved, and dashboard aliases."
 }

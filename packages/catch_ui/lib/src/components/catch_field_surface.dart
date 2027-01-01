@@ -118,11 +118,6 @@ class CatchFieldSurface extends StatelessWidget {
                         CatchFieldGeometryScopeVariant.fullBleedBand
               ? interactionBorder
               : null,
-          boxShadow:
-              active &&
-                  interactionShape == CatchFieldGeometryScopeVariant.roundedTile
-              ? CatchElevation.fieldActive(Theme.of(context).brightness)
-              : CatchElevation.none,
         );
         final pressDecoration = BoxDecoration(
           color: pressed

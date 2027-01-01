@@ -32,6 +32,8 @@
     "close": { "group": "ui", "glyph": "x", "description": "Dismiss a sheet, dialog, banner or overlay." },
     "clear": { "group": "ui", "glyph": "circle-x", "description": "Clear a field, filter or selection." },
     "disclosure": { "group": "ui", "glyph": "chevron-right", "mirrorInRtl": true, "description": "Row affordance that opens a detail screen." },
+    "previous": { "group": "ui", "glyph": "chevron-left", "mirrorInRtl": true, "description": "Step to the one before, such as the previous month." },
+    "next": { "group": "ui", "glyph": "chevron-right", "mirrorInRtl": true, "description": "Step to the one after, such as the next month." },
     "expand": { "group": "ui", "glyph": "chevron-down", "description": "Expand a collapsed section or open a picker." },
     "collapse": { "group": "ui", "glyph": "chevron-up", "description": "Collapse an expanded section." },
     "goTo": { "group": "ui", "glyph": "arrow-up-right", "description": "Open the linked destination inside Catch." },

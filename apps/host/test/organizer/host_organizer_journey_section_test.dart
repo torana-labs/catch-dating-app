@@ -64,7 +64,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('You asked to claim it'), findsOneWidget);
-    expect(find.text('Run your page'), findsOneWidget);
+    expect(find.text('Add to your page'), findsOneWidget);
   });
 
   testWidgets('a claimed page has no notice', (tester) async {
@@ -94,7 +94,7 @@ void main() {
     expect(find.text('Your claim is being checked'), findsNothing);
     expect(find.text('You claimed your page'), findsOneWidget);
     expect(find.text('Tuesday Trivia'), findsOneWidget);
-    expect(find.text('Run your page'), findsNothing);
+    expect(find.text('Add to your page'), findsNothing);
   });
 
   testWidgets('Today shows a page waiting to be claimed', (tester) async {

@@ -156,13 +156,13 @@ void main() {
           await pumpFeatureUi(tester);
           await tap(find.byKey(const ValueKey('checkpoint.request.done')));
           await tap(manage);
-          expect(find.text('Retry checkpoint decision'), findsOneWidget);
+          expect(find.text('Try again'), findsOneWidget);
           expect(find.text(practice ? 'You' : 'Priya'), findsOneWidget);
           expect(
             find.byKey(const ValueKey('checkpoint.request.reporter')),
             findsNothing,
           );
-          await tap(find.text('Retry checkpoint decision'));
+          await tap(find.text('Try again'));
           if (practice) {
             expect(
               rehearsal.writes.last.change,

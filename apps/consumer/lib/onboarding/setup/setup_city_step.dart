@@ -147,7 +147,7 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
           ],
         ),
         if (state.saveErrorMessage case final message?)
-          CatchBanner.error(message: message),
+          CatchNotice.inline(tone: CatchNoticeTone.danger, body: message),
       ],
     );
   }

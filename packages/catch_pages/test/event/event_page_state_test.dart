@@ -249,7 +249,7 @@ void main() {
       expect(inOrder.kind, EventPageStatusKind.waitlisted);
       expect(inOrder.kind.canBook, isFalse);
       expect(inOrder.body, l10n.eventPageWaitlistedInOrder);
-      expect(together.body, contains('notified together'));
+      expect(together.body, contains('told at the same time'));
     });
 
     test('a request waits for the organizer, then can be booked', () {

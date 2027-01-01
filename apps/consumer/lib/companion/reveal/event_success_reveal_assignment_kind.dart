@@ -18,15 +18,15 @@ enum EventSuccessRevealAssignmentKind {
   };
 
   String get assignmentNoun => switch (this) {
-    EventSuccessRevealAssignmentKind.microPods => 'pod',
-    EventSuccessRevealAssignmentKind.rotations => 'rotation',
-    EventSuccessRevealAssignmentKind.standings => 'standing',
+    EventSuccessRevealAssignmentKind.microPods => 'group',
+    EventSuccessRevealAssignmentKind.rotations => 'partner',
+    EventSuccessRevealAssignmentKind.standings => 'results',
   };
 
   String get assignmentNounPlural => switch (this) {
-    EventSuccessRevealAssignmentKind.microPods => 'pods',
-    EventSuccessRevealAssignmentKind.rotations => 'rotations',
-    EventSuccessRevealAssignmentKind.standings => 'standings',
+    EventSuccessRevealAssignmentKind.microPods => 'groups',
+    EventSuccessRevealAssignmentKind.rotations => 'partners',
+    EventSuccessRevealAssignmentKind.standings => 'results',
   };
 
   IconData get icon => switch (this) {

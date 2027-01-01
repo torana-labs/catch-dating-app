@@ -107,6 +107,7 @@ Widget catchCopyScopeContractStates(BuildContext context) {
             more: CatchCopy.english.more,
             noMatches: CatchCopy.english.noMatches,
             duration: CatchCopy.english.duration,
+            noName: CatchCopy.english.noName,
           ),
           child: CatchStack(
             children: [

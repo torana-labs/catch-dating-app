@@ -107,7 +107,7 @@ void main() {
         uid: AsyncError<String?>(Exception('auth failed'), StackTrace.empty),
       );
 
-      expect(find.text('Sign in problem'), findsOneWidget);
+      expect(find.text('We couldn’t check your sign-in'), findsOneWidget);
       expect(find.text('Try again'), findsOneWidget);
     });
 

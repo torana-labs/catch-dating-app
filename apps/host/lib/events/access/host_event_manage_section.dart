@@ -88,7 +88,7 @@ class HostPublicRegistrationField extends StatelessWidget {
           children: [
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: CatchBadge.functional(
+              child: CatchBadge(
                 label: enabled
                     ? context.l10n.hostsHostPublicRegistrationStatusOpen
                     : context.l10n.hostsHostPublicRegistrationStatusOff,

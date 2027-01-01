@@ -71,9 +71,19 @@
     "maxWords": 8
   },
   "errorState": {
-    "comment": "A capture that shows an error fails, unless its id has one of idWords or it is listed in expected with the reason. phrases find a failure that a screen draws as a notice.",
+    "comment": "A capture that shows an error fails, unless its id has one of idWords or it is listed in expected with the reason. phrases find a failure that a screen draws as a notice. The other way round, a capture with one of showsError in its id has to show a failure, or be listed in silent with the reason. known says why a capture still fails and what ends it; it stays a failure.",
     "idWords": ["error", "failure", "failed", "offline", "unauthorized", "unavailable", "missing", "not_found"],
     "phrases": ["something went wrong", "didn't load", "could not load", "couldn't load"],
+    "showsError": ["error", "failure", "failed", "offline"],
+    "failurePhrases": ["try again", "having trouble", "couldn't", "could not", "unable to", "not found", "unavailable", "failed", "doesn't look right"],
+    "fieldMessage": "CatchFieldSupportRow",
+    "dangerColors": ["ffb5451f"],
+    "silent": {
+      "host_door_offline_phone": "The door keeps working offline: the rows say they are not synced yet."
+    },
+    "known": {
+      "host_door_tablet_landscape": "The door asks for the window size above its own page. Commit aa678504c on the Host refinement branch fixes it; take this out when that is on main."
+    },
     "expected": {
       "event_location_map_no_coordinate": "The event has no point on the map, and the screen says so.",
       "event_success_companion_no_booking": "A guest without a booking has no companion.",

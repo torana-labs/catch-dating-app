@@ -190,10 +190,7 @@ void main() {
           ),
         ),
       );
-      expect(
-        find.text('No rooms are allocated at this hotel yet.'),
-        findsOneWidget,
-      );
+      expect(find.text('Nobody has a room at this hotel yet.'), findsOneWidget);
       expect(find.byType(CatchSearchField), findsNothing);
     });
 
@@ -206,7 +203,7 @@ void main() {
         const StaffHotelRoomListState.error(),
         onRetry: () => retried++,
       );
-      expect(find.text('The room list did not load'), findsOneWidget);
+      expect(find.text('The room list didn’t load'), findsOneWidget);
       await tester.tap(find.text('Try again'));
       expect(retried, 1);
     });
@@ -235,7 +232,7 @@ void main() {
           ],
         ),
       );
-      await pumpUntilFound(tester, find.text('The room list did not load'));
+      await pumpUntilFound(tester, find.text('The room list didn’t load'));
       await tester.tap(find.text('Try again'));
       await pumpUntilFound(tester, find.text('Lakeview Haveli'));
       expect(reads, 2);

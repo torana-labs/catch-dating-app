@@ -193,10 +193,12 @@ class HostOfferBody extends StatelessWidget {
           CatchNotice.inline(
             body: l10n.hostFormsOfferNeedsSettings,
             tone: CatchNoticeTone.neutral,
-            action: CatchNoticeAction(
-              label: l10n.hostFormsOfferOpenSettings,
-              onPressed: state.busy ? null : onOpenSettings,
-            ),
+            actions: [
+              CatchNoticeAction(
+                label: l10n.hostFormsOfferOpenSettings,
+                onPressed: state.busy ? null : onOpenSettings,
+              ),
+            ],
           ),
         if (state.stage == HostOfferStage.personalLinks)
           CatchSection(
@@ -302,12 +304,13 @@ class HostOfferBody extends StatelessWidget {
                 ? l10n.hostFormsOfferStale
                 : l10n.hostFormsOfferFailed,
             tone: CatchNoticeTone.danger,
-            action: state.canRetry
-                ? CatchNoticeAction(
-                    label: l10n.hostFormsTryAgain,
-                    onPressed: state.busy ? null : onRetry,
-                  )
-                : null,
+            actions: [
+              if (state.canRetry)
+                CatchNoticeAction(
+                  label: l10n.hostFormsTryAgain,
+                  onPressed: state.busy ? null : onRetry,
+                ),
+            ],
           ),
       ],
     );
@@ -438,31 +441,25 @@ class _HostOfferSelected extends StatelessWidget {
           CatchStack(
             gap: CatchStackGap.g6,
             children: [
-              CatchText(
-                l10n.hostFormsOfferOnWhatsapp(name: name),
-                variant: CatchTextVariant.labelKicker,
-                tone: CatchTextTone.secondary,
-              ),
-              CatchText(
-                key: const ValueKey<String>('host-offer-handoff-disclosure'),
-                l10n.hostEventOfferHandoffDisclosure,
-                variant: CatchTextVariant.bodyMeta,
-                tone: CatchTextTone.secondary,
-              ),
-              if (message != null) ...[
-                CatchChatBubble(
-                  text: message,
-                  variant: CatchChatBubbleVariant.mine,
+              if (message == null) ...[
+                CatchText(
+                  l10n.hostFormsOfferOnWhatsapp(name: name),
+                  variant: CatchTextVariant.titleRow,
                 ),
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  gap: CatchStackGap.g8,
-                  equal: true,
-                  children: [
+                CatchText(
+                  l10n.hostEventOfferHandoffDisclosure,
+                  variant: CatchTextVariant.bodyMeta,
+                  tone: CatchTextTone.secondary,
+                ),
+              ],
+              if (message != null) ...[
+                CatchMessagePreview(
+                  title: l10n.hostFormsOfferOnWhatsapp(name: name),
+                  note: l10n.hostEventOfferHandoffDisclosure,
+                  text: message,
+                  actions: [
                     CatchButton(
                       label: l10n.hostFormsOfferOpenWhatsapp,
-                      leading: CatchIcon(CatchIcons.send),
-                      size: CatchButtonSize.md,
                       fullWidth: true,
                       onPressed: busy || !selected.canOpenWhatsapp
                           ? null
@@ -470,9 +467,7 @@ class _HostOfferSelected extends StatelessWidget {
                     ),
                     CatchButton(
                       label: l10n.hostFormsOfferCopyMessage,
-                      leading: CatchIcon(CatchIcons.copy),
                       variant: CatchButtonVariant.secondary,
-                      size: CatchButtonSize.md,
                       fullWidth: true,
                       onPressed: busy ? null : onCopyMessage,
                     ),
@@ -496,7 +491,6 @@ class _HostOfferSelected extends StatelessWidget {
                   key: const ValueKey<String>('host-offer-prepare-message'),
                   label: l10n.hostFormsOfferPrepareMessage,
                   variant: CatchButtonVariant.secondary,
-                  size: CatchButtonSize.md,
                   onPressed: busy ? null : onPrepareMessage,
                 ),
             ],

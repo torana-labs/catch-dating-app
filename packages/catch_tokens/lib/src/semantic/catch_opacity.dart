@@ -23,11 +23,6 @@ abstract final class CatchOpacity {
   static const double guestTicketSpentCode =
       GeneratedCatchOpacityTokens.guestTicketSpentCode;
 
-  /// Shared notification palette blends, preserving the existing tone mix.
-  static const double noticeFill = 0.08;
-  static const double noticeIconFill = 0.16;
-  static const double noticeBorder = 0.32;
-
   /// Translucent fill for floating icon-button chrome over photos and maps.
   static const double iconButtonFloatFill = 0.90;
 
@@ -49,15 +44,11 @@ abstract final class CatchOpacity {
   /// Contact and drag preview inside the bottom tab bar.
   static const double tabBarPressedFill = 0.14;
 
-  /// Very light tint for accent-color backgrounds (date pills, soft status
-  /// pills).
+  /// Very light tint for accent-color backgrounds.
   static const double subtleFill = 0.12;
 
   /// The ink shade behind a stat that sits on a format colour.
   static const double statOnColourFill = 0.08;
-
-  /// Tone wash behind a tinted Callout (design-system color-mix 7%).
-  static const double calloutFill = 0.07;
 
   // CoverStory (design-system components/explore/CoverStory) — the dark wow cover.
 
@@ -91,12 +82,6 @@ abstract final class CatchOpacity {
 
   /// Muted copy/icon foreground on fixed dark overlay surfaces.
   static const double onDarkMuted = 0.70;
-
-  /// Canonical light-fill badge treatment over dark, media, or art surfaces.
-  static const double badgeOnDarkFill = 0.12;
-
-  /// Canonical light hairline for badges over dark, media, or art surfaces.
-  static const double badgeOnDarkBorder = 0.18;
 
   static const double distanceRing = 0.28;
   static const double distanceRingLabelFill = 0.94;
@@ -140,9 +125,6 @@ abstract final class CatchOpacity {
 
   /// Floating edit chrome over profile-photo slots.
   static const double photoSlotEditChrome = 0.85;
-
-  /// Prompt chip scrim over profile-photo slots.
-  static const double photoPromptScrim = 0.58;
 
   /// Floating delete chrome over profile-photo slots.
   static const double photoSlotDeleteChrome = 0.90;
