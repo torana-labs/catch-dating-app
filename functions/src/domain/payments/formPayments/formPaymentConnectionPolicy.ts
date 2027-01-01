@@ -20,7 +20,7 @@ export function requireReadyFormPaymentConnection(
       connection.tokenExpiresAt.toMillis() <= nowMillis ||
       connection.disconnectedAt !== null || connection.lastErrorCode !== null) {
     throw new HttpsError("failed-precondition",
-      "Connect Razorpay and verify its payment webhook before enabling fees.");
+      "Finish connecting Razorpay before charging a fee.");
   }
   return connection;
 }

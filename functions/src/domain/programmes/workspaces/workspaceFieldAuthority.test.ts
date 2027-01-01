@@ -223,7 +223,7 @@ test("conflict list is bounded at twenty source alternatives", () => {
       fieldSelections: {email: chosen.id},
       fieldConflicts: {email: conflicts}}),
     supplied: {email: "overflow@example.test"},
-    source: source("manifestRow", 30)}), /Review conflicting field values/);
+    source: source("manifestRow", 30)}), /Some guests have two different answers for the same detail/u);
 });
 
 test("assertion IDs are stable by source version, not endpoint identity",
