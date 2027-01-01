@@ -105,7 +105,7 @@ class CatchFieldLabelText extends StatelessWidget {
         label: copy.optionalSemantics(label),
         excludeSemantics: true,
         child: Wrap(
-          spacing: largeText ? CatchSpacing.s1 : 0,
+          spacing: largeText ? CatchSpacing.s3 : 0,
           children: [labelText, suffixText],
         ),
       );
