@@ -198,6 +198,7 @@ import 'entries/host_door_arriving_regular_fragment.dart';
 import 'entries/host_door_crawl.dart';
 import 'entries/host_door_in.dart';
 import 'entries/host_door_offline_phone.dart';
+import 'entries/host_door_payment.dart';
 import 'entries/host_door_run.dart';
 import 'entries/host_door_staff_phone.dart';
 import 'entries/host_door_supper.dart';
@@ -2495,6 +2496,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
   ...hostSeriesDatesCaptures,
   ...hostChatPageCaptures,
   ...hostEventPageCaptures,
+  hostDoorPaymentQrCapture,
   ...hostOrganizerAgentCaptures,
   ...hostOrganizerTeamAccessCaptures,
   ...hostOrganizerTabStateCaptures,

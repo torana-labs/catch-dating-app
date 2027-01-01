@@ -58,6 +58,17 @@ enum CaptureOutputLayout {
   };
 }
 
+/// Makes the engine lay out every text afresh.
+///
+/// It keeps the last few hundred texts it laid out, and draws one it has
+/// already seen from there, up to half a pixel off from where a first drawing
+/// puts it. A picture then depends on which captures the same process drew
+/// before. The engine drops those texts whenever a font is registered; these
+/// bytes are no font, so nothing is added.
+@visibleForTesting
+Future<void> forgetDrawnText() =>
+    ui.loadFontFromList(Uint8List(1), fontFamily: 'capture-forget-text');
+
 /// Draws one capture and writes its PNGs. With [refuseErrorStates], a screen
 /// that shows one of the app's error states fails instead of being written;
 /// [onHealth] hears what is wrong with the picture and lets it be written.
@@ -110,6 +121,7 @@ Future<List<CaptureArtifact>> captureCatchWidget(
   final artifacts = <CaptureArtifact>[];
 
   for (final theme in themes) {
+    await tester.runAsync(forgetDrawnText);
     final boundaryKey = GlobalKey();
     final failures = CaptureFailureObserver();
     await tester.pumpWidget(
