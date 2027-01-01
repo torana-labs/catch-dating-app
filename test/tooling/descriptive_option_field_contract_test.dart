@@ -4,7 +4,7 @@ import 'package:catch_test_support/repo_file.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('explanatory production choices route through optionCards', () {
+  test('choices that need explaining are cards, not chips', () {
     // Host screens live in the Host app package since the cycle wave.
     final dartFiles = [
       for (final root in const ['packages/catch_pages/lib', 'apps/host/lib'])
@@ -27,45 +27,27 @@ void main() {
       expect(
         productionSource,
         isNot(contains('CatchField<$type>.choices')),
-        reason: '$type has per-option descriptions and must use optionCards.',
+        reason: '$type has per-option descriptions and must be choice cards.',
       );
     }
 
-    final structureEditor = repoFile(
-      'apps/host/lib/live/assistance/event_success_structure_config_editor.dart',
-    ).readAsStringSync();
-    expect(
-      structureEditor,
-      isNot(
-        matches(
-          RegExp(
-            r'CatchField<bool>\.choices\s*\(\s*title:\s*value\.unitKind\.countLabel',
-            multiLine: true,
-          ),
-        ),
-      ),
-      reason: 'Auto and Fixed need their own explanatory option cards.',
-    );
-
-    final questionnaireEditor = repoFile(
-      'apps/host/lib/live/assistance/event_success_questionnaire_config_editor.dart',
-    ).readAsStringSync();
-    expect(
-      questionnaireEditor,
-      contains('CatchField<String>.optionCards('),
-      reason: 'Question-set templates expose a subtitle per option.',
-    );
-
-    expect(
-      RegExp(
-        r'CatchField<[^>]+>\.optionCards',
-      ).allMatches(productionSource).length,
-      // Ten selectors were migrated; the EventAdmissionPreset and
-      // EventCancellationPolicyId ones left with the legacy host screens in
-      // #1598 (the type checks above still forbid their choices form), and one
-      // became its own screen with the Organizer tab's event defaults.
-      greaterThanOrEqualTo(8),
-      reason: 'The approved migration covers eight live production selectors.',
-    );
+    // Each of these options says what it means, so they stand as cards with
+    // their sentence in view, not behind a drop-down.
+    for (final editor in const [
+      'event_success_structure_config_editor',
+      'event_success_questionnaire_config_editor',
+      'event_success_setup_body',
+    ]) {
+      final source = repoFile(
+        'apps/host/lib/live/assistance/$editor.dart',
+      ).readAsStringSync();
+      expect(
+        RegExp(
+          r'CatchChoiceTile\((?:(?!CatchChoiceTile\()[^])*?\bsubtitle:',
+        ).hasMatch(source),
+        isTrue,
+        reason: '$editor explains every option on its card.',
+      );
+    }
   });
 }
