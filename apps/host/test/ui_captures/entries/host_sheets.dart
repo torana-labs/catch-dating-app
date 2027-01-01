@@ -62,6 +62,11 @@ final hostSheetCaptures = <ScreenCaptureEntry>[
     ('form_query', _builder, _query),
     ('offer_review', _builder, _offerReview),
     ('handoff', _people, _handoff),
+    (
+      'handoff_new',
+      _people,
+      () => _handoff(status: HostManualSendTaskStatus.queued),
+    ),
     ('handoff_options', _people, _handoffOptions),
     ('follower_update', _people, _followerUpdate),
     (
@@ -255,12 +260,14 @@ Widget _offerReview() => HostOfferSettingsReviewSheet(
   summary: '₹1,500',
 );
 
-final _task = HostManualSendTask(
+HostManualSendTask _task({
+  HostManualSendTaskStatus status = HostManualSendTaskStatus.handoffOpened,
+}) => HostManualSendTask(
   organizerId: 'org-1',
   taskId: 'task-1',
   contactId: 'contact-1',
   displayName: 'Rhea Kapoor',
-  status: HostManualSendTaskStatus.handoffOpened,
+  status: status,
   active: true,
   revision: 1,
   phoneE164: '+919800000001',
@@ -272,14 +279,16 @@ final _task = HostManualSendTask(
   expiresAt: _at.add(const Duration(days: 30)),
 );
 
-Widget _handoff() => HostManualSendSheet(
-  task: _task,
+Widget _handoff({
+  HostManualSendTaskStatus status = HostManualSendTaskStatus.handoffOpened,
+}) => HostManualSendSheet(
+  task: _task(status: status),
   onOpenWhatsapp: (task, {required stillOpen}) async => task,
   onMark: (_, _) async {},
 );
 
 Widget _handoffOptions() =>
-    HostManualSendReplanSheet(tasks: [_task], results: const {});
+    HostManualSendReplanSheet(tasks: [_task()], results: const {});
 
 Widget _followerUpdate() => HostFollowerUpdateSheet(
   remainingQuota: 2,

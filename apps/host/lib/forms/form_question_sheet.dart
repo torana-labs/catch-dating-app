@@ -290,7 +290,8 @@ class HostFormQuestionSheet extends StatelessWidget {
             ],
           ),
         CatchSection(
-          title: l10n.hostFormsQuestionPlace,
+          // Two buttons that move it need no heading.
+          title: sections.length > 1 ? l10n.hostFormsQuestionPlace : null,
           dividers: CatchSectionPlacement.none,
           children: [
             if (sections.length > 1)
@@ -403,19 +404,26 @@ class HostFormQuestionSheet extends StatelessWidget {
             ),
           ],
         ),
-        CatchButton(
-          key: ValueKey<String>('host-form-question-remove-$id'),
-          label: l10n.hostFormRemoveQuestion,
-          variant: CatchButtonVariant.danger,
-          fullWidth: true,
-          onPressed: () {
-            editor.removeQuestion(sectionIndex, questionIndex);
-            onRemoved();
-          },
+        CatchSection(
+          children: [
+            CatchLinkRow(
+              key: ValueKey<String>('host-form-question-remove-$id'),
+              title: l10n.hostFormRemoveQuestion,
+              destructive: true,
+              onTap: () {
+                editor.removeQuestion(sectionIndex, questionIndex);
+                onRemoved();
+              },
+            ),
+          ],
         ),
       ],
       title: label.isEmpty ? l10n.hostFormsQuestionUntitled : label,
       subtitle: hostFormQuestionKindText(l10n, question.kind),
+      secondary: CatchDockAction(
+        label: l10n.coreCatchFieldLabelDone,
+        onPressed: () => Navigator.of(context).pop(),
+      ),
     );
   }
 }

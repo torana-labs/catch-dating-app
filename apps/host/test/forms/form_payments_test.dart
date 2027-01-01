@@ -14,7 +14,6 @@ import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -137,7 +136,7 @@ void main() {
   ) async {
     final (reads, _, _) = await _pump(tester);
 
-    expect(find.text('₹200 · Test mode — no real money'), findsNWidgets(3));
+    expect(find.text('₹200 · Test mode. No real money.'), findsNWidgets(3));
     final refunds = find.descendant(
       of: find.byKey(const ValueKey('host-form-payments-filter')),
       matching: find.text('Refunds'),
@@ -167,9 +166,9 @@ void main() {
       find.descendant(
         of: find.ancestor(
           of: find.text('order_demo123'),
-          matching: find.byType(CatchField),
+          matching: find.byType(CatchFactRow),
         ),
-        matching: findByTooltip('Copy'),
+        matching: find.text('Copy'),
       ),
     );
     await pumpFeatureUi(tester);
