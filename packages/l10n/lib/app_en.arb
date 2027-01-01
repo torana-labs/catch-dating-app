@@ -26941,13 +26941,15 @@
     "x-owner": "product",
     "x-surface": "chats.presentation.chat"
   },
-  "chatEmptyReplyGuest": "Reply about the event.",
+  "chatEmptyReplyGuest": "Write about the event.",
   "@chatEmptyReplyGuest": {
     "description": "Empty chat with a guest who has a question, as the host sees it.",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "chats.presentation.chat"
   },
+  "chatGone": "This chat is no longer here",
+  "@chatGone": {"description": "A chat that was opened from an old link or notification.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats"},
   "chatEmptyPlan": "Make a plan for the event.",
   "@chatEmptyPlan": {
     "description": "Empty chat between two people planning to go to the same event.",
@@ -26975,7 +26977,7 @@
   "@eventChatReadOnlyKicker": {"description": "Event group conversation: kicker when the group no longer takes messages.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.event_chat"},
   "eventChatOpensOn": "Opens {date}",
   "@eventChatOpensOn": {"description": "Event group conversation: kicker before the group opens; date is a weekday, day and month.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.event_chat", "placeholders": {"date": {"type": "String"}}},
-  "eventChatOpenUntil": "Open until {date}, then read-only",
+  "eventChatOpenUntil": "Open until {date}",
   "@eventChatOpenUntil": {"description": "Event group conversation: kicker while the group is open and has a closing date; date is a weekday, day and month.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.event_chat", "placeholders": {"date": {"type": "String"}}},
   "eventChatReplyQuote": "{name}: {text}",
   "@eventChatReplyQuote": {"description": "Event group conversation: the quoted message a reply answers, with its author.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.event_chat", "placeholders": {"name": {"type": "String"}, "text": {"type": "String"}}},

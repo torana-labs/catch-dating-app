@@ -139,7 +139,7 @@ void main() {
             await tester.tap(button);
             await pumpFeatureUi(tester);
             expect(find.text('Reply'), findsOneWidget);
-            expect(findByTooltip('React'), findsWidgets);
+            expect(find.text('React'), findsOneWidget);
           }
           expect(tester.takeException(), isNull);
         });

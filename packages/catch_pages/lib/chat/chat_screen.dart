@@ -277,6 +277,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
     final routeError = routeState.routeError;
     final authError = routeState.authError;
+    final gone =
+        routeState.matchAsync.isSettledData &&
+        routeState.matchAsync.value == null;
 
     listenToCatchMutationErrors(
       context,
@@ -346,6 +349,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     onRetry: () => ref.invalidate(uidProvider),
                   ),
                 )
+              : gone
+              ? CatchPane(
+                  child: CatchEmptyState(
+                    icon: CatchIcons.noResults,
+                    title: l10n.chatGone,
+                    actions: [
+                      if (!widget.embedded)
+                        CatchButton(
+                          label: l10n.sharedActionGoBack,
+                          onPressed: () => Navigator.maybePop(context),
+                        ),
+                    ],
+                  ),
+                )
               : routeError == null
               ? CatchAsyncBoundary<List<ChatMessage>>(
                   value: _asyncValue(routeState.displayMessagesAsync),
@@ -396,7 +413,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   HostChatRetryIntent.reloadSuvbotActions,
             ),
           ),
-        if (routeState.showComposer)
+        if (routeState.showComposer && !gone)
           ChatInput(
             controller: _textController,
             sending: routeState.sendMessagePending,
@@ -425,14 +442,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           title: chatState.name,
           status: kicker,
           // The name opens the person, so the bar needs no icon for it.
-          identity: CatchTopBarIdentity(
-            name: chatState.name,
-            imageUrl: chatState.photoUrl,
-            label: l10n.chatsProfileAction,
-            onPressed: chatState.profileNavigationEnabled
-                ? () => _openOtherProfile(chatState)
-                : null,
-          ),
+          identity: chatState.nameKnown
+              ? CatchTopBarIdentity(
+                  name: chatState.name,
+                  imageUrl: chatState.photoUrl,
+                  label: l10n.chatsProfileAction,
+                  onPressed: chatState.profileNavigationEnabled
+                      ? () => _openOtherProfile(chatState)
+                      : null,
+                )
+              : null,
           back: const CatchTopBarBack(),
           actions: [?menu],
         ),

@@ -1158,6 +1158,31 @@ void main() {
   });
 
   group('ChatScreen', () {
+    testWidgets('a chat that is gone says so and names nobody', (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: (_, _) => null,
+          overrides: [
+            uidProvider.overrideWith((ref) => Stream.value('runner-1')),
+            matchRepositoryProvider.overrideWithValue(FakeMatchRepository()),
+            conversationRepositoryProvider.overrideWithValue(
+              FakeConversationRepository(),
+            ),
+          ],
+          child: CatchNoticeTestApp(
+            theme: AppTheme.light,
+            home: const ChatScreen(matchId: 'match-1'),
+          ),
+        ),
+      );
+      await pumpFeatureUi(tester);
+
+      expect(find.text('This chat is no longer here'), findsOneWidget);
+      expect(find.text('Go back'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+      expect(find.byType(CatchAvatar), findsNothing);
+    });
+
     testWidgets('hydrates the other profile without route extra', (
       tester,
     ) async {

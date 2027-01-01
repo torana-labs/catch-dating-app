@@ -7,6 +7,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_pages/chat/event_chat_controller.dart';
 import 'package:catch_pages/chat/event_chat_screen.dart';
+import 'package:catch_pages/chat/widgets/event_chat_message_tile.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
@@ -166,6 +167,19 @@ void main() {
       });
     }
   }
+  testWidgets('one menu beside a message holds everything it offers', (
+    tester,
+  ) async {
+    await pumpSafety(tester);
+    expect(findByTooltip('React'), findsNothing);
+    await tester.tap(findByTooltip('Message actions'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('React'));
+    await pumpFeatureUi(tester);
+    expect(find.byType(EventChatReactionSection), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('a member can block; cancelling writes nothing', (tester) async {
     final fixture = await pumpSafety(tester, manage: false);
     await tester.tap(findByTooltip('Message actions'));

@@ -352,35 +352,30 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     final memberActions = current == null
         ? const <EventChatAction>[]
         : _memberActions(current.access);
-    final menu = current == null || memberActions.isEmpty
+    // The guest's own page for this event, then leave and mute.
+    final menu = current == null
         ? null
-        : CatchActionMenu<EventChatAction>(
+        : CatchActionMenu<EventChatAction?>(
             key: const ValueKey<String>('event-chat-menu'),
             tooltip: l.eventChatMemberActions,
             enabled: !current.busy,
             items: [
+              CatchActionMenuItem(value: null, label: l.eventProfileMine),
               for (final action in memberActions)
                 CatchActionMenuItem(
                   value: action,
                   label: _accessActionLabel(l, current.access, action),
                 ),
             ],
-            onSelected: (action) =>
-                unawaited(_handleAccessAction(action, current.uid)),
-          );
-    final profile = current == null
-        ? null
-        : CatchIconAction.toolbar(
-            key: const ValueKey<String>('event-chat-profile'),
-            tooltip: l.eventProfileMine,
-            icon: CatchIcons.person,
-            onPressed: current.busy
-                ? null
-                : () => context.pushNamed(
-                    Routes.eventProfileSharingScreen.name,
-                    pathParameters: {'eventId': widget.eventId},
-                    queryParameters: _routeQuery(context),
-                  ),
+            onSelected: (action) => action == null
+                ? unawaited(
+                    context.pushNamed(
+                      Routes.eventProfileSharingScreen.name,
+                      pathParameters: {'eventId': widget.eventId},
+                      queryParameters: _routeQuery(context),
+                    ),
+                  )
+                : unawaited(_handleAccessAction(action, current.uid)),
           );
     final manageActions = current == null
         ? const <EventChatAction>[]
@@ -499,7 +494,6 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
                         ),
                       ),
                     ?people,
-                    ?profile,
                     ?manage,
                     ?menu,
                   ],
@@ -527,7 +521,7 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
             onPressed: openPeople,
           ),
           back: const CatchTopBarBack(),
-          actions: [?profile, ?manage, ?menu],
+          actions: [?manage, ?menu],
         ),
         body: body,
       ),

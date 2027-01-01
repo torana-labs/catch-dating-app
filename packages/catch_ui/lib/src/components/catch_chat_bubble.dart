@@ -65,6 +65,7 @@ class CatchChatBubble extends StatelessWidget {
     this.format = CatchFormat.games,
     this.author,
     this.footer,
+    this.action,
     this.outlined = false,
     this.label,
   }) : assert(
@@ -83,6 +84,9 @@ class CatchChatBubble extends StatelessWidget {
   final CatchFormat format;
   final CatchChatAuthor? author;
   final Widget? footer;
+
+  /// One quiet control beside the bubble, such as its "•••" menu.
+  final Widget? action;
 
   /// Draws a [CatchChatBubbleVariant.mine] bubble as an outline, for a
   /// message nobody typed into this conversation.
@@ -233,12 +237,14 @@ class CatchChatBubble extends StatelessWidget {
                                     color: author.color,
                                   )),
                 ),
+              if (mine) ?action,
               Flexible(
                 child: ConstrainedBox(
                   constraints: BoxConstraints(maxWidth: maxWidth),
                   child: column,
                 ),
               ),
+              if (!mine) ?action,
             ],
           );
         },

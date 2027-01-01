@@ -6,13 +6,13 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// What a person can do with one group message.
-enum EventChatMessageAction { reply, viewProfile, report, block, remove }
+enum EventChatMessageAction { react, reply, viewProfile, report, block, remove }
 
 /// One message in an event's group chat: the system ChatMessage. The
 /// viewer's own sit on the end; everyone else's carry their name and avatar
 /// over the first of a run; a host announcement takes the event colour
-/// across the width. Under the bubble sit the message it answers, its
-/// reactions and the menu of what the viewer may do with it.
+/// across the width. Under the bubble sit the message it answers and its
+/// reactions, and beside it the menu of what the viewer may do with it.
 class EventChatMessageTile extends StatelessWidget {
   const EventChatMessageTile({
     super.key,
@@ -56,11 +56,19 @@ class EventChatMessageTile extends StatelessWidget {
     final actions = <CatchActionMenuItem<EventChatMessageAction>>[
       if (enabled) ...[
         CatchActionMenuItem(
+          value: EventChatMessageAction.react,
+          label: l.eventChatReact,
+        ),
+        CatchActionMenuItem(
           value: EventChatMessageAction.reply,
           label: l.eventChatReply,
         ),
       ],
-      if (onViewProfile != null && (enabled || safetyEnabled))
+      // A menu holds five. A host who can also remove the message opens the
+      // sender from the room's people.
+      if (onViewProfile != null &&
+          (enabled || safetyEnabled) &&
+          (onRemove == null || onBlock == null))
         CatchActionMenuItem(
           value: EventChatMessageAction.viewProfile,
           label: l.eventProfileView,
@@ -95,7 +103,7 @@ class EventChatMessageTile extends StatelessWidget {
           tone: CatchTextTone.secondary,
           maxLines: 2,
         ),
-      if (reactions.isNotEmpty || (message.available && actions.isNotEmpty))
+      if (reactions.isNotEmpty)
         CatchStack(
           direction: CatchStackDirection.row,
           gap: CatchStackGap.g4,
@@ -118,33 +126,6 @@ class EventChatMessageTile extends StatelessWidget {
                       )
                     : null,
               ),
-            // React sits beside the reactions it adds to, so the menu keeps
-            // the safety actions (report, block, remove) within five.
-            if (enabled && message.available)
-              CatchIconAction(
-                key: ValueKey<String>('event-chat-react-${message.messageId}'),
-                variant: CatchIconActionVariant.plain,
-                tooltip: l.eventChatReact,
-                onPressed: onReact,
-                child: CatchIcon(CatchIcons.celebrate, size: CatchIconSize.md),
-              ),
-            if (message.available && actions.isNotEmpty)
-              CatchActionMenu<EventChatMessageAction>(
-                key: ValueKey<String>(
-                  'event-chat-message-actions-${message.messageId}',
-                ),
-                variant: CatchIconActionVariant.plain,
-                tooltip: l.eventChatMessageActions,
-                enabled: enabled || safetyEnabled,
-                items: actions,
-                onSelected: (action) => switch (action) {
-                  EventChatMessageAction.reply => onReply(),
-                  EventChatMessageAction.viewProfile => onViewProfile?.call(),
-                  EventChatMessageAction.report => onReport?.call(),
-                  EventChatMessageAction.block => onBlock?.call(),
-                  EventChatMessageAction.remove => onRemove?.call(),
-                },
-              ),
           ],
         ),
     ];
@@ -166,6 +147,25 @@ class EventChatMessageTile extends StatelessWidget {
               name: message.senderName ?? '',
               note: announcement ? l.eventChatAnnouncement : null,
             ),
+      action: message.available && actions.isNotEmpty
+          ? CatchActionMenu<EventChatMessageAction>(
+              key: ValueKey<String>(
+                'event-chat-message-actions-${message.messageId}',
+              ),
+              variant: CatchIconActionVariant.plain,
+              tooltip: l.eventChatMessageActions,
+              enabled: enabled || safetyEnabled,
+              items: actions,
+              onSelected: (action) => switch (action) {
+                EventChatMessageAction.react => onReact(),
+                EventChatMessageAction.reply => onReply(),
+                EventChatMessageAction.viewProfile => onViewProfile?.call(),
+                EventChatMessageAction.report => onReport?.call(),
+                EventChatMessageAction.block => onBlock?.call(),
+                EventChatMessageAction.remove => onRemove?.call(),
+              },
+            )
+          : null,
       footer: footer.isEmpty
           ? null
           : CatchStack(
