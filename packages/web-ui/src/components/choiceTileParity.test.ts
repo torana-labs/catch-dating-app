@@ -41,8 +41,8 @@ describe("CatchChoiceTile system card parity", () => {
     expect(tile).toContain("padding: const EdgeInsets.all(CatchSpacing.micro14)");
     expect(tile).toMatch(/mainAxisAlignment: MainAxisAlignment\.spaceBetween,\s*spacing: CatchSpacing\.s2,/);
     expect(css).toContain("justify-content: space-between; gap: var(--catch-space-s2); min-height: var(--catch-option-card-tile-min-height); padding: var(--catch-space-micro14);");
-    expect(tile).toContain("padding: const EdgeInsets.symmetric(horizontal: CatchSpacing.micro6)");
-    expect(css).toContain(`min-height: ${spacing("s16")}px; padding: 0 var(--catch-space-micro6);`);
+    expect(tile).toContain("padding: const EdgeInsets.all(CatchSpacing.micro6)");
+    expect(css).toContain(`min-height: ${spacing("s16")}px; padding: var(--catch-space-micro6);`);
     expect(tile).toMatch(/mainAxisAlignment: MainAxisAlignment\.center,\s*spacing: CatchSpacing\.s1,/);
     expect(css).toContain("justify-content: center; gap: var(--catch-space-s1); min-height: var(--catch-option-card-tile-min-height); padding: var(--catch-space-micro14);");
     expect(tile).toContain("variant == CatchChoiceTileVariant.day ? CatchRadius.sm : CatchRadius.md");
