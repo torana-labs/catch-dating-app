@@ -189,7 +189,12 @@ void main() {
 
     await tester.tap(find.text('Stop selling'));
     await pumpFeatureUi(tester);
-    await tester.tap(find.text('Stop selling').last);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(CatchDialog<bool>),
+        matching: find.text('Stop selling'),
+      ),
+    );
     await pumpFeatureUi(tester);
     expect(plans.archived, ['plan_regulars']);
   });
