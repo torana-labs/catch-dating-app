@@ -331,7 +331,7 @@ void main() {
     controller.addHouseholdMember(name: 'Synthetic child');
     picker.pending = Completer();
     final future = controller.pickContacts();
-    controller.discard();
+    controller.discard({controller.entries.single.id});
     picker.pending!.complete(
       PhoneContactPickerResult(PhoneContactPickerStatus.selected, [
         contact('one', 'Asha', ['+12025550101']),

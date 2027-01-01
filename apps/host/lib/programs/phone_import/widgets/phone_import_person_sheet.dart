@@ -158,6 +158,7 @@ class _PhoneImportPersonSheetState extends State<PhoneImportPersonSheet> {
                 field: _PersonField.household,
                 label: l10n.phoneImportHousehold,
                 mode: CatchTextFieldMode.name,
+                optional: true,
                 help: l10n.phoneImportHouseholdHelp,
                 value: entry.household,
                 onChanged: (value) =>

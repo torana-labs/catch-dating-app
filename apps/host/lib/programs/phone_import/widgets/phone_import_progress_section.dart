@@ -22,14 +22,17 @@ class PhoneImportProgressSection extends StatelessWidget {
         tone: controller.kept ? CatchTextTone.secondary : CatchTextTone.warning,
       ),
       children: [
-        CatchMeter(
-          value: controller.added,
-          max: controller.total,
-          label: l10n.phoneImportOnGuestList(
-            count: controller.added,
-            total: controller.total,
+        Semantics(
+          liveRegion: true,
+          child: CatchMeter(
+            value: controller.added,
+            max: controller.total,
+            label: l10n.phoneImportOnGuestList(
+              count: controller.added,
+              total: controller.total,
+            ),
+            showLabel: true,
           ),
-          showLabel: true,
         ),
       ],
     );

@@ -47,6 +47,11 @@ class PhoneImportReviewScreen extends StatelessWidget {
           ? null
           : (PhoneImportEntry entry) => unawaited(_add(context, live, entry));
       final unanswered = live != null && live.canRetry;
+      // Who the button below adds: not those already going one by one.
+      final free = live?.addingAll ?? false
+          ? ready.length
+          : ready.where((entry) => !controller.sending(entry)).length;
+      final docked = live != null && !lost && (unanswered || free > 0);
       final nobody = !lost && !unanswered && controller.total == 0;
       final pick = CatchButton(
         key: const ValueKey<String>('phone-import-pick'),
@@ -60,7 +65,7 @@ class PhoneImportReviewScreen extends StatelessWidget {
         null => null,
         final error => CatchNotice.inline(
           key: const ValueKey<String>('phone-import-error'),
-          tone: CatchNoticeTone.warning,
+          tone: CatchNoticeTone.danger,
           body: appErrorMessage(
             error,
             l10n: l10n,
@@ -102,7 +107,7 @@ class PhoneImportReviewScreen extends StatelessWidget {
             title: l10n.phoneImportTitle,
             back: live == null ? null : const CatchTopBarBack(),
             // With nobody picked yet the page's own button is the way in.
-            button: nobody
+            button: nobody || lost || unanswered
                 ? null
                 : CatchTopBarAction(
                     key: const ValueKey<String>('phone-import-pick'),
@@ -114,9 +119,10 @@ class PhoneImportReviewScreen extends StatelessWidget {
                         : CatchButtonStatus.idle,
                   ),
           ),
-          body: nobody && notice == null
+          body: nobody && notice == null && (docked || failed == null)
               ? empty
               : CatchPageBody.sections([
+                  if (!docked) ?failed,
                   ?notice,
                   if (nobody)
                     empty
@@ -199,13 +205,13 @@ class PhoneImportReviewScreen extends StatelessWidget {
                 onPressed: () => unawaited(live.dismissPending()),
               ),
             ),
-            _ when lost || ready.isEmpty => null,
+            _ when !docked => null,
             _ => CatchDock(
               placement: CatchDockPlacement.bar,
               header: failed,
               primary: CatchDockAction(
                 key: const ValueKey<String>('phone-import-add-ready'),
-                label: l10n.phoneImportAddReady(count: ready.length),
+                label: l10n.phoneImportAddReady(count: free),
                 loading: live.addingAll,
                 onPressed: () => unawaited(_add(context, live)),
               ),
@@ -292,14 +298,15 @@ class PhoneImportReviewScreen extends StatelessWidget {
 
   Future<void> _discard(BuildContext context) async {
     final l10n = context.l10n;
+    final people = {for (final entry in controller.here) entry.id};
     final confirmed = await showCatchConfirmDialog(
       context: context,
       copy: catchDialogCopy(l10n),
-      title: l10n.phoneImportDiscardTitle(count: controller.here.length),
+      title: l10n.phoneImportDiscardTitle(count: people.length),
       message: l10n.phoneImportDiscardMessage,
       confirmLabel: l10n.phoneImportDiscardConfirm,
       danger: true,
     );
-    if (confirmed == true) controller.discard();
+    if (confirmed == true) controller.discard(people);
   }
 }

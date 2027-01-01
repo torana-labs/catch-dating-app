@@ -53,8 +53,6 @@
   "@phoneImportNoContactNumber": {"description": "Shown for a contact with no number.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.audience.phone_import"},
   "phoneImportFamilySide": "Whose side",
   "@phoneImportFamilySide": {"description": "Which partner’s side the guest is on.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.audience.phone_import"},
-  "phoneImportSideNone": "Not set",
-  "@phoneImportSideNone": {"description": "No side chosen.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.audience.phone_import"},
   "phoneImportSideOne": "Partner one’s side",
   "@phoneImportSideOne": {"description": "Native phone guest import review and explicit workspace sharing.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.audience.phone_import"},
   "phoneImportSideTwo": "Partner two’s side",

@@ -487,6 +487,81 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a failure behind an open dialog or sheet loses nothing', (
+    tester,
+  ) async {
+    final f = _Fixture();
+    addTearDown(() => f.close(tester));
+    _contacts([
+      ('synthetic-one', 'Asha', ['+12025550100']),
+      ('synthetic-two', 'Dad', ['+12025550101']),
+    ]);
+    await f.mount(tester);
+    await _tap(tester, 'phone-import-pick');
+    final pile = tester
+        .widget<PhoneImportReviewScreen>(find.byType(PhoneImportReviewScreen))
+        .controller;
+    final asha = pile.entries.first.id;
+    final works = f.functions.respond;
+    var gate = Completer<void>();
+    // The check fails: nobody was sent.
+    f.functions.respond = (name, payload) async {
+      await gate.future;
+      throw FirebaseFunctionsException(
+        code: 'unavailable',
+        message: 'Synthetic offline',
+      );
+    };
+    await _tap(tester, 'phone-import-add-$asha');
+    await tester.tap(find.text('Add to guest list'));
+    await pumpFeatureUi(tester);
+    // The button counts who is not on the way yet.
+    expect(find.text('Add 1 ready guest'), findsOneWidget);
+    await _tap(tester, 'phone-import-discard');
+    expect(find.text('Remove 1 person from this phone?'), findsOneWidget);
+    gate.complete();
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Remove'));
+    await pumpFeatureUi(tester);
+    expect(pile.entries.single.displayName, 'Asha');
+    expect(find.byKey(const ValueKey('phone-import-error')), findsOneWidget);
+
+    // The answer is lost while someone else is open.
+    await _tap(tester, 'phone-import-add-member');
+    await _edit(tester, 'phone-import-name', 'Mira');
+    Navigator.of(
+      tester.element(find.byKey(const ValueKey('phone-import-person-sheet'))),
+    ).pop();
+    await pumpFeatureUi(tester);
+    gate = Completer<void>();
+    f.functions.respond = (name, payload) async {
+      if (payload['mode'] != 'commit') return works(name, payload);
+      await gate.future;
+      throw FirebaseFunctionsException(
+        code: 'unavailable',
+        message: 'Synthetic response lost',
+      );
+    };
+    await _tap(tester, 'phone-import-add-$asha');
+    await tester.ensureVisible(find.text('Mira'));
+    await tester.tap(find.text('Mira'));
+    await pumpFeatureUi(tester);
+    gate.complete();
+    await pumpFeatureUi(tester);
+    await _edit(tester, 'phone-import-name', 'Mira Sen');
+    await _tap(tester, 'phone-import-person-add');
+    expect(find.text('We didn’t hear back'), findsOneWidget);
+    expect(find.byKey(const ValueKey('phone-import-pick')), findsNothing);
+    f.functions.respond = works;
+    await _tap(tester, 'phone-import-retry');
+    expect((_commits(f).last['rows']! as List).single, {
+      'displayName': 'Mira Sen',
+      'externalReference': isA<String>(),
+    });
+    expect(find.text('Everyone is on the guest list'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('someone refused says why and can be added again as they are', (
     tester,
   ) async {

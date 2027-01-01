@@ -352,7 +352,6 @@ void main() {
       await review.pickContacts();
       expect(functions.calls.length, calls);
       expect(submission.canRetry, isTrue);
-      expect(submission.canAdd, isFalse);
       answer(replay: true);
       expect(await submission.retry(), 3);
       final commits = sent('commit');
@@ -421,7 +420,7 @@ void main() {
     review
       ..rename(review.entries.first.id, 'Ignored edit')
       ..remove(review.entries.last.id)
-      ..discard();
+      ..discard({for (final entry in review.entries) entry.id});
     expect(await submission.add(), 0);
     expect(await submission.retry(), 0);
     expect(left(), ['Guest 0', 'Guest 1', 'Guest 2']);
@@ -461,16 +460,71 @@ void main() {
     expect(review.here, hasLength(2));
   });
 
-  test('a lost answer keeps who was waiting behind it in the pile', () async {
-    await pick();
-    final [first, second, _] = [...review.entries];
+  for (final check in [true, false]) {
+    test('who was pressed behind a lost answer goes once it is '
+        '${check ? 'checked' : 'left alone'}', () async {
+      await pick();
+      final [first, second, third] = [...review.entries];
+      loseCommits();
+      expect(await submission.add(first.id), 0);
+      final behind = submission.add(second.id);
+      review
+        ..rename(first.id, 'Ignored edit')
+        ..rename(third.id, 'Guest 2, renamed');
+      expect(left(), ['Guest 0', 'Guest 1', 'Guest 2, renamed']);
+      expect(submission.canRetry, isTrue);
+      answer();
+      if (check) {
+        expect(await submission.retry(), 1);
+      } else {
+        await submission.dismissPending();
+      }
+      expect(await behind, 1);
+      expect(rowNames(sent('commit').last), ['Guest 1']);
+      expect(left(), [if (!check) 'Guest 0', 'Guest 2, renamed']);
+      expect(review.here, hasLength(left().length));
+      expect(submission.phase, PhoneImportSubmissionPhase.review);
+    });
+  }
+
+  test('the lots behind a lost one go once it is settled', () async {
+    await submission.initialize();
+    for (var n = 0; n < 130; n++) {
+      review.addHouseholdMember(name: 'Synthetic member $n');
+    }
     loseCommits();
-    final one = submission.add(first.id);
-    final two = submission.add(second.id);
-    expect([await one, await two], [0, 0]);
-    expect(sent('commit'), hasLength(1));
+    final all = submission.add();
+    await pumpEventQueue();
     expect(submission.canRetry, isTrue);
-    expect(review.here, hasLength(3));
+    expect(sent('commit'), hasLength(1));
+    answer();
+    expect(await submission.retry(), 100);
+    expect(await all, 30);
+    expect(review.entries, isEmpty);
+  });
+
+  test('someone refused can be changed while the rest still go', () async {
+    await pick();
+    final commit = Completer<void>();
+    functions.respond = (name, call) async {
+      if (name == 'getProgramWorkAccess') return _access();
+      if (call['mode'] == 'commit') await commit.future;
+      return _result(
+        call,
+        errors: [
+          if (rowNames(call).indexOf('Guest 1') case final index
+              when index >= 0)
+            {'index': index, 'message': 'Synthetic conflict'},
+        ],
+      );
+    };
+    final all = submission.add();
+    await pumpEventQueue();
+    expect(review.here.single.issue, 'Synthetic conflict');
+    review.rename(review.here.single.id, 'Guest 1, renamed');
+    commit.complete();
+    expect(await all, 2);
+    expect(left(), ['Guest 1, renamed']);
   });
 
   test('a failure stays while the next person is added', () async {

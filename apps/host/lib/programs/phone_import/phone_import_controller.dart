@@ -52,7 +52,7 @@ class PhoneImportController extends ChangeNotifier {
   List<PhoneImportEntry> get entries => List.unmodifiable(_entries);
   bool get picking => _picking;
 
-  /// True while a saved lot has to be settled before the pile may change.
+  /// True until it is known whether a saved lot has to be settled first.
   bool get interactionLocked => _submissionLocked;
   void setSubmissionLocked(bool value) {
     if (_disposed || value == _submissionLocked) return;
@@ -307,6 +307,7 @@ class PhoneImportController extends ChangeNotifier {
   /// The guest list refused these people, each with why.
   void markIssues(Map<String, String> issues) {
     if (_disposed) return;
+    _sending = _sending.difference(issues.keys.toSet());
     _entries = [
       for (final entry in _entries)
         issues.containsKey(entry.id)
@@ -320,13 +321,16 @@ class PhoneImportController extends ChangeNotifier {
   static PhoneImportReview review(List<PhoneImportEntry> entries) =>
       PhoneImportReview(reviewId: _id(), entries: entries);
 
-  /// Empties the pile, but for who is on the way. Who is on the guest list
-  /// stays there.
-  void discard() {
+  /// Takes [ids] out of the pile, but for who is on the way. Who is on the
+  /// guest list stays there.
+  void discard(Set<String> ids) {
     if (interactionLocked || _disposed) return;
     _generation++;
     _picking = false;
-    _entries = _entries.where(sending).toList();
+    _entries = [
+      for (final entry in _entries)
+        if (sending(entry) || !ids.contains(entry.id)) entry,
+    ];
     _notice = null;
     _changed();
   }

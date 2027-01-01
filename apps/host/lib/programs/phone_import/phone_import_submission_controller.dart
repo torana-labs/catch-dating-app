@@ -70,14 +70,19 @@ class PhoneImportSubmissionController extends ChangeNotifier {
   bool _dismissing = false;
   Future<void> _turn = Future.value();
 
+  /// Done once the lost lot is settled or left alone. Null without one.
+  Completer<void>? _lost;
+
   PhoneImportSubmissionPhase get phase => _phase;
 
   /// The lot that is on its way, or whose answer never came.
   PhoneImportBatch? get batch => _batch;
   AppException? get error => _error;
+
+  /// False only until the saved lot is read, or when it cannot be.
   bool get canAdd =>
-      _phase == PhoneImportSubmissionPhase.review ||
-      _phase == PhoneImportSubmissionPhase.adding;
+      _phase != PhoneImportSubmissionPhase.loading &&
+      _phase != PhoneImportSubmissionPhase.recovery;
   bool get canRetry => _phase == PhoneImportSubmissionPhase.retry;
 
   /// What the host pressed last and still waits for: everyone ready going on
@@ -98,6 +103,7 @@ class PhoneImportSubmissionController extends ChangeNotifier {
         );
       }
       _batch = saved;
+      if (saved != null) review.startSending(saved.entryIds);
       _setPhase(
         saved == null
             ? PhoneImportSubmissionPhase.review
@@ -121,7 +127,8 @@ class PhoneImportSubmissionController extends ChangeNotifier {
     }
   }
 
-  /// Adds every ready person, or only [id], after whoever is on the way.
+  /// Adds every ready person, or only [id], after whoever is on the way and
+  /// once a lot whose answer was lost is settled.
   /// Returns how many are now on the guest list who were not before.
   Future<int> add([String? id]) async {
     if (!canAdd || _disposed) return 0;
@@ -135,36 +142,38 @@ class PhoneImportSubmissionController extends ChangeNotifier {
     review.startSending(wanted);
     final added = await _inTurn(() => _add(wanted));
     if (id == null) _addingAll = false;
-    review.stopSending(wanted);
+    // A lot whose answer was lost stays as it was sent.
+    review.stopSending(wanted.difference({...?_batch?.entryIds}));
     _tell();
     return added;
   }
 
   Future<int> _add(Set<String> ids) async {
+    await _lost?.future;
     final wanted = [
       for (final entry in review.ready)
         if (ids.contains(entry.id)) entry,
     ];
-    // An answer lost since leaves everyone after it in the pile.
-    if (_disposed ||
-        wanted.isEmpty ||
-        _phase != PhoneImportSubmissionPhase.review) {
-      return 0;
-    }
+    if (_disposed || wanted.isEmpty) return 0;
     _setPhase(PhoneImportSubmissionPhase.adding);
     var added = 0;
     for (var start = 0; start < wanted.length; start += lotSize) {
+      if (_lost case final lost?) {
+        await lost.future;
+        if (_disposed) return added;
+        _setPhase(PhoneImportSubmissionPhase.adding);
+      }
       final lot = await _check(wanted.skip(start).take(lotSize).toList());
       if (_disposed || _phase != PhoneImportSubmissionPhase.adding) {
         return added;
       }
       if (lot == null) continue;
       added += await _send(lot);
-      if (_disposed || _phase != PhoneImportSubmissionPhase.adding) {
+      if (_disposed || _phase == PhoneImportSubmissionPhase.review) {
         return added;
       }
     }
-    _setPhase(PhoneImportSubmissionPhase.review);
+    if (_lost == null) _setPhase(PhoneImportSubmissionPhase.review);
     return added;
   }
 
@@ -237,7 +246,7 @@ class PhoneImportSubmissionController extends ChangeNotifier {
     await savePile?.call();
     if (_disposed) return added.length;
     await retryStore.clear(batch);
-    _batch = null;
+    _forget(batch);
     return added.length;
   }
 
@@ -251,11 +260,11 @@ class PhoneImportSubmissionController extends ChangeNotifier {
   /// Sends the saved lot again as it was. The same guests are never added
   /// twice. Returns how many are on the guest list with it.
   Future<int> retry() async {
-    if (!canRetry || _checking || _disposed) return 0;
+    if (!canRetry || _checking || _dismissing || _disposed) return 0;
     _checking = true;
     _error = null;
     _tell();
-    final added = await _inTurn(_retry);
+    final added = await _retry();
     _checking = false;
     _tell();
     return added;
@@ -276,7 +285,7 @@ class PhoneImportSubmissionController extends ChangeNotifier {
         review.markIssues(_issues(batch, checked));
         await retryStore.clear(batch);
         if (_disposed) return 0;
-        _batch = null;
+        _forget(batch);
       }
       _setPhase(PhoneImportSubmissionPhase.review);
       return added;
@@ -289,11 +298,11 @@ class PhoneImportSubmissionController extends ChangeNotifier {
   /// Stops asking about the saved lot. Whoever was in it is still in the
   /// pile, and adding someone who did go through does not repeat them.
   Future<void> dismissPending() async {
-    if (!canRetry || _dismissing || _disposed) return;
+    if (!canRetry || _checking || _dismissing || _disposed) return;
     _dismissing = true;
     _error = null;
     _tell();
-    await _inTurn(_dismiss);
+    await _dismiss();
     _dismissing = false;
     _tell();
   }
@@ -304,7 +313,7 @@ class PhoneImportSubmissionController extends ChangeNotifier {
     try {
       await retryStore.clear(batch);
       if (_disposed) return;
-      _batch = null;
+      _forget(batch);
       _setPhase(PhoneImportSubmissionPhase.review);
     } catch (error) {
       _fail(error, PhoneImportSubmissionPhase.retry);
@@ -324,8 +333,19 @@ class PhoneImportSubmissionController extends ChangeNotifier {
     _setPhase(next);
   }
 
+  void _forget(PhoneImportBatch batch) {
+    _batch = null;
+    review.stopSending(batch.entryIds);
+  }
+
   void _setPhase(PhoneImportSubmissionPhase value) {
     _phase = value;
+    if (canRetry) {
+      _lost ??= Completer();
+    } else {
+      _lost?.complete();
+      _lost = null;
+    }
     review.setSubmissionLocked(!canAdd);
     _tell();
   }
@@ -337,6 +357,8 @@ class PhoneImportSubmissionController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _lost?.complete();
+    _lost = null;
     adapter.dispose();
     // The route owns and disposes the review after this controller. Retained
     // commands remain private to their original account/wedding until resolved.
