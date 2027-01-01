@@ -140,9 +140,8 @@ class HostOfferBody extends StatelessWidget {
     }
     return CatchPageBody.sections([
       HostOfferEventPicker(
-        events: state.events,
-        selectedId: event?.id,
-        onChoose: onChoose,
+        events: event == null ? state.events : [event],
+        onChoose: event == null ? onChoose : null,
         onChange: state.canChangeEvent && event != null ? onChangeEvent : null,
         onCreate: event == null ? create : null,
         creating: state.creatingEvent,
@@ -295,14 +294,13 @@ class HostOfferBody extends StatelessWidget {
   }
 }
 
-/// The events an offer can be for, one of them chosen, with the way to
-/// another one or a new one.
+/// The event an offer is for with the way to another one, or, until there
+/// is one, the events to choose from and the way to a new one.
 class HostOfferEventPicker extends StatelessWidget {
   const HostOfferEventPicker({
     super.key,
     required this.events,
     required this.onChoose,
-    this.selectedId,
     this.onChange,
     this.onCreate,
     this.creating = false,
@@ -311,8 +309,9 @@ class HostOfferEventPicker extends StatelessWidget {
   });
 
   final List<HostOfferEvent> events;
-  final ValueChanged<HostOfferEvent> onChoose;
-  final String? selectedId;
+
+  /// Null once the event is chosen: it is then only there to read.
+  final ValueChanged<HostOfferEvent>? onChoose;
 
   /// Clears the chosen event; null while there is none to clear.
   final VoidCallback? onChange;
@@ -346,8 +345,7 @@ class HostOfferEventPicker extends StatelessWidget {
                 : l10n.hostFormsOfferUntitledEvent,
             date: hostEventDate(event.startsAt, event.timezone),
             support: hostOfferTime(event.startsAt, timezone: event.timezone),
-            selected: event.id == selectedId,
-            onTap: event.id == selectedId ? null : () => onChoose(event),
+            onTap: onChoose == null ? null : () => onChoose!(event),
           ),
         if (createError case final error?)
           CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
