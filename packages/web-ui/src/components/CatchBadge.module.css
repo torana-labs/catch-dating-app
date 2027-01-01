@@ -14,12 +14,15 @@
   padding: var(--catch-space-micro3) var(--catch-space-micro10);
   border: 0;
   border-radius: var(--catch-radius-pill);
-  background: var(--catch-theme-tile);
+  background: var(--catch-neutral-fill, var(--catch-theme-tile));
   color: var(--catch-theme-ink2);
   vertical-align: middle;
 }
 
-/* Neutral: white inside a grey box, a white wash on a format color. */
+/*
+ * Neutral: white inside a grey box, a white wash on a format color. A row that
+ * turns grey while it is chosen or under the pointer sets --catch-neutral-fill.
+ */
 .badge[data-tone="neutral"]:is([data-on="tile"], [data-on="night-tile"]) { background: var(--catch-theme-nested); }
 
 .badge[data-tone="neutral"][data-on="colour"] {

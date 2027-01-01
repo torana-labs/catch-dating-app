@@ -47,7 +47,7 @@ describe("CatchBadge parity", () => {
   });
 
   it("takes the neutral fill from what it sits on", () => {
-    expect(rule(".badge[data-tone]")).toContain("background: var(--catch-theme-tile);");
+    expect(rule(".badge[data-tone]")).toContain("background: var(--catch-neutral-fill, var(--catch-theme-tile));");
     expect(rule('.badge[data-tone="neutral"]:is([data-on="tile"], [data-on="night-tile"])')).toContain("background: var(--catch-theme-nested);");
     expect(rule('.badge[data-tone="neutral"][data-on="colour"]')).toContain("var(--catch-opacity-on-colour)");
   });
