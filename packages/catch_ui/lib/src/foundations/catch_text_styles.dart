@@ -33,7 +33,7 @@ abstract final class CatchTextStyles {
     context,
     selected: selected,
     color: color,
-  ).copyWith(fontWeight: selected ? FontWeight.w600 : FontWeight.w500);
+  ).copyWith(fontWeight: FontWeight.w600);
 
   /// Standard command label, with emphasis reserved for active state.
   static TextStyle control(
@@ -53,7 +53,7 @@ abstract final class CatchTextStyles {
     color: selected
         ? CatchTokens.of(context).primaryInk
         : CatchTokens.of(context).ink2,
-  ).copyWith(fontWeight: selected ? FontWeight.w600 : FontWeight.w500);
+  ).copyWith(fontWeight: FontWeight.w600);
 
   /// An icon set as a character of a line of text, so the line cannot break
   /// before it. The ink comes from the text around it.
