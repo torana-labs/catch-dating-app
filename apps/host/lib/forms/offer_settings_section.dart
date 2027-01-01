@@ -412,56 +412,44 @@ class HostOfferSettingsReviewSheet extends StatelessWidget {
             : !_same(current[key], candidate[key]))
           key,
     ];
-    return CatchSheet.standard(
-      title: l10n.hostOfferPaymentReviewTitle,
-      subtitle: summary,
-      footer: CatchStack(
-        direction: CatchStackDirection.row,
-        gap: CatchStackGap.g8,
-        equal: true,
-        children: [
-          CatchButton.sheet(
-            role: CatchButtonEmphasis.dismiss,
-            label: l10n.coreCatchFieldLabelCancel,
-            onPressed: () => Navigator.of(context).pop(false),
-          ),
-          CatchButton.sheet(
-            role: CatchButtonEmphasis.commit,
-            key: const ValueKey('offer-payment-review-apply'),
-            label: l10n.hostsEventPreferenceApply,
-            onPressed: () => Navigator.of(context).pop(true),
-          ),
-        ],
-      ),
-      child: CatchStack(
-        gap: CatchStackGap.g16,
-        children: [
-          CatchNotice.inline(
-            title: l10n.hostOfferPaymentReviewBody,
-            body: _existingOffersText(l10n),
-            icon: CatchIcons.info,
-          ),
-          CatchSection(
-            children: [
-              if (changed.isEmpty)
+    return CatchSheet.sections(
+      [
+        CatchNotice.inline(
+          title: l10n.hostOfferPaymentReviewBody,
+          body: _existingOffersText(l10n),
+          icon: CatchIcons.info,
+        ),
+        CatchSection(
+          children: [
+            if (changed.isEmpty)
+              CatchField.read(
+                copy: copy,
+                title: l10n.hostsEventPreferenceNoChanges,
+              )
+            else
+              for (final key in changed)
                 CatchField.read(
                   copy: copy,
-                  title: l10n.hostsEventPreferenceNoChanges,
-                )
-              else
-                for (final key in changed)
-                  CatchField.read(
-                    copy: copy,
-                    title: _fieldTitle(l10n, key),
-                    body: l10n.hostsEventPreferenceBeforeAfter(
-                      before: _preview(l10n, key, current?[key]),
-                      after: _preview(l10n, key, candidate[key]),
-                    ),
-                    bodyMaxLines: 6,
+                  title: _fieldTitle(l10n, key),
+                  body: l10n.hostsEventPreferenceBeforeAfter(
+                    before: _preview(l10n, key, current?[key]),
+                    after: _preview(l10n, key, candidate[key]),
                   ),
-            ],
-          ),
-        ],
+                  bodyMaxLines: 6,
+                ),
+          ],
+        ),
+      ],
+      title: l10n.hostOfferPaymentReviewTitle,
+      subtitle: summary,
+      primary: CatchDockAction(
+        key: const ValueKey('offer-payment-review-apply'),
+        label: l10n.hostsEventPreferenceApply,
+        onPressed: () => Navigator.of(context).pop(true),
+      ),
+      secondary: CatchDockAction(
+        label: l10n.coreCatchFieldLabelCancel,
+        onPressed: () => Navigator.of(context).pop(false),
       ),
     );
   }

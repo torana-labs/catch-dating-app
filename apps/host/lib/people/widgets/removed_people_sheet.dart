@@ -30,9 +30,8 @@ class HostRemovedPeopleSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final removed = this.removed;
-    return CatchSheet.standard(
-      title: l10n.hostPeopleRemovedTitle,
-      child: removed == null
+    return CatchSheet.sections([
+      removed == null
           ? failed
                 ? CatchErrorState(
                     title: l10n.hostPeopleRemovedErrorTitle,
@@ -53,7 +52,7 @@ class HostRemovedPeopleSheet extends StatelessWidget {
               restoring: restoring,
               onRestore: onRestore,
             ),
-    );
+    ], title: l10n.hostPeopleRemovedTitle);
   }
 }
 

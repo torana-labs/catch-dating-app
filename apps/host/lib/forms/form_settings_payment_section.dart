@@ -417,11 +417,87 @@ class _HostFormFeeSheetState extends State<HostFormFeeSheet> {
     final selected = widget.connections
         .where((c) => c.connectionId == _connectionId)
         .firstOrNull;
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        CatchSection(
+          dividers: CatchSectionPlacement.none,
+          children: [
+            if (widget._fixedAccount)
+              CatchField.read(
+                copy: copy,
+                title: widget.collectThroughCatch
+                    ? l10n.hostFormPaymentCatchCollection
+                    : l10n.hostFormPaymentOwnMerchantCollection,
+                body: widget.collectionMode == HostFormPaymentMode.test
+                    ? l10n.hostFormPaymentTest
+                    : l10n.hostFormPaymentLive,
+              )
+            else
+              CatchField<String>.select(
+                copy: copy,
+                title: l10n.hostFormPaymentAccount(
+                  providerLabel: signInPaymentProvider.label,
+                ),
+                value: _connectionId,
+                values: [for (final c in widget.connections) c.connectionId],
+                contract: CatchContractConstraints
+                    .organizerFormDraftDocumentDefinitionPaymentConnectionId,
+                contractValueBuilder: (value) => value,
+                itemLabelBuilder: (value) =>
+                    widget.connections
+                        .firstWhere((c) => c.connectionId == value)
+                        .accountId ??
+                    value,
+                helperText: selected == null
+                    ? null
+                    : selected.mode == HostFormPaymentMode.test
+                    ? l10n.hostFormPaymentTest
+                    : l10n.hostFormPaymentLive,
+                onChanged: (value) {
+                  if (value != null) setState(() => _connectionId = value);
+                },
+              ),
+            CatchField.input(
+              key: const ValueKey<String>('host-form-fee-amount'),
+              copy: copy,
+              title: l10n.hostFormPaymentAmount,
+              initialValue: _amount,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              contractExemption:
+                  'Exact decimal input in the fee currency maps to '
+                  'contract-validated integer minor units.',
+              helperText: l10n.hostFormPaymentAmountHelp,
+              errorText: amount == null ? l10n.hostFormPaymentAmountHelp : null,
+              onChanged: (value) => setState(() => _amount = value),
+            ),
+            CatchField.input(
+              key: const ValueKey<String>('host-form-fee-description'),
+              copy: copy,
+              title: l10n.hostFormPaymentDescription,
+              initialValue: description,
+              contract: CatchContractConstraints
+                  .organizerFormDraftDocumentDefinitionPaymentDescription,
+              onChanged: (value) => setState(() => _description = value),
+            ),
+            CatchField.input(
+              key: const ValueKey<String>('host-form-fee-refund'),
+              copy: copy,
+              title: l10n.hostFormPaymentRefundPolicy,
+              initialValue: _refundPolicy,
+              maxLines: 4,
+              helperText: l10n.hostFormPaymentRefundHelp,
+              contract: CatchContractConstraints
+                  .organizerFormDraftDocumentDefinitionPaymentRefundPolicy,
+              onChanged: (value) => setState(() => _refundPolicy = value),
+            ),
+          ],
+        ),
+      ],
       title: l10n.hostFormPaymentConfigure,
       subtitle: l10n.hostFormPaymentHelp,
-      footer: CatchButton.sheet(
-        role: CatchButtonEmphasis.commit,
+      primary: CatchDockAction(
         key: const ValueKey<String>('host-form-fee-save'),
         label: l10n.hostFormPaymentSave,
         onPressed: !canSave
@@ -438,79 +514,6 @@ class _HostFormFeeSheetState extends State<HostFormFeeSheet> {
                   refundPolicy: refund,
                 ),
               ),
-      ),
-      child: CatchSection(
-        dividers: CatchSectionPlacement.none,
-        children: [
-          if (widget._fixedAccount)
-            CatchField.read(
-              copy: copy,
-              title: widget.collectThroughCatch
-                  ? l10n.hostFormPaymentCatchCollection
-                  : l10n.hostFormPaymentOwnMerchantCollection,
-              body: widget.collectionMode == HostFormPaymentMode.test
-                  ? l10n.hostFormPaymentTest
-                  : l10n.hostFormPaymentLive,
-            )
-          else
-            CatchField<String>.select(
-              copy: copy,
-              title: l10n.hostFormPaymentAccount(
-                providerLabel: signInPaymentProvider.label,
-              ),
-              value: _connectionId,
-              values: [for (final c in widget.connections) c.connectionId],
-              contract: CatchContractConstraints
-                  .organizerFormDraftDocumentDefinitionPaymentConnectionId,
-              contractValueBuilder: (value) => value,
-              itemLabelBuilder: (value) =>
-                  widget.connections
-                      .firstWhere((c) => c.connectionId == value)
-                      .accountId ??
-                  value,
-              helperText: selected == null
-                  ? null
-                  : selected.mode == HostFormPaymentMode.test
-                  ? l10n.hostFormPaymentTest
-                  : l10n.hostFormPaymentLive,
-              onChanged: (value) {
-                if (value != null) setState(() => _connectionId = value);
-              },
-            ),
-          CatchField.input(
-            key: const ValueKey<String>('host-form-fee-amount'),
-            copy: copy,
-            title: l10n.hostFormPaymentAmount,
-            initialValue: _amount,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            contractExemption:
-                'Exact decimal input in the fee currency maps to '
-                'contract-validated integer minor units.',
-            helperText: l10n.hostFormPaymentAmountHelp,
-            errorText: amount == null ? l10n.hostFormPaymentAmountHelp : null,
-            onChanged: (value) => setState(() => _amount = value),
-          ),
-          CatchField.input(
-            key: const ValueKey<String>('host-form-fee-description'),
-            copy: copy,
-            title: l10n.hostFormPaymentDescription,
-            initialValue: description,
-            contract: CatchContractConstraints
-                .organizerFormDraftDocumentDefinitionPaymentDescription,
-            onChanged: (value) => setState(() => _description = value),
-          ),
-          CatchField.input(
-            key: const ValueKey<String>('host-form-fee-refund'),
-            copy: copy,
-            title: l10n.hostFormPaymentRefundPolicy,
-            initialValue: _refundPolicy,
-            maxLines: 4,
-            helperText: l10n.hostFormPaymentRefundHelp,
-            contract: CatchContractConstraints
-                .organizerFormDraftDocumentDefinitionPaymentRefundPolicy,
-            onChanged: (value) => setState(() => _refundPolicy = value),
-          ),
-        ],
       ),
     );
   }

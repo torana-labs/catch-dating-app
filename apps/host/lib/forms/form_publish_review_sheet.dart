@@ -48,73 +48,68 @@ class HostFormPublishReviewSheet extends StatelessWidget {
       (count, section) => count + section.questions.length,
     );
     final payment = definition.payment;
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        CatchSection(
+          children: [
+            CatchField.read(
+              copy: copy,
+              title: l10n.hostFormQuestionsTitle,
+              body: l10n.hostFormQuestionCount(count: questionCount),
+            ),
+            CatchField.read(
+              copy: copy,
+              title: l10n.hostFormIdentityLabel,
+              body: hostFormIdentityLabel(context, definition.identityPolicy),
+            ),
+            CatchField.read(
+              copy: copy,
+              title: l10n.hostFormConsequencesTitle,
+              body: hostFormBuilderConsequenceSummary(
+                context,
+                purpose: definition.purpose,
+                identityPolicy: definition.identityPolicy,
+                consequences: state.editor.form.consequences,
+              ),
+              bodyMaxLines: 8,
+            ),
+            CatchField.read(
+              copy: copy,
+              title: l10n.hostFormMessagingPermissionTitle,
+              body: l10n.hostFormConsequenceNoMessagingPermission,
+              bodyMaxLines: 4,
+            ),
+            CatchField.read(
+              copy: copy,
+              title: l10n.hostFormPaymentTitle,
+              body: payment == null
+                  ? l10n.hostFormPaymentFree
+                  : '${payment.amountText} · ${payment.description}\n'
+                        '${payment.refundPolicy}\n'
+                        '${l10n.hostFormPaymentPublishHelp}',
+              bodyMaxLines: 12,
+            ),
+            CatchField.read(
+              copy: copy,
+              title: l10n.hostFormAvailability,
+              body: hostFormAvailabilitySummary(context, definition),
+            ),
+          ],
+        ),
+      ],
       title: live
           ? l10n.hostFormReviewChangesTitle
           : l10n.hostFormReviewPublishTitle,
       subtitle: l10n.hostFormReviewPublishSubtitle,
-      footer: CatchStack(
-        gap: CatchStackGap.g8,
-        children: [
-          CatchButton.sheet(
-            key: const ValueKey<String>('host-form-review-preview'),
-            role: CatchButtonEmphasis.alternative,
-            label: l10n.hostFormPreview,
-            onPressed: () => onChoose(HostFormPublishReviewChoice.preview),
-          ),
-          CatchButton.sheet(
-            key: const ValueKey<String>('host-form-review-publish'),
-            role: CatchButtonEmphasis.commit,
-            label: live ? l10n.hostFormPublishChanges : l10n.hostFormPublish,
-            onPressed: () => onChoose(HostFormPublishReviewChoice.publish),
-          ),
-        ],
+      primary: CatchDockAction(
+        key: const ValueKey<String>('host-form-review-publish'),
+        label: live ? l10n.hostFormPublishChanges : l10n.hostFormPublish,
+        onPressed: () => onChoose(HostFormPublishReviewChoice.publish),
       ),
-      child: CatchSection(
-        children: [
-          CatchField.read(
-            copy: copy,
-            title: l10n.hostFormQuestionsTitle,
-            body: l10n.hostFormQuestionCount(count: questionCount),
-          ),
-          CatchField.read(
-            copy: copy,
-            title: l10n.hostFormIdentityLabel,
-            body: hostFormIdentityLabel(context, definition.identityPolicy),
-          ),
-          CatchField.read(
-            copy: copy,
-            title: l10n.hostFormConsequencesTitle,
-            body: hostFormBuilderConsequenceSummary(
-              context,
-              purpose: definition.purpose,
-              identityPolicy: definition.identityPolicy,
-              consequences: state.editor.form.consequences,
-            ),
-            bodyMaxLines: 8,
-          ),
-          CatchField.read(
-            copy: copy,
-            title: l10n.hostFormMessagingPermissionTitle,
-            body: l10n.hostFormConsequenceNoMessagingPermission,
-            bodyMaxLines: 4,
-          ),
-          CatchField.read(
-            copy: copy,
-            title: l10n.hostFormPaymentTitle,
-            body: payment == null
-                ? l10n.hostFormPaymentFree
-                : '${payment.amountText} · ${payment.description}\n'
-                      '${payment.refundPolicy}\n'
-                      '${l10n.hostFormPaymentPublishHelp}',
-            bodyMaxLines: 12,
-          ),
-          CatchField.read(
-            copy: copy,
-            title: l10n.hostFormAvailability,
-            body: hostFormAvailabilitySummary(context, definition),
-          ),
-        ],
+      secondary: CatchDockAction(
+        key: const ValueKey<String>('host-form-review-preview'),
+        label: l10n.hostFormPreview,
+        onPressed: () => onChoose(HostFormPublishReviewChoice.preview),
       ),
     );
   }
