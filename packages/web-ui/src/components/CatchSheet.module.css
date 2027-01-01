@@ -29,7 +29,7 @@
   display: flex;
   flex-direction: column;
   max-height: 100dvh;
-  border-radius: 26px 26px 0 0;
+  border-radius: var(--catch-radius-xl) var(--catch-radius-xl) 0 0;
   background: var(--catch-theme-surface);
   box-shadow: var(--catch-elevation-overlay);
 }
@@ -40,7 +40,7 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  padding: var(--catch-space-micro10) 22px max(26px, calc(env(safe-area-inset-bottom) + var(--catch-space-s4)));
+  padding: var(--catch-space-micro10) var(--catch-layout-page-gutter) max(26px, calc(env(safe-area-inset-bottom) + var(--catch-space-s4)));
 }
 
 .sheet[data-scrollable] .scroll { overflow-y: auto; }
@@ -82,7 +82,7 @@
   justify-content: center;
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: var(--catch-radius-sm);
   background: var(--catch-theme-ink);
   color: var(--catch-theme-primary-ink);
 }
