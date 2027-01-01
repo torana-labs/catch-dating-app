@@ -61,7 +61,9 @@ void main() {
     });
 
     await tap(tester, 'rehearsal-move-actor-01');
-    await tap(tester, 'rehearsal-to-table-2');
+    await tap(tester, 'rehearsal-to');
+    await tester.tap(find.text('Table 2').last);
+    await pumpFeatureUi(tester);
     await tap(tester, 'rehearsal-suggest-change');
     final suggested = repository.changes.removeLast();
     expect(suggested.command['attendeeIds'], ['actor-01']);

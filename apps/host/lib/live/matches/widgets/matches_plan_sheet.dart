@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_host_app/live/matches/matches_decision.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_contest_board.dart';
@@ -34,11 +36,53 @@ class _HostMatchesPlanSheetState extends State<HostMatchesPlanSheet> {
     final contest = widget.contest;
     final moved = _court != contest.resourceUnitId || _startsAt != null;
     final last = board.contests.length - 1;
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        CatchSection(
+          children: [
+            if (board.resources.length > 1)
+              CatchChoiceField<String>(
+                key: const ValueKey<String>('host-matches-court'),
+                label: l10n.hostMatchesCourt,
+                value: _court,
+                options: [
+                  for (final court in board.resources)
+                    CatchSelectionMenuItem(value: court.id, label: court.label),
+                ],
+                onChanged: (court) => setState(() => _court = court),
+              ),
+            CatchPickerField(
+              key: const ValueKey<String>('host-matches-not-before'),
+              label: l10n.hostMatchesNotBefore,
+              text: AppTimeFormatters.time(
+                _startsAt ?? contest.startsAt ?? board.startsAt,
+              ),
+              icon: CatchIcons.schedule,
+              onOpen: () => unawaited(_pickTime()),
+            ),
+          ],
+        ),
+        if (board.hasTurns && !board.hasBegun)
+          CatchSection(
+            children: [
+              if (contest.order > 0)
+                CatchField.action(
+                  copy: catchFieldCopy(l10n),
+                  title: l10n.hostMatchesSooner,
+                  onTap: () => _pop(const HostMatchesReordered(later: false)),
+                ),
+              if (contest.order < last)
+                CatchField.action(
+                  copy: catchFieldCopy(l10n),
+                  title: l10n.hostMatchesLater,
+                  onTap: () => _pop(const HostMatchesReordered(later: true)),
+                ),
+            ],
+          ),
+      ],
       title: contestName(l10n, board, contest),
       subtitle: contestPart(l10n, board, contest),
-      footer: CatchButton.sheet(
-        role: CatchButtonEmphasis.commit,
+      primary: CatchDockAction(
         label: moved ? l10n.hostMatchesSaveChanges : l10n.hostMatchesCallNow,
         onPressed: () => _pop(
           moved
@@ -50,52 +94,6 @@ class _HostMatchesPlanSheetState extends State<HostMatchesPlanSheet> {
                 )
               : HostMatchesCalled(resourceUnitId: _court),
         ),
-      ),
-      child: CatchStack(
-        gap: CatchStackGap.g20,
-        children: [
-          if (board.resources.length > 1)
-            CatchChoiceInput<String>.form(
-              contractExemption:
-                  'Lists the courts this board already has; the server checks the one sent.',
-              label: l10n.hostMatchesCourt,
-              copy: catchFieldLabelTextCopy(l10n),
-              values: [for (final court in board.resources) court.id],
-              itemLabelBuilder: (id) =>
-                  board.resources.firstWhere((court) => court.id == id).label,
-              selected: {?_court},
-              mode: CatchChipMode.single,
-              onChanged: (chosen) => setState(() => _court = chosen.single),
-            ),
-          CatchFieldLanes.single(
-            child: CatchField.nav(
-              key: const ValueKey<String>('host-matches-not-before'),
-              copy: catchFieldCopy(l10n),
-              title: l10n.hostMatchesNotBefore,
-              valueText: AppTimeFormatters.time(
-                _startsAt ?? contest.startsAt ?? board.startsAt,
-              ),
-              onTap: _pickTime,
-            ),
-          ),
-          if (board.hasTurns && !board.hasBegun)
-            CatchFieldLanes.divided(
-              children: [
-                if (contest.order > 0)
-                  CatchField.action(
-                    copy: catchFieldCopy(l10n),
-                    title: l10n.hostMatchesSooner,
-                    onTap: () => _pop(const HostMatchesReordered(later: false)),
-                  ),
-                if (contest.order < last)
-                  CatchField.action(
-                    copy: catchFieldCopy(l10n),
-                    title: l10n.hostMatchesLater,
-                    onTap: () => _pop(const HostMatchesReordered(later: true)),
-                  ),
-              ],
-            ),
-        ],
       ),
     );
   }

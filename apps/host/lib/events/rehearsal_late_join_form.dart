@@ -119,79 +119,61 @@ class HostRehearsalLateJoinForm extends StatelessWidget {
           ],
         ),
         if (view.groups.length > 1)
-          CatchRail(
-            wrap: CatchRailMode.always,
+          CatchChoiceField<String>(
+            key: const ValueKey<String>('host-rehearsal-late-join-group'),
             label: l10n.eventAssistanceMovementGroup,
-            children: [
+            value: view.groupId,
+            options: [
               for (final group in view.groups)
-                CatchChip.choice(
-                  key: ValueKey<String>(
-                    'host-rehearsal-late-join-group-${group.groupId}',
-                  ),
+                CatchSelectionMenuItem(
+                  value: group.groupId,
                   label: group.label,
-                  selected: group.groupId == view.groupId,
-                  mode: CatchChipMode.single,
-                  onPressed: _editing ? () => onGroup(group.groupId) : null,
                 ),
             ],
+            onChanged: _editing ? _picked(onGroup) : null,
           ),
         if (points == null)
           const CatchLoadingIndicator()
         else ...[
-          CatchStack(
-            gap: CatchStackGap.g8,
-            children: [
-              CatchText(
-                l10n.eventAssistanceLateJoinWhere,
-                variant: CatchTextVariant.sectionTitle,
-              ),
-              CatchRail(
-                wrap: CatchRailMode.always,
-                label: l10n.eventAssistanceLateJoinWhere,
-                children: [
-                  for (final point in points)
-                    CatchChip.choice(
-                      key: ValueKey<String>(
-                        'host-rehearsal-late-join-point-${point.alternativeId}',
-                      ),
-                      label: point.label,
-                      selected: point.alternativeId == view.pointId,
-                      mode: CatchChipMode.single,
-                      onPressed: _editing
-                          ? () => onPoint(point.alternativeId)
-                          : null,
-                    ),
-                ],
-              ),
+          CatchChoiceField<String>(
+            key: const ValueKey<String>('host-rehearsal-late-join-point'),
+            label: l10n.eventAssistanceLateJoinWhere,
+            value: view.pointId,
+            options: [
+              for (final point in points)
+                CatchSelectionMenuItem(
+                  value: point.alternativeId,
+                  label: point.label,
+                ),
             ],
+            onChanged: _editing ? _picked(onPoint) : null,
           ),
           if (points.length > 1)
             CatchStack(
               gap: CatchStackGap.g8,
               children: [
-                CatchText(
-                  l10n.hostRehearsalLateJoinLaterChoices,
-                  variant: CatchTextVariant.sectionTitle,
-                ),
-                CatchRail(
-                  wrap: CatchRailMode.always,
+                CatchControlField(
                   label: l10n.hostRehearsalLateJoinLaterChoices,
-                  children: [
-                    for (final point in points)
-                      CatchChip.choice(
-                        key: ValueKey<String>(
-                          'host-rehearsal-late-join-later-${point.alternativeId}',
+                  child: CatchRail(
+                    wrap: CatchRailMode.always,
+                    label: l10n.hostRehearsalLateJoinLaterChoices,
+                    children: [
+                      for (final point in points)
+                        CatchChip.choice(
+                          key: ValueKey<String>(
+                            'host-rehearsal-late-join-later-${point.alternativeId}',
+                          ),
+                          label: point.label,
+                          selected: view.laterPointIds.contains(
+                            point.alternativeId,
+                          ),
+                          mode: CatchChipMode.multiple,
+                          onPressed: _editing
+                              ? () => onLater(point.alternativeId)
+                              : null,
                         ),
-                        label: point.label,
-                        selected: view.laterPointIds.contains(
-                          point.alternativeId,
-                        ),
-                        mode: CatchChipMode.multiple,
-                        onPressed: _editing
-                            ? () => onLater(point.alternativeId)
-                            : null,
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
                 if (points.any(
                   (point) => view.laterPointIds.contains(point.alternativeId),
@@ -208,8 +190,7 @@ class HostRehearsalLateJoinForm extends StatelessWidget {
                             title: l10n.hostRehearsalLateJoinChoiceLabel(
                               place: point.label,
                             ),
-                            contractExemption:
-                                'Optional button label for one later joining choice; the practice plan bounds it at 80 characters.',
+                            contractExemption: 'Optional button label for one later joining choice; the practice plan bounds it at 80 characters.',
                             placeholder: point.label,
                             initialValue: view.laterLabels[point.alternativeId],
                             maxLength: 80,
@@ -224,30 +205,18 @@ class HostRehearsalLateJoinForm extends StatelessWidget {
               ],
             ),
         ],
-        CatchStack(
-          gap: CatchStackGap.g8,
-          children: [
-            CatchText(
-              l10n.eventAssistanceLateJoinMode,
-              variant: CatchTextVariant.sectionTitle,
-            ),
-            CatchRail(
-              wrap: CatchRailMode.always,
-              label: l10n.eventAssistanceLateJoinMode,
-              children: [
-                for (final mode in HostRehearsalLateJoinMode.values)
-                  CatchChip.choice(
-                    key: ValueKey<String>(
-                      'host-rehearsal-late-join-mode-${mode.name}',
-                    ),
-                    label: _modeLabel(l10n, mode),
-                    selected: mode == view.mode,
-                    mode: CatchChipMode.single,
-                    onPressed: _editing ? () => onMode(mode) : null,
-                  ),
-              ],
-            ),
+        CatchChoiceField<HostRehearsalLateJoinMode>(
+          key: const ValueKey<String>('host-rehearsal-late-join-mode'),
+          label: l10n.eventAssistanceLateJoinMode,
+          value: view.mode,
+          options: [
+            for (final mode in HostRehearsalLateJoinMode.values)
+              CatchSelectionMenuItem(
+                value: mode,
+                label: _modeLabel(l10n, mode),
+              ),
           ],
+          onChanged: _editing ? _picked(onMode) : null,
         ),
         CatchSection(
           children: [
@@ -319,8 +288,7 @@ class HostRehearsalLateJoinForm extends StatelessWidget {
                     title: l10n.hostEventRehearsalUpdatesAttempt(
                       number: index + 1,
                     ),
-                    contractExemption:
-                        'Closed synthetic receipt union, bounded to six entries.',
+                    contractExemption: 'Closed synthetic receipt union, bounded to six entries.',
                     values: choices.keys.toList(),
                     value: rehearsalOutcomeKey(outcome),
                     itemLabelBuilder: (key) =>
@@ -484,6 +452,12 @@ String hostRehearsalLateJoinStatusLabel(
   HostRehearsalLateJoinStatus.automatic => l10n.hostRehearsalLateJoinAutomatic,
   HostRehearsalLateJoinStatus.paused => l10n.eventAssistanceRuntimePaused,
 };
+
+/// None of these choices can be taken out, so the field never hands on null.
+ValueChanged<T?> _picked<T extends Object>(ValueChanged<T> onPicked) =>
+    (value) {
+      if (value != null) onPicked(value);
+    };
 
 String _modeLabel(AppLocalizations l10n, HostRehearsalLateJoinMode mode) =>
     switch (mode) {
