@@ -2,7 +2,7 @@
  * Flutter CatchCodeInput, CatchCodeInputRow and CatchCodeDigitSurface: equal
  * cells 64px tall with 10px between, the interactive-tile radius, a boundary
  * border, an ink selected border on the active cell, a danger border on error,
- * and 26px mono digits. The real input lies over the cells, transparent.
+ * and display-sm digits. The real input lies over the cells, transparent.
  */
 .code {
   --catch-code-height: 64px;

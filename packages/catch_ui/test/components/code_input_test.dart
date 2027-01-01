@@ -22,8 +22,16 @@ void main() {
       ),
     );
     await tester.pump();
-    final box = tester.widget<InputDecorator>(find.byType(InputDecorator));
-    expect(box.decoration.enabledBorder, InputBorder.none);
-    expect(box.decoration.focusedBorder, InputBorder.none);
+    final decoration = tester
+        .widget<InputDecorator>(find.byType(InputDecorator))
+        .decoration;
+    expect([
+      decoration.border,
+      decoration.enabledBorder,
+      decoration.focusedBorder,
+      decoration.disabledBorder,
+      decoration.errorBorder,
+      decoration.focusedErrorBorder,
+    ], everyElement(InputBorder.none));
   });
 }
