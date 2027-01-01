@@ -655,7 +655,7 @@ function projectExternalEvent(sourceId: string, data: Data, context: InboxContex
   }];
   if (!open) {
     journey.push({stepId: `closed-${publication}`, occurredAt: decidedAt ?? iso(data.updatedAt) ?? createdAt,
-      title: publication === "public" ? "Published" : data.status === "cancelled" ? "Cancelled" : publication === "removed" ? "Taken down" : "Archived",
+      title: publication === "public" ? "Published" : data.status === "cancelled" ? "Canceled" : publication === "removed" ? "Taken down" : "Archived",
       detail: text(review?.note), actorUid: null, tone: publication === "public" ? "success" : "muted"});
   }
   const startsAt = iso(data.startTime);
