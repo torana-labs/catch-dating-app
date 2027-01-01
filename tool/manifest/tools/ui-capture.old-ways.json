@@ -4,7 +4,12 @@
   "path": "tool/ui_capture/audit/old_ways.mjs",
   "impactPaths": [
     "tool/ui_capture/audit/old_ways*",
-    "tool/ui_capture/audit/lib/old_ways.mjs"
+    "tool/ui_capture/audit/lib/old_ways.mjs",
+    "apps/*/lib/**",
+    "packages/catch_pages/lib/**",
+    "packages/catch_live/lib/**",
+    "packages/catch_programmes/lib/**",
+    "packages/catch_forms/lib/**"
   ],
   "command": "node tool/ui_capture/audit/old_ways.mjs",
   "surface": "local-read",
@@ -21,6 +26,5 @@
     "node --check tool/ui_capture/audit/old_ways.mjs",
     "node --test tool/ui_capture/audit/old_ways.test.mjs",
     "node tool/ui_capture/audit/old_ways.mjs --check"
-  ],
-  "queueGate": "always"
+  ]
 }
