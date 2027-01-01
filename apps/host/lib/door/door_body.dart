@@ -86,10 +86,10 @@ class DoorBody extends StatelessWidget {
   };
 
   /// Whether the body for [status] is the two live panes, which scroll
-  /// themselves: loaded content on an expanded window. Otherwise the screen
-  /// scrolls the body as one page.
+  /// themselves: the door, or its outlines while it loads, on an expanded
+  /// window. Otherwise the screen scrolls the body as one page.
   static bool panesFor(BuildContext context, DoorStatus status) =>
-      status == DoorStatus.content &&
+      status != DoorStatus.error &&
       CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
 
   @override
