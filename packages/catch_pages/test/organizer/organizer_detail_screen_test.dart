@@ -574,10 +574,14 @@ void main() {
     await pumpFeatureUi(tester);
 
     expect(repository.startedConversationHostUid, isNull);
+    final steps = profileCompletionLocation(
+      from: '/organizers/${organizer.id}',
+      reason: ProfileCompletionReason.message,
+    );
     expect(
       find.text(
         'Profile steps for '
-        '${profileCompletionLocation(from: '/organizers/${organizer.id}')}',
+        '$steps',
       ),
       findsOneWidget,
     );

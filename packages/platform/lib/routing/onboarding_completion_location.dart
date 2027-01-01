@@ -7,6 +7,18 @@ const routeFromQueryParam = 'from';
 const onboardingIntentQueryParam = 'intent';
 const completeProfileIntent = 'complete-profile';
 
+/// Query parameter naming what the finished profile is for.
+const profileCompletionReasonQueryParam = 'for';
+
+/// What someone was about to do when their unfinished profile opened first.
+/// The page names it. Without one, they were about to pick someone.
+enum ProfileCompletionReason { review, message }
+
+/// The reason in [uri], or null when it names none.
+ProfileCompletionReason? profileCompletionReasonFromUri(Uri uri) =>
+    ProfileCompletionReason.values
+        .asNameMap()[uri.queryParameters[profileCompletionReasonQueryParam]];
+
 /// [from] when it is a relative in-app location, otherwise null.
 String? sanitizeRouteFrom(String? from) {
   if (from == null || from.isEmpty || !from.startsWith('/')) return null;
@@ -19,6 +31,7 @@ String? sanitizeRouteFrom(String? from) {
 String profileCompletionLocation({
   String? from,
   List<String>? eventRequirements,
+  ProfileCompletionReason? reason,
 }) {
   final safeFrom = sanitizeRouteFrom(from);
   return Uri(
@@ -27,6 +40,7 @@ String profileCompletionLocation({
       onboardingIntentQueryParam: completeProfileIntent,
       if (eventRequirements != null)
         'eventRequirements': eventRequirements.join(','),
+      if (reason != null) profileCompletionReasonQueryParam: reason.name,
       if (safeFrom != null &&
           Uri.parse(safeFrom).path != Routes.onboardingScreen.path)
         routeFromQueryParam: safeFrom,

@@ -30,6 +30,7 @@ import 'package:catch_pages/event/event_page_state.dart';
 import 'package:catch_pages/event/event_share_card.dart';
 import 'package:catch_pages/event/widgets/event_booking_dock.dart';
 import 'package:catch_pages/organizer/organizer_host_contact_controller.dart';
+import 'package:catch_pages/profile/finish_profile_first.dart';
 import 'package:catch_pages/reviews/review_reply_screen.dart'
     show openReviewReply;
 import 'package:catch_pages/reviews/write_review_sheet.dart';
@@ -398,9 +399,14 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         ),
       );
       final reviewer = vm.userProfile;
-      // Writing to a host or reviewing an event needs a finished profile, and
-      // pressing either one opens what is left of it.
-      final profileReady = reviewer?.hasSocialReadyProfileOn(now) ?? false;
+      bool finishesProfileFirst(ProfileCompletionReason reason) =>
+          finishProfileFirst(
+            context,
+            profile: reviewer,
+            now: now,
+            reason: reason,
+            from: _ownLocation,
+          );
       final hostUid = hostState.hostUid;
       final hostOrganizerId = hostState.organizerId;
 
@@ -486,31 +492,40 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         onInvite: shareEvent,
         onWriteReview: !socialState.reviews.canWrite
             ? null
-            : reviewer == null || !profileReady
-            ? _openSocialProfileCompletion
-            : () => showWriteReviewSheet(
-                context: context,
-                organizerId: event.organizerId,
-                eventId: event.id,
-                reviewer: reviewer,
-                existingReview: _ownReview(vm.reviews, reviewer.uid),
-              ),
+            : () {
+                if (finishesProfileFirst(ProfileCompletionReason.review) ||
+                    reviewer == null) {
+                  return;
+                }
+                unawaited(
+                  showWriteReviewSheet(
+                    context: context,
+                    organizerId: event.organizerId,
+                    eventId: event.id,
+                    reviewer: reviewer,
+                    existingReview: _ownReview(vm.reviews, reviewer.uid),
+                  ),
+                );
+              },
         onRespondToReview: socialState.reviews.canRespond
             ? (Review review) => unawaited(openReviewReply(context, review))
             : null,
         onMessageHost:
             !hostState.canMessage || hostUid == null || hostOrganizerId == null
             ? null
-            : !profileReady
-            ? _openSocialProfileCompletion
-            : () => unawaited(
-                _messageHost(
-                  context,
-                  organizerId: hostOrganizerId,
-                  hostUid: hostUid,
-                  eventId: widget.eventId,
-                ),
-              ),
+            : () {
+                if (finishesProfileFirst(ProfileCompletionReason.message)) {
+                  return;
+                }
+                unawaited(
+                  _messageHost(
+                    context,
+                    organizerId: hostOrganizerId,
+                    hostUid: hostUid,
+                    eventId: widget.eventId,
+                  ),
+                );
+              },
       );
     } else if (vmState.isLoading) {
       title = opening?.title;

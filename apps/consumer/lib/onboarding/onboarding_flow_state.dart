@@ -1,6 +1,7 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/onboarding/onboarding_controller.dart';
 import 'package:catch_pages/onboarding/onboarding_step.dart';
+import 'package:catch_platform/routing/onboarding_completion_location.dart';
 
 enum OnboardingEntryMode {
   standard,
@@ -37,6 +38,7 @@ class OnboardingFlowState {
     required OnboardingData data,
     required bool profileCompletionOnly,
     List<String>? eventRequirements,
+    ProfileCompletionReason? completionReason,
   }) {
     final entryMode = OnboardingEntryMode.fromFlags(
       profileCompletionOnly: profileCompletionOnly,
@@ -60,6 +62,7 @@ class OnboardingFlowState {
               l10n: l10n,
               entryMode: entryMode,
               eventRequirements: eventRequirements,
+              completionReason: completionReason,
               canGoBack: previousStep != null && !data.operationPending,
             )
           : null,
@@ -104,6 +107,7 @@ class OnboardingTopBarState {
     required OnboardingEntryMode entryMode,
     required bool canGoBack,
     List<String>? eventRequirements,
+    ProfileCompletionReason? completionReason,
   }) {
     final profileCompletionOnly = entryMode.profileCompletionOnly;
     // Setup counts its four steps. A booking counts the questions its event
@@ -129,6 +133,7 @@ class OnboardingTopBarState {
     final copy = step.headerCopy(
       l10n: l10n,
       profileCompletionOnly: profileCompletionOnly,
+      completionReason: completionReason,
     );
 
     return OnboardingTopBarState(

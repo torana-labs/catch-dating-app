@@ -27,9 +27,13 @@ import 'package:go_router/go_router.dart';
 void main() {
   final start = DateTime(2030, 6, 6, 7);
 
-  for (final (name, control) in [
-    ('a review', find.byKey(ReviewKeys.writeReviewButton)),
-    ('a message', find.text('Message')),
+  for (final (name, control, reason) in [
+    (
+      'a review',
+      find.byKey(ReviewKeys.writeReviewButton),
+      ProfileCompletionReason.review,
+    ),
+    ('a message', find.text('Message'), ProfileCompletionReason.message),
   ]) {
     testWidgets('$name opens the unfinished profile first', (tester) async {
       final event = buildEvent(startTime: start);
@@ -104,6 +108,7 @@ void main() {
       expect(
         find.text(
           profileCompletionLocation(
+            reason: reason,
             from: AppDeepLinks.inAppEventPath(
               organizerId: event.organizerId,
               eventId: event.id,
