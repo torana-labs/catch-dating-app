@@ -5,7 +5,7 @@
   "description": "Thresholds and piece lists the UI audit scores captures against. tool/ui_capture/audit/lib/rules.mjs validates audit_rules.json against this schema before every run.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["comment", "version", "pieces", "text", "corners", "heights", "outline", "shadow", "primary", "spotlight", "nesting", "header", "brandFont", "sections", "badgeSentence", "looseRow", "repeat", "textMix", "ranking"],
+  "required": ["comment", "version", "pieces", "text", "corners", "heights", "outline", "primary", "spotlight", "nesting", "header", "brandFont", "sections", "badgeSentence", "looseRow", "repeat", "errorState", "textMix", "rowLook", "switchers", "styles", "boxEdge", "controlSize", "ranking"],
   "properties": {
     "$schema": {"type": "string"},
     "comment": {"type": "string", "minLength": 1},
@@ -60,12 +60,6 @@
         "minBorderWidth": {"type": "number", "minimum": 0},
         "ancestorDepth": {"type": "integer", "minimum": 1}
       }
-    },
-    "shadow": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["alsoAllowedOwners"],
-      "properties": {"alsoAllowedOwners": {"$ref": "#/$defs/names"}}
     },
     "primary": {
       "type": "object",
@@ -169,6 +163,17 @@
         "maxWords": {"type": "integer", "minimum": 1}
       }
     },
+    "errorState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["comment", "idWords", "phrases", "expected"],
+      "properties": {
+        "comment": {"type": "string", "minLength": 1},
+        "idWords": {"$ref": "#/$defs/names"},
+        "phrases": {"$ref": "#/$defs/names"},
+        "expected": {"type": "object", "additionalProperties": {"type": "string", "minLength": 12}}
+      }
+    },
     "textMix": {
       "type": "object",
       "additionalProperties": false,
@@ -177,6 +182,78 @@
         "greyColors": {"$ref": "#/$defs/colors"},
         "smallMaxSize": {"type": "number", "minimum": 0},
         "metricTile": {"type": "string"}
+      }
+    },
+    "rowLook": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["comment", "rows", "lists", "boxed", "startTolerance", "closingRowAfter"],
+      "properties": {
+        "comment": {"type": "string", "minLength": 1},
+        "rows": {"$ref": "#/$defs/names"},
+        "lists": {"$ref": "#/$defs/names"},
+        "boxed": {"$ref": "#/$defs/names"},
+        "startTolerance": {"type": "number", "minimum": 0},
+        "closingRowAfter": {"type": "integer", "minimum": 1}
+      }
+    },
+    "switchers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["comment", "max", "pieces", "chip", "section", "fields", "labels", "labelGap", "content", "layers"],
+      "properties": {
+        "comment": {"type": "string", "minLength": 1},
+        "max": {"type": "integer", "minimum": 0},
+        "pieces": {"$ref": "#/$defs/names"},
+        "chip": {"type": "string", "minLength": 1},
+        "section": {"type": "string", "minLength": 1},
+        "fields": {"$ref": "#/$defs/names"},
+        "labels": {"$ref": "#/$defs/names"},
+        "labelGap": {"type": "number", "minimum": 0},
+        "content": {"$ref": "#/$defs/names"},
+        "layers": {"$ref": "#/$defs/names"}
+      }
+    },
+    "styles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max"],
+      "properties": {"max": {"type": "integer", "minimum": 1}}
+    },
+    "boxEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["comment", "edge", "tolerance", "iconFrom", "minRadius", "minHeight", "pageColor", "leads", "skipPieces", "tags"],
+      "properties": {
+        "comment": {"type": "string", "minLength": 1},
+        "edge": {"type": "number", "minimum": 0},
+        "tolerance": {"type": "number", "minimum": 0},
+        "iconFrom": {"type": "number", "minimum": 0},
+        "minRadius": {"type": "number", "minimum": 0},
+        "minHeight": {"type": "number", "minimum": 0},
+        "pageColor": {"type": "string", "pattern": "^[0-9a-f]{8}$"},
+        "leads": {"$ref": "#/$defs/names"},
+        "skipPieces": {"$ref": "#/$defs/names"},
+        "tags": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pieces", "inside"],
+          "properties": {"pieces": {"$ref": "#/$defs/names"}, "inside": {"$ref": "#/$defs/names"}}
+        }
+      }
+    },
+    "controlSize": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["piece", "by", "minHeight", "notInside"],
+        "properties": {
+          "piece": {"type": "string", "minLength": 1},
+          "by": {"enum": ["variant"]},
+          "minHeight": {"type": "number", "minimum": 0},
+          "notInside": {"$ref": "#/$defs/names"}
+        }
       }
     },
     "ranking": {

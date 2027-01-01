@@ -158,6 +158,7 @@ import 'package:flutter_test/flutter_test.dart'
     show Fake, WidgetTester, expect, find, findsOneWidget;
 import 'package:material_ui/material_ui.dart';
 
+import '../support/events/event_membership_rules_fixture.dart';
 import '../support/events/events_fixtures.dart' as events_fixtures;
 import '../support/forms/forms_captures.dart';
 import '../support/live/formats_captures.dart';
@@ -1221,6 +1222,7 @@ List<Object> _hostEditEventProviderOverrides({
     watchEventPrivateAccessProvider(effectiveEvent.id).overrideWithValue(
       privateAccessValue ?? const AsyncData<EventPrivateAccess?>(null),
     ),
+    eventWithoutMembershipRules(effectiveEvent.id),
     deviceLocationProvider.overrideWith(CaptureDeviceLocation.new),
     eventRepositoryProvider.overrideWith((ref) => FakeEventRepository()),
   ];

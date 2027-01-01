@@ -25,7 +25,6 @@
     "badge": {"piece": "CatchBadge", "allowed": [22], "minWidth": 14, "minHeight": 14}
   },
   "outline": {"minBorderWidth": 1, "ancestorDepth": 3},
-  "shadow": {"alsoAllowedOwners": ["CatchToggleInput"]},
   "primary": {
     "piece": "CatchButton",
     "variant": "primary",
@@ -69,11 +68,61 @@
     "minLetters": 4,
     "maxWords": 8
   },
+  "errorState": {
+    "comment": "A capture that shows an error fails, unless its id has one of idWords or it is listed in expected with the reason. phrases find a failure that a screen draws as a notice.",
+    "idWords": ["error", "failure", "failed", "offline", "unauthorized", "unavailable", "missing", "not_found"],
+    "phrases": ["something went wrong", "didn't load", "could not load", "couldn't load"],
+    "expected": {
+      "event_location_map_no_coordinate": "The event has no point on the map, and the screen says so.",
+      "event_success_companion_no_booking": "A guest without a booking has no companion.",
+      "event_success_companion_sign_in_required": "The companion asks a signed-out guest to sign in with the error state.",
+      "host_clubs_signed_out": "Host asks a signed-out person to sign in with the error state.",
+      "host_home_signed_out": "Host asks a signed-out person to sign in with the error state.",
+      "host_work_event_cancelled": "The screen says the event was cancelled with the error state.",
+      "host_organizer_tab_to_do": "Everything on the tab needs attention, the numbers too."
+    }
+  },
   "textMix": {
     "greyColors": ["ff5a5450", "ffbdb3a7", "ff767069", "ff948a80"],
     "smallMaxSize": 14,
     "metricTile": "CatchMetricTile"
   },
+  "rowLook": {
+    "comment": "One list, one row look (docs/ui_rules.md R6). A look is where the title starts, its size and the row's density. A list may close with one one-line row that brings more of it or adds to it, once it has closingRowAfter other rows.",
+    "rows": ["CatchIndexRow", "CatchField"],
+    "lists": ["CatchRowLinesLayout"],
+    "boxed": ["CatchFieldBoxLayout"],
+    "startTolerance": 2,
+    "closingRowAfter": 2
+  },
+  "switchers": {
+    "comment": "At most one switcher above the content (docs/ui_rules.md, a finished screen, point 3). Pick-one chips are chips side by side with exactly one selected. A control inside one of the fields, under a section's own heading or right under a field label answers a question instead.",
+    "max": 1,
+    "pieces": ["CatchPageTabBar"],
+    "chip": "CatchChip",
+    "section": "CatchSection",
+    "fields": ["CatchField", "CatchFieldDrawer", "CatchFieldLanes", "CatchChoiceInput"],
+    "labels": ["labelAction"],
+    "labelGap": 16,
+    "content": ["CatchIndexRow", "CatchEventCard"],
+    "layers": ["CatchSheet", "CatchDialog", "CatchMenu", "CatchToast", "CatchNoticeOverlay"]
+  },
+  "styles": {"max": 8},
+  "boxEdge": {
+    "comment": "What is inside a box starts 36 from the page edge (docs/ui_rules.md, a finished screen, point 4). Icons are not measured, so a box whose first part is at iconFrom or further in may lead with one.",
+    "edge": 36,
+    "tolerance": 1,
+    "iconFrom": 52,
+    "minRadius": 16,
+    "minHeight": 40,
+    "pageColor": "ffffffff",
+    "leads": ["CatchAvatar", "CatchMarker", "CatchIconTile", "CatchIcon"],
+    "skipPieces": ["CatchChatBubble", "CatchTopBar", "CatchTopBarScope"],
+    "tags": {"pieces": ["CatchBadge"], "inside": ["CatchEventCard"]}
+  },
+  "controlSize": [
+    {"piece": "CatchButton", "by": "variant", "minHeight": 28, "notInside": ["CatchTopBar", "CatchIndexRow", "CatchField"]}
+  ],
   "ranking": {
     "screen": [
       {"check": "primaryScreen", "points": 3},

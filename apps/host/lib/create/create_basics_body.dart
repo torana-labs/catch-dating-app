@@ -6,7 +6,6 @@ import 'package:catch_host_app/create/widgets/create_optional_section.dart';
 import 'package:catch_host_app/create/widgets/create_photos_section.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart';
@@ -79,7 +78,6 @@ class CreateBasicsBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final copy = catchFieldCopy(context.l10n);
     final draft = state.draft;
     final format = state.format;
     final edit = state.edit;
@@ -102,7 +100,6 @@ class CreateBasicsBody extends StatelessWidget {
         CatchFieldLanes.single(
           child: CatchField.input(
             key: const ValueKey<String>('create-name'),
-            copy: copy,
             title: context.l10n.hostCreateName,
             contract: CatchContractConstraints
                 .createPrivateEventSetupCallablePayloadBasicsName,
@@ -167,7 +164,6 @@ class CreateBasicsBody extends StatelessWidget {
           CatchFieldLanes.single(
             child: CatchField.input(
               key: const ValueKey<String>('create-distance'),
-              copy: copy,
               title: context.l10n.hostCreateDistance,
               contract: CatchContractConstraints
                   .updatePrivateEventDetailsCallablePayloadDetailsDistanceKm,
@@ -229,7 +225,6 @@ class CreateBasicsBody extends StatelessWidget {
         CatchFieldLanes.single(
           child: CatchField.input(
             key: const ValueKey<String>('create-description'),
-            copy: copy,
             title: context.l10n.hostCreateWhatsItLike,
             contract: CatchContractConstraints
                 .updatePrivateEventDetailsCallablePayloadDetailsDescription,
@@ -263,7 +258,6 @@ class CreateBasicsBody extends StatelessWidget {
                 CatchFieldLanes.single(
                   child: CatchField.input(
                     key: CreateEventFormKeys.included,
-                    copy: copy,
                     title: context.l10n.hostsEventIncludedTitle,
                     helperText: context.l10n.hostsEventGuestDetailsVisibility,
                     placeholder: context.l10n.hostsEventIncludedHint,
@@ -282,7 +276,6 @@ class CreateBasicsBody extends StatelessWidget {
                 CatchFieldLanes.single(
                   child: CatchField.input(
                     key: CreateEventFormKeys.accessibility,
-                    copy: copy,
                     title: context.l10n.hostsEventAccessibilityTitle,
                     placeholder: context.l10n.hostsEventAccessibilityHint,
                     contract: CatchContractConstraints

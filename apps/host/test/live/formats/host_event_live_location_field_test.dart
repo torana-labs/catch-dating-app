@@ -5,6 +5,7 @@ import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
@@ -43,7 +44,7 @@ void main() {
     expect(find.text('Share the moving group'), findsOneWidget);
     expect(publisher.published, isEmpty);
 
-    await tester.tap(find.byKey(const ValueKey<String>('catch-field-toggle')));
+    await tester.tap(find.byType(CatchToggleInput));
     await pumpFeatureUi(tester);
 
     expect(publisher.published, hasLength(1));
