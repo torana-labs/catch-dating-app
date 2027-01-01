@@ -149,7 +149,10 @@ void main() {
             ),
           ]) {
             expect(
-              tester.widget<CatchField>(find.byKey(key)).title?.toLowerCase(),
+              switch (tester.widget(find.byKey(key))) {
+                final CatchTextField field => field.label.toLowerCase(),
+                _ => null,
+              },
               label,
               reason: 'The full event-specific label must remain configured',
             );
@@ -266,7 +269,10 @@ void main() {
         tester,
         editor(editorState(card: false, busy: true), onSave: saved.add),
       );
-      expect(tester.widget<CatchToggleInput>(toggle('Age')).onChanged, isNull);
+      // While it saves the switch keeps its look, and a tap changes nothing.
+      tester.widget<CatchToggleInput>(toggle('Age')).onChanged!(false);
+      await tester.pump();
+      expect(tester.widget<CatchToggleInput>(toggle('Age')).value, true);
       await pumpProfile(tester, editor(editorState(), onSave: saved.add));
       expect(tester.widget<CatchToggleInput>(toggle('Age')).value, true);
       expect(tester.widget<CatchToggleInput>(toggle('drink')).value, false);

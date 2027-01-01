@@ -125,7 +125,7 @@ class _EventProfileScreenState extends ConsumerState<EventProfileScreen>
                 CatchIconAction.toolbar(
                   tooltip: context.l10n.eventChatRefresh,
                   icon: CatchIcons.refresh,
-                  onPressed: !active || busy
+                  onPressed: !active
                       ? null
                       : () => unawaited(
                           own

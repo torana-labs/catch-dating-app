@@ -7,7 +7,7 @@ import 'package:catch_payments/domain/host_membership_checkout.dart';
 import 'package:catch_payments/domain/host_membership_plan.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -149,166 +149,158 @@ class _HostMembershipJoinSheetState
         ? refresh
         : null;
 
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        if (checkout?.state == HostMembershipCheckoutState.authorized)
+          CatchNotice.inline(
+            tone: CatchNoticeTone.success,
+            title: l10n.membershipsJoinWelcomeTitle(planName: plan.name),
+            body: l10n.membershipsJoinWelcomeBody,
+          )
+        else if (checkout?.state == HostMembershipCheckoutState.open)
+          CatchNotice.inline(
+            icon: CatchIcons.openExternal,
+            title: prepaid
+                ? l10n.membershipsRenewPendingTitle(provider: providerName)
+                : l10n.membershipsJoinPendingTitle(
+                    provider: subscriptionProviderName,
+                  ),
+            body: prepaid
+                ? l10n.membershipsJoinPendingBodyProvider(
+                    provider: providerName,
+                  )
+                : l10n.membershipsJoinPendingBody(
+                    provider: subscriptionProviderName,
+                  ),
+            actions: [
+              if (checkout!.authorizationUrl case final url?)
+                CatchNoticeAction(
+                  label: prepaid
+                      ? l10n.membershipsRenewReopen(provider: providerName)
+                      : l10n.membershipsJoinReopen(
+                          provider: subscriptionProviderName,
+                        ),
+                  onPressed: () => ref
+                      .read(hostMembershipJoinControllerProvider.notifier)
+                      .reopen(url),
+                ),
+            ],
+          )
+        else if (checkout != null)
+          CatchNotice.inline(
+            tone: CatchNoticeTone.warning,
+            title: l10n.membershipsJoinExpiredTitle,
+            body: l10n.membershipsJoinExpiredBody,
+          ),
+        CatchSection(
+          children: [
+            if (plan.intervals.length > 1)
+              CatchControlField(
+                label: l10n.membershipsJoinBillingTitle,
+                child: CatchStack(
+                  gap: CatchStackGap.g8,
+                  children: [
+                    for (final interval in plan.intervals)
+                      CatchChoiceTile(
+                        variant: CatchChoiceTileVariant.row,
+                        title: intervalPrice(
+                          plan.priceFor(interval)!,
+                          interval,
+                        ),
+                        contract: CatchContractConstraints
+                            .manageHostMembershipCheckoutCallablePayloadInterval,
+                        contractValue: interval.name,
+                        selected: _interval == interval,
+                        onTap: checkout == null
+                            ? () => setState(() => _interval = interval)
+                            : null,
+                      ),
+                  ],
+                ),
+              )
+            else
+              CatchFactRow(
+                label: l10n.membershipsJoinBillingTitle,
+                value: intervalPrice(price, _interval),
+              ),
+          ],
+        ),
+        // What the plan gives, apart from what it costs.
+        CatchSection(
+          children: [
+            for (final benefit in plan.benefits)
+              CatchIndexRow(
+                title: hostMembershipBenefitLabel(l10n, benefit),
+                icon: CatchIcons.check,
+                titleMaxLines: 3,
+                onTap: null,
+                end: const CatchRowEnd.none(),
+              ),
+            for (final perk in plan.perks)
+              CatchIndexRow(
+                title: perk,
+                icon: CatchIcons.spark,
+                titleMaxLines: 3,
+                onTap: null,
+                end: const CatchRowEnd.none(),
+              ),
+            if (plan.trialDays > 0)
+              CatchIndexRow(
+                title: l10n.membershipsJoinTrial(days: plan.trialDays),
+                icon: CatchIcons.time,
+                titleMaxLines: 3,
+                onTap: null,
+                end: const CatchRowEnd.none(),
+              ),
+            if (plan.isFull)
+              CatchIndexRow(
+                title: l10n.membershipsPlanFull,
+                icon: CatchIcons.warning,
+                titleMaxLines: 3,
+                onTap: null,
+                end: const CatchRowEnd.none(),
+              ),
+          ],
+        ),
+        CatchText(
+          prepaid
+              ? l10n.membershipsJoinPrepaidNote
+              : l10n.membershipsJoinMandateNote(
+                  provider: subscriptionProviderName,
+                ),
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.secondary,
+        ),
+      ],
       title: plan.name,
       subtitle: plan.description.isEmpty ? null : plan.description,
-      glyph: CatchIcons.membership,
-      footer: switch (checkout?.state) {
-        HostMembershipCheckoutState.authorized => CatchButton.sheet(
-          role: CatchButtonEmphasis.commit,
+      error: failed == null
+          ? null
+          : mutationErrorMessage(
+              failed,
+              l10n: l10n,
+              context: AppErrorContext.payments,
+            ),
+      primary: switch (checkout?.state) {
+        HostMembershipCheckoutState.authorized => CatchDockAction(
           label: l10n.membershipsJoinDone,
           onPressed: () => Navigator.of(context).maybePop(),
         ),
-        HostMembershipCheckoutState.open => CatchButton.sheet(
-          role: CatchButtonEmphasis.commit,
+        HostMembershipCheckoutState.open => CatchDockAction(
           label: prepaid
               ? l10n.membershipsRenewCheckStatus
               : l10n.membershipsJoinCheckStatus,
-          status: refresh.isPending
-              ? CatchButtonStatus.loading
-              : CatchButtonStatus.idle,
+          loading: refresh.isPending,
           onPressed: () => _refresh(checkout!),
         ),
-        _ => CatchButton.sheet(
-          role: CatchButtonEmphasis.commit,
+        _ => CatchDockAction(
           label: l10n.membershipsJoinAction(
             price: intervalPrice(price, _interval),
           ),
-          status: start.isPending
-              ? CatchButtonStatus.loading
-              : CatchButtonStatus.idle,
+          loading: start.isPending,
           onPressed: plan.isFull ? null : _start,
         ),
       },
-      child: CatchStack(
-        children: [
-          if (failed != null)
-            CatchLocalizedErrorBanner.mutation(
-              mutation: failed,
-              context: AppErrorContext.payments,
-            ),
-          if (checkout?.state == HostMembershipCheckoutState.authorized)
-            CatchNotice.inline(
-              tone: CatchNoticeTone.success,
-              title: l10n.membershipsJoinWelcomeTitle(planName: plan.name),
-              body: l10n.membershipsJoinWelcomeBody,
-            )
-          else if (checkout?.state == HostMembershipCheckoutState.open)
-            CatchNotice.inline(
-              icon: CatchIcons.openExternal,
-              title: prepaid
-                  ? l10n.membershipsRenewPendingTitle(provider: providerName)
-                  : l10n.membershipsJoinPendingTitle(
-                      provider: subscriptionProviderName,
-                    ),
-              body: prepaid
-                  ? l10n.membershipsJoinPendingBodyProvider(
-                      provider: providerName,
-                    )
-                  : l10n.membershipsJoinPendingBody(
-                      provider: subscriptionProviderName,
-                    ),
-              actions: [
-                if (checkout!.authorizationUrl case final url?)
-                  CatchNoticeAction(
-                    label: prepaid
-                        ? l10n.membershipsRenewReopen(provider: providerName)
-                        : l10n.membershipsJoinReopen(
-                            provider: subscriptionProviderName,
-                          ),
-                    onPressed: () => ref
-                        .read(hostMembershipJoinControllerProvider.notifier)
-                        .reopen(url),
-                  ),
-              ],
-            )
-          else if (checkout != null)
-            CatchNotice.inline(
-              tone: CatchNoticeTone.warning,
-              title: l10n.membershipsJoinExpiredTitle,
-              body: l10n.membershipsJoinExpiredBody,
-            ),
-          CatchSection(
-            children: [
-              if (plan.intervals.length > 1)
-                CatchControlField(
-                  label: l10n.membershipsJoinBillingTitle,
-                  child: CatchStack(
-                    gap: CatchStackGap.g8,
-                    children: [
-                      for (final interval in plan.intervals)
-                        CatchChoiceTile(
-                          variant: CatchChoiceTileVariant.row,
-                          title: intervalPrice(
-                            plan.priceFor(interval)!,
-                            interval,
-                          ),
-                          contract: CatchContractConstraints
-                              .manageHostMembershipCheckoutCallablePayloadInterval,
-                          contractValue: interval.name,
-                          selected: _interval == interval,
-                          onTap: checkout == null
-                              ? () => setState(() => _interval = interval)
-                              : null,
-                        ),
-                    ],
-                  ),
-                )
-              else
-                CatchFactRow(
-                  label: l10n.membershipsJoinBillingTitle,
-                  value: intervalPrice(price, _interval),
-                ),
-            ],
-          ),
-          // What the plan gives, apart from what it costs.
-          CatchSection(
-            children: [
-              for (final benefit in plan.benefits)
-                CatchIndexRow(
-                  title: hostMembershipBenefitLabel(l10n, benefit),
-                  icon: CatchIcons.check,
-                  titleMaxLines: 3,
-                  onTap: null,
-                  end: const CatchRowEnd.none(),
-                ),
-              for (final perk in plan.perks)
-                CatchIndexRow(
-                  title: perk,
-                  icon: CatchIcons.spark,
-                  titleMaxLines: 3,
-                  onTap: null,
-                  end: const CatchRowEnd.none(),
-                ),
-              if (plan.trialDays > 0)
-                CatchIndexRow(
-                  title: l10n.membershipsJoinTrial(days: plan.trialDays),
-                  icon: CatchIcons.time,
-                  titleMaxLines: 3,
-                  onTap: null,
-                  end: const CatchRowEnd.none(),
-                ),
-              if (plan.isFull)
-                CatchIndexRow(
-                  title: l10n.membershipsPlanFull,
-                  icon: CatchIcons.warning,
-                  titleMaxLines: 3,
-                  onTap: null,
-                  end: const CatchRowEnd.none(),
-                ),
-            ],
-          ),
-          CatchText(
-            prepaid
-                ? l10n.membershipsJoinPrepaidNote
-                : l10n.membershipsJoinMandateNote(
-                    provider: subscriptionProviderName,
-                  ),
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
-        ],
-      ),
     );
   }
 }

@@ -88,41 +88,30 @@ class OrganizerAboutSection extends StatelessWidget {
       title: described ? null : l10n.organizerPageAbout,
       children: [
         for (final fact in facts)
-          CatchIndexRow(
-            title: fact.label,
-            body: fact.value,
-            end: const CatchRowEnd.none(),
-            onTap: null,
-          ),
+          CatchFactRow(label: fact.label, value: fact.value),
         for (final host in hosts) ...[
           if (messageFailure case (
             :final hostUid,
             :final message,
           ) when hostUid == host.uid)
             CatchNotice.inline(body: message, tone: CatchNoticeTone.danger),
-          CatchIndexRow(
+          CatchPersonRow(
             key: ValueKey<String>('organizer-host-${host.uid}'),
-            title: host.displayName,
-            subtitle: switch (host.role) {
+            name: host.displayName,
+            imageUrl: host.avatarUrl,
+            support: switch (host.role) {
               OrganizerHostRole.owner => l10n.organizerPageRunsIt,
               OrganizerHostRole.host => l10n.organizerPageHostHost,
             },
-            density: CatchIndexRowSize.compact,
-            leading: CatchAvatar.system(
-              size: CatchAvatarSize.md,
-              name: host.displayName,
-              imageUrl: host.avatarUrl,
-            ),
-            end: message != null && messageableHostUids.contains(host.uid)
-                ? CatchRowEnd.action(
+            action: message != null && messageableHostUids.contains(host.uid)
+                ? CatchRowEndAction(
                     label: l10n.organizerPageMessageHost,
-                    onPressed: isMessageHostPending
-                        ? null
-                        : () => unawaited(message(context, host)),
+                    onPressed: () {
+                      if (isMessageHostPending) return;
+                      unawaited(message(context, host));
+                    },
                   )
-                : viewProfile == null
-                ? const CatchRowEnd.none()
-                : const CatchRowEnd.opens(),
+                : null,
             onTap: viewProfile == null ? null : () => viewProfile(host.uid),
           ),
         ],

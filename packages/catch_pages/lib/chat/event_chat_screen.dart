@@ -365,7 +365,6 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
         : CatchActionMenu<VoidCallback>(
             key: const ValueKey<String>('event-chat-menu'),
             tooltip: l.chatsChatScreenTooltipChatActions,
-            enabled: !current.busy,
             onSelected: (run) => run(),
             items: [
               CatchActionMenuItem(
@@ -395,7 +394,7 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
             ],
           );
     final canSeePeople = current?.access.canReadMessages == true;
-    final openPeople = !canSeePeople || current!.busy
+    final openPeople = !canSeePeople
         ? null
         : () => context.pushNamed(
             Routes.eventChatParticipantsScreen.name,

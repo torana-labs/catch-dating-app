@@ -42,8 +42,10 @@ class EventChatState {
   final int serverTimeMillis, ownTypingRevision;
   final bool busy, active;
   final Object? error;
-  bool get canSend =>
-      active && access.canPostMessages && !busy && error == null;
+
+  /// Whether the guest may write here, also while something is being sent.
+  bool get canWrite => active && access.canPostMessages && error == null;
+  bool get canSend => canWrite && !busy;
   List<EventChatTyping> typingAt(DateTime now) {
     final estimatedServerTime =
         serverTimeMillis + now.difference(receivedAt).inMilliseconds;

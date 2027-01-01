@@ -26,14 +26,10 @@ class EventSuccessAttendeeSpatialRow extends StatelessWidget {
     final confirmed =
         assignment.confirmedLayoutUnitId == assignment.layoutUnitId;
     final name = profile?.name ?? assignment.displayTitle;
-    final row = CatchIndexRow(
-      leading: CatchAvatar.system(
-        size: CatchAvatarSize.md,
-        name: name,
-        imageUrl: profile?.primaryPhotoThumbnailUrl,
-      ),
-      title: name,
-      subtitle: unitLabel,
+    final row = CatchPersonRow(
+      name: name,
+      imageUrl: profile?.primaryPhotoThumbnailUrl,
+      support: unitLabel,
       badge: placed
           ? CatchIndexRowBadge(
               label: confirmed
@@ -43,8 +39,9 @@ class EventSuccessAttendeeSpatialRow extends StatelessWidget {
             )
           : null,
       selected: selected,
-      end: const CatchRowEnd.opens(),
-      onTap: pending ? null : () => unawaited(onSelect(assignment)),
+      onTap: () {
+        if (!pending) unawaited(onSelect(assignment));
+      },
     );
     return CatchDragSurface<String>(
       data: assignment.uid,

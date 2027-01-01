@@ -16,9 +16,9 @@ typedef SuvbotTextActionCallback =
     Future<void> Function(SuvbotActionItem action, String text);
 
 /// Suvbot's demo controls, docked under its chat: check and refresh the
-/// demo, seed a test state, pair a tester by phone, and reset. Every control
-/// waits while one runs. Public for Widgetbook.
-class SuvbotDock extends StatelessWidget {
+/// demo, seed a test state, pair a tester by phone, and reset. One runs at a
+/// time. Public for Widgetbook.
+class SuvbotDock extends StatefulWidget {
   const SuvbotDock({
     super.key,
     required this.actions,
@@ -39,19 +39,38 @@ class SuvbotDock extends StatelessWidget {
   final Object? error;
 
   @override
+  State<SuvbotDock> createState() => _SuvbotDockState();
+}
+
+class _SuvbotDockState extends State<SuvbotDock> {
+  /// The control pressed last: while it runs, only its button changes.
+  String? _pressed;
+
+  void _run(SuvbotActionItem action, VoidCallback start) {
+    if (widget.pending) return;
+    setState(() => _pressed = action.id);
+    start();
+  }
+
+  CatchButtonStatus _status(Iterable<SuvbotActionItem> actions) =>
+      widget.pending && actions.any((action) => action.id == _pressed)
+      ? CatchButtonStatus.loading
+      : CatchButtonStatus.idle;
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CatchDock.custom(
-      header: switch (error) {
+      header: switch (widget.error) {
         final error? => CatchLocalizedErrorBanner(
           error,
           context: AppErrorContext.chat,
         ),
         null => null,
       },
-      child: switch (actions.status) {
+      child: switch (widget.actions.status) {
         CatchAsyncStatus.data => () {
-          final items = actions.value ?? const <SuvbotActionItem>[];
+          final items = widget.actions.value ?? const <SuvbotActionItem>[];
           final byId = {for (final action in items) action.id: action};
           final warmActions = [
             byId[l10n.chatsSuvbotActionBarVisiblecopyWarmsignupstate],
@@ -72,9 +91,6 @@ class SuvbotDock extends StatelessWidget {
           final helpAction = byId[l10n.chatsSuvbotActionBarVisiblecopyHelp];
           final matchAction =
               byId[l10n.chatsSuvbotActionBarVisiblecopyMatchtesterbyphone];
-          final status = pending
-              ? CatchButtonStatus.loading
-              : CatchButtonStatus.idle;
 
           return CatchStack(
             gap: CatchStackGap.g8,
@@ -101,25 +117,27 @@ class SuvbotDock extends StatelessWidget {
                   if (checkAction != null)
                     CatchButton(
                       label: checkAction.label,
-                      onPressed: pending
-                          ? null
-                          : () => unawaited(onAction(checkAction)),
+                      onPressed: () => _run(
+                        checkAction,
+                        () => unawaited(widget.onAction(checkAction)),
+                      ),
                       variant: CatchButtonVariant.secondary,
                       size: CatchButtonSize.md,
                       fullWidth: true,
-                      status: status,
+                      status: _status([checkAction]),
                       leading: CatchIcon(_iconFor(checkAction.icon)),
                     ),
                   if (refreshAction != null)
                     CatchButton(
                       label: l10n.chatsSuvbotActionBarLabelRefreshAll,
-                      onPressed: pending
-                          ? null
-                          : () => unawaited(onAction(refreshAction)),
+                      onPressed: () => _run(
+                        refreshAction,
+                        () => unawaited(widget.onAction(refreshAction)),
+                      ),
                       variant: CatchButtonVariant.danger,
                       size: CatchButtonSize.md,
                       fullWidth: true,
-                      status: status,
+                      status: _status([refreshAction]),
                       leading: CatchIcon(_iconFor(refreshAction.icon)),
                     ),
                 ],
@@ -138,9 +156,11 @@ class SuvbotDock extends StatelessWidget {
                     for (final action in warmActions)
                       CatchButton(
                         label: _shortWarmLabel(action),
-                        onPressed: pending
-                            ? null
-                            : () => unawaited(onAction(action)),
+                        status: _status([action]),
+                        onPressed: () => _run(
+                          action,
+                          () => unawaited(widget.onAction(action)),
+                        ),
                         variant: CatchButtonVariant.secondary,
                         size: CatchButtonSize.sm,
                         leading: CatchIcon(
@@ -159,35 +179,41 @@ class SuvbotDock extends StatelessWidget {
                   if (matchAction != null)
                     CatchButton(
                       label: matchAction.label,
-                      onPressed: pending
-                          ? null
-                          : () => _showMatchTesterSheet(
-                              context,
-                              action: matchAction,
-                              pending: pending,
-                              onTextAction: onTextAction,
-                            ),
+                      onPressed: () {
+                        if (widget.pending) return;
+                        _showMatchTesterSheet(
+                          context,
+                          action: matchAction,
+                          onTextAction: (action, text) async => _run(
+                            action,
+                            () => unawaited(widget.onTextAction(action, text)),
+                          ),
+                        );
+                      },
                       variant: CatchButtonVariant.secondary,
                       size: CatchButtonSize.md,
                       fullWidth: true,
-                      status: status,
+                      status: _status([matchAction]),
                       leading: CatchIcon(_iconFor(matchAction.icon)),
                     ),
                   if (resetActions.isNotEmpty)
                     CatchButton(
                       label: l10n.chatsSuvbotActionBarLabelReset,
-                      onPressed: pending
-                          ? null
-                          : () => _showResetSheet(
-                              context,
-                              actions: resetActions,
-                              pending: pending,
-                              onAction: onAction,
-                            ),
+                      onPressed: () {
+                        if (widget.pending) return;
+                        _showResetSheet(
+                          context,
+                          actions: resetActions,
+                          onAction: (action) async => _run(
+                            action,
+                            () => unawaited(widget.onAction(action)),
+                          ),
+                        );
+                      },
                       variant: CatchButtonVariant.danger,
                       size: CatchButtonSize.md,
                       fullWidth: true,
-                      status: status,
+                      status: _status(resetActions),
                       leading: CatchIcon(CatchIcons.cleanup),
                     ),
                 ],
@@ -195,9 +221,10 @@ class SuvbotDock extends StatelessWidget {
               if (helpAction != null)
                 CatchButton(
                   label: helpAction.label,
-                  onPressed: pending
-                      ? null
-                      : () => unawaited(onAction(helpAction)),
+                  onPressed: () => _run(
+                    helpAction,
+                    () => unawaited(widget.onAction(helpAction)),
+                  ),
                   variant: CatchButtonVariant.quiet,
                   size: CatchButtonSize.sm,
                   leading: CatchIcon(CatchIcons.help, size: CatchIconSize.xs),
@@ -207,10 +234,10 @@ class SuvbotDock extends StatelessWidget {
         }(),
         CatchAsyncStatus.loading => const CatchLoadingIndicator(),
         CatchAsyncStatus.error => CatchLocalizedErrorBanner(
-          actions.error!,
+          widget.actions.error!,
           title: l10n.chatsSuvbotControlsFailed,
           context: AppErrorContext.chat,
-          onRetry: onRetry,
+          onRetry: widget.onRetry,
         ),
       },
     );
@@ -220,7 +247,6 @@ class SuvbotDock extends StatelessWidget {
 Future<void> _showResetSheet(
   BuildContext context, {
   required List<SuvbotActionItem> actions,
-  required bool pending,
   required SuvbotActionCallback onAction,
 }) {
   return showCatchBottomSheet<void>(
@@ -232,7 +258,6 @@ Future<void> _showResetSheet(
             for (final action in actions)
               SuvbotResetActionRow(
                 action: action,
-                pending: pending,
                 onTap: () {
                   Navigator.of(context).pop();
                   unawaited(onAction(action));
@@ -253,41 +278,31 @@ class SuvbotResetActionRow extends StatelessWidget {
   const SuvbotResetActionRow({
     super.key,
     required this.action,
-    required this.pending,
     required this.onTap,
   });
 
   final SuvbotActionItem action;
-  final bool pending;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => CatchIndexRow(
+  Widget build(BuildContext context) => CatchLinkRow(
     icon: _iconFor(action.icon),
-    iconTone: action.destructive
-        ? CatchIndexRowTone.danger
-        : CatchIndexRowTone.neutral,
     title: action.label,
-    subtitle: action.description,
-    titleMaxLines: 2,
-    onTap: pending ? null : onTap,
-    end: const CatchRowEnd.opens(),
+    support: action.description,
+    destructive: action.destructive,
+    onTap: onTap,
   );
 }
 
 Future<void> _showMatchTesterSheet(
   BuildContext context, {
   required SuvbotActionItem action,
-  required bool pending,
   required SuvbotTextActionCallback onTextAction,
 }) {
   return showCatchBottomSheet<void>(
     context: context,
-    builder: (context) => MatchTesterSheet(
-      action: action,
-      pending: pending,
-      onTextAction: onTextAction,
-    ),
+    builder: (context) =>
+        MatchTesterSheet(action: action, onTextAction: onTextAction),
   );
 }
 
@@ -297,12 +312,10 @@ class MatchTesterSheet extends StatefulWidget {
   const MatchTesterSheet({
     super.key,
     required this.action,
-    required this.pending,
     required this.onTextAction,
   });
 
   final SuvbotActionItem action;
-  final bool pending;
   final SuvbotTextActionCallback onTextAction;
 
   @override
@@ -347,7 +360,7 @@ class _MatchTesterSheetState extends State<MatchTesterSheet> {
       primary: CatchDockAction(
         label: l10n.chatsSuvbotActionBarLabelCreateMatch,
         icon: CatchIcons.addPerson,
-        onPressed: widget.pending ? null : _submit,
+        onPressed: _submit,
       ),
     );
   }

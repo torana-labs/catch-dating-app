@@ -578,7 +578,7 @@ class _EventSuccessSelectedPlacementCard extends StatelessWidget {
               unitLabel: destinationUnit!.label,
             ),
       status: (pending) ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-      onPressed: pending ? null : onMove,
+      onPressed: onMove,
       fullWidth: true,
     );
     final stackedHeader = Column(
@@ -625,7 +625,9 @@ class _EventSuccessSelectedPlacementCard extends StatelessWidget {
                   contract: CatchContractConstraints
                       .eventSuccessSpatialActionCallablePayloadScope,
                   contractValueBuilder: (value) => value.name,
-                  onChanged: pending ? null : onScopeChanged,
+                  onChanged: (scope) {
+                    if (!pending) onScopeChanged(scope);
+                  },
                   showDivider: false,
                 ),
               ),

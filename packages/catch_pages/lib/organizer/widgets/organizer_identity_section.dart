@@ -296,9 +296,12 @@ class OrganizerFollowSection extends StatelessWidget {
         if (follows)
           OrganizerNotificationsRow(
             enabled: state.pushNotificationsEnabled,
-            onToggle: busy || state.isPushMutating
-                ? null
-                : handlers.onToggleNotifications,
+            onToggle: switch (handlers.onToggleNotifications) {
+              final toggle? => () {
+                if (!busy && !state.isPushMutating) toggle();
+              },
+              null => null,
+            },
           )
         else if (showsNote)
           CatchText(
@@ -321,25 +324,17 @@ class OrganizerNotificationsRow extends StatelessWidget {
 
   final bool enabled;
 
-  /// Null while a change is on its way, which locks the switch.
+  /// Null locks the switch.
   final VoidCallback? onToggle;
 
   @override
   Widget build(BuildContext context) {
-    final title = context.l10n.organizerPageNotifications;
     final toggle = onToggle;
-    return CatchIndexRow(
-      title: title,
-      density: CatchIndexRowSize.compact,
-      end: CatchRowEnd.control(
-        CatchToggleInput(
-          value: enabled,
-          onChanged: toggle == null ? null : (_) => toggle(),
-          semanticLabel: title,
-          contractExemption: 'Organizer notifications on or off.',
-        ),
-      ),
-      onTap: toggle,
+    return CatchSettingRow(
+      title: context.l10n.organizerPageNotifications,
+      value: enabled,
+      contractExemption: 'Organizer notifications on or off.',
+      onChanged: toggle == null ? null : (_) => toggle(),
     );
   }
 }

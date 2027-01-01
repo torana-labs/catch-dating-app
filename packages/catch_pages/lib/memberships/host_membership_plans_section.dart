@@ -5,7 +5,6 @@ import 'package:catch_pages/memberships/host_membership_plan_sheet.dart';
 import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_payments/domain/host_membership.dart';
 import 'package:catch_payments/domain/host_membership_plan.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -82,16 +81,15 @@ class HostMembershipPlansList extends StatelessWidget {
       title: l10n.membershipsPlansSectionTitle,
       children: [
         for (final plan in plans)
-          CatchField.nav(
-            copy: catchFieldCopy(l10n),
+          CatchLinkRow(
             key: ValueKey('host-membership-plan-${plan.id}'),
             title: plan.name,
-            body: [
+            support: [
               for (final benefit in plan.benefits)
                 hostMembershipBenefitLabel(l10n, benefit),
               ...plan.perks,
             ].join(' · '),
-            valueText: currentMembership?.planId == plan.id
+            value: currentMembership?.planId == plan.id
                 ? l10n.membershipsPlanYourPlan
                 : plan.isFull
                 ? l10n.membershipsPlanFull
