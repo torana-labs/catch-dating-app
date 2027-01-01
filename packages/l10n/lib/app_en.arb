@@ -13794,8 +13794,6 @@
   "@paymentsHistoryEventNamesFailed": {"description": "Payments and refunds notice when the event names behind payments failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
   "reviewsHistoryBack": "Back",
   "@reviewsHistoryBack": {"description": "Review history back button label.", "x-audience": "consumer", "x-owner": "product", "x-surface": "reviews.presentation.reviews_history_screen"},
-  "reviewsHistoryWrittenTitle": "What you’ve written",
-  "@reviewsHistoryWrittenTitle": {"description": "Review history section title over the guest's own reviews.", "x-audience": "consumer", "x-owner": "product", "x-surface": "reviews.presentation.reviews_history_screen"},
   "reviewsHistoryRating": "{rating} of 5 stars",
   "@reviewsHistoryRating": {"description": "Review history row line: the stars the guest gave.", "placeholders": {"rating": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "reviews.presentation.reviews_history_screen"},
   "reviewsHistoryHostReplied": "{hostName} replied: {message}",
