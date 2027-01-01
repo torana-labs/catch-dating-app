@@ -2,7 +2,7 @@
 // UI audit: renders every capture in one app's catalog with the measuring
 // probe, scores the measurements against audit_rules.json, and writes
 // report.json and a static index.html under build/ui_audit/<app>/<run-id>/.
-// Report only: it exits 0 unless --strict is passed.
+// Report only: it exits 0 unless --strict or --counts is passed.
 import fs from "node:fs";
 import path from "node:path";
 import {spawnSync} from "node:child_process";
@@ -10,6 +10,7 @@ import {parseArgs} from "node:util";
 import {repoRoot} from "../../lib/repo_paths.mjs";
 import {captureCatalogs, capturePackageDir} from "../lib/capture_catalog_sources.mjs";
 import {diffReports} from "./lib/baseline.mjs";
+import {compareCounts, countReport, countsMessage, defaultCountsPath, loweredCounts, readCounts, whyNotCounted, writeCounts} from "./lib/counts.mjs";
 import {APPS, appCoverage} from "./lib/coverage.mjs";
 import {renderHtml} from "./lib/html.mjs";
 import {buildReport} from "./lib/report.mjs";
@@ -40,6 +41,13 @@ Options:
                           "previous" for the newest other run under --out).
   --rescore <run-dir>     Score an existing run again (new rules) without Flutter.
   --rules <file>          Rules file. Default tool/ui_capture/audit/audit_rules.json.
+  --counts <check|lower>  Hold the run against the kept counts per check, in
+                          tool/ui_capture/audit/audit_counts.json. check exits 1
+                          when a count went up or has no number yet, and only
+                          prints one that went down. lower writes the
+                          lower numbers, and still exits 1 for one that went up.
+                          Needs a full run at 390x812, on Linux.
+  --counts-file <file>    Counts file. Default tool/ui_capture/audit/audit_counts.json.
   --strict                Exit 1 when a render fails or any problem is found.
   -h, --help              Show this help.
 
@@ -65,6 +73,8 @@ export function parseCli(argv) {
       rescore: {type: "string"},
       rules: {type: "string"},
       strict: {type: "boolean"},
+      counts: {type: "string"},
+      "counts-file": {type: "string"},
       help: {type: "boolean", short: "h"},
     },
     strict: true,
@@ -82,6 +92,7 @@ export function parseCli(argv) {
   if (!/^\d+x\d+(,\d+x\d+)*$/u.test(phones)) throw new Error("--phones must look like 390x812,320x568.");
   const platform = values.platform ?? "ios";
   if (!["ios", "android"].includes(platform)) throw new Error("--platform must be ios or android.");
+  if (values.counts !== undefined && !["check", "lower"].includes(values.counts)) throw new Error("--counts must be check or lower.");
   const ids = values.ids ? values.ids.split(",").map(s => s.trim()).filter(Boolean) : null;
   return {
     help: Boolean(values.help),
@@ -99,6 +110,8 @@ export function parseCli(argv) {
     rescore: values.rescore ?? null,
     rules: values.rules ?? defaultRulesPath,
     strict: Boolean(values.strict),
+    counts: values.counts ?? null,
+    countsFile: values["counts-file"] ?? defaultCountsPath,
   };
 }
 
@@ -214,6 +227,25 @@ export function printSummary(report, runDir) {
   console.log(lines.join("\n"));
 }
 
+/** Holds `report` against the kept counts; the exit code, 0 when they agree. */
+export function holdCounts(report, {app, mode, file, os = process.platform, log = console.log}) {
+  const why = whyNotCounted(report, {os});
+  if (why) {
+    log(`\nCounts: not compared, because ${why}.`);
+    return 1;
+  }
+  const all = fs.existsSync(file) ? readCounts(file) : {};
+  const counted = countReport(report);
+  let result = compareCounts(all[app], counted);
+  if (mode === "lower" && (!result.passed || result.down.length)) {
+    writeCounts({...all, [app]: loweredCounts(all[app], counted)}, file);
+    log(`\nWrote ${path.relative(repoRoot, file)}.`);
+    result = compareCounts(readCounts(file)[app], counted);
+  }
+  log(["", `Counts of ${app}:`, ...countsMessage(app, result).map(line => `  ${line}`)].join("\n"));
+  return result.passed ? 0 : 1;
+}
+
 export async function main(argv = process.argv.slice(2)) {
   let opts;
   try {
@@ -284,6 +316,7 @@ export async function main(argv = process.argv.slice(2)) {
       return 1;
     }
   }
+  if (opts.counts) return holdCounts(report, {app: opts.app, mode: opts.counts, file: path.resolve(repoRoot, opts.countsFile)});
   return 0;
 }
 

@@ -1003,6 +1003,13 @@ problem) are the main options; `--help` lists the rest. It is report only and
 never a CI gate; its tests cover the scoring, ranking, baseline diff,
 coverage and page.
 
+`audit_counts.json` keeps today's number of findings per check and app.
+`--counts check` fails a full run that finds more of any check, or a check with
+no number yet. One that finds fewer passes with a line; `--counts lower` writes
+the lower numbers, which is done now and then, not in every pull request. A
+number goes up only by hand, with the reason in the pull request. Counts are
+taken on Linux at 390x812, because text breaks elsewhere with a Mac's own font.
+
 `node tool/ui_capture/audit/old_ways.mjs` says, per folder of screens, how much
 still uses a kit piece or option that a new piece replaces, and `--folder
 <path>` says it per file. It reads the source and draws nothing. The list is
