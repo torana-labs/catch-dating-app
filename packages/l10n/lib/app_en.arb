@@ -2011,6 +2011,10 @@
     "x-owner": "product",
     "x-surface": "core.widgets.catch_banner"
   },
+  "coreCatchStepperFewer": "Fewer {label}",
+  "@coreCatchStepperFewer": {"description": "Screen reader label of a stepper's minus button; label is what it counts, such as places.", "placeholders": {"label": {"type": "String"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "core.stepper"},
+  "coreCatchStepperMore": "More {label}",
+  "@coreCatchStepperMore": {"description": "Screen reader label of a stepper's plus button; label is what it counts, such as places.", "placeholders": {"label": {"type": "String"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "core.stepper"},
   "coreCatchFieldTooltipField": "field",
   "@coreCatchFieldTooltipField": {
     "description": "Product copy used by packages/platform/lib/l10n/catch_ui_copy.dart (tooltip).",
@@ -4617,13 +4621,6 @@
   },
   "hostsEditHostedEventScreenBodyRequired": "Required",
   "@hostsEditHostedEventScreenBodyRequired": {
-    "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (body).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.edit_hosted_event_screen"
-  },
-  "hostsEditHostedEventScreenBodyDD": "^\\d*\\.?\\d*",
-  "@hostsEditHostedEventScreenBodyDD": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (body).",
     "x-audience": "host",
     "x-owner": "product",
@@ -11973,13 +11970,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "hostsEditHostedEventScreenVisiblecopyDD": "^\\d*\\.?\\d*",
-  "@hostsEditHostedEventScreenVisiblecopyDD": {
-    "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (visibleCopy).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.edit_hosted_event_screen"
   },
   "hostsEditHostedEventScreenVisiblecopyAZaZ09": "[A-Za-z0-9_-]",
   "@hostsEditHostedEventScreenVisiblecopyAZaZ09": {
@@ -26186,12 +26176,12 @@
   "@hostCreatePricePerPlace": {"description": "Create tickets price field title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreatePriceNeeded": "Set a price, or 0 for free",
   "@hostCreatePriceNeeded": {"description": "Create tickets price validation.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
+  "hostCreatePriceTooHigh": "The highest price is {price}",
+  "@hostCreatePriceTooHigh": {"description": "Create tickets: the price typed is over the highest allowed.", "placeholders": {"price": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
+  "hostCreatePriceLower": "Lower the price",
+  "@hostCreatePriceLower": {"description": "Publish list: the price is over the highest allowed.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreatePlaces": "Places",
   "@hostCreatePlaces": {"description": "Create tickets and preview label for the number of places.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
-  "hostCreateFewerPlaces": "Fewer places",
-  "@hostCreateFewerPlaces": {"description": "Create tickets stepper decrease semantic label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
-  "hostCreateMorePlaces": "More places",
-  "@hostCreateMorePlaces": {"description": "Create tickets stepper increase semantic label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateWhoCanCome": "Who can come",
   "@hostCreateWhoCanCome": {"description": "Create tickets admission section title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateAdmissionTitle": "{admission, select, open{Anyone can book} other{Invite only}}",

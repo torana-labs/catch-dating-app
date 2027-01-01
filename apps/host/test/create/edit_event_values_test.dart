@@ -450,6 +450,9 @@ void main() {
     expect(problems(() => draft.copyWith(eventLocalDate: '2026-05-20')), {
       CreateProblem.schedule,
     });
+    expect(problems(() => draft.copyWith(price: '1000000.01')), {
+      CreateProblem.priceTooHigh,
+    });
     expect(problems(() => draft.copyWith(price: 'x', capacity: '0')), {
       CreateProblem.price,
       CreateProblem.capacity,

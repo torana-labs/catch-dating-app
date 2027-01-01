@@ -391,7 +391,6 @@
       "fields.eventPolicy.pricing.demandPricingRules.items.maxAdjustmentInPaise",
       "fields.eventPolicy.pricing.demandPricingRules.items.stepAdjustmentInPaise",
       "fields.meetingPoint",
-      "fields.priceInPaise",
       "fields.privateAccess.inviteCode"
     ],
     "updateEventRehearsalSetupCallablePayload": [

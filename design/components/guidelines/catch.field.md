@@ -5,6 +5,18 @@ Text, phone, number, choice and code entry with the label, help and error built 
 ## When to use
 Always give a `label` (search fields excepted). Put help under the field, not in the placeholder. Errors say what to do.
 
+## Which one
+In Flutter each kind of value has its own field, with `label`, `help`, `error` and `optional` on all of them and `onChanged: null` to lock it:
+
+- `CatchTextField` for words. Say what it is for with `mode` (a name, an email, a web address, a handle, a code); `CatchTextField.paragraph` for more than a line.
+- `CatchNumberField` for a number, with its `unit`.
+- `CatchMoneyField` for an amount, in the currency's smallest coin.
+- `CatchStepperField` for a small count people step through.
+
+A form puts one `CatchFormScope` around its fields with the limits of each, and a field finds its own by `field:`. In the apps the limits come from the data contract through `.limits` (`catch_platform/forms/contract_limits.dart`). The standard words (Cancel, Saving…) come from the app's root, so a field takes no `copy`.
+
+`CatchField.input` and its relatives still work and are being replaced.
+
 ## What you provide
 `label`, `help`, `error`, `kind` (text, phone, number, email, textarea, select, date, search, code), `size` (lg 52, md 44), `prefix`, `suffix`, `leadingIcon`, `counter` with `maxLength`, `options`, `length`, plus the usual input props.
 

@@ -1,5 +1,6 @@
 import 'package:catch_events/data/private_event_details_repository.dart';
 import 'package:catch_host_app/create/create_draft_values.dart';
+import 'package:catch_host_app/create/create_field_limits.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_policy_values.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
@@ -57,10 +58,17 @@ CreateProblem? createTicketsProblem(CreateFlowState state) {
         : CreateProblem.bookingLink;
   }
   final currency = createCurrencyOf(state);
-  return createPriceMinor(draft.price, currencyCode: currency) == null
-      ? CreateProblem.price
-      : null;
+  return createPriceProblem(
+    createPriceMinor(draft.price, currencyCode: currency),
+  );
 }
+
+/// What is wrong with a price of [minor], in its currency's smallest coin.
+CreateProblem? createPriceProblem(int? minor) => minor == null
+    ? CreateProblem.price
+    : minor > createHighestPriceMinor
+    ? CreateProblem.priceTooHigh
+    : null;
 
 /// [need] as the thing to do about it.
 String createNeedLabel(AppLocalizations l10n, CreateProblem need) =>
@@ -73,6 +81,7 @@ String createNeedLabel(AppLocalizations l10n, CreateProblem need) =>
       CreateProblem.start => l10n.hostCreateStartNeeded,
       CreateProblem.place => l10n.hostCreatePlaceNeeded,
       CreateProblem.price => l10n.hostCreatePriceNeeded,
+      CreateProblem.priceTooHigh => l10n.hostCreatePriceLower,
       CreateProblem.bookingLink => l10n.hostCreateBookingLinkNeeded,
       CreateProblem.schedule => l10n.hostsPublicationNeedsFuture,
       CreateProblem.organizer => l10n.hostsPublicationNeedsOrganizer,

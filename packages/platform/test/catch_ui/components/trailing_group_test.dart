@@ -82,7 +82,10 @@ void main() {
               final target = defaultTargetPlatform == TargetPlatform.iOS
                   ? 44.0
                   : 48.0;
-              expect(custom.size, Size.square(target));
+              expect(
+                tester.getSize(find.byKey(actionKey)),
+                Size.square(target),
+              );
               await tester.tap(find.byKey(actionKey));
               await tester.pump();
               expect(taps, 1);
