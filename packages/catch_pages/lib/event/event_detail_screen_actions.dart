@@ -3,13 +3,15 @@ part of 'event_detail_screen.dart';
 mixin _EventDetailScreenActions on ConsumerState<EventDetailScreen> {
   /// This page's own address, with every invite it was opened with, so a
   /// detour through sign-in or the profile comes back to the same page.
-  String get _ownLocation => AppDeepLinks.inAppEventPath(
-    organizerId: widget.organizerId,
-    eventId: widget.eventId,
-    inviteCode: widget.inviteCode,
-    inviteLinkId: widget.inviteLinkId,
-    entryId: widget.invitedTo,
-  );
+  String _ownLocation({bool opensReview = false}) =>
+      AppDeepLinks.inAppEventPath(
+        organizerId: widget.organizerId,
+        eventId: widget.eventId,
+        inviteCode: widget.inviteCode,
+        inviteLinkId: widget.inviteLinkId,
+        entryId: widget.invitedTo,
+        opensReview: opensReview,
+      );
 
   void _toggleSavedEvent(
     BuildContext context, {
@@ -23,9 +25,9 @@ mixin _EventDetailScreenActions on ConsumerState<EventDetailScreen> {
     if (!isAuthenticated ||
         !eventDetailHasBookingReadyProfile(userProfile, now: now)) {
       if (!isAuthenticated) {
-        _openEventSignIn(context, from: _ownLocation);
+        _openEventSignIn(context, from: _ownLocation());
       } else {
-        _openEventProfileCompletion(context, from: _ownLocation);
+        _openEventProfileCompletion(context, from: _ownLocation());
       }
       return;
     }

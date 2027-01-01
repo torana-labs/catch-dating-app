@@ -80,6 +80,7 @@ class EventDetailScreen extends ConsumerStatefulWidget {
     this.inviteCode,
     this.inviteLinkId,
     this.invitedTo,
+    this.opensReview = false,
     this.heroTag,
     this.attribution,
     this.enableMapNetworkTiles = true,
@@ -93,6 +94,10 @@ class EventDetailScreen extends ConsumerStatefulWidget {
 
   /// The pair or team a link invited the guest to.
   final String? invitedTo;
+
+  /// Opens the review form once, for someone who pressed it before their
+  /// profile was finished. Nothing opens where they may not review.
+  final bool opensReview;
   final Object? heroTag;
   final EventDetailAttribution? attribution;
   final bool enableMapNetworkTiles;
@@ -107,6 +112,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         EventBookingDockResolver<EventDetailScreen> {
   String? _recordedInviteLinkId;
   String? _viewedEventId;
+  bool _openedReview = false;
 
   @override
   void initState() {
@@ -404,8 +410,35 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
             profile: reviewer,
             now: now,
             reason: reason,
-            from: _ownLocation,
+            from: _ownLocation(
+              opensReview: reason == ProfileCompletionReason.review,
+            ),
           );
+      void writeReview() {
+        if (finishesProfileFirst(ProfileCompletionReason.review) ||
+            reviewer == null) {
+          return;
+        }
+        unawaited(
+          showWriteReviewSheet(
+            context: context,
+            organizerId: event.organizerId,
+            eventId: event.id,
+            reviewer: reviewer,
+            existingReview: _ownReview(vm.reviews, reviewer.uid),
+          ),
+        );
+      }
+
+      if (widget.opensReview &&
+          !_openedReview &&
+          socialState.reviews.canWrite &&
+          !needsFinishedProfile(reviewer, now: now)) {
+        _openedReview = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) writeReview();
+        });
+      }
       final hostUid = hostState.hostUid;
       final hostOrganizerId = hostState.organizerId;
 
@@ -489,23 +522,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
           extra: event,
         ),
         onInvite: shareEvent,
-        onWriteReview: !socialState.reviews.canWrite
-            ? null
-            : () {
-                if (finishesProfileFirst(ProfileCompletionReason.review) ||
-                    reviewer == null) {
-                  return;
-                }
-                unawaited(
-                  showWriteReviewSheet(
-                    context: context,
-                    organizerId: event.organizerId,
-                    eventId: event.id,
-                    reviewer: reviewer,
-                    existingReview: _ownReview(vm.reviews, reviewer.uid),
-                  ),
-                );
-              },
+        onWriteReview: socialState.reviews.canWrite ? writeReview : null,
         onRespondToReview: socialState.reviews.canRespond
             ? (Review review) => unawaited(openReviewReply(context, review))
             : null,
@@ -660,7 +677,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       return EventBookingDock(
         label: context.l10n.eventsEventDetailBodyLabelSignInToBook,
         price: price,
-        onPressed: () => _openEventSignIn(context, from: _ownLocation),
+        onPressed: () => _openEventSignIn(context, from: _ownLocation()),
       ).content;
     }
     if (booking == null ||
@@ -675,7 +692,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         onPressed: () => _openEventProfileCompletion(
           context,
           event: event,
-          from: _ownLocation,
+          from: _ownLocation(),
         ),
       ).content;
     }
