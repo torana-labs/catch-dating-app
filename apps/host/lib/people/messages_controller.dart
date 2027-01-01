@@ -16,6 +16,7 @@ import 'package:catch_host_app/people/messages_state.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_pages/inbox/chats_list_view_model.dart';
 import 'package:catch_platform/cache/app_clock.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_profiles/data/public_profiles_lookup.dart';
 import 'package:catch_programmes/data/organizer_program_views_repository.dart';
@@ -183,6 +184,8 @@ HostMessagesState hostMessagesController(Ref ref, HostMessagesRequest request) {
       false;
   final partialFailed =
       live.hasError || catchRead.hasError || whatsappRead.hasError;
+  // The list says that some conversations are missing, with Try again.
+  [live.error, catchRead.error, whatsappRead.error].forEach(explained);
   final partial =
       partialFailed ||
       catchHasMore ||

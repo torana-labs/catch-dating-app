@@ -112,6 +112,7 @@ class OrganizerPaymentDetailsSectionList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    if (state.status == HostEventDefaultsStatus.error) explained(state.error);
     switch (state.status) {
       case HostEventDefaultsStatus.loading:
         return CatchSection(

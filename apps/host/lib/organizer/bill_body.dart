@@ -4,6 +4,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_payments/parts/host_organizer_bill_row.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
@@ -25,6 +26,7 @@ class OrganizerBillBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    if (state.bills == null) explained(state.error);
     final bills = state.bills;
     final daysLeft = state.trial?.state == HostTrialState.active
         ? state.trial?.daysLeft

@@ -7,6 +7,7 @@ import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -92,6 +93,7 @@ class HostEventDefaultsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    if (state.status == HostEventDefaultsStatus.error) explained(state.error);
     switch (state.status) {
       case HostEventDefaultsStatus.loading:
         return const CatchPageBody.screen(child: CatchLoadingIndicator());

@@ -4,6 +4,7 @@ import 'package:catch_host_app/events/event_defaults_pending_notice.dart';
 import 'package:catch_host_app/people/automations_state.dart';
 import 'package:catch_host_app/people/people_samples.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -56,6 +57,7 @@ class HostAutomationsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    if (state.status == HostAutomationsStatus.error) explained(state.error);
     final save = saving || onRetryUpdate != null ? null : onEventMessages;
     return CatchDataBody<HostAutomationsState>(
       data: switch ((state.status, eventMessages)) {

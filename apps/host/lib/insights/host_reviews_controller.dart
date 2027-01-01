@@ -1,6 +1,7 @@
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event_extensions.dart';
 import 'package:catch_host_app/insights/host_reviews_state.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_reviews/data/reviews_repository.dart';
@@ -16,6 +17,7 @@ HostReviewsState hostReviewsController(Ref ref, String organizerId) {
   );
   final reviews = read.value;
   if (reviews == null) {
+    explained(read.error);
     return HostReviewsState(
       status: read.hasError
           ? HostReviewsStatus.error

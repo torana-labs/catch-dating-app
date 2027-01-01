@@ -2,6 +2,7 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_host_app/people/compose_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
@@ -42,6 +43,7 @@ class HostComposeBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    if (state.status == HostComposeStatus.error) explained(state.error);
     final heading = CatchStack(
       gap: CatchStackGap.g4,
       children: [

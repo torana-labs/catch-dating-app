@@ -27998,6 +27998,8 @@
   "@hostProgramAlertMissingTitle": {"description": "A link to a staff alert that is not in this program.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramMessageCarsNight": "This goes out even at night, because the cars won’t wait. It only goes to guests who agreed to WhatsApp.",
   "@hostProgramMessageCarsNight": {"description": "Notice under a cars message that goes out during quiet hours.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
+  "hostWhatsappErrorTitle": "Your WhatsApp settings didn’t load",
+  "@hostWhatsappErrorTitle": {"description": "WhatsApp settings could not be read.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostWhatsappTitle": "WhatsApp",
   "@hostWhatsappTitle": {"description": "Host WhatsApp and Payments connection: hostWhatsappTitle.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostWhatsappFromOutmore": "Messages come from Outmore",

@@ -96,7 +96,7 @@ final class HostPersonControllerProvider
 }
 
 String _$hostPersonControllerHash() =>
-    r'dd5369e3139878bd778c28303628ef8a17f6b306';
+    r'd47ce8f3f937b07e377ebc3bac49b3f10736bd4f';
 
 /// One person from five listeners: the directory row (name, tags,
 /// revision), the contact detail read model (attendance, revenue, nights),

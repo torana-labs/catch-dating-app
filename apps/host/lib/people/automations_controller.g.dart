@@ -409,7 +409,7 @@ final class HostEventMessagesProvider
   }
 }
 
-String _$hostEventMessagesHash() => r'2cd968a94c4474bc7e850815d6dc8523031bdd92';
+String _$hostEventMessagesHash() => r'68a51aeed33b279f248cb8a0d1cfa5b88ed1ba06';
 
 /// The reminder and the thanks, from the event defaults, for someone who may
 /// change events.
