@@ -32,7 +32,6 @@ import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/riverpod_ui/provider_settled.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -163,8 +162,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       onOpenRecommendation: _openRecommendation,
       filterActions: ExploreFilterActions(
         showJoinedOnly: showAccountControls,
-        onDistanceFilterSelected: (filter) =>
-            unawaited(_applyDistanceFilter(filter)),
+        onDistanceFilterSelected: filtersNotifier.setDistanceFilter,
         onToggleJoinedOnly: filtersNotifier.toggleJoinedOnly,
         onToggleHighRatedOnly: filtersNotifier.toggleHighRatedOnly,
         onToggleActivityTag: filtersNotifier.toggleActivityTag,
@@ -438,79 +436,62 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   /// The Filters sheet: distance, followed organisers, rating, activity and
   /// area, with a live count of what they leave.
   void _openFilters() {
+    DeviceLocationFailure? locationFailure;
     unawaited(
       showCatchBottomSheet<void>(
         context: context,
-        builder: (_) => Consumer(
-          builder: (sheetContext, ref, _) {
-            final liveFilters = ref.watch(exploreFiltersProvider);
-            final liveFeedState = catchAsyncStateFromAsyncValue(
-              ref.watch(exploreFeedViewModelProvider),
-            );
-            final sourceOrganizers = catchAsyncStateFromAsyncValue(
-              ref.watch(exploreSourceOrganizersProvider),
-            ).value;
-            final showJoined =
-                catchAsyncStateFromAsyncValue(ref.watch(uidProvider)).value !=
-                null;
-            final visibleLiveFilters = showJoined
-                ? liveFilters
-                : liveFilters.copyWith(joinedOnly: false);
-            final notifier = ref.read(exploreFiltersProvider.notifier);
-            return ExploreFilterSheet(
-              filters: visibleLiveFilters,
-              state: ExploreFilterSheetState.from(
+        builder: (_) => StatefulBuilder(
+          builder: (_, setSheetState) => Consumer(
+            builder: (sheetContext, ref, _) {
+              final liveFilters = ref.watch(exploreFiltersProvider);
+              final liveFeedState = catchAsyncStateFromAsyncValue(
+                ref.watch(exploreFeedViewModelProvider),
+              );
+              final sourceOrganizers = catchAsyncStateFromAsyncValue(
+                ref.watch(exploreSourceOrganizersProvider),
+              ).value;
+              final showJoined =
+                  catchAsyncStateFromAsyncValue(ref.watch(uidProvider)).value !=
+                  null;
+              final visibleLiveFilters = showJoined
+                  ? liveFilters
+                  : liveFilters.copyWith(joinedOnly: false);
+              final notifier = ref.read(exploreFiltersProvider.notifier);
+              return ExploreFilterSheet(
                 filters: visibleLiveFilters,
-                sourceOrganizers: sourceOrganizers ?? const [],
-                l10n: sheetContext.l10n,
-                viewModel: liveFeedState.value,
-                feedLoading: liveFeedState.isLoading,
-              ),
-              onDistanceFilterSelected: (filter) =>
-                  unawaited(_applyDistanceFilter(filter)),
-              onToggleJoinedOnly: showJoined ? notifier.toggleJoinedOnly : null,
-              onToggleHighRatedOnly: notifier.toggleHighRatedOnly,
-              onToggleActivityTag: notifier.toggleActivityTag,
-              onToggleArea: notifier.toggleArea,
-              onClearFilters: notifier.clear,
-              showJoinedOnly: showJoined,
-            );
-          },
+                state: ExploreFilterSheetState.from(
+                  filters: visibleLiveFilters,
+                  sourceOrganizers: sourceOrganizers ?? const [],
+                  l10n: sheetContext.l10n,
+                  viewModel: liveFeedState.value,
+                  feedLoading: liveFeedState.isLoading,
+                ),
+                // Without a place the distance stays as it was, and the sheet
+                // says why.
+                onDistanceFilterSelected: (filter) async {
+                  final failure = await notifier.applyDistanceFilter(filter);
+                  if (!sheetContext.mounted) return;
+                  setSheetState(() => locationFailure = failure);
+                },
+                locationFailure: locationFailure,
+                onOpenSettings: () => unawaited(
+                  ref
+                      .read(deviceLocationProvider.notifier)
+                      .openRecoverySettings(),
+                ),
+                onToggleJoinedOnly: showJoined
+                    ? notifier.toggleJoinedOnly
+                    : null,
+                onToggleHighRatedOnly: notifier.toggleHighRatedOnly,
+                onToggleActivityTag: notifier.toggleActivityTag,
+                onToggleArea: notifier.toggleArea,
+                onClearFilters: notifier.clear,
+                showJoinedOnly: showJoined,
+              );
+            },
+          ),
         ),
       ),
-    );
-  }
-
-  Future<void> _applyDistanceFilter(ExploreDistanceFilter filter) async {
-    final failure = await ref
-        .read(exploreFiltersProvider.notifier)
-        .applyDistanceFilter(filter);
-    if (!mounted || failure == null) return;
-    _showLocationFailure(failure);
-  }
-
-  void _showLocationFailure(DeviceLocationFailure failure) {
-    final l10n = context.l10n;
-    final canOpenSettings =
-        failure == DeviceLocationFailure.servicesDisabled ||
-        failure == DeviceLocationFailure.permissionDeniedForever;
-    showCatchNotice(
-      context,
-      switch (failure) {
-        DeviceLocationFailure.servicesDisabled =>
-          l10n.exploreExploreMapScreenMessageLocationServicesDisabled,
-        DeviceLocationFailure.permissionDeniedForever =>
-          l10n.exploreExploreMapScreenMessageLocationPermissionDeniedForever,
-        _ => l10n.exploreExploreMapScreenMessageLocationUnavailable,
-      },
-      actionLabel: canOpenSettings
-          ? l10n.exploreExploreMapScreenActionOpenSettings
-          : null,
-      onAction: canOpenSettings
-          ? () => unawaited(
-              ref.read(deviceLocationProvider.notifier).openRecoverySettings(),
-            )
-          : null,
     );
   }
 

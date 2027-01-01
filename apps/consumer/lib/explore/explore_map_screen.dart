@@ -5,6 +5,7 @@ import 'package:catch_consumer_app/explore/event_map_screen.dart' show EventMap;
 import 'package:catch_consumer_app/explore/explore_body.dart';
 import 'package:catch_consumer_app/explore/explore_feed_providers.dart';
 import 'package:catch_consumer_app/explore/explore_feed_view_model.dart';
+import 'package:catch_consumer_app/explore/explore_filter_state.dart';
 import 'package:catch_consumer_app/explore/explore_view_model.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
@@ -471,18 +472,10 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
         .applyDistanceFilter(filter);
     if (!mounted || failure == null) return;
     final l10n = context.l10n;
-    final canOpenSettings =
-        failure == DeviceLocationFailure.servicesDisabled ||
-        failure == DeviceLocationFailure.permissionDeniedForever;
+    final canOpenSettings = exploreLocationNeedsSettings(failure);
     showCatchNotice(
       context,
-      switch (failure) {
-        DeviceLocationFailure.servicesDisabled =>
-          l10n.exploreExploreMapScreenMessageLocationServicesDisabled,
-        DeviceLocationFailure.permissionDeniedForever =>
-          l10n.exploreExploreMapScreenMessageLocationPermissionDeniedForever,
-        _ => l10n.exploreExploreMapScreenMessageLocationUnavailable,
-      },
+      exploreLocationFailureMessage(l10n, failure),
       actionLabel: canOpenSettings
           ? l10n.exploreExploreMapScreenActionOpenSettings
           : null,

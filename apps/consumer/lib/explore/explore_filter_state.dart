@@ -2,6 +2,7 @@ import 'package:catch_consumer_app/explore/explore_feed_view_model.dart';
 import 'package:catch_consumer_app/explore/explore_view_model.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_platform/device/device_location.dart';
 
 class ExploreFilterRailState {
   const ExploreFilterRailState({
@@ -135,3 +136,20 @@ List<String> _areaOptions(
   return areas.toList()
     ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
 }
+
+/// Whether only the phone's settings can turn location on again.
+bool exploreLocationNeedsSettings(DeviceLocationFailure failure) =>
+    failure == DeviceLocationFailure.servicesDisabled ||
+    failure == DeviceLocationFailure.permissionDeniedForever;
+
+/// Why Explore can't tell how far events are.
+String exploreLocationFailureMessage(
+  AppLocalizations l10n,
+  DeviceLocationFailure failure,
+) => switch (failure) {
+  DeviceLocationFailure.servicesDisabled =>
+    l10n.exploreExploreMapScreenMessageLocationServicesDisabled,
+  DeviceLocationFailure.permissionDeniedForever =>
+    l10n.exploreExploreMapScreenMessageLocationPermissionDeniedForever,
+  _ => l10n.exploreExploreMapScreenMessageLocationUnavailable,
+};

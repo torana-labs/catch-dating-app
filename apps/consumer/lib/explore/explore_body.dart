@@ -499,30 +499,26 @@ class _ExploreBodyState extends State<ExploreBody> {
                               error,
                               context: AppErrorContext.organizer,
                             ),
-                          CatchIndexRow(
+                          CatchPersonRow(
                             key: ValueKey<String>(
                               'explore-organizer-${entry.organizer.id}',
                             ),
-                            title: entry.organizer.name,
-                            subtitle: _organizerLine(l10n, entry.organizer),
-                            leading: CatchAvatar.system(
-                              size: CatchAvatarSize.md,
-                              name: entry.organizer.name,
-                              imageUrl: entry.organizer.logoPhotoUrl,
-                            ),
+                            name: entry.organizer.name,
+                            support: _organizerLine(l10n, entry.organizer),
+                            imageUrl: entry.organizer.logoPhotoUrl,
                             onTap: () => body.onOpenOrganizer(entry),
-                            end: switch (entry.follow) {
+                            action: switch (entry.follow) {
                               ExploreOrganizerMembershipActionState.hidden =>
-                                const CatchRowEnd.opens(),
+                                null,
                               ExploreOrganizerMembershipActionState
                                   .signInGate ||
                               ExploreOrganizerMembershipActionState.follow =>
-                                CatchRowEnd.action(
+                                CatchRowEndAction(
                                   label: l10n.exploreFollow,
                                   onPressed: () => body.onFollow(entry),
                                 ),
                               ExploreOrganizerMembershipActionState.following =>
-                                CatchRowEnd.action(
+                                CatchRowEndAction(
                                   label: l10n.exploreFollowing,
                                   onPressed: () => body.onFollow(entry),
                                 ),
