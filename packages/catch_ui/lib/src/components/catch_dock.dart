@@ -1,6 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_action_row.dart';
-import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_dock_action.dart';
 import 'package:catch_ui/src/foundations/catch_after_layout.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
@@ -145,7 +144,6 @@ class _CatchDockState extends State<CatchDock> {
   @override
   Widget build(BuildContext context) {
     final CatchDock(:primary, :secondary, :summary, :child) = widget;
-    final tokens = CatchTokens.of(context);
     final place = widget.placementOf(context);
     final safeBottom = MediaQuery.paddingOf(context).bottom;
     final gutter = switch (CatchRootScope.sizeClassOf(context)) {

@@ -165,18 +165,21 @@ void main() {
             child: const Text('What changes?'),
           ),
           primary: CatchDockAction(
+            key: const ValueKey('publish'),
             label: 'Publish',
             loading: busy && !secondRuns,
             onPressed: () => pressed.add('publish'),
           ),
           secondary: CatchDockAction(
+            key: const ValueKey('save'),
             label: 'Save draft',
             loading: busy && secondRuns,
             onPressed: () => pressed.add('save'),
           ),
         );
         await _pump(tester, dock(busy: false), width: width);
-        final first = find.byType(CatchButton).first;
+        final save = find.byKey(const ValueKey('save'));
+        final publish = find.byKey(const ValueKey('publish'));
         final before = [
           for (final button in find.byType(CatchButton).evaluate()) button.size,
         ];
@@ -190,12 +193,11 @@ void main() {
           reason: '$width: nothing moves',
         );
         expect(
-          tester.widget<CatchButton>(first).status,
+          tester.widget<CatchButton>(save).status,
           secondRuns ? CatchButtonStatus.loading : CatchButtonStatus.idle,
         );
-        for (final button in [first, find.byType(CatchButton).last]) {
-          await tester.tap(button, warnIfMissed: false);
-        }
+        await tester.tapAt(tester.getCenter(save));
+        await tester.tapAt(tester.getCenter(publish));
         expect(pressed, isEmpty, reason: '$width, second runs: $secondRuns');
         await tester.tap(find.text('What changes?'));
         expect(pressed, ['header']);
