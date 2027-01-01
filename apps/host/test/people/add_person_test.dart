@@ -103,7 +103,7 @@ void main() {
           of: find.byType(CatchDock),
           matching: find.byType(CatchNotice),
         );
-        await tester.pump(const Duration(minutes: 1));
+        await pumpFeatureUiFor(tester, const Duration(minutes: 1));
         expect(failure, findsOneWidget);
         await tester.tap(_add);
         await tester.pump();
@@ -155,7 +155,7 @@ void main() {
     await tester.tap(_add);
     await tester.pump();
     expect(controller.requests, hasLength(1));
-    await tester.tap(_input('host-add-customer-name'), warnIfMissed: false);
+    await tester.tapAt(tester.getCenter(_input('host-add-customer-name')));
     await tester.pump();
     expect(
       tester

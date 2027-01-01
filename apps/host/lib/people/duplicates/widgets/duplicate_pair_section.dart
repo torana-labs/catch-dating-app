@@ -1,6 +1,6 @@
 import 'package:catch_audience/domain/crm/host_contact_merge.dart';
-import 'package:catch_kernel/phone_display.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_state.dart';
+import 'package:catch_kernel/phone_display.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';

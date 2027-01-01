@@ -174,7 +174,7 @@ void main() {
     await _approve(tester);
     expect(find.text('Send to 79'), findsOneWidget);
     // Why stays over the button until the next try.
-    await tester.pump(const Duration(minutes: 1));
+    await pumpFeatureUiFor(tester, const Duration(minutes: 1));
     expect(find.byType(CatchNotice), findsOneWidget);
 
     await _review(tester);

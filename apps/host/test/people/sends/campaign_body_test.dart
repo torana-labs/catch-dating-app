@@ -40,13 +40,19 @@ void main() {
     expect(campaigns.saved, isEmpty);
     expect(find.textContaining('Add a campaign name'), findsOneWidget);
 
-    await tester.enterText(find.byType(EditableText).first, 'Spring evenings');
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const ValueKey('host-campaign-name')),
+        matching: find.byType(EditableText),
+      ),
+      'Spring evenings',
+    );
     await tester.pump();
     expect(find.textContaining('Add a campaign name'), findsNothing);
     await tester.ensureVisible(preview);
     await tester.tap(preview);
     await pumpFeatureUi(tester);
-    await tester.pump(const Duration(minutes: 1));
+    await pumpFeatureUiFor(tester, const Duration(minutes: 1));
     expect(campaigns.saved, ['Spring evenings']);
     expect(find.byType(CatchNotice), findsOneWidget);
     expect(find.text('Spring evenings'), findsOneWidget);

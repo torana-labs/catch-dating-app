@@ -9,7 +9,6 @@ import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_controller.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_screen.dart';
-import 'package:catch_host_app/people/host_audience_controller.dart';
 import 'package:catch_host_app/people/host_audience_view.dart';
 import 'package:catch_host_app/people/host_customers_controller.dart';
 import 'package:catch_host_app/people/messages_menu.dart';

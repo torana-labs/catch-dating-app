@@ -148,7 +148,7 @@ void main() {
     );
     await tester.tap(restore);
     await pumpFeatureUi(tester);
-    await tester.pump(const Duration(minutes: 1));
+    await pumpFeatureUiFor(tester, const Duration(minutes: 1));
     expect(find.byType(CatchNotice), findsOneWidget);
     expect(find.text('Asha Example'), findsOneWidget);
 

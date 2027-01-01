@@ -1,6 +1,6 @@
 import 'package:catch_audience/domain/crm/host_customer_revenue.dart';
-import 'package:catch_l10n/l10n.dart';
 import 'package:catch_host_app/people/parts/people_call_row.dart';
+import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 

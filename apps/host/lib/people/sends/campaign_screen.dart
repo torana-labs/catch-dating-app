@@ -266,238 +266,234 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
               )
             : CatchData.ready((templates: templates, audiences: audiences)),
         sample: _campaignSample,
-        sectionsBuilder: (choices) =>
-            _sections(l10n, connection, choices, events),
-      ),
-    );
-  }
-
-  List<Widget> _sections(
-    AppLocalizations l10n,
-    HostWhatsappConnection? connection,
-    _CampaignChoices choices,
-    List<Event> events,
-  ) {
-    final (:templates, :audiences) = choices;
-    final template =
-        _selectedTemplate ??
-        templates.firstWhere(
-          (template) => template.templateId == _keptTemplateId,
-          orElse: () => templates.first,
-        );
-    final audience = _audienceIn(
-      audiences,
-      _selectedAudience,
-      widget.initialSavedAudienceId ?? _keptAudienceId,
-    );
-    final event = events
-        .where((event) => event.id == _selectedEvent?.id)
-        .firstOrNull;
-    final invites = hostCampaignTemplateUsesInvite(template);
-    final destination = event == null
-        ? null
-        : _inviteDestination ?? _destinationsFor(event).first;
-    final blanks = [
-      for (final name in template.variableNames)
-        if (!hostCampaignIsInviteVariable(name)) name,
-    ];
-    final delivery = switch (_scheduledAt) {
-      final at? => AppTimeFormatters.dateTime(at),
-      null => l10n.hostSendsSendNow,
-    };
-    String templateName(HostWhatsappTemplate template) =>
-        '${template.name} · ${template.language}';
-    String eventName(Event event) =>
-        '${event.title} · ${AppTimeFormatters.weekdayDayMonth(event.startTime)}';
-    if (_campaign case final campaign?) {
-      // Saved and counted: what it says can't change any more.
-      return [
-        HostSendsCampaignSection(
-          campaign: campaign,
-          running: _running,
-          error: _error,
-          canCancel: !const {
-            'cancelled',
-            'completed',
-            'partiallyFailed',
-          }.contains(campaign.status),
-          onAction: (action) => unawaited(_act(action, campaign)),
-        ),
-        CatchSection(
-          children: [
-            for (final (label, value) in [
-              (l10n.hostsHostAudienceCampaignName, _name.trim()),
-              (
-                l10n.hostsHostAudienceMessageType,
-                _messageClassLabel(context, _messageClass),
-              ),
-              (l10n.hostSendsDeliveryTime, delivery),
-              (l10n.hostsHostAudienceRecipients, audience?.name),
-              (l10n.hostsHostAudienceTemplate, templateName(template)),
-              if (invites && event != null) ...[
-                (l10n.hostsHostAudienceLinkedEvent, eventName(event)),
-                (
-                  l10n.hostsHostAudienceInviteDestination,
-                  _inviteDestinationLabel(context, destination!),
-                ),
-              ],
-              for (final name in blanks) (name, _variables[name]?.trim()),
-            ])
-              CatchFactRow(label: label, value: value),
-          ],
-        ),
-      ];
-    }
-    return [
-      CatchSection(
-        children: [
-          CatchTextField(
-            key: const ValueKey<String>('host-campaign-name'),
-            field: HostCampaignScreen,
-            label: l10n.hostsHostAudienceCampaignName,
-            example: l10n.hostsHostAudienceCampaignNameExample,
-            value: _name,
-            onChanged: (name) => _edit(() => _name = name),
-          ),
-          CatchChoiceField<_HostCampaignMessageClass>(
-            label: l10n.hostsHostAudienceMessageType,
-            value: _messageClass,
-            options: [
-              for (final value in _HostCampaignMessageClass.values)
-                CatchSelectionMenuItem(
-                  value: value,
-                  label: _messageClassLabel(context, value),
-                ),
-            ],
-            onChanged: (value) => _edit(() => _messageClass = value!),
-          ),
-          CatchPickerField(
-            key: const ValueKey<String>('host-campaign-schedule'),
-            label: l10n.hostSendsDeliveryTime,
-            text: _scheduledAt == null ? null : delivery,
-            placeholder: delivery,
-            icon: CatchIcons.event,
-            error: _scheduleError,
-            onOpen: _pickSchedule,
-            onClear: () => _edit(() {
-              _scheduledAt = null;
-              _scheduleError = null;
-            }),
-          ),
-          CatchChoiceField<String>(
-            key: const ValueKey<String>('host-campaign-audience'),
-            label: l10n.hostsHostAudienceRecipients,
-            value: audience?.audienceId,
-            help: audience == null ? null : _audienceSize(audience),
-            options: [
-              for (final audience in audiences)
-                CatchSelectionMenuItem(
-                  value: audience.audienceId,
-                  label: audience.name,
-                  sublabel: _audienceSize(audience),
-                ),
-            ],
-            onChanged: (id) => _edit(
-              () => _selectedAudience = audiences.firstWhere(
-                (audience) => audience.audienceId == id,
-              ),
-            ),
-          ),
-          CatchChoiceField<String>(
-            label: l10n.hostsHostAudienceTemplate,
-            value: template.templateId,
-            options: [
-              for (final template in templates)
-                CatchSelectionMenuItem(
-                  value: template.templateId,
-                  label: templateName(template),
-                ),
-            ],
-            onChanged: (id) => _edit(() {
-              final picked = templates.firstWhere(
-                (template) => template.templateId == id,
+        sectionsBuilder: (choices) {
+          final (:templates, :audiences) = choices;
+          final template =
+              _selectedTemplate ??
+              templates.firstWhere(
+                (template) => template.templateId == _keptTemplateId,
+                orElse: () => templates.first,
               );
-              _selectedTemplate = picked;
-              _variables.removeWhere(
-                (name, _) => !picked.variableNames.contains(name),
-              );
-              if (!hostCampaignTemplateUsesInvite(picked)) {
-                _selectedEvent = null;
-                _inviteDestination = null;
-              }
-            }),
-          ),
-          if (invites) ...[
-            CatchChoiceField<String>(
-              label: l10n.hostsHostAudienceLinkedEvent,
-              value: event?.id,
-              placeholder: l10n.hostsHostAudienceChooseEvent,
-              help: l10n.hostsHostAudienceLinkedEventHelp,
-              options: [
-                for (final event in events)
-                  CatchSelectionMenuItem(
-                    value: event.id,
-                    label: eventName(event),
+          final audience = _audienceIn(
+            audiences,
+            _selectedAudience,
+            widget.initialSavedAudienceId ?? _keptAudienceId,
+          );
+          final event = events
+              .where((event) => event.id == _selectedEvent?.id)
+              .firstOrNull;
+          final invites = hostCampaignTemplateUsesInvite(template);
+          final destination = event == null
+              ? null
+              : _inviteDestination ?? _destinationsFor(event).first;
+          final blanks = [
+            for (final name in template.variableNames)
+              if (!hostCampaignIsInviteVariable(name)) name,
+          ];
+          final delivery = switch (_scheduledAt) {
+            final at? => AppTimeFormatters.dateTime(at),
+            null => l10n.hostSendsSendNow,
+          };
+          String templateName(HostWhatsappTemplate template) =>
+              '${template.name} · ${template.language}';
+          String eventName(Event event) =>
+              '${event.title} · ${AppTimeFormatters.weekdayDayMonth(event.startTime)}';
+          if (_campaign case final campaign?) {
+            // Saved and counted: what it says can't change any more.
+            return [
+              HostSendsCampaignSection(
+                campaign: campaign,
+                running: _running,
+                error: _error,
+                canCancel: !const {
+                  'cancelled',
+                  'completed',
+                  'partiallyFailed',
+                }.contains(campaign.status),
+                onAction: (action) => unawaited(_act(action, campaign)),
+              ),
+              CatchSection(
+                children: [
+                  for (final (label, value) in [
+                    (l10n.hostsHostAudienceCampaignName, _name.trim()),
+                    (
+                      l10n.hostsHostAudienceMessageType,
+                      _messageClassLabel(context, _messageClass),
+                    ),
+                    (l10n.hostSendsDeliveryTime, delivery),
+                    (l10n.hostsHostAudienceRecipients, audience?.name),
+                    (l10n.hostsHostAudienceTemplate, templateName(template)),
+                    if (invites && event != null) ...[
+                      (l10n.hostsHostAudienceLinkedEvent, eventName(event)),
+                      (
+                        l10n.hostsHostAudienceInviteDestination,
+                        _inviteDestinationLabel(context, destination!),
+                      ),
+                    ],
+                    for (final name in blanks) (name, _variables[name]?.trim()),
+                  ])
+                    CatchFactRow(label: label, value: value),
+                ],
+              ),
+            ];
+          }
+          return [
+            CatchSection(
+              children: [
+                CatchTextField(
+                  key: const ValueKey<String>('host-campaign-name'),
+                  field: HostCampaignScreen,
+                  label: l10n.hostsHostAudienceCampaignName,
+                  example: l10n.hostsHostAudienceCampaignNameExample,
+                  value: _name,
+                  onChanged: (name) => _edit(() => _name = name),
+                ),
+                CatchChoiceField<_HostCampaignMessageClass>(
+                  label: l10n.hostsHostAudienceMessageType,
+                  value: _messageClass,
+                  options: [
+                    for (final value in _HostCampaignMessageClass.values)
+                      CatchSelectionMenuItem(
+                        value: value,
+                        label: _messageClassLabel(context, value),
+                      ),
+                  ],
+                  onChanged: (value) => _edit(() => _messageClass = value!),
+                ),
+                CatchPickerField(
+                  key: const ValueKey<String>('host-campaign-schedule'),
+                  label: l10n.hostSendsDeliveryTime,
+                  text: _scheduledAt == null ? null : delivery,
+                  placeholder: delivery,
+                  icon: CatchIcons.event,
+                  error: _scheduleError,
+                  onOpen: _pickSchedule,
+                  onClear: () => _edit(() {
+                    _scheduledAt = null;
+                    _scheduleError = null;
+                  }),
+                ),
+                CatchChoiceField<String>(
+                  key: const ValueKey<String>('host-campaign-audience'),
+                  label: l10n.hostsHostAudienceRecipients,
+                  value: audience?.audienceId,
+                  help: audience == null ? null : _audienceSize(audience),
+                  options: [
+                    for (final audience in audiences)
+                      CatchSelectionMenuItem(
+                        value: audience.audienceId,
+                        label: audience.name,
+                        sublabel: _audienceSize(audience),
+                      ),
+                  ],
+                  onChanged: (id) => _edit(
+                    () => _selectedAudience = audiences.firstWhere(
+                      (audience) => audience.audienceId == id,
+                    ),
                   ),
-              ],
-              onChanged: (id) => _edit(() {
-                final picked = events.firstWhere((event) => event.id == id);
-                _selectedEvent = picked;
-                _inviteDestination = _destinationsFor(picked).first;
-              }),
-            ),
-            if (event != null)
-              CatchChoiceField<_HostInviteDestination>(
-                label: l10n.hostsHostAudienceInviteDestination,
-                value: destination,
-                help: event.isExternalCompanion
-                    ? l10n.hostsHostAudienceExternalAttributionExplanation
-                    : l10n.hostsHostAudienceCatchAttributionExplanation,
-                options: [
-                  for (final value in _destinationsFor(event))
-                    CatchSelectionMenuItem(
-                      value: value,
-                      label: _inviteDestinationLabel(context, value),
+                ),
+                CatchChoiceField<String>(
+                  label: l10n.hostsHostAudienceTemplate,
+                  value: template.templateId,
+                  options: [
+                    for (final template in templates)
+                      CatchSelectionMenuItem(
+                        value: template.templateId,
+                        label: templateName(template),
+                      ),
+                  ],
+                  onChanged: (id) => _edit(() {
+                    final picked = templates.firstWhere(
+                      (template) => template.templateId == id,
+                    );
+                    _selectedTemplate = picked;
+                    _variables.removeWhere(
+                      (name, _) => !picked.variableNames.contains(name),
+                    );
+                    if (!hostCampaignTemplateUsesInvite(picked)) {
+                      _selectedEvent = null;
+                      _inviteDestination = null;
+                    }
+                  }),
+                ),
+                if (invites) ...[
+                  CatchChoiceField<String>(
+                    label: l10n.hostsHostAudienceLinkedEvent,
+                    value: event?.id,
+                    placeholder: l10n.hostsHostAudienceChooseEvent,
+                    help: l10n.hostsHostAudienceLinkedEventHelp,
+                    options: [
+                      for (final event in events)
+                        CatchSelectionMenuItem(
+                          value: event.id,
+                          label: eventName(event),
+                        ),
+                    ],
+                    onChanged: (id) => _edit(() {
+                      final picked = events.firstWhere(
+                        (event) => event.id == id,
+                      );
+                      _selectedEvent = picked;
+                      _inviteDestination = _destinationsFor(picked).first;
+                    }),
+                  ),
+                  if (event != null)
+                    CatchChoiceField<_HostInviteDestination>(
+                      label: l10n.hostsHostAudienceInviteDestination,
+                      value: destination,
+                      help: event.isExternalCompanion
+                          ? l10n.hostsHostAudienceExternalAttributionExplanation
+                          : l10n.hostsHostAudienceCatchAttributionExplanation,
+                      options: [
+                        for (final value in _destinationsFor(event))
+                          CatchSelectionMenuItem(
+                            value: value,
+                            label: _inviteDestinationLabel(context, value),
+                          ),
+                      ],
+                      onChanged: (value) =>
+                          _edit(() => _inviteDestination = value),
                     ),
                 ],
-                onChanged: (value) => _edit(() => _inviteDestination = value),
-              ),
-          ],
-          for (final name in blanks)
-            CatchTextField(
-              key: ValueKey<String>('host-campaign-blank-$name'),
-              field: HostWhatsappTemplate,
-              label: name,
-              value: _variables[name] ?? '',
-              onChanged: (value) => _edit(() => _variables[name] = value),
+                for (final name in blanks)
+                  CatchTextField(
+                    key: ValueKey<String>('host-campaign-blank-$name'),
+                    field: HostWhatsappTemplate,
+                    label: name,
+                    value: _variables[name] ?? '',
+                    onChanged: (value) => _edit(() => _variables[name] = value),
+                  ),
+              ],
             ),
-        ],
-      ),
-      CatchStack(
-        children: [
-          if (_incomplete)
-            CatchNotice.inline(
-              tone: CatchNoticeTone.danger,
-              body: l10n.hostsHostAudienceCompleteCampaign,
-            )
-          else if (_error case final error?)
-            CatchLocalizedErrorBanner(
-              error,
-              context: AppErrorContext.organizer,
+            CatchStack(
+              children: [
+                if (_incomplete)
+                  CatchNotice.inline(
+                    tone: CatchNoticeTone.danger,
+                    body: l10n.hostsHostAudienceCompleteCampaign,
+                  )
+                else if (_error case final error?)
+                  CatchLocalizedErrorBanner(
+                    error,
+                    context: AppErrorContext.organizer,
+                  ),
+                CatchButton(
+                  key: const ValueKey<String>('host-campaign-preview'),
+                  label: l10n.hostsHostAudiencePreviewCampaign,
+                  fullWidth: true,
+                  status: _previewing
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                  onPressed: () => unawaited(
+                    _saveAndPreview(connection!, template, audience),
+                  ),
+                ),
+              ],
             ),
-          CatchButton(
-            key: const ValueKey<String>('host-campaign-preview'),
-            label: l10n.hostsHostAudiencePreviewCampaign,
-            fullWidth: true,
-            status: _previewing
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed: () =>
-                unawaited(_saveAndPreview(connection!, template, audience)),
-          ),
-        ],
+          ];
+        },
       ),
-    ];
+    );
   }
 
   String? _audienceSize(HostSavedAudienceSummary audience) =>
