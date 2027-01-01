@@ -858,6 +858,7 @@ void main() {
 
     container.listen(two, (_, _) {});
     expect(container.read(two).loadingMore, isTrue);
+    expect(container.read(two).moreMembers, isTrue, reason: 'the last row');
     await _settle(container);
     expect(container.read(two).preview!.matchCount, 6);
     expect(
@@ -894,6 +895,7 @@ void main() {
       await _settle(container);
       expect(container.read(two).membersFailed, isTrue);
       expect(container.read(two).preview!.sample, hasLength(4));
+      expect(container.read(two).moreMembers, isTrue, reason: 'to try again');
 
       groups.failsPast = null;
       container

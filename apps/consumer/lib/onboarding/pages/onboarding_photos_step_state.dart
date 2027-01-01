@@ -85,12 +85,10 @@ class OnboardingPhotosCallbacks {
   const OnboardingPhotosCallbacks({
     required this.onContinue,
     required this.onSlotTapped,
-    required this.onDeletePhoto,
     required this.onReorderPhoto,
   });
 
   final VoidCallback? onContinue;
   final void Function(OnboardingPhotoSlotIntent intent) onSlotTapped;
-  final void Function(int index) onDeletePhoto;
   final void Function(int fromIndex, int toIndex) onReorderPhoto;
 }

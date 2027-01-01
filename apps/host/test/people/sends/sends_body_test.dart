@@ -88,11 +88,11 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Rhea Kapoor'), findsOneWidget);
-    expect(find.text('Load more'), findsOneWidget);
+    expect(find.text('Show more'), findsOneWidget);
     // Unknown setup keeps WhatsApp settings on offer.
-    expect(find.text('WhatsApp'), findsOneWidget);
+    expect(find.text('WhatsApp settings'), findsOneWidget);
     await tester.tap(find.text('Tuesday Trivia Night'));
-    await tester.tap(find.text('Check again'));
+    await tester.tap(find.text('Can we send them?'));
     expect(opened.single, same(_announcement));
     expect(replanned.single.single.taskId, 'task-1');
   });
@@ -146,7 +146,7 @@ void main() {
     );
     await pumpFeatureUi(tester);
     expect(tester.takeException(), isNull);
-    final status = tester.getTopLeft(find.textContaining('\nWhatsApp opened'));
+    final status = tester.getTopLeft(find.textContaining('Did you send it?'));
     final title = tester.getTopLeft(find.text('Ishaan Mehta'));
     expect(status.dy, greaterThan(title.dy));
     expect(status.dx, title.dx);

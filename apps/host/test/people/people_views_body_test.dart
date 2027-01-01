@@ -198,6 +198,33 @@ void main() {
     expect(find.text('No messages about tonight.'), findsOneWidget);
   });
 
+  testWidgets('Messages with none yet says who can write, with nothing to '
+      'search', (tester) async {
+    Future<void> pump(HostMessagesState state) => pumpPeopleBody(
+      tester,
+      HostMessagesBody(
+        state: state,
+        now: peopleNow,
+        onSearch: (_) {},
+        onFilters: () {},
+        onClearFilters: () {},
+        onOpenThread: (_) {},
+        onRetry: () {},
+      ),
+    );
+    final search = find.byKey(const ValueKey('host-messages-search'));
+    await pump(const HostMessagesState(status: HostMessagesStatus.ready));
+    expect(find.text('No messages yet'), findsOneWidget);
+    expect(search, findsNothing);
+
+    // While someone searches or filters, both stay.
+    await pump(
+      const HostMessagesState(status: HostMessagesStatus.ready, query: 'Zoya'),
+    );
+    expect(find.byKey(const ValueKey('host-messages-none')), findsNothing);
+    expect(search, findsOneWidget);
+  });
+
   testWidgets('Compose shows who it is from, the audience with Change, the '
       'message and the event', (tester) async {
     final audiences = <HostComposeAudience>[];
@@ -260,34 +287,45 @@ void main() {
     expect(picked, ['later']);
   });
 
-  testWidgets('ready words start a message and never replace one', (
-    tester,
-  ) async {
+  testWidgets('a ready text is picked from a list under the message, and '
+      'nothing opens or fades while the message sends', (tester) async {
     final picked = <HostComposeTemplate>[];
-    final controller = TextEditingController();
+    final audiences = <HostComposeAudience>[];
+    final controller = TextEditingController(text: 'Doors open at 7.');
     addTearDown(controller.dispose);
-    await pumpPeopleBody(
+    Future<void> pump({required bool sending}) => pumpPeopleBody(
       tester,
       HostComposeBody(
         state: composeState,
         organizerName: 'Lantern Lane',
         audience: HostComposeAudience.booked,
         message: controller,
-        onAudience: (_) {},
+        sending: sending,
+        onAudience: audiences.add,
         onEvent: (_) {},
         onTemplate: picked.add,
         onRetry: () {},
       ),
     );
-    await tester.tap(find.text('Reminder'));
-    expect(picked, [HostComposeTemplate.reminder]);
+    final row = find.text('Start from a ready text');
+    final change = find.byKey(const ValueKey('host-compose-change-audience'));
 
-    controller.text = 'Doors open at 7.';
-    await tester.pump();
-    expect(find.text('Reminder'), findsNothing);
-    controller.clear();
-    await tester.pump();
-    expect(find.text('Reminder'), findsOneWidget);
+    await pump(sending: true);
+    await tester.ensureVisible(row);
+    await tester.tap(row);
+    await pumpFeatureUi(tester);
+    expect(find.text('Meeting point'), findsNothing);
+    await tester.tap(change);
+    await pumpFeatureUi(tester);
+    expect(find.text('Booked and waitlist'), findsNothing);
+
+    await pump(sending: false);
+    await tester.tap(row);
+    await pumpFeatureUi(tester);
+    expect(find.textContaining('We are meeting at'), findsOneWidget);
+    await tester.tap(find.text('Meeting point'));
+    await pumpFeatureUi(tester);
+    expect(picked, [HostComposeTemplate.meetingPoint]);
   });
 
   testWidgets('Compose with no event to message about', (tester) async {

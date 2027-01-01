@@ -43,9 +43,16 @@ class YouBody extends StatelessWidget {
         lane: CatchPageBodySize.reading,
         children: [
           CatchEmptyState(
-            icon: CatchIcons.personRemoved,
+            icon: CatchIcons.person,
             title: l10n.userProfileProfileScreenTitleProfileNotAvailable,
             message: l10n.userProfileProfileScreenMessageFinishOnboardingOrSign,
+            actions: [
+              CatchButton(
+                key: const ValueKey<String>('finish-profile'),
+                label: l10n.youFinishProfile,
+                onPressed: () => onOpen(YouDestination.finish),
+              ),
+            ],
           ),
           YouPlaceList(state: state, onOpen: onOpen),
         ],
@@ -179,8 +186,8 @@ class YouIdentity extends StatelessWidget {
   }
 }
 
-/// How complete the guest's profile is, as a score on a grey tile, and the
-/// next few things to add. Each suggestion opens profile editing.
+/// How much of the guest's profile is done, and the next few things to add, in
+/// one box. Each suggestion opens profile editing.
 class YouStrengthSection extends StatelessWidget {
   const YouStrengthSection({
     super.key,
@@ -194,54 +201,29 @@ class YouStrengthSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final score = l10n.youStrengthScore(score: quality.score);
-    return CatchStack(
+    final done = l10n.youStrengthDone(
+      done: quality.completedItems,
+      total: quality.totalItems,
+    );
+    return CatchSection(
       key: const ValueKey<String>('you-profile-strength'),
+      title: l10n.youStrengthTitle,
+      note: done,
       children: [
-        CatchSurface(
-          padding: CatchSurfacePadding.md,
-          child: CatchStack(
-            gap: CatchStackGap.g8,
-            children: [
-              CatchText(
-                l10n.youStrengthTitle,
-                variant: CatchTextVariant.titleRow,
-              ),
-              CatchText(score, variant: CatchTextVariant.displaySm),
-              CatchMeter(
-                value: quality.score,
-                label: '${l10n.youStrengthTitle}: $score',
-              ),
-              CatchText(
-                l10n.youStrengthDone(
-                  done: quality.completedItems,
-                  total: quality.totalItems,
-                ),
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
-            ],
-          ),
+        // The bar fills by the things done, which is what the line counts.
+        CatchMeter(
+          value: quality.completedItems * 100 ~/ quality.totalItems,
+          label: '${l10n.youStrengthTitle}: $done',
         ),
-        if (quality.suggestions.isNotEmpty)
-          CatchSection(
-            children: [
-              for (final suggestion in quality.suggestions)
-                if (suggestion.kind.copy(l10n) case (
-                  :final title,
-                  :final detail,
-                ))
-                  CatchIndexRow(
-                    key: ValueKey<String>(
-                      'you-strength-${suggestion.kind.name}',
-                    ),
-                    title: title,
-                    body: detail,
-                    onTap: onEdit,
-                    end: const CatchRowEnd.opens(),
-                  ),
-            ],
-          ),
+        for (final suggestion in quality.suggestions)
+          if (suggestion.kind.copy(l10n) case (:final title, :final detail))
+            CatchIndexRow(
+              key: ValueKey<String>('you-strength-${suggestion.kind.name}'),
+              title: title,
+              body: detail,
+              onTap: onEdit,
+              end: const CatchRowEnd.opens(),
+            ),
       ],
     );
   }

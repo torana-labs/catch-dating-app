@@ -1,6 +1,8 @@
 import {cleanup, fireEvent, render, screen} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {CatchButton} from "./CatchButton";
+import {CatchIndexRow} from "./CatchIndexRow";
+import {CatchTable} from "./CatchTable";
 
 afterEach(cleanup);
 
@@ -76,6 +78,30 @@ describe("CatchButton", () => {
   it("gives the text recipe its tone", () => {
     render(<CatchButton label="Delete" onPressed={() => undefined} recipe="text" tone="danger" />);
     expect(screen.getByRole("button", {name: "Delete"}).dataset).toMatchObject({recipe: "text", tone: "danger"});
+  });
+});
+
+describe("CatchButton at the end of a row", () => {
+  it("is the row button in a row and a table's line, whatever size its caller names", () => {
+    const open = (label: string) => <CatchButton label={label} onPressed={() => undefined} size="lg" variant="secondary" />;
+    render(<>
+      <CatchIndexRow action={{label: "Copy", onPressed: () => undefined}} title="Web address" />
+      <CatchIndexRow title="Night Owls" trailing={open("Open the row")} />
+      <CatchTable columns={[{key: "name", label: "Host"}, {key: "id", label: "", render: () => open("Open the line")}]} label="Hosts" rows={[{id: "a", name: "Night Owls"}]} />
+    </>);
+    for (const name of ["Copy", "Open the row", "Open the line"]) {
+      expect(screen.getByRole("button", {name}).dataset, name).toMatchObject({place: "row", size: "sm", variant: "secondary"});
+    }
+  });
+
+  it("keeps a link there a link, and a button on the page a button of the page", () => {
+    render(<>
+      <CatchIndexRow title="Terms" trailing={<CatchButton label="Read" onPressed={() => undefined} recipe="text" />} />
+      <CatchButton label="Save" onPressed={() => undefined} />
+    </>);
+    expect(screen.getByRole("button", {name: "Read"}).dataset.place).toBeUndefined();
+    expect(screen.getByRole("button", {name: "Save"}).dataset).toMatchObject({size: "lg"});
+    expect(screen.getByRole("button", {name: "Save"}).dataset.place).toBeUndefined();
   });
 });
 

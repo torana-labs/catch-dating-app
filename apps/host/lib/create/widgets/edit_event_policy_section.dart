@@ -71,15 +71,12 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
       return CatchSection(
         key: const ValueKey<String>('edit-policy-locked'),
         title: l10n.hostsEditHostedEventScreenLabelEventPolicy,
+        footer: CatchText(
+          l10n.hostsEditHostedEventScreenTextCapacityPricingAdmissionAnd,
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.secondary,
+        ),
         children: [
-          CatchField.read(
-            copy: copy,
-            title: l10n.hostsEditHostedEventScreenTextPolicyLocked,
-            body:
-                l10n.hostsEditHostedEventScreenTextCapacityPricingAdmissionAnd,
-            bodyMaxLines: 3,
-            icon: CatchIcons.locked,
-          ),
           CatchField.read(
             copy: copy,
             title: l10n.hostsEditHostedEventScreenLabelCapacity,
@@ -108,7 +105,7 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
           CatchField.read(
             copy: copy,
             title: l10n.hostsEditHostedEventScreenLabelCancellation,
-            valueText: policy.cancellationPolicy.title,
+            body: policy.cancellationPolicy.title,
             icon: CatchIcons.rules,
           ),
           if (policy.usesCrossPathsPairInventory)
@@ -277,6 +274,8 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
             contract: CatchContractConstraints
                 .mobileFormStateEventDynamicPricingEnabled,
             body: l10n.hostsEditHostedEventScreenBodyIncreasePriceForThe,
+            // Who pays more, and how much, is never cut off.
+            bodyMaxLines: 12,
             value: draft.dynamicPricingEnabled,
             onChanged: frozen ? null : handlers.onDemandPricing,
           ),
