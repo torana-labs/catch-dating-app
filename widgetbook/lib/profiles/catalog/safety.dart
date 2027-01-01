@@ -33,7 +33,6 @@ Widget publicProfileSafetyActionStates(BuildContext context) {
             alignment: Alignment.bottomCenter,
             child: PublicProfileReportSheet(
               profileName: widgetbookProfileTargetProfile.name,
-              onReasonSelected: (_) {},
             ),
           ),
         ),
@@ -84,31 +83,8 @@ Widget publicProfileReportSheetStates(BuildContext context) {
             alignment: Alignment.bottomCenter,
             child: PublicProfileReportSheet(
               profileName: widgetbookProfileTargetProfile.name,
-              onReasonSelected: (_) {},
             ),
           ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Report reason row',
-  type: PublicProfileReportReasonTile,
-  path: '[P1 product surfaces]/Profiles',
-)
-Widget publicProfileReportReasonTileStates(BuildContext context) {
-  return WidgetbookProfileProfileCatalog(
-    title: 'PublicProfileReportReasonTile',
-    contractId: 'component.profile.public_report_reason_tile',
-    children: [
-      WidgetbookProfileStateCard(
-        label: 'action row',
-        child: PublicProfileReportReasonTile(
-          label: 'Fake or misleading profile',
-          value: 'fake_or_misleading_profile',
-          onSelected: (_) {},
         ),
       ),
     ],

@@ -39,7 +39,6 @@ class _HostBalanceSheetState extends State<HostBalanceSheet> {
     return CatchSheet.standard(
       title: l10n.hostBalanceSheetTitle,
       subtitle: l10n.hostBalanceSheetHelp,
-      pinFooter: true,
       footer: CatchButton(
         key: const ValueKey<String>('host-balance-save'),
         label: l10n.hostBalanceSave,

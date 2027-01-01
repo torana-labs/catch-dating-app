@@ -10,6 +10,7 @@ import 'package:catch_profiles/data/public_profile_repository.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_safety/data/safety_repository.dart';
+import 'package:catch_safety/domain/profile_report_reason.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
@@ -169,7 +170,10 @@ void main() {
     await pumpFeatureUi(tester);
 
     expect(find.text('Report Riya'), findsOneWidget);
-    expect(find.byType(CatchField), findsNWidgets(4));
+    expect(
+      find.byType(CatchMenuRow<ProfileReportReason?>),
+      findsNWidgets(ProfileReportReason.values.length),
+    );
     expect(find.text('Harassment or abuse'), findsOneWidget);
   });
 
@@ -191,7 +195,7 @@ void main() {
       await pumpFeatureUi(tester);
 
       expect(safetyRepository.reportCalls, [
-        (targetUserId: 'runner-1', reasonCode: 'fake_or_misleading_profile'),
+        (targetUserId: 'runner-1', reasonCode: 'fake_profile'),
       ]);
       expect(find.text('Report sent to ${Brand.name}.'), findsOneWidget);
     },
@@ -217,7 +221,7 @@ void main() {
     await pumpFeatureUi(tester);
 
     expect(safetyRepository.reportCalls, [
-      (targetUserId: 'runner-1', reasonCode: 'fake_or_misleading_profile'),
+      (targetUserId: 'runner-1', reasonCode: 'fake_profile'),
     ]);
     expect(find.text('Something went wrong. Try again.'), findsOneWidget);
     expect(find.text('Report sent to ${Brand.name}.'), findsNothing);
