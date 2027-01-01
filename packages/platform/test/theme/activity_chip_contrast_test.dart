@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_platform/theme/app_theme.dart';
-import 'package:catch_test_support/activity_style_samples.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -30,10 +29,10 @@ void main() {
                   for (final kind in cases)
                     CatchChip.choice(
                       key: ValueKey(kind),
-                      label: palette.getActivity(kind).label,
+                      label: kind.label,
                       selected: true,
                       mode: CatchChipMode.multiple,
-                      accent: palette.getActivity(kind).deep,
+                      accent: palette.forKind(kind).deep,
                       onPressed: () {},
                     ),
                 ],
@@ -56,7 +55,7 @@ void main() {
             greaterThanOrEqualTo(4.5),
             reason: '${kind.name}/dark=$dark',
           );
-          expect(fill, palette.getActivity(kind).deep);
+          expect(fill, palette.forKind(kind).deep);
           expect(foreground, CatchTokens.editorialWhite);
         }
       },

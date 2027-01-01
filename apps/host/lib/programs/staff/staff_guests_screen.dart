@@ -79,7 +79,7 @@ class _StaffGuestsScreenState extends ConsumerState<StaffGuestsScreen> {
     // made, and the error still needs logging.
     final logger = ref.read(errorLoggerProvider);
     try {
-      // provider-graph: ownership-widget-async:_StaffGuestsScreenState._shareLink:await:programWorkspaceControllerProvider.issueHouseholdRsvpLink watch CAT156 -- The workspace controller issues the RSVP link and owns its error; the widget holds a local sharing flag while the share sheet opens. Move the flag into the controller in the CAT156 migration.
+      // provider-graph: ownership-widget-async:_StaffGuestsScreenState._shareLinkNow:await:programWorkspaceControllerProvider.issueHouseholdRsvpLink watch CAT156 -- The workspace controller issues the RSVP link and owns its error; the widget holds a local sharing flag while the share sheet opens. Move the flag into the controller in the CAT156 migration.
       final link = await ref
           .read(programWorkspaceControllerProvider.notifier)
           .issueHouseholdRsvpLink(
@@ -91,7 +91,7 @@ class _StaffGuestsScreenState extends ConsumerState<StaffGuestsScreen> {
       );
       // The share sheet belongs to this screen; skip it once it is gone.
       if (!mounted) return;
-      // provider-graph: ownership-widget-async:_StaffGuestsScreenState._shareLink:await:externalShareControllerProvider.shareText watch CAT156 -- Sharing the issued link through the platform share controller; mechanical share-sheet feedback under the same local sharing flag.
+      // provider-graph: ownership-widget-async:_StaffGuestsScreenState._shareLinkNow:await:externalShareControllerProvider.shareText watch CAT156 -- Sharing the issued link through the platform share controller; mechanical share-sheet feedback under the same local sharing flag.
       await ref
           .read(externalShareControllerProvider)
           .shareText(text: url.toString(), subject: subject, origin: origin);

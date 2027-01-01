@@ -1,6 +1,5 @@
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
-import 'package:catch_test_support/activity_style_samples.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -166,16 +165,17 @@ class _ActivityGlyphGrid extends StatelessWidget {
       runSpacing: CatchSpacing.s3,
       children: [
         for (final kind in kinds)
-          _ActivityGlyphTile(activity: palette.getActivity(kind)),
+          _ActivityGlyphTile(kind: kind, swatch: palette.forKind(kind)),
       ],
     );
   }
 }
 
 class _ActivityGlyphTile extends StatelessWidget {
-  const _ActivityGlyphTile({required this.activity});
+  const _ActivityGlyphTile({required this.kind, required this.swatch});
 
-  final ActivityStyle activity;
+  final ActivityKind kind;
+  final ActivitySwatch swatch;
 
   @override
   Widget build(BuildContext context) {
@@ -185,21 +185,21 @@ class _ActivityGlyphTile extends StatelessWidget {
         children: [
           DecoratedBox(
             decoration: BoxDecoration(
-              color: activity.soft,
+              color: swatch.soft,
               borderRadius: BorderRadius.circular(CatchRadius.pill),
             ),
             child: Padding(
               padding: const EdgeInsets.all(CatchSpacing.s3),
               child: Icon(
-                activity.glyph,
-                color: activity.deep,
+                ActivityPalette.glyphs[kind],
+                color: swatch.deep,
                 size: CatchIconSize.lg,
               ),
             ),
           ),
           gapH8,
           Text(
-            activity.label,
+            kind.label,
             textAlign: TextAlign.center,
             style: CatchTextStyles.statusLabel(context),
           ),

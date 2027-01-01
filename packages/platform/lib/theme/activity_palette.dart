@@ -59,25 +59,6 @@ class ActivitySwatch {
       );
 }
 
-/// Resolved activity design descriptor: the Flutter equivalent of the design
-/// pack's `getActivity(id)` result.
-@immutable
-class ActivityStyle {
-  const ActivityStyle({
-    required this.kind,
-    required this.label,
-    required this.glyph,
-    required this.swatch,
-  });
-
-  final ActivityKind kind;
-  final String label;
-  final IconData glyph;
-  final ActivitySwatch swatch;
-
-  Color get accent => swatch.accent;
-}
-
 @immutable
 class ActivityPalette extends ThemeExtension<ActivityPalette> {
   const ActivityPalette(this.swatches);
@@ -162,16 +143,6 @@ class ActivityPalette extends ThemeExtension<ActivityPalette> {
 
   ActivitySwatch forKind(ActivityKind kind) =>
       swatches[kind] ?? swatches[ActivityKind.openActivity] ?? _fallback;
-
-  ActivityStyle getActivity(ActivityKind kind) => ActivityStyle(
-    kind: kind,
-    label: kind.label,
-    glyph: glyphs[kind] ?? glyphs[ActivityKind.openActivity]!,
-    swatch: forKind(kind),
-  );
-
-  static ActivityStyle resolve(BuildContext context, ActivityKind kind) =>
-      ActivityPalette.of(context).getActivity(kind);
 
   static final _fallback = ActivitySwatch._derive(
     GeneratedCatchActivityPigmentTokens.openActivity,
