@@ -1,11 +1,11 @@
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/primitives/catch_marker.dart';
 import 'package:catch_ui/src/components/catch_field_box_layout.dart';
 import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_field_trailing_row.dart';
 import 'package:catch_ui/src/components/catch_form_scope.dart';
 import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
+import 'package:catch_ui/src/primitives/catch_marker.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A field whose value is picked, never typed: a label over the same box a
