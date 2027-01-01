@@ -102,7 +102,7 @@ void main() {
     );
     await pumpFeatureUi(tester);
 
-    expect(find.text('How others see you'), findsOneWidget);
+    expect(find.text('Profile preview'), findsOneWidget);
     expect(find.byKey(const ValueKey('public-profile-block')), findsNothing);
     expect(find.text('Report'), findsNothing);
     await tester.tap(find.text('Edit'));
