@@ -32,6 +32,7 @@ CatchCopy catchCopy(AppLocalizations l10n) => _copies[l10n] ??= CatchCopy(
   noName: l10n.sharedPersonNoName,
   chooseOne: l10n.coreCatchFieldChooseOne,
   chooseSeveral: l10n.coreCatchFieldChooseSeveral,
+  keepOne: l10n.coreCatchFieldKeepOne,
   outsideLimits: (min, max) => switch ((min, max)) {
     (final min?, final max?) => l10n.coreCatchFieldBetween(min: min, max: max),
     (final min?, null) => l10n.coreCatchFieldAtLeast(min: min),

@@ -2125,6 +2125,13 @@
     "x-owner": "product",
     "x-surface": "core.widgets.catch_field"
   },
+  "coreCatchFieldKeepOne": "Keep at least one.",
+  "@coreCatchFieldKeepOne": {
+    "description": "Under a field that takes several values, after a tap on the last one, which stays.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.widgets.catch_field"
+  },
   "coreCatchFieldBetween": "Enter between {min} and {max}",
   "@coreCatchFieldBetween": {
     "description": "Under a number field left with a number outside its limits.",

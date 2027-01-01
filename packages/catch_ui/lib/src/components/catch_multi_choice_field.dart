@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 /// opens in a sheet from a box that names the chosen ones.
 ///
 /// Every tap counts at once; the form saves. Unless it is [optional] the last
-/// choice stays, so a field that needs an answer keeps one. One of several is a
+/// choice stays, so a field that needs an answer keeps one and says so. One of several is a
 /// `CatchChoiceField`.
 class CatchMultiChoiceField<T extends Object> extends StatefulWidget
     with CatchOutlinedField {
@@ -55,6 +55,15 @@ class _CatchMultiChoiceFieldState<T extends Object>
     extends State<CatchMultiChoiceField<T>> {
   bool _open = false;
 
+  /// The last choice was tapped and stays, so the field says why.
+  bool _kept = false;
+
+  void _change(Set<T> values) {
+    final kept = values.isEmpty && !widget.optional;
+    if (_kept != kept) setState(() => _kept = kept);
+    if (!kept) widget.onChanged?.call(values);
+  }
+
   Future<void> _openSheet() async {
     setState(() => _open = true);
     await showCatchBottomSheet<void>(
@@ -64,7 +73,7 @@ class _CatchMultiChoiceFieldState<T extends Object>
         options: widget.options,
         values: widget.values,
         needsOne: !widget.optional,
-        onChanged: (values) => widget.onChanged?.call(values),
+        onChanged: _change,
       ),
     );
     if (mounted) setState(() => _open = false);
@@ -73,11 +82,12 @@ class _CatchMultiChoiceFieldState<T extends Object>
   @override
   Widget build(BuildContext context) {
     final CatchMultiChoiceField(:options, :values, :onChanged) = widget;
+    final copy = CatchCopyScope.of(context);
     if (options.length <= CatchMultiChoiceField.inViewUpTo) {
       final labels = {for (final option in options) option.value: option.label};
       return CatchControlField(
         label: widget.label,
-        help: widget.help,
+        help: _kept ? copy.keepOne : widget.help,
         error: widget.error,
         optional: widget.optional,
         child: CatchChoiceInput<T>(
@@ -85,8 +95,8 @@ class _CatchMultiChoiceFieldState<T extends Object>
           itemLabelBuilder: (value) => labels[value]!,
           selected: values.intersection(labels.keys.toSet()),
           mode: CatchChipMode.multiple,
-          allowEmptySelection: widget.optional,
-          onChanged: onChanged,
+          allowEmptySelection: true,
+          onChanged: onChanged == null ? null : _change,
         ),
       );
     }
@@ -97,8 +107,7 @@ class _CatchMultiChoiceFieldState<T extends Object>
     return CatchPickerField(
       label: widget.label,
       text: chosen.isEmpty ? null : chosen.join(', '),
-      placeholder:
-          widget.placeholder ?? CatchCopyScope.of(context).chooseSeveral,
+      placeholder: widget.placeholder ?? copy.chooseSeveral,
       help: widget.help,
       error: widget.error,
       optional: widget.optional,

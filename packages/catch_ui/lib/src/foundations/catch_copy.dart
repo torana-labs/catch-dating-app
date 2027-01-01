@@ -25,6 +25,7 @@ class CatchCopy {
     required this.noName,
     required this.chooseOne,
     required this.chooseSeveral,
+    required this.keepOne,
     required this.outsideLimits,
   });
 
@@ -50,6 +51,9 @@ class CatchCopy {
   /// right above it.
   final String chooseOne;
   final String chooseSeveral;
+
+  /// Why the last of several choices can't be taken out.
+  final String keepOne;
 
   /// What a number field says about a number outside its limits, given the
   /// limits as it writes them. At least one of them is set.
@@ -103,6 +107,7 @@ class CatchCopy {
     noName: 'No name',
     chooseOne: 'Choose one',
     chooseSeveral: 'Choose one or more',
+    keepOne: 'Keep at least one.',
     outsideLimits: _outsideLimits,
   );
 }

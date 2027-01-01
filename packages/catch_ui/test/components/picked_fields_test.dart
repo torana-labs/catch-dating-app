@@ -273,6 +273,12 @@ void main() {
     await tester.tap(find.text('2 hours'));
     await pumpUi(tester);
     expect(values, {120}, reason: 'a field that needs an answer keeps one');
+    expect(find.text('Keep at least one.'), findsOneWidget);
+    await tester.tap(find.text('1 hour'));
+    await pumpUi(tester);
+    expect(find.text('Keep at least one.'), findsNothing);
+    await tester.tap(find.text('1 hour'));
+    await pumpUi(tester);
     await show(optional: true);
     await tester.tap(find.text('2 hours'));
     await pumpUi(tester);

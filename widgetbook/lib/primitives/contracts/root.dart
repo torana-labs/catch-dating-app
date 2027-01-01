@@ -110,6 +110,7 @@ Widget catchCopyScopeContractStates(BuildContext context) {
             noName: CatchCopy.english.noName,
             chooseOne: 'Choisir',
             chooseSeveral: 'Choisir',
+            keepOne: CatchCopy.english.keepOne,
             outsideLimits: CatchCopy.english.outsideLimits,
           ),
           child: CatchStack(

@@ -30,6 +30,7 @@ final _french = CatchCopy(
   noName: 'Sans nom',
   chooseOne: 'Choisir',
   chooseSeveral: 'Choisir',
+  keepOne: CatchCopy.english.keepOne,
   outsideLimits: CatchCopy.english.outsideLimits,
 );
 

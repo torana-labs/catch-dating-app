@@ -10,6 +10,9 @@ import 'package:catch_ui/src/components/catch_selection_menu_item.dart';
 import 'package:catch_ui/src/components/catch_sheet.dart';
 import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
 import 'package:catch_ui/src/foundations/catch_transitions.dart';
+import 'package:catch_ui/src/primitives/catch_stack.dart';
+import 'package:catch_ui/src/primitives/catch_text.dart';
+import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Picks several from a list, one tick at a time, until Done or a swipe closes
@@ -32,7 +35,7 @@ class CatchMultiChoiceSheet<T extends Object> extends StatefulWidget {
   final Set<T> values;
   final ValueChanged<Set<T>> onChanged;
 
-  /// Whether the last choice stays ticked.
+  /// Whether the last choice stays ticked. The sheet says why once it is tapped.
   final bool needsOne;
 
   @override
@@ -44,10 +47,13 @@ class _CatchMultiChoiceSheetState<T extends Object>
     extends State<CatchMultiChoiceSheet<T>> {
   late Set<T> _values = widget.values;
   String _query = '';
+  bool _kept = false;
 
   void _tick(T value, bool chosen) {
     final values = chosen ? {..._values, value} : _values.difference({value});
-    if (values.isEmpty && widget.needsOne) return;
+    final kept = values.isEmpty && widget.needsOne;
+    if (_kept != kept) setState(() => _kept = kept);
+    if (kept) return;
     catchSelectionHaptic();
     setState(() => _values = values);
     widget.onChanged(values);
@@ -56,6 +62,13 @@ class _CatchMultiChoiceSheetState<T extends Object>
   @override
   Widget build(BuildContext context) {
     final typed = foldedSearch(_query.trim());
+    final why = _kept
+        ? CatchText(
+            CatchCopyScope.of(context).keepOne,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          )
+        : null;
     final list = CatchSection(
       empty: CatchCopyScope.of(context).noMatches,
       children: [
@@ -77,7 +90,13 @@ class _CatchMultiChoiceSheetState<T extends Object>
       onPressed: () => Navigator.of(context).pop(),
     );
     if (widget.options.length <= CatchChoiceField.searchFrom) {
-      return CatchSheet.sections([list], title: widget.title, secondary: done);
+      return CatchSheet.sections(
+        [
+          CatchStack(gap: CatchStackGap.g8, children: [?why, list]),
+        ],
+        title: widget.title,
+        secondary: done,
+      );
     }
     return CatchSheet.page(
       title: widget.title,
@@ -97,7 +116,7 @@ class _CatchMultiChoiceSheetState<T extends Object>
             child: SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: CatchInsets.pageHorizontal,
-              child: list,
+              child: CatchStack(gap: CatchStackGap.g8, children: [?why, list]),
             ),
           ),
         ],
