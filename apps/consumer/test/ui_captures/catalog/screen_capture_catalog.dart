@@ -1009,6 +1009,20 @@ Future<void> _driveExploreToCrossPaths(WidgetTester tester) async {
       within: find.byKey(const ValueKey<String>('explore-screen')),
     ),
   );
+  // Back down a little, so the heading stands under the bar.
+  await tester.drag(
+    findVerticalScrollable(
+      within: find.byKey(const ValueKey<String>('explore-screen')),
+    ),
+    const Offset(0, 72),
+  );
+  final rail = find.descendant(
+    of: find.byKey(const ValueKey<String>('explore-people')),
+    matching: find.byType(Scrollable),
+  );
+  if (rail.evaluate().isNotEmpty) {
+    tester.state<ScrollableState>(rail.first).position.jumpTo(0);
+  }
   await pumpFeatureUi(tester);
 }
 

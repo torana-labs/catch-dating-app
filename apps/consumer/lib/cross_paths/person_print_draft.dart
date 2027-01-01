@@ -1,9 +1,10 @@
 import 'package:catch_connections/domain/cross_paths_suggestion.dart';
-import 'package:catch_consumer_app/cross_paths/cross_paths_invitation_controller.dart';
+import 'package:catch_consumer_app/cross_paths/cross_paths_explore_card.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
-import 'package:catch_events/parts/event_activity_visuals.dart';
+import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -48,15 +49,25 @@ class PersonPrintDraft extends StatelessWidget {
               .copyWith(color: ink),
         ),
         const SizedBox(height: CatchSpacing.s1),
-        Text(
-          plan,
-          maxLines: MediaQuery.textScalerOf(context).scale(1) > 1.4 ? null : 2,
-          overflow: MediaQuery.textScalerOf(context).scale(1) > 1.4
-              ? null
-              : TextOverflow.ellipsis,
-          style: CatchTextVariant.body
-              .style(CatchWindowSize.compact)
-              .copyWith(color: ink),
+        // Room for two lines, so pieces side by side end together.
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: personDraft == 'd'
+                ? 0
+                : MediaQuery.textScalerOf(context).scale(44),
+          ),
+          child: Text(
+            plan,
+            maxLines: MediaQuery.textScalerOf(context).scale(1) > 1.4
+                ? null
+                : 2,
+            overflow: MediaQuery.textScalerOf(context).scale(1) > 1.4
+                ? null
+                : TextOverflow.ellipsis,
+            style: CatchTextVariant.body
+                .style(CatchWindowSize.compact)
+                .copyWith(color: ink),
+          ),
         ),
         const SizedBox(height: CatchSpacing.micro2),
         Text(

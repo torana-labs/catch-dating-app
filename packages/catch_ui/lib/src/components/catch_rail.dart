@@ -68,6 +68,7 @@ class CatchRail extends StatelessWidget {
                 ),
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
+                  clipBehavior: Clip.none,
                   padding: edges,
                   child: RepaintBoundary(
                     child: Row(
