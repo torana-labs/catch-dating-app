@@ -38,7 +38,6 @@ class EventSuccessConversationCueCard extends StatelessWidget {
                   CatchText(title, variant: CatchTextVariant.titleBar),
                   CatchBadge(
                     label: moment.label(context.l10n),
-                    tone: CatchBadgeTone.brand,
                     icon: switch (moment) {
                       EventSuccessConversationCueMoment.live =>
                         CatchIcons.conversations,

@@ -283,7 +283,10 @@ void main() {
   testWidgets('bookings lock the schedule and the policy', (tester) async {
     final repository = await pump(tester, event(bookedCount: 1));
 
-    expect(find.text('Schedule locked', skipOffstage: false), findsOneWidget);
+    expect(
+      find.text('The date and time are fixed', skipOffstage: false),
+      findsOneWidget,
+    );
     expect(
       find.byKey(const ValueKey('create-starts'), skipOffstage: false),
       findsNothing,
@@ -317,7 +320,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Cancelled event', skipOffstage: false), findsOneWidget);
+    expect(find.text('Canceled event', skipOffstage: false), findsOneWidget);
     final name = tester.widget<CatchTextField>(
       find.byKey(const ValueKey('create-name'), skipOffstage: false),
     );
@@ -383,7 +386,7 @@ void main() {
       expect(find.text('Was: Old description'), findsOneWidget);
       expect(find.text('27 people, once'), findsOneWidget);
       // The description only shows on the page.
-      expect(find.text('Guests hear'), findsOneWidget);
+      expect(find.text('Guests are told'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('edit-event-not-yet')));
       await pumpFeatureUi(tester);

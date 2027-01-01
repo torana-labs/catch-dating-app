@@ -39,7 +39,7 @@ class EventSuccessAttendeeSpatialRow extends StatelessWidget {
               label: confirmed
                   ? context.l10n.eventSuccessRoomMapConfirmed
                   : context.l10n.eventSuccessRoomMapAssigned,
-              tone: confirmed ? CatchBadgeTone.success : CatchBadgeTone.brand,
+              tone: confirmed ? CatchBadgeTone.success : CatchBadgeTone.neutral,
             )
           : null,
       selected: selected,

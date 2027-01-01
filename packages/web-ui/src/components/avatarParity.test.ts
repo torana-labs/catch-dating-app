@@ -26,11 +26,10 @@ describe("CatchAvatar parity", () => {
     expect(css).toContain(`calc(var(--catch-avatar-inner) * ${number(layout, "avatarCountFontScale")})`);
   });
 
-  it("obscures and tints as Flutter does", () => {
+  it("obscures as Flutter does", () => {
     expect(css).toContain(`blur(${number(layout, "avatarObscuringBlurSigma")}px)`);
     expect(css).toContain(`scale(${number(layout, "avatarObscuringScale")})`);
     expect(css).toContain(`var(--catch-palette-ink) ${percent(opacity, "avatarPhotoScrim")}`);
-    expect(css).toContain(`calc(var(--catch-avatar-tone) * ${percent(opacity, "calloutFill")})`);
     expect(css).toContain(`width: ${number(layout, "avatarStatusDotExtent")}px`);
   });
 

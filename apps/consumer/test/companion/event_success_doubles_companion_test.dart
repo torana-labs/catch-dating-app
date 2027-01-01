@@ -107,7 +107,7 @@ void main() {
     );
 
     expect(
-      find.textContaining('Sitting out this round · mix in the common area'),
+      find.textContaining('You sit this one out. Mingle with the others'),
       findsOneWidget,
     );
   });

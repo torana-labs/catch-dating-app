@@ -41,7 +41,7 @@ void main() {
     // No row of chips and no shortcut rows: the list starts at once.
     expect(find.byType(CatchChip), findsNothing);
     expect(find.text('Automatic messages'), findsNothing);
-    expect(find.text('Sends'), findsNothing);
+    expect(find.text('Sent messages'), findsNothing);
     expect(
       find.byKey(const ValueKey('host-messages-filters-on')),
       findsNothing,
@@ -230,6 +230,38 @@ void main() {
     expect(audiences, [HostComposeAudience.everyone]);
   });
 
+  testWidgets('with several events, tapping the event picks another', (
+    tester,
+  ) async {
+    final later = composeEvent.copyWith(id: 'later', name: 'Court Doubles');
+    final picked = <String>[];
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    await pumpPeopleBody(
+      tester,
+      HostComposeBody(
+        state: HostComposeState(
+          status: composeState.status,
+          event: composeEvent,
+          events: [composeEvent, later],
+          booked: 79,
+        ),
+        organizerName: 'Lantern Lane',
+        audience: HostComposeAudience.booked,
+        message: controller,
+        onAudience: (_) {},
+        onEvent: (event) => picked.add(event.id),
+        onRetry: () {},
+      ),
+    );
+    await tester.ensureVisible(find.text('Tuesday Trivia Night'));
+    await tester.tap(find.text('Tuesday Trivia Night'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Court Doubles'));
+    await pumpFeatureUi(tester);
+    expect(picked, ['later']);
+  });
+
   testWidgets('Compose with no event to message about', (tester) async {
     final controller = TextEditingController();
     addTearDown(controller.dispose);
@@ -324,7 +356,7 @@ void main() {
     expect(find.textContaining('You pay what WhatsApp charges'), findsOne);
     await tester.tap(find.text('Reminder the day before'));
     expect(saved, isEmpty);
-    await tester.tap(find.text('Retry previous defaults save'));
+    await tester.tap(find.text('Save it again'));
     expect(retried, 1);
   });
 

@@ -131,8 +131,7 @@
     "dartRoles": [
       "CatchRadius.lg",
       "CatchStroke.selected",
-      "CatchOpacity.photoUploadLoadingScrim",
-      "CatchOpacity.photoPromptScrim"
+      "CatchOpacity.photoUploadLoadingScrim"
     ],
     "goldens": [],
     "accessibility": {

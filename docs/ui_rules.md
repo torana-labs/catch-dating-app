@@ -41,7 +41,7 @@ checked by eye.
 | 5 | Each heading lines up with the text of its rows. | R2 | The `catch_section_adds_no_side_margin` lint and the screen sweep |
 | 6 | The control fits the data. Dates, times, time zones and currencies are picked, never typed. On or off is a switch. | R7 | By eye |
 | 7 | What you can tap looks tappable. What you can only read does not. | R6, R7 | By eye |
-| 8 | Values are written for people: "1 day", not "1440 min". | R12 | By eye |
+| 8 | Values and words are written for people: "1 day", not "1440 min"; "Which event?", not "Scope". | R12 | `copy:plain-words`; the rest by eye |
 | 9 | Nothing is cut off, and no tile or button is left alone on a line. | R10 | Audit fit pass; a lone tile by eye |
 | 10 | The first screenful uses eight text styles or fewer. | R4 | Audit `styles` |
 | 11 | The loading, empty, error and long-name versions exist and look as finished as the main one. | R11 | Capture coverage; the look by eye |
@@ -63,8 +63,11 @@ Check: audit `brandFont`.
 
 ## R2. Page
 
-- White page. Content starts 20 from each side.
-- 28 between sections. 12 between things inside a section.
+- White page. Content starts 20 from each side. A row that scrolls sideways
+  starts there too and runs to the screen's edge (`CatchRail`).
+- 28 between sections. 12 between things inside a section. The page sets the
+  28 itself (`CatchPageBody.sections`): a screen lists its sections and passes
+  no gap.
 - In Host on a phone the first thing on a page starts 16 below what is seen
   above it, the title or the view switcher.
 - One thing scrolls the page: the screen frame. `docs/app_architecture.md`
@@ -181,6 +184,9 @@ headings. A guest app heading keeps the brand font at `display-section`:
 | Section heading (Host) | 17 / 600, quieter ink | 14 / 500, quieter ink |
 | Link beside a heading | 17 / 400 | 14 / 500 |
 
+- One thing stands beside a heading, in one size: a link that opens a screen,
+  a link that acts here, or a fact. What can be tapped is ink, what can only be
+  read is grey, and the chevron alone says that it opens (iPhone).
 - In the guest app a title that stands alone, such as a ticket's or a notice's,
   stays 600 on Android. Only a list's rows go lighter.
 - Weights are 400, 600, 700 and 760 only. 500 is for `label-code` and, on
@@ -200,6 +206,7 @@ together), `bar20`, `styles`; the raw text style lints.
 | Plain | No box | A page's opening text |
 | Tile | Grey fill, 20 corners (16 on Android), no outline, no shadow | A group of related facts or one task |
 | Nested | A tile inside a tile: 16 corners | One level only |
+| Notice | The pale tint of its tone, 16 corners, its icon first | A message about what is around it: help, a warning, a result, why a save failed |
 | Spotlight | A format color or ink, 24 corners | The one thing that matters most; one per screen |
 | Floating | White with a shadow, 24 corners | Sheet, dialog, tab bar, menu, the dock's card on a wide window. A sheet is square where it meets the bottom of the screen |
 
@@ -249,10 +256,10 @@ question, not a new mix.
 | Row | Start | Text | End |
 |---|---|---|---|
 | Link | Optional icon | Title, support | Optional value, chevron |
-| Person | Avatar | Name and one badge, support | Chevron or one action |
+| Person | Avatar | Name and one badge, support | Chevron, after one short value (a time or an amount) if there is one; or one action |
 | Event | Date tile | Title, support, an optional meter as wide as the text | Status word, chevron |
 | Setting | None | Title, support | Switch, stepper or small chips |
-| Task | Status dot | Title, support | Chevron or one action |
+| Task | Optional status dot | Title, support | Chevron or one action |
 | Fact | None | Label | Value; no tap. With one action (copy, export, open file), the value goes under the label |
 
 - The title is `title-row` and the support line `body-meta`; Host has its own
@@ -261,9 +268,16 @@ question, not a new mix.
 - Lines appear only between the rows of one list.
 - A row that deletes has its title in the danger ink and no icon, and it is the
   last row of its group.
+- A settings page is titled groups of link, setting and fact rows, and nothing
+  else: a choice with chips or a text box opens from a link row. Leaving (Sign
+  out, Disconnect) is the one button under the groups. In Flutter that is
+  `CatchSettingsBody`.
 - A fact about a row goes in its support text ("26 booked · 4 waiting"). The end
   holds one short status or count.
 - Several tasks of one kind are one row with a count that opens the list.
+- The dot of a task row says where it stands: neutral a plain fact, success
+  done, warning needs a look, danger failed or stopped, info on its way. In one
+  list every row has a dot or none has.
 - A list that has more ends in one row that brings it, inside the list's box:
   `CatchSection.more`. It says what comes ("Show 12 more"), and it is where
   loading and a failure to load show. Never a button under the list.
@@ -278,8 +292,8 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
 ## R7. Controls
 
 - **Buttons.** Height follows the place: 48 on the page, in a block and in the
-  dock; 36 in a row, where it is the row's action: tile fill, no outline,
-  never primary. A top bar draws its own (R3). Corners 10.
+  dock; 36 at the end of a row and in a notice, where it is their action: tile
+  fill, no outline, never primary. A top bar draws its own (R3). Corners 10.
   Kinds: primary (filled), secondary, quiet (text), danger, and light for use
   on color.
 - **The dock** has no surface and no line on a phone. The page scrolls under it
@@ -333,6 +347,13 @@ Filter go, by eye.
 
 - 22 tall pill, `label-badge`, pale tint, no outline. The neutral badge takes
   its fill from what it sits on, so it stays visible on a tile and on color.
+- One meaning per tone. Neutral: a plain fact. Success: done or good. Warning:
+  needs a look. Danger: failed or stopped. Info: on its way, or from elsewhere.
+  Social: new.
+- Solid is for the strongest badge in a block, or a badge on a photo. A dashed
+  edge with no fill means still waiting, such as no reply yet.
+- A badge marks the exception. The normal case has none, and a row has at most
+  one: five green "Yes" pills say less than one "No".
 - Three words at most. Dates, times and sentences are plain text beside the
   title, not a badge.
 
@@ -362,8 +383,21 @@ Check: audit fit pass at 390, 320 and `--text-scale 1.3`.
 
 - Every screen that loads data has a loading, an empty and an error state.
   All three keep the same screen frame and top bar as the loaded screen.
+- Loading has the shape of the page it becomes. `CatchDataBody` draws it from
+  the page's own sections (`CatchAsyncBody` for one read), so a screen never
+  draws a loading layout. Only a page's first empty or failed state centers;
+  under a header it follows the header.
+- An empty and a failed page look like siblings: an icon in a grey circle, a
+  `title-bar` title, a sentence in `body`, one 48 button. Only the failure's
+  icon is red. The title of a failure names what didn't load.
 - Empty is one sentence and one action. A missing value does not change what
   a block looks like.
+- **What went wrong shows where it happened.** A whole page: the failed page. One
+  list or section: its last row, with Try again. A save or a send: a danger
+  notice above the button. One field: the line under it. The whole app, such as
+  being offline: the strip under the top bar.
+- A notice (`CatchNotice.inline`) says one thing, stays as long as it is true
+  and has two buttons at most, which it draws itself.
 - A detail screen whose title loads late is handed the known name when it
   opens, so loading and error never show the parent list's title.
 
@@ -374,6 +408,27 @@ Check: capture coverage under `tool/ui_capture/capture_coverage`.
 American English. Sentence case. No dating language. Fictional names in
 samples and tests. Text a person typed keeps its own case; never uppercase it
 to fit a role.
+
+- **Say it the way a host or guest would.** None of our own words, such as
+  provider, roster, scope or eligible. The full list, with what to say
+  instead, is `tool/copy/plain_words.json`.
+- **One sentence before the action.** The rest goes behind a link, or goes.
+- **A heading says what is in its box**, and each thing is said once.
+- **An error names what failed and what to do**: "Your changes weren't saved.
+  Try again." Only something that is really gone is called unavailable. An
+  empty page says what will be here and offers the one thing that starts it.
+- **A button says what will happen**, and the same act has the same words
+  everywhere.
+- **Values read as a person says them**: ₹12,499, 1 day, 10 to 15 Dec. Never a
+  code, an ID or a list of raw tags.
+- **Confirmed or verified.** A phone or an email is confirmed when somebody typed
+  the code we sent. Verified is only for the badge, where we checked who
+  somebody is.
+- Words about consent, privacy, refunds, payments and IDs can carry a promise.
+  Make them plainer only if the promise stays the same.
+
+Check: `node tool/copy/check_plain_words.mjs`. It counts the messages that
+still use a word on the list and fails when there are more; the rest by eye.
 
 ## R13. Motion
 

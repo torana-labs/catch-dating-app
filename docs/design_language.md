@@ -347,8 +347,7 @@ updates disclosure and save-status alignment.
 Ordinary rows are `CatchIndexRow`s in a `CatchSection`: people, events,
 records and conversations alike. A row a person types in or switches is a
 `CatchField`. Record text has natural height. Status moves below content at
-enlarged text sizes. `CatchBadge.status` is a passive rounded rectangle
-with readable categorical tones. `CatchChoiceInput.segmentedVariant.summary` is a tappable
+enlarged text sizes. `CatchChoiceInput.segmentedVariant.summary` is a tappable
 rounded rectangle with selected semantics; `CatchButton.command` owns the paired
 sort/filter action treatment. Color communicates positive, attention, or affinity
 meaning and does not introduce a brand accent. These recipes supersede the
@@ -500,12 +499,12 @@ secondary, ghost, quiet, accent and danger. Secondary carries a `stroke-control`
 - **R11** says that loading, empty and failed states keep the loaded screen's
   frame, and that a missing value does not change what a block looks like.
 
-`CatchBanner` body feedback uses the same padding, heading/body rhythm and
-below-copy action placement for neutral, primary, success, warning and danger.
-Tone changes pigment and glyph, not layout. Durable screen status bands retain
-their dedicated geometry.
-For inline empty content or body feedback, an icon accompanies the heading and
-never reserves a column beside the whole paragraph. Message-only empty and feedback states omit decorative icons.
+A message in a page is `CatchNotice.inline`: the pale tint of its tone, its icon
+first, then the words and at most two buttons, which the notice draws itself.
+Tone changes color and icon, not layout. The strips under a top bar keep their
+own geometry (§7.2).
+For inline empty content, an icon accompanies the heading and never reserves a
+column beside the whole paragraph. Message-only empty states omit decorative icons.
 The parent section list owns inter-module spacing through CatchGaps.section;
 modules own internal spacing. Do not combine a zero-gap list with adjoining
 self-contained modules without an explicit parent-owned section boundary.
@@ -513,7 +512,8 @@ self-contained modules without an explicit parent-owned section boundary.
 Goldens record a reviewed result, not design authority. Approve fresh renders
 against the rulebook before updating baselines. Regression tests verify full-width
 copy, matching geometry across semantic tones, action state and report spacing
-in packages/catch_ui/test/primitives/surface_composition_test.dart.
+in `packages/catch_ui/test/primitives/surface_composition_test.dart` and
+`packages/catch_ui/test/components/catch_notice_inline_test.dart`.
 
 ### 7.1.1 Semantic line system — how an earned line looks
 

@@ -4,7 +4,6 @@ import type {ReactNode} from "react";
 import {expect, userEvent, within} from "storybook/test";
 import {StoryPage} from "../stories/websiteV2Story";
 import {CatchSurface} from "./CatchSurface";
-import {CatchButton} from "./CatchButton";
 import {CatchStack} from "./CatchStack";
 import {CatchNotice, type CatchNoticeData, type CatchNoticeFloatingProps, type CatchNoticeInlineProps} from "./CatchNotice";
 import {CatchNoticeRegion} from "./CatchNoticeRegion";
@@ -49,17 +48,13 @@ const inlineNotices: {label: string; notice: CatchNoticeInlineProps}[] = [
   {label: "inline-info", notice: {body: `Guests pay into your own payout account. After 30 days free, ${brand.name} bills you 5% of ticket sales.`, recipe: "inline"}},
   {label: "inline-success", notice: {body: "Last scan · 7:41 PM · 1 place · paid", recipe: "inline", title: "Kabir Rao is in", tone: "success"}},
   {label: "inline-neutral", notice: {body: `About 62 rupees to send, at messaging rates. It goes on your ${brand.name} bill.`, recipe: "inline", tone: "neutral"}},
-  {label: "inline-action", notice: {action: {label: "Offer places", onPressed: noop}, body: "Pick several to offer places at once.", recipe: "inline", tone: "neutral"}},
+  {label: "inline-danger", notice: {actions: [{label: "Try again", onPressed: noop}], body: "Your changes weren't saved.", recipe: "inline", tone: "danger"}},
+  {label: "inline-action", notice: {actions: [{label: "Offer places", onPressed: noop}], body: "Pick several to offer places at once.", recipe: "inline", tone: "neutral"}},
   {
-    label: "inline-footer",
+    label: "inline-actions",
     notice: {
+      actions: [{label: "Call them", onPressed: noop}, {label: "Tell the planner", onPressed: noop}],
       body: "Flight 214 is on the ground. No car is there yet.",
-      footer: (
-        <CatchStack direction="row" gap={8} wrap>
-          <CatchButton label="Call them" onPressed={noop} size="sm" variant="secondary" />
-          <CatchButton label="Tell the planner" onPressed={noop} size="sm" variant="quiet" />
-        </CatchStack>
-      ),
       recipe: "inline",
       title: "Kabir landed early",
       tone: "warning",
@@ -83,8 +78,9 @@ function States() {
 /**
  * catch.notice on the web: every tone, an action, dismissal and an arrival,
  * and the inline recipe (Flutter's `CatchNotice.inline`) with its info,
- * success and neutral tints, a quiet action and a footer, light and dark. Arrivals open as a whole; Escape dismisses them, standing in
- * for the app's swipe, and they carry no motion to reduce. No board capture
+ * success, danger and neutral tints and its one or two actions, light and
+ * dark. Arrivals open as a whole; Escape dismisses them, standing in for the
+ * app's swipe, and they carry no motion to reduce. No board capture
  * shows a notice: the boards' toasts are the prototype's stand-in for
  * navigation.
  */

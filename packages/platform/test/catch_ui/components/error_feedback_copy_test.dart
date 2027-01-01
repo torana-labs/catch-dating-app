@@ -38,105 +38,29 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(CatchBanner), findsNothing);
+    expect(find.byType(CatchNotice), findsNothing);
     final completion = Completer<void>();
     final pending = mutation
         .run(container, (_) => completion.future)
         .catchError((_) {});
     await tester.pump();
     expect(container.read(mutation).isPending, isTrue);
-    expect(find.byType(CatchBanner), findsNothing);
+    expect(find.byType(CatchNotice), findsNothing);
     completion.completeError(const PermissionException('Raw diagnostic.'));
     await pending;
     await tester.pump();
-    expect(find.byType(CatchBanner), findsOneWidget);
+    expect(find.byType(CatchNotice), findsOneWidget);
     expect(find.text('Raw diagnostic.'), findsNothing);
     await tester.tap(find.text('Try again'));
     expect(recoveries, 1);
     await mutation.run(container, (_) async {});
     await tester.pump();
     expect(container.read(mutation).isSuccess, isTrue);
-    expect(find.byType(CatchBanner), findsNothing);
+    expect(find.byType(CatchNotice), findsNothing);
     mutation.reset(container);
     await tester.pump();
     expect(container.read(mutation).isIdle, isTrue);
-    expect(find.byType(CatchBanner), findsNothing);
-  });
-
-  testWidgets('message actions and reduced motion share the banner boundary', (
-    tester,
-  ) async {
-    var actions = 0;
-    Widget frame({required bool reducedMotion}) => MaterialApp(
-      theme: CatchTheme.light,
-      home: MediaQuery(
-        data: MediaQueryData(disableAnimations: reducedMotion),
-        child: Scaffold(
-          body: CatchBanner(
-            message: 'Booking updated.',
-            duration: const Duration(milliseconds: 800),
-            actions: [
-              CatchButton.text(label: 'View', onPressed: () => actions++),
-            ],
-          ),
-        ),
-      ),
-    );
-
-    await tester.pumpWidget(frame(reducedMotion: false));
-    final surface = find.descendant(
-      of: find.byType(CatchBanner),
-      matching: find.byType(AnimatedContainer),
-    );
-    expect(
-      tester.widget<AnimatedContainer>(surface).duration,
-      const Duration(milliseconds: 800),
-    );
-    await tester.tap(find.text('View'));
-    expect(actions, 1);
-    await tester.pumpWidget(frame(reducedMotion: true));
-    expect(tester.widget<AnimatedContainer>(surface).duration, Duration.zero);
-  });
-
-  testWidgets('absent retry action never exposes an inert retry button', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: CatchTheme.light,
-        home: const Scaffold(
-          body: CatchBanner.errorWithRetry(
-            message: 'Could not save.',
-            retryLabel: 'Retry',
-            onRetry: null,
-          ),
-        ),
-      ),
-    );
-    expect(find.text('Could not save.'), findsOneWidget);
-    expect(find.text('Retry'), findsNothing);
-  });
-
-  testWidgets('shared error banner uses caller copy without app localization', (
-    tester,
-  ) async {
-    var retries = 0;
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: CatchTheme.light,
-        home: Scaffold(
-          body: CatchBanner.errorWithRetry(
-            message: 'Enregistrement impossible.',
-            retryLabel: 'Réessayer',
-            onRetry: () => retries++,
-          ),
-        ),
-      ),
-    );
-    expect(find.text('Enregistrement impossible.'), findsOneWidget);
-    expect(find.text('Réessayer'), findsOneWidget);
-    await tester.tap(find.text('Réessayer'));
-    expect(retries, 1);
+    expect(find.byType(CatchNotice), findsNothing);
   });
 
   testWidgets(
@@ -181,7 +105,7 @@ void main() {
       expect(find.byType(CatchButton), findsNWidgets(2));
       await tester.tap(
         find.descendant(
-          of: find.widgetWithText(CatchBanner, 'Délai dépassé.'),
+          of: find.widgetWithText(CatchNotice, 'Délai dépassé.'),
           matching: find.text('Réessayer'),
         ),
       );
@@ -189,7 +113,7 @@ void main() {
       expect(permissionRecoveries, 0);
       await tester.tap(
         find.descendant(
-          of: find.widgetWithText(CatchBanner, 'Accès refusé.'),
+          of: find.widgetWithText(CatchNotice, 'Accès refusé.'),
           matching: find.text('Réessayer'),
         ),
       );

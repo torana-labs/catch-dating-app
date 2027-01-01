@@ -1,4 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_metric_section.dart';
+import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/primitives/catch_disclosure_icon.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:catch_ui/src/primitives/catch_surface.dart';
@@ -14,8 +18,8 @@ enum CatchMetricTileMode { plain, surface, tinted }
 enum CatchMetricTileTone { secondary, success, warning, danger }
 
 /// The system Stat: a tile with the label as a kicker, the value large, and a
-/// note under it, such as "Up 18%" in success. A row of them is a `CatchStack`
-/// row with `equal` set.
+/// note under it, such as "Up 18%" in success. Several go in a
+/// `CatchMetricSection`.
 class CatchMetricTile extends StatelessWidget {
   /// A tile ([CatchMetricTileMode.surface], the default), or the system's
   /// inline layout ([CatchMetricTileMode.plain]): no box and a section-size
@@ -44,7 +48,9 @@ class CatchMetricTile extends StatelessWidget {
   /// mark beside its label. Only a tile with its own surface takes a press.
   final VoidCallback? onPress;
 
-  /// A stat tile's least height, so a row of them lines up.
+  /// A stat tile's least height, so a row of them lines up. In the Host app a
+  /// [CatchMetricSection] does that itself, and its tiles are no taller than
+  /// what they hold.
   static const double statMinHeight = 118;
 
   @override
@@ -124,8 +130,12 @@ class CatchMetricTile extends StatelessWidget {
         child: stat,
       );
     }
+    final fits =
+        CatchRootScope.registerOf(context) == CatchRegister.quiet &&
+        context.findAncestorWidgetOfExactType<CatchMetricSection>() != null;
+    final minHeight = fits ? 0.0 : statMinHeight;
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: statMinHeight),
+      constraints: BoxConstraints(minHeight: minHeight),
       // A press layer centers what it holds, so the stat fills its tile and
       // starts at the top, level with the tile beside it.
       child: CatchSurface(
@@ -134,9 +144,15 @@ class CatchMetricTile extends StatelessWidget {
             ? stat
             : ConstrainedBox(
                 constraints: BoxConstraints(
-                  minHeight: statMinHeight - CatchSurfacePadding.md.extent * 2,
+                  minHeight: math.max(
+                    0,
+                    minHeight - CatchSurfacePadding.md.extent * 2,
+                  ),
                 ),
-                child: stat,
+                child: Align(
+                  alignment: AlignmentDirectional.topStart,
+                  child: stat,
+                ),
               ),
       ),
     );

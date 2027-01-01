@@ -19,8 +19,8 @@ const parts = [
   "CatchVideoEmbed", "CatchNoteCard",
   // The playbook section parts.
   "CatchBandHeader", "CatchFeatureTile",
-  // The site chrome parts: the offer bar, the status banner, the breadcrumb and the nav menu.
-  "CatchOfferBar", "CatchBanner", "CatchBreadcrumbRow", "CatchNavMenu",
+  // The site chrome parts: the offer bar, the breadcrumb and the nav menu.
+  "CatchOfferBar", "CatchBreadcrumbRow", "CatchNavMenu",
   // The playbook section components.
   "CatchScreenPreview", "CatchHeroSection", "CatchSplitSection", "CatchCtaSection", "CatchFaqSection",
   "CatchStoryCard", "CatchCardGrid", "CatchFlowLayout", "CatchFormStepList",
@@ -37,9 +37,8 @@ const known = new Set([
   ...Object.values(sheets).flatMap((css) => [...declared(css)]),
   // Set inline: CatchQrCode for its module count,
   // CatchDeviceFrame for the geometry it computes from each kind's spec,
-  // CatchBanner for each status band's color, CatchNavMenu for a sectioned
-// panel's column count, CatchSiteFooter for the link column width it measures,
-// CatchText for a display-giant figure's length.
+  // CatchNavMenu for a sectioned panel's column count, CatchSiteFooter for the
+  // link column width it measures, CatchText for a display-giant figure's length.
   "--catch-qr-modules",
   "--catch-device-aspect",
   "--catch-device-radius",
@@ -47,7 +46,6 @@ const known = new Set([
   "--catch-device-screen-radius",
   "--catch-device-camera-size",
   "--catch-device-camera-top",
-  "--catch-banner-status",
   "--catch-nav-menu-sections",
   "--catch-site-footer-column-min",
   "--catch-text-giant-chars",

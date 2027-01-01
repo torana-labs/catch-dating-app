@@ -29,10 +29,7 @@ void main() {
           .every((surface) => surface.onPress == null),
       isTrue,
     );
-    expect(
-      find.text('Select an attendee, then choose a destination.'),
-      findsNothing,
-    );
+    expect(find.text('Choose a guest, then where they go.'), findsNothing);
     expect(find.text('Confirm position'), findsNothing);
     expect(find.byType(Draggable<String>), findsNothing);
   });
@@ -116,12 +113,12 @@ void main() {
 
     // Invalid destinations say why as text on the tile, without hover, and
     // take no tap.
-    expect(findByTooltip('This unit is at capacity.'), findsNothing);
-    expect(_unitText('rect', 'This unit is at capacity.'), findsOneWidget);
+    expect(findByTooltip('There’s no room left here.'), findsNothing);
+    expect(_unitText('rect', 'There’s no room left here.'), findsOneWidget);
     expect(
       _unitText(
         'row',
-        'A safety separation keeps this destination unavailable.',
+        'This would put people together who need to be kept apart.',
       ),
       findsOneWidget,
     );
@@ -136,7 +133,7 @@ void main() {
     await tester.pump();
     await tester.tap(findByTooltip('More'));
     await tester.pump();
-    await tester.tap(find.text('Release pinned placement'));
+    await tester.tap(find.text('Stop keeping them here'));
     await tester.pump();
     expect(confirmed, isTrue);
     expect(released, isTrue);
@@ -184,7 +181,7 @@ void main() {
     expect(tester.getTopLeft(_unit('zone')).dy, greaterThan(first.dy));
     expect(
       find.text(
-        'On larger screens, drag is also available. Tap controls always work.',
+        'On larger screens you can also drag people. Tapping always works.',
       ),
       findsOneWidget,
     );
@@ -220,7 +217,7 @@ void main() {
     expect(
       _unitText(
         'row',
-        'A safety separation keeps this destination unavailable.',
+        'This would put people together who need to be kept apart.',
       ),
       findsOneWidget,
     );

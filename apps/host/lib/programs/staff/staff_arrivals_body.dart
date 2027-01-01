@@ -132,7 +132,6 @@ class _StaffArrivalNotice extends StatelessWidget {
     final l10n = context.l10n;
     final row = arrival.row;
     final (status, _) = staffArrivalFlightStatus(l10n, row);
-    final moves = staffArrivalMoves(row).take(2).toList(growable: false);
     return CatchNotice.inline(
       key: ValueKey<String>('staff-arrival-notice-${row.legId}'),
       tone: CatchNoticeTone.warning,
@@ -146,24 +145,13 @@ class _StaffArrivalNotice extends StatelessWidget {
         status,
         l10n.hostStaffArrivalsFor(destination: row.destinationLabel),
       ].join(' · '),
-      footer: moves.isEmpty
-          ? null
-          : CatchStack(
-              direction: CatchStackDirection.row,
-              gap: CatchStackGap.g8,
-              wrap: true,
-              children: [
-                for (final (index, move) in moves.indexed)
-                  CatchButton(
-                    label: staffArrivalMoveLabel(l10n, move),
-                    size: CatchButtonSize.md,
-                    variant: index == 0
-                        ? CatchButtonVariant.primary
-                        : CatchButtonVariant.quiet,
-                    onPressed: arrival.blocked ? null : () => onMove(move),
-                  ),
-              ],
-            ),
+      actions: [
+        for (final move in staffArrivalMoves(row).take(2))
+          CatchNoticeAction(
+            label: staffArrivalMoveLabel(l10n, move),
+            onPressed: arrival.blocked ? null : () => onMove(move),
+          ),
+      ],
     );
   }
 }

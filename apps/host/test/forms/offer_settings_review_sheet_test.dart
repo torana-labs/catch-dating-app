@@ -69,8 +69,8 @@ void main() {
     (
       'offers the server did not count',
       null,
-      'These settings apply to future offers. '
-          'Existing offers keep their recorded terms.',
+      'This changes new offers only. '
+          'Offers you’ve already made keep their terms.',
     ),
   ]) {
     testWidgets('the review of new payment terms names $name', (tester) async {
