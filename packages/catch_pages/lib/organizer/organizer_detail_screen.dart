@@ -24,7 +24,6 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
@@ -51,6 +50,9 @@ class OrganizerDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
+  /// The host Message was pressed for last; a failure stands over their row.
+  String? _messaged;
+
   @override
   void initState() {
     super.initState();
@@ -62,6 +64,36 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
           AnalyticsEvents.organizerViewed,
           parameters: {AnalyticsParameters.organizerId: widget.organizerId},
         );
+  }
+
+  Future<void> _messageHost(
+    BuildContext buttonContext,
+    OrganizerHostProfile host,
+  ) async {
+    setState(() => _messaged = host.uid);
+    final String matchId;
+    try {
+      matchId = await OrganizerHostContactController.startConversationMutation
+          .run(
+            ref,
+            (tx) => tx
+                .get(organizerHostContactControllerProvider.notifier)
+                .startConversation(
+                  organizerId: widget.organizerId,
+                  hostUid: host.uid,
+                ),
+          );
+    } on Object {
+      // The notice over their row says why.
+      return;
+    }
+    if (!buttonContext.mounted) return;
+    unawaited(
+      buttonContext.pushNamed(
+        Routes.chatScreen.name,
+        pathParameters: {'matchId': matchId},
+      ),
+    );
   }
 
   @override
@@ -160,48 +192,21 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
         )) {
           return;
         }
-        final matchId = await OrganizerHostContactController
-            .startConversationMutation
-            .run(
-              ref,
-              (tx) => tx
-                  .get(organizerHostContactControllerProvider.notifier)
-                  .startConversation(
-                    organizerId: organizerId,
-                    hostUid: host.uid,
-                  ),
-            );
-        if (!buttonContext.mounted) return;
-        unawaited(
-          buttonContext.pushNamed(
-            Routes.chatScreen.name,
-            pathParameters: {'matchId': matchId},
-          ),
-        );
+        await _messageHost(buttonContext, host);
       }
 
-      listenToCatchMutationErrors(
-        context,
-        ref,
-        mutations: [
-          OrganizerFollowController.pushNotificationsMutation,
-          OrganizerHostContactController.startConversationMutation,
-        ],
+      // A failed follow, or a failed change to its alerts, is said under its
+      // button.
+      final followFailure =
+          failedMutationError(joinMutation) ??
+          failedMutationError(leaveMutation) ??
+          failedMutationError(pushMutation);
+      final messageFailure = failedMutationError(messageHostMutation);
+      String say(Object error) => appErrorMessage(
+        error,
+        l10n: context.l10n,
+        context: AppErrorContext.organizer,
       );
-      // A failed follow is said under its button.
-      final followError = joinMutation.hasError
-          ? mutationErrorMessage(
-              joinMutation,
-              l10n: context.l10n,
-              context: AppErrorContext.organizer,
-            )
-          : leaveMutation.hasError
-          ? mutationErrorMessage(
-              leaveMutation,
-              l10n: context.l10n,
-              context: AppErrorContext.organizer,
-            )
-          : null;
       final page = bodyState.page;
       void share(BuildContext buttonContext) => showOrganizerShareCardSheet(
         buttonContext,
@@ -244,7 +249,14 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
           body: OrganizerDetailBody(
             state: bodyState,
             now: now,
-            followError: followError,
+            followError: followFailure == null ? null : say(followFailure),
+            messageFailure: switch ((_messaged, messageFailure)) {
+              (final hostUid?, final error?) => (
+                hostUid: hostUid,
+                message: say(error),
+              ),
+              _ => null,
+            },
             onClaim: claimPath == null
                 ? null
                 : () => openPage(AppConfig.publicSiteUrl.resolve(claimPath)),

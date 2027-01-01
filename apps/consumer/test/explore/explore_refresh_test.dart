@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_consumer_app/explore/explore_body.dart';
 import 'package:catch_consumer_app/explore/explore_cross_paths_provider.dart';
 import 'package:catch_consumer_app/explore/explore_screen.dart';
 import 'package:catch_consumer_app/explore/explore_view_model.dart';
@@ -14,7 +15,6 @@ import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/firebase/cursor_page.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/event_organizer_summary_fixture.dart';
 import 'package:catch_test_support/events_test_helpers.dart'
@@ -169,7 +169,7 @@ void main() {
     expect(card('friday'), findsOneWidget);
     expect(
       find.descendant(
-        of: find.byType(CatchNoticeOverlay),
+        of: find.byType(ExploreBody),
         matching: find.byType(CatchNotice),
       ),
       findsOneWidget,

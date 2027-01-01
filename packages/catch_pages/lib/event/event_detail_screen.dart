@@ -45,6 +45,7 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
@@ -111,7 +112,6 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         _EventDetailScreenActions,
         EventBookingDockResolver<EventDetailScreen> {
   String? _recordedInviteLinkId;
-  String? _viewedEventId;
   bool _openedReview = false;
 
   @override
@@ -191,6 +191,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
     ValueChanged<BuildContext>? onAddToCalendar;
     var calendarInStatus = false;
     EventDockContent? dock;
+    Widget? saveFailure;
     final Widget body;
 
     final event = vm?.event;
@@ -385,12 +386,6 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
 
       _logEventViewed(event);
       if (vm.isAuthenticated) _listenToBookingOutcomes(event);
-      listenToCatchMutationErrors(
-        context,
-        ref,
-        mutations: [EventDetailController.toggleSavedEventMutation],
-        errorContext: AppErrorContext.event,
-      );
 
       void shareEvent(BuildContext anchor) => unawaited(
         _shareEvent(
@@ -426,6 +421,12 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       overPhoto = true;
       isSaved = vm.isSaved;
       savePending = saveMutation.isPending;
+      if (saveMutation.hasError) {
+        saveFailure = CatchLocalizedErrorBanner.mutation(
+          mutation: saveMutation,
+          context: AppErrorContext.event,
+        );
+      }
       // Nobody saves an event that is over, but one saved before can go.
       onToggleSaved = state.isOver && !vm.isSaved
           ? null
@@ -596,13 +597,19 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
           ],
         ),
         body: body,
+        // Save is an icon in the bar, with nothing over it, so what failed
+        // stands at the bottom, in view wherever the page is scrolled to.
         dock: dockContent == null
-            ? null
+            ? saveFailure == null
+                  ? null
+                  : CatchDock.custom(child: saveFailure)
             : CatchDock(
                 primary: dockContent.primary,
                 secondary: dockContent.secondary,
                 summary: dockContent.summary,
-                header: dockContent.header,
+                header: saveFailure == null
+                    ? dockContent.header
+                    : CatchStack(children: [?dockContent.header, saveFailure]),
                 footer: dockContent.footer,
               ),
       ),
@@ -734,54 +741,6 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         );
       }
     });
-  }
-
-  EventDetailAttribution? get _crossPathsAttribution =>
-      switch (widget.attribution) {
-        final attribution?
-            when attribution.source ==
-                EventDetailAttributionSource.crossPaths =>
-          attribution,
-        _ => null,
-      };
-
-  void _logEventStep(String name, Event event) {
-    // A host looking at their own page is not a guest finding an event.
-    if (AppConfig.appRole.isHost) return;
-    ref
-        .read(appAnalyticsProvider)
-        .logEvent(
-          name,
-          parameters: {
-            AnalyticsParameters.eventId: event.id,
-            AnalyticsParameters.activityKind: event.activityKind.name,
-          },
-        );
-  }
-
-  /// Once for each event this page shows, however often it rebuilds.
-  void _logEventViewed(Event event) {
-    if (_viewedEventId == event.id) return;
-    _viewedEventId = event.id;
-    _logEventStep(AnalyticsEvents.eventViewed, event);
-  }
-
-  void _logCrossPathsBooking(
-    String name,
-    Event event,
-    EventDetailAttribution attribution,
-  ) {
-    ref
-        .read(appAnalyticsProvider)
-        .logEvent(
-          name,
-          parameters: {
-            AnalyticsParameters.eventId: event.id,
-            AnalyticsParameters.surface: 'event_detail',
-            AnalyticsParameters.rankingVersion: attribution.rankingVersion,
-            AnalyticsParameters.reasonCodes: attribution.reasonCodes.join(','),
-          },
-        );
   }
 
   bool get _initialEventMatchesRoute =>

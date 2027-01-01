@@ -17,6 +17,7 @@ import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
@@ -63,12 +64,6 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
       markAllReadPending: markAllReadMutation.isPending,
     );
 
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [ActivityController.markAllReadMutation],
-      errorContext: AppErrorContext.dashboard,
-    );
     final markAllRead = state.showMarkAllReadAction
         ? CatchTopBarAction(
             label: context
@@ -125,6 +120,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
               builder: (context, _) => ActivityScreenBody(
                 state: state,
                 notices: notices,
+                error: failedMutationError(markAllReadMutation),
                 onAppeal: (notice) => unawaited(_appeal(notice)),
                 onRetry: state.uid == null
                     ? null
@@ -294,9 +290,14 @@ class ActivityScreenBody extends StatelessWidget {
     required this.onOpenRoute,
     this.notices = const <SafetyNotice>[],
     this.onAppeal,
+    this.error,
   });
 
   final NotificationsListState state;
+
+  /// Why Mark all read did not go through; it stands under the bar its button
+  /// is in.
+  final Object? error;
   final VoidCallback? onRetry;
   final ValueChanged<String> onOpenRoute;
 
@@ -318,6 +319,8 @@ class ActivityScreenBody extends StatelessWidget {
     // A page with nothing but one message shows it in the middle.
     if (notices.isEmpty && state is! NotificationsContent) return section;
     return CatchPageBody.sections([
+      if (error case final error?)
+        CatchLocalizedErrorBanner(error, context: AppErrorContext.dashboard),
       if (notices.isNotEmpty)
         CatchSection(
           key: const ValueKey<String>('activity-safety-notices'),

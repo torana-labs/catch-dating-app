@@ -14,8 +14,10 @@ import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_bookings/domain/event_viewer_state.dart';
 import 'package:catch_bookings/domain/weekly_activity_summary.dart';
 import 'package:catch_connections/data/match_repository.dart';
+import 'package:catch_connections/data/swipe_repository.dart';
 import 'package:catch_connections/domain/cross_paths_suggestion.dart';
 import 'package:catch_connections/domain/match.dart';
+import 'package:catch_connections/domain/swipe.dart';
 import 'package:catch_consumer_app/auth/auth_screen.dart';
 import 'package:catch_consumer_app/calendar/calendar_screen.dart';
 import 'package:catch_consumer_app/calendar/saved_events_screen.dart';
@@ -3858,6 +3860,31 @@ Future<void> _driveEventRecapToHostPhotos(WidgetTester tester) async {
   await pumpFeatureUi(tester);
 }
 
+class _CaptureFailingSwipeRepository extends Fake implements SwipeRepository {
+  @override
+  Future<void> recordSwipe({required Swipe swipe}) async =>
+      throw StateError('Capture pick failed');
+}
+
+/// Presses Pick beside the first person, which the repository refuses.
+Future<void> _driveEventRecapPick(WidgetTester tester) async {
+  final pick = find.descendant(
+    of: find.byKey(SwipeKeys.afterEventPerson(_eventRecapProfiles[0].uid)),
+    matching: find.text('Pick'),
+  );
+  await tester.scrollUntilVisible(
+    pick,
+    320,
+    scrollable: findVerticalScrollable(
+      within: find.byKey(const ValueKey('after-event-screen')),
+    ),
+  );
+  await Scrollable.ensureVisible(tester.element(pick), alignment: 0.6);
+  await tester.pump();
+  await tester.tap(pick);
+  await pumpFeatureUi(tester);
+}
+
 final _activityScreenNotifications = UtilitySurfaceFixtures.notifications;
 
 enum _ActivityMarkAllReadCaptureMode { pending, error }
@@ -3879,7 +3906,8 @@ class _ActivityMarkAllReadCaptureState
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _untilFollowed();
       if (!mounted || _started) return;
       _started = true;
       ActivityController.markAllReadMutation.reset(ref);
@@ -3900,13 +3928,9 @@ class _ActivityMarkAllReadCaptureState
   }
 
   void _runError(Mutation<void> mutation) {
-    final error = StateError('Capture mark all read failed');
-    unawaited(
-      mutation.run(ref, (_) async => throw error).catchError((_) {
-        if (!mounted) return;
-        showCatchNoticeError(context, error);
-      }),
-    );
+    mutation
+        .run(ref, (_) async => throw StateError('Capture mark all read failed'))
+        .ignore();
   }
 
   @override
@@ -4118,6 +4142,11 @@ Future<void> _driveSettingsHelp(WidgetTester tester) async {
   await tester.pump();
 }
 
+Future<void> _driveSettingsPreference(WidgetTester tester) async {
+  await tester.tap(find.byKey(SettingsKeys.messagesSwitch));
+  await pumpFeatureUi(tester);
+}
+
 Future<void> _resetSettingsHelpLink(WidgetTester tester) async =>
     AppConfig.resetLegalUrlDefinesOverrideForTesting();
 
@@ -4147,8 +4176,6 @@ class _SettingsWithHelpLinkCaptureState
 
 enum _SettingsMutationCaptureMode {
   preferencePending,
-  preferenceError,
-  preferenceOffline,
   deletePending,
   deleteError,
   deleteOffline,
@@ -4177,7 +4204,8 @@ class _SettingsMutationCaptureState
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _untilFollowed();
       if (!mounted || _started) return;
       _started = true;
       _resetMutations();
@@ -4196,18 +4224,6 @@ class _SettingsMutationCaptureState
     switch (widget.mode) {
       case _SettingsMutationCaptureMode.preferencePending:
         _runPending(SettingsController.savePreferenceMutation);
-        break;
-      case _SettingsMutationCaptureMode.preferenceError:
-        _runError(
-          SettingsController.savePreferenceMutation,
-          StateError('Capture preference save failed'),
-        );
-        break;
-      case _SettingsMutationCaptureMode.preferenceOffline:
-        _runError(
-          SettingsController.savePreferenceMutation,
-          obviousOfflineException(),
-        );
         break;
       case _SettingsMutationCaptureMode.deletePending:
         _runPending(SettingsController.requestAccountDeletionMutation);
@@ -7681,6 +7697,21 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
   ),
   ScreenCaptureEntry(
+    id: 'event_recap_pick_failed',
+    routeIds: const <String>['eventRecapScreen'],
+    device: CaptureDevice.reviewPhone,
+    includeOverlays: true,
+    providerOverrides: [
+      ..._eventRecapProviderOverrides(),
+      uidProvider.overrideWithValue(const AsyncData(captureViewerUid)),
+      swipeRepositoryProvider.overrideWithValue(
+        _CaptureFailingSwipeRepository(),
+      ),
+    ],
+    builder: _eventRecapCapture,
+    drive: _driveEventRecapPick,
+  ),
+  ScreenCaptureEntry(
     id: 'event_recap_loading',
     routeIds: const <String>['eventRecapScreen'],
     device: CaptureDevice.reviewPhone,
@@ -8463,6 +8494,20 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         const Duration(hours: 2),
       ),
       mutationMode: EventSuccessCompanionMutationCaptureMode.feedbackPending,
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'event_success_companion_feedback_error',
+    routeIds: const <String>['eventSuccessCompanionScreen'],
+    device: CaptureDevice.iphone17Pro,
+    providerOverrides: eventSuccessCompanionProviderOverrides(),
+    builder: (context) => eventSuccessCompanionCapture(
+      participation: EventSuccessCompanionFixtures.attendedParticipation(),
+      existingFeedback: EventSuccessCompanionFixtures.feedback,
+      now: EventSuccessCompanionFixtures.socialEvent.endTime.add(
+        const Duration(hours: 2),
+      ),
+      mutationMode: EventSuccessCompanionMutationCaptureMode.feedbackError,
     ),
   ),
   ScreenCaptureEntry(
@@ -9544,19 +9589,33 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'settings_preference_error',
     routeIds: const <String>['settingsScreen'],
     device: CaptureDevice.reviewTall,
-    providerOverrides: _settingsAccountProviderOverrides(),
-    builder: (context) => const _SettingsMutationCapture(
-      mode: _SettingsMutationCaptureMode.preferenceError,
-    ),
+    providerOverrides: [
+      ..._settingsAccountProviderOverrides(),
+      userProfileRepositoryProvider.overrideWithValue(
+        _CaptureEditableProfileRepository(
+          profile: captureViewer,
+          updateError: StateError('Capture preference save failed'),
+        ),
+      ),
+    ],
+    drive: _driveSettingsPreference,
+    builder: (context) => const SettingsScreen(),
   ),
   ScreenCaptureEntry(
     id: 'settings_preference_offline',
     routeIds: const <String>['settingsScreen'],
     device: CaptureDevice.reviewTall,
-    providerOverrides: _settingsAccountProviderOverrides(),
-    builder: (context) => const _SettingsMutationCapture(
-      mode: _SettingsMutationCaptureMode.preferenceOffline,
-    ),
+    providerOverrides: [
+      ..._settingsAccountProviderOverrides(),
+      userProfileRepositoryProvider.overrideWithValue(
+        _CaptureEditableProfileRepository(
+          profile: captureViewer,
+          updateError: obviousOfflineException(),
+        ),
+      ),
+    ],
+    drive: _driveSettingsPreference,
+    builder: (context) => const SettingsScreen(),
   ),
   ScreenCaptureEntry(
     id: 'settings_delete_pending',

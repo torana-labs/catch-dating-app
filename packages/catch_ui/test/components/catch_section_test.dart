@@ -40,6 +40,28 @@ void main() {
   double left(WidgetTester tester, String text) =>
       tester.getTopLeft(find.text(text)).dx;
 
+  testWidgets('a notice stands off the line above and has none to its row', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      CatchSection(
+        children: [
+          row('Asha'),
+          CatchNotice.inline(body: 'Not sent.', tone: CatchNoticeTone.danger),
+          row('Kabir'),
+        ],
+      ),
+    );
+    final line = tester.getRect(find.byType(CatchDivider));
+    final notice = tester.getRect(find.byType(CatchNotice));
+    expect(notice.top - line.bottom, CatchSpacing.s3);
+    expect(
+      tester.getTopLeft(find.text('Kabir')).dy,
+      greaterThan(notice.bottom),
+    );
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
   testWidgets('title, fields and rows all start on one edge in their boxes', (
     tester,
   ) async {

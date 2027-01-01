@@ -1,6 +1,8 @@
 part of 'event_detail_screen.dart';
 
 mixin _EventDetailScreenActions on ConsumerState<EventDetailScreen> {
+  String? _viewedEventId;
+
   /// This page's own address, with every invite it was opened with, so a
   /// detour through sign-in or the profile comes back to the same page.
   String _ownLocation({bool opensReview = false}) =>
@@ -161,6 +163,54 @@ mixin _EventDetailScreenActions on ConsumerState<EventDetailScreen> {
         },
       ),
     );
+  }
+
+  EventDetailAttribution? get _crossPathsAttribution =>
+      switch (widget.attribution) {
+        final attribution?
+            when attribution.source ==
+                EventDetailAttributionSource.crossPaths =>
+          attribution,
+        _ => null,
+      };
+
+  void _logEventStep(String name, Event event) {
+    // A host looking at their own page is not a guest finding an event.
+    if (AppConfig.appRole.isHost) return;
+    ref
+        .read(appAnalyticsProvider)
+        .logEvent(
+          name,
+          parameters: {
+            AnalyticsParameters.eventId: event.id,
+            AnalyticsParameters.activityKind: event.activityKind.name,
+          },
+        );
+  }
+
+  /// Once for each event this page shows, however often it rebuilds.
+  void _logEventViewed(Event event) {
+    if (_viewedEventId == event.id) return;
+    _viewedEventId = event.id;
+    _logEventStep(AnalyticsEvents.eventViewed, event);
+  }
+
+  void _logCrossPathsBooking(
+    String name,
+    Event event,
+    EventDetailAttribution attribution,
+  ) {
+    ref
+        .read(appAnalyticsProvider)
+        .logEvent(
+          name,
+          parameters: {
+            AnalyticsParameters.eventId: event.id,
+            AnalyticsParameters.surface: 'event_detail',
+            AnalyticsParameters.rankingVersion: attribution.rankingVersion,
+            AnalyticsParameters.reasonCodes: attribution.reasonCodes.join(','),
+          },
+        );
   }
 }
 
