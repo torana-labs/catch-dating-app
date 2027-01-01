@@ -120,9 +120,8 @@ class _HostTrackingSettingsInputSectionState
                 onValidate: (value) =>
                     _optionalId(value, RegExp(r'^G-[A-Z0-9]{4,20}$')),
               ),
-              CatchField.toggle(
+              CatchSettingRow(
                 key: const ValueKey('host-tracking-enabled'),
-                copy: catchFieldCopy(l10n),
                 title: l10n.hostsTrackingSettingsEnabled,
                 contract: CatchContractConstraints
                     .setOrganizerTrackingSettingsCallablePayloadEnabled,

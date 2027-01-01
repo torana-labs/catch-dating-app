@@ -25,10 +25,9 @@ class OrganizerLockedBody extends StatelessWidget {
               child: CatchSection(
                 children: [
                   for (var row = 0; row < 4; row++)
-                    const CatchIndexRow(
-                      title: CatchSkeleton.sampleRecordTitle,
-                      onTap: null,
-                      end: CatchRowEnd.none(),
+                    const CatchFactRow(
+                      label: CatchSkeleton.sampleRecordTitle,
+                      value: null,
                     ),
                 ],
               ),

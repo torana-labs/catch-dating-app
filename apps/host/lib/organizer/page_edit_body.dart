@@ -193,9 +193,10 @@ class OrganizerPageEditBody extends StatelessWidget {
         if (state.isOwner)
           CatchSection(
             children: [
-              CatchIndexRow(
+              CatchSettingRow(
+                key: const ValueKey<String>('page-edit-listed'),
                 title: l10n.hostOrganizerPageShow,
-                subtitle: draft.listed
+                support: draft.listed
                     ? l10n.hostOrganizerPageShowOn
                     : !state.canList
                     ? l10n.hostOrganizerPageShowBlocked
@@ -209,17 +210,10 @@ class OrganizerPageEditBody extends StatelessWidget {
                         HostOrganizerPublicationKind.everywhere =>
                           l10n.hostOrganizerPageShowOff,
                       },
-                end: CatchRowEnd.control(
-                  CatchToggleInput(
-                    key: const ValueKey<String>('page-edit-listed'),
-                    value: draft.listed,
-                    semanticLabel: l10n.hostOrganizerPageShow,
-                    contract: CatchContractConstraints
-                        .updateOrganizerCallablePayloadFieldsPublicListingEnabled,
-                    onChanged: busy || !state.canList ? null : onListed,
-                  ),
-                ),
-                onTap: null,
+                value: draft.listed,
+                contract: CatchContractConstraints
+                    .updateOrganizerCallablePayloadFieldsPublicListingEnabled,
+                onChanged: busy || !state.canList ? null : onListed,
               ),
             ],
           ),

@@ -484,11 +484,11 @@ void main() {
         ),
       );
       await pumpFeatureUi(tester);
-      final toggle = tester.widget<CatchField>(
+      final toggle = tester.widget<CatchSettingRow>(
         find.byKey(const ValueKey('host-tracking-enabled')),
       );
-      expect(toggle.toggled, isFalse);
-      expect(toggle.onToggle, isNull);
+      expect(toggle.value, isFalse);
+      expect(toggle.onChanged, isNull);
       expect(
         find.byKey(const ValueKey('host-tracking-policy-blocked')),
         findsOneWidget,

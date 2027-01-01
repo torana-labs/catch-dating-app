@@ -135,20 +135,23 @@ class _OrganizerHostAccessFormState
               ...organizerAccessSections(
                 context,
                 can: can,
-                onChanged: busy
-                    ? null
-                    : (next) => setState(() {
-                        _picked = next;
-                        _failed = false;
-                      }),
+                // The switches keep their look while Save runs; a tap on one
+                // would be lost with it, so it does nothing.
+                onChanged: (next) {
+                  if (busy) return;
+                  setState(() {
+                    _picked = next;
+                    _failed = false;
+                  });
+                },
               ),
               CatchSection(
                 title: l10n.hostOrganizerAgentLimitGroup,
                 children: [
-                  CatchIndexRow(
+                  CatchLinkRow(
                     key: const ValueKey<String>('organizer-access-agents'),
                     title: l10n.hostOrganizerAgentsTitle,
-                    subtitle: switch (AgentLimit.of(
+                    support: switch (AgentLimit.of(
                       widget.access.agentLimit(host.uid),
                     )) {
                       AgentLimit.same => l10n.hostOrganizerAgentLimitSame(
@@ -157,8 +160,9 @@ class _OrganizerHostAccessFormState
                       AgentLimit.limited => l10n.hostOrganizerAgentLimitLimited,
                       AgentLimit.off => l10n.hostOrganizerAgentLimitOff,
                     },
-                    end: const CatchRowEnd.opens(),
-                    onTap: busy ? null : () => unawaited(_openAgents(changed)),
+                    onTap: () {
+                      if (!busy) unawaited(_openAgents(changed));
+                    },
                   ),
                 ],
               ),
@@ -166,19 +170,22 @@ class _OrganizerHostAccessFormState
               CatchSection(
                 title: host.displayName,
                 children: [
-                  CatchIndexRow(
+                  CatchLinkRow(
                     key: const ValueKey<String>('organizer-access-make-owner'),
                     title: l10n.hostOrganizerTeamMakeOwner,
-                    subtitle: l10n.hostOrganizerAccessMakeOwnerDetail,
-                    end: const CatchRowEnd.opens(),
-                    onTap: busy ? null : () => unawaited(_makeOwner()),
+                    support: l10n.hostOrganizerAccessMakeOwnerDetail,
+                    onTap: () {
+                      if (!busy) unawaited(_makeOwner());
+                    },
                   ),
-                  CatchIndexRow(
+                  CatchLinkRow(
                     key: const ValueKey<String>('organizer-access-remove'),
                     title: l10n.hostOrganizerAccessRemove,
-                    subtitle: l10n.hostOrganizerAccessRemoveDetail,
-                    end: const CatchRowEnd.opens(),
-                    onTap: busy ? null : () => unawaited(_remove()),
+                    support: l10n.hostOrganizerAccessRemoveDetail,
+                    destructive: true,
+                    onTap: () {
+                      if (!busy) unawaited(_remove());
+                    },
                   ),
                 ],
               ),

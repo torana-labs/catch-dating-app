@@ -136,22 +136,25 @@ class _OrganizerPageNoteScreenState
                     },
                   ),
                 ),
-                CatchFieldLanes.single(
-                  child: CatchField.toggle(
-                    key: const ValueKey<String>('page-note-pin'),
-                    copy: catchFieldCopy(l10n),
-                    title: l10n.hostOrganizerPageNotePin,
-                    contract: CatchContractConstraints
-                        .manageOrganizerOwnerPageCallablePayloadPinned,
-                    value: _pinned,
-                    onChanged: adding.isPending
-                        ? null
-                        : (pinned) => setState(() {
-                            _pinned = pinned;
-                            _requestId = hostEventRequestId();
-                            keepDraft();
-                          }),
-                  ),
+                CatchSection(
+                  children: [
+                    CatchSettingRow(
+                      key: const ValueKey<String>('page-note-pin'),
+                      title: l10n.hostOrganizerPageNotePin,
+                      contract: CatchContractConstraints
+                          .manageOrganizerOwnerPageCallablePayloadPinned,
+                      value: _pinned,
+                      // While the note is on its way, a change would be lost.
+                      onChanged: (pinned) {
+                        if (adding.isPending) return;
+                        setState(() {
+                          _pinned = pinned;
+                          _requestId = hostEventRequestId();
+                        });
+                        keepDraft();
+                      },
+                    ),
+                  ],
                 ),
                 if (adding.hasError)
                   CatchNotice.inline(

@@ -123,8 +123,8 @@ void main() {
     expect(find.byKey(const ValueKey('host-sales-chart')), findsOneWidget);
     expect(find.text('Asha Verma'), findsOneWidget);
     expect(find.text('Guest'), findsOneWidget);
-    expect(find.text('3 Dec, 6:30 PM'), findsOneWidget);
-    expect(find.text('3 Dec, 6:30 PM · Refunded'), findsOneWidget);
+    expect(find.textContaining('3 Dec, 6:30 PM'), findsNWidgets(2));
+    expect(find.textContaining('3 Dec, 6:30 PM · Refunded'), findsOneWidget);
     expect(find.text('Razorpay fees'), findsOneWidget);
     expect(find.text('₹3K'), findsOneWidget);
     expect(find.textContaining(Brand.name), findsNothing);
@@ -398,12 +398,15 @@ void main() {
       expect(find.text('₹1,500'), findsOneWidget);
       expect(find.text(r'$49.99'), findsOneWidget);
       expect(find.text('₹200'), findsOneWidget);
-      expect(find.text('Asha Verma · Long Table Supper'), findsOneWidget);
-      expect(find.text('Offer'), findsOneWidget);
-      expect(find.text('Form fee'), findsOneWidget);
-      expect(find.text('Due for 3 days'), findsOneWidget);
-      expect(find.text('Due for 1 day'), findsOneWidget);
-      expect(find.text('Due today'), findsOneWidget);
+      expect(
+        find.textContaining('Asha Verma · Long Table Supper'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Offer'), findsOneWidget);
+      expect(find.textContaining('Form fee'), findsOneWidget);
+      expect(find.textContaining('Due for 3 days'), findsOneWidget);
+      expect(find.textContaining('Due for 1 day'), findsOneWidget);
+      expect(find.textContaining('Due today'), findsOneWidget);
       expect(
         find.text(
           'Your payment service can’t send these for you. Refund each guest '
@@ -421,7 +424,10 @@ void main() {
     testWidgets('a host who sees sales reads the rows and who makes them, '
         'with nothing to press', (tester) async {
       await pumpRefunds(tester, refunds: [ticket], isOwner: false);
-      expect(find.text('Asha Verma · Long Table Supper'), findsOneWidget);
+      expect(
+        find.textContaining('Asha Verma · Long Table Supper'),
+        findsOneWidget,
+      );
       expect(
         find.text('Mira Shah makes these, then marks each one done.'),
         findsOneWidget,

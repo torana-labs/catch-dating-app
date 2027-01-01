@@ -11350,20 +11350,6 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.inbox.host_inbox_screen"
   },
-  "hostsHostPaymentAccountCardVisiblecopyNotSetUp": "Not set up",
-  "@hostsHostPaymentAccountCardVisiblecopyNotSetUp": {
-    "description": "Product copy used by apps/host/lib/organizer/payments/host_payment_account_card.dart (visibleCopy).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.payments.host_payment_account_card"
-  },
-  "hostsHostPaymentAccountCardVisiblecopyReady": "Ready",
-  "@hostsHostPaymentAccountCardVisiblecopyReady": {
-    "description": "Product copy used by apps/host/lib/organizer/payments/host_payment_account_card.dart (visibleCopy).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.payments.host_payment_account_card"
-  },
   "imageUploadsProfilePhotoEditorScreenVisiblecopyDelete": "Delete",
   "@imageUploadsProfilePhotoEditorScreenVisiblecopyDelete": {
     "description": "Product copy used by apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart (visibleCopy).",
@@ -21724,8 +21710,6 @@
   "@hostKeyConnectionProviderKhalti": {"description": "Brand name of the Khalti payment provider, inserted into generic key-connection strings. Keep as-is in every language.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.payments.host_key_connection_section"},
   "hostKeyConnectionTitle": "{provider} account",
   "@hostKeyConnectionTitle": {"description": "Payments screen: heading of the section where an organizer connects their own merchant account at a key-based payment provider such as Khalti.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.payments.host_key_connection_section", "placeholders": {"provider": {"type": "String", "example": "Khalti"}}},
-  "hostKeyConnectionIntroTitle": "Guests pay you directly",
-  "@hostKeyConnectionIntroTitle": {"description": "Payments screen, key-based provider section: title explaining that guest payments go to the organizer's own merchant account.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.payments.host_key_connection_section"},
   "hostKeyConnectionIntroBody": "Ticket payments go straight to your own {provider} merchant account, and refunds come out of it. Outmore never holds your money.",
   "@hostKeyConnectionIntroBody": {"description": "Payments screen, key-based provider section: how money flows once the organizer connects their merchant account.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.payments.host_key_connection_section", "placeholders": {"provider": {"type": "String", "example": "Khalti"}}},
   "hostKeyConnectionNeedsKey": "Needs a fresh key",
@@ -22146,6 +22130,12 @@
   "@hostMembershipsPublishPlan": {"description": "Publish a draft plan.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.memberships"},
   "hostMembershipsPublishPlanBody": "Members can join from your organizer page.",
   "@hostMembershipsPublishPlanBody": {"description": "Explains publishing a plan.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.memberships"},
+  "hostMembershipsPlanIsDraft": "Nobody can see this plan yet",
+  "@hostMembershipsPlanIsDraft": {"description": "A draft plan, beside the button that puts it on sale.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.memberships"},
+  "hostMembershipsArchivePlanTitle": "Stop selling this plan?",
+  "@hostMembershipsArchivePlanTitle": {"description": "Asks before a membership plan stops taking new members.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.memberships"},
+  "hostMembershipsPerkTooLong": "Keep each perk under {count} characters.",
+  "@hostMembershipsPerkTooLong": {"description": "A line of the perks box is too long.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.memberships"},
   "hostMembershipsArchivePlan": "Stop selling",
   "@hostMembershipsArchivePlan": {"description": "Archive a plan.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.memberships"},
   "hostMembershipsArchivePlanBody": "Existing members keep their membership; nobody new can join.",

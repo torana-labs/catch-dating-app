@@ -34,16 +34,14 @@ class OrganizerBillBody extends StatelessWidget {
         CatchSection(
           title: l10n.hostOrganizerPlanTitle,
           children: [
-            CatchIndexRow(
+            CatchFactRow(
               key: const ValueKey<String>('bill-plan'),
-              title: _planName(context),
-              subtitle: _trialNote(context),
-              end: daysLeft == null
-                  ? const CatchRowEnd.none()
-                  : CatchRowEnd.value(
-                      l10n.hostOrganizerBillTrialLeft(days: daysLeft),
-                    ),
-              onTap: null,
+              label: _planName(context),
+              value: [
+                if (daysLeft != null)
+                  l10n.hostOrganizerBillTrialLeft(days: daysLeft),
+                ?_trialNote(context),
+              ].join('\n'),
             ),
           ],
         ),

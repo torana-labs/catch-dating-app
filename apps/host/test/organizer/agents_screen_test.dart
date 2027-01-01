@@ -744,7 +744,7 @@ void main() {
       expect(find.text('Today: 48 people · 1 file'), findsOneWidget);
       expect(find.text('Searched your people'), findsOneWidget);
       expect(find.textContaining('48 people'), findsNWidgets(2));
-      expect(find.text('Asked you'), findsOneWidget);
+      expect(find.textContaining('· Asked you'), findsOneWidget);
 
       // A page that fails keeps what is shown and can be asked for again.
       final more = find.byKey(const ValueKey('organizer-agent-activity-more'));

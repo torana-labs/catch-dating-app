@@ -76,12 +76,11 @@ class _OrganizerHelpScreenState extends ConsumerState<OrganizerHelpScreen> {
                     ),
               children: [
                 for (final link in links)
-                  CatchIndexRow(
+                  CatchLinkRow(
                     key: ValueKey<String>('help-row-${link.id}'),
                     title: link.title,
-                    subtitle: link.note,
-                    end: const CatchRowEnd.opens(),
-                    onTap: _opening ? null : () => unawaited(_open(link.url)),
+                    support: link.note,
+                    onTap: () => unawaited(_open(link.url)),
                   ),
               ],
             ),
@@ -93,15 +92,14 @@ class _OrganizerHelpScreenState extends ConsumerState<OrganizerHelpScreen> {
 
   Future<void> _open(Uri uri) async {
     if (_opening) return;
-    setState(() => _opening = true);
+    _opening = true;
     var opened = false;
     try {
-      // provider-graph: ownership-widget-async:_OrganizerHelpScreenState._open:await:externalLinkControllerProvider.openExternal watch CAT156 -- Opening an external link through the platform link controller; the widget holds only a local opening flag to stop double taps. Mechanical launcher feedback.
       opened = await ref.read(externalLinkControllerProvider).openExternal(uri);
     } on Object {
       // The notice below is the visible result of a failed launch.
     } finally {
-      if (mounted) setState(() => _opening = false);
+      _opening = false;
     }
     if (!opened && mounted) {
       showCatchNotice(

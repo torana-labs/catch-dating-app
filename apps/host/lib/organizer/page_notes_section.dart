@@ -39,12 +39,10 @@ class OrganizerPageNotesSection extends StatelessWidget {
           CatchSection(
             children: [
               for (final note in notes)
-                CatchIndexRow(
+                CatchLinkRow(
                   key: ValueKey<String>('page-notes-${note.id}'),
                   title: note.text,
-                  titleMaxLines: 3,
-                  subtitle: organizerNoteDetail(note, l10n),
-                  end: const CatchRowEnd.opens(),
+                  support: organizerNoteDetail(note, l10n),
                   onTap: busy ? null : () => onNote(note),
                 ),
             ],

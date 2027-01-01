@@ -39,21 +39,15 @@ class OrganizerAgentActivityBody extends StatelessWidget {
           empty: l10n.hostOrganizerAgentsActivityEmpty,
           children: [
             for (final entry in log.entries)
-              CatchIndexRow(
+              CatchFactRow(
                 key: ValueKey<String>('organizer-agent-did-${entry.id}'),
-                title: organizerAgentActionLabel(l10n, entry.action),
-                titleMaxLines: 2,
-                subtitle: [
+                label: organizerAgentActionLabel(l10n, entry.action),
+                value: [
                   AppTimeFormatters.monthDayTime(entry.at.toLocal()),
                   if (entry.people > 0) people(entry.people),
-                ].join(' · '),
-                onTap: null,
-                end: switch (entry.outcome) {
-                  null => const CatchRowEnd.none(),
-                  final outcome => CatchRowEnd.value(
+                  if (entry.outcome case final outcome?)
                     organizerAgentOutcomeLabel(l10n, outcome),
-                  ),
-                },
+                ].join(' · '),
               ),
           ],
         ),

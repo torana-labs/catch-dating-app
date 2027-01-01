@@ -42,9 +42,8 @@ void main() {
     expect(find.text(_back), findsNothing);
     await tester.enterText(_input('host-membership-plan-name'), 'Regulars');
     await tester.enterText(_input('host-membership-plan-monthly'), '900');
-    await tester.tap(
-      _field('Early access to bookings', find.byType(CatchToggleInput)),
-    );
+    await tester.ensureVisible(find.text('Early access to bookings'));
+    await tester.tap(find.text('Early access to bookings'));
     await _close(tester);
 
     await open();

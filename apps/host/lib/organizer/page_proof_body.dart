@@ -37,7 +37,7 @@ class OrganizerPageProofBody extends StatelessWidget {
             CatchSection(
               children: [
                 for (final way in state.ways.options)
-                  CatchIndexRow(
+                  CatchLinkRow(
                     key: ValueKey<String>('page-proof-${way.method.name}'),
                     title: switch (way.method) {
                       OrganizerProofMethod.instagramMessage =>
@@ -45,7 +45,7 @@ class OrganizerPageProofBody extends StatelessWidget {
                       OrganizerProofMethod.lumaDescription =>
                         l10n.hostPageProofLuma,
                     },
-                    subtitle: switch (way.method) {
+                    support: switch (way.method) {
                       OrganizerProofMethod.instagramMessage =>
                         l10n.hostPageProofInstagramNote(
                           account: way.target,
@@ -56,7 +56,6 @@ class OrganizerPageProofBody extends StatelessWidget {
                           calendar: way.target.replaceFirst(_scheme, ''),
                         ),
                     },
-                    end: const CatchRowEnd.opens(),
                     onTap: state.pending ? null : () => onStart(way.method),
                   ),
               ],

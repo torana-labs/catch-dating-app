@@ -271,14 +271,13 @@ class WebAddressRecordsSection extends StatelessWidget {
                   ('value', l10n.hostWebAddressValue, record.value),
                 ],
               ])
-                CatchIndexRow(
+                CatchFactRow(
                   key: ValueKey<String>(
                     'web-address-${record.type.name}-$part',
                   ),
-                  title: label,
-                  body: value,
-                  onTap: null,
-                  end: CatchRowEnd.action(
+                  label: label,
+                  value: value,
+                  action: CatchRowEndAction(
                     label: l10n.hostWebAddressCopy,
                     semanticLabel: l10n.hostWebAddressCopyPart(part: label),
                     onPressed: () => onCopy(value),
