@@ -14,12 +14,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// One contained prompt card: a staged question selector followed by a
-/// separate multiline answer that saves implicitly on blur.
+/// One prompt card: a question picked from a list, over its answer.
+///
+/// A pick saves at once, and the answer saves when it loses focus. A new prompt
+/// is saved with its first answer, as one without an answer can't be kept.
 class ProfileInlinePromptEntryEditor extends StatefulWidget {
   const ProfileInlinePromptEntryEditor({
     super.key,
-    required this.icon,
     required this.currentAnswer,
     required this.promptIndex,
     required this.availablePromptIds,
@@ -27,13 +28,11 @@ class ProfileInlinePromptEntryEditor extends StatefulWidget {
     required this.isExpanded,
     required this.onTap,
     required this.onSaved,
-    required this.onCancel,
     required this.saver,
     this.currentPromptId,
     this.isAddAffordance = false,
   });
 
-  final IconData icon;
   final String currentAnswer;
   final String? currentPromptId;
   final int promptIndex;
@@ -43,7 +42,6 @@ class ProfileInlinePromptEntryEditor extends StatefulWidget {
   final bool isAddAffordance;
   final VoidCallback onTap;
   final InlineSaveCallback onSaved;
-  final VoidCallback onCancel;
   final ProfileFieldSaver saver;
 
   @override
@@ -58,14 +56,11 @@ class _ProfileInlinePromptEntryEditorState
   late String _selectedPromptId = _initialPromptId();
   String? _committedPromptId;
   String? _validationError;
-  String? _deferredAnswer;
   bool _answerHasFocus = false;
   bool _draftingNewPrompt = false;
   bool _saveErrorBelongsToQuestion = false;
   Future<void> _saveTail = Future<void>.value();
-  CatchFieldStatus _questionStatus = CatchFieldStatus.idle;
   CatchFieldStatus _answerStatus = CatchFieldStatus.idle;
-  Timer? _questionSavedTimer;
   Timer? _answerSavedTimer;
 
   @override
@@ -84,6 +79,8 @@ class _ProfileInlinePromptEntryEditorState
       _draftingNewPrompt = false;
     } else if (widget.isExpanded) {
       _draftingNewPrompt = true;
+    } else if (oldWidget.isExpanded && _controller.text.isEmpty) {
+      _draftingNewPrompt = false;
     }
     if (!_answerHasFocus &&
         (oldWidget.fieldName != widget.fieldName ||
@@ -99,13 +96,11 @@ class _ProfileInlinePromptEntryEditorState
     if (oldWidget.fieldName != widget.fieldName ||
         oldWidget.currentPromptId != widget.currentPromptId) {
       _committedPromptId = widget.currentPromptId;
-      _deferredAnswer = null;
     }
   }
 
   @override
   void dispose() {
-    _questionSavedTimer?.cancel();
     _answerSavedTimer?.cancel();
     _controller.removeListener(_handleAnswerChanged);
     _controller.dispose();
@@ -138,37 +133,22 @@ class _ProfileInlinePromptEntryEditorState
     });
   }
 
-  void _cancelQuestion() {
-    _questionSavedTimer?.cancel();
-    setState(() {
-      final committedPromptId = _committedPromptId;
-      _selectedPromptId =
-          committedPromptId != null &&
-              widget.availablePromptIds.contains(committedPromptId)
-          ? committedPromptId
-          : _initialPromptId();
-      _deferredAnswer = null;
-      _draftingNewPrompt = false;
-      _questionStatus = CatchFieldStatus.idle;
-      clearSaveError();
-    });
-    widget.onCancel();
-  }
-
   void _handleAnswerFocusChanged(bool focused) {
     _answerHasFocus = focused;
     if (!focused) unawaited(_saveAnswer());
   }
 
-  Future<void> _saveQuestion() async {
-    final selectedPromptId = _selectedPromptId;
-    if (selectedPromptId == _committedPromptId) {
-      widget.onSaved();
+  Future<void> _pickQuestion(String promptId) async {
+    setState(() {
+      _selectedPromptId = promptId;
+      clearSaveError();
+    });
+    // A new prompt has nothing to save before its first answer.
+    if (_committedPromptId == null &&
+        _answerStatus != CatchFieldStatus.saving) {
       return;
     }
 
-    _questionSavedTimer?.cancel();
-    setState(() => _questionStatus = CatchFieldStatus.saving);
     final saved = await _enqueuePromptSave(
       question: true,
       save: () => saveWith(
@@ -182,7 +162,7 @@ class _ProfileInlinePromptEntryEditorState
           final updated = replaceProfilePromptAnswerAtIndex(
             current: current,
             index: widget.promptIndex,
-            definition: profilePromptDefinition(selectedPromptId),
+            definition: profilePromptDefinition(promptId),
             answer: persistedAnswer,
           );
           if (listEquals(updated, current)) {
@@ -193,24 +173,13 @@ class _ProfileInlinePromptEntryEditorState
       ),
     );
     if (!mounted) return;
-    if (!saved) {
-      setState(() => _questionStatus = CatchFieldStatus.idle);
-      return;
+    if (saved) {
+      // Still null when the first answer of a new prompt failed before this.
+      if (_committedPromptId != null) _committedPromptId = promptId;
+    } else if (_selectedPromptId == promptId) {
+      // The box shows what the profile has, and the error under it says why.
+      setState(() => _selectedPromptId = _committedPromptId ?? promptId);
     }
-
-    _committedPromptId = selectedPromptId;
-    _showSaved(question: true);
-
-    // A new prompt cannot exist in the persisted schema without an answer.
-    // If answer blur happened as Done was pressed, retain that answer until
-    // the explicit question commit has succeeded, then save it separately.
-    final deferredAnswer = _deferredAnswer;
-    _deferredAnswer = null;
-    if (deferredAnswer != null) {
-      final answerSaved = await _saveAnswerValue(deferredAnswer);
-      if (!mounted || !answerSaved) return;
-    }
-    widget.onSaved();
   }
 
   Future<void> _saveAnswer() async {
@@ -235,54 +204,52 @@ class _ProfileInlinePromptEntryEditorState
       return;
     }
 
-    // An add card has no persisted question until the question's explicit
-    // Done action succeeds. Keep the blurred answer pending rather than
-    // letting it implicitly commit the merely staged question.
-    if (_committedPromptId == null) {
-      _deferredAnswer = normalizedAnswer.isEmpty ? null : normalizedAnswer;
-      return;
-    }
+    if (_committedPromptId == null && normalizedAnswer.isEmpty) return;
 
     await _saveAnswerValue(normalizedAnswer);
   }
 
-  Future<bool> _saveAnswerValue(String normalizedAnswer) async {
+  Future<void> _saveAnswerValue(String normalizedAnswer) async {
     _answerSavedTimer?.cancel();
     setState(() => _answerStatus = CatchFieldStatus.saving);
+    final isNewPrompt = _committedPromptId == null;
     final saved = await _enqueuePromptSave(
       question: false,
-      save: () => saveWith(
-        () => widget.saver.saveFieldsFromLatest((latest) {
-          final current = normalizeProfilePromptAnswers(latest.profilePrompts);
-          // The latest persisted question is authoritative. This keeps answer
-          // blur from committing a staged selection and also lets a queued
-          // answer follow a successful question save without reverting it.
-          final promptId = widget.promptIndex < current.length
-              ? current[widget.promptIndex].promptId
-              : _committedPromptId;
-          if (promptId == null) {
-            return UpdateUserProfilePatch.raw(const {});
-          }
-          final updated = replaceProfilePromptAnswerAtIndex(
-            current: current,
-            index: widget.promptIndex,
-            definition: profilePromptDefinition(promptId),
-            answer: normalizedAnswer,
-          );
-          if (listEquals(updated, current)) {
-            return UpdateUserProfilePatch.raw(const {});
-          }
-          return UpdateUserProfilePatch(profilePrompts: updated);
-        }),
-      ),
+      save: () async {
+        var promptId = _selectedPromptId;
+        final saved = await saveWith(
+          () => widget.saver.saveFieldsFromLatest((latest) {
+            final current = normalizeProfilePromptAnswers(
+              latest.profilePrompts,
+            );
+            // The saved question wins, so an answer that waited for a question
+            // to save doesn't bring the old one back.
+            if (widget.promptIndex < current.length) {
+              promptId = current[widget.promptIndex].promptId;
+            }
+            final updated = replaceProfilePromptAnswerAtIndex(
+              current: current,
+              index: widget.promptIndex,
+              definition: profilePromptDefinition(promptId),
+              answer: normalizedAnswer,
+            );
+            if (listEquals(updated, current)) {
+              return UpdateUserProfilePatch.raw(const {});
+            }
+            return UpdateUserProfilePatch(profilePrompts: updated);
+          }),
+        );
+        if (saved) _committedPromptId = promptId;
+        return saved;
+      },
     );
-    if (!mounted) return false;
+    if (!mounted) return;
     if (!saved) {
       setState(() => _answerStatus = CatchFieldStatus.idle);
-      return false;
+      return;
     }
-    _showSaved(question: false);
-    return true;
+    _showAnswerSaved();
+    if (isNewPrompt) widget.onSaved();
   }
 
   Future<bool> _enqueuePromptSave({
@@ -298,28 +265,12 @@ class _ProfileInlinePromptEntryEditorState
     return queued;
   }
 
-  void _showSaved({required bool question}) {
-    final timer = Timer(CatchFieldTokens.savedStatusHold, () {
-      if (!mounted) return;
-      setState(() {
-        if (question) {
-          _questionStatus = CatchFieldStatus.idle;
-        } else {
-          _answerStatus = CatchFieldStatus.idle;
-        }
-      });
+  void _showAnswerSaved() {
+    _answerSavedTimer?.cancel();
+    _answerSavedTimer = Timer(CatchFieldTokens.savedStatusHold, () {
+      if (mounted) setState(() => _answerStatus = CatchFieldStatus.idle);
     });
-    setState(() {
-      if (question) {
-        _questionSavedTimer?.cancel();
-        _questionSavedTimer = timer;
-        _questionStatus = CatchFieldStatus.saved;
-      } else {
-        _answerSavedTimer?.cancel();
-        _answerSavedTimer = timer;
-        _answerStatus = CatchFieldStatus.saved;
-      }
-    });
+    setState(() => _answerStatus = CatchFieldStatus.saved);
   }
 
   String? _saveError({required bool question}) {
@@ -353,47 +304,27 @@ class _ProfileInlinePromptEntryEditorState
     }
 
     final selectedDefinition = profilePromptDefinition(_selectedPromptId);
-    final questionSaving = _questionStatus == CatchFieldStatus.saving;
     final answerSaving = _answerStatus == CatchFieldStatus.saving;
     return CatchSurface(
       key: ValueKey('profile-prompt-card-${widget.promptIndex}'),
       child: CatchSection(
         children: [
-          CatchField<String>.choices(
-            copy: catchFieldCopy(context.l10n),
+          CatchChoiceField<String>(
             key: ValueKey('profile-prompt-question-${widget.promptIndex}'),
-            icon: widget.icon,
-            title: context.l10n.userProfileInlineEditorPromptLabelPromptNumber(
+            label: context.l10n.userProfileInlineEditorPromptLabelPromptNumber(
               number: widget.promptIndex + 1,
             ),
-            contract: CatchContractConstraints.profilePromptAnswerPromptId,
-            contractValueBuilder: (value) => value,
-            body: selectedDefinition.title,
-            values: widget.availablePromptIds,
-            itemLabelBuilder: (promptId) =>
-                profilePromptDefinition(promptId).title,
-            selected: {_selectedPromptId},
-            onSelectionChanged: (selection) {
-              if (selection.isEmpty || questionSaving) return;
-              _questionSavedTimer?.cancel();
-              setState(() {
-                _selectedPromptId = selection.single;
-                _questionStatus = CatchFieldStatus.idle;
-                clearSaveError();
-              });
+            value: _selectedPromptId,
+            options: [
+              for (final promptId in widget.availablePromptIds)
+                CatchSelectionMenuItem(
+                  value: promptId,
+                  label: profilePromptDefinition(promptId).title,
+                ),
+            ],
+            onChanged: (promptId) {
+              if (promptId != null) unawaited(_pickQuestion(promptId));
             },
-            disclosureMode: widget.isExpanded
-                ? CatchFieldMode.controlledExpanded
-                : CatchFieldMode.controlledCollapsed,
-            onOpenChanged: (expanded) {
-              if (expanded == widget.isExpanded || questionSaving) {
-                return;
-              }
-              widget.onTap();
-            },
-            onCancel: _cancelQuestion,
-            onSubmit: _saveQuestion,
-            status: questionSaving ? CatchFieldStatus.saving : _questionStatus,
             error: _saveError(question: true),
           ),
           CatchField.input(
@@ -410,7 +341,7 @@ class _ProfileInlinePromptEntryEditorState
             minLines: 1,
             maxLength: maximumProfilePromptAnswerLength,
             inputFormatters: const [_PromptStackedBlankLinesFormatter()],
-            inputMode: questionSaving || answerSaving
+            inputMode: answerSaving
                 ? CatchTextInputMode.inactiveWithoutSelection
                 : CatchTextInputMode.editable,
             status: answerSaving ? CatchFieldStatus.saving : _answerStatus,

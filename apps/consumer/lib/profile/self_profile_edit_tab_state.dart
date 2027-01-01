@@ -1,7 +1,6 @@
 import 'package:catch_consumer_app/profile/self_profile_inline_edit_patch_factory.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_inline_height_editor.dart';
 import 'package:catch_kernel/city_catalog.dart';
-import 'package:catch_kernel/labelled.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
@@ -15,7 +14,7 @@ import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:material_ui/material_ui.dart'
-    show AutofillHints, IconData, TextCapitalization, TextInputType, ValueKey;
+    show AutofillHints, TextCapitalization, TextInputType, ValueKey;
 
 class SelfProfileEditTabState {
   const SelfProfileEditTabState({
@@ -96,51 +95,12 @@ class SelfProfileEditTabState {
   final List<SelfProfilePromptSlotState> promptSlots;
   final List<CatchFormRowDescriptor<UpdateUserProfilePatch>> basicRows;
   final List<CatchFormRowDescriptor<UpdateUserProfilePatch>> aboutRows;
-  final List<SelfProfileSingleChoiceFieldRowDescriptor> lifestyleRows;
+  final List<CatchFormRowDescriptor<UpdateUserProfilePatch>> lifestyleRows;
 
   List<CatchFormRowDescriptor<UpdateUserProfilePatch>> get aboutSectionRows => [
     ...basicRows,
     ...aboutRows,
   ];
-}
-
-typedef SelfProfileFieldRowMapper<R> =
-    R Function<T extends Labelled>(
-      SelfProfileSingleChoiceFieldRowDescriptor<T> descriptor,
-    );
-
-/// One lifestyle row: pick a single value of [T], or clear it.
-class SelfProfileSingleChoiceFieldRowDescriptor<T extends Labelled> {
-  const SelfProfileSingleChoiceFieldRowDescriptor({
-    required this.id,
-    required this.icon,
-    required this.label,
-    required this.values,
-    required this.value,
-    required this.fieldName,
-    required this.contractValue,
-    required this.patchForValue,
-    required this.contract,
-    this.emptyValueText,
-    this.allowEmptySelection = true,
-    this.showOptionalLabel = false,
-  });
-
-  final String id;
-  final IconData icon;
-  final String label;
-  final List<T> values;
-  final T? value;
-  final String fieldName;
-  final String Function(T value) contractValue;
-  final UpdateUserProfilePatch Function(T? value) patchForValue;
-  final CatchContractFieldConstraints contract;
-  final String? emptyValueText;
-  final bool allowEmptySelection;
-  final bool showOptionalLabel;
-
-  /// Hands [mapper] this row with its own value type.
-  R map<R>(SelfProfileFieldRowMapper<R> mapper) => mapper<T>(this);
 }
 
 List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _basicRows({
@@ -324,7 +284,6 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _aboutRows({
       contractValue: (value) => value.name,
       patchForValue: patchFactory.religion,
       contract: CatchContractConstraints.updateUserProfilePatchReligion,
-      showOptionalLabel: true,
     ),
     CatchFormMultiChoiceRow<UpdateUserProfilePatch, Language>(
       itemLabel: (value) => value.label,
@@ -354,13 +313,14 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _aboutRows({
   ];
 }
 
-List<SelfProfileSingleChoiceFieldRowDescriptor> _lifestyleRows({
+List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _lifestyleRows({
   required AppLocalizations l10n,
   required UserProfile user,
   required SelfProfileInlineEditPatchFactory patchFactory,
 }) {
   return [
-    SelfProfileSingleChoiceFieldRowDescriptor<DrinkingHabit>(
+    CatchFormSingleChoiceRow<UpdateUserProfilePatch, DrinkingHabit>(
+      itemLabel: (value) => value.label,
       id: 'drinking',
       icon: CatchIcons.drinks,
       label: l10n.userProfileSelfProfileEditTabStateLabelDrinking,
@@ -371,7 +331,8 @@ List<SelfProfileSingleChoiceFieldRowDescriptor> _lifestyleRows({
       contract: CatchContractConstraints.updateUserProfilePatchDrinking,
       patchForValue: patchFactory.drinking,
     ),
-    SelfProfileSingleChoiceFieldRowDescriptor<SmokingHabit>(
+    CatchFormSingleChoiceRow<UpdateUserProfilePatch, SmokingHabit>(
+      itemLabel: (value) => value.label,
       id: 'smoking',
       icon: CatchIcons.smokeFree,
       label: l10n.userProfileSelfProfileEditTabStateLabelSmoking,
@@ -382,7 +343,8 @@ List<SelfProfileSingleChoiceFieldRowDescriptor> _lifestyleRows({
       contract: CatchContractConstraints.updateUserProfilePatchSmoking,
       patchForValue: patchFactory.smoking,
     ),
-    SelfProfileSingleChoiceFieldRowDescriptor<WorkoutFrequency>(
+    CatchFormSingleChoiceRow<UpdateUserProfilePatch, WorkoutFrequency>(
+      itemLabel: (value) => value.label,
       id: 'workout',
       icon: CatchIcons.fitness,
       label: l10n.userProfileSelfProfileEditTabStateLabelWorkout,
@@ -393,7 +355,8 @@ List<SelfProfileSingleChoiceFieldRowDescriptor> _lifestyleRows({
       contract: CatchContractConstraints.updateUserProfilePatchWorkout,
       patchForValue: patchFactory.workout,
     ),
-    SelfProfileSingleChoiceFieldRowDescriptor<DietaryPreference>(
+    CatchFormSingleChoiceRow<UpdateUserProfilePatch, DietaryPreference>(
+      itemLabel: (value) => value.label,
       id: 'diet',
       icon: CatchIcons.dining,
       label: l10n.userProfileSelfProfileEditTabStateLabelDiet,
@@ -404,7 +367,8 @@ List<SelfProfileSingleChoiceFieldRowDescriptor> _lifestyleRows({
       contract: CatchContractConstraints.updateUserProfilePatchDiet,
       patchForValue: patchFactory.diet,
     ),
-    SelfProfileSingleChoiceFieldRowDescriptor<ChildrenStatus>(
+    CatchFormSingleChoiceRow<UpdateUserProfilePatch, ChildrenStatus>(
+      itemLabel: (value) => value.label,
       id: 'children',
       icon: CatchIcons.kids,
       label: l10n.userProfileSelfProfileEditTabStateLabelChildren,

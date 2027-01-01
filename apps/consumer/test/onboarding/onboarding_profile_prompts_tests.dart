@@ -152,11 +152,11 @@ void _registerProfilePromptsPageTests() {
 
       expect(
         tester
-            .widget<CatchField>(
+            .widget<CatchChoiceField<String>>(
               find.byKey(const ValueKey('onboarding-prompt-question-0')),
             )
-            .enabled,
-        isFalse,
+            .onChanged,
+        isNull,
       );
       expect(
         tester
@@ -206,7 +206,7 @@ void _registerProfilePromptsPageTests() {
       tester,
     ) async {
       tester.view.devicePixelRatio = 1.0;
-      tester.view.physicalSize = const Size(1080, 2200);
+      tester.view.physicalSize = const Size(390, 2200);
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       final container = createOnboardingTestContainer();
@@ -225,10 +225,8 @@ void _registerProfilePromptsPageTests() {
       );
       await tester.tap(secondPrompt);
       await pumpOnboardingUi(tester);
-
       expect(
-        _catchFieldChoiceIn(
-          const ValueKey('onboarding-prompt-question-1'),
+        _promptInList(
           profilePromptDefinition(profilePromptPerfectEventId).title,
         ),
         findsNothing,
@@ -236,14 +234,17 @@ void _registerProfilePromptsPageTests() {
       final unusedPrompt = profilePromptCatalog.firstWhere(
         (definition) => !defaultProfilePromptIds.contains(definition.id),
       );
-      final unusedSecondPromptChoice = _catchFieldChoiceIn(
-        const ValueKey('onboarding-prompt-question-1'),
-        unusedPrompt.title,
+      await tester.ensureVisible(_promptInList(unusedPrompt.title));
+      await pumpOnboardingUi(tester);
+      await tester.tap(_promptInList(unusedPrompt.title));
+      await pumpOnboardingUi(tester);
+      expect(
+        find.descendant(
+          of: secondPrompt,
+          matching: find.text(unusedPrompt.title),
+        ),
+        findsOneWidget,
       );
-      await tester.ensureVisible(unusedSecondPromptChoice);
-      await pumpOnboardingUi(tester);
-      await tester.tap(unusedSecondPromptChoice);
-      await pumpOnboardingUi(tester);
 
       final thirdPrompt = find.byKey(
         const ValueKey('onboarding-prompt-question-2'),
@@ -252,14 +253,8 @@ void _registerProfilePromptsPageTests() {
       await pumpOnboardingUi(tester);
       await tester.tap(thirdPrompt);
       await pumpOnboardingUi(tester);
-
-      expect(
-        _catchFieldChoiceIn(
-          const ValueKey('onboarding-prompt-question-2'),
-          unusedPrompt.title,
-        ),
-        findsNothing,
-      );
+      expect(find.byType(CatchSheet), findsOneWidget);
+      expect(_promptInList(unusedPrompt.title), findsNothing);
     });
   });
 }

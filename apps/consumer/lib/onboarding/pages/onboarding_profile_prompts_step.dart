@@ -215,25 +215,22 @@ class PromptField extends StatelessWidget {
       key: ValueKey('onboarding-prompt-card-$index'),
       child: CatchSection(
         children: [
-          CatchField<String>.choices(
-            copy: catchFieldCopy(context.l10n),
+          CatchChoiceField<String>(
             key: ValueKey('onboarding-prompt-question-$index'),
-            icon: CatchIcons.quote,
-            title: context.l10n.onboardingProfilePromptsPageTitleProfilePrompt,
-            contract: CatchContractConstraints.profilePromptAnswerPromptId,
-            contractValueBuilder: (value) => value,
-            body: definition.title,
-            values: availablePromptIds,
-            itemLabelBuilder: (promptId) =>
-                profilePromptDefinition(promptId).title,
-            selected: {selectedPromptId},
-            onSelectionChanged: enabled
-                ? (selection) {
-                    if (selection.isEmpty) return;
-                    onPromptChanged(selection.single);
+            label: context.l10n.onboardingProfilePromptsPageTitleProfilePrompt,
+            value: selectedPromptId,
+            options: [
+              for (final promptId in availablePromptIds)
+                CatchSelectionMenuItem(
+                  value: promptId,
+                  label: profilePromptDefinition(promptId).title,
+                ),
+            ],
+            onChanged: enabled
+                ? (promptId) {
+                    if (promptId != null) onPromptChanged(promptId);
                   }
                 : null,
-            states: <WidgetState>{if (!enabled) WidgetState.disabled},
           ),
           CatchField.input(
             copy: catchFieldCopy(context.l10n),

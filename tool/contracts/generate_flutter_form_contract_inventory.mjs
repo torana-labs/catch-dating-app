@@ -36,7 +36,6 @@ const EDITABLE_SYMBOLS = new Set([
   "formMultiChoiceRow",
   "formSingleChoiceRow",
   "formTextRow",
-  "selfProfileSingleChoiceDescriptor",
   "textField",
   "numberField",
   "moneyField",
@@ -195,10 +194,6 @@ export function scanCatchFieldCalls({source, file = "fixture.dart"}) {
       expression: /CatchStepperField\s*\(/g,
       symbol: () => "stepperField",
     },
-    {
-      expression: /SelfProfileSingleChoiceFieldRowDescriptor(?:<[^>]+>)?\s*\(/g,
-      symbol: () => "selfProfileSingleChoiceDescriptor",
-    },
   ];
   for (const pattern of patterns) {
     let match;
@@ -260,8 +255,7 @@ function isBound(entry) {
   }
   if (
     entry.symbol === "formSingleChoiceRow" ||
-    entry.symbol === "formMultiChoiceRow" ||
-    entry.symbol === "selfProfileSingleChoiceDescriptor"
+    entry.symbol === "formMultiChoiceRow"
   ) {
     return entry.contract != null && entry.contractValue != null;
   }

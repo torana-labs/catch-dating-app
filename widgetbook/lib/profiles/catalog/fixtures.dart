@@ -30,26 +30,3 @@ Future<void> _previewSave(UpdateUserProfilePatch patch) async {}
 Future<void> _previewLatestSave(
   UpdateUserProfilePatch Function(UserProfile latest) buildPatch,
 ) async {}
-
-class ProfileInlineRelationshipGoalChoiceEntryEditor extends StatelessWidget {
-  const ProfileInlineRelationshipGoalChoiceEntryEditor({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ProfileInlineSingleChoiceEntryEditor<RelationshipGoal>(
-      icon: CatchIcons.like,
-      label: 'Looking for',
-      contract: CatchContractConstraints.updateUserProfilePatchRelationshipGoal,
-      contractValue: (value) => value.name,
-      values: RelationshipGoal.values,
-      currentValue: RelationshipGoal.relationship,
-      fieldName: 'relationshipGoal',
-      isExpanded: true,
-      onTap: () {},
-      onSaved: () {},
-      onCancel: () {},
-      patchForValue: (value) => UpdateUserProfilePatch(relationshipGoal: value),
-      saver: widgetbookProfileFieldSaver,
-    );
-  }
-}

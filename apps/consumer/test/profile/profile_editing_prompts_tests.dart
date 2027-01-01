@@ -44,7 +44,7 @@ void _registerProfileEditingPromptsTests() {
     expect(find.text('Activity preferences'), findsNothing);
     expect(_profileInfoTile('Pace range'), findsNothing);
     expect(find.text('Lifestyle'), findsOneWidget);
-    expect(_profileInfoTile(_perfectRunPromptTitle), findsOneWidget);
+    expect(find.text(_perfectRunPromptTitle), findsOneWidget);
 
     final photosSection = find.ancestor(
       of: find.byType(PhotoGrid),
@@ -188,49 +188,6 @@ void _registerProfileEditingPromptsTests() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('choice tiles keep their controls through the close animation', (
-    tester,
-  ) async {
-    var open = true;
-
-    await tester.pumpWidget(
-      _profileWidgetHarness(
-        StatefulBuilder(
-          builder: (context, setState) => ProfileSingleEnumRow<EducationLevel>(
-            saver: _unusedProfileSaver,
-            icon: CatchIcons.education,
-            label: 'Education',
-            contract: CatchContractConstraints.updateUserProfilePatchEducation,
-            contractValue: (value) => value.name,
-            values: EducationLevel.values,
-            value: EducationLevel.masters,
-            fieldName: 'education',
-            patchForValue: (value) => UpdateUserProfilePatch(education: value),
-            isExpanded: open,
-            onTap: () => setState(() => open = !open),
-            onSaved: () => setState(() => open = false),
-            onCancel: () => setState(() => open = false),
-          ),
-        ),
-      ),
-    );
-
-    expect(_catchChip(EducationLevel.masters.label), findsOneWidget);
-    await _tapInlineCancel(tester);
-    await pumpFeatureUiFor(
-      tester,
-      Duration(milliseconds: CatchFieldTokens.reveal.inMilliseconds ~/ 2),
-    );
-
-    expect(_catchChip(EducationLevel.masters.label), findsOneWidget);
-
-    await pumpFeatureUiFor(
-      tester,
-      Duration(milliseconds: CatchFieldTokens.reveal.inMilliseconds ~/ 2),
-    );
-    expect(_catchChip(EducationLevel.masters.label), findsNothing);
-  });
-
   testWidgets('equal profile refresh preserves a multi-choice draft', (
     tester,
   ) async {
@@ -271,134 +228,71 @@ void _registerProfileEditingPromptsTests() {
     expect(find.textContaining('18 – 60+'), findsNothing);
   });
 
-  testWidgets('prompt card separates explicit question and blur-save answer', (
+  testWidgets('a picked prompt question saves at once and keeps the answer', (
     tester,
   ) async {
     final repository = FakeProfileEditUserProfileRepository();
     final user = buildUser(name: 'Suvrat Garg');
+    final alternatePrompt = profilePromptDefinition('favoriteRoute');
     await _pumpEditableProfileTab(tester, user, repository);
 
-    final card = find.byKey(const ValueKey('profile-prompt-card-0'));
     final question = _promptQuestionField(0);
-    final answer = _promptAnswerField(0);
-    expect(card, findsOneWidget);
     expect(
-      find.descendant(of: card, matching: find.byType(CatchField)),
-      findsNWidgets(2),
+      find.descendant(of: question, matching: find.text('Prompt 1')),
+      findsOneWidget,
     );
-
-    final collapsedQuestion = tester.widget<CatchField>(question);
-    expect(collapsedQuestion.title, 'Prompt 1');
-    expect(collapsedQuestion.body, _perfectRunPromptTitle);
-    expect(collapsedQuestion.open, isFalse);
-
-    final answerField = tester.widget<CatchField>(answer);
+    expect(
+      find.descendant(
+        of: question,
+        matching: find.text(_perfectRunPromptTitle),
+      ),
+      findsOneWidget,
+    );
+    final answerField = tester.widget<CatchField>(_promptAnswerField(0));
     expect(answerField.title, 'Answer');
-    expect(answerField.variant, CatchFieldVariant.row);
     expect(answerField.keyboardType, TextInputType.multiline);
     expect(answerField.textInputAction, TextInputAction.newline);
     expect(answerField.maxLines, isNull);
     expect(answerField.minLines, 1);
     expect(answerField.maxLength, maximumProfilePromptAnswerLength);
     expect(answerField.inputFormatters, hasLength(1));
-    expect(_promptAnswerEditableText(0), findsOneWidget);
-    expect(
-      find.descendant(of: question, matching: find.byType(TextField)),
-      findsNothing,
-    );
 
     await tester.tap(question);
     await _pumpProfileSheet(tester);
-
-    expect(tester.widget<CatchField>(question).open, isTrue);
-    expect(find.byKey(const ValueKey('catch-field-cancel')), findsOneWidget);
-    expect(find.byKey(const ValueKey('catch-field-done')), findsOneWidget);
-    expect(_catchChip(_perfectRunPromptTitle), findsOneWidget);
-    expect(_promptAnswerEditableText(0), findsOneWidget);
-
-    int highlightedPromptFields() => tester
-        .widgetList<AnimatedContainer>(
-          find.descendant(
-            of: card,
-            matching: find.byKey(const ValueKey('catch-field-active-overlay')),
-          ),
-        )
-        .where(
-          (overlay) => (overlay.decoration! as BoxDecoration).border != null,
-        )
-        .length;
-
-    Rect highlightedPromptFieldRect() {
-      final overlays = find.descendant(
-        of: card,
-        matching: find.byKey(
-          const ValueKey<String>('catch-field-active-overlay'),
-        ),
-      );
-      final activeIndex =
-          List.generate(
-            overlays.evaluate().length,
-            (index) => index,
-          ).singleWhere((index) {
-            final overlay = tester.widget<AnimatedContainer>(
-              overlays.at(index),
-            );
-            return (overlay.decoration! as BoxDecoration).border != null;
-          });
-      return tester.getRect(overlays.at(activeIndex));
-    }
-
-    Rect promptSurfaceRect() => tester.getRect(card);
-
-    // The open question's highlight stays inside the prompt's tile.
-    void expectHighlightInsideTile() {
-      final surfaceRect = promptSurfaceRect();
-      final fieldRect = highlightedPromptFieldRect();
-      expect(fieldRect.left, greaterThanOrEqualTo(surfaceRect.left));
-      expect(fieldRect.right, lessThanOrEqualTo(surfaceRect.right));
-    }
-
-    expect(highlightedPromptFields(), 1);
-    expectHighlightInsideTile();
-    final highlightedOverlay = tester.widget<AnimatedContainer>(
-      find.descendant(
-        of: card,
-        matching: find.byWidgetPredicate((widget) {
-          if (widget is! AnimatedContainer ||
-              widget.key !=
-                  const ValueKey<String>('catch-field-active-overlay')) {
-            return false;
-          }
-          final decoration = widget.decoration;
-          return decoration is BoxDecoration && decoration.border != null;
-        }),
-      ),
-    );
-    expect(
-      (highlightedOverlay.decoration! as BoxDecoration).borderRadius,
-      isNot(BorderRadius.zero),
-    );
-
-    await tester.tap(_promptAnswerEditableText(0));
+    expect(_inList(_perfectRunPromptTitle), findsOneWidget);
+    await tester.tap(_inList(alternatePrompt.title));
     await _pumpProfileSheet(tester);
-    expect(tester.widget<CatchField>(question).open, isFalse);
-    // The always-editable answer is an outlined box: focus darkens its own
-    // border instead of painting a row band across the card.
-    expect(highlightedPromptFields(), 0);
-    final answerBox = tester.widget<AnimatedContainer>(
-      find.descendant(
-        of: answer,
-        matching: find.byKey(const ValueKey('catch-field-input-box')),
-      ),
-    );
-    expect(
-      ((answerBox.decoration! as BoxDecoration).border! as Border).top.color,
-      CatchTokens.editorialLight.ink,
-    );
-    expect(find.byKey(const ValueKey('catch-field-cancel')), findsNothing);
-    expect(find.byKey(const ValueKey('catch-field-done')), findsNothing);
-    expect(_promptAnswerEditableText(0), findsOneWidget);
+
+    expect(_promptQuestion(tester, 0), alternatePrompt.id);
+    final saved = repository.updatedFields?['profilePrompts'] as List<Object?>;
+    expect((saved.single as Map)['promptId'], alternatePrompt.id);
+    expect((saved.single as Map)['answer'], user.profilePrompts.first.answer);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a prompt question that fails to save goes back and says why', (
+    tester,
+  ) async {
+    final repository = FakeProfileEditUserProfileRepository()
+      ..updateCompleter = Completer<void>();
+    final user = buildUser(name: 'Suvrat Garg');
+    final alternatePrompt = profilePromptDefinition('favoriteRoute');
+    await _pumpEditableProfileTab(tester, user, repository);
+
+    await tester.tap(_promptQuestionField(0));
+    await _pumpProfileSheet(tester);
+    await tester.tap(_inList(alternatePrompt.title));
+    await _pumpProfileSheet(tester);
+    expect(_promptQuestion(tester, 0), alternatePrompt.id);
+
+    repository.updateCompleter!.completeError(StateError('offline'));
+    await _pumpProfileSheet(tester);
+
+    final question = tester.widget<CatchChoiceField<String>>(
+      _promptQuestionField(0),
+    );
+    expect(question.value, user.profilePrompts.first.promptId);
+    expect(question.error, isNotEmpty);
   });
 
   testWidgets('prompt answer trims and saves implicitly when focus leaves', (
@@ -427,46 +321,7 @@ void _registerProfileEditingPromptsTests() {
     expect(find.byKey(const ValueKey('catch-field-saved')), findsOneWidget);
   });
 
-  testWidgets(
-    'prompt answer blur preserves a question selection until explicit Done',
-    (tester) async {
-      final repository = FakeProfileEditUserProfileRepository();
-      final user = buildUser(name: 'Suvrat Garg');
-      final originalPromptId = user.profilePrompts.first.promptId;
-      final alternatePrompt = profilePromptDefinition('favoriteRoute');
-      await _pumpEditableProfileTab(tester, user, repository);
-
-      await tester.tap(_promptQuestionField(0));
-      await _pumpProfileSheet(tester);
-      await tester.tap(_catchChip(alternatePrompt.title));
-      await tester.pump();
-      expect(
-        tester.widget<CatchField>(_promptQuestionField(0)).body,
-        alternatePrompt.title,
-      );
-
-      await tester.enterText(
-        _promptAnswerEditableText(0),
-        'Answer saved against the committed question.',
-      );
-      await _blurPromptAnswer(tester);
-      await _pumpProfileSheet(tester);
-
-      final savedPrompts =
-          repository.updatedFields?['profilePrompts'] as List<Object?>;
-      expect((savedPrompts.single as Map)['promptId'], originalPromptId);
-      expect(
-        (savedPrompts.single as Map)['answer'],
-        'Answer saved against the committed question.',
-      );
-      expect(
-        tester.widget<CatchField>(_promptQuestionField(0)).body,
-        alternatePrompt.title,
-      );
-    },
-  );
-
-  testWidgets('prompt Done and answer blur serialize without dropping either', (
+  testWidgets('a question and an answer that save together both land', (
     tester,
   ) async {
     final repository = FakeProfileEditUserProfileRepository()
@@ -474,22 +329,15 @@ void _registerProfileEditingPromptsTests() {
     final user = buildUser(name: 'Suvrat Garg');
     final originalAnswer = user.profilePrompts.first.answer;
     final alternatePrompt = profilePromptDefinition('favoriteRoute');
-    const updatedAnswer = 'The answer that blurred while Done was saving.';
+    const updatedAnswer =
+        'The answer that blurred while the question was saving.';
     await _pumpEditableProfileTab(tester, user, repository);
 
     await tester.tap(_promptQuestionField(0));
     await _pumpProfileSheet(tester);
-    await tester.tap(_catchChip(alternatePrompt.title));
-    await tester.pump();
+    await tester.tap(_inList(alternatePrompt.title));
+    await _pumpProfileSheet(tester);
     await tester.enterText(_promptAnswerEditableText(0), updatedAnswer);
-
-    final doneButton = tester.widget<TextButton>(
-      find.descendant(
-        of: find.byKey(const ValueKey('catch-field-done')),
-        matching: find.byType(TextButton),
-      ),
-    );
-    doneButton.onPressed!.call();
     tester
         .widget<EditableText>(_promptAnswerEditableText(0))
         .focusNode
