@@ -2,6 +2,7 @@ import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_forms/domain/forms/host_form_definition.dart';
 import 'package:catch_forms/domain/forms/host_form_question.dart';
 import 'package:catch_host_app/forms/host_form_operations_controller.dart';
+import 'package:catch_host_app/forms/offer_state.dart';
 import 'package:catch_host_app/forms/response_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 
@@ -64,3 +65,12 @@ final hostResponseSample = HostResponseState(
       ),
   ],
 );
+
+final hostOfferEventsSample = [
+  for (var event = 0; event < 3; event += 1)
+    HostOfferEvent(
+      id: 'sample-$event',
+      name: CatchSkeleton.sampleRecordTitle,
+      startsAt: DateTime(2026),
+    ),
+];

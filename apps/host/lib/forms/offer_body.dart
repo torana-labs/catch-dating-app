@@ -1,4 +1,5 @@
 import 'package:catch_forms/domain/forms/host_event_offer.dart';
+import 'package:catch_host_app/forms/form_samples.dart';
 import 'package:catch_host_app/forms/offer_request_section.dart';
 import 'package:catch_host_app/forms/offer_state.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -95,6 +96,45 @@ class HostOfferBody extends StatelessWidget {
     final l10n = context.l10n;
     final event = state.event;
     final selected = state.selected;
+    final create = state.canCreateEvent ? onCreateEvent : null;
+    final creating = state.creatingEvent
+        ? CatchButtonStatus.loading
+        : CatchButtonStatus.idle;
+    // Until there is an event to choose, the page says only that.
+    if (state.events.isEmpty && event == null && !state.stale) {
+      return CatchDataBody<List<HostOfferEvent>>(
+        data: state.failed
+            ? CatchData.failed(
+                CatchErrorState(
+                  title: l10n.hostEventsErrorTitle,
+                  message: l10n.hostEventsErrorBody,
+                  retryLabel: l10n.hostFormsTryAgain,
+                  onRetry: state.canRetry && !state.busy ? onRetry : null,
+                ),
+              )
+            : state.stage == HostOfferStage.loading || state.busy
+            ? const CatchData.loading()
+            : CatchData.empty(
+                CatchEmptyState(
+                  icon: CatchIcons.event,
+                  title: l10n.hostFormsOfferNoEvents,
+                  actions: [
+                    if (create != null)
+                      CatchButton(
+                        key: const ValueKey<String>('host-offer-create-event'),
+                        label: l10n.hostsHostEventsListLabelNewEvent,
+                        status: creating,
+                        onPressed: state.creatingEvent ? null : create,
+                      ),
+                  ],
+                ),
+              ),
+        sample: hostOfferEventsSample,
+        sectionsBuilder: (events) => [
+          HostOfferEventChoices(events: events, onChoose: onChoose),
+        ],
+      );
+    }
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [
@@ -113,38 +153,12 @@ class HostOfferBody extends StatelessWidget {
                 size: CatchButtonSize.sm,
                 onPressed: state.busy ? null : onChangeEvent,
               ),
-            if (state.events.isEmpty && state.stage == HostOfferStage.loading)
-              CatchSkeleton.content(
-                child: CatchChoiceTile(
-                  title: l10n.hostFormsOfferWhichEvent,
-                  subtitle: l10n.hostFormsOfferLoading,
-                  variant: CatchChoiceTileVariant.row,
-                  contractExemption:
-                      'A loading skeleton: it has no tap and writes no field.',
-                ),
-              )
-            else if (state.events.isEmpty && !state.failed)
-              CatchText(
-                l10n.hostFormsOfferNoEvents,
-                tone: CatchTextTone.secondary,
-              ),
-            for (final option in state.events)
-              CatchChoiceTile(
-                key: ValueKey<String>('host-offer-event-${option.id}'),
-                variant: CatchChoiceTileVariant.row,
-                title: option.name?.trim().isNotEmpty == true
-                    ? option.name!.trim()
-                    : l10n.hostFormsOfferUntitledEvent,
-                subtitle: hostOfferTime(option.startsAt),
-                contract: CatchContractConstraints
-                    .commitEventOffersCallablePayloadEventId,
-                selected: option.id == event?.id,
-                onTap: state.busy
-                    ? null
-                    : () {
-                        if (option.id != event?.id) onChoose(option);
-                      },
-              ),
+            HostOfferEventChoices(
+              events: state.events,
+              selectedId: event?.id,
+              busy: state.busy,
+              onChoose: onChoose,
+            ),
             if (state.canLoadMoreEvents)
               CatchButton(
                 label: l10n.hostFormsOfferMoreEvents,
@@ -152,19 +166,15 @@ class HostOfferBody extends StatelessWidget {
                 size: CatchButtonSize.sm,
                 onPressed: state.busy ? null : onLoadMoreEvents,
               ),
-            if (onCreateEvent != null && event == null)
+            if (create != null && event == null)
               CatchButton(
                 key: const ValueKey<String>('host-offer-create-event'),
                 label: l10n.hostsHostEventsListLabelNewEvent,
                 variant: CatchButtonVariant.secondary,
                 size: CatchButtonSize.sm,
                 leading: CatchIcon(CatchIcons.add),
-                status: state.creatingEvent
-                    ? CatchButtonStatus.loading
-                    : CatchButtonStatus.idle,
-                onPressed: state.busy || state.creatingEvent
-                    ? null
-                    : onCreateEvent,
+                status: creating,
+                onPressed: state.busy || state.creatingEvent ? null : create,
               ),
           ],
         ),
@@ -311,6 +321,49 @@ class HostOfferBody extends StatelessWidget {
                   onPressed: state.busy ? null : onRetry,
                 ),
             ],
+          ),
+      ],
+    );
+  }
+}
+
+/// The events an offer can be for, one of them chosen.
+class HostOfferEventChoices extends StatelessWidget {
+  const HostOfferEventChoices({
+    super.key,
+    required this.events,
+    required this.onChoose,
+    this.selectedId,
+    this.busy = false,
+  });
+
+  final List<HostOfferEvent> events;
+  final ValueChanged<HostOfferEvent> onChoose;
+  final String? selectedId;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return CatchStack(
+      gap: CatchStackGap.g8,
+      children: [
+        for (final option in events)
+          CatchChoiceTile(
+            key: ValueKey<String>('host-offer-event-${option.id}'),
+            variant: CatchChoiceTileVariant.row,
+            title: option.name?.trim().isNotEmpty == true
+                ? option.name!.trim()
+                : l10n.hostFormsOfferUntitledEvent,
+            subtitle: hostOfferTime(option.startsAt),
+            contract: CatchContractConstraints
+                .commitEventOffersCallablePayloadEventId,
+            selected: option.id == selectedId,
+            onTap: busy
+                ? null
+                : () {
+                    if (option.id != selectedId) onChoose(option);
+                  },
           ),
       ],
     );

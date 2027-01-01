@@ -83,6 +83,48 @@ void main() {
     expect(calls.chosen.single.id, 'n22');
   });
 
+  final create = find.byKey(const ValueKey('host-offer-create-event'));
+
+  testWidgets('with no event to offer, making one is the one thing to do', (
+    tester,
+  ) async {
+    final calls = await _pump(
+      tester,
+      const HostOfferState(stage: HostOfferStage.events),
+    );
+    expect(find.text('No upcoming events can take offers.'), findsOneWidget);
+    await tester.tap(create);
+    expect(calls.create, 1);
+
+    await _pump(
+      tester,
+      const HostOfferState(stage: HostOfferStage.events, canCreateEvent: false),
+    );
+    expect(find.text('No upcoming events can take offers.'), findsOneWidget);
+    expect(create, findsNothing);
+  });
+
+  testWidgets('events that load or fail offer nothing else to do', (
+    tester,
+  ) async {
+    await _pump(tester, const HostOfferState(stage: HostOfferStage.loading));
+    expect(find.byType(CatchSkeleton), findsWidgets);
+    expect(create, findsNothing);
+
+    final calls = await _pump(
+      tester,
+      const HostOfferState(
+        stage: HostOfferStage.events,
+        failed: true,
+        canRetry: true,
+      ),
+    );
+    expect(find.text('Your events didn’t load'), findsOneWidget);
+    expect(create, findsNothing);
+    await tester.tap(find.text('Try again'));
+    expect(calls.retry, 1);
+  });
+
   testWidgets('the ready offer names who gets it, the hold and the cost', (
     tester,
   ) async {
