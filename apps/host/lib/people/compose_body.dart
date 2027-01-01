@@ -167,22 +167,18 @@ class HostComposeBody extends StatelessWidget {
                       ),
                   ],
                   onSelected: (option, _) => onEvent(option),
-                  builder: (context, controller, _) => CatchIndexRow(
+                  builder: (context, controller, _) => CatchEventRow(
                     key: const ValueKey<String>('host-compose-event'),
                     title: event.title,
-                    subtitle: hostComposeEventLine(context, event),
+                    support: hostComposeEventLine(context, event),
                     date: CatchIndexRowDate(
                       day: AppTimeFormatters.shortWeekday(event.startTime),
                       date: '${event.startTime.day}',
                       format: catchFormatForActivity(event.activityKind),
                     ),
-                    end: state.events.length > 1
-                        ? CatchRowEnd.action(
-                            label: l10n.hostPeopleChange,
-                            onPressed: sending ? null : controller.open,
-                          )
-                        : const CatchRowEnd.none(),
-                    onTap: null,
+                    onTap: sending || state.events.length < 2
+                        ? null
+                        : controller.open,
                   ),
                 ),
               ],

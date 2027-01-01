@@ -24,12 +24,15 @@ R6 in `docs/ui_rules.md` names six rows. Reach for the one that says what the ro
 | Row | For | Give it |
 |---|---|---|
 | `CatchLinkRow` | Something that opens: a page, a sheet, a picker | `title`, `onTap`; `support`, `icon`, `value`, `busy`, `destructive` |
+| `CatchPersonRow` | One person in a list | `name`; `imageUrl`, `support`, `badge`, `onTap`, `value`, `action`, `selected` |
+| `CatchEventRow` | One event in a list | `title`, `date`, `onTap`; `support`, `meter`, `status`, `selected` |
 | `CatchSettingRow` | One thing that is on or off | `title`, `value`, `onChanged`; `support` |
+| `CatchTaskRow` | One thing that waits for someone | `title`, `onTap`; `support`, `tone`. `CatchTaskRow.action` takes one button in place of the tap |
 | `CatchFactRow` | A label and its value, only to read | `label`, `value`; `action` for Copy, Export or Open file |
 
 - A setting with more than two answers is a link row whose `value` is the chosen one.
 - In one list give every link row an icon or none, so the titles line up.
-- `onTap: null` or `onChanged: null` means "not now". The row keeps its shape while a save is on its way.
+- `onTap: null` or `onChanged: null` means "not now". The row keeps its shape while a save is on its way. A person or an event without a tap is only to read, so it shows no chevron.
 - A paragraph is text in the section, not a row.
 
 ## What you provide
