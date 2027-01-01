@@ -191,7 +191,7 @@
       "Keep contact previews transient: move the shared indicator while the route and selected semantics remain committed until release.",
       "Preserve item long press when the pointer remains stationary; horizontal travel transfers ownership to press-and-slide selection.",
       "Use for the app's destinations at every size: CatchAppShell places it, and layout auto draws the bottom bar, rail or sidebar from the CatchRoot size class. Platform adaptation belongs inside this widget; do not fork native or custom tab bars in shells.",
-      "Pass the acting identity as header and the signed-in person as footer (CatchTabBarIdentity), and the one primary action (\"New event\"). Sections head groups in the sidebar and draw a rule in the rail."
+      "Pass the acting identity as header and the signed-in person as footer (CatchTabBarIdentity), and the one primary action (\"New event\"). On the web, sections head groups in the sidebar and draw a rule in the rail."
     ]
   },
   "governance": {

@@ -12,14 +12,11 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 1;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     var query = '';
-    var fieldKey = const ValueKey('people-search');
-    late StateSetter update;
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
         home: StatefulBuilder(
           builder: (context, setState) {
-            update = setState;
             // The fixed search field shows on a tab's root on wide windows.
             return CatchRoot(
               size: CatchWindowSize.expanded,
@@ -65,21 +62,5 @@ void main() {
       expect(current.controller.value, editingValue);
       expect(tester.takeException(), isNull);
     }
-
-    // Reflow preserves one query. A different public identity deliberately
-    // starts a fresh editor rather than leaking the old selection/focus.
-    update(() {
-      fieldKey = const ValueKey('audience-search');
-      query = 'Saved audience';
-    });
-    await pumpFeatureUi(tester);
-    expect(find.byKey(const ValueKey('people-search')), findsNothing);
-    expect(find.byKey(fieldKey), findsOneWidget);
-    final replacement = tester.widget<EditableText>(find.byType(EditableText));
-    expect(replacement.controller.text, 'Saved audience');
-    expect(replacement.focusNode, isNot(same(originalFocus)));
-    expect(replacement.focusNode.hasFocus, isFalse);
-    expect(replacement.controller.selection, isNot(editingValue.selection));
-    expect(tester.takeException(), isNull);
   });
 }

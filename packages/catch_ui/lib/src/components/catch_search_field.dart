@@ -31,7 +31,23 @@ class CatchSearchField extends StatefulWidget {
     this.semanticLabel,
     this.onFilter,
     this.filterCount = 0,
-  });
+  }) : _inBar = false;
+
+  /// The search of a wide window's top bar, as tall as the bar's controls.
+  const CatchSearchField.bar({
+    super.key,
+    this.copy,
+    this.value = '',
+    this.contract,
+    this.placeholder,
+    this.onChanged,
+  }) : _inBar = true,
+       contractExemption = null,
+       semanticLabel = null,
+       onFilter = null,
+       filterCount = 0;
+
+  final bool _inBar;
 
   /// Words for this search alone; null says what the app's scope says.
   final CatchSearchFieldCopy? copy;
@@ -110,8 +126,7 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
     final placeholder = widget.placeholder ?? _copy.searchLabel;
     final mutedForeground = t.ink3;
     // In Host the field reads at the size of the Filter button at its end, as
-    // every other field does. In a bar, and in the guest app, it keeps the
-    // body size.
+    // every other field does. In the guest app it keeps the body size.
     TextStyle textStyle(Color color) =>
         CatchRootScope.registerOf(context) == CatchRegister.quiet
         ? CatchTextStyles.fieldRowValue(context, color: color)
@@ -189,7 +204,9 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
             ? CatchControlSurfaceStatus.focused
             : CatchControlSurfaceStatus.resting,
 
-        size: CatchControlSurfaceSize.compact,
+        size: widget._inBar
+            ? CatchControlSurfaceSize.floating
+            : CatchControlSurfaceSize.compact,
         tone: CatchControlSurfaceTone.raised,
         padding: EdgeInsets.only(
           left: CatchSpacing.s4,

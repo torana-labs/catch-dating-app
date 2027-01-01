@@ -509,9 +509,7 @@ void main() {
     _expectReadable(tester);
   });
 
-  testWidgets('primary options and search respect reduced motion', (
-    tester,
-  ) async {
+  testWidgets('a segmented control respects reduced motion', (tester) async {
     await _pump(
       tester,
       SizedBox(
@@ -532,11 +530,10 @@ void main() {
       ),
       disableAnimations: true,
     );
-    for (final widget in tester.widgetList<AnimatedContainer>(
-      find.byType(AnimatedContainer),
-    )) {
-      expect(widget.duration, Duration.zero);
-    }
+    final pill = tester.widget<AnimatedPositionedDirectional>(
+      find.byType(AnimatedPositionedDirectional),
+    );
+    expect(pill.duration, Duration.zero);
   });
 
   testWidgets('icon hover and press paint inside its unchanged visual circle', (

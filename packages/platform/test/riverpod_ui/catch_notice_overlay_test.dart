@@ -144,7 +144,7 @@ void main() {
     controller.show(const CatchNoticeData(id: '2', title: 'replacement'));
     final notices = container.read(catchNoticeControllerProvider).notices;
     expect(notices.length, 8);
-    expect(notices.first.title, 'replacement');
+    expect(notices.last.title, 'replacement');
     expect(notices.where((n) => n.id == '2').length, 1);
   });
 

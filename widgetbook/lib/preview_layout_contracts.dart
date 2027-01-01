@@ -46,8 +46,6 @@ abstract final class WidgetbookPreviewLayout {
   static const double catalogRailWidth = 320;
   static const double eventDetailPreviewWidth = 320;
   static const double catalogExpandedRailWidth = 340;
-  static const double catalogSheetGrabberWidth = CatchSpacing.s16;
-  static const double catalogSheetGrabberHeight = 5;
 
   static const double stateViewportHeight = 220;
   static const double insetPreviewHeight = 160;

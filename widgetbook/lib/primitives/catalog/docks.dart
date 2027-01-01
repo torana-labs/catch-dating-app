@@ -100,14 +100,8 @@ Widget catchBottomSheetGrabberCatalogStates(BuildContext context) {
     catalogId: 'core.widgets.catch_bottom_sheet_grabber',
     children: [
       WidgetbookCatalogStateCard(
-        label: 'default / wide',
-        child: Column(
-          children: [
-            CatchSheetDragIndicator(),
-            SizedBox(height: CatchSpacing.s4),
-            CatchSheetDragIndicator(),
-          ],
-        ),
+        label: 'default',
+        child: CatchSheetDragIndicator(),
       ),
     ],
   );

@@ -43,7 +43,11 @@ class _NoticeProviderMount extends StatefulWidget {
 }
 
 class _NoticeProviderMountState extends State<_NoticeProviderMount> {
-  final _container = ProviderContainer();
+  final _container = ProviderContainer(
+    overrides: [
+      catchNoticeControllerProvider.overrideWith(_StayingNoticeController.new),
+    ],
+  );
   bool _ready = false;
 
   @override
@@ -97,4 +101,10 @@ class _NoticeProviderMountState extends State<_NoticeProviderMount> {
             ),
           ),
   );
+}
+
+/// The preview's notice stays: nothing sends it away.
+class _StayingNoticeController extends CatchNoticeController {
+  @override
+  void dismiss(String id) {}
 }

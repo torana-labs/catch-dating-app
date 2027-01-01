@@ -18,7 +18,8 @@
     "symbol": "CatchSearchField",
     "file": "packages/catch_ui/lib/src/components/catch_search_field.dart",
     "constructors": [
-      "CatchSearchField"
+      "CatchSearchField",
+      "CatchSearchField.bar"
     ]
   },
   "react": {

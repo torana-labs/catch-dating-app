@@ -309,6 +309,10 @@ class _NoticeQueuePreviewController extends CatchNoticeController {
       tone: CatchNoticeTone.success,
     ),
   ]);
+
+  /// The preview stays: nothing sends the notice away.
+  @override
+  void dismiss(String id) {}
 }
 
 @widgetbook.UseCase(

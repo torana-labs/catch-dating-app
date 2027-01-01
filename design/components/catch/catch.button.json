@@ -455,6 +455,7 @@
         "icon",
         "label",
         "value",
+        "trailing",
         "onPressed",
         "semanticsLabel"
       ],
