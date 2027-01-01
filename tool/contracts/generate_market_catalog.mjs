@@ -41,6 +41,7 @@ export const outputPaths = Object.freeze({
   dart: "packages/kernel/lib/market_catalog.dart",
   admin: "admin/src/shared/config/generated/marketCatalog.ts",
   website: "website/src/content/markets/generated/catalog.ts",
+  webData: "packages/web-data/src/generated/currencies.ts",
   rules: "firestore.rules",
 });
 
@@ -127,9 +128,6 @@ export const generatedMarketCities = ${JSON.stringify(cities, null, 2)} as const
 /** Countries Catch serves. */
 export const generatedMarketCountries = ${JSON.stringify(countryRecordsFromCatalog(catalog), null, 2)} as const;
 
-/** Every currency Catch prices or formats in, with its decimal places. */
-export const generatedCurrencies = ${JSON.stringify(currencyRecordsFromCatalog(catalog), null, 2)} as const;
-
 /** The country whose currency Catch bills organizers in and keeps its books in. */
 export const generatedDefaultCountryIsoCode = ${JSON.stringify(catalog.defaultCountryIsoCode)};
 `;
@@ -171,6 +169,17 @@ export function websiteCitiesFromCatalog(catalog) {
     });
 }
 
+/**
+ * Every city a host can set up in, listed to guests or not, by name: the
+ * choices of the website's organizer set-up.
+ */
+export function hostCitiesFromCatalog(catalog) {
+  return catalog.cities.filter((city) => city.surfaces.hostCreatable)
+    .map((city) => ({id: city.marketId, label: city.label, countryIsoCode: city.countryIsoCode,
+      latitude: city.latitude, longitude: city.longitude}))
+    .sort((a, b) => a.label.localeCompare(b.label, "en"));
+}
+
 export function renderWebsiteModule(catalog) {
   return `${tsHeader}
 // Website code reads cities and countries from here, never from contracts/:
@@ -182,8 +191,25 @@ export const generatedWebsiteCountries = ${JSON.stringify(countryRecordsFromCata
 /** Cities the website lists, in display order, with their lifecycle as status. */
 export const generatedWebsiteCities = ${JSON.stringify(websiteCitiesFromCatalog(catalog), null, 2)} as const;
 
+/** Every city a host can set up in, by name. Most are not listed to guests yet. */
+export const generatedHostCities = ${JSON.stringify(hostCitiesFromCatalog(catalog), null, 2)} as const;
+`;
+}
+
+/** What the website and Admin format money from (@catch/web-data/money). */
+export function renderWebDataModule(catalog) {
+  const defaultCountry = catalog.countries.find((country) => country.isoCode === catalog.defaultCountryIsoCode);
+  const locales = Object.fromEntries(catalog.countries.map((country) => [country.currencyCode, country.locale]));
+  return `${tsHeader}
+
 /** Every currency Catch prices or formats in, with its decimal places. */
-export const generatedCurrencies = ${JSON.stringify(currencyRecordsFromCatalog(catalog), null, 2)} as const;
+export const currencies: ReadonlyArray<{code: string; symbol: string; minorUnitExponent: number}> = ${JSON.stringify(currencyRecordsFromCatalog(catalog), null, 2)};
+
+/** The locale whose digit grouping each market's currency uses. */
+export const currencyLocales: Readonly<Record<string, string>> = ${JSON.stringify(locales, null, 2)};
+
+/** The currency Catch bills organizers in and keeps its books in: the default country's. */
+export const defaultCurrencyCode = ${JSON.stringify(defaultCountry.currencyCode)};
 `;
 }
 
@@ -276,6 +302,7 @@ export function renderDartModule(catalog) {
     ""
   ).replace(/^x: /u, "").replace(/,$/u, "");
   return `// copy:allow-file(Generated geographic proper-noun market catalog)
+// size-exemption: generated, one entry per catalog city.
 ${tsHeader}
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_kernel/country_markets.dart';
@@ -339,6 +366,7 @@ export function outputs(catalog, root = repoRoot) {
     {path: outputPaths.dart, content: renderDartModule(catalog)},
     {path: outputPaths.admin, content: renderAdminModule(catalog)},
     {path: outputPaths.website, content: renderWebsiteModule(catalog)},
+    {path: outputPaths.webData, content: renderWebDataModule(catalog)},
     {path: outputPaths.rules, content: renderRules(catalog, rules)},
   ];
 }

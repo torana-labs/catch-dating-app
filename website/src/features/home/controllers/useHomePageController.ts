@@ -3,11 +3,11 @@ import {homeFormats, homePageCopy as copy} from "@content/homePage";
 import {interpolateContent as fill} from "@content/interpolate";
 import {websiteCities} from "@content/markets";
 import {comingFormats, homeCityState, organizerCard, planCard, proofReview, upcomingPlans, weekPlans, type HomeReview} from "../model/homeModel";
-import type {CitySource} from "../model/cityChoice";
+import type {CitySource} from "../../marketing/model/cityChoice";
 import {homeDiscoveryOf, homeOrganizers} from "../model/homeDiscovery";
 import type {HomeCatalog, HomeFormat} from "../model/homeTypes";
 import {cityPagePath} from "../ui/sections/cityChrome";
-import {cityDiscoveryLinks} from "../../discovery/model/discoveryModel";
+import {cityDiscoveryLinks, cityHasNoPlans, showWhatsOnFor} from "../../discovery/model/discoveryModel";
 
 export type HomeFilter = HomeFormat | "all";
 /** Plans shown at once before "See everything": the board's rail of three. */
@@ -45,10 +45,13 @@ export function useHomePageController(catalog: HomeCatalog, navigate: (href: str
     shown.length ? fill(upcoming ? copy.week.upcomingFilteredNote : copy.week.filteredNote, {shown: shown.length, total: filtered.length, format: filterName}) :
       fill(upcoming ? copy.week.upcomingEmptyFormat : copy.week.emptyFormat, {format: filterName.toLocaleLowerCase("en-IN")});
   const heroEyebrow = state === "launching" ? fill(copy.launchHero.eyebrow, {city: city.label}) :
-    unavailable ? fill(copy.hero.cityEyebrow, {city: city.label}) : thin ? fill(copy.hero.thinEyebrow, {city: city.label}) :
+    unavailable ? fill(copy.hero.cityEyebrow, {city: city.label}) : thin ? fill(ahead.length ? copy.hero.thinEyebrow : copy.hero.emptyEyebrow, {city: city.label}) :
     week.length > 1 ? fill(copy.hero.busyEyebrow, {city: city.label, count: week.length}) :
     week.length === 1 ? fill(copy.hero.busyEyebrowOne, {city: city.label}) : fill(copy.hero.quietEyebrow, {city: city.label});
   const next = ahead[0];
+  const noPlans = cityHasNoPlans(catalog);
+  const empty = live && noPlans;
+  const exploreHref = cityPagePath(city.slug);
   const cityHref = (slug: string) => `/?city=${encodeURIComponent(slug)}`;
   return {
     city,
@@ -74,10 +77,13 @@ export function useHomePageController(catalog: HomeCatalog, navigate: (href: str
      * An open city with nothing in the next two weeks: the plans band becomes
      * the WhatsApp sign-up, never a heading over an empty list (21 Nov 2026).
      */
-    empty: live && !unavailable && ahead.length === 0 && week.length === 0,
+    empty,
+    /** Nothing in the next two weeks, open or not: the page then offers no format links and no What's on. */
+    noPlans,
+    showWhatsOn: showWhatsOnFor(catalog),
     note,
     /** Only the organizers Settings → Discovery lets the band show, and none below its minimum. */
-    organizers: homeOrganizers(plans).slice(0, live ? 8 : 4).map((organizer) => organizerCard(organizer, city)),
+    organizers: homeOrganizers(plans).slice(0, 4).map((organizer) => organizerCard(organizer, city)),
     /** Whether the organizers band offers "Claim your page". */
     organizersClaimAction: homeDiscoveryOf(plans).homeClaimAction,
     coming: comingFormats(plans),
@@ -88,7 +94,9 @@ export function useHomePageController(catalog: HomeCatalog, navigate: (href: str
       if (slug !== city.slug) navigate(cityHref(slug));
     },
     cityHref,
-    exploreHref: cityPagePath(city.slug),
+    exploreHref,
+    /** Where a way in to the plans goes: the city's page, or the sign-up band while there are none. */
+    plansHref: noPlans ? "#whats-on" : exploreHref,
     /** The city's new-to-the-city page and its format pages that exist, for the entry tile, the format cards and the chrome. */
     discovery: cityDiscoveryLinks(catalog),
   };

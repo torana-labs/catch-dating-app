@@ -54,7 +54,7 @@ class EventSuccessMomentPresentation {
         privacyLine: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyPreEventDetailsStay,
         icon: CatchIcons.eventConfirmed,
-        badgeTone: CatchBadgeTone.brand,
+        badgeTone: CatchBadgeTone.neutral,
         choreography: choreography,
         effectKind: EventSuccessLiveEffectKind.liveEntry,
       ),
@@ -83,7 +83,7 @@ class EventSuccessMomentPresentation {
           privacyLine: l10n
               .eventSuccessEventSuccessCompanionScreenStateVisiblecopyThisChecksYouIn,
           icon: CatchIcons.wave,
-          badgeTone: CatchBadgeTone.brand,
+          badgeTone: CatchBadgeTone.neutral,
           choreography: choreography,
           effectKind: EventSuccessLiveEffectKind.liveEntry,
         ),
@@ -98,7 +98,7 @@ class EventSuccessMomentPresentation {
           privacyLine: l10n
               .eventSuccessEventSuccessCompanionScreenStateVisiblecopyHostsDoNotSee,
           icon: CatchIcons.filters,
-          badgeTone: CatchBadgeTone.brand,
+          badgeTone: CatchBadgeTone.neutral,
           choreography: choreography,
           effectKind: EventSuccessLiveEffectKind.liveEntry,
         ),
@@ -116,7 +116,7 @@ class EventSuccessMomentPresentation {
         privacyLine: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyEveryoneSeesTheSame,
         icon: CatchIcons.location,
-        badgeTone: CatchBadgeTone.brand,
+        badgeTone: CatchBadgeTone.neutral,
         choreography: choreography,
         // Phones are away: no haptic, sound or ambient bed until the next
         // planned stop or the finish.
@@ -137,7 +137,7 @@ class EventSuccessMomentPresentation {
         privacyLine: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyPromptsAreSharedGuidance,
         icon: CatchIcons.chat,
-        badgeTone: CatchBadgeTone.brand,
+        badgeTone: CatchBadgeTone.neutral,
         choreography: choreography,
         effectKind: EventSuccessLiveEffectKind.stepChange,
       ),
@@ -153,7 +153,7 @@ class EventSuccessMomentPresentation {
         privacyLine: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyConversationCuesAreSuggestions,
         icon: CatchIcons.conversations,
-        badgeTone: CatchBadgeTone.brand,
+        badgeTone: CatchBadgeTone.neutral,
         choreography: choreography,
         effectKind: EventSuccessLiveEffectKind.stepChange,
       ),
@@ -179,7 +179,7 @@ class EventSuccessMomentPresentation {
         privacyLine: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyYourDetailsStayHidden,
         icon: CatchIcons.instant,
-        badgeTone: CatchBadgeTone.brand,
+        badgeTone: CatchBadgeTone.neutral,
         choreography: choreography,
         effectKind: _revealHeroEffect(plan),
         // Cinematic owns the soundscape during anticipation/climax; the bed
@@ -195,7 +195,7 @@ class EventSuccessMomentPresentation {
         privacyLine: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyOnlyTheHostSees,
         icon: CatchIcons.support,
-        badgeTone: CatchBadgeTone.brand,
+        badgeTone: CatchBadgeTone.neutral,
         choreography: choreography,
         effectKind: EventSuccessLiveEffectKind.stepChange,
       ),
@@ -258,15 +258,15 @@ String _revealHeroHeadline(
   if (plan.revealStatus == EventSuccessRevealStatus.revealed) {
     if (moment.assignmentModuleId ==
         EventSuccessModuleCatalog.guidedRotations.id) {
-      return 'Your rotation just unlocked.';
+      return 'Your partners are ready.';
     }
-    return 'Your group just unlocked.';
+    return 'Your group is ready.';
   }
   if (moment.assignmentModuleId ==
       EventSuccessModuleCatalog.guidedRotations.id) {
-    return 'A rotation reveal is in motion.';
+    return 'Your next partner is coming up.';
   }
-  return 'A group reveal is in motion.';
+  return 'Your group is coming up.';
 }
 
 EventSuccessLiveEffectKind _revealHeroEffect(EventSuccessPlan plan) {
@@ -282,13 +282,13 @@ String _heroOrientationLine({
   required bool eventEnded,
 }) {
   if (attended && eventEnded) {
-    return 'Thanks for coming. A quick feedback prompt is below.';
+    return 'Thanks for coming.';
   }
   if (attended) {
-    return 'You\'re in. Watch this screen for prompts and partner reveals.';
+    return 'You’re in.';
   }
   if (showSelfCheckIn) {
-    return 'Glad you\'re coming. Check in when you arrive.';
+    return 'Glad you’re coming. Check in when you get there.';
   }
-  return 'Glad you\'re coming. We\'ll guide you here once check-in opens.';
+  return 'Glad you’re coming. Come back here when check-in opens.';
 }

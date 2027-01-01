@@ -1,0 +1,64 @@
+{
+  "workflow": {
+    "workflowId": "testRecords",
+    "label": "Test records",
+    "guiPath": "/test-records"
+  },
+  "actions": [
+    {
+      "actionId": "testRecords.list",
+      "callable": "adminListTestRecords",
+      "workflowIds": [
+        "testRecords"
+      ],
+      "guiPath": "/test-records",
+      "kind": "read",
+      "risk": "sensitive-read",
+      "roles": [
+        "admin",
+        "adminOwner"
+      ],
+      "requestSchema": "contracts/callables/admin_list_test_records_payload.schema.json",
+      "responseSchema": "contracts/callable_responses/admin_list_test_records_response.schema.json",
+      "summary": "Read which records are marked as tests, and a dry-run list of records that look like tests.",
+      "example": {},
+      "controlPlane": true,
+      "context": "sales",
+      "agent": {
+        "permission": "settings.read",
+        "rule": "look"
+      }
+    },
+    {
+      "actionId": "testRecords.mark",
+      "callable": "adminMarkTestRecord",
+      "workflowIds": [
+        "testRecords"
+      ],
+      "guiPath": "/test-records",
+      "kind": "mutation",
+      "risk": "medium",
+      "roles": [
+        "admin",
+        "adminOwner"
+      ],
+      "confirmation": "action",
+      "requestSchema": "contracts/callables/admin_mark_test_record_payload.schema.json",
+      "responseSchema": "contracts/callable_responses/admin_mark_test_record_response.schema.json",
+      "summary": "Mark or unmark one organizer, phone number or inbox item as a test, so counts and lists leave it out.",
+      "example": {
+        "kind": "organizer",
+        "value": "synthetic-organizer",
+        "test": true,
+        "note": "Fixture organizer; do not apply to production."
+      },
+      "controlPlane": true,
+      "context": "sales",
+      "agent": {
+        "permission": "settings.read",
+        "rule": "people",
+        "why": "Only a person in Admin decides which records are tests."
+      }
+    }
+  ]
+}

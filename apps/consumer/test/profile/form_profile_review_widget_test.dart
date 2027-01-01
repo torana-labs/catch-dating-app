@@ -151,19 +151,19 @@ void main() {
       await _toggle(tester, 'use-occupation');
       await _toggle(tester, 'keep-cocktail');
       await _toggle(tester, 'confirm-form-profile');
-      await tester.tap(find.text('Save reviewed details'));
+      await tester.tap(find.text('Save these details'));
       await pumpFeatureUi(tester);
       expect(saved, hasLength(1));
       expect(saved.single.profile['occupation'], 'Founder');
       expect(saved.single.selectedQuestionIds, ['cocktail', 'occupation']);
       expect(saved.single.profile.containsKey('cocktail'), false);
-      await tester.tap(find.text('Save reviewed details'));
+      await tester.tap(find.text('Save these details'));
       await pumpFeatureUi(tester);
       expect(saved.last.requestId, saved.first.requestId);
       await _toggle(tester, 'keep-cocktail');
       expect(saveButton().onPressed, isNull);
       await _toggle(tester, 'confirm-form-profile');
-      await tester.tap(find.text('Save reviewed details'));
+      await tester.tap(find.text('Save these details'));
       expect(saved.last.requestId, isNot(saved.first.requestId));
       expect(saved.last.selectedQuestionIds, ['occupation']);
     },
@@ -239,10 +239,32 @@ void main() {
         ),
       );
       expect(find.text('No forms yet'), findsNothing);
-      await tester.tap(find.text('Load more'));
+      await tester.tap(find.text('Show more forms'));
       expect(loaded, true);
     },
   );
+  testWidgets('a failed next page keeps the forms and says so in its row', (
+    tester,
+  ) async {
+    var tries = 0;
+    await _pump(
+      tester,
+      _formsScreen(
+        CatchAsyncState.data(
+          FormProfilesState(
+            page: FormProfilePage(items: const [], nextCursor: 'next'),
+            error: StateError('synthetic'),
+          ),
+        ),
+        onLoadMore: () => tries++,
+      ),
+    );
+    expect(find.byType(CatchErrorState), findsNothing);
+    expect(find.text('Load more'), findsNothing);
+    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
+    await tester.tap(find.text('Try again'));
+    expect(tries, 1);
+  });
   testWidgets('an empty list says so', (tester) async {
     await _pump(
       tester,

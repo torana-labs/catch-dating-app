@@ -49,7 +49,10 @@ void main() {
       ),
     );
     expect(find.text('Team A'), findsNothing);
-    expect(find.textContaining('table unlocks'), findsOneWidget);
+    expect(
+      find.textContaining('Everyone sees the standings together'),
+      findsOneWidget,
+    );
 
     await pump(
       basePlan.copyWith(
@@ -60,8 +63,8 @@ void main() {
     );
     expect(find.text('Team A'), findsOneWidget);
     expect(find.text('9 pts'), findsOneWidget);
-    expect(find.text('Skip rotations'), findsNothing);
-    expect(find.text('Skip micro-pods'), findsNothing);
+    expect(find.text('Don’t pair me up'), findsNothing);
+    expect(find.text('Leave me out of groups'), findsNothing);
   });
 }
 

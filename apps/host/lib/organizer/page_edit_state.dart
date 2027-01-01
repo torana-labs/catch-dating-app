@@ -90,6 +90,56 @@ class PageEditDraft {
     listed: listed ?? this.listed,
   );
 
+  Map<String, Object?> _fields() => {
+    'name': name,
+    'type': type.name,
+    'city': city,
+    'about': about,
+    'area': area,
+    'instagram': instagram,
+    'phone': phone,
+    'email': email,
+    'formats': [for (final format in formats) format.name]..sort(),
+    'listed': listed,
+  };
+
+  /// What this draft changes against [was], to keep on the phone. Only that:
+  /// a field left alone follows the page, whoever changes it next.
+  Map<String, Object?> changedFrom(PageEditDraft was) {
+    final before = was._fields();
+    return {
+      for (final MapEntry(:key, :value) in _fields().entries)
+        if ('$value' != '${before[key]}') key: value,
+    };
+  }
+
+  /// This draft with the changes [changedFrom] kept.
+  PageEditDraft withChanges(Map<String, Object?> kept) {
+    String? text(String field) => switch (kept[field]) {
+      final String value => value,
+      _ => null,
+    };
+    final formats = switch (kept['formats']) {
+      final List<Object?> names => {
+        for (final format in CatchFormat.values)
+          if (names.contains(format.name)) format,
+      },
+      _ => const <CatchFormat>{},
+    };
+    return copyWith(
+      name: text('name'),
+      type: OrganizerType.values.asNameMap()[text('type')],
+      city: text('city'),
+      about: text('about'),
+      area: text('area'),
+      instagram: text('instagram'),
+      phone: text('phone'),
+      email: text('email'),
+      formats: formats.isEmpty ? null : formats,
+      listed: kept['listed'] is bool ? kept['listed']! as bool : null,
+    );
+  }
+
   /// Picks or drops [format]; the last kind cannot be dropped.
   PageEditDraft toggle(CatchFormat format) {
     final next = {...formats};

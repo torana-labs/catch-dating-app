@@ -92,7 +92,7 @@ void main() {
       find.byKey(const ValueKey('messages.whatsapp.enable')),
       findsOneWidget,
     );
-    await _tap(tester, find.text('Review other senders'));
+    await _tap(tester, find.text('See other senders'));
     expect(find.text('Previous Organizer'), findsOneWidget);
     expect(find.text('sender-prior'), findsNothing);
     expect(

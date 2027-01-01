@@ -15,7 +15,6 @@ export interface CatchEmptyStateProps {
   /** Buttons for the empty state; two or more wrap 12px apart. */
   actions?: ReactNode;
   surface?: boolean;
-  iconVariant?: "plain" | "bubble";
   variant?: CatchEmptyStateVariant;
   /** Web only: announce the state as a status, such as after a search empties a list. */
   announce?: CatchEmptyStateAnnouncement;
@@ -33,7 +32,7 @@ const doneGlyph = (
 
 /**
  * Flutter's CatchEmptyState: successful-empty content, stacked and centered
- * under its icon tile or inline with the icon in the title line, with
+ * under its icon as CatchErrorState is, or inline with the icon in the title line, with
  * optional actions.
  */
 export function CatchEmptyState({
@@ -42,7 +41,6 @@ export function CatchEmptyState({
   message,
   actions,
   surface = false,
-  iconVariant = "plain",
   variant = "stacked",
   announce = "off",
   kind = "empty",
@@ -59,15 +57,15 @@ export function CatchEmptyState({
       data-variant={variant}
       role={announce === "off" ? undefined : "status"}
     >
-      {stacked && icon != null ? <CatchIconTile icon={icon} recipe="empty" variant={iconVariant} /> : null}
+      {stacked && icon != null ? <CatchIconTile icon={icon} recipe="empty" variant="bubble" /> : null}
       {title ? (
         <span className={styles.title}>
           {!stacked && icon != null ? <span aria-hidden="true" className={styles.inlineIcon}>{icon}</span> : null}
-          <CatchText align={stacked ? "center" : undefined} tone="primary" variant="title-row">{title}</CatchText>
+          <CatchText align={stacked ? "center" : undefined} tone="primary" variant={stacked ? "title-bar" : "title-row"}>{title}</CatchText>
         </span>
       ) : null}
       {message ? (
-        <CatchText as="p" tone="secondary" align={stacked ? "center" : undefined} variant={stacked ? "body-meta" : "body-small"}>{message}</CatchText>
+        <CatchText as="p" tone="secondary" align={stacked ? "center" : undefined} maxLines={stacked ? 8 : undefined} variant={stacked ? "body" : "body-small"}>{message}</CatchText>
       ) : null}
       {actionList.length > 0 ? <div className={styles.actions}>{actionList}</div> : null}
     </div>

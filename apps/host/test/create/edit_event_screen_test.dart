@@ -1,25 +1,33 @@
 import 'dart:async';
 
+import 'package:catch_events/data/event_edit_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_edit.dart';
+import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_events/domain/event_private_access.dart';
 import 'package:catch_events/domain/event_public_details.dart';
 import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_host_app/create/create_event_form_keys.dart';
 import 'package:catch_host_app/create/edit_event_screen.dart';
+import 'package:catch_host_app/create/edit_event_values.dart';
 import 'package:catch_host_app/create/event_photos.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_profiles/data/image_upload_repository.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/create/create_live_screen_support.dart';
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   final start = DateTime(2026, 5, 22, 7);
   DateTime now() => DateTime(2026, 5, 21, 9);
 
@@ -40,6 +48,7 @@ void main() {
     Event event, {
     String? inviteCode,
     FakeEventImages? images,
+    EventEdit? kept,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(430, 2400);
@@ -51,6 +60,7 @@ void main() {
       EditEventScreen(
         organizer: buildOrganizer(id: event.organizerId),
         event: event,
+        kept: kept,
         now: now,
         enableNetworkTiles: false,
       ),
@@ -85,12 +95,19 @@ void main() {
       matching: find.byType(TextField, skipOffstage: false),
     );
     await tester.ensureVisible(field);
+    await tester.pump();
     await tester.enterText(field, value);
     await tester.pump();
   }
 
+  /// Reviews the changes and, unless a field still needs something,
+  /// publishes them.
   Future<void> save(WidgetTester tester) async {
-    await tester.tap(find.text('Save changes'));
+    await tester.tap(find.byKey(const ValueKey('edit-event-review')));
+    await pumpFeatureUi(tester);
+    final publish = find.byKey(const ValueKey('edit-event-publish'));
+    if (publish.evaluate().isEmpty) return;
+    await tester.tap(publish);
     await pumpFeatureUi(tester);
   }
 
@@ -126,6 +143,7 @@ void main() {
     await enter(tester, CreateEventFormKeys.included, 'Water and a guide');
     final fast = find.text('Fast', skipOffstage: false);
     await tester.ensureVisible(fast);
+    await tester.pump();
     await tester.tap(fast);
     await tester.pump();
 
@@ -155,6 +173,7 @@ void main() {
     );
     expect(toggle, findsOneWidget);
     await tester.ensureVisible(toggle);
+    await tester.pump();
     await tester.tap(toggle);
     await tester.pump();
 
@@ -164,6 +183,54 @@ void main() {
       repository.updatedEvent!.eventFormat.routePlan,
       RouteEventPlan.socialRun,
     );
+  });
+
+  testWidgets('removing the route takes the distances measured on it', (
+    tester,
+  ) async {
+    final base = event();
+    final repository = await pump(
+      tester,
+      base.copyWith(
+        eventFormat: EventFormatSnapshot.fromActivityKind(
+          ActivityKind.socialRun,
+          activityDetails: {
+            'routePlan': RouteEventPlan.socialRun
+                .copyWith(
+                  path: const [
+                    RoutePoint(latitude: 19.076, longitude: 72.8777),
+                    RoutePoint(latitude: 19.08, longitude: 72.88),
+                  ],
+                )
+                .toJson(),
+          },
+        ),
+        itinerary: const [
+          EventItineraryItem(
+            id: 'regroup',
+            kind: EventItineraryKind.gather,
+            offsetMinutes: 20,
+            title: 'Regroup',
+            routeDistanceMeters: 1500,
+          ),
+        ],
+      ),
+    );
+
+    final toggle = find.byKey(
+      CreateEventFormKeys.routePlanEnabled,
+      skipOffstage: false,
+    );
+    await tester.ensureVisible(toggle);
+    await tester.pump();
+    await tester.tap(toggle);
+    await tester.pump();
+    await save(tester);
+
+    final saved = repository.updatedEvent!;
+    expect(saved.eventFormat.routePlan, isNull);
+    expect(saved.itinerary.single.title, 'Regroup');
+    expect(saved.itinerary.single.routeDistanceMeters, isNull);
   });
 
   testWidgets('an event that does not move offers no route', (tester) async {
@@ -216,7 +283,10 @@ void main() {
   testWidgets('bookings lock the schedule and the policy', (tester) async {
     final repository = await pump(tester, event(bookedCount: 1));
 
-    expect(find.text('Schedule locked', skipOffstage: false), findsOneWidget);
+    expect(
+      find.text('The date and time are fixed', skipOffstage: false),
+      findsOneWidget,
+    );
     expect(
       find.byKey(const ValueKey('create-starts'), skipOffstage: false),
       findsNothing,
@@ -250,11 +320,11 @@ void main() {
       ),
     );
 
-    expect(find.text('Cancelled event', skipOffstage: false), findsOneWidget);
-    final name = tester.widget<CatchField>(
+    expect(find.text('Canceled event', skipOffstage: false), findsOneWidget);
+    final name = tester.widget<CatchTextField>(
       find.byKey(const ValueKey('create-name'), skipOffstage: false),
     );
-    expect(name.enabled, isFalse);
+    expect(name.onChanged, isNull);
     final dock = tester.widget<CatchDock>(find.byType(CatchDock));
     expect(dock.primary!.onPressed, isNull);
   });
@@ -268,6 +338,123 @@ void main() {
 
     expect(find.text('Required', skipOffstage: false), findsNWidgets(2));
     expect(repository.updatedEvent, isNull);
+  });
+
+  group('changes', () {
+    Future<EventEdit?> keptOnPhone() async =>
+        (await EventEditRepository(ErrorLogger(), now: now)
+            .watch(organizerId: event().organizerId, userId: 'host-1')
+            .first)['hosted-event'];
+
+    testWidgets('are kept on the phone, and guests see none of them', (
+      tester,
+    ) async {
+      final repository = await pump(tester, event());
+      expect(find.text('Nothing changed'), findsOneWidget);
+      await enter(tester, const ValueKey('create-name'), 'Monsoon miles');
+      expect(find.text('Review 1 change'), findsOneWidget);
+      await tester.pump(CatchMotion.searchDebounce);
+      await pumpFeatureUi(tester);
+      final kept = await tester.runAsync(keptOnPhone);
+      expect(kept!.changed, {EventEditField.name});
+      expect(repository.updatedEvent, isNull);
+
+      // Typing the old name back leaves nothing to keep.
+      await enter(tester, const ValueKey('create-name'), 'Seafront social run');
+      expect(find.text('Nothing changed'), findsOneWidget);
+      await tester.pump(CatchMotion.searchDebounce);
+      await pumpFeatureUi(tester);
+      expect(await tester.runAsync(keptOnPhone), isNull);
+    });
+
+    testWidgets('the review shows each beside what guests see, and who hears', (
+      tester,
+    ) async {
+      final repository = await pump(
+        tester,
+        event(bookedCount: 24).copyWith(waitlistedCount: 3),
+      );
+      await enter(tester, CreateEventFormKeys.meetingPoint, 'New gate');
+      await enter(
+        tester,
+        const ValueKey('create-description'),
+        'Updated route notes',
+      );
+      await tester.tap(find.byKey(const ValueKey('edit-event-review')));
+      await pumpFeatureUi(tester);
+      expect(find.text('Was: Old gate'), findsOneWidget);
+      expect(find.text('Was: Old description'), findsOneWidget);
+      expect(find.text('27 people, once'), findsOneWidget);
+      // The description only shows on the page.
+      expect(find.text('Guests are told'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('edit-event-not-yet')));
+      await pumpFeatureUi(tester);
+      expect(repository.updatedEvent, isNull);
+      expect(find.text('Review 2 changes'), findsOneWidget);
+    });
+
+    testWidgets('come back over what a teammate changed meanwhile', (
+      tester,
+    ) async {
+      final before = editDraftFromEvent(event(), savedAt: now());
+      final repository = await pump(
+        tester,
+        event().copyWith(description: 'A teammate wrote this'),
+        kept: EventEdit(
+          eventId: 'hosted-event',
+          organizerId: event().organizerId,
+          savedAt: now(),
+          before: before,
+          after: before.copyWith(name: 'Monsoon miles', price: '250'),
+        ),
+      );
+      expect(find.text('Review 2 changes'), findsOneWidget);
+      await save(tester);
+      final updated = repository.updatedEvent!;
+      expect(updated.name, 'Monsoon miles');
+      expect(updated.priceInPaise, 25000);
+      expect(updated.description, 'A teammate wrote this');
+      expect(await tester.runAsync(keptOnPhone), isNull);
+    });
+
+    testWidgets('that a booking ruled out are left out, and named', (
+      tester,
+    ) async {
+      final before = editDraftFromEvent(event(), savedAt: now());
+      await pump(
+        tester,
+        event(bookedCount: 1),
+        kept: EventEdit(
+          eventId: 'hosted-event',
+          organizerId: event().organizerId,
+          savedAt: now(),
+          before: before,
+          after: before.copyWith(
+            name: 'Monsoon miles',
+            eventLocalStartTime: '09:30',
+            price: '250',
+          ),
+        ),
+      );
+      expect(
+        find.text('These stay as they are now: Date and time, Price.'),
+        findsOneWidget,
+      );
+      expect(find.text('Review 1 change'), findsOneWidget);
+    });
+
+    testWidgets('can be thrown away', (tester) async {
+      final repository = await pump(tester, event());
+      await enter(tester, const ValueKey('create-name'), 'Monsoon miles');
+      await tester.pump(CatchMotion.searchDebounce);
+      await tester.tap(find.text('Discard'));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Discard changes'));
+      await pumpFeatureUi(tester);
+      expect(await tester.runAsync(keptOnPhone), isNull);
+      expect(repository.updatedEvent, isNull);
+    });
   });
 
   group('photos', () {

@@ -1,6 +1,7 @@
 "use client";
 
 import {useState, type CSSProperties} from "react";
+import {useCatchPicture} from "./catchPictureContext";
 import styles from "./CatchHeroImage.module.css";
 
 export interface CatchHeroImageProps {
@@ -17,6 +18,8 @@ export interface CatchHeroImageProps {
   aspect?: number;
   /** Web only: load the photo once it nears the window, for photos below the first screen. */
   lazy?: boolean;
+  /** Web only: the width the photo is drawn at, as an img `sizes` list. Defaults to the window's. */
+  drawnWidth?: string;
 }
 
 /**
@@ -24,8 +27,9 @@ export interface CatchHeroImageProps {
  * no-photo gradient when there is no photo or it fails to load, under the
  * detail-hero scrim. The caller sizes the box unless it is framed.
  */
-export function CatchHeroImage({imageUrl, semanticLabel, showScrim = true, framed = false, aspect, lazy = false}: CatchHeroImageProps) {
+export function CatchHeroImage({imageUrl, semanticLabel, showScrim = true, framed = false, aspect, lazy = false, drawnWidth = "100vw"}: CatchHeroImageProps) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const picture = useCatchPicture();
   const src = imageUrl?.trim();
   const hasImage = Boolean(src) && failedUrl !== src;
   return (
@@ -34,7 +38,8 @@ export function CatchHeroImage({imageUrl, semanticLabel, showScrim = true, frame
       style={aspect ? {"--catch-hero-aspect": aspect} as CSSProperties : undefined}>
       {hasImage ? (
         <span className={styles.graded}>
-          <img alt={semanticLabel ?? ""} className={styles.photo} loading={lazy ? "lazy" : undefined} onError={() => setFailedUrl(src ?? null)} src={src} />
+          <img alt={semanticLabel ?? ""} className={styles.photo} loading={lazy ? "lazy" : undefined} onError={() => setFailedUrl(src ?? null)}
+            {...picture(src, drawnWidth, {lazy})} src={src} />
         </span>
       ) : (
         <span aria-hidden="true" className={styles.fallback} />

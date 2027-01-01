@@ -37,7 +37,9 @@ void main() {
     final second = tester.getRect(
       find.byKey(const ValueKey('header-action-two')),
     );
-    expect(second.left - first.right, CatchTopBarTokens.trailingItemGap);
+    // Side by side in the bar's one capsule, which ends on the page's edge.
+    expect(second.left, first.right);
+    expect(second.right, 390 - GeneratedCatchLayoutTokens.gutterCompact);
   });
 
   testWidgets('CatchIconAction uses the shared app-bar nav extent by default', (

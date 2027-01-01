@@ -76,18 +76,14 @@ Widget catchMetaRowContractStates(BuildContext context) {
   path: '[Core primitives]/Status',
 )
 Widget catchBadgeContractStates(BuildContext context) {
-  final t = CatchTokens.of(context);
-
   return WidgetbookContractFrame(
     title: 'CatchBadge',
     contractId: 'catch.badge',
     states: const [
       'metadata',
-      'functional',
       'semantic-tones',
       'solid',
       'live',
-      'on-dark',
       'privacy',
       'truncated',
       'optional-field',
@@ -107,62 +103,57 @@ Widget catchBadgeContractStates(BuildContext context) {
           ],
         ),
       ),
-      WidgetbookContractStateCard(
-        label: 'metadata / sentence case',
+      const WidgetbookContractStateCard(
+        label: 'metadata / on a page and in a grey box',
         child: WidgetbookContractWrap(
-          children: const [
+          children: [
             CatchBadge(label: 'Queued'),
-            CatchBadge(label: 'Action', size: CatchBadgeSize.action),
-          ],
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'functional / uppercase mono',
-        child: const WidgetbookContractWrap(
-          children: [
-            CatchBadge.functional(label: 'Ready', tone: CatchBadgeTone.success),
-          ],
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'semantic-tones',
-        child: const WidgetbookContractWrap(
-          children: [
-            CatchBadge(label: 'Brand', tone: CatchBadgeTone.brand),
-            CatchBadge(label: 'Success', tone: CatchBadgeTone.success),
-            CatchBadge(label: 'Warning', tone: CatchBadgeTone.warning),
-            CatchBadge(label: 'Danger', tone: CatchBadgeTone.danger),
-            CatchBadge(label: 'Gold', tone: CatchBadgeTone.gold),
+            CatchSurface(
+              padding: CatchSurfacePadding.md,
+              child: CatchBadge(label: 'Queued'),
+            ),
           ],
         ),
       ),
       const WidgetbookContractStateCard(
-        label: 'solid metadata',
-        child: CatchBadge.solid(label: '412 members'),
+        label: 'semantic-tones',
+        child: WidgetbookContractWrap(
+          children: [
+            CatchBadge(label: 'Neutral'),
+            CatchBadge(label: 'Success', tone: CatchBadgeTone.success),
+            CatchBadge(label: 'Warning', tone: CatchBadgeTone.warning),
+            CatchBadge(label: 'Danger', tone: CatchBadgeTone.danger),
+            CatchBadge(label: 'Info', tone: CatchBadgeTone.info),
+            CatchBadge(label: 'Social', tone: CatchBadgeTone.social),
+          ],
+        ),
+      ),
+      const WidgetbookContractStateCard(
+        label: 'solid',
+        child: CatchBadge(
+          label: '412 members',
+          emphasis: CatchBadgeEmphasis.solid,
+        ),
       ),
       const WidgetbookContractStateCard(
         label: 'live status',
         child: CatchBadge.live(label: 'Live now'),
       ),
       WidgetbookContractStateCard(
-        label: 'on-dark metadata',
-        child: CatchSurface(
-          block: CatchSurfaceBlock.spotlight,
-          color: CatchSurfaceColor.ink,
-          padding: CatchSurfacePadding.md,
-          child: WidgetbookContractWrap(
-            children: [
-              CatchBadge.onDark(label: 'Starts in 2 hours'),
-              CatchBadge.onDark(label: 'Preview only', icon: CatchIcons.show),
-            ],
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'privacy',
-        child: CatchBadge.privacy(
-          label: 'Private to you',
-          icon: CatchIcons.locked,
+        label: 'privacy / on a page and on ink',
+        child: WidgetbookContractWrap(
+          children: [
+            CatchBadge(label: 'Private to you', icon: CatchIcons.locked),
+            CatchSurface(
+              block: CatchSurfaceBlock.spotlight,
+              color: CatchSurfaceColor.ink,
+              padding: CatchSurfacePadding.md,
+              child: CatchBadge(
+                label: 'Private to you',
+                icon: CatchIcons.locked,
+              ),
+            ),
+          ],
         ),
       ),
       WidgetbookContractStateCard(
@@ -173,7 +164,6 @@ Widget catchBadgeContractStates(BuildContext context) {
             label: 'Very long review pending label',
             tone: CatchBadgeTone.warning,
             icon: CatchIcons.info,
-            borderColor: t.warning,
           ),
         ),
       ),

@@ -39,6 +39,7 @@ class HostEventWorkspaceBody extends StatelessWidget {
     required this.onAction,
     required this.onRetry,
     this.cancelling = false,
+    this.unpublished = 0,
   });
 
   final HostEventWorkspaceState state;
@@ -50,6 +51,9 @@ class HostEventWorkspaceBody extends StatelessWidget {
 
   /// The cancel command is on its way.
   final bool cancelling;
+
+  /// Changes waiting on this phone that guests do not see yet.
+  final int unpublished;
 
   @override
   Widget build(BuildContext context) {
@@ -287,6 +291,18 @@ class HostEventWorkspaceBody extends StatelessWidget {
         gap: CatchStackGap.section,
         children: [
           HostEventPoster(event: event, now: now, newFaces: state.newFaces),
+          if (unpublished > 0 && !over && !cancelled)
+            CatchNotice.inline(
+              key: const ValueKey<String>('host-event-unpublished'),
+              title: l10n.hostEditUnpublishedTitle(count: unpublished),
+              body: l10n.hostEditUnpublishedBody,
+              actions: [
+                CatchNoticeAction(
+                  label: l10n.hostEditUnpublishedAction,
+                  onPressed: () => onAction(HostEventWorkspaceAction.edit),
+                ),
+              ],
+            ),
           if (!over && !cancelled) ready,
           links,
           stats,

@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/publish_event_series_response.schema.json",
+  "title": "PublishEventSeriesCallableResponse",
+  "description": "What became of each date, in the order sent. One that could not be published never holds up the rest.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "seriesId",
+    "events"
+  ],
+  "properties": {
+    "seriesId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+    },
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "eventId",
+          "outcome"
+        ],
+        "properties": {
+          "eventId": {
+            "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+          },
+          "outcome": {
+            "description": "published; alreadyPublished; past when it has started; overlaps when the organizer has another event then; needsTicketLink when tickets are sold elsewhere and this date has no link of its own; needsDetails when something it needs is in neither the date nor the series; unavailable when it was cancelled or left the series; failed when it did not go through and can be sent again.",
+            "type": "string",
+            "enum": [
+              "published",
+              "alreadyPublished",
+              "past",
+              "overlaps",
+              "needsTicketLink",
+              "needsDetails",
+              "unavailable",
+              "failed"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

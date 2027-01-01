@@ -1,6 +1,6 @@
 import {interpolateContent as fill} from "@content/interpolate";
 import {eventReviewCopy as copy} from "../../../content/eventReview";
-import {websiteCities, websiteCountries} from "../../../content/markets";
+import {hostCities, websiteCountries} from "../../../content/markets";
 import {formatMinorAmount} from "../../../content/markets/money";
 import type {PlaceDetails} from "../../../shared/firebase/firebase";
 
@@ -125,7 +125,7 @@ export function stillNeeded(missing: readonly string[]): string[] {
 
 /** What the event is priced in: its own currency, or its city's before it has a price. */
 export function currencyOf({terms, marketId}: ReviewedEvent): string {
-  const city = websiteCities.find((item) => item.id === marketId);
+  const city = hostCities.find((item) => item.id === marketId);
   return terms?.currency ?? websiteCountries.find((item) => item.isoCode === city?.countryIsoCode.toUpperCase())?.currencyCode ?? "INR";
 }
 
@@ -178,7 +178,7 @@ export function whenLabel({startTimeMillis, timezone, localDate, localStartTime}
 
 /** Where a place search looks first: the event's own city. */
 export function searchArea(marketId: string): {countryIsoCode?: "IN" | "NP" | "AU" | "US"; latitude?: number; longitude?: number} {
-  const city = websiteCities.find((item) => item.id === marketId);
+  const city = hostCities.find((item) => item.id === marketId);
   if (!city) return {};
   const country = (["IN", "NP", "AU", "US"] as const).find((code) => code === city.countryIsoCode.toUpperCase());
   return {...(country ? {countryIsoCode: country} : {}), latitude: city.latitude, longitude: city.longitude};

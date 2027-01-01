@@ -57,10 +57,18 @@ const _viewScreenExpression = 'CatchViewScreen';
 /// The system frame drawn edge to edge: maps, the splash and the welcome.
 const _fullBleedScreenExpression = 'CatchScreen.fullBleed';
 
-/// The system frame holding a body that owns its scrolling (a message list,
-/// a pane layout). It is the same frame as [_systemScreenExpression], so a
+/// The system frame holding a body that owns its scrolling (a pane layout, a
+/// map). It is the same frame as [_systemScreenExpression], so a
 /// screen contract names it as that.
 const _fixedScreenConstructor = 'CatchScreen.fixed';
+
+/// The system frame holding a message thread, which runs under the bar. Like
+/// [_fixedScreenConstructor], a screen contract names it as the frame it is.
+const _threadScreenConstructor = 'CatchScreen.thread';
+
+/// The system frame `CatchViewScreen` builds for itself. It is `@internal` to
+/// catch_ui, so a screen reaches it only through [_viewScreenExpression].
+const _viewsScreenConstructor = 'CatchScreen.views';
 
 /// Closed vocabulary shared with the screen-contract schema.
 ///
@@ -78,6 +86,8 @@ const _canonicalLayoutConstructorsByPath = <String, Map<String, Set<String>>>{
     'CatchScreen': <String>{
       _systemScreenExpression,
       _fixedScreenConstructor,
+      _threadScreenConstructor,
+      _viewsScreenConstructor,
       _fullBleedScreenExpression,
     },
   },
@@ -593,7 +603,11 @@ String _instanceCreationSignature(InstanceCreationExpression node) {
 
 /// A mode of the system frame reads as the frame itself.
 String _frameSignature(String signature) =>
-    signature == _fixedScreenConstructor ? _systemScreenExpression : signature;
+    signature == _fixedScreenConstructor ||
+        signature == _threadScreenConstructor ||
+        signature == _viewsScreenConstructor
+    ? _systemScreenExpression
+    : signature;
 
 String _resolvedInstanceCreationSignature(InstanceCreationExpression node) {
   final constructor = node.constructorName.element?.baseElement;

@@ -8,6 +8,7 @@ import {
   changedFoodNeeds,
   draftChanged,
   draftsFromView,
+  sentTravelDraft,
   foodDraftsFromView,
   travelDraftChanged,
   travelDraftHasContent,
@@ -144,7 +145,8 @@ export function useHouseholdRsvpController(credential: Credential | null) {
     const travel = [...effectiveTravelDrafts.values()].filter(
       (draft) => travelDraftHasContent(draft) &&
         !travelDraftIncomplete(draft) &&
-        travelDraftChanged(draft, travelEchoFor(draft)));
+        travelDraftChanged(draft, travelEchoFor(draft)))
+      .map(sentTravelDraft);
     mutation.mutate({
       token: credential.token,
       responses: [...effectiveDrafts.values()],

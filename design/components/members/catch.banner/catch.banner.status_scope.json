@@ -21,6 +21,6 @@
     "comparedWith": [
       "catch.banner"
     ],
-    "reason": "Publishes durable header-status data for canonical screen layouts to render once through CatchBanner.statuses. Nested content clears publication. Inline message and error recipes retain caller-owned placement and do not publish themselves."
+    "reason": "Publishes durable header-status data for canonical screen layouts to render once through CatchBanner.statuses. Nested content clears publication."
   }
 }

@@ -190,7 +190,10 @@ module.exports = {
     await step("setEventPublication", me, {...on, requestId: newId("publish"), expectedSetupRevision: preferred.setupRevision, publicationState: "published"});
     const first = basics(t, 20);
     const weekday = "sunday monday tuesday wednesday thursday friday saturday".split(" ")[new Date(first.localDate).getUTCDay()];
-    await step("createPrivateEventSeries", me, {...own, requestId: newId("series"), sourceEventId: eventId, template: first, cadence: {kind: "weekly", weekday, count: 3}});
+    const {seriesId, eventIds} = await step("createPrivateEventSeries", me, {...own, requestId: newId("series"), sourceEventId: eventId, template: first, cadence: {kind: "weekly", weekday, count: 3}});
+    // The other weeks take the first one's place, tickets and settings.
+    const {events} = await step("publishEventSeries", me, {...own, seriesId, eventIds});
+    if (events.some(({outcome}) => outcome !== "published")) throw new Error(`the weeks were not published: ${JSON.stringify(events)}`);
   },
   "a published event is changed, then deleted unused": async (t) => {
     const {step} = t;

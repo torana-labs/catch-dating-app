@@ -84,14 +84,16 @@ class _EventRehearsalStepsSectionState
             body: operation.canRetry
                 ? l10n.hostPracticeStepUnconfirmed
                 : l10n.hostPracticeStepRefused,
-            action: CatchNoticeAction(
-              label: operation.canRetry
-                  ? l10n.hostPracticeStepRetry
-                  : l10n.hostPracticeStepContinue,
-              onPressed: () => operation.canRetry
-                  ? _quietly(controller.retry())
-                  : ref.invalidate(provider),
-            ),
+            actions: [
+              CatchNoticeAction(
+                label: operation.canRetry
+                    ? l10n.hostPracticeStepRetry
+                    : l10n.hostPracticeStepContinue,
+                onPressed: () => operation.canRetry
+                    ? _quietly(controller.retry())
+                    : ref.invalidate(provider),
+              ),
+            ],
           ),
         if (roster != null)
           CatchSection(

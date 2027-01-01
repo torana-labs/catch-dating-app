@@ -71,7 +71,7 @@
         "required": false,
         "dartType": "String?",
         "tsType": "string",
-        "notes": "Muted text at the end of the title line. It drops under a title it would squeeze, and reads there as supporting text."
+        "notes": "A fact at the end of the title line, as CatchSectionAction.fact says it. It drops under a title it would squeeze, and reads there as supporting text."
       },
       {
         "name": "action",
@@ -79,7 +79,7 @@
         "required": false,
         "dartType": "CatchSectionAction?",
         "tsType": "CatchSectionAction",
-        "notes": "One quiet text action at the end of the title line. CatchSectionAction.opens goes somewhere: gray with a chevron, as a row that opens. The plain one acts in place and stays ink. It wins over note."
+        "notes": "The one thing at the end of the title line, in one size. CatchSectionAction.opens goes somewhere and ends in a chevron; the plain one acts in place; .fact is only read. What can be tapped is ink, what can't is grey. It wins over note."
       },
       {
         "name": "dividers",
@@ -133,6 +133,14 @@
           "menu"
         ],
         "notes": "plain is for lists of things: events, people, payments. menu boxes a fixed set of doors, such as Settings, under a heading in line with their text. tile is only for one small form that repeats down a page (a profile prompt, an imported phone guest)."
+      },
+      {
+        "name": "more",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchSectionMore?",
+        "tsType": "CatchSectionMore",
+        "notes": "The rest of a list one tap away, as its last row: the next page, or the rows a short list holds back. It carries its label, a loading status and, after a failure, why. Null when the list is all here."
       },
       {
         "name": "footer",
@@ -233,10 +241,11 @@
       "Settings that a switch turns on follow the switch as the next rows of the same section, with no box and no indent.",
       "container.tile is only for one small form that repeats down a page. Anything else that looks like it needs a box is a row, a banner or a catch.surface.",
       "The section owns every line between its rows. It draws none beside an outlined field box, which has its own edge, and none under an introductory paragraph.",
-      "One task that needs attention is a catch.banner or a row that opens it, not a section with a button inside.",
+      "One task that needs attention is a catch.notice or a row that opens it, not a section with a button inside.",
       "A titled row that scrolls sideways is a CatchRail inside a section.",
       "Loading keeps the section and puts its rows in CatchSkeleton.content.",
-      "Titles are sentence case. No section, row or field heading is set in capitals."
+      "Titles are sentence case. No section, row or field heading is set in capitals.",
+      "A list that has more ends in more, never in a button of its own under the section."
     ]
   },
   "governance": {
@@ -349,7 +358,7 @@
             "menu",
             "link"
           ],
-          "reason": "Only the apps have menus of doors and links to a list's full screen; a web section keeps the plain and tile containers until a web page needs them."
+          "reason": "Only the apps have menus of doors, links to a list's full screen and lists that load on a tap; a web section keeps the plain and tile containers until a web page needs them."
         }
       ]
     },

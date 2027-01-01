@@ -3,7 +3,11 @@ import {act, renderHook, waitFor} from "@testing-library/react";
 import type {PropsWithChildren} from "react";
 import {beforeEach, describe, expect, it, vi} from "vitest";
 
-const runtime = vi.hoisted(() => ({user: null as null | {uid: string}}));
+const runtime = vi.hoisted(() => ({
+  user: null as null | {uid: string},
+  /** What the server says about the live event, sent to the page. */
+  says: (_live: Record<string, unknown>): void => undefined,
+}));
 const getEventRuntimeBootstrap = vi.hoisted(() => vi.fn());
 const fetchEventRuntimeWingmanCandidates = vi.hoisted(() => vi.fn());
 const getEventSuccessConversationGraph = vi.hoisted(() => vi.fn());
@@ -19,10 +23,18 @@ const watchEventRuntimeAuthState = vi.hoisted(() => vi.fn(
     return vi.fn();
   }
 ));
-const watchEventRuntimeLiveState = vi.hoisted(() => vi.fn(async () => vi.fn()));
+const watchEventRuntimeLiveState = vi.hoisted(() => vi.fn(
+  async (_context: unknown, onValue: typeof runtime.says) => {
+    runtime.says = onValue;
+    return vi.fn();
+  }
+));
 
+const saveEventRuntimeFeedback = vi.hoisted(() => vi.fn());
+const startEventRuntimeFirstHello = vi.hoisted(() => vi.fn());
+const beginPhone = vi.hoisted(() => vi.fn());
 vi.mock("../../../shared/firebase/firebase", () => ({
-  beginPublicEventPhoneVerification: vi.fn(),
+  beginPublicEventPhoneVerification: beginPhone,
   checkInEventRuntime,
   claimEventRuntimeAccess: vi.fn(),
   completeEventRuntimeFirstHello: vi.fn(),
@@ -35,8 +47,8 @@ vi.mock("../../../shared/firebase/firebase", () => ({
   recordEventRuntimeShareIntent,
   requestEventRuntimeHostHelp,
   saveEventRuntimeCompatibilityAnswers: vi.fn(),
-  saveEventRuntimeFeedback: vi.fn(),
-  startEventRuntimeFirstHello: vi.fn(),
+  saveEventRuntimeFeedback,
+  startEventRuntimeFirstHello,
   submitEventRuntimeProfile: vi.fn(),
   submitEventSuccessConversationGraph,
   submitEventRuntimeWingmanRequest: vi.fn(),
@@ -45,6 +57,7 @@ vi.mock("../../../shared/firebase/firebase", () => ({
   withdrawEventRuntimeWingmanRequest: vi.fn(),
 }));
 
+import {eventRuntimeCopy} from "../../../content/eventRuntime";
 import {useEventRuntimeController} from "./useEventRuntimeController";
 
 function wrapper() {
@@ -159,6 +172,51 @@ describe("useEventRuntimeController", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("keeps what the guest hasn't sent yet while the event moves on", async () => {
+    runtime.user = {uid: "guest-1"};
+    getEventRuntimeBootstrap.mockResolvedValue(bootstrap({
+      accessStatus: "ready", attendanceStatus: "checkedIn", eventId: "event-1", organizerId: "club-1",
+      requiredFieldIds: [], completedFieldIds: [], runtimeProfile: null,
+    }));
+    const {result} = renderHook(
+      () => useEventRuntimeController("runtime_123456789012345678901234"),
+      {wrapper: wrapper()}
+    );
+    await waitFor(() => expect(watchEventRuntimeLiveState).toHaveBeenCalled());
+    const nothing = {
+      assignments: [], compatibilityAnswerIds: [], feedback: null, lateArrival: null,
+      mission: null, plan: null, standings: null, wingmanTargetUid: null,
+    };
+    const sent = {
+      welcomeRating: 4, structureRating: 4, metNewPeopleCount: 2, safetyConcern: false,
+      privateNote: "Good room",
+    };
+    const question = result.current.questionnaire.questions[0]!;
+    const [first, second, third] = question.options.map((option) => option.id);
+    act(() => runtime.says({...nothing, feedback: sent, compatibilityAnswerIds: [first]}));
+    expect(result.current.privateNote).toBe("Good room");
+    expect(result.current.questionAnswers[question.id]).toBe(first);
+
+    act(() => {
+      result.current.setWingmanTargetUid("guest-2");
+      result.current.setPrivateNote("Good room, but loud");
+      result.current.selectQuestionAnswer(question.id, second!);
+    });
+    // The page listens again every 15 seconds: first it knows nothing, then the same as before.
+    act(() => runtime.says(nothing));
+    act(() => runtime.says({...nothing, feedback: {...sent}, compatibilityAnswerIds: [first]}));
+    expect(result.current).toMatchObject({wingmanTargetUid: "guest-2", privateNote: "Good room, but loud"});
+    expect(result.current.questionAnswers[question.id]).toBe(second);
+
+    // What was sent from another phone since does show.
+    act(() => runtime.says({
+      ...nothing, wingmanTargetUid: "guest-3", compatibilityAnswerIds: [third],
+      feedback: {...sent, privateNote: "See you next time"},
+    }));
+    expect(result.current).toMatchObject({wingmanTargetUid: "guest-3", privateNote: "See you next time"});
+    expect(result.current.questionAnswers[question.id]).toBe(third);
   });
 
   it("opens live tools for a ready checked-in runtime identity", async () => {
@@ -426,6 +484,34 @@ describe("useEventRuntimeController", () => {
     await waitFor(() => expect(result.current.conversationGraph).not.toBeNull());
     expect(result.current.selectedConversationUids).toEqual(["guest-2"]);
   });
+
+  it("starts a first hello without a QR, and sends a rating only once both are picked", async () => {
+    runtime.user = {uid: "guest-1"};
+    getEventRuntimeBootstrap.mockResolvedValue(bootstrap({
+      accessStatus: "ready", attendanceStatus: "checkedIn", eventId: "event-1", organizerId: "club-1",
+      requiredFieldIds: [], completedFieldIds: [], runtimeProfile: null,
+    }));
+    const {result} = renderHook(
+      () => useEventRuntimeController("runtime_123456789012345678901234"),
+      {wrapper: wrapper()}
+    );
+    await waitFor(() => expect(result.current.stage).toBe("runtime"));
+
+    await act(() => result.current.startFirstHello());
+    expect(startEventRuntimeFirstHello).toHaveBeenCalledExactlyOnceWith({eventId: "event-1"});
+    expect(result.current.status.message).toBe("");
+    act(() => result.current.skipFirstHello());
+    expect(result.current.firstHelloSkipped).toBe(true);
+
+    expect(result.current.welcomeRating).toBeNull();
+    act(() => result.current.setWelcomeRating(5));
+    await act(() => result.current.submitFeedback());
+    expect(saveEventRuntimeFeedback).not.toHaveBeenCalled();
+    expect(result.current.status.message).toBe(eventRuntimeCopy.feedbackMissing);
+    act(() => result.current.setStructureRating(3));
+    await act(() => result.current.submitFeedback());
+    expect(saveEventRuntimeFeedback.mock.calls[0]![1]).toMatchObject({welcomeRating: 5, structureRating: 3});
+  });
 });
 
 it("discards private runtime bootstrap that completes after sign-out", async () => {
@@ -447,4 +533,25 @@ it("discards private runtime bootstrap that completes after sign-out", async () 
   expect(result.current.displayName).toBe("");
   expect(result.current.liveState.assignments).toEqual([]);
   expect(result.current.stage).toBe("phone");
+});
+
+it("sends another code, says why one failed, and goes back to change the number", async () => {
+  runtime.user = null;
+  getEventRuntimeBootstrap.mockResolvedValue(bootstrap());
+  const clear = vi.fn();
+  beginPhone.mockResolvedValue({clear, confirm: vi.fn().mockRejectedValue(Object.assign(new Error("x"), {code: "auth/code-expired"}))});
+  const {result} = renderHook(() => useEventRuntimeController("runtime_123456789012345678901234"), {wrapper: wrapper()});
+  await waitFor(() => expect(result.current.stage).toBe("phone"));
+  const event = {preventDefault: vi.fn()} as never;
+  act(() => result.current.setPhoneNumber("+919000000001"));
+  await act(async () => {await result.current.handlePhoneSubmit(event);});
+  expect(result.current).toMatchObject({stage: "otp", resendIn: 60});
+  act(() => result.current.setCode("123456"));
+  await act(async () => {await result.current.handleCodeSubmit(event);});
+  expect(result.current).toMatchObject({stage: "otp", code: "", resendIn: 0, status: {message: "That code expired. Request a new one.", tone: "is-error"}});
+  await act(async () => {await result.current.resendCode();});
+  expect(beginPhone).toHaveBeenCalledTimes(2);
+  act(() => result.current.changePhone());
+  expect(result.current).toMatchObject({stage: "phone", phoneNumber: "+919000000001", resendIn: 0, status: {message: ""}});
+  expect(clear).toHaveBeenCalled();
 });

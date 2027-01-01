@@ -89,15 +89,14 @@ export const punePlansFixture: HomeCityPlans = {
 
 const byCity: Record<string, HomeCityPlans> = {
   mumbai: mumbaiPlansFixture,
-  indore: empty("indore", "Indore", "launched"),
-  "delhi-ncr": empty("delhi-ncr", "Delhi NCR", "planned"),
-  bengaluru: empty("bengaluru", "Bengaluru", "planned"),
   pune: punePlansFixture,
-  hyderabad: empty("hyderabad", "Hyderabad", "planned"),
 };
+/** A city's plans: its own fixture, or an empty city as the catalog has it. */
+const plansOf = (market: MarketCity): HomeCityPlans => byCity[market.marketSlug] ??
+  empty(market.marketSlug, market.label, market.status === "live" ? "launched" : "planned");
 
 export function homeCatalogFixture(city: string): HomeCatalog {
-  return homeCatalogFromPlans(activeMarket.cities, activeMarket.cities.map((market) => byCity[market.marketSlug]), city, homeStoryReadAt);
+  return homeCatalogFromPlans(activeMarket.cities, activeMarket.cities.map(plansOf), city, homeStoryReadAt);
 }
 
 const zones: Record<string, string> = {IN: "Asia/Kolkata", NP: "Asia/Kathmandu", AU: "Australia/Sydney", US: "America/New_York"};
@@ -107,8 +106,7 @@ const city = (countryIsoCode: string, label: string, status: MarketCity["status"
     timezone: zones[countryIsoCode], status, hostCreatable: status === "live", countryIsoCode, latitude: 0, longitude: 0};
 };
 const catalogOf = (cities: readonly MarketCity[], selected: string): HomeCatalog =>
-  homeCatalogFromPlans(cities, cities.map((market) => byCity[market.marketSlug] ??
-    empty(market.marketSlug, market.label, market.status === "live" ? "launched" : "planned")), selected, homeStoryReadAt);
+  homeCatalogFromPlans(cities, cities.map(plansOf), selected, homeStoryReadAt);
 
 /** The smallest website: one open city and one on the waitlist. */
 export const twoCityCatalog = catalogOf([city("IN", "Mumbai", "live"), city("IN", "Pune")], "mumbai");
@@ -133,7 +131,7 @@ const thinIds = new Set(["carter-road-run", "thursday-pub-quiz", "long-table-sup
 export const mumbaiThinCatalog: HomeCatalog = (() => {
   const plans = mumbaiPlans.filter((plan) => thinIds.has(plan.eventId));
   const thin: HomeCityPlans = {...mumbaiPlansFixture, planCount: plans.length, formatCounts: counts(plans), plans};
-  return homeCatalogFromPlans(activeMarket.cities, activeMarket.cities.map((market) => market.marketSlug === "mumbai" ? thin : byCity[market.marketSlug]),
+  return homeCatalogFromPlans(activeMarket.cities, activeMarket.cities.map((market) => market.marketSlug === "mumbai" ? thin : plansOf(market)),
     "mumbai", homeStoryReadAt);
 })();
 export const puneLaunchingSoonCatalog = homeCatalogFixture("pune");

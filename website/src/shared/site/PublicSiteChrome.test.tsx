@@ -1,7 +1,7 @@
 import {cleanup, fireEvent, render, screen, within} from "@testing-library/react";
 import {brand} from "@catch/brand";
 import {afterEach, describe, expect, it, vi} from "vitest";
-import {guestAppActionLabel, publicSiteCopy, siteFooterCopy, siteFooterDefaultCities, siteHeaderCopy} from "../../content/site";
+import {guestAppActionLabel, hostQuestionMessageFor, publicSiteCopy, siteFooterCopy, siteFooterDefaultCities, siteHeaderCopy, whatsappChatCopy} from "../../content/site";
 import {PublicSiteFooter, PublicSiteHeader, SiteAccountActionProvider} from "./PublicSiteChrome";
 import {trackSiteCtaClick} from "./siteTracking";
 
@@ -15,7 +15,7 @@ const forHostsColumns = siteHeaderCopy.host.nav.flatMap((entry) => "sections" in
 const hostTypePages = ["run-clubs", "racket-sports", "supper-clubs", "quiz-nights", "venues", "studios", "nightlife", "workshops", "communities",
   "creators", "teams", "outdoors", "facilities", "colleges", "brands"].map((type) => `/host/${type}/`);
 const productPages = ["/how-it-works/", "/product/your-page/", "/product/bookings-and-memberships/", "/product/messages-and-growth/", "/product/the-room/",
-  "/product/running-the-event/", "/product/guest-records/", "/product/reports-and-payouts/", "/product/forms/"];
+  "/product/running-the-event/", "/product/guest-records/", "/product/reports-and-payouts/", "/product/forms/", "/product/ai-assistants/"];
 
 describe("canonical public chrome", () => {
   it("renders the site top bar for every general page: the wordmark home, the main site's links and Get the app", () => {
@@ -101,17 +101,21 @@ describe("canonical public chrome", () => {
     expect(screen.queryByRole("link", {name: "New to Mumbai"})).toBeNull();
   });
 
-  it("gives host pages What's on, Help, the For hosts dropdown, WhatsApp and the free trial", () => {
+  it("gives host pages What's on, Pricing, the For hosts and Resources dropdowns, WhatsApp and the free trial", () => {
     render(
       <SiteAccountActionProvider value={{bar: <button type="button">Sign in</button>, menu: {label: "Sign in"}}}>
         <PublicSiteHeader variant="host" />
       </SiteAccountActionProvider>,
     );
     const banner = within(screen.getByRole("banner"));
-    // Resources holds one page today, so it is a plain link to Help, not a dropdown.
     expect(within(banner.getByRole("navigation", {name: "Primary"})).getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")]))
-      .toEqual([["What’s on", "/explore/"], ["Pricing", "/pricing/"], ["Help", "/help/"]]);
-    expect(banner.queryByRole("button", {name: "Resources"})).toBeNull();
+      .toEqual([["What’s on", "/explore/"], ["Pricing", "/pricing/"]]);
+    const resources = banner.getByRole("button", {name: "Resources"});
+    fireEvent.click(resources);
+    expect(within(document.getElementById(resources.getAttribute("aria-controls")!)!).getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")]))
+      .toEqual([["Host playbooks", "/playbooks/"], ["No-show calculator", "/tools/no-show-calculator/"], ["Event page from a link", "/tools/event-page-from-link/"],
+        ["Refer a host", "/refer/"], ["Help", "/help/"]]);
+    fireEvent.click(resources);
     const forHosts = banner.getByRole("button", {name: "For hosts"});
     // The canvas sets the dropdown among the page links, after What's on.
     expect(banner.getByRole("navigation", {name: "Primary"}).contains(forHosts)).toBe(true);
@@ -139,7 +143,7 @@ describe("canonical public chrome", () => {
     expect(banner.queryByRole("link", {name: guestAppActionLabel})).toBeNull();
   });
 
-  it("lists the host dropdown's pages in the phone menu, after the links and before the account", () => {
+  it("lists the two host dropdowns' pages in the phone menu, after the links and before the account", () => {
     render(
       <SiteAccountActionProvider value={{bar: <button type="button">Sign in</button>, menu: {label: "Sign in"}}}>
         <PublicSiteHeader variant="host" />
@@ -147,10 +151,11 @@ describe("canonical public chrome", () => {
     );
     fireEvent.click(screen.getByRole("button", {name: publicSiteCopy.menu.openLabel}));
     const items = screen.getAllByRole("menuitem");
-    const columns = forHostsColumns.map((section) => section.links.map((link) => link.label));
-    expect(items.map((item) => item.textContent)).toEqual(["What’s on", "Pricing", "Help", ...columns.flat(), "Sign in"]);
+    const columns = [...forHostsColumns.map((section) => section.links.map((link) => link.label)),
+      ["Host playbooks", "No-show calculator", "Event page from a link", "Refer a host", "Help"]];
+    expect(items.map((item) => item.textContent)).toEqual(["What’s on", "Pricing", ...columns.flat(), "Sign in"]);
     // A divider opens each of the menu's columns, and the account entry after them.
-    const starts = columns.reduce<number[]>((at, column, index) => [...at, index === 0 ? 3 : at[index - 1] + columns[index - 1].length], []);
+    const starts = columns.reduce<number[]>((at, column, index) => [...at, index === 0 ? 2 : at[index - 1] + columns[index - 1].length], []);
     expect(items.flatMap((item, index) => item.dataset.section ? [index] : [])).toEqual([...starts, items.length - 1]);
   });
 
@@ -182,8 +187,7 @@ describe("canonical public chrome", () => {
     const {container, unmount} = render(<PublicSiteHeader variant="host" />);
     expect(container.firstElementChild?.tagName).toBe("HEADER");
     unmount();
-    render(<PublicSiteHeader offer={{lead: "A sample lead.", body: "A sample offer.", action: {href: "#offer", label: "See the offer"}}} variant="host" />);
-    expect(screen.getByText("A sample lead.")).toBeTruthy();
+    render(<PublicSiteHeader offer={<a href="#offer">See the offer</a>} variant="host" />);
     expect(screen.getByRole("link", {name: "See the offer"}).getAttribute("href")).toBe("#offer");
     expect(screen.queryByRole("button", {name: /dismiss|close/iu})).toBeNull();
   });
@@ -253,7 +257,7 @@ describe("canonical public chrome", () => {
     // The walkthrough goes to its request page, a tracked lead form.
     expect(host.getByRole("link", {name: siteFooterCopy.helpBand.walkthrough.label}).getAttribute("href")).toBe("/host/walkthrough/");
     expect(host.getByRole("link", {name: siteFooterCopy.helpBand.whatsapp}).getAttribute("href"))
-      .toContain(encodeURIComponent(siteFooterCopy.helpBand.hostMessage));
+      .toContain(encodeURIComponent(whatsappChatCopy.hostQuestionMessage));
     expect(host.queryByRole("link", {name: siteFooterCopy.helpBand.guestHelp.label})).toBeNull();
   });
 
@@ -300,10 +304,11 @@ describe("canonical public chrome", () => {
       ["Messages and growth", "/product/messages-and-growth/"], ["The room", "/product/the-room/"], ["Running the event", "/product/running-the-event/"],
       ["Guest records", "/product/guest-records/"], ["Reports and payouts", "/product/reports-and-payouts/"],
       ["Run and walk clubs", "/host/run-clubs/"], ["Racket sports", "/host/racket-sports/"], ["Supper clubs", "/host/supper-clubs/"],
-      ["Quiz and game nights", "/host/quiz-nights/"], ["Studios", "/host/studios/"], ["Venues", "/host/venues/"], ["Communities", "/host/communities/"],
-      ["Mixers and pub crawls", "/host/nightlife/"], ["Teams", "/host/teams/"], ["Colleges and alumni", "/host/colleges/"],
+      ["Quiz and game nights", "/host/quiz-nights/"], ["Mixers and pub crawls", "/host/nightlife/"], ["Studios", "/host/studios/"],
+      ["Workshops and classes", "/host/workshops/"], ["Communities", "/host/communities/"], ["Outdoors and trips", "/host/outdoors/"], ["Venues", "/host/venues/"],
+      ["Courts and clubhouses", "/host/facilities/"], ["Teams", "/host/teams/"], ["Colleges and alumni", "/host/colleges/"], ["Creators", "/host/creators/"], ["Brands", "/host/brands/"],
       ["Start free trial", "/host/start/"], ["Pricing", "/pricing/"], ["Is it right for you?", "/host/is-it-right-for-you/"], ["Your first event", "/host/first-event/"], [`Switch to ${brand.name}`, "/host/switch/"],
-      ["Try a demo night", "/host/demo/"], ["Programs", "/programmes/"],
+      ["Try a demo night", "/host/demo/"], ["Claim your page", "/claim/"], ["Weddings", "/weddings/"], ["Programs", "/programmes/"],
       ["Forms", "/product/forms/"], ["Host playbooks", "/playbooks/"], ["No-show calculator", "/tools/no-show-calculator/"],
       ["Event page from a link", "/tools/event-page-from-link/"],
       ["Book a walkthrough", "/host/walkthrough/"], ["Refer a host", "/refer/"], ["Help", "/help/"],
@@ -323,6 +328,27 @@ describe("canonical public chrome", () => {
     const nav = within(screen.getByRole("navigation", {name: "Footer"}));
     expect(nav.getAllByRole("heading", {level: 2}).map((heading) => heading.textContent)).toEqual(["Own column"]);
     expect(nav.getByRole("button", {name: publicSiteCopy.privacyChoices})).toBeTruthy();
+  });
+
+  it("types the page's topic in the host menu's and footer's WhatsApp links, and the general question where a page has none", () => {
+    const messages = () => screen.getAllByRole("link").map((link) => link.getAttribute("href") ?? "").filter((href) => href.startsWith("https://wa.me/"))
+      .map((href) => new URL(href).searchParams.get("text"));
+    const chrome = () => render(<><PublicSiteHeader variant="host" /><PublicSiteFooter variant="host" /></>);
+    window.history.replaceState({}, "", "/host/supper-clubs/?utm_source=ig");
+    chrome();
+    const question = `Hi ${brand.name}, I have a question about hosting supper clubs on ${brand.name}.`;
+    expect(messages()).toEqual([question, question]);
+    cleanup();
+    window.history.replaceState({}, "", "/account/");
+    chrome();
+    expect(messages()).toEqual([whatsappChatCopy.hostQuestionMessage, whatsappChatCopy.hostQuestionMessage]);
+    window.history.replaceState({}, "", "/");
+  });
+
+  it("has a topic of its own for every product and organizer type page the site links", () => {
+    const messages = [...hostTypePages, ...productPages, "/pricing/"].map(hostQuestionMessageFor);
+    expect(messages).not.toContain(whatsappChatCopy.hostQuestionMessage);
+    expect(new Set(messages).size).toBe(messages.length);
   });
 
   it("marks the page the visitor is on, in the bar and in a dropdown", () => {

@@ -1,9 +1,14 @@
 import 'package:flutter/widgets.dart';
 
-/// What a top bar sits on: its own ground, or a photo it floats over.
+/// What a top bar's controls sit on: its ground, a capsule of its own, or a
+/// photo it floats over.
 enum CatchTopBarTone {
   /// The bar's ground: controls are bare glyphs.
   solid,
+
+  /// A see-through capsule that holds one or more controls: bare glyphs with a
+  /// round press.
+  glass,
 
   /// A hero image: controls sit on translucent circles so they read on it.
   media,

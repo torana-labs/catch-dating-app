@@ -194,6 +194,7 @@ describe("household RSVP controller", () => {
       expect(h.result.current.screen.kind).toBe("ready"));
     act(() => {
       h.result.current.setTravel("fixture-guest-2", "inbound", {
+        flightNumber: "zz 1871",
         scheduledArrivalAtMillis: 1_800_505_000_000,
         destinationHotelId: "fixture-hotel-2",
       });
@@ -211,6 +212,8 @@ describe("household RSVP controller", () => {
       travel: [
         expect.objectContaining({
           guestId: "fixture-guest-2", kind: "inbound",
+          // Typed "zz 1871"; the server takes a flight without the space.
+          flightNumber: "ZZ1871",
           scheduledArrivalAtMillis: 1_800_505_000_000,
           destinationHotelId: "fixture-hotel-2"}),
       ],

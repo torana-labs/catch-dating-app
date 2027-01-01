@@ -1,5 +1,6 @@
 import {brand} from "@catch/brand";
 import {
+  CatchAdminLoadBoundary,
   CatchBarIndicator,
   CatchButton,
   CatchDock,
@@ -102,9 +103,7 @@ export function GrowthScreen({
   if (!data) {
     return (
       <CatchPaneLayout
-        main={<>{header}{controller.loadState === "error" ? <CatchEmptyState title="Growth could not be loaded" message={controller.loadError ?? undefined}
-          actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retry} />} /> :
-          <CatchText as="p" tone="secondary" variant="body-small">Loading growth</CatchText>}</>}
+        main={<>{header}<CatchAdminLoadBoundary error={controller.loadError} onRetry={controller.retry} state={controller.loadState} what="growth">{null}</CatchAdminLoadBoundary></>}
         pattern="feed"
       />
     );

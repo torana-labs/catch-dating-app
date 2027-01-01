@@ -27,21 +27,20 @@ const retryGlyph = (
 );
 
 /**
- * Flutter's CatchErrorState: centered recovery content under the error
- * medallion, with an optional retry and further actions. Full screen centres
+ * Flutter's CatchErrorState: centered recovery content, laid out as
+ * CatchEmptyState is with its icon in red, with an optional retry and further actions. Full screen centres
  * it in at most 420px; inline and compact inherit their section's containment.
  */
 export function CatchErrorState({title, message, icon, actions, mode = "fullScreen", onRetry, retryLabel}: CatchErrorStateProps) {
-  const compact = mode === "compact";
   const extra = Children.toArray(actions);
   return (
     <div className={styles.error} data-mode={mode}>
       <span className={styles.medallion}><CatchIconTile icon={icon} recipe="error" /></span>
-      <CatchText align="center" tone="primary" variant={compact ? "title-row" : "title-top-bar"}>{title}</CatchText>{" "}
-      <CatchText as="p" tone="secondary" maxLines={compact ? 4 : 8} align="center" variant="body-input">{message}</CatchText>
+      <CatchText align="center" tone="primary" variant="title-bar">{title}</CatchText>{" "}
+      <CatchText as="p" tone="secondary" maxLines={8} align="center" variant="body">{message}</CatchText>
       {onRetry || extra.length > 0 ? (
         <div className={styles.actions}>
-          {onRetry ? <CatchButton label={retryLabel} leading={retryGlyph} onPressed={onRetry} size={compact ? "md" : "lg"} /> : null}
+          {onRetry ? <CatchButton label={retryLabel} leading={retryGlyph} onPressed={onRetry} size="lg" /> : null}
           {extra}
         </div>
       ) : null}

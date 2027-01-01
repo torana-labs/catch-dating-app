@@ -32,26 +32,37 @@ class _SetupLikesStepBodyState extends ConsumerState<SetupLikesStepBody> {
     _freeTimes = {...draft.freeTimes};
   }
 
-  void _toggleFormat(SetupFormat format) => setState(() {
-    _formats = _formats.contains(format)
-        ? ({..._formats}..remove(format))
-        : {..._formats, format};
-  });
+  List<SetupFormat> get _pickedFormats =>
+      SetupFormat.values.where(_formats.contains).toList();
 
-  void _toggleFreeTime(SetupFreeTime time) => setState(() {
-    _freeTimes = _freeTimes.contains(time)
-        ? ({..._freeTimes}..remove(time))
-        : {..._freeTimes, time};
-  });
+  List<SetupFreeTime> get _pickedFreeTimes =>
+      SetupFreeTime.values.where(_freeTimes.contains).toList();
 
-  void _next() {
-    ref
-        .read(onboardingControllerProvider.notifier)
-        .advanceToCity(
-          formats: SetupFormat.values.where(_formats.contains).toList(),
-          freeTimes: SetupFreeTime.values.where(_freeTimes.contains).toList(),
-        );
+  void _toggleFormat(SetupFormat format) {
+    setState(() {
+      _formats = _formats.contains(format)
+          ? ({..._formats}..remove(format))
+          : {..._formats, format};
+    });
+    _keep();
   }
+
+  void _toggleFreeTime(SetupFreeTime time) {
+    setState(() {
+      _freeTimes = _freeTimes.contains(time)
+          ? ({..._freeTimes}..remove(time))
+          : {..._freeTimes, time};
+    });
+    _keep();
+  }
+
+  void _keep() => ref
+      .read(onboardingControllerProvider.notifier)
+      .keepLikes(formats: _pickedFormats, freeTimes: _pickedFreeTimes);
+
+  void _next() => ref
+      .read(onboardingControllerProvider.notifier)
+      .advanceToCity(formats: _pickedFormats, freeTimes: _pickedFreeTimes);
 
   void _skip() {
     ref.read(onboardingControllerProvider.notifier).advanceToCity();

@@ -130,9 +130,31 @@ void main() {
   ) async {
     await _pump(tester, doorBoardState(query: 'zzz'));
 
-    expect(find.text('Nobody here right now.'), findsOneWidget);
+    expect(find.text('Nobody matches that name.'), findsOneWidget);
     expect(find.text('Dev Patel'), findsNothing);
   });
+
+  const inside = HostDoorGuest(
+    attendeeId: 'a',
+    name: 'Dev Patel',
+    status: HostDoorGuestStatus.checkedIn,
+  );
+  for (final (filter, guests, text) in [
+    (DoorFilter.arriving, [inside], 'Everyone is here.'),
+    (DoorFilter.arriving, <HostDoorGuest>[], 'No guests yet.'),
+    (DoorFilter.checkedIn, <HostDoorGuest>[], 'Nobody is here yet.'),
+    (DoorFilter.waitlist, [inside], 'Nobody is waiting.'),
+    (DoorFilter.asked, [inside], 'Nobody has asked.'),
+  ]) {
+    testWidgets('an empty list says "$text"', (tester) async {
+      await _pump(
+        tester,
+        DoorState(status: DoorStatus.content, filter: filter, guests: guests),
+      );
+
+      expect(find.text(text), findsOneWidget);
+    });
+  }
 
   testWidgets('refused changes show the notice with retry and drop', (
     tester,
@@ -198,7 +220,7 @@ void main() {
       expect(find.text('Event staff'), findsOneWidget);
       expect(find.textContaining('Expires'), findsOneWidget);
       expect(
-        find.textContaining('only the guest roster, check-in controls'),
+        find.textContaining('You can see the guest list, check people in'),
         findsOneWidget,
       );
       expect(calls.actions, isEmpty);

@@ -2,9 +2,10 @@
   "id": "catch.top_bar.scope",
   "symbol": "CatchTopBarScope",
   "file": "packages/catch_ui/lib/src/components/catch_top_bar_scope.dart",
-  "summary": "Inherited publication of the top bar's tone (solid ground or media), so toolbar actions inside it draw as the bar's own controls: a bare glyph on the ground, a translucent circle over a hero.",
+  "summary": "Inherited publication of the top bar's tone (solid ground, a see-through capsule or media), so toolbar actions inside it draw as the bar's own controls: a bare glyph on the ground or in a capsule, a translucent circle over a hero.",
   "states": [
     "solid",
+    "glass",
     "media"
   ],
   "governance": {

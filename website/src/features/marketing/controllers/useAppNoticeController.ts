@@ -8,7 +8,7 @@ import {
   trackMarketingEvent,
   waitlistAnalyticsPayload,
 } from "../../../shared/analytics/analytics";
-import {appNoticeRequest, postLaunchNotice, type LaunchNoticePlace} from "../api/launchNoticeModel";
+import {appNoticeRequest, postLaunchNotice, type LaunchInterest, type LaunchNoticePlace} from "../api/launchNoticeModel";
 import {catchPhoneE164} from "@catch/web-ui/phone";
 import {activePhoneCountry} from "@content/markets";
 
@@ -18,10 +18,12 @@ type AppNoticeStatus = {phase: "idle" | "sending" | "joined"; message: string; t
  * Owns the guest app's "Get notified" form (leak 2): a WhatsApp number for
  * one message when the app is on the stores, and a separate new-plans choice
  * that stays off unless the person ticks it. Nothing is sent from here.
+ * /app/ also asks someone who ticked it what they would go to.
  */
 export function useAppNoticeController(city: string, submit = postLaunchNotice, place?: LaunchNoticePlace) {
   const [phone, setPhone] = useState("");
   const [newPlans, setNewPlans] = useState(false);
+  const [interests, setInterests] = useState<readonly LaunchInterest[]>([]);
   const [status, setStatus] = useState<AppNoticeStatus>({phase: "idle", message: "", tone: ""});
   const inFlight = useRef(false);
 
@@ -35,7 +37,7 @@ export function useAppNoticeController(city: string, submit = postLaunchNotice, 
     }
     const eventId = createMarketingEventId("waitlist");
     const consent = getMarketingConsent();
-    const body = {...appNoticeRequest(city, e164, newPlans, place), ...waitlistAnalyticsPayload(eventId, "member")};
+    const body = {...appNoticeRequest(city, e164, newPlans, place, interests), ...waitlistAnalyticsPayload(eventId, "member")};
     inFlight.current = true;
     setStatus({phase: "sending", message: "", tone: ""});
     trackMarketingEvent("app_notice_submit_attempt", {city, event_id: eventId});
@@ -60,6 +62,9 @@ export function useAppNoticeController(city: string, submit = postLaunchNotice, 
     },
     newPlans,
     setNewPlans,
+    interests,
+    toggleInterest: (interest: LaunchInterest) => setInterests((picked) =>
+      picked.includes(interest) ? picked.filter((item) => item !== interest) : [...picked, interest]),
     status,
     sending: status.phase === "sending",
     joined: status.phase === "joined",

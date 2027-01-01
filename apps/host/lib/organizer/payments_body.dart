@@ -69,10 +69,12 @@ class OrganizerPaymentsBody extends StatelessWidget {
           key: ValueKey<String>('$keyPrefix-unreadable'),
           body: l10n.hostPageProofFailed,
           tone: CatchNoticeTone.warning,
-          action: CatchNoticeAction(
-            label: l10n.hostOrganizerRetry,
-            onPressed: () => send(HostPaymentConnectionAction.retry),
-          ),
+          actions: [
+            CatchNoticeAction(
+              label: l10n.hostOrganizerRetry,
+              onPressed: () => send(HostPaymentConnectionAction.retry),
+            ),
+          ],
         ),
         final connection => HostConnectionCard(
           key: ValueKey<String>('$keyPrefix-card'),

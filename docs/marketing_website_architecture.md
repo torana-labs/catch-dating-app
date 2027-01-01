@@ -98,7 +98,7 @@ delaying the first paint or escalating an existing choice. Legacy Host redirects
 ### Private pages
 
 The pages a private link or a sign-in opens, such as `/join`, `/booking`,
-`/offer`, `/rsvp`, `/f`, `/account` and `/host/billing`, are marked
+`/offer`, `/rsvp`, `/f`, `/account`, `/host/home` and `/host/billing`, are marked
 `"renderedBy": "private-page"` in `design/website/routes.json`. Their addresses
 can carry a credential, so the server learns only which page an address opens:
 
@@ -132,6 +132,29 @@ marketing build;
 `test:next-policy` is part of pretypecheck. `test:next-runtime` requires the
 isolated local emulator and packaged server described in `website/README.md`.
 
+### What a page loads
+
+- **Layout.** The server cannot know a page's width, so its HTML says
+  `data-size="auto"` and the stylesheet picks the phone, tablet or laptop
+  layout on the site frame (`CatchRoot`, `CatchStack`, `CatchText`). The page's
+  code measures the same width later and moves nothing. A stylesheet rule on
+  `[data-size="compact"]` needs its `auto` twin; `catchSizeLayout.test.ts`
+  fails without it. A part that differs on phones takes a prop that draws both
+  versions (`compactText`, a notice's `wideOnly`), never a `sizeClass` check.
+- **Code.** `PublicPage`, `PlaybookPublicPage` and `PublicProviders` are in
+  every public page, so anything only some pages use is a `next/dynamic` part
+  with its `import()` inside the call: Next then sends its code and styles with
+  the pages that draw it. The try-it tools (`playbookLeadForms.ts`) and custom
+  sections (`PlaybookSections.tsx`) work this way. The sign-in sheet loads when
+  Sign in is pressed, and the phone number check when a phone field is touched
+  (`loadCatchPhone`); until it arrives a plain length check stands in, and the
+  server always runs the full one.
+- **Pictures.** See `marketing_app_media_pipeline.md`, Smaller copies.
+- **Fonts and the next page.** `app/layout.tsx` preloads the two faces the
+  first screen uses. `NextPageHints` lets the browser fetch a host, product or
+  pricing page while its link is touched or pointed at, for that one click.
+  Those pages stay uncached, because their founding places are read per visit.
+
 ## Canonical public chrome
 
 `shared/site/PublicSiteChrome.tsx` owns `PublicSiteHeader`, `PublicSiteFooter`
@@ -153,8 +176,8 @@ picks one explicitly:
 | Variant | Bar | Routes |
 |---|---|---|
 | `guest` (default) | What's on, New to the city (on a page with a city), Safety and For hosts; Get the app (or Get notified) | home, Explore, city pages, `/cities/`, the discovery pages, organiser pages, event pages, account, legal and help pages, 404 |
-| `host` | What's on, the For hosts menu, Pricing and Help; a WhatsApp link; Start free trial | `/host/`, every playbook host page (the organiser types, product pages, ways in, About, Safety, `/programmes/`), `/host/billing/`, `/host/agents/`, `/weddings/`, `/claim/` and `/claim/:listing/`, the demo continuation |
-| `minimal` | the wordmark alone | one-job flows on the site chrome: `/agents/connect/`, `/host/events/review/`, `/booking/…`, `/invite/…`, `/offer/`, `/f/…` |
+| `host` | What's on, the For hosts menu, Pricing and Help; a WhatsApp link; Start free trial | `/host/`, every playbook host page (the organiser types, product pages, ways in, About, Safety, `/programmes/`), `/host/home/`, `/host/billing/`, `/host/agents/`, `/weddings/`, `/claim/` and `/claim/:listing/`, the demo continuation |
+| `minimal` | the wordmark, and one quiet Help link (`OneJobHelp`) on the booking, invitation, offer, event update, rehearsal and demo pages | one-job flows on the site chrome: `/agents/connect/`, `/host/events/review/`, `/booking/…`, `/invite/…`, `/offer/`, `/f/…` |
 
 The bar opens pages, never a section of the current one (navigation proposal,
 15 Nov). The For hosts menu is the canvas's (`KitHeader` with nav `hosts`,
@@ -167,27 +190,29 @@ The board's featured cards are left out: their targets (the trial, compare
 and pricing) are on the bar or not built. `content/site.ts` owns the
 columns; `playbookPages.test.ts` holds every link to a page that renders and
 every shipped playbook page to a link from the menu, the host footer or
-`/host/`. A header group with a single page draws a plain link (Resources
-is Help alone today), and an empty group is left out. `CatchNavMenu`
+`/host/`. The host bar's Resources menu holds the host playbooks, the no-show
+calculator, the event page from a link, Refer a host and Help. A header group
+with a single page draws a plain link, and an empty group is left out. `CatchNavMenu`
 renders nothing under 600px, so the phone menu lists its pages after the
 links, with a divider before each column. What's on is conditional on
 `showWhatsOn` (default shown); a city with no events in the coming month
-hides it. A city's pages point it at their own Explore with
+hides it, and so does one with nothing in the next two weeks. A city's pages point it at their own Explore with
 `whatsOnHref`, and pass their new-to-the-city page as `newToCity` (the
 canvas guest bar's "New to Mumbai") when it renders (`cityDiscoveryLinks`
 in `features/discovery/model/discoveryModel.ts`). For hosts on guest pages stays a
 plain link to `/host/`, the canvas's quiet link. Links name only routes in
-`design/website/routes.json`. `/playbooks/` and
+`design/website/routes.json`. `/playbooks/`,
 `/tools/no-show-calculator/` and `/tools/event-page-from-link/` are in the
-host footer's Resources column; the bar's Resources stays Help alone until the
-canvas's Resources menu is built. The other agreed future paths
-(`/stories/`, `/compare/`) join the host footer when the pages ship.
+host footer's Resources column too. The other agreed future paths
+(`/stories/`, `/compare/`) join the menu and the host footer when the pages
+ship.
 Every "Get the app" link off the homepage (`guestAppHref`, the guest header's
 action, the guest footer's Explore link, the city and event chrome) goes to
 `/app/`; the homepage's own header and dock keep their in-page `#app` band.
-An optional offer strip (`CatchBanner`, persistent, no dismiss) sits above the
-bar when a page passes `offer`; no page does yet, because the founding-host
-offer waits for its live counter. An optional breadcrumb row
+An optional offer strip (`CatchOfferBar`, persistent, no dismiss) sits above the
+bar when a page passes `offer`, as host pages do for the founding places
+(below). It is one flat, centered line from edge to edge with a plain link, as
+the website playbook draws it, never an inset panel. An optional breadcrumb row
 (`CatchBreadcrumbRow`) sits below the bar when a page passes `breadcrumbs`, as
 host billing does (For hosts, Billing). The event page draws none, because it
 would repeat the event's name above the heading; the Next render still states
@@ -206,8 +231,9 @@ discovery pages) adds "Things to do in <city>", its format pages that
 render (`cityFormatPageStatus` says `page`, indexed or not), after Explore.
 Host, on every host page: the canvas's five (`KitFooter` host columns, as
 the product pages v2 drew them), Product (the product pages), Hosts by
-format (ten organiser type pages), Get started (the start page, pricing,
-first event, switch, the demo night, programmes), Resources (Forms, the
+format (every organiser type page), Get started (the start page, pricing,
+first event, switch, the demo night, claiming a page, weddings, programmes),
+Resources (Forms, the
 host playbooks, the no-show calculator, the walkthrough, Help) and the brand's column (What's on, About, Safety,
 Contact, the report link and the legal links), from
 `siteFooterCopy.host.columns`. Help and legal, and the brand's column, list a
@@ -262,6 +288,10 @@ that uses a section or option no kit component draws yet
   `Ground` names; actions go to a route id, a family page's content key, an
   anchor or a WhatsApp message; media is a capture slot, an illustrative
   screen card, a photo asset or a QR code; card grids name a read model.
+  A hero's photo or `links` card stands inside its panel beside the copy; a
+  capture hangs from the panel's foot. The `newToCity` destination goes to the
+  new-to-the-city page of the city the visitor chose (the featured city until
+  then), and its label may name it as `{city}`.
   Copy never holds `[placeholders]`, hex colours or the brand name (write
   `{{brand.name}}`), and every numeric proof cites a footnote.
 - **Show-when-live.** A section or an action may name its feature's product
@@ -297,6 +327,35 @@ that uses a section or option no kit component draws yet
   colour (coral, indigo, yellow, magenta, mint, pink, sky); sky and the soft
   tile tints (`coralSoft` … `skySoft`, tiles only) are canvas-owned tokens
   imported by `tool/design/playbook/import_kit_tokens.mjs`.
+- **Demo nights.** `/host/demo/` starts a practice session on the spot: the
+  `demoNights` custom section (`features/demoNight`) offers a quiz, a run and
+  a supper. A tap runs the plan-a-night flow (`features/tryIt/model/nightPlanFlow.ts`)
+  with that night's format and size, then starts the session by itself; only a
+  first-time visitor sees the name, city and phone steps. Phones join as
+  different sample guests by QR code, and the visitor moves the night along
+  from the page through the Host app's own practice callables. The personal
+  demo form stays below it, for bigger organizers.
+- **Ask Outmore.** `features/askOutmore` puts an Ask button after the
+  questions on `/host/`, every host and product page, `/pricing/` and
+  `/weddings/`. It is off (`askOutmoreEnabled` in `content/askOutmore.ts`),
+  and the conversation's code loads only on the first press. The Function
+  answers from `functions/src/platform/generated/askOutmorePassages.ts`, a
+  copy of these pages' text: after changing any page's words run
+  `node tool/marketing/generate_ask_outmore_passages.mjs`
+  (`content/askOutmorePassages.test.ts` fails until you do). Questions no
+  page answers are listed in Admin, Website questions; add each one, with the page
+  that now answers it, to
+  `functions/src/surfaces/website/askOutmore/questions.ts`. To switch it on:
+  publish the privacy policy's line, set `enabled`, `decisionId` and
+  `privacyNoticeRef` in `functions/src/domain/sales/askOutmore/policy.ts`,
+  deploy the Functions, the Firestore rules and the indexes, then set
+  `askOutmoreEnabled` and release the website.
+- **AI assistants.** `/product/ai-assistants/` tells hosts they can connect
+  their own AI assistant: what it can do, what always waits for the person,
+  what it never can, and the connector address. Its promises are held to the
+  command catalog by `features/agents/model/aiAssistantsPage.test.ts`. It
+  links the signed-in `/host/agents/` page and stays noindex until the owner
+  approves it.
 - **Rendering.** `features/playbook/ui/PlaybookPage.tsx` draws the site header in
   the page's variant (with its breadcrumbs, its own action and the
   founding-host offer strip while that market's public counter is open), each
@@ -309,14 +368,15 @@ that uses a section or option no kit component draws yet
   the host's own places, events a month, ticket price (or a free event's
   cost per head) and no-show rate, with a what-if rate they slide. It states
   no rate, benchmark or result of its own; its fee line is
-  `content/pricing.ts`'s. Reports and payouts' numbers band is the
-  `lastEventReport` custom section (`features/marketing/ui/LastEventReport.tsx`),
+  `content/pricing.ts`'s. Reports and payouts' "Enter three numbers" is
+  `lastEventReport` (`features/marketing/ui/LastEventReport.tsx`),
   the numbers-only path of its try-it tool (owner, #2062 C7 option c): the
   host's tickets sold, ticket price and how many came, and the fee they say
   their current tool charges (a percentage and/or an amount per ticket),
   worked out in the page into ticket sales, show-up rate, the fee from
-  `hostFeeQuote` and the difference, with no sign-in, request or storage. Its
-  `try` band above it holds the export upload, a `file` tool form whose slot
+  `hostFeeQuote` and the difference, with no sign-in, request or storage. It is the
+  second way (`alternative`) through the page's `try` split, behind a switch
+  (`features/playbook/ui/LeadAlternative.tsx`) over the export upload, a `file` tool form whose slot
   draws `features/pastSalesTryIt`: after the try-it phone step the visitor's
   export goes to `sales.import-past`, which previews the night's report and
   fee comparison (asking for the columns when it cannot tell them apart, and
@@ -324,10 +384,17 @@ that uses a section or option no kit component draws yet
   out), then saves it to their private profile with the same key and the
   preview's hash. The file goes only to that command. `/playbooks/` and the `playbook_guide` pages
   (`run-club`, `supper-club`, `quiz-night`, `racket-sports`) are `article`
-  pages with one pricing line linking `/pricing/` and no typed fee figures.
+  pages with one pricing line in the closing band, linking `/pricing/`, and no
+  typed fee figures. Each guide's topics are its article's sections; `stage`
+  names the part of the night a topic opens, and the card beside the text
+  offers the trial and the format's own page. `/safety/` quotes the terms'
+  "Your conduct and content" on white cards, held word for word by
+  `playbookPages.test.ts`.
   `/app/` is the `appLaunchNotice` custom section: the homepage's launch
   notice (`features/marketing/controllers/useAppNoticeController.ts`, joinWaitlist with
   `notice: appLaunch`, consent `app-launch-whatsapp-v1`) with a city picker.
+  Ticking new plans asks what they would go to; chips picked follow as a
+  `city_alerts` lead, the one request that takes interests.
   All are indexed (owner, 19 Nov 2026). A page may be on a family route
   (`familyRouteIds` in the validation context); actions still name a family
   page by its content key.
@@ -361,7 +428,12 @@ that uses a section or option no kit component draws yet
 - **Try-it tools.** A `tool` lead form (`requestKind: "tool"`, `input: "url"`)
   draws its page's try-it tool (`features/tryIt`): `playbookTryItTools` in
   `tryItModel.ts` names the tool for each page content key, and the tool
-  draws only while its command is in `websiteReadyTryItCommands`. Every tool
+  draws only while its command is in `websiteReadyTryItCommands`. The steps
+  every tool shares (the account step, the private profile, the wait, the
+  problem, claiming in the Host app, and the five measured steps) are one
+  frame: `tryIt/model/tryItFrame.ts`, `tryIt/controllers/useTryItFrame.ts` and
+  `tryIt/ui/TryItFrame.tsx`; a tool adds only its input, its own questions and
+  its result. Every tool
   runs the command layer's order: the link; a phone-verified Firebase user
   with App Check (surface `website`), asked for a brand name and a city only
   when they have no private profile yet; `workspace.ensure`; then the tool's
@@ -376,7 +448,12 @@ that uses a section or option no kit component draws yet
   (`promotion.create-kit`, a tracked `/invite/` link and QR code per place or
   person; it imports the event first, or uses the draft this tab made). Each
   result waits in the Host app for the same phone number, and nothing is
-  published or sent. A page's try band, hero button and closing tool form go
+  published or sent. A tool that keeps something ends with `TryItComeBack`:
+  until when it is kept (`getTryItDrafts`), "Send me the link on WhatsApp" and
+  `/host/drafts/`, the private page that opens the same drafts with the same
+  phone number on any device. The link goes from our own number only while
+  `CATCH_WHATSAPP_DRAFTS_LINK_ENABLED` is on; until then the button opens the
+  visitor's own WhatsApp with the link typed in. A page's try band, hero button and closing tool form go
   live together: its sections flip to `built`, its old closing band gives
   way to the tool's (renamed `start`), and `playbookPages.test.ts` lists it
   in `liveTryItPages`. The other product pages' try bands stay `tryIt`.
@@ -660,7 +737,19 @@ The website is already split out of the old monolithic shell:
   section Storybook coverage registered in `design/website/components.json`.
 - The analytics consent banner is `CatchConsentBanner` from `@catch/web-ui`.
   `website/src/features/marketing/ui/MarketingConsentBanner.tsx` owns consent
-  state, copy and analytics choices and passes them to the banner.
+  state, copy and analytics choices and passes them to the banner. On a phone
+  it is one short line over Allow, Reject and Customize in a row, with the full
+  statement under Customize; the choices stored are the same at every width.
+- A playbook page turns on the phone bar with `footer.phoneBar`
+  (`features/playbook/ui/PlaybookPhoneBar.tsx`): the product, organizer-type and
+  pricing pages do. It names the founding days only while the visitor's own city
+  has places, hides while the page's own start button is on screen, and, like
+  every `CatchSiteDock`, gives way to the consent banner while that is open.
+- On a guest page the same flag draws `features/marketing/ui/GuestPhoneBar.tsx`
+  instead (See plans and WhatsApp), as the not-found page does; it hides while
+  the page's own button to the plans is on screen.
+- WhatsApp links in a host page's menu, footer and phone bar type the page's
+  topic, from `hostQuestionMessageFor` in `website/src/content/site.ts`.
 - App-download CTAs and store buttons were retired in CAT-218 (Linear
   CAT-224). `web:react-component-governance` still blocks raw
   `app-download-ctas` and `store-button` markup, so a rebuild goes through
@@ -676,7 +765,11 @@ The website is already split out of the old monolithic shell:
   `packages/catch_pages/lib/public_page_layout.dart` from it. To move, add or
   rename a section, edit the catalog; both pages map every section to a node,
   so a missing one fails to compile. Each fact has one place on a page, and
-  the tests of both surfaces fail when one shows twice.
+  the tests of both surfaces fail when one shows twice, except the
+  venue, which the website's Getting there says again beside its map link.
+- An event page and an organizer page link their own city's pages in the header
+  and footer: `website/src/server/cityLinks.ts` reads that city's one
+  `cityPlans` document, and a failed read keeps the links every page has.
 - `website/src/features/organizers/ui/HostListingPage.tsx` renders the organizer
   page, a link-in-bio page rebuilt in CAT-251 from the `organizerPublicPage`
   read model. `organizerPage.ts` turns the read model (or, without one, the
@@ -1344,6 +1437,94 @@ page, any other city the homepage launch notice (`/?city=<slug>#whats-on`).
 Story fixtures with 2 and 25 cities (`stories/fixtures/homeCatalogs.ts`) keep
 both layouts in the Storybook visual review.
 
+### Founding places on host pages
+
+`/host/`, `/pricing/`, the trial page and the organizer-type pages carry a strip
+above the header: the free days a founding host gets in the visitor's city, how
+many places are left there and "Claim a place"; the city's name opens the other
+cities (`features/marketing/ui/FoundingPlacesStrip.tsx`). `/pricing/` also lists every
+city (`FoundingPlacesBand`, the `foundingPlaces` custom section). A playbook page
+asks for the strip with `"foundingPlaces": true` in its header.
+
+The server reads the public counters and guesses the city while it renders
+(`server/foundingPlaces.ts`), so the strip is in the first HTML, nothing moves
+when the page wakes up, and no browser loads Firestore for it. Counts are at most
+a minute old. These pages are never cached, because the strip depends on where
+the visitor is; caching one means moving the city guess to the browser first.
+No page's own words name a count: the strip and the table vanish once no city
+has a place, or when the counters can't be read within 1.5 seconds.
+
+### The trial page
+
+`/host/start/` opens with `features/hostStart/ui/HostTrialStart.tsx` (the
+`hostTrialStart` custom section). While a city has founding places its headline
+is their free days, from the same counters as the strip. The store badges sit
+right under it on phones, and a QR code that opens the band on the phone takes
+their place from 840px. "Text me the link" follows, and the walkthrough is last.
+
+Beside them, or under them on a phone behind one button, a host signs up in the
+browser (`HostSignUp`): the phone code, then brand, city and format. It creates
+the private page with `workspace.ensure`, offers Razorpay first
+(`manageOrganizerFormPaymentConnection`, the Host app's own call), and saves a
+first private draft with `event.plan`, or from a public event page with
+`event.import-from-link`. `/host/events/review/` finishes and publishes the
+draft. An account that already runs an organizer keeps it. A page whose only
+event came from a link is still a try-it workspace, so it is removed 30 days
+after its last use unless the host publishes or signs in to the Host app; the
+last step says so. `model/hostStartClient.ts` is the only caller of these
+commands here, and stories and tests replace it.
+
+`content/hostWebApp.ts` is the one setting for the Host app in a browser: while
+it is null, "Open in your browser", "Sign in" and every link into the Host app
+stay hidden ([switching it on](release_operations.md#switch-on-the-host-app-in-a-browser)).
+
+### Your organizer
+
+`/host/home/` (`features/hostHome`) is where a signed-in host starts on the
+web, after sign-up and from billing, agents and the owner view's settings. It
+creates an event with the sign-up's form and links to the page that does each
+other job: the organizer's page, a draft's review, billing, connected agents,
+Razorpay and the Host app. It is a start page, not a dashboard: it keeps no
+state or numbers of its own, and running an event stays in the Host app
+([host product](host_product.md)). It reads the rows the Host app reads
+(`watchHostedOrganizers`, `watchOrganizerDrafts`, `watchOrganizerComingEvents`),
+and billing only for the owner.
+
+### Money claims on host pages
+
+"Ticket money goes straight to your own Razorpay account. We never hold it."
+(`hostPricingLines.money`, on `/host/` and `/pricing/`; `content/legal.json`
+says the same) is true of the *selected* payment route, not of every route the
+code can run (`functions/src/platform/payments/paymentRoutes.ts`):
+
+| Route | Whose account takes the payment | Claim |
+|---|---|---|
+| `razorpayOAuth` | The host's own Razorpay account | True |
+| `nepalDirect`, `stripeConnectDirect` | The host's own account, another provider | We hold nothing, but it isn't Razorpay |
+| `razorpayRoute`, `stripeConnectDestination` | Ours, which passes on the host's share | **False** |
+
+The live app policy selected `razorpayOAuth` for tickets, form fees and
+memberships, with no policy for India, when read on 31 Dec 2026, and Razorpay
+Route is not pursued (#1125). A policy for one organizer can still differ.
+Before selecting a platform-split route for anyone in India, change these lines
+and the legal pages first.
+
+The fee pages say GST is never added on top, in words that hold before and after
+registration; `docs/release_operations.md` ("GST inside the cap") has the terms
+change that must come before registering. The calculator's "You keep" takes off
+a typical gateway fee (`typicalGateway` in `content/pricing.ts`): Razorpay's
+published 2% plus 18% GST on that fee. Check it when Razorpay changes its prices.
+
+`/host/` opens on the page-from-link tool (`features/tryIt`), drawn in the hero
+with its own form words, so a pasted Instagram is read in place.
+
+### Founder note
+
+`/host/` and `/about/` carry a note from the founder (`FounderNote`, the
+`founderNote` custom section). It draws nothing until `content/founder.ts` has
+both their name and a photo under `website/public/assets/`, which they supply.
+Never fill either with a stand-in.
+
 ### City guess and "Use my location"
 
 The CDN keeps one homepage for everyone, so the HTML always shows the default
@@ -1383,7 +1564,10 @@ made, not consented measurement. The source (`CitySource`) is what the
 waitlist contract's `citySource` records: the launching-soon "Tell me when it
 opens" form sends the city's catalog `cityId` and `countryIsoCode`, and
 `citySource` when the page knows how it reached the city, beside the label in
-`city`, so `joinWaitlist` counts interest by city. The privacy page says what is
+`city`, so `joinWaitlist` counts interest by city. The form also asks what the
+person would come to (optional chips, none picked for them); `interests` is
+stored only when they picked some, and Admin's Get notified page counts each
+kind by city. The privacy page says what is
 inferred. An unavailable catalogue does
 not claim that a launched city is launching soon or has no events. Event cards use canonical detail URLs, public
 publication policy and existing future-event eligibility. Illustrative fallback
@@ -1502,8 +1686,25 @@ the step-1 card, questions and the foot band. `src/content/weddings.ts` owns
 the copy; `features/weddings` holds the page, the bands and the two-step
 application controller. Every excerpt is illustrative and runs nothing.
 `/weddings/apply/` (noindex) is step 2 and the sent state, taking step 1 from
-the landing through `sessionStorage` in the same tab. It has no intake front
-door yet, so Send is disabled until one is chosen.
+the landing through `sessionStorage` in the same tab. Continue on step 1 posts
+that step to `joinWaitlist` marked `stage: "started"`, in a request that
+outlives the page, and the line beside the button says so. Send posts the whole
+application under the same id, which completes the same record. A failed first
+send never holds the person up, because Send carries both steps.
+
+Four pages go further than the overview: `/weddings/guests/`,
+`/weddings/hotels-and-transport/`, `/weddings/on-the-day/` and
+`/weddings/privacy/`, drawn by one `WeddingsDetailPage` from
+`src/content/weddingsPages.ts`. They claim only what runs; that file names what
+was left out and why, and its test refuses those claims.
+
+`/weddings/sample/` is an open sample wedding: one fictional Friday switched
+between the planner, a guest, a driver, the hotel desk and the family
+(`features/weddingSample`). Every view reads one state object, so they cannot
+disagree, and all but the planner's board are the real link pages inside
+`EmbeddedLinkPageContext`, which keeps the page to one main landmark. The state lives
+in the page: nothing is requested, stored or uploaded. The hash names the view,
+so a page can link to `/weddings/sample/#hotel`.
 
 ### Explore discovery
 

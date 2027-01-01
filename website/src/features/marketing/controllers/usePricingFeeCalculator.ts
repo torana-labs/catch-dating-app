@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {formatPricingMoney, formatPricingRate, hostFeeQuote, hostFeeSalesRange} from "@content/pricing";
+import {formatPricingMoney, formatPricingRate, hostFeeQuote, hostFeeSalesRange, hostKeeps} from "@content/pricing";
 
 /**
  * The fee calculator's state: one billing cycle's ticket sales on the
@@ -22,6 +22,7 @@ export function usePricingFeeCalculator(initialSales: number = hostFeeSalesRange
     capped: quote.capped,
     salesText: formatPricingMoney(quote.sales),
     feeText: formatPricingMoney(quote.fee),
+    keepsText: formatPricingMoney(hostKeeps(quote.sales)),
     rateText: formatPricingRate(quote.effectiveRate),
   };
 }

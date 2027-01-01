@@ -28,6 +28,27 @@ class HostFormAutomationActionDraft {
     ..campaignId = action.campaignId
     ..campaignRevision = action.campaignRevision;
 
+  /// The step a phone kept from last time. A kept step has no webhook
+  /// secret: that is typed again.
+  static HostFormAutomationActionDraft? kept(Object? values) {
+    if (values case {
+      'id': final String id,
+      'kind': final String kind,
+    } when HostFormAutomationActionKind.values.asNameMap()[kind] != null) {
+      final keptUrl = values['url'];
+      return HostFormAutomationActionDraft(id)
+        ..kind = HostFormAutomationActionKind.values.byName(kind)
+        ..tagId = values['tagId'] as String?
+        ..eventId = values['eventId'] as String?
+        ..url.text = keptUrl is String ? keptUrl : ''
+        ..originalUrl = values['originalUrl'] as String?
+        ..keepSecret = values['keepSecret'] == true
+        ..campaignId = values['campaignId'] as String?
+        ..campaignRevision = values['campaignRevision'] as int?;
+    }
+    return null;
+  }
+
   final String id;
   HostFormAutomationActionKind kind = HostFormAutomationActionKind.notifyTeam;
   String? tagId;
@@ -77,6 +98,19 @@ class HostFormAutomationActionDraft {
     'channel': kind == HostFormAutomationActionKind.campaignHandoff
         ? 'whatsapp'
         : null,
+    'campaignId': campaignId,
+    'campaignRevision': campaignRevision,
+  };
+
+  /// What a phone may keep of the step: everything but the secret.
+  Map<String, Object?> toKept() => {
+    'id': id,
+    'kind': kind.name,
+    'tagId': tagId,
+    'eventId': eventId,
+    'url': url.text,
+    'originalUrl': originalUrl,
+    'keepSecret': keepSecret,
     'campaignId': campaignId,
     'campaignRevision': campaignRevision,
   };

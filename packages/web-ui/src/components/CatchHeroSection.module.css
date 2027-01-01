@@ -17,7 +17,11 @@
   list-style: none;
 }
 
-.proof { min-width: 0; }
+/* A line that wraps leaves no word alone on the next one. */
+.proof {
+  min-width: 0;
+  text-wrap: balance;
+}
 
 /* The side link: the lead sentence in the note's color, then the link in ink, underlined, with its arrow. */
 .link { margin: 0; }
@@ -50,7 +54,11 @@
 
 .split { padding-top: var(--catch-website-panel-pad-block); }
 
-.text { padding-bottom: var(--catch-website-hero-text-pad-bottom); }
+/* Beside taller media the copy sits at the middle of the panel, not at its foot. */
+.text {
+  align-self: center;
+  padding-bottom: var(--catch-website-hero-text-pad-bottom);
+}
 
 .media {
   position: relative;
@@ -63,6 +71,15 @@
   /* The kit's hero phone: a screen preview here is drawn at this width. */
   --catch-screen-preview-device-width: var(--catch-website-hero-phone-width);
 }
+
+/* A photo or a card stands inside the band beside the copy. */
+.media[data-inset] {
+  align-items: center;
+  padding-top: 0;
+  padding-bottom: var(--catch-website-hero-text-pad-bottom);
+}
+
+.media[data-inset] > * { flex: 1 1 auto; min-width: 0; }
 
 /*
  * The phone and its cut-outs. The cut-out layer is the phone's own frame
@@ -126,9 +143,10 @@
 /*
  * The homepage's plan chip (.hchip): a white card 4% in and 32% down the
  * media, a date square beside the title, turned slightly. On phones it sits
- * 24px above the media's foot at its start edge, over the phone.
+ * 24px above the media's foot at its start edge, over the phone. The class is
+ * doubled so its own padding, corners and shadow win over CatchSurface's.
  */
-.aside {
+.aside.aside {
   position: absolute;
   z-index: 1;
   inset: 32% auto auto 4%;
@@ -173,6 +191,9 @@
 
 .noticeCopy { min-width: 0; }
 
+/* A notice without a body: its form keeps off the title. */
+.noticeForm { margin-top: var(--catch-space-micro10); }
+
 .noticeBody {
   margin: var(--catch-space-micro2) 0 var(--catch-space-micro10);
 }
@@ -204,7 +225,10 @@
   /* Stacked, the media follows the copy at the band's own stack gap. */
   .split { padding-top: var(--catch-space-s10); }
   .split.split[data-gap] { gap: var(--catch-space-s6); }
-  .text { padding-bottom: 0; }
+  .text {
+    align-self: auto;
+    padding-bottom: 0;
+  }
 
   /*
    * The media starts under the copy and its actions and never rises over
@@ -219,6 +243,8 @@
     padding-top: 0;
   }
 
+  .media[data-inset] { padding-bottom: var(--catch-space-s10); }
+
   .media[data-floating] {
     max-height: var(--catch-website-hero-compact-media-max);
     overflow-x: visible;
@@ -228,7 +254,7 @@
   /* Two cut-outs, over the part of the phone that shows. */
   .fragment:nth-child(n + 3) { display: none; }
 
-  .aside {
+  .aside.aside {
     inset: auto auto var(--catch-space-s6) 0;
     padding: var(--catch-space-s2) var(--catch-space-s3) var(--catch-space-s2) var(--catch-space-s2);
   }

@@ -69,8 +69,11 @@ Finder findTooltipIn<T extends Widget>(String text, String tooltip) =>
       matching: findByTooltip(tooltip),
     );
 
-Future<void> ensureCentered(WidgetTester tester, Finder finder) =>
-    Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
+Future<void> ensureCentered(WidgetTester tester, Finder finder) async {
+  await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
+  // A page of slivers moves its content in the frame after its offset.
+  await tester.pump();
+}
 
 /// Advances widget tests through route, sheet, dialog, and provider-delivery
 /// frames used by existing feature harnesses.

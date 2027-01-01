@@ -169,6 +169,7 @@
     "promoteFormCommunicationIntent",
     "proposeSalesPartnerDemoWording",
     "publishEventLivePosition",
+    "publishEventSeries",
     "publishOrganizerForm",
     "reassignEventAssistanceCheckpointReporter",
     "recordEventAssistanceCheckpoint",

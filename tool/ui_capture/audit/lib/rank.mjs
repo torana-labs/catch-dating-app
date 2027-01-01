@@ -114,6 +114,7 @@ function kitText(check, x, rules) {
     case "chipH": return `Chips${x.size ? " (size " + x.size + ")" : ""} are ${x.value} tall; the rules say ${h.chip.allowed.join(" or ")}.`;
     case "badgeH": return `Badges${x.size ? " (size " + x.size + ")" : ""} are ${x.value} tall; the rules say ${h.badge.allowed.join(" or ")}.`;
     case "corner": return `${x.piece} has ${pyRound(x.value, 1)} corners; the rules allow ${rules.corners.allowed.join(", ")} or a pill.`;
+    case "textPair": return `${x.piece === "" ? "Text" : x.piece} is set in ${x.value}; no text role has that size with that weight.`;
     case "weight": return `${x.piece === "" ? "Text" : x.piece} uses weight ${x.value}; the rules allow ${rules.text.weights.join(", ")}.`;
     case "outline": return `${x.piece} has an outline; outlines are for controls.`;
     case "shadow": return `${x.piece} casts a shadow; only floating pieces should.`;

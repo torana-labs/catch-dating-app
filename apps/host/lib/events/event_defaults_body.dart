@@ -1,6 +1,7 @@
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_events/domain/organizer_event_venue.dart';
+import 'package:catch_host_app/events/event_defaults_changes.dart';
 import 'package:catch_host_app/events/event_defaults_pending_notice.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_kernel/business_rules.dart';
@@ -13,7 +14,8 @@ import 'package:intl/intl.dart';
 
 /// What every new event starts with, on one page: tickets, then each event's
 /// length, time zone and place, who can come, refunds and offers.
-/// Everything saves on change. How guests pay is on Getting paid.
+/// Everything saves on change, and text when its field is left. How guests pay
+/// is on Getting paid.
 ///
 /// A save this phone could not confirm waits above them with Retry, and
 /// nothing else changes until it goes through.
@@ -141,6 +143,26 @@ class HostEventDefaultsBody extends StatelessWidget {
               key: const ValueKey<String>('event-defaults-unresolved'),
               onRetry: saving ? null : retry,
             ),
+          CatchStack(
+            gap: CatchStackGap.g8,
+            children: [
+              CatchMeter(
+                key: const ValueKey<String>('event-defaults-set'),
+                value: HostEventDefault.countSet(preferences),
+                max: HostEventDefault.values.length,
+                label: l10n.hostEventsDefaultsSet(
+                  count: HostEventDefault.countSet(preferences),
+                  total: HostEventDefault.values.length,
+                ),
+                showLabel: true,
+              ),
+              CatchText(
+                l10n.hostEventsDefaultsNewOnly,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+            ],
+          ),
           CatchSection(
             title: context.l10n.hostEventSettingsTickets,
             children: [
@@ -287,7 +309,7 @@ class HostEventDefaultsBody extends StatelessWidget {
                 helperText: l10n.hostsEventDefaultsTimezoneHint,
                 inputMode: _inputMode,
                 maxLength: 100,
-                onSubmitted: change == null
+                onBlur: change == null
                     ? null
                     : (value) {
                         final trimmed = value.trim();
@@ -456,7 +478,7 @@ class HostEventDefaultsBody extends StatelessWidget {
                 maxLines: 3,
                 maxLength: 1000,
                 onValidate: (value) => _tooLong(l10n, value),
-                onSubmitted: change == null
+                onBlur: change == null
                     ? null
                     : (value) {
                         final trimmed = value.trim();

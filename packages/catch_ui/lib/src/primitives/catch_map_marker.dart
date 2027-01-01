@@ -11,7 +11,8 @@ import 'package:material_ui/material_ui.dart';
 /// one draws the dot alone.
 ///
 /// The dot's centre is the place: it sits [anchorX] from the marker's left
-/// edge and halfway down, whatever the label.
+/// edge and halfway down, whatever the label. With [labelBefore] the label is
+/// on the other side, and that distance is from the right edge.
 ///
 /// [onTap] makes the dot and the pill tappable, over at least the platform's
 /// minimum target; null leaves the marker inert. The marker reads nothing
@@ -27,6 +28,7 @@ class CatchMapMarker extends StatelessWidget {
     this.selected = false,
     this.label,
     this.maxLabelWidth = labelMaxWidth,
+    this.labelBefore = false,
     this.onTap,
   });
 
@@ -40,6 +42,9 @@ class CatchMapMarker extends StatelessWidget {
 
   /// The widest the label's pill grows at the standard text size.
   final double maxLabelWidth;
+
+  /// Puts the label on the dot's left, for a place near a map's right edge.
+  final bool labelBefore;
   final VoidCallback? onTap;
 
   static const double _dot = 16;
@@ -102,6 +107,8 @@ class CatchMapMarker extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         spacing: labelGap,
+        // Left and right on the map, whichever way the language reads.
+        textDirection: labelBefore ? TextDirection.rtl : TextDirection.ltr,
         children: [
           DecoratedBox(
             decoration: dotDecoration(format, ground: t.ground),
@@ -157,7 +164,7 @@ class CatchMapMarker extends StatelessWidget {
           minHeight: CatchPlatformTokens.minimumInteractiveExtent,
         ),
         child: Align(
-          alignment: Alignment.centerLeft,
+          alignment: labelBefore ? Alignment.centerRight : Alignment.centerLeft,
           widthFactor: 1,
           heightFactor: 1,
           child: marker,

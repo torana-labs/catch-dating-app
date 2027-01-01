@@ -1,6 +1,7 @@
 import 'package:catch_host_app/organizer/sale_screen.dart';
 import 'package:catch_host_app/organizer/sales_body.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
+import 'package:catch_host_app/organizer/widgets/sales_title_card.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_payments/domain/host_membership_sales.dart';
 import 'package:catch_payments/domain/host_sales.dart';
@@ -81,6 +82,10 @@ Future<_Calls> _pump(WidgetTester tester, HostSalesState state) async {
       onAction: calls.actions.add,
       onOpenSale: calls.opened.add,
     ),
+    title: 'Sales',
+    titleCard: state.nothingYet
+        ? null
+        : HostSalesTitleCard(state: state, onAction: calls.actions.add),
   );
   return calls;
 }
@@ -340,8 +345,9 @@ void main() {
       return confirmed;
     }
 
-    double monthTop(WidgetTester tester) =>
-        tester.getTopLeft(find.text('To your Razorpay account so far')).dy;
+    // The month's title card leads the page; its breakdown follows these.
+    double breakdownTop(WidgetTester tester) =>
+        tester.getTopLeft(find.text('Ticket sales')).dy;
 
     testWidgets('no refunds, or none read yet, show no section', (
       tester,
@@ -358,7 +364,7 @@ void main() {
       );
     });
 
-    testWidgets('refunds that cannot be read say so, above the month, '
+    testWidgets('refunds that cannot be read say so, above the breakdown, '
         'and offer a retry', (tester) async {
       final actions = <HostSalesAction>[];
       await pumpRefunds(
@@ -377,7 +383,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const ValueKey('host-sales-refunds')), findsNothing);
-      expect(tester.getTopLeft(notice).dy, lessThan(monthTop(tester)));
+      expect(tester.getTopLeft(notice).dy, lessThan(breakdownTop(tester)));
       await tester.tap(
         find.descendant(of: notice, matching: find.text('Try again')),
       );
@@ -385,7 +391,7 @@ void main() {
     });
 
     testWidgets('each row shows its own currency, what it was for and how '
-        'long it has waited, above the month', (tester) async {
+        'long it has waited, above the breakdown', (tester) async {
       await pumpRefunds(tester, refunds: [ticket, offer, form]);
 
       expect(find.text('Refunds to make'), findsOneWidget);
@@ -400,7 +406,7 @@ void main() {
       expect(find.text('Due today'), findsOneWidget);
       expect(
         find.text(
-          'Your payment provider can’t send these for you. Refund each guest '
+          'Your payment service can’t send these for you. Refund each guest '
           'there, then mark it done.',
         ),
         findsOneWidget,
@@ -408,7 +414,7 @@ void main() {
       expect(find.widgetWithText(CatchButton, 'Mark done'), findsNWidgets(3));
       expect(
         tester.getTopLeft(find.byKey(const ValueKey('host-sales-refunds'))).dy,
-        lessThan(monthTop(tester)),
+        lessThan(breakdownTop(tester)),
       );
     });
 

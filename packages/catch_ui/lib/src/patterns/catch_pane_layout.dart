@@ -1,4 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_field_visibility_scope.dart';
 import 'package:catch_ui/src/patterns/catch_screen.dart';
 import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
 import 'package:material_ui/material_ui.dart';
@@ -107,13 +108,15 @@ class CatchPaneLayout extends StatelessWidget {
           padding: EdgeInsets.only(
             bottom: CatchTabViewportScope.scrollTerminalClearanceOf(context),
           ),
-          child: Wrap(
-            spacing: CatchSpacing.s6,
-            runSpacing: CatchSpacing.s6,
-            children: [
-              for (final cell in children)
-                SizedBox(width: cellWidth, child: cell),
-            ],
+          child: RepaintBoundary(
+            child: Wrap(
+              spacing: CatchSpacing.s6,
+              runSpacing: CatchSpacing.s6,
+              children: [
+                for (final cell in children)
+                  SizedBox(width: cellWidth, child: cell),
+              ],
+            ),
           ),
         );
       }
@@ -283,8 +286,11 @@ class CatchPane extends StatelessWidget {
             maxWidth: constraints.maxWidth,
           ),
           child: Padding(
-            padding: EdgeInsets.only(bottom: clearance),
-            child: child,
+            padding: EdgeInsets.only(
+              top: CatchFieldVisibilityScope.topObstructionOf(context),
+              bottom: clearance,
+            ),
+            child: RepaintBoundary(child: child),
           ),
         ),
       ),

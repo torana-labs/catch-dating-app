@@ -11,6 +11,7 @@ extension _CatchFieldRendering on _CatchFieldState {
         ? null
         : CatchFieldInput(
             configuration: widget,
+            copy: _copy,
             formFieldKey: _fieldKey,
             controller: _controller,
             focusNode: _focusNode,
@@ -39,7 +40,7 @@ extension _CatchFieldRendering on _CatchFieldState {
     switch (widget._config) {
       case _SelectConfig _:
         field = CatchSelectionField(
-          copy: widget.copy,
+          copy: _copy,
           title: _title,
           values: widget._selectValues!,
           itemLabelBuilder: widget._selectItemLabel!,
@@ -133,7 +134,7 @@ extension _CatchFieldRendering on _CatchFieldState {
             );
           } else if (_isToggle) {
             rawTrailingSlot = CatchFieldTrailingRow.toggle(
-              copy: widget.copy,
+              copy: _copy,
               value: widget.toggled,
               onChanged: _isSaving || !widget.enabled ? null : widget.onToggle,
               contract: widget.contract,
@@ -146,7 +147,7 @@ extension _CatchFieldRendering on _CatchFieldState {
               !_visibleCommitBarOwnsSavingIndicator &&
               !_hasError) {
             rawTrailingSlot = CatchFieldTrailingRow.status(
-              copy: widget.copy,
+              copy: _copy,
               status: widget.status,
             );
           } else if (!_isSaving && widget.valid && !_hasError) {
@@ -170,7 +171,7 @@ extension _CatchFieldRendering on _CatchFieldState {
                     return fallback ?? const SizedBox.shrink();
                   }
                   return CatchFieldTrailingRow.clear(
-                    tooltip: widget.copy.clearTooltip(_title),
+                    tooltip: _copy.clearTooltip(_title),
                     onPressed: () {
                       _controller.clear();
                       widget.onChanged?.call('');
@@ -333,7 +334,7 @@ extension _CatchFieldRendering on _CatchFieldState {
                 error?.isNotEmpty != true && _inlineTextAddAtRest;
             final input = IgnorePointer(ignoring: !_isOpen, child: textEntry);
             rowBody = CatchFieldContentRow.value(
-              labelCopy: widget.copy.label,
+              labelCopy: _copy.label,
               titleMaxLines: widget.titleMaxLines,
               isOptional: widget.isOptional && widget.showLabel,
               badgeLabel: widget.badgeLabel,
@@ -363,7 +364,7 @@ extension _CatchFieldRendering on _CatchFieldState {
           } else if (widget._contentRow) {
             final hasError = _displayError?.trim().isNotEmpty == true;
             rowBody = CatchFieldContentRow(
-              labelCopy: widget.copy.label,
+              labelCopy: _copy.label,
               title: _title?.trim() ?? '',
               body: _body?.trim() ?? '',
               titleMaxLines: widget.titleMaxLines,
@@ -386,7 +387,7 @@ extension _CatchFieldRendering on _CatchFieldState {
             final error = _displayError?.trim();
             final hasValue = value != null && value.isNotEmpty;
             rowBody = CatchFieldContentRow.value(
-              labelCopy: widget.copy.label,
+              labelCopy: _copy.label,
               titleMaxLines: widget.titleMaxLines,
               isOptional: widget.isOptional && widget.showLabel,
               badgeLabel: widget.badgeLabel,
@@ -509,8 +510,8 @@ extension _CatchFieldRendering on _CatchFieldState {
             final isToggle = _isToggle;
             final toggleStatusValue = switch (widget.status) {
               CatchFieldStatus.idle => null,
-              CatchFieldStatus.saving => widget.copy.savingSemanticLabel,
-              CatchFieldStatus.saved => widget.copy.savedSemanticLabel,
+              CatchFieldStatus.saving => _copy.savingSemanticLabel,
+              CatchFieldStatus.saved => _copy.savedSemanticLabel,
             };
             // Native text entry owns ordinary focus actions. Disclosures
             // and custom activations retain their separate gesture action.
@@ -557,9 +558,9 @@ extension _CatchFieldRendering on _CatchFieldState {
             final actionBar = widget._onSubmit == null
                 ? null
                 : CatchFieldActionRow(
-                    cancelLabel: widget.copy.cancelLabel,
-                    doneLabel: widget.copy.doneLabel,
-                    savingLabel: widget.copy.savingLabel,
+                    cancelLabel: _copy.cancelLabel,
+                    doneLabel: _copy.doneLabel,
+                    savingLabel: _copy.savingLabel,
                     revealTargetKey: _actionBarRevealTargetKey,
                     loading: _isSaving,
                     leading:
@@ -710,14 +711,18 @@ extension _CatchFieldRendering on _CatchFieldState {
           onNotification: _handleChoicePicked,
           child: field,
         );
-    if (widget.enabled) return listeningField;
-    return ExcludeFocus(
-      child: IgnorePointer(
-        child: Opacity(
-          opacity: CatchFieldTokens.disabledOpacity,
-          child: listeningField,
-        ),
-      ),
+    // Its own layer, so a press or a moving switch paints this field alone.
+    return RepaintBoundary(
+      child: widget.enabled
+          ? listeningField
+          : ExcludeFocus(
+              child: IgnorePointer(
+                child: Opacity(
+                  opacity: CatchFieldTokens.disabledOpacity,
+                  child: listeningField,
+                ),
+              ),
+            ),
     );
   }
 }

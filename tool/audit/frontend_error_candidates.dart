@@ -1088,7 +1088,7 @@ bool _catchSurfacesToUser(List<String> lines, int lineIndex) {
       'ScaffoldMessenger',
       'showCatchNoticeError',
       'showCatchNotice',
-      'CatchBanner.error',
+      'CatchNoticeTone.danger',
       'ErrorBanner',
       '_searchError',
       '_error =',

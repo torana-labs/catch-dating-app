@@ -10,6 +10,7 @@ import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_event_policy_state.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
+import 'package:catch_host_app/create/create_requirements.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_kernel/country_markets.dart';
@@ -65,10 +66,11 @@ EventAdmissionPreset editAdmissionPreset(EventDraft draft) =>
 bool editCohortCapsEnabled(EventDraft draft) =>
     draft.admissionPreset == editFixedCohortCapsPreset;
 
-/// The cancellation policy a draft stores, read back.
+/// The cancellation policy a draft stores, read back. A free event has none, so
+/// one that gets a price starts from the standard policy.
 EventCancellationPolicyId editCancellationPolicy(EventDraft draft) =>
     EventCancellationPolicyId.values.firstWhereOrNull(
-      (id) => id.name == draft.cancellationPolicy,
+      (id) => id.isApplicable && id.name == draft.cancellationPolicy,
     ) ??
     EventCancellationPolicyId.standard;
 
@@ -350,12 +352,9 @@ Set<CreateProblem> editEventProblems({
     if (draft.startingPointLat == null || draft.startingPointLng == null)
       CreateProblem.place,
     if (!policyLocked) ...{
-      if (parseMajorCurrencyAmountToMinorUnits(
-            draft.price ?? '',
-            currencyCode: event.currency,
-          ) ==
-          null)
-        CreateProblem.price,
+      ?createPriceProblem(
+        createPriceMinor(draft.price, currencyCode: event.currency),
+      ),
       if ((int.tryParse((draft.capacity ?? '').trim()) ?? 0) < 1)
         CreateProblem.capacity,
       ...editPolicyProblems(draft),

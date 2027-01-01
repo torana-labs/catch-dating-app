@@ -1,7 +1,9 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_events/data/event_draft_repository.dart';
+import 'package:catch_events/data/event_edit_repository.dart';
 import 'package:catch_events/data/read_models/host_event_summary_reads.dart';
 import 'package:catch_events/domain/event_draft.dart';
+import 'package:catch_events/domain/event_edit.dart';
 import 'package:catch_events/domain/private_event_setup_basics.dart';
 import 'package:catch_events/domain/private_event_setup_inventory.dart';
 import 'package:catch_host_app/events/host_events_timeline_controller.dart';
@@ -38,21 +40,22 @@ EventDraft _draft(
   eventCreateReceiptEventId: eventId,
 );
 
-PrivateEventSetupInventoryItem _saved(String id, DateTime start) =>
-    PrivateEventSetupInventoryItem(
-      eventId: id,
-      name: 'Saved $id',
-      city: const EventSetupCity(
-        cityId: 'in-mh-mumbai',
-        marketId: 'in-mh-mumbai',
-      ),
-      localDate: '2026-11-20',
-      localStartTime: '19:30',
-      timezone: 'Asia/Kolkata',
-      startTimeMillis: start.millisecondsSinceEpoch,
-      setupRevision: 2,
-      detailsConfigured: true,
-    );
+PrivateEventSetupInventoryItem _saved(
+  String id,
+  DateTime start, {
+  String? seriesId,
+}) => PrivateEventSetupInventoryItem(
+  seriesId: seriesId,
+  eventId: id,
+  name: 'Saved $id',
+  city: const EventSetupCity(cityId: 'in-mh-mumbai', marketId: 'in-mh-mumbai'),
+  localDate: '2026-11-20',
+  localStartTime: '19:30',
+  timezone: 'Asia/Kolkata',
+  startTimeMillis: start.millisecondsSinceEpoch,
+  setupRevision: 2,
+  detailsConfigured: true,
+);
 
 PhoneImportPile _pile(
   String program, {
@@ -80,6 +83,7 @@ Future<List<HostTodayUnfinished>> _read({
   Stream<List<EventDraft>> phone = const Stream.empty(),
   Stream<HostEventDraftWindow> saved = const Stream.empty(),
   Stream<List<PhoneImportPile>> piles = const Stream.empty(),
+  Stream<Map<String, EventEdit>> edits = const Stream.empty(),
 }) async {
   final container = ProviderContainer.test(
     overrides: [
@@ -89,6 +93,9 @@ Future<List<HostTodayUnfinished>> _read({
       ).overrideWith((ref) => phone),
       hostEventDraftsProvider(_organizer.id, _day).overrideWith((ref) => saved),
       phoneImportPilesProvider('host-1').overrideWith((ref) => piles),
+      organizerEventEditsProvider(
+        organizerId: _organizer.id,
+      ).overrideWith((ref) => edits),
     ],
   );
   final provider = hostTodayUnfinishedProvider(
@@ -123,6 +130,55 @@ void main() {
       'phone-late',
       'phone-undated',
     ]);
+  });
+
+  test(
+    'the dates of a weekly event are one row, at the first of them',
+    () async {
+      final items = await _read(
+        phone: Stream.value([_draft('between', date: '2026-11-20')]),
+        saved: Stream.value(
+          HostEventDraftWindow(
+            events: [
+              _saved('one', DateTime(2026, 11, 17, 19, 30), seriesId: 'weekly'),
+              _saved('alone', DateTime(2026, 11, 18, 19, 30)),
+              _saved('two', DateTime(2026, 11, 24, 19, 30), seriesId: 'weekly'),
+            ],
+            hasMore: false,
+          ),
+        ),
+      );
+      expect(items.map((item) => item.id), [
+        'series-weekly',
+        'event-alone',
+        'phone-between',
+      ]);
+      final weekly = items.first as HostTodayWeeklyDates;
+      expect(weekly.dates.map((date) => date.eventId), ['one', 'two']);
+    },
+  );
+
+  test('unpublished changes show until the event is over', () async {
+    EventEdit edit(String id, String date) {
+      final before = _draft(id, date: date);
+      return EventEdit(
+        eventId: id,
+        organizerId: _organizer.id,
+        savedAt: _day,
+        before: before,
+        after: before.copyWith(description: 'New words', price: '200'),
+      );
+    }
+
+    final items = await _read(
+      phone: Stream.value([_draft('later', date: '2026-11-20')]),
+      edits: Stream.value({
+        'over': edit('over', '2026-11-02'),
+        'tonight': edit('tonight', '2026-11-03'),
+      }),
+    );
+    expect(items.map((item) => item.id), ['edit-tonight', 'phone-later']);
+    expect((items.first as HostTodayEventEdit).edit.changed, hasLength(2));
   });
 
   test('contacts left for this organizer’s weddings lead', () async {
@@ -211,7 +267,7 @@ void main() {
       final (opened, _) = await pump(tester, [phone('one'), saved]);
       expect(find.text('Pick up where you left off'), findsOneWidget);
       expect(find.text('3 left'), findsOneWidget);
-      expect(find.text('Event draft · only on this phone'), findsOneWidget);
+      expect(find.text('Event draft · only on this device'), findsOneWidget);
       expect(find.text('Event draft · ready to publish'), findsOneWidget);
       expect(find.textContaining('All '), findsNothing);
       await tester.tap(find.text('Saved event-1'));

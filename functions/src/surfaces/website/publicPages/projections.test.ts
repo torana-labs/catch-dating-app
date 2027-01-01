@@ -172,6 +172,27 @@ test("publication and live market gates run on every listing", () => {
     new Set(["mumbai"])), null);
 });
 
+test("before a city is live, only an organizer who runs their page has one",
+  () => {
+    const data = organizerFixture();
+    data.publicPage.citySlug = "jaipur";
+    for (const state of ["userCreated", "claimed", "transferred"]) {
+      data.ownership.state = state;
+      assert.equal(publicOrganizerAuthorized(data, markets), true, state);
+    }
+    data.ownership.state = "programmatic";
+    assert.equal(publicOrganizerAuthorized(data, markets), false);
+    data.ownership.state = "userCreated";
+    // Hosts can't work there yet.
+    for (const city of ["kathmandu", "nowhere"]) {
+      data.publicPage.citySlug = city;
+      assert.equal(publicOrganizerAuthorized(data, markets), false, city);
+    }
+    // A live city answers to the live list alone.
+    data.publicPage.citySlug = "mumbai";
+    assert.equal(publicOrganizerAuthorized(data, new Set(["indore"])), false);
+  });
+
 test("imported listings stay out of search and never show intake prose",
   () => {
     const data = organizerFixture();

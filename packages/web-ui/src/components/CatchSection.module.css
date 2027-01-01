@@ -26,6 +26,17 @@
   letter-spacing: var(--catch-typography-role-display-sm-tracking);
 }
 
+/* lg: a long public page's section title, at the band header's profile size. */
+.section[data-size="lg"] { gap: var(--catch-space-s4); }
+
+.section[data-size="lg"] .title {
+  font-size: var(--catch-typography-role-display-section-size);
+}
+
+@container catch-site (width < 600px) {
+  .section[data-size="lg"] .title { font-size: var(--catch-website-type-small-compact-size); }
+}
+
 .count { color: var(--catch-theme-ink2); font-weight: 500; }
 .note { flex: 0 1 auto; color: var(--catch-theme-ink2); font-size: 14px; font-weight: 500; }
 
@@ -140,6 +151,14 @@
 :global([data-size="compact"]) .list[data-columns] {
   display: flex;
   flex-direction: column;
+}
+
+/* The same before the root has measured itself (CatchRoot data-size auto). */
+@container catch-site (width < 600px) {
+  :global([data-size="auto"]) .list[data-columns] {
+    display: flex;
+    flex-direction: column;
+  }
 }
 
 /* ---------- the quiet register (Admin) ---------- */

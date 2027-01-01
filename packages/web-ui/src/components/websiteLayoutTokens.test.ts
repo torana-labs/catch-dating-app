@@ -49,7 +49,13 @@ describe("Website v2 layout tokens", () => {
       for (const query of css.matchAll(/@container\s+([\w-]+)\s*\(([^)]*)\)/g)) {
         if (ownStep(css, query[1], query[2].trim())) continue;
         const condition = query[2].trim();
-        if (query[1] === "catch-site") expect(condition).toBe(`width < ${medium}px`);
+        if (query[1] === "catch-site") {
+          // Only the rules that stand in for the size class before CatchRoot has measured itself know its other steps.
+          const block = css.slice(query.index, css.indexOf("\n}", query.index));
+          const standsIn = /data-size="auto"|data-collapse-below/.test(block);
+          expect(standsIn ? [`width < ${medium}px`, `width >= ${medium}px`, `width < ${expanded}px`, `width >= ${expanded}px`] : [`width < ${medium}px`])
+            .toContain(condition);
+        }
         else {
           expect(query[1]).toBe("catch-page");
           expect(condition).toBe(`width < ${expanded}px`);

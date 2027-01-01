@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_map_pin.dart';
 import 'package:catch_ui/src/primitives/catch_map_marker.dart';
@@ -32,6 +34,35 @@ class CatchMap extends StatelessWidget {
   final VoidCallback? onOpen;
   final Widget? footer;
 
+  /// Where a pin's marker goes: its dot on the point, its label on the side
+  /// with more room and never past the map's edge.
+  static ({bool before, double inset, double labelWidth}) _spotOf(
+    CatchMapPin pin,
+    double mapWidth,
+    double textScale,
+  ) {
+    final anchor = CatchMapMarker.anchorX(
+      selected: pin.status == CatchMapPinStatus.selected,
+    );
+    final before = pin.x > 50;
+    final fromEdge = mapWidth * (before ? 100 - pin.x : pin.x) / 100;
+    final room =
+        mapWidth -
+        fromEdge -
+        anchor -
+        CatchMapMarker.labelGap -
+        CatchSpacing.s2;
+    return (
+      before: before,
+      inset: fromEdge - anchor,
+      // The marker scales this with the text.
+      labelWidth: math.min(
+        CatchMapMarker.labelMaxWidth,
+        math.max(0, room / textScale),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
@@ -45,6 +76,7 @@ class CatchMap extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final size = constraints.biggest;
+              final textScale = MediaQuery.textScalerOf(context).scale(1);
               return Stack(
                 clipBehavior: Clip.hardEdge,
                 children: [
@@ -62,14 +94,12 @@ class CatchMap extends StatelessWidget {
                         painter: _RoutePainter(points: route, color: t.ink),
                       ),
                     ),
-                  for (final pin in pins)
-                    // The dot's centre sits on the point, its label after it.
+                  for (final (pin, spot) in pins.map(
+                    (pin) => (pin, _spotOf(pin, size.width, textScale)),
+                  ))
                     Positioned(
-                      left:
-                          size.width * pin.x / 100 -
-                          CatchMapMarker.anchorX(
-                            selected: pin.status == CatchMapPinStatus.selected,
-                          ),
+                      left: spot.before ? null : spot.inset,
+                      right: spot.before ? spot.inset : null,
                       top: size.height * pin.y / 100,
                       child: FractionalTranslation(
                         translation: const Offset(0, -0.5),
@@ -77,6 +107,8 @@ class CatchMap extends StatelessWidget {
                           format: pin.format,
                           selected: pin.status == CatchMapPinStatus.selected,
                           label: pin.label,
+                          labelBefore: spot.before,
+                          maxLabelWidth: spot.labelWidth,
                         ),
                       ),
                     ),

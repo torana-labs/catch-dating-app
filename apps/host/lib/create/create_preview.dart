@@ -1,4 +1,7 @@
+import 'package:catch_events/domain/event_formatters.dart';
+import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
+import 'package:catch_host_app/create/create_policy_values.dart';
 import 'package:catch_host_app/create/create_tickets_body.dart';
 import 'package:catch_host_app/create/create_when_body.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -32,13 +35,13 @@ class CreatePreview {
       (final String day, null) => day,
       _ => context.l10n.hostCreateDateToCome,
     };
-    final price = int.tryParse(draft.price ?? '');
+    final currency = createCurrencyOf(state);
+    final price = createPriceMinor(draft.price, currencyCode: currency);
     final placeName = draft.meetingPoint ?? context.l10n.hostCreatePlaceToCome;
-    final place = draft.externalBookingMode || price == null
+    final place = draft.externalBookingMode || price == null || price == 0
         ? placeName
-        : price == 0
-        ? placeName
-        : '$placeName · ₹${NumberFormat.decimalPattern(locale).format(price)}';
+        : '$placeName · '
+              '${EventFormatters.priceInPaise(price, currencyCode: currency)}';
     final places = draft.externalBookingMode
         ? null
         : int.tryParse(draft.capacity ?? '') ??

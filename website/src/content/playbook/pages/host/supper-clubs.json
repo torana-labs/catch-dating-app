@@ -10,9 +10,10 @@
   },
   "header": {
     "variant": "host",
+    "foundingPlaces": true,
     "breadcrumbs": {"links": [{"label": "For hosts", "to": {"route": "host"}}], "current": "Supper clubs"}
   },
-  "footer": {"variant": "host"},
+  "footer": {"variant": "host", "phoneBar": true},
   "sections": [
     {
       "type": "hero",
@@ -33,8 +34,7 @@
         "label": "Hosting dinners in a restaurant or for a company? Ask for a walkthrough",
         "to": {"route": "host_walkthrough"}
       },
-      "fragments": ["host-formats-rules-consent", "host-formats-rules-first-time"],
-      "media": {"kind": "capture", "slot": "host-formats-rules"}
+      "media": {"kind": "capture", "slot": "host-seating-supper"}
     },
     {
       "type": "tiles",
@@ -58,7 +58,7 @@
       "title": "Know who’s coming before you set the table.",
       "lead": "Ask what you want to know. Approve with a tap; approved guests pay to confirm. Keep the table balanced and the evening yours.",
       "ticks": ["Your questions, on your page", "Approve, decline or waitlist each person", "Paid at booking, by UPI or card"],
-      "media": {"kind": "capture", "slot": "host-application"}
+      "media": {"kind": "capture", "slot": "host-application-supper"}
     },
     {
       "type": "timeline",
@@ -73,7 +73,7 @@
         {"time": "9:10 PM", "title": "A new seat for dessert", "body": "{{brand.name}} can re-seat the room so everyone meets a few more people. A quiet table gets a conversation card."},
         {"time": "Next morning", "title": "Hear how it went", "body": "Guests on the {{brand.name}} app get a feedback prompt, and can say privately who they talked to. You see the totals, never who named whom."}
       ],
-      "media": {"kind": "capture", "slot": "host-live-tablet-supper-clubs"}
+      "media": {"kind": "capture", "slot": "host-live-phone-supper-clubs"}
     },
     {
       "type": "checklist",
@@ -91,6 +91,9 @@
         {"title": "A seat swap at dessert", "body": "Everyone meets a few more people."},
         {"title": "Feedback after dinner", "body": "Totals for you, never who named whom."},
         {"title": "Early-bird pricing", "body": "The price can step up as seats fill."}
+      ],
+      "actions": [
+        {"label": "Compare {{brand.name}} with the alternatives", "to": {"route": "pricing", "anchor": "compare"}, "emphasis": "secondary"}
       ]
     },
     {
@@ -138,7 +141,7 @@
         {"label": "Read the supper club guide", "to": {"page": "playbook_guide/supper-club"}, "emphasis": "secondary"}
       ],
       "leadForm": {"id": "supper_club_setup_guide", "requestKind": "guide", "format": "supper-clubs", "label": "Your WhatsApp number", "submitLabel": "Send me the guide"},
-      "media": {"kind": "capture", "slot": "host-create-supper-clubs"}
+      "media": {"kind": "capture", "slot": "host-today"}
     }
   ]
 }

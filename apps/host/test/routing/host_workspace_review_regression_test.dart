@@ -20,6 +20,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// The chat's name in its bar, which opens who is in it.
+final _chatName = find.byWidgetPredicate(
+  (widget) => widget is Tooltip && widget.message == 'People here',
+);
+
 void main() {
   testWidgets('expanded Manage can open Guests twice and retain both drafts', (
     tester,
@@ -74,16 +79,16 @@ void main() {
           ),
         );
         await pumpFeatureUi(tester);
-        final action = tester
-            .widgetList<CatchIconAction>(find.byType(CatchIconAction))
-            .singleWhere(
-              (widget) =>
-                  widget.tooltip ==
-                  (destination == Routes.eventChatParticipantsScreen
-                      ? 'Participants'
-                      : 'My event profile'),
-            );
-        action.onPressed!();
+        // The chat's name opens who is in it; the profile is an icon.
+        await tester.tap(
+          destination == Routes.eventChatParticipantsScreen
+              ? _chatName
+              : find.byWidgetPredicate(
+                  (widget) =>
+                      widget is CatchIconAction &&
+                      widget.tooltip == 'My event profile',
+                ),
+        );
         await pumpFeatureUi(tester);
         expect(router.state.uri.queryParameters['organizerId'], 'organizer');
         expect(find.text('Manage draft'), findsOneWidget);
@@ -121,10 +126,7 @@ void main() {
         ),
       );
       await pumpFeatureUi(tester);
-      final participantsAction = tester
-          .widgetList<CatchIconAction>(find.byType(CatchIconAction))
-          .singleWhere((widget) => widget.tooltip == 'Participants');
-      participantsAction.onPressed!();
+      await tester.tap(_chatName);
       await pumpFeatureUi(tester);
       expect(
         find.byKey(

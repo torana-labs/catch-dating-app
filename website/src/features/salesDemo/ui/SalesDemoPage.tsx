@@ -1,11 +1,11 @@
 import {
-  CatchBanner,
   CatchButton,
-  CatchField,
   CatchFormStepList,
   type CatchFormStepListStatus,
   CatchGroundCard,
   CatchIndexRow,
+  CatchNotice,
+  CatchPhoneCodeStep,
   CatchSection,
   CatchSkeleton,
   CatchStack,
@@ -20,16 +20,14 @@ import {HostAppHandoff} from "../../../shared/site/HostAppHandoff";
 import {hostAppHandoffProps} from "../../../content/hostAppHandoff";
 import {useParams} from "react-router";
 import {EventBookingFrame} from "../../../shared/site/EventBookingFrame";
-import {websiteSalesDemoAuth, type SalesDemoAuth,
-  type SalesDemoPhoneChallenge} from "../model/salesDemoAuth";
-import {grantFromSalesDemoFragment, salesDemoActionTitle,
+import {websiteSalesDemoAuth, type SalesDemoAuth} from "../model/salesDemoAuth";
+import {grantFromSalesDemoFragment, salesDemoActionTitle, salesDemoStanding,
   salesDemoFormEditorUrl,
   type SalesDemoAction, type SalesDemoApi, type SalesDemoReady, type SalesDemoSession} from
   "../model/salesDemoModel";
 import {useSalesDemoController} from "../controllers/useSalesDemoController";
-import {catchPhoneE164} from "@catch/web-ui/phone";
-import {phoneFieldCopy} from "@content/phoneField";
-import {activePhoneCountry} from "@content/markets";
+import {useSalesDemoPhoneCode} from "../../../shared/auth/useSalesDemoPhoneCode";
+import {phoneCodeCopy, phoneStepField} from "@content/phoneField";
 
 export function SalesDemoPage({api, auth = websiteSalesDemoAuth}: {
   api: SalesDemoApi; auth?: SalesDemoAuth;
@@ -87,10 +85,13 @@ function SalesDemoInvitation({invitationId, api, auth}: {
   const inSample = Boolean(controller.session && !skipped);
   const title = ready?.organizer ? fill(salesDemoCopy.yourPageIsReady, {name: ready.organizer.name}) :
     ready ? salesDemoCopy.yourSetupIsReady : preview.preview.headline;
-  return <EventBookingFrame banner={ready && !inSample ? undefined : <CatchBanner message={preview.notice} tone="warning" />}
+  return <EventBookingFrame banner={ready && !inSample ? undefined : <CatchNotice body={preview.notice} recipe="inline" tone="warning" />}
     body={ready ? salesDemoCopy.readyIntro : preview.preview.scenario}
     card={false} kicker={salesDemoCopy.privateWorkflowPreview} title={title}>
-    {inSample ? <SampleSteps session={controller.session!} /> : null}
+    {inSample ? <>
+      <SampleSteps session={controller.session!} />
+      <DemoSessionView controller={controller} onSkip={skip.begin} />
+    </> : null}
     {ready && !inSample ? <SalesDemoReadyView ready={ready} /> : null}
     {!ready || inSample ? <Block>
       <CatchSection title={salesDemoCopy.whatYouCanExplore} dividers="between">
@@ -116,7 +117,7 @@ function SalesDemoInvitation({invitationId, api, auth}: {
     </CatchStack>
     {controller.notice ? <Problem message={controller.notice} /> : null}
     {controller.session && skipped ? <DemoSetupView controller={controller} /> :
-      controller.session ? <DemoSessionView controller={controller} onSkip={skip.begin} /> :
+      inSample ? null :
       <DemoAccessView controller={controller} auth={auth}
         hasGrant={Boolean(grantToken)} cta={preview.preview.cta}
         interactiveAvailable={preview.interactiveAvailable}
@@ -201,33 +202,16 @@ function DemoAccessView({controller, auth, hasGrant, cta, interactiveAvailable, 
   cta: string; interactiveAvailable: boolean;
   onSkip: (() => void) | null; skipping: boolean;
 }) {
-  const [phone, setPhone] = useState("");
-  const [code, setCode] = useState("");
-  const [challenge, setChallenge] = useState<SalesDemoPhoneChallenge | null>(null);
+  const phoneCode = useSalesDemoPhoneCode(auth, "sales-demo-recaptcha",
+    {...phoneStepField, failed: {send: salesDemoCopy.phoneVerificationCouldNotStartCheck, verify: salesDemoCopy.thatVerificationCodeCouldNotBe}});
   const [authError, setAuthError] = useState("");
   const [authPending, setAuthPending] = useState(false);
-  useEffect(() => () => challenge?.clear(), [challenge]);
+  const [otherAccount, setOtherAccount] = useState(false);
   const google = async () => {
     if (authPending) return;
     setAuthPending(true); setAuthError("");
     try {await auth.signInGoogle();} catch (error) {
       setAuthError(claimAccountLinkingErrorMessage(error, salesDemoCopy.googleSigninDidNotCompleteYou));
-    } finally {setAuthPending(false);}
-  };
-  const sendCode = async () => {
-    const e164 = catchPhoneE164(phone, activePhoneCountry);
-    if (authPending || !e164) return;
-    setAuthPending(true); setAuthError("");
-    try {setChallenge(await auth.beginPhone(e164, "sales-demo-recaptcha"));}
-    catch (error) {setAuthError(claimAccountLinkingErrorMessage(error, salesDemoCopy.phoneVerificationCouldNotStartCheck));}
-    finally {setAuthPending(false);}
-  };
-  const verifyCode = async () => {
-    if (authPending || !challenge || !code.trim()) return;
-    setAuthPending(true); setAuthError("");
-    try {await challenge.confirm(code.trim()); setCode(""); setPhone("");
-      setChallenge(null);} catch (error) {
-      setAuthError(claimAccountLinkingErrorMessage(error, salesDemoCopy.thatVerificationCodeCouldNotBe));
     } finally {setAuthPending(false);}
   };
   if (!interactiveAvailable && !hasGrant) return <Module title={salesDemoCopy.previewOnly}>
@@ -236,8 +220,7 @@ function DemoAccessView({controller, auth, hasGrant, cta, interactiveAvailable, 
   if (!hasGrant) return <Module title={salesDemoCopy.interactiveLinkNeeded}>
     <Line>{salesDemoCopy.thisPreviewIsSafeToView}</Line>
   </Module>;
-  const busy = authPending || controller.pending || skipping;
-  const phoneValid = catchPhoneE164(phone, activePhoneCountry) !== null;
+  const busy = authPending || phoneCode.field.pending || controller.pending || skipping;
   if (controller.authReady && controller.canTry && onSkip) return <Module title={salesDemoCopy.nextChoice}>
     <Actions>
       <CatchButton label={salesDemoCopy.setItUpNow} onPressed={busy ? null : onSkip}
@@ -250,6 +233,8 @@ function DemoAccessView({controller, auth, hasGrant, cta, interactiveAvailable, 
       {salesDemoCopy.signedInAs}{" "}{controller.viewer?.email || controller.viewer?.phoneNumber || salesDemoFlowCopy.verifiedAccount}{salesDemoCopy.theServerWillCheckThisIdentity}
     </CatchText>
   </Module>;
+  // Signed in: one button. The ways to sign in come back on request, or when this account was refused.
+  const signIn = !controller.canTry || otherAccount || Boolean(controller.notice);
   return <Module title={salesDemoCopy.tryTheSampleWorkflow}>
     <Line>{cta}</Line>
     {!controller.authReady ? <CatchSkeleton count={1} label={salesDemoCopy.checkingSignin} shape="rows" /> :
@@ -262,47 +247,30 @@ function DemoAccessView({controller, auth, hasGrant, cta, interactiveAvailable, 
             size="md" status={controller.pending ? "loading" : "idle"} />
           {controller.canRestartSample ? <CatchButton label={salesDemoCopy.restartSample}
             onPressed={busy ? null : () => void controller.restartSample()} size="md" variant="secondary" /> : null}
+          {signIn ? null : <CatchButton label={salesDemoFlowCopy.differentAccount}
+            onPressed={busy ? null : () => setOtherAccount(true)} size="md" variant="quiet" />}
         </Actions>
       </> : null}
+      {signIn ? <>
         <CatchText as="p" tone="secondary" variant="body-small">{salesDemoCopy.useTheInvitedEmailOrVerify}</CatchText>
         <Actions>
           <CatchButton label={controller.viewer ? salesDemoCopy.verifyGoogle : salesDemoCopy.continueGoogle}
             onPressed={busy ? null : () => void google()} size="md" status={authPending ? "loading" : "idle"} variant="secondary" />
           {controller.viewer && auth.signOut ? <CatchButton label={salesDemoCopy.signOut}
             onPressed={busy ? null : async () => {
-              setChallenge(null); setCode(""); setAuthError(""); await auth.signOut?.();
+              phoneCode.reset(); setAuthError(""); await auth.signOut?.();
             }} size="md" variant="quiet" /> : null}
         </Actions>
-        <CatchField
-          recipe="phone"
-          id="sales-demo-phone"
-          title={salesDemoCopy.orVerifyPhoneInternationalFormat}
-          copy={phoneFieldCopy}
-          countryCode={activePhoneCountry}
-          value={phone}
-          inputMode={busy || Boolean(challenge) ? "inactive" : "editable"}
-          onChanged={(value) => setPhone(value)}
-          inputHint={salesDemoCopy.phonePlaceholder}
+        <CatchPhoneCodeStep
+          {...phoneStepField}
+          {...phoneCode.field}
+          copy={{...phoneCodeCopy, phone: salesDemoCopy.orVerifyPhoneInternationalFormat, phoneHint: salesDemoCopy.phonePlaceholder,
+            send: salesDemoCopy.sendVerificationCode, code: salesDemoCopy.verificationCode, verify: salesDemoCopy.verifyPhone}}
+          id="sales-demo"
+          pending={busy}
+          recaptchaId="sales-demo-recaptcha"
         />
-        <CatchStack id="sales-demo-recaptcha" />
-        {!challenge ? <Actions><CatchButton label={salesDemoCopy.sendVerificationCode}
-          onPressed={busy || !phoneValid ? null : () => void sendCode()} size="md" variant="secondary" /></Actions> : <>
-          <CatchField
-            recipe="input"
-            id="sales-demo-code"
-            title={salesDemoCopy.verificationCode}
-            value={code}
-            onChanged={(value) => setCode(value)}
-            autoComplete="one-time-code"
-            keyboardType="number"
-          />
-          <Actions>
-            <CatchButton label={salesDemoCopy.verifyPhone} onPressed={busy || !code.trim() ? null : () => void verifyCode()}
-              size="md" variant="secondary" />
-            <CatchButton label={salesDemoCopy.changeNumberOrResendCode}
-              onPressed={busy ? null : () => {setChallenge(null); setCode(""); setAuthError("");}} size="md" variant="quiet" />
-          </Actions>
-        </>}
+      </> : null}
       </>}
     {authError ? <Problem message={authError} /> : null}
   </Module>;
@@ -315,15 +283,22 @@ function DemoSessionView({controller, onSkip}: {controller: Controller; onSkip: 
   const act = (action: SalesDemoAction, choice?: "approve" | "needs_info" |
     "welcome" | "clarify") => void controller.advance({action, choice});
   const blocked = controller.pending || !controller.fresh;
+  const {applicantName: name, answers = []} = session.application;
+  // The server names the form only when the questions are the host's own.
+  const ownForm = controller.preview.data?.ready?.form?.title === session.application.request;
   return <>
     <Module title={salesDemoCopy.yourIsolatedSample}>
       <CatchStack gap={4}>
-        <Line>{salesDemoCopy.step}{" "}{session.step.replaceAll("_", " ")} ·
-          {session.status === "completed" ? salesDemoFlowCopy.completed : salesDemoFlowCopy.inProgress}</Line>
-        <Line>{salesDemoCopy.sampleApplicant}{" "}{session.application.applicantName} ·
-          {session.application.request}</Line>
-        <Line>{salesDemoCopy.review}{" "}{session.application.review.replaceAll("_", " ")}{salesDemoCopy.reply}{" "}{session.reply.template.replaceAll("_", " ")}{salesDemoCopy.guest}{" "}{session.guest.status.replaceAll("_", " ")}</Line>
+        <CatchText as="h3" variant="title-row">{fill(salesDemoFlowCopy.applicant, {name})}</CatchText>
+        {ownForm ? <CatchText as="p" tone="secondary" variant="body-small">
+          {fill(salesDemoFlowCopy.applyingWith, {form: session.application.request})}
+        </CatchText> : null}
       </CatchStack>
+      {answers.length ? <CatchSection dividers="between">
+        {answers.map(({question, answer}) =>
+          <CatchIndexRow body={answer} density="compact" key={question} title={question} wrap />)}
+      </CatchSection> : null}
+      <Line status>{fill(salesDemoFlowCopy.standing[salesDemoStanding(session)], {name})}</Line>
       <CatchText as="p" tone="secondary" variant="body-small">{salesDemoCopy.onlySyntheticRecordsAreChanged}</CatchText>
     </Module>
     <Module title={salesDemoCopy.nextSampleStep}>

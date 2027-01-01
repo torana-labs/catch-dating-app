@@ -38,6 +38,10 @@ class CatchCheckboxInput extends StatelessWidget {
           onChanged: onChanged == null ? null : (next) => onChanged!(next!),
           controlAffinity: ListTileControlAffinity.leading,
           contentPadding: EdgeInsets.zero,
+          // The corners of the press.
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(CatchRadius.sm),
+          ),
           checkboxSemanticLabel: semanticLabel,
           title: ExcludeSemantics(
             excluding: semanticLabel != null,

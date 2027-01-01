@@ -3,6 +3,7 @@ import 'package:catch_ui/src/components/catch_field_geometry_scope.dart';
 import 'package:catch_ui/src/components/catch_field_geometry_scope_variant.dart';
 import 'package:catch_ui/src/components/catch_field_motion.dart';
 import 'package:catch_ui/src/patterns/catch_row_viewport.dart';
+import 'package:catch_ui/src/primitives/catch_row_band_marker.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Field state paint: row backgrounds and the focus ring of a small target.
@@ -117,11 +118,6 @@ class CatchFieldSurface extends StatelessWidget {
                         CatchFieldGeometryScopeVariant.fullBleedBand
               ? interactionBorder
               : null,
-          boxShadow:
-              active &&
-                  interactionShape == CatchFieldGeometryScopeVariant.roundedTile
-              ? CatchElevation.fieldActive(Theme.of(context).brightness)
-              : CatchElevation.none,
         );
         final pressDecoration = BoxDecoration(
           color: pressed
@@ -153,33 +149,43 @@ class CatchFieldSurface extends StatelessWidget {
               top: -verticalOutset,
               bottom: -verticalOutset,
               child: IgnorePointer(
-                child: Stack(
-                  fit: StackFit.expand,
-                  clipBehavior: Clip.none,
-                  children: [
-                    AnimatedContainer(
-                      key: _pressedOverlayKey,
-                      duration: catchFieldMotionDuration(
-                        context,
-                        pressed
-                            ? CatchFieldTokens.pressIn
-                            : CatchFieldTokens.pressOut,
+                child: CatchRowBandMarker(
+                  lit: active || pressed || hovered || focused,
+                  fill:
+                      interactionShape ==
+                          CatchFieldGeometryScopeVariant.roundedTile
+                      ? null
+                      : active && !pressed
+                      ? activeDecoration.color
+                      : pressDecoration.color,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    clipBehavior: Clip.none,
+                    children: [
+                      AnimatedContainer(
+                        key: _pressedOverlayKey,
+                        duration: catchFieldMotionDuration(
+                          context,
+                          pressed
+                              ? CatchFieldTokens.pressIn
+                              : CatchFieldTokens.pressOut,
+                        ),
+                        curve: CatchFieldTokens.curve,
+                        decoration: pressDecoration,
                       ),
-                      curve: CatchFieldTokens.curve,
-                      decoration: pressDecoration,
-                    ),
-                    AnimatedContainer(
-                      key: const ValueKey('catch-field-active-overlay'),
-                      duration: catchFieldMotionDuration(
-                        context,
-                        active
-                            ? CatchFieldTokens.standard
-                            : CatchFieldTokens.pressOut,
+                      AnimatedContainer(
+                        key: const ValueKey('catch-field-active-overlay'),
+                        duration: catchFieldMotionDuration(
+                          context,
+                          active
+                              ? CatchFieldTokens.standard
+                              : CatchFieldTokens.pressOut,
+                        ),
+                        curve: CatchFieldTokens.curve,
+                        decoration: activeDecoration,
                       ),
-                      curve: CatchFieldTokens.curve,
-                      decoration: activeDecoration,
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

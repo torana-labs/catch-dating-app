@@ -87,7 +87,6 @@
   --catch-color-light-deep-coral: #B5451F;
   --catch-color-light-deep-indigo: #4C5BC4;
   --catch-color-light-deep-pink: #B23A5A;
-  --catch-theme-light-elevation-field-active: 0 6px 18px rgba(22, 20, 15, 0.08);
   --catch-theme-light-elevation-float: 0 1px 2px rgba(20, 17, 20, 0.06), 0 10px 28px rgba(20, 17, 20, 0.1);
   --catch-theme-light-elevation-sheet: 0 -8px 32px rgba(20, 17, 20, 0.16);
   --catch-theme-light-elevation-dialog: 0 24px 64px rgba(20, 17, 20, 0.24);
@@ -125,7 +124,6 @@
   --catch-color-dark-deep-coral: #F07A55;
   --catch-color-dark-deep-indigo: #8C9BF2;
   --catch-color-dark-deep-pink: #F08AA0;
-  --catch-theme-dark-elevation-field-active: 0 8px 22px rgba(0, 0, 0, 0.55);
   --catch-theme-dark-elevation-float: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.45);
   --catch-theme-dark-elevation-sheet: 0 -8px 32px rgba(0, 0, 0, 0.5);
   --catch-theme-dark-elevation-dialog: 0 30px 80px rgba(0, 0, 0, 0.6);
@@ -1178,7 +1176,6 @@
   --catch-theme-deep-coral: var(--catch-color-light-deep-coral);
   --catch-theme-deep-indigo: var(--catch-color-light-deep-indigo);
   --catch-theme-deep-pink: var(--catch-color-light-deep-pink);
-  --catch-elevation-field-active: var(--catch-theme-light-elevation-field-active);
   --catch-elevation-float: var(--catch-theme-light-elevation-float);
   --catch-elevation-sheet: var(--catch-theme-light-elevation-sheet);
   --catch-elevation-dialog: var(--catch-theme-light-elevation-dialog);
@@ -1241,7 +1238,6 @@
   --catch-theme-deep-coral: var(--catch-color-dark-deep-coral);
   --catch-theme-deep-indigo: var(--catch-color-dark-deep-indigo);
   --catch-theme-deep-pink: var(--catch-color-dark-deep-pink);
-  --catch-elevation-field-active: var(--catch-theme-dark-elevation-field-active);
   --catch-elevation-float: var(--catch-theme-dark-elevation-float);
   --catch-elevation-sheet: var(--catch-theme-dark-elevation-sheet);
   --catch-elevation-dialog: var(--catch-theme-dark-elevation-dialog);

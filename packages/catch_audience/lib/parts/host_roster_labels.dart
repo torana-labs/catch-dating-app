@@ -88,16 +88,17 @@ CatchIndexRowBadge hostRosterLabelBadge(
 ) => CatchIndexRowBadge(
   label: hostRosterLabelText(l10n, label),
   tone: switch (label) {
-    HostRosterInsightSignal.firstTime => CatchBadgeTone.brand,
+    HostRosterInsightSignal.firstTime ||
     HostRosterInsightSignal.returning ||
     HostRosterInsightSignal.knownCatchSpender => CatchBadgeTone.neutral,
+    // Good news is mint. Yellow is for a guest the host should look at.
     HostRosterInsightSignal.regular ||
-    HostRosterInsightSignal.reliable => CatchBadgeTone.success,
-    HostRosterInsightSignal.reEngaging ||
-    HostRosterInsightSignal.needsConfirmation => CatchBadgeTone.warning,
+    HostRosterInsightSignal.reliable ||
     HostRosterInsightSignal.advocate ||
     HostRosterInsightSignal.highImpactAdvocate ||
     HostRosterInsightSignal.topCatchSpender ||
-    HostRosterInsightSignal.member => CatchBadgeTone.gold,
+    HostRosterInsightSignal.member => CatchBadgeTone.success,
+    HostRosterInsightSignal.reEngaging ||
+    HostRosterInsightSignal.needsConfirmation => CatchBadgeTone.warning,
   },
 );

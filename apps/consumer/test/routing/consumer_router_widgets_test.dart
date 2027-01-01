@@ -318,7 +318,7 @@ void main() {
           destination,
         );
 
-        await tester.tap(find.text('Reload profile'));
+        await tester.tap(find.text('Try again'));
         await _pumpProfileRoute(tester);
         expect(profiles.reads, ['runner-1', 'runner-1']);
         expect(find.byType(CatchLocalizedErrorState), findsNothing);

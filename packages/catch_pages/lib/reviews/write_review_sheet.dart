@@ -99,7 +99,7 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
             );
       });
     } catch (_) {
-      // Inline CatchBanner owns user-facing error display.
+      // The notice above the button shows the error.
     }
   }
 
@@ -121,7 +121,7 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
         await tx.get(writeReviewControllerProvider.notifier).delete(review.id);
       });
     } catch (_) {
-      // Inline CatchBanner owns user-facing error display.
+      // The notice above the button shows the error.
     }
   }
 
@@ -212,17 +212,16 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
             ),
             if (mutation.hasError) ...[
               gapH12,
-              CatchBanner.error(
-                message: mutationErrorMessage(mutation, l10n: context.l10n),
+              CatchNotice.inline(
+                tone: CatchNoticeTone.danger,
+                body: mutationErrorMessage(mutation, l10n: context.l10n),
               ),
             ],
             if (deleteMutation.hasError) ...[
               gapH12,
-              CatchBanner.error(
-                message: mutationErrorMessage(
-                  deleteMutation,
-                  l10n: context.l10n,
-                ),
+              CatchNotice.inline(
+                tone: CatchNoticeTone.danger,
+                body: mutationErrorMessage(deleteMutation, l10n: context.l10n),
               ),
             ],
           ],

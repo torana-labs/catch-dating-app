@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:catch_account/data/auth_repository.dart';
@@ -238,13 +239,22 @@ void _expectPhotosUnderPlainTitle(
   final title = tester.getRect(
     find.descendant(of: section, matching: find.text('Photos')),
   );
+  // The count beside the title drops under it where the two don't fit, as in
+  // the wide letters of a test.
+  final count = find.descendant(
+    of: section,
+    matching: find.textContaining('added'),
+  );
+  final headingBottom = count.evaluate().isEmpty
+      ? title.bottom
+      : math.max(title.bottom, tester.getRect(count).bottom);
   final grid = tester.getRect(
     find.descendant(of: section, matching: find.byType(GridView)),
   );
   expect(title.left, left + CatchSpacing.s4);
   expect(grid.left, left);
-  expect(grid.top, greaterThan(title.bottom));
-  expect(grid.top - title.bottom, lessThanOrEqualTo(CatchSpacing.s5));
+  expect(grid.top, greaterThan(headingBottom));
+  expect(grid.top - headingBottom, lessThanOrEqualTo(CatchSpacing.s5));
   expect(
     find.descendant(of: section, matching: find.byType(CatchDivider)),
     findsNothing,

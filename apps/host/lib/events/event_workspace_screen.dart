@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_events/data/event_edit_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_host_app/create/create_event_prefill.dart';
@@ -92,6 +93,9 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
       ],
       errorContext: AppErrorContext.event,
     );
+    final edits = catchAsyncStateFromAsyncValue(
+      ref.watch(organizerEventEditsProvider(organizerId: organizerId)),
+    );
     final picksProvider = hostEventGuestPicksControllerProvider(eventId);
     final picks = ref.watch(picksProvider);
     // The guests are read here only once a list that has a dock is open.
@@ -173,6 +177,7 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
                     state: state,
                     now: clock,
                     cancelling: cancelling || deleting,
+                    unpublished: edits.value?[eventId]?.changed.length ?? 0,
                     onAction: actions.act,
                     onRetry: () => ref
                         .read(hostEventWorkspaceReadActionsProvider)

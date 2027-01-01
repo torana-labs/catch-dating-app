@@ -45,7 +45,7 @@ void main() {
   test('other paid seats are unavailable with a reason before any tap', () {
     final state = dock(seats: false);
     expect(state.primaryAction, EventDetailBookingDockAction.none);
-    expect(state.label, 'Paid booking unavailable');
+    expect(state.label, 'You can’t pay for this right now');
     expect(
       state.note,
       'The organizer hasn’t opened paid booking in the app for this event.',
@@ -63,7 +63,7 @@ void main() {
     );
     final blocked = dock(seats: true, offers: false, participation: offer);
     expect(blocked.primaryAction, EventDetailBookingDockAction.none);
-    expect(blocked.label, 'Paid booking unavailable');
+    expect(blocked.label, 'You can’t pay for this right now');
     // Declining stays possible.
     expect(
       blocked.secondaryAction,

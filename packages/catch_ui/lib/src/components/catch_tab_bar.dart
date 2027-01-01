@@ -14,6 +14,7 @@ import 'package:catch_ui/src/foundations/catch_adaptive_platform.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_transitions.dart';
+import 'package:catch_ui/src/primitives/catch_press_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
@@ -335,10 +336,12 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
                                   onTap: onTap,
                                   onLongPress: item.onLongPress,
                                   child: ExcludeSemantics(
-                                    child: InkWell(
+                                    child: CatchPressSurface(
                                       onTap: onTap,
                                       onLongPress: item.onLongPress,
-                                      borderRadius: shape,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: shape,
+                                      ),
                                       child: sidebar
                                           ? Container(
                                               constraints: const BoxConstraints(

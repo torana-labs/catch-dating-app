@@ -46,6 +46,9 @@ import {eventInviteSessionId, eventInviteToken} from
   "../../../shared/eventInviteAttribution";
 import {catchPhoneE164} from "@catch/web-ui/phone";
 import {activePhoneCountry} from "@content/markets";
+import {useCatchResendCooldown} from "@catch/web-ui";
+import {phoneCodeProblem} from "@catch/web-data/errors";
+import {isPhoneCode, phoneCodeResendSeconds} from "@content/phoneField";
 
 export type EventRuntimeStage =
   | "loading"
@@ -85,6 +88,8 @@ export function useEventRuntimeController(
   const recaptchaContainerId = `event-runtime-recaptcha-${reactId.replace(/:/gu, "")}`;
   const verificationRef = useRef<PublicEventPhoneVerification | null>(null);
   const userRef = useRef<User | null>(null);
+  /** The live answers the server last had, by name. */
+  const savedAnswersRef = useRef<Record<string, string>>({});
   const loadingRef = useRef<Promise<void> | null>(null);
   const attendeeLinkEventIdRef = useRef<string | null>(null);
   const hostHelpRequestIdRef = useRef<string | null>(null);
@@ -94,6 +99,7 @@ export function useEventRuntimeController(
   const [status, setStatus] = useState<FormStatus>({message: "", tone: ""});
   const [phoneNumber, setPhoneNumber] = useState("");
   const [code, setCode] = useState("");
+  const {resendIn, start: startCooldown, clear: clearCooldown} = useCatchResendCooldown(phoneCodeResendSeconds);
   const [displayName, setDisplayName] = useState("");
   const [gender, setGender] = useState<EventRuntimeGender | null>(null);
   const [interestedInGenders, setInterestedInGenders] = useState<EventRuntimeGender[]>([]);
@@ -110,11 +116,13 @@ export function useEventRuntimeController(
   const [wingmanCandidates, setWingmanCandidates] = useState<WingmanCandidate[]>([]);
   const [wingmanCandidatesFailed, setWingmanCandidatesFailed] = useState(false);
   const [wingmanTargetUid, setWingmanTargetUid] = useState("");
-  const [welcomeRating, setWelcomeRating] = useState(4);
-  const [structureRating, setStructureRating] = useState(4);
+  const [welcomeRating, setWelcomeRating] = useState<number | null>(null);
+  const [structureRating, setStructureRating] = useState<number | null>(null);
   const [metNewPeopleCount, setMetNewPeopleCount] = useState(2);
   const [safetyConcern, setSafetyConcern] = useState(false);
   const [privateNote, setPrivateNote] = useState("");
+  /** Skipping only puts the card away on this visit; nobody is told. */
+  const [firstHelloSkipped, setFirstHelloSkipped] = useState(false);
   const [eventEnded, setEventEnded] = useState(false);
   const [selectedConversationUids, setSelectedConversationUids] =
     useState<string[]>([]);
@@ -241,7 +249,7 @@ export function useEventRuntimeController(
       loadingRef.current = null;
       userRef.current = nextUser;
       setUser(nextUser);
-      setBootstrap(null); setLiveState(emptyLiveState);
+      setBootstrap(null); setLiveState(emptyLiveState); savedAnswersRef.current = {};
       setWingmanCandidates([]); setWingmanCandidatesFailed(false); setWingmanTargetUid("");
       setQuestionAnswers({}); setSelectedConversationUids([]);
       setDisplayName(""); setGender(null); setInterestedInGenders([]);
@@ -249,7 +257,7 @@ export function useEventRuntimeController(
       setSaveAsCatchPrefill(false); setPreEventConsent(false);
       setPaceBand(null); setSkillBand(null); setDietaryAndSeatingNotes("");
       setTeamName(""); setPrivateNote(""); setSafetyConcern(false);
-      setWelcomeRating(4); setStructureRating(4); setMetNewPeopleCount(2);
+      setWelcomeRating(null); setStructureRating(null); setFirstHelloSkipped(false); setMetNewPeopleCount(2);
       attendeeLinkEventIdRef.current = null;
       resetAction(); resetLink();
       setStatus({message: "", tone: ""}); setStage("loading");
@@ -318,19 +326,32 @@ export function useEventRuntimeController(
     }, (next) => {
       if (disposed || !currentSession(epoch)) return;
       setLiveState(next);
-      setWingmanTargetUid(next.wingmanTargetUid ?? "");
-      if (next.feedback) {
+      // This runs at every change at the event, and again every 15 seconds. Only an answer that
+      // is new on the server may replace what the guest is choosing or typing now.
+      const isNew = (name: string, answer: unknown) => {
+        const text = JSON.stringify(answer);
+        if (savedAnswersRef.current[name] === text) return false;
+        savedAnswersRef.current[name] = text;
+        return true;
+      };
+      if (next.wingmanTargetUid && isNew("wingman", next.wingmanTargetUid)) {
+        setWingmanTargetUid(next.wingmanTargetUid);
+      }
+      if (next.feedback && isNew("feedback", next.feedback)) {
         setWelcomeRating(next.feedback.welcomeRating);
         setStructureRating(next.feedback.structureRating);
         setMetNewPeopleCount(next.feedback.metNewPeopleCount);
         setSafetyConcern(next.feedback.safetyConcern);
         setPrivateNote(next.feedback.privateNote ?? "");
       }
-      setQuestionAnswers((current) => answerMapForIds(
-        questionnaire.questions,
-        next.compatibilityAnswerIds,
-        current
-      ));
+      if (next.compatibilityAnswerIds.length &&
+          isNew("questions", [questionnaire.questions.map((question) => question.id), next.compatibilityAnswerIds])) {
+        setQuestionAnswers((current) => answerMapForIds(
+          questionnaire.questions,
+          next.compatibilityAnswerIds,
+          current
+        ));
+      }
     }, (error) => {
       if (!disposed) setStatus({message: eventRuntimeError(error), tone: "is-error"});
     }).then((stop) => {
@@ -443,8 +464,32 @@ export function useEventRuntimeController(
     }
   }
 
-  async function handlePhoneSubmit(event: FormEvent<HTMLFormElement>) {
+  function dropVerification() {
+    verificationRef.current?.clear();
+    verificationRef.current = null;
+  }
+
+  function handlePhoneSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    return sendCode();
+  }
+
+  /** Sends another code to the same number, once the wait is over. */
+  function resendCode() {
+    return resendIn > 0 ? Promise.resolve() : sendCode();
+  }
+
+  /** Back to the number; what was typed stays. */
+  function changePhone() {
+    if (pending) return;
+    dropVerification();
+    clearCooldown();
+    setCode("");
+    setStatus({message: "", tone: ""});
+    setStage("phone");
+  }
+
+  async function sendCode() {
     if (pending) return;
     const phone = catchPhoneE164(phoneNumber, activePhoneCountry);
     if (!phone) {
@@ -453,10 +498,13 @@ export function useEventRuntimeController(
     }
     setStatus({message: "", tone: ""});
     await runAction(async (current) => {
-      verificationRef.current?.clear();
+      // The code already sent keeps working until the next one is on its way.
       const verification = await beginPublicEventPhoneVerification(phone, recaptchaContainerId);
       if (!current()) {verification.clear(); return;}
+      dropVerification();
       verificationRef.current = verification;
+      setCode("");
+      startCooldown();
       setStage("otp");
     }).catch(() => undefined);
   }
@@ -464,19 +512,29 @@ export function useEventRuntimeController(
   async function handleCodeSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
-    if (!/^[0-9]{6}$/u.test(code.trim())) {
+    if (!isPhoneCode(code)) {
       setStatus({message: eventRuntimeCopy.invalidCode, tone: "is-error"});
       return;
     }
     const verification = verificationRef.current;
     if (!verification) {
-      setStage("phone");
       setStatus({message: eventRuntimeCopy.verificationExpired, tone: "is-error"});
       return;
     }
     setStatus({message: "", tone: ""});
     await runAction(async () => {
-      const verifiedUser = await verification.confirm(code.trim());
+      let verifiedUser: User;
+      try {
+        verifiedUser = await verification.confirm(code);
+      } catch (error) {
+        // An expired code can't be tried again: Resend is offered at once.
+        if (phoneCodeProblem(error) === "verificationExpired" && verificationRef.current === verification) {
+          dropVerification();
+          setCode("");
+          clearCooldown();
+        }
+        throw error;
+      }
       verification.clear();
       if (verificationRef.current === verification) verificationRef.current = null;
       if (userRef.current?.uid !== verifiedUser.uid) return;
@@ -662,14 +720,12 @@ export function useEventRuntimeController(
   async function startFirstHello() {
     const participant = bootstrap?.participant;
     if (!participant || pending) return;
-    if (!venueSessionToken) {
-      setStatus({message: eventRuntimeCopy.venueBody, tone: "is-error"});
-      return;
-    }
+    setStatus({message: "", tone: ""});
     await runAction(async () => {
+      // Checked in is enough; the QR only comes along when this visit began with one.
       await startEventRuntimeFirstHello({
         eventId: participant.eventId,
-        venueSessionToken,
+        ...(venueSessionToken ? {venueSessionToken} : {}),
       });
     }).catch(() => undefined);
   }
@@ -718,14 +774,19 @@ export function useEventRuntimeController(
   async function withdrawWingmanRequest() {
     const participant = bootstrap?.participant;
     if (!participant || pending) return;
-    await runAction(async () => {
+    await runAction(async (current) => {
       await withdrawEventRuntimeWingmanRequest({eventId: participant.eventId});
+      if (current()) setWingmanTargetUid("");
     }).catch(() => undefined);
   }
 
   async function submitFeedback() {
     const participant = bootstrap?.participant;
     if (!participant || !user || pending) return;
+    if (welcomeRating === null || structureRating === null) {
+      setStatus({message: eventRuntimeCopy.feedbackMissing, tone: "is-error"});
+      return;
+    }
     await runAction(async (current) => {
       await saveEventRuntimeFeedback({
         eventId: participant.eventId,
@@ -777,6 +838,7 @@ export function useEventRuntimeController(
     bootstrap,
     attendeeInviteLink,
     attendeeInviteLinkLoading: attendeeLinkMutation.isPending,
+    changePhone,
     code,
     completeFirstHello,
     conversationGraph,
@@ -784,6 +846,8 @@ export function useEventRuntimeController(
     displayName,
     dietaryAndSeatingNotes,
     eventEnded,
+    firstHelloSkipped,
+    skipFirstHello: () => setFirstHelloSkipped(true),
     gender,
     handleCodeSubmit,
     handlePhoneSubmit,
@@ -799,6 +863,8 @@ export function useEventRuntimeController(
     questionnaire,
     questionAnswers,
     recaptchaContainerId,
+    resendCode,
+    resendIn,
     retryAttendeeInviteLink,
     offersPreferenceProfile,
     privateNote,

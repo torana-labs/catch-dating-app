@@ -40,32 +40,44 @@ enum CatchSectionPlacement { between, all, none, spaced }
 /// imported guest, each profile question).
 enum CatchSectionVariant { plain, tile, menu }
 
-/// The quiet action at the end of a section's title: "All events", "Insights".
+/// The one thing at the end of a section's title, in one size: a link that
+/// opens something, a link that acts here, or a fact. What can be tapped is ink
+/// and what can only be read is grey; the chevron alone says that it opens.
 @immutable
 class CatchSectionAction {
+  /// Something the section does in place: "New", "Edit", "Refresh".
   const CatchSectionAction({required this.label, this.onPressed})
-    : opens = false;
+    : _kind = _SectionActionKind.acts;
 
-  /// A link that goes somewhere, so it reads in the secondary ink and ends in
-  /// a chevron, as a row that opens does. Use the plain constructor for
-  /// something the section does in place: New, Edit, Refresh.
+  /// A link that goes to another screen: "All 14". It ends in a chevron, as a
+  /// row that opens does.
   const CatchSectionAction.opens({required this.label, this.onPressed})
-    : opens = true;
+    : _kind = _SectionActionKind.opens;
+
+  /// A short fact about the section, with nothing to tap: "3 before doors".
+  const CatchSectionAction.fact(this.label)
+    : _kind = _SectionActionKind.fact,
+      onPressed = null;
 
   final String label;
 
-  /// Null disables the action.
+  /// Null disables a link.
   final VoidCallback? onPressed;
+  final _SectionActionKind _kind;
 
   /// Whether it goes to another screen.
-  final bool opens;
+  bool get opens => _kind == _SectionActionKind.opens;
+
+  /// Whether it is only there to read.
+  bool get isFact => _kind == _SectionActionKind.fact;
 }
+
+enum _SectionActionKind { acts, opens, fact }
 
 /// The system Section's layout, which `CatchSection` places; product code
 /// calls that.
 ///
-/// The section title, with the [action] as a quiet link or else the
-/// [note] as muted text at its end, sits 8 px above the rows. The section owns
+/// The section title, with the [action] at its end, sits 8 px above the rows. The section owns
 /// the lines between rows ([dividers]), so system `CatchIndexRow` rows draw
 /// none of their own. With no [children] it shows the [empty] copy, or only
 /// its title when there is none. A [kicker] sits over the title in the
@@ -85,8 +97,8 @@ class CatchSectionAction {
 /// an outlined box, gets no line beside it. [footer] is support text or a
 /// control under the rows.
 ///
-/// A long list (a wedding's guests) builds its rows in steps as the page
-/// scrolls toward them, so opening it and changing it stay quick.
+/// A long list (a wedding's guests) builds its rows a screen at a time as the
+/// page scrolls toward them, so opening it and changing it stay quick.
 class CatchListSection extends StatelessWidget {
   const CatchListSection({
     super.key,
@@ -110,7 +122,8 @@ class CatchListSection extends StatelessWidget {
   /// Without a title, the section's small label.
   final String? kicker;
 
-  /// Muted text at the end of the title: "3 before doors".
+  /// A fact at the end of the title, as [CatchSectionAction.fact] says it; an
+  /// [action] wins over it.
   final String? note;
   final CatchSectionAction? action;
   final CatchSectionPlacement dividers;
@@ -159,15 +172,24 @@ class CatchListSection extends StatelessWidget {
         }
         if (title != null) {
           final kicker = this.kicker;
-          final action = this.action;
-          final note = this.note;
+          final end = switch ((this.action, note)) {
+            (final action?, _) => action,
+            (null, final note?) => CatchSectionAction.fact(note),
+            (null, null) => null,
+          };
+          final fact = end != null && end.isFact ? end.label : null;
+          final action = fact == null ? end : null;
           final heading = Semantics(
             header: true,
             child: CatchText(title, variant: CatchTextVariant.sectionTitle),
           );
           final largeText = MediaQuery.textScalerOf(context).scale(1) >= 1.6;
           final linkStyle = CatchTextStyles.sectionAction(context);
-          final Widget titleLine = action == null && note == null
+          final factStyle = CatchTextStyles.sectionAction(
+            context,
+            color: CatchTokens.of(context).ink2,
+          );
+          final Widget titleLine = end == null
               ? heading
               : CatchOverhangFitLayout(
                   builder: (context, constraints) {
@@ -176,21 +198,11 @@ class CatchListSection extends StatelessWidget {
                       title,
                       CatchTextVariant.sectionTitle,
                     );
-                    final endWidth = action == null
-                        ? CatchText.lineWidth(
-                            context,
-                            note!,
-                            CatchTextVariant.labelKicker,
-                          )
-                        : catchIndexRowTitleWidth(
-                                context,
-                                action.label,
-                                linkStyle,
-                              ) +
-                              (action.opens &&
-                                      CatchDisclosureIcon.shownIn(context)
-                                  ? CatchSpacing.s1 + CatchDisclosureIcon.width
-                                  : 0);
+                    final endWidth =
+                        catchIndexRowTitleWidth(context, end.label, linkStyle) +
+                        (end.opens && CatchDisclosureIcon.shownIn(context)
+                            ? CatchSpacing.s1 + CatchDisclosureIcon.width
+                            : 0);
                     // The end drops under the title before it squeezes it. A
                     // link of up to half the line may sit beside a title that
                     // wraps, except at large text.
@@ -203,8 +215,7 @@ class CatchListSection extends StatelessWidget {
                             action != null &&
                                 endWidth <= constraints.maxWidth / 2);
                     // The section's link reads at the row title's size in
-                    // regular weight: gray with a chevron when it goes
-                    // somewhere, ink when it does something here. On the
+                    // regular weight, in ink. On the
                     // title's line it ends at the section's edge, in line with
                     // the rows under it, so all of its side padding sits on the
                     // title's side and the target keeps its width.
@@ -213,13 +224,6 @@ class CatchListSection extends StatelessWidget {
                         : CatchButton.text(
                             label: action.label,
                             onPressed: action.onPressed,
-                            // Android has no chevron to say it opens, so the
-                            // ink does.
-                            tone:
-                                action.opens &&
-                                    CatchDisclosureIcon.shownIn(context)
-                                ? CatchButtonTone.neutral
-                                : CatchButtonTone.primary,
                             trailing:
                                 action.opens &&
                                     CatchDisclosureIcon.shownIn(context)
@@ -269,10 +273,10 @@ class CatchListSection extends StatelessWidget {
                               child: button,
                             )
                           else
-                            // On a line of its own a note is a sentence, so it
+                            // On a line of its own a fact is a sentence, so it
                             // reads as one.
                             CatchText(
-                              note!,
+                              fact!,
                               variant: CatchTextVariant.bodySmall,
                               tone: CatchTextTone.secondary,
                             ),
@@ -293,11 +297,7 @@ class CatchListSection extends StatelessWidget {
                           // any other section does.
                           CatchBaselineOverhangLayout(child: button)
                         else
-                          CatchText(
-                            note!,
-                            variant: CatchTextVariant.labelKicker,
-                            tone: CatchTextTone.secondary,
-                          ),
+                          Text(fact!, style: factStyle),
                       ],
                     );
                   },

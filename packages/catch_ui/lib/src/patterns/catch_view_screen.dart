@@ -2,9 +2,11 @@ import 'dart:math' as math;
 
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_dock.dart';
+import 'package:catch_ui/src/components/catch_field_visibility_scope.dart';
 import 'package:catch_ui/src/components/catch_option.dart';
 import 'package:catch_ui/src/components/catch_page_tab_bar.dart';
 import 'package:catch_ui/src/components/catch_top_bar.dart';
+import 'package:catch_ui/src/components/catch_top_bar_parts.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/patterns/catch_page_tabs_scope.dart';
 import 'package:catch_ui/src/patterns/catch_screen.dart';
@@ -86,6 +88,10 @@ class CatchScreenView<V> {
 /// page that can be swiped back, a drag from the leading edge is the page's
 /// back swipe on every view and never moves the body. Medium and expanded
 /// windows have no swipe and switch at once.
+///
+/// On a phone each view scrolls under the header, and the screen's title starts
+/// large and shrinks into it, as on any other page. A switch to a view that is
+/// scrolled differently moves the title to that view's place.
 ///
 /// The header's button, actions, dock and scroll hairline belong to
 /// [selected], so they change with it and not during a drag. A view builds
@@ -425,7 +431,7 @@ class _CatchViewScreenState<V> extends State<CatchViewScreen<V>> {
 
     // The frame holds the views; each view decides whether the frame scrolls
     // it.
-    return CatchScreen.fixed(
+    return CatchScreen.views(
       key: const ValueKey<String>('catch_view_screen'),
       topBar: CatchTopBar(
         key: topBar.key,
@@ -497,7 +503,17 @@ class _CatchViewScreenState<V> extends State<CatchViewScreen<V>> {
                                   // its scrolling.
                                   child: CatchPageTabsScope(
                                     child: view.fixed
-                                        ? view.body
+                                        // It scrolls itself, so it starts
+                                        // below the bar.
+                                        ? Padding(
+                                            padding: EdgeInsets.only(
+                                              top:
+                                                  CatchFieldVisibilityScope.topObstructionOf(
+                                                    body,
+                                                  ),
+                                            ),
+                                            child: view.body,
+                                          )
                                         : CatchScreenBodyViewport(
                                             child: view.body,
                                           ),

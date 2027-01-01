@@ -439,7 +439,7 @@ AppException _mapAuthException(
   if (_isAuthWebVerificationCancelled(error)) {
     return BackendOperationException(
       code: error.code,
-      message: 'Verification was cancelled. Please try again when ready.',
+      message: 'Verification was canceled. Please try again when ready.',
       debugMessage: debugMessage,
       cause: error,
       stackTrace: stackTrace,
@@ -613,7 +613,7 @@ AppException _mapStorageException(
       context: context,
     ),
     'canceled' || 'cancelled' => StorageException(
-      'Upload was cancelled.',
+      'Upload was canceled.',
       code: error.code,
       debugMessage: debugMessage,
       cause: error,

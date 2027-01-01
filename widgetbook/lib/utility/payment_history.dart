@@ -187,24 +187,6 @@ Widget paymentHistoryBodyStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Skeleton states',
-  type: PaymentHistorySkeleton,
-  path: '[P3 utility surfaces]/Payment history',
-)
-Widget paymentHistorySkeletonStates(BuildContext context) {
-  return const WidgetbookPageCatalogFrame(
-    title: 'PaymentHistorySkeleton',
-    contractId: 'screen.payments.history.skeleton',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'loading',
-        child: WidgetbookUtilityDeviceFrame(child: PaymentHistorySkeleton()),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
   name: 'Row states',
   type: PaymentHistoryRowTile,
   path: '[P3 utility surfaces]/Payment history',

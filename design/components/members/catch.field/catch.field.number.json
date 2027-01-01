@@ -1,0 +1,30 @@
+{
+  "id": "catch.field.number",
+  "symbol": "CatchNumberField",
+  "summary": "A number a person types, with its unit in the box. It reports a number or null, never text, and takes only digits and the decimals it is told to.",
+  "states": [
+    "empty",
+    "filled",
+    "decimal",
+    "error",
+    "locked"
+  ],
+  "file": "packages/catch_ui/lib/src/components/catch_number_field.dart",
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.field"
+  },
+  "level": "L3",
+  "roleNoun": "Field",
+  "naming": {
+    "useCase": "Number",
+    "comparedWith": [
+      "catch.field.text",
+      "catch.number_stepper.field"
+    ],
+    "reason": "TextField holds words and reports what was typed. NumberField reports a number, keeps half-typed decimals and refuses letters. StepperField is for a small count people step through; this has no buttons and may be empty."
+  }
+}

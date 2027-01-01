@@ -10,7 +10,8 @@ part of 'host_today_unfinished_controller.dart';
 // ignore_for_file: type=lint, type=warning
 /// What this host started for [organizer] and has not finished. Contacts
 /// picked for a wedding lead, because only this row leads back to them. Then
-/// the drafts on this phone and the ones saved for the team, the nearest day
+/// the drafts on this phone, the ones saved for the team and changes to
+/// published events that guests do not see yet, the nearest day
 /// first and those without one after, last touched first.
 ///
 /// It is a reminder, not a task, so a read that is missing or failed leaves
@@ -21,7 +22,8 @@ final hostTodayUnfinishedProvider = HostTodayUnfinishedFamily._();
 
 /// What this host started for [organizer] and has not finished. Contacts
 /// picked for a wedding lead, because only this row leads back to them. Then
-/// the drafts on this phone and the ones saved for the team, the nearest day
+/// the drafts on this phone, the ones saved for the team and changes to
+/// published events that guests do not see yet, the nearest day
 /// first and those without one after, last touched first.
 ///
 /// It is a reminder, not a task, so a read that is missing or failed leaves
@@ -37,7 +39,8 @@ final class HostTodayUnfinishedProvider
     with $Provider<List<HostTodayUnfinished>> {
   /// What this host started for [organizer] and has not finished. Contacts
   /// picked for a wedding lead, because only this row leads back to them. Then
-  /// the drafts on this phone and the ones saved for the team, the nearest day
+  /// the drafts on this phone, the ones saved for the team and changes to
+  /// published events that guests do not see yet, the nearest day
   /// first and those without one after, last touched first.
   ///
   /// It is a reminder, not a task, so a read that is missing or failed leaves
@@ -99,11 +102,12 @@ final class HostTodayUnfinishedProvider
 }
 
 String _$hostTodayUnfinishedHash() =>
-    r'4e9f3895d42ea9dd040820cb317bda9ca55f5153';
+    r'778795d19b99a00f7c43bc83385fc85f75cabfa6';
 
 /// What this host started for [organizer] and has not finished. Contacts
 /// picked for a wedding lead, because only this row leads back to them. Then
-/// the drafts on this phone and the ones saved for the team, the nearest day
+/// the drafts on this phone, the ones saved for the team and changes to
+/// published events that guests do not see yet, the nearest day
 /// first and those without one after, last touched first.
 ///
 /// It is a reminder, not a task, so a read that is missing or failed leaves
@@ -126,7 +130,8 @@ final class HostTodayUnfinishedFamily extends $Family
 
   /// What this host started for [organizer] and has not finished. Contacts
   /// picked for a wedding lead, because only this row leads back to them. Then
-  /// the drafts on this phone and the ones saved for the team, the nearest day
+  /// the drafts on this phone, the ones saved for the team and changes to
+  /// published events that guests do not see yet, the nearest day
   /// first and those without one after, last touched first.
   ///
   /// It is a reminder, not a task, so a read that is missing or failed leaves

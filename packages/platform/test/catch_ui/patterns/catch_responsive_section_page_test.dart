@@ -277,7 +277,9 @@ void main() {
     // scroll of its own, so the frame's is the only one.
     expect(
       tester
-          .widget<SingleChildScrollView>(find.byType(SingleChildScrollView))
+          .widget<SliverPadding>(
+            find.byKey(const ValueKey<String>('catch_screen.body')),
+          )
           .padding,
       const EdgeInsets.only(bottom: 88),
     );

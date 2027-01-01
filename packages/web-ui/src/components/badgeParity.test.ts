@@ -85,7 +85,7 @@ describe("CatchBadge parity", () => {
   });
 
   it("draws the dot at CatchSpacing.micro6, and at CatchLayout.badgeMdDotExtent for md", () => {
-    expect(badgeDart).toContain("dotSize: CatchSpacing.micro6,");
+    expect(badgeDart).toContain("dotSize = CatchSpacing.micro6;");
     expect(cssValue("--catch-badge-dot")).toBe(`${dartNumber(spacingDart, "micro6")}px`);
     expect(cssValue("--catch-badge-dot-size")).toBe("var(--catch-badge-dot)");
     expect(dartValue(layoutDart, "badgeMdDotExtent")).toBe("CatchSpacing.micro6 + CatchStroke.hairline");
@@ -116,8 +116,7 @@ it("shares the system's tint fills and quiet inks with Flutter", () => {
     ["gold", "tintYellow", "deepYellow"],
     ["affinity", "tintPink", "deepPink"],
   ]) {
-    expect(badgeDart).toContain(`background: t.${fill},`);
-    expect(badgeDart).toContain(`foreground: t.${ink},`);
+    expect(badgeDart).toContain(`_BadgePalette(t.${fill}, t.${ink})`);
     const selector = `.badge[data-tone="${tone}"] {`;
     const start = badgeCss.indexOf(selector);
     expect(start).toBeGreaterThanOrEqual(0);
@@ -126,7 +125,7 @@ it("shares the system's tint fills and quiet inks with Flutter", () => {
     expect(rule).toContain(`--catch-badge-ink: var(--catch-theme-${kebab(ink)});`);
     expect(rule).toContain(`--catch-badge-fill: var(--catch-theme-${kebab(fill)});`);
   }
-  expect(badgeDart).toContain("foreground: error ? t.deepCoral : t.ink2,");
-  expect(badgeDart).not.toContain("foreground: t.ink3");
+  expect(badgeDart).toContain("error ? t.deepCoral : t.ink2,");
+  expect(badgeDart).not.toMatch(/_BadgePalette\([^)]*t\.ink3/);
   expect(badgeCss).not.toContain("--catch-badge-ink: var(--catch-theme-ink3)");
 });

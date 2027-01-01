@@ -4,6 +4,8 @@
   "priority": "P2",
   "captureIds": [
     "edit_hosted_event",
+    "edit_hosted_event_changes",
+    "edit_hosted_event_review",
     "edit_hosted_event_route_loading",
     "edit_hosted_event_route_error",
     "edit_hosted_event_offline",
