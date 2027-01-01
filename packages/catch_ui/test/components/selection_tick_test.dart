@@ -37,6 +37,44 @@ Future<List<Object?>> _pump<T>(
 const _tick = 'HapticFeedbackType.selectionClick';
 
 void main() {
+  testWidgets('a checkbox ticks each way', (tester) async {
+    final ticks = await _pump(
+      tester,
+      false,
+      (value, onChanged) => CatchCheckboxInput(
+        value: value,
+        label: 'Bring a friend',
+        onChanged: onChanged,
+      ),
+    );
+    await tester.tap(find.text('Bring a friend'));
+    await tester.pump();
+    expect(ticks, [_tick]);
+    await tester.tap(find.text('Bring a friend'));
+    await tester.pump();
+    expect(ticks, [_tick, _tick]);
+  });
+
+  testWidgets('picking a person ticks once, wherever the row is tapped', (
+    tester,
+  ) async {
+    final ticks = await _pump(
+      tester,
+      false,
+      (value, onChanged) => CatchPersonRow.pick(
+        name: 'Asha Rao',
+        selected: value,
+        onChanged: onChanged,
+      ),
+    );
+    await tester.tap(find.text('Asha Rao'));
+    await tester.pump();
+    expect(ticks, [_tick]);
+    await tester.tapAt(tester.getCenter(find.byType(Checkbox)));
+    await tester.pump();
+    expect(ticks, [_tick, _tick]);
+  });
+
   for (final variant in [null, CatchChoiceTileVariant.tile]) {
     testWidgets('a choice ticks when it is picked, not when it already is '
         '(${variant?.name ?? 'radio'})', (tester) async {
