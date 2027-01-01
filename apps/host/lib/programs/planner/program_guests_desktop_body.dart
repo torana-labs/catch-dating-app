@@ -1,5 +1,4 @@
 import 'package:catch_host_app/programs/planner/parts/program_guest_groups_section.dart';
-import 'package:catch_host_app/programs/planner/parts/program_household_reply_row.dart';
 import 'package:catch_host_app/programs/planner/parts/program_reply_badge.dart';
 import 'package:catch_host_app/programs/planner/program_guests_body.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
@@ -177,7 +176,6 @@ class HostProgramGuestsDesktopBody extends StatelessWidget {
               ],
             ),
           ),
-        if (byHousehold && functions.isNotEmpty) const ProgramReplyKeyRow(),
         if (byHousehold && households.isNotEmpty)
           CatchText(
             l10n.hostProgramGuestsShowing(
@@ -187,13 +185,8 @@ class HostProgramGuestsDesktopBody extends StatelessWidget {
             variant: CatchTextVariant.bodyMeta,
             tone: CatchTextTone.secondary,
           ),
-        if (state.unaffiliated case final unaffiliated
-            when byHousehold && unaffiliated.isNotEmpty)
-          ProgramNoHouseholdSection(
-            state: state,
-            guests: unaffiliated,
-            onEditGuest: onOpenGuest,
-          ),
+        if (byHousehold && state.unaffiliated.isNotEmpty)
+          ProgramNoHouseholdSection(state: state, onOpenGuest: onOpenGuest),
         ProgramGuestGroupsSection(
           groups: groups,
           hotels: state.detail?.hotels ?? const <ProgramHotel>[],

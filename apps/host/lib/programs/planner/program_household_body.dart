@@ -1,6 +1,4 @@
-import 'package:catch_host_app/programs/planner/parts/program_household_reply_row.dart';
-import 'package:catch_host_app/programs/planner/parts/program_reply_badge.dart';
-import 'package:catch_host_app/programs/planner/parts/program_reply_text.dart';
+import 'package:catch_host_app/programs/planner/parts/program_reply_line.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -62,29 +60,16 @@ class HostProgramHouseholdBody extends StatelessWidget {
     final contact = household.contact;
     return CatchPageBody.screen(
       children: [
-        CatchStack(
-          direction: CatchStackDirection.row,
-          gap: CatchStackGap.g6,
-          wrap: true,
-          children: [
-            for (final group in household.groups) CatchBadge(label: group),
-            CatchBadge(
-              label: l10n.hostProgramGuestCount(
-                count: household.members.length,
-              ),
-            ),
-            if (household.replied)
-              CatchBadge(
-                label: l10n.hostProgramHouseholdReplied,
-                tone: CatchBadgeTone.success,
-                icon: CatchIcons.check,
-              )
-            else
-              CatchBadge(
-                label: l10n.hostProgramHouseholdWaiting,
-                tone: CatchBadgeTone.warning,
-              ),
-          ],
+        CatchText(
+          [
+            ...household.groups,
+            l10n.hostProgramGuestCount(count: household.members.length),
+            household.replied
+                ? l10n.hostProgramHouseholdReplied
+                : l10n.hostProgramHouseholdWaiting,
+          ].join(' · '),
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.secondary,
         ),
         if (contact != null)
           CatchIndexRow(
@@ -101,47 +86,29 @@ class HostProgramHouseholdBody extends StatelessWidget {
             ),
             onTap: null,
           ),
-        CatchSectionColumnsLayout(
-          labels: [for (final f in functions) f.name],
-          builder: (context, hasRoom) => CatchSection(
-            title: l10n.hostProgramGuestsGridTitle,
-            children: [
-              if (hasRoom)
-                ProgramGridHeader(names: [for (final f in functions) f.name]),
-              for (final member in household.members)
-                CatchIndexRow(
-                  key: ValueKey<String>(
-                    'host-programme-member-${member.guestId}',
-                  ),
-                  title: member.displayName,
-                  footer: !hasRoom
-                      ? ProgramReplyText(
-                          names: [for (final f in functions) f.name],
-                          replies: [
-                            for (final function in functions)
-                              state.reply(member, function),
-                          ],
-                        )
-                      : CatchStack.gridLine(
-                          gap: CatchStackGap.g4,
-                          children: [
-                            for (final function in functions)
-                              programReplyBadge(
-                                l10n,
-                                state.reply(member, function),
-                              ),
-                          ],
-                        ),
-                  onTap: switch (onEditMember) {
-                    final edit? => () => edit(member),
-                    null => null,
-                  },
-                  end: onEditMember != null
-                      ? const CatchRowEnd.opens()
-                      : const CatchRowEnd.none(),
+        CatchSection(
+          title: l10n.hostProgramGuestsGridTitle,
+          children: [
+            for (final member in household.members)
+              CatchPersonRow(
+                key: ValueKey<String>(
+                  'host-programme-member-${member.guestId}',
                 ),
-            ],
-          ),
+                name: member.displayName,
+                support: programReplyLine(
+                  l10n,
+                  names: [for (final function in functions) function.name],
+                  replies: [
+                    for (final function in functions)
+                      state.reply(member, function),
+                  ],
+                ),
+                onTap: switch (onEditMember) {
+                  final edit? => () => edit(member),
+                  null => null,
+                },
+              ),
+          ],
         ),
         CatchButton(
           key: const ValueKey<String>('host-programme-household-link'),

@@ -186,7 +186,10 @@ void main() {
       ),
     );
     expect(find.text('Kamla Mehra'), findsOneWidget);
-    expect(find.text('Replied for everyone'), findsOneWidget);
+    expect(
+      find.textContaining('4 guests · Replied for everyone'),
+      findsOneWidget,
+    );
     await tester.tap(
       find.byKey(const ValueKey('host-programme-household-link')),
     );
@@ -233,7 +236,10 @@ void main() {
     // Dev has not answered for one function; the rest of his family has.
     final dev = find.byKey(const ValueKey('host-programme-guest-dev'));
     expect(dev, findsOneWidget);
-    expect(find.text('The Kapoor family · Kabir’s side'), findsOneWidget);
+    expect(
+      find.text('No reply: Mehendi\nThe Kapoor family · Kabir’s side'),
+      findsOneWidget,
+    );
     expect(
       find.byKey(const ValueKey('host-programme-guest-anita')),
       findsNothing,
