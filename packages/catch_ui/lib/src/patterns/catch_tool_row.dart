@@ -95,9 +95,6 @@ class CatchToolMenu<T> extends StatelessWidget {
         CatchMenuItem(
           value: option.value,
           label: [option.label, ?option.count].join(' '),
-          sublabel: option.disabledReason,
-          icon: option.icon,
-          enabled: option.enabled,
           variant: CatchMenuItemVariant.choice,
           selected: option.value == selected,
         ),
