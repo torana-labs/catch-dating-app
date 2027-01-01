@@ -208,7 +208,7 @@ class HostConversationThreadSection extends StatelessWidget {
             icon: CatchIcons.warning,
             body: l10n.hostInboxPartialSources,
             actions: [
-              CatchNoticeAction(
+              CatchNoticeAction.reload(
                 label: l10n.sharedActionTryAgain,
                 onPressed: onRetry,
               ),

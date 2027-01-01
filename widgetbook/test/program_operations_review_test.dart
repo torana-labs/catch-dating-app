@@ -1,5 +1,6 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/programs/program_operations_notice.dart';
+import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/app_exception.dart';
@@ -107,9 +108,12 @@ void main() {
       await pumpFeatureUi(tester);
       await tester.tap(find.text('Review changes'));
       await pumpFeatureUi(tester);
-      expect(find.text('Demo Guest'), findsNWidgets(2));
-      expect(find.text('Take guest'), findsOneWidget);
-      expect(find.text('Guest is out'), findsOneWidget);
+      final words = AppLocalizationsEn();
+      final claim = find.text(words.programsOperationsClaim);
+      final ready = find.text(words.programsOperationsReady);
+      expect(find.textContaining('Demo Guest'), findsNWidgets(2));
+      expect(claim, findsOneWidget);
+      expect(ready, findsOneWidget);
       expect(tester.takeException(), isNull);
       await expectLater(
         find.byType(MaterialApp),
@@ -118,11 +122,8 @@ void main() {
       // Dismiss the claim, the entry the conflict left first.
       await tester.tap(
         find.descendant(
-          of: find.ancestor(
-            of: find.text('Take guest'),
-            matching: find.byType(CatchSurface),
-          ),
-          matching: find.text('Dismiss this saved change'),
+          of: find.ancestor(of: claim, matching: find.byType(CatchTaskRow)),
+          matching: find.text(words.programsOperationsDismiss),
         ),
       );
       await pumpFeatureUi(tester);
@@ -130,8 +131,8 @@ void main() {
         (await journal.load('acct')).single.clientOperationId,
         'markReady',
       );
-      expect(find.text('Take guest'), findsNothing);
-      expect(find.text('Guest is out'), findsOneWidget);
+      expect(claim, findsNothing);
+      expect(ready, findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

@@ -42,6 +42,7 @@
     "event_success_companion_rotation_opt_out_pending",
     "event_success_companion_live_reveal_countdown",
     "event_success_companion_motion_parity",
+    "event_success_companion_live_reveal_partner",
     "event_success_companion_live_reveal_unlocked",
     "event_success_companion_wingman_request",
     "event_success_companion_wingman_pending",

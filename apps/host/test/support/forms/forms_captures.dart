@@ -336,7 +336,10 @@ Widget hostResponseCapture([HostResponseStory story = hostRunResponseStory]) =>
       topBar: (l10n) => CatchTopBar(
         variant: CatchTopBarVariant.tool,
         title: story.name,
-        kicker: l10n.hostFormsResponseKicker(form: story.form, ago: '2d'),
+        kicker: l10n.hostFormsResponseKicker(
+          form: story.form,
+          ago: '2 days ago',
+        ),
         back: CatchTopBarBack(label: l10n.hostFormsBack, onPressed: () {}),
         action: CatchTopBarAction(
           label: l10n.hostFormsResponseMessage,
