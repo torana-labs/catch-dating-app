@@ -304,10 +304,9 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('edit-event-review')));
     await pumpFeatureUi(tester);
     await tester.tap(find.byKey(const ValueKey('edit-event-publish')));
-    await tester.pump(const Duration(seconds: 1));
+    await pumpFeatureUiFor(tester, const Duration(seconds: 1));
     final name = find.byKey(const ValueKey('create-name'));
-    await tester.tap(name, warnIfMissed: false);
-    await tester.pump();
+    expect(name.hitTestable(), findsNothing);
     expect(tester.testTextInput.hasAnyClients, isFalse);
 
     sending.complete();

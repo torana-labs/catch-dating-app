@@ -100,7 +100,7 @@ void main() {
       _failure = StateError('offline');
       await save(tester);
       // It stays over Save until the next try.
-      await tester.pump(const Duration(seconds: 20));
+      await pumpFeatureUiFor(tester, const Duration(seconds: 20));
       expect(find.byType(CatchLocalizedErrorBanner), findsOneWidget);
 
       _failure = null;

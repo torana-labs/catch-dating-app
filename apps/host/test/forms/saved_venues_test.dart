@@ -158,7 +158,7 @@ void main() {
       app.venues.error = error;
       await tap(tester, find.byKey(_save));
       // Why stands over the row that was pressed, and stays there.
-      await tester.pump(const Duration(seconds: 20));
+      await pumpFeatureUiFor(tester, const Duration(seconds: 20));
       expect(
         find.descendant(of: find.byKey(_save), matching: find.byType(Text)),
         findsNWidgets(2),

@@ -63,9 +63,21 @@ void main() {
       // Ten selectors were migrated; the EventAdmissionPreset and
       // EventCancellationPolicyId ones left with the legacy host screens in
       // #1598 (the type checks above still forbid their choices form), and one
-      // became its own screen with the Organizer tab's event defaults.
-      greaterThanOrEqualTo(8),
-      reason: 'The approved migration covers eight live production selectors.',
+      // became its own screen with the Organizer tab's event defaults. Two more
+      // became a CatchChoiceField and CatchChoiceTiles in the event editor,
+      // checked below.
+      greaterThanOrEqualTo(6),
+      reason: 'The approved migration covers six live production selectors.',
+    );
+    expect(
+      repoFile(
+        'apps/host/lib/create/widgets/edit_event_policy_section.dart',
+      ).readAsStringSync(),
+      allOf(
+        contains('sublabel: option.description(l10n)'),
+        contains('CatchChoiceTile('),
+      ),
+      reason: 'Who can come and refunds explain each option.',
     );
   });
 }

@@ -341,6 +341,13 @@ class CreateFlowState {
   CreateFormat? get format => CreateFormat.fromActivityKind(draft.activityKind);
   List<EventItineraryItem> get plan => draft.itinerary;
 
+  /// Without what the last try said: the host has answered it.
+  CreateFlowState get withoutFailures => copyWith(
+    problems: const <CreateProblem>{},
+    publishRefused: false,
+    clearError: true,
+  );
+
   CreateFlowState copyWith({
     EventDraft? draft,
     CreateStep? step,

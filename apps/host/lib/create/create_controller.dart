@@ -213,12 +213,7 @@ class CreateController extends _$CreateController
   @override
   void edit(EventDraft Function(EventDraft draft) change) {
     _unsaved.add(state.step);
-    state = state.copyWith(
-      draft: change(state.draft),
-      problems: const <CreateProblem>{},
-      publishRefused: false,
-      clearError: true,
-    );
+    state = state.withoutFailures.copyWith(draft: change(state.draft));
     if (!_filling) keepSoon();
   }
 
@@ -245,54 +240,27 @@ class CreateController extends _$CreateController
   /// field; [_onSavedPolicy] filled the fields from the saved one first.
   bool get _sendsPolicy => args.initialSavedEventId == null || policyTouched;
 
-  void setWaitlist(bool on) {
-    _unsaved.add(CreateStep.tickets);
-    state = state.copyWith(
-      waitlist: on,
-      publishRefused: false,
-      clearError: true,
-    );
-    keepSoon();
-  }
+  void setWaitlist(bool on) =>
+      _choose(state.copyWith(waitlist: on), CreateStep.tickets);
 
-  void setApproveEach(bool on) {
-    _unsaved.add(CreateStep.tickets);
-    state = state.copyWith(
-      approveEach: on,
-      publishRefused: false,
-      clearError: true,
-    );
-    keepSoon();
-  }
+  void setApproveEach(bool on) =>
+      _choose(state.copyWith(approveEach: on), CreateStep.tickets);
 
-  void setPlanVisible(bool on) {
-    _unsaved.add(CreateStep.plan);
-    state = state.copyWith(
-      planVisible: on,
-      publishRefused: false,
-      clearError: true,
-    );
-    keepSoon();
-  }
+  void setPlanVisible(bool on) =>
+      _choose(state.copyWith(planVisible: on), CreateStep.plan);
 
-  void setRepeatWeekly(bool on) {
-    state = state.copyWith(
-      repeatWeekly: on,
-      publishRefused: false,
-      clearError: true,
-    );
+  void setRepeatWeekly(bool on) => _choose(state.copyWith(repeatWeekly: on));
+
+  /// A choice outside the draft, which [step]'s save sends.
+  void _choose(CreateFlowState next, [CreateStep? step]) {
+    if (step != null) _unsaved.add(step);
+    state = next.withoutFailures;
     keepSoon();
   }
 
   void goTo(CreateStep step) {
     if (state.working || step == CreateStep.share) return;
-    state = state.copyWith(
-      step: step,
-      showsWhatsLeft: false,
-      problems: const {},
-      publishRefused: false,
-      clearError: true,
-    );
+    state = state.withoutFailures.copyWith(step: step, showsWhatsLeft: false);
   }
 
   /// Opens the step that holds [need]'s field, with the field marked.
@@ -309,12 +277,7 @@ class CreateController extends _$CreateController
     if (state.showsWhatsLeft) return false;
     if (state.resumed && state.step != CreateStep.share) {
       if (!state.working) {
-        state = state.copyWith(
-          showsWhatsLeft: true,
-          problems: const {},
-          publishRefused: false,
-          clearError: true,
-        );
+        state = state.withoutFailures.copyWith(showsWhatsLeft: true);
       }
       return true;
     }

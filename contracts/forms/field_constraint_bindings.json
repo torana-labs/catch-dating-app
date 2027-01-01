@@ -49,9 +49,6 @@
       "constraints.minAge",
       "eventFormat.activityDetails.publicDetails.accessibility",
       "eventFormat.activityDetails.publicDetails.included",
-      "eventFormat.activityDetails.routePlan.paceGroups",
-      "eventFormat.activityDetails.routePlan.roleKinds",
-      "eventFormat.activityDetails.routePlan.stopKinds",
       "itinerary.items.routeDistanceMeters"
     ],
     "createEventRehearsalCallablePayload": [
@@ -363,7 +360,6 @@
       "fields.constraints.maxMen",
       "fields.constraints.maxWomen",
       "fields.constraints.minAge",
-      "fields.eventPolicy.admission.format",
       "fields.eventPolicy.cancellation.policyId",
       "fields.eventPolicy.pricing.demandPricingRules.items.maxAdjustmentInPaise",
       "fields.eventPolicy.pricing.demandPricingRules.items.stepAdjustmentInPaise",
@@ -404,7 +400,6 @@
       "details.eventFormat.value.customActivityLabel",
       "details.eventPhotos",
       "details.externalBooking.value.url",
-      "details.itinerary",
       "details.itinerary.items.description",
       "details.itinerary.items.title",
       "details.pace",
