@@ -14,7 +14,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/data/program_snapshot_reader.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
@@ -56,9 +56,14 @@ class _HostProgramImportScreenState
   Map<ProgramManifestField, int?> _mapping = const {};
   ProgramManifestImportResult? _preview;
   ProgramManifestImportResult? _committed;
+
+  /// Why the check or the add failed, said over its button.
   Object? _error;
+
+  /// Why the file could not be read, said over the row that picks one.
+  Object? _fileError;
   bool _pending = false;
-  final _names = TextEditingController();
+  String _names = '';
 
   /// Typed lines the server would not add; cleared by the next change.
   List<ProgramGuestLine> _refused = const [];
@@ -79,12 +84,6 @@ class _HostProgramImportScreenState
           if (entry.value != null) entry.key: entry.value!,
       },
     );
-  }
-
-  @override
-  void dispose() {
-    _names.dispose();
-    super.dispose();
   }
 
   /// Checks the typed guests, then adds them when every line can be added.
@@ -112,6 +111,7 @@ class _HostProgramImportScreenState
   Future<void> _pick() async {
     setState(() {
       _error = null;
+      _fileError = null;
       _preview = null;
       _committed = null;
       _confirming = null;
@@ -130,7 +130,7 @@ class _HostProgramImportScreenState
         _mapping = suggestProgramManifestMapping(table.headers);
       });
     } on Object catch (error) {
-      if (mounted) setState(() => _error = error);
+      if (mounted) setState(() => _fileError = error);
     }
   }
 
@@ -175,9 +175,12 @@ class _HostProgramImportScreenState
   }
 
   /// Detaches [journey] from its travel party, then checks the list again
-  /// so the row it blocked clears. A failure shows as a notice and keeps
-  /// the confirmation open.
+  /// so the row it blocked clears. A failure shows over the
+  /// question, which stays open.
   Future<void> _detach(ProgramManifestPartyJourney journey) async {
+    if (ref.read(HostProgramImportDetachCommands.detachMutation).isPending) {
+      return;
+    }
     try {
       await HostProgramImportDetachCommands.detachMutation.run(
         ref,
@@ -186,8 +189,7 @@ class _HostProgramImportScreenState
             .detach(programId: widget.programId, journey: journey),
       );
     } on Object {
-      // The mutation's error shows as a notice.
-      return;
+      return; // The mutation's error shows over the question.
     }
     if (!mounted) return;
     setState(() => _confirming = null);
@@ -195,17 +197,26 @@ class _HostProgramImportScreenState
   }
 
   /// Asks which of [guest]'s details are right. The sheet stays open until
-  /// the answers are saved; a failure shows as a notice.
+  /// the answers are saved, and says why if they are not.
   Future<void> _settle(ProgramGuestDifference guest) async {
     final container = ProviderScope.containerOf(context, listen: false);
+    final mutation = HostProgramImportDifferenceCommands.settleMutation;
+    // What another guest's answers could not save is not about this one.
+    mutation.reset(container);
     await showCatchBottomSheet<void>(
       context: context,
       builder: (sheet) => Consumer(
         builder: (_, ref, _) => HostProgramGuestDifferenceSheet(
           guest: guest,
-          saving: ref
-              .watch(HostProgramImportDifferenceCommands.settleMutation)
-              .isPending,
+          saving: ref.watch(mutation).isPending,
+          error: switch (failedMutationError(ref.watch(mutation))) {
+            final error? => appErrorMessage(
+              error,
+              l10n: context.l10n,
+              context: AppErrorContext.event,
+            ),
+            null => null,
+          },
           onSave: (choices) =>
               unawaited(_saveSettled(sheet, container, guest, choices)),
         ),
@@ -231,7 +242,7 @@ class _HostProgramImportScreenState
             ),
       );
     } on Object {
-      return; // The mutation's error shows as a notice.
+      return; // The mutation's error shows in the sheet.
     }
     // Closed by hand meanwhile: a pop would take the page under it.
     if (sheet.mounted && (ModalRoute.isCurrentOf(sheet) ?? false)) {
@@ -285,11 +296,10 @@ class _HostProgramImportScreenState
     final mapped = _mapped;
     final typing = _table == null && _committed == null;
     final typed = HostProgramTypedGuests(
-      controller: _names,
-      enabled: !_pending,
+      text: _names,
       lines: typing
           ? readProgramGuestLines(
-              _names.text,
+              _names,
               existingNames: [
                 for (final guest
                     in state.guests?.guests ?? const <ProgramGuestRow>[])
@@ -298,7 +308,10 @@ class _HostProgramImportScreenState
             )
           : const [],
       serverIssues: _refused,
-      onChanged: (_) => setState(() => _refused = const []),
+      onChanged: (text) => setState(() {
+        _names = text;
+        _refused = const [];
+      }),
     );
     final preview = _preview;
     final committed = _committed;
@@ -306,18 +319,9 @@ class _HostProgramImportScreenState
     final canDetach = ref.watch(
       hostProgramImportCanDetachProvider(widget.programId),
     );
-    final detaching = ref
-        .watch(HostProgramImportDetachCommands.detachMutation)
-        .isPending;
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [
-        HostProgramImportDetachCommands.detachMutation,
-        HostProgramImportDifferenceCommands.settleMutation,
-      ],
-      errorContext: AppErrorContext.event,
-    );
+    final detaching = ref.watch(HostProgramImportDetachCommands.detachMutation);
+    String words(Object error) =>
+        appErrorMessage(error, l10n: l10n, context: AppErrorContext.event);
     final confirming = _confirming;
     void close() => hostWorkspaceDone(context);
     return CatchRoot(
@@ -334,6 +338,12 @@ class _HostProgramImportScreenState
           title: l10n.hostProgramAddGuests,
         ),
         dock: CatchDock(
+          header: error == null
+              ? null
+              : CatchNotice.inline(
+                  tone: CatchNoticeTone.danger,
+                  body: words(error),
+                ),
           primary: committed != null
               ? CatchDockAction(
                   label: l10n.hostProgramImportBack,
@@ -345,7 +355,7 @@ class _HostProgramImportScreenState
                       ? l10n.hostProgramImportAdd(count: typed.lines.length)
                       : l10n.hostProgramAddGuests,
                   loading: _pending,
-                  onPressed: _pending || !typed.ready
+                  onPressed: !typed.ready
                       ? null
                       : () => unawaited(_addTyped(typed.lines)),
                 )
@@ -353,7 +363,7 @@ class _HostProgramImportScreenState
               ? CatchDockAction(
                   label: l10n.hostProgramImportCheck,
                   loading: _pending,
-                  onPressed: _pending || mapped.rows.isEmpty
+                  onPressed: mapped.rows.isEmpty
                       ? null
                       : () => unawaited(_run('preview')),
                 )
@@ -362,13 +372,13 @@ class _HostProgramImportScreenState
                     count: preview.guestsCreated + preview.guestsUpdated,
                   ),
                   loading: _pending,
-                  onPressed: _pending ? null : () => unawaited(_run('commit')),
+                  onPressed: () => unawaited(_run('commit')),
                 ),
           secondary: committed != null
               ? null
               : CatchDockAction(
                   label: l10n.hostProgramCreateCancel,
-                  onPressed: _pending ? null : close,
+                  onPressed: close,
                 ),
         ),
         body: HostProgramImportBody(
@@ -384,13 +394,10 @@ class _HostProgramImportScreenState
           onSettle: (guest) => unawaited(_settle(guest)),
           typed: typed,
           contacts: _contacts(state.program),
-          error: error == null
-              ? null
-              : appErrorMessage(
-                  error,
-                  l10n: l10n,
-                  context: AppErrorContext.event,
-                ),
+          fileError: switch (_fileError) {
+            final error? => words(error),
+            null => null,
+          },
           onPick: () => unawaited(_pick()),
           onMap: (field, column) => setState(() {
             _mapping = {..._mapping, field: column};
@@ -400,8 +407,15 @@ class _HostProgramImportScreenState
           detach: canDetach
               ? HostProgramImportDetach(
                   confirmingLegId: confirming?.legId,
-                  pending: detaching || _pending,
-                  onAsk: (journey) => setState(() => _confirming = journey),
+                  pending: detaching.isPending || _pending,
+                  error: switch (failedMutationError(detaching)) {
+                    final error? => words(error),
+                    null => null,
+                  },
+                  onAsk: (journey) {
+                    HostProgramImportDetachCommands.detachMutation.reset(ref);
+                    setState(() => _confirming = journey);
+                  },
                   onConfirm: () {
                     if (confirming != null) unawaited(_detach(confirming));
                   },

@@ -1,12 +1,10 @@
 import 'package:catch_audience/domain/host_roster_import.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_guest_difference_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_programmes/domain/program_guest_difference.dart';
 import 'package:catch_programmes/domain/program_guest_lines.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 /// The fields the board maps, in board order; the rest stay on Skip it
@@ -32,11 +30,15 @@ class HostProgramImportDetach {
     required this.onCancel,
     this.confirmingLegId,
     this.pending = false,
+    this.error,
   });
 
   /// The journey whose confirmation shows under its row.
   final String? confirmingLegId;
   final bool pending;
+
+  /// Why the last try did not take them out.
+  final String? error;
   final ValueChanged<ProgramManifestPartyJourney> onAsk;
   final VoidCallback onConfirm;
   final VoidCallback onCancel;
@@ -46,22 +48,18 @@ class HostProgramImportDetach {
 @immutable
 class HostProgramTypedGuests {
   const HostProgramTypedGuests({
-    required this.controller,
+    required this.text,
     required this.lines,
     required this.onChanged,
     this.serverIssues = const [],
-    this.enabled = true,
   });
 
-  final TextEditingController controller;
+  final String text;
   final List<ProgramGuestLine> lines;
   final ValueChanged<String> onChanged;
 
   /// Lines the server would not add.
   final List<ProgramGuestLine> serverIssues;
-
-  /// False while the guests are being added.
-  final bool enabled;
 
   bool get hasIssues =>
       serverIssues.isNotEmpty || lines.any((line) => line.issue != null);
@@ -102,7 +100,7 @@ class HostProgramImportBody extends StatelessWidget {
     required this.onPick,
     required this.onMap,
     this.committed,
-    this.error,
+    this.fileError,
     this.detach,
     this.differences,
     this.onSettle,
@@ -123,8 +121,8 @@ class HostProgramImportBody extends StatelessWidget {
   final VoidCallback onPick;
   final void Function(ProgramManifestField field, int? column) onMap;
 
-  /// The last failure, already in words.
-  final String? error;
+  /// Why the last file could not be read, already in words.
+  final String? fileError;
 
   /// Null when the viewer lacks the coordinator duty.
   final HostProgramImportDetach? detach;
@@ -143,7 +141,6 @@ class HostProgramImportBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
     final table = this.table;
     final preview = this.preview;
     final committed = this.committed;
@@ -152,7 +149,7 @@ class HostProgramImportBody extends StatelessWidget {
     final differences = this.differences;
     final settle = onSettle;
     final typed = table == null && committed == null ? this.typed : null;
-    final typing = typed?.controller.text.trim().isNotEmpty ?? false;
+    final typing = typed?.text.trim().isNotEmpty ?? false;
     final typedIssues = [
       if (typed != null) ...[
         for (final line in typed.lines)
@@ -160,261 +157,231 @@ class HostProgramImportBody extends StatelessWidget {
         ...typed.serverIssues,
       ],
     ];
-    // Typed guests leave no file to show once they are added.
-    final showFile = table != null || (committed == null && !typing);
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
-        if (error != null)
-          CatchNotice.inline(
-            tone: CatchNoticeTone.danger,
-            icon: CatchIcons.error,
-            body: error!,
+    return CatchPageBody.sections(lane: CatchPageBodySize.reading, [
+      if (committed != null)
+        CatchNotice.inline(
+          tone: CatchNoticeTone.success,
+          title: l10n.hostProgramImportDone,
+          body: l10n.hostProgramImportDoneBody(
+            created: committed.guestsCreated,
+            updated: committed.guestsUpdated,
           ),
-        if (committed != null)
-          CatchNotice.inline(
-            tone: CatchNoticeTone.success,
-            icon: CatchIcons.check,
-            title: l10n.hostProgramImportDone,
-            body: l10n.hostProgramImportDoneBody(
-              created: committed.guestsCreated,
-              updated: committed.guestsUpdated,
+        ),
+      if (typed != null)
+        CatchSection(
+          dividers: CatchSectionPlacement.none,
+          children: [
+            // No contract: each line becomes a guest's own fields.
+            CatchTextField.paragraph(
+              key: const ValueKey<String>('host-program-guest-names'),
+              label: l10n.hostProgramAddGuestsNames,
+              help: l10n.hostProgramAddGuestsNamesHelp,
+              lines: 4,
+              value: typed.text,
+              onChanged: typed.onChanged,
             ),
-          ),
-        if (typed != null)
-          CatchSection(
-            dividers: CatchSectionPlacement.none,
-            children: [
-              CatchField.input(
-                key: const ValueKey<String>('host-program-guest-names'),
-                copy: copy,
-                title: l10n.hostProgramAddGuestsNames,
-                helperText: l10n.hostProgramAddGuestsNamesHelp,
-                contractExemption:
-                    'Guests typed one per line; each becomes a manifest row.',
-                controller: typed.controller,
-                states: {if (!typed.enabled) WidgetState.disabled},
-                minLines: 4,
-                maxLines: 12,
-                keyboardType: TextInputType.multiline,
-                textCapitalization: TextCapitalization.words,
-                onChanged: typed.onChanged,
+          ],
+        ),
+      if (typedIssues.isNotEmpty)
+        CatchSection(
+          title: l10n.hostProgramImportIssues(count: typedIssues.length),
+          children: [
+            for (final line in typedIssues)
+              CatchFactRow(
+                key: ValueKey<String>('host-program-line-${line.number}'),
+                label: l10n.hostProgramAddGuestsLine(line: line.number),
+                value: programGuestLineIssueText(l10n, line),
               ),
-            ],
-          ),
-        if (typedIssues.isNotEmpty)
-          CatchSection(
-            title: l10n.hostProgramImportIssues(count: typedIssues.length),
-            children: [
-              for (final line in typedIssues.take(20))
-                CatchIndexRow(
-                  key: ValueKey<String>('host-program-line-${line.number}'),
-                  marker: CatchIndexRowTone.warning,
-                  title: l10n.hostProgramAddGuestsLine(line: line.number),
-                  subtitle: programGuestLineIssueText(l10n, line),
-                  onTap: null,
-                  end: const CatchRowEnd.none(),
-                ),
-            ],
-          ),
-        if (showFile)
-          CatchSection(
-            title: typed == null ? null : l10n.hostProgramAddGuestsOther,
-            children: [
-              if (table == null)
-                switch (contacts) {
-                  HostProgramContactsEntry(:final onChoose?) => CatchIndexRow(
-                    key: const ValueKey<String>('program-guests-phone-import'),
-                    icon: CatchIcons.phone,
-                    title: l10n.hostProgramAddGuestsContacts,
-                    onTap: onChoose,
-                    end: const CatchRowEnd.opens(),
-                  ),
-                  HostProgramContactsEntry(:final failure?, :final onRetry) =>
-                    CatchIndexRow(
-                      icon: CatchIcons.phone,
-                      title: l10n.hostProgramAddGuestsContacts,
-                      subtitle: failure,
-                      onTap: null,
-                      end: CatchRowEnd.action(
-                        key: const ValueKey<String>(
-                          'program-guests-phone-import-retry',
-                        ),
-                        label: l10n.sharedActionTryAgain,
-                        onPressed: onRetry,
+          ],
+        ),
+      // Typed guests leave no file to show once they are added.
+      if (table != null)
+        CatchSection(
+          children: [
+            if (fileError case final error?)
+              CatchNotice.inline(tone: CatchNoticeTone.danger, body: error),
+            CatchFactRow(
+              key: const ValueKey<String>('host-programme-import-file'),
+              label: table.fileName,
+              value: l10n.hostProgramImportRows(count: table.rows.length),
+              action: committed == null
+                  ? CatchRowEndAction(
+                      label: l10n.hostProgramImportChange,
+                      onPressed: onPick,
+                    )
+                  : null,
+            ),
+          ],
+        )
+      else if (committed == null && !typing)
+        CatchSection(
+          title: typed == null ? null : l10n.hostProgramAddGuestsOther,
+          children: [
+            ?switch (contacts) {
+              HostProgramContactsEntry(:final onChoose?) => CatchLinkRow(
+                key: const ValueKey<String>('program-guests-phone-import'),
+                icon: CatchIcons.phone,
+                title: l10n.hostProgramAddGuestsContacts,
+                onTap: onChoose,
+              ),
+              HostProgramContactsEntry(:final failure?, :final onRetry) =>
+                CatchNotice.inline(
+                  tone: CatchNoticeTone.danger,
+                  title: l10n.hostProgramAddGuestsContacts,
+                  body: failure,
+                  actions: [
+                    CatchNoticeAction.reload(
+                      key: const ValueKey<String>(
+                        'program-guests-phone-import-retry',
                       ),
+                      label: l10n.sharedActionTryAgain,
+                      onPressed: onRetry,
                     ),
-                  _ => null,
-                },
-              CatchIndexRow(
-                key: const ValueKey<String>('host-programme-import-file'),
-                icon: CatchIcons.document,
-                title: table?.fileName ?? l10n.hostProgramAddGuestsFile,
-                subtitle: table == null
-                    ? l10n.hostProgramImportFileHelp
-                    : l10n.hostProgramImportRows(count: table.rows.length),
-                end: table == null
-                    ? const CatchRowEnd.opens()
-                    : CatchRowEnd.action(
-                        label: l10n.hostProgramImportChange,
-                        onPressed: committed == null ? onPick : null,
-                      ),
-                onTap: table == null ? onPick : null,
-              ),
-            ].nonNulls.toList(),
-          ),
-        // Before a file is picked and once it is added: while columns are
-        // being matched, the rows of this file come first.
-        if (differences != null &&
-            settle != null &&
-            differences.guests.isNotEmpty &&
-            !typing &&
-            (table == null || committed != null))
-          CatchSection(
-            title: l10n.hostProgramImportDifferences(
-              count: differences.guests.length,
-            ),
-            note: differences.truncated
-                ? l10n.hostProgramImportDifferencesMore
-                : l10n.hostProgramImportDifferencesNote,
-            children: [
-              for (final guest in differences.guests)
-                CatchIndexRow(
-                  key: ValueKey<String>(
-                    'host-programme-import-difference-${guest.guestId}',
-                  ),
-                  marker: CatchIndexRowTone.warning,
-                  title: guest.displayName,
-                  subtitle: [
-                    for (final field in guest.fields.keys)
-                      programGuestFieldLabel(l10n, field),
-                  ].join(' · '),
-                  onTap: () => settle(guest),
-                  end: const CatchRowEnd.opens(),
-                ),
-            ],
-          ),
-        if (preview != null)
-          CatchText(
-            l10n.hostProgramImportFound(
-              guests: preview.guestsCreated + preview.guestsUpdated,
-              households: preview.householdsCreated,
-            ),
-            variant: CatchTextVariant.pageTitle,
-          ),
-        if (table != null) ...[
-          CatchSection(
-            title: l10n.hostProgramImportColumns,
-            dividers: CatchSectionPlacement.none,
-            children: [
-              for (final field in hostProgramImportFields)
-                CatchField.select(
-                  key: ValueKey<String>('host-programme-import-${field.name}'),
-                  copy: copy,
-                  title: programImportFieldLabel(l10n, field),
-                  contractExemption:
-                      'Which file column fills a manifest field.',
-                  values: [
-                    -1,
-                    for (var i = 0; i < table.headers.length; i++) i,
                   ],
-                  value: mapping[field] ?? -1,
-                  itemLabelBuilder: (column) => column < 0
-                      ? l10n.hostProgramImportSkip
-                      : table.headers[column],
-                  onChanged: committed != null
-                      ? null
-                      : (int? column) => onMap(
-                          field,
-                          column == null || column < 0 ? null : column,
-                        ),
                 ),
-            ],
-          ),
-          if (issues.isNotEmpty || serverIssues.isNotEmpty)
-            CatchSection(
-              title: l10n.hostProgramImportIssues(
-                count: issues.length + serverIssues.length,
-              ),
-              note: l10n.hostProgramImportIssuesNote,
-              children: [
-                for (final issue in issues.take(20))
-                  CatchIndexRow(
-                    key: ValueKey<String>(
-                      'host-programme-import-issue-${issue.index}',
-                    ),
-                    marker: CatchIndexRowTone.warning,
-                    title: l10n.hostProgramImportRow(row: issue.index + 1),
-                    subtitle: issue.reason,
-                    onTap: null,
-                    end: const CatchRowEnd.none(),
-                  ),
-                // A row its journey's travel party blocks offers Detach
-                // from party under its reason, confirmed in place.
-                for (final (:index, :message, :partyJourney)
-                    in serverIssues.take(20)) ...[
-                  CatchIndexRow(
-                    key: ValueKey<String>(
-                      'host-programme-import-server-$index',
-                    ),
-                    marker: CatchIndexRowTone.warning,
-                    title: l10n.hostProgramImportRow(row: index + 1),
-                    subtitle: message,
-                    footer:
-                        detach == null ||
-                            partyJourney == null ||
-                            detach.confirmingLegId == partyJourney.legId
-                        ? null
-                        : CatchButton(
-                            key: ValueKey<String>(
-                              'host-programme-import-detach-$index',
-                            ),
-                            label: l10n.hostProgramImportDetach,
-                            variant: CatchButtonVariant.secondary,
-                            size: CatchButtonSize.sm,
-                            onPressed: detach.pending || committed != null
-                                ? null
-                                : () => detach.onAsk(partyJourney),
-                          ),
-                    onTap: null,
-                    end: const CatchRowEnd.none(),
-                  ),
-                  if (detach != null &&
-                      partyJourney != null &&
-                      detach.confirmingLegId == partyJourney.legId)
-                    CatchNotice.inline(
-                      key: ValueKey<String>(
-                        'host-programme-import-detach-confirm-$index',
-                      ),
-                      tone: CatchNoticeTone.warning,
-                      title: l10n.hostProgramImportDetachTitle,
-                      body: l10n.hostProgramImportDetachBody,
-                      actions: [
-                        CatchNoticeAction(
-                          key: const ValueKey<String>(
-                            'host-programme-import-detach-yes',
-                          ),
-                          label: l10n.hostProgramImportDetachConfirm,
-                          status: detach.pending
-                              ? CatchButtonStatus.loading
-                              : CatchButtonStatus.idle,
-                          onPressed: detach.pending ? null : detach.onConfirm,
-                        ),
-                        CatchNoticeAction(
-                          key: const ValueKey<String>(
-                            'host-programme-import-detach-no',
-                          ),
-                          label: l10n.hostProgramImportDetachKeep,
-                          onPressed: detach.pending ? null : detach.onCancel,
-                        ),
-                      ],
-                    ),
-                ],
-              ],
+              _ => null,
+            },
+            if (fileError case final error?)
+              CatchNotice.inline(tone: CatchNoticeTone.danger, body: error),
+            CatchLinkRow(
+              key: const ValueKey<String>('host-programme-import-file'),
+              icon: CatchIcons.document,
+              title: l10n.hostProgramAddGuestsFile,
+              support: l10n.hostProgramImportFileHelp,
+              onTap: onPick,
             ),
-        ],
-      ],
-    );
+          ],
+        ),
+      // Before a file is picked and once it is added: while columns are
+      // being matched, the rows of this file come first.
+      if (differences != null &&
+          settle != null &&
+          differences.guests.isNotEmpty &&
+          !typing &&
+          (table == null || committed != null))
+        CatchSection(
+          title: l10n.hostProgramImportDifferences(
+            count: differences.guests.length,
+          ),
+          note: differences.truncated
+              ? l10n.hostProgramImportDifferencesMore
+              : l10n.hostProgramImportDifferencesNote,
+          children: [
+            for (final guest in differences.guests)
+              CatchTaskRow(
+                key: ValueKey<String>(
+                  'host-programme-import-difference-${guest.guestId}',
+                ),
+                title: guest.displayName,
+                support: [
+                  for (final field in guest.fields.keys)
+                    programGuestFieldLabel(l10n, field),
+                ].join(' · '),
+                onTap: () => settle(guest),
+              ),
+          ],
+        ),
+      if (preview != null && committed == null)
+        CatchText(
+          l10n.hostProgramImportFound(
+            guests: preview.guestsCreated + preview.guestsUpdated,
+            households: preview.householdsCreated,
+          ),
+          variant: CatchTextVariant.displaySm,
+        ),
+      if (issues.isNotEmpty || serverIssues.isNotEmpty)
+        CatchSection(
+          title: l10n.hostProgramImportIssues(
+            count: issues.length + serverIssues.length,
+          ),
+          note: l10n.hostProgramImportIssuesNote,
+          children: [
+            for (final issue in issues)
+              CatchFactRow(
+                key: ValueKey<String>(
+                  'host-programme-import-issue-${issue.index}',
+                ),
+                label: l10n.hostProgramImportRow(row: issue.index + 1),
+                value: issue.reason,
+              ),
+            // A row its journey's travel party blocks offers to take them out
+            // of it under its reason, confirmed in place.
+            for (final (:index, :message, :partyJourney) in serverIssues) ...[
+              CatchFactRow(
+                key: ValueKey<String>('host-programme-import-server-$index'),
+                label: l10n.hostProgramImportRow(row: index + 1),
+                value: message,
+              ),
+              if (detach != null && partyJourney != null && committed == null)
+                if (detach.confirmingLegId != partyJourney.legId)
+                  CatchLinkRow(
+                    key: ValueKey<String>(
+                      'host-programme-import-detach-$index',
+                    ),
+                    title: l10n.hostProgramImportDetach,
+                    onTap: () => detach.onAsk(partyJourney),
+                  )
+                else ...[
+                  if (detach.error case final error?)
+                    CatchNotice.inline(
+                      tone: CatchNoticeTone.danger,
+                      body: error,
+                    ),
+                  CatchNotice.inline(
+                    key: ValueKey<String>(
+                      'host-programme-import-detach-confirm-$index',
+                    ),
+                    tone: CatchNoticeTone.warning,
+                    title: l10n.hostProgramImportDetachTitle,
+                    body: l10n.hostProgramImportDetachBody,
+                    actions: [
+                      CatchNoticeAction(
+                        key: const ValueKey<String>(
+                          'host-programme-import-detach-yes',
+                        ),
+                        label: l10n.hostProgramImportDetachConfirm,
+                        status: detach.pending
+                            ? CatchButtonStatus.loading
+                            : CatchButtonStatus.idle,
+                        onPressed: detach.onConfirm,
+                      ),
+                      CatchNoticeAction(
+                        key: const ValueKey<String>(
+                          'host-programme-import-detach-no',
+                        ),
+                        label: l10n.hostProgramImportDetachKeep,
+                        onPressed: detach.onCancel,
+                      ),
+                    ],
+                  ),
+                ],
+            ],
+          ],
+        ),
+      if (table != null && committed == null)
+        CatchSection(
+          title: l10n.hostProgramImportColumns,
+          dividers: CatchSectionPlacement.none,
+          children: [
+            for (final field in hostProgramImportFields)
+              CatchChoiceField<int>(
+                key: ValueKey<String>('host-programme-import-${field.name}'),
+                label: programImportFieldLabel(l10n, field),
+                value: mapping[field] ?? -1,
+                options: [
+                  CatchSelectionMenuItem(
+                    value: -1,
+                    label: l10n.hostProgramImportSkip,
+                  ),
+                  for (final (column, header) in table.headers.indexed)
+                    CatchSelectionMenuItem(value: column, label: header),
+                ],
+                onChanged: (column) =>
+                    onMap(field, column == -1 ? null : column),
+              ),
+          ],
+        ),
+    ]);
   }
 }
 
