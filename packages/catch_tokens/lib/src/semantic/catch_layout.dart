@@ -209,7 +209,6 @@ abstract final class CatchLayout {
   static double get optionGroupIconSlotExtent =>
       CatchIconSize.sm + CatchSpacing.s2;
   static const double topBarHeight = 56.0;
-  static const double topBarTrailingMaxRatio = 0.58;
 
   /// The label line, and the bar, at the label's capped text scale: larger
   /// text grows them instead of spilling out.

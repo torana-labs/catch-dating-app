@@ -149,7 +149,9 @@ scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart` a
   button in the pane itself, under what it is about.
 - The title gives way last. When it and the labels do not both fit on a phone,
   a labeled action with a glyph shows the glyph, then a label takes a second
-  line, and only then is the title shortened.
+  line, and only then is the title shortened. At large text the title of a
+  pushed page or a step takes up to four lines, under the actions where they
+  leave it no room. On a wide window what stands before it goes first.
 - `design/components/guidelines/catch.top_bar.md` describes each kind.
 
 Check: audit `header` and `bar20`; the top bar contract check; a debug build
