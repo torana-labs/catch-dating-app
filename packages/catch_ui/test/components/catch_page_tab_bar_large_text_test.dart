@@ -59,7 +59,8 @@ void main() {
 
   const two = ['Not checked in', 'Came'];
   const three = ['Everyone', 'Not checked in', 'Came'];
-  for (final labels in [two, three]) {
+  const four = ['Never', 'Once', 'Often', 'Always'];
+  for (final labels in [two, three, four]) {
     for (final scale in [1.0, 1.6, 2.0]) {
       testWidgets('${labels.length} labels stay one size at $scale', (
         tester,
@@ -81,6 +82,42 @@ void main() {
       });
     }
   }
+
+  testWidgets('nothing is on until someone chooses', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final changes = <int>[];
+    await _pumpWords(
+      tester,
+      labels: four,
+      textScale: 1,
+      width: 358,
+      selected: null,
+      onChanged: changes.add,
+    );
+    const pill = ValueKey<String>('catch_segmented.pill');
+    expect(find.byKey(pill), findsNothing);
+    for (final label in four) {
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(label)),
+        isSemantics(isButton: true, isSelected: false),
+      );
+    }
+    await tester.tap(find.text('Often'));
+    expect(changes, [2]);
+
+    await _pumpWords(
+      tester,
+      labels: four,
+      textScale: 1,
+      width: 358,
+      selected: 2,
+    );
+    expect(
+      tester.getRect(find.byKey(pill)).center.dx,
+      closeTo(tester.getCenter(find.text('Often')).dx, 1),
+    );
+    semantics.dispose();
+  });
 
   testWidgets('a label that does not fit takes a second line', (tester) async {
     await _pumpWords(
@@ -165,6 +202,7 @@ Future<void> _pumpWords(
   required List<String> labels,
   required double textScale,
   required double width,
+  int? selected = 0,
   ValueChanged<int>? onChanged,
   ValueListenable<double>? position,
 }) async {
@@ -179,7 +217,7 @@ Future<void> _pumpWords(
             child: SizedBox(
               width: width,
               child: CatchPageTabBar<int>.segmented(
-                selected: 0,
+                selected: selected,
                 onChanged: onChanged ?? (_) {},
                 position: position,
                 options: [

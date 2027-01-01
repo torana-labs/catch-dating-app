@@ -44,8 +44,10 @@ class CatchPageTabBar<T> extends StatelessWidget implements CatchPrimaryRail {
          'Only the sliding pill has a position.',
        );
 
-  /// The committed value; a followed [position] does not change it.
-  final T selected;
+  /// The committed value; a followed [position] does not change it. Null, where
+  /// no option has that value, is a question nobody answered yet: no item is
+  /// on.
+  final T? selected;
   final ValueChanged<T>? onChanged;
   final List<CatchOption<T>> options;
 
@@ -91,7 +93,7 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
     required this.position,
   });
 
-  final T selected;
+  final T? selected;
   final List<CatchOption<T>> options;
   final ValueChanged<T>? onChanged;
   final CatchPageTabBarSize size;
@@ -109,9 +111,9 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
     final ground = CatchRootScope.groundOf(context);
-    final index = options
-        .indexWhere((option) => option.value == selected)
-        .clamp(0, options.length - 1);
+    final found = options.indexWhere((option) => option.value == selected);
+    final chosen = found >= 0 || selected != null;
+    final index = found.clamp(0, options.length - 1);
     final position = this.position;
     // A pill that follows a position moves with it and adds nothing.
     final duration =
@@ -127,9 +129,9 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
     // selection.
     Widget item(int at, {required int inked, bool wraps = false}) {
       final option = options[at];
-      final on = at == index;
+      final on = chosen && at == index;
       final count = option.count;
-      final color = at == inked ? t.onPrimary : t.ink;
+      final color = chosen && at == inked ? t.onPrimary : t.ink;
       final body = Padding(
         padding: const EdgeInsets.symmetric(horizontal: CatchSpacing.s3),
         child: Row(
@@ -271,21 +273,22 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
             return Stack(
               fit: StackFit.expand,
               children: [
-                AnimatedPositionedDirectional(
-                  duration: duration,
-                  curve: GeneratedCatchEasingTokens.standard,
-                  start: on.left,
-                  top: on.top,
-                  width: on.width,
-                  height: on.height,
-                  child: DecoratedBox(
-                    key: const ValueKey<String>('catch_segmented.pill'),
-                    decoration: BoxDecoration(
-                      color: t.primary,
-                      borderRadius: pillRadius,
+                if (chosen)
+                  AnimatedPositionedDirectional(
+                    duration: duration,
+                    curve: GeneratedCatchEasingTokens.standard,
+                    start: on.left,
+                    top: on.top,
+                    width: on.width,
+                    height: on.height,
+                    child: DecoratedBox(
+                      key: const ValueKey<String>('catch_segmented.pill'),
+                      decoration: BoxDecoration(
+                        color: t.primary,
+                        borderRadius: pillRadius,
+                      ),
                     ),
                   ),
-                ),
                 // Between two items each label takes its ink from the
                 // part of it the pill covers, so neither is ever light
                 // on the track or dark on the pill. At rest the labels
