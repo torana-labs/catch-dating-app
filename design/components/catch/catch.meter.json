@@ -18,7 +18,7 @@
   "absorbs": [
     "CatchBarIndicator"
   ],
-  "summary": "Progress, caps and steps on a rounded track.",
+  "summary": "Progress, steps and shares on a rounded track.",
   "design": {
     "figma": {
       "status": "unmapped",
@@ -67,12 +67,11 @@
         "tsType": "CatchMeterVariant",
         "values": [
           "progress",
-          "cap",
           "segments",
           "stack"
         ],
         "default": "progress",
-        "notes": "The system's kind."
+        "notes": "The system's kind. Web only: cap, a bar with a limit mark."
       },
       {
         "name": "size",
@@ -81,12 +80,11 @@
         "dartType": "CatchMeterSize",
         "tsType": "CatchMeterSize",
         "values": [
-          "sm",
           "md",
           "lg"
         ],
         "default": "md",
-        "notes": "The system's thickness: 4, 6 or 8."
+        "notes": "The system's thickness: 6 or 8. Web only: 4."
       },
       {
         "name": "color",
@@ -97,26 +95,24 @@
         "values": [
           "ink",
           "format",
-          "success",
-          "warning",
-          "danger"
+          "warning"
         ],
         "default": "ink",
-        "notes": "The system's fill."
+        "notes": "The system's fill. Web only: success and danger."
       },
       {
         "name": "format",
         "type": "enum",
         "required": false,
-        "dartType": "CatchFormat?",
-        "tsType": "CatchFormat",
+        "tsType": "\"run\" | \"dinner\" | \"games\" | \"courts\" | \"nightsOut\"",
         "values": [
           "run",
           "dinner",
           "games",
           "courts",
           "nightsOut"
-        ]
+        ],
+        "notes": "Web only: Flutter takes the nearest root's format."
       },
       {
         "name": "showLabel",
@@ -130,8 +126,8 @@
         "name": "limit",
         "type": "number",
         "required": false,
-        "dartType": "num?",
-        "tsType": "number"
+        "tsType": "number",
+        "notes": "Web only: where a cap's limit mark sits."
       },
       {
         "name": "parts",
@@ -139,12 +135,12 @@
         "required": false,
         "dartType": "List<CatchMeterPart>",
         "tsType": "readonly CatchMeterPart[]",
-        "default": "const []"
+        "default": "const []",
+        "notes": "A share is ink, muted, courts or games. Web only: indigo and the other formats."
       }
     ],
     "states": [
       "progress",
-      "cap",
       "segments",
       "stack",
       "on-colour",
@@ -152,7 +148,6 @@
     ],
     "slots": [],
     "tokens": [
-      "stroke.meterSm",
       "stroke.meterMd",
       "stroke.meterLg",
       "theme.light.color.track",
@@ -242,7 +237,7 @@
       "catch.mini_bar_chart",
       "catch.distance_ring"
     ],
-    "reason": "A known value against a maximum, a limit, equal steps or shares of a whole, on one track. CatchBarIndicator compares values across bars; the distance ring is a radial T3 measure."
+    "reason": "A known value against a maximum, equal steps or shares of a whole, on one track. CatchBarIndicator compares values across bars; the distance ring is a radial T3 measure."
   },
   "system": {
     "name": "Meter",

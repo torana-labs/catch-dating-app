@@ -42,22 +42,23 @@ void main() {
   testWidgets(
     'every reveal recipe exposes resting content with reduced motion',
     (tester) async {
-      for (final variant in CatchRevealViewportVariant.values) {
+      const animation = AlwaysStoppedAnimation<double>(0);
+      const child = SizedBox(
+        key: ValueKey('resting-child'),
+        width: 100,
+        height: 80,
+        child: ColoredBox(color: Colors.blue),
+      );
+      for (final reveal in const [
+        CatchRevealViewport(animation: animation, child: child),
+        CatchRevealViewport.stationary(animation: animation, child: child),
+      ]) {
         await tester.pumpWidget(
           MaterialApp(
             theme: AppTheme.light,
             home: MediaQuery(
               data: const MediaQueryData(disableAnimations: true),
-              child: CatchRevealViewport(
-                variant: variant,
-                animation: const AlwaysStoppedAnimation<double>(0),
-                child: const SizedBox(
-                  key: ValueKey('resting-child'),
-                  width: 100,
-                  height: 80,
-                  child: ColoredBox(color: Colors.blue),
-                ),
-              ),
+              child: reveal,
             ),
           ),
         );

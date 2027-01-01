@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:catch_consumer_app/profile/form_profiles_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_profiles/domain/form_profile.dart';
 import 'package:catch_profiles/domain/form_profile_photo_preview.dart';
@@ -43,7 +42,9 @@ class FormProfilePhotoField extends ConsumerWidget {
         photo: photo,
         label: field.label,
         selected: selected,
-        onChanged: busy ? null : onChanged,
+        onChanged: (selected) {
+          if (!busy) onChanged(selected);
+        },
         onRetry: () => ref.invalidate(provider),
       ),
     );
@@ -132,17 +133,13 @@ class _FormProfilePhotoSelectionFieldState
           onPressed: widget.onRetry,
           variant: CatchButtonVariant.secondary,
         ),
-      CatchFieldLanes.single(
-        child: CatchField.toggle(
-          copy: catchFieldCopy(context.l10n),
-          title: widget.label,
-          helperText: context.l10n.formProfileUsePhoto,
-          titleMaxLines: 3,
-          contractExemption:
-              'Photo selection uses the exact source question after owned preview; claim revalidates and safety-checks the original bytes.',
-          value: widget.selected,
-          onChanged: _decoded ? widget.onChanged : null,
-        ),
+      CatchSettingRow(
+        title: widget.label,
+        support: context.l10n.formProfileUsePhoto,
+        contractExemption:
+            'Photo selection uses the exact source question after owned preview; claim revalidates and safety-checks the original bytes.',
+        value: widget.selected,
+        onChanged: _decoded ? widget.onChanged : null,
       ),
     ],
   );

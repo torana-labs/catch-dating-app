@@ -10,8 +10,8 @@ import 'package:catch_host_app/forms/responses_state.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -71,14 +71,14 @@ class HostApplicationsScreen extends ConsumerWidget {
         .where((each) => each.read.error != null && each.read.value == null)
         .firstOrNull;
     final state = pages.length < _waiting.length
-        ? const HostApplicationsState(status: HostApplicationsStatus.loading)
+        ? null
         : HostApplicationsState.of(
             pages.expand((page) => page.inboxEntries),
             canLoadMore: pages.any((page) => page.canLoadMore),
             loadingMore: pages.any((page) => page.loadingMore),
             loadMoreFailed: pages.any((page) => page.loadMoreError != null),
           );
-    final total = state.total;
+    final total = state?.total;
     final Widget body;
     if (actor.isSettledData && uid == null) {
       body = CatchErrorState(
@@ -87,22 +87,28 @@ class HostApplicationsScreen extends ConsumerWidget {
         retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
         onRetry: () => hostSwitchTo(context, Routes.authScreen),
       );
-    } else if (failed != null) {
-      body = CatchLocalizedErrorState(
-        failed.read.error!,
-        context: AppErrorContext.formResponses,
-        onRetry: () {
-          for (final (:read, :request) in reads) {
-            if (read.error == null) continue;
-            ref
-                .read(hostFormResponsesControllerProvider(request).notifier)
-                .retry();
-          }
-        },
-      );
     } else {
       body = HostApplicationsBody(
-        state: state,
+        data: failed != null
+            ? catchDataFailed(
+                context,
+                failed.read.error!,
+                failed: l10n.hostApplicationsUnavailable,
+                errorContext: AppErrorContext.formResponses,
+                onRetry: () {
+                  for (final (:read, :request) in reads) {
+                    if (read.error == null) continue;
+                    ref
+                        .read(
+                          hostFormResponsesControllerProvider(request).notifier,
+                        )
+                        .retry();
+                  }
+                },
+              )
+            : state == null
+            ? const CatchData.loading()
+            : CatchData.ready(state),
         now: now ?? DateTime.now(),
         onOpen: (entry) {
           for (final (:read, :request) in reads) {

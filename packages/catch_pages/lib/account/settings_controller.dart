@@ -2,6 +2,7 @@ import 'package:catch_account/data/require_signed_in_uid.dart';
 import 'package:catch_pages/account/auth_session_controller.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/errors/app_error_context.dart';
+import 'package:catch_platform/persistence/writes_in_turn.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
 import 'package:catch_safety/data/safety_repository.dart';
@@ -94,13 +95,12 @@ class SettingsController extends _$SettingsController {
   static final unblockUserMutation = Mutation<void>();
   static final saveHostAnalyticsMutation = Mutation<void>();
 
-  /// The write asked for last, until it is done: what it was, and its result.
-  ({Object action, Future<void> result})? _newest;
+  final _writes = WritesInTurn<void>();
 
   @override
   void build() {}
 
-  Future<void> saveHostAnalytics(bool granted) => _inTurn(
+  Future<void> saveHostAnalytics(bool granted) => _writes.run(
     () => withAppErrorContext(
       () => ref.read(appAnalyticsProvider).setHostAnalyticsPermission(granted),
       context: const AppErrorContext(
@@ -116,7 +116,7 @@ class SettingsController extends _$SettingsController {
     required SettingsPreference preference,
     required bool value,
   }) {
-    return _inTurn(
+    return _writes.run(
       () => _savePreference(preference: preference, value: value),
       action: (preference, value),
     );
@@ -133,7 +133,7 @@ class SettingsController extends _$SettingsController {
   }
 
   Future<void> requestAccountDeletion() {
-    return _inTurn(_requestAccountDeletion, action: _Write.deletion);
+    return _writes.run(_requestAccountDeletion, action: _Write.deletion);
   }
 
   Future<void> _requestAccountDeletion() async {
@@ -142,40 +142,12 @@ class SettingsController extends _$SettingsController {
   }
 
   Future<void> unblockUser({required String targetUserId}) {
-    return _inTurn(
+    return _writes.run(
       () => ref
           .read(safetyRepositoryProvider)
           .unblockUser(targetUserId: targetUserId),
       action: (_Write.unblock, targetUserId),
     );
-  }
-
-  /// Sends one write after another, so a write never reports the result of
-  /// another: one that is asked for while another is on its way waits for it,
-  /// whatever comes of it. The same one asked for twice is sent once.
-  Future<void> _inTurn(
-    Future<void> Function() write, {
-    required Object action,
-  }) {
-    final before = _newest;
-    if (before?.action == action) return before!.result;
-
-    final result = before == null
-        ? Future<void>.sync(write)
-        : before.result.then<void>(
-            (_) => write(),
-            onError: (Object _, StackTrace _) => write(),
-          );
-    _newest = (action: action, result: result);
-    void done() {
-      if (identical(_newest?.result, result)) _newest = null;
-    }
-
-    result.then<void>(
-      (_) => done(),
-      onError: (Object _, StackTrace _) => done(),
-    );
-    return result;
   }
 }
 

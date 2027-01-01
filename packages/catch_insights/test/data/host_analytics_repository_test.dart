@@ -192,6 +192,49 @@ void main() {
     expect(HostAnalyticsEventRow.fromMap(base).currency, defaultCurrencyCode);
   });
 
+  test('money in several currencies has no total, and one currency names '
+      'itself', () {
+    HostAnalyticsReport report(String status, List<String> currencies) =>
+        HostAnalyticsReport.fromCallableData({
+          'generatedAt': '2026-06-18T02:30:00.000Z',
+          'summaryCards': [
+            {
+              'id': HostAnalyticsMetricIds.revenue,
+              'label': 'Revenue',
+              'value': 0,
+              'unit': 'money_minor',
+              'status': status,
+            },
+            {
+              'id': HostAnalyticsMetricIds.bookings,
+              'label': 'Bookings',
+              'value': 3,
+              'unit': 'count',
+              'status': 'partial',
+            },
+          ],
+          'topEvents': [
+            for (final (index, currency) in currencies.indexed)
+              {
+                'eventId': 'event-$index',
+                'organizerId': 'club-1',
+                'title': 'Morning miles',
+                'startTime': '2026-06-18T02:30:00.000Z',
+                'status': 'completed',
+                'currency': currency,
+              },
+          ],
+        });
+    final mixed = report('partial', ['INR', 'USD']);
+    expect(mixed.metric(HostAnalyticsMetricIds.revenue), isNull);
+    expect(mixed.metric(HostAnalyticsMetricIds.bookings)?.value, 3);
+    expect(mixed.moneyCurrency(market: 'INR'), 'INR');
+    final single = report('ready', ['USD', 'USD']);
+    expect(single.metric(HostAnalyticsMetricIds.revenue)?.value, 0);
+    expect(single.moneyCurrency(market: 'INR'), 'USD');
+    expect(report('missing', []).moneyCurrency(market: 'INR'), 'INR');
+  });
+
   cacheLifetimeHarness(_harnessSubject);
 
   test('a roster write for one organizer refetches its and every-organizer '

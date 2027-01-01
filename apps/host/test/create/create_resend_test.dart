@@ -74,6 +74,12 @@ class _Server {
   final sent = <String>[];
   final _receipts = <String, int>{};
 
+  /// Why the event can't be read, if it can't.
+  Object? readFailure;
+
+  PrivateEventBasicSummary read() =>
+      readFailure == null ? event : throw readFailure!;
+
   PrivateEventBasicSummary get event => PrivateEventBasicSummary(
     eventId: 'event-1',
     organizerId: 'club-1',
@@ -198,12 +204,14 @@ class _Gallery extends Fake implements ImageUploadRepository {
 void main() {
   late _Server server;
   late int photoFailures;
+  late Object photoFailure;
   late List<String> uploads;
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     server = _Server();
     photoFailures = 0;
+    photoFailure = StateError('upload failed');
     uploads = [];
   });
 
@@ -219,7 +227,7 @@ void main() {
     EventDraft? kept,
   }) {
     final events = setupViewFeed(
-      ({required organizerId, required eventId}) async => server.event,
+      ({required organizerId, required eventId}) async => server.read(),
       organizerId: 'club-1',
       eventId: 'event-1',
     );
@@ -262,7 +270,7 @@ void main() {
               return (
                 uploaded: const <UploadedPhoto>[],
                 failed: photos,
-                error: StateError('upload failed'),
+                error: photoFailure,
               );
             },
           ),
@@ -528,6 +536,24 @@ void main() {
     expect(app.state().photosNotAdded, 0);
   });
 
+  test('why a photo was refused stays until photos are sent again', () async {
+    final app = open();
+    await flushTestEventQueue();
+    photoFailures = 1;
+    photoFailure = FirebaseFunctionsException(
+      code: 'failed-precondition',
+      message: 'This photo is too large.',
+    );
+    await app.flow.addPhotos();
+    await press(app.flow);
+    app.flow.edit((draft) => draft.copyWith(name: 'Wednesday Trivia'));
+    expect(app.state().step, CreateStep.when);
+    expect(app.state().photoError, photoFailure);
+
+    await app.flow.retryPhotos();
+    expect(app.state().photoError, isNull);
+  });
+
   test('a failed photo says so and does not hold up Next', () async {
     final app = open();
     await flushTestEventQueue();
@@ -567,6 +593,20 @@ void main() {
       expect(app.state().draft.capacity, '24');
       expect(app.state().waitlist, isFalse);
       expect(app.state().changedSince, isFalse);
+    });
+
+    test('says it did not load, and opens on the next try', () async {
+      server.readFailure = StateError('offline');
+      final app = open(fromEvents: true, kept: copy());
+      await flushTestEventQueue();
+      expect(app.state().savedError, server.readFailure);
+
+      server.readFailure = null;
+      app.flow.retrySaved();
+      await flushTestEventQueue();
+      expect(app.state().savedError, isNull);
+      expect(app.state().draft.name, 'Tuesday Trivia Night');
+      expect(app.state().draft.price, '499');
     });
 
     test('says when the event changed after that', () async {

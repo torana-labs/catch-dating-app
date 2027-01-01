@@ -3,8 +3,9 @@ import 'package:catch_live/domain/event_assistance_case.dart';
 import 'package:catch_live/domain/event_assistance_delivery.dart';
 import 'package:catch_live/domain/event_success_presence.dart';
 import 'package:catch_live/domain/event_success_standings.dart';
-import 'package:catch_live/parts/live_plan_step_row.dart';
+import 'package:catch_live/domain/live_plan_step_status.dart';
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where the console is: still reading, no saved plan for tonight, running
@@ -114,6 +115,33 @@ class HostLiveState {
   });
 
   const HostLiveState.loading() : this(status: HostLiveStatus.loading);
+
+  /// An event in the second of four steps, whose shape the page loads in.
+  static final sample = HostLiveState(
+    status: HostLiveStatus.running,
+    steps: [
+      for (var index = 0; index < 4; index += 1)
+        HostLivePlanStep(
+          step: const EventRunOfShowStep(
+            stage: EventSuccessStage.opening,
+            title: CatchSkeleton.sampleRecordTitle,
+            hostInstruction: CatchSkeleton.sampleDescriptionText,
+            attendeeExperience: CatchSkeleton.sampleSupportingText,
+            durationMinutes: 20,
+          ),
+          startsAt: DateTime(2026),
+          status: switch (index) {
+            0 => LivePlanStepStatus.done,
+            1 => LivePlanStepStatus.now,
+            _ => LivePlanStepStatus.next,
+          },
+        ),
+    ],
+    activeIndex: 1,
+    checkedIn: 10,
+    booked: 10,
+    places: 10,
+  );
 
   final HostLiveStatus status;
 

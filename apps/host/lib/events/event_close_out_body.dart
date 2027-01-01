@@ -1,6 +1,7 @@
 import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_bookings/parts/host_event_close_out_row.dart';
 import 'package:catch_host_app/events/event_close_out_state.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_review_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
@@ -20,6 +21,7 @@ class HostEventCloseOutBody extends StatelessWidget {
     required this.onRetry,
     this.options = const <HostEventCloseOutOption, bool>{},
     this.onOption,
+    this.problems = const {},
   });
 
   final HostEventCloseOutState state;
@@ -36,40 +38,44 @@ class HostEventCloseOutBody extends StatelessWidget {
   /// Flips an after-closing switch; null hides the switches.
   final void Function(HostEventCloseOutOption option, bool on)? onOption;
 
+  /// Why the last mark was not kept; it stands over the guests.
+  final Map<String, Widget> problems;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    switch (state.status) {
-      case HostEventCloseOutStatus.loading:
-        return const CatchPageBody.screen(child: CatchLoadingIndicator());
-      case HostEventCloseOutStatus.error:
-        return CatchPageBody.screen(
-          child: CatchErrorState(
+    return CatchDataBody<HostEventCloseOutState>(
+      data: switch (state.status) {
+        HostEventCloseOutStatus.loading => const CatchData.loading(),
+        HostEventCloseOutStatus.error => CatchData.failed(
+          CatchErrorState(
             title: l10n.hostEventsWorkspaceErrorTitle,
             message: l10n.hostEventsErrorBody,
             retryLabel: l10n.hostEventsRetry,
             onRetry: onRetry,
           ),
-        );
-      case HostEventCloseOutStatus.ready:
-        break;
-    }
-    final rows = <EventAttendee>[
-      ...state.unchecked,
-      ...state.checked.where((attendee) => marks.containsKey(attendee.id)),
-    ]..sort((a, b) => a.searchName.compareTo(b.searchName));
-    final open = state.unchecked
-        .where(
-          (attendee) =>
-              !marks.containsKey(attendee.id) &&
-              !state.recordedNoShow(attendee),
-        )
-        .length;
-    final report = state.report;
-    return CatchPageBody.screen(
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [
+        ),
+        HostEventCloseOutStatus.ready => CatchData.ready(state),
+      },
+      sample: const HostEventCloseOutState(
+        status: HostEventCloseOutStatus.ready,
+        came: 18,
+        booked: 24,
+      ),
+      sectionsBuilder: (state) {
+        final rows = <EventAttendee>[
+          ...state.unchecked,
+          ...state.checked.where((attendee) => marks.containsKey(attendee.id)),
+        ]..sort((a, b) => a.searchName.compareTo(b.searchName));
+        final open = state.unchecked
+            .where(
+              (attendee) =>
+                  !marks.containsKey(attendee.id) &&
+                  !state.recordedNoShow(attendee),
+            )
+            .length;
+        final report = state.report;
+        return [
           CatchStack(
             gap: CatchStackGap.g8,
             children: [
@@ -101,7 +107,8 @@ class HostEventCloseOutBody extends StatelessWidget {
             title: l10n.hostEventsCloseOutNotCheckedIn,
             empty: l10n.hostEventsCloseOutEmpty,
             children: [
-              for (final attendee in rows)
+              for (final attendee in rows) ...[
+                ?problems[attendee.id],
                 HostEventCloseOutRow(
                   key: ValueKey<String>('host-event-close-out-${attendee.id}'),
                   attendee: attendee,
@@ -111,6 +118,7 @@ class HostEventCloseOutBody extends StatelessWidget {
                             (state.recordedNoShow(attendee) ? false : null),
                   onMark: (came) => onMark(attendee, came),
                 ),
+              ],
             ],
           ),
           if (state.reportError case final error?)
@@ -137,44 +145,42 @@ class HostEventCloseOutBody extends StatelessWidget {
                     report.notExpected,
                   ),
                 ])
-                  CatchIndexRow(
-                    title: label,
-                    end: CatchRowEnd.value('$count'),
-                    density: CatchIndexRowSize.compact,
-                    onTap: null,
-                  ),
+                  CatchFactRow(label: label, value: '$count'),
               ],
             ),
           if (onOption case final onOption?)
-            CatchSection(
-              title: l10n.hostEventsCloseOutAfterTitle,
-              children: [
-                if (state.closeOutRead.error case final error?
-                    when !state.closeOutRead.hasData)
-                  CatchLocalizedErrorBanner(
-                    error,
-                    key: const ValueKey<String>(
-                      'host-event-close-out-options-error',
-                    ),
-                    context: AppErrorContext.event,
-                    onRetry: onRetry,
-                  )
-                else if (!state.closeOutRead.hasData)
-                  const CatchLoadingIndicator()
-                else
-                  for (final option in HostEventCloseOutOption.values)
-                    HostEventCloseOutOptionRow(
-                      key: ValueKey<String>(
-                        'host-event-close-out-${option.name}',
+            if (!state.closeOutRead.hasData && !state.closeOutRead.hasError)
+              EventAssistanceLoadingSection(
+                title: l10n.hostEventsCloseOutAfterTitle,
+              )
+            else
+              CatchSection(
+                title: l10n.hostEventsCloseOutAfterTitle,
+                children: [
+                  if (state.closeOutRead.error case final error?
+                      when !state.closeOutRead.hasData)
+                    CatchLocalizedErrorBanner(
+                      error,
+                      key: const ValueKey<String>(
+                        'host-event-close-out-options-error',
                       ),
-                      option: option,
-                      on: options[option] ?? false,
-                      onChanged: (on) => onOption(option, on),
-                    ),
-              ],
-            ),
-        ],
-      ),
+                      context: AppErrorContext.event,
+                      onRetry: onRetry,
+                    )
+                  else
+                    for (final option in HostEventCloseOutOption.values)
+                      HostEventCloseOutOptionRow(
+                        key: ValueKey<String>(
+                          'host-event-close-out-${option.name}',
+                        ),
+                        option: option,
+                        on: options[option] ?? false,
+                        onChanged: (on) => onOption(option, on),
+                      ),
+                ],
+              ),
+        ];
+      },
     );
   }
 }
@@ -209,19 +215,13 @@ class HostEventCloseOutOptionRow extends StatelessWidget {
         l10n.hostEventsCloseOutNoShowsBody,
       ),
     };
-    return CatchIndexRow(
+    return CatchSettingRow(
       title: title,
-      subtitle: subtitle,
-      onTap: null,
-      end: CatchRowEnd.control(
-        CatchToggleInput(
-          value: on,
-          semanticLabel: title,
-          contractExemption:
-              'An after-closing choice saved with close-out, not a form field.',
-          onChanged: onChanged,
-        ),
-      ),
+      support: subtitle,
+      value: on,
+      contractExemption:
+          'An after-closing choice saved with close-out, not a form field.',
+      onChanged: onChanged,
     );
   }
 }

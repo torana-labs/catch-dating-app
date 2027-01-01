@@ -82,22 +82,26 @@ void main() {
       expect(_chevron, findsNothing);
     }, variant: _iOS);
 
-    testWidgets('never cuts why it waits', (tester) async {
+    testWidgets('never cuts what it is or why it waits', (tester) async {
+      const title =
+          'Give back the tickets of the guests who paid for one place twice';
       const support =
           'Three guests paid twice when the door list was read again, so each '
           'of them is owed one ticket back before the end of the week.';
       await _pump(tester, [
         SizedBox(
           width: 240,
-          child: CatchTaskRow(title: 'Refunds', support: support, onTap: () {}),
+          child: CatchTaskRow(title: title, support: support, onTap: () {}),
         ),
       ]);
-      expect(
-        tester
-            .renderObject<RenderParagraph>(find.text(support))
-            .didExceedMaxLines,
-        isFalse,
-      );
+      for (final text in [title, support]) {
+        expect(
+          tester
+              .renderObject<RenderParagraph>(find.text(text))
+              .didExceedMaxLines,
+          isFalse,
+        );
+      }
     });
   });
 }

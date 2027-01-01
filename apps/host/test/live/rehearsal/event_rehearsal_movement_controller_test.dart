@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_movement_controller.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_movement_view_model.dart';
@@ -92,7 +93,7 @@ void main() {
       Future<EventRehearsalBootstrap>? reentrant;
       container.listen(provider, (_, next) {
         if (next is RehearsalMovementForm &&
-            next.phase == RehearsalMovementPhase.submitting) {
+            next.phase == EventAssistancePhase.submitting) {
           reentrant = actions.submit(command);
         }
       });
@@ -103,7 +104,7 @@ void main() {
       expect(form().canDismiss, isFalse);
       confirm();
       final result = await pending;
-      expect(form().phase, RehearsalMovementPhase.saved);
+      expect(form().phase, EventAssistancePhase.saved);
       expect(await actions.submit(command), same(result));
       expect(repository.writes.length, 1);
     },
@@ -136,7 +137,7 @@ void main() {
       expect(repository.writes.last.change.toJson(), original.toJson());
       confirm(later: true);
       await retry;
-      expect(form().phase, RehearsalMovementPhase.saved);
+      expect(form().phase, EventAssistancePhase.saved);
     },
   );
   test(
@@ -203,7 +204,7 @@ void main() {
           ),
         ),
       );
-      expect(form().phase, RehearsalMovementPhase.refreshRequired);
+      expect(form().phase, EventAssistancePhase.refreshRequired);
       await expectLater(actions.retry(), throwsA(isA<ValidationException>()));
       await settle();
       final fresh = container.read(query).requireValue;
@@ -357,7 +358,7 @@ void main() {
         );
         repository.writes.last.result.complete(result);
         expect(await pending, same(result));
-        expect(form().phase, RehearsalMovementPhase.saved);
+        expect(form().phase, EventAssistancePhase.saved);
       },
     );
   }

@@ -10,6 +10,7 @@ import 'package:catch_organizers/organizers.dart';
 import 'package:catch_pages/sign_in/auth_controller.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData;
 import 'package:riverpod/misc.dart' show Override;
 
 import 'onboarding_fixtures.dart';
@@ -17,7 +18,7 @@ import 'onboarding_fixtures.dart';
 /// Sign-in and organiser setup capture fixtures: Lantern Lane Social, a
 /// Bandra quiz and supper club, signing in on +91 and starting its page.
 
-const _organizerId = 'lantern-lane';
+const onboardingOrganizerId = 'lantern-lane';
 
 /// Sign in with the number typed.
 Widget hostOnboardingSignInCapture() => const HostSignInScreen(
@@ -45,29 +46,37 @@ List<Override> hostOnboardingCodeOverrides() => [
 Widget hostOnboardingSetupCapture() =>
     const HostSetupScreen(restoreSavedDraft: false);
 
-List<Override> hostOnboardingSetupOverrides(HostSetupStep step) => [
-  // No page found for the number: setup starts a new page.
+///
+/// [search] answers what was found for the number, no page by default, and
+/// [state] stands in for a setup filled in as far as [step].
+List<Override> hostOnboardingSetupOverrides(
+  HostSetupStep step, {
+  Future<ClaimableOrganizers> Function()? search,
+  HostSetupState? state,
+  OnboardingPaymentController? payments,
+}) => [
   hostClaimableOrganizersProvider.overrideWith(
-    (ref) async => ClaimableOrganizers.none,
+    (ref) => search?.call() ?? Future.value(ClaimableOrganizers.none),
   ),
   hostSetupControllerProvider.overrideWith(
     () => _SeededSetupController(
-      onboardingState(
-        step: step,
-        withDetails: step != HostSetupStep.start,
-        organizerId: step.index >= HostSetupStep.payments.index
-            ? _organizerId
-            : null,
-      ),
+      state ??
+          onboardingState(
+            step: step,
+            withDetails: step != HostSetupStep.start,
+            organizerId: step.index >= HostSetupStep.payments.index
+                ? onboardingOrganizerId
+                : null,
+          ),
     ),
   ),
   hostFormPaymentControllerProvider(
-    _organizerId,
-  ).overrideWith(_NotConnectedPaymentController.new),
-  watchOrganizerProvider(_organizerId).overrideWith(
+    onboardingOrganizerId,
+  ).overrideWith(() => payments ?? OnboardingPaymentController()),
+  watchOrganizerProvider(onboardingOrganizerId).overrideWith(
     (ref) => Stream.value(
       HostOperationsFixtures.primaryOrganizer.copyWith(
-        id: _organizerId,
+        id: onboardingOrganizerId,
         name: 'Lantern Lane Social',
         publicPage: OrganizerPublicPage.fromJson(const {
           'publishStatus': 'published',
@@ -97,10 +106,38 @@ class _SeededSetupController extends HostSetupController {
   HostSetupState build() => _seed;
 }
 
-class _NotConnectedPaymentController extends HostFormPaymentController {
+/// Payouts with nothing connected, after as many reads failed as there are
+/// [failures].
+class OnboardingPaymentController extends HostFormPaymentController {
+  OnboardingPaymentController({
+    this.failures = const [],
+    this.connections = const [],
+  });
+
+  final List<Object> failures;
+  final List<HostFormPaymentConnection> connections;
+  int _reads = 0;
+
+  /// What was asked of the provider's sign-in.
+  final asked = <String>[];
+
   @override
-  Future<HostFormPaymentSetupState> build(String organizerId) async =>
-      const HostFormPaymentSetupState(
-        setup: HostFormPaymentSetup(available: true, connections: []),
-      );
+  Future<HostFormPaymentSetupState> build(String organizerId) async {
+    _reads++;
+    if (_reads <= failures.length) throw failures[_reads - 1];
+    return HostFormPaymentSetupState(
+      setup: HostFormPaymentSetup(available: true, connections: connections),
+    );
+  }
+
+  @override
+  Future<void> connect() async {
+    asked.add('connect');
+    state = AsyncData(
+      HostFormPaymentSetupState(setup: state.requireValue.setup, pending: true),
+    );
+  }
+
+  @override
+  Future<void> reconnect() async => asked.add('reconnect');
 }

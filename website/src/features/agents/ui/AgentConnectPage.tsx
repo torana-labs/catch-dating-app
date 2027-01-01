@@ -58,21 +58,21 @@ export function AgentConnectView(props: AgentConnectController) {
           {phase === "loading" ? <CatchSkeleton count={4} label={copy.loading} shape="rows" /> : null}
           {phase === "signedOut" ? <CatchGroundCard ground="white" outlined>
             <CatchStack align="start">
-              <SignInButton label={copy.signedOut.action} size="md" variant="primary" />
+              <SignInButton label={copy.signedOut.action} variant="primary" />
             </CatchStack>
           </CatchGroundCard> : null}
           {phase === "phoneNeeded" ? <CatchGroundCard ground="white" outlined>
             <CatchStack align="start">
               {/* Linking a phone keeps the same account, so only this callback says the request can be read now. */}
-              <SignInButton label={copy.phoneNeeded.action} onSignedIn={props.refresh} size="md" variant="primary" />
+              <SignInButton label={copy.phoneNeeded.action} onSignedIn={props.refresh} variant="primary" />
             </CatchStack>
           </CatchGroundCard> : null}
           {phase === "failed" ? <CatchStack align="start">
-            <CatchButton label={copy.retry} onPressed={props.refresh} size="md" variant="secondary" />
+            <CatchButton label={copy.retry} onPressed={props.refresh} variant="secondary" />
           </CatchStack> : null}
           {phase === "noOrganizers" ? <NewOrganizer {...props} /> : null}
           {phase === "answered" ? <CatchStack align="start">
-            <CatchButton label={copy.answered.action} onPressed={props.returnToAgent} size="md" variant="secondary" />
+            <CatchButton label={copy.answered.action} onPressed={props.returnToAgent} variant="secondary" />
           </CatchStack> : null}
           {phase === "ready" && connection ? <RequestSections {...props} connection={connection} /> : null}
           {props.decideFailed && (phase === "ready" || phase === "noOrganizers") ?
@@ -101,8 +101,8 @@ function NewOrganizer(props: AgentConnectController) {
             {form.summary.lines.map((line) => <CatchText as="p" key={line} tone="secondary" variant="body-small">{line}</CatchText>)}
           </CatchStack>
           <CatchStack direction="row" gap={8} wrap>
-            <CatchButton label={words.create} onPressed={form.create} size="md" status={form.busy ? "loading" : "idle"} variant="primary" />
-            <CatchButton label={words.back} onPressed={form.busy ? null : form.back} size="md" variant="secondary" />
+            <CatchButton label={words.create} onPressed={form.create} status={form.busy ? "loading" : "idle"} variant="primary" />
+            <CatchButton label={words.back} onPressed={form.busy ? null : form.back} variant="secondary" />
           </CatchStack>
           {problem}
         </CatchStack>
@@ -127,7 +127,7 @@ function NewOrganizer(props: AgentConnectController) {
             onChanged={form.setCity} recipe="select" required title={words.city} value={form.cityId}
             values={newOrganizerCities.map((city) => city.id)} />
           <CatchStack direction="row" gap={8} wrap>
-            <CatchButton label={words.continue} onPressed={noop} size="md" status={form.busy ? "loading" : "idle"} type="submit"
+            <CatchButton label={words.continue} onPressed={noop} status={form.busy ? "loading" : "idle"} type="submit"
               variant="primary" />
             <CancelButton {...props} />
           </CatchStack>
@@ -139,7 +139,7 @@ function NewOrganizer(props: AgentConnectController) {
 }
 
 function CancelButton({cancel, deciding}: AgentConnectController) {
-  return <CatchButton label={copy.cancel} onPressed={deciding ? null : cancel} size="md"
+  return <CatchButton label={copy.cancel} onPressed={deciding ? null : cancel}
     status={deciding === "deny" ? "loading" : "idle"} variant="secondary" />;
 }
 
@@ -179,7 +179,7 @@ function RequestSections(props: AgentConnectController & {connection: AgentConne
         <CatchText as="p" tone="secondary" variant="body-small">{copy.missingFeatures}</CatchText>
       </CatchStack>
       <CatchStack direction="row" gap={8} wrap>
-        <CatchButton label={copy.allow} onPressed={props.canAllow ? props.allow : null} size="md"
+        <CatchButton label={copy.allow} onPressed={props.canAllow ? props.allow : null}
           status={deciding === "approve" ? "loading" : "idle"} variant="primary" />
         <CancelButton {...props} />
       </CatchStack>

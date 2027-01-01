@@ -1,4 +1,7 @@
 class EventVenueSession {
+  /// How often a page that waits for check-in to open looks at the clock.
+  static const openingCheck = Duration(minutes: 1);
+
   const EventVenueSession({
     required this.eventId,
     required this.venueSessionToken,

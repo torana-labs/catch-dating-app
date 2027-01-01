@@ -55,7 +55,7 @@ class _FormDescriptorFields extends StatefulWidget {
 }
 
 class _FormDescriptorFieldsState extends State<_FormDescriptorFields> {
-  final _accordion = CatchAccordionController(initialExpanded: 'single');
+  final _accordion = CatchAccordionController()..toggle('single');
   String _name = 'Alex';
   String? _nickname = 'Lex';
   int? _choice = 2;

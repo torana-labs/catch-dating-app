@@ -956,7 +956,6 @@ abstract final class GeneratedCatchOpacityTokens {
   static const double hover = 0.04;
   static const double pressed = 0.08;
   static const double onColour = 0.55;
-  static const double guestTicketSpentCode = 0.35;
   @Deprecated('Alias of opacity.hover; P7 deletes it.')
   static const double controlOverlayHover = 0.04;
   static const double activityArtworkPattern = 0.22;

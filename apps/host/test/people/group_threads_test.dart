@@ -134,6 +134,7 @@ void main() {
         onOpenThread: (_) {},
         onOpenGroup: opened.add,
         onRetry: () {},
+        onMore: () {},
       ),
     );
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
@@ -348,11 +349,14 @@ void main() {
         onClearFilters: () {},
         onOpenThread: (_) {},
         onRetry: () {},
+        onMore: () {},
       ),
       size: const Size(320, 800),
     );
     expect(tester.takeException(), isNull);
-    expect(find.text('6:20 PM · 28 people'), findsOneWidget);
+    // When it went out and to how many, each said once.
+    expect(find.textContaining('6:20 PM'), findsOneWidget);
+    expect(find.textContaining('28 people'), findsOneWidget);
     expect(
       tester.getTopLeft(find.text('Guests')).dy,
       greaterThan(tester.getTopLeft(find.text('Tuesday Trivia Night')).dy),

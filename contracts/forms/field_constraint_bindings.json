@@ -5,7 +5,6 @@
   ],
   "fields": {
     "accessApplicationDocument": [
-      "city",
       "instagramHandle",
       "inviteCode",
       "referralSource",
@@ -17,27 +16,20 @@
     "balanceOrganizerApplicationsCallablePayload": [
       "balance.goals.items.people"
     ],
-    "commitEventOffersCallablePayload": [
-      "eventId"
+    "changeEventCrawlStopCallablePayload": [
+      "stop.address",
+      "stop.title"
     ],
     "configureEventAssignmentFeaturesCallablePayload": [
-      "rules.items.mode",
-      "rules.items.questionId"
+      "rules.items.mode"
     ],
     "configureEventOfferPreferencesCallablePayload": [
       "intents.expectedAmountMinor.value",
-      "intents.offerValidityMinutes.value",
       "intents.paymentInstructions.value",
       "intents.paymentLink.value.url"
     ],
-    "confirmEventAssistanceDepartureCallablePayload": [
-      "command.payload.checkpointRequest.dueAt"
-    ],
     "controlEventRehearsalCallablePayload": [
-      "staff.decision.duty",
-      "staff.decision.expiresAtMillis",
-      "staff.displayName",
-      "staff.groupId"
+      "staff.displayName"
     ],
     "createChatMessageClientWrite": [
       "data.text"
@@ -77,14 +69,9 @@
       "body"
     ],
     "createOrganizerFormAutomationCallablePayload": [
-      "actions.items.campaignId",
-      "actions.items.eventId",
-      "actions.items.kind",
-      "actions.items.tagId",
       "actions.items.webhookUrl",
       "enabled",
-      "name",
-      "trigger"
+      "name"
     ],
     "createOrganizerPostCallablePayload": [
       "text"
@@ -98,14 +85,16 @@
       "basics.localDate",
       "basics.name"
     ],
-    "createProfileDecisionClientWrite": [
-      "data.comment"
-    ],
     "createProgramWalkInCallablePayload": [
-      "displayName"
+      "displayName",
+      "partySize"
+    ],
+    "dispatchProgramTripCallablePayload": [
+      "plateDisplay"
     ],
     "eventAssistanceLateJoinInput": [
-      "policy.maxMessagesPerEpisode"
+      "policy.maxMessagesPerEpisode",
+      "policy.minimumMinutesBetweenMessages"
     ],
     "eventDocument": [
       "itinerary",
@@ -129,7 +118,6 @@
     "eventSuccessPlanDocument": [
       "attendeePrompt",
       "contextualOpenersEnabled",
-      "conversationGraphConsentMode",
       "hostGoal",
       "questionnaireConfig.customQuestions.items.options.items.label",
       "questionnaireConfig.customQuestions.items.prompt",
@@ -138,17 +126,14 @@
       "structureConfig.clusterActivityAttributes",
       "structureConfig.maxPairMeetings",
       "structureConfig.unitCount",
-      "structureConfig.unitSize",
-      "targetAttendeeCount"
+      "structureConfig.unitKind",
+      "structureConfig.unitSize"
     ],
     "eventSuccessWingmanRequestDocument": [
       "note"
     ],
     "exploreSearchCallablePayload": [
       "query"
-    ],
-    "grantEventStaffCallablePayload": [
-      "phoneNumber"
     ],
     "hostProfileDocument": [
       "bio",
@@ -158,8 +143,11 @@
     "importEventAttendeesCallablePayload": [
       "rows.items.displayName",
       "rows.items.email",
-      "rows.items.partySize",
-      "rows.items.phone"
+      "rows.items.partySize"
+    ],
+    "importProgramManifestCallablePayload": [
+      "rows.items.displayName",
+      "rows.items.householdLabel"
     ],
     "inviteProgramStaffCallablePayload": [
       "displayName"
@@ -214,39 +202,41 @@
       "phoneNumber"
     ],
     "organizerFormDraftDocument": [
-      "definition.appearance.preset",
-      "definition.completion.actionKind",
-      "definition.identityPolicy",
-      "definition.logicRules.items.action",
-      "definition.logicRules.items.conditions.items.expectedValues.items",
-      "definition.logicRules.items.conditions.items.operator",
-      "definition.logicRules.items.conditions.items.questionId",
-      "definition.logicRules.items.targetQuestionId",
-      "definition.logicRules.items.targetSectionId",
+      "definition.appearance.activityKind",
+      "definition.availability.closedMessage",
+      "definition.availability.responseLimit",
+      "definition.completion.actionLabel",
+      "definition.completion.actionUrl",
+      "definition.completion.message",
+      "definition.completion.title",
+      "definition.consent.consentCopy",
+      "definition.consent.consentVersion",
+      "definition.consent.retentionCopy",
+      "definition.description",
       "definition.messagingConsent.catchMarketingWhatsapp",
       "definition.messagingConsent.catchWhatsapp",
       "definition.messagingConsent.organizerMarketingWhatsapp",
       "definition.messagingConsent.organizerOperationsWhatsapp",
       "definition.messagingConsent.organizerWhatsapp",
       "definition.payment.amountPaise",
-      "definition.payment.connectionId",
       "definition.payment.description",
       "definition.payment.refundPolicy",
-      "definition.purpose",
-      "definition.sections.items.questions.items.answerDestination",
-      "definition.sections.items.questions.items.hostPresentation",
-      "definition.sections.items.questions.items.kind",
-      "definition.sections.items.questions.items.prefillPolicy",
-      "definition.sections.items.questions.items.privacyClass",
-      "definition.sections.items.questions.items.validation.patternPreset"
+      "definition.sections.items.questions.items.helpText",
+      "definition.sections.items.questions.items.label",
+      "definition.sections.items.questions.items.options.items.label",
+      "definition.sections.items.questions.items.validation.customError",
+      "definition.sections.items.questions.items.validation.maxFileCount",
+      "definition.sections.items.questions.items.validation.maxLength",
+      "definition.sections.items.questions.items.validation.maxNumber",
+      "definition.sections.items.questions.items.validation.maxSelections",
+      "definition.sections.items.questions.items.validation.minLength",
+      "definition.sections.items.questions.items.validation.minNumber",
+      "definition.sections.items.questions.items.validation.minSelections",
+      "definition.sections.items.title",
+      "definition.title"
     ],
     "overrideEventSuccessGroupsCallablePayload": [
-      "rounds.items.groups.items.label",
-      "rounds.items.groups.items.participantUids.items"
-    ],
-    "overrideEventSuccessRotationsCallablePayload": [
-      "rounds.items.pairings.items.uidA",
-      "rounds.items.pairings.items.uidB"
+      "rounds.items.groups.items.label"
     ],
     "placesAutocompleteCallablePayload": [
       "input"
@@ -270,6 +260,19 @@
       "readiness",
       "unavailableReason"
     ],
+    "programLodgingConfigDocument": [
+      "demand.items.beds",
+      "labels.items.roomLabel",
+      "parties.items.priority",
+      "parties.items.requiredRoomType",
+      "rooms.items.beds",
+      "rooms.items.building",
+      "rooms.items.floor",
+      "rooms.items.maxOccupants",
+      "rooms.items.roomType",
+      "rooms.items.wing",
+      "rooms.items.zoneId"
+    ],
     "programTransportPlanCallableResponse": [
       "groups.items.readiness",
       "unassigned.items.reason"
@@ -281,8 +284,9 @@
       "manifestSource",
       "status"
     ],
-    "reassignEventAssistanceCheckpointReporterCallablePayload": [
-      "command.payload.responsibleOperatorId"
+    "reconcileProgramVendorBillCallablePayload": [
+      "invoiceNumber",
+      "note"
     ],
     "recordEventAssistanceCheckpointCallablePayload": [
       "command.payload.correctionReason"
@@ -301,8 +305,8 @@
     "requestOrganizerDomainCallablePayload": [
       "hostname"
     ],
-    "resolveEventAssistanceCaseCallablePayload": [
-      "command.payload.owner"
+    "reviewOrganizerApplicationCallablePayload": [
+      "reviewNote"
     ],
     "sendEventBroadcastCallablePayload": [
       "body"
@@ -338,19 +342,12 @@
     "submitSafetyAppealCallablePayload": [
       "text"
     ],
-    "transferEventAssistanceGroupCallablePayload": [
-      "command.payload.decision.expiresAtMillis",
-      "command.payload.decision.groupId",
-      "command.payload.decision.receivingOperatorId",
-      "command.payload.decision.to"
-    ],
     "updateEventCallablePayload": [
       "fields.capacityLimit",
       "fields.constraints.maxAge",
       "fields.constraints.maxMen",
       "fields.constraints.maxWomen",
       "fields.constraints.minAge",
-      "fields.eventPolicy.admission.format",
       "fields.eventPolicy.cancellation.policyId",
       "fields.eventPolicy.pricing.demandPricingRules.items.maxAdjustmentInPaise",
       "fields.eventPolicy.pricing.demandPricingRules.items.stepAdjustmentInPaise",
@@ -359,7 +356,6 @@
     ],
     "updateEventRehearsalSetupCallablePayload": [
       "setup.attendeePrompt",
-      "setup.durationMinutes",
       "setup.hostGoal",
       "setup.locationName",
       "setup.title"
@@ -376,6 +372,10 @@
       "fields.phoneNumber",
       "fields.publicListingEnabled"
     ],
+    "updateOrganizerEventSetupDefaultsCallablePayload": [
+      "changes.offerMessageTemplate.value",
+      "changes.places.value"
+    ],
     "updateOrganizerProgramCallablePayload": [
       "branding.creditLine"
     ],
@@ -390,7 +390,6 @@
       "details.eventFormat.value.customActivityLabel",
       "details.eventPhotos",
       "details.externalBooking.value.url",
-      "details.itinerary",
       "details.itinerary.items.description",
       "details.itinerary.items.title",
       "details.pace",
@@ -442,27 +441,17 @@
       "label",
       "units",
       "units.items.capacity",
-      "units.items.gridX",
-      "units.items.shape"
+      "units.items.gridX"
     ],
     "upsertOrganizerCampaignCallablePayload": [
       "name"
     ],
     "upsertOrganizerMomentCallablePayload": [
-      "action.duty",
-      "action.kind",
-      "action.severity",
       "action.titleTemplate",
-      "audience.duty",
       "audience.householdDedupe",
-      "audience.kind",
       "audience.rsvpPendingOnly",
       "audience.travelTimeLead",
-      "initiation.anchorKind",
-      "initiation.kind",
-      "initiation.triggerKind",
-      "name",
-      "sense"
+      "name"
     ],
     "upsertOrganizerSavedAudienceCallablePayload": [
       "name"
@@ -482,8 +471,19 @@
       "dimension",
       "label"
     ],
+    "upsertProgramHotelCallablePayload": [
+      "address",
+      "name",
+      "receptionContact"
+    ],
     "upsertProgramHouseholdCallablePayload": [
       "label"
+    ],
+    "upsertProgramPickupPointCallablePayload": [
+      "instructions",
+      "label",
+      "meetingZone",
+      "terminal"
     ],
     "upsertProgramRoomBlockCallablePayload": [
       "label",
@@ -498,6 +498,10 @@
     "upsertProgramWhatsappCannedReplyCallablePayload": [
       "label",
       "variants.items.text"
+    ],
+    "upsertTransportVendorCallablePayload": [
+      "contactName",
+      "name"
     ]
   }
 }

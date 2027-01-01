@@ -16,7 +16,7 @@ class CatchFeedbackRules extends MultiAnalysisRule {
   );
   static const statusStripIsLayoutOwned = LintCode(
     'catch_status_strip_is_layout_owned',
-    'Supply CatchBannerStatus through the screen status slot or CatchBannerStatusScope; only canonical screen layouts may place the persistent strip.',
+    'Supply CatchBannerStatus through CatchBannerStatusScope; only the top bar, or a screen that has none, draws the line.',
     severity: DiagnosticSeverity.WARNING,
   );
   static const noticeHostIsAppOwned = LintCode(
@@ -105,6 +105,7 @@ class _CatchFeedbackVisitor extends SimpleAstVisitor<void> {
         element.name == 'statuses' &&
         uri == 'package:catch_ui/src/components/catch_banner.dart' &&
         !const {
+          '/packages/catch_ui/lib/src/components/catch_top_bar.dart',
           '/packages/catch_ui/lib/src/patterns/catch_screen.dart',
           '/widgetbook/lib/primitives/contracts/feedback.dart',
         }.any(path.endsWith)) {

@@ -24,7 +24,7 @@ class _FormRowScopeFields extends StatefulWidget {
 }
 
 class _FormRowScopeFieldsState extends State<_FormRowScopeFields> {
-  final _accordion = CatchAccordionController(initialExpanded: 'name');
+  final _accordion = CatchAccordionController()..toggle('name');
   String _name = 'Alex';
   String _city = 'Mumbai';
 

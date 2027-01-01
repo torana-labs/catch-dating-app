@@ -1,21 +1,15 @@
-import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/insights/host_insights_body.dart';
 import 'package:catch_host_app/insights/host_insights_controller.dart';
 import 'package:catch_host_app/insights/host_insights_state.dart';
 import 'package:catch_host_app/organizer/locked_body.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
+import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
 import 'package:catch_host_app/people/people_state.dart';
-import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_insights/parts/host_analytics_night_row.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
-import 'package:catch_platform/catch_async_state.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -49,69 +43,40 @@ class _HostInsightsScreenState extends ConsumerState<HostInsightsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final uidValue = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
-    final uid = uidValue.value;
-    final organizersValue = _organizers(uid);
-    final selectedId = uid == null
+    final read = ref.watch(hostOrganizerScopeProvider());
+    final scope = read.scope;
+    final selectedId = scope == null
         ? null
-        : ref.watch(hostOrganizerSelectionProvider(uid));
-    final organizers = organizersValue.value;
-    final organizer = organizers == null
+        : ref.watch(hostOrganizerSelectionProvider(scope.uid));
+    final organizer = scope == null
         ? null
         : resolveSelectedHostOrganizer(
-            organizers,
+            scope.organizers,
             selectedOrganizerId: selectedId,
             preferredOrganizerId: selectedId == null
                 ? widget.initialOrganizerId
                 : null,
           );
-
-    final member = organizer == null || uid == null
+    final member = organizer == null
         ? null
         : ref.watch(
             organizerMemberProvider(
-              OrganizerTabRequest(organizer: organizer, uid: uid),
+              OrganizerTabRequest(organizer: organizer, uid: scope!.uid),
             ),
           );
 
     Widget? body;
-    HostInsightsState? insights;
-    VoidCallback? retryRefresh;
-    if (uidValue.hasError && uid == null) {
-      body = CatchLocalizedErrorState(
-        uidValue.error!,
-        context: AppErrorContext.auth,
-        onRetry: () => ref.invalidate(uidProvider),
-      );
-    } else if (uid == null && !uidValue.isLoading) {
-      body = CatchErrorState(
-        title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
-        message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
-        retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
-        onRetry: () => hostSwitchTo(context, Routes.authScreen),
-      );
-    } else if (organizersValue.hasError && organizers == null) {
-      body = CatchLocalizedErrorState(
-        organizersValue.error!,
-        context: AppErrorContext.organizer,
-        onRetry: () => hostOperableOrganizerReads(uid!).forEach(ref.invalidate),
-      );
-    } else if (organizers == null) {
-      insights = HostInsightsState.loading(_range);
-    } else if (organizer == null) {
-      body = CatchEmptyState(
-        icon: CatchIcons.people,
-        title: l10n.hostsHostEventsScaffoldTitleCreateYourFirstOrganizer,
-        message: l10n.hostsHostEventsScaffoldBodyCreateAOrganizerTo,
-        actions: [
-          CatchButton(
-            label: l10n.hostsHostEventsScaffoldLabelCreateOrganizer,
-            leading: CatchIcon(CatchIcons.add),
-            onPressed: () =>
-                context.pushNamed(Routes.hostCreateOrganizerScreen.name),
-          ),
-        ],
-      );
+    var insights = HostInsightsState.loading(_range);
+    VoidCallback? retry;
+    if (organizer == null) {
+      if (read.gap != HostOrganizerScopeGap.loading) {
+        body = HostOrganizerScopeBody(
+          gap: read.gap,
+          error: read.error,
+          onRetry: () =>
+              ref.read(hostOrganizerReadActionsProvider).retryScope(),
+        );
+      }
     } else if (member != null &&
         !member.has(OrganizerPermission.events) &&
         !member.has(OrganizerPermission.sales)) {
@@ -125,19 +90,9 @@ class _HostInsightsScreenState extends ConsumerState<HostInsightsScreen> {
         range: _range,
         cityName: organizer.location,
       );
-      final state = ref.watch(hostInsightsControllerProvider(request));
-      if (state.status == HostInsightsStatus.error) {
-        body = CatchLocalizedErrorState(
-          state.error!,
-          context: AppErrorContext.organizer,
-          onRetry: () =>
-              ref.read(hostInsightsActionsProvider).retryInsights(request),
-        );
-      } else {
-        insights = state;
-        retryRefresh = () =>
-            ref.read(hostInsightsActionsProvider).retryInsights(request);
-      }
+      insights = ref.watch(hostInsightsControllerProvider(request));
+      retry = () =>
+          ref.read(hostInsightsActionsProvider).retryInsights(request);
     }
 
     return CatchRoot(
@@ -153,10 +108,10 @@ class _HostInsightsScreenState extends ConsumerState<HostInsightsScreen> {
         body:
             body ??
             HostInsightsBody(
-              state: insights!,
+              state: insights,
               onRangeChanged: (range) => setState(() => _range = range),
               onOpenNight: (night) => _openNight(organizer, night),
-              onRetryRefresh: retryRefresh,
+              onRetryRefresh: retry,
               allTime: organizer == null
                   ? null
                   : ref.watch(hostInsightsAllTimeProvider(organizer.id)),
@@ -175,12 +130,6 @@ class _HostInsightsScreenState extends ConsumerState<HostInsightsScreen> {
       ),
     );
   }
-
-  CatchAsyncState<List<Organizer>> _organizers(String? uid) => uid == null
-      ? const CatchAsyncState<List<Organizer>>.loading()
-      : catchAsyncStateFromAsyncValue(
-          ref.watch(hostOperableOrganizersProvider(uid)),
-        );
 
   void _openNight(Organizer? organizer, HostAnalyticsNight night) {
     if (organizer == null) return;

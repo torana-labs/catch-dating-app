@@ -9,6 +9,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_live/domain/event_rehearsal_staff_change.dart';
+import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/repo_file.dart';
@@ -134,6 +135,54 @@ void main() {
       );
     }
   }
+
+  testWidgets('a save refused after its sheet was closed can still be read', (
+    tester,
+  ) async {
+    final repository = _Repository();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          uidProvider.overrideWith((ref) => Stream.value('host-1')),
+          eventRehearsalRepositoryProvider.overrideWith((ref) => repository),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(
+            body: SingleChildScrollView(
+              child: EventRehearsalStaffSection(sessionId: 'practice-room'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    await tester.ensureVisible(find.text('Add someone to help'));
+    await tester.tap(find.text('Add someone to help'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.byKey(const ValueKey('practice.staff.save')));
+    await tester.pump();
+    Navigator.of(
+      tester.element(find.byKey(const ValueKey('practice.staff.save'))),
+    ).pop();
+    await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+    repository.writes.single.result.completeError(
+      const ValidationException(
+        'The practice is over.',
+        code: 'failed-precondition',
+      ),
+    );
+    await pumpFeatureUi(tester);
+
+    await tester.tap(find.byKey(const ValueKey('practice.staff.waiting')));
+    await pumpFeatureUi(tester);
+    expect(find.text('Reload'), findsOneWidget);
+    Navigator.of(tester.element(find.text('Reload'))).pop();
+    await pumpFeatureUi(tester);
+    expect(find.byKey(const ValueKey('practice.staff.waiting')), findsNothing);
+  });
 }
 
 class _Repository extends Fake implements EventRehearsalRepository {

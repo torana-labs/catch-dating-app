@@ -7,7 +7,7 @@ import '../../preview_layout_contracts.dart';
 import 'preview.dart';
 
 @widgetbook.UseCase(
-  name: 'Preview, public and catches',
+  name: 'Default',
   type: ProfileSurface,
   path: '[P1 product surfaces]/Profiles/Sections',
 )
@@ -16,16 +16,14 @@ Widget profileSurfaceStates(BuildContext context) =>
       title: 'ProfileSurface',
       contractId: 'section.profile.surface',
       children: [
-        for (final mode in ProfileSurfaceMode.values)
-          WidgetbookProfileStateCard(
-            label: mode.name,
-            child: WidgetbookProfileSectionFrame(
-              height: WidgetbookPreviewLayout.profilePhonePreviewHeight,
-              child: ProfileSurface(
-                profile: ProfileSurfaceFixtures.targetPublicProfile,
-                mode: mode,
-              ),
+        WidgetbookProfileStateCard(
+          label: 'profile',
+          child: WidgetbookProfileSectionFrame(
+            height: WidgetbookPreviewLayout.profilePhonePreviewHeight,
+            child: ProfileSurface(
+              profile: ProfileSurfaceFixtures.targetPublicProfile,
             ),
           ),
+        ),
       ],
     );

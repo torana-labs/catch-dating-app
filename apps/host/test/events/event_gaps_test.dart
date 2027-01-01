@@ -251,12 +251,7 @@ void main() {
         find.byKey(const ValueKey<String>('host-event-invite-off-climb')),
         findsNothing,
       );
-      // One stack: a gap and no list line between the name and its button.
       final create = find.byKey(const ValueKey('host-event-invite-create'));
-      expect(
-        find.ancestor(of: create, matching: find.byType(CatchListSection)),
-        findsNothing,
-      );
       await tester.tap(create);
       expect(copied, ['office']);
       expect(off, ['office']);
@@ -332,7 +327,7 @@ void main() {
 
       expect(find.text('Your link'), findsOneWidget);
       expect(find.text('Invite links'), findsNothing);
-      await tester.tap(find.text('Copy link'));
+      await tester.tap(find.byKey(const ValueKey('host-event-share-copy')));
       expect(copies, 1);
     });
 

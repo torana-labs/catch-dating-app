@@ -54,7 +54,7 @@ final class SettingsControllerProvider
 }
 
 String _$settingsControllerHash() =>
-    r'd59cddf00d4ba809e2c218acb206938b8811f501';
+    r'4582ba23f35b8c70b06173ca7a7c587e23525db6';
 
 /// **Pattern A: Action controller + static Mutations**
 ///

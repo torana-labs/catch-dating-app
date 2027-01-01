@@ -2,10 +2,11 @@
   "id": "catch.surface.staff_hotel_trip",
   "symbol": "StaffHotelTripCard",
   "file": "packages/catch_programmes/lib/parts/staff_hotel_trip_card.dart",
-  "summary": "One car on its way to the hotel as a system card: the vehicle and plate, when it arrives, who is in it with their rooms, and Arrived.",
+  "summary": "One car on its way to the hotel as a section: the vehicle and plate, when it arrives, who is in it with their rooms, and Arrived.",
   "states": [
     "en-route",
-    "busy"
+    "busy",
+    "arrived"
   ],
   "governance": {
     "conceptRole": "member",
@@ -22,6 +23,6 @@
       "catch.surface",
       "catch.index_row"
     ],
-    "reason": "Binds a programme trip summary and the hotel's room map to a system card with one arrival action. CatchSurface owns the card block; the guests are system rows inside it. It paints nothing of its own."
+    "reason": "Binds a programme trip summary and the hotel's room map to a section with one arrival action. CatchSection owns the block; the guests are fact rows inside it. It paints nothing of its own."
   }
 }

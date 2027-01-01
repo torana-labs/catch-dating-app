@@ -12,8 +12,7 @@ class CatchRevealViewport extends StatefulWidget {
     super.key,
     required this.animation,
     required this.child,
-    this.variant = CatchRevealViewportVariant.content,
-  });
+  }) : variant = CatchRevealViewportVariant.content;
 
   const CatchRevealViewport.stationary({
     super.key,

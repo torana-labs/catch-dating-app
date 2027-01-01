@@ -6,7 +6,7 @@ Simple bars with their values on top and labels underneath.
 Use for a handful of periods (weeks, months). Mark the current, unfinished period as `partial`. For shares of a whole use `Meter kind="stack"`.
 
 ## What you provide
-`bars` (label, value, partial), `label` (read aloud), `height`.
+`bars` (label, value, partial), `label` (read aloud). Web only: `height`.
 
 ## How it adapts
 Ink bars on any ground; partial bars use the track colour with a control outline.

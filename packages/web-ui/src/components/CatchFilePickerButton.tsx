@@ -35,7 +35,7 @@ export function CatchFilePickerButton({
   multiple = false,
   onChanged,
   semanticsLabel,
-  size = "sm",
+  size = "lg",
   variant = "secondary",
 }: CatchFilePickerButtonProps) {
   const input = useRef<HTMLInputElement>(null);

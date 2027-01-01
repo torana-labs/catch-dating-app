@@ -556,6 +556,7 @@ Widget catchAnswerInputContractStates(BuildContext context) {
       'locked',
       'shared-width',
       'two-lines',
+      'reactions',
       'row-end',
     ],
     children: [
@@ -612,6 +613,21 @@ Widget catchAnswerInputContractStates(BuildContext context) {
           child: CatchAnswerInput<String>(
             options: long,
             value: 'way',
+            onChanged: answer,
+          ),
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'reactions',
+        description: 'Up to six emoji, each as wide as it needs.',
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: CatchAnswerInput<String>.reactions(
+            options: const [
+              CatchOption(value: 'like', label: '👍 3', semanticLabel: 'Like'),
+              CatchOption(value: 'love', label: '❤️ 2', semanticLabel: 'Love'),
+            ],
+            value: 'love',
             onChanged: answer,
           ),
         ),

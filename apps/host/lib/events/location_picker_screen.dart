@@ -8,7 +8,6 @@ import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/maps/location_map.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -78,7 +77,7 @@ class LocationPickerResult {
 }
 
 class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
-  final _searchController = TextEditingController();
+  String _query = '';
   LocationCoordinate? _selected;
   String? _selectedLabel;
   String? _selectedAddress;
@@ -88,6 +87,9 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
   String _sessionToken = _newSessionToken();
   var _suggestions = <PlaceAutocompleteSuggestion>[];
   var _searching = false;
+
+  /// The last search ran and found nothing.
+  var _nothingFound = false;
   PlaceAutocompleteSuggestion? _pendingSuggestion;
   String? _searchError;
 
@@ -105,7 +107,7 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
     _selected = widget.initialLocation;
     _selectedLabel = _trimToNull(widget.initialLabel);
     final initialSearchQuery = _trimToNull(widget.initialSearchQuery);
-    _searchController.text = _selectedLabel ?? initialSearchQuery ?? '';
+    _query = _selectedLabel ?? initialSearchQuery ?? '';
   }
 
   @override
@@ -120,7 +122,6 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
   @override
   void dispose() {
     _searchDebounce?.cancel();
-    _searchController.dispose();
     // GoogleMap owns disposal of its controller; clear only our reference.
     _mapController = null;
     super.dispose();
@@ -170,9 +171,11 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
               child: MapPickerSearchRow(
                 onBack: () => hostWorkspaceBack(context),
                 searchPanel: PlaceSearchSection(
-                  controller: _searchController,
+                  query: _query,
                   suggestions: _suggestions,
-                  stateText: _searchStateText,
+                  searching: _searching,
+                  choosing: _pendingSuggestion,
+                  nothingFound: _nothingFound,
                   errorText: _searchError,
                   onChanged: _onSearchChanged,
                   onSuggestionSelected: _selectSuggestion,
@@ -208,16 +211,6 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
     );
   }
 
-  String? get _searchStateText {
-    if (_pendingSuggestion != null) {
-      return context.l10n.eventsLocationPickerScreenVisiblecopySelecting;
-    }
-    if (_searching && _suggestions.isEmpty) {
-      return context.l10n.eventsLocationPickerScreenVisiblecopySearching;
-    }
-    return null;
-  }
-
   void _setSelectedPoint(
     LocationCoordinate point, {
     String? label,
@@ -232,14 +225,19 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
       _suggestions = const [];
       _pendingSuggestion = null;
       _searchError = null;
+      _searching = false;
+      _nothingFound = false;
     });
+    _searchDebounce?.cancel();
     if (_selectedLabel == null) {
-      _searchController.clear();
+      _query = '';
     }
   }
 
   void _onSearchChanged(String value) {
     _searchDebounce?.cancel();
+    _query = value;
+    _nothingFound = false;
     final query = value.trim();
     if (query.length < 2) {
       setState(() {
@@ -281,9 +279,10 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
                 _defaultCenter,
             countryIsoCode: _countryIsoCode,
           );
-      if (!mounted || _searchController.text.trim() != query) return;
+      if (!mounted || _query.trim() != query) return;
       setState(() {
         _suggestions = results;
+        _nothingFound = results.isEmpty;
         _searching = false;
       });
     } catch (error) {
@@ -316,7 +315,7 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
       final displayName = place.displayName.isNotEmpty
           ? place.displayName
           : label;
-      _searchController.text = displayName;
+      _query = displayName;
       _setSelectedPoint(
         place.location,
         label: displayName,
@@ -408,117 +407,88 @@ class MapPickerSearchRow extends StatelessWidget {
   }
 }
 
+/// The search over the map and, under it, what it found, that it found nothing
+/// or why it failed.
 class PlaceSearchSection extends StatelessWidget {
   const PlaceSearchSection({
     super.key,
-    required this.controller,
+    required this.query,
     required this.suggestions,
-    required this.stateText,
-    required this.errorText,
     required this.onChanged,
     required this.onSuggestionSelected,
+    this.searching = false,
+    this.choosing,
+    this.nothingFound = false,
+    this.errorText,
   });
 
-  final TextEditingController controller;
+  final String query;
   final List<PlaceAutocompleteSuggestion> suggestions;
-  final String? stateText;
+  final bool searching;
+
+  /// The place whose details are on their way.
+  final PlaceAutocompleteSuggestion? choosing;
+  final bool nothingFound;
   final String? errorText;
   final ValueChanged<String> onChanged;
   final ValueChanged<PlaceAutocompleteSuggestion> onSuggestionSelected;
 
   @override
   Widget build(BuildContext context) {
-    final isPending = stateText != null;
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
+    final l10n = context.l10n;
+    final choosing = this.choosing;
+    // Place autocomplete returns at most five predictions, so the list never
+    // needs to scroll.
+    final places = choosing == null ? suggestions : [choosing];
+    final found = [
+      if (errorText case final error?)
+        CatchNotice.inline(tone: CatchNoticeTone.danger, body: error),
+      if (searching && places.isEmpty) const CatchLoadingIndicator(),
+      if (nothingFound) CatchText(l10n.eventsLocationPickerNothingFound),
+      for (final place in places)
+        CatchLinkRow(
+          title: place.mainText.isNotEmpty ? place.mainText : place.description,
+          support: place.secondaryText.isEmpty ? null : place.secondaryText,
+          icon: CatchIcons.location,
+          busy: choosing != null,
+          onTap: () {
+            if (choosing == null) onSuggestionSelected(place);
+          },
+        ),
+    ];
+    return CatchStack(
+      gap: CatchStackGap.g8,
       children: [
-        // The map shows through a bare field, so it sits on the surface its
-        // suggestions have.
+        // The map shows through a bare field, so it sits on the surface what it
+        // found has.
         CatchSurface(
           block: CatchSurfaceBlock.floating,
           padding: CatchSurfacePadding.none,
-          child: CatchFieldLanes.single(
-            child: CatchField.input(
-              copy: catchFieldCopy(context.l10n),
-              title:
-                  context.l10n.eventsLocationPickerScreenTitleSearchForAMeeting,
-              contract: CatchContractConstraints
-                  .placesAutocompleteCallablePayloadInput,
-              labelMode: CatchFieldLabelTextMode.hidden,
-              controller: controller,
-              onChanged: onChanged,
-              textInputAction: TextInputAction.search,
-              textCapitalization: TextCapitalization.words,
-              placeholder: context
-                  .l10n
-                  .eventsLocationPickerScreenPlaceholderSearchForAMeeting,
-              errorText: errorText,
-              size: CatchFieldSize.floating,
-              leading: CatchIcon(CatchIcons.search, size: CatchIconSize.md),
-              suffixText: stateText,
-              trailing: isPending
-                  ? const Center(
-                      child: SizedBox.square(
-                        dimension: CatchIconSize.md,
-                        child: CatchLoadingIndicator(),
-                      ),
-                    )
-                  : null,
-              showClearButton: !isPending,
-            ),
+          child: CatchSearchField(
+            value: query,
+            contract:
+                CatchContractConstraints.placesAutocompleteCallablePayloadInput,
+            semanticLabel:
+                l10n.eventsLocationPickerScreenTitleSearchForAMeeting,
+            placeholder:
+                l10n.eventsLocationPickerScreenPlaceholderSearchForAMeeting,
+            textInputAction: TextInputAction.search,
+            onChanged: onChanged,
           ),
         ),
-        if (suggestions.isNotEmpty) ...[
-          gapH8,
+        if (found.isNotEmpty)
           CatchSurface(
             block: CatchSurfaceBlock.floating,
             padding: CatchSurfacePadding.none,
-            // Place autocomplete returns at most five predictions, so the
-            // list never needs to scroll.
-            child: CatchSection(
-              children: [
-                for (final suggestion in suggestions)
-                  PlaceSuggestionRow(
-                    suggestion: suggestion,
-                    onTap: () => onSuggestionSelected(suggestion),
-                  ),
-              ],
-            ),
+            child: CatchSection(children: found),
           ),
-        ],
       ],
     );
   }
 }
 
-class PlaceSuggestionRow extends StatelessWidget {
-  const PlaceSuggestionRow({
-    super.key,
-    required this.suggestion,
-    required this.onTap,
-  });
-
-  final PlaceAutocompleteSuggestion suggestion;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final title = suggestion.mainText.isNotEmpty
-        ? suggestion.mainText
-        : suggestion.description;
-    final subtitle = suggestion.secondaryText;
-
-    return CatchIndexRow(
-      title: title,
-      subtitle: subtitle.isEmpty ? null : subtitle,
-      onTap: onTap,
-      end: const CatchRowEnd.opens(),
-      leading: CatchIcon(CatchIcons.location, size: CatchIconSize.md),
-    );
-  }
-}
-
+/// The chosen place, or what to do to choose one, over the button that takes
+/// it.
 class SelectedPointSection extends StatelessWidget {
   const SelectedPointSection({
     super.key,
@@ -533,39 +503,35 @@ class SelectedPointSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = hasSelection
-        ? selectedLabel ??
-              context.l10n.eventsLocationPickerScreenTitlePinnedLocation
-        : context.l10n.eventsLocationPickerScreenTitleNoLocationSelected;
-    final subtitle = hasSelection
-        ? selectedLabel == null
-              ? context.l10n.eventsLocationPickerScreenSubtitleConfirmThisMapPin
-              : context
-                    .l10n
-                    .eventsLocationPickerScreenSubtitleConfirmThisPlaceOr
-        : context.l10n.eventsLocationPickerScreenSubtitleSearchForAPlace;
-
+    final l10n = context.l10n;
     return CatchSurface(
       block: CatchSurfaceBlock.floating,
       padding: CatchSurfacePadding.md,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: CatchStack(
         children: [
-          CatchIndexRow(
-            title: title,
-            body: subtitle,
-            onTap: null,
-            end: const CatchRowEnd.none(),
-            density: CatchIndexRowSize.compact,
-            icon: hasSelection ? CatchIcons.success : CatchIcons.tap,
-            iconTone: hasSelection
-                ? CatchIndexRowTone.success
-                : CatchIndexRowTone.neutral,
+          CatchStack(
+            gap: CatchStackGap.g4,
+            children: [
+              CatchText(
+                !hasSelection
+                    ? l10n.eventsLocationPickerScreenTitleNoLocationSelected
+                    : selectedLabel ??
+                          l10n.eventsLocationPickerScreenTitlePinnedLocation,
+                variant: CatchTextVariant.titleRow,
+              ),
+              CatchText(
+                !hasSelection
+                    ? l10n.eventsLocationPickerScreenSubtitleSearchForAPlace
+                    : selectedLabel == null
+                    ? l10n.eventsLocationPickerScreenSubtitleConfirmThisMapPin
+                    : l10n.eventsLocationPickerScreenSubtitleConfirmThisPlaceOr,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+            ],
           ),
-          gapH12,
           CatchButton(
-            label: context.l10n.eventsLocationPickerScreenLabelConfirmLocation,
+            label: l10n.eventsLocationPickerScreenLabelConfirmLocation,
             onPressed: onConfirm,
             fullWidth: true,
           ),

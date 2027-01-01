@@ -6,13 +6,13 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// What a person can do with one group message.
-enum EventChatMessageAction { reply, viewProfile, report, block, remove }
+enum EventChatMessageAction { react, reply, viewProfile, report, block, remove }
 
 /// One message in an event's group chat: the system ChatMessage. The
 /// viewer's own sit on the end; everyone else's carry their name and avatar
 /// over the first of a run; a host announcement takes the event colour
-/// across the width. Under the bubble sit the message it answers, its
-/// reactions and the menu of what the viewer may do with it.
+/// across the width. Under the bubble sit the message it answers and its
+/// reactions, and beside it the menu of what the viewer may do with it.
 class EventChatMessageTile extends StatelessWidget {
   const EventChatMessageTile({
     super.key,
@@ -56,6 +56,10 @@ class EventChatMessageTile extends StatelessWidget {
     final actions = <CatchActionMenuItem<EventChatMessageAction>>[
       if (enabled) ...[
         CatchActionMenuItem(
+          value: EventChatMessageAction.react,
+          label: l.eventChatReact,
+        ),
+        CatchActionMenuItem(
           value: EventChatMessageAction.reply,
           label: l.eventChatReply,
         ),
@@ -65,21 +69,19 @@ class EventChatMessageTile extends StatelessWidget {
           value: EventChatMessageAction.viewProfile,
           label: l.eventProfileView,
         ),
-      if (onReport != null)
+      // What keeps the room safe stands apart from talking in it.
+      for (final (index, (action, label)) in [
+        if (onReport != null)
+          (EventChatMessageAction.report, l.eventChatReport),
+        if (onBlock != null) (EventChatMessageAction.block, l.eventChatBlock),
+        if (onRemove != null)
+          (EventChatMessageAction.remove, l.eventChatRemove),
+      ].indexed)
         CatchActionMenuItem(
-          value: EventChatMessageAction.report,
-          label: l.eventChatReport,
-        ),
-      if (onBlock != null)
-        CatchActionMenuItem(
-          value: EventChatMessageAction.block,
-          label: l.eventChatBlock,
-        ),
-      if (onRemove != null)
-        CatchActionMenuItem(
-          value: EventChatMessageAction.remove,
-          label: l.eventChatRemove,
-          isDestructive: true,
+          value: action,
+          label: label,
+          startsSection: index == 0,
+          isDestructive: action == EventChatMessageAction.remove,
         ),
     ];
     final footer = <Widget>[
@@ -95,57 +97,22 @@ class EventChatMessageTile extends StatelessWidget {
           tone: CatchTextTone.secondary,
           maxLines: 2,
         ),
-      if (reactions.isNotEmpty || (message.available && actions.isNotEmpty))
-        CatchStack(
-          direction: CatchStackDirection.row,
-          gap: CatchStackGap.g4,
-          align: CatchStackAlign.center,
-          wrap: true,
-          children: [
+      if (reactions.isNotEmpty)
+        CatchAnswerInput<EventChatReaction>.reactions(
+          optionKeyBuilder: (reaction) => ValueKey<String>(
+            'event-chat-reaction-${message.messageId}-${reaction.name}',
+          ),
+          options: [
             for (final reaction in reactions)
-              CatchChip.choice(
-                key: ValueKey<String>(
-                  'event-chat-reaction-${message.messageId}-${reaction.name}',
-                ),
+              CatchOption(
+                value: reaction,
                 label: '${reaction.emoji} ${message.reactionCounts[reaction]}',
-                semanticsLabel: eventChatReactionLabel(context, reaction),
-                selected: message.myReaction == reaction,
-                mode: CatchChipMode.single,
-                size: CatchChipSize.sm,
-                onPressed: enabled
-                    ? () => onReaction(
-                        message.myReaction == reaction ? null : reaction,
-                      )
-                    : null,
-              ),
-            // React sits beside the reactions it adds to, so the menu keeps
-            // the safety actions (report, block, remove) within five.
-            if (enabled && message.available)
-              CatchIconAction(
-                key: ValueKey<String>('event-chat-react-${message.messageId}'),
-                variant: CatchIconActionVariant.plain,
-                tooltip: l.eventChatReact,
-                onPressed: onReact,
-                child: CatchIcon(CatchIcons.celebrate, size: CatchIconSize.md),
-              ),
-            if (message.available && actions.isNotEmpty)
-              CatchActionMenu<EventChatMessageAction>(
-                key: ValueKey<String>(
-                  'event-chat-message-actions-${message.messageId}',
-                ),
-                variant: CatchIconActionVariant.plain,
-                tooltip: l.eventChatMessageActions,
-                enabled: enabled || safetyEnabled,
-                items: actions,
-                onSelected: (action) => switch (action) {
-                  EventChatMessageAction.reply => onReply(),
-                  EventChatMessageAction.viewProfile => onViewProfile?.call(),
-                  EventChatMessageAction.report => onReport?.call(),
-                  EventChatMessageAction.block => onBlock?.call(),
-                  EventChatMessageAction.remove => onRemove?.call(),
-                },
+                semanticLabel: eventChatReactionLabel(context, reaction),
               ),
           ],
+          value: message.myReaction,
+          onChanged: enabled ? onReaction : null,
+          onGivenPressed: () => onReaction(null),
         ),
     ];
     return CatchChatBubble(
@@ -166,6 +133,25 @@ class EventChatMessageTile extends StatelessWidget {
               name: message.senderName ?? '',
               note: announcement ? l.eventChatAnnouncement : null,
             ),
+      trailing: message.available && actions.isNotEmpty
+          ? CatchActionMenu<EventChatMessageAction>(
+              key: ValueKey<String>(
+                'event-chat-message-actions-${message.messageId}',
+              ),
+              variant: CatchIconActionVariant.plain,
+              tooltip: l.eventChatMessageActions,
+              enabled: enabled || safetyEnabled,
+              items: actions,
+              onSelected: (action) => switch (action) {
+                EventChatMessageAction.react => onReact(),
+                EventChatMessageAction.reply => onReply(),
+                EventChatMessageAction.viewProfile => onViewProfile?.call(),
+                EventChatMessageAction.report => onReport?.call(),
+                EventChatMessageAction.block => onBlock?.call(),
+                EventChatMessageAction.remove => onRemove?.call(),
+              },
+            )
+          : null,
       // The host's own says so too: it was not an ordinary message.
       label: announcement && isMe ? l.eventChatAnnouncement : null,
       footer: footer.isEmpty
@@ -191,8 +177,8 @@ String eventChatReactionLabel(
   EventChatReaction.thanks => context.l10n.eventChatReactionThanks,
 };
 
-/// The reaction picker over the composer: every reaction as a chip, the
-/// viewer's own selected; picking it again takes it back.
+/// The reaction picker over the composer: every reaction as a button, the
+/// viewer's own filled; picking it again takes it back.
 class EventChatReactionSection extends StatelessWidget {
   const EventChatReactionSection({
     super.key,
@@ -214,21 +200,18 @@ class EventChatReactionSection extends StatelessWidget {
       ),
       dividers: CatchSectionPlacement.none,
       children: [
-        CatchStack(
-          direction: CatchStackDirection.row,
-          gap: CatchStackGap.g8,
-          wrap: true,
-          children: [
+        CatchAnswerInput<EventChatReaction>.reactions(
+          options: [
             for (final reaction in EventChatReaction.values)
-              CatchChip.choice(
+              CatchOption(
+                value: reaction,
                 label: reaction.emoji,
-                semanticsLabel: eventChatReactionLabel(context, reaction),
-                selected: selected == reaction,
-                mode: CatchChipMode.single,
-                onPressed: () =>
-                    onSelected(selected == reaction ? null : reaction),
+                semanticLabel: eventChatReactionLabel(context, reaction),
               ),
           ],
+          value: selected,
+          onChanged: onSelected,
+          onGivenPressed: () => onSelected(null),
         ),
       ],
     ),

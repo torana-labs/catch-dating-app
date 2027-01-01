@@ -645,9 +645,8 @@ final _createHandlers = CreateHandlers(
   onEditStep: _ignore,
   onAddStep: _ignore,
   onCopyLink: _ignore,
-  onPrint: _ignore,
-  onShareStory: _ignore,
-  onShareWhatsApp: _ignore,
+  onDoorPoster: _ignore,
+  onShareLink: _ignore,
   onDone: _ignore,
 );
 

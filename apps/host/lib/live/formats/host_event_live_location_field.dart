@@ -5,7 +5,6 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/device_location.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -65,36 +64,41 @@ class _HostEventLiveLocationFieldState
   Widget build(BuildContext context) {
     final policy = widget.event.eventFormat.routePlan?.liveTrackingPolicy;
     if (policy == null || !policy.enabled) return const SizedBox.shrink();
-    final helperText = switch (_error) {
+    final l10n = context.l10n;
+    final failure = switch (_error) {
+      null => null,
       DeviceLocationFailure.servicesDisabled =>
-        context.l10n.hostEventLiveLocationServicesDisabled,
+        l10n.hostEventLiveLocationServicesDisabled,
       DeviceLocationFailure.permissionDenied ||
       DeviceLocationFailure.permissionDeniedForever =>
-        context.l10n.hostEventLiveLocationPermissionDenied,
-      final Object _ => context.l10n.hostEventLiveLocationFailed,
-      null =>
-        _sharing
-            ? context.l10n.hostEventLiveLocationActive
-            : context.l10n.hostEventLiveLocationPrivacy,
+        l10n.hostEventLiveLocationPermissionDenied,
+      _ => l10n.hostEventLiveLocationFailed,
     };
-    return CatchFieldLanes.single(
-      child: CatchField.toggle(
-        copy: catchFieldCopy(context.l10n),
-        key: const ValueKey<String>('host_event_live_location_toggle'),
-        title: context.l10n.hostEventLiveLocationTitle,
-        body: context.l10n.hostEventLiveLocationBody,
-        icon: CatchIcons.location,
-        value: _sharing,
-        status: _pending ? CatchFieldStatus.saving : CatchFieldStatus.idle,
-        helperText: helperText,
-        contractExemption:
-            'Explicit foreground-only operational sharing backed by a '
-            'server-owned short-lived event position document.',
-        onChanged: _pending
-            ? null
-            : (sharing) =>
-                  unawaited(sharing ? _startSharing() : _stopSharing()),
+    return CatchSection(
+      footer: CatchText(
+        _sharing
+            ? l10n.hostEventLiveLocationActive
+            : l10n.hostEventLiveLocationPrivacy,
+        variant: CatchTextVariant.bodyMeta,
+        tone: CatchTextTone.secondary,
       ),
+      children: [
+        if (failure != null)
+          CatchNotice.inline(body: failure, tone: CatchNoticeTone.danger),
+        CatchSettingRow(
+          key: const ValueKey<String>('host_event_live_location_toggle'),
+          title: l10n.hostEventLiveLocationTitle,
+          support: l10n.hostEventLiveLocationBody,
+          value: _sharing,
+          contractExemption:
+              'Explicit foreground-only operational sharing backed by a '
+              'server-owned short-lived event position document.',
+          onChanged: _pending
+              ? null
+              : (sharing) =>
+                    unawaited(sharing ? _startSharing() : _stopSharing()),
+        ),
+      ],
     );
   }
 

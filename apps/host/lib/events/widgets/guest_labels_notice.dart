@@ -19,23 +19,16 @@ class HostGuestLabelsNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final failed = labels == HostEventGuestLabels.unavailable;
-    return CatchStack(
-      gap: CatchStackGap.g8,
-      align: CatchStackAlign.start,
-      children: [
-        CatchText(
-          failed
-              ? l10n.hostsOperationalRosterInsightsUnavailable
-              : l10n.hostsOperationalRosterInsightsPreparing,
-          key: const ValueKey<String>('host-event-guests-labels-note'),
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
-        ),
+    return CatchNotice.inline(
+      key: const ValueKey<String>('host-event-guests-labels-note'),
+      tone: CatchNoticeTone.neutral,
+      body: failed
+          ? l10n.hostsOperationalRosterInsightsUnavailable
+          : l10n.hostsOperationalRosterInsightsPreparing,
+      actions: [
         if (failed)
-          CatchButton(
+          CatchNoticeAction(
             label: l10n.hostsOperationalRosterInsightsRetry,
-            variant: CatchButtonVariant.secondary,
-            size: CatchButtonSize.sm,
             onPressed: onRetry,
           ),
       ],

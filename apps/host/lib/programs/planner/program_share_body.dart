@@ -168,18 +168,15 @@ class HostProgramShareBody extends StatelessWidget {
               title: l10n.hostProgramTravelHotels,
               children: [
                 for (final hotel in counts.hotels)
-                  CatchIndexRow(
+                  CatchFactRow(
                     key: ValueKey<String>(
                       'host-programme-share-hotel-${hotel.hotelId}',
                     ),
-                    icon: CatchIcons.hotel,
-                    title: state.hotelName(hotel.hotelId),
-                    subtitle: l10n.hostProgramShareArrived(
+                    label: state.hotelName(hotel.hotelId),
+                    value: l10n.hostProgramShareArrived(
                       arrived: hotel.arrivedGuestCount,
                       total: hotel.routedGuestCount,
                     ),
-                    end: const CatchRowEnd.none(),
-                    onTap: null,
                   ),
               ],
             ),

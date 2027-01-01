@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:catch_host_app/programs/staff/staff_alert_controller.dart';
 import 'package:catch_host_app/programs/staff/staff_alerts_body.dart';
+import 'package:catch_host_app/programs/staff/staff_kept_rows.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/data/program_door_live_repository.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
@@ -32,23 +32,35 @@ class StaffAlertsScreen extends ConsumerStatefulWidget {
 
 class _StaffAlertsScreenState extends ConsumerState<StaffAlertsScreen> {
   StaffAlertsFilter _filter = StaffAlertsFilter.open;
-  String? _busy;
+  final _saving = <String>{};
+
+  /// The alerts whose last action was refused.
+  final _failed = <String>{};
+  final _kept = StaffKeptRows<ProgramLiveAlert>();
+  final _acted = <String, ProgramAlertAction>{};
+
+  void _askAgain() {
+    _kept.clear();
+    _acted.clear();
+  }
 
   Future<void> _act(ProgramLiveAlert alert, ProgramAlertAction action) async {
-    final l10n = context.l10n;
-    setState(() => _busy = alert.alertId);
+    setState(() {
+      _saving.add(alert.alertId);
+      _failed.remove(alert.alertId);
+    });
     final ok = await ref
         .read(hostStaffAlertActionsProvider)
         .resolve(widget.programId, alert, action);
     if (!mounted) return;
-    setState(() => _busy = null);
-    if (!ok) {
-      showCatchNotice(
-        context,
-        l10n.hostStaffAlertsActionFailed,
-        tone: CatchNoticeTone.danger,
-      );
-    }
+    setState(() {
+      _saving.remove(alert.alertId);
+      if (ok) {
+        _acted[alert.alertId] = action;
+      } else {
+        _failed.add(alert.alertId);
+      }
+    });
   }
 
   @override
@@ -61,6 +73,19 @@ class _StaffAlertsScreenState extends ConsumerState<StaffAlertsScreen> {
     final title = catchAsyncStateFromAsyncValue(
       ref.watch(programWorkEntryProvider(programId, null)),
     ).value?.value.title;
+    final loaded = board.value?.value;
+    List<ProgramLiveAlert>? shown;
+    if (loaded != null) {
+      _kept.show({
+        for (final alert in staffAlertsUnder(loaded, _filter))
+          alert.alertId: alert,
+      });
+      final now = {for (final alert in loaded.alerts) alert.alertId: alert};
+      shown = [
+        for (final MapEntry(:key, :value) in _kept.places.entries)
+          now[key] ?? value,
+      ];
+    }
     return CatchRoot(
       theme: CatchThemeMode.night,
       format: CatchFormat.nightsOut,
@@ -85,14 +110,28 @@ class _StaffAlertsScreenState extends ConsumerState<StaffAlertsScreen> {
             CatchAsyncState(hasError: true) => StaffAlertsStatus.error,
             _ => StaffAlertsStatus.loading,
           },
-          board: board.value?.value,
+          board: loaded,
+          shown: shown,
+          acted: _acted,
           filter: _filter,
-          busyAlertId: _busy,
-          onFilter: (value) => setState(() => _filter = value),
+          saving: _saving,
+          onFilter: (value) => setState(() {
+            _filter = value;
+            _askAgain();
+          }),
+          onUpdate: () => setState(_askAgain),
           onAction: (alert, action) => unawaited(_act(alert, action)),
           onRetry: () =>
               ref.invalidate(programLiveBoardStreamProvider(programId)),
         ),
+        dock: _failed.isNotEmpty
+            ? CatchDock.custom(
+                child: CatchNotice.inline(
+                  tone: CatchNoticeTone.danger,
+                  body: l10n.hostStaffAlertsActionFailed,
+                ),
+              )
+            : null,
       ),
     );
   }

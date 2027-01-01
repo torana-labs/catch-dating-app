@@ -1,17 +1,14 @@
-import 'dart:async';
-
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_review_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_editor.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_runtime_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_provider.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_runtime_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_senders.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_runtime_scope.dart';
 import 'package:catch_live/domain/event_assistance_runtime_setting.dart';
 import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,16 +35,6 @@ class EventAssistanceRuntimeSheet extends ConsumerWidget {
               'unauthenticated',
               'sign-in-required',
             }.contains((pageState.error! as AppException).code);
-    void run(Future<Object?> Function() action) {
-      unawaited(() async {
-        try {
-          await action();
-        } on Object catch (error) {
-          if (context.mounted) showCatchNoticeError(context, error);
-        }
-      }());
-    }
-
     void reload() {
       if (form?.canReload ?? false) {
         controller.reload();
@@ -58,115 +45,85 @@ class EventAssistanceRuntimeSheet extends ConsumerWidget {
       ref.invalidate(eventAssistanceRuntimeSendersProvider);
     }
 
-    return PopScope(
-      canPop: state.canDismiss,
-      child: CatchSheet.standard(
-        title: context.l10n.eventAssistanceRuntimeTitle,
-        child: state is AssistanceRuntimeFormUnavailable
-            ? CatchLocalizedErrorBanner(state.error)
-            : CatchAsyncBoundary<AssistanceRuntimeSession>(
-                value: form == null || denied ? page : AsyncData(form.review),
-                initialLoadTimeout: null,
-                onRetry: reload,
-                loadingBuilder: (_) => const CatchLoadingIndicator(),
-                errorBuilder: (_, error, _, retry) =>
-                    CatchLocalizedErrorBanner(error, onRetry: retry),
-                builder: (_, session) {
-                  final fresh = pageState.isSettledData
-                      ? pageState.value
-                      : null;
-                  final review =
-                      form == null ||
-                          form.phase == AssistanceRuntimeEditorPhase.choosing
-                      ? fresh ?? session
-                      : form.review;
-                  final sendersProvider = eventAssistanceRuntimeSendersProvider(
-                    review,
-                  );
-                  final directory = ref.watch(sendersProvider);
-                  final reviewController = ref.read(
-                    eventAssistanceRuntimeEditorProvider(
-                      review.view.scope,
-                    ).notifier,
-                  );
-                  final base = form?.result?.view ?? review.view;
-                  final saved =
-                      form?.phase == AssistanceRuntimeEditorPhase.saved;
-                  final view =
-                      saved &&
-                          fresh != null &&
-                          fresh.view.serverTime >= base.serverTime &&
-                          fresh.view.revision >= base.revision
-                      ? fresh.view
-                      : base;
-                  final phase = form == null
-                      ? (review.isCurrent
-                            ? EventAssistanceRuntimePhase.ready
-                            : EventAssistanceRuntimePhase.refreshRequired)
-                      : switch (form.phase) {
-                          AssistanceRuntimeEditorPhase.choosing =>
-                            review.isCurrent
-                                ? EventAssistanceRuntimePhase.ready
-                                : EventAssistanceRuntimePhase.refreshRequired,
-                          AssistanceRuntimeEditorPhase.submitting =>
-                            EventAssistanceRuntimePhase.submitting,
-                          AssistanceRuntimeEditorPhase.retryRequired =>
-                            EventAssistanceRuntimePhase.retryRequired,
-                          AssistanceRuntimeEditorPhase.refreshRequired =>
-                            EventAssistanceRuntimePhase.refreshRequired,
-                          AssistanceRuntimeEditorPhase.saved =>
-                            EventAssistanceRuntimePhase.saved,
-                        };
-                  final pending =
-                      phase == EventAssistanceRuntimePhase.submitting ||
-                      phase == EventAssistanceRuntimePhase.retryRequired;
-                  if (directory.loading &&
-                      phase == EventAssistanceRuntimePhase.ready) {
-                    return const CatchLoadingIndicator();
-                  }
-                  return EventAssistanceRuntimeSection(
-                    reviewIdentity: review,
-                    view: view,
-                    choices: saved
-                        ? fresh?.view.senderSetup?.choices ??
-                              form?.change?.senders ??
-                              review.view.senderSetup?.choices ??
-                              []
-                        : pending
-                        ? form?.change?.senders ??
-                              review.view.senderSetup?.choices ??
-                              []
-                        : directory.choices,
-                    phase: phase,
-                    sendersKnown: directory.isCurrent,
-                    submitted:
-                        form?.phase == AssistanceRuntimeEditorPhase.choosing
-                        ? null
-                        : form?.decision,
-                    error: pageState.error ?? form?.error ?? directory.error,
-                    onConfigure: (draft) => run(() {
-                      final choices = directory.requireReview(review);
-                      reviewController.open(review);
-                      reviewController.select(
-                        AssistanceRuntimeConfigure(
-                          draft.configurationFor(review.view, choices),
-                        ),
-                        senders: directory,
-                      );
-                      return reviewController.submit();
-                    }),
-                    onPause: () => run(() {
-                      reviewController.open(review);
-                      reviewController.select(const AssistanceRuntimePause());
-                      return reviewController.submit();
-                    }),
-                    onRetry: () => run(reviewController.retry),
-                    onReload: reload,
-                    onDone: () => Navigator.of(context).pop(),
-                  );
-                },
+    return EventAssistanceReviewSheet<AssistanceRuntimeSession>(
+      title: context.l10n.eventAssistanceRuntimeTitle,
+      value: form == null || denied ? page : AsyncData(form.review),
+      canDismiss: state.canDismiss,
+      unavailable: state is AssistanceRuntimeFormUnavailable
+          ? state.error
+          : null,
+      onReload: reload,
+      builder: (context, session, run, failure) {
+        final fresh = pageState.isSettledData ? pageState.value : null;
+        final review = form == null || form.phase == EventAssistancePhase.ready
+            ? fresh ?? session
+            : form.review;
+        final directory = ref.watch(
+          eventAssistanceRuntimeSendersProvider(review),
+        );
+        final reviewController = ref.read(
+          eventAssistanceRuntimeEditorProvider(review.view.scope).notifier,
+        );
+        final base = form?.result?.view ?? review.view;
+        final saved = form?.phase == EventAssistancePhase.saved;
+        final view =
+            saved &&
+                fresh != null &&
+                fresh.view.serverTime >= base.serverTime &&
+                fresh.view.revision >= base.revision
+            ? fresh.view
+            : base;
+        final phase = (form?.phase ?? EventAssistancePhase.ready).whenCurrent(
+          review.isCurrent,
+        );
+        final pending =
+            phase == EventAssistancePhase.submitting ||
+            phase == EventAssistancePhase.retryRequired;
+        if (directory.loading && phase == EventAssistancePhase.ready) {
+          return CatchSheet.sections(const [
+            EventAssistanceLoadingSection(),
+          ], title: context.l10n.eventAssistanceRuntimeTitle);
+        }
+        final known = review.view.senderSetup?.choices;
+        return EventAssistanceRuntimeForm(
+          key: ObjectKey(review),
+          view: view,
+          choices:
+              (saved
+                  ? fresh?.view.senderSetup?.choices ??
+                        form?.change?.senders ??
+                        known
+                  : pending
+                  ? form?.change?.senders ?? known
+                  : directory.choices) ??
+              [],
+          phase: phase,
+          sendersKnown: directory.isCurrent,
+          submitted: form?.phase == EventAssistancePhase.ready
+              ? null
+              : form?.decision,
+          error: pageState.error ?? form?.error ?? failure ?? directory.error,
+          onConfigure: (draft) => run(() {
+            final choices = directory.requireReview(review);
+            reviewController.open(review);
+            reviewController.select(
+              AssistanceRuntimeConfigure(
+                draft.configurationFor(review.view, choices),
               ),
-      ),
+              senders: directory,
+            );
+            return reviewController.submit();
+          }),
+          onPause: () => run(() {
+            reviewController.open(review);
+            reviewController.select(const AssistanceRuntimePause());
+            return reviewController.submit();
+          }),
+          onRetry: () => run(reviewController.retry),
+          onReload: reload,
+          onDone: () => Navigator.of(context).pop(),
+        );
+      },
     );
   }
 }

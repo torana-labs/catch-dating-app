@@ -5,7 +5,9 @@ import 'package:catch_host_app/people/duplicates/duplicates_body.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_controller.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_state.dart';
 import 'package:catch_host_app/people/duplicates/widgets/merge_confirm_sheet.dart';
+import 'package:catch_host_app/people/people_sheet_saving.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -38,6 +40,9 @@ class _HostPeopleDuplicatesScreenState
   HostDuplicatesFilter _view = HostDuplicatesFilter.open;
   HostDuplicateAttempt? _attempt;
 
+  /// The merge whose Undo was pressed last.
+  String? _undoing;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -57,9 +62,12 @@ class _HostPeopleDuplicatesScreenState
         body: HostPeopleDuplicatesBody(
           state: state,
           attempt: _attempt,
-          undoError: failedMutationError(
-            ref.watch(HostDuplicateCommands.undoMutation),
-          ),
+          undoError: switch (_undoing) {
+            final receipt? => failedMutationError(
+              ref.watch(HostDuplicateCommands.undoMutation(receipt)),
+            ),
+            null => null,
+          },
           onView: (view) => setState(() {
             _view = view;
             if (_attempt?.error != null) _attempt = null;
@@ -122,6 +130,7 @@ class _HostPeopleDuplicatesScreenState
           onAction: () {
             // The person page keeps Undo merge once this page is closed.
             if (!mounted) return;
+            setState(() => _undoing = receipt.receiptId);
             unawaited(
               undoHostMerge(
                 context,
@@ -218,20 +227,21 @@ Future<void> undoHostMerge(
 }) async {
   // Captured before any await: the screen may close while the write runs.
   final container = ProviderScope.containerOf(context, listen: false);
+  final root = Navigator.of(context, rootNavigator: true);
+  final done = context.l10n.hostPeopleUndoneNotice;
   try {
-    await HostDuplicateCommands.undoMutation.run(
+    await HostDuplicateCommands.undoMutation(mergeReceiptId).run(
       container,
       (tx) => tx
           .get(hostDuplicateCommandsProvider)
           .undo(organizerId: organizerId, mergeReceiptId: mergeReceiptId),
     );
-    if (!context.mounted) return;
-    showCatchNotice(
-      context,
-      context.l10n.hostPeopleUndoneNotice,
-      tone: CatchNoticeTone.success,
-    );
-  } on Object {
+    if (!root.mounted) return;
+    showCatchNotice(root.context, done, tone: CatchNoticeTone.success);
+  } on Object catch (error) {
     // The page it was pressed on says why, from the mutation.
+    if (!context.mounted) {
+      sayHostPeopleFailure(root, error, AppErrorContext.organizer);
+    }
   }
 }

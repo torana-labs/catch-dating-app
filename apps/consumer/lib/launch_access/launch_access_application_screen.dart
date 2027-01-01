@@ -10,7 +10,6 @@ import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -41,7 +40,10 @@ class LaunchAccessApplicationScreen extends ConsumerWidget {
     if (applicationState != null &&
         applicationState.hasData &&
         (application == null || application.status.canEditApplication)) {
-      return LaunchAccessApplicationForm(application: application);
+      return LaunchAccessApplicationForm(
+        key: ValueKey<String>(uid),
+        application: application,
+      );
     }
 
     return CatchRoot(
@@ -170,16 +172,14 @@ class LaunchAccessApplicationForm extends ConsumerStatefulWidget {
 class _LaunchAccessApplicationFormState
     extends ConsumerState<LaunchAccessApplicationForm> {
   final _formKey = GlobalKey<FormState>();
-  final _inviteCodeController = TextEditingController();
-  final _instagramController = TextEditingController();
-  final _referralController = TextEditingController();
-  final _whyController = TextEditingController();
   bool _seededFromApplication = false;
+  bool _submitted = false;
 
   /// The first page asks what the city needs to know, the second the rest.
   bool _second = false;
-  bool _asked = false;
-  bool _submitted = false;
+
+  /// Whether the page on show was sent on with something missing.
+  bool _checked = false;
 
   @override
   void initState() {
@@ -196,18 +196,10 @@ class _LaunchAccessApplicationFormState
     }
   }
 
-  @override
-  void dispose() {
-    _inviteCodeController.dispose();
-    _instagramController.dispose();
-    _referralController.dispose();
-    _whyController.dispose();
-    super.dispose();
-  }
-
   void _seedFromApplication() {
     final application = widget.application;
-    if (_seededFromApplication || application == null) return;
+    // What was submitted here comes back; the draft may have gone on since.
+    if (_seededFromApplication || _submitted || application == null) return;
     // A provider may not change while the screen is being built.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -215,31 +207,50 @@ class _LaunchAccessApplicationFormState
           .read(launchAccessControllerProvider.notifier)
           .seedFromApplication(application);
     });
-    _inviteCodeController.text = application.inviteCode ?? '';
-    _instagramController.text = application.instagramHandle ?? '';
-    _referralController.text = application.referralSource ?? '';
-    _whyController.text = application.whyCatch ?? '';
     _seededFromApplication = true;
   }
 
+  /// Changes the draft and takes away why the last submit failed. While one is
+  /// on its way a pick stays as it was sent; what is [typed] is always kept,
+  /// or the box would show words the draft does not have.
+  void _edit(
+    void Function(LaunchAccessController draft) change, {
+    bool typed = false,
+  }) {
+    final submit = LaunchAccessController.submitMutation;
+    final submitting = ref.read(submit).isPending;
+    if (submitting && !typed) return;
+    if (!submitting) submit.reset(ref);
+    change(ref.read(launchAccessControllerProvider.notifier));
+  }
+
+  /// Checks the form and, by hand, what it can't: [picked]; what is missing
+  /// then says so where it is.
+  bool _check({required bool picked}) {
+    final typed = _formKey.currentState!.validate();
+    setState(() => _checked = !typed || !picked);
+    return typed && picked;
+  }
+
   void _next() {
-    setState(() => _asked = true);
-    final complete = ref
-        .read(launchAccessControllerProvider)
-        .eventTypes
-        .isNotEmpty;
-    if (!_formKey.currentState!.validate() || !complete) return;
+    final draft = ref.read(launchAccessControllerProvider);
+    if (!_check(
+      picked: draft.city.trim().isNotEmpty && draft.eventTypes.isNotEmpty,
+    )) {
+      return;
+    }
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _second = true);
   }
 
   Future<void> _submit() async {
-    setState(() => _submitted = true);
-    final complete = ref
-        .read(launchAccessControllerProvider)
-        .availabilityWindows
-        .isNotEmpty;
-    if (!_formKey.currentState!.validate() || !complete) return;
+    final draft = ref.read(launchAccessControllerProvider);
+    if (!_check(
+      picked: draft.availabilityWindows.isNotEmpty && _saysWhy(draft.whyCatch),
+    )) {
+      return;
+    }
+    _submitted = true;
     try {
       await LaunchAccessController.submitMutation.run(ref, (tx) async {
         await tx.get(launchAccessControllerProvider.notifier).submit();
@@ -263,13 +274,6 @@ class _LaunchAccessApplicationFormState
     final l10n = context.l10n;
     final draft = ref.watch(launchAccessControllerProvider);
     final mutation = ref.watch(LaunchAccessController.submitMutation);
-    final selectableCities = defaultCityOptions
-        .where((city) => city.profileSelectable)
-        .toList(growable: false);
-    final selectedCity = selectableCities
-        .where((city) => city.effectiveMarketId == draft.city)
-        .firstOrNull;
-
     return PopScope(
       canPop: !_second,
       onPopInvokedWithResult: (didPop, _) {
@@ -277,230 +281,195 @@ class _LaunchAccessApplicationFormState
       },
       child: Form(
         key: _formKey,
-        child: SetupStepScreen(
-          key: ValueKey<bool>(_second),
-          frame: SetupStepFrame(
-            topBar: OnboardingTopBarState(
-              title: _second
-                  ? l10n.launchAccessSecondTitle
-                  : l10n.launchAccessLaunchAccessApplicationScreenTitleApplyForAccess,
-              subtitle: null,
-              stepNumber: _second ? 2 : 1,
-              stepTotal: 2,
-              canGoBack: true,
+        autovalidateMode: _checked
+            ? AutovalidateMode.onUserInteraction
+            : AutovalidateMode.disabled,
+        child: CatchFormScope(
+          limits: _launchLimits,
+          child: SetupStepScreen(
+            key: ValueKey<bool>(_second),
+            frame: SetupStepFrame(
+              topBar: OnboardingTopBarState(
+                title: _second
+                    ? l10n.launchAccessSecondTitle
+                    : l10n.launchAccessLaunchAccessApplicationScreenTitleApplyForAccess,
+                subtitle: null,
+                stepNumber: _second ? 2 : 1,
+                stepTotal: 2,
+                canGoBack: true,
+              ),
+              onBack: () => unawaited(Navigator.of(context).maybePop()),
             ),
-            onBack: () => unawaited(Navigator.of(context).maybePop()),
-          ),
-          dock: CatchDock(
-            primary: _second
-                ? CatchDockAction(
-                    label: widget.application == null
-                        ? l10n.launchAccessLaunchAccessApplicationScreenLabelSubmitApplication
-                        : l10n.launchAccessLaunchAccessApplicationScreenLabelUpdateApplication,
-                    loading: mutation.isPending,
-                    onPressed: () => unawaited(_submit()),
-                  )
-                : CatchDockAction(
-                    label: l10n.onboardingSetupActionNext,
-                    onPressed: _next,
-                  ),
-          ),
-          children: _second
-              ? [
-                  CatchSection(
-                    children: [
-                      CatchMultiChoiceField<LaunchAccessAvailabilityWindow>(
-                        label: context
-                            .l10n
-                            .launchAccessLaunchAccessApplicationScreenLabelBestTimes,
-                        error: _submitted && draft.availabilityWindows.isEmpty
-                            ? context.l10n.launchAccessValidationChooseTime
-                            : null,
-                        values: draft.availabilityWindows,
-                        options: [
-                          for (final window
-                              in LaunchAccessAvailabilityWindow.values)
-                            CatchSelectionMenuItem(
-                              value: window,
-                              label: window.label,
-                            ),
-                        ],
-                        onChanged: (next) {
-                          LaunchAccessController.submitMutation.reset(ref);
-                          ref
-                              .read(launchAccessControllerProvider.notifier)
-                              .setAvailabilityWindows(next);
-                        },
-                      ),
-
-                      CatchField.input(
-                        copy: catchFieldCopy(context.l10n),
-                        title: context
-                            .l10n
-                            .launchAccessLaunchAccessApplicationScreenTitleInstagram,
-                        contract: CatchContractConstraints
-                            .accessApplicationDocumentInstagramHandle,
-                        labelMode: CatchFieldLabelTextMode.optional,
-                        controller: _instagramController,
-                        prefixText: '@',
-                        textInputAction: TextInputAction.next,
-                        onChanged: (value) {
-                          LaunchAccessController.submitMutation.reset(ref);
-                          ref
-                              .read(launchAccessControllerProvider.notifier)
-                              .setInstagramHandle(value);
-                        },
-                      ),
-                      CatchField.input(
-                        copy: catchFieldCopy(context.l10n),
-                        title: context
-                            .l10n
-                            .launchAccessLaunchAccessApplicationScreenTitleWhoReferredYou,
-                        contract: CatchContractConstraints
-                            .accessApplicationDocumentReferralSource,
-                        labelMode: CatchFieldLabelTextMode.optional,
-                        controller: _referralController,
-                        textCapitalization: TextCapitalization.words,
-                        onChanged: (value) {
-                          LaunchAccessController.submitMutation.reset(ref);
-                          ref
-                              .read(launchAccessControllerProvider.notifier)
-                              .setReferralSource(value);
-                        },
-                      ),
-                      CatchField.input(
-                        copy: catchFieldCopy(context.l10n),
-                        title: context
-                            .l10n
-                            .launchAccessLaunchAccessApplicationScreenTitleWhyDoYouWant,
-                        // The form needs an answer; the stored document may hold none.
-                        contract: CatchContractConstraints
-                            .accessApplicationDocumentWhyCatch
-                            .limits
-                            .needed
-                            .constraints,
-                        controller: _whyController,
-                        maxLines: 4,
-                        minLines: 3,
-                        textCapitalization: TextCapitalization.sentences,
-                        onValidate: (value) {
-                          final trimmed = value?.trim() ?? '';
-                          if (trimmed.length < 12) {
-                            return context
-                                .l10n
-                                .launchAccessValidationTellUsMore;
-                          }
-                          return null;
-                        },
-                        onChanged: (value) {
-                          LaunchAccessController.submitMutation.reset(ref);
-                          ref
-                              .read(launchAccessControllerProvider.notifier)
-                              .setWhyCatch(value);
-                        },
-                      ),
-                    ],
-                  ),
-                  if (mutation.hasError)
-                    CatchNotice.inline(
-                      tone: CatchNoticeTone.danger,
-                      body: mutationErrorMessage(mutation, l10n: l10n),
+            dock: CatchDock(
+              primary: _second
+                  ? CatchDockAction(
+                      label: widget.application == null
+                          ? l10n.launchAccessLaunchAccessApplicationScreenLabelSubmitApplication
+                          : l10n.launchAccessLaunchAccessApplicationScreenLabelUpdateApplication,
+                      loading: mutation.isPending,
+                      onPressed: () => unawaited(_submit()),
+                    )
+                  : CatchDockAction(
+                      label: l10n.onboardingSetupActionNext,
+                      onPressed: _next,
                     ),
-                ]
-              : [
-                  CatchSection(
-                    children: [
-                      CatchField<CityOption>.select(
-                        copy: catchFieldCopy(context.l10n),
-                        title: context
-                            .l10n
-                            .launchAccessLaunchAccessApplicationScreenTitleCity,
-                        contract: CatchContractConstraints
-                            .accessApplicationDocumentCity,
-                        contractValueBuilder: (city) => city.effectiveMarketId,
-                        values: selectableCities,
-                        value: selectedCity,
-                        itemLabelBuilder: (city) => city.label,
-                        hintText: context
-                            .l10n
-                            .launchAccessLaunchAccessApplicationScreenHinttextSelectCity,
-                        leading: CatchIcon(
-                          CatchIcons.city,
-                          size: CatchIconSize.md,
+            ),
+            children: _second
+                ? [
+                    CatchSection(
+                      children: [
+                        CatchMultiChoiceField<LaunchAccessAvailabilityWindow>(
+                          label: l10n
+                              .launchAccessLaunchAccessApplicationScreenLabelBestTimes,
+                          error: _checked && draft.availabilityWindows.isEmpty
+                              ? l10n.launchAccessValidationChooseTime
+                              : null,
+                          values: draft.availabilityWindows,
+                          options: [
+                            for (final window
+                                in LaunchAccessAvailabilityWindow.values)
+                              CatchSelectionMenuItem(
+                                value: window,
+                                label: window.label,
+                              ),
+                          ],
+                          onChanged: (next) => _edit(
+                            (form) => form.setAvailabilityWindows(next),
+                          ),
                         ),
-                        onValidate: (_) => draft.city.trim().isEmpty
-                            ? context.l10n.launchAccessValidationChooseCity
-                            : null,
-                        onChanged: (city) {
-                          final next = city?.effectiveMarketId ?? '';
-                          LaunchAccessController.submitMutation.reset(ref);
-                          ref
-                              .read(launchAccessControllerProvider.notifier)
-                              .setCity(next);
-                        },
-                      ),
-                      CatchField.input(
-                        copy: catchFieldCopy(context.l10n),
-                        title: context
-                            .l10n
-                            .launchAccessLaunchAccessApplicationScreenTitleInviteCode,
-                        contract: CatchContractConstraints
-                            .accessApplicationDocumentInviteCode,
-                        labelMode: CatchFieldLabelTextMode.optional,
-                        controller: _inviteCodeController,
-                        textCapitalization: TextCapitalization.characters,
-                        leading: CatchIcon(
-                          CatchIcons.ticket,
-                          size: CatchIconSize.md,
+                        CatchTextField(
+                          field: _LaunchField.instagram,
+                          label: l10n
+                              .launchAccessLaunchAccessApplicationScreenTitleInstagram,
+                          mode: CatchTextFieldMode.handle,
+                          optional: true,
+                          value: draft.instagramHandle,
+                          onChanged: (handle) => _edit(
+                            (form) => form.setInstagramHandle(handle),
+                            typed: true,
+                          ),
                         ),
-                        onChanged: (value) {
-                          LaunchAccessController.submitMutation.reset(ref);
-                          ref
-                              .read(launchAccessControllerProvider.notifier)
-                              .setInviteCode(value);
-                        },
-                      ),
-                    ],
-                  ),
-                  CatchControlField(
-                    label: l10n
-                        .launchAccessLaunchAccessApplicationScreenLabelJoiningAs,
-                    child: CatchPageTabBar<LaunchAccessRole>.segmented(
-                      options: [
-                        for (final role in LaunchAccessRole.values)
-                          CatchOption(value: role, label: role.label),
+                        CatchTextField(
+                          field: _LaunchField.referral,
+                          label: l10n
+                              .launchAccessLaunchAccessApplicationScreenTitleWhoReferredYou,
+                          mode: CatchTextFieldMode.name,
+                          optional: true,
+                          value: draft.referralSource,
+                          onChanged: (source) => _edit(
+                            (form) => form.setReferralSource(source),
+                            typed: true,
+                          ),
+                        ),
+                        CatchTextField.paragraph(
+                          field: _LaunchField.why,
+                          label: l10n
+                              .launchAccessLaunchAccessApplicationScreenTitleWhyDoYouWant,
+                          error: _checked && !_saysWhy(draft.whyCatch)
+                              ? l10n.launchAccessValidationTellUsMore
+                              : null,
+                          value: draft.whyCatch,
+                          onChanged: (why) => _edit(
+                            (form) => form.setWhyCatch(why),
+                            typed: true,
+                          ),
+                        ),
                       ],
-                      selected: draft.role,
-                      onChanged: (role) {
-                        LaunchAccessController.submitMutation.reset(ref);
-                        ref
-                            .read(launchAccessControllerProvider.notifier)
-                            .setRole(role);
-                      },
                     ),
-                  ),
-                  CatchMultiChoiceField<LaunchAccessEventType>(
-                    label: context
-                        .l10n
-                        .launchAccessLaunchAccessApplicationScreenLabelEventsYouWouldShow,
-                    error: _asked && draft.eventTypes.isEmpty
-                        ? context.l10n.launchAccessValidationChooseEventType
-                        : null,
-                    values: draft.eventTypes,
-                    options: [
-                      for (final type in LaunchAccessEventType.values)
-                        CatchSelectionMenuItem(value: type, label: type.label),
-                    ],
-                    onChanged: (next) {
-                      LaunchAccessController.submitMutation.reset(ref);
-                      ref
-                          .read(launchAccessControllerProvider.notifier)
-                          .setEventTypes(next);
-                    },
-                  ),
-                ],
+                    if (mutation.hasError)
+                      CatchNotice.inline(
+                        tone: CatchNoticeTone.danger,
+                        body: mutationErrorMessage(mutation, l10n: l10n),
+                      ),
+                  ]
+                : [
+                    CatchSection(
+                      children: [
+                        CatchChoiceField<String>(
+                          label: l10n
+                              .launchAccessLaunchAccessApplicationScreenTitleCity,
+                          placeholder: l10n
+                              .launchAccessLaunchAccessApplicationScreenHinttextSelectCity,
+                          error: _checked && draft.city.trim().isEmpty
+                              ? l10n.launchAccessValidationChooseCity
+                              : null,
+                          value: draft.city.isEmpty ? null : draft.city,
+                          options: [
+                            for (final city in defaultCityOptions)
+                              if (city.profileSelectable)
+                                CatchSelectionMenuItem(
+                                  value: city.effectiveMarketId,
+                                  label: city.label,
+                                ),
+                          ],
+                          onChanged: (city) =>
+                              _edit((form) => form.setCity(city ?? '')),
+                        ),
+                        CatchTextField(
+                          field: _LaunchField.inviteCode,
+                          label: l10n
+                              .launchAccessLaunchAccessApplicationScreenTitleInviteCode,
+                          mode: CatchTextFieldMode.code,
+                          optional: true,
+                          value: draft.inviteCode,
+                          onChanged: (code) => _edit(
+                            (form) => form.setInviteCode(code),
+                            typed: true,
+                          ),
+                        ),
+                      ],
+                    ),
+                    CatchControlField(
+                      label: l10n
+                          .launchAccessLaunchAccessApplicationScreenLabelJoiningAs,
+                      child: CatchPageTabBar<LaunchAccessRole>.segmented(
+                        options: [
+                          for (final role in LaunchAccessRole.values)
+                            CatchOption(value: role, label: role.label),
+                        ],
+                        selected: draft.role,
+                        onChanged: (role) =>
+                            _edit((form) => form.setRole(role)),
+                      ),
+                    ),
+                    CatchMultiChoiceField<LaunchAccessEventType>(
+                      label: l10n
+                          .launchAccessLaunchAccessApplicationScreenLabelEventsYouWouldShow,
+                      error: _checked && draft.eventTypes.isEmpty
+                          ? l10n.launchAccessValidationChooseEventType
+                          : null,
+                      values: draft.eventTypes,
+                      options: [
+                        for (final type in LaunchAccessEventType.values)
+                          CatchSelectionMenuItem(
+                            value: type,
+                            label: type.label,
+                          ),
+                      ],
+                      onChanged: (next) =>
+                          _edit((form) => form.setEventTypes(next)),
+                    ),
+                  ],
+          ),
         ),
       ),
     );
   }
 }
+
+/// Twelve characters is the least that says anything.
+bool _saysWhy(String why) => why.trim().length >= 12;
+
+enum _LaunchField { inviteCode, instagram, referral, why }
+
+/// The form needs these answers; the stored document may hold none.
+final _launchLimits = <_LaunchField, CatchFieldLimits>{
+  _LaunchField.inviteCode:
+      CatchContractConstraints.accessApplicationDocumentInviteCode.limits,
+  _LaunchField.instagram:
+      CatchContractConstraints.accessApplicationDocumentInstagramHandle.limits,
+  _LaunchField.referral:
+      CatchContractConstraints.accessApplicationDocumentReferralSource.limits,
+  _LaunchField.why:
+      CatchContractConstraints.accessApplicationDocumentWhyCatch.limits.needed,
+};

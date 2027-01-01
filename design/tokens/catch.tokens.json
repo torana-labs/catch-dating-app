@@ -5073,10 +5073,6 @@
       "$description": "White over a format colour for nested chips and tracks.",
       "$value": 0.55
     },
-    "guestTicketSpentCode": {
-      "$description": "A used or refunded ticket's code fades to this.",
-      "$value": 0.35
-    },
     "controlOverlayHover": {
       "$description": "Deprecated alias of opacity.hover; P7 deletes it.",
       "$extensions": {

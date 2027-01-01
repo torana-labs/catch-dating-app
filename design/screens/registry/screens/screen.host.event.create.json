@@ -354,7 +354,7 @@
     }
   ],
   "composition": {
-    "currentLayout": "createRouteStatus resolves the organizer and the signed-in host before CreateRouteScreen opens CreateScreen: four steps and the share screen on a phone (CreateBasicsScreen, CreateWhenScreen, CreateTicketsScreen, CreatePlanScreen, CreateShareScreen), CreateWhatsLeftScreen for a draft opened again, one editor with the step list and a live preview on an expanded window (CreateEditorScreen). CreateController owns the draft and CreateFlowState its display values; CreateHandlers carries what the host does to the step screens and bodies as callbacks; CreateEventDraftController owns draft persistence. New events, repeats (CreateEventPrefill) and restored drafts use the same flow.",
+    "currentLayout": "createRouteStatus resolves the organizer and the signed-in host before CreateRouteScreen opens CreateScreen: four steps and the share screen on a phone (CreateStepLayout for each step, CreateShareScreen), CreateWhatsLeftScreen for a draft opened again, one editor with the step list and a live preview on an expanded window (CreateEditorScreen). CreateController owns the draft and CreateFlowState its display values; CreateHandlers carries what the host does to the step screens and bodies as callbacks; CreateEventDraftController owns draft persistence. New events, repeats (CreateEventPrefill) and restored drafts use the same flow.",
     "targetLayout": "Host Create Event should keep expanding route-level and wizard/controller state boundaries until validation, draft persistence, submit state, picker callbacks, Event Success defaults, and navigation intents are outside visual step sections.",
     "sections": [
       {

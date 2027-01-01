@@ -124,6 +124,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
   @override
   void didUpdateWidget(covariant EventDetailScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.eventId != widget.eventId) _calendarFailed = false;
     if (oldWidget.eventId != widget.eventId ||
         oldWidget.inviteLinkId != widget.inviteLinkId) {
       _recordInviteLinkOpen();
@@ -192,7 +193,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
     ValueChanged<BuildContext>? onAddToCalendar;
     var calendarInStatus = false;
     EventDockContent? dock;
-    Widget? saveFailure;
+    Widget? barFailure;
     final Widget body;
 
     final event = vm?.event;
@@ -426,9 +427,14 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       isSaved = vm.isSaved;
       savePending = saveMutation.isPending;
       if (saveMutation.hasError) {
-        saveFailure = CatchLocalizedErrorBanner.mutation(
+        barFailure = CatchLocalizedErrorBanner.mutation(
           mutation: saveMutation,
           context: AppErrorContext.event,
+        );
+      } else if (_calendarFailed) {
+        barFailure = CatchNotice.inline(
+          tone: CatchNoticeTone.danger,
+          body: l10n.eventsEventDetailScreenVisiblecopyCouldNotOpenCalendar,
         );
       }
       // Nobody saves an event that is over, but one saved before can go.
@@ -452,7 +458,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
             isHost: sectionVisibility.renderSocialAsHost,
             now: now,
           )
-          ? (anchor) => unawaited(_addEventToCalendar(anchor, event, calendar))
+          ? (_) => unawaited(_addEventToCalendar(event, calendar))
           : null;
       body = EventDetailBody(
         state: state,
@@ -606,16 +612,16 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         // Save is an icon in the bar, with nothing over it, so what failed
         // stands at the bottom, in view wherever the page is scrolled to.
         dock: dockContent == null
-            ? saveFailure == null
+            ? barFailure == null
                   ? null
-                  : CatchDock.custom(child: saveFailure)
+                  : CatchDock.custom(child: barFailure)
             : CatchDock(
                 primary: dockContent.primary,
                 secondary: dockContent.secondary,
                 summary: dockContent.summary,
-                header: saveFailure == null
+                header: barFailure == null
                     ? dockContent.header
-                    : CatchStack(children: [?dockContent.header, saveFailure]),
+                    : CatchStack(children: [?dockContent.header, barFailure]),
                 footer: dockContent.footer,
               ),
       ),

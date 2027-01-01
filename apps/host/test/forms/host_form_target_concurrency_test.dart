@@ -70,6 +70,46 @@ void main() {
     },
   );
 
+  test(
+    'an edit made while a save is on its way is saved by Save too',
+    () async {
+      final accounts = StreamController<String?>();
+      addTearDown(accounts.close);
+      final auth = _Auth('host-one');
+      final repository = _Repository()..actor = () => auth.uid;
+      final container = _container(accounts, auth, repository);
+      addTearDown(container.dispose);
+      accounts.add('host-one');
+      await container.pump();
+      final provider = hostFormEditorControllerProvider('org', 'form');
+      final subscription = container.listen(provider, (_, _) {});
+      addTearDown(subscription.close);
+      await container.read(provider.future);
+      final notifier = container.read(provider.notifier);
+      void pick(String eventId) => notifier.updateTarget(
+        kind: HostFormTargetKind.event,
+        eventId: eventId,
+        accountId: 'host-one',
+      );
+
+      pick('event-one');
+      final sending = repository.pendingSave = Completer<void>();
+      final autosave = notifier.saveNow();
+      await flushTestEventQueue();
+      pick('event-two');
+      final pressed = notifier.saveNow();
+      await flushTestEventQueue();
+      expect(repository.saves, 1);
+
+      repository.pendingSave = null;
+      sending.complete();
+      await autosave;
+      expect(await pressed, isTrue);
+      expect(repository.saves, 2);
+      expect(repository.serverTargetId, 'event-two');
+    },
+  );
+
   test('account rebuild waits for old save before manager read', () async {
     final accounts = StreamController<String?>();
     addTearDown(accounts.close);

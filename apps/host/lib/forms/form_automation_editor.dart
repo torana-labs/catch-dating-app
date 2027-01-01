@@ -9,9 +9,9 @@ import 'package:catch_host_app/forms/host_form_operations_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -54,20 +54,31 @@ class HostFormAutomationEditor extends ConsumerStatefulWidget {
 class _HostFormAutomationEditorState
     extends ConsumerState<HostFormAutomationEditor>
     with FormDraftKeeping {
-  final _form = GlobalKey<FormState>();
+  /// From right away to the seven days the server waits at most.
+  static const _delays = [
+    ...[0, 5, 10, 15, 30, 45, 60, 90, 120, 180, 360, 720],
+    ...[1440, 2880, 10080],
+  ];
+
   final _requestId = 'automation_${DateTime.now().microsecondsSinceEpoch}';
-  late final TextEditingController _name;
-  late final TextEditingController _delay;
-  late HostFormAutomationTrigger _trigger;
-  late String? _formId;
-  String? _eventId;
-  Map<String, Object?>? _condition;
-  late bool _enabled;
+  late String _name = widget.initialRule?.name ?? '';
+  late int _delay = widget.initialRule?.delayMinutes ?? 0;
+  late String? _formId = widget.initialRule?.formId ?? widget.scopeFormId;
+  late HostFormAutomationTrigger _trigger =
+      widget.initialRule?.trigger ??
+      (_formId == null
+          ? HostFormAutomationTrigger.applicationAccepted
+          : HostFormAutomationTrigger.responseSubmitted);
+  late String? _eventId = widget.initialRule?.triggerEventId;
+  late Map<String, Object?>? _condition = widget.initialRule?.condition
+      ?.cast<String, Object?>();
+  late bool _enabled = widget.initialRule?.enabled ?? false;
   late List<HostFormAutomationActionDraft> _actions;
-  bool _busy = false;
+  bool _saving = false;
+
+  /// A save was tried while something was missing, so the fields say what.
+  bool _tried = false;
   Object? _error;
-  VoidCallback? _retryError;
-  String? _validation;
   int _sequence = 0;
   late final Map<String, Object?> _saved;
 
@@ -81,35 +92,18 @@ class _HostFormAutomationEditorState
   @override
   void initState() {
     super.initState();
-    final rule = widget.initialRule;
-    _name = TextEditingController(text: rule?.name ?? '');
-    _delay = TextEditingController(text: '${rule?.delayMinutes ?? 0}');
-    _formId = rule?.formId ?? widget.scopeFormId;
-    _eventId = rule?.triggerEventId;
-    _trigger =
-        rule?.trigger ??
-        (_formId == null
-            ? HostFormAutomationTrigger.applicationAccepted
-            : HostFormAutomationTrigger.responseSubmitted);
-    _condition = rule?.condition?.cast<String, Object?>();
-    _enabled = rule?.enabled ?? false;
     _actions = [
-      for (final action in rule?.actions ?? const <HostFormAutomationAction>[])
+      for (final action
+          in widget.initialRule?.actions ?? const <HostFormAutomationAction>[])
         HostFormAutomationActionDraft.fromAction(action),
     ];
     if (_actions.isEmpty) _actions.add(_newAction());
     _saved = _values;
-    _name.addListener(keepDraft);
-    _delay.addListener(keepDraft);
-    for (final action in _actions) {
-      action.url.addListener(keepDraft);
-    }
   }
 
-  /// A step that nobody touched is not worth keeping, whatever its id.
   Map<String, Object?> get _values => {
-    'name': _name.text,
-    'delay': _delay.text,
+    'name': _name,
+    'delay': _delay,
     'enabled': _enabled,
     // One choice: a form, an event and an answer belong to their trigger.
     'when': {
@@ -127,8 +121,9 @@ class _HostFormAutomationEditorState
   @override
   void restoreDraft(Map<String, Object?> values) {
     setState(() {
-      if (values['name'] case final String text) _name.text = text;
-      if (values['delay'] case final String text) _delay.text = text;
+      if (values['name'] case final String text) _name = text;
+      // An earlier version kept the delay as text.
+      _delay = int.tryParse('${values['delay']}') ?? _delay;
       if (values['enabled'] case final bool on) _enabled = on;
       if (values['when'] case {'trigger': final String name} && final kept) {
         final trigger = HostFormAutomationTrigger.values.asNameMap()[name];
@@ -143,15 +138,7 @@ class _HostFormAutomationEditorState
         final actions = [
           for (final step in kept) ?HostFormAutomationActionDraft.kept(step),
         ];
-        if (actions.isNotEmpty) {
-          for (final action in _actions) {
-            action.dispose();
-          }
-          _actions = actions;
-          for (final action in _actions) {
-            action.url.addListener(keepDraft);
-          }
-        }
+        if (actions.isNotEmpty) _actions = actions;
       }
     });
     showCatchNotice(context, context.l10n.hostDraftBack);
@@ -165,21 +152,35 @@ class _HostFormAutomationEditorState
   HostFormAutomationActionDraft _newAction() =>
       HostFormAutomationActionDraft('action_${_requestId}_${_sequence++}');
 
-  void _addAction() {
-    final action = _newAction();
-    action.url.addListener(keepDraft);
-    _actions.add(action);
-  }
+  bool get _needsForm => switch (_trigger) {
+    HostFormAutomationTrigger.responseSubmitted ||
+    HostFormAutomationTrigger.responseWithdrawn ||
+    HostFormAutomationTrigger.answerMatches => true,
+    HostFormAutomationTrigger.applicationAccepted ||
+    HostFormAutomationTrigger.eventAttended => false,
+  };
 
-  @override
-  void dispose() {
-    _name.dispose();
-    _delay.dispose();
-    for (final action in _actions) {
-      action.dispose();
-    }
-    super.dispose();
-  }
+  Object? get _expected =>
+      (_condition?['expectedValues'] as List?)?.firstOrNull;
+
+  /// The published question the answer condition is about.
+  HostAudienceQuestionOption? _question(
+    HostSavedAudienceFilterOptions source,
+  ) => source.questions
+      .where(
+        (question) =>
+            question.formId == _formId &&
+            question.activeVersion &&
+            question.questionId == _condition?['questionId'],
+      )
+      .firstOrNull;
+
+  bool get _complete =>
+      _name.trim().isNotEmpty &&
+      (!_needsForm || _formId != null) &&
+      (_trigger != HostFormAutomationTrigger.answerMatches ||
+          _expected != null) &&
+      _actions.every((action) => action.complete);
 
   @override
   Widget build(BuildContext context) {
@@ -200,305 +201,21 @@ class _HostFormAutomationEditorState
       widget.organizerId,
     );
     final options = catchAsyncStateFromAsyncValue(ref.watch(optionsProvider));
-    final source = options.value;
     final messagesProvider = hostAutomationMessagesControllerProvider(
       widget.organizerId,
     );
-    final needsMessages = _actions.any(
-      (action) => action.kind == HostFormAutomationActionKind.campaignHandoff,
-    );
-    HostAutomationMessagesState? messages;
-    var messagesLoaded = false;
-    if (needsMessages) {
-      final read = catchAsyncStateFromAsyncValue(ref.watch(messagesProvider));
-      messagesLoaded = read.value != null;
-      messages =
-          read.value ??
-          (read.hasError
-              ? HostAutomationMessagesState(
-                  messages: const [],
-                  error: read.error,
-                )
-              : null);
-    }
-    final loadingMessage = _actions.any((action) => action.loadingMessage);
-    final Widget body;
-    if (source != null) {
-      void onMoreMessages() {
-        if (!messagesLoaded) {
-          ref.invalidate(messagesProvider);
-        } else {
-          ref.read(messagesProvider.notifier).loadMore();
-        }
-      }
-
-      final copy = catchFieldCopy(l10n);
-      final disabled = <WidgetState>{if (_busy) WidgetState.disabled};
-      final questions = [
-        for (final question in source.questions)
-          if (question.formId == _formId && question.activeVersion) question,
-      ];
-      final question = questions
-          .where((q) => q.questionId == _condition?['questionId'])
-          .firstOrNull;
-      final expected = (_condition?['expectedValues'] as List?)?.firstOrNull;
-      final formRequired =
-          _trigger == HostFormAutomationTrigger.responseSubmitted ||
-          _trigger == HostFormAutomationTrigger.responseWithdrawn ||
-          _trigger == HostFormAutomationTrigger.answerMatches;
-      body = CatchPageBody.screen(
-        child: Form(
-          key: _form,
-          child: CatchStack(
-            gap: CatchStackGap.g24,
-            children: [
-              if (_error case final error?)
-                CatchLocalizedErrorState(
-                  error,
-                  context: AppErrorContext.forms,
-                  mode: CatchErrorStateMode.compact,
-                  onRetry: _busy
-                      ? null
-                      : (_retryError ?? () => unawaited(_save())),
-                ),
-              if (_validation case final message?)
-                CatchNotice.inline(
-                  key: const ValueKey<String>('automation-validation'),
-                  body: message,
-                  tone: CatchNoticeTone.danger,
-                ),
-              CatchSection(
-                title: l10n.hostAudienceAutomationWhen,
-                dividers: CatchSectionPlacement.none,
-                children: [
-                  CatchField.input(
-                    key: const ValueKey('automation-name'),
-                    copy: copy,
-                    title: l10n.hostAutomationName,
-                    contract: CatchContractConstraints
-                        .createOrganizerFormAutomationCallablePayloadName,
-                    controller: _name,
-                    states: disabled,
-                  ),
-                  CatchField<HostFormAutomationTrigger>.select(
-                    copy: copy,
-                    title: l10n.hostAutomationTrigger,
-                    contract: CatchContractConstraints
-                        .createOrganizerFormAutomationCallablePayloadTrigger,
-                    contractValueBuilder: (value) => value.name,
-                    values: [
-                      for (final value in HostFormAutomationTrigger.values)
-                        if (widget.scopeFormId == null ||
-                            value != HostFormAutomationTrigger.eventAttended)
-                          value,
-                    ],
-                    itemLabelBuilder: (value) =>
-                        hostFormAutomationTriggerText(l10n, value),
-                    value: _trigger,
-                    states: disabled,
-                    onChanged: (value) {
-                      if (value != null) _edit(() => _setTrigger(value));
-                    },
-                  ),
-                  if (_trigger != HostFormAutomationTrigger.eventAttended)
-                    CatchField<String>.select(
-                      copy: copy,
-                      title: l10n.hostAutomationForm,
-                      contractExemption:
-                          'The empty selection represents the nullable formId '
-                          'for any application form; required response '
-                          'triggers are checked before saving.',
-                      values: [
-                        if (!formRequired) '',
-                        for (final form in source.forms) form.id,
-                        if (_formId != null &&
-                            !source.forms.any((form) => form.id == _formId))
-                          _formId!,
-                      ],
-                      itemLabelBuilder: (value) => value.isEmpty
-                          ? l10n.hostAutomationAnyForm
-                          : source.forms
-                                    .where((form) => form.id == value)
-                                    .firstOrNull
-                                    ?.title ??
-                                l10n.hostAutomationConfigured,
-                      value: _formId ?? (formRequired ? null : ''),
-                      states: {
-                        if (_busy || widget.scopeFormId != null)
-                          WidgetState.disabled,
-                      },
-                      onChanged: (value) => _edit(() {
-                        _formId = value == '' ? null : value;
-                        _condition = null;
-                      }),
-                    ),
-                  if (formRequired && source.forms.isEmpty)
-                    CatchText(
-                      l10n.hostAutomationNoForm,
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.danger,
-                    ),
-                  if (_trigger == HostFormAutomationTrigger.eventAttended)
-                    CatchField<String>.select(
-                      copy: copy,
-                      title: l10n.hostAutomationEvent,
-                      contractExemption:
-                          'Empty selection maps to nullable triggerEventId; '
-                          'event IDs come from the authorized organizer source '
-                          'options.',
-                      values: [
-                        '',
-                        for (final event in source.events) event.id,
-                        if (_eventId != null &&
-                            !source.events.any((event) => event.id == _eventId))
-                          _eventId!,
-                      ],
-                      itemLabelBuilder: (value) => value.isEmpty
-                          ? l10n.hostAutomationAnyEvent
-                          : source.events
-                                    .where((event) => event.id == value)
-                                    .firstOrNull
-                                    ?.title ??
-                                l10n.hostAutomationConfigured,
-                      value: _eventId ?? '',
-                      states: disabled,
-                      onChanged: (value) =>
-                          _edit(() => _eventId = value == '' ? null : value),
-                    ),
-                  CatchField.input(
-                    key: const ValueKey('automation-delay'),
-                    copy: copy,
-                    title: l10n.hostAutomationDelay,
-                    contractExemption:
-                        'Text entry is parsed as an integer delayMinutes and '
-                        'validated in the generated range 0 through 10080.',
-                    helperText: l10n.hostAutomationDelayHelp,
-                    controller: _delay,
-                    keyboardType: TextInputType.number,
-                    states: disabled,
-                    onValidate: (text) {
-                      final value = int.tryParse(text?.trim() ?? '');
-                      return value == null || value < 0 || value > 10080
-                          ? l10n.hostAutomationDelayInvalid
-                          : null;
-                    },
-                  ),
-                  if (_trigger == HostFormAutomationTrigger.answerMatches) ...[
-                    CatchText(
-                      l10n.hostAutomationQuestionHelp,
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.secondary,
-                    ),
-                    CatchField<HostAudienceQuestionOption>.select(
-                      copy: copy,
-                      title: l10n.hostAutomationQuestion,
-                      contractExemption:
-                          'Question IDs are selected from the current published '
-                          'version; server validation binds the condition to '
-                          'that version.',
-                      values: questions,
-                      itemLabelBuilder: (q) => q.label,
-                      value: question,
-                      states: disabled,
-                      onChanged: (q) => _edit(
-                        () => _condition = q == null
-                            ? null
-                            : {
-                                'questionId': q.questionId,
-                                'operator': 'contains',
-                                'expectedValues': <Object?>[],
-                              },
-                      ),
-                    ),
-                    CatchField<HostAudienceAnswerOption>.select(
-                      copy: copy,
-                      title: l10n.hostAutomationAnswer,
-                      contractExemption:
-                          'Typed boolean or choice values come from the selected '
-                          'published question.',
-                      values: question?.options ?? const [],
-                      itemLabelBuilder: (answer) => answer.label,
-                      value: question?.options
-                          .where((answer) => answer.value == expected)
-                          .firstOrNull,
-                      states: {
-                        if (_busy || question == null) WidgetState.disabled,
-                      },
-                      onChanged: (answer) {
-                        if (answer == null) return;
-                        _edit(
-                          () => _condition = {
-                            ...?_condition,
-                            'expectedValues': [answer.value],
-                          },
-                        );
-                      },
-                    ),
-                  ],
-                ],
-              ),
-              for (final action in _actions)
-                HostFormAutomationActionSection(
-                  key: ValueKey(action.id),
-                  action: action,
-                  trigger: _trigger,
-                  source: source,
-                  messages: messages,
-                  busy: _busy,
-                  canRemove: _actions.length > 1,
-                  onChanged: () => _edit(() {}),
-                  onKind: (kind) => _edit(() => action.changeKind(kind)),
-                  onMessage: (id) => unawaited(_selectMessage(action, id)),
-                  onRemove: () => _edit(() {
-                    _actions.remove(action);
-                    action.dispose();
-                  }),
-                  onMoreMessages: onMoreMessages,
-                ),
-              if (_actions.length < 10)
-                CatchButton(
-                  key: const ValueKey<String>('automation-add-action'),
-                  label: l10n.hostAutomationAddAction,
-                  variant: CatchButtonVariant.secondary,
-                  leading: CatchIcon(CatchIcons.add),
-                  fullWidth: true,
-                  onPressed: _busy ? null : () => _edit(_addAction),
-                ),
-              CatchSection(
-                dividers: CatchSectionPlacement.none,
-                children: [
-                  CatchField.toggle(
-                    copy: copy,
-                    title: l10n.hostAutomationEnabled,
-                    contract: CatchContractConstraints
-                        .createOrganizerFormAutomationCallablePayloadEnabled,
-                    body: l10n.hostAutomationEnableHelp,
-                    value: _enabled,
-                    onChanged: _busy
-                        ? null
-                        : (value) => _edit(() => _enabled = value),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      );
-    } else if (options.hasError) {
-      body = CatchPageBody.screen(
-        child: CatchLocalizedErrorState(
-          options.error!,
-          context: AppErrorContext.forms,
-          onRetry: () => ref.invalidate(optionsProvider),
-        ),
-      );
-    } else {
-      body = const CatchPageBody.screen(child: CatchLoadingIndicator());
-    }
+    final messages =
+        _actions.any(
+          (action) =>
+              action.kind == HostFormAutomationActionKind.campaignHandoff,
+        )
+        ? catchAsyncStateFromAsyncValue(ref.watch(messagesProvider))
+        : null;
+    final source = options.value;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && !_busy) widget.onCancel();
+        if (!didPop && !_saving) widget.onCancel();
       },
       child: CatchRoot(
         child: CatchScreen(
@@ -510,15 +227,253 @@ class _HostFormAutomationEditorState
                 : l10n.hostAutomationEdit,
             back: CatchTopBarBack(
               label: l10n.hostFormsBack,
-              onPressed: _busy ? null : widget.onCancel,
+              onPressed: _saving ? null : widget.onCancel,
             ),
           ),
-          body: body,
+          body: CatchFormScope(
+            limits: hostFormAutomationLimits,
+            // What is typed while the rule is being saved would be lost.
+            child: AbsorbPointer(
+              absorbing: _saving,
+              child: CatchDataBody<HostSavedAudienceFilterOptions>(
+                lane: CatchPageBodySize.reading,
+                data: source != null
+                    ? CatchData.ready(source)
+                    : options.hasError
+                    ? catchDataFailed(
+                        context,
+                        options.error!,
+                        failed: l10n.hostAutomationSourcesLoadFailed,
+                        errorContext: AppErrorContext.forms,
+                        onRetry: () => ref.invalidate(optionsProvider),
+                      )
+                    : const CatchData.loading(),
+                sample: const HostSavedAudienceFilterOptions.empty(),
+                sectionsBuilder: (source) => [
+                  CatchSection(
+                    title: l10n.hostAudienceAutomationWhen,
+                    dividers: CatchSectionPlacement.none,
+                    children: [
+                      CatchTextField(
+                        key: const ValueKey('automation-name'),
+                        field: HostFormAutomationField.name,
+                        label: l10n.hostAutomationName,
+                        value: _name,
+                        error: _tried && _name.trim().isEmpty
+                            ? l10n.sharedValidationRequired
+                            : null,
+                        onChanged: (name) => _edit(() => _name = name),
+                      ),
+                      CatchChoiceField<HostFormAutomationTrigger>(
+                        label: l10n.hostAutomationTrigger,
+                        value: _trigger,
+                        options: [
+                          for (final trigger
+                              in HostFormAutomationTrigger.values)
+                            if (widget.scopeFormId == null ||
+                                trigger !=
+                                    HostFormAutomationTrigger.eventAttended)
+                              CatchSelectionMenuItem(
+                                value: trigger,
+                                label: hostFormAutomationTriggerText(
+                                  l10n,
+                                  trigger,
+                                ),
+                              ),
+                        ],
+                        onChanged: (trigger) =>
+                            _edit(() => _setTrigger(trigger!)),
+                      ),
+                      if (_trigger != HostFormAutomationTrigger.eventAttended)
+                        CatchChoiceField<String>(
+                          label: l10n.hostAutomationForm,
+                          value: _formId ?? (_needsForm ? null : ''),
+                          error: _needsForm && source.forms.isEmpty
+                              ? l10n.hostAutomationNoForm
+                              : _tried && _needsForm && _formId == null
+                              ? l10n.sharedValidationRequired
+                              : null,
+                          options: [
+                            // The empty one is any application form.
+                            if (!_needsForm)
+                              CatchSelectionMenuItem(
+                                value: '',
+                                label: l10n.hostAutomationAnyForm,
+                              ),
+                            for (final form in source.forms)
+                              CatchSelectionMenuItem(
+                                value: form.id,
+                                label: form.title,
+                              ),
+                            if (_formId case final id?
+                                when !source.forms.any((f) => f.id == id))
+                              CatchSelectionMenuItem(
+                                value: id,
+                                label: l10n.hostAutomationConfigured,
+                              ),
+                          ],
+                          onChanged: widget.scopeFormId != null
+                              ? null
+                              : (id) => _edit(() {
+                                  _formId = id == '' ? null : id;
+                                  _condition = null;
+                                }),
+                        )
+                      else
+                        CatchChoiceField<String>(
+                          label: l10n.hostAutomationEvent,
+                          value: _eventId ?? '',
+                          options: [
+                            CatchSelectionMenuItem(
+                              value: '',
+                              label: l10n.hostAutomationAnyEvent,
+                            ),
+                            for (final event in source.events)
+                              CatchSelectionMenuItem(
+                                value: event.id,
+                                label: event.title,
+                              ),
+                            if (_eventId case final id?
+                                when !source.events.any((e) => e.id == id))
+                              CatchSelectionMenuItem(
+                                value: id,
+                                label: l10n.hostAutomationConfigured,
+                              ),
+                          ],
+                          onChanged: (id) =>
+                              _edit(() => _eventId = id == '' ? null : id),
+                        ),
+                      CatchDurationField(
+                        key: const ValueKey('automation-delay'),
+                        label: l10n.hostAutomationDelay,
+                        help: l10n.hostAutomationDelayHelp,
+                        minutes: _delay,
+                        steps: _delays,
+                        onChanged: (minutes) => _edit(() => _delay = minutes!),
+                      ),
+                      if (_trigger ==
+                          HostFormAutomationTrigger.answerMatches) ...[
+                        CatchChoiceField<HostAudienceQuestionOption>(
+                          label: l10n.hostAutomationQuestion,
+                          help: l10n.hostAutomationQuestionHelp,
+                          value: _question(source),
+                          error: _tried && _question(source) == null
+                              ? l10n.sharedValidationRequired
+                              : null,
+                          options: [
+                            for (final question in source.questions)
+                              if (question.formId == _formId &&
+                                  question.activeVersion)
+                                CatchSelectionMenuItem(
+                                  value: question,
+                                  label: question.label,
+                                ),
+                          ],
+                          onChanged: (question) => _edit(
+                            () => _condition = {
+                              'questionId': question!.questionId,
+                              'operator': 'contains',
+                              'expectedValues': <Object?>[],
+                            },
+                          ),
+                        ),
+                        CatchChoiceField<HostAudienceAnswerOption>(
+                          label: l10n.hostAutomationAnswer,
+                          value: _question(source)?.options
+                              .where((answer) => answer.value == _expected)
+                              .firstOrNull,
+                          error: _tried && _expected == null
+                              ? l10n.sharedValidationRequired
+                              : null,
+                          options: [
+                            for (final answer
+                                in _question(source)?.options ??
+                                    const <HostAudienceAnswerOption>[])
+                              CatchSelectionMenuItem(
+                                value: answer,
+                                label: answer.label,
+                              ),
+                          ],
+                          onChanged: _question(source) == null
+                              ? null
+                              : (answer) => _edit(
+                                  () => _condition = {
+                                    ...?_condition,
+                                    'expectedValues': [answer!.value],
+                                  },
+                                ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  for (final action in _actions) ...[
+                    HostFormAutomationActionSection(
+                      key: ValueKey(action.id),
+                      action: action,
+                      trigger: _trigger,
+                      source: source,
+                      messages:
+                          messages?.value ??
+                          (messages?.error == null
+                              ? null
+                              : HostAutomationMessagesState(
+                                  messages: const [],
+                                  error: messages!.error,
+                                )),
+                      showErrors: _tried,
+                      onChanged: _edit,
+                      onMessage: (id) => unawaited(_selectMessage(action, id)),
+                      onMoreMessages: () => messages?.value == null
+                          ? ref.invalidate(messagesProvider)
+                          : ref.read(messagesProvider.notifier).loadMore(),
+                    ),
+                    if (_actions.length > 1)
+                      CatchLinkRow(
+                        title: l10n.hostAutomationRemoveAction,
+                        destructive: true,
+                        onTap: () => _edit(() => _actions.remove(action)),
+                      ),
+                  ],
+                  if (_actions.length < 10)
+                    CatchButton(
+                      key: const ValueKey<String>('automation-add-action'),
+                      label: l10n.hostAutomationAddAction,
+                      variant: CatchButtonVariant.secondary,
+                      leading: CatchIcon(CatchIcons.add),
+                      fullWidth: true,
+                      onPressed: () => _edit(() => _actions.add(_newAction())),
+                    ),
+                  CatchSettingRow(
+                    title: l10n.hostAutomationEnabled,
+                    contract: CatchContractConstraints
+                        .createOrganizerFormAutomationCallablePayloadEnabled,
+                    support: l10n.hostAutomationEnableHelp,
+                    value: _enabled,
+                    onChanged: (on) => _edit(() => _enabled = on),
+                  ),
+                ],
+              ),
+            ),
+          ),
           dock: CatchDock(
+            header: _error != null
+                ? CatchLocalizedErrorBanner(
+                    _error!,
+                    context: AppErrorContext.forms,
+                  )
+                : _tried && !_complete
+                ? CatchNotice.inline(
+                    key: const ValueKey<String>('automation-validation'),
+                    body: l10n.hostAutomationRequired,
+                    tone: CatchNoticeTone.danger,
+                  )
+                : null,
             primary: CatchDockAction(
               label: l10n.hostAutomationSave,
-              loading: _busy,
-              onPressed: _busy || loadingMessage || source == null
+              loading: _saving,
+              onPressed:
+                  source == null ||
+                      _actions.any((action) => action.loadingMessage)
                   ? null
                   : () => unawaited(_save()),
             ),
@@ -536,75 +491,56 @@ class _HostFormAutomationEditorState
     _eventId = null;
     if (value == HostFormAutomationTrigger.eventAttended) _formId = null;
     final allowed = hostFormAutomationAllowedActions(value);
-    _actions.removeWhere((action) {
-      if (allowed.contains(action.kind)) return false;
-      action.dispose();
-      return true;
-    });
-    if (_actions.isEmpty) _addAction();
+    _actions.removeWhere((action) => !allowed.contains(action.kind));
+    if (_actions.isEmpty) _actions.add(_newAction());
   }
 
   Future<void> _selectMessage(
     HostFormAutomationActionDraft action,
     String id,
   ) async {
+    bool current() =>
+        mounted && _actions.contains(action) && action.campaignId == id;
     setState(() {
       action
         ..loadingMessage = true
         ..campaignId = id
-        ..campaignRevision = null;
-      _error = null;
+        ..campaignRevision = null
+        ..messageError = null;
     });
     try {
       final campaign = await _controller.inspectMessage(id);
-      if (!mounted || !_actions.contains(action) || action.campaignId != id) {
-        return;
-      }
-      _edit(() => action.campaignRevision = campaign.revision);
+      if (current()) _edit(() => action.campaignRevision = campaign.revision);
     } on Object catch (error) {
-      if (mounted) {
-        setState(() {
-          _error = error;
-          _retryError = () => unawaited(_selectMessage(action, id));
-        });
-      }
+      if (current()) setState(() => action.messageError = error);
     } finally {
-      if (mounted && _actions.contains(action)) {
-        setState(() => action.loadingMessage = false);
-      }
+      if (current()) setState(() => action.loadingMessage = false);
     }
   }
 
   Future<void> _save() async {
-    if (_busy || !(_form.currentState?.validate() ?? false)) return;
-    final requiresForm = !const [
-      HostFormAutomationTrigger.applicationAccepted,
-      HostFormAutomationTrigger.eventAttended,
-    ].contains(_trigger);
-    if (_actions.isEmpty ||
-        _name.text.trim().isEmpty ||
-        (requiresForm && _formId == null) ||
-        (_trigger == HostFormAutomationTrigger.answerMatches &&
-            ((_condition?['expectedValues'] as List?)?.isNotEmpty != true)) ||
-        _actions.any((action) => !action.complete)) {
-      setState(() => _validation = context.l10n.hostAutomationRequired);
+    if (!_complete) {
+      setState(() {
+        _tried = true;
+        _error = null;
+      });
       return;
     }
+    FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
-      _busy = true;
+      _saving = true;
       _error = null;
-      _validation = null;
     });
     final drop = dropDraft;
     try {
       await _controller.saveRule(
         requestId: _requestId,
-        name: _name.text.trim(),
+        name: _name.trim(),
         enabled: _enabled,
         trigger: _trigger,
         selectedFormId: _formId,
         triggerEventId: _eventId,
-        delayMinutes: int.parse(_delay.text.trim()),
+        delayMinutes: _delay,
         condition: _condition,
         actions: [for (final action in _actions) action.toJson()],
         existing: widget.initialRule,
@@ -612,14 +548,9 @@ class _HostFormAutomationEditorState
       await drop();
       if (mounted) widget.onSaved();
     } on Object catch (error) {
-      if (mounted) {
-        setState(() {
-          _error = error;
-          _retryError = () => unawaited(_save());
-        });
-      }
+      if (mounted) setState(() => _error = error);
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) setState(() => _saving = false);
     }
   }
 }

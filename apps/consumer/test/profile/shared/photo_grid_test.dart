@@ -40,7 +40,7 @@ void main() {
 
     expect(tappedSlots, isEmpty);
     expect(find.bySemanticsLabel('Photo 1 uploading'), findsOneWidget);
-    expect(find.text('Photo 01'), findsOneWidget);
+    expect(find.text('Uploading…'), findsOneWidget);
     expect(find.bySemanticsLabel('You can’t add photo 2 yet'), findsOneWidget);
   });
 

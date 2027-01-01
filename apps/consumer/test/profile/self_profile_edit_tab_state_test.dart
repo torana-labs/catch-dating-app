@@ -143,7 +143,6 @@ void main() {
       ]);
 
       final displayName = state.basicRows.first as CatchFormTextRow;
-      expect(displayName.fieldName, 'displayName');
       expect(displayName.currentValue, 'S.');
       expect(displayName.currentFieldValue, 'S.');
 

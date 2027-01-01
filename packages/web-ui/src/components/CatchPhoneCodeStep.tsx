@@ -135,8 +135,7 @@ export function CatchPhoneCodeStep({
               </CatchText>
             ) : (
               <CatchStack align="center">
-                <CatchButton label={copy.resend} onPressed={pending ? null : () => {setEdited(false); onResend();}} size="sm"
-                  variant="quiet" />
+                <CatchButton label={copy.resend} onPressed={pending ? null : () => {setEdited(false); onResend();}} variant="quiet" />
               </CatchStack>
             )}
             {footer}

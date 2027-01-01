@@ -49,8 +49,8 @@ class CreateKindSection extends StatelessWidget {
         : format.interactionModel;
     final onRunStyle = enabled ? this.onRunStyle : null;
     final onResult = enabled ? this.onResult : null;
-    return CatchStack(
-      gap: CatchStackGap.g24,
+    return CatchSection(
+      dividers: CatchSectionPlacement.none,
       children: [
         CatchTextField(
           key: const ValueKey<String>('create-kind-name'),
@@ -75,9 +75,7 @@ class CreateKindSection extends StatelessWidget {
           ],
           onChanged: onRunStyle == null
               ? null
-              : (option) {
-                  if (option != null) onRunStyle(option);
-                },
+              : (option) => onRunStyle(option!),
           help: l10n.hostCreateRunStyleNote(style: style.name),
         ),
         if (profile.assignmentResolution.supported)
@@ -93,11 +91,7 @@ class CreateKindSection extends StatelessWidget {
                   sublabel: l10n.hostCreateResultNote(result: option.name),
                 ),
             ],
-            onChanged: onResult == null
-                ? null
-                : (option) {
-                    if (option != null) onResult(option);
-                  },
+            onChanged: onResult == null ? null : (option) => onResult(option!),
             help: l10n.hostCreateResultNote(result: profile.unitOutcome.name),
           ),
       ],

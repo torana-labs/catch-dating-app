@@ -27,7 +27,7 @@
   },
   "heights": {
     "button": {"piece": "CatchButton", "allowed": [48, 36], "minWidth": 24, "minHeight": 20},
-    "chip": {"piece": "CatchChip", "allowed": [38], "minWidth": 24, "minHeight": 20},
+    "chip": {"piece": "CatchChip", "allowed": [36], "minWidth": 24, "minHeight": 20},
     "badge": {"piece": "CatchBadge", "allowed": [22], "minWidth": 14, "minHeight": 14}
   },
   "outline": {
@@ -39,7 +39,7 @@
   "primary": {
     "piece": "CatchButton",
     "variant": "primary",
-    "blocks": ["CatchSection", "CatchSurface", "CatchDock", "CatchSheet", "CatchEventCard", "CatchIndexRow", "CatchNotice", "CatchBanner", "CatchEmptyState", "CatchErrorState", "CatchBottomActionBar"]
+    "blocks": ["CatchSection", "CatchSurface", "CatchDock", "CatchSheet", "CatchEventCard", "CatchIndexRow", "CatchNotice", "CatchEmptyState", "CatchErrorState", "CatchBottomActionBar"]
   },
   "spotlight": {
     "formatColors": ["fff5c451", "ff5ccb9f", "ffe58ac8", "fff07a55", "fff08aa0", "ff8c9bf2"],

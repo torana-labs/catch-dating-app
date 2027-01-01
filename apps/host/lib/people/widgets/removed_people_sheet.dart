@@ -14,12 +14,16 @@ class HostRemovedPeopleSheet extends StatelessWidget {
     required this.failed,
     required this.onRestore,
     required this.onRetry,
+    this.restoring = const {},
     this.error,
   });
 
   /// Null while the list is read, or when it could not be.
   final HostRemovedPeople? removed;
   final bool failed;
+
+  /// The contact ids being restored; their buttons wait.
+  final Set<String> restoring;
 
   /// Why the last person could not be restored.
   final String? error;
@@ -49,7 +53,9 @@ class HostRemovedPeopleSheet extends StatelessWidget {
             ),
             action: CatchRowEndAction(
               label: l10n.hostPeopleRestore,
-              onPressed: () => onRestore(person),
+              onPressed: restoring.contains(person.contactId)
+                  ? null
+                  : () => onRestore(person),
             ),
           ),
       ],

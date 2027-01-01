@@ -20,14 +20,12 @@ enum CatchQrImageSize {
 ///
 /// It is white on every ground, at night too, because some scanners misread an
 /// inverted code. It keeps its own quiet zone, so it needs no box around it.
-/// [spent] fades a code that no longer works.
 class CatchQrImage extends StatelessWidget {
   const CatchQrImage({
     super.key,
     required this.value,
     required this.semanticLabel,
     this.size = CatchQrImageSize.lg,
-    this.spent = false,
   });
 
   /// What a scanner reads, usually a link.
@@ -36,28 +34,24 @@ class CatchQrImage extends StatelessWidget {
   /// What the code is for: "Payment QR code".
   final String semanticLabel;
   final CatchQrImageSize size;
-  final bool spent;
 
   @override
   Widget build(BuildContext context) {
     final ink = CatchTokens.light.ink;
-    return Opacity(
-      opacity: spent ? CatchOpacity.guestTicketSpentCode : 1,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: CatchTokens.editorialWhite,
-          borderRadius: BorderRadius.circular(CatchRadius.md),
-        ),
-        child: QrImageView(
-          data: value,
-          semanticsLabel: semanticLabel,
-          size: size.extent,
-          padding: EdgeInsets.all(size.quietZone),
-          eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.square, color: ink),
-          dataModuleStyle: QrDataModuleStyle(
-            dataModuleShape: QrDataModuleShape.square,
-            color: ink,
-          ),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: CatchTokens.editorialWhite,
+        borderRadius: BorderRadius.circular(CatchRadius.md),
+      ),
+      child: QrImageView(
+        data: value,
+        semanticsLabel: semanticLabel,
+        size: size.extent,
+        padding: EdgeInsets.all(size.quietZone),
+        eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.square, color: ink),
+        dataModuleStyle: QrDataModuleStyle(
+          dataModuleShape: QrDataModuleShape.square,
+          color: ink,
         ),
       ),
     );

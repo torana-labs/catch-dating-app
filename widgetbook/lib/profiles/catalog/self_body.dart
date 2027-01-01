@@ -163,7 +163,6 @@ final _youContent = YouState(
   upcomingCount: 2,
   savedCount: 1,
   lastPayment: youLastPayment(UtilitySurfaceFixtures.payments),
-  paymentsLoaded: true,
   quality: _youQuality,
 );
 
@@ -212,7 +211,7 @@ Widget youBodyStates(BuildContext context) {
             user: widgetbookProfileIncompleteViewer,
             upcomingCount: 0,
             savedCount: 0,
-            paymentsLoaded: true,
+            noPayments: true,
             quality: _youQualityNew,
           ),
         ),

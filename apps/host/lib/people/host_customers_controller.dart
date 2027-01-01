@@ -26,6 +26,7 @@ typedef HostCustomerRemovalKey = ({
 class HostCustomersController {
   HostCustomersController(this._repository, this._tags);
 
+  /// Keyed by the person's contact.
   static final removeMutation = Mutation<void>();
   static final detailsMutation = Mutation<void>();
   static final noteEditMutation = Mutation<HostCustomerNote>();

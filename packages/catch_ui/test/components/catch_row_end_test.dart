@@ -59,6 +59,38 @@ bool _rowIsLit(WidgetTester tester) =>
     0;
 
 void main() {
+  testWidgets('a row action being done keeps its place and takes no taps', (
+    tester,
+  ) async {
+    var removed = 0;
+    var opened = 0;
+    Future<Rect> show({required bool busy}) async {
+      await _pump(
+        tester,
+        _row(
+          CatchRowEnd.action(
+            label: 'Remove',
+            busy: busy,
+            onPressed: () => removed++,
+          ),
+          onTap: () => opened++,
+        ),
+      );
+      return tester.getRect(find.byType(CatchButton));
+    }
+
+    final resting = await show(busy: false);
+    expect(await show(busy: true), resting);
+    expect(
+      tester.widget<CatchButton>(find.byType(CatchButton)).status,
+      CatchButtonStatus.loading,
+    );
+    await tester.tap(find.byType(CatchButton));
+    expect((removed, opened), (0, 0));
+    await tester.tap(find.text('Tuesday run'));
+    expect(opened, 1);
+  });
+
   testWidgets('a chevron shows exactly when the row opens and has no action '
       'or control', (tester) async {
     void open() {}

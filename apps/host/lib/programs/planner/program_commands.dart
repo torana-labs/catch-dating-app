@@ -22,44 +22,58 @@ import 'package:material_ui/material_ui.dart';
 
 /// Runs one planner command, refreshes the program on success and shows
 /// the error as a notice on failure. Returns whether it succeeded.
+///
+/// A page that shows the failure where it was pressed passes [onFailed]: it
+/// hears null as the command starts, and what went wrong if it fails. A write
+/// that may start after [context] is gone brings its [container].
 Future<bool> runHostProgramCommand(
   BuildContext context, {
   required String programId,
   required String reason,
   required Future<Object?> Function(ProgramWorkspaceController controller) run,
   String? done,
+  ValueChanged<String?>? onFailed,
+  ProviderContainer? container,
 }) async {
+  final l10n = context.l10n;
+  onFailed?.call(null);
   // Captured before the write: the screen may be gone when it finishes. The
   // write and the refresh run through the screen's container.
-  final container = ProviderScope.containerOf(context, listen: false);
-  final logger = container.read(errorLoggerProvider);
+  final scope = container ?? ProviderScope.containerOf(context, listen: false);
+  final logger = scope.read(errorLoggerProvider);
   // Held until [run] ends: with nobody listening the controller goes after its
   // first write, and a command that saves several things fails on the second.
-  final held = container.listen(programWorkspaceControllerProvider, (_, _) {});
+  final held = scope.listen(programWorkspaceControllerProvider, (_, _) {});
   try {
-    await run(container.read(programWorkspaceControllerProvider.notifier));
+    await run(scope.read(programWorkspaceControllerProvider.notifier));
   } on Object catch (error, stackTrace) {
     // Someone, or an earlier save, changed it after this planner opened it.
     // The server keeps the newer one, which is an answer and not a fault.
     if (backendCallableErrorIdentity(error)?.code == 'aborted') {
-      if (context.mounted) {
+      if (onFailed != null) {
+        onFailed(l10n.hostProgramChangedMeanwhile);
+      } else if (context.mounted) {
         showCatchNotice(
           context,
-          context.l10n.hostProgramChangedMeanwhile,
+          l10n.hostProgramChangedMeanwhile,
           tone: CatchNoticeTone.danger,
         );
       }
       return false;
     }
     logger.logError(error, stackTrace, reason: reason);
-    if (context.mounted) {
+    if (onFailed != null) {
+      onFailed(
+        appErrorMessage(error, l10n: l10n, context: AppErrorContext.event),
+      );
+    } else if (context.mounted) {
       showCatchNoticeError(context, error, errorContext: AppErrorContext.event);
     }
     return false;
   } finally {
     held.close();
   }
-  refreshHostProgramIn(container, programId);
+  refreshHostProgramIn(scope, programId);
   if (done != null && context.mounted) showCatchNotice(context, done);
   return true;
 }

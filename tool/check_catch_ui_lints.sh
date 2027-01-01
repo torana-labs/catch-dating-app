@@ -203,7 +203,6 @@ class CatchUiLintProbe extends StatelessWidget {
           padding: _probeScreenPadding,
           child: SizedBox.shrink(),
         ),
-        const CatchSectionList(children: [SizedBox.shrink()]),
         const CatchField.read(title: 'Outside section'),
         // A type name is not a composition boundary.
         const _ProbeFormSchemaWrapper(
@@ -385,7 +384,6 @@ expect_code_count \
   2
 expect_code_count \
   "seeded violation corpus" \
-  "catch_section_list_requires_empty_policy" \
   1
 expect_code_count \
   "seeded violation corpus" \

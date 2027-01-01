@@ -4,6 +4,22 @@ import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:flutter/widgets.dart';
 
+/// Says over the whole app that something failed once the page or sheet it was
+/// pressed on is gone: nothing else is left to say it in, and the host still
+/// has to know. [root] is read before the wait.
+void sayHostPeopleFailure(
+  NavigatorState? root,
+  Object error,
+  AppErrorContext errorContext,
+) {
+  if (root == null || !root.mounted) return;
+  showCatchNoticeError(
+    root.context,
+    writeFailure(error),
+    errorContext: errorContext,
+  );
+}
+
 /// A sheet that stays open while it saves: it closes once that worked, and
 /// else says why over its button, with everything typed still there.
 mixin HostPeopleSheetSaving<W extends StatefulWidget> on State<W> {
@@ -46,7 +62,6 @@ mixin HostPeopleSheetSaving<W extends StatefulWidget> on State<W> {
     Object? failure;
     Object? closeWith;
     try {
-      // provider-graph: ownership-widget-async-callback:HostPeopleSheetSaving.save:await:write watch CAT156 -- The page runs the write as a mutation; the sheet holds only its busy flag and why it failed.
       closeWith = result?.call(await write());
     } on Object catch (error) {
       failure = writeFailure(error);
@@ -61,13 +76,8 @@ mixin HostPeopleSheetSaving<W extends StatefulWidget> on State<W> {
     }
     if (failure == null) {
       if (open) navigator.pop(closeWith);
-    } else if (!open && navigator.mounted) {
-      // Nothing is left to say it in, and the host still has to know.
-      showCatchNoticeError(
-        navigator.context,
-        failure,
-        errorContext: AppErrorContext.organizer,
-      );
+    } else if (!open) {
+      sayHostPeopleFailure(navigator, failure, AppErrorContext.organizer);
     }
   }
 }

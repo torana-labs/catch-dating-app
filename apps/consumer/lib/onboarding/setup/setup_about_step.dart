@@ -3,7 +3,8 @@ import 'package:catch_consumer_app/onboarding/setup/setup_about_step_state.dart'
 import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/onboarding/onboarding_controller.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
@@ -33,8 +34,8 @@ class SetupAboutStepBody extends ConsumerStatefulWidget {
 }
 
 class _SetupAboutStepBodyState extends ConsumerState<SetupAboutStepBody> {
-  final _aboutController = TextEditingController();
-  final _instagramController = TextEditingController();
+  var _about = '';
+  var _instagram = '';
   Gender? _gender;
   Set<Gender> _interestedIn = {};
 
@@ -48,7 +49,7 @@ class _SetupAboutStepBodyState extends ConsumerState<SetupAboutStepBody> {
     final data = ref.read(onboardingControllerProvider);
     _gender = data.gender;
     _interestedIn = {...data.interestedInGenders};
-    _aboutController.text =
+    _about =
         data.profilePrompts
             .where(
               (answer) =>
@@ -57,14 +58,7 @@ class _SetupAboutStepBodyState extends ConsumerState<SetupAboutStepBody> {
             .firstOrNull
             ?.answer ??
         '';
-    _instagramController.text = data.instagramHandle ?? '';
-  }
-
-  @override
-  void dispose() {
-    _aboutController.dispose();
-    _instagramController.dispose();
-    super.dispose();
+    _instagram = data.instagramHandle ?? '';
   }
 
   SetupAboutState _state(MutationState<void> mutation) => SetupAboutState(
@@ -72,12 +66,15 @@ class _SetupAboutStepBodyState extends ConsumerState<SetupAboutStepBody> {
     gender: _gender,
     interestedIn: _interestedIn,
     isSaving: mutation.isPending,
-    saveErrorMessage: mutation.hasError
-        ? mutationErrorMessage(mutation, l10n: context.l10n)
-        : null,
+    saveError: failedMutationError(mutation),
   );
 
+  /// What is being saved is fixed, so a pick now would be lost.
+  bool get _saving =>
+      ref.read(OnboardingController.saveProfileMutation).isPending;
+
   void _pickGender(Gender gender) {
+    if (_saving) return;
     ref
         .read(onboardingControllerProvider.notifier)
         .clearSaveProfileErrorIfIdle();
@@ -86,6 +83,7 @@ class _SetupAboutStepBodyState extends ConsumerState<SetupAboutStepBody> {
   }
 
   void _toggleInterest(Gender gender) {
+    if (_saving) return;
     ref
         .read(onboardingControllerProvider.notifier)
         .clearSaveProfileErrorIfIdle();
@@ -108,8 +106,8 @@ class _SetupAboutStepBodyState extends ConsumerState<SetupAboutStepBody> {
           interestedInGenders: SetupAboutState.genderOrder
               .where(_interestedIn.contains)
               .toList(),
-          aboutYou: _aboutController.text,
-          instagramHandle: _instagramController.text,
+          aboutYou: _about,
+          instagramHandle: _instagram,
         );
   }
 
@@ -118,11 +116,11 @@ class _SetupAboutStepBodyState extends ConsumerState<SetupAboutStepBody> {
     if (!state.canSubmit || gender == null) return;
     final controller = ref.read(onboardingControllerProvider.notifier);
     if (!widget.completionOnly) {
-      final handle = _instagramController.text.trim();
+      final handle = _instagram.trim();
       controller.advanceToLikes(
         gender: gender,
         interestedInGenders: state.orderedInterest,
-        aboutYou: _aboutController.text,
+        aboutYou: _about,
         instagramHandle: handle.isEmpty ? null : handle,
       );
       return;
@@ -147,8 +145,6 @@ class _SetupAboutStepBodyState extends ConsumerState<SetupAboutStepBody> {
     final mutation = ref.watch(OnboardingController.saveProfileMutation);
     final state = _state(mutation);
     final l10n = context.l10n;
-    final fieldCopy = catchFieldCopy(l10n);
-    final enabled = !state.isSaving;
 
     final primaryLabel = state.missingGender
         ? l10n.onboardingSetupAboutActionPickGender
@@ -169,23 +165,25 @@ class _SetupAboutStepBodyState extends ConsumerState<SetupAboutStepBody> {
         ),
       ),
       children: [
-        CatchChoiceField<Gender>(
-          key: OnboardingFormKeys.gender,
-          label: l10n.onboardingSetupAboutLabelGender,
-          help: l10n.onboardingSetupAboutHelpGender,
-          value: state.gender,
-          options: [
-            for (final gender in SetupAboutState.genderOrder)
-              CatchSelectionMenuItem(
-                value: gender,
-                label: _genderLabel(l10n, gender),
-              ),
-          ],
-          onChanged: enabled
-              ? (gender) {
-                  if (gender != null) _pickGender(gender);
-                }
-              : null,
+        // Its list would be in the way when the step closes after its save.
+        AbsorbPointer(
+          absorbing: state.isSaving,
+          child: CatchChoiceField<Gender>(
+            key: OnboardingFormKeys.gender,
+            label: l10n.onboardingSetupAboutLabelGender,
+            help: l10n.onboardingSetupAboutHelpGender,
+            value: state.gender,
+            options: [
+              for (final gender in SetupAboutState.genderOrder)
+                CatchSelectionMenuItem(
+                  value: gender,
+                  label: _genderLabel(l10n, gender),
+                ),
+            ],
+            onChanged: (gender) {
+              if (gender != null) _pickGender(gender);
+            },
+          ),
         ),
         CatchControlField(
           label: l10n.onboardingSetupAboutLabelInterest,
@@ -201,48 +199,60 @@ class _SetupAboutStepBodyState extends ConsumerState<SetupAboutStepBody> {
                   label: _interestLabel(l10n, gender),
                   selected: state.interestedIn.contains(gender),
                   mode: CatchChipMode.multiple,
-                  onPressed: enabled ? () => _toggleInterest(gender) : null,
+                  onPressed: () => _toggleInterest(gender),
                 ),
             ],
           ),
         ),
         if (state.asksProfileDetails)
-          CatchSection(
-            children: [
-              CatchField.input(
-                copy: fieldCopy,
-                key: OnboardingFormKeys.aboutYou,
-                labelMode: CatchFieldLabelTextMode.optional,
-                title: _aboutPrompt.title,
-                placeholder: _aboutPrompt.placeholder,
-                contract: CatchContractConstraints.profilePromptAnswerAnswer,
-                controller: _aboutController,
-                textCapitalization: TextCapitalization.sentences,
-                minLines: 3,
-                maxLines: 5,
-                onChanged: (_) => _keep(),
-              ),
-              CatchField.input(
-                copy: fieldCopy,
-                key: OnboardingFormKeys.instagram,
-                labelMode: CatchFieldLabelTextMode.optional,
-                title: l10n.onboardingSetupAboutLabelInstagram,
-                contract: CatchContractConstraints
-                    .updateUserProfilePatchInstagramHandle,
-                controller: _instagramController,
-                prefixText: '@',
-                textInputAction: TextInputAction.done,
-                autofillHints: const [AutofillHints.username],
-                onChanged: (_) => _keep(),
-              ),
-            ],
+          CatchFormScope(
+            limits: _aboutLimits,
+            child: CatchSection(
+              children: [
+                CatchTextField.paragraph(
+                  key: OnboardingFormKeys.aboutYou,
+                  field: _AboutField.about,
+                  label: _aboutPrompt.title,
+                  example: _aboutPrompt.placeholder,
+                  optional: true,
+                  value: _about,
+                  onChanged: (about) {
+                    setState(() => _about = about);
+                    _keep();
+                  },
+                ),
+                CatchTextField(
+                  key: OnboardingFormKeys.instagram,
+                  field: _AboutField.instagram,
+                  label: l10n.onboardingSetupAboutLabelInstagram,
+                  mode: CatchTextFieldMode.handle,
+                  optional: true,
+                  value: _instagram,
+                  onChanged: (handle) {
+                    setState(() => _instagram = handle);
+                    _keep();
+                  },
+                ),
+              ],
+            ),
           ),
-        if (state.saveErrorMessage case final message?)
-          CatchNotice.inline(tone: CatchNoticeTone.danger, body: message),
+        if (state.saveError case final error?)
+          CatchLocalizedErrorBanner(error, title: l10n.onboardingNotSaved),
       ],
     );
   }
 }
+
+enum _AboutField { gender, about, instagram }
+
+/// The step can't go on without a gender, so the rest says it is optional.
+final _aboutLimits = <_AboutField, CatchFieldLimits>{
+  _AboutField.gender: const CatchFieldLimits(required: true),
+  _AboutField.about:
+      CatchContractConstraints.profilePromptAnswerAnswer.limits.whenGiven,
+  _AboutField.instagram:
+      CatchContractConstraints.updateUserProfilePatchInstagramHandle.limits,
+};
 
 String _genderLabel(AppLocalizations l10n, Gender gender) => switch (gender) {
   Gender.woman => l10n.onboardingSetupAboutGenderWoman,

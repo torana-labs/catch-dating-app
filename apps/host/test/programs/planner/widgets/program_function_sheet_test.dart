@@ -72,17 +72,15 @@ void main() {
     await pumpFeatureUi(tester);
   }
 
-  testWidgets('a program day is a tile, and picking one moves the function', (
-    tester,
-  ) async {
+  testWidgets('picking another program day moves the function', (tester) async {
     final saved = await open(
       tester,
       _function(DateTime(2026, 12, 12, 19), DateTime(2026, 12, 12, 23)),
     );
-    await tester.tap(
-      find.byKey(const ValueKey('host-programme-function-day-12-14')),
-    );
-    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('host-programme-function-day')));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.byKey(ValueKey<Object?>(DateTime(2026, 12, 14))));
+    await pumpFeatureUi(tester);
     await save(tester);
     expect(saved()!.startsAt, DateTime(2026, 12, 14, 19));
     expect(saved()!.endsAt, DateTime(2026, 12, 14, 23));
@@ -96,7 +94,8 @@ void main() {
       _function(DateTime(2026, 12, 12, 21, 15), DateTime(2026, 12, 13, 1, 45)),
     );
     expect(find.text('9:15 PM'), findsOneWidget);
-    expect(find.text('Sun 1:45 AM'), findsOneWidget);
+    expect(find.text('1:45 AM'), findsOneWidget);
+    expect(find.text('Sun 13 Dec'), findsOneWidget);
     await save(tester);
     expect(saved()!.startsAt, DateTime(2026, 12, 12, 21, 15));
     expect(saved()!.endsAt, DateTime(2026, 12, 13, 1, 45));

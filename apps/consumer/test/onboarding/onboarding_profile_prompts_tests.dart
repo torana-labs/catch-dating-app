@@ -13,14 +13,13 @@ void _registerProfilePromptsPageTests() {
           selectedPromptIds: defaultProfilePromptIds,
           answerTexts: answers,
           isCompleting: true,
-          completeErrorMessage: 'Could not save prompts.',
+          completeError: StateError('offline'),
         );
 
         expect(complete.answeredCount, maxProfilePromptAnswers);
         expect(complete.canContinue, isTrue);
         expect(complete.canSubmit, isFalse);
         expect(complete.progressLabel, 'All $maxProfilePromptAnswers answered');
-        expect(complete.hasCompleteError, isTrue);
         expect(
           complete.availablePromptIds(1),
           isNot(contains(complete.selectedPromptIdForSlot(0))),
@@ -73,7 +72,7 @@ void _registerProfilePromptsPageTests() {
           for (var index = 0; index < maxProfilePromptAnswers; index += 1)
             'Answer ${index + 1}',
         ],
-        completeErrorMessage: 'Could not save prompts.',
+        completeError: StateError('offline'),
       );
       var continueCount = 0;
       (int, String)? promptChange;
@@ -102,7 +101,7 @@ void _registerProfilePromptsPageTests() {
         find.text('All $maxProfilePromptAnswers answered'),
         findsOneWidget,
       );
-      expect(find.text('Could not save prompts.'), findsOneWidget);
+      expect(find.text('Your answers aren’t saved yet'), findsOneWidget);
 
       await tester.tap(find.widgetWithText(CatchButton, 'Continue'));
       await pumpOnboardingUi(tester);

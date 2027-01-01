@@ -1,5 +1,7 @@
+import 'package:catch_host_app/programs/staff/staff_kept_rows.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/domain/program_operations.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 
 /// Which guests a function's door shows: still expected, in, or walk-ins.
@@ -28,21 +30,64 @@ class StaffDoorState {
   const StaffDoorState({
     required this.status,
     this.view,
+    this.guests = const [],
     this.outbox = const ProgramOperationOutboxSummary([]),
     this.filter = StaffDoorFilter.expected,
     this.query = '',
     this.selectedGuestId,
     this.savedAt,
+    this._kept,
   });
 
   const StaffDoorState.loading() : this(status: StaffDoorStatus.loading);
 
   const StaffDoorState.error() : this(status: StaffDoorStatus.error);
 
+  /// The door of [view] with [outbox] folded in: a guest this phone checked in
+  /// is in, sent or not. A row that [kept] already showed stays where it is.
+  factory StaffDoorState.fromView(
+    ProgramDoorView view, {
+    required ProgramOperationOutboxSummary outbox,
+    StaffDoorFilter filter = StaffDoorFilter.expected,
+    String query = '',
+    String? selectedGuestId,
+    StaffKeptRows<StaffDoorFilter>? kept,
+    DateTime? savedAt,
+  }) {
+    StaffDoorState state([Map<String, StaffDoorFilter>? places]) =>
+        StaffDoorState(
+          status: StaffDoorStatus.content,
+          view: view,
+          guests: [
+            for (final guest in view.guests)
+              _asSaved(guest, outbox, view.functionId),
+          ],
+          outbox: outbox,
+          filter: filter,
+          query: query,
+          selectedGuestId: selectedGuestId,
+          savedAt: savedAt,
+          kept: places,
+        );
+    if (kept == null) return state();
+    kept.show({for (final guest in state()._now) guest.guestId: filter});
+    return state(kept.places);
+  }
+
+  /// A door of the usual shape, drawn grey while the real one loads.
+  static final sample = StaffDoorState(
+    status: StaffDoorStatus.content,
+    view: _sampleView,
+    guests: _sampleView.guests,
+  );
+
   final StaffDoorStatus status;
 
   /// The function's door roster, once it has loaded.
   final ProgramDoorView? view;
+
+  /// The roster's guests as this phone knows them.
+  final List<ProgramDoorGuest> guests;
 
   /// The door changes this phone holds.
   final ProgramOperationOutboxSummary outbox;
@@ -51,13 +96,17 @@ class StaffDoorState {
   /// The search over the loaded guests.
   final String query;
 
-  /// The row opened for how many arrived.
+  /// The guest whose sheet is open.
   final String? selectedGuestId;
 
   /// When this phone saved the roster it shows, while offline.
   final DateTime? savedAt;
 
-  List<ProgramDoorGuest> get _guests => view?.guests ?? const [];
+  /// The rows shown since the list was last asked for.
+  final Map<String, StaffDoorFilter>? _kept;
+
+  ProgramDoorGuest? get selected =>
+      guests.where((guest) => guest.guestId == selectedGuestId).firstOrNull;
 
   bool _matches(ProgramDoorGuest guest) {
     final term = query.trim().toLowerCase();
@@ -77,11 +126,32 @@ class StaffDoorState {
         StaffDoorFilter.walkIns => !guest.invited,
       };
 
-  /// The guests under [filter] that match [query].
-  List<ProgramDoorGuest> get shown => [
-    for (final guest in _guests)
+  List<ProgramDoorGuest> get _now => [
+    for (final guest in guests)
       if (_isUnder(guest, filter) && _matches(guest)) guest,
   ];
+
+  /// The guests the page shows under [filter] that match [query].
+  List<ProgramDoorGuest> get shown {
+    final kept = _kept;
+    if (kept == null) return _now;
+    final byId = {for (final guest in guests) guest.guestId: guest};
+    return [for (final id in kept.keys) ?byId[id]];
+  }
+
+  /// Someone has come or gone since the page drew the list.
+  bool get moved => !listEquals(
+    [for (final guest in shown) guest.guestId],
+    [for (final guest in _now) guest.guestId],
+  );
+
+  /// People in, those this phone has not sent yet included.
+  int get headsIn =>
+      view!.counts.checkedInHeads + _heads(guests) - _heads(view!.guests);
+
+  static int _heads(List<ProgramDoorGuest> guests) => guests
+      .where((guest) => guest.isCheckedIn)
+      .fold(0, (sum, guest) => sum + (guest.partySize ?? 1));
 
   /// Walk-ins this phone registered and has not sent yet.
   List<StaffPendingWalkIn> get pendingWalkIns => [
@@ -96,7 +166,7 @@ class StaffDoorState {
 
   /// How many guests are under [filter], whatever the search.
   int countOf(StaffDoorFilter filter) =>
-      _guests.where((guest) => _isUnder(guest, filter)).length +
+      guests.where((guest) => _isUnder(guest, filter)).length +
       (filter == StaffDoorFilter.walkIns ? pendingWalkIns.length : 0);
 
   /// The latest door change this phone holds for [guest].
@@ -111,3 +181,63 @@ class StaffDoorState {
       view!.function.checkInEnabled &&
       view!.function.status == ProgramFunctionStatus.scheduled;
 }
+
+/// [guest] with every change of theirs that waits on this phone.
+ProgramDoorGuest _asSaved(
+  ProgramDoorGuest guest,
+  ProgramOperationOutboxSummary outbox,
+  String functionId,
+) {
+  var saved = guest;
+  for (final entry in outbox.entries) {
+    if (entry.status == ProgramOperationOutboxStatus.needsReview ||
+        !entry.affectsDoorGuest(functionId, guest.guestId)) {
+      continue;
+    }
+    saved = saved.at(switch (entry.payload['action']) {
+      'checkIn' => ProgramFunctionAttendanceStatus.checkedIn,
+      'undoCheckIn' => ProgramFunctionAttendanceStatus.expected,
+      'markNoShow' => ProgramFunctionAttendanceStatus.noShow,
+      _ => saved.attendanceStatus,
+    }, partySize: entry.payload['partySize'] as int?);
+  }
+  return saved;
+}
+
+final _sampleView = ProgramDoorView(
+  programId: 'loading',
+  functionId: 'loading',
+  serverTime: DateTime(2026),
+  accessExpiresAt: null,
+  function: ProgramDoorFunction(
+    name: CatchSkeleton.sampleRecordTitle,
+    invitationMode: ProgramFunctionInvitationMode.values.first,
+    status: ProgramFunctionStatus.scheduled,
+    checkInEnabled: true,
+    startsAt: DateTime(2026),
+    endsAt: DateTime(2026),
+    expectedCount: 100,
+    checkedInCount: 10,
+  ),
+  counts: const ProgramDoorCounts(
+    listedCount: 100,
+    expectedHeads: 100,
+    checkedInHeads: 10,
+    checkedInParties: 10,
+    noShowCount: 0,
+    walkInCount: 1,
+  ),
+  guests: [
+    // Each row needs its own id: the page builds its keys from them.
+    for (var index = 0; index < 5; index++)
+      ProgramDoorGuest(
+        guestId: 'loading-$index',
+        displayName: CatchSkeleton.samplePersonName,
+        invited: true,
+        rsvpStatus: ProgramRsvpStatus.attending,
+        attendanceStatus: ProgramFunctionAttendanceStatus.expected,
+        partySize: 2,
+      ),
+  ],
+  journal: const [],
+);

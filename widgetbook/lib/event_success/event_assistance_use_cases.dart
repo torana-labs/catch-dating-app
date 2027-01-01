@@ -1,19 +1,23 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_decision_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_group_roster_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_live_groups_section.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_membership_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_membership_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_membership_sheet.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_review_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_sweep_section.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_visit_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_visit_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_visit_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_groups_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_membership_sheet.dart';
+import 'package:catch_host_app/live/rehearsal/event_rehearsal_pending_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_practice_role_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_staff_controller.dart';
-import 'package:catch_host_app/live/rehearsal/event_rehearsal_staff_edit_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_staff_section.dart';
+import 'package:catch_host_app/live/rehearsal/event_rehearsal_staff_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_sweep_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_visit_sheet.dart';
 import 'package:catch_live/data/event_assistance_accountability_repository.dart';
@@ -35,31 +39,30 @@ const _path = '[P1 product surfaces]/Event Success assistance';
 
 @widgetbook.UseCase(
   name: 'Observation and recovery states',
-  type: EventAssistanceVisitSection,
+  type: EventAssistanceVisitForm,
   path: _path,
 )
 Widget assistanceVisitStates(BuildContext context) {
-  final phase = context.knobs.object.dropdown<EventAssistanceVisitPhase>(
+  final phase = context.knobs.object.dropdown<EventAssistancePhase>(
     label: 'Visit state',
-    options: EventAssistanceVisitPhase.values,
+    options: EventAssistancePhase.values,
     labelBuilder: (value) => value.name,
   );
   return Scaffold(
     body: Align(
       alignment: Alignment.bottomCenter,
-      child: CatchSheet.sections([
-        EventAssistanceVisitSection(
-          disposition: phase == EventAssistanceVisitPhase.saved
-              ? AssistanceVisitDisposition.returned
-              : AssistanceVisitDisposition.unresolved,
-          submittedDisposition: AssistanceVisitDisposition.returned,
-          phase: phase,
-          onResolve: (_) {},
-          onRetry: () {},
-          onReload: () {},
-          onDone: () {},
-        ),
-      ], title: 'Asha Menon'),
+      child: EventAssistanceVisitForm(
+        guestName: 'Asha Menon',
+        disposition: phase == EventAssistancePhase.saved
+            ? AssistanceVisitDisposition.returned
+            : AssistanceVisitDisposition.unresolved,
+        submittedDisposition: AssistanceVisitDisposition.returned,
+        phase: phase,
+        onResolve: (_) {},
+        onRetry: () {},
+        onReload: () {},
+        onDone: () {},
+      ),
     ),
   );
 }
@@ -138,15 +141,23 @@ Widget assistancePracticeStaff(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'Edit duty with exact retry',
-  type: EventRehearsalStaffEditSection,
+  type: EventRehearsalStaffSheet,
   path: _path,
 )
 Widget assistancePracticeStaffEdit(BuildContext context) =>
     const _AssistancePreview(surface: _Surface.practiceStaffEdit);
 
 @widgetbook.UseCase(
+  name: 'The fields of one duty',
+  type: EventRehearsalStaffFieldsSection,
+  path: _path,
+)
+Widget assistancePracticeStaffFields(BuildContext context) =>
+    assistancePracticeStaffEdit(context);
+
+@widgetbook.UseCase(
   name: 'Shared group responsibility actions',
-  type: EventAssistanceMembershipSection,
+  type: EventAssistanceMembershipForm,
   path: _path,
 )
 Widget assistanceMembershipStates(BuildContext context) =>
@@ -186,6 +197,67 @@ Widget assistancePracticeGroups(BuildContext context) =>
 )
 Widget assistancePracticeMembership(BuildContext context) =>
     const _AssistancePreview(surface: _Surface.practiceMembership);
+
+@widgetbook.UseCase(
+  name: 'One decision, and the button that fits it',
+  type: EventAssistanceDecisionSheet,
+  path: _path,
+)
+Widget assistanceDecisionSheet(BuildContext context) =>
+    const _AssistancePreview(surface: _Surface.liveMembership);
+
+@widgetbook.UseCase(
+  name: 'Read first, then decide',
+  type: EventAssistanceReviewSheet,
+  path: _path,
+)
+Widget assistanceReviewSheet(BuildContext context) =>
+    const _AssistancePreview(surface: _Surface.practiceVisit);
+
+@widgetbook.UseCase(
+  name: 'The shape of a few rows',
+  type: EventAssistanceLoadingSection,
+  path: _path,
+)
+Widget assistanceLoadingSection(BuildContext context) => const Scaffold(
+  body: SingleChildScrollView(
+    child: CatchPageBody(child: EventAssistanceLoadingSection()),
+  ),
+);
+
+@widgetbook.UseCase(
+  name: 'Something that is not there any more',
+  type: EventAssistanceMissingSheet,
+  path: _path,
+)
+Widget assistanceMissingSheet(BuildContext context) => Scaffold(
+  body: Align(
+    alignment: Alignment.bottomCenter,
+    child: EventAssistanceMissingSheet(
+      title: 'Guest help',
+      message: 'This request has moved. Reload to see where it is now.',
+      onReload: () {},
+    ),
+  ),
+);
+
+@widgetbook.UseCase(
+  name: 'Another change comes first',
+  type: EventRehearsalPendingSheet,
+  path: _path,
+)
+Widget assistancePendingSheet(BuildContext context) => Scaffold(
+  body: Align(
+    alignment: Alignment.bottomCenter,
+    child: EventRehearsalPendingSheet(
+      title: 'Who reached this stop',
+      phase: EventAssistancePhase.retryRequired,
+      canDismiss: true,
+      actionLabel: 'Save it again',
+      onAction: () {},
+    ),
+  ),
+);
 
 enum _Surface {
   liveGroups,
@@ -355,5 +427,5 @@ class _StaffEditPreviewState extends ConsumerState<_StaffEditPreview> {
 
   @override
   Widget build(BuildContext context) =>
-      const EventRehearsalStaffSection(sessionId: 'practice-room');
+      const EventRehearsalStaffSheet(sessionId: 'practice-room');
 }

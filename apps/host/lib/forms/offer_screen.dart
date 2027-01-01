@@ -29,7 +29,6 @@ import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/first_value_read.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -93,6 +92,7 @@ class _HostOfferScreenState extends ConsumerState<HostOfferScreen> {
   /// An event made from this offer, offered as soon as it is ready.
   HostOfferEventTarget? _created;
   bool _creating = false;
+  Object? _createError;
 
   bool _current(String accountId) =>
       mounted &&
@@ -110,7 +110,10 @@ class _HostOfferScreenState extends ConsumerState<HostOfferScreen> {
     final selection = query?.selectionIntent;
     if (_creating || account == null || !_current(account)) return;
     final setupViews = ref.read(hostEventSetupViewReadsProvider);
-    _creating = true;
+    setState(() {
+      _creating = true;
+      _createError = null;
+    });
     try {
       final eventId = await context.pushNamed<String>(
         Routes.hostCreateEventScreen.name,
@@ -155,14 +158,10 @@ class _HostOfferScreenState extends ConsumerState<HostOfferScreen> {
       if (mounted) setState(() => _created = created);
     } on Object catch (error) {
       if (mounted && _current(account)) {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.event,
-        );
+        setState(() => _createError = error);
       }
     } finally {
-      _creating = false;
+      if (mounted) setState(() => _creating = false);
     }
   }
 
@@ -188,12 +187,12 @@ class _HostOfferScreenState extends ConsumerState<HostOfferScreen> {
             widget.recipientLabel,
             count: widget.query?.selectionIntent?.ids.length,
           ),
-          body: CatchPageBody(
-            child: CatchEmptyState(
-              icon: CatchIcons.people,
+          body: CatchPageBody.sections([
+            CatchEmptyState(
+              icon: CatchIcons.event,
               title: l10n.hostFormsOfferUnavailable,
             ),
-          ),
+          ]),
         ),
       );
     }
@@ -222,6 +221,7 @@ class _HostOfferScreenState extends ConsumerState<HostOfferScreen> {
       recipient: widget.recipientLabel,
       onCreateEvent: _createEvent,
       creatingEvent: _creating,
+      createError: _createError,
       dependencies: HostEventOfferWorkspaceDependencies(
         organizerId: widget.organizerId,
         accountId: uid,
@@ -307,13 +307,15 @@ class _HostOfferScope extends StatelessWidget {
     required this.dependencies,
     required this.onCreateEvent,
     required this.creatingEvent,
+    required this.createError,
     this.recipient,
   });
 
   final HostEventOfferWorkspaceScope scope;
   final HostEventOfferWorkspaceDependencies dependencies;
-  final VoidCallback onCreateEvent;
+  final Future<void> Function() onCreateEvent;
   final bool creatingEvent;
+  final Object? createError;
   final String? recipient;
 
   @override
@@ -332,6 +334,7 @@ class _HostOfferScope extends StatelessWidget {
       recipient: recipient,
       onCreateEvent: onCreateEvent,
       creatingEvent: creatingEvent,
+      createError: createError,
     ),
   );
 }
@@ -345,12 +348,14 @@ class _HostOfferFrame extends ConsumerStatefulWidget {
     required this.scope,
     required this.onCreateEvent,
     required this.creatingEvent,
+    required this.createError,
     this.recipient,
   });
 
   final HostEventOfferWorkspaceScope scope;
-  final VoidCallback onCreateEvent;
+  final Future<void> Function() onCreateEvent;
   final bool creatingEvent;
+  final Object? createError;
   final String? recipient;
 
   @override
@@ -361,6 +366,9 @@ class _HostOfferFrameState extends ConsumerState<_HostOfferFrame> {
   String _reference = '';
   String _manualNote = '';
   bool _bankChecked = false;
+
+  /// Whose payment those are about; another offer starts empty.
+  String? _offerId;
 
   /// The admission session already checked on open, so a new session (a
   /// new offer revision) is checked again once.
@@ -389,6 +397,12 @@ class _HostOfferFrameState extends ConsumerState<_HostOfferFrame> {
     );
     final ws = ref.watch(hostEventOfferWorkspaceControllerProvider(scope));
     final offer = ws.selectedOffer;
+    if (offer?.offerId != _offerId) {
+      _offerId = offer?.offerId;
+      _reference = '';
+      _manualNote = '';
+      _bankChecked = false;
+    }
     final manualApplies = offer != null && _manualApplies(offer);
     final manualScope =
         manualApplies &&
@@ -456,41 +470,49 @@ class _HostOfferFrameState extends ConsumerState<_HostOfferFrame> {
       admission,
       version == null ? null : _paymentRequest(version),
     );
+    // The workspace does one thing at a time; a tap meanwhile does nothing.
+    void idle(Future<void> Function() act) {
+      if (!ws.loading) unawaited(act());
+    }
+
     return CatchRoot(
       child: CatchScreen(
         topBar: topBar,
         body: HostOfferBody(
           state: state,
           bankChecked: _bankChecked,
+          reference: _reference,
+          manualNote: _manualNote,
           onChoose: (event) {
             final target = ws.events
                 .where((target) => target.eventId == event.id)
                 .firstOrNull;
-            if (target != null) unawaited(_workspace.choose(target));
+            if (target != null) idle(() => _workspace.choose(target));
           },
-          onLoadMoreEvents: () => unawaited(_workspace.loadEvents()),
-          onAddToPeople: (id) => unawaited(_workspace.returnForConversion(id)),
-          onOpenSettings: () => unawaited(_workspace.openSettings()),
+          onLoadMoreEvents: () => idle(_workspace.loadEvents),
+          onAddToPeople: (id) => idle(() => _workspace.returnForConversion(id)),
+          onOpenSettings: () => idle(_workspace.openSettings),
           onPersonalLink: _workspace.setPersonalLink,
-          onOpenExisting: (item) => unawaited(_workspace.selectExisting(item)),
-          onPrepareMessage: () =>
-              unawaited(_workspace.prepareSelectedHandoff()),
-          onOpenWhatsapp: () => unawaited(_workspace.openPreparedWhatsapp()),
-          onCopyMessage: () => unawaited(_workspace.copyPreparedHandoff()),
-          onSendRequest: version == null
-              ? () {}
-              : () => unawaited(_sendRequest(version)),
+          onOpenExisting: (item) => idle(() => _workspace.selectExisting(item)),
+          onPrepareMessage: () => idle(_workspace.prepareSelectedHandoff),
+          onOpenWhatsapp: () => idle(_workspace.openPreparedWhatsapp),
+          onCopyMessage: () => idle(_workspace.copyPreparedHandoff),
+          onSendRequest: () {
+            if (version != null) idle(() => _sendRequest(version));
+          },
           onReference: (value) => setState(() => _reference = value),
-          onManualNote: (value) => _manualNote = value,
+          onManualNote: (value) => setState(() => _manualNote = value),
           onBankChecked: (value) => setState(() => _bankChecked = value),
-          onAdmit: session == null
-              ? () {}
-              : () => unawaited(_admit(session, state.selected?.admission)),
-          onRetry: () => unawaited(_workspace.retry()),
-          onChangeEvent: _workspace.changeEvent,
-          onCreateEvent: widget.onCreateEvent,
-          onRefreshOffers: () => unawaited(_workspace.refreshOffers()),
-          onCloseExisting: _workspace.closeExisting,
+          onAdmit: () {
+            if (session != null) {
+              unawaited(_admit(session, state.selected?.admission));
+            }
+          },
+          onRetry: () => idle(_workspace.retry),
+          onChangeEvent: () => idle(() async => _workspace.changeEvent()),
+          onCreateEvent: () => idle(widget.onCreateEvent),
+          onRefreshOffers: () => idle(_workspace.refreshOffers),
+          onCloseExisting: () => idle(() async => _workspace.closeExisting()),
         ),
         dock: _dock(l10n, ws, state, manualScope, manual),
       ),
@@ -514,6 +536,12 @@ class _HostOfferFrameState extends ConsumerState<_HostOfferFrame> {
     );
     final selected = state.selected;
     final payment = selected?.manual;
+    final failure = payment?.failed ?? false
+        ? CatchNotice.inline(
+            body: l10n.hostFormsOfferFailed,
+            tone: CatchNoticeTone.danger,
+          )
+        : null;
     if (manualScope != null && manual != null && payment != null) {
       final controller = ref.read(
         hostManualPaymentReviewControllerProvider(manualScope).notifier,
@@ -522,6 +550,7 @@ class _HostOfferFrameState extends ConsumerState<_HostOfferFrame> {
           manual.busy || manual.checkingPending || !manual.actorAvailable;
       if (manual.pendingMutation case final pending?) {
         return CatchDock(
+          header: failure,
           primary: CatchDockAction(
             // The saved mutation names what is being retried.
             label: pending.kind == HostOfferMutationKind.recordEvidence.name
@@ -530,28 +559,29 @@ class _HostOfferFrameState extends ConsumerState<_HostOfferFrame> {
                 ? l10n.hostEventOfferRejectReference
                 : l10n.hostEventOfferAttestReceived,
             loading: busy,
-            onPressed: busy ? null : () => unawaited(controller.retry()),
+            onPressed: () => unawaited(controller.retry()),
           ),
         );
       }
       switch (payment.status) {
         case HostManualPaymentStatus.none:
           return CatchDock(
+            header: failure,
             primary: CatchDockAction(
               label: l10n.hostFormsOfferPaymentRecord,
               loading: busy,
-              onPressed: busy || _reference.trim().isEmpty
+              onPressed: _reference.trim().isEmpty
                   ? null
                   : () => unawaited(controller.recordReference(_reference)),
             ),
           );
         case HostManualPaymentStatus.evidenceSubmitted:
-          final deciding = busy || manual.pendingDecision != null;
           return CatchDock(
+            header: failure,
             primary: CatchDockAction(
               label: l10n.hostFormsOfferPaymentAttest,
               loading: busy,
-              onPressed: deciding || !_bankChecked
+              onPressed: !_bankChecked || manual.pendingDecision != null
                   ? null
                   : () => unawaited(
                       controller.review(
@@ -563,7 +593,7 @@ class _HostOfferFrameState extends ConsumerState<_HostOfferFrame> {
             ),
             secondary: CatchDockAction(
               label: l10n.hostFormsOfferPaymentReject,
-              onPressed: deciding
+              onPressed: manual.pendingDecision != null
                   ? null
                   : () => unawaited(
                       controller.review(
@@ -584,12 +614,18 @@ class _HostOfferFrameState extends ConsumerState<_HostOfferFrame> {
         // Preview checks the offer with the server first; only then does
         // the dock send it, under the request id it was checked with.
         return CatchDock(
+          header: state.sendFailed
+              ? CatchNotice.inline(
+                  body: l10n.hostFormsOfferSendFailed,
+                  tone: CatchNoticeTone.danger,
+                )
+              : null,
           primary: CatchDockAction(
             label: state.previewed
                 ? l10n.hostFormsOfferSend
                 : l10n.hostEventOfferPreview,
             loading: ws.loading,
-            onPressed: ws.loading || state.sent
+            onPressed: state.sent
                 ? null
                 : () => unawaited(state.previewed ? _commit(ws) : _preview(ws)),
           ),
@@ -600,14 +636,13 @@ class _HostOfferFrameState extends ConsumerState<_HostOfferFrame> {
           primary: CatchDockAction(
             label: l10n.hostFormsOfferNext,
             loading: ws.loading,
-            onPressed: ws.loading
-                ? null
-                : () => unawaited(_workspace.previewPersonal()),
+            onPressed: () => unawaited(_workspace.previewPersonal()),
           ),
           secondary: cancel,
         );
       case HostOfferStage.selected:
         return CatchDock(
+          header: failure,
           primary: CatchDockAction(
             label: l10n.hostFormsOfferDone,
             onPressed: () => hostWorkspaceBack(context),

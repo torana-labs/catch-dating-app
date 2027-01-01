@@ -6,19 +6,17 @@ import 'package:flutter/widgets.dart';
 ///
 /// Anchored navigation already reduces the viewport; floating navigation publishes its full inset.
 class CatchScrollTerminalGap extends StatelessWidget {
-  const CatchScrollTerminalGap({
-    super.key,
-    this.extra = CatchSpacing.screenPb,
-    this.includeSafeArea = true,
-  });
+  const CatchScrollTerminalGap({super.key, this.includeSafeArea = true});
 
-  final double extra;
   final bool includeSafeArea;
 
   @override
   Widget build(BuildContext context) => SizedBox(
     height: includeSafeArea
-        ? CatchTabViewportScope.scrollTerminalClearanceOf(context, extra: extra)
-        : extra,
+        ? CatchTabViewportScope.scrollTerminalClearanceOf(
+            context,
+            extra: CatchSpacing.screenPb,
+          )
+        : CatchSpacing.screenPb,
   );
 }

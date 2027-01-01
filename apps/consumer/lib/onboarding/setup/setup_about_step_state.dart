@@ -12,14 +12,14 @@ class SetupAboutState {
     required this.gender,
     required this.interestedIn,
     required this.isSaving,
-    required this.saveErrorMessage,
+    required this.saveError,
   });
 
   final bool completionOnly;
   final Gender? gender;
   final Set<Gender> interestedIn;
   final bool isSaving;
-  final String? saveErrorMessage;
+  final Object? saveError;
 
   /// The order setup shows genders in.
   static const genderOrder = [

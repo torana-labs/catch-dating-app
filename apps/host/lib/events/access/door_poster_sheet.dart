@@ -28,6 +28,26 @@ Future<void> showHostDoorPoster(
   ),
 );
 
+/// Shows a poster whose QR opens the event's booking page, for walk-ins at the
+/// door of an event sold in the app.
+Future<void> showHostBookingPoster(
+  BuildContext context, {
+  required String eventName,
+  required Uri link,
+  required ExternalShareController share,
+}) => showCatchBottomSheet<void>(
+  context: context,
+  builder: (_) => CatchExternalShareSheet(
+    media: HostDoorPoster.booking(eventName: eventName, joinLink: link),
+    share: share,
+    fileName: context.l10n.hostsDoorPosterFileName,
+    buttonLabel: context.l10n.hostsDoorPosterShare,
+    footnote: context.l10n.hostCreateQrNote,
+    subject: context.l10n.hostsDoorPosterTitle,
+    text: link.toString(),
+  ),
+);
+
 /// What the poster's QR encodes: the join link with any fragment removed, so
 /// a venue token (carried in the fragment) can never reach a printed poster.
 String hostDoorPosterQrData(Uri joinLink) =>
@@ -39,12 +59,23 @@ class HostDoorPoster extends StatelessWidget {
     super.key,
     required this.eventName,
     required this.joinLink,
-  });
+  }) : books = false;
+
+  /// For walk-ins, who book from its QR.
+  const HostDoorPoster.booking({
+    super.key,
+    required this.eventName,
+    required this.joinLink,
+  }) : books = true;
 
   final String eventName;
 
-  /// The event's public companion link, without any venue token.
+  /// The event's public companion link, without any venue token, or its
+  /// booking page.
   final Uri joinLink;
+
+  /// Whether the QR books a place, not joins a guest list.
+  final bool books;
 
   @override
   Widget build(BuildContext context) => CatchSurface(
@@ -59,24 +90,30 @@ class HostDoorPoster extends StatelessWidget {
           align: TextAlign.center,
         ),
         CatchText(
-          context.l10n.hostsDoorPosterHeadline,
+          books
+              ? context.l10n.hostCreatePosterBook
+              : context.l10n.hostsDoorPosterHeadline,
           variant: CatchTextVariant.titleRow,
           align: TextAlign.center,
         ),
         CatchQrImage(
           key: const ValueKey('host_door_poster_qr'),
           value: hostDoorPosterQrData(joinLink),
-          semanticLabel: context.l10n.hostsDoorPosterStepJoin,
+          semanticLabel: books
+              ? context.l10n.hostCreatePosterBook
+              : context.l10n.hostsDoorPosterStepJoin,
         ),
-        CatchText(
-          context.l10n.hostsDoorPosterStepJoin,
-          align: TextAlign.center,
-        ),
-        CatchText(
-          context.l10n.hostsDoorPosterStepCheckIn,
-          tone: CatchTextTone.secondary,
-          align: TextAlign.center,
-        ),
+        if (!books) ...[
+          CatchText(
+            context.l10n.hostsDoorPosterStepJoin,
+            align: TextAlign.center,
+          ),
+          CatchText(
+            context.l10n.hostsDoorPosterStepCheckIn,
+            tone: CatchTextTone.secondary,
+            align: TextAlign.center,
+          ),
+        ],
       ],
     ),
   );

@@ -5,9 +5,9 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_host_app/events/rehearsal_practice_tools_screen.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_group_roster_section.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_membership_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_membership_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_sweep_section.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_visit_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_visit_form.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_practice_role_controller.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_practice_role_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_runtime_adapter.dart';
@@ -124,8 +124,10 @@ void main() {
       await tester.pump();
       await tester.tap(review);
       await pumpFeatureUi(tester);
-      expect(find.byType(EventAssistanceVisitSection), findsOneWidget);
+      expect(find.byType(EventAssistanceVisitForm), findsOneWidget);
       await tester.tap(find.text('They’re back'));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Save'));
       await pumpFeatureUi(tester);
       expect(repository.writes, hasLength(1));
       final decision =
@@ -165,30 +167,15 @@ void main() {
       await mount(tester, repository);
       final selector = find.byType(EventAssistanceGroupRosterSection);
       expect(selector, findsOneWidget);
-      final guestField = find.descendant(
-        of: selector,
-        matching: find.text('Guest'),
+      final guest = find.byKey(
+        ValueKey('group.guest.${repository.snapshot.actors.first.actorId}'),
       );
-      // Center the field. Opening it closes the open drawers above it, so the
-      // page shortens; a field left at the top edge would open its menu off
-      // screen.
-      await Scrollable.ensureVisible(
-        tester.element(guestField),
-        alignment: 0.5,
-      );
+      await tester.ensureVisible(guest);
       await tester.pump();
-      await tester.tap(guestField);
+      await tester.tap(guest);
       await pumpFeatureUi(tester);
-      final name = repository.snapshot.actors.first.displayName;
-      await tester.tap(find.widgetWithText(CatchMenuRow<Object?>, name));
-      await pumpFeatureUi(tester);
-      final review = find.text('Change group');
-      await tester.ensureVisible(review);
-      await tester.pump();
-      await tester.tap(review);
-      await pumpFeatureUi(tester);
-      final section = tester.widget<EventAssistanceMembershipSection>(
-        find.byType(EventAssistanceMembershipSection),
+      final section = tester.widget<EventAssistanceMembershipForm>(
+        find.byType(EventAssistanceMembershipForm),
       );
       expect(
         section.facts.accepted?.groupId,
@@ -230,7 +217,11 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Host').hitTestable());
     await pumpFeatureUi(tester);
-    await tester.tap(find.widgetWithText(CatchMenuRow<Object?>, 'sweep'));
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) => widget is CatchMenuRow && widget.item.label == 'sweep',
+      ),
+    );
     await pumpFeatureUi(tester);
     final roleContext = tester.element(
       find.byType(EventRehearsalPracticeRoleSection),

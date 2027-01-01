@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_host_app/programs/planner/program_rooms_screen.dart';
 import 'package:catch_host_app/programs/planner/program_screen.dart';
 import 'package:catch_host_app/programs/planner/program_trips_screen.dart';
@@ -14,6 +16,7 @@ import 'package:catch_programmes/domain/program_access_view.dart';
 import 'package:catch_programmes/domain/program_departures_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -67,9 +70,10 @@ void main() {
 
       expect(server.added.map((leg) => leg.guestId), ['raj']);
       expect(server.cars, isEmpty);
-      expect(
-        find.text('Not saved for Neha Mehra. Add them again.'),
-        findsOneWidget,
+      await _staysUnder(
+        tester,
+        'Arrivals by day',
+        'Not saved for Neha Mehra. Add them again.',
       );
     });
 
@@ -139,11 +143,10 @@ void main() {
       await _tap(tester, _key('host-program-journey-save'));
 
       expect(server.changed, isEmpty);
-      expect(
-        find.text(
-          'This changed since you opened it. Open it again, then save.',
-        ),
-        findsOneWidget,
+      await _staysUnder(
+        tester,
+        'Needs you',
+        'This changed since you opened it. Open it again, then save.',
       );
     });
 
@@ -342,6 +345,55 @@ void main() {
       expect(server.links, [(ProgramWebLinkKind.hamperPorter, 'haveli')]);
       expect(server.shared, [_url('hampers')]);
     });
+
+    testWidgets('a guest who could not be placed is named once their page is '
+        'left', (tester) async {
+      final server = _Server()..placing = Completer<void>();
+      await _pump(tester, server, _rooms);
+      await _tap(tester, _key('host-programme-waiting-priya'));
+      await tester.tap(_placeIn('ground'));
+      await tester.pump();
+      expect(find.text('Saving…'), findsOneWidget);
+      await tester.tap(findByTooltip('Rooms'));
+      await tester.pump();
+      server.placing!.completeError(StateError('offline'));
+      await pumpFeatureUi(tester);
+      expect(find.text('Priya Shah wasn’t placed'), findsOneWidget);
+    });
+
+    testWidgets('a second guest is placed while the first is being saved', (
+      tester,
+    ) async {
+      final server = _Server()..placing = Completer<void>();
+      await _pump(tester, server, _rooms);
+      for (final guest in ['priya', 'rohan']) {
+        await _tap(tester, _key('host-programme-waiting-$guest'));
+        await tester.tap(_placeIn('ground'));
+        await tester.pump();
+        await tester.tap(findByTooltip('Rooms'));
+        await tester.pump();
+      }
+      expect(server.placed, ['priya', 'rohan']);
+      server.placing!.complete();
+      await pumpFeatureUi(tester);
+    });
+
+    testWidgets('a guest who could not be placed stays open, and the rooms say '
+        'why', (tester) async {
+      final server = _Server()..placing = Completer<void>();
+      await _pump(tester, server, _rooms);
+      await _tap(tester, _key('host-programme-waiting-priya'));
+      await tester.tap(_placeIn('ground'));
+      server.placing!.completeError(StateError('offline'));
+      await pumpFeatureUi(tester);
+      expect(
+        find.descendant(
+          of: _key('host-programme-block-ground'),
+          matching: find.byType(CatchNotice),
+        ),
+        findsOneWidget,
+      );
+    });
   });
 }
 
@@ -394,13 +446,39 @@ final _sharing = ArrivalsRosterRow(
   revision: 3,
 );
 
-/// Add, at the end of a section's title.
+/// The Add link at the end of a section's title.
 Finder _addTo(String section) => find.descendant(
   of: find.ancestor(
     of: find.text(section),
     matching: find.byType(CatchSection),
   ),
-  matching: find.text('Add'),
+  matching: find.textContaining(RegExp('^Add')),
+);
+
+/// What went wrong is said once, under the list it was pressed in, and is still
+/// there after a message over the page would have left.
+Future<void> _staysUnder(
+  WidgetTester tester,
+  String section,
+  String words,
+) async {
+  await pumpFeatureUiFor(tester, const Duration(seconds: 20));
+  expect(
+    find.descendant(
+      of: find.ancestor(
+        of: find.text(section),
+        matching: find.byType(CatchSection),
+      ),
+      matching: find.text(words),
+    ),
+    findsOneWidget,
+  );
+  expect(find.text(words), findsOneWidget);
+}
+
+Finder _placeIn(String roomBlockId) => find.descendant(
+  of: _key('host-programme-block-$roomBlockId'),
+  matching: find.text('Place here'),
 );
 
 Finder _key(String value) => find.byKey(ValueKey<String>(value));
@@ -491,6 +569,10 @@ typedef _Leg = ({
 });
 
 class _Server extends Fake implements ProgramSetupRepository {
+  /// How placing a guest ends.
+  Completer<void>? placing;
+  final placed = <String>[];
+
   final added = <_Leg>[];
   final changed = <_Leg>[];
   final kinds = <String>[];
@@ -628,6 +710,27 @@ class _Rooms extends Fake implements ProgramWorkRepository {
   _Rooms(this.server);
 
   final _Server server;
+
+  @override
+  Future<ProgramMutationResult> upsertStay({
+    required String programId,
+    required String guestId,
+    required String hotelId,
+    String? stayId,
+    int? expectedRevision,
+    String? roomBlockId,
+    String? roomLabel,
+    ProgramStayStatus? status,
+    DateTime? startsAt,
+    DateTime? endsAt,
+    String? notes,
+    bool? markRoomReady,
+    bool? markHotelArrived,
+  }) async {
+    server.placed.add(guestId);
+    await server.placing!.future;
+    return _Server._saved('stay');
+  }
 
   @override
   Future<ProgramMutationResult> upsertRoomBlock({

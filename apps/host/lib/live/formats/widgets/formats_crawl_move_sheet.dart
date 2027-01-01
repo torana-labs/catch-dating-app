@@ -1,11 +1,12 @@
 import 'package:catch_host_app/live/formats/formats_crawl_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// Moving the group to the next stop, in a contained sheet: the walk on a
+/// Moving the group to the next stop, in a sheet over the board: the walk on a
 /// map when both stops have a place, the next stop and when to leave, the
 /// message everyone will get as the host sends it, and Send and move
 /// everyone.
@@ -25,6 +26,7 @@ class HostFormatsCrawlMoveSheet extends StatelessWidget {
     this.onChange,
     this.stopNumber,
     this.sending = false,
+    this.error,
   });
 
   /// The stop the group is at; null before the first.
@@ -46,88 +48,85 @@ class HostFormatsCrawlMoveSheet extends StatelessWidget {
   final int? stopNumber;
   final bool sending;
 
+  /// Why the last message was not sent.
+  final Object? error;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final message = hostFormatsMoveMessage(context, to: to, leave: leave);
-    final where = to.address;
-    return CatchSheet.contained(
-      key: const ValueKey<String>('formats-crawl-move-sheet'),
-      title: l10n.hostFormatsMoveTitle,
-      footer: CatchButton(
-        key: const ValueKey<String>('formats-crawl-send'),
-        label: l10n.hostFormatsMoveSend,
-        fullWidth: true,
-        status: sending ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-        onPressed: sending ? null : () => onSend(message),
-      ),
-      child: CatchStack(
-        gap: CatchStackGap.g16,
-        children: [
-          if (to.changed)
-            CatchNotice.inline(
-              key: const ValueKey<String>('formats-crawl-stop-changed'),
-              body: l10n.hostFormatsStopChanged(
-                number: stopNumber ?? 0,
-                stop: to.stop.title,
-              ),
+    return CatchSheet.sections(
+      [
+        if (to.changed)
+          CatchNotice.inline(
+            key: const ValueKey<String>('formats-crawl-stop-changed'),
+            body: l10n.hostFormatsStopChanged(
+              number: stopNumber ?? 0,
+              stop: to.stop.title,
             ),
-          if (from?.stop.location != null && to.stop.location != null)
-            _MoveMap(from: from!, to: to),
-          CatchSection(
-            children: [
-              CatchIndexRow(
-                title: to.stop.title,
-                subtitle: switch (where ?? to.stop.location?.name) {
-                  final place when place == to.stop.title => null,
-                  final place => place,
-                },
-                titleMaxLines: 2,
-                onTap: null,
-                density: CatchIndexRowSize.roomy,
-                end: onChange == null
-                    ? const CatchRowEnd.none()
-                    : CatchRowEnd.action(
-                        key: const ValueKey<String>('formats-crawl-change'),
-                        label: l10n.hostFormatsStopChange,
-                        onPressed: sending ? null : onChange,
-                      ),
+          ),
+        if (from?.stop.location != null && to.stop.location != null)
+          _MoveMap(from: from!, to: to),
+        CatchSection(
+          children: [
+            CatchFactRow(
+              label: to.stop.title,
+              value: to.place,
+              action: onChange == null
+                  ? null
+                  : CatchRowEndAction(
+                      key: const ValueKey<String>('formats-crawl-change'),
+                      label: l10n.hostFormatsStopChange,
+                      onPressed: onChange,
+                    ),
+            ),
+          ],
+        ),
+        CatchControlField(
+          label: l10n.hostFormatsMoveLeave,
+          child: CatchPageTabBar<HostFormatsLeave>.segmented(
+            key: const ValueKey<String>('formats-crawl-leave'),
+            label: l10n.hostFormatsMoveLeave,
+            selected: leave,
+            options: [
+              CatchOption(
+                value: HostFormatsLeave.now,
+                label: l10n.hostFormatsLeaveNow,
               ),
-              CatchIndexRow(
-                title: l10n.hostFormatsMoveLeave,
-                onTap: null,
-                end: const CatchRowEnd.none(),
-                density: CatchIndexRowSize.roomy,
-                footer: CatchPageTabBar<HostFormatsLeave>.segmented(
-                  key: const ValueKey<String>('formats-crawl-leave'),
-                  label: l10n.hostFormatsMoveLeave,
-                  selected: leave,
-                  options: [
-                    CatchOption(
-                      value: HostFormatsLeave.now,
-                      label: l10n.hostFormatsLeaveNow,
-                    ),
-                    CatchOption(
-                      value: HostFormatsLeave.inTen,
-                      label: l10n.hostFormatsLeaveInTen,
-                    ),
-                    CatchOption(
-                      value: HostFormatsLeave.onTime,
-                      label: AppTimeFormatters.time(to.startsAt),
-                    ),
-                  ],
-                  onChanged: onLeave,
-                ),
+              CatchOption(
+                value: HostFormatsLeave.inTen,
+                label: l10n.hostFormatsLeaveInTen,
+              ),
+              CatchOption(
+                value: HostFormatsLeave.onTime,
+                label: AppTimeFormatters.time(to.startsAt),
               ),
             ],
+            onChanged: onLeave,
           ),
-          CatchMessagePreview(
-            title: l10n.hostFormatsPreviewTitle,
-            note: l10n.hostMessagePreviewFrom(name: host),
-            text: message,
-          ),
-        ],
+        ),
+        CatchMessagePreview(
+          title: l10n.hostFormatsPreviewTitle,
+          note: l10n.hostMessagePreviewFrom(name: host),
+          text: message,
+        ),
+      ],
+      key: const ValueKey<String>('formats-crawl-move-sheet'),
+      title: l10n.hostFormatsMoveTitle,
+      primary: CatchDockAction(
+        key: const ValueKey<String>('formats-crawl-send'),
+        label: l10n.hostFormatsMoveSend,
+        loading: sending,
+        onPressed: () => onSend(message),
       ),
+      error: switch (error) {
+        null => null,
+        final error => appErrorMessage(
+          error,
+          l10n: l10n,
+          context: AppErrorContext.event,
+        ),
+      },
     );
   }
 }

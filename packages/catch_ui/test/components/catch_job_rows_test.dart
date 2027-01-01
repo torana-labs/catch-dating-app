@@ -130,16 +130,19 @@ void main() {
       expect(ink(), danger);
     }, variant: _iOS);
 
-    testWidgets('never cuts its support text', (tester) async {
+    testWidgets('never cuts its title or its support text', (tester) async {
+      const title =
+          'The messages about events you have booked, asked about or saved';
       const support =
           'Choose which messages reach you, who may send them, how often '
           'they come, and what happens to the ones you have already had.';
       await _pump(
         tester,
-        CatchLinkRow(title: 'Messages', support: support, onTap: () {}),
+        CatchLinkRow(title: title, support: support, onTap: () {}),
         width: 280,
         textScale: 1.3,
       );
+      expect(_isCut(tester, title), isFalse);
       expect(_isCut(tester, support), isFalse);
     });
   });

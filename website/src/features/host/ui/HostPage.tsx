@@ -301,7 +301,7 @@ function Faq() {
       footer={(
         <CatchStack align="center" direction="row" gap={8} wrap>
           <CatchText variant="body">{faq.elsewhere}</CatchText>
-          <CatchButton href={whatsappChatHref(whatsappChatCopy.hostQuestionMessage)} label={faq.ask} newTab size="sm" trailingIcon="forward" variant="quiet" />
+          <CatchButton href={whatsappChatHref(whatsappChatCopy.hostQuestionMessage)} label={faq.ask} newTab trailingIcon="forward" variant="quiet" />
         </CatchStack>
       )}
       id="faq"

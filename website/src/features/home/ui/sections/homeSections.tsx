@@ -443,7 +443,7 @@ function HomeOrganizers({home}: {home: Home}) {
           id: organizer.key, ground: "white", name: organizer.name, subtitle: organizer.subtitle, initials: organizer.initials, logoUrl: organizer.logoUrl,
           monogramGround: organizer.monogramGround, next: organizer.next, footnote: organizer.footnote, href: organizer.href,
           action: organizer.action.kind === "none" ? undefined : (
-            <CatchButton fullWidth href={organizer.action.href} label={open} semanticsLabel={`${open}: ${organizer.name}`} size="sm" variant="secondary" />
+            <CatchButton fullWidth href={organizer.action.href} label={open} semanticsLabel={`${open}: ${organizer.name}`} variant="secondary" />
           ),
         };
       })}
@@ -473,7 +473,7 @@ function AppNoticeForm({compact = false, home}: {compact?: boolean; home: Home})
       recipe="phone" required title={notify.phone} value={notice.phone} />
   );
   const submit = (
-    <CatchButton label={notify.action} onPressed={() => undefined} size={compact ? "sm" : "lg"} status={notice.sending ? "loading" : "idle"} type="submit" />
+    <CatchButton label={notify.action} onPressed={() => undefined} status={notice.sending ? "loading" : "idle"} type="submit" />
   );
   return (
     <CatchStack gap={12}>

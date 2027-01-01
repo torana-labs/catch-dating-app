@@ -35,23 +35,34 @@ class BlockedPeopleScreen extends ConsumerWidget {
       blockedUsers: blocked,
       blockedProfiles: profiles,
     );
-    ref.listen(SettingsController.unblockUserMutation, (previous, current) {
-      if (previous?.isPending == true && current.isSuccess) {
-        showCatchNotice(context, l10n.safetyAccountUnblockedMessage);
-      }
-    });
-    final unblocking = ref.watch(SettingsController.unblockUserMutation);
+    // Each person has an unblock of their own, so one never stands in for
+    // another.
+    final unblocking = {
+      for (final row in state.rows)
+        row.uid: ref.watch(SettingsController.unblockUserMutation(row.uid)),
+    };
 
     void unblock(String uid) {
-      if (ref.read(SettingsController.unblockUserMutation).isPending) return;
-      // A failure shows above the list, from the mutation.
-      SettingsController.unblockUserMutation
+      final pressed = SettingsController.unblockUserMutation(uid);
+      if (ref.read(pressed).isPending) return;
+      // A failure stands over the row until the next try, of anyone.
+      for (final MapEntry(key: other, value: state) in unblocking.entries) {
+        if (state.hasError) {
+          SettingsController.unblockUserMutation(other).reset(ref);
+        }
+      }
+      pressed
           .run(
             ref,
             (tx) async => tx
                 .get(settingsControllerProvider.notifier)
                 .unblockUser(targetUserId: uid),
           )
+          .then((_) {
+            if (context.mounted) {
+              showCatchNotice(context, l10n.safetyAccountUnblockedMessage);
+            }
+          })
           .ignore();
     }
 
@@ -93,36 +104,34 @@ class BlockedPeopleScreen extends ConsumerWidget {
             SettingsBlockedAccountRow.sample(),
           ],
           sectionsBuilder: (rows) => [
-            if (unblocking.hasError)
-              CatchNotice.inline(
-                tone: CatchNoticeTone.danger,
-                body: mutationErrorMessage(unblocking, l10n: l10n),
-              ),
             CatchSection(
               children: [
-                for (final row in rows)
-                  CatchIndexRow(
+                for (final row in rows) ...[
+                  if (unblocking[row.uid] case final pressed?
+                      when pressed.hasError)
+                    CatchNotice.inline(
+                      tone: CatchNoticeTone.danger,
+                      body: mutationErrorMessage(pressed, l10n: l10n),
+                    ),
+                  CatchPersonRow(
                     key: row.uid.isEmpty
                         ? null
                         : SettingsKeys.unblockButton(row.uid),
-                    leading: CatchAvatar.system(
-                      size: CatchAvatarSize.md,
-                      name: row.name,
-                      imageUrl: row.imageUrl,
-                    ),
-                    title: row.name,
-                    subtitle: switch (row.source) {
+                    name: row.name,
+                    imageUrl: row.imageUrl,
+                    support: switch (row.source) {
                       'chat' => l10n.settingsBlockedFromChat,
                       'profile' ||
                       'cross_paths_profile' => l10n.settingsBlockedFromProfile,
                       _ => null,
                     },
-                    onTap: null,
-                    end: CatchRowEnd.action(
+                    action: CatchRowEndAction(
                       label: l10n.safetySettingsScreenLabelUnblock,
+                      busy: unblocking[row.uid]?.isPending ?? false,
                       onPressed: () => unblock(row.uid),
                     ),
                   ),
+                ],
               ],
             ),
           ],

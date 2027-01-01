@@ -3,13 +3,11 @@ import 'package:catch_audience/parts/host_event_guest_row.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_bookings/parts/host_event_close_out_row.dart';
 import 'package:catch_host_app/events/widgets/events_programs_section.dart';
-import 'package:catch_host_app/programs/planner/parts/program_household_reply_row.dart';
 import 'package:catch_host_app/programs/planner/program_body.dart';
 import 'package:catch_host_app/programs/planner/program_guests_body.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_host_app/programs/staff/widgets/staff_operations_notice_list.dart';
-import 'package:catch_live/parts/formats_court_row.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/domain/program_operations.dart';
 import 'package:catch_programmes/parts/host_events_function_row.dart';
@@ -31,7 +29,6 @@ import '../support/widgetbook_harness.dart';
 const _programsPath = '[P1 product surfaces]/Host/Programmes';
 const _staffPath = '[P1 product surfaces]/Host/Programmes/Staff';
 const _eventsPath = '[P1 product surfaces]/Host/Events/Rows';
-const _formatsPath = '[P1 product surfaces]/Host/Live/Formats';
 
 final _now = DateTime(2026, 12, 11, 12, 20);
 
@@ -74,20 +71,6 @@ final _programState = HostProgramState(
       'activeStaff': 24,
     },
   ),
-);
-
-@widgetbook.UseCase(
-  name: 'Players on a court',
-  type: FormatsPlayersRow,
-  path: _formatsPath,
-)
-Widget formatsPlayersRowUseCase(BuildContext context) => const CatchStack(
-  children: [
-    FormatsPlayersRow(players: ['Aanya Rao', 'Kabir Shah']),
-    FormatsPlayersRow(
-      players: ['Meher', 'Ishaan', 'Zoya', 'Neel', 'Ritu', 'Dev'],
-    ),
-  ],
 );
 
 @widgetbook.UseCase(
@@ -167,27 +150,6 @@ Widget staffHotelTripCardUseCase(BuildContext context) => CatchStack(
 );
 
 @widgetbook.UseCase(
-  name: 'Reply key',
-  type: ProgramReplyKeyRow,
-  path: _programsPath,
-)
-Widget programReplyKeyRowUseCase(BuildContext context) =>
-    const CatchStack(children: [ProgramReplyKeyRow()]);
-
-@widgetbook.UseCase(
-  name: 'Function names over the grid',
-  type: ProgramGridHeader,
-  path: _programsPath,
-)
-Widget programGridHeaderUseCase(BuildContext context) => const CatchStack(
-  children: [
-    ProgramGridHeader(
-      names: ['Mehendi', 'Sangeet', 'Haldi', 'Wedding', 'Reception'],
-    ),
-  ],
-);
-
-@widgetbook.UseCase(
   name: 'The wedding at a glance',
   type: HostProgramSpotlightHeader,
   path: _programsPath,
@@ -227,6 +189,18 @@ Widget hostProgramStateBodyUseCase(BuildContext context) => CatchStack(
         ),
         child: HostProgramStateBody(status: status, onRetry: widgetbookNoop),
       ),
+    const WidgetbookViewportFrame.constrainedDevice(
+      size: Size(
+        WidgetbookPreviewLayout.phoneChromeWidth,
+        WidgetbookPreviewLayout.compactPreviewExtent,
+      ),
+      child: HostProgramStateBody.pane(
+        title: 'Rooms',
+        status: HostProgramStatus.loading,
+        onBack: widgetbookNoop,
+        onRetry: widgetbookNoop,
+      ),
+    ),
   ],
 );
 
@@ -238,18 +212,22 @@ Widget hostProgramStateBodyUseCase(BuildContext context) => CatchStack(
 Widget staffOperationsNoticeListUseCase(BuildContext context) => CatchStack(
   children: [
     StaffOperationsNoticeList(
-      outbox: const ProgramOperationOutboxSummary([]),
-      savedAt: _now,
-      busy: false,
-      onSync: widgetbookNoop,
-      onReview: widgetbookNoop,
+      StaffNotices(
+        outbox: const ProgramOperationOutboxSummary([]),
+        savedAt: _now,
+        busy: false,
+        onSync: widgetbookNoop,
+        onReview: widgetbookNoop,
+      ),
     ),
-    StaffOperationsNoticeList(
-      outbox: const ProgramOperationOutboxSummary([]),
-      errorMessage: 'The last change did not reach the server.',
-      busy: false,
-      onSync: widgetbookNoop,
-      onReview: widgetbookNoop,
+    const StaffOperationsNoticeList(
+      StaffNotices(
+        outbox: ProgramOperationOutboxSummary([]),
+        errorMessage: 'The last change did not reach the server.',
+        busy: false,
+        onSync: widgetbookNoop,
+        onReview: widgetbookNoop,
+      ),
     ),
   ],
 );

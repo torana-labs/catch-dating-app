@@ -26,13 +26,6 @@ class CatchFieldLanes extends StatelessWidget {
     : children = const [],
       pairedValues = null;
 
-  /// Declares field-lane ownership around a specialized layout whose spacing
-  /// is intentionally not a simple divided row list (for example, a phone
-  /// field paired with a country-code control).
-  const CatchFieldLanes.custom({super.key, required this.child})
-    : children = const [],
-      pairedValues = null;
-
   const CatchFieldLanes.divided({super.key, required this.children})
     : assert(children.length > 0),
       child = null,

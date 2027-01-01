@@ -4,6 +4,7 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_case_editor.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_cases_provider.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_pending_cases.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_live/data/event_assistance_cases_repository.dart';
 import 'package:catch_live/domain/event_assistance_case.dart';
 import 'package:catch_live/domain/event_assistance_case_change.dart';
@@ -104,7 +105,7 @@ void main() {
         caseResult(change, outcome: 'replayed'),
       );
       await retry;
-      expect(form().phase, AssistanceCaseEditorPhase.saved);
+      expect(form().phase, EventAssistancePhase.saved);
       expect(container.read(eventAssistancePendingCasesProvider), isEmpty);
     },
   );

@@ -35,7 +35,7 @@ void main() {
     await pumpFormsBody(
       tester,
       HostApplicationsBody(
-        state: HostApplicationsState.of([second, first]),
+        data: CatchData.ready(HostApplicationsState.of([second, first])),
         now: formsNow,
         onOpen: opened.add,
         onLoadMore: () {},
@@ -56,7 +56,7 @@ void main() {
     await pumpFormsBody(
       tester,
       HostApplicationsBody(
-        state: HostApplicationsState.of(const []),
+        data: CatchData.ready(HostApplicationsState.of(const [])),
         now: formsNow,
         onOpen: (_) {},
         onLoadMore: () {},

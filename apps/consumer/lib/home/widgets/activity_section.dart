@@ -1,9 +1,6 @@
-import 'package:catch_consumer_app/home/notification_route_util.dart';
 import 'package:catch_consumer_app/home/notifications_list_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/activity_notification.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -29,78 +26,24 @@ class ActivitySignedOutEmptyState extends StatelessWidget {
   }
 }
 
-/// The Activity list in whatever state it is in: rows grouped by day,
-/// the empty state, the loading rows or the error with a retry.
-class ActivitySection extends StatelessWidget {
-  const ActivitySection.fromState({
-    super.key,
-    required this.state,
-    this.showEmptyState = true,
-    this.onRetry,
-    this.onOpenRoute,
-  });
-
-  final NotificationsListState state;
-  final bool showEmptyState;
-  final VoidCallback? onRetry;
-  final ValueChanged<String>? onOpenRoute;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return switch (state) {
-      NotificationsActivityLoading() ||
-      NotificationsAccessLoading() => const ActivitySectionSkeleton(count: 2),
-      NotificationsAccessError(:final error) => CatchLocalizedErrorState(
-        error,
-        title: l10n.dashboardActivitySectionTitleActivityUnavailable,
-        context: AppErrorContext.auth,
-        onRetry: onRetry,
-      ),
-      NotificationsActivityError(:final error?) => CatchLocalizedErrorState(
-        error,
-        title: l10n.dashboardActivitySectionTitleActivityUnavailable,
-        context: AppErrorContext.dashboard,
-        onRetry: onRetry,
-      ),
-      NotificationsActivityError() => CatchErrorState(
-        retryLabel: l10n.sharedActionTryAgain,
-        title: l10n.dashboardActivitySectionTitleActivityUnavailable,
-        message: l10n.dashboardActivitySectionMessageCouldNotLoadActivity,
-        onRetry: onRetry,
-      ),
-      NotificationsEmpty() || NotificationsSignedOut() =>
-        showEmptyState
-            ? CatchEmptyState(
-                icon: CatchIcons.notifications,
-                title: l10n.dashboardActivitySectionTitleNoNewActivity,
-                message:
-                    l10n.dashboardActivitySectionMessageNewCatchesBookingsAnd,
-              )
-            : const SizedBox.shrink(),
-      NotificationsContent(:final groups) => NotificationDayList(
-        groups: groups,
-        onOpenRoute: onOpenRoute,
-      ),
-    };
-  }
-}
-
 /// The rows under their day: Today, Yesterday, This week, Earlier.
-class NotificationDayList extends StatelessWidget {
-  const NotificationDayList({
+class ActivitySection extends StatelessWidget {
+  const ActivitySection({
     super.key,
     required this.groups,
-    this.onOpenRoute,
+    this.onOpen,
+    this.failedId,
   });
 
   final List<NotificationDayGroup> groups;
-  final ValueChanged<String>? onOpenRoute;
+  final ValueChanged<NotificationRowDisplay>? onOpen;
+
+  /// The notification whose page did not open; said over its row.
+  final String? failedId;
 
   @override
   Widget build(BuildContext context) {
-    final open =
-        onOpenRoute ?? (route) => openNotificationRoute(context, route);
+    final open = onOpen;
     return CatchStack(
       gap: CatchStackGap.section,
       children: [
@@ -108,18 +51,25 @@ class NotificationDayList extends StatelessWidget {
           CatchSection(
             title: group.label,
             children: [
-              for (final row in group.rows)
+              for (final row in group.rows) ...[
+                if (row.id == failedId)
+                  CatchNotice.inline(
+                    tone: CatchNoticeTone.danger,
+                    body: context
+                        .l10n
+                        .dashboardNotificationRouteUtilVisiblecopyCouldNotOpenThis,
+                  ),
                 NotificationRow(
                   type: row.type,
                   title: row.title,
                   time: row.timeLabel,
                   body: row.subtitle,
                   unread: row.isUnread,
-                  onTap: switch (row.route) {
-                    final route? => () => open(route),
-                    null => null,
-                  },
+                  onTap: row.route == null || open == null
+                      ? null
+                      : () => open(row),
                 ),
+              ],
             ],
           ),
       ],

@@ -28,7 +28,8 @@ import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
-import 'package:catch_tokens/catch_tokens.dart' show CatchInsets, CatchMotion;
+import 'package:catch_tokens/catch_tokens.dart'
+    show CatchFieldTokens, CatchInsets, CatchMotion;
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -153,18 +154,8 @@ Future<void> _dragProfileTabUntilVisible(
 
 Finder _profileInfoTile(String label) => find.byWidgetPredicate(
   (widget) =>
-      widget is CatchField &&
-      (widget.title == label || widget.body == label) &&
-      !_isAnswerVisibilitySwitch(widget),
+      widget is CatchField && (widget.title == label || widget.body == label),
 );
-
-/// The "Profile answers guests see" switches share their answers' labels.
-bool _isAnswerVisibilitySwitch(Widget widget) => switch (widget.key) {
-  ValueKey<String>(:final value) => value.startsWith(
-    'profile-answer-visibility-',
-  ),
-  _ => false,
-};
 
 Finder _editableTextForProfileField(String label) => find.descendant(
   of: _profileInfoTile(label),

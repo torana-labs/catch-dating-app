@@ -63,236 +63,63 @@ Widget fieldInteractionPlaneLayoutStates(BuildContext context) =>
     );
 
 @widgetbook.UseCase(
-  name: 'Local breakpoint and single-lane fallback',
-  type: CatchSectionList,
-  path: '[Core patterns]/Section layout',
-)
-Widget responsiveSectionLayoutStates(BuildContext context) =>
-    WidgetbookCatalogFrame(
-      title: 'Complete section lanes',
-      catalogId: 'catch.section_stack',
-      children: [
-        for (final setup in [
-          (width: 659.0, secondary: true, label: 'Below 660'),
-          (width: 660.0, secondary: true, label: 'At 660'),
-          (width: 760.0, secondary: false, label: 'One populated lane'),
-        ]) ...[
-          CatchText(
-            setup.label,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.primary,
-          ),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: WidgetbookViewportFrame.device(
-              size: Size(
-                setup.width,
-                WidgetbookPreviewLayout.sectionListStageHeight,
-              ),
-              child: CatchSectionList.responsive(
-                emptyStateOmitted: true,
-                mode: CatchSectionListMode.adaptiveTwoColumn,
-                items: [
-                  for (final index in [0, 1])
-                    CatchSectionListItem(
-                      lane: index == 1 && setup.secondary
-                          ? CatchSectionListPlacement.secondary
-                          : CatchSectionListPlacement.primary,
-                      child: CatchSection(
-                        children: [
-                          CatchField.read(
-                            copy: catchFieldCopy(context.l10n),
-                            title: index == 0 ? 'Primary' : 'Secondary',
-                            body: 'Complete section',
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-
-@widgetbook.UseCase(
-  name: 'Scrolled terminal clearance',
-  type: CatchSectionList,
-  path: '[Core patterns]/Section layout',
-)
-Widget responsiveSectionPageStates(BuildContext context) =>
-    WidgetbookCatalogFrame(
-      title: 'Section page clearance',
-      catalogId: 'catch.section_stack',
-      children: [
-        for (final floating in [false, true]) ...[
-          CatchText(
-            floating ? 'Floating navigation' : 'No navigation overlay',
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.primary,
-          ),
-          WidgetbookScrolledSectionPage(floating: floating),
-        ],
-      ],
-    );
-
-class WidgetbookScrolledSectionPage extends StatefulWidget {
-  const WidgetbookScrolledSectionPage({super.key, required this.floating});
-
-  final bool floating;
-
-  @override
-  State<WidgetbookScrolledSectionPage> createState() =>
-      _WidgetbookScrolledSectionPageState();
-}
-
-class _WidgetbookScrolledSectionPageState
-    extends State<WidgetbookScrolledSectionPage> {
-  final _controller = ScrollController();
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _controller.hasClients) {
-        _controller.jumpTo(_controller.position.maxScrollExtent);
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => WidgetbookViewportFrame.device(
-    size: const Size(
-      WidgetbookPreviewLayout.standardContractWidth,
-      WidgetbookPreviewLayout.floatingDockStageHeight,
-    ),
-    child: Stack(
-      children: [
-        CatchTabViewportScope(
-          index: 0,
-          bottomOverlayInset: widget.floating ? 88 : 0,
-          bottomBarPlacement: widget.floating
-              ? CatchTabViewportScopePlacement.floating
-              : CatchTabViewportScopePlacement.none,
-          // The screen frame scrolls the page of sections; its scroll is
-          // the primary one, so this controller reaches it.
-          child: PrimaryScrollController(
-            controller: _controller,
-            child: CatchScreen(
-              body: CatchPageBody.screen(
-                child: CatchSectionList.responsive(
-                  emptyStateOmitted: true,
-                  items: [
-                    for (var index = 0; index < 8; index++)
-                      CatchSectionListItem(
-                        child: CatchSection(
-                          title: 'Section ${index + 1}',
-                          children: [
-                            CatchField.read(
-                              copy: catchFieldCopy(context.l10n),
-                              title: 'Detail',
-                              body: 'Complete body block',
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-        if (widget.floating)
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: SizedBox(
-              height: WidgetbookPreviewLayout.floatingBarStandInHeight,
-              width: double.infinity,
-              child: ColoredBox(
-                color: CatchTokens.of(context).surface,
-                child: Center(
-                  child: CatchText(
-                    'Navigation area',
-                    variant: CatchTextVariant.bodySmall,
-                    tone: CatchTextTone.primary,
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
-    ),
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Extra and shell-aware terminal space',
+  name: 'Terminal space with and without the shell',
   type: CatchScrollTerminalGap,
   path: '[Core patterns]/Section layout',
 )
-Widget sliverTerminalPaddingStates(BuildContext context) =>
-    WidgetbookCatalogFrame(
-      title: 'Sliver terminal space',
-      catalogId: 'catch.screen_body.scroll_terminal_gap',
-      children: [
-        for (final includeShell in [false, true]) ...[
-          CatchText(
-            includeShell ? 'Extra plus shell clearance' : 'Extra only',
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.primary,
-          ),
-          WidgetbookViewportFrame.device(
-            size: const Size(
-              WidgetbookPreviewLayout.standardContractWidth,
-              WidgetbookPreviewLayout.layoutStageTallHeight,
-            ),
-            child: CatchTabViewportScope(
-              index: 0,
-              bottomOverlayInset:
-                  WidgetbookPreviewLayout.floatingBarStandInHeight,
-              bottomBarPlacement: CatchTabViewportScopePlacement.floating,
-              child: CustomScrollView(
-                slivers: [
-                  SliverToBoxAdapter(
-                    child: SizedBox(
-                      height: WidgetbookPreviewLayout.shortContentStandInHeight,
-                      child: ColoredBox(
-                        color: CatchTokens.of(context).primarySoft,
-                        child: Center(
-                          child: CatchText(
-                            'Last content',
-                            variant: CatchTextVariant.bodySmall,
-                            tone: CatchTextTone.primary,
-                          ),
-                        ),
+Widget sliverTerminalPaddingStates(
+  BuildContext context,
+) => WidgetbookCatalogFrame(
+  title: 'Sliver terminal space',
+  catalogId: 'catch.screen_body.scroll_terminal_gap',
+  children: [
+    for (final includeShell in [false, true]) ...[
+      CatchText(
+        includeShell ? 'With shell clearance' : 'On its own',
+        variant: CatchTextVariant.bodySmall,
+        tone: CatchTextTone.primary,
+      ),
+      WidgetbookViewportFrame.device(
+        size: const Size(
+          WidgetbookPreviewLayout.standardContractWidth,
+          WidgetbookPreviewLayout.layoutStageTallHeight,
+        ),
+        child: CatchTabViewportScope(
+          index: 0,
+          bottomOverlayInset: WidgetbookPreviewLayout.floatingBarStandInHeight,
+          bottomBarPlacement: CatchTabViewportScopePlacement.floating,
+          child: CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: SizedBox(
+                  height: WidgetbookPreviewLayout.shortContentStandInHeight,
+                  child: ColoredBox(
+                    color: CatchTokens.of(context).primarySoft,
+                    child: Center(
+                      child: CatchText(
+                        'Last content',
+                        variant: CatchTextVariant.bodySmall,
+                        tone: CatchTextTone.primary,
                       ),
                     ),
                   ),
-                  SliverToBoxAdapter(
-                    child: CatchScrollTerminalGap(
-                      extra: 32,
-                      includeSafeArea: includeShell,
-                    ),
-                  ),
-                  SliverToBoxAdapter(
-                    child: CatchText(
-                      'End of clearance',
-                      align: TextAlign.center,
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.primary,
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
+              SliverToBoxAdapter(
+                child: CatchScrollTerminalGap(includeSafeArea: includeShell),
+              ),
+              SliverToBoxAdapter(
+                child: CatchText(
+                  'End of clearance',
+                  align: TextAlign.center,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.primary,
+                ),
+              ),
+            ],
           ),
-        ],
-      ],
-    );
+        ),
+      ),
+    ],
+  ],
+);

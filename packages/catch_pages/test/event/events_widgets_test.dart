@@ -374,6 +374,46 @@ void main() {
       expect(find.text('Directions didn’t open. Try again.'), findsOneWidget);
     });
 
+    testWidgets('event location route says directions failed '
+        'when the host has set no exact point', (tester) async {
+      final event = buildEvent(
+        id: 'directions-error-no-point',
+        meetingPoint: 'Race Course Road main gate',
+      );
+
+      await pumpEventsTestApp(
+        tester,
+        EventLocationMapRouteScreen(
+          eventId: event.id,
+          enableNetworkTiles: false,
+        ),
+        overrides: [
+          eventDetailViewModelProvider(event.id).overrideWithValue(
+            AsyncData<EventDetailViewModel?>(
+              EventDetailViewModel(
+                page: buildEventPage(event),
+                event: event,
+                userProfile: null,
+                reviews: const [],
+                isAuthenticated: false,
+                isHost: false,
+                isSaved: false,
+                participation: null,
+              ),
+            ),
+          ),
+          externalUrlLauncherProvider.overrideWithValue(
+            (uri, {mode = LaunchMode.platformDefault}) async => false,
+          ),
+        ],
+      );
+
+      await tester.tap(find.text('Get directions'));
+      await tester.pump();
+
+      expect(find.text('Directions didn’t open. Try again.'), findsOneWidget);
+    });
+
     test('event location state derives map and directions data', () {
       final event = buildEvent(
         meetingPoint: 'Race Course Road main gate',

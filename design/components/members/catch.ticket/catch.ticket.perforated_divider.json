@@ -2,11 +2,9 @@
   "id": "catch.ticket.perforated_divider",
   "symbol": "CatchTicketDivider",
   "file": "packages/catch_ui/lib/src/components/catch_ticket_divider.dart",
-  "summary": "Horizontal ticket perforation with caller-selected height, notch radius and line color.",
+  "summary": "Horizontal ticket perforation.",
   "states": [
-    "default",
-    "custom-color",
-    "custom-geometry"
+    "default"
   ],
   "governance": {
     "conceptRole": "member",
@@ -22,6 +20,6 @@
     "comparedWith": [
       "catch.section.divider"
     ],
-    "reason": "Dashed perforation reserves the ticket notch insets and selected vertical band; the canonical Divider paints a continuous section, field-row or metric rule."
+    "reason": "Dashed perforation reserves the ticket notch insets; the canonical Divider paints a continuous section, field-row or metric rule."
   }
 }

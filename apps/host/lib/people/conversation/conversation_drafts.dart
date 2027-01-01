@@ -16,6 +16,9 @@ class HostReplyDrafts extends ChangeNotifier {
 
   String text(String key) => _drafts[key]?.text ?? '';
   bool sending(String key) => _drafts[key]?.sending ?? false;
+
+  /// Why the last reply did not go out, until the next one is tried.
+  Object? failure(String key) => _drafts[key]?.failure;
   void setText(String key, String text) {
     if (_disposed) return;
     final draft = _drafts.putIfAbsent(key, _Draft.new);
@@ -47,16 +50,28 @@ class HostReplyDrafts extends ChangeNotifier {
           'reply-${DateTime.now().microsecondsSinceEpoch}-${_sequence++}';
     }
     draft.sending = true;
+    draft.failure = null;
     notifyListeners();
     return draft.operationId;
   }
 
-  void finish(String key, String operation, {required bool succeeded}) {
+  /// Ends the send; after a [failure] the words come back to be tried again.
+  void finish(String key, String operation, {Object? failure}) {
     if (_disposed) return;
     final draft = _drafts[key];
     if (draft == null || draft.operationId != operation) return;
     draft.sending = false;
-    if (succeeded) {
+    draft.failure = failure;
+    if (failure != null) {
+      // What was typed meanwhile follows it.
+      final body = draft.operationBody ?? '';
+      if (!draft.text.startsWith(body)) {
+        draft.text = [
+          body,
+          ?draft.text.trim().isEmpty ? null : draft.text,
+        ].join('\n');
+      }
+    } else {
       if (draft.text.trim() == draft.operationBody) draft.text = '';
       draft.operationId = null;
       draft.operationBody = null;
@@ -77,4 +92,5 @@ class _Draft {
   String? operationBody;
   String? route;
   bool sending = false;
+  Object? failure;
 }

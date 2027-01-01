@@ -9,7 +9,7 @@
     "vehicle": "plugin",
     "placement": {
       "allowedParents": [
-        "CatchSectionList"
+        "CatchPageBody"
       ],
       "slot": "children"
     },
@@ -125,13 +125,12 @@
         "type": "enum",
         "required": false,
         "default": "plain",
-        "dartType": "CatchSectionVariant",
-        "tsType": "CatchSectionVariant",
+        "tsType": "\"plain\" | \"tile\"",
         "values": [
           "plain",
           "tile"
         ],
-        "notes": "plain is for every section: it boxes its rows under a heading in line with their text. tile is for the web: one small form that repeats down a page; the apps put that section inside a CatchSurface. In the apps menu draws as plain does and goes once no screen names it."
+        "notes": "Web only: plain boxes the rows under a heading in line with their text, as every section in the apps does. tile is one small form that repeats down a page; the apps put that section inside a CatchSurface."
       },
       {
         "name": "more",
@@ -169,6 +168,7 @@
       "keyboard-focus",
       "tile",
       "link",
+      "link-busy",
       "system-timeline",
       "system-columns",
       "system-kicker"
@@ -204,7 +204,6 @@
       "CatchDividerVariant.section",
       "CatchDividerVariant.fieldRow",
       "CatchSectionPlacement",
-      "CatchSectionVariant",
       "CatchSurface"
     ],
     "goldens": [
@@ -353,7 +352,8 @@
         },
         {
           "states": [
-            "link"
+            "link",
+            "link-busy"
           ],
           "reason": "Only the apps have links to a list's full screen and lists that load on a tap; a web section keeps the plain and tile containers until a web page needs them."
         }

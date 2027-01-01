@@ -118,48 +118,47 @@ class _EventBookSheetState extends ConsumerState<EventBookSheet> {
       final mutation = ref.watch(EventRunQuestionsController.saveMutation);
       return CatchSheet.sections(
         [
-          CatchStack(
-            gap: CatchStackGap.g8,
-            children: [
-              CatchText(
-                l10n.eventRunQuestionsPace,
-                variant: CatchTextVariant.titleRow,
-              ),
-              for (final row in const [
-                [EventRunPace.chatty, EventRunPace.steady],
-                [EventRunPace.brisk, EventRunPace.quick],
-              ])
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  equal: true,
-                  gap: CatchStackGap.g8,
-                  children: [
-                    for (final band in row)
-                      CatchChoiceTile(
-                        key: EventBookSheetKeys.pace(band),
-                        variant: CatchChoiceTileVariant.tile,
-                        format: CatchFormat.run,
-                        contractExemption:
-                            'A pace band; it saves as the running pace range '
-                            'on the profile.',
-                        title: switch (band) {
-                          EventRunPace.chatty => l10n.eventRunPaceChatty,
-                          EventRunPace.steady => l10n.eventRunPaceSteady,
-                          EventRunPace.brisk => l10n.eventRunPaceBrisk,
-                          EventRunPace.quick => l10n.eventRunPaceQuick,
-                        },
-                        subtitle: switch (band) {
-                          EventRunPace.chatty => l10n.eventRunPaceChattyRange,
-                          EventRunPace.steady => l10n.eventRunPaceSteadyRange,
-                          EventRunPace.brisk => l10n.eventRunPaceBriskRange,
-                          EventRunPace.quick => l10n.eventRunPaceQuickRange,
-                        },
-                        selected: _pace == band,
-                        onTap: () => setState(() => _pace = band),
-                      ),
-                  ],
-                ),
-            ],
+          CatchControlField(
+            label: l10n.eventRunQuestionsPace,
+            child: CatchStack(
+              gap: CatchStackGap.g8,
+              children: [
+                for (final row in const [
+                  [EventRunPace.chatty, EventRunPace.steady],
+                  [EventRunPace.brisk, EventRunPace.quick],
+                ])
+                  CatchStack(
+                    direction: CatchStackDirection.row,
+                    equal: true,
+                    gap: CatchStackGap.g8,
+                    children: [
+                      for (final band in row)
+                        CatchChoiceTile(
+                          key: EventBookSheetKeys.pace(band),
+                          variant: CatchChoiceTileVariant.tile,
+                          format: CatchFormat.run,
+                          contractExemption:
+                              'A pace band; it saves as the running pace range '
+                              'on the profile.',
+                          title: switch (band) {
+                            EventRunPace.chatty => l10n.eventRunPaceChatty,
+                            EventRunPace.steady => l10n.eventRunPaceSteady,
+                            EventRunPace.brisk => l10n.eventRunPaceBrisk,
+                            EventRunPace.quick => l10n.eventRunPaceQuick,
+                          },
+                          subtitle: switch (band) {
+                            EventRunPace.chatty => l10n.eventRunPaceChattyRange,
+                            EventRunPace.steady => l10n.eventRunPaceSteadyRange,
+                            EventRunPace.brisk => l10n.eventRunPaceBriskRange,
+                            EventRunPace.quick => l10n.eventRunPaceQuickRange,
+                          },
+                          selected: _pace == band,
+                          onTap: () => setState(() => _pace = band),
+                        ),
+                    ],
+                  ),
+              ],
+            ),
           ),
           CatchSection(
             children: [

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/program_team_body.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
@@ -11,7 +13,7 @@ import 'package:flutter/widgets.dart';
 
 /// Planned messages (RbHostProgramMessages): every program moment on a
 /// timeline, sent first, with what each is tied to and how many it sent.
-class HostProgramMessagesBody extends StatelessWidget {
+class HostProgramMessagesBody extends StatefulWidget {
   const HostProgramMessagesBody({
     super.key,
     required this.status,
@@ -50,14 +52,36 @@ class HostProgramMessagesBody extends StatelessWidget {
   /// reply-by date.
   final bool repliesOpen;
 
+  /// How many ready-made messages show before "Show more".
+  static const shown = 4;
+
+  @override
+  State<HostProgramMessagesBody> createState() =>
+      _HostProgramMessagesBodyState();
+}
+
+class _HostProgramMessagesBodyState extends State<HostProgramMessagesBody> {
+  bool _all = false;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final loaded = messages;
+    final HostProgramMessagesBody(
+      :status,
+      :functions,
+      :hotels,
+      :now,
+      :onPlan,
+      :repliesOpen,
+      messages: loaded,
+    ) = widget;
     if (status != HostProgramStatus.ready || loaded == null) {
-      return HostProgramStateBody(status: status, onRetry: onRetry);
+      return HostProgramStateBody(status: status, onRetry: widget.onRetry);
     }
     final ready = programReadyMessages(loaded, functions, now, hotels: hotels);
+    final hidden = _all
+        ? 0
+        : math.max(0, ready.length - HostProgramMessagesBody.shown);
     final offerLateAlert =
         !loaded.hasAlert(ProgramAlertTrigger.lateArrivalAtHotel) &&
         functions.any((function) => function.endsAt.isAfter(now));
@@ -76,7 +100,7 @@ class HostProgramMessagesBody extends StatelessWidget {
                 ),
                 message: message,
                 functions: functions,
-                onTap: () => onOpen(message),
+                onTap: () => widget.onOpen(message),
               ),
           ],
         ),
@@ -93,9 +117,15 @@ class HostProgramMessagesBody extends StatelessWidget {
             key: const ValueKey<String>('host-programme-messages-ready'),
             title: l10n.hostProgramMessagesReady,
             note: l10n.hostProgramMessagesReadyNote,
+            more: hidden == 0
+                ? null
+                : CatchSectionMore(
+                    label: l10n.hostProgramMessagesReadyMore(count: hidden),
+                    onPressed: () => setState(() => _all = true),
+                  ),
             children: [
-              for (final message in ready)
-                CatchIndexRow(
+              for (final message in ready.take(ready.length - hidden))
+                CatchLinkRow(
                   title: message.function == null
                       ? l10n.hostProgramMessageNameReply
                       : hostProgramMessageName(
@@ -103,7 +133,7 @@ class HostProgramMessagesBody extends StatelessWidget {
                           message.template,
                           message.function,
                         ),
-                  subtitle: message.function == null
+                  support: message.function == null
                       ? !repliesOpen
                             ? l10n.hostProgramMessagePickDate
                             : hostProgramMessageOffsetLabel(
@@ -114,16 +144,14 @@ class HostProgramMessagesBody extends StatelessWidget {
                           l10n,
                           message.template.leadMinutes,
                         ),
-                  end: const CatchRowEnd.opens(),
-                  onTap: () => onReadyMade(message),
+                  onTap: () => widget.onReadyMade(message),
                 ),
               if (offerLateAlert)
-                CatchIndexRow(
+                CatchLinkRow(
                   key: const ValueKey<String>('host-programme-alert-late'),
                   title: l10n.hostProgramAlertLateName,
-                  subtitle: l10n.hostProgramAlertLateRow,
-                  end: const CatchRowEnd.opens(),
-                  onTap: onLateArrivals,
+                  support: l10n.hostProgramAlertLateRow,
+                  onTap: widget.onLateArrivals,
                 ),
             ],
           ),
@@ -132,7 +160,8 @@ class HostProgramMessagesBody extends StatelessWidget {
   }
 }
 
-/// One planned message: its state badge, name, when it goes and to whom.
+/// One planned message: its name, when it goes and to whom, and in a word how
+/// it stands. Only the next one has color.
 class HostProgramMessageRow extends StatelessWidget {
   const HostProgramMessageRow({
     super.key,
@@ -155,7 +184,7 @@ class HostProgramMessageRow extends StatelessWidget {
     return CatchIndexRow(
       title: message.name,
       onTap: onTap,
-      end: onTap != null ? const CatchRowEnd.opens() : const CatchRowEnd.none(),
+      end: CatchRowEnd.value(hostProgramMessageStateLabel(l10n, message.state)),
       // Every message keeps its place on the timeline: a ring for one still
       // to go, the program colour for the next, a muted dot once sent.
       leading: switch (message.state) {
@@ -170,18 +199,6 @@ class HostProgramMessageRow extends StatelessWidget {
         ),
         _ => const CatchMarker(variant: CatchMarkerVariant.ring),
       },
-      badge: CatchIndexRowBadge(
-        label: hostProgramMessageStateLabel(l10n, message.state),
-        tone: switch (message.state) {
-          ProgramMessageState.next => CatchBadgeTone.info,
-          ProgramMessageState.on ||
-          ProgramMessageState.sent ||
-          ProgramMessageState.done => CatchBadgeTone.success,
-          _ => CatchBadgeTone.neutral,
-        },
-        format: message.state == ProgramMessageState.next ? format : null,
-        dot: message.state == ProgramMessageState.next,
-      ),
       subtitle: when == null
           ? hostProgramMessageTie(l10n, message, functions)
           : AppTimeFormatters.weekdayDayMonth(when),

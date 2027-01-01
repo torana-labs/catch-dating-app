@@ -33,7 +33,7 @@ Auth origin, so a script injected into a public page cannot reach an operator
 session. Everything above the deployable is shared rather than duplicated:
 styled components and layout primitives in `@catch/web-ui` (UI blueprint Phase
 7e), tokens and one stylelint and ESLint preset in `@catch/web-config`, and
-money, error words and phone wording in `@catch/web-data`
+money, dates, error words and phone wording in `@catch/web-data`
 ([its README](../packages/web-data/README.md)), where the Firebase bootstrap,
 the contract-validated callable client and query helpers are still to move.
 Every screen that asks for a phone code draws `CatchPhoneCodeStep` from

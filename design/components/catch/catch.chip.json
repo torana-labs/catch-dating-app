@@ -90,12 +90,6 @@
         },
         {
           "states": [
-            "choice-sm"
-          ],
-          "drawnBy": "sizes"
-        },
-        {
-          "states": [
             "choice-count"
           ],
           "drawnBy": "on-tile"
@@ -238,14 +232,13 @@
         "name": "size",
         "type": "enum",
         "required": false,
-        "dartType": "CatchChipSize",
-        "tsType": "CatchChipSize",
+        "tsType": "\"md\" | \"sm\"",
         "values": [
           "md",
           "sm"
         ],
         "default": "md",
-        "notes": "CatchChip.choice and filter: sm is the 32 px chip."
+        "notes": "Web only: in Flutter every chip is 36 tall, as the tools beside it."
       },
       {
         "name": "count",
@@ -270,7 +263,6 @@
       "choice-disabled",
       "choice-dot",
       "choice-colour",
-      "choice-sm",
       "choice-count",
       "filter"
     ],

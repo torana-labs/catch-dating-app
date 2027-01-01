@@ -2,11 +2,9 @@
   "id": "catch.ticket.perforation_painter",
   "symbol": "CatchTicketPerforationPainter",
   "file": "packages/catch_ui/lib/src/components/catch_ticket_perforation_painter.dart",
-  "summary": "Direct dashed perforation painter shared by ticket dividers.",
+  "summary": "Direct dashed perforation painter of the ticket divider.",
   "states": [
-    "default",
-    "custom-color",
-    "custom-notch-radius"
+    "default"
   ],
   "governance": {
     "conceptRole": "member",

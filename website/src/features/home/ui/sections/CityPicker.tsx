@@ -143,8 +143,7 @@ export function CityPicker({cities, follow = (href) => window.location.assign(hr
       wide="dropdown" width={340}>
       <CatchStack gap={16}>
         {locator.available ? (
-          <CatchButton label={locateLabel} leadingIcon="nearMe" onPressed={() => void locator.run()}
-            size="sm" status={locator.finding ? "loading" : "idle"} variant="secondary" />
+          <CatchButton label={locateLabel} leadingIcon="nearMe" onPressed={() => void locator.run()} status={locator.finding ? "loading" : "idle"} variant="secondary" />
         ) : null}
         {searching ? (
           <CatchSearchField
@@ -165,7 +164,7 @@ export function CityPicker({cities, follow = (href) => window.location.assign(hr
           </CatchStack>
         ))}
         {shown.length === 0 ? <CatchText tone="secondary" variant="body">{fill(copy.header.citySearch.none, {query: query.trim()})}</CatchText> : null}
-        <CatchButton href={citiesHref} label={copy.header.allCities} size="sm" trailingIcon="forward" variant="quiet" />
+        <CatchButton href={citiesHref} label={copy.header.allCities} trailingIcon="forward" variant="quiet" />
       </CatchStack>
     </CatchAdaptiveSheet>
     {notice}
