@@ -535,7 +535,7 @@ void main() {
           onRetry: () {},
         ),
       );
-      expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+      expect(find.byType(CatchSkeleton), findsWidgets);
     });
   });
 
