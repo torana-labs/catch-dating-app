@@ -492,7 +492,9 @@ class _HostOfferFrameState extends ConsumerState<_HostOfferFrame> {
           onRefreshOffers: () => unawaited(_workspace.refreshOffers()),
           onCloseExisting: _workspace.closeExisting,
         ),
-        dock: _dock(l10n, ws, state, manualScope, manual),
+        dock: state.nothingToSend
+            ? null
+            : _dock(l10n, ws, state, manualScope, manual),
       ),
     );
   }
