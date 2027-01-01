@@ -300,6 +300,7 @@ void main() {
       'See what people in this chat see',
     );
     await tester.ensureVisible(stop);
+    await tester.pump();
     await tester.tap(stop);
     await pumpProfile(
       tester,
