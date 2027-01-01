@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:catch_tokens/generated/catch_design_tokens.g.dart';
+import 'package:catch_tokens/src/components/catch_button_tokens.dart';
 import 'package:catch_tokens/src/components/catch_field_tokens.dart';
 import 'package:catch_tokens/src/primitives/catch_icon_size.dart';
 import 'package:catch_tokens/src/primitives/catch_spacing.dart';
@@ -212,6 +213,10 @@ abstract final class CatchLayout {
   static double get optionGroupIconSlotExtent =>
       CatchIconSize.sm + CatchSpacing.s2;
   static const double topBarHeight = 56.0;
+
+  /// A chip inside its outline: with it, as tall as a button of a row of tools.
+  static const double chipContentMinHeight =
+      CatchButtonTokens.rowHeight - CatchStroke.hairline * 2;
 
   /// The label line, and the bar, at the label's capped text scale: larger
   /// text grows them instead of spilling out.

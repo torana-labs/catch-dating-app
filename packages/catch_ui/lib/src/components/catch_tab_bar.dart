@@ -640,7 +640,6 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
                   color: t.raised.withValues(
                     alpha: CatchOpacity.tabBarGlassFill,
                   ),
-                  borderRadius: floatingChromeRadius,
                 ),
                 child: SizedBox(height: barExtent, child: navigation),
               ),

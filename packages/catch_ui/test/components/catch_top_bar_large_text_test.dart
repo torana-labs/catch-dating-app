@@ -75,6 +75,11 @@ void main() {
       final oneLineHeight = tester.getSize(find.byType(CatchTopBar)).height;
 
       await _pump(tester, textScale: 2, variant: variant);
+      if (variant == CatchTopBarVariant.subject) {
+        // Over its hero the title is hidden; it shows once the page moves.
+        await tester.dragFrom(const Offset(195, 700), const Offset(0, -600));
+        await pumpUi(tester);
+      }
       final paragraph = _titleParagraph(tester);
       expect(paragraph.didExceedMaxLines, isFalse);
 

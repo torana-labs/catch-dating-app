@@ -290,7 +290,7 @@ class _CatchChipState extends State<CatchChip> {
     // As tall as the buttons of a row of tools, which it stands beside.
     final content = Container(
       constraints: const BoxConstraints(
-        minHeight: CatchButtonTokens.rowHeight - CatchStroke.hairline * 2,
+        minHeight: CatchLayout.chipContentMinHeight,
       ),
       padding: const EdgeInsets.symmetric(
         horizontal: CatchButtonTokens.rowPaddingX,
