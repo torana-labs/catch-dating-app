@@ -219,6 +219,7 @@ import 'entries/host_formats_courts_court_fragment.dart';
 import 'entries/host_formats_courts_phone.dart';
 import 'entries/host_formats_courts_setup_phone.dart';
 import 'entries/host_formats_courts_sitting_out_fragment.dart';
+import 'entries/host_formats_crawl_change_phone.dart';
 import 'entries/host_formats_crawl_move_map_fragment.dart';
 import 'entries/host_formats_crawl_move_message_fragment.dart';
 import 'entries/host_formats_crawl_move_phone.dart';
@@ -2468,6 +2469,7 @@ final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
       hostFormatsCourtsSittingOutFragmentCapture,
   'host_formats_mix_phone': () => hostFormatsMixPhoneCapture,
   'host_formats_crawl_phone': () => hostFormatsCrawlPhoneCapture,
+  'host_formats_crawl_change_phone': () => hostFormatsCrawlChangePhoneCapture,
   'host_formats_crawl_move_phone': () => hostFormatsCrawlMovePhoneCapture,
   'host_formats_crawl_move_message_fragment': () =>
       hostFormatsCrawlMoveMessageFragmentCapture,
@@ -3145,6 +3147,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
   ),
   hostFormatsMixPhoneCapture,
   hostFormatsCrawlPhoneCapture,
+  hostFormatsCrawlChangePhoneCapture,
   hostFormatsCrawlMovePhoneCapture,
   hostFormatsPodsPhoneCapture,
   hostFormatsRulesPhoneCapture,
