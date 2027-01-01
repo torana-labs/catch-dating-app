@@ -278,15 +278,13 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
         if (price != null && price > 0)
           CatchSection(
             title: l10n.hostsEditHostedEventScreenLabelCancellationPolicy,
-            dividers: CatchSectionPlacement.spaced,
             children: [
               for (final option in EventCancellationPolicyId.values)
                 if (option.isApplicable)
-                  CatchChoiceTile(
+                  CatchChoiceRow(
                     key: ValueKey<String>('create-cancellation-${option.name}'),
-                    variant: CatchChoiceTileVariant.row,
                     title: policyFor(option).title,
-                    subtitle: policyFor(option).attendeeSummary,
+                    support: policyFor(option).attendeeSummary,
                     contract: CatchContractConstraints
                         .updateEventCallablePayloadFieldsEventPolicyCancellationPolicyId,
                     contractValue: option.name,

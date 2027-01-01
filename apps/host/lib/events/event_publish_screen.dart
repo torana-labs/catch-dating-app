@@ -18,15 +18,48 @@ import 'package:material_ui/material_ui.dart';
 /// [hostEventPublishControllerProvider] and commits a choice through the
 /// progressive setup publication command; the setup view listener then
 /// shows the result.
-class HostEventPublishScreen extends ConsumerWidget {
+///
+/// What the host picks shows at once. The next state the listener delivers
+/// takes over, and a failed save goes back to what holds.
+class HostEventPublishScreen extends ConsumerStatefulWidget {
   const HostEventPublishScreen({super.key, required this.request});
 
   final HostEventRequest request;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HostEventPublishScreen> createState() =>
+      _HostEventPublishScreenState();
+}
+
+class _HostEventPublishScreenState
+    extends ConsumerState<HostEventPublishScreen> {
+  /// The state with the pick that is being saved; null when none is.
+  HostEventPublishState? _picked;
+
+  /// Shows [picked] while [save] runs.
+  void _save(HostEventPublishState picked, Future<void> save) {
+    setState(() => _picked = picked);
+    unawaited(
+      save.then<void>(
+        (_) {},
+        // The notice says what failed.
+        onError: (Object _) {
+          if (mounted) setState(() => _picked = null);
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final request = widget.request;
     final l10n = context.l10n;
-    final state = ref.watch(hostEventPublishControllerProvider(request));
+    final provider = hostEventPublishControllerProvider(request);
+    final saved = ref.watch(provider);
+    ref.listen(provider, (_, _) {
+      if (_picked != null) setState(() => _picked = null);
+    });
+    final state = _picked ?? saved;
     final saving =
         ref.watch(HostEventCommands.publicationMutation).isPending ||
         ref.watch(HostEventPublishCommands.settingsMutation).isPending ||
@@ -41,30 +74,29 @@ class HostEventPublishScreen extends ConsumerWidget {
       ],
       errorContext: AppErrorContext.event,
     );
-    void saveSettings({
-      required bool published,
+    void saveSettings(
+      HostEventPublishState picked, {
       String? listing,
       bool? showGuestList,
       bool? priceHiddenUntilBookingOpens,
     }) {
-      final revision = state.setupRevision;
+      final revision = saved.setupRevision;
       if (revision == null) return;
-      unawaited(
-        HostEventPublishCommands.settingsMutation
-            .run(
-              ref,
-              (tx) => tx
-                  .get(hostEventPublishCommandsProvider.notifier)
-                  .saveSettings(
-                    request: request,
-                    expectedSetupRevision: revision,
-                    published: published,
-                    listing: listing,
-                    showGuestList: showGuestList,
-                    priceHiddenUntilBookingOpens: priceHiddenUntilBookingOpens,
-                  ),
-            )
-            .then<void>((_) {}, onError: (Object _) {}),
+      _save(
+        picked,
+        HostEventPublishCommands.settingsMutation.run(
+          ref,
+          (tx) => tx
+              .get(hostEventPublishCommandsProvider.notifier)
+              .saveSettings(
+                request: request,
+                expectedSetupRevision: revision,
+                published: picked.published,
+                listing: listing,
+                showGuestList: showGuestList,
+                priceHiddenUntilBookingOpens: priceHiddenUntilBookingOpens,
+              ),
+        ),
       );
     }
 
@@ -80,32 +112,27 @@ class HostEventPublishScreen extends ConsumerWidget {
         body: HostEventPublishBody(
           state: state,
           saving: saving,
-          onVisibility: (visibility) => switch (visibility) {
-            HostEventVisibility.team => saveSettings(published: false),
-            HostEventVisibility.everyone => saveSettings(
-              published: true,
-              listing: 'listed',
-            ),
-            HostEventVisibility.link => saveSettings(
-              published: true,
-              listing: 'link',
-            ),
+          onVisibility: (visibility) {
+            final picked = saved.picking(visibility: visibility);
+            saveSettings(
+              picked,
+              listing: picked.published ? picked.listing : null,
+            );
           },
-          onShowGuestList: (value) =>
-              saveSettings(published: state.published, showGuestList: value),
-          onHidePrice: (value) => saveSettings(
-            published: state.published,
-            priceHiddenUntilBookingOpens: value,
+          onShowGuestList: (on) =>
+              saveSettings(saved.picking(showGuestList: on), showGuestList: on),
+          onHidePrice: (on) => saveSettings(
+            saved.picking(priceHiddenUntilBookingOpens: on),
+            priceHiddenUntilBookingOpens: on,
           ),
-          onBookingMode: (mode) => unawaited(
-            HostEventPublishCommands.bookingMutation
-                .run(
-                  ref,
-                  (tx) => tx
-                      .get(hostEventPublishCommandsProvider.notifier)
-                      .saveBookingMode(request: request, mode: mode),
-                )
-                .then<void>((_) {}, onError: (Object _) {}),
+          onBookingMode: (mode) => _save(
+            saved.picking(bookingMode: mode),
+            HostEventPublishCommands.bookingMutation.run(
+              ref,
+              (tx) => tx
+                  .get(hostEventPublishCommandsProvider.notifier)
+                  .saveBookingMode(request: request, mode: mode),
+            ),
           ),
           onRetry: () => ref
             ..invalidate(

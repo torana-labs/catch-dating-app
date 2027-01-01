@@ -78,10 +78,11 @@ class FormatsRuleRow extends StatelessWidget {
       subtitle: l10n.hostFormatsRuleLine(
         form: formTitle,
         how: formatsRuleModeLabel(context, rule.mode),
-        strength: formatsRuleStrengthLabel(
-          context,
-          formatsRuleStrength(rule.weight),
-        ),
+        strength: switch (formatsRuleStrength(rule.weight)) {
+          FormatsRuleStrength.light => l10n.hostFormatsRuleMattersLight,
+          FormatsRuleStrength.medium => l10n.hostFormatsRuleMattersMedium,
+          FormatsRuleStrength.strong => l10n.hostFormatsRuleMattersStrong,
+        },
       ),
       meta: agreed == null || coverage!.unsortedGuestCount == 0
           ? agreed
@@ -91,7 +92,6 @@ class FormatsRuleRow extends StatelessWidget {
                 count: coverage.unsortedGuestCount,
               ),
             ),
-      icon: CatchIcons.forms,
       onTap: onTap,
       density: CatchIndexRowSize.roomy,
       end: onTap == null ? const CatchRowEnd.none() : const CatchRowEnd.opens(),

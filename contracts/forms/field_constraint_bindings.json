@@ -73,8 +73,10 @@
     "createOrganizerContactCallablePayload": [
       "displayName",
       "email",
-      "initialNote",
-      "phoneE164"
+      "initialNote"
+    ],
+    "createOrganizerContactNoteCallablePayload": [
+      "body"
     ],
     "createOrganizerFormAutomationCallablePayload": [
       "actions.items.campaignId",
@@ -204,12 +206,10 @@
       "eventSuccessLiveCardIncluded",
       "eventSuccessModuleSelected",
       "eventSuccessQuestionnaireMode",
-      "exploreActivityTag",
-      "exploreArea",
-      "exploreDistanceFilter",
-      "exploreHighRatedOnly",
-      "exploreJoinedOnly",
       "suvbotTesterPhoneNumber"
+    ],
+    "mutateOrganizerContactCallablePayload": [
+      "manualTags.items"
     ],
     "onboardingDraftDocument": [
       "firstName",
@@ -254,6 +254,9 @@
     "placesAutocompleteCallablePayload": [
       "input"
     ],
+    "prepareOrganizerManualSendTaskCallablePayload": [
+      "prefillText"
+    ],
     "profilePromptAnswer": [
       "answer"
     ],
@@ -291,6 +294,9 @@
       "amountMinor",
       "note",
       "reference"
+    ],
+    "recordOrganizerContactOutreachCallablePayload": [
+      "note"
     ],
     "requestOrganizerClaimCallablePayload": [
       "requesterName"
@@ -445,18 +451,16 @@
       "units.items.shape"
     ],
     "upsertOrganizerCampaignCallablePayload": [
-      "eventId",
-      "inviteDestinationKind",
-      "messageClass",
-      "name",
-      "savedAudienceId",
-      "templateId"
+      "name"
     ],
     "upsertOrganizerMomentCallablePayload": [
       "action.titleTemplate",
       "audience.householdDedupe",
       "audience.rsvpPendingOnly",
       "audience.travelTimeLead",
+      "name"
+    ],
+    "upsertOrganizerSavedAudienceCallablePayload": [
       "name"
     ],
     "upsertProgramFunctionCallablePayload": [

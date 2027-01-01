@@ -4,9 +4,12 @@
 
 import 'dart:async';
 
+import 'package:catch_audience/data/host_provider_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_constraints.dart';
 import 'package:catch_events/domain/event_invite_link.dart';
+import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_events/domain/event_private_access.dart';
 import 'package:catch_events/domain/event_venue_session.dart';
 import 'package:catch_host_app/events/access/check_in_qr_section.dart';
@@ -39,6 +42,7 @@ import 'package:catch_live/domain/event_success_layout.dart';
 import 'package:catch_organizers/data/host_event_staff_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_authority.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_reviews/data/reviews_repository.dart';
 import 'package:catch_reviews/domain/review.dart';
@@ -216,12 +220,49 @@ List<Object> _share(
 
 // ---- Where guests come from ----------------------------------------------
 
-List<Object> _sources(AsyncValue<Event?> event) => [
+/// An organizer whose page is public, so its events can take bookings.
+final _publicOrganizer = _organizer.copyWith(
+  appVisibility: OrganizerAppVisibility.discoverable,
+  publicPage: OrganizerPublicPage.fromJson(const {
+    'publishStatus': 'published',
+    'indexStatus': 'indexReady',
+    'canonicalPath': '/riverside-social',
+  }),
+);
+
+/// The same event while it takes bookings, and with the host approving each
+/// guest, which keeps booking closed.
+final _bookableEvent = _event.copyWith(
+  eventPolicy: EventPolicyBundle.openEvent(
+    capacityLimit: _event.capacityLimit,
+    basePriceInPaise: _event.priceInPaise,
+  ),
+  constraints: const EventConstraints(),
+  publicRegistrationEnabled: true,
+  publicRegistrationMode: _event.priceInPaise == 0
+      ? EventPublicRegistrationMode.free
+      : EventPublicRegistrationMode.paid,
+);
+final _approvalEvent = _event.copyWith(
+  eventPolicy: EventPolicyBundle.requestToJoinEvent(
+    capacityLimit: _event.capacityLimit,
+    basePriceInPaise: _event.priceInPaise,
+  ),
+  constraints: const EventConstraints(),
+);
+
+/// The page on the day before the event, or [now].
+List<Object> _sources(AsyncValue<Event?> event, {DateTime? now}) => [
   ..._hostOverrides(),
+  appClockProvider.overrideWithValue(
+    AppClock.custom(
+      () => now ?? _event.startTime.subtract(const Duration(days: 1)),
+    ),
+  ),
   watchEventProvider(_request.eventId).overrideWithValue(event),
   watchOrganizerProvider(
     _request.organizerId,
-  ).overrideWithValue(AsyncData<Organizer?>(_organizer)),
+  ).overrideWithValue(AsyncData<Organizer?>(_publicOrganizer)),
 ];
 
 /// Run outside the app, with the page guests check in on.
@@ -241,9 +282,20 @@ final _checkInEvent = _event.copyWith(
 );
 
 List<Object> _checkInSources() => [
-  ..._sources(AsyncData<Event?>(_checkInEvent)),
-  appClockProvider.overrideWithValue(
-    AppClock.custom(() => _checkInEvent.startTime),
+  ..._sources(AsyncData<Event?>(_checkInEvent), now: _checkInEvent.startTime),
+  hostProviderSetupProvider(
+    _checkInEvent.organizerId,
+    _checkInEvent.id,
+  ).overrideWith(
+    (ref) => Stream.value(
+      HostProviderSetup(
+        organizerId: _checkInEvent.organizerId,
+        eventId: _checkInEvent.id,
+        providers: hostProviderCatalog,
+        connections: const [],
+        mapping: null,
+      ),
+    ),
   ),
   eventVenueSessionProvider(_checkInEvent.id).overrideWith(
     (ref) => Stream.value(
@@ -460,10 +512,8 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
         status: HostEventPublishStatus.ready,
         eventTitle: _title,
         published: true,
-        canPublish: true,
         setupRevision: 3,
         bookingMode: HostEventBookingMode.followersFirst,
-        canChangeBooking: true,
       ),
     ),
     builder: (context) => const HostEventPublishScreen(request: _request),
@@ -478,6 +528,53 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
         status: HostEventPublishStatus.ready,
         eventTitle: _title,
         setupRevision: 2,
+      ),
+    ),
+    builder: (context) => const HostEventPublishScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_publication_locked',
+    routeIds: const <String>['hostEventPublicationScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _publish(
+      const HostEventPublishState(
+        status: HostEventPublishStatus.ready,
+        eventTitle: _title,
+        setupRevision: 2,
+        publishLock: HostEventPublishLock.started,
+        bookingLock: HostEventBookingLock.over,
+      ),
+    ),
+    builder: (context) => const HostEventPublishScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_publication_page_hidden',
+    routeIds: const <String>['hostEventPublicationScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _publish(
+      const HostEventPublishState(
+        status: HostEventPublishStatus.ready,
+        eventTitle: _title,
+        setupRevision: 2,
+        publishLock: HostEventPublishLock.organizerPage,
+      ),
+    ),
+    builder: (context) => const HostEventPublishScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_publication_canceled',
+    routeIds: const <String>['hostEventPublicationScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _publish(
+      const HostEventPublishState(
+        status: HostEventPublishStatus.ready,
+        eventTitle: _title,
+        published: true,
+        setupRevision: 5,
+        bookingLock: HostEventBookingLock.canceled,
       ),
     ),
     builder: (context) => const HostEventPublishScreen(request: _request),
@@ -624,7 +721,15 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     routeIds: const <String>['hostEventGuestSourcesScreen'],
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
-    providerOverrides: _sources(AsyncData<Event?>(_event)),
+    providerOverrides: _sources(AsyncData<Event?>(_bookableEvent)),
+    builder: (context) => const HostEventGuestSourcesScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_guest_sources_blocked',
+    routeIds: const <String>['hostEventGuestSourcesScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _sources(AsyncData<Event?>(_approvalEvent)),
     builder: (context) => const HostEventGuestSourcesScreen(request: _request),
   ),
   ScreenCaptureEntry(

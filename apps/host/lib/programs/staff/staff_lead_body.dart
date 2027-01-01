@@ -98,7 +98,6 @@ class StaffLeadBody extends StatelessWidget {
                   key: const ValueKey<String>('staff-lead-door'),
                   label: l10n.hostStaffLeadOpenDoor,
                   variant: CatchButtonVariant.secondary,
-                  size: CatchButtonSize.md,
                   fullWidth: true,
                   onPressed: () => onOpenDoor(lead),
                 ),
@@ -116,9 +115,7 @@ class StaffLeadBody extends StatelessWidget {
           ],
         ),
         if (state.current ?? state.next case final counted?)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
+          CatchMetricSection(
             children: [
               CatchMetricTile.stat(
                 label: l10n.hostStaffLeadStatIn,

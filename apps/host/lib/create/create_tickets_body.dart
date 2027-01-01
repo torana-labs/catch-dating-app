@@ -187,11 +187,10 @@ class CreateTicketsBody extends StatelessWidget {
               children: [
                 for (final MapEntry(key: preset, value: name)
                     in _elsewhereAdmissions.entries)
-                  CatchChoiceTile(
+                  CatchChoiceRow(
                     key: ValueKey<String>('create-admission-$name'),
-                    variant: CatchChoiceTileVariant.row,
                     title: l10n.hostCreateAdmissionTitle(admission: name),
-                    subtitle: l10n.hostCreateAdmissionNote(admission: name),
+                    support: l10n.hostCreateAdmissionNote(admission: name),
                     contract: CatchContractConstraints
                         .updatePrivateEventPreferencesCallablePayloadIntentsAdmissionPresetValue,
                     contractValue: preset.name,
@@ -241,7 +240,11 @@ class CreateTicketsBody extends StatelessWidget {
               ),
             ),
           ...trailing,
-          if (edit == null && !elsewhere)
+          // Ticket sales cost nothing on a flat fee, nor in rupees of Nepal.
+          if (edit == null &&
+              !elsewhere &&
+              !state.flatFee &&
+              createCurrencyOf(state) != 'NPR')
             CatchNotice.inline(body: _payoutNotice(context, state.trial)),
         ],
       ),

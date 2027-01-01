@@ -28,17 +28,13 @@ class EventPinsMap extends StatefulWidget {
     this.enableNetworkTiles = true,
     this.userLocation,
     this.distanceRingRadiusKm,
-    this.distanceRingLabel,
-    this.distanceRingSemanticHint,
     this.showOverviewControl = false,
     this.overviewRequest = 0,
     this.chromePadding = EdgeInsets.zero,
-    this.labelFillsWidth = false,
     this.onEventSelected,
     this.onExternalEventSelected,
     this.onMapTapped,
     this.onCameraCenterChanged,
-    this.onDistanceRingTapped,
   });
 
   final List<EventMapItem> items;
@@ -50,26 +46,19 @@ class EventPinsMap extends StatefulWidget {
   final bool enableNetworkTiles;
   final LocationCoordinate? userLocation;
   final double? distanceRingRadiusKm;
-  final String? distanceRingLabel;
-  final String? distanceRingSemanticHint;
   final bool showOverviewControl;
 
   /// Raise this to bring every pin and the distance ring back into view, from
   /// a control the screen draws itself.
   final int overviewRequest;
 
-  /// What the screen's own controls cover at each edge. Pins and the
-  /// distance ring's label are framed clear of it.
+  /// What the screen's own controls cover at each edge. Pins are framed clear
+  /// of it.
   final EdgeInsets chromePadding;
-
-  /// For a map of one centred pin: its label may run to the page margin at
-  /// the far edge, rather than stop at the marker's usual width.
-  final bool labelFillsWidth;
   final ValueChanged<Event>? onEventSelected;
   final ValueChanged<ExternalEvent>? onExternalEventSelected;
   final VoidCallback? onMapTapped;
   final ValueChanged<LocationCoordinate>? onCameraCenterChanged;
-  final VoidCallback? onDistanceRingTapped;
 
   @override
   State<EventPinsMap> createState() => _EventPinsMapState();
@@ -90,8 +79,6 @@ class _EventPinsMapState extends State<EventPinsMap> {
   LocationCoordinate? _pendingCameraCenter;
   double? _pendingCameraZoom;
   LocationCoordinate? _lastReportedCameraCenter;
-  Offset? _distanceRingLabelOffset;
-  int _distanceRingProjectionGeneration = 0;
 
   @override
   void initState() {
@@ -107,7 +94,6 @@ class _EventPinsMapState extends State<EventPinsMap> {
 
   @override
   void dispose() {
-    _distanceRingProjectionGeneration += 1;
     _mapController = null;
     super.dispose();
   }
@@ -143,12 +129,10 @@ class _EventPinsMapState extends State<EventPinsMap> {
           [...widget.items, ...widget.externalItems],
         ) ||
         oldWidget.userLocation != widget.userLocation ||
-        oldWidget.distanceRingRadiusKm != widget.distanceRingRadiusKm ||
-        oldWidget.distanceRingLabel != widget.distanceRingLabel) {
+        oldWidget.distanceRingRadiusKm != widget.distanceRingRadiusKm) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         unawaited(_fitOverview(animate: !_reduceMotion));
-        unawaited(_updateDistanceRingLabelOffset());
       });
     }
   }
@@ -165,21 +149,16 @@ class _EventPinsMapState extends State<EventPinsMap> {
         selectedEventId: widget.selectedEventId,
         userLocation: widget.userLocation,
         distanceRingRadiusKm: widget.distanceRingRadiusKm,
-        distanceRingLabel: widget.distanceRingLabel,
-        distanceRingSemanticHint: widget.distanceRingSemanticHint,
         chromePadding: widget.chromePadding,
-        maxLabelWidth: _maxLabelWidth,
         onEventSelected: onEventSelected,
         onExternalEventSelected: onExternalEventSelected,
         onMapTapped: widget.onMapTapped,
-        onDistanceRingTapped: widget.onDistanceRingTapped,
       );
     }
 
     final markerGroups = _eventMapMarkerGroups(pinnedItems, _cameraZoom);
     _ensureMapPinBitmaps(markerGroups);
 
-    final ringLabel = widget.distanceRingLabel?.trim();
     return Stack(
       children: [
         Positioned.fill(
@@ -206,26 +185,9 @@ class _EventPinsMapState extends State<EventPinsMap> {
               } else {
                 unawaited(_fitOverview(animate: false));
               }
-              unawaited(_updateDistanceRingLabelOffset());
             },
           ),
         ),
-        if (_distanceRingLabelOffset case final offset?
-            when ringLabel != null && ringLabel.isNotEmpty)
-          AnimatedPositioned(
-            duration: _mapOverlayMotionDuration(context),
-            curve: CatchMotion.standardCurve,
-            left: offset.dx,
-            top: _clearOfChrome(offset.dy),
-            child: FractionalTranslation(
-              translation: const Offset(-0.5, -0.5),
-              child: CatchDistanceOverlay.label(
-                label: ringLabel,
-                semanticHint: widget.distanceRingSemanticHint,
-                onTap: widget.onDistanceRingTapped,
-              ),
-            ),
-          ),
         if (widget.showOverviewControl)
           Positioned(
             top: 0,
@@ -253,33 +215,6 @@ class _EventPinsMapState extends State<EventPinsMap> {
     right: widget.chromePadding.right + CatchSpacing.s16,
   );
 
-  /// From the centred pin's dot to the page margin, when the label may fill
-  /// it.
-  double get _maxLabelWidth {
-    if (!widget.labelFillsWidth) return CatchMapMarker.labelMaxWidth;
-    final width = MediaQuery.sizeOf(context).width;
-    final padding = _cameraPadding;
-    final place = padding.left + (width - padding.horizontal) / 2;
-    return math.max(
-      0,
-      width -
-          CatchSpacing.screenPx -
-          place -
-          CatchMapMarker.anchorX(selected: true) -
-          CatchMapMarker.labelGap,
-    );
-  }
-
-  /// Drops a ring label that would sit behind the controls at the top to just
-  /// below them. One above the map's edge stays out of view.
-  double _clearOfChrome(double labelCenter) => labelCenter < 0
-      ? labelCenter
-      : math.max(
-          labelCenter,
-          widget.chromePadding.top +
-              CatchPlatformTokens.minimumInteractiveExtent / 2,
-        );
-
   Iterable<MapMarker> _markersFor(List<_MapMarkerGroup> groups) sync* {
     for (final group in groups) {
       final marker = _markerFor(group);
@@ -303,8 +238,6 @@ class _EventPinsMapState extends State<EventPinsMap> {
           radiusMeters: ringRadiusKm * 1000,
           strokeWidth: CatchStroke.focusRing.round(),
           strokeColor: t.ink.withValues(alpha: CatchOpacity.distanceRing),
-          consumeTapEvents: widget.onDistanceRingTapped != null,
-          onTap: widget.onDistanceRingTapped,
         ),
       MapCircle(
         id: 'event-map-user-location',
@@ -345,7 +278,6 @@ class _EventPinsMapState extends State<EventPinsMap> {
       activityKindName: item.activityKind.name,
       selected: false,
       label: eventMapPinLabel(item),
-      maxLabelWidth: _maxLabelWidth,
     );
     final bitmapState = eventMapPinBitmapState(
       selectedBitmap: _pinBitmaps[iconKey],
@@ -428,9 +360,6 @@ class _EventPinsMapState extends State<EventPinsMap> {
   void _handleCameraMove(MapCameraPosition position) {
     _pendingCameraCenter = position.center;
     _pendingCameraZoom = position.zoom;
-    if (_distanceRingLabelOffset != null) {
-      setState(() => _distanceRingLabelOffset = null);
-    }
   }
 
   void _handleCameraIdle() {
@@ -444,51 +373,6 @@ class _EventPinsMapState extends State<EventPinsMap> {
     }
     if (nextZoom != null && (nextZoom - _cameraZoom).abs() >= 0.05) {
       setState(() => _cameraZoom = nextZoom);
-    }
-    unawaited(_updateDistanceRingLabelOffset());
-  }
-
-  Future<void> _updateDistanceRingLabelOffset() async {
-    final generation = ++_distanceRingProjectionGeneration;
-    final controller = _mapController;
-    final center = widget.userLocation;
-    final radiusKm = widget.distanceRingRadiusKm;
-    final label = widget.distanceRingLabel?.trim();
-    if (controller == null ||
-        center == null ||
-        radiusKm == null ||
-        radiusKm <= 0 ||
-        label == null ||
-        label.isEmpty) {
-      if (mounted && _distanceRingLabelOffset != null) {
-        setState(() => _distanceRingLabelOffset = null);
-      }
-      return;
-    }
-
-    try {
-      final edge = eventMapCoordinateNorthOf(
-        center,
-        distanceMeters: radiusKm * 1000,
-      );
-      final pixelRatio = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
-      final offset = await controller.screenOffsetFor(
-        edge,
-        devicePixelRatio: pixelRatio,
-      );
-      if (!mounted || generation != _distanceRingProjectionGeneration) return;
-      setState(() => _distanceRingLabelOffset = offset);
-    } catch (error, stackTrace) {
-      if (!mounted || generation != _distanceRingProjectionGeneration) return;
-      FlutterError.reportError(
-        FlutterErrorDetails(
-          exception: error,
-          stack: stackTrace,
-          library: 'Catch event map',
-          context: ErrorDescription('projecting the distance-ring label'),
-        ),
-      );
-      setState(() => _distanceRingLabelOffset = null);
     }
   }
 
@@ -568,7 +452,6 @@ class _EventPinsMapState extends State<EventPinsMap> {
               ink: t.ink,
               selected: key.selected,
               label: key.label,
-              maxLabelWidth: key.maxLabelWidth,
               pixelRatio: pixelRatio,
               textStyle: textStyle,
             )
@@ -603,7 +486,6 @@ class _EventPinsMapState extends State<EventPinsMap> {
       activityKindName: item.activityKind.name,
       selected: item.mapId == widget.selectedEventId,
       label: eventMapPinLabel(item),
-      maxLabelWidth: _maxLabelWidth,
     );
   }
 
@@ -620,12 +502,6 @@ class _EventPinsMapState extends State<EventPinsMap> {
         widget.onExternalEventSelected?.call(event);
     }
   }
-}
-
-Duration _mapOverlayMotionDuration(BuildContext context) {
-  return MediaQuery.maybeOf(context)?.disableAnimations == true
-      ? Duration.zero
-      : CatchMotion.calendarScroll;
 }
 
 @visibleForTesting
@@ -652,28 +528,20 @@ class EventPinsFallbackMap extends StatelessWidget {
     required this.selectedEventId,
     required this.userLocation,
     required this.distanceRingRadiusKm,
-    this.distanceRingLabel,
-    this.distanceRingSemanticHint,
     this.chromePadding = EdgeInsets.zero,
-    this.maxLabelWidth = CatchMapMarker.labelMaxWidth,
     required this.onEventSelected,
     this.onExternalEventSelected,
     this.onMapTapped,
-    this.onDistanceRingTapped,
   });
 
   final List<EventMapPinItem> items;
   final String? selectedEventId;
   final LocationCoordinate? userLocation;
   final double? distanceRingRadiusKm;
-  final String? distanceRingLabel;
-  final String? distanceRingSemanticHint;
   final EdgeInsets chromePadding;
-  final double maxLabelWidth;
   final ValueChanged<Event>? onEventSelected;
   final ValueChanged<ExternalEvent>? onExternalEventSelected;
   final VoidCallback? onMapTapped;
-  final VoidCallback? onDistanceRingTapped;
 
   @override
   Widget build(BuildContext context) {
@@ -709,9 +577,6 @@ class EventPinsFallbackMap extends StatelessWidget {
                 child: CatchDistanceOverlay(
                   size: _eventMapFixtureRequestedRingSize(ringRadiusKm),
                   fitAvailable: true,
-                  label: distanceRingLabel,
-                  semanticHint: distanceRingSemanticHint,
-                  onTap: onDistanceRingTapped,
                 ),
               ),
             ),
@@ -750,7 +615,6 @@ class EventPinsFallbackMap extends StatelessWidget {
                         activityKind: indexed.$2.activityKind,
                         selected: selectedEventId == indexed.$2.mapId,
                         label: eventMapPinLabel(indexed.$2),
-                        maxLabelWidth: maxLabelWidth,
                         onTap:
                             !_canSelectMapItem(
                               indexed.$2,

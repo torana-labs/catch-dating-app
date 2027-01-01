@@ -98,7 +98,7 @@ class LiveDeliveryRow extends StatelessWidget {
       },
       onTap: null,
       density: density,
-      marker: CatchIndexRowTone.info,
+      marker: CatchIndexRowTone.warning,
       end: CatchRowEnd.action(
         label: l10n.hostLiveNeedDeliveryAction,
         onPressed: onAction,
@@ -139,7 +139,7 @@ class LiveArrivalRow extends StatelessWidget {
       ),
       onTap: null,
       density: density,
-      marker: CatchIndexRowTone.success,
+      marker: CatchIndexRowTone.warning,
       end: CatchRowEnd.action(
         label: l10n.hostLiveNeedArrivalAction,
         onPressed: onAction,

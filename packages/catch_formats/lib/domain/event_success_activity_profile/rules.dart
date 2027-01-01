@@ -572,7 +572,7 @@ String _summaryFor(EventInteractionModel interactionModel) {
     EventInteractionModel.seatedTable =>
       'Plan around tables and keep phones away: guests check in and see their seat once, then nothing needs a phone. Add rotations only when the host has a clear course or seat-change cadence.',
     EventInteractionModel.routeStops =>
-      'Plan around the route. A first hello mixes the group, phones come out only between stops, and the host marks who returned or departed at each departure and in an end-of-night sweep.',
+      'Plan around the route. A first hello mixes the group, phones come out only between stops, and the host marks who returned or departed at each departure and in an end-of-event sweep.',
     EventInteractionModel.freeFormMixer =>
       'Create kinetic reveal moments with countdowns, clues, and structured rounds while keeping interest private.',
     EventInteractionModel.hostLedProgram =>

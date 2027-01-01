@@ -96,7 +96,6 @@ class EventPageState {
     EventPageSection.plan => plan != null,
     EventPageSection.gettingThere => !place.isEmpty,
     EventPageSection.goodToKnow => goodToKnow.isNotEmpty,
-    EventPageSection.going => goingCount != null,
     EventPageSection.reviews => reviews.isNotEmpty,
     EventPageSection.more => more.isNotEmpty,
   };

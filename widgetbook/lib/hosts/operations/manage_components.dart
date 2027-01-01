@@ -1,7 +1,7 @@
 import 'package:catch_events/data/event_live_position_service.dart';
 import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_host_app/events/access/check_in_qr_section.dart';
-import 'package:catch_host_app/events/access/host_event_manage_section.dart';
+import 'package:catch_host_app/events/access/outmore_booking_section.dart';
 import 'package:catch_host_app/events/event_route_screen.dart';
 import 'package:catch_host_app/events/host_event_booking_controller.dart';
 import 'package:catch_host_app/live/formats/host_event_live_location_field.dart';
@@ -37,14 +37,23 @@ Widget _hostEventManagePreviewFor(BuildContext context, String focus) {
   final organizer = HostOperationsFixtures.primaryOrganizer;
   return switch (focus) {
     'HostEventCheckInQrSheet' => HostEventCheckInQrSheet(event: event),
-    'HostPublicRegistrationField' => Consumer(
-      builder: (context, ref, _) => HostPublicRegistrationField(
-        organizer: organizer,
-        event: event,
-        mutation: ref.watch(
-          HostEventBookingController.publicRegistrationMutation,
-        ),
-        onChanged: (_) {},
+    // One event that can take bookings, and one that can't yet.
+    'OutmoreBookingSection' => Consumer(
+      builder: (context, ref, _) => CatchStack(
+        gap: CatchStackGap.section,
+        children: [
+          for (final shown in [HostOperationsFixtures.upcomingEvent, event])
+            OutmoreBookingSection(
+              organizer: organizer,
+              event: shown,
+              now: shown.startTime.subtract(const Duration(days: 1)),
+              mutation: ref.watch(
+                HostEventBookingController.publicRegistrationMutation,
+              ),
+              onChanged: (_) {},
+              onFix: (_) {},
+            ),
+        ],
       ),
     ),
     _ => Text('No exact preview registered for $focus.'),
@@ -70,12 +79,11 @@ Widget hostStrictHostEventCheckInQrSheetCatalogStates(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'Exact catalog',
-  type: HostPublicRegistrationField,
+  type: OutmoreBookingSection,
   path: '[P1 product surfaces]/Host operations/Strict coverage',
 )
-Widget hostStrictHostPublicRegistrationFieldCatalogStates(
-  BuildContext context,
-) => _hostEventManageExactCatalog(context, 'HostPublicRegistrationField');
+Widget hostStrictOutmoreBookingSectionCatalogStates(BuildContext context) =>
+    _hostEventManageExactCatalog(context, 'OutmoreBookingSection');
 
 class _HostManageComponentFrame extends StatelessWidget {
   const _HostManageComponentFrame({required this.child});

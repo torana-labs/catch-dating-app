@@ -178,11 +178,7 @@ class _CatchDockState extends State<CatchDock> {
     ];
     final primaryButton = primary == null
         ? null
-        : CatchPrimaryActionButton(
-            primary,
-            size: CatchButtonSize.lg,
-            fullWidth: true,
-          );
+        : CatchPrimaryActionButton(primary);
 
     if (place == CatchDockPlacement.card) {
       return Padding(
@@ -217,7 +213,6 @@ class _CatchDockState extends State<CatchDock> {
                     label: secondary.label,
                     onPressed: secondary.onPressed,
                     variant: CatchButtonVariant.quiet,
-                    size: CatchButtonSize.lg,
                     foregroundColor: secondary.destructive
                         ? tokens.danger
                         : null,

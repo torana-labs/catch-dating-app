@@ -142,7 +142,7 @@ void main() {
     final open = tester.widget<CatchIndexRow>(
       find.widgetWithText(CatchIndexRow, 'Open Mic'),
     );
-    expect((open.end as CatchRowEndValue).text, isNull);
+    expect(open.end, isNot(isA<CatchRowEndValue>()));
     expect(open.progress, isNull);
     expect(open.meta, '9 booked');
   });

@@ -157,7 +157,7 @@ void main() {
     expect(find.text('Events with you'), findsOneWidget);
     expect(find.text('Notes and tags'), findsOneWidget);
     expect(find.text('Only your team sees these'), findsOneWidget);
-    expect(find.text('Trivia regular'), findsOneWidget);
+    expect(find.textContaining('Trivia regular'), findsOneWidget);
     expect(find.text('Add a tag'), findsOneWidget);
 
     await tester.tap(find.text('Filter'));
@@ -171,7 +171,7 @@ void main() {
   });
 
   testWidgets('a person on a phone stacks who they are, Message, the stats, '
-      'notes and tags and their nights', (tester) async {
+      'notes and tags and their events', (tester) async {
     var message = 0;
     var tag = 0;
     await pumpPeopleBody(
@@ -194,8 +194,8 @@ void main() {
     expect(find.text('Spent'), findsOneWidget);
     expect(find.text('₹3,494'), findsOneWidget);
     expect(find.text('Missed'), findsWidgets);
-    expect(find.text('Booked'), findsOneWidget);
-    expect(find.text('Came'), findsNWidgets(4));
+    expect(find.textContaining('Booked'), findsOneWidget);
+    expect(find.textContaining('Came · '), findsNWidgets(4));
     expect(find.textContaining('Loves the food round'), findsOneWidget);
 
     await tester.tap(find.text('Message'));
@@ -222,5 +222,6 @@ void main() {
     );
     expect(find.text('No events with you yet'), findsOneWidget);
     expect(find.text('No events yet.'), findsOneWidget);
+    expect(find.text('never a no-show'), findsNothing);
   });
 }

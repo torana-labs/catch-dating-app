@@ -7,6 +7,7 @@ import 'package:catch_host_app/create/create_event_policy_state.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_plan_body.dart';
 import 'package:catch_host_app/create/create_policy_handlers.dart';
+import 'package:catch_host_app/create/create_policy_values.dart';
 import 'package:catch_host_app/create/create_share_body.dart';
 import 'package:catch_host_app/create/create_tickets_body.dart';
 import 'package:catch_host_app/create/create_when_body.dart';
@@ -575,6 +576,20 @@ void main() {
         contains('You have 12 days left free'),
       );
       expect(l10n.hostCreatePayoutNotice, isNot(contains('free')));
+    });
+
+    testWidgets('a flat-fee plan or Nepal reads no share of sales', (
+      tester,
+    ) async {
+      await _pump(tester, body(_state(draft: _trivia).copyWith(flatFee: true)));
+      expect(find.textContaining('5%'), findsNothing);
+      final nepal = CreateFlowState(
+        organizer: buildOrganizer(location: 'kathmandu'),
+        draft: _trivia,
+      );
+      expect(createCurrencyOf(nepal), 'NPR');
+      await _pump(tester, body(nepal));
+      expect(find.textContaining('5%'), findsNothing);
     });
 
     testWidgets('a free event has no cancellation policy to choose', (
