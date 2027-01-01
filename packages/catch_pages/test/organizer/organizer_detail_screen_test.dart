@@ -9,7 +9,10 @@ import 'package:catch_organizers/domain/organizer_page.dart';
 import 'package:catch_pages/organizer/organizer_action_keys.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen.dart';
 import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
+import 'package:catch_pages/organizer/widgets/organizer_detail_body.dart';
+import 'package:catch_pages/organizer/widgets/organizer_events_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_identity_section.dart';
+import 'package:catch_pages/organizer/widgets/organizer_rail_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_share_card.dart';
 import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
@@ -182,6 +185,44 @@ Future<void> _pumpRouted(
 }
 
 void main() {
+  for (final (size, variant) in [
+    (const Size(390, 844), CatchTopBarVariant.subject),
+    (const Size(1024, 1366), CatchTopBarVariant.tool),
+  ]) {
+    for (final loading in [true, false]) {
+      testWidgets('the bar is ${variant.name} at ${size.width.toInt()}'
+          '${loading ? ' while it loads' : ''}', (tester) async {
+        await _pumpScreen(
+          tester,
+          size: size,
+          overrides: _overrides(
+            organizerId: 'club-1',
+            viewModel: loading ? const AsyncLoading() : AsyncData(_viewModel()),
+          ),
+        );
+        final bar = tester.widget<CatchTopBar>(find.byType(CatchTopBar));
+        expect(bar.variant, variant);
+      });
+    }
+  }
+
+  testWidgets('a page that is not there is empty, not failed', (tester) async {
+    await _pumpScreen(
+      tester,
+      overrides: _overrides(
+        organizerId: 'club-1',
+        viewModel: const AsyncData(null),
+      ),
+    );
+    expect(
+      find.text(_l10n.organizersOrganizerDetailScreenTitleOrganizerNotFound),
+      findsOneWidget,
+    );
+    expect(find.byType(CatchEmptyState), findsOneWidget);
+    expect(find.byType(CatchErrorState), findsNothing);
+    expect(find.byType(CatchErrorBackButton), findsOneWidget);
+  });
+
   testWidgets('a guest opening the page is recorded once', (tester) async {
     final analytics = RecordingAnalyticsReporter();
     final overrides = [
@@ -211,8 +252,51 @@ void main() {
     );
 
     expect(find.text('Initial Club'), findsWidgets);
-    expect(find.byType(OrganizerPageCover), findsOneWidget);
-    expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+    expect(find.byType(OrganizerOpeningHeader), findsOneWidget);
+    expect(find.byType(CatchLoadingIndicator), findsNothing);
+    Offset nameIn(Type top) => tester.getTopLeft(
+      find.descendant(
+        of: find.byType(top),
+        matching: find.text('Initial Club'),
+      ),
+    );
+    final top = nameIn(OrganizerOpeningHeader);
+
+    // The page's own sections wait in grey, and the name stays where it is.
+    expect(find.byType(OrganizerFollowSection), findsOneWidget);
+    expect(find.bySemanticsLabel('Follow'), findsNothing);
+    await _pumpScreen(
+      tester,
+      initialOrganizer: organizer,
+      overrides: _overrides(
+        organizerId: organizer.id,
+        viewModel: AsyncData(_viewModel(organizer: organizer)),
+      ),
+    );
+    expect(nameIn(OrganizerHeroImage), top);
+  });
+
+  testWidgets('an organizer opened from a link loads in the page shape', (
+    tester,
+  ) async {
+    await _pumpScreen(
+      tester,
+      overrides: _overrides(
+        organizerId: 'club-1',
+        viewModel: const AsyncLoading(),
+      ),
+    );
+
+    expect(find.byType(CatchLoadingIndicator), findsNothing);
+    expect(tester.takeException(), isNull);
+    expect(find.byType(OrganizerEventsSection), findsOneWidget);
+    expect(find.byType(OrganizerNextUpSection), findsOneWidget);
+    expect(
+      tester
+          .widgetList<CatchSkeleton>(find.byType(CatchSkeleton))
+          .every((shape) => shape.enabled),
+      isTrue,
+    );
   });
 
   testWidgets('shows detail-provider errors', (tester) async {
@@ -280,7 +364,21 @@ void main() {
       } catch (_) {}
       await tester.pump();
 
-      expect(find.text(_error), findsOneWidget);
+      // Under the button, not over the page's name.
+      expect(
+        find.descendant(
+          of: find.byType(OrganizerDetailBody),
+          matching: find.text(_error),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester.getTopLeft(find.text(_error)).dy,
+        greaterThan(
+          tester.getBottomLeft(find.byType(OrganizerFollowSection)).dy,
+        ),
+      );
+      expect(find.byType(CatchNotice), findsOneWidget);
       mutation.reset(container);
       await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
       container.dispose();
