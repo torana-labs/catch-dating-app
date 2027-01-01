@@ -73,10 +73,22 @@ void main() {
       expect(repository.endedMemberships, isEmpty);
       await controller.disconnect('conn-1', endMemberships: true);
       expect(repository.endedMemberships, ['conn-1']);
-      expect(
-        container.read(provider).requireValue.setup.membershipsNotEnded,
-        2,
-      );
+      expect(container.read(provider).requireValue.membershipsNotEnded, 2);
+      // Checking the account again does not make it look settled.
+      repository.membershipsNotEnded = 0;
+      repository.connections = [
+        const HostFormPaymentConnection(
+          connectionId: 'conn-1',
+          status: HostFormPaymentConnectionStatus.ready,
+          mode: HostFormPaymentMode.test,
+          accountId: 'acc_1',
+          webhookVerified: true,
+        ),
+      ];
+      await controller.refresh();
+      expect(container.read(provider).requireValue.membershipsNotEnded, 2);
+      await controller.disconnect('conn-1', endMemberships: true);
+      expect(container.read(provider).requireValue.membershipsNotEnded, 0);
     },
   );
 

@@ -60,6 +60,26 @@ Finder _card(CatalogPaymentProvider provider) =>
     find.byKey(ValueKey('payments-${provider.name}-card'));
 
 void main() {
+  testWidgets('memberships that couldn’t be ended are said at the account', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      OrganizerPaymentsState(
+        currencyCode: 'INR',
+        setup: razorpaySetup(connected: true),
+        membershipsNotEnded: 2,
+      ),
+    );
+    expect(
+      find.text(
+        '2 memberships couldn’t be ended, so Razorpay is still connected. '
+        'Try again, or end them in Razorpay.',
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('shows the account guests pay into, then the organizer’s own '
       'payment details, and nothing about ${Brand.name} bills', (tester) async {
     final calls = await _pump(tester, _market('INR'));

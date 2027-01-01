@@ -136,7 +136,17 @@ class OrganizerPaymentsBody extends StatelessWidget {
     }
     return CatchPageBody.screen(
       children: [
-        for (final provider in state.providers)
+        for (final provider in state.providers) ...[
+          if (state.membershipsNotEnded > 0 &&
+              hostPaymentConnectPath(provider) == HostPaymentConnectPath.signIn)
+            CatchNotice.inline(
+              key: const ValueKey<String>('payments-memberships-not-ended'),
+              tone: CatchNoticeTone.danger,
+              body: l10n.hostOrganizerPaymentAccountMembersLeft(
+                count: state.membershipsNotEnded,
+                providerLabel: provider.label,
+              ),
+            ),
           ?switch (hostPaymentConnectPath(provider)) {
             HostPaymentConnectPath.signIn => PaymentsSignInTile(
               provider: provider,
@@ -153,6 +163,7 @@ class OrganizerPaymentsBody extends StatelessWidget {
             HostPaymentConnectPath.onboarding => onboardingCard,
             HostPaymentConnectPath.none => null,
           },
+        ],
         details,
       ],
     );

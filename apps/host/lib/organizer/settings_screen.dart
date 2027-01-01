@@ -15,6 +15,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/host_profile_repository.dart';
 import 'package:catch_organizers/domain/host_profile.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_pages/account/account_deletion_dialog.dart';
 import 'package:catch_pages/account/auth_session_controller.dart';
 import 'package:catch_pages/account/settings_controller.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
@@ -24,7 +25,9 @@ import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
+import 'package:catch_safety/data/safety_repository.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -51,20 +54,25 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
       hostOrganizerScopeProvider(organizerId: widget.initialOrganizerId),
     );
     final scope = read.scope;
+    final closing = ref.watch(
+      HostTeamManagementController.closeOrganizerMutation,
+    );
     final busy =
         ref.watch(AuthSessionController.signOutMutation).isPending ||
         ref
-            .watch(SettingsController.requestAccountDeletionMutation)
+            .watch(SettingsController.previewAccountDeletionMutation)
             .isPending ||
         ref
-            .watch(HostTeamManagementController.closeOrganizerMutation)
+            .watch(SettingsController.requestAccountDeletionMutation)
             .isPending ||
+        closing.isPending ||
         ref.watch(SettingsController.saveHostAnalyticsMutation).isPending;
     listenToCatchMutationErrors(
       context,
       ref,
       mutations: [
         AuthSessionController.signOutMutation,
+        SettingsController.previewAccountDeletionMutation,
         SettingsController.requestAccountDeletionMutation,
       ],
       errorContext: AppErrorContext.auth,
@@ -78,12 +86,6 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
         HostProfileController.ensureProfileMutation,
       ],
       errorContext: AppErrorContext.profile,
-    );
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [HostTeamManagementController.closeOrganizerMutation],
-      errorContext: AppErrorContext.organizer,
     );
     final Widget body;
     if (scope == null) {
@@ -115,6 +117,7 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
             organizer.name,
           _ => null,
         },
+        closeError: closing is MutationError<void> ? closing.error : null,
         messagesOn: profile?.prefsMessages,
         sharesUsage: ref.read(appAnalyticsProvider).hostAnalyticsChoiceGranted,
         busy: busy,
@@ -261,7 +264,7 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
             .closeOrganizer(organizer.id),
       );
     } on Object {
-      // The mutation listener shows the error.
+      // The page says why, above the row.
       return;
     }
     if (!mounted) return;
@@ -273,38 +276,42 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
 
   Future<void> _deleteAccount(HostOrganizerScope scope) async {
     final l10n = context.l10n;
-    // With a team there is someone to hand it to. An owner alone is told by
-    // the server when something still has to be settled.
-    final owned = scope.organizers
-        .where(
-          (organizer) =>
-              organizer.isOwnedBy(scope.uid) &&
-              !organizer.archived &&
-              organizer.hostUserIds.any((uid) => uid != scope.uid),
-        )
-        .firstOrNull;
-    if (owned != null) {
-      await showCatchAdaptiveDialog<void>(
-        context: context,
-        title: l10n.hostAccountDeletionOwnerTitle,
-        message: l10n.hostAccountDeletionOwnerBody(organizer: owned.name),
-        actions: [
-          CatchDialogAction(
-            label: l10n.hostOrganizerBack,
-            value: null,
-            isDefault: true,
-          ),
-        ],
+    AccountDeletionPreview? preview;
+    try {
+      preview = await SettingsController.previewAccountDeletionMutation.run(
+        ref,
+        (tx) => tx
+            .get(settingsControllerProvider.notifier)
+            .previewAccountDeletion(),
       );
+    } on Object {
+      // The mutation listener shows the error.
       return;
     }
-    final confirmed = await showConfirmDangerDialog(
+    if (!mounted) return;
+    if (preview == null) {
+      // This server cannot say it beforehand. An owner with a team still
+      // hands over first.
+      final owned = scope.organizers
+          .where(
+            (organizer) =>
+                organizer.isOwnedBy(scope.uid) &&
+                !organizer.archived &&
+                organizer.hostUserIds.any((uid) => uid != scope.uid),
+          )
+          .firstOrNull;
+      if (owned != null) {
+        preview = AccountDeletionPreview(
+          refusal: l10n.hostAccountDeletionOwnerBody(organizer: owned.name),
+        );
+      }
+    }
+    final confirmed = await confirmAccountDeletion(
       context: context,
-      title: l10n.safetySettingsScreenTitleDeleteAccount,
+      preview: preview,
       message: l10n.hostAccountDeletionConfirmation,
-      confirmLabel: l10n.sharedActionDelete,
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
     try {
       await SettingsController.requestAccountDeletionMutation.run(
         ref,

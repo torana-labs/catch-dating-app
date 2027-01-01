@@ -427,9 +427,11 @@ class FakeOrganizersRepository implements OrganizersRepository {
   }
 
   final closedOrganizerIds = <String>[];
+  Object? closeOrganizerError;
 
   @override
   Future<void> closeOrganizer({required String organizerId}) async {
+    if (closeOrganizerError case final error?) throw error;
     closedOrganizerIds.add(organizerId);
   }
 

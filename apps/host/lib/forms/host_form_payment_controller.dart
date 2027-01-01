@@ -11,10 +11,15 @@ class HostFormPaymentSetupState {
     required this.setup,
     this.pending = false,
     this.error,
+    this.membershipsNotEnded = 0,
   });
   final HostFormPaymentSetup setup;
   final bool pending;
   final Object? error;
+
+  /// How many memberships the last disconnect could not end. Kept until a
+  /// later one ends them or the account is no longer connected.
+  final int membershipsNotEnded;
 }
 
 @riverpod
@@ -83,7 +88,11 @@ class HostFormPaymentController extends _$HostFormPaymentController {
     final repository = ref.read(hostFormsRepositoryProvider);
     final links = ref.read(externalLinkControllerProvider);
     state = AsyncData(
-      HostFormPaymentSetupState(setup: current.setup, pending: true),
+      HostFormPaymentSetupState(
+        setup: current.setup,
+        pending: true,
+        membershipsNotEnded: current.membershipsNotEnded,
+      ),
     );
     try {
       for (final staleId in replacing) {
@@ -117,12 +126,26 @@ class HostFormPaymentController extends _$HostFormPaymentController {
         if (!ref.mounted) return;
         state = AsyncData(HostFormPaymentSetupState(setup: latest));
       } else {
-        state = AsyncData(HostFormPaymentSetupState(setup: result));
+        final reread =
+            action != HostFormPaymentConnectionAction.disconnect &&
+            result.liveConnections.isNotEmpty;
+        state = AsyncData(
+          HostFormPaymentSetupState(
+            setup: result,
+            membershipsNotEnded: reread
+                ? current.membershipsNotEnded
+                : result.membershipsNotEnded,
+          ),
+        );
       }
     } catch (error) {
       if (ref.mounted) {
         state = AsyncData(
-          HostFormPaymentSetupState(setup: current.setup, error: error),
+          HostFormPaymentSetupState(
+            setup: current.setup,
+            error: error,
+            membershipsNotEnded: current.membershipsNotEnded,
+          ),
         );
       }
     }

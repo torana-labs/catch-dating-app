@@ -16,7 +16,6 @@ import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_payments/domain/payment_markets.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -86,23 +85,6 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
           await ref
               .read(connection.notifier)
               .disconnect(live.connectionId, endMemberships: endMemberships);
-          if (!context.mounted) return;
-          final left = ref
-              .read(connection)
-              .asData
-              ?.value
-              .setup
-              .membershipsNotEnded;
-          if (left != null && left > 0) {
-            showCatchNotice(
-              context,
-              l10n.hostOrganizerPaymentAccountMembersLeft(
-                count: left,
-                providerLabel: signInPaymentProvider.label,
-              ),
-              tone: CatchNoticeTone.danger,
-            );
-          }
       }
     }
 
@@ -219,6 +201,7 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
         setup: setupState?.setup,
         connectionPending: setupState?.pending ?? false,
         connectionError: setupState?.error ?? connection?.error,
+        membershipsNotEnded: setupState?.membershipsNotEnded ?? 0,
         onboarded: onboardedState?.connectionState,
         onboardedPending: onboardedState?.pending ?? false,
         onboardedError: onboardedState?.error ?? onboarded?.error,

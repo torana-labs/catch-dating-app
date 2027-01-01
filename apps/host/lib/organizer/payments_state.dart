@@ -90,6 +90,7 @@ class OrganizerPaymentsState {
     this.setup,
     this.connectionPending = false,
     this.connectionError,
+    this.membershipsNotEnded = 0,
     this.onboarded,
     this.onboardedPending = false,
     this.onboardedError,
@@ -116,6 +117,10 @@ class OrganizerPaymentsState {
 
   /// The last connection read or command failed.
   final Object? connectionError;
+
+  /// How many memberships the last disconnect could not end, so the account
+  /// stayed connected.
+  final int membershipsNotEnded;
 
   /// Where the organizer's account stands at the provider of the market
   /// whose connect path is [HostPaymentConnectPath.onboarding]; null while

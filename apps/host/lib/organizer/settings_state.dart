@@ -20,6 +20,7 @@ class OrganizerSettingsState {
     this.phone,
     this.organizerNames = const <String>[],
     this.ownedOrganizerName,
+    this.closeError,
     this.messagesOn,
     this.sharesUsage = false,
     this.busy = false,
@@ -37,6 +38,9 @@ class OrganizerSettingsState {
 
   /// The chosen organizer when this host owns it, and so may close it.
   final String? ownedOrganizerName;
+
+  /// Why closing it just failed, until the next try.
+  final Object? closeError;
 
   /// Push for guest messages; null until the profile is read.
   final bool? messagesOn;

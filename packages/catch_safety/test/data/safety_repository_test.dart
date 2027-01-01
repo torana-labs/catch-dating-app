@@ -1,3 +1,4 @@
+import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_safety/data/safety_repository.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
@@ -18,11 +19,14 @@ class TestHttpsCallable extends Fake implements HttpsCallable {
 
   final String name;
   final calls = <Object?>[];
+  Object? answer;
+  Object? error;
 
   @override
   Future<HttpsCallableResult<T>> call<T>([dynamic parameters]) async {
     calls.add(parameters);
-    return TestHttpsCallableResult<T>(null as T);
+    if (error case final error?) throw error;
+    return TestHttpsCallableResult<T>(answer as T);
   }
 }
 
@@ -88,6 +92,34 @@ void main() {
           'reasonCode': 'harassment',
         },
       ]);
+    });
+
+    test('previewAccountDeletion reads what the server says', () async {
+      final preview = functions.callables['previewAccountDeletion'] =
+          TestHttpsCallable('previewAccountDeletion');
+      preview.answer = <Object?, Object?>{
+        'refusal': null,
+        'closesOrganizers': <Object?>['Harbor Club'],
+      };
+      final answer = await repository.previewAccountDeletion();
+      expect(answer?.refusal, isNull);
+      expect(answer?.closesOrganizers, ['Harbor Club']);
+
+      // A server that does not have it yet answers this; any other failure
+      // is shown.
+      preview.error = FirebaseFunctionsException(
+        code: 'not-found',
+        message: 'NOT_FOUND',
+      );
+      expect(await repository.previewAccountDeletion(), isNull);
+      preview.error = FirebaseFunctionsException(
+        code: 'unavailable',
+        message: 'Try again',
+      );
+      await expectLater(
+        repository.previewAccountDeletion(),
+        throwsA(isA<AppException>()),
+      );
     });
 
     test('requestAccountDeletion calls backend and signs out', () async {

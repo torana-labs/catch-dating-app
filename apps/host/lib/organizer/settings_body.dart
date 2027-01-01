@@ -100,6 +100,15 @@ class OrganizerSettingsBody extends StatelessWidget {
               CatchLinkRow(
                 key: const ValueKey<String>('settings-row-close-organizer'),
                 title: l10n.hostOrganizerCloseRow(organizer: organizer),
+                // Why it just failed, where it was asked.
+                support: switch (state.closeError) {
+                  null => null,
+                  final error => appErrorMessage(
+                    error,
+                    l10n: l10n,
+                    context: AppErrorContext.organizer,
+                  ),
+                },
                 destructive: true,
                 onTap: open(OrganizerSettingsAction.closeOrganizer),
               ),

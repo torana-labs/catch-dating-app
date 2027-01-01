@@ -505,6 +505,10 @@ void main() {
     await pumpFeatureUi(tester);
 
     expect(find.text('Delete account?'), findsOneWidget);
+    expect(
+      find.textContaining('You’re the only one on Harbor Club’s team'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Delete'));
     await tester.pump();
@@ -621,6 +625,10 @@ class _FakeSettingsSafetyRepository extends Fake implements SafetyRepository {
   int requestDeletionCallCount = 0;
   String? unblockedUserId;
   Object? unblockError;
+
+  @override
+  Future<AccountDeletionPreview?> previewAccountDeletion() async =>
+      const AccountDeletionPreview(closesOrganizers: ['Harbor Club']);
 
   @override
   Future<void> requestAccountDeletion() async {

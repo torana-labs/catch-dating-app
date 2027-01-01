@@ -455,6 +455,9 @@ class ProfileFixtureSafetyRepository implements SafetyRepository {
   }) async {}
 
   @override
+  Future<AccountDeletionPreview?> previewAccountDeletion() async => null;
+
+  @override
   Future<void> requestAccountDeletion() async {}
 }
 

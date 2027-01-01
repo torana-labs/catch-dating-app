@@ -7,6 +7,7 @@ import 'package:catch_consumer_app/settings/settings_keys.dart';
 import 'package:catch_consumer_app/settings/settings_rows.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/account/auth_session_controller.dart';
+import 'package:catch_pages/account/account_deletion_dialog.dart';
 import 'package:catch_pages/account/settings_controller.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
@@ -38,6 +39,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool get _operationPending =>
       _pendingExternalLink != null ||
       ref.read(SettingsController.savePreferenceMutation).isPending ||
+      ref.read(SettingsController.previewAccountDeletionMutation).isPending ||
       ref.read(SettingsController.requestAccountDeletionMutation).isPending ||
       ref.read(AuthSessionController.signOutMutation).isPending;
 
@@ -77,13 +79,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Future<void> _confirmDeleteAccount() async {
     if (_operationPending) return;
 
-    final confirmed = await showConfirmDangerDialog(
+    final AccountDeletionPreview? preview;
+    try {
+      preview = await SettingsController.previewAccountDeletionMutation.run(
+        ref,
+        (tx) async => tx
+            .get(settingsControllerProvider.notifier)
+            .previewAccountDeletion(),
+      );
+    } catch (_) {
+      // listenToCatchMutationErrors owns user-facing error display.
+      return;
+    }
+    if (!mounted) return;
+    final confirmed = await confirmAccountDeletion(
       context: context,
-      title: context.l10n.safetySettingsScreenTitleDeleteAccount,
+      preview: preview,
       message: context.l10n.safetySettingsScreenMessageThisRemovesYourPublic,
-      confirmLabel: context.l10n.sharedActionDelete,
     );
-    if (confirmed != true || !mounted || _operationPending) return;
+    if (!confirmed || !mounted || _operationPending) return;
 
     try {
       await SettingsController.requestAccountDeletionMutation.run(
@@ -169,9 +183,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         savingPreference: ref
             .watch(SettingsController.savePreferenceMutation)
             .isPending,
-        deletingAccount: ref
-            .watch(SettingsController.requestAccountDeletionMutation)
-            .isPending,
+        deletingAccount:
+            ref
+                .watch(SettingsController.previewAccountDeletionMutation)
+                .isPending ||
+            ref
+                .watch(SettingsController.requestAccountDeletionMutation)
+                .isPending,
         signingOut: ref.watch(AuthSessionController.signOutMutation).isPending,
       ),
     );
@@ -183,6 +201,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       mutations: [
         AuthSessionController.signOutMutation,
         SettingsController.savePreferenceMutation,
+        SettingsController.previewAccountDeletionMutation,
         SettingsController.requestAccountDeletionMutation,
       ],
     );

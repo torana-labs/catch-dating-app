@@ -91,6 +91,8 @@ enum SettingsPreference {
 class SettingsController extends _$SettingsController {
   static final savePreferenceMutation = Mutation<void>();
   static final requestAccountDeletionMutation = Mutation<void>();
+  static final previewAccountDeletionMutation =
+      Mutation<AccountDeletionPreview?>();
   static final unblockUserMutation = Mutation<void>();
   static final saveHostAnalyticsMutation = Mutation<void>();
 
@@ -128,6 +130,10 @@ class SettingsController extends _$SettingsController {
         .read(userProfileRepositoryProvider)
         .updateUserProfile(uid: uid, patch: preference.patch(value));
   }
+
+  /// Asked before the person confirms, so nothing surprises them afterwards.
+  Future<AccountDeletionPreview?> previewAccountDeletion() =>
+      ref.read(safetyRepositoryProvider).previewAccountDeletion();
 
   Future<void> requestAccountDeletion() {
     return _trackOperation(_requestAccountDeletion);
