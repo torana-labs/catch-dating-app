@@ -85,6 +85,7 @@ class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
     final organizer = claim.organizer;
     final role = claim.role;
     if (!claim.canSend || organizer == null || role == null) return;
+    FocusManager.instance.primaryFocus?.unfocus();
     String? requestId;
     try {
       await HostOrganizerClaimController.requestMutation.run(ref, (tx) async {
@@ -162,6 +163,7 @@ class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
   }
 
   Future<void> _pickLogo() async {
+    setState(() => _logoError = null);
     final PickedOrganizerProfileImage? picked;
     // Read before the pick: a failed pick that returns after the screen
     // closed is still logged.
@@ -187,17 +189,16 @@ class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
       return;
     }
     if (!mounted || picked == null) return;
-    setState(() {
-      _logo = picked;
-      _logoError = null;
-    });
+    setState(() => _logo = picked);
     ref.read(hostSetupControllerProvider.notifier).logoPicked();
   }
 
   Future<void> _create() async {
     final state = ref.read(hostSetupControllerProvider);
     if (!state.detailsComplete) return;
+    FocusManager.instance.primaryFocus?.unfocus();
     final draft = state.draft;
+    final logger = ref.read(errorLoggerProvider);
     CreatedOrganizer? result;
     try {
       await CreateOrganizerController.submitMutation.run(ref, (tx) async {
@@ -212,33 +213,28 @@ class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
               profileImage: _logo?.image,
               signupSource: draft.signupSource,
             );
+        // The page exists, also for a host who left setup meanwhile, so the
+        // draft goes; one left behind stops nothing.
+        try {
+          await tx
+              .get(createOrganizerDraftControllerProvider.notifier)
+              .deleteDraft();
+        } on Object catch (error, stackTrace) {
+          logger.logError(
+            error,
+            stackTrace,
+            reason: 'delete the organizer draft',
+          );
+        }
       });
     } catch (_) {
-      // The mutation holds the error; the details step shows it.
+      // The mutation holds the error; the step on screen shows it.
       return;
     }
     final created = result;
     if (!mounted || created == null) return;
     _logoMissing = created.logoMissing;
     ref.read(hostSetupControllerProvider.notifier).created(created.organizerId);
-    final logger = ref.read(errorLoggerProvider);
-    unawaited(
-      CreateOrganizerDraftController.deleteDraftMutation
-          .run(
-            ref,
-            (tx) => tx
-                .get(createOrganizerDraftControllerProvider.notifier)
-                .deleteDraft(),
-          )
-          .catchError(
-            // The organizer exists, so a draft left behind stops nothing.
-            (Object error, StackTrace stackTrace) => logger.logError(
-              error,
-              stackTrace,
-              reason: 'delete the organizer draft',
-            ),
-          ),
-    );
   }
 
   @override

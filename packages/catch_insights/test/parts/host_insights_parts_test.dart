@@ -104,7 +104,7 @@ void main() {
     }
   });
 
-  testWidgets('a night row says Full in success, or its fill', (tester) async {
+  testWidgets('a night row says Full, or its fill', (tester) async {
     await _pump(
       tester,
       CatchStack(
@@ -131,20 +131,18 @@ void main() {
       ),
     );
 
-    final full = tester.widget<CatchIndexRow>(
-      find.widgetWithText(CatchIndexRow, 'Long Table Supper'),
+    final full = tester.widget<CatchEventRow>(
+      find.widgetWithText(CatchEventRow, 'Long Table Supper'),
     );
-    final fullEnd = full.end as CatchRowEndValue;
-    expect(fullEnd.text, 'Full');
-    expect(fullEnd.tone, CatchIndexRowTone.success);
-    expect(full.meta, '14 of 14 · rated 4.9');
-    expect(full.date?.day, 'Wed');
-    final open = tester.widget<CatchIndexRow>(
-      find.widgetWithText(CatchIndexRow, 'Open Mic'),
+    expect(full.status, 'Full');
+    expect(full.support, '14 of 14 · rated 4.9');
+    expect(full.date.day, 'Wed');
+    final open = tester.widget<CatchEventRow>(
+      find.widgetWithText(CatchEventRow, 'Open Mic'),
     );
-    expect((open.end as CatchRowEndValue).text, isNull);
-    expect(open.progress, isNull);
-    expect(open.meta, '9 booked');
+    expect(open.status, isNull);
+    expect(open.meter, isNull);
+    expect(open.support, '9 booked');
   });
 
   testWidgets('the source meter keeps three sources and folds the rest into '

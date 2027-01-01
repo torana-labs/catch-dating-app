@@ -30,7 +30,6 @@ class HostEventReportState {
     this.stayInTouch,
     this.coach,
     this.coachWithheld,
-    this.people = const <String>[],
     this.reviews,
     this.reviewCount = 0,
     this.nextEvent,
@@ -75,9 +74,6 @@ class HostEventReportState {
   /// Why the coach is withheld (fewer guests checked in than the
   /// group-size floor), in the server's words; null otherwise.
   final String? coachWithheld;
-
-  /// The first names on the roster, for the faces.
-  final List<String> people;
 
   /// The newest reviews, null until they are read, and how many there are in
   /// all.

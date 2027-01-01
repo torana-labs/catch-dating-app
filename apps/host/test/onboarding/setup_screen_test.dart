@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_host_app/onboarding/create_organizer_controller.dart';
 import 'package:catch_host_app/onboarding/onboarding_controller.dart';
 import 'package:catch_host_app/onboarding/setup_state.dart';
@@ -11,6 +12,7 @@ import 'package:catch_organizers/domain/organizer_signup_source.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
@@ -37,9 +39,21 @@ void main() {
 
     await tester.tap(find.text('Next'));
     await tester.pump();
-    // While it is made, nothing typed or pressed is lost or sent twice.
+    // While it is made nothing is changed or sent twice, and going back
+    // leads to a step that waits too.
     await tester.tap(find.text('Social runs'), warnIfMissed: false);
+    await tester.tap(find.text('Next'), warnIfMissed: false);
+    expect(_setup(tester).formats, isNot(contains(HostSetupFormat.run)));
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await tester.pump();
+    await tester.tap(find.text('Next'), warnIfMissed: false);
+    await tester.pump();
+    expect(find.text('Start your page'), findsOneWidget);
+    expect(tries, hasLength(1));
     tries.single.completeError(_offline);
+    await pumpFeatureUi(tester);
+    expect(find.textContaining('Something went wrong'), findsOneWidget);
+    await tester.tap(find.text('Next'));
     await pumpFeatureUi(tester);
     final failure = find.textContaining('Something went wrong');
     expect(failure, findsOneWidget);
@@ -70,13 +84,41 @@ void main() {
       hostOnboardingSetupOverrides(HostSetupStep.payments, payments: payments),
     );
 
-    await tester.tap(find.text('Connect Razorpay'));
-    await pumpFeatureUi(tester);
-    expect(payments.connects, 1);
+    final connect = find.byKey(const ValueKey<String>('host-setup-connect'));
+    await tester.tap(connect);
+    await tester.pump();
+    await tester.tap(connect, warnIfMissed: false);
+    expect(payments.asked, ['connect']);
+
+    // Nobody has to wait for the provider.
 
     await tester.tap(find.text('Skip for now'));
     await pumpFeatureUi(tester);
     expect(find.text('Lantern Lane Social is yours.'), findsOneWidget);
+  });
+
+  testWidgets('a connection that stopped working is connected again', (
+    tester,
+  ) async {
+    final payments = OnboardingPaymentController(
+      connections: [
+        const HostFormPaymentConnection(
+          connectionId: 'old',
+          status: HostFormPaymentConnectionStatus.needsAttention,
+          mode: HostFormPaymentMode.live,
+          accountId: 'acc-1',
+          webhookVerified: false,
+        ),
+      ],
+    );
+    await _pump(
+      tester,
+      hostOnboardingSetupOverrides(HostSetupStep.payments, payments: payments),
+    );
+
+    await tester.tap(find.text('Reconnect Razorpay'));
+    await tester.pump();
+    expect(payments.asked, ['reconnect']);
   });
 
   testWidgets('connections that cannot be read offer another try, and stop '
@@ -94,24 +136,66 @@ void main() {
     expect(find.text('Connect Razorpay'), findsOneWidget);
   });
 
-  testWidgets('a claim sent while the host went back still shows as sent', (
-    tester,
-  ) async {
-    await _pump(tester, hostOnboardingSetupOverrides(HostSetupStep.start));
-    final container = ProviderScope.containerOf(
-      tester.element(find.text('Start your page')),
+  testWidgets('going back while a claim is sent leads to pages that wait, and '
+      'its answer still shows', (tester) async {
+    final answer = Completer<String>();
+    await _pump(
+      tester,
+      hostOnboardingStateCaptures
+          .firstWhere((capture) => capture.id == 'host_onboarding_found')
+          .providerOverrides
+          .cast<Override>()
+          .toList(),
+      claim: () => answer.future,
     );
-    const page = ClaimableOrganizer(
-      organizerId: 'lantern-lane',
-      prefill: ClaimableOrganizerPrefill(name: 'Lantern Lane Social'),
+
+    await tester.tap(find.text('Lantern Lane Social'));
+    await pumpFeatureUi(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.text('Claim your page')),
     );
     container.read(hostSetupControllerProvider.notifier)
-      ..chooseClaim(page)
-      ..cancelClaim()
-      ..claimSent('claim-1', page);
+      ..setClaimantName('Riya Kapoor')
+      ..setClaimRole(OrganizerClaimRole.owner);
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Send claim'));
+    await tester.pump();
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await tester.pump();
+    await tester.tap(
+      find.text('None of these, start a new page'),
+      warnIfMissed: false,
+    );
+    await tester.pump();
+    expect(find.text('Is this you?'), findsOneWidget);
+
+    answer.complete('claim-1');
+    await pumpFeatureUi(tester);
+    expect(find.text('Claim sent'), findsOneWidget);
+  });
+
+  testWidgets('a claim that failed says so over Send claim', (tester) async {
+    await _pump(
+      tester,
+      hostOnboardingStateCaptures
+          .firstWhere((capture) => capture.id == 'host_onboarding_claim')
+          .providerOverrides
+          .cast<Override>()
+          .toList(),
+      claim: () async => throw _offline,
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.text('Claim your page')),
+    );
+    container.read(hostSetupControllerProvider.notifier)
+      ..setClaimantName('Riya Kapoor')
+      ..setClaimRole(OrganizerClaimRole.owner);
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Send claim'));
     await pumpFeatureUi(tester);
 
-    expect(find.text('Claim sent'), findsOneWidget);
+    expect(find.textContaining('Something went wrong'), findsOneWidget);
+    expect(find.text('Send claim'), findsOneWidget);
   });
 }
 
@@ -119,6 +203,7 @@ Future<void> _pump(
   WidgetTester tester,
   List<Override> overrides, {
   Future<CreatedOrganizer> Function()? create,
+  Future<String> Function()? claim,
 }) async {
   tester.view.physicalSize = const Size(390, 1400);
   tester.view.devicePixelRatio = 1;
@@ -134,6 +219,10 @@ Future<void> _pump(
           createOrganizerControllerProvider.overrideWith(
             () => _CreateController(create),
           ),
+        if (claim != null)
+          hostOrganizerClaimControllerProvider.overrideWith(
+            () => _ClaimController(claim),
+          ),
         ...overrides,
       ],
       child: MaterialApp(
@@ -144,6 +233,23 @@ Future<void> _pump(
     ),
   );
   await pumpFeatureUi(tester);
+}
+
+HostSetupState _setup(WidgetTester tester) => ProviderScope.containerOf(
+  tester.element(find.byType(CatchDock)),
+).read(hostSetupControllerProvider);
+
+class _ClaimController extends HostOrganizerClaimController {
+  _ClaimController(this._claim);
+
+  final Future<String> Function() _claim;
+
+  @override
+  Future<String> request({
+    required String organizerId,
+    required String claimantName,
+    required OrganizerClaimRole role,
+  }) => _claim();
 }
 
 class _CreateController extends CreateOrganizerController {

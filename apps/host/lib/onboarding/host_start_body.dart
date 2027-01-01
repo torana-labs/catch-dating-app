@@ -76,19 +76,20 @@ class HostStartBody extends StatelessWidget {
           tone: CatchTextTone.secondary,
         ),
         children: [
-          CatchFactRow(
-            key: const ValueKey<String>('host-start-number'),
-            label: l10n.hostStartJoinAsk,
-            value: number,
-            action: number == null
-                ? null
-                : CatchRowEndAction(
-                    key: const ValueKey<String>('host-start-share-number'),
-                    label: l10n.eventPageShare,
-                    semanticLabel: l10n.hostStartJoinShare,
-                    onPressed: onShareNumber,
-                  ),
-          ),
+          if (number == null)
+            CatchText(l10n.hostStartJoinNote)
+          else
+            CatchFactRow(
+              key: const ValueKey<String>('host-start-number'),
+              label: l10n.hostStartJoinAsk,
+              value: number,
+              action: CatchRowEndAction(
+                key: const ValueKey<String>('host-start-share-number'),
+                label: l10n.eventPageShare,
+                semanticLabel: l10n.hostStartJoinShare,
+                onPressed: onShareNumber,
+              ),
+            ),
         ],
       ),
     ], lane: CatchPageBodySize.reading);

@@ -60,7 +60,7 @@ final class HostSetupControllerProvider
 }
 
 String _$hostSetupControllerHash() =>
-    r'6f8392ff9257cf104d1baa46fea34ca4e6536b60';
+    r'5c7d7b21033b2e2698faf60304ae344774ebf331';
 
 /// Organiser setup's step state over the create-organizer draft.
 ///

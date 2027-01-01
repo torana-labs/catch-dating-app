@@ -51,7 +51,6 @@ HostEventReportState _content({
   stayInTouch: stayInTouch,
   coach: coach,
   coachWithheld: coachWithheld,
-  people: const ['Rhea Kapoor', 'Kabir Rao', 'Ana Dsouza'],
   reviews: [
     _review('r1', 'Rhea K.', 5, 'Came alone, left with a team.'),
     _review('r2', 'Sameer S.', 4, 'Great host and a good crowd.'),
@@ -62,6 +61,7 @@ HostEventReportState _content({
 );
 
 class _Calls {
+  int retries = 0;
   int allReviews = 0;
   int inviteAll = 0;
   int choose = 0;
@@ -86,6 +86,7 @@ Future<_Calls> _pump(
         child: CatchScreen(
           body: HostEventReportBody(
             state: state,
+            onRetry: () => calls.retries++,
             onAllReviews: () => calls.allReviews++,
             onInviteAll: () => calls.inviteAll++,
             onChoose: () => calls.choose++,
@@ -102,14 +103,12 @@ Future<_Calls> _pump(
 }
 
 void main() {
-  testWidgets('the report shows how it went, the stay-in-touch count, what '
+  testWidgets('the report shows the stats, the stay-in-touch count, what '
       'guests said, the spotlight and downloads in board order', (
     tester,
   ) async {
     final calls = await _pump(tester, _content());
 
-    expect(find.text('Tuesday Trivia Night'), findsOneWidget);
-    expect(find.text('How it went'), findsOneWidget);
     expect(find.text('26'), findsOneWidget);
     expect(find.text('2 more than booked'), findsOneWidget);
     expect(find.text('₹12,974'), findsOneWidget);
@@ -125,7 +124,6 @@ void main() {
     expect(find.text('Next Tuesday · 30 places'), findsOneWidget);
 
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
-    expect(top('How it went'), lessThan(top('Came')));
     expect(top('Came'), lessThan(top('Bring today’s 26 back')));
     expect(
       top('Bring today’s 26 back'),
@@ -278,12 +276,14 @@ void main() {
     );
     expect(
       tester.getBottomLeft(notice).dy,
-      lessThan(tester.getTopLeft(find.text('Downloads')).dy),
+      lessThan(tester.getTopLeft(find.text('Guest list')).dy),
     );
   });
 
-  testWidgets('loading keeps the heading over a skeleton', (tester) async {
-    await _pump(
+  testWidgets('loading has the shape of the report, with nothing to tap', (
+    tester,
+  ) async {
+    final calls = await _pump(
       tester,
       HostEventReportState(
         status: HostEventReportStatus.loading,
@@ -291,8 +291,30 @@ void main() {
       ),
     );
 
-    expect(find.text('Tuesday Trivia Night'), findsOneWidget);
-    expect(find.byType(CatchSkeleton), findsOneWidget);
-    expect(find.text('Downloads'), findsNothing);
+    expect(find.byType(CatchSkeleton), findsWidgets);
+    await tester.tap(
+      find.byKey(
+        const ValueKey<String>('host-event-report-download-guestList'),
+      ),
+      warnIfMissed: false,
+    );
+    expect(calls.downloads, isEmpty);
+  });
+
+  testWidgets('a report that did not load says so and can be tried again', (
+    tester,
+  ) async {
+    final calls = await _pump(
+      tester,
+      HostEventReportState(
+        status: HostEventReportStatus.error,
+        event: _event,
+        error: StateError('no roster'),
+      ),
+    );
+
+    expect(find.text('This report didn’t load'), findsOneWidget);
+    await tester.tap(find.byType(CatchButton));
+    expect(calls.retries, 1);
   });
 }

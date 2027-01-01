@@ -1,3 +1,4 @@
+import 'package:catch_host_app/onboarding/create_organizer_controller.dart';
 import 'package:catch_host_app/onboarding/onboarding_controller.dart';
 import 'package:catch_host_app/onboarding/setup_claim_body.dart';
 import 'package:catch_host_app/onboarding/setup_find_body.dart';
@@ -53,6 +54,8 @@ class HostSetupFindScreen extends ConsumerWidget {
     final state = ref.watch(hostSetupControllerProvider);
     final setup = ref.read(hostSetupControllerProvider.notifier);
     final send = ref.watch(HostOrganizerClaimController.requestMutation);
+    // Back from step two while the page is still being made.
+    final create = ref.watch(CreateOrganizerController.submitMutation);
     final claim = state.claim;
     final claimed = claim.organizer;
     final phase = switch (claimed) {
@@ -105,44 +108,50 @@ class HostSetupFindScreen extends ConsumerWidget {
                 ),
                 step: step,
               ),
-        body: switch (phase) {
-          _Phase.start => HostSetupFindBody(
-            state: state,
-            searchError: searchError,
-            onRetrySearch: onRetrySearch,
-            cities: hostCityOptions,
-            onNameChanged: setup.setName,
-            onCityChanged: setup.setCity,
-            onAreaChanged: setup.setArea,
-          ),
-          _Phase.found => HostSetupFoundBody(
-            candidates: candidates,
-            onClaim: (organizer) {
-              // A failed claim for another page is not this one's.
-              HostOrganizerClaimController.requestMutation.reset(ref);
-              setup.chooseClaim(organizer);
-            },
-            onNotMe: setup.dismissClaim,
-          ),
-          _Phase.form => AbsorbPointer(
-            absorbing: send.isPending,
-            child: HostSetupClaimFormBody(
+        // What is typed or picked while the page is made or a claim is sent would
+        // be lost, so the step waits; the page still scrolls and goes back.
+        body: AbsorbPointer(
+          absorbing: send.isPending || create.isPending,
+          child: switch (phase) {
+            _Phase.start => HostSetupFindBody(
+              state: state,
+              searchError: searchError,
+              onRetrySearch: onRetrySearch,
+              cities: hostCityOptions,
+              onNameChanged: setup.setName,
+              onCityChanged: setup.setCity,
+              onAreaChanged: setup.setArea,
+            ),
+            _Phase.found => HostSetupFoundBody(
+              candidates: candidates,
+              onClaim: (organizer) {
+                // A failed claim for another page is not this one's.
+                HostOrganizerClaimController.requestMutation.reset(ref);
+                setup.chooseClaim(organizer);
+              },
+              onNotMe: setup.dismissClaim,
+            ),
+            _Phase.form => HostSetupClaimFormBody(
               organizer: claimed!,
               claimantName: claim.claimantName,
               role: claim.role,
               onNameChanged: setup.setClaimantName,
               onRoleChanged: setup.setClaimRole,
             ),
-          ),
-          _Phase.sent => HostSetupClaimSentBody(
-            organizer: claimed!,
-            onVerify: onVerifyClaim ?? () {},
-          ),
-        },
+            _Phase.sent => HostSetupClaimSentBody(
+              organizer: claimed!,
+              onVerify: onVerifyClaim ?? () {},
+            ),
+          },
+        ),
         dock: switch (phase) {
           _Phase.start => CatchDock(
+            header: create.hasError
+                ? CatchLocalizedErrorBanner.mutation(mutation: create)
+                : null,
             primary: CatchDockAction(
               label: l10n.hostOnboardingSetupNext,
+              loading: create.isPending,
               onPressed: state.startComplete ? onNext : null,
             ),
           ),

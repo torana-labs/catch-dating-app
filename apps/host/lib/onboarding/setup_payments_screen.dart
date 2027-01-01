@@ -70,6 +70,8 @@ class HostSetupPaymentsScreen extends ConsumerWidget {
         : hostSetupPayoutStatus(setup);
     final providerLabel = (signIn ?? suggested).label;
     final connectError = value?.error;
+    final offersConnect =
+        status.canConnect || status == HostSetupPayoutStatus.loading;
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('host-setup-payments'),
@@ -84,6 +86,13 @@ class HostSetupPaymentsScreen extends ConsumerWidget {
               total: HostSetupState.stepCount,
             ),
           ),
+          // In the bar, so it also works while the sign-in is being opened.
+          action: offersConnect
+              ? CatchTopBarAction(
+                  label: l10n.hostOnboardingPaymentsSkip,
+                  onPressed: onFinish,
+                )
+              : null,
         ),
         body: HostSetupPaymentsBody(
           status: status,
@@ -92,7 +101,7 @@ class HostSetupPaymentsScreen extends ConsumerWidget {
           error: value == null ? setup?.error : null,
           onRetry: () => ref.invalidate(provider),
         ),
-        dock: !status.canConnect && status != HostSetupPayoutStatus.loading
+        dock: !offersConnect
             ? CatchDock(
                 primary: CatchDockAction(
                   label: l10n.hostOnboardingPaymentsFinish,
@@ -127,10 +136,6 @@ class HostSetupPaymentsScreen extends ConsumerWidget {
                           );
                         }
                       : null,
-                ),
-                secondary: CatchDockAction(
-                  label: l10n.hostOnboardingPaymentsSkip,
-                  onPressed: onFinish,
                 ),
               ),
       ),

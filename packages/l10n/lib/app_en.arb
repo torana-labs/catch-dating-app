@@ -987,6 +987,8 @@
     "x-surface": "hosts.event_report",
     "x-max-chars": 48
   },
+  "hostEventReportFailed": "This report didn’t load",
+  "@hostEventReportFailed": {"description": "Title of an event's report when it could not be read.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
   "hostEventReportHowItWent": "How it went",
   "@hostEventReportHowItWent": {
     "description": "Event report line under the event title.",
@@ -1094,19 +1096,6 @@
     "x-owner": "product",
     "x-surface": "hosts.event_report",
     "x-max-chars": 24
-  },
-  "hostEventReportMoreFaces": "+{count}",
-  "@hostEventReportMoreFaces": {
-    "description": "Event report faces: how many more guests than the faces shown.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    },
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.event_report",
-    "x-max-chars": 6
   },
   "hostEventReportStayInTouchTitle": "{count, plural, =1{One pair wants to stay in touch} other{{count} pairs want to stay in touch}}",
   "@hostEventReportStayInTouchTitle": {
@@ -27035,6 +27024,8 @@
   "@hostStartOwnNote": {"description": "Subtitle of the Start your own choice.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
   "hostStartJoinTitle": "Join a team",
   "@hostStartJoinTitle": {"description": "Choice on How will you host? for someone an organizer will add to its team.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
+  "hostStartJoinNote": "Help run an organizer that’s already here.",
+  "@hostStartJoinNote": {"description": "What Join a team means, while the account's number is not known.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
   "hostStartJoinAsk": "Ask your organizer to add this number",
   "@hostStartJoinAsk": {"description": "Heading of the Join a team panel, above the signed-in phone number.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
   "hostStartJoinWaiting": "Once they add you to their team, this screen moves on by itself.",

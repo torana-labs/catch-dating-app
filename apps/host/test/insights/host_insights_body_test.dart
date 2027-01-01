@@ -274,6 +274,23 @@ void main() {
     expect(calls.ranges, [HostInsightsRange.sevenDays]);
   });
 
+  testWidgets('a period that did not load keeps the other periods', (
+    tester,
+  ) async {
+    final calls = await _pump(
+      tester,
+      HostInsightsState(
+        status: HostInsightsStatus.error,
+        range: HostInsightsRange.thirtyDays,
+        error: StateError('no report'),
+      ),
+    );
+
+    expect(find.text('Your numbers didn’t load'), findsOneWidget);
+    await tester.tap(find.text('7 days'));
+    expect(calls.ranges, [HostInsightsRange.sevenDays]);
+  });
+
   testWidgets('expanded windows lay the sections out as a feed', (
     tester,
   ) async {

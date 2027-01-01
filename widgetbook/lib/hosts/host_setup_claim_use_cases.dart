@@ -3,7 +3,6 @@ import 'package:catch_organizers/domain/claimable_organizer.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
-import 'package:widgetbook_workspace/support/page_preview.dart';
 
 import '../preview_layout_contracts.dart';
 

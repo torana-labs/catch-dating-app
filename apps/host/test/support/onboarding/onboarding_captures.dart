@@ -14,6 +14,7 @@ import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData;
 import 'package:riverpod/misc.dart' show Override;
 
 import 'onboarding_fixtures.dart';
@@ -194,21 +195,35 @@ class _SeededSetupController extends HostSetupController {
 /// Payouts with nothing connected, after as many reads failed as there are
 /// [failures].
 class OnboardingPaymentController extends HostFormPaymentController {
-  OnboardingPaymentController({this.failures = const []});
+  OnboardingPaymentController({
+    this.failures = const [],
+    this.connections = const [],
+  });
 
   final List<Object> failures;
+  final List<HostFormPaymentConnection> connections;
   int _reads = 0;
-  int connects = 0;
+
+  /// What was asked of the provider's sign-in.
+  final asked = <String>[];
 
   @override
   Future<HostFormPaymentSetupState> build(String organizerId) async {
     _reads++;
     if (_reads <= failures.length) throw failures[_reads - 1];
-    return const HostFormPaymentSetupState(
-      setup: HostFormPaymentSetup(available: true, connections: []),
+    return HostFormPaymentSetupState(
+      setup: HostFormPaymentSetup(available: true, connections: connections),
     );
   }
 
   @override
-  Future<void> connect() async => connects++;
+  Future<void> connect() async {
+    asked.add('connect');
+    state = AsyncData(
+      HostFormPaymentSetupState(setup: state.requireValue.setup, pending: true),
+    );
+  }
+
+  @override
+  Future<void> reconnect() async => asked.add('reconnect');
 }

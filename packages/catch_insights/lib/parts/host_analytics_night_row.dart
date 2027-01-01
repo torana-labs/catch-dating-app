@@ -1,8 +1,8 @@
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 
 /// One event in a host report, as the fullest-nights list reads it.
 @immutable
@@ -55,7 +55,7 @@ class HostAnalyticsNight {
 }
 
 /// A reported event as a system list row: the day-and-date tile, places
-/// booked and the rating, Full (in success) or the fill percentage, and the
+/// booked and the rating, Full or the fill percentage, and the
 /// fill meter.
 class HostAnalyticsNightRow extends StatelessWidget {
   const HostAnalyticsNightRow({
@@ -78,7 +78,6 @@ class HostAnalyticsNightRow extends StatelessWidget {
     final start = night.startTime;
     final capacity = night.capacity;
     final fill = night.fillPercent;
-    final full = fill != null && fill >= 100;
     final booked = capacity == null
         ? l10n.hostInsightsNightBooked(booked: night.booked)
         : l10n.hostInsightsNightBookedOf(
@@ -86,31 +85,28 @@ class HostAnalyticsNightRow extends StatelessWidget {
             capacity: capacity,
           );
     final rating = night.rating;
-    return CatchIndexRow(
+    return CatchEventRow(
       title: night.title,
       onTap: onTap,
       date: CatchIndexRowDate(
-        day: (showMonth ? DateFormat.MMM : DateFormat.E)(
-          Localizations.localeOf(context).toLanguageTag(),
-        ).format(start),
+        day: showMonth
+            ? AppTimeFormatters.shortMonth(start)
+            : AppTimeFormatters.shortWeekday(start),
         date: '${start.day}',
         format: night.format,
       ),
-      meta: rating == null || rating <= 0
+      support: rating == null || rating <= 0
           ? booked
           : l10n.hostInsightsNightRated(
               booked: booked,
               rating: rating.toStringAsFixed(1),
             ),
-      end: CatchRowEnd.value(
-        fill == null
-            ? null
-            : full
-            ? l10n.hostTodayWeekFull
-            : l10n.hostInsightsNightFill(percent: fill),
-        tone: full ? CatchIndexRowTone.success : CatchIndexRowTone.neutral,
-      ),
-      progress: capacity == null || capacity <= 0
+      status: fill == null
+          ? null
+          : fill >= 100
+          ? l10n.hostTodayWeekFull
+          : l10n.hostInsightsNightFill(percent: fill),
+      meter: capacity == null || capacity <= 0
           ? null
           : CatchIndexRowProgress(
               value: night.booked.clamp(0, capacity),

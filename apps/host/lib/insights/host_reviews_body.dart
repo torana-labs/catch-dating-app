@@ -53,102 +53,91 @@ class HostReviewsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    switch (state.status) {
-      case HostReviewsStatus.loading:
-        return CatchSkeleton.content(
-          child: HostReviewsBody(
-            state: _sample,
-            filter: filter,
-            onFilter: (_) {},
-            onReview: null,
+    return CatchDataBody<HostReviewsState>(
+      data: switch (state.status) {
+        HostReviewsStatus.loading => const CatchData.loading(),
+        HostReviewsStatus.error => CatchData.failed(
+          CatchErrorState(
+            title: l10n.hostReviewsErrorTitle,
+            message: l10n.hostReviewsErrorBody,
+            retryLabel: l10n.sharedActionTryAgain,
             onRetry: onRetry,
           ),
-        );
-      case HostReviewsStatus.error:
-        return CatchErrorState(
-          title: l10n.hostReviewsErrorTitle,
-          message: l10n.hostReviewsErrorBody,
-          retryLabel: l10n.sharedActionTryAgain,
-          onRetry: onRetry,
-        );
-      case HostReviewsStatus.content:
-        break;
-    }
-    if (state.events.isEmpty) {
-      return CatchEmptyState(
-        icon: CatchIcons.rating,
-        title: l10n.hostReviewsEmptyTitle,
-        message: l10n.hostReviewsEmptyBody,
-      );
-    }
-    final events = state.of(filter);
-    return CatchPageBody.screen(
-      child: CatchSectionList(
-        emptyStateOmitted: true,
-        children: [
-          CatchPageTabBar<HostReviewsFilter>.segmented(
-            key: const ValueKey<String>('host-reviews-view'),
-            selected: filter,
-            label: l10n.hostReviewsTitle,
-            onChanged: onFilter,
-            options: [
-              CatchOption(
-                value: HostReviewsFilter.toAnswer,
-                label: l10n.hostReviewsToAnswer(count: state.toAnswer),
-              ),
-              CatchOption(
-                value: HostReviewsFilter.all,
-                label: l10n.hostReviewsAll,
-              ),
-            ],
+        ),
+        HostReviewsStatus.content when state.events.isEmpty => CatchData.empty(
+          CatchEmptyState(
+            icon: CatchIcons.rating,
+            title: l10n.hostReviewsEmptyTitle,
+            message: l10n.hostReviewsEmptyBody,
           ),
-          if (events.isEmpty)
-            CatchEmptyState(
-              title: l10n.hostReviewsAnsweredTitle,
-              message: l10n.hostReviewsAnsweredBody,
-            )
-          else
-            CatchText(
-              onReview == null
-                  ? l10n.hostReviewsReplyLocked
-                  : l10n.hostReviewsReplyNote,
-              variant: CatchTextVariant.bodyMeta,
-              tone: CatchTextTone.secondary,
-            ),
-          for (final event in events)
-            CatchSection(
-              title: event.eventId == null
-                  ? l10n.hostReviewsNoEvent
-                  : event.title,
-              kicker: switch (event.date) {
-                null => null,
-                final date => AppTimeFormatters.monthDayYear(date),
-              },
-              children: [
-                for (final review in event.reviews)
-                  HostEventReviewRow(
-                    key: ValueKey<String>('host-review-${review.id}'),
-                    name: review.reviewerName,
-                    rating: review.rating,
-                    comment: review.comment,
-                    reply: review.ownerResponse?.message,
-                    anonymous: review.isAnonymous,
-                    bookedOnCatch: review.source == 'catchEvent',
-                    onTap: switch (onReview) {
-                      null => null,
-                      final open => () => open(review),
-                    },
-                  ),
-              ],
-            ),
-          if (state.capped && filter == HostReviewsFilter.all)
-            CatchText(
-              l10n.hostReviewsLatest(count: state.count),
-              variant: CatchTextVariant.bodyMeta,
-              tone: CatchTextTone.secondary,
-            ),
+        ),
+        HostReviewsStatus.content => CatchData.ready(state),
+      },
+      sample: _sample,
+      lane: CatchPageBodySize.reading,
+      sectionsBuilder: (state) => _sections(l10n, state),
+    );
+  }
+
+  List<Widget> _sections(AppLocalizations l10n, HostReviewsState state) {
+    final events = state.of(filter);
+    return [
+      CatchPageTabBar<HostReviewsFilter>.segmented(
+        key: const ValueKey<String>('host-reviews-view'),
+        selected: filter,
+        label: l10n.hostReviewsTitle,
+        onChanged: onFilter,
+        options: [
+          CatchOption(
+            value: HostReviewsFilter.toAnswer,
+            label: l10n.hostReviewsToAnswer(count: state.toAnswer),
+          ),
+          CatchOption(value: HostReviewsFilter.all, label: l10n.hostReviewsAll),
         ],
       ),
-    );
+      if (events.isEmpty)
+        CatchEmptyState(
+          title: l10n.hostReviewsAnsweredTitle,
+          message: l10n.hostReviewsAnsweredBody,
+        )
+      else
+        CatchText(
+          onReview == null
+              ? l10n.hostReviewsReplyLocked
+              : l10n.hostReviewsReplyNote,
+          variant: CatchTextVariant.bodyMeta,
+          tone: CatchTextTone.secondary,
+        ),
+      for (final event in events)
+        CatchSection(
+          title: event.eventId == null ? l10n.hostReviewsNoEvent : event.title,
+          kicker: switch (event.date) {
+            null => null,
+            final date => AppTimeFormatters.monthDayYear(date),
+          },
+          children: [
+            for (final review in event.reviews)
+              HostEventReviewRow(
+                key: ValueKey<String>('host-review-${review.id}'),
+                name: review.reviewerName,
+                rating: review.rating,
+                comment: review.comment,
+                reply: review.ownerResponse?.message,
+                anonymous: review.isAnonymous,
+                bookedOnCatch: review.source == 'catchEvent',
+                onTap: switch (onReview) {
+                  null => null,
+                  final open => () => open(review),
+                },
+              ),
+          ],
+        ),
+      if (state.capped && filter == HostReviewsFilter.all)
+        CatchText(
+          l10n.hostReviewsLatest(count: state.count),
+          variant: CatchTextVariant.bodyMeta,
+          tone: CatchTextTone.secondary,
+        ),
+    ];
   }
 }

@@ -3,9 +3,7 @@ import 'dart:async';
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
-import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_bookings/data/event_participation_repository.dart';
-import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_bookings/domain/event_participation_roster.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
@@ -335,17 +333,6 @@ void main() {
       cityName: 'Mumbai',
     );
 
-    EventAttendee attendee(String name) => EventAttendee(
-      id: 'a-$name',
-      eventId: event.id,
-      organizerId: 'org-1',
-      displayName: name,
-      searchName: name.toLowerCase(),
-      source: EventAttendeeSource.catchBooking,
-      status: EventAttendeeStatus.registered,
-      createdAt: now,
-      updatedAt: now,
-    );
 
     Review review(String id, int rating) => Review(
       id: id,
@@ -394,14 +381,6 @@ void main() {
             computedAt: now,
           ),
         ),
-      ),
-      watchEventAttendeesProvider(event.id).overrideWith(
-        (ref) => Stream.value([
-          attendee('Rhea Kapoor'),
-          attendee('Kabir Rao'),
-          attendee('Ana Dsouza'),
-          attendee('Zoya Merchant'),
-        ]),
       ),
       watchReviewsForEventProvider(event.id).overrideWith(
         (ref) => Stream.value([review('1', 5), review('2', 4), review('3', 5)]),
@@ -459,7 +438,6 @@ void main() {
         expect(state.ratingCount, 3);
         expect(state.reviews, hasLength(2));
         expect(state.reviewCount, 3);
-        expect(state.people, ['Rhea Kapoor', 'Kabir Rao', 'Ana Dsouza']);
         expect(state.nextEvent?.id, 'next');
         expect(state.tonight, isTrue);
 
