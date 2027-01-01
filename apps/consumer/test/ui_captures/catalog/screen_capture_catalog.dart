@@ -881,6 +881,46 @@ final _exploreCrossPathsSuggestion = CrossPathsSuggestion(
   tokenExpiresAt: DateTime(2031),
 );
 
+final _exploreSecondPerson = CrossPathsSuggestion(
+  profile:
+      buildPublicProfile(
+        uid: 'capture-cross-paths-naina',
+        name: 'Naina Rao',
+        age: 31,
+        gender: Gender.woman,
+        bio: 'Sunset walks, small tables, and conversations worth staying for.',
+      ).copyWith(
+        relationshipGoal: RelationshipGoal.relationship,
+        activityPreferences: const ActivityPreferences(),
+        profilePhotos: [
+          ProfileSurfaceFixtures.targetPublicProfile.profilePhotos.first
+              .copyWith(
+                url: 'assets/fixtures/person_runner.jpg',
+                thumbnailUrl: 'assets/fixtures/person_runner.jpg',
+              ),
+        ],
+      ),
+  event: CrossPathsSuggestionEvent(
+    eventId: memberDiscoveryEvents[1].id,
+    organizerId: memberDiscoveryEvents[1].organizerId,
+    startTime: memberDiscoveryEvents[1].startTime,
+    endTime: memberDiscoveryEvents[1].endTime,
+    meetingPoint: memberDiscoveryEvents[1].meetingPoint,
+    activityKind: memberDiscoveryEvents[1].activityKind,
+    photoUrl: null,
+    viewerBookingStatus: CrossPathsViewerBookingStatus.canBookNow,
+  ),
+  reasonCodes: const [
+    CrossPathsSuggestionReason.attendingEvent,
+    CrossPathsSuggestionReason.bookingAvailable,
+    CrossPathsSuggestionReason.mutualPreferences,
+    CrossPathsSuggestionReason.showcaseReady,
+  ],
+  suggestionToken:
+      'capture-cross-paths-second-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+  tokenExpiresAt: DateTime(2031),
+);
+
 List<Object> _exploreProviderOverrides({
   AsyncValue<List<Organizer>>? sourceOrganizers,
   AsyncValue<ExploreViewModel>? viewModel,
@@ -7190,6 +7230,23 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     precache: const <ImageProvider<Object>>[_profilePortraitAssetImage],
     providerOverrides: _exploreProviderOverrides(
       crossPathsSuggestions: [_exploreCrossPathsSuggestion],
+    ),
+    drive: _driveExploreToCrossPaths,
+    builder: (context) => _exploreCapture(),
+  ),
+  ScreenCaptureEntry(
+    id: 'explore_cross_paths_two',
+    routeIds: const <String>['exploreScreen'],
+    device: CaptureDevice.reviewTall,
+    precache: const <ImageProvider<Object>>[
+      _profilePortraitAssetImage,
+      AssetImage('assets/fixtures/person_runner.jpg'),
+    ],
+    providerOverrides: _exploreProviderOverrides(
+      crossPathsSuggestions: [
+        _exploreCrossPathsSuggestion,
+        _exploreSecondPerson,
+      ],
     ),
     drive: _driveExploreToCrossPaths,
     builder: (context) => _exploreCapture(),

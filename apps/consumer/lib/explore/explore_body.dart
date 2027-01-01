@@ -1,5 +1,5 @@
 // architecture: provider-free
-import 'package:catch_consumer_app/cross_paths/cross_paths_explore_card.dart';
+import 'package:catch_consumer_app/cross_paths/person_print_draft.dart';
 import 'package:catch_consumer_app/explore/explore_organizer_display_state.dart';
 import 'package:catch_consumer_app/explore/explore_state.dart';
 import 'package:catch_consumer_app/explore/explore_view_model.dart';
@@ -124,29 +124,29 @@ class _ExploreBodyState extends State<ExploreBody> {
     ];
     // Cross Paths people beside the events they are going to: two across on
     // a wide window, stacked otherwise.
+    final prints = [
+      for (final person in state.people)
+        PersonPrintDraft(
+          key: ValueKey<String>(
+            'cross-paths-card-${person.suggestion.profile.uid}',
+          ),
+          suggestion: person.suggestion,
+          event: person.item.event,
+        ),
+    ];
     final people = CatchSection(
       key: const ValueKey<String>('explore-people'),
+      title: l10n.crossPathsExploreCardLabelPeopleYouCouldMeet,
       dividers: CatchSectionPlacement.spaced,
-      columns: expanded ? 2 : null,
-      children: [
-        for (final person in state.people)
-          CrossPathsExploreCard(
-            key: ValueKey<String>(
-              'explore-person-${person.suggestion.suggestionToken}',
-            ),
-            suggestion: person.suggestion,
-            event: person.item.event,
-            onProfileSelected: body.onOpenPerson == null
-                ? null
-                : () => body.onOpenPerson!(person),
-            onEventSelected: body.onOpenPersonEvent == null
-                ? null
-                : () => body.onOpenPersonEvent!(person),
-            onImpression: body.onPersonSeen == null
-                ? null
-                : () => body.onPersonSeen!(person),
-          ),
-      ],
+      children: personDraft == 'd'
+          ? prints
+          : [
+              CatchRail(
+                label: l10n.crossPathsExploreCardLabelPeopleYouCouldMeet,
+                itemWidth: PersonPrintDraft.width,
+                children: prints,
+              ),
+            ],
     );
     // The editorial rails: events picked for the viewer, then Cross Paths
     // people, after the first group of the feed.
