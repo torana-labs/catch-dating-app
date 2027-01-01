@@ -101,7 +101,10 @@
       "displayName"
     ],
     "eventAssistanceLateJoinInput": [
-      "policy.maxMessagesPerEpisode"
+      "policy.destination.permittedCheckpointIds",
+      "policy.destination.permittedStopIds",
+      "policy.maxMessagesPerEpisode",
+      "policy.minimumMinutesBetweenMessages"
     ],
     "eventDocument": [
       "itinerary",

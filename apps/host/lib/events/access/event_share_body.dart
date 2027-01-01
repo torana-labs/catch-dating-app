@@ -288,13 +288,10 @@ class HostEventInviteLinkRow extends StatelessWidget {
             ),
       footer: off
           ? null
-          : CatchButton.text(
+          : CatchButton(
               key: ValueKey<String>('host-event-invite-off-${invite.id}'),
               label: l10n.hostEventsShareTurnOff,
-              tone: CatchButtonTone.neutral,
-              padding: CatchInsets.startTextAction,
-              alignment: AlignmentDirectional.centerStart,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              variant: CatchButtonVariant.quiet,
               onPressed: onTurnOff == null
                   ? null
                   : () {

@@ -56,7 +56,6 @@ class _EventRehearsalCommandsRowState extends State<EventRehearsalCommandsRow> {
         CatchButton(
           key: ValueKey(command.id),
           label: command.label,
-          size: CatchButtonSize.md,
           variant: command.variant,
           status: _running(command)
               ? CatchButtonStatus.loading

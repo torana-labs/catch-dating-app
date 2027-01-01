@@ -13050,6 +13050,8 @@
   "@hostsOperationalRosterProviderSampleRequired": {"description": "Provider sample required availability.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_operational_roster_panel"},
   "hostsOperationalRosterProviderManualOnly": "Manual import",
   "@hostsOperationalRosterProviderManualOnly": {"description": "Manual-only provider availability.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_operational_roster_panel"},
+  "hostsOperationalRosterProviderStatusActive": "Connected",
+  "@hostsOperationalRosterProviderStatusActive": {"description": "Active provider connection status.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_operational_roster_panel"},
   "hostsOperationalRosterProviderStatusDegraded": "Connection needs attention",
   "@hostsOperationalRosterProviderStatusDegraded": {"description": "Degraded provider connection status.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_operational_roster_panel"},
   "hostsOperationalRosterProviderStatusReconnect": "Reconnect required",

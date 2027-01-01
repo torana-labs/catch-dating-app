@@ -135,7 +135,7 @@ class _EventAssistanceVisitFormState extends State<EventAssistanceVisitForm> {
           ),
       ],
       title: widget.guestName,
-      support: l10n.eventAssistanceVisitBody,
+      subtitle: l10n.eventAssistanceVisitBody,
       phase: widget.phase,
       readOnly: widget.readOnly,
       save: CatchDockAction(

@@ -56,106 +56,116 @@ class HostBookingProviderSection extends StatelessWidget {
         ],
       ),
       builder: (context, setup) {
-    final l10n = context.l10n;
-    final problem = switch (error) {
-      null => null,
-      final error => CatchLocalizedErrorBanner(
-        error,
-        context: AppErrorContext.event,
-      ),
-    };
-    final entry = setup.catalogFor(provider);
-    if (entry == null) {
-      return CatchNotice.inline(
-        tone: CatchNoticeTone.danger,
-        body: l10n.hostsOperationalRosterProviderUnavailable,
-      );
-    }
-    final mapping = setup.mapping;
-    final connection = setup.mappedConnection;
-    if (provider == ExternalBookingProvider.luma &&
-        mapping != null &&
-        connection != null &&
-        mapping.status == 'active') {
-      final reconnect =
-          connection.status == 'credentialRevoked' ||
-          connection.status == 'disconnected';
-      final readAt = mapping.lastSuccessfulSyncAt;
-      return CatchSection(
-        title: l10n.hostsOperationalRosterProviderTitle,
-        footer: CatchStack(children:[?problem, CatchText(
-          l10n.hostsOperationalRosterProviderLumaLimits,
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
-        ),],),
-        children: [
-          CatchFactRow(
-            label: l10n.hostsOperationalRosterProviderAccount,
-            value: connection.externalAccountName,
+        final l10n = context.l10n;
+        final problem = switch (error) {
+          null => null,
+          final error => CatchLocalizedErrorBanner(
+            error,
+            context: AppErrorContext.event,
           ),
-          CatchFactRow(
-            label: l10n.hostsOperationalRosterProviderStatus,
-            value: _providerConnectionStatus(context, connection.status),
+        };
+        final entry = setup.catalogFor(provider);
+        if (entry == null) {
+          return CatchNotice.inline(
+            tone: CatchNoticeTone.danger,
+            body: l10n.hostsOperationalRosterProviderUnavailable,
+          );
+        }
+        final mapping = setup.mapping;
+        final connection = setup.mappedConnection;
+        if (provider == ExternalBookingProvider.luma &&
+            mapping != null &&
+            connection != null &&
+            mapping.status == 'active') {
+          final reconnect =
+              connection.status == 'credentialRevoked' ||
+              connection.status == 'disconnected';
+          final readAt = mapping.lastSuccessfulSyncAt;
+          return CatchSection(
+            title: l10n.hostsOperationalRosterProviderTitle,
+            footer: CatchStack(
+              children: [
+                ?problem,
+                CatchText(
+                  l10n.hostsOperationalRosterProviderLumaLimits,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
+              ],
+            ),
+            children: [
+              CatchFactRow(
+                label: l10n.hostsOperationalRosterProviderAccount,
+                value: connection.externalAccountName,
+              ),
+              CatchFactRow(
+                label: l10n.hostsOperationalRosterProviderStatus,
+                value: _providerConnectionStatus(context, connection.status),
+              ),
+              CatchFactRow(
+                label: l10n.hostsOperationalRosterProviderCoverage,
+                value: _providerCoverage(context, connection.capabilities),
+              ),
+              CatchFactRow(
+                label: l10n.hostsOperationalRosterProviderLastSync,
+                value: readAt == null
+                    ? l10n.hostsOperationalRosterProviderNeverSynced
+                    : AppTimeFormatters.dateTime(readAt.toLocal()),
+              ),
+              CatchLinkRow(
+                key: const ValueKey<String>('host-booking-source-update'),
+                title: reconnect
+                    ? l10n.hostsOperationalRosterProviderReconnect
+                    : l10n.hostsOperationalRosterProviderSyncNow,
+                busy:
+                    busy ==
+                    (reconnect
+                        ? HostGuestIntakeAction.connecting
+                        : HostGuestIntakeAction.syncing),
+                onTap: reconnect ? onConnect : onSync,
+              ),
+              CatchLinkRow(
+                key: const ValueKey<String>('host-booking-source-disconnect'),
+                title: l10n.hostsOperationalRosterProviderDisconnect,
+                destructive: true,
+                busy: busy == HostGuestIntakeAction.disconnecting,
+                onTap: onDisconnect,
+              ),
+            ],
+          );
+        }
+        final connects =
+            provider == ExternalBookingProvider.luma &&
+            entry.availability == HostProviderAvailability.available;
+        return CatchSection(
+          title: l10n.hostsOperationalRosterProviderTitle,
+          footer: CatchStack(
+            children: [
+              ?problem,
+              CatchText(
+                entry.importSupport == HostProviderImportSupport.sampleRequired
+                    ? '${entry.requirement} '
+                          '${l10n.hostsOperationalRosterAdapterSampleRequired}'
+                    : entry.requirement,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+            ],
           ),
-          CatchFactRow(
-            label: l10n.hostsOperationalRosterProviderCoverage,
-            value: _providerCoverage(context, connection.capabilities),
-          ),
-          CatchFactRow(
-            label: l10n.hostsOperationalRosterProviderLastSync,
-            value: readAt == null
-                ? l10n.hostsOperationalRosterProviderNeverSynced
-                : AppTimeFormatters.dateTime(readAt.toLocal()),
-          ),
-          CatchLinkRow(
-            key: const ValueKey<String>('host-booking-source-update'),
-            title: reconnect
-                ? l10n.hostsOperationalRosterProviderReconnect
-                : l10n.hostsOperationalRosterProviderSyncNow,
-            busy:
-                busy ==
-                (reconnect
-                    ? HostGuestIntakeAction.connecting
-                    : HostGuestIntakeAction.syncing),
-            onTap: reconnect ? onConnect : onSync,
-          ),
-          CatchLinkRow(
-            key: const ValueKey<String>('host-booking-source-disconnect'),
-            title: l10n.hostsOperationalRosterProviderDisconnect,
-            destructive: true,
-            busy: busy == HostGuestIntakeAction.disconnecting,
-            onTap: onDisconnect,
-          ),
-        ],
-      );
-    }
-    final connects =
-        provider == ExternalBookingProvider.luma &&
-        entry.availability == HostProviderAvailability.available;
-    return CatchSection(
-      title: l10n.hostsOperationalRosterProviderTitle,
-      footer: CatchStack(children:[?problem, CatchText(
-        entry.importSupport == HostProviderImportSupport.sampleRequired
-            ? '${entry.requirement} '
-                  '${l10n.hostsOperationalRosterAdapterSampleRequired}'
-            : entry.requirement,
-        variant: CatchTextVariant.bodySmall,
-        tone: CatchTextTone.secondary,
-      ),],),
-      children: [
-        CatchFactRow(
-          label: entry.displayName,
-          value: _providerAvailability(context, entry.availability),
-        ),
-        if (connects)
-          CatchLinkRow(
-            key: const ValueKey<String>('host-booking-source-connect'),
-            title: l10n.hostsOperationalRosterProviderConnect,
-            busy: busy == HostGuestIntakeAction.connecting,
-            onTap: onConnect,
-          ),
-      ],
-    );
+          children: [
+            CatchFactRow(
+              label: entry.displayName,
+              value: _providerAvailability(context, entry.availability),
+            ),
+            if (connects)
+              CatchLinkRow(
+                key: const ValueKey<String>('host-booking-source-connect'),
+                title: l10n.hostsOperationalRosterProviderConnect,
+                busy: busy == HostGuestIntakeAction.connecting,
+                onTap: onConnect,
+              ),
+          ],
+        );
       },
     );
   }

@@ -1,3 +1,4 @@
+import 'package:catch_host_app/create/widgets/create_plan_step_sheet.dart';
 import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
@@ -81,16 +82,14 @@ class _HostEventPlanStepSheetState extends State<HostEventPlanStepSheet> {
                 optional: true,
                 onChanged: (value) => setState(() => _note = value),
               ),
-              CatchStepperField(
+              CatchDurationField(
                 key: const ValueKey<String>('host-event-plan-step-minutes'),
-                title: l10n.hostEventsPlanStepMinutes,
-                contractExemption: 'Saved with the step of the plan.',
-                value: _minutes,
-                min: 1,
-                max: BusinessRules.eventMaxDurationMinutes,
-                decreaseSemanticLabel: l10n.hostEventsPlanStepFewerMinutes,
-                increaseSemanticLabel: l10n.hostEventsPlanStepMoreMinutes,
-                onChanged: (value) => setState(() => _minutes = value),
+                label: l10n.hostCreateStepLength,
+                minutes: _minutes,
+                // The length it came with stays in reach after another is tried.
+                steps: [...planStepLengths, widget.step.durationMinutes],
+                onChanged: (minutes) =>
+                    setState(() => _minutes = minutes ?? _minutes),
               ),
             ],
           ),
