@@ -273,13 +273,10 @@ class HostProgramMessageBody extends StatelessWidget {
                   hostProgramMessageTemplateLabel(l10n, template),
               onChanged: (template) => onChanged(_with(template: template)),
             ),
-            CatchChatBubble(
+            CatchMessagePreview(
+              title: l10n.hostProgramMessagePreviewTitle,
+              note: l10n.hostMessagePreviewFrom(name: hostName),
               text: hostProgramMessageTemplatePreview(l10n, draft.template),
-              variant: CatchChatBubbleVariant.host,
-              format:
-                  CatchRootScope.maybeOf(context)?.format ??
-                  CatchFormat.nightsOut,
-              author: CatchChatAuthor(name: hostName),
             ),
           ],
         ),

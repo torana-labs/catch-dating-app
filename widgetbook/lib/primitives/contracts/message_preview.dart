@@ -32,14 +32,12 @@ Widget catchMessagePreviewContractStates(BuildContext context) =>
             actions: [
               CatchButton(
                 label: 'Open WhatsApp',
-                size: CatchButtonSize.md,
                 fullWidth: true,
                 onPressed: () {},
               ),
               CatchButton(
                 label: 'Copy',
                 variant: CatchButtonVariant.secondary,
-                size: CatchButtonSize.md,
                 fullWidth: true,
                 onPressed: () {},
               ),

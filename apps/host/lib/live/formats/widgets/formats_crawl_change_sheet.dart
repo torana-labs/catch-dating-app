@@ -96,10 +96,9 @@ class _HostFormatsCrawlChangeSheetState
               ),
             ],
           ),
-          CatchChatBubble(
+          CatchMessagePreview(
+            title: l10n.hostFormatsPreviewTitle,
             text: message,
-            variant: CatchChatBubbleVariant.host,
-            format: CatchFormat.nightsOut,
           ),
         ],
       ),

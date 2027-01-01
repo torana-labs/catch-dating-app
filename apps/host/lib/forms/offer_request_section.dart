@@ -40,7 +40,6 @@ class HostOfferRequestSection extends StatelessWidget {
             key: const ValueKey<String>('host-offer-send-request'),
             label: l10n.hostFormsOfferRequestSend,
             variant: CatchButtonVariant.secondary,
-            size: CatchButtonSize.md,
             fullWidth: true,
             status: view.sending
                 ? CatchButtonStatus.loading
