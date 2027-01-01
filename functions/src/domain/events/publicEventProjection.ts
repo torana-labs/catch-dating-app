@@ -1,9 +1,9 @@
 import {isDeepStrictEqual} from "node:util";
 import * as admin from "firebase-admin";
 import type {EventDocument} from "../../platform/generated/firestoreAdminTypes";
-import {currentListPrice, eventPolicyFromEvent, fillPricingOf,
-  genderCapacityLimit, gendersAtCapacity, limitedGenders, rosterFromEvent} from
-  "./eventPolicy";
+import {EventPolicyBundleDocument, currentListPrice, fillPricingOf,
+  genderCapacityLimit, gendersAtCapacity, limitedGenders, normalizePolicy,
+  rosterFromEvent} from "./eventPolicy";
 import {isEventPubliclyAccessible} from "./eventPublicationAccess";
 
 /**
@@ -151,13 +151,16 @@ function earlyBirdPrice(source: Source): Source {
 /**
  * Which genders have no place left, on an event that limits women or men.
  * Guests cannot see the gender counts, so without this the apps would offer a
- * booking the server refuses.
+ * booking the server refuses. An event without a policy has no limits, and
+ * still needs its public copy.
  * @param {Source} source The canonical event document.
  * @return {Source} The public field, empty without such a limit.
  */
 function fullGenders(source: Source): Source {
+  const stored = record(source.eventPolicy);
+  if (!stored) return {};
   const event = source as unknown as EventDocument;
-  const policy = eventPolicyFromEvent(event);
+  const policy = normalizePolicy(stored as unknown as EventPolicyBundleDocument);
   if (limitedGenders.every((gender) =>
     genderCapacityLimit(policy, gender) === null)) return {};
   return {fullGenders: gendersAtCapacity(policy, rosterFromEvent(event))};

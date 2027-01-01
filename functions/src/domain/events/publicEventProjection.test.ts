@@ -172,6 +172,15 @@ test("guests learn that a limit for women or men is full, never a count",
       {genderCounts: {man: 9}})), false);
   });
 
+test("an event without a policy still gets its public copy", () => {
+  const source: Row = {...eventDoc(), genderCounts: {man: 3, woman: 1}};
+  delete source.eventPolicy;
+  const projection = projectPublicEvent(source);
+  assert.equal("fullGenders" in projection, false);
+  assert.equal("priceRisesAsPlacesFill" in projection, false);
+  assert.equal(projection.priceInPaise, source.priceInPaise);
+});
+
 test("listing is always written; a missing listing reads as listed", () => {
   const unlisted = eventDoc();
   delete unlisted.listing;
