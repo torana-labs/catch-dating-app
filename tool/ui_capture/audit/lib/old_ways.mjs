@@ -13,7 +13,7 @@ const CLOSE = ")]}";
 
 /**
  * Every `Catch…(` call in Dart `source`, and every call of a function that
- * shows a message, such as `showCatchNotice(`: `{name, options, danger, line}`.
+ * shows a message, such as `showCatchNotice(`: `{name, options, danger, body, line}`.
  */
 export function catchCalls(source) {
   const {code} = scanDartSource(source);
@@ -24,7 +24,7 @@ export function catchCalls(source) {
     if (/\bclass\s+$/u.test(code.slice(Math.max(0, m.index - 12), m.index)) || /\.(?:of|maybeOf)$/u.test(name)) continue;
     const at = m.index + m[0].length;
     const {names, end} = options(code, at);
-    out.push({name, options: names, danger: /\bCatchNoticeTone\.danger\b/u.test(code.slice(at, end)), line: code.slice(0, m.index).split("\n").length});
+    out.push({name, options: names, danger: /\bCatchNoticeTone\.danger\b/u.test(code.slice(at, end)), body: code.slice(at, end), line: code.slice(0, m.index).split("\n").length});
   }
   return out;
 }
@@ -56,12 +56,15 @@ const matches = (name, pattern) => {
   return stem.endsWith(".") ? name.startsWith(stem) : name === stem || name.startsWith(`${stem}.`);
 };
 
+/** Whether what a call passes matches the pattern its way gives for that name. */
+const says = (way, call) => Object.entries(way.says ?? {}).every(([name, pattern]) => !matches(call.name, name) || new RegExp(pattern, "u").test(call.body));
+
 /** How many calls in Dart `source` use the old and the new form of each way. */
 export function countWays(source, ways) {
   const calls = catchCalls(source);
   const {code} = scanDartSource(source);
   return Object.fromEntries(ways.map(way => [way.id, {
-    old: way.text ? way.text.reduce((n, t) => n + [...code.matchAll(new RegExp(t, "gu"))].length, 0) : calls.filter(c => way.old.some(p => matches(c.name, p)) && (!way.with || way.with.some(o => c.options.includes(o))) && (!way.danger?.includes(c.name) || c.danger)).length,
+    old: way.text ? way.text.reduce((n, t) => n + [...code.matchAll(new RegExp(t, "gu"))].length, 0) : calls.filter(c => way.old.some(p => matches(c.name, p)) && (!way.with || way.with.some(o => c.options.includes(o))) && (!way.danger?.includes(c.name) || c.danger) && says(way, c)).length,
     new: calls.filter(c => way.new.some(p => matches(c.name, p))).length,
   }]));
 }
