@@ -99,7 +99,7 @@ class HostPersonBody extends StatelessWidget {
       status: messaging ? CatchButtonStatus.loading : CatchButtonStatus.idle,
       onPressed: messaging ? null : onMessage,
     );
-    final stats = _HostPersonStats(state: state, pane: pane);
+    final stats = _HostPersonStats(state: state);
     final nights = CatchSection(
       title: l10n.hostPeopleNightsTitle,
       empty: l10n.hostPeopleNightsEmpty,
@@ -267,12 +267,11 @@ String hostPersonLine(AppLocalizations l10n, HostPersonState state) {
   return l10n.hostPeoplePersonSince(month: AppTimeFormatters.longMonth(since));
 }
 
-/// Nights, Spent and Missed: two to a row on a phone, one row in the pane.
+/// Nights, Spent and Missed in one row.
 class _HostPersonStats extends StatelessWidget {
-  const _HostPersonStats({required this.state, required this.pane});
+  const _HostPersonStats({required this.state});
 
   final HostPersonState state;
-  final bool pane;
 
   @override
   Widget build(BuildContext context) {
@@ -310,26 +309,6 @@ class _HostPersonStats extends StatelessWidget {
         noteTone: CatchMetricTileTone.success,
       ),
     ];
-    if (pane || tiles.length < 3) {
-      return CatchStack(
-        direction: CatchStackDirection.row,
-        equal: true,
-        children: tiles,
-      );
-    }
-    return CatchStack(
-      children: [
-        CatchStack(
-          direction: CatchStackDirection.row,
-          equal: true,
-          children: tiles.take(2).toList(),
-        ),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          equal: true,
-          children: tiles.skip(2).toList(),
-        ),
-      ],
-    );
+    return CatchMetricSection(children: tiles);
   }
 }
