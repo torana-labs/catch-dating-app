@@ -14,6 +14,7 @@ CatchCopy catchCopy(AppLocalizations l10n) => _copies[l10n] ??= CatchCopy(
   timePicker: catchTimePickerCopy(l10n),
   fewer: (label) => l10n.coreCatchStepperFewer(label: label.toLowerCase()),
   more: (label) => l10n.coreCatchStepperMore(label: label.toLowerCase()),
+  noName: l10n.sharedPersonNoName,
 );
 
 final _copies = Expando<CatchCopy>();

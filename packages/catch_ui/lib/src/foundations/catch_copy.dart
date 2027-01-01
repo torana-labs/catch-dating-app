@@ -20,6 +20,7 @@ class CatchCopy {
     required this.timePicker,
     required this.fewer,
     required this.more,
+    required this.noName,
   });
 
   final CatchFieldCopy field;
@@ -30,6 +31,9 @@ class CatchCopy {
   /// What a stepper's two buttons do to what it counts: "Fewer places".
   final String Function(String label) fewer;
   final String Function(String label) more;
+
+  /// Stands in for a person whose name is not known.
+  final String noName;
 
   /// What the pieces say outside every scope, as in a test or a story. It
   /// matches the app's own English word for word.
@@ -75,6 +79,7 @@ class CatchCopy {
     ),
     fewer: _fewer,
     more: _more,
+    noName: 'No name',
   );
 }
 

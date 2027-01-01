@@ -63,6 +63,30 @@ void main() {
     );
   }, variant: _iOS);
 
+  testWidgets('a person without a name says so, with an icon and no letters', (
+    tester,
+  ) async {
+    await _pump(tester, const [
+      CatchPersonRow(key: ValueKey('unknown'), name: null),
+      CatchPersonRow(name: ' '),
+      CatchPersonRow(name: 'Asha Rao'),
+    ]);
+    expect(find.text('No name'), findsNWidgets(2));
+    expect(find.byIcon(CatchIcons.person), findsNWidgets(2));
+    expect(find.text('NN'), findsNothing);
+    expect(
+      tester
+          .getTopLeft(
+            find.descendant(
+              of: find.byKey(const ValueKey('unknown')),
+              matching: find.text('No name'),
+            ),
+          )
+          .dx,
+      tester.getTopLeft(find.text('Asha Rao')).dx,
+    );
+  });
+
   testWidgets('every row of a list has the same picture size and text edge', (
     tester,
   ) async {
