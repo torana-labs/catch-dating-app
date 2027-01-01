@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {CHECKS, CHECK_IDS, findingKey, scoreMeasurement} from "./score.mjs";
+import {unexpectedError} from "./error_state.mjs";
 import {loadCopy} from "./repeat.mjs";
 import {dedupeFit, fitIssues, kitFindings, screenIssues} from "./rank.mjs";
 
@@ -27,6 +28,12 @@ export function scoreScreen(entry, runDir, rules, {app, copy} = {}) {
     const fit = dedupeFit(fs.existsSync(fitFile) ? readJson(fitFile) : {});
     const png = fs.existsSync(path.join(dir, `${label}.png`)) ? `screens/${entry.id}/${label}.png` : null;
     if (m.threw) failures.push({id: entry.id, variant: label, reason: m.threw});
+    if (m.cutOff) failures.push({id: entry.id, variant: label, reason: "opens a dialog, sheet or page that its picture leaves out (set includeOverlays)"});
+    // Anything else thrown while drawing leaves a hole in the picture.
+    const broke = fit.errors.find(e => e.kind !== "overflow");
+    if (broke && !m.threw) failures.push({id: entry.id, variant: label, reason: `stopped drawing a part: ${broke.t}`});
+    const error = unexpectedError(entry.id, m, rules);
+    if (error) failures.push({id: entry.id, variant: label, reason: error});
     const scored = m.texts ? scoreMeasurement(m, rules, {app, copy}) : {findings: Object.fromEntries(CHECK_IDS.map(k => [k, []])), stats: {}};
     variants.push({
       label,
