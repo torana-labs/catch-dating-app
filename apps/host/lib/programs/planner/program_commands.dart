@@ -35,8 +35,9 @@ Future<bool> runHostProgramCommand(
   String? done,
   ValueChanged<String?>? onFailed,
   ProviderContainer? container,
+  AppLocalizations? words,
 }) async {
-  final l10n = context.l10n;
+  final l10n = words ?? context.l10n;
   onFailed?.call(null);
   // Captured before the write: the screen may be gone when it finishes. The
   // write and the refresh run through the screen's container.
@@ -80,7 +81,8 @@ Future<bool> runHostProgramCommand(
 }
 
 /// The same for a sheet that stays open while it saves: null once it worked,
-/// else why not. Once the sheet is gone the app's own message says it, because
+/// else why not. A write that may start once the page is gone brings its own
+/// [container] and [words]. Once the sheet is gone the app's own message says it, because
 /// nothing else is left to say it in.
 Future<String?> runHostProgramSheetCommand(
   BuildContext page,
@@ -89,12 +91,14 @@ Future<String?> runHostProgramSheetCommand(
   required String reason,
   required Future<Object?> Function(ProgramWorkspaceController controller) run,
   ProviderContainer? container,
+  AppLocalizations? words,
   String? done,
 }) async {
   String? failure;
   final saved = await runHostProgramCommand(
     page,
     container: container,
+    words: words,
     programId: programId,
     reason: reason,
     run: run,

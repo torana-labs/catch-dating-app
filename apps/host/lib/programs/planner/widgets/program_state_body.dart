@@ -3,7 +3,8 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// A program page while it loads, or when its read failed, with Try again.
+/// A program page while nothing of it is read yet, or when that failed, with
+/// Try again.
 class HostProgramStateBody extends StatelessWidget {
   const HostProgramStateBody({
     super.key,
@@ -35,41 +36,37 @@ class HostProgramStateBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final title = this.title;
-    final state = status == HostProgramStatus.error
-        ? CatchErrorState(
-            title: errorTitle ?? l10n.hostProgramPageErrorTitle,
-            message: l10n.hostProgramErrorBody,
-            retryLabel: l10n.hostProgramRetry,
-            onRetry: onRetry,
-          )
-        : const CatchLoadingIndicator();
-    if (title == null) return CatchPageBody.screen(child: state);
-    return CatchPane(
-      child: CatchPageBody.sections([
-        CatchPaneHeader(
-          title: title,
-          back: CatchTopBarBack(
-            label: l10n.hostProgramBackToProgram,
-            onPressed: onBack,
-          ),
-        ),
-        if (status == HostProgramStatus.error)
-          state
-        else
-          const CatchSkeleton.content(
-            child: CatchSection(
-              title: CatchSkeleton.sampleRecordTitle,
-              children: [
-                CatchPersonRow(name: CatchSkeleton.samplePersonName),
-                CatchPersonRow(name: CatchSkeleton.samplePersonName),
-                CatchPersonRow(name: CatchSkeleton.samplePersonName),
-              ],
+    final body = CatchDataBody<List<String>>(
+      data: hostProgramData(
+        context.l10n,
+        status: status,
+        value: null,
+        onRetry: onRetry,
+        errorTitle: errorTitle,
+      ),
+      sample: const [
+        CatchSkeleton.samplePersonName,
+        CatchSkeleton.samplePersonName,
+        CatchSkeleton.samplePersonName,
+      ],
+      header: title == null
+          ? null
+          : CatchPaneHeader(
+              title: title,
+              back: CatchTopBarBack(
+                label: context.l10n.hostProgramBackToProgram,
+                onPressed: onBack,
+              ),
             ),
-          ),
-      ]),
+      sectionsBuilder: (names) => [
+        CatchSection(
+          title: CatchSkeleton.sampleRecordTitle,
+          children: [for (final name in names) CatchPersonRow(name: name)],
+        ),
+      ],
     );
+    return title == null ? body : CatchPane(child: body);
   }
 }
 

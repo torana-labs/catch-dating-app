@@ -1,4 +1,3 @@
-import 'package:catch_host_app/programs/planner/parts/program_function_row.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -46,6 +45,37 @@ class HostProgramBody extends StatelessWidget {
 
   /// Opens the live board; shown once the program has started.
   final VoidCallback? onLiveBoard;
+
+  /// A function that is off is muted and says so in place of its replies.
+  CatchSectionStep _step(
+    AppLocalizations l10n,
+    HostProgramState state,
+    OrganizerFunctionDetail function,
+  ) {
+    final cancelled = function.status == ProgramFunctionStatus.cancelled;
+    // Null while the guest list is still on its way.
+    final replies = cancelled || state.guests == null
+        ? null
+        : state.replies(function);
+    return CatchSectionStep(
+      time: AppTimeFormatters.time(function.startsAt),
+      title: function.name,
+      subtitle: [
+        function.venueName,
+        if (replies != null)
+          l10n.hostProgramFunctionReplies(
+            coming: replies.coming,
+            invited: replies.invited,
+            waiting: replies.noReply,
+          ),
+      ].join('\n'),
+      meta: cancelled ? l10n.hostProgramFunctionCancelled : null,
+      status: cancelled
+          ? CatchSectionStepStatus.done
+          : CatchSectionStepStatus.next,
+      onTap: () => onOpenFunction(function),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -126,17 +156,12 @@ class HostProgramBody extends StatelessWidget {
               ),
               title: AppTimeFormatters.weekdayDayMonth(day),
               children: [
-                for (final function in functions)
-                  ProgramFunctionRow(
-                    key: ValueKey<String>(
-                      'host-programme-function-${function.functionId}',
-                    ),
-                    function: function,
-                    replies: state.guests == null
-                        ? null
-                        : state.replies(function),
-                    onTap: () => onOpenFunction(function),
-                  ),
+                CatchTimelineList(
+                  steps: [
+                    for (final function in functions)
+                      _step(l10n, state, function),
+                  ],
+                ),
               ],
             ),
           if (days.isNotEmpty && !archived)

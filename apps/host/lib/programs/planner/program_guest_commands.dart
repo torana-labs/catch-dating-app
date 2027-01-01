@@ -235,6 +235,7 @@ Future<bool> editHostProgramAnswers(
   // An answer that waited for the one before goes out even if the sheet and
   // the page are closed by then.
   final container = ProviderScope.containerOf(context, listen: false);
+  final l10n = context.l10n;
   return await showCatchBottomSheet<bool>(
         context: context,
         builder: (sheetContext) => HostProgramAnswersSheet(
@@ -248,6 +249,7 @@ Future<bool> editHostProgramAnswers(
             context,
             sheetContext,
             container: container,
+            words: l10n,
             programId: programId,
             reason: 'record a guest answer',
             run: (controller) => controller.recordFunctionRsvp(
