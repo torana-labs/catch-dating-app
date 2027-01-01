@@ -149,7 +149,8 @@ void main() {
       claim: () => answer.future,
     );
 
-    await tester.tap(find.text('Lantern Lane Social'));
+    final found = find.widgetWithText(CatchPersonRow, 'Lantern Lane Social');
+    await tester.tap(found);
     await pumpFeatureUi(tester);
     final container = ProviderScope.containerOf(
       tester.element(find.text('Claim your page')),
@@ -162,9 +163,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.bySemanticsLabel('Back'));
     await tester.pump();
-    await tester.tapAt(
-      tester.getCenter(find.text('None of these, start a new page')),
-    );
+    await tester.tapAt(tester.getCenter(found));
     await tester.pump();
     expect(find.text('Is this you?'), findsOneWidget);
 

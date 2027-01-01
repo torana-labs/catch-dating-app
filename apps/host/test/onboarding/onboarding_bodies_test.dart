@@ -27,6 +27,7 @@ void main() {
         onNameChanged: (value) => calls.add('name:$value'),
         onCityChanged: (value) => calls.add('city:$value'),
         onAreaChanged: (value) => calls.add('area:$value'),
+        onClaim: (_) {},
       ),
     );
 

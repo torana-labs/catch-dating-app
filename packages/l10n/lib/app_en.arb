@@ -420,8 +420,6 @@
   "@hostOnboardingFoundTitle": {"description": "Organizer setup step one title when Outmore found a page for the phone number.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
   "hostOnboardingFoundLead": "Outmore found a page that may be yours from your phone number. Claim it to start from what it already has, or start a new page.",
   "@hostOnboardingFoundLead": {"description": "Organizer setup lead over the pages found for the number.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
-  "hostOnboardingFoundNotMe": "None of these, start a new page",
-  "@hostOnboardingFoundNotMe": {"description": "Action to dismiss the found pages and start a new page.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
   "hostOnboardingFoundPending": "Claim waiting for review",
   "@hostOnboardingFoundPending": {"description": "Badge on a found page the host already claimed.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
   "hostOnboardingFoundSourceSelfVerified": "You sent this page in",
