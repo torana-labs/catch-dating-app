@@ -9,12 +9,16 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
-/// Whole-unit money as the bill prints it, such as ₹1,26,000 for rupees.
+/// Money as the bill prints it, such as ₹1,26,000, or ₹1,999.50 when it is
+/// not whole: rounding would hide a difference the check found.
 String hostProgramMoney(int minor, String currency) =>
     NumberFormat.simpleCurrency(
       locale: moneyFormatLocale(Intl.getCurrentLocale(), currency),
       name: currency,
-      decimalDigits: 0,
+      decimalDigits:
+          minor % currencyDefinitionForCode(currency).minorUnitFactor == 0
+          ? 0
+          : null,
     ).format(currencyMajorUnits(minor, currency));
 
 /// Checking a bill (RbProgReconcile) as a feed beside its aside. The main

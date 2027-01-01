@@ -327,13 +327,13 @@ void main() {
           plan: ready.plan,
           door: ready.door,
           ticketSalesMinor: 49900,
-          ticketsSold: 1,
           arrivalReady: true,
         ),
       );
       expect(find.text('3 of 4 done'), findsOneWidget);
       expect(find.text('Arrival message is ready'), findsOneWidget);
-      expect(find.text('1 ticket sold'), findsOneWidget);
+      // Booked already counts the places; not every one of them was sold.
+      expect(find.textContaining('sold'), findsNothing);
     });
 
     testWidgets('ready shows the poster, the checklist, the links, '

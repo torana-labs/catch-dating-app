@@ -9591,8 +9591,8 @@
   },
   "paymentsPaymentHistoryScreenLabelRefundPending": "Refund pending",
   "@paymentsPaymentHistoryScreenLabelRefundPending": {
-    "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (label).",
-    "x-audience": "consumer",
+    "description": "A refund is owed and not returned yet: the guest's payment history and the host's Sales.",
+    "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
   },
@@ -26005,8 +26005,6 @@
   "@hostCreatePlanVisibleBody": {"description": "Create plan subtitle: guests see the plan.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateRepeatBody": "We''ll set up the next 8 for you to edit",
   "@hostCreateRepeatBody": {"description": "Create when subtitle: the series it sets up.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
-  "hostEventSettingsTicketsSold": "{count, plural, =1{1 ticket sold} other{{count} tickets sold}}",
-  "@hostEventSettingsTicketsSold": {"description": "Workspace ticket sales: tickets sold.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostCreateRepeatOn": "Every {weekday}",
   "@hostCreateRepeatOn": {"description": "Create when switch: repeat on the event's weekday.", "placeholders": {"weekday": {}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostFollowerUpdatePostedWhatsapp": "{count, plural, =0{Posted to followers. Nobody has ticked WhatsApp updates yet.} =1{Posted to followers. Sending on WhatsApp to 1 follower.} other{Posted to followers. Sending on WhatsApp to {count} followers.}}",
