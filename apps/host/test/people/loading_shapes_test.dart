@@ -87,7 +87,6 @@ void main() {
     'removed people': HostRemovedPeopleSheet(
       removed: null,
       failed: false,
-      restoring: false,
       onRestore: (_) {},
       onRetry: () {},
     ),

@@ -79,7 +79,7 @@ final hostSheetCaptures = <ScreenCaptureEntry>[
       _people,
       () => HostPersonDetailsSheet(
         detail: peopleDetail(),
-        onSave: (_) async => true,
+        onSave: (_) async {},
       ),
     ),
     (
@@ -95,7 +95,7 @@ final hostSheetCaptures = <ScreenCaptureEntry>[
     (
       'person_call',
       _people,
-      () => HostPersonCallSheet(onSave: (_) async => true),
+      () => HostPersonCallSheet(onSave: (_) async {}),
     ),
     ('message_review', _people, hostComposeReviewCapture),
     ('message_refused', _people, () => hostComposeReviewCapture(refused: true)),

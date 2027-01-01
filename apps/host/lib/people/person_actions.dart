@@ -3,6 +3,7 @@ import 'package:catch_audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_audience/domain/crm/host_audience_contact_detail.dart';
 import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_audience/domain/crm/host_manual_send_task.dart';
+import 'package:catch_audience/domain/crm/host_removed_person.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_host_app/people/host_audience_controller.dart';
 import 'package:catch_host_app/people/host_customers_controller.dart';
@@ -14,9 +15,12 @@ import 'package:catch_host_app/people/widgets/person_details_sheet.dart';
 import 'package:catch_host_app/people/widgets/removed_people_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/external_links.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,36 +30,74 @@ import 'package:material_ui/material_ui.dart';
 Future<void> addHostPersonNote(
   BuildContext context,
   HostAudienceContactDetail detail,
-) async {
+) {
   // Captured before any await: the screen may close while the write runs.
   final container = ProviderScope.containerOf(context, listen: false);
   final l10n = context.l10n;
-  final body = await showCatchBottomSheet<String>(
+  return showCatchBottomSheet<String>(
     context: context,
     builder: (_) => HostPeopleTextSheet(
       title: l10n.hostPeopleAddNote,
       fieldTitle: l10n.hostPeopleNoteField,
       placeholder: l10n.hostPeopleNotesNote,
       saveLabel: l10n.hostPeopleAddNoteSave,
-      maxLength: 2000,
+      maxLength: _noteLength,
       lines: 4,
+      onSave: (body) => HostPeopleCommands.noteMutation.run(
+        container,
+        (tx) => tx
+            .get(hostPeopleCommandsProvider)
+            .addNote(
+              organizerId: detail.organizerId,
+              contactId: detail.contactId,
+              body: body,
+            ),
+      ),
     ),
   );
-  if (body == null || !context.mounted) return;
-  try {
-    await HostPeopleCommands.noteMutation.run(
-      container,
-      (tx) => tx
-          .get(hostPeopleCommandsProvider)
-          .addNote(
-            organizerId: detail.organizerId,
-            contactId: detail.contactId,
-            body: body,
-          ),
+}
+
+/// Asks for a tag and adds it to the person's tags.
+Future<void> addHostPersonTag(
+  BuildContext context,
+  HostAudienceContactDetail detail,
+) async {
+  // Captured before any await: the screen may close while the write runs.
+  final container = ProviderScope.containerOf(context, listen: false);
+  final l10n = context.l10n;
+  if (detail.manualTags.length >= HostPeopleCommands.tagLimit) {
+    showCatchNotice(
+      context,
+      l10n.hostPeopleTagLimit(count: HostPeopleCommands.tagLimit),
+      tone: CatchNoticeTone.warning,
     );
-  } on Object {
-    // The mutation is watched for errors, which the screen shows.
+    return;
   }
+  await showCatchBottomSheet<String>(
+    context: context,
+    builder: (_) => HostPeopleTextSheet(
+      title: l10n.hostPeopleAddTag,
+      fieldTitle: l10n.hostPeopleTagField,
+      saveLabel: l10n.hostPeopleAddTagSave,
+      maxLength: CatchContractConstraints
+          .mutateOrganizerContactCallablePayloadManualTagsItems
+          .maxLength,
+      onSave: (label) => HostPeopleCommands.tagsMutation.run(
+        container,
+        (tx) => tx
+            .get(hostPeopleCommandsProvider)
+            .setTags(
+              organizerId: detail.organizerId,
+              contactId: detail.contactId,
+              expectedRevision: detail.revision,
+              labels: {
+                for (final tag in detail.manualTags) tag.label,
+                label,
+              }.toList(),
+            ),
+      ),
+    ),
+  );
 }
 
 /// Changes [note], fenced by its revision. The sheet stays open until the
@@ -76,9 +118,9 @@ Future<void> editHostPersonNote(
       placeholder: l10n.hostPeopleNotesNote,
       saveLabel: l10n.hostPeopleAddNoteSave,
       initialValue: note.body,
-      maxLength: 2000,
+      maxLength: _noteLength,
       lines: 4,
-      onSave: (body) => _ran(
+      onSave: (body) => _run(
         container,
         HostCustomersController.noteEditMutation,
         (customers) => customers.editNote(
@@ -101,7 +143,7 @@ Future<void> logHostPersonCall(
   final logged = await showCatchBottomSheet<bool>(
     context: context,
     builder: (_) => HostPersonCallSheet(
-      onSave: (call) => _ran(
+      onSave: (call) => _run(
         container,
         HostCustomersController.callMutation,
         (customers) => customers.recordOutreach(
@@ -143,30 +185,26 @@ Future<void> whatsappHostPersonByHand(
       title: context.l10n.hostPeopleWhatsappByHand,
       fieldTitle: context.l10n.hostPeopleWhatsappByHandField,
       saveLabel: context.l10n.hostPeopleWhatsappByHandNext,
-      maxLength: 1000,
+      maxLength: CatchContractConstraints
+          .prepareOrganizerManualSendTaskCallablePayloadPrefillText
+          .maxLength,
       lines: 4,
       onSave: (text) async {
         if (text != preparedText) {
           preparedText = text;
           requestId = newRequestId();
         }
-        try {
-          task = await HostAudienceController.prepareManualSendMutation.run(
-            container,
-            (tx) => tx
-                .get(hostAudienceControllerProvider)
-                .prepareManualSendTask(
-                  organizerId: detail.organizerId,
-                  contactId: detail.contactId,
-                  requestId: requestId!,
-                  prefillText: text,
-                ),
-          );
-          return true;
-        } on Object {
-          // The mutation is watched for errors, which the screen shows.
-          return false;
-        }
+        task = await HostAudienceController.prepareManualSendMutation.run(
+          container,
+          (tx) => tx
+              .get(hostAudienceControllerProvider)
+              .prepareManualSendTask(
+                organizerId: detail.organizerId,
+                contactId: detail.contactId,
+                requestId: requestId!,
+                prefillText: text,
+              ),
+        );
       },
     ),
   );
@@ -194,20 +232,20 @@ Future<void> changeHostPersonDetails(
     builder: (_) => HostPersonDetailsSheet(
       detail: detail,
       contacts: contacts,
-      onSave: (draft) => _ran(
+      onSave: (details) => _run(
         container,
         HostCustomersController.detailsMutation,
         (customers) => customers.mutateCustomer(
           organizerId: detail.organizerId,
           contactId: detail.contactId,
           expectedRevision: detail.revision,
-          displayNameOverride: draft.name == detail.displayName
+          displayNameOverride: details.name == detail.displayName
               ? null
-              : draft.name,
-          phoneE164: draft.phone,
-          updatePhoneE164: draft.phone != detail.phoneE164,
-          email: draft.email,
-          updateEmail: draft.email != detail.email,
+              : details.name,
+          phoneE164: details.phone,
+          updatePhoneE164: details.phone != detail.phoneE164,
+          email: details.email,
+          updateEmail: details.email != detail.email,
         ),
       ),
     ),
@@ -235,19 +273,23 @@ Future<void> removeHostPerson(
   final root = Navigator.of(context, rootNavigator: true).context;
   final uid = catchAsyncStateFromAsyncValue(container.read(uidProvider)).value;
   if (uid == null) return;
-  final removed = await _ran(
-    container,
-    HostCustomersController.removeMutation,
-    (customers) => customers.removeCustomer(
-      key: (
-        actorUid: uid,
-        organizerId: detail.organizerId,
-        contactId: detail.contactId,
+  try {
+    await _run(
+      container,
+      HostCustomersController.removeMutation,
+      (customers) => customers.removeCustomer(
+        key: (
+          actorUid: uid,
+          organizerId: detail.organizerId,
+          contactId: detail.contactId,
+        ),
+        expectedRevision: detail.revision,
       ),
-      expectedRevision: detail.revision,
-    ),
-  );
-  if (!removed) return;
+    );
+  } on Object {
+    // Their page shows why, from the mutation.
+    return;
+  }
   if (root.mounted) {
     showCatchNotice(
       root,
@@ -261,60 +303,67 @@ Future<void> removeHostPerson(
 /// Lists the people removed from People and restores the ones picked. The
 /// sheet stays open, so a slip can be undone and more than one restored.
 Future<void> showHostRemovedPeople(BuildContext context, String organizerId) {
-  final container = ProviderScope.containerOf(context, listen: false);
+  final l10n = context.l10n;
   return showCatchBottomSheet<void>(
     context: context,
     builder: (_) => Consumer(
-      builder: (sheetContext, ref, _) {
+      builder: (context, ref, _) {
         final removed = catchAsyncStateFromAsyncValue(
           ref.watch(hostRemovedPeopleProvider(organizerId)),
         );
+        final restoring = ref.watch(HostCustomersController.restoreMutation);
+
+        Future<void> restore(HostRemovedPerson person) async {
+          // The list is read again after each one; until then a second would
+          // go out against the old one.
+          if (removed.isLoading || restoring.isPending) return;
+          await HostCustomersController.restoreMutation.run(
+            ref,
+            (tx) => tx
+                .get(hostCustomersControllerProvider)
+                .restoreCustomer(organizerId: organizerId, person: person),
+          );
+          if (!context.mounted) return;
+          final name = person.displayName?.trim() ?? '';
+          showCatchNotice(
+            context,
+            name.isEmpty
+                ? l10n.hostPeopleRestoredNoName
+                : l10n.hostPeopleRestored(name: name),
+            tone: CatchNoticeTone.success,
+          );
+        }
+
         return HostRemovedPeopleSheet(
           removed: removed.value,
           failed: removed.hasError,
-          restoring:
-              removed.isLoading ||
-              ref.watch(HostCustomersController.restoreMutation).isPending,
+          error: restoring.hasError
+              ? mutationErrorMessage(
+                  restoring,
+                  l10n: l10n,
+                  context: AppErrorContext.organizer,
+                )
+              : null,
           onRetry: () => ref.invalidate(hostRemovedPeopleProvider(organizerId)),
-          onRestore: (person) async {
-            final restored = await _ran(
-              container,
-              HostCustomersController.restoreMutation,
-              (customers) => customers.restoreCustomer(
-                organizerId: organizerId,
-                person: person,
-              ),
-            );
-            if (!restored || !context.mounted) return;
-            final name = person.displayName?.trim() ?? '';
-            showCatchNotice(
-              context,
-              name.isEmpty
-                  ? context.l10n.hostPeopleRestoredNoName
-                  : context.l10n.hostPeopleRestored(name: name),
-              tone: CatchNoticeTone.success,
-            );
-          },
+          // A failure shows in the sheet, from the mutation.
+          onRestore: (person) => restore(person).ignore(),
         );
       },
     ),
   );
 }
 
-/// Runs [command] as [mutation] and says whether it worked. The page listens
-/// to the mutation and shows why it did not.
-Future<bool> _ran<T>(
+/// The longest note the server keeps.
+final _noteLength = CatchContractConstraints
+    .createOrganizerContactNoteCallablePayloadBody
+    .maxLength;
+
+/// Runs [command] as [mutation].
+Future<void> _run<T>(
   ProviderContainer container,
   Mutation<T> mutation,
   Future<T> Function(HostCustomersController customers) command,
-) async {
-  try {
-    await mutation.run(
-      container,
-      (tx) => command(tx.get(hostCustomersControllerProvider)),
-    );
-    return true;
-  } on Object {
-    return false;
-  }
-}
+) => mutation.run(
+  container,
+  (tx) => command(tx.get(hostCustomersControllerProvider)),
+);

@@ -80,6 +80,9 @@
       "initialNote",
       "phoneE164"
     ],
+    "createOrganizerContactNoteCallablePayload": [
+      "body"
+    ],
     "createOrganizerFormAutomationCallablePayload": [
       "actions.items.campaignId",
       "actions.items.eventId",
@@ -222,6 +225,9 @@
       "exploreJoinedOnly",
       "suvbotTesterPhoneNumber"
     ],
+    "mutateOrganizerContactCallablePayload": [
+      "manualTags.items"
+    ],
     "onboardingDraftDocument": [
       "firstName",
       "lastName",
@@ -265,6 +271,9 @@
     "placesAutocompleteCallablePayload": [
       "input"
     ],
+    "prepareOrganizerManualSendTaskCallablePayload": [
+      "prefillText"
+    ],
     "profilePromptAnswer": [
       "answer"
     ],
@@ -307,6 +316,9 @@
       "amountMinor",
       "note",
       "reference"
+    ],
+    "recordOrganizerContactOutreachCallablePayload": [
+      "note"
     ],
     "requestOrganizerClaimCallablePayload": [
       "requesterName"
@@ -483,6 +495,9 @@
       "initiation.triggerKind",
       "name",
       "sense"
+    ],
+    "upsertOrganizerSavedAudienceCallablePayload": [
+      "name"
     ],
     "upsertProgramFunctionCallablePayload": [
       "checkInEnabled",

@@ -29,24 +29,21 @@ void main() {
 
     expect(find.byType(CatchScreen), findsOneWidget);
     expect(find.byType(CatchSheet), findsNothing);
-    expect(
-      find.byKey(const ValueKey('host-add-customer-details')),
-      findsOneWidget,
-    );
-    expect(
-      find.byKey(const ValueKey('host-add-customer-memory')),
-      findsOneWidget,
-    );
-    expect(
-      _fieldTitle(tester, 'host-add-customer-name'),
-      'Name shown to your team',
-    );
-    expect(_fieldTitle(tester, 'host-add-customer-phone'), 'Mobile number');
-    expect(_fieldTitle(tester, 'host-add-customer-email'), 'Email');
-    await tester.ensureVisible(
-      find.byKey(const ValueKey('host-add-customer-note')),
-    );
-    expect(_fieldTitle(tester, 'host-add-customer-note'), 'Private note');
+    for (final (field, label) in [
+      ('name', 'Name shown to your team'),
+      ('phone', 'Mobile number'),
+      ('email', 'Email'),
+      ('note', 'Private note'),
+    ]) {
+      expect(
+        find.descendant(
+          of: find.byKey(ValueKey('host-add-customer-$field')),
+          matching: find.textContaining(label),
+        ),
+        findsWidgets,
+        reason: field,
+      );
+    }
     expect(
       find.textContaining('doesn’t give you permission to send them messages'),
       findsOneWidget,
@@ -101,6 +98,16 @@ void main() {
           find.text('Add or keep at least one mobile number or email address.'),
           findsNothing,
         );
+        // Why it failed stays over the button until the next try.
+        final failure = find.descendant(
+          of: find.byType(CatchDock),
+          matching: find.byType(CatchNotice),
+        );
+        await tester.pump(const Duration(minutes: 1));
+        expect(failure, findsOneWidget);
+        await tester.tap(_add);
+        await tester.pump();
+        expect(controller.requests, hasLength(2));
         expect(tester.takeException(), isNull);
       },
     );
@@ -148,10 +155,15 @@ void main() {
     await tester.tap(_add);
     await tester.pump();
     expect(controller.requests, hasLength(1));
-    final name = tester.widget<CatchField>(
-      find.byKey(const ValueKey('host-add-customer-name')),
+    await tester.tap(_input('host-add-customer-name'), warnIfMissed: false);
+    await tester.pump();
+    expect(
+      tester
+          .widget<TextField>(_input('host-add-customer-name'))
+          .focusNode
+          ?.hasFocus,
+      isFalse,
     );
-    expect(name.states, contains(WidgetState.disabled));
 
     pending.complete(
       const HostCreatedCustomer(
@@ -177,9 +189,6 @@ Finder _input(String key) => find.descendant(
   of: find.byKey(ValueKey(key)),
   matching: find.byType(TextField),
 );
-
-String? _fieldTitle(WidgetTester tester, String key) =>
-    tester.widget<CatchField>(find.byKey(ValueKey(key))).title;
 
 Future<void> _pumpAddCustomer(
   WidgetTester tester, {

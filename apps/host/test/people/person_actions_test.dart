@@ -303,9 +303,7 @@ Future<void> _editNote(WidgetTester tester, String body) async {
 }
 
 Future<void> _pickOutcome(WidgetTester tester, String outcome) async {
-  await tester.ensureVisible(_key('host-person-call-outcome'));
-  await tester.tap(_key('host-person-call-outcome'));
-  await pumpFeatureUi(tester);
+  await tester.ensureVisible(find.text(outcome));
   await tester.tap(find.text(outcome));
   await pumpFeatureUi(tester);
 }
@@ -610,13 +608,13 @@ void main() {
       await _pick(tester, 'Change details');
       await tester.enterText(
         _input('host-person-details-phone'),
-        '+919800000002',
+        '9800000002',
       );
       await tester.tap(_key('host-person-details-save'));
       await pumpFeatureUi(tester);
 
       expect(find.text(refused), findsOneWidget);
-      expect(find.text('+919800000002'), findsOneWidget);
+      expect(find.text('9800000002'), findsOneWidget);
     });
   });
 

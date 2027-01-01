@@ -297,7 +297,6 @@ Widget hostRemovedPeopleCapture() => HostRemovedPeopleSheet(
     ],
   ),
   failed: false,
-  restoring: false,
   onRestore: (_) {},
   onRetry: () {},
 );
