@@ -1,10 +1,10 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_link_row.dart';
 import 'package:catch_ui/src/components/catch_section.dart';
 import 'package:catch_ui/src/components/catch_settings_entry.dart';
 import 'package:catch_ui/src/patterns/catch_page_body.dart';
 import 'package:catch_ui/src/patterns/catch_page_body_size.dart';
-import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:flutter/widgets.dart';
 
 /// One group of a [CatchSettingsBody]: a title and its settings. A group with
