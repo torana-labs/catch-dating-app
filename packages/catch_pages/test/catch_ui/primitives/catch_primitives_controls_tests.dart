@@ -46,7 +46,6 @@ void _registerCatchPrimitivesControlsTests() {
     late final List<TextStyle> styles;
     late final List<TextStyle> displays;
     late final TextStyle kicker;
-    late final TextStyle badgeCaps;
 
     await tester.pumpWidget(
       _wrap(
@@ -70,7 +69,6 @@ void _registerCatchPrimitivesControlsTests() {
                 CatchTextStyles.badge(context),
               ];
               kicker = CatchTextStyles.kicker(context);
-              badgeCaps = CatchTextStyles.badgeCaps(context);
               return const Text('Typography sample');
             },
           ),
@@ -94,7 +92,6 @@ void _registerCatchPrimitivesControlsTests() {
       expect(style.letterSpacing, closeTo(size * trackingEm, 1e-9));
     }
     expect(kicker.letterSpacing, 0);
-    expect(badgeCaps.letterSpacing, 0);
   });
 
   testWidgets(

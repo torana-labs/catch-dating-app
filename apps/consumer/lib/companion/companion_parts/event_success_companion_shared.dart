@@ -235,7 +235,7 @@ String _heroBadgeLabel({
 }) {
   if (attended && eventEnded) return 'Event done';
   if (attended) return 'Checked in';
-  if (showSelfCheckIn) return 'Check in open';
+  if (showSelfCheckIn) return 'Check-in is open';
   return 'Booked';
 }
 

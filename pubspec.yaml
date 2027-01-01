@@ -154,7 +154,6 @@ dependencies:
   google_maps_flutter: ^2.18.1
   http: ^1.7.0
   mobile_scanner: ^7.5.1
-  qr_flutter: ^4.1.0
   audioplayers: ^6.6.0
   lottie: ^3.8.2
   flutter_reorderable_grid_view: ^5.10.0

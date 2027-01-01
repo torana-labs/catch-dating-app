@@ -40,7 +40,7 @@ void main() {
     expect(tappedSlots, isEmpty);
     expect(find.bySemanticsLabel('Photo 1 uploading'), findsOneWidget);
     expect(find.text('Photo 01'), findsOneWidget);
-    expect(find.bySemanticsLabel('Photo slot 2 unavailable'), findsOneWidget);
+    expect(find.bySemanticsLabel('You can’t add photo 2 yet'), findsOneWidget);
   });
 
   testWidgets('the next empty photo slot adds a photo', (tester) async {

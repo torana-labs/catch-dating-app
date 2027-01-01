@@ -134,10 +134,12 @@ void main() {
         CatchNotice.inline(
           body: 'Pick several to offer places at once.',
           tone: CatchNoticeTone.neutral,
-          action: CatchNoticeAction(
-            label: 'Offer places',
-            onPressed: () => pressed++,
-          ),
+          actions: [
+            CatchNoticeAction(
+              label: 'Offer places',
+              onPressed: () => pressed++,
+            ),
+          ],
         ),
       ),
     );

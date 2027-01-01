@@ -1,0 +1,196 @@
+import 'dart:math' as math;
+
+import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_metric_tile.dart';
+import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+
+/// The numbers of a page or a section, as [CatchMetricTile]s in equal shares.
+///
+/// It sets how many stand on a line: up to three on a phone, more where they
+/// have room, and never one alone. Four make two lines of two, five make two
+/// and three. The tiles of a line are the same height.
+///
+/// Where three would leave one alone, and on a phone at large text, each tile
+/// takes a line.
+class CatchMetricSection extends MultiChildRenderObjectWidget {
+  /// Takes [CatchMetricTile]s, or feature tiles that draw one.
+  const CatchMetricSection({super.key, required super.children});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderMetricSection(
+    stacked: _stacked(context),
+    textDirection: Directionality.of(context),
+  );
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _RenderMetricSection)
+        ..stacked = _stacked(context)
+        ..textDirection = Directionality.of(context);
+
+  /// From this text size a share of a phone's line cuts words in half.
+  static bool _stacked(BuildContext context) =>
+      CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact &&
+      MediaQuery.textScalerOf(context).scale(1) >= 1.6;
+}
+
+class _MetricParentData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderMetricSection extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _MetricParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _MetricParentData> {
+  _RenderMetricSection({required this._stacked, required this._textDirection});
+
+  static const double _gap = CatchSpacing.s3;
+
+  /// The narrowest tile that still holds a label and a short number.
+  static const double _least = 96;
+
+  /// What each needs before more than three share a line.
+  static const double _roomy = 160;
+
+  bool _stacked;
+  set stacked(bool value) {
+    if (_stacked == value) return;
+    _stacked = value;
+    markNeedsLayout();
+  }
+
+  TextDirection _textDirection;
+  set textDirection(TextDirection value) {
+    if (_textDirection == value) return;
+    _textDirection = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _MetricParentData) {
+      child.parentData = _MetricParentData();
+    }
+  }
+
+  /// How many tiles each line holds: as few lines as fit, their counts at most
+  /// one apart, the shorter ones first.
+  List<int> _lines(double width) {
+    if (childCount == 0) return const [];
+    int fitting(double tile) => (width + _gap) ~/ (tile + _gap);
+    final perLine = _stacked
+        ? 1
+        : math.max(fitting(_least).clamp(1, 3), fitting(_roomy));
+    final lines = (childCount / perLine).ceil();
+    final fewest = childCount ~/ lines;
+    if (fewest == 1) {
+      return lines == 1 ? const [1] : List.filled(childCount, 1);
+    }
+    final longer = childCount % lines;
+    return [
+      for (var line = 0; line < lines; line += 1)
+        line < lines - longer ? fewest : fewest + 1,
+    ];
+  }
+
+  /// The height of the tiles laid out at [width], each line as tall as the
+  /// tallest [measure] on it.
+  double _heightAt(
+    double width,
+    double Function(RenderBox tile, double share) measure,
+  ) {
+    final children = getChildrenAsList();
+    var start = 0;
+    var height = 0.0;
+    for (final count in _lines(width)) {
+      final share = (width - _gap * (count - 1)) / count;
+      height +=
+          children
+              .sublist(start, start += count)
+              .map((tile) => measure(tile, share))
+              .reduce(math.max) +
+          _gap;
+    }
+    return math.max(0, height - _gap);
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _heightAt(width, (tile, share) => tile.getMinIntrinsicHeight(share));
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      _heightAt(width, (tile, share) => tile.getMaxIntrinsicHeight(share));
+
+  /// One tile to a line.
+  @override
+  double computeMinIntrinsicWidth(double height) => getChildrenAsList()
+      .map((tile) => tile.getMinIntrinsicWidth(double.infinity))
+      .fold(0, math.max);
+
+  /// Every tile on one line, each as wide as the widest.
+  @override
+  double computeMaxIntrinsicWidth(double height) => childCount == 0
+      ? 0
+      : getChildrenAsList()
+                    .map((tile) => tile.getMaxIntrinsicWidth(double.infinity))
+                    .fold<double>(0, math.max) *
+                childCount +
+            _gap * (childCount - 1);
+
+  Size _layOut(BoxConstraints constraints, {required bool dry}) {
+    assert(constraints.hasBoundedWidth, 'Number tiles share a known width.');
+    final width = constraints.maxWidth;
+    final children = getChildrenAsList();
+    var start = 0;
+    var top = 0.0;
+    for (final count in _lines(width)) {
+      final line = children.sublist(start, start += count);
+      final share = (width - _gap * (count - 1)) / count;
+      final loose = BoxConstraints.tightFor(width: share);
+      final height = line
+          .map(
+            (tile) => dry
+                ? tile.getDryLayout(loose).height
+                : (tile..layout(loose, parentUsesSize: true)).size.height,
+          )
+          .reduce(math.max);
+      if (!dry) {
+        for (final (index, tile) in line.indexed) {
+          // A hair short of tight: a tile given an exact size would keep a later
+          // change of its own height to itself, and its line would not follow.
+          tile.layout(
+            BoxConstraints.tightFor(width: share).copyWith(
+              minHeight: height,
+              maxHeight: height + precisionErrorTolerance,
+            ),
+            parentUsesSize: true,
+          );
+          final along = index * (share + _gap);
+          (tile.parentData! as _MetricParentData).offset = Offset(
+            _textDirection == TextDirection.ltr ? along : width - share - along,
+            top,
+          );
+        }
+      }
+      top += height + _gap;
+    }
+    return constraints.constrain(Size(width, math.max(0, top - _gap)));
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _layOut(constraints, dry: true);
+
+  @override
+  void performLayout() => size = _layOut(constraints, dry: false);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
+}

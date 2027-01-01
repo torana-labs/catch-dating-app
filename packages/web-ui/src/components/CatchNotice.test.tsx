@@ -1,7 +1,7 @@
-import {cleanup, fireEvent, render, screen} from "@testing-library/react";
+import {cleanup, fireEvent, render, screen, waitFor} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
-import {CatchButton} from "./CatchButton";
 import {CatchErrorState} from "./CatchErrorState";
+import {CatchGroundProvider} from "./CatchGroundProvider";
 import {CatchNotice} from "./CatchNotice";
 import {CatchNoticeRegion} from "./CatchNoticeRegion";
 
@@ -29,11 +29,27 @@ describe("CatchNotice", () => {
     expect(calls).toEqual(["dismiss", "open", "dismiss"]);
   });
 
-  it("tints by the accent colour, and the region is a polite live region", () => {
-    render(<CatchNoticeRegion label="Notifications"><CatchNotice dismissLabel="Dismiss" notice={{accentColor: "#5CCB9F", id: "c", title: "Saved"}} /></CatchNoticeRegion>);
+  it("takes the icon of its tone unless the caller names one", async () => {
+    const {container, rerender} = render(<CatchNotice dismissLabel="Dismiss" notice={{id: "c", title: "Saved", tone: "success"}} />);
+    const glyph = () => container.querySelector("[aria-hidden='true'] svg")?.getAttribute("class") ?? "";
+    await waitFor(() => expect(glyph()).toContain("lucide"));
+    const check = glyph();
+    rerender(<CatchNotice dismissLabel="Dismiss" notice={{id: "c", title: "Saved", tone: "warning"}} />);
+    await waitFor(() => expect(glyph()).not.toBe(check));
+    expect(glyph()).toContain("lucide");
+    rerender(<CatchNotice dismissLabel="Dismiss" notice={{icon: <svg data-testid="own" />, id: "c", title: "Saved", tone: "success"}} />);
+    expect(screen.getByTestId("own")).toBeTruthy();
+  });
+
+  it("knows the ground it floats over, and the region is a polite live region", () => {
+    render(
+      <CatchGroundProvider ground="night">
+        <CatchNoticeRegion label="Notifications"><CatchNotice dismissLabel="Dismiss" notice={{id: "d", title: "Saved"}} /></CatchNoticeRegion>
+      </CatchGroundProvider>,
+    );
     const region = screen.getByRole("region", {name: "Notifications"});
     expect(region.getAttribute("aria-live")).toBe("polite");
-    expect((region.firstElementChild as HTMLElement).style.getPropertyValue("--catch-notice-tone")).toBe("#5CCB9F");
+    expect((region.firstElementChild as HTMLElement).dataset.on).toBe("night");
   });
 });
 
@@ -57,32 +73,33 @@ describe("CatchNotice inline recipe", () => {
     expect(screen.getByTestId("glyph").closest("[aria-hidden='true']")).toBeTruthy();
   });
 
-  it("draws the action as a quiet small button, disabled without onPressed", () => {
+  it("draws every action as the same button, filled as on a tile, disabled without onPressed", () => {
     const onPressed = vi.fn();
-    const {rerender} = render(<CatchNotice action={{label: "Offer places", onPressed}} body="Pick several." recipe="inline" tone="neutral" />);
-    const action = screen.getByRole("button", {name: "Offer places"});
-    expect(action.dataset.size).toBe("sm");
-    expect(action.dataset.variant).toBe("quiet");
-    fireEvent.click(action);
-    expect(onPressed).toHaveBeenCalledOnce();
-    rerender(<CatchNotice action={{label: "Offer places"}} body="Pick several." recipe="inline" tone="neutral" />);
-    expect((screen.getByRole("button", {name: "Offer places"}) as HTMLButtonElement).disabled).toBe(true);
-  });
-
-  it("puts the footer in place of the action", () => {
-    render(
+    const {rerender} = render(
       <CatchNotice
-        action={{label: "Ignored", onPressed: vi.fn()}}
+        actions={[{label: "Call them", onPressed}, {label: "Tell the planner", onPressed: vi.fn()}]}
         body="No car is there yet."
-        footer={<><CatchButton label="Call them" onPressed={vi.fn()} size="sm" variant="secondary" /><CatchButton label="Tell the planner" onPressed={vi.fn()} size="sm" variant="quiet" /></>}
         recipe="inline"
         title="Kabir landed early"
         tone="warning"
       />,
     );
-    expect(screen.getByRole("button", {name: "Call them"})).toBeTruthy();
-    expect(screen.getByRole("button", {name: "Tell the planner"})).toBeTruthy();
-    expect(screen.queryByRole("button", {name: "Ignored"})).toBeNull();
+    for (const button of screen.getAllByRole("button")) {
+      expect(button.dataset.size).toBe("sm");
+      expect(button.dataset.variant).toBe("secondary");
+      expect(button.dataset.on).toBe("tile");
+    }
+    fireEvent.click(screen.getByRole("button", {name: "Call them"}));
+    expect(onPressed).toHaveBeenCalledOnce();
+    rerender(<CatchNotice actions={[{label: "Offer places", onPressed: null}]} body="Pick several." recipe="inline" tone="neutral" />);
+    expect((screen.getByRole("button", {name: "Offer places"}) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("holds a running action's button and takes no second press", () => {
+    const onPressed = vi.fn();
+    render(<CatchNotice actions={[{label: "Send now", onPressed, status: "loading"}]} body="2 changes wait on this phone." recipe="inline" tone="warning" />);
+    fireEvent.click(screen.getByRole("button"));
+    expect(onPressed).not.toHaveBeenCalled();
   });
 
   it("is a polite live region only in the danger tone", () => {
@@ -92,11 +109,11 @@ describe("CatchNotice inline recipe", () => {
 });
 
 describe("CatchErrorState", () => {
-  it("retries with the caller's label at the mode's size", () => {
+  it("retries with the caller's label", () => {
     const onRetry = vi.fn();
     render(<CatchErrorState message="Check your connection." mode="compact" onRetry={onRetry} retryLabel="Retry" title="Reviews didn't load" />);
     const retry = screen.getByRole("button", {name: "Retry"});
-    expect(retry.dataset.size).toBe("md");
+    expect(retry.dataset.size).toBe("lg");
     fireEvent.click(retry);
     expect(onRetry).toHaveBeenCalledOnce();
   });

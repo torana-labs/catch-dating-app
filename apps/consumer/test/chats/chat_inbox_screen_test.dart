@@ -388,7 +388,7 @@ void main() {
     expect(find.byType(TextField), findsNothing);
     expect(
       find.text(
-        'When you and someone you met both pick each other after an event, your conversation opens here with that event as context.',
+        'A chat opens here when you and someone you met pick each other.',
       ),
       findsOneWidget,
     );
@@ -437,10 +437,7 @@ void main() {
 
     expect(find.byType(TextField), findsOneWidget);
     expect(find.text('No chats match your search'), findsOneWidget);
-    expect(
-      find.text('Try another name or clear the search field.'),
-      findsOneWidget,
-    );
+    expect(find.text('Try another name or clear the search.'), findsOneWidget);
     expect(find.text('No messages yet'), findsNothing);
   });
 
@@ -784,7 +781,7 @@ void main() {
 
     expect(router.state.uri.queryParameters['view'], 'groups');
     expect(find.text('Sunday river run'), findsOneWidget);
-    expect(find.text('You joined this conversation'), findsOneWidget);
+    expect(find.text('You’re in this chat'), findsOneWidget);
     expect(find.text('Taylor').hitTestable(), findsNothing);
   });
 

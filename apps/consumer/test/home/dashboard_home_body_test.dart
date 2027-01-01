@@ -191,10 +191,7 @@ void main() {
         checkIn: DashboardCheckInState(error: StateError('Check-in failed')),
       );
 
-      expect(
-        find.text('Something went wrong. Please try again.'),
-        findsWidgets,
-      );
+      expect(find.text('Something went wrong. Try again.'), findsWidgets);
       await tester.tap(find.text('Try again'));
       expect(actions.calls, ['reset check-in']);
     });

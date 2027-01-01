@@ -25,6 +25,61 @@ void main() {
     }
   });
 
+  testWidgets('a button beside the title moves nothing in the sheet', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    var resets = 0;
+    Future<(double, double)> heights({
+      Widget? trailing,
+      String? subtitle,
+    }) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CatchTheme.light,
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.topCenter,
+              child: CatchSheet.standard(
+                title: 'Filter',
+                subtitle: subtitle,
+                trailing: trailing,
+                child: const CatchText('Everyone'),
+              ),
+            ),
+          ),
+        ),
+      );
+      return (
+        tester.getTopLeft(find.text('Filter')).dy,
+        tester.getTopLeft(find.text('Everyone')).dy,
+      );
+    }
+
+    Widget reset() => CatchButton(
+      label: 'Reset all',
+      variant: CatchButtonVariant.quiet,
+      size: CatchButtonSize.sm,
+      onPressed: () => resets++,
+    );
+    for (final subtitle in [null, '1,284 people']) {
+      final alone = await heights(subtitle: subtitle);
+      expect(await heights(subtitle: subtitle, trailing: reset()), alone);
+    }
+    expect(
+      tester.getSemantics(find.text('Filter')),
+      isSemantics(label: 'Filter', isHeader: true),
+    );
+
+    // The button keeps its whole tap area, above and below the title's line.
+    final target = tester.getRect(find.byType(CatchButton));
+    expect(target.height, greaterThanOrEqualTo(44));
+    await tester.tapAt(target.topCenter + const Offset(0, 2));
+    await tester.tapAt(target.bottomCenter - const Offset(0, 2));
+    expect(resets, 2);
+    semantics.dispose();
+  });
+
   for (final scale in [1.0, 2.0]) {
     for (final size in [const Size(320, 568), const Size(844, 390)]) {
       testWidgets('standard sheet keeps actions reachable at $size and $scale', (

@@ -1567,7 +1567,7 @@ function buildCandidates() {
         "CatchErrorState",
         "CatchFrameworkErrorState",
         "CatchErrorScaffold",
-        "CatchBanner",
+        "CatchNotice",
         "CatchLocalizedErrorBanner",
       ],
     },

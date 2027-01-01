@@ -78,6 +78,9 @@ enum CreateProblem {
   place,
   price,
 
+  /// The price is over the highest one an event may have.
+  priceTooHigh,
+
   /// The distance of a moving event is missing or not above zero.
   distance,
 
@@ -117,6 +120,7 @@ enum CreateProblem {
     name || format || distance || pace => CreateStep.basics,
     date || start || end || place || placeName || schedule => CreateStep.when,
     price ||
+    priceTooHigh ||
     bookingLink ||
     capacity ||
     inviteCode ||

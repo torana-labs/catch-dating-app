@@ -45,13 +45,12 @@ class HostFormAutomationsBody extends StatelessWidget {
       child: CatchStack(
         gap: CatchStackGap.g24,
         children: [
-          CatchText(
-            formId == null
-                ? l10n.hostAudienceAutomationScopeAll
-                : l10n.hostAudienceAutomationScopeForm,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
+          if (formId == null)
+            CatchText(
+              l10n.hostAudienceAutomationScopeAll,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
           if (state.error case final error?)
             CatchLocalizedErrorState(
               error,

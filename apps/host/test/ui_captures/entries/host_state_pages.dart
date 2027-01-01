@@ -6,6 +6,7 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_bookings/domain/host_request.dart';
 import 'package:catch_events/domain/organizer_moment.dart';
 import 'package:catch_forms/domain/forms/host_form_share.dart';
 import 'package:catch_host_app/door/door_controller.dart';
@@ -60,6 +61,7 @@ import 'package:catch_host_app/programs/planner/program_trips_screen.dart';
 import 'package:catch_host_app/programs/planner/programs_home_screen.dart';
 import 'package:catch_host_app/programs/program_operations_controller.dart';
 import 'package:catch_host_app/today/host_today_controller.dart';
+import 'package:catch_host_app/today/host_today_requests_sheet.dart';
 import 'package:catch_host_app/today/host_today_screen.dart';
 import 'package:catch_host_app/today/host_today_state.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
@@ -81,10 +83,13 @@ import 'package:catch_programmes/domain/program_live_models.dart';
 import 'package:catch_programmes/domain/program_message_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
+import 'package:catch_test_support/today/host_today_fixtures.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../support/organizer/organizer_captures.dart';
 import '../../support/people/people_captures.dart';
@@ -641,6 +646,43 @@ final hostStatePageCaptures = <ScreenCaptureEntry>[
       ],
     ),
     builder: (context) => _todayScreen(),
+  ),
+  // A request opened from Today: its facts and the steps that led to it.
+  ScreenCaptureEntry(
+    id: 'host_today_request',
+    routeIds: const <String>['hostTodayScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    builder: (context) => CatchRoot(
+      child: Scaffold(
+        body: HostTodayRequestsBody(
+          initialFocus: const HostTodayRequestFocus(
+            eventId: 'tonight',
+            kind: HostRequestKind.request,
+          ),
+          requests: HostRequests(
+            complete: true,
+            rows: [
+              todayRequest(
+                'zoya',
+                HostRequestKind.request,
+                name: 'Zoya Merchant',
+                attended: 3,
+              ),
+              todayRequest(
+                'ishaan',
+                HostRequestKind.request,
+                name: 'Ishaan Bose',
+              ),
+            ],
+          ),
+          now: todayNow,
+          onLetIn: (_) {},
+          onDecline: (_) {},
+          onOffer: (_) {},
+        ),
+      ),
+    ),
   ),
   ScreenCaptureEntry(
     id: 'host_events_loading',

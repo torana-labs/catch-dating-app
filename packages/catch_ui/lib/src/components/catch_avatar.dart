@@ -10,6 +10,7 @@ import 'package:catch_ui/src/components/catch_avatar_viewport.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_network_image.dart';
+import 'package:catch_ui/src/primitives/catch_notch_clipper.dart';
 import 'package:catch_ui/src/primitives/catch_press_surface.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -77,6 +78,7 @@ enum CatchAvatarColor {
 /// Canonical avatar for photos, initials and counts.
 /// Callers own names, image URLs and count copy. This component
 /// owns fallback selection, the clipping frame, ring and optional online dot.
+/// The dot and the edit mark sit in a gap cut out of the picture.
 class CatchAvatar extends StatelessWidget {
   const CatchAvatar({
     super.key,
@@ -340,21 +342,24 @@ class CatchAvatar extends StatelessWidget {
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              picture,
+              ClipPath(
+                clipper: CatchNotchClipper(
+                  Directionality.of(context) == TextDirection.ltr
+                      ? _editNotch
+                      : _editNotchRtl,
+                ),
+                child: picture,
+              ),
               PositionedDirectional(
-                end: -CatchLayout.avatarEditBadgeOverhang,
-                bottom: -CatchLayout.avatarEditBadgeOverhang,
+                end: _gap - CatchLayout.avatarEditBadgeOverhang,
+                bottom: _gap - CatchLayout.avatarEditBadgeOverhang,
                 child: Container(
-                  width: CatchLayout.avatarEditBadgeExtent,
-                  height: CatchLayout.avatarEditBadgeExtent,
+                  width: CatchLayout.avatarEditBadgeExtent - _gap * 2,
+                  height: CatchLayout.avatarEditBadgeExtent - _gap * 2,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: t.ink,
                     shape: BoxShape.circle,
-                    border: Border.all(
-                      color: t.surface,
-                      width: CatchStroke.underline,
-                    ),
                   ),
                   child: Icon(
                     hasPicture ? CatchIcons.edit : CatchIcons.add,
@@ -374,27 +379,57 @@ class CatchAvatar extends StatelessWidget {
       height: size,
       child: Stack(
         children: [
-          avatar,
+          ClipPath(
+            clipper: const CatchNotchClipper(_statusNotch),
+            child: avatar,
+          ),
           Positioned(
-            right: 0,
-            bottom: 0,
+            right: _gap,
+            bottom: _gap,
             child: Container(
-              width: CatchLayout.avatarStatusDotExtent,
-              height: CatchLayout.avatarStatusDotExtent,
+              width: CatchLayout.avatarStatusDotExtent - _gap * 2,
+              height: CatchLayout.avatarStatusDotExtent - _gap * 2,
               decoration: BoxDecoration(
                 color: status == CatchAvatarStatus.away
                     ? t.formatGames
                     : t.success,
                 shape: BoxShape.circle,
-                border: Border.all(
-                  color: t.surface,
-                  width: CatchStroke.underline,
-                ),
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  /// Between the picture and a mark on it.
+  static const double _gap = CatchStroke.underline;
+
+  static Rect _statusNotch(Size size) => Rect.fromLTWH(
+    size.width - CatchLayout.avatarStatusDotExtent,
+    size.height - CatchLayout.avatarStatusDotExtent,
+    CatchLayout.avatarStatusDotExtent,
+    CatchLayout.avatarStatusDotExtent,
+  );
+
+  static Rect _editNotch(Size size) => Rect.fromLTWH(
+    size.width +
+        CatchLayout.avatarEditBadgeOverhang -
+        CatchLayout.avatarEditBadgeExtent,
+    size.height +
+        CatchLayout.avatarEditBadgeOverhang -
+        CatchLayout.avatarEditBadgeExtent,
+    CatchLayout.avatarEditBadgeExtent,
+    CatchLayout.avatarEditBadgeExtent,
+  );
+
+  static Rect _editNotchRtl(Size size) {
+    final notch = _editNotch(size);
+    return Rect.fromLTRB(
+      size.width - notch.right,
+      notch.top,
+      size.width - notch.left,
+      notch.bottom,
     );
   }
 }

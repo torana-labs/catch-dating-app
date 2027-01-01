@@ -312,7 +312,7 @@ final class EventSuccessCompanionFixtures {
     moduleId: EventSuccessModuleCatalog.microPods.id,
     label: 'Pod A',
     displayTitle: 'Pod A',
-    displaySubtitle: '4 people in this event pod.',
+    displaySubtitle: '4 people in this group.',
     peerUids: const [peerUid, secondPeerUid, thirdPeerUid],
     source: 'fixture',
     createdAt: now,
@@ -331,7 +331,7 @@ final class EventSuccessCompanionFixtures {
     moduleId: EventSuccessModuleCatalog.microPods.id,
     label: 'Table rotations',
     displayTitle: '2 table rotations',
-    displaySubtitle: '20-minute tables across the event.',
+    displaySubtitle: '20 min each · 6 people',
     peerUids: const [peerUid, secondPeerUid, thirdPeerUid, fourthPeerUid],
     groupRotationSlots: [
       EventSuccessGroupRotationSlot(
@@ -369,7 +369,7 @@ final class EventSuccessCompanionFixtures {
     uid: viewerUid,
     moduleId: EventSuccessModuleCatalog.guidedRotations.id,
     label: 'Guided rotations',
-    displayTitle: '1 guided rotation',
+    displayTitle: '1 round with a partner',
     displaySubtitle: '15-minute pairings during the event.',
     peerUids: const [peerUid],
     rotationSlots: [

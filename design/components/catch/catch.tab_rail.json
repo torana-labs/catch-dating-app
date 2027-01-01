@@ -1,8 +1,16 @@
 {
   "id": "catch.tab_rail",
-  "verification": {
-    "vehicle": "widgetbook-contract",
-    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  "enforcement": {
+    "code": "catch_no_raw_material_control",
+    "vehicle": "plugin",
+    "replaces": [
+      "NavigationBar",
+      "TabBar"
+    ],
+    "replacement": "CatchPageTabBar or CatchTabBar",
+    "steeringGroup": "control",
+    "steeringCode": "catch_no_raw_material_control",
+    "probeSeed": "TabBar(tabs: const [])"
   },
   "name": "CatchPageTabBar",
   "status": "active",

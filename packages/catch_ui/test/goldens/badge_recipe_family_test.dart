@@ -25,19 +25,20 @@ void main() {
             children: [
               for (final (label, child) in <(String, Widget)>[
                 ('metadata', const CatchBadge(label: 'Live music')),
-                for (final tone in [
-                  CatchBadgeTone.success,
-                  CatchBadgeTone.warning,
-                  CatchBadgeTone.gold,
-                ])
+                for (final tone in CatchBadgeTone.values)
                   (tone.name, CatchBadge(label: 'Small label', tone: tone)),
-                ('functional', const CatchBadge.functional(label: 'Confirmed')),
-                ('solid', const CatchBadge.solid(label: 'Members')),
+                for (final emphasis in [
+                  CatchBadgeEmphasis.solid,
+                  CatchBadgeEmphasis.outline,
+                ])
+                  (
+                    emphasis.name,
+                    CatchBadge(label: 'Members', emphasis: emphasis),
+                  ),
                 ('live', const CatchBadge.live(label: 'Live')),
-                ('on dark', const CatchBadge.onDark(label: 'Tonight')),
                 (
                   'privacy',
-                  CatchBadge.privacy(label: 'Private', icon: CatchIcons.locked),
+                  CatchBadge(label: 'Private', icon: CatchIcons.locked),
                 ),
                 ('optional', const CatchBadge.optional(label: 'Optional')),
                 (

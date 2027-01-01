@@ -42,6 +42,7 @@ class HostEventCoachSection extends StatelessWidget {
     }
     final scorecard = brief.scorecard;
     final rates = [
+      (l10n.hostEventCoachOverall, scorecard.experienceScore),
       (
         l10n.eventSuccessEventSuccessFeatureBlocksLabelCheckIn16e104,
         scorecard.checkInRate,
@@ -69,27 +70,19 @@ class HostEventCoachSection extends StatelessWidget {
       children: [
         CatchSection(
           title: title,
+          // The tiles are boxes of their own.
+          dividers: CatchSectionPlacement.none,
           children: [
-            CatchBadge(
-              label: l10n.eventSuccessEventSuccessFeatureBlocksLabelRound(
-                round: (scorecard.experienceScore * 100).round(),
-              ),
-              tone: CatchBadgeTone.brand,
+            CatchMetricSection(
+              children: [
+                for (final (label, rate) in rates)
+                  HostAnalyticsMetricTile(
+                    label: label,
+                    value: (rate * 100).round(),
+                    figure: HostAnalyticsFigure.percent,
+                  ),
+              ],
             ),
-            for (var start = 0; start < rates.length; start += 2)
-              CatchStack(
-                direction: CatchStackDirection.row,
-                equal: true,
-                children: [
-                  for (final (label, rate) in rates.skip(start).take(2))
-                    HostAnalyticsMetricTile(
-                      label: label,
-                      value: (rate * 100).round(),
-                      figure: HostAnalyticsFigure.percent,
-                    ),
-                  if (start + 1 >= rates.length) const CatchStack(children: []),
-                ],
-              ),
           ],
         ),
         if (brief.strengths.isNotEmpty)

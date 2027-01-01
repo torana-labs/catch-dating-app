@@ -40,10 +40,13 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Previous defaults save unresolved'), findsOneWidget);
+    expect(
+      find.text('We’re not sure your last change was saved'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('No refunds'));
     expect(saved, isEmpty);
-    await tester.tap(find.text('Retry previous defaults save'));
+    await tester.tap(find.text('Save it again'));
     expect(retries, 1);
   });
 

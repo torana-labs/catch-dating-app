@@ -115,7 +115,7 @@ export const Join: Story = {
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", {level: 1, name: eventRuntimeCopy.joinTitle(demoEventName)})).toBeVisible();
-    await expect(canvas.getByText(eventRuntimeCopy.joinBadge(venue))).toBeVisible();
+    await expect(canvas.getByText(eventRuntimeCopy.joinKicker(venue))).toBeVisible();
   },
 };
 
@@ -150,7 +150,7 @@ export const Round: Story = {
 
 const mission = {
   observerUid: "guest", targetUid: "rhea", targetDisplayName: "Rhea",
-  targetContext: "They are checked in and ready for the same room.",
+  targetContext: "They're checked in and here now.",
   question: "Ask Rhea: what made this event sound fun?", status: "active",
   answerOptions: [{id: "people", label: "The people"}, {id: "activity", label: "The activity"},
     {id: "venue", label: "The venue"}, {id: "friend", label: "A friend"}],

@@ -162,7 +162,7 @@ export const eventPageCopy = {
   photoAlt: (title: string) => `Photo for ${title}`,
   timeRange: (start: string, end: string) => `${start} to ${end}`,
   status: {
-    cancelled: {title: "This event is cancelled", body: "The organizer called it off."},
+    cancelled: {title: "This event is canceled", body: "The organizer called it off."},
     ended: "This event has ended",
   },
   perPlace: "a place",

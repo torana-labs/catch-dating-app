@@ -56,7 +56,7 @@ void main() {
       repository.deliverToListeners();
       await pumpFeatureUi(tester);
       expect(find.text('Alex Morgan'), findsNothing);
-      expect(find.text('Guest details unavailable'), findsOneWidget);
+      expect(find.text('We can’t show this guest'), findsOneWidget);
       expect(find.text('Confirm this handoff'), findsOneWidget);
       repository.readError = const PermissionException('Access removed.');
       repository.deliverToListeners();

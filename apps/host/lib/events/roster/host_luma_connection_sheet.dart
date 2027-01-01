@@ -149,8 +149,9 @@ class HostLumaEventChoiceSheet extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (choices.truncated) ...[
-                  CatchBanner.error(
-                    message: context
+                  CatchNotice.inline(
+                    tone: CatchNoticeTone.danger,
+                    body: context
                         .l10n
                         .hostsOperationalRosterProviderEventsTruncated,
                   ),

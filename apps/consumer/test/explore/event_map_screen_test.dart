@@ -102,7 +102,7 @@ void main() {
     expect(find.byType(EventMapLoadingBody), findsOneWidget);
     expect(find.byType(CatchSkeleton), findsWidgets);
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(find.text('No mapped events yet'), findsNothing);
+    expect(find.text('No events on the map yet'), findsNothing);
   });
 
   testWidgets('shows an empty state when no map events are available', (
@@ -120,7 +120,7 @@ void main() {
       ],
     );
 
-    expect(find.text('No mapped events yet'), findsOneWidget);
+    expect(find.text('No events on the map yet'), findsOneWidget);
     expect(find.text('Nearby events'), findsNothing);
   });
 
@@ -146,7 +146,7 @@ void main() {
 
     expect(find.byType(EventPinsFallbackMap), findsOneWidget);
     expect(find.byType(CatchDistanceOverlay), findsOneWidget);
-    expect(find.text('No mapped events yet'), findsNothing);
+    expect(find.text('No events on the map yet'), findsNothing);
   });
 
   testWidgets('selecting a map marker makes its pin the camera target', (

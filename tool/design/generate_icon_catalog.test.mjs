@@ -100,6 +100,8 @@ test("platform glyphs render a platform method beside the role", () => {
   assert.match(outputs.dart, /static IconData platformShare\(\{TargetPlatform\? platform\}\)/u);
   assert.match(outputs.dart, /TargetPlatform\.iOS => _shareIos,/u);
   assert.match(outputs.dart, /show TargetPlatform, defaultTargetPlatform;/u);
+  // The plain role is the phone's own mark too, so no screen has to ask.
+  assert.match(outputs.dart, /static IconData get share => switch \(defaultTargetPlatform\) \{\n {4}TargetPlatform\.iOS => _shareIos,\n {4}_ => _shareOther,\n {2}\};/u);
 });
 
 test("reserved words cannot name a role", () => {

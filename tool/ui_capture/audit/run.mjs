@@ -2,7 +2,7 @@
 // UI audit: renders every capture in one app's catalog with the measuring
 // probe, scores the measurements against audit_rules.json, and writes
 // report.json and a static index.html under build/ui_audit/<app>/<run-id>/.
-// Report only: it exits 0 unless --strict is passed.
+// Report only: it exits 0 unless --strict or --counts is passed.
 import fs from "node:fs";
 import path from "node:path";
 import {spawnSync} from "node:child_process";
@@ -10,8 +10,11 @@ import {parseArgs} from "node:util";
 import {repoRoot} from "../../lib/repo_paths.mjs";
 import {captureCatalogs, capturePackageDir} from "../lib/capture_catalog_sources.mjs";
 import {diffReports} from "./lib/baseline.mjs";
+import {compareCounts, countReport, countsMessage, defaultCountsPath, loweredCounts, readCounts, whyNotCounted, writeCounts} from "./lib/counts.mjs";
 import {APPS, appCoverage} from "./lib/coverage.mjs";
+import {DEFAULT_CLOCK, fixedClockEnv, parseClock} from "./lib/fixed_clock.mjs";
 import {renderHtml} from "./lib/html.mjs";
+import {comparePictures} from "./lib/pictures.mjs";
 import {buildReport} from "./lib/report.mjs";
 import {defaultRulesPath, loadRules} from "./lib/rules.mjs";
 
@@ -34,12 +37,26 @@ Options:
   --no-full-page          Render one screen only, as the capture runner does.
   --max-height <points>   Full-page height cap. Default 10000.
   --pixel-ratio <ratio>   PNG pixel ratio. Default 1.
+  --clock <moment>        The moment every picture is drawn at, in UTC. Default
+                          ${DEFAULT_CLOCK}. Needs Linux and a C compiler;
+                          without them the pictures show the real time, and the
+                          run says so.
   --run-id <id>           Run directory name. Default: a timestamp.
   --out <dir>             Parent of run directories. Default build/ui_audit/<app>.
   --baseline <run-dir>    Compare with an earlier run (a run directory, or
                           "previous" for the newest other run under --out).
+  --same-pictures         With --baseline: exit 1 when a picture differs. Two runs
+                          of one commit with two --clock moments name every
+                          capture that reads the phone's own clock.
   --rescore <run-dir>     Score an existing run again (new rules) without Flutter.
   --rules <file>          Rules file. Default tool/ui_capture/audit/audit_rules.json.
+  --counts <check|lower>  Hold the run against the kept counts per check, in
+                          tool/ui_capture/audit/audit_counts.json. check exits 1
+                          when a count went up or has no number yet, and only
+                          prints one that went down. lower writes the
+                          lower numbers, and still exits 1 for one that went up.
+                          Needs a full run at 390x812, on Linux.
+  --counts-file <file>    Counts file. Default tool/ui_capture/audit/audit_counts.json.
   --strict                Exit 1 when a render fails or any problem is found.
   -h, --help              Show this help.
 
@@ -59,12 +76,16 @@ export function parseCli(argv) {
       "no-full-page": {type: "boolean"},
       "max-height": {type: "string"},
       "pixel-ratio": {type: "string"},
+      clock: {type: "string"},
+      "same-pictures": {type: "boolean"},
       "run-id": {type: "string"},
       out: {type: "string"},
       baseline: {type: "string"},
       rescore: {type: "string"},
       rules: {type: "string"},
       strict: {type: "boolean"},
+      counts: {type: "string"},
+      "counts-file": {type: "string"},
       help: {type: "boolean", short: "h"},
     },
     strict: true,
@@ -82,6 +103,8 @@ export function parseCli(argv) {
   if (!/^\d+x\d+(,\d+x\d+)*$/u.test(phones)) throw new Error("--phones must look like 390x812,320x568.");
   const platform = values.platform ?? "ios";
   if (!["ios", "android"].includes(platform)) throw new Error("--platform must be ios or android.");
+  if (values.counts !== undefined && !["check", "lower"].includes(values.counts)) throw new Error("--counts must be check or lower.");
+  if (values["same-pictures"] && !values.baseline) throw new Error("--same-pictures needs --baseline.");
   const ids = values.ids ? values.ids.split(",").map(s => s.trim()).filter(Boolean) : null;
   return {
     help: Boolean(values.help),
@@ -99,6 +122,10 @@ export function parseCli(argv) {
     rescore: values.rescore ?? null,
     rules: values.rules ?? defaultRulesPath,
     strict: Boolean(values.strict),
+    counts: values.counts ?? null,
+    countsFile: values["counts-file"] ?? defaultCountsPath,
+    clock: parseClock(values.clock ?? DEFAULT_CLOCK),
+    samePictures: Boolean(values["same-pictures"]),
   };
 }
 
@@ -134,7 +161,7 @@ void main() => runUiAuditProbe(
 `;
 }
 
-function renderRun(opts, runDir) {
+function renderRun(opts, runDir, fixedClock) {
   const half = captureCatalogs.find(c => c.id === APPS[opts.app].catalog);
   const probeDir = path.join(runDir, "_probe");
   fs.mkdirSync(probeDir, {recursive: true});
@@ -146,11 +173,13 @@ function renderRun(opts, runDir) {
   if (fs.existsSync(path.join(repoRoot, ".dart_tool", "package_config.json"))) args.push("--no-pub");
   console.log(`Rendering ${opts.ids ? opts.ids.length + " capture(s)" : "every capture"} of the ${opts.app} catalog into ${path.relative(repoRoot, runDir)}`);
   const started = Date.now();
+  if (!fixedClock) console.warn("These pictures show the real time: fixing the date needs Linux and a C compiler (cc).");
   const result = spawnSync("flutter", args, {
     cwd: packageDir,
     stdio: "inherit",
     env: {
       ...process.env,
+      ...fixedClock,
       UI_AUDIT_OUT: runDir,
       UI_AUDIT_IDS: (opts.ids ?? []).join(","),
       UI_AUDIT_PHONE: opts.phones,
@@ -210,6 +239,10 @@ export function printSummary(report, runDir) {
   if (report.baseline) {
     const b = report.baseline;
     lines.push("", `Since ${b.baseRunId}: points ${b.points.before} -> ${b.points.after}; improved ${b.screens.improved.length}, regressed ${b.screens.regressed.length}, new ${b.screens.new.length}, removed ${b.screens.removed.length}${b.limited ? ` (only the ${b.comparedScreens} shared screens compared)` : ""}`);
+    if (b.pictures) {
+      const {same, changed} = b.pictures;
+      lines.push(`  pictures the same ${same}, changed ${changed.length}${changed.length ? `: ${changed.slice(0, 20).join(", ")}${changed.length > 20 ? `, and ${changed.length - 20} more` : ""}` : ""}`);
+    }
     for (const c of b.checks.slice(0, 15)) lines.push(`  ${c.status.padEnd(9)} ${c.variant.padEnd(5)} ${c.check.padEnd(14)} ${c.before ? c.before.breaks : 0} -> ${c.after ? c.after.breaks : 0}`);
   }
   if (report.failures.length) {
@@ -218,6 +251,39 @@ export function printSummary(report, runDir) {
   }
   lines.push("", `Report: ${path.join(runDir, "index.html")}`);
   console.log(lines.join("\n"));
+}
+
+/** Holds `report` against the kept counts; the exit code, 0 when they agree. */
+export function holdCounts(report, {app, mode, file, os = process.platform, log = console.log}) {
+  const why = whyNotCounted(report, {os});
+  if (why) {
+    log(`\nCounts: not compared, because ${why}.`);
+    return 1;
+  }
+  const all = fs.existsSync(file) ? readCounts(file) : {};
+  const counted = countReport(report);
+  let result = compareCounts(all[app], counted);
+  if (mode === "lower" && (!result.passed || result.down.length)) {
+    writeCounts({...all, [app]: loweredCounts(all[app], counted)}, file);
+    log(`\nWrote ${path.relative(repoRoot, file)}.`);
+    result = compareCounts(readCounts(file)[app], counted);
+  }
+  log(["", `Counts of ${app}:`, ...countsMessage(app, result).map(line => `  ${line}`)].join("\n"));
+  return result.passed ? 0 : 1;
+}
+
+/** The moment the run to compare with was drawn at: null for the real time, undefined without such a run. */
+function baselineClock(baseline, outDir, runDir) {
+  const dir = baseline === "previous" ? previousRun(outDir, runDir) : baseline && path.resolve(repoRoot, baseline);
+  const file = dir && path.join(dir, "report.json");
+  return file && fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")).options?.clock ?? null : undefined;
+}
+
+/** Why pictures drawn at `clock` can't be compared with ones drawn at `base`, or null when they can. */
+export function clockMismatch(clock, base) {
+  if (base === undefined || clock === base) return null;
+  const name = moment => moment ? `${moment} UTC` : "the real time";
+  return `These pictures would be drawn at ${name(clock)}, and the run to compare with was drawn at ${name(base)}. Every date would differ. Draw that run again, or pass its --clock.`;
 }
 
 export async function main(argv = process.argv.slice(2)) {
@@ -249,8 +315,16 @@ export async function main(argv = process.argv.slice(2)) {
       console.error(`${path.relative(repoRoot, runDir)} already exists; pass another --run-id.`);
       return 64;
     }
+    const fixedClock = fixedClockEnv(opts.clock, path.join(runDir, "_probe"));
+    renderOptions.clock = fixedClock ? opts.clock : null;
+    const wrong = opts.samePictures ? null : clockMismatch(renderOptions.clock, baselineClock(opts.baseline, outDir, runDir));
+    if (wrong) {
+      fs.rmSync(runDir, {recursive: true, force: true});
+      console.error(wrong);
+      return 1;
+    }
     fs.mkdirSync(runDir, {recursive: true});
-    flutterStatus = renderRun(opts, runDir);
+    flutterStatus = renderRun(opts, runDir, fixedClock);
   }
   const rendered = new Set();
   const report = buildReport({
@@ -260,7 +334,7 @@ export async function main(argv = process.argv.slice(2)) {
     app: opts.app,
     appName: APPS[opts.app].name,
     runId: path.basename(runDir),
-    options: {ids: renderOptions.ids ?? null, phonesArg: renderOptions.phones ?? opts.phones, flutterStatus},
+    options: {ids: renderOptions.ids ?? null, phonesArg: renderOptions.phones ?? opts.phones, clock: renderOptions.clock ?? null, flutterStatus},
     coverage: null,
   });
   for (const s of report.screens) rendered.add(s.id);
@@ -278,11 +352,19 @@ export async function main(argv = process.argv.slice(2)) {
       report.baseline = diffReports(base, report);
       report.baseline.baseDir = path.relative(runDir, baseArg).split(path.sep).join("/");
       images = baselineImages(base, baseArg, runDir);
+      report.baseline.pictures = comparePictures(base, baseArg, report, runDir);
     }
   }
   fs.writeFileSync(path.join(runDir, "report.json"), `${JSON.stringify(report)}\n`);
   fs.writeFileSync(path.join(runDir, "index.html"), renderHtml(report, {baselineImages: images}));
   printSummary(report, runDir);
+  const changedPictures = report.baseline?.pictures?.changed ?? [];
+  if (opts.samePictures && (!report.baseline || changedPictures.length)) {
+    console.error(report.baseline
+      ? `--same-pictures: ${changedPictures.length} picture(s) differ: ${changedPictures.join(", ")}.`
+      : "--same-pictures: there is no run to compare with.");
+    return 1;
+  }
   if (opts.strict) {
     const problems = report.failures.length + report.screens.reduce((n, s) => n + s.issues.length + s.kit.length, 0);
     if (problems || flutterStatus !== 0) {
@@ -290,6 +372,7 @@ export async function main(argv = process.argv.slice(2)) {
       return 1;
     }
   }
+  if (opts.counts) return holdCounts(report, {app: opts.app, mode: opts.counts, file: path.resolve(repoRoot, opts.countsFile)});
   return 0;
 }
 

@@ -14,7 +14,7 @@ function ExternalEventDetailView({controller}: {controller: EventPublishingContr
             <CatchSkeleton label="Loading external event" shape="rows" />
           ) : controller.isExternalDetailError ? (
             <CatchNotice
-              action={{label: "Retry", onPressed: () => void controller.refreshExternalList()}}
+              actions={[{label: "Retry", onPressed: () => void controller.refreshExternalList()}]}
               body="We could not check this event. Retry to load its current details."
               recipe="inline"
               title="Unable to load external event"

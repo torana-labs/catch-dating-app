@@ -3,8 +3,11 @@ import 'dart:async';
 import 'package:catch_forms/data/read_models/host_form_payment_reads.dart';
 import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_forms/domain/forms/host_form_payment_record.dart';
+import 'package:catch_host_app/forms/form_payments_body.dart';
 import 'package:catch_host_app/forms/form_payments_screen.dart';
+import 'package:catch_host_app/forms/form_payments_state.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
+import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/firebase/live_pages.dart';
@@ -195,5 +198,44 @@ void main() {
       find.byKey(const ValueKey('host-form-payments-empty')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('older payments are one tap away in the list, also after they '
+      'did not load', (tester) async {
+    var asked = 0;
+    Future<void> pump({Object? error}) => tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Material(
+          child: SingleChildScrollView(
+            child: HostFormPaymentsBody(
+              state: HostFormPaymentsViewState(
+                filter: HostFormPaymentFilter.all,
+                items: [_record(HostFormPaymentStatus.captured)],
+                hasMore: true,
+                loadMoreError: error,
+              ),
+              onFilter: (_) {},
+              onRefresh: () {},
+              onOpen: (_) {},
+              onLoadMore: () => asked += 1,
+            ),
+          ),
+        ),
+      ),
+    );
+    await pump();
+    await tester.tap(find.text('Show more payments'));
+    expect(asked, 1);
+
+    await pump(error: 'offline');
+    expect(
+      find.text(AppLocalizationsEn().hostFormsLoadMoreFailed),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Try again'));
+    expect(asked, 2);
   });
 }

@@ -35,7 +35,7 @@ class CatchPrivacyBadge extends StatelessWidget {
     return Semantics(
       label: data.label,
       child: ExcludeSemantics(
-        child: CatchBadge.privacy(label: data.label, icon: data.icon),
+        child: CatchBadge(label: data.label, icon: data.icon),
       ),
     );
   }

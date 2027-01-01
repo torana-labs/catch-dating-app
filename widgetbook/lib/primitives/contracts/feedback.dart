@@ -1,7 +1,5 @@
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -127,7 +125,6 @@ Widget catchEmptyStateContractStates(BuildContext context) {
       'stacked',
       'inline',
       'surface',
-      'bubble-icon',
       'with-action',
       'title-only',
       'message-only',
@@ -160,14 +157,6 @@ Widget catchEmptyStateContractStates(BuildContext context) {
         ),
       ),
       WidgetbookContractStateCard(
-        label: 'bubble-icon',
-        child: CatchEmptyState(
-          icon: CatchIcons.people,
-          title: 'Private roster',
-          iconVariant: CatchIconTileVariant.bubble,
-        ),
-      ),
-      WidgetbookContractStateCard(
         label: 'with-action',
         child: CatchEmptyState(
           icon: CatchIcons.event,
@@ -185,69 +174,6 @@ Widget catchEmptyStateContractStates(BuildContext context) {
       const WidgetbookContractStateCard(
         label: 'message-only',
         child: CatchEmptyState(message: 'Try changing your filters.'),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Contract states',
-  type: CatchBanner,
-  path: '[Core primitives]/Feedback',
-)
-Widget catchBannerContractStates(BuildContext context) {
-  return WidgetbookContractFrame(
-    title: 'CatchBanner',
-    contractId: 'catch.banner',
-    states: const [
-      'primary',
-      'success',
-      'warning',
-      'danger',
-      'neutral',
-      'with-title',
-      'with-action',
-      'inline',
-      'from-error',
-      'with-retry',
-    ],
-    children: [
-      for (final tone in CatchBannerTone.values)
-        WidgetbookContractStateCard(
-          label: tone.name,
-          child: CatchBanner(
-            message: 'Your event details are up to date.',
-            tone: tone,
-          ),
-        ),
-      const WidgetbookContractStateCard(
-        label: 'with-title',
-        child: CatchBanner(
-          title: 'Host tip',
-          message: 'Keep the first message short and specific.',
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'with-action',
-        child: CatchBanner(
-          message: 'Review your booking.',
-          actions: [CatchButton.text(label: 'View', onPressed: widgetbookNoop)],
-        ),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'inline',
-        child: CatchBanner.error(message: 'Card details could not be saved.'),
-      ),
-      WidgetbookContractStateCard(
-        label: 'from-error',
-        child: CatchLocalizedErrorBanner(Exception('Booking failed.')),
-      ),
-      WidgetbookContractStateCard(
-        label: 'with-retry',
-        child: CatchLocalizedErrorBanner(
-          Exception('Booking failed. Try once more.'),
-          onRetry: widgetbookNoop,
-        ),
       ),
     ],
   );
@@ -405,33 +331,135 @@ Widget catchNoticeContractStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Persistent status states',
+  name: 'Message in a page',
+  type: CatchNotice,
+  path: '[Core primitives]/Feedback',
+)
+Widget catchNoticeInlineContractStates(BuildContext context) {
+  return WidgetbookContractFrame(
+    title: 'CatchNotice.inline',
+    contractId: 'catch.notice',
+    states: const [
+      'inline-info',
+      'inline-success',
+      'inline-warning',
+      'inline-danger',
+      'inline-neutral',
+      'inline-action',
+      'inline-actions',
+      'inline-loading',
+    ],
+    children: [
+      WidgetbookContractStateCard(
+        label: 'inline-info',
+        description: 'Help about what is around it.',
+        child: CatchNotice.inline(
+          body:
+              'Guests pay into your own payout account. After 30 days free, '
+              'you pay 5% of ticket sales.',
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'inline-success',
+        description: 'A result, such as the last scan at the door.',
+        child: CatchNotice.inline(
+          title: 'Kabir Rao is in',
+          body: 'Last scan · 7:41 PM · 1 place · paid',
+          tone: CatchNoticeTone.success,
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'inline-warning',
+        description: 'Something to know before going on.',
+        child: CatchNotice.inline(
+          body: 'Guests who booked keep the old start time until you save.',
+          tone: CatchNoticeTone.warning,
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'inline-danger',
+        description: 'Why a save failed, above the button that saves.',
+        child: CatchNotice.inline(
+          body: 'Your changes weren’t saved.',
+          tone: CatchNoticeTone.danger,
+          actions: const [
+            CatchNoticeAction(label: 'Try again', onPressed: widgetbookNoop),
+          ],
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'inline-neutral',
+        description: 'The grey notice: neither help nor a warning.',
+        child: CatchNotice.inline(
+          body: 'About 62 rupees to send. It goes on your next bill.',
+          tone: CatchNoticeTone.neutral,
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'inline-action',
+        description: 'The button a row ends in, under the copy.',
+        child: CatchNotice.inline(
+          body: 'Pick several to offer places at once.',
+          tone: CatchNoticeTone.neutral,
+          actions: const [
+            CatchNoticeAction(label: 'Offer places', onPressed: widgetbookNoop),
+          ],
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'inline-actions',
+        description: 'Two at most, the likeliest first, both alike.',
+        child: CatchNotice.inline(
+          title: 'Kabir landed early',
+          body: 'Flight 214 is on the ground. No car is there yet.',
+          tone: CatchNoticeTone.warning,
+          actions: const [
+            CatchNoticeAction(label: 'Call them', onPressed: widgetbookNoop),
+            CatchNoticeAction(
+              label: 'Tell the planner',
+              onPressed: widgetbookNoop,
+            ),
+          ],
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'inline-loading',
+        description: 'The action is running.',
+        child: CatchNotice.inline(
+          body: '2 changes are waiting on this phone.',
+          tone: CatchNoticeTone.warning,
+          actions: const [
+            CatchNoticeAction(
+              label: 'Send now',
+              onPressed: widgetbookNoop,
+              status: CatchButtonStatus.loading,
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Contract states',
   type: CatchBanner,
   path: '[Core primitives]/Feedback',
 )
-Widget catchBannerStatusContractStates(BuildContext context) {
-  final t = CatchTokens.of(context);
+Widget catchBannerContractStates(BuildContext context) {
   final offline = CatchBannerStatus(
     id: 'offline',
     label: context.l10n.sharedOfflineTitle,
     message: context.l10n.sharedOfflineBody,
     icon: CatchIcons.offline,
-    color: t.warning,
   );
-  final rehearsal = CatchBannerStatus(
-    id: 'rehearsal',
-    label: context.l10n.hostEventRehearsalBadge,
-    message: context.l10n.hostEventsRehearsalBadge,
-    icon: CatchIcons.people,
-    color: t.danger,
+  final incomplete = CatchBannerStatus(
+    id: 'incomplete',
+    label: context.l10n.sharedIncompleteTitle,
+    message: context.l10n.sharedIncompleteBody,
     actions: [
-      CatchBannerAction(
-        label: context.l10n.hostEventsRehearsalEnd,
-        onPressed: widgetbookNoop,
-      ),
-      CatchBannerAction(
-        label: context.l10n.hostEventsRehearsalPracticeTools,
-        icon: CatchIcons.more,
+      CatchNoticeAction(
+        label: context.l10n.sharedActionTryAgain,
         onPressed: widgetbookNoop,
       ),
     ],
@@ -439,19 +467,19 @@ Widget catchBannerStatusContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchBanner.statuses',
     contractId: 'catch.banner',
-    states: const ['offline', 'rehearsal', 'stacked', 'empty'],
+    states: const ['offline', 'incomplete', 'stacked', 'empty'],
     children: [
       WidgetbookContractStateCard(
         label: 'offline',
         child: CatchBanner.statuses(statuses: [offline]),
       ),
       WidgetbookContractStateCard(
-        label: 'rehearsal',
-        child: CatchBanner.statuses(statuses: [rehearsal]),
+        label: 'incomplete',
+        child: CatchBanner.statuses(statuses: [incomplete]),
       ),
       WidgetbookContractStateCard(
         label: 'stacked',
-        child: CatchBanner.statuses(statuses: [rehearsal, offline]),
+        child: CatchBanner.statuses(statuses: [incomplete, offline]),
       ),
       const WidgetbookContractStateCard(
         label: 'empty',

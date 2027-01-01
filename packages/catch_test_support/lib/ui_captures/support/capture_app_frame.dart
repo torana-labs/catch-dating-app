@@ -1,7 +1,6 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,10 +26,8 @@ class CaptureAppFrame extends ConsumerWidget {
               id: 'load.incomplete',
               label: context.l10n.sharedIncompleteTitle,
               message: context.l10n.sharedIncompleteBody,
-              icon: CatchIcons.warning,
-              color: CatchTokens.of(context).warning,
               actions: [
-                CatchBannerAction(
+                CatchNoticeAction(
                   label: context.l10n.sharedActionTryAgain,
                   onPressed: ref
                       .read(unexplainedFailuresProvider.notifier)
