@@ -113,7 +113,7 @@ class _HostTrackingSettingsInputSectionState
                 key: const ValueKey('host-tracking-meta-id'),
                 field: _TrackingField.meta,
                 label: l10n.hostsTrackingSettingsMetaId,
-                mode: CatchTextFieldMode.code,
+                mode: CatchTextFieldMode.digits,
                 value: _meta,
                 error: problem(_meta, _metaId),
                 onChanged: readOnly ? null : (id) => setState(() => _meta = id),

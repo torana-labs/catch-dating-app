@@ -109,6 +109,21 @@ class _CatchPhoneFieldState extends State<CatchPhoneField> {
 
   void _onFocusChanged() => setState(() {});
 
+  /// Digits, and a plus before the first of them.
+  static TextEditingValue _digits(TextEditingValue _, TextEditingValue typed) {
+    final plus = typed.text.trimLeft().startsWith('+');
+    final digits = FilteringTextInputFormatter.digitsOnly.formatEditUpdate(
+      typed,
+      typed,
+    );
+    return plus
+        ? TextEditingValue(
+            text: '+${digits.text}',
+            selection: TextSelection.collapsed(offset: digits.text.length + 1),
+          )
+        : digits;
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
@@ -146,8 +161,7 @@ class _CatchPhoneFieldState extends State<CatchPhoneField> {
         textInputAction: TextInputAction.done,
         autofillHints: const [AutofillHints.telephoneNumberNational],
         inputFormatters: [
-          // Digits, and a plus before the first of them.
-          FilteringTextInputFormatter.allow(RegExp(r'\d|(?<![\d+].*)\+')),
+          TextInputFormatter.withFunction(_digits),
           LengthLimitingTextInputFormatter(
             CatchFormScope.limitsOf(context, widget.field).maxLength ??
                 CatchPhoneField.maxDigits,

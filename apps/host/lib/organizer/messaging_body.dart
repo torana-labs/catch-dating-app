@@ -19,6 +19,7 @@ class OrganizerMessagingBody extends StatelessWidget {
     required this.state,
     required this.onAction,
     required this.onSendTest,
+    required this.dialCode,
   });
 
   final OrganizerMessagingState state;
@@ -26,6 +27,9 @@ class OrganizerMessagingBody extends StatelessWidget {
 
   /// Sends a test to the phone number the host typed.
   final ValueChanged<String> onSendTest;
+
+  /// The organizer's country code, such as +91.
+  final String dialCode;
 
   @override
   Widget build(BuildContext context) {
@@ -57,6 +61,7 @@ class OrganizerMessagingBody extends StatelessWidget {
                 ? l10n.hostWhatsappSendAgain
                 : l10n.hostWhatsappTestSubmit,
             sending: state.sendingTest,
+            dialCode: dialCode,
             onSend: (phone) {
               if (!state.busy) onSendTest(phone);
             },

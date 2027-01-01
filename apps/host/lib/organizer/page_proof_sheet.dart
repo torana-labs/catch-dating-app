@@ -33,6 +33,9 @@ class _OrganizerPageProofSheetState
   /// Why the code could not be copied.
   Object? _copyFailure;
 
+  /// Instagram did not open.
+  bool _linkFailed = false;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -56,22 +59,18 @@ class _OrganizerPageProofSheetState
       }
     }
 
-    Future<void> openInstagram(BuildContext context, String handle) async {
+    Future<void> openInstagram(String handle) async {
+      setState(() => _linkFailed = false);
       var opened = false;
       try {
-        // provider-graph: ownership-widget-async:_OrganizerPageProofSheetState.build:await:externalLinkControllerProvider.openExternal watch CAT156 -- Opening the chat through the platform link controller; the widget holds only whether it opened, for the notice below.
+        // provider-graph: ownership-widget-async:_OrganizerPageProofSheetState.build:await:externalLinkControllerProvider.openExternal watch CAT156 -- Opening the chat through the platform link controller; the widget holds only that it did not open, to say so until the next try.
         opened = await ref
             .read(externalLinkControllerProvider)
             .openExternal(Uri.https('ig.me', '/m/$handle'));
       } on Object {
-        // The notice below is the visible result of a failed launch.
+        // Said in the sheet, like a link that did not open.
       }
-      if (!opened && context.mounted) {
-        showCatchNotice(
-          context,
-          context.l10n.safetySettingsScreenExternalLinkOpenFailed,
-        );
-      }
+      if (!opened && mounted) setState(() => _linkFailed = true);
     }
 
     ref.listen(provider, (previous, next) {
@@ -87,7 +86,7 @@ class _OrganizerPageProofSheetState
       onStart: (method) => unawaited(controller.start(method)),
       onCheck: () => unawaited(controller.check()),
       onChooseAgain: controller.chooseAgain,
-      onOpenInstagram: (handle) => unawaited(openInstagram(context, handle)),
+      onOpenInstagram: (handle) => unawaited(openInstagram(handle)),
     );
     return CatchSheet.sections(
       [
@@ -102,6 +101,11 @@ class _OrganizerPageProofSheetState
           ),
         ),
         if (_copyFailure case final error?) CatchLocalizedErrorBanner(error),
+        if (_linkFailed)
+          CatchNotice.inline(
+            tone: CatchNoticeTone.danger,
+            body: l10n.safetySettingsScreenExternalLinkOpenFailed,
+          ),
       ],
       title: l10n.hostPageProofTitle,
       subtitle: l10n.hostPageProofBody,

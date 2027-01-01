@@ -39,8 +39,8 @@ class _OrganizerWebAddressScreenState
   String _hostname = '';
   WebAddressTask? _task;
 
-  /// Why a record could not be copied.
-  Object? _copyFailure;
+  /// Why a record could not be copied or the address opened, in words.
+  String? _problem;
 
   /// Runs one [task]. What went wrong shows from the mutation.
   Future<void> _run(
@@ -48,7 +48,10 @@ class _OrganizerWebAddressScreenState
     Future<void> Function(MutationTransaction tx) change,
   ) async {
     if (ref.read(organizerWebAddressMutation).isPending) return;
-    setState(() => _task = task);
+    setState(() {
+      _task = task;
+      _problem = null;
+    });
     try {
       await organizerWebAddressMutation.run(ref, change);
       if (task == WebAddressTask.add) _hostname = '';
@@ -79,29 +82,31 @@ class _OrganizerWebAddressScreenState
   }
 
   Future<void> _copy(String text) async {
-    setState(() => _copyFailure = null);
+    setState(() => _problem = null);
     try {
       // provider-graph: ownership-widget-async:_OrganizerWebAddressScreenState._copy:await:clipboardControllerProvider.copyText watch CAT156 -- Copying through the platform clipboard controller; the widget holds only why the last copy failed, to show it beside the button until the next try.
       await ref.read(clipboardControllerProvider).copyText(text);
       if (mounted) showCatchNotice(context, context.l10n.hostWebAddressCopied);
     } on Object catch (error) {
-      if (mounted) setState(() => _copyFailure = error);
+      if (mounted) {
+        final l10n = context.l10n;
+        setState(() => _problem = appErrorMessage(error, l10n: l10n));
+      }
     }
   }
 
   Future<void> _open(Uri uri) async {
+    setState(() => _problem = null);
     var opened = false;
     try {
+      // provider-graph: ownership-widget-async:_OrganizerWebAddressScreenState._open:await:externalLinkControllerProvider.openExternal watch CAT156 -- Opening the address through the platform link controller; the widget holds only that the last try failed, to say so until the next one.
       opened = await ref.read(externalLinkControllerProvider).openExternal(uri);
     } on Object {
-      // The notice below is the visible result of a failed launch.
+      // Said below, like a link that did not open.
     }
-    if (!opened && mounted) {
-      showCatchNotice(
-        context,
-        context.l10n.safetySettingsScreenExternalLinkOpenFailed,
-      );
-    }
+    if (opened || !mounted) return;
+    final l10n = context.l10n;
+    setState(() => _problem = l10n.safetySettingsScreenExternalLinkOpenFailed);
   }
 
   @override
@@ -134,17 +139,16 @@ class _OrganizerWebAddressScreenState
     } else {
       final provider = organizerWebAddressStandingProvider(organizer.id);
       final standing = ref.watch(provider);
-      final failure = switch (ref.watch(organizerWebAddressMutation)) {
-        MutationError(:final error) => error,
-        _ => _copyFailure,
-      };
-      final error = failure == null
-          ? null
-          : appErrorMessage(
-              failure,
+      final error =
+          _problem ??
+          switch (ref.watch(organizerWebAddressMutation)) {
+            MutationError(:final error) => appErrorMessage(
+              error,
               l10n: l10n,
               context: AppErrorContext.organizer,
-            );
+            ),
+            _ => null,
+          };
       body = CatchAsyncBoundary<WebAddressStanding>(
         value: standing,
         onRetry: () => ref.invalidate(provider),
@@ -172,6 +176,7 @@ class _OrganizerWebAddressScreenState
             error: error,
             onChanged: (hostname) => setState(() {
               _hostname = hostname;
+              _problem = null;
               organizerWebAddressMutation.reset(ref);
             }),
           ),

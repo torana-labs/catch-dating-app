@@ -27,6 +27,10 @@ void main() {
     // A ten-digit Indian number may itself start with 91.
     expect(number('9198000000'), '+919198000000');
     expect(number('7400 000003', '+44'), '+447400000003');
+    expect(number('0412 345 678', '+61'), '+61412345678');
+    expect(number('1 212 555 0100', '+1'), '+12125550100');
+    // An Italian number keeps its zero abroad.
+    expect(number('06 1234 5678', '+39'), '+390612345678');
     expect(number(''), '');
   });
 
@@ -34,6 +38,10 @@ void main() {
     expect(emptyOrWholePhone(''), isTrue);
     expect(emptyOrWholePhone('+919800000003'), isTrue);
     expect(emptyOrWholePhone('+919800'), isFalse);
+    expect(emptyOrWholePhone('+12125550100'), isTrue);
+    expect(emptyOrWholePhone('+1212555'), isFalse);
+    // Toll-free in India.
+    expect(emptyOrWholePhone('+9118001234567'), isTrue);
     // A British number pasted under India's code.
     expect(emptyOrWholePhone('+91447400000003'), isFalse);
   });
@@ -59,11 +67,11 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('phone')), '9800');
     await tester.pump();
     expect(phone, '+919800');
-    expect(find.text('Enter the full mobile number.'), findsNothing);
+    expect(find.text('Enter the full phone number.'), findsNothing);
     focus.requestFocus();
     await tester.pump();
     await tester.pump();
-    expect(find.textContaining('full mobile number'), findsOneWidget);
+    expect(find.textContaining('full phone number'), findsOneWidget);
   });
 
   testWidgets('a saved number opens under its own country', (tester) async {
@@ -115,5 +123,8 @@ void main() {
     await _pump(tester, field('+919800000003'));
     expect(find.text('+91'), findsOneWidget);
     expect(find.text('9800000003'), findsOneWidget);
+    // Half a number that comes back from a draft says so at once.
+    await _pump(tester, field('+9198000'));
+    expect(find.text('Enter the full phone number.'), findsOneWidget);
   });
 }

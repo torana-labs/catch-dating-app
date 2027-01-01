@@ -1,28 +1,44 @@
 import 'package:catch_platform/phone/phone_dial_codes.dart';
 
 final _internationalPhone = RegExp(r'^\+[1-9]\d{7,14}$');
-final _indianPhone = RegExp(r'^\+91\d{10}$');
 
-/// Whether [phone] is empty or a whole number with its country code. An
-/// Indian number has exactly ten digits after the code, so a foreign number
-/// pasted under +91 is caught.
-bool emptyOrWholePhone(String phone) =>
-    phone.isEmpty ||
-    (phone.startsWith('+91') ? _indianPhone : _internationalPhone).hasMatch(
-      phone,
-    );
+/// Countries whose numbers have one length. India also has toll-free numbers
+/// of eleven digits, such as 1800 123 4567.
+final _lengths = {
+  '+91': RegExp(r'^\+91(\d{10}|18\d{9})$'),
+  '+1': RegExp(r'^\+1\d{10}$'),
+};
 
-/// The number typed after [dialCode], with the code in front once. A pasted
-/// Indian number may repeat the code or start with the trunk zero; both go.
+/// Countries where a number dialled at home starts with a zero, which goes
+/// after the country's code.
+const _trunkZero = {'+91', '+977', '+61', '+64', '+44', '+353', '+27', '+971'};
+
+/// Whether [phone] is empty or a whole number with its country code. Where a
+/// country's numbers have one length, a foreign number pasted under its code
+/// is caught.
+bool emptyOrWholePhone(String phone) {
+  if (phone.isEmpty) return true;
+  for (final MapEntry(key: code, value: whole) in _lengths.entries) {
+    if (phone.startsWith(code)) return whole.hasMatch(phone);
+  }
+  return _internationalPhone.hasMatch(phone);
+}
+
+/// The number typed after [dialCode], with the code in front once. A number
+/// typed the way it is dialled at home loses its first zero, or the one that
+/// starts an American number, and an Indian one a repeated 91.
 String wholePhoneNumber({required String dialCode, required String typed}) {
   var digits = typed.replaceAll(RegExp(r'\D'), '');
   if (digits.isEmpty) return '';
-  if (dialCode == '+91') {
-    if (digits.length == 12 && digits.startsWith('91')) {
-      digits = digits.substring(2);
-    } else if (digits.length == 11 && digits.startsWith('0')) {
-      digits = digits.substring(1);
-    }
+  if ((_trunkZero.contains(dialCode) &&
+          digits.length > 1 &&
+          digits.startsWith('0')) ||
+      (dialCode == '+1' && digits.length == 11 && digits.startsWith('1'))) {
+    digits = digits.substring(1);
+  } else if (dialCode == '+91' &&
+      digits.length == 12 &&
+      digits.startsWith('91')) {
+    digits = digits.substring(2);
   }
   return '$dialCode$digits';
 }

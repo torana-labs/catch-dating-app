@@ -224,7 +224,7 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
             .requestAccountDeletion(),
       );
     } on Object {
-      // The notice over Sign out says why.
+      // The notice over the row says why.
       return;
     }
     if (mounted) hostSwitchTo(context, Routes.startScreen);
@@ -237,7 +237,7 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
         (tx) async => tx.get(authSessionControllerProvider.notifier).signOut(),
       );
     } on Object {
-      // The notice over Sign out says why.
+      // The notice over the row says why.
       return;
     }
     if (mounted) hostSwitchTo(context, Routes.startScreen);

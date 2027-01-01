@@ -469,7 +469,11 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
   Future<void> _dropUpload(String id) async {
     final upload = _uploads[id];
     if (upload == null) return;
-    setState(() => _uploads.remove(id));
+    setState(() {
+      _uploads.remove(id);
+      // With nothing left to send again, there is nothing to try again.
+      if (_uploads.isEmpty) _mediaProblem = null;
+    });
     // provider-graph: ownership-widget-async:_PageEditScreenState._dropUpload:await:hostOrganizerEditControllerProvider.discardOrganizerMedia watch CAT156 -- Discarding a failed photo is storage cleanup through the organizer edit controller after the widget drops it from its local upload list. Move the list into a generated owner in the CAT156 migration.
     await ref
         .read(hostOrganizerEditControllerProvider)

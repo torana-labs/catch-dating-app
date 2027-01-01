@@ -9,6 +9,7 @@ import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_host_app/people/host_audience_controller.dart';
 import 'package:catch_kernel/brand.dart';
+import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/data/host_whatsapp_embedded_signup.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
@@ -117,6 +118,7 @@ class _OrganizerMessagingScreenState
       if (state.stage == OrganizerMessagingStage.checking) _checkSoon();
       body = OrganizerMessagingBody(
         state: state,
+        dialCode: marketForCityName(organizer.location).dialCode,
         onAction: (action) => unawaited(_act(organizer.id, state, action)),
         onSendTest: (phone) => unawaited(_sendTest(organizer.id, state, phone)),
       );

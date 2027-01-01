@@ -194,12 +194,14 @@ class OrganizerPageEditBody extends StatelessWidget {
                 ),
               ],
             ),
-          CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g16,
-            align: CatchStackAlign.center,
-            children: [
-              CatchAvatar.system(
+          CatchControlField(
+            label: l10n.hostOrganizerPageLogo,
+            help: state.logoPending
+                ? l10n.coreOrderedPhotoPickerStatusUploading
+                : l10n.hostOrganizerPageLogoNote,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: CatchAvatar.system(
                 key: const ValueKey<String>('page-edit-logo'),
                 size: CatchAvatarSize.xl,
                 name: draft.name,
@@ -211,18 +213,7 @@ class OrganizerPageEditBody extends StatelessWidget {
                     : l10n.hostOrganizerPageChangeLogo,
                 onEdit: state.canEditPage ? () => whenFree(onLogo) : null,
               ),
-              Expanded(
-                child: CatchText(
-                  state.logoPending
-                      ? l10n.coreOrderedPhotoPickerStatusUploading
-                      : organizer.logoPhotoUrl == null
-                      ? l10n.hostOrganizerPageLogoAddNote
-                      : l10n.hostOrganizerPageLogoNote,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                ),
-              ),
-            ],
+            ),
           ),
           CatchControlField(
             label: l10n.hostOrganizerPagePhotos,
@@ -254,15 +245,23 @@ class OrganizerPageEditBody extends StatelessWidget {
                 : l10n.hostOrganizerPageNameOwnerOnly(owner: state.ownerName),
             onChanged: state.isOwner ? typing(PageEditField.name) : null,
           ),
-          CatchTextField.paragraph(
-            key: const ValueKey<String>('page-edit-about'),
-            field: PageEditField.about,
-            label: l10n.hostOrganizerPageAbout,
-            value: draft.about,
-            example: l10n.hostOrganizerPageAboutHint,
-            lines: 4,
-            onChanged: typing(PageEditField.about),
-          ),
+          if (!state.canEditPage)
+            // All of it, however long: a locked box would cut it.
+            CatchControlField(
+              key: const ValueKey<String>('page-edit-about'),
+              label: l10n.hostOrganizerPageAbout,
+              child: CatchText(draft.about),
+            )
+          else
+            CatchTextField.paragraph(
+              key: const ValueKey<String>('page-edit-about'),
+              field: PageEditField.about,
+              label: l10n.hostOrganizerPageAbout,
+              value: draft.about,
+              example: l10n.hostOrganizerPageAboutHint,
+              lines: 4,
+              onChanged: typing(PageEditField.about),
+            ),
           CatchTextField(
             key: const ValueKey<String>('page-edit-area'),
             field: PageEditField.area,

@@ -29,6 +29,10 @@ enum CatchTextFieldMode {
   /// typed, and nothing is corrected.
   capitals,
 
+  /// A long number that is a name, such as an account's: only its keyboard
+  /// differs. A number that counts something is a `CatchNumberField`.
+  digits,
+
   /// A code or a password, exactly as typed.
   code,
 }

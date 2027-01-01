@@ -33,7 +33,7 @@ class HostEventDefaultPriceField extends StatelessWidget
   /// Null locks the field.
   final ValueChanged<int?>? onSave;
 
-  /// An empty box, or nothing at all, is not an answer.
+  /// An empty box or zero is not an answer.
   final bool required;
   final String? help;
 

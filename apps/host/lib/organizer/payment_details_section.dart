@@ -8,6 +8,7 @@ import 'package:catch_host_app/events/event_defaults_pending_notice.dart';
 import 'package:catch_host_app/events/event_defaults_saving.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_host_app/events/payment_qr_sheet.dart';
+import 'package:catch_host_app/organizer/payment_detail_field.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
@@ -15,7 +16,6 @@ import 'package:catch_payments/domain/transfer_rails.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/forms/currency_field.dart';
-import 'package:catch_platform/forms/saved_when_left.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -90,8 +90,8 @@ const _limits = <Object, CatchFieldLimits>{
 /// The payment link and the instructions show when the chosen way needs them
 /// or when they are filled in; one row brings the others.
 ///
-/// What is typed is saved once its box is left. A new address or link is only
-/// saved after the host reads it back.
+/// A typed detail has its own Save. A new address or link is only saved after
+/// the host reads it back.
 class OrganizerPaymentDetailsSectionList extends StatefulWidget {
   const OrganizerPaymentDetailsSectionList({
     super.key,
@@ -297,12 +297,15 @@ class _OrganizerPaymentDetailsSectionListState
                 : l10n.hostOrganizerPaidDetailsTitle,
             children: [
               if (rail != null && !rail.payeeIsQr)
-                SavedWhenLeft<String>(
+                HostPaymentDetailField(
                   key: const ValueKey<String>('event-defaults-payee'),
+                  field: _PaymentField.payee,
+                  label: rail.payeeLabel!,
+                  mode: CatchTextFieldMode.email,
                   value: payee ?? '',
-                  problem: (typed) =>
-                      typed.trim().isEmpty ||
-                          isTransferPayee(rail, typed.trim())
+                  example: rail.payeeExample,
+                  help: l10n.hostsEventDefaultsPayeeNote,
+                  problem: (typed) => isTransferPayee(rail, typed)
                       ? null
                       : l10n.hostsEventDefaultsPayeeInvalid(
                           method: rail.payeeLabel!,
@@ -311,63 +314,37 @@ class _OrganizerPaymentDetailsSectionListState
                   onSave: onCollectionMethods == null
                       ? null
                       : (typed) => _submitPayee(context, rail, typed),
-                  builder: (typed, onChanged, error) => CatchTextField(
-                    // No contract: saved inside the whole collection methods value.
-                    field: _PaymentField.payee,
-                    label: rail.payeeLabel!,
-                    mode: CatchTextFieldMode.email,
-                    value: typed,
-                    example: rail.payeeExample,
-                    help: l10n.hostsEventDefaultsPayeeNote,
-                    error: error,
-                    onChanged: onChanged,
-                  ),
                 ),
               if (showLink)
-                SavedWhenLeft<String>(
+                HostPaymentDetailField(
                   key: const ValueKey<String>('event-defaults-payment-link'),
+                  field: _PaymentField.link,
+                  label: l10n.hostsEventDefaultsPaymentLink,
+                  mode: CatchTextFieldMode.web,
                   value: linkUrl ?? '',
-                  problem: (typed) =>
-                      typed.trim().isEmpty ||
-                          isCanonicalPublicPaymentPageUrl(typed.trim())
+                  example: l10n.hostsEventDefaultsReusablePageHint,
+                  help: l10n.hostsEventDefaultsReusablePagePrivacyNote,
+                  problem: (typed) => isCanonicalPublicPaymentPageUrl(typed)
                       ? null
                       : l10n.hostsEventDefaultsInvalidReusablePage,
                   onSave: onCollectionMethods == null
                       ? null
                       : (typed) => _submitPaymentLink(context, typed),
-                  builder: (typed, onChanged, error) => CatchTextField(
-                    // No contract: saved inside the whole collection methods value.
-                    field: _PaymentField.link,
-                    label: l10n.hostsEventDefaultsPaymentLink,
-                    mode: CatchTextFieldMode.web,
-                    value: typed,
-                    example: l10n.hostsEventDefaultsReusablePageHint,
-                    help: l10n.hostsEventDefaultsReusablePagePrivacyNote,
-                    error: error,
-                    onChanged: onChanged,
-                  ),
                 ),
               if (showInstructions)
-                SavedWhenLeft<String>(
+                HostPaymentDetailField(
                   key: const ValueKey<String>('event-defaults-instructions'),
+                  field: _PaymentField.instructions,
+                  label: l10n.hostsEventDefaultsPaymentInstructions,
                   value: preferences.paymentInstructions ?? '',
+                  example: l10n.hostsEventDefaultsPaymentInstructionsHint,
                   onSave: change == null
                       ? null
                       : (typed) => change(
                           preferences.copyWith(
-                            paymentInstructions: typed.trim().isEmpty
-                                ? null
-                                : typed.trim(),
+                            paymentInstructions: typed.isEmpty ? null : typed,
                           ),
                         ),
-                  builder: (typed, onChanged, _) => CatchTextField.paragraph(
-                    // No contract: an event default, saved by its own command.
-                    field: _PaymentField.instructions,
-                    label: l10n.hostsEventDefaultsPaymentInstructions,
-                    value: typed,
-                    example: l10n.hostsEventDefaultsPaymentInstructionsHint,
-                    onChanged: onChanged,
-                  ),
                 ),
               CurrencyField(
                 key: const ValueKey<String>('event-defaults-currency'),
@@ -397,8 +374,7 @@ class _OrganizerPaymentDetailsSectionListState
 
   Future<void> _submitPaymentLink(BuildContext context, String value) async {
     final save = onCollectionMethods;
-    // Going back leaves the box too, and there is nobody left to ask.
-    if (save == null || !(ModalRoute.isCurrentOf(context) ?? true)) return;
+    if (save == null) return;
     final l10n = context.l10n;
     final methods = state.collectionMethods;
     final current = methods.paymentLink;
@@ -451,8 +427,7 @@ class _OrganizerPaymentDetailsSectionListState
     String value,
   ) async {
     final save = onCollectionMethods;
-    // Going back leaves the box too, and there is nobody left to ask.
-    if (save == null || !(ModalRoute.isCurrentOf(context) ?? true)) return;
+    if (save == null) return;
     final l10n = context.l10n;
     final methods = state.collectionMethods;
     final current = methods.localTransfer;

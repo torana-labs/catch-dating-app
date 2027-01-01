@@ -5,7 +5,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,6 +22,9 @@ class OrganizerHelpScreen extends ConsumerStatefulWidget {
 
 class _OrganizerHelpScreenState extends ConsumerState<OrganizerHelpScreen> {
   bool _opening = false;
+
+  /// The link that did not open.
+  String? _failed;
 
   @override
   Widget build(BuildContext context) {
@@ -75,13 +77,19 @@ class _OrganizerHelpScreenState extends ConsumerState<OrganizerHelpScreen> {
                       tone: CatchTextTone.secondary,
                     ),
               children: [
-                for (final link in links)
+                for (final link in links) ...[
+                  if (link.id == _failed)
+                    CatchNotice.inline(
+                      tone: CatchNoticeTone.danger,
+                      body: l10n.safetySettingsScreenExternalLinkOpenFailed,
+                    ),
                   CatchLinkRow(
                     key: ValueKey<String>('help-row-${link.id}'),
                     title: link.title,
                     support: link.note,
-                    onTap: () => unawaited(_open(link.url)),
+                    onTap: () => unawaited(_open(link.id, link.url)),
                   ),
+                ],
               ],
             ),
           ],
@@ -90,22 +98,19 @@ class _OrganizerHelpScreenState extends ConsumerState<OrganizerHelpScreen> {
     );
   }
 
-  Future<void> _open(Uri uri) async {
+  Future<void> _open(String id, Uri uri) async {
     if (_opening) return;
     _opening = true;
+    setState(() => _failed = null);
     var opened = false;
     try {
+      // provider-graph: ownership-widget-async:_OrganizerHelpScreenState._open:await:externalLinkControllerProvider.openExternal watch CAT156 -- Opening a page through the platform link controller; the widget holds only which one did not open, to say so until the next try.
       opened = await ref.read(externalLinkControllerProvider).openExternal(uri);
     } on Object {
-      // The notice below is the visible result of a failed launch.
+      // Said over its row, like a link that did not open.
     } finally {
       _opening = false;
     }
-    if (!opened && mounted) {
-      showCatchNotice(
-        context,
-        context.l10n.safetySettingsScreenExternalLinkOpenFailed,
-      );
-    }
+    if (!opened && mounted) setState(() => _failed = id);
   }
 }

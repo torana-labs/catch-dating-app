@@ -70,6 +70,9 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
   /// Why the address could not be copied.
   Object? _copyFailure;
 
+  /// The event whose plan did not open on the website.
+  String? _unopened;
+
   /// Requests answered here, hidden while the list is read again.
   final _over = <String>{};
 
@@ -153,6 +156,7 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
               failed: askedFailed,
               answering: _answering,
               answer: _answer,
+              unopened: _unopened,
             ),
           ),
           address: _address,
@@ -312,8 +316,10 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
 
   /// The plan's own page on the website, where it can be changed too.
   Future<void> _reviewPlan(String eventId) async {
+    setState(() => _unopened = null);
     var opened = false;
     try {
+      // provider-graph: ownership-widget-async:_OrganizerAgentsScreenState._reviewPlan:await:externalLinkControllerProvider.openExternal watch CAT156 -- Opening the plan through the platform link controller; the widget holds only which one did not open, to say so until the next try.
       opened = await ref
           .read(externalLinkControllerProvider)
           .openExternal(
@@ -323,14 +329,9 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
             ),
           );
     } on Object {
-      // The notice below is the visible result of a failed launch.
+      // Said on its card, like a link that did not open.
     }
-    if (!opened && mounted) {
-      showCatchNotice(
-        context,
-        context.l10n.safetySettingsScreenExternalLinkOpenFailed,
-      );
-    }
+    if (!opened && mounted) setState(() => _unopened = eventId);
   }
 
   Future<void> _copyAddress() async {

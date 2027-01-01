@@ -12,6 +12,7 @@ class OrganizerMessagingTestSection extends StatefulWidget {
     required this.note,
     required this.sendLabel,
     required this.sending,
+    required this.dialCode,
     required this.onSend,
   });
 
@@ -19,6 +20,9 @@ class OrganizerMessagingTestSection extends StatefulWidget {
   final String note;
   final String sendLabel;
   final bool sending;
+
+  /// The organizer's country, where the number most likely is.
+  final String dialCode;
 
   final ValueChanged<String> onSend;
 
@@ -52,6 +56,7 @@ class _OrganizerMessagingTestSectionState
             key: const ValueKey<String>('organizer-messaging-phone'),
             label: l10n.hostWhatsappTestPhone,
             help: l10n.hostWhatsappTestPhoneHelp,
+            dialCode: widget.dialCode,
             phone: _phone,
             onChanged: (phone) => setState(() => _phone = phone),
             onDone: _send,

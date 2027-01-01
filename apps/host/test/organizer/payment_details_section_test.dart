@@ -12,6 +12,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../support/organizer/organizer_fixtures.dart';
 
+final _save = find.byKey(const ValueKey<String>('payment-detail-save'));
+
 /// The organizer's own payment details on Getting paid.
 void main() {
   test('payment links require canonical public HTTPS URLs', () {
@@ -157,27 +159,59 @@ void main() {
     expect(saved.single.localTransfer, LocalTransferMethod.off);
   });
 
-  testWidgets('a wrong address says so once its box is left, and going back '
-      'asks nothing', (tester) async {
+  testWidgets('a detail saves only by its own Save, which says what is wrong '
+      'with it', (tester) async {
     final saved = <OrganizerCollectionMethods>[];
-    await _pump(tester, onCollectionMethods: saved.add);
+    await _pump(
+      tester,
+      collectionMethods: const OrganizerCollectionMethods(
+        localTransfer: LocalTransferMethod(
+          enabled: true,
+          rail: 'upi',
+          payee: 'riverside@okbank',
+        ),
+      ),
+      onCollectionMethods: saved.add,
+    );
     final input = await _entry(tester, 'event-defaults-payee');
+    expect(_save, findsNothing);
+
+    // Leaving an emptied box doesn't take the way to pay away from guests.
+    await tester.enterText(input, '');
+    FocusManager.instance.primaryFocus!.unfocus();
+    await pumpFeatureUi(tester);
+    expect(saved, isEmpty);
+
     await tester.enterText(input, 'riverside');
     await tester.pump();
     expect(find.textContaining('Enter your UPI ID'), findsNothing);
-    FocusManager.instance.primaryFocus!.unfocus();
+    await tester.tap(_save);
     await pumpFeatureUi(tester);
     expect(find.textContaining('Enter your UPI ID'), findsOneWidget);
+    expect(saved, isEmpty);
 
     await tester.enterText(input, 'riverside@okbank');
     await tester.pump();
-    final navigator = Navigator.of(tester.element(input));
-    navigator.pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => const SizedBox()),
+    expect(_save, findsNothing);
+    await tester.enterText(input, '');
+    await tester.pump();
+    await tester.tap(_save);
+    expect(saved.single.localTransfer, LocalTransferMethod.off);
+  });
+
+  testWidgets('typing goes on while another change is saved', (tester) async {
+    await _pump(tester, onCollectionMethods: (_) {});
+    final input = await _entry(tester, 'event-defaults-payee');
+    await tester.enterText(input, 'riverside@ok');
+    // A save locks what sends, not what is typed.
+    await _pump(tester);
+    await tester.enterText(input, 'riverside@okbank');
+    await tester.pump();
+    expect(tester.widget<CatchButton>(_save).onPressed, isNull);
+    expect(
+      tester.widget<TextField>(input).controller!.text,
+      'riverside@okbank',
     );
-    await pumpFeatureUi(tester);
-    expect(find.text('Check your UPI ID'), findsNothing);
-    expect(saved, isEmpty);
   });
 
   testWidgets('text defaults save trimmed', (tester) async {
@@ -188,7 +222,7 @@ void main() {
     await tester.enterText(instructions, '  Pay at the door  ');
     await tester.pump();
     expect(saved, isEmpty);
-    FocusManager.instance.primaryFocus!.unfocus();
+    await tester.tap(_save);
     await pumpFeatureUi(tester);
     expect(saved.last.paymentInstructions, 'Pay at the door');
   });

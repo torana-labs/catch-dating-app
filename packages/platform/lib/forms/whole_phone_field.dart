@@ -60,6 +60,8 @@ class _WholePhoneFieldState extends State<WholePhoneField> {
     super.didUpdateWidget(oldWidget);
     if (widget.phone != oldWidget.phone && widget.phone != _phone) {
       _parts = _split();
+      // Nobody is typing it, so half a number says so at once.
+      _left = true;
     }
   }
 
@@ -83,7 +85,7 @@ class _WholePhoneFieldState extends State<WholePhoneField> {
         help: widget.help,
         optional: widget.optional,
         error: _left && !emptyOrWholePhone(_phone)
-            ? context.l10n.authInvalidPhoneNumber
+            ? context.l10n.phoneNumberNotWhole
             : null,
         onDone: widget.onDone,
       ),

@@ -42,6 +42,7 @@ class OrganizerAgentApprovalsState {
     this.failed = false,
     this.answering,
     this.answer,
+    this.unopened,
   });
 
   final List<AgentApproval> approvals;
@@ -52,6 +53,9 @@ class OrganizerAgentApprovalsState {
   /// The request being answered, and how. One is answered at a time.
   final ({String id, AgentApprovalDecision decision})? answering;
   final OrganizerAgentAnswer? answer;
+
+  /// The event whose plan did not open on the website.
+  final String? unopened;
 }
 
 /// Connected agents as plain values: the organizer's agents, the time they

@@ -1646,6 +1646,8 @@
     "x-surface": "auth.phone",
     "x-max-chars": 20
   },
+  "phoneNumberNotWhole": "Enter the full phone number.",
+  "@phoneNumberNotWhole": {"description": "Under a phone number that is missing digits.", "x-audience": "shared", "x-owner": "product", "x-surface": "forms.phone"},
   "authInvalidPhoneNumber": "Enter the full mobile number.",
   "@authInvalidPhoneNumber": {
     "description": "Validation message for an invalid sign-in phone number.",
@@ -18576,7 +18578,7 @@
   "@hostOrganizerPagePreviewPrivate": {"description": "Line under What guests see while the page is switched off.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerPagePreviewUnfinished": "Finish your details and choose a city that’s open.",
   "@hostOrganizerPagePreviewUnfinished": {"description": "Shown beside Your page while the page cannot be built yet.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
-  "hostOrganizerPageLogoNote": "Tap to change your logo. It shows on your page, posters and tickets.",
+  "hostOrganizerPageLogoNote": "It shows on your page, posters and tickets.",
   "@hostOrganizerPageLogoNote": {"description": "Your page note beside the logo.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerPageLogo": "Logo",
   "@hostOrganizerPageLogo": {"description": "Your page: title of the sheet that changes or removes the logo.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
@@ -26554,8 +26556,6 @@
   "@hostOrganizerPageAreaHint": {"description": "Placeholder in the empty Area field.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerPageAboutHint": "What you run and who it’s for",
   "@hostOrganizerPageAboutHint": {"description": "Placeholder in the empty About field.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
-  "hostOrganizerPageLogoAddNote": "Tap to add your logo. It shows on your page, posters and tickets.",
-  "@hostOrganizerPageLogoAddNote": {"description": "Beside the logo on Edit page when there is none.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerPageShowBlocked": "Add your area and a few words about you first",
   "@hostOrganizerPageShowBlocked": {"description": "Under the Show my page switch while the page lacks the words it needs.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerPageShowOff": "Guests can’t see it yet",
