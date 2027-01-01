@@ -11,50 +11,77 @@ class CatchCheckboxInput extends StatelessWidget {
     super.key,
     required this.value,
     required this.onChanged,
-    required this.label,
+    required String this.label,
     this.description,
     this.semanticLabel,
   });
 
+  /// The box alone, for a row that already names what it picks, such as a
+  /// person. It looks and presses like the labeled one; [semanticLabel] says to
+  /// a screen reader what the row says to the eye.
+  const CatchCheckboxInput.mark({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    required String this.semanticLabel,
+  }) : label = null,
+       description = null;
+
   final bool value;
   final ValueChanged<bool>? onChanged;
-  final String label;
+
+  /// Null draws the box alone.
+  final String? label;
   final String? description;
   final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
+    final onChanged = this.onChanged;
+    final label = this.label;
     return Opacity(
       opacity: onChanged == null
           ? CatchOpacity.disabledControl
           : CatchOpacity.visible,
       child: Material(
         color: Colors.transparent,
-        child: CheckboxListTile(
-          value: value,
-          activeColor: t.primary,
-          checkColor: t.primaryInk,
-          onChanged: onChanged == null ? null : (next) => onChanged!(next!),
-          controlAffinity: ListTileControlAffinity.leading,
-          contentPadding: EdgeInsets.zero,
-          // The corners of the press.
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(CatchRadius.sm),
-          ),
-          checkboxSemanticLabel: semanticLabel,
-          title: ExcludeSemantics(
-            excluding: semanticLabel != null,
-            child: CatchText(
-              label,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.primary,
-            ),
-          ),
-          subtitle: description == null
-              ? null
-              : Text(description!, style: CatchTextStyles.bodyS(context)),
-        ),
+        child: label == null
+            ? Checkbox(
+                value: value,
+                activeColor: t.primary,
+                checkColor: t.primaryInk,
+                onChanged: onChanged == null
+                    ? null
+                    : (next) => onChanged(next!),
+                semanticLabel: semanticLabel,
+              )
+            : CheckboxListTile(
+                value: value,
+                activeColor: t.primary,
+                checkColor: t.primaryInk,
+                onChanged: onChanged == null
+                    ? null
+                    : (next) => onChanged(next!),
+                controlAffinity: ListTileControlAffinity.leading,
+                contentPadding: EdgeInsets.zero,
+                // The corners of the press.
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(CatchRadius.sm),
+                ),
+                checkboxSemanticLabel: semanticLabel,
+                title: ExcludeSemantics(
+                  excluding: semanticLabel != null,
+                  child: CatchText(
+                    label,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.primary,
+                  ),
+                ),
+                subtitle: description == null
+                    ? null
+                    : Text(description!, style: CatchTextStyles.bodyS(context)),
+              ),
       ),
     );
   }
