@@ -47,10 +47,30 @@ class HostSendsBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final history = state.history;
+    final loading = state.historyStatus == HostSendsReadStatus.loading;
+    final sent = CatchSection(
+      title: l10n.hostSendsSentTitle,
+      more: loading || history == null
+          ? null
+          : hostSendsMore(
+              l10n,
+              key: 'host-sends-more',
+              pages: history,
+              onPressed: onLoadMore,
+            ),
+      children: [
+        for (final send
+            in loading ? _sample : history?.items ?? const <HostSendSummary>[])
+          CatchLinkRow(
+            key: ValueKey<String>('host-send-${hostSendKey(send)}'),
+            title: hostSendTitle(l10n, send),
+            support: hostSendSupport(l10n, send),
+            onTap: busy ? null : () => onOpen(send),
+          ),
+      ],
+    );
     final Widget sends = switch (state.historyStatus) {
-      HostSendsReadStatus.loading => CatchSkeleton.content(
-        child: HostSentSection(items: _sample, onOpen: onOpen),
-      ),
+      HostSendsReadStatus.loading => CatchSkeleton.content(child: sent),
       HostSendsReadStatus.error => CatchErrorState(
         title: l10n.hostSendsErrorTitle,
         message: l10n.hostPeopleMessagesErrorBody,
@@ -64,16 +84,7 @@ class HostSendsBody extends StatelessWidget {
         title: l10n.hostSendsEmpty,
         message: l10n.hostSendsEmptyHelp,
       ),
-      HostSendsReadStatus.ready => HostSentSection(
-        items: history!.items,
-        onOpen: busy ? null : onOpen,
-        more: hostSendsMore(
-          l10n,
-          key: 'host-sends-more',
-          pages: history,
-          onPressed: onLoadMore,
-        ),
-      ),
+      HostSendsReadStatus.ready => sent,
     };
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
@@ -124,41 +135,6 @@ class HostSendsBody extends StatelessWidget {
         activityAt: DateTime(2026),
       ),
   ];
-}
-
-/// What was sent, newest first.
-class HostSentSection extends StatelessWidget {
-  const HostSentSection({
-    super.key,
-    required this.items,
-    required this.onOpen,
-    this.more,
-  });
-
-  final List<HostSendSummary> items;
-
-  /// Null while a send is opening.
-  final ValueChanged<HostSendSummary>? onOpen;
-  final CatchSectionMore? more;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final onOpen = this.onOpen;
-    return CatchSection(
-      title: l10n.hostSendsSentTitle,
-      more: more,
-      children: [
-        for (final send in items)
-          CatchLinkRow(
-            key: ValueKey<String>('host-send-${hostSendKey(send)}'),
-            title: hostSendTitle(l10n, send),
-            support: hostSendSupport(l10n, send),
-            onTap: onOpen == null ? null : () => onOpen(send),
-          ),
-      ],
-    );
-  }
 }
 
 /// The next page of a list of sends, as its last row; null when it is all

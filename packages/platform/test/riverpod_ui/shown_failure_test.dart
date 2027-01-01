@@ -48,6 +48,14 @@ void main() {
       body: 'We couldn’t load this.',
       actions: [CatchNoticeAction.reload(label: 'Try again', onPressed: () {})],
     ),
+    'a list whose next page failed': CatchSection(
+      more: CatchSectionMore(
+        label: 'Try again',
+        onPressed: () {},
+        error: 'Couldn’t load more.',
+      ),
+      children: const [CatchText('Priya')],
+    ),
   };
   for (final MapEntry(key: name, value: piece) in pieces.entries) {
     testWidgets('$name speaks for the frame until it goes', (tester) async {

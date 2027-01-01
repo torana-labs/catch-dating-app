@@ -200,7 +200,7 @@ final class HostDuplicatesControllerProvider
 }
 
 String _$hostDuplicatesControllerHash() =>
-    r'67d8a3da7e3578981d85c9df4dbeb7012c8505c2';
+    r'8231afcb09f4d2b1d7d7f7076786bf094876a5fe';
 
 /// The duplicate review page for one of its two lists.
 

@@ -57,7 +57,6 @@ class StaffDeparturesScreen extends ConsumerWidget {
               fallback: Routes.hostWorkScreen.path,
             ),
           ),
-          live: l10n.hostStaffHotelLive,
         ),
         body: StaffDeparturesBody(
           status: switch (roster) {

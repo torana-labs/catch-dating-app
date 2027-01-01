@@ -423,6 +423,7 @@ class SelfProfilePhotoGridState {
     required this.profilePhotos,
     required this.loadingIndices,
     required this.canDeletePhotos,
+    this.error,
   });
 
   factory SelfProfilePhotoGridState.fromProfile({
@@ -434,12 +435,16 @@ class SelfProfilePhotoGridState {
       profilePhotos: profilePhotos,
       loadingIndices: uploadState.loadingIndices,
       canDeletePhotos: profilePhotos.length > minimumProfilePhotoCount,
+      error: uploadState.uploadError,
     );
   }
 
   final List<ProfilePhoto> profilePhotos;
   final Set<int> loadingIndices;
   final bool canDeletePhotos;
+
+  /// Why the last upload, new order or removal did not save.
+  final Object? error;
 }
 
 class SelfProfilePromptSlotState {

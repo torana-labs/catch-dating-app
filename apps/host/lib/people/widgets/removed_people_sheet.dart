@@ -29,57 +29,14 @@ class HostRemovedPeopleSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final removed = this.removed;
-    return CatchSheet.sections([
-      removed == null
-          ? failed
-                ? CatchErrorState(
-                    title: l10n.hostPeopleRemovedErrorTitle,
-                    message: l10n.hostPeoplePersonErrorBody,
-                    retryLabel: l10n.hostPeopleRetry,
-                    onRetry: onRetry,
-                    mode: CatchErrorStateMode.inline,
-                  )
-                : CatchSkeleton.content(
-                    child: HostRemovedPeopleSection(
-                      removed: hostRemovedPeopleSample,
-                      restoring: restoring,
-                      onRestore: onRestore,
-                    ),
-                  )
-          : HostRemovedPeopleSection(
-              removed: removed,
-              restoring: restoring,
-              onRestore: onRestore,
-            ),
-    ], title: l10n.hostPeopleRemovedTitle);
-  }
-}
-
-/// The removed people, each with Restore, and whether there are more than the
-/// list can hold.
-class HostRemovedPeopleSection extends StatelessWidget {
-  const HostRemovedPeopleSection({
-    super.key,
-    required this.removed,
-    required this.restoring,
-    required this.onRestore,
-  });
-
-  final HostRemovedPeople removed;
-  final bool restoring;
-  final ValueChanged<HostRemovedPerson> onRestore;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return CatchStack(
+    final shown = removed ?? hostRemovedPeopleSample;
+    final list = CatchStack(
       gap: CatchStackGap.g16,
       children: [
         CatchSection(
           empty: l10n.hostPeopleRemovedEmpty,
           children: [
-            for (final person in removed.people)
+            for (final person in shown.people)
               CatchPersonRow(
                 key: ValueKey<String>(
                   'host-removed-person-${person.contactId}',
@@ -95,7 +52,7 @@ class HostRemovedPeopleSection extends StatelessWidget {
               ),
           ],
         ),
-        if (removed.truncated)
+        if (shown.truncated)
           CatchText(
             l10n.hostPeopleRemovedLimit,
             variant: CatchTextVariant.bodyMeta,
@@ -103,5 +60,18 @@ class HostRemovedPeopleSection extends StatelessWidget {
           ),
       ],
     );
+    return CatchSheet.sections([
+      removed == null
+          ? failed
+                ? CatchErrorState(
+                    title: l10n.hostPeopleRemovedErrorTitle,
+                    message: l10n.hostPeoplePersonErrorBody,
+                    retryLabel: l10n.hostPeopleRetry,
+                    onRetry: onRetry,
+                    mode: CatchErrorStateMode.inline,
+                  )
+                : CatchSkeleton.content(child: list)
+          : list,
+    ], title: l10n.hostPeopleRemovedTitle);
   }
 }

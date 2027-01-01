@@ -243,6 +243,20 @@ void main() {
       );
       await pumpFeatureUi(tester);
       expect(find.text('Add the payment page link'), findsOneWidget);
+      expect(find.text('1,200'), findsOneWidget);
+      // The currency is picked by name, and the number stays as it was typed.
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('offer-payment-currency')),
+      );
+      await tester.tap(find.byKey(const ValueKey('offer-payment-currency')));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Japanese Yen'));
+      await pumpFeatureUi(tester);
+      expect(find.text('1,200'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('offer-payment-currency')));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Indian Rupee'));
+      await pumpFeatureUi(tester);
 
       await tester.enterText(
         find.byKey(const ValueKey('offer-payment-page-url')),

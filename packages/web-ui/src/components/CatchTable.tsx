@@ -2,6 +2,7 @@ import {isValidElement, type ReactNode} from "react";
 import {CatchBadge, type CatchBadgeProps} from "./CatchBadge";
 import {CatchButton} from "./CatchButton";
 import {CatchIndexRow} from "./CatchIndexRow";
+import {CatchRowEndContext} from "./catchRowEndContext";
 import {useCatchViewport} from "./catchViewportContext";
 import styles from "./CatchTable.module.css";
 
@@ -195,34 +196,36 @@ export function CatchTable<T extends object>({
             ))}
           </tr>
         </thead>
-        <tbody>
-          {rows.map((row, index) => {
-            const key = keys[index];
-            return (
-              <tr
-                aria-selected={selectedKey != null ? selectedKey === key : undefined}
-                data-checked={checked.includes(key) ? "" : undefined}
-                data-pressable={onRowPressed ? "" : undefined}
-                key={key}
-                onClick={onRowPressed ? () => onRowPressed(row) : undefined}
-                onKeyDown={onRowPressed ? (event) => {
-                  if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
-                    event.preventDefault();
-                    onRowPressed(row);
-                  }
-                } : undefined}
-                tabIndex={onRowPressed ? 0 : undefined}
-              >
-                {selectable ? (
-                  <td className={styles.check} onClick={(event) => event.stopPropagation()}>
-                    <input aria-label="Select row" checked={checked.includes(key)} onChange={() => toggle(key)} type="checkbox" />
-                  </td>
-                ) : null}
-                {columns.map((column) => <td data-align={alignOf(column)} key={column.key}>{cell(row, column)}</td>)}
-              </tr>
-            );
-          })}
-        </tbody>
+        <CatchRowEndContext.Provider value>
+          <tbody>
+            {rows.map((row, index) => {
+              const key = keys[index];
+              return (
+                <tr
+                  aria-selected={selectedKey != null ? selectedKey === key : undefined}
+                  data-checked={checked.includes(key) ? "" : undefined}
+                  data-pressable={onRowPressed ? "" : undefined}
+                  key={key}
+                  onClick={onRowPressed ? () => onRowPressed(row) : undefined}
+                  onKeyDown={onRowPressed ? (event) => {
+                    if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
+                      event.preventDefault();
+                      onRowPressed(row);
+                    }
+                  } : undefined}
+                  tabIndex={onRowPressed ? 0 : undefined}
+                >
+                  {selectable ? (
+                    <td className={styles.check} onClick={(event) => event.stopPropagation()}>
+                      <input aria-label="Select row" checked={checked.includes(key)} onChange={() => toggle(key)} type="checkbox" />
+                    </td>
+                  ) : null}
+                  {columns.map((column) => <td data-align={alignOf(column)} key={column.key}>{cell(row, column)}</td>)}
+                </tr>
+              );
+            })}
+          </tbody>
+        </CatchRowEndContext.Provider>
       </table>
     </div>
   );
