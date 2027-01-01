@@ -21,9 +21,12 @@ enum HostProgramIdFilter {
   };
 }
 
-/// Where on the tracker something was pressed, so what went wrong stands there
-/// until the next try.
-enum HostProgramIdTrackerPart { links, decision }
+/// A decision that was not saved, whose ID it was about, and why.
+typedef HostProgramIdNotDecided = ({
+  String guestId,
+  String name,
+  String message,
+});
 
 /// IDs for the hotels as a list beside its detail. The list: four numbers,
 /// Send to the hotel and Remind, the hotel, the filters and one row per staying
@@ -46,7 +49,8 @@ class HostProgramIdTrackerBody extends StatelessWidget {
     required this.onRemind,
     required this.onRetry,
     this.deciding,
-    this.failure,
+    this.linkFailure,
+    this.notDecided,
   });
 
   final HostProgramStatus status;
@@ -70,7 +74,13 @@ class HostProgramIdTrackerBody extends StatelessWidget {
 
   /// The decision that is being saved.
   final ({String guestId, ProgramGuestIdDecision decision})? deciding;
-  final ({HostProgramIdTrackerPart part, String message})? failure;
+
+  /// Why the hotel's link could not be made.
+  final String? linkFailure;
+
+  /// Said beside the ID while it is open, and with the name over the guests
+  /// once it is not.
+  final HostProgramIdNotDecided? notDecided;
 
   @override
   Widget build(BuildContext context) {
@@ -87,6 +97,17 @@ class HostProgramIdTrackerBody extends StatelessWidget {
     final selected = tracker.rows
         .where((row) => row.guestId == selectedGuestId)
         .firstOrNull;
+    // An ID somebody else decided meanwhile has nothing left to try.
+    final notDecided =
+        tracker.rows.any(
+          (row) =>
+              row.guestId == this.notDecided?.guestId &&
+              row.status != ProgramGuestIdStatus.submitted,
+        )
+        ? null
+        : this.notDecided;
+    final decidingHere =
+        notDecided != null && notDecided.guestId == selected?.guestId;
     final list = CatchPageBody.sections([
       CatchPaneHeader(
         title: l10n.hostProgramIdsTitle,
@@ -135,10 +156,7 @@ class HostProgramIdTrackerBody extends StatelessWidget {
         ),
       CatchSection(
         children: [
-          if (failure case (
-            part: HostProgramIdTrackerPart.links,
-            :final message,
-          ))
+          if (linkFailure case final message?)
             CatchNotice.inline(tone: CatchNoticeTone.danger, body: message),
           CatchLinkRow(
             key: const ValueKey<String>('host-programme-ids-send'),
@@ -192,6 +210,12 @@ class HostProgramIdTrackerBody extends StatelessWidget {
           CatchSection(
             empty: l10n.hostProgramIdsEmpty,
             children: [
+              if (notDecided != null && !decidingHere)
+                CatchNotice.inline(
+                  tone: CatchNoticeTone.danger,
+                  title: notDecided.name,
+                  body: notDecided.message,
+                ),
               for (final row in tracker.rows.where(filter.matches))
                 CatchPersonRow(
                   key: ValueKey<String>('host-programme-id-${row.guestId}'),
@@ -228,9 +252,7 @@ class HostProgramIdTrackerBody extends StatelessWidget {
                   deciding: deciding?.guestId == selected.guestId
                       ? deciding?.decision
                       : null,
-                  failure: failure?.part == HostProgramIdTrackerPart.decision
-                      ? failure?.message
-                      : null,
+                  failure: decidingHere ? notDecided.message : null,
                   onDecide: (decision) => onDecide(selected, decision),
                   onClose: () => onSelect(null),
                 ),
@@ -263,11 +285,6 @@ class _HostProgramIdDetail extends StatelessWidget {
     return CatchPageBody.sections([
       CatchPaneHeader(
         title: row.displayName,
-        kicker: [
-          ?row.hotelName,
-          if (row.roomLabel case final room?)
-            l10n.hostProgramIdsRoom(room: room),
-        ].join(' · '),
         back: CatchTopBarBack(
           label: l10n.hostProgramIdsTitle,
           onPressed: onClose,
@@ -317,17 +334,26 @@ class _HostProgramIdDetail extends StatelessWidget {
               ),
         ],
       ),
-      if (row.idKind case final kind?)
+      if (row.hotelName != null || row.idKind != null)
         CatchSection(
           children: [
-            CatchFactRow(
-              label: l10n.hostProgramIdsKindMasked(
-                kind: hostProgramIdKindLabel(l10n, kind),
+            if (row.hotelName case final hotel?)
+              CatchFactRow(
+                label: hotel,
+                value: switch (row.roomLabel) {
+                  final room? => l10n.hostProgramIdsRoom(room: room),
+                  null => null,
+                },
               ),
-              value: l10n.hostProgramIdsMasked(
-                last4: row.numberLast4 ?? '····',
+            if (row.idKind case final kind?)
+              CatchFactRow(
+                label: l10n.hostProgramIdsKindMasked(
+                  kind: hostProgramIdKindLabel(l10n, kind),
+                ),
+                value: l10n.hostProgramIdsMasked(
+                  last4: row.numberLast4 ?? '····',
+                ),
               ),
-            ),
           ],
         ),
       CatchSection(

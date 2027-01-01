@@ -47,19 +47,8 @@ class _HostProgramIdTrackerScreenState
   HostProgramIdFilter _filter = HostProgramIdFilter.all;
   late String? _guestId = widget.initialGuestId;
   ({String guestId, ProgramGuestIdDecision decision})? _deciding;
-  ({HostProgramIdTrackerPart part, String message})? _failure;
-
-  /// Hears what went wrong at [part], and null as a new try there starts.
-  void _failed(HostProgramIdTrackerPart part, String? message) {
-    if (!mounted) return;
-    setState(() {
-      if (message != null) {
-        _failure = (part: part, message: message);
-      } else if (_failure?.part == part) {
-        _failure = null;
-      }
-    });
-  }
+  ({String? hotelId, String message})? _linkFailure;
+  HostProgramIdNotDecided? _notDecided;
 
   Future<void> _decide(
     ProgramIdTrackerRow row,
@@ -68,8 +57,10 @@ class _HostProgramIdTrackerScreenState
     final l10n = context.l10n;
     final container = ProviderScope.containerOf(context, listen: false);
     if (_deciding != null) return;
-    _failed(HostProgramIdTrackerPart.decision, null);
-    setState(() => _deciding = (guestId: row.guestId, decision: decision));
+    setState(() {
+      _deciding = (guestId: row.guestId, decision: decision);
+      _notDecided = null;
+    });
     var ok = true;
     try {
       await ref
@@ -85,18 +76,25 @@ class _HostProgramIdTrackerScreenState
     } on Object {
       ok = false;
     }
-    container.invalidate(programIdTrackerProvider(widget.programId, _hotelId));
+    final read = programIdTrackerProvider(widget.programId, _hotelId);
+    container.invalidate(read);
     if (!mounted) return;
-    setState(() => _deciding = null);
     if (!ok) {
-      // Beside the ID it is about, or in the list once that one is closed.
-      _failed(
-        _guestId == row.guestId
-            ? HostProgramIdTrackerPart.decision
-            : HostProgramIdTrackerPart.links,
-        l10n.hostProgramIdsDecisionFailed,
+      setState(
+        () => _notDecided = (
+          guestId: row.guestId,
+          name: row.displayName,
+          message: l10n.hostProgramIdsDecisionFailed,
+        ),
       );
     }
+    // The buttons wait for the ID as it is now: the old one would be refused.
+    try {
+      await ref.read(read.future);
+    } on Object {
+      // The page says itself that it did not load.
+    }
+    if (mounted) setState(() => _deciding = null);
   }
 
   Future<void> _sendToHotel(String hotelId, String hotelName) =>
@@ -107,7 +105,14 @@ class _HostProgramIdTrackerScreenState
         subjectId: hotelId,
         subject: context.l10n.hostProgramIdsLinkSubject(hotel: hotelName),
         failed: context.l10n.hostProgramIdsSendFailed,
-        onFailed: (message) => _failed(HostProgramIdTrackerPart.links, message),
+        onFailed: (message) {
+          if (!mounted) return;
+          setState(
+            () => _linkFailure = message == null
+                ? null
+                : (hotelId: _hotelId, message: message),
+          );
+        },
       );
 
   @override
@@ -131,20 +136,17 @@ class _HostProgramIdTrackerScreenState
           filter: _filter,
           selectedGuestId: _guestId,
           deciding: _deciding,
-          failure: _failure,
+          linkFailure: _linkFailure?.hotelId == _hotelId
+              ? _linkFailure?.message
+              : null,
+          notDecided: _notDecided,
           onBack: () => hostWorkspaceBack(context),
           onHotel: (hotelId) => setState(() {
             _hotelId = hotelId;
             _guestId = null;
-            _failure = null;
           }),
           onFilter: (filter) => setState(() => _filter = filter),
-          onSelect: (row) => setState(() {
-            _guestId = row?.guestId;
-            if (_failure?.part == HostProgramIdTrackerPart.decision) {
-              _failure = null;
-            }
-          }),
+          onSelect: (row) => setState(() => _guestId = row?.guestId),
           onDecide: (row, decision) => unawaited(_decide(row, decision)),
           onSendToHotels: sendTo == null
               ? null

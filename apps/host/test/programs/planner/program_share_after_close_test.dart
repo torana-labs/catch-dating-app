@@ -6,8 +6,11 @@ import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_programmes/data/program_planner_repository.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
+import 'package:catch_programmes/domain/program_id_models.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,6 +26,31 @@ import '../../support/programs/planner_storage_fixtures.dart';
 
 void main() {
   setUpAll(loadCatchTestFonts);
+
+  testWidgets('a refused decision names the guest once their ID is closed', (
+    tester,
+  ) async {
+    final probe = await _Probe.open(
+      tester,
+      plannerIdTrackerCapture(),
+      [],
+      const Size(390, 2400),
+    );
+    await tester.tap(_key('host-programme-id-accept'));
+    await tester.pump();
+    expect(probe.decisions, 1);
+    await tester.tap(findByTooltip('IDs for the hotels'));
+    await tester.pump();
+    probe.decision.completeError(StateError('offline'));
+    await pumpFeatureUi(tester);
+    expect(
+      find.descendant(
+        of: find.byType(CatchNotice),
+        matching: find.text('Kamla Mehra'),
+      ),
+      findsOneWidget,
+    );
+  });
 
   for (final (name, screen, choose, button, size) in [
     (
@@ -87,6 +115,8 @@ void main() {
 
 final _expires = DateTime(2026, 12, 2);
 
+Finder _key(String value) => find.byKey(ValueKey<String>(value));
+
 class _Probe {
   _Probe._(this.tester);
 
@@ -94,6 +124,8 @@ class _Probe {
   final link = Completer<({String token, DateTime expiresAt})>();
   final shared = <String>[];
   var links = 0;
+  final decision = Completer<ProgramGuestIdResult>();
+  var decisions = 0;
   late final ProviderContainer container;
 
   static Future<_Probe> open(
@@ -150,6 +182,17 @@ class _Commands extends HostProgramPlannerCommands {
   _Commands(this.probe);
 
   final _Probe probe;
+
+  @override
+  Future<ProgramGuestIdResult> decideGuestId({
+    required String programId,
+    required ProgramIdTrackerRow row,
+    required ProgramGuestIdDecision decision,
+    required String requestId,
+  }) {
+    probe.decisions++;
+    return probe.decision.future;
+  }
 
   @override
   Future<({String token, DateTime expiresAt})> issueWebLink({

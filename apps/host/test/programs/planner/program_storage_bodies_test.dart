@@ -96,8 +96,9 @@ void main() {
         onSendToHotels: null,
         onRemind: () {},
         onRetry: () {},
-        failure: (
-          part: HostProgramIdTrackerPart.decision,
+        notDecided: (
+          guestId: 'kamla',
+          name: 'Kamla Mehra',
           message: 'Not saved',
         ),
       ),

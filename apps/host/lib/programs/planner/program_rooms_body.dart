@@ -8,7 +8,15 @@ import 'package:flutter/widgets.dart';
 
 /// Where on the rooms page something was pressed, so what went wrong stands
 /// there until the next try.
-enum HostProgramRoomsPart { blocks, waiting, hotel, links }
+enum HostProgramRoomsPart { blocks, waiting, links }
+
+/// A guest who could not be placed, in which held rooms, and why.
+typedef HostProgramNotPlaced = ({
+  String guestId,
+  String name,
+  String roomBlockId,
+  String message,
+});
 
 /// Rooms as a list beside its detail. The list: three numbers, the hotel, the
 /// guests waiting for a room, the rooms held, and the stay planner for those
@@ -32,6 +40,7 @@ class HostProgramRoomsBody extends StatelessWidget {
     this.onShareHampers,
     this.placing,
     this.failure,
+    this.notPlaced,
   });
 
   /// What [placing] holds while every suggested guest is being placed.
@@ -70,6 +79,10 @@ class HostProgramRoomsBody extends StatelessWidget {
   final String? placing;
   final ({HostProgramRoomsPart part, String message})? failure;
 
+  /// Said at the rooms while the guest's page is open, and with their name over
+  /// the waiting guests once it is not.
+  final HostProgramNotPlaced? notPlaced;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -87,6 +100,16 @@ class HostProgramRoomsBody extends StatelessWidget {
     final guest = state.waiting
         .where((guest) => guest.guestId == selectedGuestId)
         .firstOrNull;
+    final notPlaced = this.notPlaced;
+    final placingHere =
+        notPlaced != null && notPlaced.guestId == guest?.guestId;
+    final blocksFailure = switch (failure) {
+      (part: HostProgramRoomsPart.blocks, :final message) => CatchNotice.inline(
+        tone: CatchNoticeTone.danger,
+        body: message,
+      ),
+      _ => null,
+    };
     final suggested = state.suggested.length;
     final links = failure?.part == HostProgramRoomsPart.links;
     final list = CatchPageBody.sections([
@@ -149,6 +172,12 @@ class HostProgramRoomsBody extends StatelessWidget {
               :final message,
             ))
               CatchNotice.inline(tone: CatchNoticeTone.danger, body: message),
+            if (notPlaced != null && !placingHere)
+              CatchNotice.inline(
+                tone: CatchNoticeTone.danger,
+                title: l10n.hostProgramRoomsNotPlaced(name: notPlaced.name),
+                body: notPlaced.message,
+              ),
             if (suggested > 0)
               CatchTaskRow.action(
                 title: l10n.hostProgramRoomsSuggestionBody(count: suggested),
@@ -185,11 +214,7 @@ class HostProgramRoomsBody extends StatelessWidget {
             ),
             empty: l10n.hostProgramRoomsNoBlocks,
             children: [
-              if (failure case (
-                part: HostProgramRoomsPart.blocks,
-                :final message,
-              ))
-                CatchNotice.inline(tone: CatchNoticeTone.danger, body: message),
+              ?blocksFailure,
               for (final block in state.blocks)
                 // Without its revision a save would be refused.
                 if (block.revision == null)
@@ -252,8 +277,8 @@ class HostProgramRoomsBody extends StatelessWidget {
     final detail = CatchPageBody.sections([
       if (hotel != null) ...[
         CatchPaneHeader(
-          title: hotel.name,
-          kicker: guest?.displayName,
+          // On a phone the whole name has to fit beside Back.
+          title: guest?.displayName ?? hotel.name,
           back: guest == null
               ? null
               : CatchTopBarBack(
@@ -261,8 +286,7 @@ class HostProgramRoomsBody extends StatelessWidget {
                   onPressed: () => onSelectGuest(null),
                 ),
         ),
-        if (failure case (part: HostProgramRoomsPart.hotel, :final message))
-          CatchNotice.inline(tone: CatchNoticeTone.danger, body: message),
+        if (state.blocks.isEmpty) ?blocksFailure,
         if (state.blocks.isEmpty)
           CatchEmptyState(
             icon: CatchIcons.hotel,
@@ -286,6 +310,11 @@ class HostProgramRoomsBody extends StatelessWidget {
               total: block.totalRooms,
             ),
             children: [
+              if (placingHere && notPlaced.roomBlockId == block.roomBlockId)
+                CatchNotice.inline(
+                  tone: CatchNoticeTone.danger,
+                  body: notPlaced.message,
+                ),
               CatchFactRow(
                 key: ValueKey<String>(
                   'host-programme-free-${block.roomBlockId}',
