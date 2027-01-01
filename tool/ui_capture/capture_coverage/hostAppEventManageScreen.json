@@ -25,6 +25,7 @@
     "host_formats_courts_tablet",
     "host_formats_mix_phone",
     "host_formats_crawl_phone",
+    "host_formats_crawl_change_phone",
     "host_formats_crawl_move_phone",
     "host_formats_crawl_move_message_fragment",
     "host_formats_crawl_move_map_fragment",
