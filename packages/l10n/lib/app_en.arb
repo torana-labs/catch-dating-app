@@ -2088,6 +2088,20 @@
     "x-owner": "product",
     "x-surface": "core.widgets.catch_field"
   },
+  "coreCatchFieldChooseDate": "Choose a date",
+  "@coreCatchFieldChooseDate": {
+    "description": "Empty box of a field for a day.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.widgets.catch_field"
+  },
+  "coreCatchFieldChooseTime": "Choose a time",
+  "@coreCatchFieldChooseTime": {
+    "description": "Empty box of a field for a time of day.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.widgets.catch_field"
+  },
   "coreCatchFieldChooseSeveral": "Choose one or more",
   "@coreCatchFieldChooseSeveral": {
     "description": "Empty box of a field that takes several values from a list.",
@@ -20090,7 +20104,7 @@
     "x-owner": "product",
     "x-surface": "user_profile.presentation.form_profiles"
   },
-  "formProfileDateHint": "YYYY-MM-DD · You must be 18 or older.",
+  "formProfileDateHint": "You must be 18 or older.",
   "@formProfileDateHint": {
     "description": "Participant form profile review copy.",
     "x-audience": "consumer",
@@ -21113,7 +21127,7 @@
   "@eventMatchingCoverageNote": {"description": "Participant reminder about event-local answer permission.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success.presentation"},
   "hostsOperationalRosterFieldCity": "City",
   "@hostsOperationalRosterFieldCity": {"description": "Optional Host roster import city mapping field.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_roster_import"},
-  "hostsPrivateEventTimezone": "Timezone",
+  "hostsPrivateEventTimezone": "Time zone",
   "@hostsPrivateEventTimezone": {"description": "Copy for the progressive private event setup flow.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management"},
   "hostResponseQueryLoading": "Loading answers…",
   "@hostResponseQueryLoading": {"description": "Host response query Loading label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
@@ -22683,12 +22697,6 @@
   "@hostEventsPlanStepTitle": {"description": "Plan step editor: the step title field.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsPlanStepNote": "Your note",
   "@hostEventsPlanStepNote": {"description": "Plan step editor: the host instruction field.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
-  "hostEventsPlanStepMinutes": "Minutes",
-  "@hostEventsPlanStepMinutes": {"description": "Plan step editor: the step length.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
-  "hostEventsPlanStepFewerMinutes": "Fewer minutes",
-  "@hostEventsPlanStepFewerMinutes": {"description": "Plan step editor: stepper decrease label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
-  "hostEventsPlanStepMoreMinutes": "More minutes",
-  "@hostEventsPlanStepMoreMinutes": {"description": "Plan step editor: stepper increase label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsPlanStepSave": "Save step",
   "@hostEventsPlanStepSave": {"description": "Plan step editor: saves the step.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsPlanStepRemove": "Remove step",
@@ -24279,6 +24287,10 @@
   "@hostProgramJourneyDay": {"description": "Arrival sheet field: the landing day.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramJourneyTime": "At",
   "@hostProgramJourneyTime": {"description": "Arrival sheet field: the landing time.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
+  "hostProgramJourneyDayToo": "Add the day too, or take the time out.",
+  "@hostProgramJourneyDayToo": {"description": "Journey sheet: under an empty day while the time is set; the two are saved together.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
+  "hostProgramJourneyTimeToo": "Add the time too, or take the day out.",
+  "@hostProgramJourneyTimeToo": {"description": "Journey sheet: under an empty time while the day is set; the two are saved together.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramJourneyInternational": "International flight",
   "@hostProgramJourneyInternational": {"description": "Arrival sheet switch.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramJourneyInternationalHelp": "Allows longer for passport control and bags",

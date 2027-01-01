@@ -21,9 +21,12 @@ class CatchCopy {
     required this.fewer,
     required this.more,
     required this.noMatches,
+    required this.date,
     required this.duration,
     required this.noName,
     required this.chooseOne,
+    required this.chooseDate,
+    required this.chooseTime,
     required this.chooseSeveral,
     required this.keepOne,
     required this.outsideLimits,
@@ -41,6 +44,10 @@ class CatchCopy {
   /// Said by a searched list when nothing matches.
   final String noMatches;
 
+  /// A day as a field shows it: "Sat 2 Jan 2027", or "2 Jan 2027" where its
+  /// weekday says nothing.
+  final String Function(DateTime day, {required bool weekday}) date;
+
   /// A length of time, given in minutes, in the largest unit that fits it whole: "1 day".
   final String Function(int minutes) duration;
 
@@ -50,6 +57,8 @@ class CatchCopy {
   /// What an empty box says when its page has nothing better: the label is
   /// right above it.
   final String chooseOne;
+  final String chooseDate;
+  final String chooseTime;
   final String chooseSeveral;
 
   /// Why the last of several choices can't be taken out.
@@ -103,9 +112,12 @@ class CatchCopy {
     fewer: _fewer,
     more: _more,
     noMatches: 'No matches',
+    date: _date,
     duration: _duration,
     noName: 'No name',
     chooseOne: 'Choose one',
+    chooseDate: 'Choose a date',
+    chooseTime: 'Choose a time',
     chooseSeveral: 'Choose one or more',
     keepOne: 'Keep at least one.',
     outsideLimits: _outsideLimits,
@@ -130,6 +142,25 @@ String _duration(int minutes) {
   return '$minutes min';
 }
 
+String _date(DateTime day, {required bool weekday}) => [
+  if (weekday) _weekdays[day.weekday - 1],
+  '${day.day} ${_months[day.month - 1]} ${day.year}',
+].join(' ');
+const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const _months = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
 String _optionalSemantics(String label) => '$label, optional';
 String _requiredMessage(String label) => '$label is required';
 String _minLengthMessage(String label, int length) =>

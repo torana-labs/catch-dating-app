@@ -1,3 +1,4 @@
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -73,6 +74,74 @@ Widget catchPickerFieldContractStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Contract states',
+  type: CatchDateField,
+  path: '[Core primitives]/Inputs',
+)
+Widget catchDateFieldContractStates(BuildContext context) {
+  CatchDateField field(DateTime? value, {bool locked = false}) =>
+      CatchDateField(
+        label: 'Date',
+        value: value,
+        first: DateTime(2027),
+        last: DateTime(2027, 12, 31),
+        onChanged: locked ? null : _ignore,
+      );
+  return WidgetbookContractFrame(
+    title: 'CatchDateField',
+    contractId: 'catch.field.date',
+    states: const ['empty', 'filled', 'locked'],
+    children: [
+      WidgetbookContractStateCard(label: 'empty', child: field(null)),
+      WidgetbookContractStateCard(
+        label: 'filled',
+        child: field(DateTime(2027, 1, 2)),
+      ),
+      WidgetbookContractStateCard(
+        label: 'locked',
+        child: field(DateTime(2027, 1, 2), locked: true),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchTimeField,
+  path: '[Core primitives]/Inputs',
+)
+Widget catchTimeFieldContractStates(BuildContext context) {
+  return const WidgetbookContractFrame(
+    title: 'CatchTimeField',
+    contractId: 'catch.field.time',
+    states: ['empty', 'filled', 'clearable'],
+    children: [
+      WidgetbookContractStateCard(
+        label: 'empty',
+        child: CatchTimeField(label: 'Starts', value: null, onChanged: _ignore),
+      ),
+      WidgetbookContractStateCard(
+        label: 'filled',
+        child: CatchTimeField(
+          label: 'Starts',
+          value: TimeOfDay(hour: 19, minute: 30),
+          onChanged: _ignore,
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'clearable',
+        child: CatchTimeField(
+          label: 'Ends',
+          value: TimeOfDay(hour: 22, minute: 0),
+          optional: true,
+          onChanged: _ignore,
+        ),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Contract states',
   type: CatchDurationField,
   path: '[Core primitives]/Inputs',
 )
@@ -112,8 +181,35 @@ Widget catchChoiceFieldContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchChoiceField',
     contractId: 'catch.field.choice',
-    states: const ['empty', 'filled', 'long-words', 'long-list', 'locked'],
+    states: const [
+      'empty',
+      'filled',
+      'long-words',
+      'long-list',
+      'format-dot',
+      'locked',
+    ],
     children: [
+      const WidgetbookContractStateCard(
+        label: 'format-dot',
+        child: CatchChoiceField<String>(
+          label: 'Color',
+          value: 'rose',
+          options: [
+            CatchSelectionMenuItem(
+              value: 'rose',
+              label: 'Rose',
+              format: CatchFormat.games,
+            ),
+            CatchSelectionMenuItem(
+              value: 'gold',
+              label: 'Gold',
+              format: CatchFormat.run,
+            ),
+          ],
+          onChanged: _ignore,
+        ),
+      ),
       const WidgetbookContractStateCard(
         label: 'empty',
         child: CatchChoiceField<int>(

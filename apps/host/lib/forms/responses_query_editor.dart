@@ -1,5 +1,4 @@
 import 'package:catch_forms/domain/forms/host_response_query.dart';
-import 'package:catch_host_app/forms/form_date_field.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -324,6 +323,7 @@ class HostResponsesQueryConditionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final now = DateTime.now();
     final key = path.join('-');
     final field = fields.firstWhere(
       (item) => item.questionId == condition.questionId,
@@ -455,10 +455,13 @@ class HostResponsesQueryConditionCard extends StatelessWidget {
                 onChanged: (value) => setBound(bound, value),
               )
             else if (date)
-              HostFormDateField(
+              CatchDateField(
                 key: ValueKey<String>('response-value-$key-$bound'),
                 label: boundLabel(bound),
                 value: DateTime.tryParse('${boundValue(bound)}'),
+                opensOn: now,
+                first: DateTime(1900),
+                last: DateTime(now.year + 100, 12, 31),
                 onChanged: (day) =>
                     setBound(bound, day?.toIso8601String().substring(0, 10)),
               )

@@ -55,7 +55,9 @@ void main() {
           expect(optional.left, moreOrLessEquals(name.right, epsilon: 1));
         } else {
           expect(optional.top, greaterThanOrEqualTo(name.bottom - 1));
-          expect(optional.left, name.left);
+          // The space before the word stays outside, so the word itself
+          // starts where the name does.
+          expect(optional.left, lessThan(name.left));
         }
       }
     },
@@ -130,7 +132,7 @@ void main() {
     // The qualifier drops under the name instead of cutting either.
     expect(tester.takeException(), isNull);
     final name = find.text('Price per place');
-    final qualifier = find.text('Optional');
+    final qualifier = find.text(' Optional');
     for (final text in [name, qualifier]) {
       expect(
         tester.renderObject<RenderParagraph>(text).didExceedMaxLines,

@@ -166,19 +166,6 @@ Widget hostFormAvailabilitySectionPreview(BuildContext context) => _withEditor(
   ),
 );
 
-@widgetbook.UseCase(name: 'Date', type: HostFormDateField, path: _path)
-Widget hostFormDateFieldPreview(BuildContext context) => _frame(
-  CatchSection(
-    children: [
-      HostFormDateField(
-        label: 'Opens',
-        value: DateTime.utc(2026, 12, 1),
-        onChanged: (_) {},
-      ),
-    ],
-  ),
-);
-
 @widgetbook.UseCase(
   name: 'After submission',
   type: HostFormCompletionSection,

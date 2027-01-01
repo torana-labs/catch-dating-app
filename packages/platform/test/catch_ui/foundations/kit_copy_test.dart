@@ -2,6 +2,7 @@ import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 /// Every word in [copy], with its sentences filled in.
 Map<String, String?> _words(CatchCopy copy) {
@@ -13,9 +14,12 @@ Map<String, String?> _words(CatchCopy copy) {
     :fewer,
     :more,
     :noMatches,
+    :date,
     :duration,
     :noName,
     :chooseOne,
+    :chooseDate,
+    :chooseTime,
     :chooseSeveral,
     :keepOne,
     :outsideLimits,
@@ -23,12 +27,18 @@ Map<String, String?> _words(CatchCopy copy) {
   final validation = field.validation;
   return {
     'no matches': noMatches,
+    for (var month = 1; month <= 12; month++) ...{
+      'day $month': date(DateTime(2027, month, month), weekday: true),
+      'birthday $month': date(DateTime(1995, month, month), weekday: false),
+    },
     for (final minutes in [0, 1, 45, 60, 90, 120, 195, 1440, 1500, 2880])
       '$minutes minutes': duration(minutes),
     'fewer': fewer('Places'),
     'more': more('Places'),
     'no name': noName,
     'choose one': chooseOne,
+    'choose date': chooseDate,
+    'choose time': chooseTime,
     'choose several': chooseSeveral,
     'keep one': keepOne,
     for (final (min, max) in [('1', '9'), ('1', null), (null, '9')])
@@ -68,6 +78,8 @@ Map<String, String?> _words(CatchCopy copy) {
 }
 
 void main() {
+  setUpAll(() => initializeDateFormatting('en'));
+
   test("the kit's own English is the app's English", () {
     expect(_words(CatchCopy.english), _words(catchCopy(AppLocalizationsEn())));
   });

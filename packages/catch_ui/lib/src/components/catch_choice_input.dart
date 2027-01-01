@@ -35,6 +35,7 @@ class CatchChoiceInput<T> extends StatefulWidget {
     this.allowEmptySelection = false,
     this.autoClose = false,
     this.itemAccentBuilder,
+    this.itemFormatBuilder,
     this.itemKeyBuilder,
   }) : _segmented = null,
        _form = null,
@@ -57,6 +58,7 @@ class CatchChoiceInput<T> extends StatefulWidget {
        mode = CatchChipMode.single,
        allowEmptySelection = false,
        itemAccentBuilder = null,
+       itemFormatBuilder = null,
        _form = null,
        _constraints = (
          contract: contract,
@@ -82,6 +84,7 @@ class CatchChoiceInput<T> extends StatefulWidget {
     this.itemAccentBuilder,
     this.itemKeyBuilder,
   }) : _segmented = null,
+       itemFormatBuilder = null,
        autoClose = false,
        _itemSubtitleBuilder = null,
        _constraints = null,
@@ -114,6 +117,9 @@ class CatchChoiceInput<T> extends StatefulWidget {
   /// choice callback completes. Multiple selection never requests closure.
   final bool autoClose;
   final Color? Function(T value)? itemAccentBuilder;
+
+  /// The event format a chip stands for: its dot, and its fill once picked.
+  final CatchFormat? Function(T value)? itemFormatBuilder;
   final Key? Function(T value)? itemKeyBuilder;
   final ({
     String? label,
@@ -168,6 +174,7 @@ class CatchChoiceInput<T> extends StatefulWidget {
        mode = CatchChipMode.single,
        allowEmptySelection = false,
        autoClose = false,
+       itemFormatBuilder = null,
        itemAccentBuilder = null,
        itemKeyBuilder = null;
 
@@ -665,6 +672,8 @@ class _CatchChoiceInputState<T> extends State<CatchChoiceInput<T>> {
                   selected: supportedSelection.contains(value),
                   mode: widget.mode,
                   accent: widget.itemAccentBuilder?.call(value),
+                  dot: widget.itemFormatBuilder?.call(value),
+                  colourWhenSelected: widget.itemFormatBuilder != null,
                   onPressed: action,
                 )
               : CatchChoiceTile(

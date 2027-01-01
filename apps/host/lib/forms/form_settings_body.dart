@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:catch_forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_forms/domain/forms/host_form_definition.dart';
 import 'package:catch_forms/domain/forms/host_form_logic.dart';
-import 'package:catch_host_app/forms/form_date_field.dart';
 import 'package:catch_host_app/forms/form_samples.dart';
 import 'package:catch_host_app/forms/form_settings_logic_sheet.dart';
 import 'package:catch_host_app/forms/form_settings_payment_section.dart';
@@ -455,22 +454,31 @@ class HostFormAvailabilitySection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final now = DateTime.now();
     return CatchSection(
       title: l10n.hostFormAvailability,
       children: [
-        HostFormDateField(
+        CatchDateField(
           key: const ValueKey<String>('host-form-settings-opens'),
           label: l10n.hostFormOpensAt,
-          placeholder: l10n.hostFormOpensAny,
-          value: definition.opensAt,
+          help: definition.opensAt == null ? l10n.hostFormOpensAny : null,
+          optional: true,
+          value: definition.opensAt?.toLocal(),
+          opensOn: now,
+          first: DateTime(now.year - 1),
+          last: DateTime(now.year + 10, 12, 31),
           onChanged: (day) =>
               editor.updateMetadata(opensAt: day?.toUtc(), setOpensAt: true),
         ),
-        HostFormDateField(
+        CatchDateField(
           key: const ValueKey<String>('host-form-settings-closes'),
           label: l10n.hostFormClosesAt,
-          placeholder: l10n.hostFormClosesAny,
-          value: definition.closesAt,
+          help: definition.closesAt == null ? l10n.hostFormClosesAny : null,
+          optional: true,
+          value: definition.closesAt?.toLocal(),
+          opensOn: now,
+          first: DateTime(now.year - 1),
+          last: DateTime(now.year + 10, 12, 31),
           // The form stays open to the end of the day.
           onChanged: (day) => editor.updateMetadata(
             closesAt: day == null

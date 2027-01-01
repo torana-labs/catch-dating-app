@@ -1,5 +1,4 @@
 import 'package:catch_forms/domain/forms/host_form_question.dart';
-import 'package:catch_host_app/forms/form_date_field.dart';
 import 'package:catch_host_app/forms/host_form_copy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
@@ -76,6 +75,7 @@ class HostFormRulesSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final now = DateTime.now();
     final rules = question.validation;
     return CatchFormScope(
       limits: _ruleLimits,
@@ -138,17 +138,25 @@ class HostFormRulesSection extends StatelessWidget {
               ),
             ],
             HostFormQuestionKind.date => [
-              HostFormDateField(
+              CatchDateField(
                 key: const ValueKey<String>('host-form-rule-earliest-date'),
                 label: l10n.hostFormEarliestDate,
                 value: _day(rules.earliestDate),
+                optional: true,
+                opensOn: now,
+                first: DateTime(1900),
+                last: DateTime(now.year + 100, 12, 31),
                 onChanged: (day) =>
                     onChanged(rules.copyWith(earliestDate: _isoDay(day))),
               ),
-              HostFormDateField(
+              CatchDateField(
                 key: const ValueKey<String>('host-form-rule-latest-date'),
                 label: l10n.hostFormLatestDate,
                 value: _day(rules.latestDate),
+                optional: true,
+                opensOn: now,
+                first: DateTime(1900),
+                last: DateTime(now.year + 100, 12, 31),
                 onChanged: (day) =>
                     onChanged(rules.copyWith(latestDate: _isoDay(day))),
               ),

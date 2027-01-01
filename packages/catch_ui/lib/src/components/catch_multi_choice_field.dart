@@ -84,16 +84,17 @@ class _CatchMultiChoiceFieldState<T extends Object>
     final CatchMultiChoiceField(:options, :values, :onChanged) = widget;
     final copy = CatchCopyScope.of(context);
     if (options.length <= CatchMultiChoiceField.inViewUpTo) {
-      final labels = {for (final option in options) option.value: option.label};
+      final byValue = {for (final option in options) option.value: option};
       return CatchControlField(
         label: widget.label,
         help: _kept ? copy.keepOne : widget.help,
         error: widget.error,
         optional: widget.optional,
         child: CatchChoiceInput<T>(
-          values: [...labels.keys],
-          itemLabelBuilder: (value) => labels[value]!,
-          selected: values.intersection(labels.keys.toSet()),
+          values: [...byValue.keys],
+          itemLabelBuilder: (value) => byValue[value]!.label,
+          itemFormatBuilder: (value) => byValue[value]!.format,
+          selected: values.intersection(byValue.keys.toSet()),
           mode: CatchChipMode.multiple,
           allowEmptySelection: true,
           onChanged: onChanged == null ? null : _change,

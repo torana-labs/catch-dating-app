@@ -76,10 +76,12 @@ class _CatchSearchSheetState<T> extends State<CatchSearchSheet<T>> {
           label: item.label,
           sublabel: item.sublabel,
           icon: item.icon,
+          format: item.format,
           selected: item.value == widget.value,
           enabled: item.enabled,
           variant: CatchMenuItemVariant.choice,
         ),
+        besideDots: widget.items.any((item) => item.format != null),
         onSelected: (picked, _) {
           if (picked != widget.value) catchSelectionHaptic();
           Navigator.of(context).pop(picked);
