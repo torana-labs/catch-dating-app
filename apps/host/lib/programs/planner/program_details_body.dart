@@ -4,7 +4,6 @@ import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/forms/time_zone_field.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
-import 'package:catch_programmes/domain/program_calendar.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/domain/program_transport_timing.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -24,10 +23,8 @@ class HostProgramDetailsDraft {
 
   /// [program] as it is saved, its days read in its own time zone.
   factory HostProgramDetailsDraft.of(OrganizerProgramSettings program) {
-    DateTime day(DateTime instant) {
-      final local = programCalendarDateAtInstant(instant, program.timezone);
-      return DateTime(local.year, local.month, local.day);
-    }
+    DateTime day(DateTime instant) =>
+        programLocalDay(instant, program.timezone);
 
     return HostProgramDetailsDraft(
       title: program.title,

@@ -35,7 +35,8 @@ class HostProgramInboxBody extends StatelessWidget {
     required this.onSend,
     required this.onRetry,
     this.selectedThreadId,
-    this.busy = false,
+    this.replying = false,
+    this.handing = false,
     this.handlingError,
     this.replyError,
   });
@@ -72,8 +73,11 @@ class HostProgramInboxBody extends StatelessWidget {
   final ValueChanged<String> onSend;
   final VoidCallback onRetry;
 
-  /// A reply or a hand-over is on its way.
-  final bool busy;
+  /// A reply is on its way.
+  final bool replying;
+
+  /// The conversation is changing hands.
+  final bool handing;
 
   /// Why the conversation did not change hands, said under its title.
   final String? handlingError;
@@ -190,7 +194,8 @@ class HostProgramInboxBody extends StatelessWidget {
                 cannedReplies: cannedReplies,
                 composer: composer,
                 now: now,
-                busy: busy,
+                replying: replying,
+                handing: handing,
                 handlingError: handlingError,
                 replyError: replyError,
                 onClose: onCloseThread,
@@ -219,7 +224,8 @@ class HostProgramInboxThreadSection extends StatelessWidget {
     required this.cannedReplies,
     required this.composer,
     required this.now,
-    required this.busy,
+    required this.replying,
+    required this.handing,
     required this.onClose,
     required this.onOpenHousehold,
     required this.onHandling,
@@ -234,7 +240,8 @@ class HostProgramInboxThreadSection extends StatelessWidget {
   final List<ProgramCannedReply> cannedReplies;
   final TextEditingController composer;
   final DateTime now;
-  final bool busy;
+  final bool replying;
+  final bool handing;
   final String? handlingError;
   final String? replyError;
   final VoidCallback onClose;
@@ -288,6 +295,9 @@ class HostProgramInboxThreadSection extends StatelessWidget {
                   label: handBack
                       ? l10n.hostProgramInboxHandBack
                       : l10n.hostProgramInboxTakeOver,
+                  status: handing
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
                   onPressed: () => onHandling(
                     summary,
                     handBack
@@ -337,6 +347,9 @@ class HostProgramInboxThreadSection extends StatelessWidget {
               if (!summary.unknownSender)
                 CatchNoticeAction(
                   label: l10n.hostProgramInboxMarkHandled,
+                  status: handing
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
                   onPressed: () => onHandling(
                     summary,
                     summary.handledBy,
@@ -381,7 +394,10 @@ class HostProgramInboxThreadSection extends StatelessWidget {
           controller: composer,
           placeholder: l10n.hostProgramInboxReplyTo(name: guestName),
           sendLabel: l10n.hostProgramInboxSend,
-          onSend: canReply && !busy ? onSend : null,
+          onSend: canReply && !replying && !handing ? onSend : null,
+          status: replying
+              ? CatchComposerInputStatus.sending
+              : CatchComposerInputStatus.ready,
           closedNote: summary.unknownSender
               ? l10n.hostProgramInboxUnknownClosed
               : windowOpen

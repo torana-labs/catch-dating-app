@@ -69,7 +69,9 @@ class _HostProgramHouseholdSheetState extends State<HostProgramHouseholdSheet> {
     ...widget.household?.memberGuestIds ?? widget.memberGuestIds,
   };
   late String? _contact = widget.household?.contactGuestId;
-  late final Set<String> _first = {..._members};
+
+  /// Its people who are on the guest list, before anything changes here.
+  late final Set<String> _first = {for (final guest in _chosen) guest.guestId};
   String _query = '';
 
   static const _shown = 20;

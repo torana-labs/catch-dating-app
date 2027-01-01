@@ -32,7 +32,7 @@ void main() {
   testWidgets('a change that was not saved says so under its own rows', (
     tester,
   ) async {
-    Future<void> pump(ProgramAssistantSettingsChange? failed) =>
+    Future<void> pump(List<ProgramAssistantSettingsChange> failed) =>
         pumpPlannerBody(
           tester,
           HostProgramAssistantBody(
@@ -46,14 +46,14 @@ void main() {
           ),
         );
     final said = find.text('That setting wasn’t saved. Try again.');
-    await pump(null);
+    await pump(const []);
     expect(said, findsNothing);
-    await pump(const ProgramAssistantSettingsChange(enabled: false));
+    await pump(const [ProgramAssistantSettingsChange(enabled: false)]);
     expect(
       tester.getTopLeft(said).dy,
       lessThan(tester.getTopLeft(find.text('+91 98765 01234')).dy),
     );
-    await pump(const ProgramAssistantSettingsChange(languages: []));
+    await pump(const [ProgramAssistantSettingsChange(languages: [])]);
     expect(
       tester.getTopLeft(said).dy,
       greaterThan(

@@ -9,7 +9,7 @@ enum _SetupField { name, address, contact, code, terminal, zone, instructions }
 
 const _setupLimits = <Object, CatchFieldLimits>{
   _SetupField.name: CatchFieldLimits(required: true, maxLength: 140),
-  _SetupField.address: CatchFieldLimits(maxLength: 300),
+  _SetupField.address: CatchFieldLimits(required: true, maxLength: 300),
   _SetupField.contact: CatchFieldLimits(maxLength: 140),
   _SetupField.code: CatchFieldLimits(maxLength: 3),
   _SetupField.terminal: CatchFieldLimits(maxLength: 40),
@@ -88,6 +88,7 @@ class HostProgramSetupBody extends StatelessWidget {
           l10n.hostProgramSetupAddress,
           draft.address,
           (v) => draft.copyWith(address: v),
+          optional: false,
         ),
         field(
           _SetupField.contact,

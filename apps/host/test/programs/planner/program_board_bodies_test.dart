@@ -198,7 +198,10 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('goes out even at night'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('host-programme-message-tie')));
+    await pumpFeatureUi(tester);
     await tester.tap(find.text('A flight'));
+    await pumpFeatureUi(tester);
     // The guests stay the Sangeet's.
     expect(changed?.guestsFunctionId, 'sangeet');
     await pump(changed!);
