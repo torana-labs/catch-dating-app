@@ -86,9 +86,7 @@ class StaffLeadState {
 
   /// How long until the next function starts.
   int get minutesToNext {
-    final minutes = next?.startsAt
-        .difference(now ?? DateTime.now())
-        .inMinutes;
+    final minutes = next?.startsAt.difference(now ?? DateTime.now()).inMinutes;
     return minutes == null || minutes < 0 ? 0 : minutes;
   }
 
