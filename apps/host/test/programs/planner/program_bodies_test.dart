@@ -10,6 +10,7 @@ import 'package:catch_host_app/programs/planner/program_trips_body.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -380,19 +381,20 @@ void main() {
       size: plannerDesktop,
     );
     await tester.tap(
-      find.byKey(const ValueKey('host-programme-free-ground-0')),
+      find.descendant(
+        of: find.byKey(const ValueKey('host-programme-free-ground')),
+        matching: find.text('Place here'),
+      ),
     );
     expect(placed, 'ground');
-    await tester.tap(
-      find.byKey(const ValueKey('host-programme-rooms-suggest')),
-    );
+    await tester.tap(find.text('Place them'));
     expect(suggested, 1);
   });
 
-  testWidgets('on a phone the rooms name the guest being placed and go back', (
+  testWidgets('a phone leaves a guest it was finding a room for', (
     tester,
   ) async {
-    String? letGo;
+    final picked = <ProgramUnplacedGuest?>[];
     await pumpPlannerBody(
       tester,
       HostProgramRoomsBody(
@@ -400,26 +402,25 @@ void main() {
         selectedGuestId: 'priya',
         onBack: () {},
         onHotel: (_) {},
-        onSelectGuest: (guest) => letGo = guest.guestId,
+        onSelectGuest: picked.add,
         onPlace: (_) {},
         onSuggestAll: () {},
         onHotelDetails: () {},
         onOpenGuest: (_) {},
         onRetry: () {},
+        notPlaced: const [
+          (
+            guestId: 'priya',
+            name: 'Priya Shah',
+            roomBlockId: 'ground',
+            message: 'Not saved',
+          ),
+        ],
       ),
     );
-    final name = plannerRooms.waiting
-        .firstWhere((guest) => guest.guestId == 'priya')
-        .displayName;
-    expect(
-      find.descendant(
-        of: find.byType(CatchPaneHeader),
-        matching: find.textContaining(name),
-      ),
-      findsOneWidget,
-    );
-    await tester.tap(find.byType(CatchTopBarBackAction));
-    expect(letGo, 'priya');
+    expect(find.text('Not saved'), findsOneWidget);
+    await tester.tap(findByTooltip('Rooms'));
+    expect(picked, [null]);
   });
 
   testWidgets('trips filter to the ones that need a look', (tester) async {
@@ -431,7 +432,6 @@ void main() {
         now: plannerNow,
         filter: const HostProgramTripFilter.needsLook(),
         onFilter: (value) => filter = value,
-        onExport: () {},
         onOpenTrip: (_) {},
         onRetry: () {},
       ),

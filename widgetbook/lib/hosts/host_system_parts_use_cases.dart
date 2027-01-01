@@ -238,18 +238,22 @@ Widget hostProgramStateBodyUseCase(BuildContext context) => CatchStack(
 Widget staffOperationsNoticeListUseCase(BuildContext context) => CatchStack(
   children: [
     StaffOperationsNoticeList(
-      outbox: const ProgramOperationOutboxSummary([]),
-      savedAt: _now,
-      busy: false,
-      onSync: widgetbookNoop,
-      onReview: widgetbookNoop,
+      StaffNotices(
+        outbox: const ProgramOperationOutboxSummary([]),
+        savedAt: _now,
+        busy: false,
+        onSync: widgetbookNoop,
+        onReview: widgetbookNoop,
+      ),
     ),
-    StaffOperationsNoticeList(
-      outbox: const ProgramOperationOutboxSummary([]),
-      errorMessage: 'The last change did not reach the server.',
-      busy: false,
-      onSync: widgetbookNoop,
-      onReview: widgetbookNoop,
+    const StaffOperationsNoticeList(
+      StaffNotices(
+        outbox: ProgramOperationOutboxSummary([]),
+        errorMessage: 'The last change did not reach the server.',
+        busy: false,
+        onSync: widgetbookNoop,
+        onReview: widgetbookNoop,
+      ),
     ),
   ],
 );

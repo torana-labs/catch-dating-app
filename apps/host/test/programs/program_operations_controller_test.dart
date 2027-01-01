@@ -19,6 +19,7 @@ void main() {
   late ProgramOperationOutboxStore journal;
   late String account;
   late bool offline;
+  late ProviderSubscription<Object?> watched;
   late Future<CommandJournalStorage> Function() openStorage;
   final provider = programOperationsControllerProvider('program-1', 'acct');
 
@@ -50,7 +51,10 @@ void main() {
         ),
       ],
     );
-    container.listen(programOperationsStateProvider('program-1'), (_, _) {});
+    watched = container.listen(
+      programOperationsStateProvider('program-1'),
+      (_, _) {},
+    );
     addTearDown(container.dispose);
   });
 
@@ -157,6 +161,66 @@ void main() {
     },
   );
 
+  test('a second tap while the first is being saved waits its turn', () async {
+    await container.read(provider.future);
+    final controller = container.read(provider.notifier);
+    final first = controller.doorAction(
+      functionId: 'function-1',
+      guestId: 'guest-1',
+      action: 'checkIn',
+    );
+    final second = controller.doorAction(
+      functionId: 'function-1',
+      guestId: 'guest-2',
+      action: 'checkIn',
+    );
+    expect(await Future.wait([first, second]), [true, true]);
+    final outbox = container.read(provider).requireValue.outbox;
+    expect(outbox.forDoorGuest('function-1', 'guest-1'), isNotNull);
+    expect(outbox.forDoorGuest('function-1', 'guest-2'), isNotNull);
+  });
+
+  test('a failure stays while the next guest is saved, and goes with the next '
+      'try', () async {
+    offline = false;
+    update();
+    await container.read(provider.future);
+    final controller = container.read(provider.notifier);
+    Future<bool> checkIn(String guestId) => controller.doorAction(
+      functionId: 'function-1',
+      guestId: guestId,
+      action: 'checkIn',
+    );
+    mutator
+      ..error = const ValidationException('conflict')
+      ..failOnce = true;
+    expect(await Future.wait([checkIn('guest-1'), checkIn('guest-2')]), [
+      false,
+      true,
+    ]);
+    expect(container.read(provider).requireValue.error, isNotNull);
+    expect(await checkIn('guest-3'), isTrue);
+    expect(container.read(provider).requireValue.error, isNull);
+  });
+
+  test('a tap that waits is saved although its page is left', () async {
+    final page = container.listen(provider, (_, _) {});
+    await container.read(provider.future);
+    final controller = container.read(provider.notifier);
+    final saved = Future.wait([
+      for (final guestId in ['guest-1', 'guest-2'])
+        controller.doorAction(
+          functionId: 'function-1',
+          guestId: guestId,
+          action: 'checkIn',
+        ),
+    ]);
+    watched.close();
+    page.close();
+    await container.pump();
+    expect(await saved, [true, true]);
+  });
+
   test(
     'account switch hides saved work and blocks callbacks from the old screen',
     () async {
@@ -240,7 +304,9 @@ void main() {
       release.complete();
       expect(await pending, isTrue);
       await waitUntil(
-        () => container.read(provider).asData?.value.busy == false,
+        () =>
+            container.read(provider).asData?.value.outbox.entries.isEmpty ??
+            false,
       );
       expect(container.read(provider).requireValue.outbox.entries, isEmpty);
       expect(mutator.calls.length, 1);

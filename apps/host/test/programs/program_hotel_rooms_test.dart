@@ -114,6 +114,11 @@ Future<void> _pumpSubject(WidgetTester tester, _Repository repository) async {
   );
 }
 
+final _roomNumber = find.descendant(
+  of: find.byKey(const ValueKey('stay-room')),
+  matching: find.byType(EditableText),
+);
+
 void main() {
   test('room board payload requires its explicit collections', () {
     for (final field in ['roomBlocks', 'stays', 'unplacedGuests']) {
@@ -142,7 +147,12 @@ void main() {
     expect(find.text('Room 512 · Bride family'), findsOneWidget);
     expect(find.text('Confirmed'), findsOneWidget);
     expect(find.text('Bride family · Suite'), findsOneWidget);
-    expect(find.text('1 of 2 left'), findsOneWidget);
+    expect(
+      find.text(
+        '1 of 2 left · 14 Feb, 12:00 AM to 16 Feb, 12:00 AM · held for 1 group',
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -158,7 +168,7 @@ void main() {
     await pumpFeatureUi(tester);
     await tester.tap(find.text('Vikram Rao'));
     await pumpFeatureUi(tester);
-    await tester.enterText(find.byType(TextField), '514');
+    await tester.enterText(_roomNumber, '514');
     await tester.tap(find.text('Give this room'));
     await pumpFeatureUi(tester);
     expect(repository.stays, ['new-stay']);
@@ -184,11 +194,14 @@ void main() {
     await pumpFeatureUi(tester);
     await tester.tap(find.text('Nisha Rao'));
     await pumpFeatureUi(tester);
-    expect(tester.widget<TextField>(find.byType(TextField)).readOnly, isTrue);
+    expect(tester.widget<EditableText>(_roomNumber).readOnly, isTrue);
+    await tester.tap(find.byKey(const ValueKey('stay-status')));
+    await pumpFeatureUi(tester);
     expect(find.text('Held'), findsNothing);
     expect(find.text('Confirmed'), findsNothing);
     expect(find.text('Canceled'), findsNothing);
     await tester.tap(find.text('Checked out'));
+    await pumpFeatureUi(tester);
     await tester.tap(find.text('Save stay'));
     await pumpFeatureUi(tester);
     expect(repository.lastAssignment, (
@@ -197,6 +210,15 @@ void main() {
       ProgramStayStatus.checkedOut,
     ));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a search finds a guest by their room', (tester) async {
+    await _pumpSubject(tester, _Repository());
+    await pumpFeatureUi(tester);
+    await tester.enterText(find.byType(EditableText), '512');
+    await pumpFeatureUi(tester);
+    expect(find.text('Nisha Rao'), findsOneWidget);
+    expect(find.text('Vikram Rao'), findsNothing);
   });
 
   testWidgets('empty board renders inline empty states', (tester) async {

@@ -121,6 +121,21 @@ class ProgramDoorGuest {
 
   bool get isCheckedIn =>
       attendanceStatus == ProgramFunctionAttendanceStatus.checkedIn;
+
+  /// The guest as they are at the door now.
+  ProgramDoorGuest at(
+    ProgramFunctionAttendanceStatus attendanceStatus, {
+    int? partySize,
+  }) => ProgramDoorGuest(
+    guestId: guestId,
+    displayName: displayName,
+    invited: invited,
+    rsvpStatus: rsvpStatus,
+    attendanceStatus: attendanceStatus,
+    partySize: partySize ?? this.partySize,
+    householdLabel: householdLabel,
+    responseNote: responseNote,
+  );
 }
 
 class ProgramDoorJournalEntry {

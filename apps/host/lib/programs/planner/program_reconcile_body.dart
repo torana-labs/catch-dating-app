@@ -1,8 +1,8 @@
 import 'package:catch_host_app/programs/planner/program_state.dart';
-import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_bill_models.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -21,26 +21,40 @@ String hostProgramMoney(int minor, String currency) =>
           : null,
     ).format(currencyMajorUnits(minor, currency));
 
-/// Checking a bill (RbProgReconcile) as a feed beside its aside. The main
-/// column: the vendor and invoice, the bill lines against the recorded
-/// trips and three totals, or the form that takes a new bill. The aside:
-/// the lines to question, the note to the vendor, Send the questions and
-/// Approve, and the recorded trips the bill leaves out.
+/// The fields of a bill, as the page's form knows them.
+enum HostProgramBillField { invoice, note }
+
+final _limits = <Object, CatchFieldLimits>{
+  HostProgramBillField.invoice: CatchContractConstraints
+      .reconcileProgramVendorBillCallablePayloadInvoiceNumber
+      .limits
+      .whenGiven,
+  HostProgramBillField.note: CatchContractConstraints
+      .reconcileProgramVendorBillCallablePayloadNote
+      .limits,
+};
+
+/// Checking a bill (RbProgReconcile): the car company and its invoice, three
+/// totals, the lines to question with why and the note that goes with them,
+/// then the lines that match. The trips the bill leaves out stand beside it.
+/// With no bill yet, or a new one to check, it is the form that takes one. Its
+/// buttons are the page's dock.
 class HostProgramReconcileBody extends StatelessWidget {
   const HostProgramReconcileBody({
     super.key,
     required this.status,
     required this.view,
     required this.editing,
-    required this.invoiceController,
-    required this.linesController,
-    required this.noteController,
-    required this.onCheck,
+    required this.invoice,
+    required this.lines,
+    required this.note,
+    required this.onInvoice,
+    required this.onLines,
+    required this.onNote,
     required this.onNewBill,
-    required this.onQuestion,
-    required this.onApprove,
     required this.onRetry,
-    this.busy = false,
+    this.linesError,
+    this.noteError,
   });
 
   final HostProgramStatus status;
@@ -48,106 +62,103 @@ class HostProgramReconcileBody extends StatelessWidget {
 
   /// Shows the form that takes a new bill.
   final bool editing;
-  final TextEditingController invoiceController;
-  final TextEditingController linesController;
-  final TextEditingController noteController;
-  final VoidCallback onCheck;
+  final String invoice;
+  final String lines;
+  final String note;
+  final ValueChanged<String> onInvoice;
+  final ValueChanged<String> onLines;
+  final ValueChanged<String> onNote;
   final VoidCallback onNewBill;
-  final VoidCallback onQuestion;
-  final VoidCallback onApprove;
   final VoidCallback onRetry;
-  final bool busy;
+  final String? linesError;
+  final String? noteError;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final view = this.view;
-    if (status != HostProgramStatus.ready || view == null) {
-      return HostProgramStateBody(status: status, onRetry: onRetry);
-    }
-    String money(int minor) => hostProgramMoney(minor, view.currency);
-    final bill = editing ? null : view.bill;
-    final main = bill == null
-        ? _HostProgramBillForm(
-            view: view,
-            invoiceController: invoiceController,
-            linesController: linesController,
-            busy: busy,
-            onCheck: onCheck,
-          )
-        : CatchStack(
-            gap: CatchStackGap.g16,
-            children: [
-              CatchText(
-                bill.invoiceNumber == null
-                    ? view.vendorName
-                    : l10n.hostProgramBillHeading(
-                        vendor: view.vendorName,
-                        invoice: bill.invoiceNumber!,
-                      ),
-                variant: CatchTextVariant.displaySm,
-              ),
-              CatchText(
-                [
-                  if (bill.receivedAt != null)
-                    l10n.hostProgramBillReceived(
-                      date: AppTimeFormatters.monthDay(bill.receivedAt!),
-                    ),
-                  l10n.hostProgramBillCounts(
-                    billed: bill.lines.length,
-                    recorded: bill.recordedTrips,
-                  ),
-                ].join(' · '),
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
-              CatchSurface(
-                block: CatchSurfaceBlock.floating,
-                child: CatchTable(
-                  label: l10n.hostProgramBillTable,
-                  columns: [
-                    CatchTableColumn(
-                      label: l10n.hostProgramBillOnTheBill,
-                      variant: CatchTableColumnVariant.title,
-                      flex: 3,
-                    ),
-                    CatchTableColumn(
-                      label: l10n.hostProgramBillBilled,
-                      variant: CatchTableColumnVariant.number,
-                    ),
-                    CatchTableColumn(
-                      label: l10n.hostProgramBillRecorded,
-                      variant: CatchTableColumnVariant.number,
-                    ),
-                    CatchTableColumn(
-                      label: l10n.hostProgramBillCheck,
-                      variant: CatchTableColumnVariant.badge,
-                    ),
-                  ],
-                  children: [
-                    for (final line in bill.lines)
-                      CatchTableRow.cells(
-                        key: ValueKey<String>('host-bill-${line.lineId}'),
-                        cells: [
-                          CatchTableCell.title(
-                            line.reference,
-                            subtitle: line.tripId,
-                          ),
-                          CatchTableCell.text(money(line.billedMinor)),
-                          CatchTableCell.text(
-                            line.recordedMinor == null
-                                ? '—'
-                                : money(line.recordedMinor!),
-                            tone: CatchTableCellTone.secondary,
-                          ),
-                          CatchTableCell.badge(
-                            hostProgramBillBadge(l10n, line.check),
-                          ),
-                        ],
-                      ),
-                  ],
+    return CatchFormScope(
+      limits: _limits,
+      child: CatchDataBody<ProgramVendorBillView>(
+        data: switch (status) {
+          HostProgramStatus.error => CatchData.failed(
+            CatchErrorState(
+              title: l10n.hostProgramPageErrorTitle,
+              message: l10n.hostProgramErrorBody,
+              retryLabel: l10n.hostProgramRetry,
+              onRetry: onRetry,
+            ),
+          ),
+          HostProgramStatus.ready when view != null => CatchData.ready(view),
+          _ => const CatchData.loading(),
+        },
+        sample: _sample,
+        sectionsBuilder: (view) {
+          String money(int minor) => hostProgramMoney(minor, view.currency);
+          final bill = editing ? null : view.bill;
+          final questions = bill?.toQuestion ?? const <ProgramBillLine>[];
+          final matching = [
+            for (final line in bill?.lines ?? const <ProgramBillLine>[])
+              if (!line.toQuestion) line,
+          ];
+          return [
+            CatchStack(
+              gap: CatchStackGap.g4,
+              children: [
+                CatchText(
+                  bill?.invoiceNumber == null
+                      ? view.vendorName
+                      : l10n.hostProgramBillHeading(
+                          vendor: view.vendorName,
+                          invoice: bill!.invoiceNumber!,
+                        ),
+                  variant: CatchTextVariant.displaySm,
                 ),
-              ),
+                CatchText(
+                  bill == null
+                      ? l10n.hostProgramBillRecordedSummary(
+                          count: view.recordedTrips,
+                          amount: money(view.recordedMinor),
+                        )
+                      : [
+                          if (bill.receivedAt case final at?)
+                            l10n.hostProgramBillReceived(
+                              date: AppTimeFormatters.monthDay(at),
+                            ),
+                          l10n.hostProgramBillCounts(
+                            billed: bill.lines.length,
+                            recorded: bill.recordedTrips,
+                          ),
+                        ].join(' · '),
+                  tone: CatchTextTone.secondary,
+                ),
+              ],
+            ),
+            if (bill == null)
+              CatchSection(
+                dividers: CatchSectionPlacement.none,
+                children: [
+                  CatchTextField(
+                    key: const ValueKey<String>('host-bill-invoice'),
+                    field: HostProgramBillField.invoice,
+                    label: l10n.hostProgramBillInvoice,
+                    optional: true,
+                    value: invoice,
+                    onChanged: onInvoice,
+                  ),
+                  CatchTextField.paragraph(
+                    // No contract: the bill's lines are read out of this text.
+                    key: const ValueKey<String>('host-bill-lines'),
+                    label: l10n.hostProgramBillLines,
+                    help: l10n.hostProgramBillLinesHelp,
+                    error: linesError,
+                    lines: 6,
+                    value: lines,
+                    onChanged: onLines,
+                  ),
+                ],
+              )
+            else ...[
               CatchMetricSection(
                 children: [
                   CatchMetricTile.stat(
@@ -161,210 +172,138 @@ class HostProgramReconcileBody extends StatelessWidget {
                   CatchMetricTile.stat(
                     label: l10n.hostProgramBillToQuestion,
                     value: money(bill.questionMinor),
-                    note: bill.questionMinor == 0
-                        ? null
-                        : l10n.hostProgramBillToQuestionNote,
-                    noteTone: CatchMetricTileTone.warning,
                   ),
                 ],
               ),
-            ],
-          );
-    final questions = bill?.toQuestion ?? const <ProgramBillLine>[];
-    final aside = CatchStack(
-      gap: CatchStackGap.g16,
-      children: [
-        if (bill != null) ...[
-          CatchText(
-            l10n.hostProgramBillQuestionsTitle(count: questions.length),
-            variant: CatchTextVariant.titleBar,
-          ),
-          CatchSection(
-            empty: l10n.hostProgramBillQuestionsEmpty,
-            children: [
-              for (final line in questions)
-                CatchIndexRow(
-                  title: line.reference,
-                  subtitle: hostProgramBillReason(
-                    l10n,
-                    line,
-                    money(line.billedMinor),
-                    line.recordedMinor == null
-                        ? null
-                        : money(line.recordedMinor!),
+              if (bill.status == ProgramBillStatus.approved)
+                CatchNotice.inline(
+                  tone: CatchNoticeTone.success,
+                  body: l10n.hostProgramBillApproved(
+                    amount: money(bill.approvedMinor ?? bill.recordedMinor),
                   ),
-                  marker: CatchIndexRowTone.warning,
-                  onTap: null,
-                  end: const CatchRowEnd.none(),
+                ),
+              CatchSection(
+                title: l10n.hostProgramBillQuestionsTitle(
+                  count: questions.length,
+                ),
+                empty: l10n.hostProgramBillQuestionsEmpty,
+                children: [
+                  for (final line in questions)
+                    CatchFactRow(
+                      key: ValueKey<String>('host-bill-${line.lineId}'),
+                      label: line.reference,
+                      value: hostProgramBillReason(
+                        l10n,
+                        line,
+                        money(line.billedMinor),
+                        switch (line.recordedMinor) {
+                          final recorded? => money(recorded),
+                          null => null,
+                        },
+                      ),
+                    ),
+                ],
+              ),
+              if (questions.isNotEmpty &&
+                  bill.status != ProgramBillStatus.approved)
+                CatchSection(
+                  dividers: CatchSectionPlacement.none,
+                  children: [
+                    CatchTextField.paragraph(
+                      key: const ValueKey<String>('host-bill-note'),
+                      field: HostProgramBillField.note,
+                      label: l10n.hostProgramBillNote(vendor: view.vendorName),
+                      error: noteError,
+                      value: note,
+                      onChanged: onNote,
+                    ),
+                  ],
+                ),
+              if (matching.isNotEmpty)
+                CatchSection(
+                  title: l10n.hostProgramBillMatches,
+                  children: [
+                    for (final line in matching)
+                      CatchFactRow(
+                        key: ValueKey<String>('host-bill-${line.lineId}'),
+                        label: line.reference,
+                        value: money(line.billedMinor),
+                      ),
+                  ],
+                ),
+            ],
+          ];
+        },
+        asideBuilder: (view) => [
+          CatchSection(
+            title: l10n.hostProgramBillUnbilled,
+            empty: l10n.hostProgramBillUnbilledEmpty,
+            children: [
+              for (final trip in view.unbilled)
+                CatchFactRow(
+                  label: trip.destinationLabel ?? l10n.hostProgramBillTrip,
+                  value: [
+                    if (trip.departedAt case final at?)
+                      AppTimeFormatters.dateTime(at),
+                    if (trip.recordedMinor case final minor?)
+                      hostProgramMoney(minor, view.currency),
+                  ].join(' · '),
                 ),
             ],
           ),
-          if (bill.status != ProgramBillStatus.approved) ...[
-            CatchFieldLanes.single(
-              child: CatchField.input(
-                key: const ValueKey<String>('host-bill-note'),
-                copy: catchFieldCopy(l10n),
-                title: l10n.hostProgramBillNote(vendor: view.vendorName),
-                contractExemption: 'Free-text note to a transport vendor.',
-                controller: noteController,
-                maxLines: 5,
-                minLines: 3,
-                maxLength: 1000,
-              ),
-            ),
-            CatchButton(
-              key: const ValueKey<String>('host-bill-question'),
-              label: l10n.hostProgramBillSendQuestions(count: questions.length),
-              leading: CatchIcon(CatchIcons.send),
-              fullWidth: true,
-              status: busy ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-              onPressed: busy || questions.isEmpty ? null : onQuestion,
-            ),
-            CatchButton(
-              key: const ValueKey<String>('host-bill-approve'),
-              label: l10n.hostProgramBillApprove(
-                amount: money(bill.recordedMinor),
-              ),
-              variant: CatchButtonVariant.secondary,
-              fullWidth: true,
-              onPressed: busy ? null : onApprove,
-            ),
-          ] else
-            CatchNotice.inline(
-              tone: CatchNoticeTone.success,
-              icon: CatchIcons.check,
-              body: l10n.hostProgramBillApproved(
-                amount: money(bill.approvedMinor ?? bill.recordedMinor),
-              ),
-            ),
-          CatchButton(
-            key: const ValueKey<String>('host-bill-new'),
-            label: l10n.hostProgramBillNew,
-            variant: CatchButtonVariant.quiet,
-            onPressed: busy ? null : onNewBill,
-          ),
-        ],
-        CatchSection(
-          title: l10n.hostProgramBillUnbilled,
-          empty: l10n.hostProgramBillUnbilledEmpty,
-          children: [
-            for (final trip in view.unbilled)
-              CatchIndexRow(
-                title: trip.destinationLabel ?? trip.tripId,
-                subtitle: trip.departedAt == null
-                    ? null
-                    : AppTimeFormatters.dateTime(trip.departedAt!),
-                end: CatchRowEnd.value(
-                  trip.recordedMinor == null
-                      ? null
-                      : money(trip.recordedMinor!),
+          if (!editing && view.bill != null)
+            CatchSection(
+              children: [
+                CatchLinkRow(
+                  key: const ValueKey<String>('host-bill-new'),
+                  title: l10n.hostProgramBillNew,
+                  onTap: onNewBill,
                 ),
-                onTap: null,
-              ),
-          ],
-        ),
-      ],
-    );
-    return CatchPageBody(
-      child: CatchPaneLayout(
-        pattern: CatchPaneLayoutMode.feed,
-        children: [main, aside],
+              ],
+            ),
+        ],
       ),
     );
   }
 }
 
-/// A new bill: the invoice number and the pasted lines, then Check.
-class _HostProgramBillForm extends StatelessWidget {
-  const _HostProgramBillForm({
-    required this.view,
-    required this.invoiceController,
-    required this.linesController,
-    required this.busy,
-    required this.onCheck,
-  });
-
-  final ProgramVendorBillView view;
-  final TextEditingController invoiceController;
-  final TextEditingController linesController;
-  final bool busy;
-  final VoidCallback onCheck;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return CatchStack(
-      gap: CatchStackGap.g16,
-      children: [
-        CatchText(view.vendorName, variant: CatchTextVariant.displaySm),
-        CatchText(
-          l10n.hostProgramBillRecordedSummary(
-            count: view.recordedTrips,
-            amount: hostProgramMoney(view.recordedMinor, view.currency),
-          ),
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
+/// The shape of a checked bill while it loads, never shown as text.
+final _sample = ProgramVendorBillView(
+  programId: '',
+  vendorId: '',
+  vendorName: CatchSkeleton.sampleRecordTitle,
+  currency: 'INR',
+  recordedTrips: 4,
+  recordedMinor: 1000000,
+  unbilled: [],
+  bill: ProgramVendorBill(
+    invoiceNumber: null,
+    receivedAt: null,
+    status: ProgramBillStatus.questioned,
+    note: null,
+    billedMinor: 1000000,
+    recordedMinor: 1000000,
+    questionMinor: 100000,
+    recordedTrips: 4,
+    approvedMinor: null,
+    revision: 0,
+    lines: [
+      for (final (id, check) in [
+        ('1', ProgramBillCheck.noRate),
+        ('2', ProgramBillCheck.matches),
+        ('3', ProgramBillCheck.matches),
+      ])
+        ProgramBillLine(
+          lineId: id,
+          reference: CatchSkeleton.sampleRecordTitle,
+          tripId: null,
+          billedMinor: 200000,
+          recordedMinor: 200000,
+          check: check,
         ),
-        CatchFieldLanes.single(
-          child: CatchField.input(
-            key: const ValueKey<String>('host-bill-invoice'),
-            copy: catchFieldCopy(l10n),
-            title: l10n.hostProgramBillInvoice,
-            contractExemption: 'Vendor invoice number.',
-            controller: invoiceController,
-            maxLength: 80,
-          ),
-        ),
-        CatchFieldLanes.single(
-          child: CatchField.input(
-            key: const ValueKey<String>('host-bill-lines'),
-            copy: catchFieldCopy(l10n),
-            title: l10n.hostProgramBillLines,
-            helperText: l10n.hostProgramBillLinesHelp,
-            contractExemption: 'Pasted vendor bill lines.',
-            controller: linesController,
-            maxLines: 12,
-            minLines: 6,
-          ),
-        ),
-        CatchButton(
-          key: const ValueKey<String>('host-bill-check'),
-          label: l10n.hostProgramBillCheckButton,
-          status: busy ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-          onPressed: busy ? null : onCheck,
-        ),
-      ],
-    );
-  }
-}
-
-/// A line's check as a badge.
-CatchBadge hostProgramBillBadge(
-  AppLocalizations l10n,
-  ProgramBillCheck check,
-) => switch (check) {
-  ProgramBillCheck.matches => CatchBadge(
-    label: l10n.hostProgramBillMatches,
-    tone: CatchBadgeTone.success,
+    ],
   ),
-  ProgramBillCheck.amountDiffers => CatchBadge(
-    label: l10n.hostProgramBillDiffers,
-    tone: CatchBadgeTone.warning,
-  ),
-  ProgramBillCheck.noRate => CatchBadge(label: l10n.hostProgramBillNoRate),
-  ProgramBillCheck.noTrip => CatchBadge(
-    label: l10n.hostProgramBillNoTrip,
-    tone: CatchBadgeTone.warning,
-  ),
-  ProgramBillCheck.voided => CatchBadge(
-    label: l10n.hostProgramBillVoided,
-    tone: CatchBadgeTone.warning,
-  ),
-  ProgramBillCheck.duplicate => CatchBadge(
-    label: l10n.hostProgramBillDuplicate,
-    tone: CatchBadgeTone.warning,
-  ),
-};
+);
 
 /// Why a line is questioned, in the vendor's terms.
 String hostProgramBillReason(

@@ -104,7 +104,11 @@
       "data.comment"
     ],
     "createProgramWalkInCallablePayload": [
-      "displayName"
+      "displayName",
+      "partySize"
+    ],
+    "dispatchProgramTripCallablePayload": [
+      "plateDisplay"
     ],
     "eventAssistanceLateJoinInput": [
       "policy.maxMessagesPerEpisode"
@@ -276,6 +280,19 @@
       "readiness",
       "unavailableReason"
     ],
+    "programLodgingConfigDocument": [
+      "demand.items.beds",
+      "labels.items.roomLabel",
+      "parties.items.priority",
+      "parties.items.requiredRoomType",
+      "rooms.items.beds",
+      "rooms.items.building",
+      "rooms.items.floor",
+      "rooms.items.maxOccupants",
+      "rooms.items.roomType",
+      "rooms.items.wing",
+      "rooms.items.zoneId"
+    ],
     "programTransportPlanCallableResponse": [
       "groups.items.readiness",
       "unassigned.items.reason"
@@ -289,6 +306,10 @@
     ],
     "reassignEventAssistanceCheckpointReporterCallablePayload": [
       "command.payload.responsibleOperatorId"
+    ],
+    "reconcileProgramVendorBillCallablePayload": [
+      "invoiceNumber",
+      "note"
     ],
     "recordEventAssistanceCheckpointCallablePayload": [
       "command.payload.correctionReason"
