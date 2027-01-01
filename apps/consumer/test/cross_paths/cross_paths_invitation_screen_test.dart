@@ -16,6 +16,7 @@ import 'package:catch_profiles/data/public_profile_repository.dart';
 import 'package:catch_test_support/events_test_helpers.dart' as event_test;
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:firebase_core/firebase_core.dart' show FirebaseException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -60,18 +61,52 @@ void main() {
     },
   );
 
-  testWidgets('an invitation that did not load says so, with a retry', (
+  testWidgets('an invitation that did not load is read again on a tap', (
     tester,
   ) async {
     final fixture = _fixture();
+    var reads = 0;
     await _pumpInvitation(
       tester,
       fixture.invitation,
       fixture,
-      invitationRead: Stream.error(StateError('offline')),
+      invitationRead: () => reads++ == 0
+          ? Stream.error(StateError('offline'))
+          : Stream.value(fixture.invitation),
     );
     expect(find.text('Your invitation didn’t load'), findsOneWidget);
-    expect(find.text('Try again'), findsOneWidget);
+
+    await tester.tap(find.text('Try again'));
+    await pumpFeatureUi(tester);
+    expect(reads, 2);
+    expect(find.text('Rhea Kapoor, 29'), findsOneWidget);
+  });
+
+  testWidgets('an invitation refused while it is open leaves the page', (
+    tester,
+  ) async {
+    final fixture = _fixture();
+    final invitation = StreamController<CrossPathsInvitation?>();
+    addTearDown(invitation.close);
+    await _pumpInvitation(
+      tester,
+      fixture.invitation,
+      fixture,
+      invitationRead: () => invitation.stream,
+    );
+    invitation.add(fixture.invitation);
+    await pumpFeatureUi(tester);
+    expect(find.text('Rhea Kapoor, 29'), findsOneWidget);
+
+    // What a block does to the open page.
+    invitation.addError(
+      FirebaseException(plugin: 'firestore', code: 'permission-denied'),
+    );
+    await pumpFeatureUi(tester);
+    expect(find.text('This invitation isn’t open anymore'), findsOneWidget);
+    expect(find.text('Rhea Kapoor, 29'), findsNothing);
+    expect(find.text('Accept and make a plan'), findsNothing);
+    expect(find.text('Try again'), findsNothing);
   });
 
   testWidgets('only the answer that was pressed shows it is saving', (
@@ -319,7 +354,7 @@ Future<void> _pumpInvitation(
   GoRouter? router,
   ValueChanged<bool>? onAnswer,
   Stream<String?>? account,
-  Stream<CrossPathsInvitation?>? invitationRead,
+  Stream<CrossPathsInvitation?> Function()? invitationRead,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -329,9 +364,9 @@ Future<void> _pumpInvitation(
           crossPathsInvitationControllerProvider.overrideWith(
             () => _SavingController(onAnswer),
           ),
-        watchCrossPathsInvitationProvider(
-          invitation.id,
-        ).overrideWith((ref) => invitationRead ?? Stream.value(invitation)),
+        watchCrossPathsInvitationProvider(invitation.id).overrideWith(
+          (ref) => invitationRead?.call() ?? Stream.value(invitation),
+        ),
         watchPublicProfileProvider(
           fixture.suggestion.profile.uid,
         ).overrideWith((ref) => Stream.value(fixture.suggestion.profile)),

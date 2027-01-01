@@ -61,14 +61,20 @@ class CrossPathsInvitationScreen extends ConsumerWidget {
             failed: context.l10n.crossPathsInvitationScreenFailedTitle,
             onRetry: onRetry,
           );
-      // The rules refuse an invitation that is gone or someone else's.
-      if (invited.error case final error? when invited.hasError) {
-        return isPermissionDenied(error)
-            ? _unavailable(context)
-            : failed(error, () => ref.invalidate(invitationRead));
-      }
       // Until the account is known, nothing says whose invitation this is.
-      if (invited.isLoading || uid.isLoading) return const CatchData.loading();
+      if (uid.isLoading) return const CatchData.loading();
+      if (uid.error case final error? when uid.hasError) {
+        return failed(error, () => ref.invalidate(uidProvider));
+      }
+      // The rules refuse an invitation that is gone or someone else's, also
+      // one that was open on this page: then nothing of it stays.
+      if (invited.error case final error?) {
+        if (isPermissionDenied(error)) return _unavailable(context);
+        if (!invited.isFetching) {
+          return failed(error, () => ref.invalidate(invitationRead));
+        }
+      }
+      if (!invited.hasData) return const CatchData.loading();
       final invitation = invited.value;
       final viewer = uid.value;
       if (invitation == null ||
@@ -91,6 +97,14 @@ class CrossPathsInvitationScreen extends ConsumerWidget {
       final hold = holdRead == null
           ? null
           : catchAsyncStateFromAsyncValue(ref.watch(holdRead));
+      // A person who blocked the viewer, or is gone, can't be read either.
+      if ([
+        profile,
+        event,
+        ?hold,
+      ].any((read) => read.error != null && isPermissionDenied(read.error!))) {
+        return _unavailable(context);
+      }
       if (profile.isLoading || event.isLoading || (hold?.isLoading ?? false)) {
         return const CatchData.loading();
       }
@@ -224,8 +238,9 @@ class CrossPathsInvitationScreen extends ConsumerWidget {
   }
 
   /// An invitation that is gone, or that belongs to someone else.
-  CatchData<_Invited?> _unavailable(BuildContext context) => CatchData.failed(
-    CatchErrorState(
+  CatchData<_Invited?> _unavailable(BuildContext context) => CatchData.empty(
+    CatchEmptyState(
+      icon: CatchIcons.noResults,
       title: context.l10n.crossPathsInvitationScreenUnavailableTitle,
       message: context.l10n.crossPathsInvitationScreenUnavailableBody,
       actions: const [CatchErrorBackButton()],
