@@ -111,6 +111,11 @@ void main() {
       find.textContaining('waiting for the person who invited'),
       findsOneWidget,
     );
+    // The guest who was invited is booked; the one who invited them is not yet.
+    expect(
+      find.text('Your booking: Confirmed · Their booking: Held, not booked'),
+      findsOneWidget,
+    );
     expect(find.text('Finish booking'), findsNothing);
   });
 

@@ -429,13 +429,17 @@ class _PairHoldPanelState extends ConsumerState<_PairHoldPanel> {
           gapH8,
           CatchText(
             context.l10n.crossPathsPairInventoryBookingStates(
-              requesterStatus: _bookingStatusLabel(
+              viewerStatus: _bookingStatusLabel(
                 context,
-                hold.requesterBookingStatus,
+                isRequester
+                    ? hold.requesterBookingStatus
+                    : hold.attendeeBookingStatus,
               ),
-              attendeeStatus: _bookingStatusLabel(
+              otherStatus: _bookingStatusLabel(
                 context,
-                hold.attendeeBookingStatus,
+                isRequester
+                    ? hold.attendeeBookingStatus
+                    : hold.requesterBookingStatus,
               ),
             ),
             variant: CatchTextVariant.bodySmall,
