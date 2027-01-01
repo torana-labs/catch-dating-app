@@ -1,8 +1,8 @@
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/events/event_defaults_body.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
-import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/forms/field_currency.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -189,5 +189,5 @@ Future<void> _type(WidgetTester tester, String price) async {
   await _leave(tester);
 }
 
-/// The sign the body shows for [currency], from the market data.
-String _symbol(String currency) => currencyDefinitionForCode(currency).symbol;
+/// The sign the price's box shows for [currency], from the market data.
+String _symbol(String currency) => fieldCurrency(currency).symbol;
