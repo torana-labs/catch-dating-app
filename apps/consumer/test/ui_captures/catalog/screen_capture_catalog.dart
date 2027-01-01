@@ -16,7 +16,6 @@ import 'package:catch_bookings/domain/weekly_activity_summary.dart';
 import 'package:catch_connections/data/match_repository.dart';
 import 'package:catch_connections/domain/cross_paths_suggestion.dart';
 import 'package:catch_connections/domain/match.dart';
-import 'package:catch_connections/domain/swipe.dart';
 import 'package:catch_consumer_app/auth/auth_screen.dart';
 import 'package:catch_consumer_app/calendar/calendar_screen.dart';
 import 'package:catch_consumer_app/calendar/saved_events_screen.dart';
@@ -46,7 +45,6 @@ import 'package:catch_consumer_app/onboarding/onboarding_screen.dart';
 import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
 import 'package:catch_consumer_app/payments/payment_history_screen.dart';
 import 'package:catch_consumer_app/profile/profile_edit_screen.dart';
-import 'package:catch_consumer_app/profile/profile_editor.dart';
 import 'package:catch_consumer_app/profile/profile_screen.dart';
 import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
 import 'package:catch_consumer_app/reviews/reviews_history_screen.dart';
@@ -117,8 +115,6 @@ import 'package:catch_pages/organizer/organizer_detail_screen.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_pages/organizer/widgets/organizer_detail_body.dart';
-import 'package:catch_pages/profile/profile_surface/profile_body.dart';
-import 'package:catch_pages/profile/profile_surface/profile_view.dart';
 import 'package:catch_pages/profile/public_profile_controller.dart';
 import 'package:catch_pages/profile/public_profile_screen.dart';
 import 'package:catch_pages/sign_in/auth_controller.dart';
@@ -217,8 +213,6 @@ import 'shared/match_chat_fixtures.dart';
 import 'shared/member_discovery_items.dart';
 
 export 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
-
-const _profileHeroImageUrl = 'assets/fixtures/profile_portrait.jpg';
 
 const _organizerHeroPortraitAssetPath =
     'assets/fixtures/club_hero_portrait.jpg';
@@ -1533,7 +1527,7 @@ Future<void> _driveProfileInlineSaveError(WidgetTester tester) async {
   );
   await tester.dragUntilVisible(
     card,
-    find.byKey(const ValueKey('profile-tab-scroll-view')),
+    find.byKey(const ValueKey('profile-edit-screen')),
     const Offset(0, -300),
   );
   await tester.ensureVisible(card);
@@ -1556,7 +1550,7 @@ Future<void> _openProfileCaptureField(WidgetTester tester, String label) async {
   final field = _profileCaptureInfoTile(label);
   await tester.dragUntilVisible(
     field,
-    find.byKey(const ValueKey('profile-tab-scroll-view')),
+    find.byKey(const ValueKey('profile-edit-screen')),
     const Offset(0, -300),
   );
   await tester.ensureVisible(field);
@@ -1649,16 +1643,6 @@ Widget _selfProfileCapture() => const ProfileScreen();
 
 Widget _selfProfileEditCapture() => const ProfileEditScreen();
 
-Widget _editableSelfProfileCapture() => ProfileEditor(
-  user: ProfileSurfaceFixtures.viewer,
-  uploadState: const PhotoUploadState(),
-  builder: (context, children) => ListView(
-    key: const ValueKey('profile-tab-scroll-view'),
-    padding: CatchInsets.pageBody.copyWith(left: 0, right: 0),
-    children: children,
-  ),
-);
-
 class _SelfProfileUploadFailureCapture extends ConsumerStatefulWidget {
   const _SelfProfileUploadFailureCapture();
 
@@ -1700,7 +1684,11 @@ Widget _publicProfileCapture({
   String uid = ProfileSurfaceFixtures.targetUid,
   PublicProfile? initialProfile,
 }) => _poppableRouteCapture(
-  PublicProfileScreen(uid: uid, initialProfile: initialProfile),
+  PublicProfileScreen(
+    uid: uid,
+    initialProfile: initialProfile,
+    onEditOwn: () {},
+  ),
 );
 
 Widget _poppableRouteCapture(Widget child) {
@@ -5211,9 +5199,23 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'profile_self',
     routeIds: const <String>['profileScreen'],
     device: CaptureDevice.reviewTall,
-    precache: const <ImageProvider<Object>>[AssetImage(_profileHeroImageUrl)],
-    builder: (context) =>
-        ProfileBody(data: _profileFixture, onReact: (target, comment) {}),
+    precache: const <ImageProvider<Object>>[_profilePortraitAssetImage],
+    providerOverrides: [
+      watchUserProfileProvider.overrideWith(
+        (ref) => Stream.value(
+          ProfileSurfaceFixtures.viewer.copyWith(
+            uid: _publicProfileReferenceProfile.uid,
+          ),
+        ),
+      ),
+      watchPublicProfileProvider(
+        _publicProfileReferenceProfile.uid,
+      ).overrideWith((ref) => Stream.value(_publicProfileReferenceProfile)),
+    ],
+    builder: (context) => _publicProfileCapture(
+      uid: _publicProfileReferenceProfile.uid,
+      initialProfile: _publicProfileReferenceProfile,
+    ),
   ),
   ScreenCaptureEntry(
     id: 'profile_self_loading',
@@ -5299,7 +5301,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: _editableSelfProfileProviderOverrides(
       _profileInlineSavePendingRepository,
     ),
-    builder: (context) => _editableSelfProfileCapture(),
+    builder: (context) => _selfProfileEditCapture(),
     drive: _driveProfileInlineSavePending,
     cleanup: _cleanupProfileInlineSavePending,
   ),
@@ -5310,7 +5312,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: _editableSelfProfileProviderOverrides(
       _profileInlineSaveErrorRepository,
     ),
-    builder: (context) => _editableSelfProfileCapture(),
+    builder: (context) => _selfProfileEditCapture(),
     drive: _driveProfileInlineSaveError,
   ),
   ScreenCaptureEntry(
@@ -9954,66 +9956,6 @@ class _ExploreCaptureFilterSeed {
     if (highRatedOnly) notifier.toggleHighRatedOnly();
   }
 }
-
-ProfileReactionTarget _target(
-  String id,
-  SwipeReactionTargetType type,
-  String label,
-) => ProfileReactionTarget(id: id, type: type, label: label, preview: label);
-
-final _profileFixture = ProfileView(
-  name: 'Aanya',
-  age: 27,
-  heroPhotoUrl: _profileHeroImageUrl,
-  heroReaction: _target(
-    'hero',
-    SwipeReactionTargetType.heroPhoto,
-    'Main photo',
-  ),
-  kicker: 'Was at · Sundowner 5K',
-  kickerActivity: ActivityKind.socialRun,
-  metaLine: 'Designer - Bandra',
-  sections: <ProfileSectionData>[
-    ProfileCompatibilitySectionData(
-      title: 'What you have in common',
-      reasons: const <String>[
-        'You both run at dawn around Bandra',
-        'Two mutual clubs',
-        'Both here for something that starts as a run',
-      ],
-      confidence: const <String>['Verified photos', 'Active this week'],
-      reaction: _target(
-        'compatibility',
-        SwipeReactionTargetType.compatibility,
-        'What you have in common',
-      ),
-    ),
-    ProfilePromptSectionData(
-      question: 'A perfect Sunday',
-      answer:
-          'Long run, longer brunch, and a bookshop I have no business being in.',
-      reaction: _target(
-        'prompt-1',
-        SwipeReactionTargetType.profilePrompt,
-        'A perfect Sunday',
-      ),
-    ),
-    ProfilePhotoSectionData(
-      imageUrl: _profileHeroImageUrl,
-      caption: 'Sunday sea-face crew',
-      reaction: _target('photo-2', SwipeReactionTargetType.photo, 'Photo 2'),
-    ),
-    ProfileFactsSectionData(
-      title: 'Details',
-      facts: <ProfileFact>[
-        ProfileFact(icon: CatchIcons.work, text: 'Product designer'),
-        ProfileFact(icon: CatchIcons.measure, text: '168 cm'),
-        ProfileFact(icon: CatchIcons.education, text: 'Design school'),
-      ],
-      reaction: _target('details', SwipeReactionTargetType.details, 'Details'),
-    ),
-  ],
-);
 
 /// The guest event cards the history lists read, from capture events.
 AsyncValue<Map<String, GuestEventCard>> _captureCardsById(

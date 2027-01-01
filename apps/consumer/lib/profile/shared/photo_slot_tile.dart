@@ -1,6 +1,4 @@
-import 'package:catch_consumer_app/profile/shared/photo_grid_keys.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,9 +10,7 @@ class PhotoSlotTile extends StatelessWidget {
     required this.isLoading,
     required this.isActive,
     required this.onTap,
-    this.prompt,
     this.badgeLabel,
-    this.onDelete,
     this.isReorderTarget = false,
   });
 
@@ -23,9 +19,7 @@ class PhotoSlotTile extends StatelessWidget {
   final bool isLoading;
   final bool isActive;
   final VoidCallback onTap;
-  final PhotoPromptAnswer? prompt;
   final String? badgeLabel;
-  final VoidCallback? onDelete;
   final bool isReorderTarget;
 
   @override
@@ -61,12 +55,6 @@ class PhotoSlotTile extends StatelessWidget {
         padLeft: (index + 1).toString().padLeft(2, '0'),
       ),
       badge: badgeLabel,
-      caption: prompt?.displayPrompt,
-      onDelete: onDelete,
-      deleteLabel: context.l10n.imageUploadsPhotoSlotMessageDeletePhotoValue1(
-        value1: index + 1,
-      ),
-      deleteKey: PhotoGridKeys.delete(index),
       reorderTarget: isReorderTarget,
     );
   }

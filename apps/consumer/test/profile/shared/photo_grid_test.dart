@@ -65,10 +65,10 @@ void main() {
     expect(find.bySemanticsLabel('Add photo 1'), findsOneWidget);
   });
 
-  testWidgets('filled slots expose delete affordances when enabled', (
+  testWidgets('a photo opens when pressed and carries no control of its own', (
     tester,
   ) async {
-    final deletedSlots = <int>[];
+    final tappedSlots = <int>[];
 
     await tester.pumpWidget(
       MaterialApp(
@@ -76,19 +76,19 @@ void main() {
         home: Scaffold(
           body: PhotoGrid(
             profilePhotos: [photo(0), photo(1)],
-            onSlotTapped: (_) {},
-            onDeletePhoto: deletedSlots.add,
+            onSlotTapped: tappedSlots.add,
           ),
         ),
       ),
     );
 
-    await tester.tap(find.byKey(PhotoGridKeys.delete(1)));
+    await tester.tap(find.byKey(PhotoGridKeys.slot(1)));
     await tester.pump();
 
-    expect(deletedSlots, [1]);
+    expect(tappedSlots, [1]);
     expect(find.bySemanticsLabel('Edit photo 1'), findsOneWidget);
     expect(find.byType(CatchGradedImage), findsNWidgets(2));
+    expect(find.byType(CatchIconAction), findsNothing);
     expect(find.text('Main'), findsOneWidget);
   });
 

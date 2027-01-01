@@ -89,6 +89,25 @@ void main() {
     expect(barName, findsNothing);
   });
 
+  testWidgets('your own profile opens editing, and cannot be blocked', (
+    tester,
+  ) async {
+    var edits = 0;
+    await _pumpPublicProfile(
+      tester,
+      targetStream: Stream.value(buildPublicProfile(name: 'Riya')),
+      viewerUid: 'runner-1',
+      onEditOwn: () => edits++,
+    );
+    await pumpFeatureUi(tester);
+
+    expect(find.text('How others see you'), findsOneWidget);
+    expect(find.byKey(const ValueKey('public-profile-block')), findsNothing);
+    expect(find.text('Report'), findsNothing);
+    await tester.tap(find.text('Edit'));
+    expect(edits, 1);
+  });
+
   testWidgets(
     'PublicProfileScreen shows branded empty state when unavailable',
     (tester) async {
@@ -279,8 +298,10 @@ Future<void> _pumpPublicProfile(
   PublicProfile? initialProfile,
   SafetyRepository? safetyRepository,
   bool includePreviousRoute = false,
+  String viewerUid = 'viewer-1',
+  VoidCallback? onEditOwn,
 }) async {
-  final viewer = buildUser(uid: 'viewer-1', name: 'Viewer');
+  final viewer = buildUser(uid: viewerUid, name: 'Viewer');
   final container = ProviderContainer(
     overrides: [
       watchUserProfileProvider.overrideWith((ref) => Stream.value(viewer)),
@@ -307,6 +328,7 @@ Future<void> _pumpPublicProfile(
             : PublicProfileScreen(
                 uid: 'runner-1',
                 initialProfile: initialProfile,
+                onEditOwn: onEditOwn,
               ),
         initialRoute: includePreviousRoute ? '/profile' : null,
         routes: includePreviousRoute

@@ -21,11 +21,16 @@ class PublicProfileScreen extends ConsumerStatefulWidget {
     required this.uid,
     this.initialProfile,
     this.sharedRunTitle,
+    this.onEditOwn,
   });
 
   final String uid;
   final PublicProfile? initialProfile;
   final String? sharedRunTitle;
+
+  /// Opens profile editing from the viewer's own profile; null where the app
+  /// has no such page.
+  final VoidCallback? onEditOwn;
 
   @override
   ConsumerState<PublicProfileScreen> createState() =>
@@ -154,7 +159,12 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
               screenState.title(context.l10n) ??
               (_headerPassed ? profile?.name : null),
           back: const CatchTopBarBack(),
-          action: screenState.showSafetyActions
+          action: screenState.isOwn && widget.onEditOwn != null
+              ? CatchTopBarAction(
+                  label: context.l10n.publicProfileOwnEdit,
+                  onPressed: widget.onEditOwn,
+                )
+              : screenState.showSafetyActions
               ? CatchTopBarAction(
                   label:
                       context.l10n.publicProfilePublicProfileScreenLabelReport,
@@ -220,7 +230,7 @@ class PublicProfileScreenBody extends StatelessWidget {
       case PublicProfileRouteStatus.unavailable:
         return CatchPane(
           child: CatchEmptyState(
-            icon: CatchIcons.personRemoved,
+            icon: CatchIcons.noResults,
             title: context
                 .l10n
                 .publicProfilePublicProfileScreenTitleProfileUnavailable,
