@@ -194,7 +194,7 @@ function NominatorSheet({model, onClose}: {model: IntakeNominatorsModel; onClose
     if (done) onClose();
   };
   return (
-    <CatchSheet recipe="standard" open onClose={onClose} title="Add someone who can nominate" subtitle="Intake settings"
+    <CatchSheet open onClose={onClose} title="Add someone who can nominate" subtitle="Intake settings"
       footer={<CatchButton label={model.isSaving ? "Saving" : "Save"} onPressed={ready && !model.isSaving ? () => void submit() : null} />}>
       <CatchStack gap={12}>
         <CatchField recipe="select" title={`They message ${brand.name} on`} value={channel}

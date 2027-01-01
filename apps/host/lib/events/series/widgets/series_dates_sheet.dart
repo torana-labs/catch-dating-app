@@ -46,7 +46,6 @@ class _HostSeriesDatesSheetState extends State<HostSeriesDatesSheet> {
           ? l10n.hostSeriesDone(count: state.published)
           : l10n.hostSeriesTitle,
       subtitle: state.done ? null : l10n.hostSeriesBody,
-      pinFooter: true,
       footer: CatchStack(
         gap: CatchStackGap.g8,
         children: [
