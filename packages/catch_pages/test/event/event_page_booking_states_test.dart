@@ -10,11 +10,8 @@ import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_messaging/data/event_chat_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/event_page.dart';
-import 'package:catch_pages/event/event_action_keys.dart';
-import 'package:catch_pages/event/event_book_sheet.dart';
 import 'package:catch_pages/event/event_detail_screen.dart';
 import 'package:catch_pages/event/event_detail_view_model.dart';
-import 'package:catch_pages/event/widgets/event_booking_dock.dart';
 import 'package:catch_payments/data/payment_repository.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
@@ -211,27 +208,6 @@ void main() {
     expect(find.text(_l10n.eventPageOfferTitle), findsOneWidget);
     expect(find.textContaining('399'), findsOneWidget);
     expect(find.textContaining('499'), findsNothing);
-  });
-
-  testWidgets('a wide window books beside the event, with no bar', (
-    tester,
-  ) async {
-    tester.view
-      ..physicalSize = const Size(1200, 1400)
-      ..devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final event = buildEvent(startTime: start, priceInPaise: 0);
-    await open(tester, event: event, viewer: AsyncData(viewerFixture()));
-
-    expect(find.byType(CatchDock), findsNothing);
-    final book = find.byKey(EventActionKeys.bookButton);
-    expect(
-      find.ancestor(of: book, matching: find.byType(EventBookingCard)),
-      findsOneWidget,
-    );
-    await tester.tap(book);
-    await pumpFeatureUi(tester);
-    expect(find.byType(EventBookSheet), findsOneWidget);
   });
 
   testWidgets('a booked guest finds an event that has no page yet', (

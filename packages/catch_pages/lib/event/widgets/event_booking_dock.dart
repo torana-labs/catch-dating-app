@@ -147,7 +147,8 @@ class EventBookingDock extends StatelessWidget {
 }
 
 /// The booking beside the event, where the page has two columns: the same
-/// words and actions as the dock, in a tile of its own.
+/// words and actions as the dock, in a tile of its own. While one action is
+/// being done the other takes no taps, as in the dock.
 class EventBookingCard extends StatelessWidget {
   const EventBookingCard({super.key, required this.content});
 
@@ -162,7 +163,9 @@ class EventBookingCard extends StatelessWidget {
         CatchButton(
           key: content.primary.key,
           label: content.primary.label,
-          onPressed: content.primary.onPressed,
+          onPressed: content.primary.pressedWhile(
+            content.secondary?.loading ?? false,
+          ),
           status: content.primary.loading
               ? CatchButtonStatus.loading
               : CatchButtonStatus.idle,
@@ -172,7 +175,7 @@ class EventBookingCard extends StatelessWidget {
           CatchButton(
             key: secondary.key,
             label: secondary.label,
-            onPressed: secondary.onPressed,
+            onPressed: secondary.pressedWhile(content.primary.loading),
             status: secondary.loading
                 ? CatchButtonStatus.loading
                 : CatchButtonStatus.idle,

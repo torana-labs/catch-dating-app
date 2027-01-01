@@ -116,6 +116,9 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
   String? _recordedInviteLinkId;
   bool _openedReview = false;
 
+  /// Keeps the guest's team as it is when the page gains or loses a column.
+  final _entryKey = GlobalKey();
+
   @override
   void initState() {
     super.initState();
@@ -316,6 +319,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
               )
           ? null
           : EventEntrySurface(
+              key: _entryKey,
               event: event,
               booked: booked,
               invitedTo: widget.invitedTo,
@@ -575,9 +579,9 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       child: CatchViewport.box(
         builder: (context, page) {
           // With two columns the booking stands beside the event, not in a bar.
-          final dockContent = CatchPageBody.hasAsideAt(page.width)
-              ? null
-              : dock;
+          // The screen keeps clear of a cutout at either side.
+          final width = page.width - MediaQuery.paddingOf(context).horizontal;
+          final dockContent = CatchPageBody.hasAsideAt(width) ? null : dock;
           return CatchScreen(
             key: const ValueKey<String>('event_detail.scroll_view'),
             topBar: CatchTopBar(
