@@ -97,8 +97,8 @@ export interface EventPageView {
   more: EventPageMoreEvent[];
   /** Follow, on the organizer's page; the count shows once it says something. */
   follow: {href: string; label: string; followers: string | null};
-  /** What the booking card and the phone's bar say. */
-  price: {label: string; unit?: string; places: string | null; when: string};
+  /** What the booking card and the phone's bar say. note: what an early-bird price does next. */
+  price: {label: string; unit?: string; note?: string; places: string | null; when: string};
   booking: EventPageBooking;
   /** A Catch event's booking terms; null for one sold elsewhere. */
   terms: EventBookingTerms | null;
@@ -173,6 +173,7 @@ export function buildEventPageView(page: EventPageData, now: number = Date.now()
       label: catchEvent?.priceHidden ? copy.priceHidden : event.priceLabel,
       ...(booking.kind === "catch" && !catchEvent?.priceHidden && (catchEvent?.amountPaise ?? 0) > 0 ?
         {unit: copy.perPlace} : {}),
+      ...(booking.kind === "catch" && catchEvent?.priceRises ? {note: copy.priceRises} : {}),
       places: placesFor(page),
       when: start ? `${dayLabel(start)}, ${clock(start, true)}` : event.date,
     },

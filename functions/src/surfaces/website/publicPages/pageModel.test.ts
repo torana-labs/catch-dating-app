@@ -375,6 +375,34 @@ test("a price that moves with demand says where it starts", () => {
   assert.equal(label([{stepInPaise: 5000}], 0), "Free");
 });
 
+test("an early-bird event shows what the next guest pays", () => {
+  const parity = parityCase(everyVariant);
+  const shown = (bookedCount: number, change: object = {}) => {
+    const pages = built({catchEvents: parity.catchEvents.map((doc) =>
+      doc.id === "open-upcoming" ? {...doc, data: {...doc.data,
+        priceInPaise: 50000, capacityLimit: 20, bookedCount,
+        publicRegistrationEnabled: true, publicRegistrationMode: "paid",
+        eventPolicy: {...(doc.data.eventPolicy as object), pricing: {
+          basePriceInPaise: 50000, fillPricing: {stepInPaise: 10000,
+            maxIncreaseInPaise: 20000, placesPerStep: 5}}},
+        ...change}} : doc)});
+    const event = pages.eventPages.find((page) =>
+      page.eventId === "open-upcoming")?.item.event;
+    assert(event && "amountPaise" in event);
+    // The host's numbers stay off the page.
+    assert(!JSON.stringify(event).includes("fillPricing"));
+    return [event.amountPaise, event.priceLabel, event.priceRises,
+      event.registrationMode];
+  };
+  assert.deepEqual(shown(4), [50000, "₹500", true, "paid"]);
+  assert.deepEqual(shown(5), [60000, "₹600", true, "paid"]);
+  // At its highest the price no longer goes up.
+  assert.deepEqual(shown(10), [70000, "₹700", undefined, "paid"]);
+  assert.deepEqual(shown(5, {publicRegistrationEnabled: false,
+    priceHiddenUntilBookingOpens: true}),
+  [0, "Price when booking opens", undefined, "closed"]);
+});
+
 test("link-only events keep their page but leave every list", () => {
   const parity = parityCase(everyVariant);
   const linked = parity.catchEvents.map((doc) =>

@@ -174,6 +174,8 @@ export const eventPageCopy = {
   ticketsOn: (source: string) => `Tickets on ${source}`,
   /** The price while the host hides it until booking opens. */
   priceHidden: "Price when booking opens",
+  /** Under an early-bird price that can still go up. */
+  priceRises: "The price goes up as places fill.",
   /** Where the host of an event listed from elsewhere sells its tickets instead. */
   ticketPlatforms: {
     generic: "the organizer’s site", luma: "Luma", eventbrite: "Eventbrite", partiful: "Partiful",

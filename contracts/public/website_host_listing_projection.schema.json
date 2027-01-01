@@ -240,6 +240,7 @@
       "cancellationPolicy": {"type": "string", "enum": ["notApplicable", "flexible", "standard", "strict"]},
       "showGuestList": {"const": false, "description": "Present only when the host hides who else is going; missing shows the guest count."},
       "priceHidden": {"const": true, "description": "Present only while the host hides the price until Catch registration opens; the page shows no price."},
+      "priceRises": {"const": true, "description": "Present only while early-bird pricing can still raise the price as places fill. amountPaise and priceLabel are then the price of the next booking; the host's step, interval and maximum stay private."},
       "externalBooking": {"$ref": "../embedded/event_external_booking.schema.json", "description": "Where guests buy tickets when the host sells them elsewhere; the page links out instead of booking on Catch."},
       "capacityLimit": {"type": "integer", "minimum": 0},
         "bookedCount": {"type": "integer", "minimum": 0},

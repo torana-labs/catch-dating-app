@@ -278,6 +278,7 @@ export function EventBookingCard({view, catchEntry, onExternalClick}: {
           {price.unit ? <CatchText tone="secondary" variant="body-small">{price.unit}</CatchText> : null}
         </CatchStack>
         <CatchText as="p" tone="secondary" variant="body-small">{[price.when, price.places].filter(Boolean).join(" · ")}</CatchText>
+        {price.note ? <CatchText as="p" variant="body-small">{price.note}</CatchText> : null}
       </CatchStack>
       {booking.kind === "catch" ? catchEntry : (
         <CatchStack gap={12}>

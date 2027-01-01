@@ -2,6 +2,9 @@ import {marketForIdOrAlias} from "../../../platform/locations/marketConfig";
 import {isCatchCheckoutCurrency} from "../../../platform/payments/paymentRoutes";
 import {publicEventDisplaySchemas as displaySchemas} from
   "../../../platform/generated/publicEventDisplaySchemas";
+import type {EventDocument} from
+  "../../../platform/generated/firestoreAdminTypes";
+import {currentListPrice} from "../../../domain/events/eventPolicy";
 import {matchesJsonSchema} from "./jsonSchema";
 import type {HostListing} from "./publicOrganizer";
 
@@ -81,13 +84,13 @@ export function projectLivePublicCatchEvent(
   const activityKind = text(format?.activityKind);
   const currency = text(data.currency);
   // The public copy (#1666) leaves out a price hidden until booking opens.
-  const price = count(data.priceInPaise) ? data.priceInPaise :
+  const basePrice = count(data.priceInPaise) ? data.priceInPaise :
     data.priceHiddenUntilBookingOpens === true ? 0 : null;
   if (start === null ||
       (data.endTime != null && (end === null || end <= start)) ||
       !location || !activityKind || !count(data.capacityLimit) ||
       data.capacityLimit < 1 || !count(data.bookedCount) ||
-      price === null || price > 100_000_000 ||
+      basePrice === null || basePrice > 100_000_000 ||
       !/^[A-Z]{3}$/u.test(currency)) return null;
   const timezone = text(data.eventTimezone) || "Asia/Kolkata";
   const city = marketForIdOrAlias(text(data.eventMarketId))?.cityLabel;
@@ -103,7 +106,7 @@ export function projectLivePublicCatchEvent(
       .some((value) => value !== 0) ||
     constraints?.maxMen != null || constraints?.maxWomen != null ||
     Boolean(policy && (!admission || !pricing ||
-      pricing.basePriceInPaise !== price ||
+      pricing.basePriceInPaise !== basePrice ||
       admission.format !== "open" || admission.inviteRequired ||
       admission.membershipRequired || admission.manualApprovalRequired ||
       record(admission.privateAccessPolicy)?.mode !== "none" ||
@@ -113,6 +116,10 @@ export function projectLivePublicCatchEvent(
       hasValues(pricing.cohortAdjustmentsInPaise) ||
       Array.isArray(pricing.demandPricingRules) &&
         pricing.demandPricingRules.length > 0));
+  // The event holds the host's starting price; early-bird pricing adds to it
+  // as places fill, and the page shows what the next guest pays.
+  const {priceInPaise: price, risesAsPlacesFill} = currentListPrice(
+    {...data, priceInPaise: basePrice} as unknown as EventDocument);
   const mode = !restricted && data.publicRegistrationEnabled === true ?
     data.publicRegistrationMode ?? "free" : "closed";
   if (mode !== "closed" && mode !== "free" && mode !== "paid") return null;
@@ -161,6 +168,7 @@ export function projectLivePublicCatchEvent(
       publicRegistrationEnabled: mode !== "closed", registrationMode: mode,
       // A price the host hides until booking opens never reaches the page.
       amountPaise: priceHidden ? 0 : price, currency,
+      ...(risesAsPlacesFill && !priceHidden ? {priceRises: true as const} : {}),
       priceLabel: priceHidden ? "" : price === 0 ? "Free" :
         new Intl.NumberFormat("en-IN", {style: "currency", currency,
           maximumFractionDigits: price % 100 === 0 ? 0 : 2})

@@ -190,6 +190,17 @@ describe("buildEventPageView", () => {
     // Nobody here counts tickets sold elsewhere.
     expect(elsewhere.price.places).toBeNull();
   });
+
+  it("says an early-bird price goes up, only while it can", () => {
+    const price = (settings: Record<string, unknown>) => {
+      const event = {...fullEventPage.item.event, ...settings};
+      return view({...fullEventPage, item: {...fullEventPage.item, event} as EventPageData["item"]}).price;
+    };
+    expect(price({priceRises: true}).note).toBe("The price goes up as places fill.");
+    expect(price({}).note).toBeUndefined();
+    // Nobody here sets the price of tickets sold elsewhere.
+    expect(price({priceRises: true, externalBooking: {provider: "luma", url: "https://lu.ma/salt-air"}}).note).toBeUndefined();
+  });
 });
 
 describe("booking terms", () => {

@@ -63,6 +63,16 @@ export const Cancelled: Story = {
   render: () => <EventPageStory page={cancelledEventPage} />,
 };
 
+/** A paid event whose price goes up as places fill. */
+export const EarlyBirdPrice: Story = {
+  name: "Early-bird price",
+  render: () => <EventPageStory page={{...fullEventPage,
+    item: {...fullEventPage.item, event: {...fullEventPage.item.event, priceRises: true}} as EventPageData["item"]}} />,
+  play: async ({canvasElement}) => {
+    await expect(within(canvasElement).getByText("The price goes up as places fill.")).toBeVisible();
+  },
+};
+
 /** An event that has finished. */
 export const Ended: Story = {
   render: () => {

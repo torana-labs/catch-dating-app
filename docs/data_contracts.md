@@ -2742,7 +2742,9 @@ is set and Catch registration is closed (the public projection carries
 `priceHidden`), and link out where `externalBooking` sells the tickets,
 tracked as an imported event's outbound link. The public catch-event
 projection carries `showGuestList: false`, `priceHidden: true` and
-`externalBooking` only when they differ from the defaults. The details
+`externalBooking` only when they differ from the defaults. With early-bird
+pricing the page shows the price of the next booking, and `priceRises: true`
+only while that price can still go up. The details
 command sets `planVisibleToGuests`, which the `eventSuccessPlans` read rule
 enforces for guests and which leaves `itinerary` out of the public event copy,
 and `externalBooking`, which keeps Catch registration
