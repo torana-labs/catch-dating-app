@@ -55,7 +55,6 @@ class EventSuccessRotationOverrideRoundSection extends StatelessWidget {
           CatchButton(
             label: l10n.eventSuccessEventSuccessHostOverridesLabelAddPair,
             leading: CatchIcon(CatchIcons.add, size: CatchIconSize.md),
-            size: CatchButtonSize.md,
             variant: CatchButtonVariant.secondary,
             onPressed: onAddPair,
           ),

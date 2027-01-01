@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:catch_host_app/programs/planner/widgets/program_saved_replies_sheet.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_saved_reply_sheet.dart';
+import 'package:catch_l10n/generated/app_localizations_en.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_programmes/domain/program_whatsapp_models.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
@@ -132,7 +134,9 @@ void main() {
       'en': 'Park at the north gate.',
       'hi': 'उत्तरी गेट पर पार्क करें।',
     });
-    expect(onSave(), isNull, reason: 'one save at a time');
+    await tester.tap(_save);
+    await tester.pump();
+    expect(saved, hasLength(1), reason: 'one save at a time');
   });
 
   testWidgets('a failed save keeps the words and tries the same change', (
@@ -147,7 +151,12 @@ void main() {
     await tester.pump();
     await tester.tap(_save);
     await tester.pump();
-    expect(find.byType(CatchLocalizedErrorBanner), findsOneWidget);
+    expect(
+      find.text(
+        appErrorMessage(StateError('offline'), l10n: AppLocalizationsEn()),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('North gate.'), findsOneWidget);
     await tester.tap(_save);
     await tester.pump();

@@ -2,6 +2,7 @@ import 'package:catch_ui/src/components/catch_field.dart';
 import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_form_scope.dart';
 import 'package:catch_ui/src/components/catch_text_field_mode.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Text a person types: a label over a box, with help or an error under it.
@@ -38,9 +39,9 @@ class CatchTextField extends StatelessWidget with CatchOutlinedField {
     this.error,
     this.optional = false,
     this.example,
+    this.autofocus = false,
     this.lines = 3,
   }) : mode = CatchTextFieldMode.sentence,
-       autofocus = false,
        onDone = null,
        assert(lines > 1, 'One line is a CatchTextField.');
 
@@ -65,7 +66,7 @@ class CatchTextField extends StatelessWidget with CatchOutlinedField {
   final CatchTextFieldMode mode;
   final int lines;
 
-  /// Opens the keyboard with the page, when this is its first question.
+  /// Opens the keyboard with the page or sheet, when this is its first question.
   final bool autofocus;
 
   /// The keyboard's done key, when it does something.
@@ -122,8 +123,12 @@ class CatchTextField extends StatelessWidget with CatchOutlinedField {
         CatchTextFieldMode.name ||
         CatchTextFieldMode.firstName ||
         CatchTextFieldMode.lastName => TextCapitalization.words,
+        CatchTextFieldMode.capitals => TextCapitalization.characters,
         _ => TextCapitalization.none,
       },
+      inputFormatters: mode == CatchTextFieldMode.capitals
+          ? [TextInputFormatter.withFunction(_capitals)]
+          : null,
       autofillHints: switch (mode) {
         CatchTextFieldMode.firstName => const [AutofillHints.givenName],
         CatchTextFieldMode.lastName => const [AutofillHints.familyName],
@@ -133,4 +138,12 @@ class CatchTextField extends StatelessWidget with CatchOutlinedField {
       },
     );
   }
+}
+
+/// A keyboard that ignores the request for capitals, such as one on a desk,
+/// still types them.
+TextEditingValue _capitals(TextEditingValue _, TextEditingValue typed) {
+  final text = typed.text.toUpperCase();
+  // A letter with no capital of one letter would move the cursor.
+  return text.length == typed.text.length ? typed.copyWith(text: text) : typed;
 }

@@ -1,11 +1,19 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+// The pages' words are internal; CatchPageTabBar.pages draws them.
+// ignore: implementation_imports
+import 'package:catch_ui/src/components/catch_page_rail.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/primitives/contracts/shell_preview.dart';
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 import '../../preview_layout_contracts.dart';
+
+const _settingsOptions = [
+  CatchOption(value: 'edit', label: 'Edit'),
+  CatchOption(value: 'preview', label: 'Preview'),
+];
 
 @widgetbook.UseCase(
   name: 'Contract states',
@@ -19,20 +27,11 @@ Widget catchPageTabBarContractStates(BuildContext context) {
     CatchOption(value: 'insights', label: 'Insights'),
     CatchOption(value: 'preview', label: 'Preview'),
   ];
-  const settingsOptions = [
-    CatchOption(value: 'edit', label: 'Edit'),
-    CatchOption(value: 'preview', label: 'Preview'),
-  ];
 
   return WidgetbookContractFrame(
     title: 'CatchPageTabBar',
     contractId: 'catch.tab_rail',
-    states: const [
-      'two-option',
-      'four-option',
-      'selected-middle',
-      'swipe-interpolated',
-    ],
+    states: const ['two-option', 'four-option', 'selected-middle'],
     children: [
       WidgetbookContractStateCard(
         label: 'two-option',
@@ -40,7 +39,7 @@ Widget catchPageTabBarContractStates(BuildContext context) {
           child: CatchPageTabBar<String>.segmented(
             selected: 'edit',
             onChanged: widgetbookIgnoreString,
-            options: settingsOptions,
+            options: _settingsOptions,
           ),
         ),
       ),
@@ -64,20 +63,65 @@ Widget catchPageTabBarContractStates(BuildContext context) {
           ),
         ),
       ),
-      WidgetbookContractStateCard(
-        label: 'swipe-interpolated',
-        child: WidgetbookContractFieldWidth(
-          child: CatchPageTabBar<String>.segmented(
-            selected: 'edit',
-            onChanged: widgetbookIgnoreString,
-            position: const AlwaysStoppedAnimation<double>(0.5),
-            options: settingsOptions,
-          ),
-        ),
-      ),
     ],
   );
 }
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchPageRail,
+  path: '[Core primitives]/Selection',
+)
+Widget catchPageRailContractStates(BuildContext context) =>
+    WidgetbookContractFrame(
+      title: 'CatchPageTabBar.pages',
+      contractId: 'catch.tab_rail.pages',
+      states: const ['pages', 'pages-counts', 'pages-scroll', 'pages-swiped'],
+      children: [
+        for (final (label, selected, options, position) in const [
+          ('pages', 'preview', _settingsOptions, null),
+          (
+            'pages-counts',
+            'upcoming',
+            [
+              CatchOption(value: 'upcoming', label: 'Upcoming', count: 4),
+              CatchOption(value: 'past', label: 'Past', count: 12),
+            ],
+            null,
+          ),
+          (
+            'pages-scroll',
+            'rooms',
+            [
+              CatchOption(value: 'overview', label: 'Overview'),
+              CatchOption(value: 'guests', label: 'Guests'),
+              CatchOption(value: 'functions', label: 'Functions'),
+              CatchOption(value: 'travel', label: 'Travel'),
+              CatchOption(value: 'rooms', label: 'Rooms'),
+              CatchOption(value: 'messages', label: 'Messages'),
+            ],
+            null,
+          ),
+          (
+            'pages-swiped',
+            'edit',
+            _settingsOptions,
+            AlwaysStoppedAnimation<double>(0.5),
+          ),
+        ])
+          WidgetbookContractStateCard(
+            label: label,
+            child: WidgetbookContractFieldWidth(
+              child: CatchPageTabBar<String>.pages(
+                selected: selected,
+                onChanged: widgetbookIgnoreString,
+                position: position,
+                options: options,
+              ),
+            ),
+          ),
+      ],
+    );
 
 @widgetbook.UseCase(
   name: 'Contract states',

@@ -7,6 +7,7 @@ import 'package:catch_host_app/create/create_event_policy_state.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_plan_body.dart';
 import 'package:catch_host_app/create/create_policy_handlers.dart';
+import 'package:catch_host_app/create/create_policy_values.dart';
 import 'package:catch_host_app/create/create_share_body.dart';
 import 'package:catch_host_app/create/create_tickets_body.dart';
 import 'package:catch_host_app/create/create_when_body.dart';
@@ -117,6 +118,15 @@ Future<void> _openTerms(WidgetTester tester) async {
   await tester.pump();
 }
 
+/// Picks [value] from the list its field opened.
+Future<void> _choose(WidgetTester tester, Object value) async {
+  await pumpFeatureUi(tester);
+  final row = find.byKey(ValueKey<Object?>(value));
+  await tester.ensureVisible(row);
+  await tester.tap(row);
+  await pumpFeatureUi(tester);
+}
+
 void main() {
   group('the basics', () {
     Widget body(CreateFlowState state, {List<Object>? calls}) =>
@@ -136,20 +146,17 @@ void main() {
       final calls = <Object>[];
       await _pump(tester, body(_state(draft: _trivia), calls: calls));
 
-      for (final format in CreateFormat.values) {
-        expect(
-          find.text(l10n.hostCreateFormatLabel(format: format.name)),
-          findsOneWidget,
-        );
-      }
       expect(
         find.text(l10n.hostCreateFormatNote(format: CreateFormat.quiz.name)),
         findsOneWidget,
       );
       expect(find.byKey(const ValueKey('create-distance')), findsNothing);
-      await tester.tap(
-        find.text(l10n.hostCreateFormatLabel(format: CreateFormat.run.name)),
-      );
+      await tester.tap(find.byKey(const ValueKey('create-format')));
+      await pumpFeatureUi(tester);
+      for (final format in CreateFormat.values) {
+        expect(find.byKey(ValueKey<Object?>(format)), findsOneWidget);
+      }
+      await _choose(tester, CreateFormat.run);
       expect(calls, [CreateFormat.run]);
     });
 
@@ -207,7 +214,7 @@ void main() {
           onResult: calls.add,
         );
         const name = ValueKey('create-kind-name');
-        const places = ValueKey('create-result-rank');
+        const places = ValueKey('create-result');
         await _pump(tester, kind(_trivia));
         expect(find.byKey(name), findsNothing);
 
@@ -219,11 +226,10 @@ void main() {
         expect(find.byKey(name), findsOneWidget);
         // Nobody is put in groups, so there is nobody to record results for.
         expect(find.byKey(places), findsNothing);
-        final teams = find.byKey(
-          const ValueKey('create-run-style-teamRotations'),
-        );
-        await tester.ensureVisible(teams);
-        await tester.tap(teams);
+        final runs = find.byKey(const ValueKey('create-run-style'));
+        await tester.ensureVisible(runs);
+        await tester.tap(runs);
+        await _choose(tester, EventInteractionModel.teamRotations);
 
         await _pump(
           tester,
@@ -235,6 +241,7 @@ void main() {
         );
         await tester.ensureVisible(find.byKey(places));
         await tester.tap(find.byKey(places));
+        await _choose(tester, EventSuccessUnitOutcome.rank);
         expect(calls, [
           EventInteractionModel.teamRotations,
           EventSuccessUnitOutcome.rank,
@@ -291,7 +298,7 @@ void main() {
       final order = [
         for (final key in [
           'create-name',
-          'create-format-run',
+          'create-format',
           'create-distance',
           'create-add-photo',
           'create-description',
@@ -540,7 +547,7 @@ void main() {
           startsAt: starts,
         ): l10n.hostCreatePayoutNoticeScheduled(
           days: 30,
-          date: 'Nov 3, 2026',
+          date: '3 Nov 2026',
         ),
         // Nothing about free days once it has ended, with no trial, with
         // terms that are not set, or when the trial is not known.
@@ -565,6 +572,20 @@ void main() {
         contains('You have 12 days left free'),
       );
       expect(l10n.hostCreatePayoutNotice, isNot(contains('free')));
+    });
+
+    testWidgets('a flat-fee plan or Nepal reads no share of sales', (
+      tester,
+    ) async {
+      await _pump(tester, body(_state(draft: _trivia).copyWith(flatFee: true)));
+      expect(find.textContaining('5%'), findsNothing);
+      final nepal = CreateFlowState(
+        organizer: buildOrganizer(location: 'kathmandu'),
+        draft: _trivia,
+      );
+      expect(createCurrencyOf(nepal), 'NPR');
+      await _pump(tester, body(nepal));
+      expect(find.textContaining('5%'), findsNothing);
     });
 
     testWidgets('a free event has no cancellation policy to choose', (
@@ -779,6 +800,39 @@ void main() {
       expect(find.text(l10n.hostCreateAddStep), findsOneWidget);
       await tester.tap(find.text(l10n.hostCreateGoodbyes));
       expect(edits.single.id, 'goodbyes');
+    });
+
+    testWidgets('clears only once the host says so', (tester) async {
+      var cleared = 0;
+      await _pump(
+        tester,
+        CreatePlanBody(
+          state: _state(
+            draft: _trivia.copyWith(
+              itinerary: createPlanTemplate(l10n, CreateFormat.quiz, 150),
+            ),
+          ),
+          onTemplate: () {},
+          onBlank: () => cleared++,
+          onEdit: (_) {},
+          onAdd: () {},
+        ),
+      );
+      // The ready plan would take the place of these steps.
+      expect(find.byKey(const ValueKey('create-plan-template')), findsNothing);
+      final clear = find.byKey(const ValueKey('create-plan-clear'));
+      await tester.ensureVisible(clear);
+      await tester.tap(clear);
+      await pumpFeatureUi(tester);
+      expect(cleared, 0);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(Dialog),
+          matching: find.text(l10n.hostCreatePlanClear),
+        ),
+      );
+      await pumpFeatureUi(tester);
+      expect(cleared, 1);
     });
   });
 

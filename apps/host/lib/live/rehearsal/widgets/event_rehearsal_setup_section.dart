@@ -1,7 +1,9 @@
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_copy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart';
@@ -13,10 +15,14 @@ class EventRehearsalSetupSection extends StatefulWidget {
     required this.session,
     required this.isLoading,
     required this.onSave,
+    this.error,
   });
 
   final EventRehearsalSession session;
   final bool isLoading;
+
+  /// Why the last of its commands did not go through; it stays under them.
+  final Object? error;
   final void Function(
     EventRehearsalSetup setup,
     EventRehearsalScenario scenario,
@@ -76,6 +82,13 @@ class _EventRehearsalSetupSectionState
     final editable = widget.session.canEditSetup;
     return CatchSection(
       title: context.l10n.hostEventRehearsalSetupTitle,
+      footer: switch (widget.error) {
+        null => null,
+        final error => CatchLocalizedErrorBanner(
+          error,
+          context: AppErrorContext.event,
+        ),
+      },
       children: [
         CatchField.control(
           copy: catchFieldCopy(context.l10n),
@@ -153,20 +166,17 @@ class _EventRehearsalSetupSectionState
                 selected: _actorCount,
                 onSelected: (count) => setState(() => _actorCount = count),
               ),
-              CatchField<EventRehearsalModule>.choices(
-                copy: catchFieldCopy(context.l10n),
-                title: context.l10n.hostEventRehearsalModules,
-                contract: CatchContractConstraints
-                    .updateEventRehearsalSetupCallablePayloadSetupModuleIds,
-                contractValueBuilder: (module) => module.name,
-                values: EventRehearsalModule.values,
-                itemLabelBuilder: (module) =>
-                    eventRehearsalModuleLabel(context.l10n, module),
-                selected: _modules,
-                mode: CatchChipMode.multiple,
-                disclosureMode: CatchFieldMode.localExpanded,
-                onSelectionChanged: (selection) =>
-                    setState(() => _modules = selection),
+              CatchMultiChoiceField<EventRehearsalModule>(
+                label: context.l10n.hostEventRehearsalModules,
+                values: _modules,
+                options: [
+                  for (final module in EventRehearsalModule.values)
+                    CatchSelectionMenuItem(
+                      value: module,
+                      label: eventRehearsalModuleLabel(context.l10n, module),
+                    ),
+                ],
+                onChanged: (modules) => setState(() => _modules = modules),
               ),
             ],
           ),

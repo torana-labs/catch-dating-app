@@ -61,15 +61,11 @@ class _Board extends StatelessWidget {
         size: CatchChipSize.sm,
         count: 1284,
       ),
-      CatchChip.link(
-        label: 'Trivia regulars',
+      CatchChip.choice(
+        label: 'Trivia',
+        selected: false,
+        mode: CatchChipMode.single,
         onPressed: _noop,
-        leading: Icon(CatchIcons.people),
-        count: 61,
-        size: CatchChipSize.sm,
-      ),
-      CatchChip.tag(
-        label: 'Trivia regular',
         size: CatchChipSize.sm,
         dot: CatchFormat.games,
       ),
@@ -130,7 +126,6 @@ class _Board extends StatelessWidget {
         label: 'Open Razorpay',
         onPressed: _noop,
         variant: CatchButtonVariant.quiet,
-        size: CatchButtonSize.sm,
         trailing: Icon(CatchIcons.openExternal),
       ),
     ),
@@ -208,11 +203,7 @@ class _Panes extends StatelessWidget {
             child: CatchPaneHeader(
               title: 'People',
               count: 1284,
-              trailing: CatchButton(
-                label: 'Message',
-                onPressed: _noop,
-                size: CatchButtonSize.sm,
-              ),
+              button: CatchTopBarAction(label: 'Message', onPressed: _noop),
             ),
           ),
           Expanded(

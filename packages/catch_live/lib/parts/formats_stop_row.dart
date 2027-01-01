@@ -1,9 +1,9 @@
 import 'package:catch_events/events.dart';
 import 'package:catch_live/parts/live_plan_step_row.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 
 /// One stop on the route as a timeline row: when the group gets there, a
 /// marker (muted once left, the format colour pulsing while the group is
@@ -34,15 +34,14 @@ class FormatsStopRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final location = stop.location;
     final where = (address ?? location?.address)?.trim();
+    final place = where == null || where.isEmpty ? location?.name : where;
     return CatchIndexRow(
       title: stop.title,
-      subtitle: where == null || where.isEmpty ? location?.name : where,
+      // A stop is often named after its place, which needs no second line.
+      subtitle: place?.trim() == stop.title.trim() ? null : place,
       onTap: null,
       density: CatchIndexRowSize.compact,
-      time: DateFormat(
-        'h:mm',
-        Localizations.localeOf(context).toLanguageTag(),
-      ).format(startsAt),
+      time: AppTimeFormatters.clock(startsAt),
       leading: switch (status) {
         LivePlanStepStatus.done => const CatchMarker(
           tone: CatchMarkerTone.muted,

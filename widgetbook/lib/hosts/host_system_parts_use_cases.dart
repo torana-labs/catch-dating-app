@@ -2,8 +2,6 @@ import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
 import 'package:catch_audience/parts/host_event_guest_row.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_bookings/parts/host_event_close_out_row.dart';
-import 'package:catch_host_app/events/roster/host_roster_insight_filter.dart';
-import 'package:catch_host_app/events/roster/host_roster_label_rail.dart';
 import 'package:catch_host_app/events/widgets/events_programs_section.dart';
 import 'package:catch_host_app/programs/planner/parts/program_household_reply_row.dart';
 import 'package:catch_host_app/programs/planner/program_body.dart';
@@ -278,14 +276,12 @@ Widget hostEventCloseOutRowUseCase(BuildContext context) => CatchStack(
     HostEventCloseOutRow(
       attendee: _attendee('a-ishaan', 'Ishaan Bose'),
       came: null,
-      onCame: widgetbookNoop,
-      onNoShow: widgetbookNoop,
+      onMark: (_) {},
     ),
     HostEventCloseOutRow(
       attendee: _attendee('a-neel', 'Neel Desai'),
       came: false,
-      onCame: widgetbookNoop,
-      onNoShow: widgetbookNoop,
+      onMark: (_) {},
     ),
   ],
 );
@@ -345,26 +341,6 @@ Widget hostEventGuestLabelsUseCase(BuildContext context) => CatchStack(
     ),
   ],
 );
-
-@widgetbook.UseCase(
-  name: 'Regulars on',
-  type: HostRosterLabelRail,
-  path: _eventsPath,
-)
-Widget hostRosterLabelFilterBarUseCase(BuildContext context) =>
-    HostRosterLabelRail(
-      insights: [
-        _labelled('rhea', {
-          HostRosterInsightSignal.member,
-          HostRosterInsightSignal.regular,
-        }),
-        _labelled('aanya', {HostRosterInsightSignal.regular}),
-        _labelled('dev', {HostRosterInsightSignal.firstTime}, nights: 0),
-        null,
-      ],
-      selected: HostRosterInsightFilter.regular,
-      onSelected: (_) {},
-    );
 
 @widgetbook.UseCase(
   name: 'Two programs in their own colors',

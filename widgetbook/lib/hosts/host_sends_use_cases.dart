@@ -146,14 +146,8 @@ Widget sendsReport(BuildContext context) =>
   type: HostSendsCampaignSection,
   path: _path,
 )
-Widget sendsCampaignReport(BuildContext context) => _phone(
-  HostSendsCampaignSection(
-    campaign: _campaign,
-    onApprove: () {},
-    onRefresh: () {},
-    onNew: () {},
-  ),
-);
+Widget sendsCampaignReport(BuildContext context) =>
+    _phone(HostSendsCampaignSection(campaign: _campaign, onAction: (_) {}));
 
 @widgetbook.UseCase(
   name: 'Setup loading',

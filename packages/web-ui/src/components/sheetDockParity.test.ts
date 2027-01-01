@@ -63,12 +63,16 @@ describe("CatchSheet parity", () => {
 });
 
 describe("CatchDock parity", () => {
-  it("keeps the large full-width primary and the line-coloured top hairline", () => {
-    expect(dockRow).toContain("this.size = CatchButtonSize.lg,");
+  it("fills the row with the page's 48 tall button", () => {
+    const primary = dockRow.match(/class CatchPrimaryActionButton[\s\S]*/)?.[0] ?? "";
+    expect(primary).toMatch(/return CatchButton\([\s\S]*\bfullWidth: true,/);
+    expect(dockRow).not.toContain("size:");
     expect(dockTs).toContain('size="lg"');
-    expect(dockRow).toContain("this.fullWidth = true,");
     expect(dockTs).toContain("fullWidth");
-    expect(dock).toContain("Border(top: BorderSide(color: tokens.line))");
+  });
+
+  it("draws no line in the apps, and the web's hairline in the line color", () => {
+    expect(dock).not.toContain("BorderSide");
     expect(dockCss).toContain("border-top: var(--catch-stroke-hairline) solid var(--catch-theme-line);");
   });
 

@@ -312,7 +312,10 @@ class _HostMembershipPlanScreenState
                     prefixText: currencySymbol,
                     keyboardType: TextInputType.number,
                     inputFormatters: money,
-                    helperText: l10n.hostMembershipsPriceHelper,
+                    // The limits it names are in rupees.
+                    helperText: widget.currencyCode == 'INR'
+                        ? l10n.hostMembershipsPriceHelper
+                        : null,
                   ),
                   CatchField.input(
                     copy: catchFieldCopy(l10n),

@@ -6,6 +6,7 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/events/access/door_poster_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/external_share.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -38,9 +39,15 @@ class _HostEventCheckInQrSectionState
     extends ConsumerState<HostEventCheckInQrSection> {
   bool _sharing = false;
 
+  /// Why the link could not be shared; it stays over the button.
+  Object? _shareError;
+
   Future<void> _shareRuntimeLink(Uri runtimeLink) async {
     if (_sharing) return;
-    setState(() => _sharing = true);
+    setState(() {
+      _sharing = true;
+      _shareError = null;
+    });
     try {
       // provider-graph: ownership-widget-async:_HostEventCheckInQrSectionState._shareRuntimeLink:await:externalShareControllerProvider.shareText watch CAT156 -- Existing bounded review signal at _HostEventCheckInQrSectionState._shareRuntimeLink (await:externalShareControllerProvider.shareText). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
       await ref
@@ -59,7 +66,7 @@ class _HostEventCheckInQrSectionState
         );
       }
     } catch (error) {
-      if (mounted) showCatchNoticeError(context, error);
+      if (mounted) setState(() => _shareError = error);
     } finally {
       if (mounted) setState(() => _sharing = false);
     }
@@ -96,10 +103,10 @@ class _HostEventCheckInQrSectionState
           ),
         ),
         if (runtimeLink != null) ...[
+          if (_shareError case final error?) CatchLocalizedErrorBanner(error),
           CatchButton(
             label: context.l10n.hostsHostEventAttendancePanelRuntimeShareLabel,
             leading: CatchIcon(CatchIcons.share),
-            size: CatchButtonSize.md,
             variant: CatchButtonVariant.secondary,
             status: _sharing
                 ? CatchButtonStatus.loading
@@ -110,7 +117,6 @@ class _HostEventCheckInQrSectionState
             key: const ValueKey('host_event_door_poster'),
             label: context.l10n.hostsDoorPosterAction,
             leading: CatchIcon(CatchIcons.qrCode),
-            size: CatchButtonSize.md,
             variant: CatchButtonVariant.secondary,
             onPressed: () => unawaited(
               showHostDoorPoster(

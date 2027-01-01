@@ -4,9 +4,9 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_payments/parts/host_organizer_bill_row.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 
 /// What the organizer pays the platform: the plan and free trial, the newest bill,
 /// then each bill so far. Status only: the app shows none of its prices and no
@@ -53,7 +53,7 @@ class OrganizerBillBody extends StatelessWidget {
             body: l10n.hostOrganizerBillsFailedTitle,
             tone: CatchNoticeTone.warning,
             actions: [
-              CatchNoticeAction(
+              CatchNoticeAction.reload(
                 label: l10n.hostOrganizerRetry,
                 onPressed: onRetry,
               ),
@@ -95,18 +95,16 @@ class OrganizerBillBody extends StatelessWidget {
   String _planName(BuildContext context) {
     final l10n = context.l10n;
     final plan = state.plan;
-    final day = DateFormat.yMMMd(l10n.localeName);
+    const day = AppTimeFormatters.monthDayYear;
     final startsAt = plan.startsAt;
     return switch (plan.endsAt) {
       _
           when plan.kind != HostPlanKind.toolsOnly ||
               plan.state != HostPlanState.active =>
         l10n.hostOrganizerPlanTicketing,
-      final endsAt? => l10n.hostOrganizerPlanToolsOnlyUntil(
-        date: day.format(endsAt),
-      ),
+      final endsAt? => l10n.hostOrganizerPlanToolsOnlyUntil(date: day(endsAt)),
       _ when startsAt != null && startsAt.isAfter(state.now) =>
-        l10n.hostOrganizerPlanToolsOnlyFrom(date: day.format(startsAt)),
+        l10n.hostOrganizerPlanToolsOnlyFrom(date: day(startsAt)),
       _ => l10n.hostOrganizerPlanToolsOnly,
     };
   }
@@ -116,17 +114,17 @@ class OrganizerBillBody extends StatelessWidget {
   String? _trialNote(BuildContext context) {
     final l10n = context.l10n;
     final trial = state.trial;
-    final day = DateFormat.yMMMd(l10n.localeName);
+    const day = AppTimeFormatters.monthDayYear;
     final startsAt = trial?.startsAt;
     final endsAt = trial?.endsAt;
     return switch (trial?.state) {
       HostTrialState.notStarted => l10n.hostOrganizerTabTrialNotStarted,
       HostTrialState.scheduled when startsAt != null =>
-        l10n.hostOrganizerTrialScheduled(date: day.format(startsAt)),
+        l10n.hostOrganizerTrialScheduled(date: day(startsAt)),
       HostTrialState.active when endsAt != null =>
-        l10n.hostOrganizerBillTrialEnds(date: day.format(endsAt)),
+        l10n.hostOrganizerBillTrialEnds(date: day(endsAt)),
       HostTrialState.ended when endsAt != null =>
-        l10n.hostOrganizerBillTrialEnded(date: day.format(endsAt)),
+        l10n.hostOrganizerBillTrialEnded(date: day(endsAt)),
       _ => null,
     };
   }
@@ -156,14 +154,14 @@ class OrganizerBillCard extends StatelessWidget {
     final money = hostOrganizerMoney(locale, currencyCode);
     final bill = this.bill;
     final dueAt = bill?.dueAt;
-    final day = DateFormat.MMMMd(locale);
+    const day = AppTimeFormatters.monthDayLong;
     final status = switch (bill?.status) {
       null => l10n.hostOrganizerBillSpotlightNone,
       HostOrganizerBillStatus.sent
           when bill!.isOverdueAt(now) && dueAt != null =>
-        l10n.hostOrganizerBillSpotlightOverdue(date: day.format(dueAt)),
+        l10n.hostOrganizerBillSpotlightOverdue(date: day(dueAt)),
       HostOrganizerBillStatus.sent when dueAt != null =>
-        l10n.hostOrganizerBillSpotlightDue(date: day.format(dueAt)),
+        l10n.hostOrganizerBillSpotlightDue(date: day(dueAt)),
       HostOrganizerBillStatus.sent => l10n.hostOrganizerBillDue,
       HostOrganizerBillStatus.paid => l10n.hostOrganizerBillPaid,
       HostOrganizerBillStatus.writtenOff ||
@@ -193,6 +191,10 @@ class OrganizerBillCard extends StatelessWidget {
           ),
           CatchText(
             bill == null
+                ? l10n.hostOrganizerBillNoneNote
+                : bill.toolsOnly
+                ? l10n.hostOrganizerBillToolsOnly
+                : bill.salesMinor == 0 && bill.hasMessageCharges
                 ? l10n.hostOrganizerBillNoneNote
                 : bill.status == HostOrganizerBillStatus.sent
                 ? l10n.hostOrganizerBillEmailedBody(

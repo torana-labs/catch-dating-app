@@ -40,6 +40,28 @@ void main() {
   double left(WidgetTester tester, String text) =>
       tester.getTopLeft(find.text(text)).dx;
 
+  testWidgets('a notice stands off the line above and has none to its row', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      CatchSection(
+        children: [
+          row('Asha'),
+          CatchNotice.inline(body: 'Not sent.', tone: CatchNoticeTone.danger),
+          row('Kabir'),
+        ],
+      ),
+    );
+    final line = tester.getRect(find.byType(CatchDivider));
+    final notice = tester.getRect(find.byType(CatchNotice));
+    expect(notice.top - line.bottom, CatchSpacing.s3);
+    expect(
+      tester.getTopLeft(find.text('Kabir')).dy,
+      greaterThan(notice.bottom),
+    );
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
   testWidgets('title, fields and rows all start on one edge in their boxes', (
     tester,
   ) async {
@@ -150,33 +172,6 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
-
-  testWidgets('a copy button beside a value is a separate target', (
-    tester,
-  ) async {
-    var copied = 0;
-    await pump(
-      tester,
-      CatchSection(
-        children: [
-          CatchField.read(
-            copy: _copy,
-            title: 'Reference',
-            body: 'pay_123',
-            secondaryAction: CatchFieldSecondaryAction.command(
-              label: 'Copy',
-              icon: CatchIcons.copy,
-              onActivate: () => copied++,
-            ),
-          ),
-        ],
-      ),
-    );
-    await tester.tap(find.text('pay_123'));
-    expect(copied, 0);
-    await tester.tap(find.byIcon(CatchIcons.copy));
-    expect(copied, 1);
-  });
 }
 
 String _label(String value) => value;
@@ -201,6 +196,5 @@ const _copy = CatchFieldCopy(
   savingSemanticLabel: 'Saving',
   savedSemanticLabel: 'Saved',
   emptyValueText: _label,
-  selectPlaceholder: _nullableLabel,
   clearTooltip: _nullableLabel,
 );

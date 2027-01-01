@@ -51,9 +51,9 @@ void main() {
 
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
     expect(find.text('Ticketing plan'), findsOneWidget);
-    expect(find.text('Due November 15'), findsOneWidget);
-    expect(top('Your plan'), lessThan(top('Due November 15')));
-    expect(top('Due November 15'), lessThan(top('All bills')));
+    expect(find.text('Due 15 November'), findsOneWidget);
+    expect(top('Your plan'), lessThan(top('Due 15 November')));
+    expect(top('Due 15 November'), lessThan(top('All bills')));
     expect(find.text('Due'), findsOneWidget);
     expect(find.text('Paid'), findsOneWidget);
     expect(find.text('Free'), findsOneWidget);
@@ -111,8 +111,28 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Tools-only plan until Jan 8, 2027'), findsOneWidget);
+    expect(find.text('Tools-only plan until 8 Jan 2027'), findsOneWidget);
     expect(find.text('No bills yet'), findsOneWidget);
+  });
+
+  testWidgets('a bill says what it is for, and why it is free', (tester) async {
+    Future<void> show(HostOrganizerBill bill) => _pump(
+      tester,
+      OrganizerBillState(currencyCode: 'INR', now: organizerNow, bills: [bill]),
+    );
+    await show(organizerBill(toolsOnly: true));
+    expect(find.textContaining('in sales'), findsNothing);
+    expect(find.text('Tools-only plan'), findsWidgets);
+    await show(organizerBill(salesMinor: 0, hasMessageCharges: true));
+    expect(find.textContaining('On ₹0'), findsNothing);
+    expect(find.textContaining('WhatsApp messages'), findsOneWidget);
+
+    const free = HostOrganizerBillStatus.free;
+    await show(organizerBill(status: free, trialWaivedMinor: 740000));
+    expect(find.text('Free trial'), findsOneWidget);
+    await show(organizerBill(status: free));
+    expect(find.text('Free trial'), findsNothing);
+    expect(find.text('Nothing to pay'), findsWidgets);
   });
 
   testWidgets('only a bill to pay stands out', (tester) async {
@@ -175,7 +195,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Free trial ends on Nov 19, 2026'), findsOneWidget);
+      expect(find.text('Free trial ends on 19 Nov 2026'), findsOneWidget);
       expect(find.text('12 days left'), findsOneWidget);
     });
 
@@ -193,7 +213,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Your free trial ended on Oct 1, 2026'), findsOneWidget);
+      expect(find.text('Your free trial ended on 1 Oct 2026'), findsOneWidget);
     });
 
     testWidgets('before the first event the trial waits for it', (

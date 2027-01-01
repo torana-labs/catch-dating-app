@@ -3,44 +3,6 @@ part of '../event_success_companion_screen.dart';
 // The live step's prompt, conversation cue and cue cards, with the skip
 // every prompt offers and the section header above them.
 
-class StagePromptCard extends StatefulWidget {
-  const StagePromptCard({super.key, required this.prompt, this.title});
-
-  final String prompt;
-  final String? title;
-
-  @override
-  State<StagePromptCard> createState() => _StagePromptCardState();
-}
-
-class _StagePromptCardState extends State<StagePromptCard> {
-  bool _skipped = false;
-
-  @override
-  void didUpdateWidget(covariant StagePromptCard oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // A new prompt (the next step) is offered again.
-    if (oldWidget.prompt != widget.prompt) _skipped = false;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (_skipped) return const SizedBox.shrink();
-    return CompanionStageSurface(
-      child: CatchStack(
-        children: [
-          StageSectionHeader(
-            icon: CatchIcons.chat,
-            label: widget.title ?? context.l10n.eventSuccessSocialMissionTitle,
-          ),
-          CatchText(widget.prompt, variant: CatchTextVariant.displaySm),
-          CompanionPromptSkipRow(onSkip: () => setState(() => _skipped = true)),
-        ],
-      ),
-    );
-  }
-}
-
 /// Every prompt can be skipped. Skipping records nothing: it only puts the
 /// prompt away for this step.
 class CompanionPromptSkipRow extends StatelessWidget {
@@ -51,20 +13,21 @@ class CompanionPromptSkipRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CatchStack(
-      gap: CatchStackGap.g4,
-      align: CatchStackAlign.start,
+      direction: CatchStackDirection.row,
+      align: CatchStackAlign.center,
       children: [
+        Expanded(
+          child: CatchText(
+            context.l10n.eventSuccessCompanionPromptSkipNote,
+            tone: CatchTextTone.secondary,
+          ),
+        ),
         CatchButton(
           key: const ValueKey('companionPromptSkip'),
           label: context.l10n.eventSuccessCompanionPromptSkip,
-          variant: CatchButtonVariant.quiet,
+          variant: CatchButtonVariant.secondary,
           size: CatchButtonSize.sm,
           onPressed: onSkip,
-        ),
-        CatchText(
-          context.l10n.eventSuccessCompanionPromptSkipNote,
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
         ),
       ],
     );
@@ -107,15 +70,10 @@ class _StageConversationCueCardState extends State<StageConversationCueCard> {
     final subtitle = widget.subtitle;
     if (cues.isEmpty || _skipped) return const SizedBox.shrink();
 
-    final moment = cues.first.moment;
-    final icon = switch (moment) {
-      EventSuccessConversationCueMoment.live => CatchIcons.conversations,
-      EventSuccessConversationCueMoment.postEvent => CatchIcons.chat,
-    };
     return CompanionStageSurface(
       child: CatchStack(
         children: [
-          StageSectionHeader(icon: icon, label: title),
+          CatchText(title, variant: CatchTextVariant.displaySm),
           if (subtitle != null)
             CatchText(subtitle, tone: CatchTextTone.secondary),
           for (final cue in cues.take(3)) StageCueCard(cue: cue),
@@ -133,38 +91,32 @@ class StageCueCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CompanionStageBanner(
-      child: CatchStack(
-        direction: CatchStackDirection.row,
-        gap: CatchStackGap.g8,
-        children: [
-          Expanded(
-            child: CatchStack(
-              gap: CatchStackGap.g4,
-              children: [
-                CatchText(cue.title, variant: CatchTextVariant.titleRow),
-                CatchText(
-                  cue.body,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                ),
-              ],
-            ),
+    return CatchStack(
+      direction: CatchStackDirection.row,
+      gap: CatchStackGap.g8,
+      children: [
+        Expanded(
+          child: CatchStack(
+            gap: CatchStackGap.g4,
+            children: [
+              CatchText(cue.title, variant: CatchTextVariant.titleRow),
+              CatchText(cue.body, variant: CatchTextVariant.bodySmall),
+            ],
           ),
-          CatchIconAction.icon(
-            icon: CatchIcons.copy,
-            variant: CatchIconActionVariant.plain,
-            tooltip: cue.moment == EventSuccessConversationCueMoment.postEvent
-                ? context
-                      .l10n
-                      .eventSuccessEventSuccessCompanionLiveCardsMessageCopyOpener
-                : context
-                      .l10n
-                      .eventSuccessEventSuccessCompanionLiveCardsMessageCopyCue,
-            onPressed: () => _copyCue(context, cue),
-          ),
-        ],
-      ),
+        ),
+        CatchIconAction.icon(
+          icon: CatchIcons.copy,
+          variant: CatchIconActionVariant.plain,
+          tooltip: cue.moment == EventSuccessConversationCueMoment.postEvent
+              ? context
+                    .l10n
+                    .eventSuccessEventSuccessCompanionLiveCardsMessageCopyOpener
+              : context
+                    .l10n
+                    .eventSuccessEventSuccessCompanionLiveCardsMessageCopyCue,
+          onPressed: () => _copyCue(context, cue),
+        ),
+      ],
     );
   }
 
@@ -183,43 +135,6 @@ class StageCueCard extends StatelessWidget {
           : context
                 .l10n
                 .eventSuccessEventSuccessCompanionLiveCardsVisiblecopyCueCopied,
-    );
-  }
-}
-
-/// A card's kicker: what the card is, quietly, above its main line.
-class StageSectionHeader extends StatelessWidget {
-  const StageSectionHeader({
-    super.key,
-    required this.icon,
-    required this.label,
-    this.trailing,
-  });
-
-  final IconData icon;
-  final String label;
-
-  /// A badge at the end of the kicker line: who can see the card.
-  final Widget? trailing;
-
-  @override
-  Widget build(BuildContext context) {
-    return CatchStack(
-      direction: CatchStackDirection.row,
-      gap: CatchStackGap.g6,
-      align: CatchStackAlign.center,
-      children: [
-        CatchIcon(icon, size: CatchIconSize.xs),
-        Expanded(
-          child: CatchText(
-            label,
-            variant: CatchTextVariant.labelKicker,
-            tone: CatchTextTone.secondary,
-            maxLines: 2,
-          ),
-        ),
-        ?trailing,
-      ],
     );
   }
 }

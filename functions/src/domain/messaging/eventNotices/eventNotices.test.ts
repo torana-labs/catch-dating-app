@@ -127,17 +127,17 @@ test("a cancelled event reaches everyone with a place once, one way each",
     const h = setup();
     assert.equal(await h.cancel(), 3);
     const [mail] = h.emails;
-    assert.equal(mail.subject, "Event cancelled: Lantern Supper");
-    assert.match(mail.text, /^Hi Dev,\n\nYour Lantern Supper from Harbour Hall has been cancelled\./u);
+    assert.equal(mail.subject, "Event canceled: Lantern Supper");
+    assert.match(mail.text, /^Hi Dev,\n\nYour Lantern Supper from Harbour Hall has been canceled\./u);
     assert.deepEqual(h.pushes[0], {type: "eventCancelled",
-      title: "Event cancelled",
-      body: "Your Lantern Supper from Harbour Hall has been cancelled.",
+      title: "Event canceled",
+      body: "Your Lantern Supper from Harbour Hall has been canceled.",
       eventId: "event", organizerId: "org", token: "phone-app"});
     // Not Mira, whom the host brought, nor Isha, who had already left.
     assert.deepEqual(h.heard(),
       ["dev@example.com", "phone-app", "phone-waiting"]);
     assert.equal(h.store.read("notifications/app/items/eventCancelled_event")
-      ?.title, "Event cancelled");
+      ?.title, "Event canceled");
     for (const record of h.records()) {
       assert.ok(validRecord(record), JSON.stringify(validRecord.errors));
     }

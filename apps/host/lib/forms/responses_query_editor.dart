@@ -126,38 +126,33 @@ class _HostResponsesQueryEditorState extends State<HostResponsesQueryEditor> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        widget.fields.isEmpty
+            ? CatchText(
+                l10n.hostResponseQueryInvalidCondition,
+                tone: CatchTextTone.secondary,
+              )
+            : HostResponsesQueryGroupSection(
+                group: _root,
+                path: const [],
+                fields: widget.fields,
+                conditionCount: _root.conditionCount,
+                onChanged: _setGroup,
+                onReplace: _replace,
+              ),
+      ],
       title: l10n.hostResponseQueryEditorTitle,
-      footer: CatchStack(
-        gap: CatchStackGap.g8,
-        children: [
-          CatchButton.sheet(
-            key: const ValueKey<String>('response-query-apply'),
-            label: l10n.hostResponseQueryApply,
-            role: CatchButtonEmphasis.commit,
-            onPressed: widget.fields.isEmpty ? null : _apply,
-          ),
-          CatchButton.sheet(
-            key: const ValueKey<String>('response-query-reset'),
-            label: l10n.hostFiltersResetAll,
-            role: CatchButtonEmphasis.alternative,
-            onPressed: () => setState(() => _root = _rootOf(null)),
-          ),
-        ],
+      primary: CatchDockAction(
+        key: const ValueKey<String>('response-query-apply'),
+        label: l10n.hostResponseQueryApply,
+        onPressed: widget.fields.isEmpty ? null : _apply,
       ),
-      child: widget.fields.isEmpty
-          ? CatchText(
-              l10n.hostResponseQueryInvalidCondition,
-              tone: CatchTextTone.secondary,
-            )
-          : HostResponsesQueryGroupSection(
-              group: _root,
-              path: const [],
-              fields: widget.fields,
-              conditionCount: _root.conditionCount,
-              onChanged: _setGroup,
-              onReplace: _replace,
-            ),
+      secondary: CatchDockAction(
+        key: const ValueKey<String>('response-query-reset'),
+        label: l10n.hostFiltersResetAll,
+        onPressed: () => setState(() => _root = _rootOf(null)),
+      ),
     );
   }
 }
@@ -287,7 +282,6 @@ class HostResponsesQueryGroupSection extends StatelessWidget {
                   key: ValueKey<String>('response-remove-group-$key'),
                   label: l10n.hostResponseQueryRemove,
                   variant: CatchButtonVariant.quiet,
-                  size: CatchButtonSize.sm,
                   onPressed: () => onReplace(path, null),
                 ),
             ],
@@ -488,7 +482,6 @@ class HostResponsesQueryConditionCard extends StatelessWidget {
           key: ValueKey<String>('response-remove-condition-$key'),
           label: l10n.hostResponseQueryRemove,
           variant: CatchButtonVariant.quiet,
-          size: CatchButtonSize.sm,
           onPressed: () => onReplace(path, null),
         ),
       ],

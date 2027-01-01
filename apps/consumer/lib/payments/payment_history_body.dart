@@ -1,14 +1,13 @@
 import 'package:catch_consumer_app/payments/payment_history_keys.dart';
 import 'package:catch_consumer_app/payments/payment_history_state.dart';
 import 'package:catch_events/domain/event_formatters.dart';
-import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/payment.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 
 /// Payments and refunds in board order: a notice for the refunds still on
 /// their way, every payment newest first, then how refunds are decided.
@@ -19,11 +18,15 @@ class PaymentHistoryBody extends StatelessWidget {
     required this.state,
     required this.onOpen,
     required this.onRetry,
+    required this.onSignIn,
+    required this.onFindEvents,
   });
 
   final PaymentHistoryState state;
   final ValueChanged<PaymentHistoryRow> onOpen;
   final ValueChanged<PaymentHistoryRetry> onRetry;
+  final VoidCallback onSignIn;
+  final VoidCallback onFindEvents;
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +49,7 @@ class PaymentHistoryBody extends StatelessWidget {
             body: l10n.paymentsHistoryEventNamesFailed,
             tone: CatchNoticeTone.warning,
             actions: [
-              CatchNoticeAction(
+              CatchNoticeAction.reload(
                 label: l10n.paymentsHistoryRetry,
                 onPressed: () => onRetry(PaymentHistoryRetry.eventTitles),
               ),
@@ -83,6 +86,9 @@ class PaymentHistoryBody extends StatelessWidget {
             icon: CatchIcons.locked,
             title: l10n.paymentsPaymentHistoryScreenTitleSignInRequired,
             message: l10n.paymentsPaymentHistoryScreenMessageSignInAgainTo,
+            actions: [
+              CatchButton(label: l10n.sharedActionSignIn, onPressed: onSignIn),
+            ],
           ),
         ),
       PaymentHistoryState(:final error?) => catchDataFailed(
@@ -100,6 +106,12 @@ class PaymentHistoryBody extends StatelessWidget {
           title: l10n.paymentsPaymentHistoryScreenTitleNoPaymentsYet,
           message:
               l10n.paymentsPaymentHistoryScreenMessageEventBookingsAndRefunds,
+          actions: [
+            CatchButton(
+              label: l10n.sharedActionFindEvents,
+              onPressed: onFindEvents,
+            ),
+          ],
         ),
       ),
     };
@@ -133,15 +145,17 @@ class PaymentHistoryBody extends StatelessWidget {
   }
   return (
     title: l10n.paymentsHistoryRefundOnItsWay(amount: amount),
-    body: l10n.paymentsHistoryRefundOnItsWayBody(
-      eventTitle:
-          refunds.first.eventTitle ??
-          l10n.coreAppErrorMessageVisiblecopyEventUnavailable,
-    ),
+    body: refunds.first.payment.signUpFailed
+        ? l10n.paymentsPaymentHistoryScreenDetailNoSpotWasReservedd0a580
+        : l10n.paymentsHistoryRefundOnItsWayBody(
+            eventTitle:
+                refunds.first.eventTitle ??
+                l10n.coreAppErrorMessageVisiblecopyEventUnavailable,
+          ),
   );
 }
 
-/// One payment: the event's format colour, its name, the day it ran, what
+/// One payment: the event's name, the day it ran, what
 /// was paid and where the payment stands.
 class PaymentHistoryRowTile extends StatelessWidget {
   const PaymentHistoryRowTile({
@@ -162,19 +176,12 @@ class PaymentHistoryRowTile extends StatelessWidget {
         ? CatchSkeleton.sampleRecordTitle
         : row.eventTitle ?? l10n.coreAppErrorMessageVisiblecopyEventUnavailable;
     final status = paymentStatusPresentation(payment, l10n);
-    final day = DateFormat(
-      'EEE d MMM',
-      Localizations.localeOf(context).toLanguageTag(),
-    ).format(card?.startTime ?? payment.createdAt);
+    final day = AppTimeFormatters.weekdayDayMonth(
+      card?.startTime ?? payment.createdAt,
+    );
     final cancelled = card?.isCancelled ?? false;
     return CatchIndexRow(
       key: PaymentHistoryKeys.paymentTile(payment.id),
-      leading: CatchMarker(
-        tone: card == null || cancelled
-            ? CatchMarkerTone.muted
-            : CatchMarkerTone.format,
-        format: card == null ? null : catchFormatForActivity(card.activityKind),
-      ),
       title: title,
       subtitle: cancelled ? l10n.paymentsHistoryRowCancelled(date: day) : day,
       meta: status.detail,
@@ -205,6 +212,26 @@ class PaymentHistoryRowTile extends StatelessWidget {
   AppLocalizations l10n,
 ) {
   final refund = payment.cancellationRefund;
+  // There was no booking to cancel, only money to give back.
+  if (payment.signUpFailed && refund != null) {
+    return switch (refund.state) {
+      PaymentCancellationRefundState.reviewRequired => (
+        label: l10n.paymentsCancellationRefundReview,
+        tone: CatchBadgeTone.danger,
+        detail: l10n.paymentsPaymentHistoryScreenDetailNoSpotWasReserved,
+      ),
+      PaymentCancellationRefundState.pending => (
+        label: l10n.paymentsPaymentHistoryScreenLabelRefundPending,
+        tone: CatchBadgeTone.warning,
+        detail: l10n.paymentsPaymentHistoryScreenDetailNoSpotWasReservedd0a580,
+      ),
+      PaymentCancellationRefundState.complete => (
+        label: l10n.paymentsPaymentHistoryScreenLabelRefunded,
+        tone: CatchBadgeTone.neutral,
+        detail: l10n.paymentsPaymentHistoryScreenDetailBookingFailedButYour,
+      ),
+    };
+  }
   if (refund != null) {
     final returned = EventFormatters.priceInPaise(
       refund.confirmedAmountMinor,

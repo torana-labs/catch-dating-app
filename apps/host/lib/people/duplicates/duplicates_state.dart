@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 
 /// The duplicate review's two lists: pairs waiting for a decision, and
 /// pairs a teammate marked as different people.
-enum HostDuplicatesView { open, markedDifferent }
+enum HostDuplicatesFilter { open, markedDifferent }
 
 /// Where the duplicate review is: still reading, showing pairs, or unable
 /// to read them.
@@ -37,7 +37,7 @@ class HostPeopleDuplicateSummary {
 class HostDuplicatesState {
   const HostDuplicatesState({
     required this.status,
-    this.view = HostDuplicatesView.open,
+    this.view = HostDuplicatesFilter.open,
     this.pairs = const <HostContactMergeCandidate>[],
     this.openCount = 0,
     this.markedCount = 0,
@@ -50,11 +50,11 @@ class HostDuplicatesState {
   });
 
   const HostDuplicatesState.loading({
-    HostDuplicatesView view = HostDuplicatesView.open,
+    HostDuplicatesFilter view = HostDuplicatesFilter.open,
   }) : this(status: HostDuplicatesStatus.loading, view: view);
 
   final HostDuplicatesStatus status;
-  final HostDuplicatesView view;
+  final HostDuplicatesFilter view;
 
   /// The pairs [view] lists, in the review's order.
   final List<HostContactMergeCandidate> pairs;
@@ -102,3 +102,14 @@ String hostDefaultSurvivorId(HostContactMergeCandidate pair) =>
         .firstOrNull
         ?.contactId ??
     pair.contacts.first.contactId;
+
+/// What a host decides about a pair: one person, two people, or back to the
+/// review.
+enum HostDuplicateDecision { merge, different, reopen }
+
+/// A decision on its way, or one that did not go through and why.
+typedef HostDuplicateAttempt = ({
+  String pairId,
+  HostDuplicateDecision decision,
+  Object? error,
+});

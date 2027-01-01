@@ -39,12 +39,7 @@ class EventRehearsalEntryPageBody extends StatelessWidget {
             CatchStack(
               direction: CatchStackDirection.row,
               wrap: true,
-              children: [
-                CatchBadge(
-                  label: l10n.hostEventsRehearsalBadge,
-                  tone: CatchBadgeTone.warning,
-                ),
-              ],
+              children: [CatchBadge(label: l10n.hostEventsRehearsalBadge)],
             ),
             CatchStack(
               gap: CatchStackGap.g8,
@@ -72,7 +67,7 @@ class EventRehearsalEntryPageBody extends StatelessWidget {
               title: eventRehearsalConfigurationTitle(l10n, configuration),
               description: source == null
                   ? sourceDescription
-                  : '${l10n.hostRehearsalSourceDetails(date: AppTimeFormatters.shortDate(source.startTime), time: AppTimeFormatters.time(source.startTime), venue: source.locationName, count: configuration.sourceGuestCount ?? source.signedUpCount)}\n\n$sourceDescription',
+                  : '${l10n.hostRehearsalSourceDetails(date: AppTimeFormatters.weekdayDayMonth(source.startTime), time: AppTimeFormatters.time(source.startTime), venue: source.locationName, count: configuration.sourceGuestCount ?? source.signedUpCount)}\n\n$sourceDescription',
               onTap: onChooseSource,
             ),
           ],

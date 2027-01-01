@@ -1,6 +1,7 @@
 import 'package:catch_audience/domain/crm/host_contact_message.dart';
 import 'package:catch_host_app/people/conversation/conversation_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_pages/chat/widgets/chat_loading_body.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,7 +29,7 @@ class HostConversationBody extends StatelessWidget {
     this.presentation = HostConversationPresentation.screen,
     this.replyRoute,
     this.sending = HostConversationSending.idle,
-    this.trailing,
+    this.menu,
   });
 
   final HostConversationState state;
@@ -50,7 +51,7 @@ class HostConversationBody extends StatelessWidget {
   final VoidCallback onRetry;
 
   /// The person actions, in the pane header.
-  final Widget? trailing;
+  final Widget? menu;
 
   @override
   Widget build(BuildContext context) {
@@ -64,11 +65,11 @@ class HostConversationBody extends StatelessWidget {
               label: l10n.hostPeopleBack,
               onPressed: onBack,
             ),
-            trailing: trailing,
+            actions: [?menu],
           )
         : null;
     final Widget content = switch (state.status) {
-      HostConversationStatus.loading => const CatchLoadingIndicator(),
+      HostConversationStatus.loading => const ChatLoadingBody(),
       HostConversationStatus.error => CatchErrorState(
         title: l10n.hostPeopleMessagesErrorTitle,
         message: l10n.hostPeopleMessagesErrorBody,
@@ -97,13 +98,15 @@ class HostConversationBody extends StatelessWidget {
         onRetry: onRetry,
       ),
     };
-    final ready = state.status == HostConversationStatus.ready;
+    final chat =
+        state.status == HostConversationStatus.ready ||
+        state.status == HostConversationStatus.loading;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (header != null) CatchPageBody(child: header),
         Expanded(
-          child: ready
+          child: chat
               ? content
               : CatchPane(child: CatchPageBody(child: content)),
         ),
@@ -208,7 +211,7 @@ class HostConversationThreadSection extends StatelessWidget {
             icon: CatchIcons.warning,
             body: l10n.hostInboxPartialSources,
             actions: [
-              CatchNoticeAction(
+              CatchNoticeAction.reload(
                 label: l10n.sharedActionTryAgain,
                 onPressed: onRetry,
               ),

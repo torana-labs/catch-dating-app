@@ -1,5 +1,6 @@
 import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
+import 'package:catch_ui/catch_ui.dart' show CatchSkeleton;
 import 'package:flutter/foundation.dart';
 
 /// Where team mixing is: still reading, no saved plan, running, or unable
@@ -40,6 +41,18 @@ class HostFormatsMixState {
 
   const HostFormatsMixState.loading()
     : this(status: HostFormatsMixStatus.loading);
+
+  /// What the page's outlines are drawn from while it loads.
+  static final sample = HostFormatsMixState(
+    status: HostFormatsMixStatus.running,
+    tables: [
+      for (var index = 1; index <= 4; index++)
+        HostFormatsTable(
+          label: '${CatchSkeleton.sampleRecordTitle} $index',
+          people: List.filled(4, CatchSkeleton.samplePersonName),
+        ),
+    ],
+  );
 
   final HostFormatsMixStatus status;
 

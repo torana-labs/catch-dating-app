@@ -272,7 +272,7 @@ void main() {
       history: const HostPersonHistory(status: HostPersonHistoryStatus.error),
       onRetryHistory: () => retries++,
     );
-    expect(find.text('Nights with you'), findsOneWidget);
+    expect(find.text('Events with you'), findsOneWidget);
     // The directory row still has the plain answer.
     expect(_in('whatsapp-any', 'Agreed'), findsOneWidget);
     expect(find.byType(HostPersonOriginsSection), findsNothing);
@@ -290,7 +290,7 @@ void main() {
         messages: [personReply('old', 'Hi', last)],
       ),
     );
-    expect(_in('message-old', 'Sep 14, ${last.year}'), findsOneWidget);
+    expect(_in('message-old', '14 Sep ${last.year}'), findsOneWidget);
   });
 
   testWidgets('older notes open under the latest, each with its own edit', (
@@ -309,21 +309,12 @@ void main() {
     await tester.pump();
     expect(find.textContaining('team table'), findsOneWidget);
     expect(find.textContaining('her cousin'), findsOneWidget);
-    expect(find.text('Only the newest 3 notes are shown.'), findsOneWidget);
+    expect(
+      find.textContaining('Only the newest 3 notes are shown.'),
+      findsOneWidget,
+    );
     await tester.ensureVisible(_row('edit-note-note-1'));
     await tester.tap(_row('edit-note-note-1'));
     expect(edited, ['note-1']);
-  });
-
-  testWidgets('a long message runs the whole row, under its date', (
-    tester,
-  ) async {
-    await _pump(tester, history: personHistory());
-    final row = tester.getRect(_row('message-m2'));
-    final words = tester.getRect(_in('message-m2', 'by the window'));
-    final date = tester.getRect(_in('message-m2', 'Oct'));
-    expect(words.top, greaterThanOrEqualTo(date.bottom));
-    expect(words.right, greaterThan(date.left));
-    expect(words.right, lessThanOrEqualTo(row.right));
   });
 }

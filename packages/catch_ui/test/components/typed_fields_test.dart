@@ -1,3 +1,4 @@
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/components/catch_section_surface.dart';
 import 'package:flutter/rendering.dart';
@@ -53,8 +54,157 @@ TextField _box(WidgetTester tester) =>
 
 String _text(WidgetTester tester) => _box(tester).controller!.text;
 
+/// Every field that says it is optional, in a form with [limits] or in none.
+Widget _optionalFields(Map<Object, CatchFieldLimits>? limits) {
+  final fields = Column(
+    children: [
+      CatchTextField(
+        label: 'Note',
+        value: '',
+        optional: true,
+        onChanged: (_) {},
+      ),
+      CatchPickerField(
+        label: 'Place',
+        text: 'Mill Hall',
+        optional: true,
+        onOpen: () {},
+        onClear: () {},
+      ),
+    ],
+  );
+  return MaterialApp(
+    theme: CatchTheme.light,
+    home: Scaffold(
+      body: limits == null
+          ? fields
+          : CatchFormScope(limits: limits, child: fields),
+    ),
+  );
+}
+
 void main() {
+  group('"Optional"', () {
+    testWidgets('marks the exception: only a form that needs something, or no '
+        'form, says it', (tester) async {
+      await tester.pumpWidget(_optionalFields(_limits));
+      expect(find.text(' · Optional'), findsNWidgets(2));
+      await tester.pumpWidget(_optionalFields(null));
+      expect(find.text(' · Optional'), findsNWidgets(2));
+
+      await tester.pumpWidget(
+        _optionalFields(const {_Field.note: CatchFieldLimits(maxLength: 40)}),
+      );
+      expect(find.textContaining('Optional'), findsNothing);
+      expect(find.bySemanticsLabel(RegExp('optional')), findsNothing);
+      expect(
+        find.byTooltip('Clear Place'),
+        findsOneWidget,
+        reason: 'a choice can still be taken out',
+      );
+    });
+  });
+
+  for (final (width, scale, dropped) in [
+    (390.0, 1.0, false),
+    (200.0, 1.0, true),
+    (780.0, 2.0, false),
+    (390.0, 2.0, true),
+  ]) {
+    testWidgets('"Optional" on a line of its own starts with the word, at '
+        '$width wide and $scale times the text', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CatchTheme.light,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(scale)),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: width,
+                child: CatchTextField(
+                  label: 'Where they park',
+                  value: '',
+                  optional: true,
+                  onChanged: (_) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final name = tester.getRect(find.text('Where they park'));
+      final suffix = tester.getRect(find.text(' · Optional'));
+      if (dropped) {
+        expect(suffix.top, greaterThanOrEqualTo(name.bottom));
+        final word = tester.renderObject<RenderParagraph>(
+          find.text(' · Optional'),
+        );
+        final start = word.getOffsetForCaret(
+          const TextPosition(offset: 3),
+          Rect.zero,
+        );
+        expect(suffix.left + start.dx, moreOrLessEquals(name.left));
+      } else {
+        expect(suffix.top, name.top);
+        expect(suffix.left, name.right);
+      }
+    });
+  }
+
   group('CatchTextField', () {
+    testWidgets('a two-line box shows all of its example and its text at large '
+        'text', (tester) async {
+      const words =
+          'Could you help us find a natural moment after the cooldown, when '
+          'the others have gone to change?';
+      for (final value in ['', words]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: CatchTheme.light,
+            builder: (context, child) => MediaQuery.withClampedTextScaling(
+              minScaleFactor: 2,
+              child: child!,
+            ),
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: CatchField.input(
+                  key: ValueKey(value),
+                  title: 'Note',
+                  initialValue: value,
+                  inputHint: words,
+                  maxLines: 2,
+                  contractExemption: 'A test.',
+                ),
+              ),
+            ),
+          ),
+        );
+        await pumpUi(tester);
+        if (value.isEmpty) {
+          final hint = tester.renderObject<RenderParagraph>(find.text(words));
+          expect(hint.didExceedMaxLines, isFalse);
+          expect(
+            tester.getSize(find.byType(TextField)).height,
+            greaterThanOrEqualTo(hint.size.height),
+          );
+        } else {
+          final text = tester.state<EditableTextState>(
+            find.byType(EditableText),
+          );
+          expect(
+            text.widget.scrollController?.position.maxScrollExtent ?? 0,
+            0,
+          );
+          expect(text.renderEditable.maxLines, isNull);
+        }
+      }
+    });
     testWidgets('takes its limits from the form', (tester) async {
       final reported = <String>[];
       await tester.pumpWidget(
@@ -114,6 +264,7 @@ void main() {
                     required: true,
                     maxLength: 5,
                   ).whenGiven,
+                  _Field.note: const CatchFieldLimits(required: true),
                 },
                 child: CatchTextField(
                   field: _Field.name,
@@ -190,6 +341,25 @@ void main() {
       }
     });
 
+    testWidgets('a plate turns into capitals as it is typed, uncorrected', (
+      tester,
+    ) async {
+      final typed = <String>[];
+      await tester.pumpWidget(
+        _app(
+          CatchTextField(
+            label: 'Number plate',
+            value: '',
+            mode: CatchTextFieldMode.capitals,
+            onChanged: typed.add,
+          ),
+        ),
+      );
+      await tester.enterText(find.byType(TextField), 'rj 27 ta 4512');
+      expect(typed.single, 'RJ 27 TA 4512');
+      expect(_box(tester).autocorrect, isFalse);
+    });
+
     testWidgets('its job sets the keyboard, the capitals and the sign', (
       tester,
     ) async {
@@ -229,6 +399,12 @@ void main() {
           TextInputType.text,
           TextCapitalization.none,
           '@',
+        ),
+        (
+          CatchTextFieldMode.capitals,
+          TextInputType.text,
+          TextCapitalization.characters,
+          null,
         ),
       ]) {
         await tester.pumpWidget(
@@ -369,6 +545,118 @@ void main() {
       expect(_text(tester), '148000');
       expect(reported, [148000]);
     });
+
+    testWidgets('takes a minus only where a number may be below zero', (
+      tester,
+    ) async {
+      for (final signed in [false, true]) {
+        final reported = <num?>[];
+        await tester.pumpWidget(
+          _app(
+            _Held<num?>(
+              null,
+              reported,
+              (value, onChanged) => CatchNumberField(
+                key: ValueKey(signed),
+                label: 'Temperature',
+                signed: signed,
+                value: value,
+                onChanged: onChanged,
+              ),
+            ),
+          ),
+        );
+        expect(_box(tester).keyboardType.signed, signed);
+        for (final typed in ['-', '-1', '-12', '-1-2']) {
+          await tester.enterText(find.byType(TextField), typed);
+          await tester.pump();
+        }
+        expect(_text(tester), signed ? '-12' : '');
+        expect(reported, signed ? [-1, -12] : isEmpty);
+      }
+    });
+  });
+
+  testWidgets('a number says what may go in once its box is left', (
+    tester,
+  ) async {
+    const limits = {
+      'both': CatchFieldLimits(min: 100, max: 10000000),
+      'least': CatchFieldLimits(min: 1),
+      'most': CatchFieldLimits(max: 50),
+    };
+    Widget field(String name, {String? error, bool money = false}) =>
+        MaterialApp(
+          theme: CatchTheme.light,
+          home: Scaffold(
+            body: CatchFormScope(
+              limits: limits,
+              child: Column(
+                children: [
+                  if (money)
+                    _Held<int?>(
+                      null,
+                      <int?>[],
+                      (value, onChanged) => CatchMoneyField(
+                        field: name,
+                        label: 'Price',
+                        currency: _rupee,
+                        amount: value,
+                        error: error,
+                        onChanged: onChanged,
+                      ),
+                    )
+                  else
+                    _Held<num?>(
+                      null,
+                      <num?>[],
+                      (value, onChanged) => CatchNumberField(
+                        field: name,
+                        label: 'Distance',
+                        unit: 'km',
+                        value: value,
+                        error: error,
+                        onChanged: onChanged,
+                      ),
+                    ),
+                  const TextField(key: ValueKey('next')),
+                ],
+              ),
+            ),
+          ),
+        );
+    Future<void> leave(String typed) async {
+      final box = find.descendant(
+        of: find.byWidgetPredicate(
+          (widget) => widget is CatchNumberField || widget is CatchMoneyField,
+        ),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(box, typed);
+      await pumpUi(tester);
+      expect(find.textContaining('Enter '), findsNothing, reason: 'typing');
+      await tester.tap(find.byKey(const ValueKey('next')));
+      await pumpUi(tester);
+    }
+
+    for (final (name, money, wrong, said, right) in [
+      ('both', true, '2,00,000', 'Enter between ₹1 and ₹1,00,000', '500'),
+      ('least', false, '0', 'Enter 1 km or more', '5'),
+      ('most', false, '70', 'Enter 50 km or less', '40'),
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(field(name, money: money));
+      await leave(wrong);
+      expect(find.text(said), findsOneWidget, reason: name);
+      await leave(right);
+      expect(find.textContaining('Enter '), findsNothing, reason: name);
+    }
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(field('most', error: 'Ask the venue first.'));
+    await leave('70');
+    expect(find.text('Ask the venue first.'), findsOneWidget);
+    expect(find.textContaining('Enter '), findsNothing);
   });
 
   group('CatchMoneyField', () {
@@ -461,6 +749,65 @@ void main() {
       expect(_text(tester), '500');
       expect(tester.takeException(), isNull);
     });
+  });
+
+  testWidgets('a phone field is one box: digits, a chip, one label', (
+    tester,
+  ) async {
+    final heard = <String>[];
+    Widget field({String? error, bool locked = false, double scale = 1}) =>
+        _app(
+          Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: TextScaler.linear(scale)),
+              child: SizedBox(
+                width: 320,
+                child: CatchPhoneField(
+                  label: 'Phone',
+                  number: '',
+                  dialCode: '+91',
+                  country: 'IN',
+                  countries: const [
+                    CatchSelectionMenuItem(value: 'IN', label: 'India (+91)'),
+                  ],
+                  countryLabel: 'Country code',
+                  error: error,
+                  onChanged: locked ? null : heard.add,
+                  onCountry: (_) {},
+                ),
+              ),
+            ),
+          ),
+        );
+    await tester.pumpWidget(field());
+    final chip = find.byType(CatchFieldCountryCodePicker);
+    // It keeps the room round itself that a text field does.
+    expect(
+      tester.getTopLeft(find.text('Phone')).dy -
+          tester.getTopLeft(find.byType(CatchPhoneField)).dy,
+      CatchFieldTokens.boxRowVerticalPadding,
+    );
+    expect(
+      tester.getCenter(chip).dy,
+      closeTo(tester.getCenter(find.byType(TextField)).dy, 1),
+    );
+    await tester.enterText(find.byType(TextField), '98000 00-003');
+    expect(heard, ['9800000003']);
+
+    await tester.pumpWidget(field(locked: true, error: 'Not a number'));
+    expect(_box(tester).enabled, isFalse);
+    expect(tester.widget<CatchFieldCountryCodePicker>(chip).onChanged, isNull);
+    expect(find.text('Not a number'), findsOneWidget);
+
+    await tester.pumpWidget(field(scale: 2));
+    await pumpUi(tester);
+    expect(
+      tester.getTopLeft(find.byType(TextField)).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(chip).dy - 1),
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a new value from above reaches the box inside a form', (

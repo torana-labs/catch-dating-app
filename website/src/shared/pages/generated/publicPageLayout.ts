@@ -12,7 +12,6 @@ export type EventPageSection =
   | "plan"
   | "gettingThere"
   | "goodToKnow"
-  | "going"
   | "reviews"
   | "more"
   | "report";
@@ -31,7 +30,6 @@ export const eventPageLayout = {
       "plan",
       "gettingThere",
       "goodToKnow",
-      "going",
       "reviews",
       "more",
       "report"
@@ -44,8 +42,8 @@ export const eventPageLayout = {
       "facts"
     ],
     "body": [
-      "more",
       "description",
+      "more",
       "reviews",
       "report"
     ]
@@ -67,7 +65,6 @@ export const eventPageHeadings = {
   },
   "gettingThere": "Getting there",
   "goodToKnow": "Good to know",
-  "going": "{count} going",
   "reviews": "What people say",
   "more": "More from this organizer"
 } as const;

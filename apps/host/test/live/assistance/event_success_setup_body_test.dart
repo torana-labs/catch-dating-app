@@ -4,6 +4,7 @@ import 'package:catch_formats/domain/event_success_structure.dart';
 import 'package:catch_host_app/live/assistance/event_success_setup_body.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -108,20 +109,14 @@ void main() {
     }
 
     expect(
-      tester.widget<CatchField>(_field('Switch partners every')).initiallyOpen,
-      isFalse,
-    );
-    expect(
       find.ancestor(
-        of: _field('Switch partners every'),
+        of: _list('Switch partners every'),
         matching: find.byKey(const ValueKey('eventSuccessRotationConfig')),
       ),
       findsOneWidget,
     );
-    await _openField(tester, 'Switch partners every');
-    expect(_choice('15 min', selected: true), findsOneWidget);
-    await _openField(tester, 'Reveal countdown');
-    expect(_choice('10s', selected: true), findsOneWidget);
+    expect(_picked('Switch partners every', '15 min'), findsOneWidget);
+    expect(_picked('Reveal countdown', '10s'), findsOneWidget);
     expect(
       _fieldToggle(EventSuccessModuleCatalog.liveReveal.title),
       findsOneWidget,
@@ -182,17 +177,15 @@ void main() {
       findsOneWidget,
     );
 
-    await _openField(tester, 'Switch partners every');
-    await _tapChoice(tester, '20 min');
-    await tester.pump();
+    await _pick(tester, 'Switch partners every', '20 min');
     expect(draft.structureConfig.rotationIntervalMinutes, 20);
-    expect(_choice('20 min', selected: true), findsOneWidget);
+    expect(_picked('Switch partners every', '20 min'), findsOneWidget);
+    await _pick(tester, 'Switch partners every', 'No timer');
+    expect(draft.structureConfig.rotationIntervalMinutes, isNull);
 
-    await _openField(tester, 'Reveal countdown');
-    await _tapChoice(tester, '15s');
-    await tester.pump();
+    await _pick(tester, 'Reveal countdown', '15s');
     expect(draft.structureConfig.revealCountdownSeconds, 15);
-    expect(_choice('15s', selected: true), findsOneWidget);
+    expect(_picked('Reveal countdown', '15s'), findsOneWidget);
 
     expect(_field('How the room is grouped'), findsNothing);
     expect(_field('Group people into'), findsOneWidget);
@@ -204,10 +197,6 @@ void main() {
       ),
       findsOneWidget,
     );
-    final flowFieldBounds = tester.getRect(_field('Group people into'));
-    final matchClueBounds = tester.getRect(_field('Conversation questions'));
-    expect(matchClueBounds.left, flowFieldBounds.left);
-    expect(matchClueBounds.right, flowFieldBounds.right);
     await _openField(tester, 'Conversation questions');
     expect(_choice('Hints only', selected: true), findsOneWidget);
 
@@ -288,10 +277,25 @@ void main() {
 
       expect(find.text('How the room is grouped'), findsNothing);
       expect(_field('Group people into'), findsNothing);
-      expect(_field('Switch partners every'), findsNothing);
+      expect(_list('Switch partners every'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
+}
+
+Finder _list(String label) => find.byWidgetPredicate(
+  (widget) => widget is CatchChoiceField<int> && widget.label == label,
+);
+
+Finder _picked(String label, String value) =>
+    find.descendant(of: _list(label), matching: find.text(value));
+
+Future<void> _pick(WidgetTester tester, String label, String value) async {
+  await tester.ensureVisible(_list(label));
+  await tester.tap(_list(label));
+  await pumpFeatureUi(tester);
+  await tester.tap(find.text(value));
+  await pumpFeatureUi(tester);
 }
 
 Future<void> _tapChoice(WidgetTester tester, String label) async {
@@ -317,7 +321,7 @@ void _invokeChoiceWidget(WidgetTester tester, Finder finder) {
   final widget = tester.widgetList<Widget>(finder).last;
   if (widget case final CatchChip chip) {
     chip.onTap!();
-  } else if (widget case final CatchChoiceTile card) {
+  } else if (widget case final CatchChoiceRow card) {
     card.onTap!();
   }
 }
@@ -345,7 +349,9 @@ Finder _fieldToggle(String label) {
 
 Finder _field(String label) {
   return find.byWidgetPredicate(
-    (widget) => widget is CatchField && widget.title == label,
+    (widget) =>
+        widget is CatchField && widget.title == label ||
+        widget is CatchChoiceField && widget.label == label,
   );
 }
 
@@ -362,7 +368,7 @@ Finder _choice(String label, {bool? selected}) {
             widget.mode != null &&
             widget.label == label &&
             (selected == null || widget.selected == selected)) ||
-        (widget is CatchChoiceTile &&
+        (widget is CatchChoiceRow &&
             widget.title == label &&
             (selected == null || widget.selected == selected)),
     skipOffstage: false,

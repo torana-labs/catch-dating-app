@@ -16,7 +16,6 @@ class SetupYouState {
     required this.saveErrorMessage,
     required this.dateOfBirth,
     required this.today,
-    required this.datePickerTitle,
     required this.birthdayMissingMessage,
   });
 
@@ -36,7 +35,6 @@ class SetupYouState {
       saveErrorMessage: saveErrorMessage,
       dateOfBirth: dateOfBirth,
       today: today,
-      datePickerTitle: l10n.onboardingSetupYouLabelBirthday,
       birthdayMissingMessage: l10n.onboardingSetupYouValidationBirthday,
     );
   }
@@ -47,7 +45,6 @@ class SetupYouState {
   final String? saveErrorMessage;
   final DateTime? dateOfBirth;
   final DateTime today;
-  final String datePickerTitle;
   final String birthdayMissingMessage;
 
   /// Setup and the social profile need a birthday; a booking needs one only
@@ -68,21 +65,9 @@ class SetupYouState {
   int? get age =>
       dateOfBirth == null ? null : calculateAge(dateOfBirth!, today: today);
 
-  SetupYouDatePickerRequest get datePickerRequest {
-    final latest = latestAllowedDateOfBirth(
-      today: today,
-      minimumAge: minimumAge,
-    );
-    final current = dateOfBirth;
-    return SetupYouDatePickerRequest(
-      initialDate: current != null && !current.isAfter(latest)
-          ? current
-          : DateTime(2000),
-      firstDate: DateTime(1920),
-      lastDate: latest,
-      title: datePickerTitle,
-    );
-  }
+  /// The last birthday someone old enough can have.
+  DateTime get latestDateOfBirth =>
+      latestAllowedDateOfBirth(today: today, minimumAge: minimumAge);
 
   String? validateDateOfBirth() {
     if (birthdayRequired && dateOfBirth == null) return birthdayMissingMessage;
@@ -91,37 +76,4 @@ class SetupYouState {
     }
     return validateOptionalDateOfBirth(dateOfBirth, today: today);
   }
-
-  static String formatDate(DateTime date) {
-    final day = date.day.toString().padLeft(2, '0');
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '$day ${months[date.month - 1]} ${date.year}';
-  }
-}
-
-class SetupYouDatePickerRequest {
-  const SetupYouDatePickerRequest({
-    required this.initialDate,
-    required this.firstDate,
-    required this.lastDate,
-    required this.title,
-  });
-
-  final DateTime initialDate;
-  final DateTime firstDate;
-  final DateTime lastDate;
-  final String title;
 }

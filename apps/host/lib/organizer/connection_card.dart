@@ -66,6 +66,12 @@ class HostConnectionCard extends StatelessWidget {
       mainCommand = true,
       quietCommands = const <HostConnectionCommand>[];
 
+  static const _sampleLine =
+      '${CatchSkeleton.sampleDescriptionText} '
+      '${CatchSkeleton.sampleSupportingText} '
+      '${CatchSkeleton.sampleDescriptionText} '
+      '${CatchSkeleton.sampleSupportingText}';
+
   final String title;
 
   /// Null while the connection is first read.
@@ -96,8 +102,17 @@ class HostConnectionCard extends StatelessWidget {
     final status = this.status;
     if (status == null) {
       return CatchSkeleton.content(
-        child: CatchSurface(
-          child: CatchText(title, variant: CatchTextVariant.titleRow),
+        child: HostConnectionCard(
+          title: title,
+          status: HostConnectionStatus.connected,
+          statusLabel: CatchSkeleton.sampleDateText,
+          lines: const [_sampleLine],
+          quietCommands: const [
+            HostConnectionCommand(
+              label: CatchSkeleton.sampleDateText,
+              onPressed: null,
+            ),
+          ],
         ),
       );
     }
@@ -165,7 +180,6 @@ class HostConnectionCard extends StatelessWidget {
                     variant: mainCommand
                         ? CatchButtonVariant.primary
                         : CatchButtonVariant.secondary,
-                    size: CatchButtonSize.md,
                     trailing: command.opensBrowser
                         ? CatchIcon(CatchIcons.openExternal)
                         : null,
@@ -173,14 +187,11 @@ class HostConnectionCard extends StatelessWidget {
                     onPressed: command.running ? null : command.onPressed,
                   ),
                 for (final quiet in quietCommands)
-                  // Without the inset of a filled button, so its words line up
-                  // with the card's when it wraps under one.
-                  CatchButton.text(
+                  CatchButton(
                     key: keyOf(quiet),
                     label: quiet.label,
+                    variant: CatchButtonVariant.quiet,
                     status: statusOf(quiet),
-                    padding: EdgeInsets.zero,
-                    alignment: AlignmentDirectional.centerStart,
                     onPressed: quiet.running ? null : quiet.onPressed,
                   ),
               ],

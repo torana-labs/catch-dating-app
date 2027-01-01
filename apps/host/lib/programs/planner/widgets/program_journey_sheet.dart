@@ -1,9 +1,8 @@
-import 'dart:async';
-
 import 'package:catch_host_app/programs/planner/widgets/program_journey_guests_section.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/time/time_formatters.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_programmes/domain/program_departures_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -53,7 +52,14 @@ class HostProgramJourneyDraft {
   final bool leaveCar;
 }
 
-const _pickedExemption = 'Shows what the picker chose; nobody types here.';
+enum _JourneyField { address }
+
+final _journeyLimits = <Object, CatchFieldLimits>{
+  _JourneyField.address: CatchContractConstraints
+      .upsertProgramTravelLegCallablePayloadDestinationLabel
+      .limits
+      .needed,
+};
 
 /// How guests arrive: their flight, when they land, where they are met and
 /// where they are taken. A new journey is for everyone picked, who then ride
@@ -144,9 +150,10 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
   };
 
   late final _flight = TextEditingController(text: _saved?.flightNumber);
-  late final _destination = TextEditingController(
-    text: _saved?.hotelId == null ? _saved?.hotelName : null,
-  );
+  late String _destination = switch (_saved) {
+    final saved? when saved.hotelId == null => saved.hotelName,
+    _ => '',
+  };
   late DateTime? _day = switch (_saved?.at) {
     final at? => DateUtils.dateOnly(at),
     null => null,
@@ -172,7 +179,6 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
   @override
   void dispose() {
     _flight.dispose();
-    _destination.dispose();
     super.dispose();
   }
 
@@ -203,7 +209,7 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
       (_saved != null || _guestIds.isNotEmpty) &&
       _flightReady &&
       (_day == null) == (_time == null) &&
-      (_toHotel || (!widget.leaving && _destination.text.trim().isNotEmpty));
+      (_toHotel || (!widget.leaving && _destination.trim().isNotEmpty));
 
   void _save() {
     final day = _day;
@@ -227,38 +233,12 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
         international: _international,
         pickupPointId: _pickupPointId,
         hotelId: _toHotel ? _hotelId : null,
-        destination: _toHotel ? null : _destination.text.trim(),
+        destination: _toHotel ? null : _destination.trim(),
         passengers: _guestIds.length > 1 ? 1 : _passengers,
         luggageUnits: _luggage,
         oneCar: _canShare && _oneCar,
       ),
     );
-  }
-
-  Future<void> _pickDay() async {
-    final picked = await showCatchDatePicker(
-      context: context,
-      initialDate: _day ?? widget.firstDay,
-      firstDate: widget.firstDay.subtract(const Duration(days: 60)),
-      lastDate: widget.firstDay.add(const Duration(days: 60)),
-      copy: catchDatePickerCopy(context.l10n),
-      title: widget.leaving
-          ? context.l10n.hostProgramDepartureDay
-          : context.l10n.hostProgramJourneyDay,
-    );
-    if (picked == null || !mounted) return;
-    setState(() => _day = DateUtils.dateOnly(picked));
-  }
-
-  Future<void> _pickTime() async {
-    final picked = await showCatchTimePicker(
-      context: context,
-      copy: catchTimePickerCopy(context.l10n),
-      initialTime: _time ?? const TimeOfDay(hour: 12, minute: 0),
-      title: context.l10n.hostProgramJourneyTime,
-    );
-    if (picked == null || !mounted) return;
-    setState(() => _time = picked);
   }
 
   @override
@@ -267,22 +247,9 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
     final copy = catchFieldCopy(l10n);
     final saved = _saved;
     final leaving = widget.leaving;
-    final dayTitle = leaving
-        ? l10n.hostProgramDepartureDay
-        : l10n.hostProgramJourneyDay;
-    final routeTitle = leaving
-        ? l10n.hostProgramDepartureRoute
-        : l10n.hostProgramJourneyRoute;
-    final day = _day == null ? '' : AppTimeFormatters.weekdayDayMonth(_day!);
-    final time = _time == null
-        ? ''
-        : AppTimeFormatters.time(
-            DateTime(2000, 1, 1, _time!.hour, _time!.minute),
-          );
     final several = _guestIds.length > 1;
     final bags = CatchStepperField(
       key: const ValueKey<String>('host-program-journey-bags'),
-      copy: copy,
       title: several
           ? l10n.hostProgramJourneyBagsEach
           : l10n.hostProgramJourneyBags,
@@ -294,19 +261,93 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
       increaseSemanticLabel: l10n.hostProgramJourneyBagsMore,
       onChanged: (value) => setState(() => _luggage = value),
     );
-    return CatchSheet.standard(
-      key: const ValueKey<String>('host-program-journey-sheet'),
-      title:
-          saved?.name ??
-          (leaving ? l10n.hostProgramDepartureNew : l10n.hostProgramJourneyNew),
-      footer: CatchButton.sheet(
-        key: const ValueKey<String>('host-program-journey-save'),
-        label: l10n.hostProgramSave,
-        role: CatchButtonEmphasis.commit,
-        onPressed: _ready ? _save : null,
-      ),
-      child: CatchStack(
-        children: [
+    final route = [
+      if (_sharesCar)
+        CatchNotice.inline(
+          tone: CatchNoticeTone.neutral,
+          body: leaving
+              ? l10n.hostProgramDepartureSharesCar(hotel: saved!.hotelName)
+              : l10n.hostProgramJourneySharesCar(destination: saved!.hotelName),
+          actions: [
+            CatchNoticeAction(
+              key: const ValueKey<String>('host-program-journey-leave-car'),
+              label: l10n.hostProgramJourneyLeaveCar,
+              onPressed: () => Navigator.of(context).pop(
+                HostProgramJourneyDraft(
+                  guestIds: [saved.guestId],
+                  passengers: saved.passengers,
+                  luggageUnits: saved.luggageUnits,
+                  leaveCar: true,
+                ),
+              ),
+            ),
+          ],
+        )
+      else ...[
+        // In the order they happen: met then taken to the hotel, or leaving
+        // the hotel then dropped off.
+        for (final asksHotel in [leaving, !leaving])
+          if (asksHotel && widget.hotels.isNotEmpty)
+            CatchChoiceField<String>(
+              key: const ValueKey<String>('host-program-journey-hotel'),
+              label: leaving
+                  ? l10n.hostProgramDepartureFrom
+                  : l10n.hostProgramJourneyTo,
+              placeholder: l10n.hostProgramJourneyToHint,
+              value: _hotelId,
+              options: [
+                for (final hotel in widget.hotels)
+                  CatchSelectionMenuItem(
+                    value: hotel.hotelId,
+                    label: hotel.name,
+                  ),
+                if (!leaving)
+                  CatchSelectionMenuItem(
+                    value: _elsewhere,
+                    label: l10n.hostProgramJourneyElsewhere,
+                  ),
+              ],
+              onChanged: (id) => setState(() => _hotelId = id),
+            )
+          else if (!asksHotel && widget.pickupPoints.isNotEmpty)
+            CatchChoiceField<String>(
+              key: const ValueKey<String>('host-program-journey-pickup'),
+              label: leaving
+                  ? l10n.hostProgramJourneyTo
+                  : l10n.hostProgramJourneyPickup,
+              value: _pickupPointId ?? _elsewhere,
+              options: [
+                CatchSelectionMenuItem(
+                  value: _elsewhere,
+                  label: leaving
+                      ? l10n.hostProgramDepartureNoCar
+                      : l10n.hostProgramJourneyNoPickup,
+                ),
+                for (final point in widget.pickupPoints)
+                  CatchSelectionMenuItem(
+                    value: point.pickupPointId,
+                    label: point.label,
+                  ),
+              ],
+              onChanged: (id) => setState(
+                () => _pickupPointId = id == null || id.isEmpty ? null : id,
+              ),
+            ),
+        if (!leaving && (widget.hotels.isEmpty || _hotelId == _elsewhere))
+          CatchTextField(
+            key: const ValueKey<String>('host-program-journey-address'),
+            field: _JourneyField.address,
+            label: l10n.hostProgramJourneyAddress,
+            mode: CatchTextFieldMode.name,
+            value: _destination,
+            onChanged: (value) => setState(() => _destination = value),
+          ),
+      ],
+    ];
+    return CatchFormScope(
+      limits: _journeyLimits,
+      child: CatchSheet.sections(
+        [
           if (saved == null)
             HostProgramJourneyGuestsSection(
               leaving: leaving,
@@ -319,6 +360,13 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
             ),
           CatchSection(
             title: saved == null ? l10n.hostProgramJourneyDetails : null,
+            footer: leaving
+                ? CatchText(
+                    l10n.hostProgramDepartureLeaveBy,
+                    variant: CatchTextVariant.bodyMeta,
+                    tone: CatchTextTone.secondary,
+                  )
+                : null,
             dividers: CatchSectionPlacement.none,
             children: [
               CatchField.input(
@@ -337,186 +385,61 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
                     : l10n.hostProgramJourneyFlightHelp,
                 onChanged: (_) => setState(() {}),
               ),
-              CatchFieldLanes.paired(
-                values: [day, time],
-                children: [
-                  MergeSemantics(
-                    child: CatchField.input(
-                      key: ValueKey<String>('host-program-journey-day-$day'),
-                      copy: copy,
-                      title: dayTitle,
-                      contractExemption: _pickedExemption,
-                      initialValue: day,
-                      inputMode: CatchTextInputMode.readOnlyWithoutSelection,
-                      onTap: () => unawaited(_pickDay()),
-                    ),
-                  ),
-                  MergeSemantics(
-                    child: CatchField.input(
-                      key: ValueKey<String>('host-program-journey-time-$time'),
-                      copy: copy,
-                      title: l10n.hostProgramJourneyTime,
-                      contractExemption: _pickedExemption,
-                      initialValue: time,
-                      inputMode: CatchTextInputMode.readOnlyWithoutSelection,
-                      onTap: () => unawaited(_pickTime()),
-                    ),
-                  ),
-                ],
+              CatchDateField(
+                key: const ValueKey<String>('host-program-journey-day'),
+                label: leaving
+                    ? l10n.hostProgramDepartureDay
+                    : l10n.hostProgramJourneyDay,
+                optional: true,
+                help: _day == null && _time != null
+                    ? l10n.hostProgramJourneyDayToo
+                    : null,
+                value: _day,
+                opensOn: widget.firstDay,
+                first: widget.firstDay.subtract(const Duration(days: 60)),
+                last: widget.firstDay.add(const Duration(days: 60)),
+                onChanged: (day) => setState(() => _day = day),
               ),
-              if (leaving)
-                CatchText(
-                  l10n.hostProgramDepartureLeaveBy,
-                  variant: CatchTextVariant.bodyMeta,
-                  tone: CatchTextTone.secondary,
-                )
-              else
-                CatchIndexRow(
-                  title: l10n.hostProgramJourneyInternational,
-                  subtitle: l10n.hostProgramJourneyInternationalHelp,
-                  end: CatchRowEnd.control(
-                    CatchToggleInput(
-                      key: const ValueKey<String>(
-                        'host-program-journey-international',
-                      ),
-                      value: _international,
-                      semanticLabel: l10n.hostProgramJourneyInternational,
-                      contractExemption: 'Allows longer to reach the curb.',
-                      onChanged: (value) =>
-                          setState(() => _international = value),
-                    ),
-                  ),
-                  onTap: null,
-                ),
+              CatchTimeField(
+                key: const ValueKey<String>('host-program-journey-time'),
+                label: l10n.hostProgramJourneyTime,
+                optional: true,
+                help: _time == null && _day != null
+                    ? l10n.hostProgramJourneyTimeToo
+                    : null,
+                value: _time,
+                opensOn: const TimeOfDay(hour: 12, minute: 0),
+                onChanged: (time) => setState(() => _time = time),
+              ),
             ],
           ),
-          if (_sharesCar)
+          if (!leaving)
             CatchSection(
-              title: routeTitle,
-              dividers: CatchSectionPlacement.none,
               children: [
-                CatchText(
-                  leaving
-                      ? l10n.hostProgramDepartureSharesCar(
-                          hotel: saved!.hotelName,
-                        )
-                      : l10n.hostProgramJourneySharesCar(
-                          destination: saved!.hotelName,
-                        ),
-                  variant: CatchTextVariant.bodySmall,
-                ),
-                CatchButton(
-                  key: const ValueKey<String>('host-program-journey-leave-car'),
-                  label: l10n.hostProgramJourneyLeaveCar,
-                  variant: CatchButtonVariant.secondary,
-                  fullWidth: true,
-                  onPressed: () => Navigator.of(context).pop(
-                    HostProgramJourneyDraft(
-                      guestIds: [saved.guestId],
-                      passengers: saved.passengers,
-                      luggageUnits: saved.luggageUnits,
-                      leaveCar: true,
-                    ),
+                CatchSettingRow(
+                  key: const ValueKey<String>(
+                    'host-program-journey-international',
                   ),
+                  title: l10n.hostProgramJourneyInternational,
+                  support: l10n.hostProgramJourneyInternationalHelp,
+                  contractExemption: 'Allows longer to reach the curb.',
+                  value: _international,
+                  onChanged: (value) => setState(() => _international = value),
                 ),
               ],
-            )
-          else
+            ),
+          if (route.isNotEmpty)
             CatchSection(
-              title: routeTitle,
+              title: leaving
+                  ? l10n.hostProgramDepartureRoute
+                  : l10n.hostProgramJourneyRoute,
               dividers: CatchSectionPlacement.none,
-              children: [
-                // In the order they happen: met then taken to the hotel, or
-                // leaving the hotel then dropped off.
-                for (final asksHotel in [leaving, !leaving])
-                  if (asksHotel && widget.hotels.isNotEmpty)
-                    CatchField<String>.select(
-                      key: const ValueKey<String>('host-program-journey-hotel'),
-                      copy: copy,
-                      title: leaving
-                          ? l10n.hostProgramDepartureFrom
-                          : l10n.hostProgramJourneyTo,
-                      hintText: l10n.hostProgramJourneyToHint,
-                      contractExemption: "Picks one of the program's hotels.",
-                      values: [
-                        for (final hotel in widget.hotels) hotel.hotelId,
-                        if (!leaving) _elsewhere,
-                      ],
-                      value: _hotelId,
-                      itemLabelBuilder: (id) =>
-                          widget.hotels
-                              .where((hotel) => hotel.hotelId == id)
-                              .firstOrNull
-                              ?.name ??
-                          l10n.hostProgramJourneyElsewhere,
-                      onChanged: (id) => setState(() => _hotelId = id),
-                    )
-                  else if (!asksHotel && widget.pickupPoints.isNotEmpty)
-                    CatchField<String>.select(
-                      key: const ValueKey<String>(
-                        'host-program-journey-pickup',
-                      ),
-                      copy: copy,
-                      title: leaving
-                          ? l10n.hostProgramJourneyTo
-                          : l10n.hostProgramJourneyPickup,
-                      contractExemption:
-                          "Picks one of the program's pickup points.",
-                      values: [
-                        _elsewhere,
-                        for (final point in widget.pickupPoints)
-                          point.pickupPointId,
-                      ],
-                      value: _pickupPointId ?? _elsewhere,
-                      itemLabelBuilder: (id) =>
-                          widget.pickupPoints
-                              .where((point) => point.pickupPointId == id)
-                              .firstOrNull
-                              ?.label ??
-                          (leaving
-                              ? l10n.hostProgramDepartureNoCar
-                              : l10n.hostProgramJourneyNoPickup),
-                      onChanged: (id) => setState(
-                        () => _pickupPointId = id == null || id.isEmpty
-                            ? null
-                            : id,
-                      ),
-                    ),
-                if (!leaving &&
-                    (widget.hotels.isEmpty || _hotelId == _elsewhere))
-                  CatchField.input(
-                    key: const ValueKey<String>('host-program-journey-address'),
-                    copy: copy,
-                    title: l10n.hostProgramJourneyAddress,
-                    contractExemption:
-                        'Where the car goes when it is not a hotel.',
-                    maxLength: 140,
-                    textCapitalization: TextCapitalization.words,
-                    controller: _destination,
-                    onChanged: (_) => setState(() {}),
-                  ),
-              ],
+              children: route,
             ),
           CatchSection(
             title: l10n.hostProgramJourneyCar,
             dividers: CatchSectionPlacement.none,
             children: [
-              if (_canShare)
-                CatchIndexRow(
-                  title: l10n.hostProgramJourneyOneCar,
-                  end: CatchRowEnd.control(
-                    CatchToggleInput(
-                      key: const ValueKey<String>(
-                        'host-program-journey-one-car',
-                      ),
-                      value: _oneCar,
-                      semanticLabel: l10n.hostProgramJourneyOneCar,
-                      contractExemption: 'Keeps the guests picked in one car.',
-                      onChanged: (value) => setState(() => _oneCar = value),
-                    ),
-                  ),
-                  onTap: null,
-                ),
               if (several)
                 bags
               else
@@ -527,7 +450,6 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
                       key: const ValueKey<String>(
                         'host-program-journey-people',
                       ),
-                      copy: copy,
                       title: l10n.hostProgramJourneyPeople,
                       contractExemption: 'How many travel on this journey.',
                       value: _passengers,
@@ -542,7 +464,30 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
                 ),
             ],
           ),
+          if (_canShare)
+            CatchSection(
+              children: [
+                CatchSettingRow(
+                  key: const ValueKey<String>('host-program-journey-one-car'),
+                  title: l10n.hostProgramJourneyOneCar,
+                  contractExemption: 'Keeps the guests picked in one car.',
+                  value: _oneCar,
+                  onChanged: (value) => setState(() => _oneCar = value),
+                ),
+              ],
+            ),
         ],
+        key: const ValueKey<String>('host-program-journey-sheet'),
+        title:
+            saved?.name ??
+            (leaving
+                ? l10n.hostProgramDepartureNew
+                : l10n.hostProgramJourneyNew),
+        primary: CatchDockAction(
+          key: const ValueKey<String>('host-program-journey-save'),
+          label: l10n.hostProgramSave,
+          onPressed: _ready ? _save : null,
+        ),
       ),
     );
   }

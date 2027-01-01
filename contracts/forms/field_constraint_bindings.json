@@ -11,8 +11,6 @@
       "instagramHandle",
       "inviteCode",
       "referralSource",
-      "role",
-      "wantsToHost",
       "whyCatch"
     ],
     "addOrganizerManagerCallablePayload": [
@@ -29,7 +27,6 @@
       "rules.items.questionId"
     ],
     "configureEventOfferPreferencesCallablePayload": [
-      "intents.currency.value",
       "intents.expectedAmountMinor.value",
       "intents.offerValidityMinutes.value",
       "intents.paymentInstructions.value",
@@ -52,15 +49,6 @@
       "constraints.minAge",
       "eventFormat.activityDetails.publicDetails.accessibility",
       "eventFormat.activityDetails.publicDetails.included",
-      "eventFormat.activityDetails.routePlan.groupStrategy",
-      "eventFormat.activityDetails.routePlan.liveTrackingPolicy.mode",
-      "eventFormat.activityDetails.routePlan.movementMode",
-      "eventFormat.activityDetails.routePlan.paceGroups",
-      "eventFormat.activityDetails.routePlan.roleKinds",
-      "eventFormat.activityDetails.routePlan.routeShape",
-      "eventFormat.activityDetails.routePlan.stopCadence",
-      "eventFormat.activityDetails.routePlan.stopKinds",
-      "itinerary.items.offsetMinutes",
       "itinerary.items.routeDistanceMeters"
     ],
     "createEventRehearsalCallablePayload": [
@@ -72,7 +60,6 @@
     "createOrganizerCallablePayload": [
       "area",
       "description",
-      "hostDefaults.eventPolicy.admissionPreset",
       "hostDefaults.eventPolicy.dynamicPricingEnabled",
       "hostDefaults.eventPolicy.dynamicPricingMaxInPaise",
       "hostDefaults.eventPolicy.dynamicPricingStepInPaise",
@@ -81,14 +68,15 @@
       "hostDefaults.eventPolicy.maxWomen",
       "hostDefaults.eventPolicy.minAge",
       "hostDefaults.eventSuccess.enabled",
-      "hostDefaults.primaryActivityKind",
       "name"
     ],
     "createOrganizerContactCallablePayload": [
       "displayName",
       "email",
-      "initialNote",
-      "phoneE164"
+      "initialNote"
+    ],
+    "createOrganizerContactNoteCallablePayload": [
+      "body"
     ],
     "createOrganizerFormAutomationCallablePayload": [
       "actions.items.campaignId",
@@ -119,12 +107,7 @@
       "displayName"
     ],
     "eventAssistanceLateJoinInput": [
-      "policy.destination.lateEntry",
-      "policy.destination.permittedCheckpointIds",
-      "policy.destination.permittedStopIds",
-      "policy.maxMessagesPerEpisode",
-      "policy.minimumMinutesBetweenMessages",
-      "policy.unanswered"
+      "policy.maxMessagesPerEpisode"
     ],
     "eventDocument": [
       "itinerary",
@@ -154,14 +137,9 @@
       "questionnaireConfig.customQuestions.items.prompt",
       "questionnaireConfig.customTitle",
       "questionnaireConfig.templateId",
-      "structureConfig.arrivalGroupPolicy",
       "structureConfig.clusterActivityAttributes",
       "structureConfig.maxPairMeetings",
-      "structureConfig.revealCountdownSeconds",
-      "structureConfig.rotationIntervalMinutes",
-      "structureConfig.rotationRepeatStrategy",
       "structureConfig.unitCount",
-      "structureConfig.unitKind",
       "structureConfig.unitSize",
       "targetAttendeeCount"
     ],
@@ -187,6 +165,9 @@
       "rows.items.email",
       "rows.items.partySize",
       "rows.items.phone"
+    ],
+    "inviteProgramStaffCallablePayload": [
+      "displayName"
     ],
     "listOrganizerFormResponsesCallablePayload": [
       "answerFilters",
@@ -225,17 +206,13 @@
       "eventCohortCapsEnabled",
       "eventDurationMinutes",
       "eventDynamicPricingEnabled",
-      "eventSuccessAttributeObjective",
       "eventSuccessLiveCardIncluded",
       "eventSuccessModuleSelected",
       "eventSuccessQuestionnaireMode",
-      "exploreActivityTag",
-      "exploreArea",
-      "exploreDistanceFilter",
-      "exploreHighRatedOnly",
-      "exploreJoinedOnly",
-      "onboardingDateOfBirthText",
       "suvbotTesterPhoneNumber"
+    ],
+    "mutateOrganizerContactCallablePayload": [
+      "manualTags.items"
     ],
     "onboardingDraftDocument": [
       "firstName",
@@ -257,6 +234,7 @@
       "definition.messagingConsent.organizerMarketingWhatsapp",
       "definition.messagingConsent.organizerOperationsWhatsapp",
       "definition.messagingConsent.organizerWhatsapp",
+      "definition.payment.amountPaise",
       "definition.payment.connectionId",
       "definition.payment.description",
       "definition.payment.refundPolicy",
@@ -268,9 +246,6 @@
       "definition.sections.items.questions.items.privacyClass",
       "definition.sections.items.questions.items.validation.patternPreset"
     ],
-    "organizerFormVersionDocument": [
-      "definition.sections.items.questions.items.options"
-    ],
     "overrideEventSuccessGroupsCallablePayload": [
       "rounds.items.groups.items.label",
       "rounds.items.groups.items.participantUids.items"
@@ -279,15 +254,14 @@
       "rounds.items.pairings.items.uidA",
       "rounds.items.pairings.items.uidB"
     ],
-    "photoPromptAnswer": [
-      "promptId"
-    ],
     "placesAutocompleteCallablePayload": [
       "input"
     ],
+    "prepareOrganizerManualSendTaskCallablePayload": [
+      "prefillText"
+    ],
     "profilePromptAnswer": [
-      "answer",
-      "promptId"
+      "answer"
     ],
     "programAccessCallableResponse": [
       "actorRole",
@@ -302,21 +276,12 @@
       "readiness",
       "unavailableReason"
     ],
-    "programLodgingConfigDocument": [
-      "demand.items.guestId",
-      "groupParents.items.id",
-      "groupParents.items.parentIds.items",
-      "inventory.items.contractId",
-      "inventory.items.id",
-      "parties.items.guestIds.items",
-      "parties.items.id",
-      "rooms.items.floor",
-      "rooms.items.hotelId",
-      "rooms.items.resourceIds.items"
-    ],
     "programTransportPlanCallableResponse": [
       "groups.items.readiness",
       "unassigned.items.reason"
+    ],
+    "programTripActionCallablePayload": [
+      "reason"
     ],
     "programTripViewDocument": [
       "manifestSource",
@@ -330,9 +295,11 @@
     ],
     "recordEventDoorPaymentCallablePayload": [
       "amountMinor",
-      "method",
       "note",
       "reference"
+    ],
+    "recordOrganizerContactOutreachCallablePayload": [
+      "note"
     ],
     "requestOrganizerClaimCallablePayload": [
       "requesterName"
@@ -374,6 +341,9 @@
     "setReviewResponseCallablePayload": [
       "message"
     ],
+    "submitSafetyAppealCallablePayload": [
+      "text"
+    ],
     "transferEventAssistanceGroupCallablePayload": [
       "command.payload.decision.expiresAtMillis",
       "command.payload.decision.groupId",
@@ -398,7 +368,6 @@
       "setup.durationMinutes",
       "setup.hostGoal",
       "setup.locationName",
-      "setup.moduleIds",
       "setup.title"
     ],
     "updateOrganizerCallablePayload": [
@@ -442,7 +411,6 @@
       "intents.admissionPreset.value"
     ],
     "updateUserProfilePatch": [
-      "activityPreferences.running.preferredDistances",
       "children",
       "city",
       "company",
@@ -484,42 +452,33 @@
       "units.items.shape"
     ],
     "upsertOrganizerCampaignCallablePayload": [
-      "eventId",
-      "inviteDestinationKind",
-      "messageClass",
-      "name",
-      "savedAudienceId",
-      "templateId"
+      "name"
     ],
     "upsertOrganizerMomentCallablePayload": [
-      "action.connectionId",
       "action.duty",
       "action.kind",
-      "action.notificationType",
-      "action.preferenceKey",
       "action.severity",
-      "action.templateId",
       "action.titleTemplate",
       "audience.duty",
-      "audience.functionId",
       "audience.householdDedupe",
       "audience.kind",
-      "audience.rsvp.items",
       "audience.rsvpPendingOnly",
       "audience.travelTimeLead",
-      "initiation.anchorId",
       "initiation.anchorKind",
-      "initiation.functionId",
       "initiation.kind",
-      "initiation.offsetMinutes",
       "initiation.triggerKind",
       "name",
       "sense"
     ],
+    "upsertOrganizerSavedAudienceCallablePayload": [
+      "name"
+    ],
     "upsertProgramFunctionCallablePayload": [
       "checkInEnabled",
       "dressCode",
-      "instructions"
+      "instructions",
+      "name",
+      "venueName"
     ],
     "upsertProgramGuestCallablePayload": [
       "displayName",
@@ -532,8 +491,19 @@
     "upsertProgramHouseholdCallablePayload": [
       "label"
     ],
+    "upsertProgramRoomBlockCallablePayload": [
+      "label",
+      "roomType"
+    ],
     "upsertProgramStayCallablePayload": [
       "roomLabel"
+    ],
+    "upsertProgramTravelLegCallablePayload": [
+      "destinationLabel"
+    ],
+    "upsertProgramWhatsappCannedReplyCallablePayload": [
+      "label",
+      "variants.items.text"
     ]
   }
 }

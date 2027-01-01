@@ -3,11 +3,14 @@ import 'dart:async';
 import 'package:catch_audience/domain/crm/host_audience_contact.dart';
 import 'package:catch_audience/domain/crm/host_audience_contact_detail.dart';
 import 'package:catch_host_app/people/add_person_state.dart';
+import 'package:catch_host_app/people/people_sheet_saving.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
+import 'package:catch_platform/forms/phone_number_field.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+
+/// A person's details as the host leaves them, in the shape they are stored.
+typedef HostPersonDetails = ({String name, String? phone, String? email});
 
 /// Changes a person's details: the name the team sees and, while they are
 /// not matched to an account, their number and email. It stays open while
@@ -25,20 +28,24 @@ class HostPersonDetailsSheet extends StatefulWidget {
   /// Whether this host sees phone numbers and emails.
   final bool contacts;
 
-  /// Saves what was typed; false when it did not work.
-  final Future<bool> Function(HostAddPersonDraft draft) onSave;
+  /// Saves what was typed; what it throws shows over the button.
+  final Future<void> Function(HostPersonDetails details) onSave;
 
   @override
   State<HostPersonDetailsSheet> createState() => _HostPersonDetailsSheetState();
 }
 
-class _HostPersonDetailsSheetState extends State<HostPersonDetailsSheet> {
-  final _formKey = GlobalKey<FormState>();
-  late final _name = TextEditingController(text: widget.detail.displayName);
-  late final _phone = TextEditingController(text: widget.detail.phoneE164);
-  late final _email = TextEditingController(text: widget.detail.email);
-  bool _saving = false;
-  bool _contactMethodMissing = false;
+class _HostPersonDetailsSheetState extends State<HostPersonDetailsSheet>
+    with HostPeopleSheetSaving {
+  late final _stored = HostPersonDraft.of(
+    name: widget.detail.displayName,
+    phone: widget.detail.phoneE164,
+    email: widget.detail.email,
+  );
+  late var _draft = _stored;
+
+  /// Save was pressed, so what is wrong says so.
+  bool _checked = false;
 
   /// The server also refuses people who came from an import or a form. The
   /// page does not know where a person came from, so the sheet says so.
@@ -47,133 +54,104 @@ class _HostPersonDetailsSheetState extends State<HostPersonDetailsSheet> {
       !widget.detail.linkedAccount &&
       widget.detail.identityState == HostAudienceIdentityState.unlinked;
 
-  @override
-  void dispose() {
-    _name.dispose();
-    _phone.dispose();
-    _email.dispose();
-    super.dispose();
-  }
+  // What the host left alone goes back exactly as it was stored.
+  bool get _samePhone => _draft.phone == _stored.phone;
+  bool get _sameEmail => _draft.email == _stored.email;
+  HostPersonDetails get _details => (
+    name: _draft.sentName,
+    phone: _samePhone ? widget.detail.phoneE164 : _draft.sentPhone,
+    email: _sameEmail ? widget.detail.email : _draft.sentEmail,
+  );
 
-  void _contactMethodChanged(String _) {
-    if (_contactMethodMissing) setState(() => _contactMethodMissing = false);
-  }
+  bool get _phoneWrong => !_samePhone && !_draft.phoneReady;
+  bool get _emailWrong => !_sameEmail && !_draft.emailReady;
+  bool get _unreachable =>
+      !(_samePhone && _sameEmail) &&
+      _details.phone == null &&
+      _details.email == null;
 
-  Future<void> _save() async {
-    if (_saving || !(_formKey.currentState?.validate() ?? false)) return;
+  void _edit(HostPersonDraft draft) => setState(() => _draft = draft);
+
+  void _save() {
+    setState(() => _checked = true);
+    if (!_draft.nameReady || _phoneWrong || _emailWrong || _unreachable) return;
     final detail = widget.detail;
-    final typed = HostAddPersonDraft.typed(
-      name: _name.text,
-      phone: _phone.text,
-      email: _email.text,
-      note: '',
-    );
-    // What the host left alone goes back exactly as it was stored.
-    final draft = HostAddPersonDraft(
-      name: typed.name,
-      phone: _phone.text == (detail.phoneE164 ?? '')
-          ? detail.phoneE164
-          : typed.phone,
-      email: _email.text == (detail.email ?? '') ? detail.email : typed.email,
-      note: null,
-    );
-    final contactChanged =
-        draft.phone != detail.phoneE164 || draft.email != detail.email;
-    if (contactChanged && !draft.hasContactMethod) {
-      setState(() => _contactMethodMissing = true);
-      return;
+    final details = _details;
+    if (details ==
+        (
+          name: detail.displayName,
+          phone: detail.phoneE164,
+          email: detail.email,
+        )) {
+      return Navigator.of(context).pop(true);
     }
-    if (contactChanged || draft.name != detail.displayName) {
-      setState(() => _saving = true);
-      // provider-graph: ownership-widget-async-callback:_HostPersonDetailsSheetState._save:await:widget.onSave watch CAT156 -- The page runs the write as a mutation and shows its error; the sheet holds only its busy flag and what was typed.
-      final saved = await widget.onSave(draft);
-      if (!mounted) return;
-      setState(() => _saving = false);
-      // Closed by hand meanwhile: a pop would take the page under it.
-      if (!saved || ModalRoute.isCurrentOf(context) != true) return;
-    }
-    Navigator.of(context).pop(true);
+    unawaited(save(() => widget.onSave(details), result: (_) => true));
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
-    final states = <WidgetState>{if (_saving) WidgetState.disabled};
-    return CatchSheet.standard(
-      title: context.l10n.hostPeopleChangeDetails,
-      footer: CatchButton.sheet(
-        key: const ValueKey<String>('host-person-details-save'),
-        label: l10n.hostOrganizerPageSave,
-        role: CatchButtonEmphasis.commit,
-        status: _saving ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-        onPressed: _saving ? null : () => unawaited(_save()),
-      ),
-      child: Form(
-        key: _formKey,
-        child: CatchSection(
-          dividers: CatchSectionPlacement.none,
-          children: [
-            CatchField.input(
-              key: const ValueKey<String>('host-person-details-name'),
-              copy: copy,
-              title: l10n.hostCustomersName,
-              contract: CatchContractConstraints
-                  .createOrganizerContactCallablePayloadDisplayName,
-              controller: _name,
-              textCapitalization: TextCapitalization.words,
-              states: states,
-              onValidate: (value) => (value ?? '').trim().isEmpty
-                  ? l10n.hostCustomersNameRequired
-                  : null,
-            ),
-            if (_contactEditable) ...[
-              CatchField.input(
-                key: const ValueKey<String>('host-person-details-phone'),
-                copy: copy,
-                title: l10n.hostCustomersPhone,
-                contract: CatchContractConstraints
-                    .createOrganizerContactCallablePayloadPhoneE164,
-                controller: _phone,
-                labelMode: CatchFieldLabelTextMode.optional,
-                keyboardType: TextInputType.phone,
-                states: states,
-                onValidate: (value) =>
-                    value == (widget.detail.phoneE164 ?? '') ||
-                        hostAddPersonPhoneValid(value ?? '')
-                    ? null
-                    : l10n.hostCustomersPhoneInvalid,
-                onChanged: _contactMethodChanged,
+    return CatchFormScope(
+      limits: hostPersonLimits,
+      child: CatchSheet.sections(
+        [
+          CatchSection(
+            footer: _contactEditable
+                ? CatchText(
+                    l10n.hostPeopleContactDetailsHelp,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  )
+                : null,
+            children: [
+              CatchTextField(
+                key: const ValueKey<String>('host-person-details-name'),
+                field: HostPersonField.name,
+                label: l10n.hostCustomersName,
+                mode: CatchTextFieldMode.name,
+                value: _draft.name,
+                onChanged: (name) => _edit(_draft.copyWith(name: name)),
+                error: _checked && !_draft.nameReady
+                    ? l10n.hostCustomersNameRequired
+                    : null,
               ),
-              CatchField.input(
-                key: const ValueKey<String>('host-person-details-email'),
-                copy: copy,
-                title: l10n.hostCustomersEmail,
-                contract: CatchContractConstraints
-                    .createOrganizerContactCallablePayloadEmail,
-                controller: _email,
-                labelMode: CatchFieldLabelTextMode.optional,
-                keyboardType: TextInputType.emailAddress,
-                states: states,
-                onValidate: (value) =>
-                    value == (widget.detail.email ?? '') ||
-                        hostAddPersonEmailValid(value ?? '')
-                    ? null
-                    : l10n.hostCustomersEmailInvalid,
-                onChanged: _contactMethodChanged,
-              ),
-              CatchText(
-                l10n.hostPeopleContactDetailsHelp,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
-              if (_contactMethodMissing)
-                CatchNotice.inline(
-                  tone: CatchNoticeTone.danger,
-                  body: l10n.hostCustomersContactMethodRequired,
+              if (_contactEditable) ...[
+                PhoneNumberField(
+                  // No contract: a phone field knows its country's length itself.
+                  key: const ValueKey<String>('host-person-details-phone'),
+                  label: l10n.hostCustomersPhone,
+                  optional: true,
+                  value: _draft.phone,
+                  onChanged: (phone) => _edit(_draft.copyWith(phone: phone)),
+                  error: _checked && _phoneWrong
+                      ? l10n.hostCustomersPhoneInvalid
+                      : null,
                 ),
+                CatchTextField(
+                  key: const ValueKey<String>('host-person-details-email'),
+                  field: HostPersonField.email,
+                  label: l10n.hostCustomersEmail,
+                  mode: CatchTextFieldMode.email,
+                  optional: true,
+                  value: _draft.email,
+                  onChanged: (email) => _edit(_draft.copyWith(email: email)),
+                  error: _checked && _emailWrong
+                      ? l10n.hostCustomersEmailInvalid
+                      : null,
+                ),
+              ],
             ],
-          ],
+          ),
+        ],
+        title: l10n.hostPeopleChangeDetails,
+        error: _checked && _unreachable
+            ? l10n.hostCustomersContactMethodRequired
+            : saveError,
+        primary: CatchDockAction(
+          key: const ValueKey<String>('host-person-details-save'),
+          label: l10n.hostOrganizerPageSave,
+          loading: saving,
+          onPressed: _save,
         ),
       ),
     );

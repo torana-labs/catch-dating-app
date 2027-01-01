@@ -148,7 +148,7 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsOneWidget);
     expect(find.textContaining('Nobody'), findsNothing);
   });
 
@@ -331,6 +331,7 @@ void main() {
         onAtLeast: (_) {},
         onOpenPerson: (_) {},
         onRetry: () {},
+        onMorePeople: () {},
       ),
     );
     expect(find.text('Core crew or Removed tag'), findsOneWidget);

@@ -6,9 +6,9 @@ import 'package:catch_programmes/parts/staff_hotel_trip_card.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The hotel desk in board order: how many cars are on the way, the three
-/// counts, each car with its guests and rooms, guests at the desk with Give
-/// keys, parties still to leave the airport, and the link to the room list.
+/// The hotel desk: guests waiting for their keys first, the three counts, each
+/// car on the way with its guests and rooms, parties still to leave the
+/// airport, and the hotel's rooms.
 class StaffHotelDeskBody extends StatelessWidget {
   const StaffHotelDeskBody({
     super.key,
@@ -48,61 +48,77 @@ class StaffHotelDeskBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    switch (state.status) {
-      case StaffHotelDeskStatus.loading:
-        return const CatchPageBody.screen(child: CatchLoadingIndicator());
-      case StaffHotelDeskStatus.error:
-        return CatchPageBody.screen(
-          child: CatchErrorState(
+    return CatchDataBody<StaffHotelDeskState>(
+      data: switch (state.status) {
+        StaffHotelDeskStatus.loading => const CatchData.loading(),
+        StaffHotelDeskStatus.error => CatchData.failed(
+          CatchErrorState(
             title: l10n.hostStaffHotelErrorTitle,
             message: l10n.hostStaffJobsErrorBody,
             retryLabel: l10n.hostStaffTryAgain,
             onRetry: onRetry,
           ),
-        );
-      case StaffHotelDeskStatus.content:
-        break;
-    }
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
-        CatchText(
-          l10n.hostStaffHotelHeadline(count: state.onTheWay.length),
-          variant: CatchTextVariant.pageTitle,
         ),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          equal: true,
-          children: [
-            CatchMetricTile.stat(
-              label: l10n.hostStaffHotelStatCheckedIn,
-              value: state.checkedIn == null
-                  ? l10n.hostStaffNoCount
-                  : '${state.checkedIn}',
-            ),
-            CatchMetricTile.stat(
-              label: l10n.hostStaffHotelStatToCome,
-              value: '${state.stillToCome}',
-            ),
-            CatchMetricTile.stat(
-              label: l10n.hostStaffHotelStatFree,
-              value: state.roomsFree == null
-                  ? l10n.hostStaffNoCount
-                  : '${state.roomsFree}',
-            ),
-          ],
-        ),
+        StaffHotelDeskStatus.content => CatchData.ready(state),
+      },
+      sample: StaffHotelDeskState.sample,
+      sectionsBuilder: (state) => [
         if (error case final message?)
           CatchNotice.inline(tone: CatchNoticeTone.danger, body: message),
+        // Without the room board nobody knows who is waiting, or how many
+        // rooms are free.
+        if (state.checkedIn != null) ...[
+          CatchSection(
+            title: l10n.hostStaffHotelAtDeskTitle,
+            empty: l10n.hostStaffHotelAtDeskEmpty,
+            children: [
+              for (final stay in state.atDesk)
+                CatchPersonRow(
+                  key: ValueKey<String>('staff-hotel-stay-${stay.stayId}'),
+                  name: stay.guestDisplayName,
+                  support: [
+                    if (stay.roomLabel case final room?)
+                      l10n.hostStaffHotelRoom(room: room),
+                    if (stay.roomReadyAt != null) l10n.hostStaffHotelRoomReady,
+                  ].join(' · '),
+                  action: CatchRowEndAction(
+                    label: l10n.hostStaffHotelGiveKeys,
+                    onPressed: busy.contains(stay.stayId)
+                        ? null
+                        : () => onGiveKeys(stay),
+                  ),
+                ),
+            ],
+          ),
+          CatchMetricSection(
+            children: [
+              CatchMetricTile.stat(
+                label: l10n.hostStaffHotelStatCheckedIn,
+                value: '${state.checkedIn}',
+              ),
+              CatchMetricTile.stat(
+                label: l10n.hostStaffHotelStatToCome,
+                value: '${state.stillToCome}',
+              ),
+              CatchMetricTile.stat(
+                label: l10n.hostStaffHotelStatFree,
+                value: state.roomsFree == null
+                    ? l10n.hostStaffNoCount
+                    : '${state.roomsFree}',
+              ),
+            ],
+          ),
+        ],
         if (state.paged)
           CatchButton(
             label: l10n.hostStaffHotelFirstPage,
             variant: CatchButtonVariant.quiet,
-            size: CatchButtonSize.md,
             onPressed: onFirstPage,
           ),
         CatchSection(
-          title: l10n.hostStaffHotelOnTheWayTitle,
+          title: state.onTheWay.isEmpty
+              ? l10n.hostStaffHotelOnTheWayTitle
+              : l10n.hostStaffHotelHeadline(count: state.onTheWay.length),
           dividers: CatchSectionPlacement.spaced,
           empty: l10n.hostStaffHotelOnTheWayEmpty,
           action: state.moreCars
@@ -120,36 +136,6 @@ class StaffHotelDeskBody extends StatelessWidget {
                 rooms: state.rooms,
                 busy: busy.contains(trip.tripId),
                 onArrived: () => onArrived(trip),
-              ),
-          ],
-        ),
-        CatchSection(
-          title: l10n.hostStaffHotelAtDeskTitle,
-          // Without the room board nobody knows who is waiting.
-          empty: state.checkedIn == null
-              ? null
-              : l10n.hostStaffHotelAtDeskEmpty,
-          action: CatchSectionAction.opens(
-            label: l10n.hostStaffHotelRooms,
-            onPressed: onRooms,
-          ),
-          children: [
-            for (final stay in state.atDesk)
-              CatchIndexRow(
-                key: ValueKey<String>('staff-hotel-stay-${stay.stayId}'),
-                title: stay.guestDisplayName,
-                subtitle: [
-                  if (stay.roomLabel case final room?)
-                    l10n.hostStaffHotelRoom(room: room),
-                  if (stay.roomReadyAt != null) l10n.hostStaffHotelRoomReady,
-                ].join(' · '),
-                end: CatchRowEnd.action(
-                  label: l10n.hostStaffHotelGiveKeys,
-                  onPressed: busy.contains(stay.stayId)
-                      ? null
-                      : () => onGiveKeys(stay),
-                ),
-                onTap: null,
               ),
           ],
         ),
@@ -184,18 +170,23 @@ class StaffHotelDeskBody extends StatelessWidget {
               ),
           ],
         ),
-        if (onRoomList case final open?)
-          CatchSection(
-            children: [
-              CatchIndexRow(
+        CatchSection(
+          children: [
+            CatchLinkRow(
+              key: const ValueKey<String>('staff-hotel-rooms'),
+              title: l10n.hostStaffHotelRooms,
+              icon: CatchIcons.key,
+              onTap: onRooms,
+            ),
+            if (onRoomList case final open?)
+              CatchLinkRow(
                 key: const ValueKey<String>('staff-hotel-room-list'),
                 title: l10n.hostStaffHotelRoomList,
                 icon: CatchIcons.hotel,
-                end: const CatchRowEnd.opens(),
                 onTap: open,
               ),
-            ],
-          ),
+          ],
+        ),
       ],
     );
   }

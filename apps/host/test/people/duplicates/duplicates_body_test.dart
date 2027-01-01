@@ -14,7 +14,7 @@ import '../people_test_pump.dart';
 import 'duplicates_fixtures.dart';
 
 class _Calls {
-  final views = <HostDuplicatesView>[];
+  final views = <HostDuplicatesFilter>[];
   final merges = <String>[];
   final different = <String>[];
   final reopened = <String>[];
@@ -25,18 +25,22 @@ class _Calls {
 Future<_Calls> _pump(
   WidgetTester tester,
   HostDuplicatesState state, {
-  String? pendingPairId,
+  HostDuplicateAttempt? attempt,
+  Object? undoError,
 }) async {
   final calls = _Calls();
   await pumpPeopleBody(
     tester,
     HostPeopleDuplicatesBody(
       state: state,
-      pendingPairId: pendingPairId,
+      attempt: attempt,
+      undoError: undoError,
       onView: calls.views.add,
-      onMerge: (pair) => calls.merges.add(pair.candidateId),
-      onDifferent: (pair) => calls.different.add(pair.candidateId),
-      onReopen: (pair) => calls.reopened.add(pair.candidateId),
+      onDecide: (pair, decision) => switch (decision) {
+        HostDuplicateDecision.merge => calls.merges,
+        HostDuplicateDecision.different => calls.different,
+        HostDuplicateDecision.reopen => calls.reopened,
+      }.add(pair.candidateId),
       onLoadMore: () => calls.more++,
       onRetry: () => calls.retry++,
     ),
@@ -45,9 +49,10 @@ Future<_Calls> _pump(
 }
 
 HostDuplicatesState _ready({
-  HostDuplicatesView view = HostDuplicatesView.open,
+  HostDuplicatesFilter view = HostDuplicatesFilter.open,
   List<HostContactMergeCandidate>? pairs,
   bool canLoadMore = false,
+  Object? loadMoreError,
   bool truncated = false,
 }) => HostDuplicatesState(
   status: HostDuplicatesStatus.ready,
@@ -56,24 +61,28 @@ HostDuplicatesState _ready({
   openCount: 1,
   markedCount: 2,
   canLoadMore: canLoadMore,
+  loadMoreError: loadMoreError,
   truncated: truncated,
 );
 
 void main() {
   testWidgets('a pair shows both people side by side with the evidence, '
-      'shared nights and sources, and runs Merge and Not the same '
+      'shared events and sources, and runs Merge and Not the same '
       'person', (tester) async {
     final calls = await _pump(tester, _ready(truncated: true));
 
     expect(find.text('Rhea Kapoor'), findsOneWidget);
     expect(find.text('Rhea K'), findsOneWidget);
-    expect(find.text('+919800000001'), findsNWidgets(2));
-    expect(find.text('rhea@example.com'), findsOneWidget);
-    expect(find.text('From an ${Brand.name} booking'), findsOneWidget);
-    expect(find.text('From a spreadsheet'), findsOneWidget);
-    expect(find.text('${Brand.name} account'), findsOneWidget);
+    expect(find.textContaining('+91 98000 00001'), findsNWidgets(2));
+    expect(find.textContaining('rhea@example.com'), findsOneWidget);
+    expect(
+      find.textContaining('From an ${Brand.name} booking'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('From a spreadsheet'), findsOneWidget);
+    expect(find.textContaining('· ${Brand.name} account'), findsOneWidget);
     expect(find.text('Same confirmed phone'), findsOneWidget);
-    expect(find.text('Both on 2 nights'), findsOneWidget);
+    expect(find.text('Both at 2 events'), findsOneWidget);
     expect(find.textContaining('The same name alone doesn’t count'), findsOne);
     expect(find.textContaining('more may show up later'), findsOne);
 
@@ -81,13 +90,11 @@ void main() {
     await tester.tap(
       find.byKey(const ValueKey('host-duplicate-different-pair-1')),
     );
-    await tester.tap(
-      find.byKey(const ValueKey('host-duplicates-view-markedDifferent')),
-    );
+    await tester.tap(find.text('Marked different'));
 
     expect(calls.merges, ['pair-1']);
     expect(calls.different, ['pair-1']);
-    expect(calls.views, [HostDuplicatesView.markedDifferent]);
+    expect(calls.views, [HostDuplicatesFilter.markedDifferent]);
     expect(find.text('Show again'), findsNothing);
   });
 
@@ -95,7 +102,11 @@ void main() {
     final calls = await _pump(
       tester,
       _ready(pairs: [duplicatePair('pair-1'), duplicatePair('pair-2')]),
-      pendingPairId: 'pair-1',
+      attempt: (
+        pairId: 'pair-1',
+        decision: HostDuplicateDecision.different,
+        error: null,
+      ),
     );
 
     await tester.tap(find.byKey(const ValueKey('host-duplicate-merge-pair-2')));
@@ -105,6 +116,58 @@ void main() {
 
     expect(calls.merges, isEmpty);
     expect(calls.different, isEmpty);
+    // Only the pressed button says it is at work.
+    expect(
+      tester
+          .widgetList<CatchButton>(find.byType(CatchButton))
+          .where((button) => button.status == CatchButtonStatus.loading)
+          .single
+          .key,
+      const ValueKey('host-duplicate-different-pair-1'),
+    );
+  });
+
+  testWidgets('a decision that failed says so at its pair, and can be tried '
+      'again', (tester) async {
+    final calls = await _pump(
+      tester,
+      _ready(pairs: [duplicatePair('pair-1'), duplicatePair('pair-2')]),
+      attempt: (
+        pairId: 'pair-2',
+        decision: HostDuplicateDecision.merge,
+        error: StateError('offline'),
+      ),
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('host-duplicate-pair-pair-2')),
+        matching: find.byType(CatchNotice),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const ValueKey('host-duplicate-merge-pair-2')));
+    expect(calls.merges, ['pair-2']);
+  });
+
+  testWidgets('an undo that failed is said even when no pair is left, and a '
+      'failed decision when its pair is in the other view', (tester) async {
+    await _pump(
+      tester,
+      const HostDuplicatesState(status: HostDuplicatesStatus.ready),
+      undoError: StateError('offline'),
+    );
+    expect(find.byType(CatchNotice), findsOneWidget);
+
+    await _pump(
+      tester,
+      _ready(view: HostDuplicatesFilter.markedDifferent),
+      attempt: (
+        pairId: 'elsewhere',
+        decision: HostDuplicateDecision.merge,
+        error: StateError('offline'),
+      ),
+    );
+    expect(find.byType(CatchNotice), findsOneWidget);
   });
 
   testWidgets('Marked different offers Show again, only to the teammate who '
@@ -112,7 +175,7 @@ void main() {
     final calls = await _pump(
       tester,
       _ready(
-        view: HostDuplicatesView.markedDifferent,
+        view: HostDuplicatesFilter.markedDifferent,
         pairs: [
           duplicatePair('pair-1', marked: true),
           duplicatePair('pair-2', marked: true, canReopen: false),
@@ -128,8 +191,9 @@ void main() {
     await tester.tap(
       find.byKey(const ValueKey('host-duplicate-reopen-pair-1')),
     );
-    await tester.tap(
+    expect(
       find.byKey(const ValueKey('host-duplicate-reopen-pair-2')),
+      findsNothing,
     );
 
     expect(calls.reopened, ['pair-1']);
@@ -150,7 +214,16 @@ void main() {
     expect(calls.retry, 1);
 
     calls = await _pump(tester, _ready(canLoadMore: true));
+    expect(find.text('Show more'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('host-duplicates-show-more')));
+    expect(calls.more, 1);
+
+    calls = await _pump(
+      tester,
+      _ready(canLoadMore: true, loadMoreError: StateError('offline')),
+    );
+    expect(find.text('We couldn’t load more pairs.'), findsOneWidget);
+    await tester.tap(find.text('Try again'));
     expect(calls.more, 1);
   });
 
@@ -211,7 +284,7 @@ void main() {
       expect(find.text('Are these the same person?'), findsOneWidget);
       expect(
         find.text(
-          'Rhea K’s nights, sources and contact details move to Rhea '
+          'Rhea K’s events, sources and contact details move to Rhea '
           'Kapoor, and Rhea K leaves your People list.',
         ),
         findsOneWidget,

@@ -28,8 +28,8 @@ class EventAssistanceLateJoinRulesSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final states = <WidgetState>{if (!enabled) WidgetState.disabled};
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return CatchStack(
+      gap: CatchStackGap.none,
       children: [
         EventAssistanceLateJoinDestinationField(
           value: rules.destination,
@@ -65,21 +65,20 @@ class EventAssistanceLateJoinRulesSection extends StatelessWidget {
         ),
         if (rules.cutoff case LateJoinAtTime(:final at))
           CatchFieldLanes.single(
-            child: CatchField.action(
-              copy: catchFieldCopy(l10n),
-              title: l10n.eventAssistanceLateJoinCutoff,
-              body: lateJoinTimeLabel(context, at),
-              onTap: enabled && setup.eventEnd > serverTime
+            child: CatchPickerField(
+              label: l10n.eventAssistanceLateJoinCutoff,
+              text: lateJoinTimeLabel(at),
+              icon: CatchIcons.date,
+              onOpen: enabled && setup.eventEnd > serverTime
                   ? onChooseCutoff
                   : null,
             ),
           ),
         CatchFieldLanes.single(
-          child: CatchField.stepper(
-            copy: catchFieldCopy(l10n),
+          child: CatchStepperField(
             key: const ValueKey('lateJoin.maximum'),
             title: l10n.eventAssistanceLateJoinMaximum,
-            body: l10n.eventAssistanceLateJoinMaximumBody,
+            help: l10n.eventAssistanceLateJoinMaximumBody,
             contract: CatchContractConstraints
                 .eventAssistanceLateJoinInputPolicyMaxMessagesPerEpisode,
             value: rules.maxMessagesPerEpisode,
@@ -87,58 +86,46 @@ class EventAssistanceLateJoinRulesSection extends StatelessWidget {
             max: 100,
             decreaseSemanticLabel: l10n.eventAssistanceLateJoinDecrease,
             increaseSemanticLabel: l10n.eventAssistanceLateJoinIncrease,
-            states: states,
             onChanged: enabled
-                ? (v) => onChanged(
-                    rules.copyWith(maxMessagesPerEpisode: v.toInt()),
-                  )
+                ? (v) => onChanged(rules.copyWith(maxMessagesPerEpisode: v))
                 : null,
           ),
         ),
         CatchFieldLanes.single(
-          child: CatchField.stepper(
-            copy: catchFieldCopy(l10n),
+          child: CatchDurationField(
             key: const ValueKey('lateJoin.gap'),
-            title: l10n.eventAssistanceLateJoinGap,
-            body: l10n.eventAssistanceLateJoinGapBody,
-            contract: CatchContractConstraints
-                .eventAssistanceLateJoinInputPolicyMinimumMinutesBetweenMessages,
-            value: rules.minimumMinutesBetweenMessages,
-            min: 0,
-            max: 1440,
-            decreaseSemanticLabel: l10n.eventAssistanceLateJoinDecrease,
-            increaseSemanticLabel: l10n.eventAssistanceLateJoinIncrease,
-            states: states,
+            label: l10n.eventAssistanceLateJoinGap,
+            help: l10n.eventAssistanceLateJoinGapBody,
+            minutes: rules.minimumMinutesBetweenMessages,
+            steps: const [5, 10, 15, 20, 30, 45, 60, 120],
             onChanged: enabled
-                ? (v) => onChanged(
-                    rules.copyWith(minimumMinutesBetweenMessages: v.toInt()),
+                ? (minutes) => onChanged(
+                    rules.copyWith(minimumMinutesBetweenMessages: minutes!),
                   )
                 : null,
           ),
         ),
         CatchFieldLanes.single(
-          child: CatchField<LateJoinUnansweredRule>.choices(
-            copy: catchFieldCopy(l10n),
+          child: CatchChoiceField<LateJoinUnansweredRule>(
             key: const ValueKey('lateJoin.unanswered'),
-            title: l10n.eventAssistanceLateJoinUnanswered,
-            body: l10n.eventAssistanceLateJoinUnansweredBody,
-            contract: CatchContractConstraints
-                .eventAssistanceLateJoinInputPolicyUnanswered,
-            contractValueBuilder: (v) => v.name,
-            values: LateJoinUnansweredRule.values,
-            selected: {rules.unanswered},
-            itemLabelBuilder: (v) => switch (v) {
-              LateJoinUnansweredRule.keepUnknownUntilCutoff =>
-                l10n.eventAssistanceLateJoinKeepUnknown,
-              LateJoinUnansweredRule.hostReviewAtDeadline =>
-                l10n.eventAssistanceLateJoinHostReview,
-            },
-            states: states,
-            onSelectionChanged: enabled
-                ? (v) {
-                    if (v.isNotEmpty) {
-                      onChanged(rules.copyWith(unanswered: v.single));
-                    }
+            label: l10n.eventAssistanceLateJoinUnanswered,
+            value: rules.unanswered,
+            options: [
+              for (final v in LateJoinUnansweredRule.values)
+                CatchSelectionMenuItem(
+                  value: v,
+                  label: switch (v) {
+                    LateJoinUnansweredRule.keepUnknownUntilCutoff =>
+                      l10n.eventAssistanceLateJoinKeepUnknown,
+                    LateJoinUnansweredRule.hostReviewAtDeadline =>
+                      l10n.eventAssistanceLateJoinHostReview,
+                  },
+                ),
+            ],
+            help: l10n.eventAssistanceLateJoinUnansweredBody,
+            onChanged: enabled
+                ? (picked) {
+                    onChanged(rules.copyWith(unanswered: picked!));
                   }
                 : null,
           ),

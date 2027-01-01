@@ -91,13 +91,23 @@ Widget catchNumberFieldContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchNumberField',
     contractId: 'catch.field.number',
-    states: const ['empty', 'filled', 'decimal', 'error', 'locked'],
+    states: const ['empty', 'filled', 'decimal', 'signed', 'error', 'locked'],
     children: [
       WidgetbookContractStateCard(label: 'empty', child: field(null)),
       WidgetbookContractStateCard(label: 'filled', child: field(12)),
       WidgetbookContractStateCard(
         label: 'decimal',
         child: field(5.5, decimals: 1),
+      ),
+      const WidgetbookContractStateCard(
+        label: 'signed',
+        child: CatchNumberField(
+          label: 'Temperature',
+          unit: '°C',
+          signed: true,
+          value: -4,
+          onChanged: _ignore,
+        ),
       ),
       WidgetbookContractStateCard(
         label: 'error',
@@ -186,6 +196,47 @@ Widget catchFormScopeContractStates(BuildContext context) {
             ],
           ),
         ),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchPhoneField,
+  path: '[Core primitives]/Inputs',
+)
+Widget catchPhoneFieldContractStates(BuildContext context) {
+  CatchPhoneField field(String number, {String? error, bool locked = false}) =>
+      CatchPhoneField(
+        label: 'Phone',
+        number: number,
+        dialCode: '+91',
+        country: 'IN',
+        countries: const [
+          CatchSelectionMenuItem(value: 'IN', label: 'India (+91)'),
+          CatchSelectionMenuItem(value: 'NP', label: 'Nepal (+977)'),
+        ],
+        countryLabel: 'Country code',
+        example: 'Mobile number',
+        error: error,
+        onChanged: locked ? null : _ignore,
+        onCountry: _ignore,
+      );
+  return WidgetbookContractFrame(
+    title: 'CatchPhoneField',
+    contractId: 'catch.field.phone',
+    states: const ['empty', 'filled', 'error', 'locked'],
+    children: [
+      WidgetbookContractStateCard(label: 'empty', child: field('')),
+      WidgetbookContractStateCard(label: 'filled', child: field('9800000003')),
+      WidgetbookContractStateCard(
+        label: 'error',
+        child: field('98', error: "That number doesn't look right."),
+      ),
+      WidgetbookContractStateCard(
+        label: 'locked',
+        child: field('9800000003', locked: true),
       ),
     ],
   );

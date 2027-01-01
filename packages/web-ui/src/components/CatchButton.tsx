@@ -14,12 +14,11 @@ import styles from "./CatchButton.module.css";
  */
 export type CatchButtonVariant = "primary" | "secondary" | "ghost" | "quiet" | "accent" | "danger" | "light";
 /**
- * Flutter `CatchButtonSize`, the D20 sizes: sm 32px, md 40px, lg 48px (the
- * default). At the end of a row and in a notice the button is 36px instead.
+ * lg 48px (the default), md 40px, sm 32px. The apps have two heights, 48 and
+ * 36; the web's pages are still to follow. At the end of a row and in a notice
+ * the button is 36px whatever its caller names.
  */
 export type CatchButtonSize = "sm" | "md" | "lg";
-/** Flutter `CatchButtonMode`, retiring: both draw the one 10px rectangle (radius-button). */
-export type CatchButtonMode = "pill" | "rounded";
 export type CatchButtonStatus = "idle" | "loading";
 /** The text recipe's label color. */
 export type CatchButtonTone = "primary" | "neutral" | "danger";
@@ -55,7 +54,6 @@ export interface CatchButtonDefaultProps extends CatchButtonAction, CatchButtonC
   /** False draws a non-interactive button-shaped label. */
   isInteractive?: boolean;
   leading?: ReactNode;
-  mode?: CatchButtonMode;
   recipe?: "default";
   semanticsLabel?: string;
   size?: CatchButtonSize;

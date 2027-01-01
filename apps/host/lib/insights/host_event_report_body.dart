@@ -1,20 +1,22 @@
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_extensions.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_host_app/insights/host_event_coach_section.dart';
 import 'package:catch_host_app/insights/host_event_report_state.dart';
 import 'package:catch_insights/parts/host_analytics_metric_tile.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/reviews/host_event_review_row.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// The event report in board order: when it was and how it went, the four
-/// stats, the pairs who want to stay in touch, the post-event coach (or why
-/// it is withheld), what guests said, the photos
-/// for guests, the spotlight that brings the guests back to the next event, and the
-/// downloads.
+/// stats, the spotlight that brings the guests back to the next event, the pairs
+/// who want to stay in touch, the post-event coach (or why it is withheld), what
+/// guests said, the photos for guests, and the downloads.
 class HostEventReportBody extends StatelessWidget {
   const HostEventReportBody({
     super.key,
@@ -25,6 +27,7 @@ class HostEventReportBody extends StatelessWidget {
     required this.onChoose,
     this.downloads = HostEventReportDownload.values,
     required this.onDownload,
+    this.downloadError,
     this.photos,
   });
 
@@ -39,6 +42,9 @@ class HostEventReportBody extends StatelessWidget {
   /// The exports this viewer may have, in the order shown.
   final List<HostEventReportDownload> downloads;
   final ValueChanged<HostEventReportDownload> onDownload;
+
+  /// Why the last download did not work.
+  final Object? downloadError;
 
   /// The photos the host team shares with checked-in guests, after what
   /// guests said; null leaves them out.
@@ -77,6 +83,50 @@ class HostEventReportBody extends StatelessWidget {
     return CatchPageBody.sections([
       header,
       _HostEventReportStats(state: state),
+      if (next != null && came != null && came > 0)
+        CatchSurface(
+          key: const ValueKey<String>('host-event-report-bring-back'),
+          block: CatchSurfaceBlock.spotlight,
+          color: _spotlightColor(state.format),
+          child: CatchStack(
+            children: [
+              CatchText(
+                next.capacityLimit > 0
+                    ? l10n.hostEventReportNextPlaces(
+                        day: EventFormatters.longWeekday(next.startTime),
+                        places: next.capacityLimit,
+                      )
+                    : EventFormatters.longWeekday(next.startTime),
+                variant: CatchTextVariant.labelKicker,
+                tone: CatchTextTone.secondary,
+              ),
+              CatchText(
+                l10n.hostEventReportBringBackTitle(
+                  count: came,
+                  when: state.tonight ? 'tonight' : 'other',
+                ),
+                variant: CatchTextVariant.displaySm,
+              ),
+              CatchText(l10n.hostEventReportBringBackBody(event: next.title)),
+              CatchStack(
+                direction: CatchStackDirection.row,
+                gap: CatchStackGap.g8,
+                wrap: true,
+                children: [
+                  CatchButton(
+                    label: l10n.hostEventReportInviteAll(count: came),
+                    onPressed: onInviteAll,
+                  ),
+                  CatchButton(
+                    label: l10n.hostEventReportChoose,
+                    variant: CatchButtonVariant.quiet,
+                    onPressed: onChoose,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
       if (stayInTouch != null)
         CatchSurface(
           key: const ValueKey<String>('host-event-report-stay-in-touch'),
@@ -144,69 +194,44 @@ class HostEventReportBody extends StatelessWidget {
           ],
         ),
       ?photos,
-      if (next != null && came != null && came > 0)
-        CatchSurface(
-          key: const ValueKey<String>('host-event-report-bring-back'),
-          block: CatchSurfaceBlock.spotlight,
-          color: _spotlightColor(state.format),
-          child: CatchStack(
-            children: [
-              CatchText(
-                next.capacityLimit > 0
-                    ? l10n.hostEventReportNextPlaces(
-                        day: EventFormatters.longWeekday(next.startTime),
-                        places: next.capacityLimit,
-                      )
-                    : EventFormatters.longWeekday(next.startTime),
-                variant: CatchTextVariant.labelKicker,
-                tone: CatchTextTone.secondary,
-              ),
-              CatchText(
-                l10n.hostEventReportBringBackTitle(
-                  count: came,
-                  when: state.tonight ? 'tonight' : 'other',
-                ),
-                variant: CatchTextVariant.displaySm,
-              ),
-              CatchText(l10n.hostEventReportBringBackBody(event: next.title)),
-              CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                wrap: true,
-                children: [
-                  CatchButton(
-                    label: l10n.hostEventReportInviteAll(count: came),
-                    size: CatchButtonSize.md,
-                    onPressed: onInviteAll,
-                  ),
-                  CatchButton(
-                    label: l10n.hostEventReportChoose,
-                    variant: CatchButtonVariant.quiet,
-                    size: CatchButtonSize.md,
-                    onPressed: onChoose,
-                  ),
-                ],
-              ),
-            ],
-          ),
+      if (downloadError case final error?)
+        CatchLocalizedErrorBanner(
+          error,
+          key: const ValueKey<String>('host-event-report-download-error'),
+          context: AppErrorContext.event,
         ),
       CatchSection(
         title: l10n.hostEventReportDownloadsTitle,
         children: [
-          for (final download in downloads)
-            CatchIndexRow(
-              key: ValueKey<String>(
-                'host-event-report-download-${download.name}',
+          for (final (download, file, detail) in downloads.map(
+            (download) => switch (download) {
+              HostEventReportDownload.guestList => (
+                download,
+                l10n.hostEventReportDownloadGuestList,
+                l10n.hostEventReportDownloadGuestListDetail,
               ),
+              HostEventReportDownload.payments => (
+                download,
+                l10n.hostEventReportDownloadPayments,
+                l10n.hostEventReportDownloadPaymentsDetail,
+              ),
+            },
+          ))
+            CatchIndexRow(
               icon: CatchIcons.download,
-              title: switch (download) {
-                HostEventReportDownload.guestList =>
-                  l10n.hostEventReportDownloadGuestList,
-                HostEventReportDownload.payments =>
-                  l10n.hostEventReportDownloadPayments,
-              },
-              end: CatchRowEnd.value(l10n.hostEventReportDownloadCsv),
-              onTap: () => onDownload(download),
+              title: file,
+              subtitle: detail,
+              end: CatchRowEnd.action(
+                key: ValueKey<String>(
+                  'host-event-report-download-${download.name}',
+                ),
+                label: l10n.hostEventReportDownloadAction,
+                semanticLabel: l10n.hostEventReportDownloadActionLabel(
+                  file: file,
+                ),
+                onPressed: () => onDownload(download),
+              ),
+              onTap: null,
             ),
         ],
       ),
@@ -253,9 +278,15 @@ class _HostEventReportStats extends StatelessWidget {
             value: state?.ticketSalesMinor,
             currencyCode: state?.currencyCode,
             figure: HostAnalyticsFigure.moneyExact,
-            note: payments == null || payments <= 0
+            note: state == null
                 ? null
-                : l10n.hostEventReportPayments(count: payments),
+                : payments != null && payments > 0
+                ? l10n.hostEventReportPayments(count: payments)
+                : state.event.isFree
+                ? l10n.hostEventReportFree
+                : state.ticketSalesMinor == null
+                ? l10n.hostEventReportNoFigure
+                : null,
           ),
         ]),
         row([
@@ -265,7 +296,6 @@ class _HostEventReportStats extends StatelessWidget {
             note: state?.newFaces == null
                 ? null
                 : l10n.hostEventReportFirstTime,
-            noteTone: CatchMetricTileTone.success,
           ),
           HostAnalyticsMetricTile(
             label: l10n.hostEventReportRating,

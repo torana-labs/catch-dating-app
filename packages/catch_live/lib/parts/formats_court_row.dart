@@ -3,16 +3,15 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// One court this round as a row: "Court 2", the time left in the game and
-/// the two players under it, or for doubles one partnership "against" the
-/// other. The row draws nothing of its own.
+/// One court this round as a row: "Court 2" and the two players under it, or
+/// for doubles one partnership "against" the other. The time left is the same
+/// on every court, so the page says it once.
 class FormatsCourtRow extends StatelessWidget {
   const FormatsCourtRow({
     super.key,
     required this.index,
     required this.players,
     this.opponents = const <String>[],
-    this.status,
   });
 
   /// Zero-based: court 1 is index 0.
@@ -21,9 +20,6 @@ class FormatsCourtRow extends StatelessWidget {
 
   /// Doubles: the partnership across the net. Empty for one-on-one games.
   final List<String> opponents;
-
-  /// The time left in the game: "9:40 left".
-  final String? status;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +31,7 @@ class FormatsCourtRow extends StatelessWidget {
       footer: opponents.isEmpty
           ? FormatsPlayersRow(players: players)
           : FormatsMatchupStack(players: players, opponents: opponents),
-      end: CatchRowEnd.value(status),
+      end: const CatchRowEnd.none(),
     );
   }
 }
@@ -70,26 +66,22 @@ class FormatsMatchupStack extends StatelessWidget {
   }
 }
 
-/// One court as a tablet tile: its name, the time left as a badge, and the
-/// two players.
+/// One court as a tablet tile: its name and the players.
 class FormatsCourtTile extends StatelessWidget {
   const FormatsCourtTile({
     super.key,
     required this.index,
     required this.players,
     this.opponents = const <String>[],
-    this.status,
   });
 
   final int index;
   final List<String> players;
   final List<String> opponents;
-  final String? status;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final status = this.status;
     return CatchSurface(
       child: CatchStack(
         children: [
@@ -102,7 +94,6 @@ class FormatsCourtTile extends StatelessWidget {
                 l10n.hostFormatsCourt(number: index + 1),
                 variant: CatchTextVariant.titleBar,
               ),
-              if (status != null) CatchBadge(label: status),
             ],
           ),
           if (opponents.isEmpty)

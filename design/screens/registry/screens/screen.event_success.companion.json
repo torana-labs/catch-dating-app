@@ -275,6 +275,11 @@
       "notes": "Direct companion live reveal countdown moment."
     },
     {
+      "id": "event_success_companion_live_reveal_partner",
+      "status": "captured",
+      "notes": "Direct companion reveal of the guest's partner, for an event that keeps no scores."
+    },
+    {
       "id": "event_success_companion_live_reveal_unlocked",
       "status": "captured",
       "notes": "Direct companion unlocked live reveal moment."
@@ -303,6 +308,11 @@
       "id": "event_success_companion_feedback_pending",
       "status": "captured",
       "notes": "Direct companion post-event feedback form with submit mutation held pending."
+    },
+    {
+      "id": "event_success_companion_feedback_error",
+      "status": "captured",
+      "notes": "Direct companion post-event feedback form after a failed submit, with the notice over its button."
     },
     {
       "id": "event_success_companion_text_scale_2",
@@ -446,7 +456,7 @@
       "id": "self_check_in",
       "kind": "mutation",
       "status": "captured",
-      "source": "Self-check-in moment uses SelfCheckInCard and EventBookingController.selfCheckInMutation when normal check-in is available.",
+      "source": "Self-check-in moment uses CompanionSelfCheckInSection and EventBookingController.selfCheckInMutation when normal check-in is available.",
       "nextAction": "Normal and pending self-check-in are captured; add QR scanner and failure variants if those states diverge visually.",
       "previewIds": [
         "EventSuccessCompanionScreen/Screen states"
@@ -605,6 +615,7 @@
         "EventSuccessCompanionScreen/Screen states"
       ],
       "captureIds": [
+        "event_success_companion_live_reveal_partner",
         "event_success_companion_live_reveal_unlocked"
       ]
     },
@@ -834,8 +845,8 @@
           "PreArrivalPlan"
         ],
         "flutter": {
-          "file": "apps/consumer/lib/companion/companion_parts/event_success_companion_live_card.dart",
-          "symbol": "PreCheckInPlanningCard"
+          "file": "apps/consumer/lib/companion/companion_parts/event_success_companion_paper_section.dart",
+          "symbol": "CompanionExpectationSection"
         },
         "currentOwner": "EventSuccessCompanionScreen",
         "targetOwner": "provider-free pre-arrival planning section",
@@ -923,13 +934,12 @@
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
-          "MicroPodCard",
           "RotationSchedule",
           "PeopleRows"
         ],
         "flutter": {
-          "file": "apps/consumer/lib/companion/companion_parts/event_success_companion_live_card.dart",
-          "symbol": "MicroPodCard"
+          "file": "apps/consumer/lib/companion/companion_schedule_row.dart",
+          "symbol": "CompanionScheduleRow"
         },
         "currentOwner": "EventSuccessCompanionScreen",
         "targetOwner": "provider-free assignment section with peer loading and opt-out display states",
@@ -1023,8 +1033,8 @@
           "PostEventOpeners"
         ],
         "flutter": {
-          "file": "apps/consumer/lib/companion/companion_parts/event_success_companion_afterglow_card.dart",
-          "symbol": "PrivateAfterglowRecapCard"
+          "file": "apps/consumer/lib/companion/companion_parts/event_success_companion_feedback_form.dart",
+          "symbol": "EventSuccessFeedbackForm"
         },
         "currentOwner": "EventSuccessCompanionScreen",
         "targetOwner": "provider-free post-event recap section",
@@ -1094,7 +1104,7 @@
     {
       "id": "DS-EVENT-SUCCESS-COMPANION-003",
       "status": "closed",
-      "nextAction": "Closed for provider-free companion section APIs and EventSuccessCompanionScreenState ownership. FirstHelloCheckInCard, SelfCheckInCard, PaperSelfCheckInBar, MicroPodCard, RotationScheduleCard, WingmanRequestSection, EventSuccessFeedbackForm, and CompatibilityQuestionnaireSection receive explicit action state and typed callbacks from EventSuccessCompanionScreen. The missing production route binding for the compatibility callback is tracked separately by DS-EVENT-SUCCESS-COMPANION-005."
+      "nextAction": "Closed for provider-free companion section APIs and EventSuccessCompanionScreenState ownership. FirstHelloCheckInCard, CompanionSelfCheckInSection, IncludeMeField, WingmanRequestSection, EventSuccessFeedbackForm, and CompatibilityQuestionnaireSection receive explicit action state and typed callbacks from EventSuccessCompanionScreen. The missing production route binding for the compatibility callback is tracked separately by DS-EVENT-SUCCESS-COMPANION-005."
     },
     {
       "id": "DS-EVENT-SUCCESS-COMPANION-004",

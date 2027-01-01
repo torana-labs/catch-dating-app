@@ -6,6 +6,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_payments/domain/organizer_refund.dart';
 import 'package:catch_payments/domain/payment_markets.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
@@ -163,24 +164,25 @@ class HostSalesBody extends StatelessWidget {
           title: l10n.hostSalesPaymentsTitle,
           dividers: CatchSectionPlacement.none,
           children: [
-            CatchPageTabBar<HostSalesFilter>.segmented(
+            CatchRail(
               key: const ValueKey<String>('host-sales-filter'),
-              selected: state.filter,
               label: l10n.hostSalesFilterLabel,
-              onChanged: (filter) => onAction(
-                filter == HostSalesFilter.refunds
-                    ? HostSalesAction.showRefunds
-                    : HostSalesAction.showAll,
-              ),
-              options: [
-                CatchOption(
-                  value: HostSalesFilter.all,
-                  label: l10n.hostSalesFilterAll,
-                ),
-                CatchOption(
-                  value: HostSalesFilter.refunds,
-                  label: l10n.hostSalesFilterRefunds,
-                ),
+              children: [
+                for (final filter in HostSalesFilter.values)
+                  CatchChip.selectable(
+                    label: switch (filter) {
+                      HostSalesFilter.all => l10n.hostSalesFilterAll,
+                      HostSalesFilter.refunds => l10n.hostSalesFilterRefunds,
+                    },
+                    selected: filter == state.filter,
+                    contractExemption:
+                        'A filter of this list; nothing is stored.',
+                    onChanged: (_) => onAction(
+                      filter == HostSalesFilter.refunds
+                          ? HostSalesAction.showRefunds
+                          : HostSalesAction.showAll,
+                    ),
+                  ),
               ],
             ),
           ],
@@ -217,7 +219,6 @@ class HostSalesBody extends StatelessWidget {
                 HostSaleRow(
                   key: ValueKey<String>('host-sale-${sale.paymentId}'),
                   sale: sale,
-                  currencyCode: state.currencyCode,
                   onOpen: () => onOpenSale(sale),
                 ),
             ],
@@ -244,7 +245,7 @@ class HostSalesBody extends StatelessWidget {
             body: l10n.hostOrganizerRefundsFailed,
             tone: CatchNoticeTone.warning,
             actions: [
-              CatchNoticeAction(
+              CatchNoticeAction.reload(
                 label: l10n.hostOrganizerRetry,
                 onPressed: () => onAction(HostSalesAction.retryRefunds),
               ),
@@ -276,7 +277,7 @@ class HostSalesBody extends StatelessWidget {
               body: l10n.hostSalesFailedBody,
               tone: CatchNoticeTone.warning,
               actions: [
-                CatchNoticeAction(
+                CatchNoticeAction.reload(
                   label: l10n.hostOrganizerRetry,
                   onPressed: () => onAction(HostSalesAction.retry),
                 ),
@@ -295,15 +296,9 @@ class HostSalesBody extends StatelessWidget {
 /// One payment's row: who paid, what for, when and whether any of it was
 /// refunded, with the amount at its end.
 class HostSaleRow extends StatelessWidget {
-  const HostSaleRow({
-    super.key,
-    required this.sale,
-    required this.currencyCode,
-    required this.onOpen,
-  });
+  const HostSaleRow({super.key, required this.sale, required this.onOpen});
 
   final HostSale sale;
-  final String currencyCode;
   final VoidCallback onOpen;
 
   @override
@@ -311,9 +306,7 @@ class HostSaleRow extends StatelessWidget {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final name = sale.guestName ?? l10n.hostSalesGuest;
-    final date = DateFormat.MMMd(
-      locale,
-    ).addPattern(DateFormat.jm(locale).pattern, ', ').format(sale.capturedAt);
+    final date = AppTimeFormatters.monthDayTime(sale.capturedAt);
     final refund = hostSaleBadge(l10n, sale.status);
     return CatchIndexRow(
       title: name,
@@ -326,7 +319,7 @@ class HostSaleRow extends StatelessWidget {
           ? date
           : l10n.hostSalesRowRefund(date: date, status: refund.label),
       end: CatchRowEnd.value(
-        hostSalesMoney(locale, currencyCode, sale.amountMinor),
+        hostSalesMoney(locale, sale.currency, sale.amountMinor),
       ),
       onTap: onOpen,
     );
@@ -341,7 +334,6 @@ CatchIndexRowBadge? hostSaleBadge(
   HostSaleStatus.paid => null,
   HostSaleStatus.partRefunded => CatchIndexRowBadge(
     label: l10n.hostSalesPartRefunded,
-    tone: CatchBadgeTone.warning,
   ),
   HostSaleStatus.refunded => CatchIndexRowBadge(
     label: l10n.hostSalesRefunded,

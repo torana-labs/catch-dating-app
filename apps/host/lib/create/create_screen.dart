@@ -37,6 +37,7 @@ import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_payments/data/host_organizer_bills_repository.dart';
+import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -141,12 +142,21 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
     final organizer = widget.organizer;
     // While the record is being read, or if it cannot be read, the note
     // falls back to its plain fee sentence: no trial is claimed.
-    final trial = organizer.isOwnedBy(widget.userId)
+    final billing = organizer.isOwnedBy(widget.userId)
         ? catchAsyncStateFromAsyncValue(
             ref.watch(hostOrganizerBillingStatusProvider(organizer.id)),
-          ).value?.trial
+          ).value
         : null;
-    final state = _withSavedPlaces(ref.watch(provider).copyWith(trial: trial));
+    final state = _withSavedPlaces(
+      ref
+          .watch(provider)
+          .copyWith(
+            trial: billing?.trial,
+            flatFee:
+                billing?.plan.kind == HostPlanKind.toolsOnly &&
+                billing?.plan.state == HostPlanState.active,
+          ),
+    );
     final today = _today;
     final handlers = _handlers(state);
     final Widget? overlay = switch (state.step) {

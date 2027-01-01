@@ -1,5 +1,6 @@
 import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_host_app/create/create_basics_screen.dart';
+import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_tickets_screen.dart';
 import 'package:catch_host_app/create/create_whats_left_screen.dart';
 import 'package:catch_host_app/create/create_when_screen.dart';
@@ -269,7 +270,9 @@ void main() {
       ),
       'Rooftop supper club',
     );
-    await tester.tap(find.byKey(const ValueKey('create-format-supper')));
+    await tester.tap(find.byKey(const ValueKey('create-format')));
+    await pumpAppShellFrames(tester);
+    await tester.tap(find.byKey(const ValueKey<Object?>(CreateFormat.supper)));
     await pumpAppShellFrames(tester);
     await tester.tap(find.text('Next'));
     await pumpAppShellFrames(tester, frames: 20);
@@ -476,7 +479,13 @@ void main() {
     expect(checkIn.input, containsPair('attendeeId', 'door-asha'));
     expect(checkIn.input, containsPair('desiredCheckedIn', true));
     expect(find.text('1 of 2 in'), findsOneWidget);
+    // Her row keeps its place, so nothing moves under a finger, until the host
+    // takes the finished rows away.
+    expect(find.text('Asha Rao'), findsOneWidget);
+    await tester.tap(find.text('Hide 1 done'));
+    await pumpAppShellFrames(tester);
     expect(find.text('Asha Rao'), findsNothing);
+    expect(find.text('Dev Mehta'), findsOneWidget);
     expectHostSurfaceLoaded(tester, backend, surface: 'door');
     await unmountHostAppShell(tester);
   });

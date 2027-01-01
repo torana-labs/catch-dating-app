@@ -438,12 +438,12 @@ tiers within one list.
 - **Poster → organizers: canonical.** Organizers announce a recurring scene; The organizer page follows the page the
   website shares, and `CatchPosterImage` frames a picture on event pages and
   share cards. The four-layout poster card had no screen left and was removed.
-- **Polaroid → people: canonical.** `CatchPolaroid` reserves the instant
-  photograph for a person: portrait media, quiet identity caption, and optional
-  context overlay. The shared Profile hero is the reference adopter. A future
-  Cross Paths rail may attach the relevant event-ticket stub, but it must not
-  expose identifiable attendees until its relationship and consent source is
-  approved.
+- **A person: two parts of the app, two looks.** On a profile every photo fills
+  its card to the round corners, and the name and facts stand under the first
+  one (`ProfilePhotoCard`). In Explore a person is one composed piece, photo,
+  name and plan, so people read apart from events and organizers. Until that
+  piece is chosen, Explore and the invitation keep `CatchPolaroid`. It shows
+  nobody without an approved relationship and consent source.
 
 ---
 
@@ -481,9 +481,10 @@ content) and `shadow-dialog` (dialogs).
 alias of `radius-sm`) in every framework: the labelled button, the icon button,
 the stepper's buttons and the website's dock and header actions (owner
 decision, 14 Dec 2026, amending D26). Chips, badges, avatars, switches and
-segmented items stay round on `radius-pill`. Heights are `control-lg`,
-`control-md` and `control-sm` (48, 40 and 32px). There are six variants: primary,
-secondary, ghost, quiet, accent and danger. Secondary carries a `stroke-control`
+segmented items stay round on `radius-pill`. In the
+Flutter kit the place decides the height, 48 or 36 (R7 in `docs/ui_rules.md`);
+on the web it is `control-lg`, `control-md` or `control-sm` (48, 40 and 32px).
+There are six variants: primary, secondary, ghost, quiet, accent and danger. Secondary carries a `stroke-control`
 (1.5px) outline in `controlLine`. Hover is `opacity-hover` (4%) and press is
 `opacity-pressed` (8%) with a 0.98 scale. Transform takes `duration-instant`
 (100ms) and colour takes `duration-quick` (160ms). A label is never drawn
@@ -610,12 +611,12 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   `catch_top_bar_button_uses_slot` lint.
 - Screen hierarchy follows one control per level. Shell destinations express
   product-level navigation; `CatchViewScreen` switches peer views within one
-  destination. A small fixed set of terse,
-  mutually-exclusive filters uses `CatchChoiceInput.segmented`; longer, numerous, or
-  dynamic mutually-exclusive filters open `CatchMenu.anchored` or a selection sheet so
-  options do not disappear beyond the viewport. Selectable chips express
-  independent binary or multi-select values, not scalar scope or lifecycle
-  rails. A list's search is one fixed `CatchSearchField`, the list's first
+  destination, as words with a line under the open one. Two to four groups of a
+  list with a count each are its `CatchMetricPicker`; without counts they are
+  chips. Longer, numerous, or dynamic mutually-exclusive filters open
+  `CatchMenu.anchored` or a selection sheet so options do not disappear beyond
+  the viewport. `CatchPageTabBar.segmented` sets one short value, such as a
+  period, and filters nothing. A list's search is one fixed `CatchSearchField`, the list's first
   row, and its filters open from the Filter button inside that field. On a
   wide window Explore still puts the same field in its top bar through
   `CatchTopBarSearch`.
@@ -712,11 +713,10 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   drawn over its fill or photo. `CatchTheme` gives the SDK's own controls the
   same 4% hover and 8% press. A raw `InkWell` belongs only to those owners.
 - Titles, field headings and labels are sentence case. Small capitals appear
-  only on the organizer share card and the photo card (`CatchPolaroid`).
+  only on the organizer share card and the Explore photo card (`CatchPolaroid`).
 - `CatchField` owns row interaction, states, navigation disclosure and semantics.
-  `CatchFieldSecondaryAction` is one quiet icon command with its own target,
-  such as copying a reference. `CatchFieldLanes` remains for headerless
-  editors. A native text or choice control, message bubble, map canvas, media,
+  A value with one action of its own, such as copying a reference, is a
+  `CatchFactRow`. `CatchFieldLanes` remains for headerless editors. A native text or choice control, message bubble, map canvas, media,
   chart or global navigation rail is not an ordinary row; those keep their own
   primitive and can still be a section's child.
 - Loading keeps the loaded section and wraps its real rows in
@@ -812,7 +812,7 @@ selection rule above.
 Mutually exclusive options with per-option guidance use
 `CatchField.optionCards`: the selected title owns the collapsed value, and
 each expanded title plus description stays inside one clickable
-`CatchChoiceTile`. Standalone groups use `CatchChoiceInput.described` so they
+`CatchChoiceRow`. Standalone groups use `CatchChoiceInput.described` so they
 share selection and spacing with the field recipe. Do not put only the selected description in the field body;
 that detaches the explanation from the options it describes.
 

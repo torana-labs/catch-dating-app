@@ -1,5 +1,6 @@
 import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_live/parts/live_plan_step_row.dart';
+import 'package:catch_ui/catch_ui.dart' show CatchSkeleton;
 import 'package:flutter/foundation.dart';
 
 /// Where the crawl board is: still reading, a night with no stops on its
@@ -75,6 +76,27 @@ class HostFormatsCrawlState {
 
   const HostFormatsCrawlState.loading()
     : this(status: HostFormatsCrawlStatus.loading);
+
+  /// What the page's outlines are drawn from while it loads.
+  static final sample = HostFormatsCrawlState(
+    status: HostFormatsCrawlStatus.running,
+    stops: [
+      for (var index = 0; index < 4; index++)
+        HostFormatsStop(
+          stop: EventItineraryItem(
+            id: 'loading-$index',
+            kind: EventItineraryKind.values.first,
+            offsetMinutes: 0,
+            title: CatchSkeleton.sampleRecordTitle,
+          ),
+          startsAt: DateTime(2000, 1, 1, 12 + index),
+        ),
+    ],
+    missing: [
+      for (var index = 0; index < 3; index++)
+        const HostFormatsMissing(name: CatchSkeleton.samplePersonName),
+    ],
+  );
 
   final HostFormatsCrawlStatus status;
   final List<HostFormatsStop> stops;

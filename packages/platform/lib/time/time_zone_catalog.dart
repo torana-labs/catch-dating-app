@@ -1,34 +1,28 @@
-import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_platform/time/time_zone_calendar.dart';
 import 'package:timezone/timezone.dart' as tz;
 
-/// Uses the same bundled IANA database as program validation and scheduling.
-List<String> ianaTimeZoneOptions({String selected = '', String query = ''}) {
+/// Every time zone people live in, by its IANA name, in the order of the
+/// places' names. Bare offsets and old names such as "US/Pacific" are left
+/// out: each repeats a place.
+List<String> timeZoneIdentifiers() {
   isIanaTimeZone('UTC'); // Initializes the shared database once.
-  final terms = query.trim().toLowerCase().split(RegExp(r'\s+'));
-  final identifiers = tz.timeZoneDatabase.locations.keys.where((identifier) {
-    if (identifier.length > 60) {
-      return false;
-    }
-    final searchable = [
-      identifier.replaceAll('_', ' '),
-      for (final city in defaultCityOptions)
-        if (city.timeZone == identifier)
-          [
-            city.label,
-            city.name,
-            city.effectiveSlug,
-            ...city.aliases,
-          ].join(' ').replaceAll('-', ' '),
-      if (identifier == 'Asia/Kolkata')
-        'India New Delhi Mumbai Chennai Bengaluru Bangalore IST',
-    ].join(' ').toLowerCase();
-    return terms.every(searchable.contains);
-  }).toList()..sort();
-  // Keep the current selection reachable without duplicating it.
-  if (identifiers.remove(selected)) identifiers.insert(0, selected);
-  return List.unmodifiable(identifiers);
+  return tz.timeZoneDatabase.locations.keys
+      .where((zone) => _regions.contains(zone.split('/').first))
+      .toList()
+    ..sort((a, b) => timeZonePlace(a).compareTo(timeZonePlace(b)));
 }
+
+const _regions = {
+  'Africa',
+  'America',
+  'Antarctica',
+  'Asia',
+  'Atlantic',
+  'Australia',
+  'Europe',
+  'Indian',
+  'Pacific',
+};
 
 /// Geographic names come from IANA. User-facing explanatory copy is localized
 /// by the caller; offsets reflect the selected program date, including DST.
@@ -43,5 +37,7 @@ String timeZoneUtcOffset(String identifier, DateTime date) {
   return 'UTC${minutes < 0 ? '-' : '+'}$hours:$remainder';
 }
 
+/// The place a zone is named after: "America/Argentina/Buenos_Aires" is Buenos
+/// Aires.
 String timeZonePlace(String identifier) =>
-    identifier.split('/').reversed.join(' · ').replaceAll('_', ' ');
+    identifier.split('/').last.replaceAll('_', ' ');

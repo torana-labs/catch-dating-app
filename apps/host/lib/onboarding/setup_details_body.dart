@@ -18,7 +18,7 @@ class HostSetupDetailsBody extends StatelessWidget {
     required this.state,
     required this.onPickLogo,
     required this.onDescriptionChanged,
-    required this.onToggleFormat,
+    required this.onFormatsChanged,
     required this.onSignupSourceChanged,
     this.logoBytes,
     this.createError,
@@ -32,7 +32,7 @@ class HostSetupDetailsBody extends StatelessWidget {
   /// The picked logo, which uploads once the page exists.
   final Uint8List? logoBytes;
   final ValueChanged<String> onDescriptionChanged;
-  final ValueChanged<HostSetupFormat> onToggleFormat;
+  final ValueChanged<Set<HostSetupFormat>> onFormatsChanged;
 
   /// One tap on an answer; null is Skip.
   final ValueChanged<OrganizerSignupSource?> onSignupSourceChanged;
@@ -92,75 +92,35 @@ class HostSetupDetailsBody extends StatelessWidget {
             onChanged: onDescriptionChanged,
           ),
         ),
-        CatchStack(
-          children: [
-            CatchText(
-              l10n.hostOnboardingDetailsFormats,
-              variant: CatchTextVariant.labelAction,
-            ),
-            CatchStack(
-              direction: CatchStackDirection.row,
-              gap: CatchStackGap.g8,
-              wrap: true,
-              children: [
-                for (final format in HostSetupFormat.values)
-                  CatchChip.choice(
-                    key: ValueKey<String>('host-setup-format-${format.name}'),
-                    label: _formatLabel(l10n, format),
-                    selected: formats.contains(format),
-                    mode: CatchChipMode.multiple,
-                    dot: _catchFormat(format),
-                    colourWhenSelected: true,
-                    onPressed: () => onToggleFormat(format),
-                  ),
-              ],
-            ),
+        CatchMultiChoiceField<HostSetupFormat>(
+          key: const ValueKey<String>('host-setup-formats'),
+          label: l10n.hostOnboardingDetailsFormats,
+          optional: true,
+          values: formats,
+          options: [
+            for (final format in HostSetupFormat.values)
+              CatchSelectionMenuItem(
+                value: format,
+                label: _formatLabel(l10n, format),
+                format: _catchFormat(format),
+              ),
           ],
+          onChanged: onFormatsChanged,
         ),
-        // How they heard: one tap on an answer, or Skip, which stays picked
-        // until an answer is and saves nothing.
-        CatchStack(
-          children: [
-            CatchStack(
-              gap: CatchStackGap.g4,
-              align: CatchStackAlign.start,
-              children: [
-                CatchText(
-                  l10n.hostOnboardingSignupSourceTitle,
-                  variant: CatchTextVariant.labelAction,
-                ),
-                CatchText(
-                  l10n.hostOnboardingSignupSourceNote,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                ),
-              ],
-            ),
-            CatchStack(
-              direction: CatchStackDirection.row,
-              gap: CatchStackGap.g8,
-              wrap: true,
-              children: [
-                for (final source in OrganizerSignupSource.values)
-                  CatchChip.choice(
-                    key: ValueKey<String>(
-                      'host-setup-signup-source-${source.name}',
-                    ),
-                    label: _signupSourceLabel(l10n, source),
-                    selected: signupSource == source,
-                    mode: CatchChipMode.single,
-                    onPressed: () => onSignupSourceChanged(source),
-                  ),
-                CatchChip.choice(
-                  key: const ValueKey<String>('host-setup-signup-source-skip'),
-                  label: l10n.hostOnboardingSignupSourceSkip,
-                  selected: signupSource == null,
-                  mode: CatchChipMode.single,
-                  onPressed: () => onSignupSourceChanged(null),
-                ),
-              ],
-            ),
+        CatchChoiceField<OrganizerSignupSource>(
+          key: const ValueKey<String>('host-setup-signup-source'),
+          label: l10n.hostOnboardingSignupSourceTitle,
+          help: l10n.hostOnboardingSignupSourceNote,
+          optional: true,
+          value: signupSource,
+          options: [
+            for (final source in OrganizerSignupSource.values)
+              CatchSelectionMenuItem(
+                value: source,
+                label: _signupSourceLabel(l10n, source),
+              ),
           ],
+          onChanged: onSignupSourceChanged,
         ),
         HostSetupPageLinkTile(
           link: l10n.hostOnboardingDetailsPagePending,

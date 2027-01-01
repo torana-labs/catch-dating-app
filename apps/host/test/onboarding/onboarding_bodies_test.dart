@@ -52,7 +52,7 @@ void main() {
   testWidgets('Check your details shows the logo, the formats and the link', (
     tester,
   ) async {
-    final formats = <HostSetupFormat>[];
+    final formats = <Set<HostSetupFormat>>[];
     var logo = 0;
     await pumpOnboardingBody(
       tester,
@@ -60,7 +60,7 @@ void main() {
         state: onboardingState(step: HostSetupStep.details),
         onPickLogo: () => logo++,
         onDescriptionChanged: (_) {},
-        onToggleFormat: formats.add,
+        onFormatsChanged: formats.add,
         onSignupSourceChanged: (_) {},
         createError: 'Could not create the page.',
       ),
@@ -84,11 +84,13 @@ void main() {
 
     await tester.tap(find.text('Social runs'));
     await tester.tap(find.byKey(const ValueKey('host-setup-logo')));
-    expect(formats, [HostSetupFormat.run]);
+    expect(formats, [
+      {HostSetupFormat.games, HostSetupFormat.dinner, HostSetupFormat.run},
+    ]);
     expect(logo, 1);
   });
 
-  testWidgets('how they heard is one tap, and Skip stays picked until then', (
+  testWidgets('how they heard is picked from a list, and can be taken out', (
     tester,
   ) async {
     final answers = <OrganizerSignupSource?>[];
@@ -101,15 +103,18 @@ void main() {
         ),
         onPickLogo: () {},
         onDescriptionChanged: (_) {},
-        onToggleFormat: (_) {},
+        onFormatsChanged: (_) {},
         onSignupSourceChanged: answers.add,
       ),
     );
-    bool selected(String key) =>
-        tester.widget<CatchChip>(find.byKey(ValueKey<String>(key))).selected;
+    final field = find.byKey(
+      const ValueKey<String>('host-setup-signup-source'),
+    );
 
     await pump(null);
-    expect(find.text('How did you hear about ${Brand.name}?'), findsOneWidget);
+    await ensureCentered(tester, field);
+    await tester.tap(field);
+    await pumpFeatureUi(tester);
     for (final label in [
       'Instagram or Facebook ad',
       'Google search',
@@ -117,28 +122,18 @@ void main() {
       'A friend or another host',
       'Someone from ${Brand.name} reached out',
       'Somewhere else',
-      'Skip',
     ]) {
       expect(find.text(label), findsOneWidget);
     }
-    expect(selected('host-setup-signup-source-skip'), isTrue);
-
-    final googleChip = find.byKey(
-      const ValueKey<String>('host-setup-signup-source-googleSearch'),
-    );
-    await tester.ensureVisible(googleChip);
-    await tester.tap(googleChip);
+    await tester.tap(find.text('Google search'));
+    await pumpFeatureUi(tester);
     expect(answers, [OrganizerSignupSource.googleSearch]);
 
     await pump(OrganizerSignupSource.googleSearch);
-    expect(selected('host-setup-signup-source-googleSearch'), isTrue);
-    expect(selected('host-setup-signup-source-skip'), isFalse);
-
-    final skipChip = find.byKey(
-      const ValueKey<String>('host-setup-signup-source-skip'),
+    expect(find.text('Google search'), findsOneWidget);
+    await tester.tap(
+      find.descendant(of: field, matching: find.byIcon(CatchIcons.clear)),
     );
-    await tester.ensureVisible(skipChip);
-    await tester.tap(skipChip);
     expect(answers, [OrganizerSignupSource.googleSearch, null]);
   });
 
@@ -253,7 +248,7 @@ void main() {
       );
       expect(find.text('Copy'), findsNothing);
       expect(find.text('Put the link in your Instagram bio'), findsOneWidget);
-      expect(find.text('Rehearse a night'), findsOneWidget);
+      expect(find.text('Rehearse an event'), findsOneWidget);
     });
   });
 }

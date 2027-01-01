@@ -27,16 +27,14 @@
     "ToggleChip",
     "SelectableChip"
   ],
-  "summary": "Canonical compact-label primitive for passive tags, parent-owned choices, links, filters and removable values behind explicit named constructors.",
+  "summary": "Canonical compact-label primitive for parent-owned choices, filters and removable values behind explicit named constructors.",
   "dart": {
     "symbol": "CatchChip",
     "file": "packages/catch_ui/lib/src/components/catch_chip.dart",
     "constructors": [
-      "CatchChip.tag",
       "CatchChip.selectable",
       "CatchChip.choice",
       "CatchChip.removable",
-      "CatchChip.link",
       "CatchChip.filter"
     ]
   },
@@ -110,7 +108,7 @@
         }
       ]
     },
-    "notes": "Without a recipe the system Chip (kind filter, choice, input, link or tag; dot, colourWhenSelected, count, leadingIcon), ground-aware like the system's. The recipe prop keeps Flutter's tag, selectable, choice and removable constructors for the callers that use them."
+    "notes": "Without a recipe the system Chip (kind filter, choice, input, link or tag; dot, colourWhenSelected, count, leadingIcon), ground-aware like the system's. The recipe prop keeps the tag, selectable, choice and removable looks for the callers that use them; the apps have no tag, because words that only say something are text or a badge."
   },
   "design": {
     "figma": {
@@ -152,7 +150,7 @@
         "required": false,
         "dartType": "Widget?",
         "tsType": "ReactNode",
-        "notes": "Tag, selectable, removable, link, filter, and choice when it has no dot."
+        "notes": "Selectable, removable, filter, and choice when it has no dot."
       },
       {
         "name": "onChanged",
@@ -180,20 +178,6 @@
       },
       {
         "name": "accent",
-        "type": "color",
-        "required": false,
-        "dartType": "Color?",
-        "tsType": "string"
-      },
-      {
-        "name": "tintColor",
-        "type": "color",
-        "required": false,
-        "dartType": "Color?",
-        "tsType": "string"
-      },
-      {
-        "name": "inkColor",
         "type": "color",
         "required": false,
         "dartType": "Color?",
@@ -239,7 +223,7 @@
           "courts",
           "nightsOut"
         ],
-        "notes": "CatchChip.choice and CatchChip.tag: a format colour before the label."
+        "notes": "CatchChip.choice: a format colour before the label."
       },
       {
         "name": "colourWhenSelected",
@@ -261,19 +245,18 @@
           "sm"
         ],
         "default": "md",
-        "notes": "CatchChip.choice, tag, link and filter: sm is the 32 px chip."
+        "notes": "CatchChip.choice and filter: sm is the 32 px chip."
       },
       {
         "name": "count",
         "type": "number",
         "required": false,
         "dartType": "int?",
-        "notes": "CatchChip.choice and CatchChip.link: a muted number after the label.",
+        "notes": "CatchChip.choice and CatchChip.selectable: a muted number after the label.",
         "tsType": "number"
       }
     ],
     "states": [
-      "tag",
       "selectable-resting",
       "selectable-selected",
       "selectable-disabled",
@@ -289,8 +272,6 @@
       "choice-colour",
       "choice-sm",
       "choice-count",
-      "link",
-      "tag-sm-dot",
       "filter"
     ],
     "slots": [
@@ -309,8 +290,7 @@
       "theme.light.color.ink",
       "theme.light.color.line2",
       "theme.light.color.primary",
-      "theme.light.color.primaryInk",
-      "theme.light.color.primarySoft"
+      "theme.light.color.primaryInk"
     ],
     "dartRoles": [
       "CatchBorder.interactive",
@@ -346,12 +326,12 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "Choose tag, selectable, choice, or removable by semantic intent; choices share one renderer and retain checked versus independent selected semantics.",
+      "Choose selectable, choice, or removable by semantic intent; choices share one renderer and retain checked versus independent selected semantics.",
       "Selected choices use a solid fill, inverse ink, subtle selected shadow, and press-only scale. Selection state is always parent-owned.",
       "Use badges for compact status metadata, compact controls for floating actions, identity switchers for current-context menus, and progress cues for sequence state.",
       "Use OptionCard when each choice needs explanatory copy.",
       "Do not compose scalar scope, lifecycle, or mode rails from selectable chips. Use CatchChoiceInput.segmented when fixed terse choices fit, or a selection sheet when they do not.",
-      "CatchChip.link goes somewhere (a saved group, with its count); CatchChip.filter is a plain action chip with no selected state (Add a tag). The system toggling filter chip is CatchChip.choice with CatchChipMode.multiple."
+      "CatchChip.filter is a plain action chip with no selected state (Add a tag). The system toggling filter chip is CatchChip.choice with CatchChipMode.multiple."
     ]
   },
   "governance": {

@@ -5,7 +5,6 @@ import 'package:catch_live/domain/event_assistance_late_join_destinations.dart';
 import 'package:catch_live/domain/event_assistance_late_join_setup.dart';
 import 'package:catch_live/domain/event_assistance_observation.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -52,6 +51,7 @@ class EventAssistanceLateJoinDestinationField extends StatelessWidget {
           (id: checkpointId, label: option.label),
     ];
     return CatchStack(
+      gap: CatchStackGap.none,
       children: [
         CatchFieldLanes.single(
           child: CatchField<int>.select(
@@ -80,34 +80,23 @@ class EventAssistanceLateJoinDestinationField extends StatelessWidget {
                   }
                 : null,
             states: {if (!enabled) WidgetState.disabled},
+            helperText: value is LateJoinConfirmedProgress
+                ? l10n.eventAssistanceLateJoinConfirmedBody
+                : null,
           ),
         ),
-        if (value is LateJoinConfirmedProgress)
-          CatchText(
-            l10n.eventAssistanceLateJoinConfirmedBody,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
         if (points.isNotEmpty)
           CatchFieldLanes.single(
-            child: CatchField<String>.choices(
+            child: CatchMultiChoiceField<String>(
               key: const ValueKey('lateJoin.points'),
-              copy: catchFieldCopy(l10n),
-              title: l10n.eventAssistanceLateJoinPoints,
-              contract: value is LateJoinItinerary
-                  ? CatchContractConstraints
-                        .eventAssistanceLateJoinInputPolicyDestinationPermittedStopIds
-                  : CatchContractConstraints
-                        .eventAssistanceLateJoinInputPolicyDestinationPermittedCheckpointIds,
-              values: points.map((p) => p.id).toList(),
-              itemLabelBuilder: (id) =>
-                  points.firstWhere((p) => p.id == id).label,
-              selected: selection,
-              mode: CatchChipMode.multiple,
-              states: {if (!enabled) WidgetState.disabled},
-              onSelectionChanged: enabled
+              label: l10n.eventAssistanceLateJoinPoints,
+              values: selection,
+              options: [
+                for (final (:id, :label) in points)
+                  CatchSelectionMenuItem(value: id, label: label),
+              ],
+              onChanged: enabled
                   ? (selected) {
-                      if (selected.isEmpty) return;
                       final ids = points
                           .where((p) => selected.contains(p.id))
                           .map((p) => p.id)
@@ -141,33 +130,32 @@ class EventAssistanceLateJoinDestinationField extends StatelessWidget {
           ),
         if (value case LateJoinFixedPlace(:final placeId, :final lateEntry))
           CatchFieldLanes.single(
-            child: CatchField<LateEntryRule>.choices(
+            child: CatchChoiceField<LateEntryRule>(
               key: const ValueKey('lateJoin.entry'),
-              copy: catchFieldCopy(l10n),
-              title: l10n.eventAssistanceLateJoinEntry,
-              contract: CatchContractConstraints
-                  .eventAssistanceLateJoinInputPolicyDestinationLateEntry,
-              contractValueBuilder: (v) => v.name,
-              values: LateEntryRule.values,
-              itemLabelBuilder: (v) => switch (v) {
-                LateEntryRule.allowed =>
-                  l10n.eventAssistanceLateJoinEntryAllowed,
-                LateEntryRule.hostDecision =>
-                  l10n.eventAssistanceLateJoinEntryHost,
-                LateEntryRule.closed => l10n.eventAssistanceLateJoinEntryClosed,
-              },
-              selected: {lateEntry},
-              states: {if (!enabled) WidgetState.disabled},
-              onSelectionChanged: enabled
-                  ? (v) {
-                      if (v.isNotEmpty) {
-                        onChanged(
-                          LateJoinFixedPlace(
-                            placeId: placeId,
-                            lateEntry: v.single,
-                          ),
-                        );
-                      }
+              label: l10n.eventAssistanceLateJoinEntry,
+              value: lateEntry,
+              options: [
+                for (final v in LateEntryRule.values)
+                  CatchSelectionMenuItem(
+                    value: v,
+                    label: switch (v) {
+                      LateEntryRule.allowed =>
+                        l10n.eventAssistanceLateJoinEntryAllowed,
+                      LateEntryRule.hostDecision =>
+                        l10n.eventAssistanceLateJoinEntryHost,
+                      LateEntryRule.closed =>
+                        l10n.eventAssistanceLateJoinEntryClosed,
+                    },
+                  ),
+              ],
+              onChanged: enabled
+                  ? (picked) {
+                      onChanged(
+                        LateJoinFixedPlace(
+                          placeId: placeId,
+                          lateEntry: picked!,
+                        ),
+                      );
                     }
                   : null,
             ),

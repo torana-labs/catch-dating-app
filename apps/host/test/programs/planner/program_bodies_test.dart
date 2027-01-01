@@ -9,6 +9,7 @@ import 'package:catch_host_app/programs/planner/program_travel_body.dart';
 import 'package:catch_host_app/programs/planner/program_trips_body.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -239,9 +240,10 @@ void main() {
     );
     await tester.tap(dev);
     expect(opened, 'dev');
-    await tester.tap(
-      find.byKey(const ValueKey('host-program-guests-households')),
-    );
+    await tester.tap(find.byKey(const ValueKey('host-program-guests-layout')));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.textContaining(RegExp(r'^Households \d+$')));
+    await pumpFeatureUi(tester);
     expect(layout, HostProgramGuestLayout.households);
   });
 
@@ -349,7 +351,7 @@ void main() {
         onRetry: () {},
       ),
     );
-    expect(find.text('The Sharma family'), findsOneWidget);
+    expect(find.text('Kunal Sharma'), findsOneWidget);
     expect(find.text('AI 473 diverted'), findsOneWidget);
     await tester.ensureVisible(
       find.byKey(const ValueKey('host-programme-rooms')),
@@ -387,6 +389,39 @@ void main() {
     expect(suggested, 1);
   });
 
+  testWidgets('on a phone the rooms name the guest being placed and go back', (
+    tester,
+  ) async {
+    String? letGo;
+    await pumpPlannerBody(
+      tester,
+      HostProgramRoomsBody(
+        state: plannerRooms,
+        selectedGuestId: 'priya',
+        onBack: () {},
+        onHotel: (_) {},
+        onSelectGuest: (guest) => letGo = guest.guestId,
+        onPlace: (_) {},
+        onSuggestAll: () {},
+        onHotelDetails: () {},
+        onOpenGuest: (_) {},
+        onRetry: () {},
+      ),
+    );
+    final name = plannerRooms.waiting
+        .firstWhere((guest) => guest.guestId == 'priya')
+        .displayName;
+    expect(
+      find.descendant(
+        of: find.byType(CatchPaneHeader),
+        matching: find.textContaining(name),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.byType(CatchTopBarBackAction));
+    expect(letGo, 'priya');
+  });
+
   testWidgets('trips filter to the ones that need a look', (tester) async {
     HostProgramTripFilter? filter;
     await pumpPlannerBody(
@@ -403,13 +438,13 @@ void main() {
       size: plannerDesktop,
     );
     expect(
-      find.byKey(const ValueKey('host-programme-trip-T-043')),
+      find.byKey(const ValueKey('host-programme-trip-T-045')),
       findsOneWidget,
     );
-    expect(
-      find.byKey(const ValueKey('host-programme-trip-T-041')),
-      findsNothing,
-    );
+    // It arrived, and one that doesn't count needs nobody.
+    for (final trip in ['T-041', 'T-043']) {
+      expect(find.byKey(ValueKey('host-programme-trip-$trip')), findsNothing);
+    }
     await tester.tap(find.widgetWithText(CatchChip, 'Salt Air Cabs'));
     expect(filter, const HostProgramTripFilter.vendor('Salt Air Cabs'));
   });

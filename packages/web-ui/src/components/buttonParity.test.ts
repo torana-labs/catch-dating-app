@@ -30,34 +30,30 @@ const tsUnion = (name: string) =>
   ts.match(new RegExp(`export type ${name} = ([^;]+);`))?.[1].split("|").map((value) => value.trim().replace(/"/g, ""));
 
 const webOnlyVariants = ["ghost", "accent"];
+// The apps have two heights. The web's pages still name a middle one.
+const webOnlySizes = ["md"];
 
 describe("CatchButton parity", () => {
-  it("keeps Flutter's variant, size, mode, status, tone and emphasis values", () => {
-    for (const name of ["CatchButtonVariant", "CatchButtonSize", "CatchButtonMode", "CatchButtonStatus", "CatchButtonTone", "CatchButtonEmphasis"]) {
+  it("keeps Flutter's variant, size, status, tone and emphasis values", () => {
+    for (const name of ["CatchButtonVariant", "CatchButtonSize", "CatchButtonStatus", "CatchButtonTone", "CatchButtonEmphasis"]) {
       // The web leads with the system's ghost and accent until the Dart port adds them.
-      const web = name === "CatchButtonVariant" ? tsUnion(name)?.filter((value) => !webOnlyVariants.includes(value)) : tsUnion(name);
-      expect(web, name).toEqual(enumValues(name));
+      const webOnly = name === "CatchButtonVariant" ? webOnlyVariants : name === "CatchButtonSize" ? webOnlySizes : [];
+      expect(tsUnion(name)?.filter((value) => !webOnly.includes(value)), name).toEqual(enumValues(name));
     }
   });
 
-  it("draws the canvas pill (D26) and Flutter's size table: sm 32, md 40, lg 48 by default", () => {
+  it("is 48 tall on the page with the button corners, like Flutter's; the web still has 40 and 32 below it", () => {
     expect(tokens).toContain("radius = CatchRadius.button");
     expect(css).toContain("border-radius: var(--catch-radius-button)");
-    const sizes = {sm: ["small", "s8", "s3"], md: ["medium", "s10", "s4"], lg: ["large", "s12", "s5"]} as const;
-    for (const [size, [name, height, padding]] of Object.entries(sizes)) {
-      expect(button).toMatch(new RegExp(`CatchButtonSize\\.${size} => const _ButtonSizeSpec\\(\\s*height: CatchButtonTokens\\.${name}Height,\\s*padding: CatchButtonTokens\\.${name}PaddingX`));
-      expect(tokenSpacing(`${name}Height`)).toBe(height);
-      expect(tokenSpacing(`${name}PaddingX`)).toBe(padding);
-    }
-    const height = (name: string) => spacingPx(tokenSpacing(`${name}Height`) ?? "");
-    expect([height("small"), height("medium"), height("large")]).toEqual([32, 40, 48]);
-    expect(css).toContain(`--catch-button-height: ${height("large")}px;\n  --catch-button-pad: var(--catch-space-s5);`);
-    expect(css).toMatch(new RegExp(`\\[data-size="md"\\] \\{\\s*--catch-button-height: ${height("medium")}px;\\s*--catch-button-pad: var\\(--catch-space-s4\\);`));
-    // A surface such as the site header may set its own small size; Flutter's is the fallback.
-    expect(css).toMatch(new RegExp(`\\[data-size="sm"\\] \\{\\s*--catch-button-height: var\\(--catch-button-sm-height, ${height("small")}px\\);\\s*--catch-button-pad: var\\(--catch-button-sm-pad, var\\(--catch-space-s3\\)\\);\\s*font-size: var\\(--catch-button-sm-size, var\\(--catch-typography-web-context-size\\)\\);`));
+    expect(button).toMatch(/static const _ButtonSizeSpec page = _ButtonSizeSpec\(\s*height: CatchButtonTokens\.largeHeight,\s*padding: CatchButtonTokens\.largePaddingX,\s*textStyle: CatchTextStyles\.buttonMd,/);
+    expect([tokenSpacing("largeHeight"), tokenSpacing("largePaddingX")]).toEqual(["s12", "s5"]);
+    expect(spacingPx("s12")).toBe(48);
+    expect(css).toContain(`--catch-button-height: ${spacingPx("s12")}px;\n  --catch-button-pad: var(--catch-space-s5);`);
     expect(button).toContain("this.size = CatchButtonSize.lg,");
     expect(ts).toContain('size = rowEnd ? "sm" : props.size ?? "lg";');
-    expect(button).toContain("CatchTextStyles.bodyS(context).copyWith(fontWeight: FontWeight.w600)");
+    expect(css).toMatch(/\[data-size="md"\] \{\s*--catch-button-height: 40px;\s*--catch-button-pad: var\(--catch-space-s4\);/);
+    // A surface such as the site header may set its own small size.
+    expect(css).toMatch(/\[data-size="sm"\] \{\s*--catch-button-height: var\(--catch-button-sm-height, 32px\);\s*--catch-button-pad: var\(--catch-button-sm-pad, var\(--catch-space-s3\)\);\s*font-size: var\(--catch-button-sm-size, var\(--catch-typography-web-context-size\)\);/);
   });
 
   it("lets a long label come to 12 of the edge of a button that fills its width", () => {

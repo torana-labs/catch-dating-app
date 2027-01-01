@@ -1,6 +1,8 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
@@ -14,10 +16,14 @@ class EventRehearsalGuestLinkSection extends StatelessWidget {
     required this.onCopy,
     required this.onShare,
     required this.onRotate,
+    this.error,
   });
 
   final String guestUrl;
   final bool isLoading;
+
+  /// Why the last of its commands did not go through; it stays under them.
+  final Object? error;
   final VoidCallback onCopy;
   final VoidCallback onShare;
   final VoidCallback onRotate;
@@ -25,6 +31,13 @@ class EventRehearsalGuestLinkSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CatchSection(
     title: context.l10n.hostEventRehearsalGuestLinkTitle,
+    footer: switch (error) {
+      null => null,
+      final error => CatchLocalizedErrorBanner(
+        error,
+        context: AppErrorContext.event,
+      ),
+    },
     children: [
       CatchField.control(
         copy: catchFieldCopy(context.l10n),
@@ -56,21 +69,18 @@ class EventRehearsalGuestLinkSection extends StatelessWidget {
                 CatchButton(
                   label: context.l10n.hostEventRehearsalCopyLink,
                   leading: CatchIcon(CatchIcons.copy),
-                  size: CatchButtonSize.md,
                   variant: CatchButtonVariant.secondary,
                   onPressed: isLoading ? null : onCopy,
                 ),
                 CatchButton(
                   label: context.l10n.hostEventRehearsalShareLink,
                   leading: CatchIcon(CatchIcons.share),
-                  size: CatchButtonSize.md,
                   variant: CatchButtonVariant.secondary,
                   onPressed: isLoading ? null : onShare,
                 ),
                 CatchButton(
                   label: context.l10n.hostEventRehearsalRotateLink,
                   leading: CatchIcon(CatchIcons.refresh),
-                  size: CatchButtonSize.md,
                   variant: CatchButtonVariant.quiet,
                   onPressed: isLoading ? null : onRotate,
                 ),
@@ -89,10 +99,14 @@ class EventRehearsalRunSection extends StatelessWidget {
     required this.session,
     required this.isLoading,
     required this.onControl,
+    this.error,
   });
 
   final EventRehearsalSession session;
   final bool isLoading;
+
+  /// Why the last of its commands did not go through; it stays under them.
+  final Object? error;
   final void Function(EventRehearsalControlAction action, int? minutes)
   onControl;
 
@@ -103,6 +117,13 @@ class EventRehearsalRunSection extends StatelessWidget {
     );
     return CatchSection(
       title: context.l10n.hostEventRehearsalRunTitle,
+      footer: switch (error) {
+        null => null,
+        final error => CatchLocalizedErrorBanner(
+          error,
+          context: AppErrorContext.event,
+        ),
+      },
       children: [
         CatchField.control(
           copy: catchFieldCopy(context.l10n),
@@ -126,7 +147,6 @@ class EventRehearsalRunSection extends StatelessWidget {
                 EventRehearsalStatus.draft || EventRehearsalStatus.ready => [
                   CatchButton(
                     label: context.l10n.hostEventRehearsalStart,
-                    size: CatchButtonSize.md,
                     status: isLoading
                         ? CatchButtonStatus.loading
                         : CatchButtonStatus.idle,
@@ -141,7 +161,6 @@ class EventRehearsalRunSection extends StatelessWidget {
                 EventRehearsalStatus.running => [
                   CatchButton(
                     label: context.l10n.hostEventRehearsalPause,
-                    size: CatchButtonSize.md,
                     variant: CatchButtonVariant.secondary,
                     status: isLoading
                         ? CatchButtonStatus.loading
@@ -157,7 +176,6 @@ class EventRehearsalRunSection extends StatelessWidget {
                 EventRehearsalStatus.paused => [
                   CatchButton(
                     label: context.l10n.hostEventRehearsalResume,
-                    size: CatchButtonSize.md,
                     status: isLoading
                         ? CatchButtonStatus.loading
                         : CatchButtonStatus.idle,
@@ -176,7 +194,6 @@ class EventRehearsalRunSection extends StatelessWidget {
                   session.status != EventRehearsalStatus.complete) ...[
                 CatchButton(
                   label: context.l10n.hostEventRehearsalPrevious,
-                  size: CatchButtonSize.md,
                   variant: CatchButtonVariant.quiet,
                   status: isLoading
                       ? CatchButtonStatus.loading
@@ -190,7 +207,6 @@ class EventRehearsalRunSection extends StatelessWidget {
                 ),
                 CatchButton(
                   label: context.l10n.hostEventRehearsalNext,
-                  size: CatchButtonSize.md,
                   variant: CatchButtonVariant.secondary,
                   status: isLoading
                       ? CatchButtonStatus.loading
@@ -204,7 +220,6 @@ class EventRehearsalRunSection extends StatelessWidget {
                 ),
                 CatchButton(
                   label: context.l10n.hostEventRehearsalAdvanceFive,
-                  size: CatchButtonSize.md,
                   variant: CatchButtonVariant.secondary,
                   onPressed: isLoading
                       ? null
@@ -215,7 +230,6 @@ class EventRehearsalRunSection extends StatelessWidget {
                 ),
                 CatchButton(
                   label: context.l10n.hostEventRehearsalAdvanceFifteen,
-                  size: CatchButtonSize.md,
                   variant: CatchButtonVariant.secondary,
                   onPressed: isLoading
                       ? null
@@ -227,7 +241,6 @@ class EventRehearsalRunSection extends StatelessWidget {
                 ),
                 CatchButton(
                   label: context.l10n.hostEventRehearsalComplete,
-                  size: CatchButtonSize.md,
                   variant: CatchButtonVariant.danger,
                   status: isLoading
                       ? CatchButtonStatus.loading

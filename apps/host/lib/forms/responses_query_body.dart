@@ -97,41 +97,43 @@ class HostResponsesQueryBody extends StatelessWidget {
           variant: CatchTextVariant.bodySmall,
           tone: CatchTextTone.secondary,
         ),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          gap: CatchStackGap.g8,
-          wrap: true,
+        CatchToolRow(
           children: [
-            CatchChip.filter(
+            CatchButton(
               key: const ValueKey<String>('response-query-exit'),
               label: l10n.hostResponseQueryReviewInbox,
               leading: CatchIcon(CatchIcons.back),
-              size: CatchChipSize.sm,
+              variant: CatchButtonVariant.quiet,
               onPressed: onExit,
             ),
-            CatchChip.filter(
+            CatchToolButton(
               key: const ValueKey<String>('response-query-sort'),
               label: sortLabel,
-              leading: CatchIcon(CatchIcons.sort),
-              size: CatchChipSize.sm,
-              onPressed: loading ? null : onSort,
+              icon: CatchIcons.sort,
+              onPressed: loading ? _wait : onSort,
             ),
-            CatchChip.filter(
+            CatchToolButton(
               key: const ValueKey<String>('response-query-filter'),
-              label: filterCount == 0
-                  ? l10n.hostResponseQueryEditorTitle
-                  : l10n.hostResponseQueryFilterCount(count: filterCount),
-              leading: CatchIcon(CatchIcons.filters),
-              size: CatchChipSize.sm,
-              onPressed: loading || view.catalog.isEmpty ? null : onFilter,
+              label: l10n.hostResponseQueryEditorTitle,
+              semanticsLabel: filterCount == 0
+                  ? null
+                  : '${l10n.hostResponseQueryEditorTitle}, '
+                        '${l10n.hostResponseQueryFilterCount(count: filterCount)}',
+              icon: CatchIcons.filters,
+              count: filterCount,
+              onPressed: loading
+                  ? _wait
+                  : view.catalog.isEmpty
+                  ? null
+                  : onFilter,
             ),
             if (filterCount > 0)
-              CatchChip.filter(
+              CatchButton(
                 key: const ValueKey<String>('response-query-clear'),
                 label: l10n.hostFiltersResetAll,
                 leading: CatchIcon(CatchIcons.close),
-                size: CatchChipSize.sm,
-                onPressed: loading ? null : onClearFilter,
+                variant: CatchButtonVariant.quiet,
+                onPressed: loading ? _wait : onClearFilter,
               ),
           ],
         ),
@@ -202,7 +204,6 @@ class HostResponsesQueryBody extends StatelessWidget {
                       CatchButton(
                         key: const ValueKey<String>('response-query-offer'),
                         label: l10n.hostResponseOfferEvent,
-                        size: CatchButtonSize.sm,
                         onPressed: onOffer,
                       ),
                     CatchButton(
@@ -211,7 +212,6 @@ class HostResponsesQueryBody extends StatelessWidget {
                       ),
                       label: l10n.hostResponseQueryClearSelection,
                       variant: CatchButtonVariant.quiet,
-                      size: CatchButtonSize.sm,
                       onPressed: onClearSelection,
                     ),
                   ],
@@ -227,7 +227,7 @@ class HostResponsesQueryBody extends StatelessWidget {
                   key: ValueKey<String>('query-response-${row.responseId}'),
                   title: row.identity.primaryLabel ?? l10n.hostFormsAnonymous,
                   subtitle: row.formTitle,
-                  meta: hostFormAgo(row.submittedAt, now),
+                  meta: hostFormAgo(l10n, row.submittedAt, now),
                   selected: view.selectedIds.contains(row.responseId),
                   badge: row.status == HostFormResponseStatus.withdrawn
                       ? CatchIndexRowBadge(
@@ -269,22 +269,17 @@ class HostResponsesQueryBody extends StatelessWidget {
             title: l10n.hostFormsResponsesExportTitle,
             dividers: CatchSectionPlacement.none,
             children: [
-              CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                wrap: true,
+              CatchToolRow(
                 children: [
                   for (final format in HostFormExportFormat.values)
-                    CatchButton(
+                    CatchToolButton(
                       key: ValueKey<String>('response-export-${format.name}'),
                       label: exportBusy && export.command?.format == format
                           ? l10n.hostAudiencePreparingExport
                           : format == HostFormExportFormat.csv
                           ? l10n.hostFormExportCsv
                           : l10n.hostFormExportXlsx,
-                      variant: CatchButtonVariant.secondary,
-                      size: CatchButtonSize.sm,
-                      leading: CatchIcon(CatchIcons.download),
+                      icon: CatchIcons.download,
                       onPressed: !counted || exportBusy || exportWaiting
                           ? null
                           : () => onExport!(format),
@@ -294,19 +289,18 @@ class HostResponsesQueryBody extends StatelessWidget {
                       key: const ValueKey<String>('response-export-retry'),
                       label: l10n.hostFormExportStillPreparing,
                       variant: CatchButtonVariant.quiet,
-                      size: CatchButtonSize.sm,
                       onPressed: onRetryExport,
-                    ),
-                  if (export.status == HostResponseExportStatus.ready &&
-                      export.receipt?.downloadUrl != null)
-                    CatchButton(
-                      key: const ValueKey<String>('response-export-ready'),
-                      label: l10n.hostFormExportReady,
-                      size: CatchButtonSize.sm,
-                      onPressed: onOpenExport,
                     ),
                 ],
               ),
+              if (export.status == HostResponseExportStatus.ready &&
+                  export.receipt?.downloadUrl != null)
+                CatchButton(
+                  key: const ValueKey<String>('response-export-ready'),
+                  label: l10n.hostFormExportReady,
+                  fullWidth: true,
+                  onPressed: onOpenExport,
+                ),
               if (switch (export.status) {
                     HostResponseExportStatus.stale =>
                       l10n.hostsHostAudienceRefresh,
@@ -330,4 +324,7 @@ class HostResponsesQueryBody extends StatelessWidget {
   }
 
   static const _placeholderRows = 3;
+
+  /// A tap while the answers are read does nothing; no button fades for it.
+  static void _wait() {}
 }

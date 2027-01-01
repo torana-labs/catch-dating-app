@@ -88,7 +88,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Edit groups'));
+    await tester.tap(find.text('Edit tables'));
     expect(edits, 1);
     expect(find.byType(EventSuccessCompatibilitySection), findsOneWidget);
   });
@@ -128,7 +128,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Edit rotations'));
+    await tester.tap(find.text('Change the pairs'));
     expect(edits, 1);
   });
 }

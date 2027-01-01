@@ -22,7 +22,7 @@ final hostDuplicatesPhoneCapture = ScreenCaptureEntry(
   disableAnimations: true,
   providerOverrides: [
     ...hostShellCaptureOverrides(HostOperationsFixtures.hostUid),
-    for (final view in HostDuplicatesView.values)
+    for (final view in HostDuplicatesFilter.values)
       hostDuplicatesControllerProvider(
         peopleOrganizer.id,
         view,

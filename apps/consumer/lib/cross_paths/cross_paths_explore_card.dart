@@ -11,8 +11,10 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/profile/profile_surface/profile_surface.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
@@ -196,7 +198,6 @@ class CrossPathsEventContextCard extends StatelessWidget {
           CatchButton(
             label: context.l10n.crossPathsExploreCardActionSeeEvent,
             leading: CatchIcon(CatchIcons.forward, size: CatchIconSize.xs),
-            size: CatchButtonSize.md,
             variant: CatchButtonVariant.secondary,
             fullWidth: true,
             onPressed: onEventSelected,
@@ -279,6 +280,13 @@ class CrossPathsProfilePreviewSheet extends ConsumerWidget {
               variant: CatchTextVariant.bodySmall,
               tone: CatchTextTone.secondary,
               align: TextAlign.center,
+            ),
+            gapH8,
+          ],
+          if (mutation.error case final error? when !mutation.isLoading) ...[
+            CatchLocalizedErrorBanner(
+              writeFailure(error),
+              context: AppErrorContext.explore,
             ),
             gapH8,
           ],
@@ -413,14 +421,8 @@ class CrossPathsProfilePreviewSheet extends ConsumerWidget {
       if (context.mounted) {
         showCatchNotice(context, context.l10n.crossPathsInvitationSentMessage);
       }
-    } catch (error) {
-      if (context.mounted) {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.explore,
-        );
-      }
+    } on Object {
+      // The notice over the button says why.
     }
   }
 
@@ -439,14 +441,8 @@ class CrossPathsProfilePreviewSheet extends ConsumerWidget {
           AnalyticsParameters.surface: 'explore_profile',
         },
       );
-    } catch (error) {
-      if (context.mounted) {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.explore,
-        );
-      }
+    } on Object {
+      // The notice over the button says why.
     }
   }
 }

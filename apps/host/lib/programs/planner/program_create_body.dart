@@ -1,10 +1,9 @@
 import 'package:catch_host_app/programs/program_create_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/forms/time_zone_field.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/time/time_formatters.dart';
-import 'package:catch_platform/time/time_zone_catalog.dart';
 import 'package:catch_programmes/domain/program_models.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -78,42 +77,33 @@ class HostProgramCreateBody extends StatelessWidget {
           ),
         CatchSection(
           title: l10n.hostProgramCreateWhat,
-          dividers: CatchSectionPlacement.none,
-          children: [
-            CatchStack(
-              gap: CatchStackGap.g8,
-              children: [
-                for (final kind in kinds)
-                  CatchChoiceTile(
-                    key: ValueKey<String>(
-                      'host-programme-create-kind-${kind.name}',
-                    ),
-                    variant: CatchChoiceTileVariant.row,
-                    contractExemption:
-                        'Programme kind for createOrganizerProgram.',
-                    title: switch (kind) {
-                      ProgramKind.wedding => l10n.hostProgramKindWedding,
-                      ProgramKind.corporate => l10n.hostProgramCreateOffsite,
-                      _ => l10n.hostProgramCreateOther,
-                    },
-                    icon: switch (kind) {
-                      ProgramKind.wedding => CatchIcons.celebrate,
-                      ProgramKind.corporate => CatchIcons.business,
-                      _ => CatchIcons.event,
-                    },
-                    format: kind == ProgramKind.wedding
-                        ? CatchFormat.nightsOut
-                        : null,
-                    selected: values.kind == kind,
-                    onTap: locked ? null : () => onKind(kind),
-                  ),
-              ],
+          footer: switch (message(ProgramCreateField.kind)) {
+            null => null,
+            final text => CatchText(
+              text,
+              variant: CatchTextVariant.bodyMeta,
+              tone: CatchTextTone.danger,
             ),
-            if (message(ProgramCreateField.kind) case final text?)
-              CatchText(
-                text,
-                variant: CatchTextVariant.bodyMeta,
-                tone: CatchTextTone.danger,
+          },
+          children: [
+            for (final kind in kinds)
+              CatchChoiceRow(
+                key: ValueKey<String>(
+                  'host-programme-create-kind-${kind.name}',
+                ),
+                contractExemption: 'Programme kind for createOrganizerProgram.',
+                title: switch (kind) {
+                  ProgramKind.wedding => l10n.hostProgramKindWedding,
+                  ProgramKind.corporate => l10n.hostProgramCreateOffsite,
+                  _ => l10n.hostProgramCreateOther,
+                },
+                icon: switch (kind) {
+                  ProgramKind.wedding => CatchIcons.celebrate,
+                  ProgramKind.corporate => CatchIcons.business,
+                  _ => CatchIcons.event,
+                },
+                selected: values.kind == kind,
+                onTap: locked ? null : () => onKind(kind),
               ),
           ],
         ),
@@ -169,25 +159,14 @@ class HostProgramCreateBody extends StatelessWidget {
         CatchSection(
           dividers: CatchSectionPlacement.none,
           children: [
-            CatchField.select(
+            TimeZoneField(
               key: const ValueKey<String>('host-programme-create-timezone'),
-              copy: copy,
-              title: l10n.hostProgramCreateTimezone,
-              contractExemption: 'IANA time zone for createOrganizerProgram.',
-              values: ianaTimeZoneOptions(selected: timezone),
+              label: l10n.hostProgramCreateTimezone,
               value: timezone.isEmpty ? null : timezone,
-              itemLabelBuilder: (identifier) => [
-                timeZonePlace(identifier),
-                timeZoneUtcOffset(identifier, start ?? DateTime.now()),
-              ].join(' · '),
-              helperText:
-                  message(ProgramCreateField.timezone) ??
-                  l10n.hostProgramCreateTimezoneHelp,
-              onChanged: locked
-                  ? null
-                  : (String? value) {
-                      if (value != null) onTimezone(value);
-                    },
+              on: start ?? DateTime.now(),
+              help: l10n.hostProgramCreateTimezoneHelp,
+              error: message(ProgramCreateField.timezone),
+              onChanged: locked ? null : (zone) => onTimezone(zone!),
             ),
           ],
         ),
@@ -222,26 +201,27 @@ class _HostProgramDaySheetState extends State<HostProgramDaySheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final value = _value;
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        CatchCalendar(
+          month: value ?? widget.min ?? widget.today,
+          label: widget.title,
+          value: value,
+          min: widget.min ?? widget.today,
+          onChanged: (day) => setState(() => _value = day),
+        ),
+      ],
       title: widget.title,
-      footer: CatchButton.sheet(
+      primary: CatchDockAction(
         key: const ValueKey<String>('host-programme-day-use'),
         label: value == null
             ? widget.title
             : l10n.hostProgramCreateUseDay(
                 day: AppTimeFormatters.weekdayDayMonth(value),
               ),
-        role: CatchButtonEmphasis.commit,
         onPressed: value == null
             ? null
             : () => Navigator.of(context).pop(value),
-      ),
-      child: CatchCalendar(
-        month: value ?? widget.min ?? widget.today,
-        label: widget.title,
-        value: value,
-        min: widget.min ?? widget.today,
-        onChanged: (day) => setState(() => _value = day),
       ),
     );
   }

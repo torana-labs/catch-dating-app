@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/components/catch_action_row.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -45,7 +46,7 @@ void main() {
     expect(find.byType(CatchSurface), findsOneWidget);
   });
 
-  testWidgets('a bar puts the text secondary before a large primary', (
+  testWidgets('a bar puts the text secondary before the primary', (
     tester,
   ) async {
     var published = 0;
@@ -60,8 +61,18 @@ void main() {
       ),
       bottomPadding: 34,
     );
-    expect(_button(tester, 'Publish').size, CatchButtonSize.lg);
     expect(_button(tester, 'Publish').fullWidth, isTrue);
+    expect(
+      tester
+          .getSize(
+            find.descendant(
+              of: find.widgetWithText(CatchButton, 'Publish'),
+              matching: find.byKey(const ValueKey('catch_button.face')),
+            ),
+          )
+          .height,
+      CatchButtonTokens.largeHeight,
+    );
     expect(_button(tester, 'Preview').variant, CatchButtonVariant.quiet);
     expect(
       tester.getRect(find.text('Preview')).right,
@@ -77,6 +88,71 @@ void main() {
     expect(published, 1);
   });
 
+  testWidgets('a footer with one quiet action draws it outlined and full', (
+    tester,
+  ) async {
+    var done = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CatchRoot(
+          theme: CatchThemeMode.day,
+          child: Material(
+            child: Center(
+              child: SizedBox(
+                width: 350,
+                child: CatchActionRow(
+                  secondary: CatchDockAction(
+                    label: 'Done',
+                    onPressed: () => done++,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final button = _button(tester, 'Done');
+    expect(button.variant, CatchButtonVariant.secondary);
+    final face = find.byKey(const ValueKey('catch_button.face'));
+    expect(tester.getSize(face), const Size(350, 48));
+    final decoration =
+        tester.widget<DecoratedBox>(face).decoration as BoxDecoration;
+    expect(decoration.color, Colors.transparent);
+    expect((decoration.border! as Border).top.color.a, 1);
+    await tester.tap(find.text('Done'));
+    expect(done, 1);
+  });
+
+  testWidgets('stacked, only the words of the quiet action take the tap', (
+    tester,
+  ) async {
+    var discarded = 0;
+    await _pump(
+      tester,
+      CatchDock(
+        primary: CatchDockAction(
+          label: 'Save and tell everyone who is coming',
+          onPressed: () {},
+        ),
+        secondary: CatchDockAction(
+          label: 'Discard',
+          destructive: true,
+          onPressed: () => discarded++,
+        ),
+      ),
+    );
+    final words = tester.getRect(find.text('Discard'));
+    final main = tester.getRect(
+      find.text('Save and tell everyone who is coming'),
+    );
+    expect(words.bottom, lessThan(main.top));
+    await tester.tapAt(Offset(350, words.center.dy));
+    expect(discarded, 0);
+    await tester.tap(find.text('Discard'));
+    expect(discarded, 1);
+  });
+
   testWidgets('a summary replaces the secondary action', (tester) async {
     await _pump(
       tester,
@@ -89,31 +165,6 @@ void main() {
     );
     expect(find.text('₹1,200'), findsOneWidget);
     expect(find.text('Later'), findsNothing);
-  });
-
-  testWidgets('a pane puts what comes next beside the three actions', (
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      const CatchDock(
-        placement: CatchDockPlacement.pane,
-        primary: CatchDockAction(label: 'Approve'),
-        secondary: CatchDockAction(label: 'Ask'),
-        danger: CatchDockAction(label: 'Reject'),
-        next: Text('Then: Harbor Social'),
-      ),
-      width: 900,
-    );
-    expect(find.byKey(const ValueKey('catch_dock.pane')), findsOneWidget);
-    expect(find.text('Then: Harbor Social'), findsOneWidget);
-    final reject = tester.getRect(find.text('Reject'));
-    final ask = tester.getRect(find.text('Ask'));
-    final approve = tester.getRect(find.text('Approve'));
-    expect(reject.right, lessThan(ask.left));
-    expect(ask.right, lessThan(approve.left));
-    expect(_button(tester, 'Approve').size, CatchButtonSize.md);
-    expect(_button(tester, 'Reject').variant, CatchButtonVariant.quiet);
   });
 
   testWidgets('a loading primary shows the busy state', (tester) async {

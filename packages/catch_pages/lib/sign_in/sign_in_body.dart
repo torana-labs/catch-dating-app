@@ -2,11 +2,21 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/sign_in/auth_form_keys.dart';
 import 'package:catch_pages/sign_in/auth_step_screen.dart';
 import 'package:catch_platform/app_config.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
+import 'package:catch_platform/forms/phone_number_field.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/startup/startup_animation_scope.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
+
+enum _SignInField { phone }
+
+// Onboarding copies this number into its draft, so the draft's limit holds.
+final _limits = {
+  _SignInField.phone:
+      CatchContractConstraints.onboardingDraftDocumentPhoneNumber.limits,
+};
 
 /// Sign-in on one screen, for both apps. The wordmark heads the page with
 /// one quiet way out on its line: the guest app's Look around first, or the
@@ -156,37 +166,32 @@ class SignInBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        AuthPhoneNumberField(
-          label: l10n.authPhoneFieldLabel,
-          placeholder: l10n.authPhoneFieldPlaceholder,
-          controller: phoneController,
-          countryCode: countryCode,
-          onCountryChanged: onCountryChanged,
-          inputKey: AuthFormKeys.phoneField,
-          enabled: !sending,
-          autofocus: true,
-          hasError: phoneError != null,
-          onChanged: onPhoneChanged,
-          onSubmitted: (_) => onPhoneSubmitted(),
-        ),
-        if (phoneError case final error?) ...[
-          gapH8,
-          CatchNotice.inline(
-            key: AuthFormKeys.phoneError,
-            body: error,
-            tone: CatchNoticeTone.danger,
+        CatchFormScope(
+          limits: _limits,
+          child: PhoneNumberField(
+            key: AuthFormKeys.phoneField,
+            field: _SignInField.phone,
+            label: l10n.authPhoneFieldLabel,
+            value: (dialCode: countryCode, number: phoneController.text),
+            onChanged: sending
+                ? null
+                : (phone) {
+                    if (phone.dialCode != countryCode) {
+                      onCountryChanged(phone.dialCode);
+                    }
+                    if (phone.number != phoneController.text) {
+                      phoneController.text = phone.number;
+                      onPhoneChanged(phone.number);
+                    }
+                  },
+            autofocus: true,
+            help: l10n.authPhoneHelper,
+            error: phoneError,
+            onDone: onPhoneSubmitted,
           ),
-        ],
-        if (sendError case final error?) ...[
-          gapH8,
-          CatchNotice.inline(body: error, tone: CatchNoticeTone.danger),
-        ],
-        gapH8,
-        CatchText(
-          l10n.authPhoneHelper,
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
         ),
+        if (sendError case final error?)
+          CatchNotice.inline(body: error, tone: CatchNoticeTone.danger),
       ],
     );
 
@@ -201,7 +206,6 @@ class SignInBody extends StatelessWidget {
       label: l10n.authChangeNumberAction,
       onPressed: onChangeNumber,
       variant: CatchButtonVariant.quiet,
-      size: CatchButtonSize.sm,
     );
     final minutes = secondsUntilResend ~/ 60;
     final seconds = (secondsUntilResend % 60).toString().padLeft(2, '0');
@@ -217,6 +221,11 @@ class SignInBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
+        CatchText(
+          l10n.authPhoneFieldLabel,
+          variant: CatchTextVariant.labelAction,
+        ),
+        gapH8,
         // The number, read-only on the grey block, at the field's height.
         CatchSurface(
           padding: CatchSurfacePadding.none,
@@ -275,7 +284,6 @@ class SignInBody extends StatelessWidget {
                   label: l10n.authResendCodeAction,
                   onPressed: canResend ? onResend : null,
                   variant: CatchButtonVariant.quiet,
-                  size: CatchButtonSize.sm,
                 )
               : CatchText(
                   status,
@@ -312,7 +320,6 @@ class SignInBody extends StatelessWidget {
           : l10n.authLookAroundAction,
       onPressed: onHeaderAction,
       variant: CatchButtonVariant.quiet,
-      size: CatchButtonSize.sm,
     );
 
     // A new host reads what the app does and that it starts free. It stays
@@ -367,16 +374,6 @@ class SignInBody extends StatelessWidget {
               if (role.isHost)
                 CatchRevealViewport(animation: blocks[0], child: pitch),
               gapH24,
-              CatchRevealViewport(
-                animation: blocks[0],
-                child: ExcludeSemantics(
-                  child: CatchText(
-                    l10n.authPhoneFieldLabel,
-                    variant: CatchTextVariant.labelAction,
-                  ),
-                ),
-              ),
-              gapH8,
               CatchRevealViewport(
                 animation: blocks[1],
                 child: AnimatedSwitcher(

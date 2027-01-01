@@ -46,6 +46,7 @@ class HostOfferRequestSection extends StatelessWidget {
                 : CatchButtonStatus.idle,
             onPressed: busy || view.sending ? null : onSend,
           );
+    final error = view.failed ? l10n.hostFormsOfferRequestFailed : null;
     return CatchStack(
       key: const ValueKey<String>('host-offer-payment-request'),
       gap: CatchStackGap.g6,
@@ -55,6 +56,7 @@ class HostOfferRequestSection extends StatelessWidget {
             title: title,
             note: note,
             text: message,
+            error: error,
             actions: [send],
           )
         else ...[
@@ -64,13 +66,10 @@ class HostOfferRequestSection extends StatelessWidget {
             variant: CatchTextVariant.bodyMeta,
             tone: CatchTextTone.secondary,
           ),
+          if (error != null)
+            CatchNotice.inline(body: error, tone: CatchNoticeTone.danger),
           ?send,
         ],
-        if (view.failed)
-          CatchNotice.inline(
-            body: l10n.hostFormsOfferRequestFailed,
-            tone: CatchNoticeTone.warning,
-          ),
       ],
     );
   }

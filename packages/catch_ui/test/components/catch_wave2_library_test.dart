@@ -87,8 +87,10 @@ void main() {
               onPressed: null,
               count: 84,
             ),
-            CatchChip.link(
+            CatchChip.choice(
               label: 'Trivia regulars',
+              selected: false,
+              mode: CatchChipMode.single,
               onPressed: () => pressed++,
               count: 61,
             ),
@@ -179,7 +181,6 @@ void main() {
             label: 'Open Razorpay',
             onPressed: null,
             variant: CatchButtonVariant.quiet,
-            size: CatchButtonSize.sm,
             trailing: Icon(CatchIcons.openExternal),
           ),
         ),
@@ -273,6 +274,5 @@ const _copy = CatchFieldCopy(
   savingSemanticLabel: 'Saving',
   savedSemanticLabel: 'Saved',
   emptyValueText: _label,
-  selectPlaceholder: _nullableLabel,
   clearTooltip: _nullableLabel,
 );

@@ -1,7 +1,9 @@
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_copy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,10 +14,14 @@ class EventRehearsalSimulatorBody extends StatefulWidget {
     required this.isLoading,
     required this.onBehavior,
     required this.onFault,
+    this.error,
   });
 
   final EventRehearsalBootstrap rehearsal;
   final bool isLoading;
+
+  /// Why the last of its commands did not go through; it stays under them.
+  final Object? error;
   final void Function(String actorId, EventRehearsalBehavior behavior)
   onBehavior;
   final ValueChanged<EventRehearsalFault> onFault;
@@ -29,6 +35,10 @@ class _EventRehearsalSimulatorBodyState
     extends State<EventRehearsalSimulatorBody> {
   String? _actorId;
   EventRehearsalBehavior _behavior = EventRehearsalBehavior.arriveLate;
+
+  /// The last command was a fault, so [EventRehearsalSimulatorBody.error]
+  /// belongs under the faults.
+  bool _faulted = false;
 
   @override
   void didUpdateWidget(covariant EventRehearsalSimulatorBody oldWidget) {
@@ -54,6 +64,13 @@ class _EventRehearsalSimulatorBodyState
       children: [
         CatchSection(
           title: context.l10n.hostEventRehearsalSimulationTitle,
+          footer: switch (_faulted ? null : widget.error) {
+            null => null,
+            final error => CatchLocalizedErrorBanner(
+              error,
+              context: AppErrorContext.event,
+            ),
+          },
           children: [
             CatchField.control(
               copy: catchFieldCopy(context.l10n),
@@ -136,7 +153,10 @@ class _EventRehearsalSimulatorBodyState
                       title: context.l10n.hostEventRehearsalApplyIssue,
                       icon: CatchIcons.play,
                       onTap: canEdit && selectedActorId != null
-                          ? () => widget.onBehavior(selectedActorId, _behavior)
+                          ? () {
+                              setState(() => _faulted = false);
+                              widget.onBehavior(selectedActorId, _behavior);
+                            }
                           : null,
                     ),
                   ),
@@ -149,6 +169,13 @@ class _EventRehearsalSimulatorBodyState
           const SizedBox(height: CatchGaps.section),
           CatchSection(
             title: context.l10n.hostEventRehearsalQaFaultsTitle,
+            footer: switch (_faulted ? widget.error : null) {
+              null => null,
+              final error => CatchLocalizedErrorBanner(
+                error,
+                context: AppErrorContext.event,
+              ),
+            },
             children: [
               CatchField.control(
                 copy: catchFieldCopy(context.l10n),
@@ -167,7 +194,10 @@ class _EventRehearsalSimulatorBodyState
                         variant: CatchMenuItemVariant.choice,
                       ),
                   ],
-                  onSelected: (fault, _) => widget.onFault(fault),
+                  onSelected: (fault, _) {
+                    setState(() => _faulted = true);
+                    widget.onFault(fault);
+                  },
                   builder: (context, controller, _) => CatchFieldLanes.single(
                     child: CatchField.nav(
                       copy: catchFieldCopy(context.l10n),
@@ -242,10 +272,14 @@ class EventRehearsalRecapSection extends StatelessWidget {
     required this.onReset,
     required this.onFork,
     required this.onExport,
+    this.error,
   });
 
   final EventRehearsalBootstrap rehearsal;
   final bool isLoading;
+
+  /// Why the last of its commands did not go through; it stays under them.
+  final Object? error;
   final VoidCallback onReset;
   final VoidCallback onFork;
   final VoidCallback onExport;
@@ -256,6 +290,13 @@ class EventRehearsalRecapSection extends StatelessWidget {
     children: [
       CatchSection(
         title: context.l10n.hostEventRehearsalRecapTitle,
+        footer: switch (error) {
+          null => null,
+          final error => CatchLocalizedErrorBanner(
+            error,
+            context: AppErrorContext.event,
+          ),
+        },
         children: [
           CatchField.control(
             copy: catchFieldCopy(context.l10n),
@@ -275,25 +316,23 @@ class EventRehearsalRecapSection extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Wrap(
-                  spacing: CatchSpacing.s2,
-                  runSpacing: CatchSpacing.s2,
+                CatchStack(
+                  direction: CatchStackDirection.row,
+                  gap: CatchStackGap.g8,
+                  wrap: true,
                   children: [
                     CatchButton(
                       label: context.l10n.hostEventRehearsalReset,
-                      size: CatchButtonSize.md,
                       variant: CatchButtonVariant.secondary,
                       onPressed: isLoading ? null : onReset,
                     ),
                     CatchButton(
                       label: context.l10n.hostEventRehearsalFork,
-                      size: CatchButtonSize.md,
                       variant: CatchButtonVariant.secondary,
                       onPressed: isLoading ? null : onFork,
                     ),
                     CatchButton(
                       label: context.l10n.hostEventRehearsalExport,
-                      size: CatchButtonSize.md,
                       variant: CatchButtonVariant.quiet,
                       onPressed: isLoading ? null : onExport,
                     ),

@@ -27,7 +27,6 @@ Widget catchButtonContractStates(BuildContext context) {
       'loading',
       'full-width',
       'with-icon',
-      'rounded',
       'large-text',
       'reduced-motion',
       'command',
@@ -143,15 +142,6 @@ Widget catchButtonContractStates(BuildContext context) {
         child: CatchButton(
           label: 'Add to calendar',
           leading: Icon(CatchIcons.addToCalendar),
-          onPressed: widgetbookNoop,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'rounded editorial bar',
-        child: CatchButton(
-          label: 'Review & publish',
-          mode: CatchButtonMode.rounded,
-          fullWidth: true,
           onPressed: widgetbookNoop,
         ),
       ),
@@ -602,6 +592,111 @@ Widget catchNavigationButtonContractStates(BuildContext context) {
               ),
             ),
           ],
+        ),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchAnswerInput,
+  path: '[Core primitives]/Selection',
+)
+Widget catchAnswerInputContractStates(BuildContext context) {
+  const replies = [
+    CatchOption(value: 'yes', label: 'Yes'),
+    CatchOption(value: 'maybe', label: 'Maybe'),
+    CatchOption(value: 'no', label: 'No'),
+  ];
+  const long = [
+    CatchOption(value: 'here', label: 'Here already'),
+    CatchOption(value: 'way', label: 'On the way'),
+    CatchOption(value: 'late', label: 'Running late'),
+    CatchOption(value: 'not', label: 'Not coming'),
+  ];
+  void answer(String value) {}
+
+  return WidgetbookContractFrame(
+    title: 'CatchAnswerInput',
+    contractId: 'catch.chip.field.answer',
+    states: const [
+      'unanswered',
+      'answered',
+      'locked',
+      'shared-width',
+      'two-lines',
+      'row-end',
+    ],
+    children: [
+      WidgetbookContractStateCard(
+        label: 'unanswered',
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: CatchAnswerInput<String>(
+            options: replies,
+            value: null,
+            onChanged: answer,
+          ),
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'answered',
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: CatchAnswerInput<String>(
+            options: replies,
+            value: 'maybe',
+            onChanged: answer,
+          ),
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'locked',
+        description: 'The given answer stays clear; the others fade.',
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: CatchAnswerInput<String>(
+            options: replies,
+            value: 'yes',
+            onChanged: null,
+          ),
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'shared-width',
+        description: 'In a field the buttons share the width.',
+        child: CatchControlField(
+          label: 'Dinner',
+          child: CatchAnswerInput<String>(
+            options: replies,
+            value: 'yes',
+            onChanged: answer,
+          ),
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'two-lines',
+        child: CatchControlField(
+          label: 'Arrival',
+          child: CatchAnswerInput<String>(
+            options: long,
+            value: 'way',
+            onChanged: answer,
+          ),
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'row-end',
+        child: CatchIndexRow(
+          title: 'Meera Joshi',
+          subtitle: 'Booked on Tuesday',
+          onTap: null,
+          end: CatchRowEnd.answer(
+            options: replies,
+            value: 'yes',
+            onChanged: answer,
+          ),
         ),
       ),
     ],

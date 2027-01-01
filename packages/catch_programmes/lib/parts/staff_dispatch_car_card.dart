@@ -138,8 +138,9 @@ class StaffDispatchCarCard extends StatelessWidget {
             label: ready || waiting == 0
                 ? l10n.hostStaffDispatchAction
                 : l10n.hostStaffDispatchWaiting(count: waiting),
-            variant: CatchButtonVariant.secondary,
-            size: CatchButtonSize.md,
+            variant: ready
+                ? CatchButtonVariant.primary
+                : CatchButtonVariant.secondary,
             fullWidth: true,
             onPressed: ready ? onDispatch : null,
           ),

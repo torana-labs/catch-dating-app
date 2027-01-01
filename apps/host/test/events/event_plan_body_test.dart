@@ -5,6 +5,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_live/domain/event_success_runtime.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -70,6 +71,12 @@ void main() {
       find.byKey(const ValueKey<String>('host-event-plan-add-step')),
     );
     expect(opened, [1, 'add']);
+    // What the line under a step is, is said once for all of them.
+    expect(
+      find.text('The line under each step is what guests see.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Guests see:'), findsNothing);
   });
 
   testWidgets('a locked plan reads its steps without editing', (tester) async {
@@ -119,6 +126,48 @@ void main() {
     expect(steps.single.durationMinutes, 12);
   });
 
+  testWidgets('a failed step save stays over Save, with what was typed', (
+    tester,
+  ) async {
+    Widget sheet(Object? error) => HostEventPlanStepSheet(
+      step: const EventSuccessPlanStep(
+        stepId: 'playbook-0',
+        title: 'Arrivals',
+        durationMinutes: 15,
+      ),
+      isNew: false,
+      onSave: (_) {},
+      saveError: error,
+    );
+    await _pump(tester, const SizedBox.shrink(), overlay: sheet(null));
+    expect(find.byType(CatchNotice), findsNothing);
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('host-event-plan-step-title')),
+        matching: find.byType(EditableText),
+      ),
+      'Doors',
+    );
+
+    await _pump(
+      tester,
+      const SizedBox.shrink(),
+      overlay: sheet(StateError('not saved')),
+    );
+    await pumpFeatureUiFor(tester, const Duration(seconds: 10));
+    expect(find.text('Doors'), findsOneWidget);
+    expect(
+      tester.getBottomLeft(find.byType(CatchNotice)).dy,
+      lessThan(
+        tester
+            .getTopLeft(
+              find.byKey(const ValueKey<String>('host-event-plan-step-save')),
+            )
+            .dy,
+      ),
+    );
+  });
+
   testWidgets('the step sheet saves the typed step', (tester) async {
     final saved = <EventSuccessPlanStep>[];
     var removed = 0;
@@ -144,6 +193,10 @@ void main() {
       'Doors',
     );
     await tester.pump();
+    await tester.tap(find.text('15 min'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('20 min'));
+    await pumpFeatureUi(tester);
     await tester.tap(
       find.byKey(const ValueKey<String>('host-event-plan-step-save')),
     );
@@ -152,7 +205,7 @@ void main() {
     );
     expect(saved.single.title, 'Doors');
     expect(saved.single.stepId, 'playbook-0');
-    expect(saved.single.durationMinutes, 15);
+    expect(saved.single.durationMinutes, 20);
     expect(removed, 1);
   });
 }

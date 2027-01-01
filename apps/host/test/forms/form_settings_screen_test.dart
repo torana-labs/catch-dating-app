@@ -27,10 +27,12 @@ void main() {
   ) async {
     await _pump(tester);
     final organizer = find.byWidgetPredicate(
-      (w) => w is CatchField && w.title == 'Offer updates from this organizer',
+      (w) => w is CatchField && w.title == 'Your announcements and updates',
     );
     final platform = find.byWidgetPredicate(
-      (w) => w is CatchField && w.title == 'Offer updates from ${Brand.name}',
+      (w) =>
+          w is CatchField &&
+          w.title == '${Brand.name}’s recommendations and updates',
     );
     expect(organizer, findsOneWidget);
     expect(platform, findsOneWidget);
@@ -56,10 +58,7 @@ void main() {
       expect(find.text(title), findsWidgets);
     }
     expect(
-      find.textContaining(
-        'Identity checks and contact creation do not grant messaging '
-        'permission.',
-      ),
+      find.textContaining('doesn’t give you permission to message them.'),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);
@@ -78,6 +77,22 @@ void main() {
     FocusManager.instance.primaryFocus?.unfocus();
     await pumpFeatureUi(tester);
     expect(controller.metadataTitles, contains('Sunday Social application'));
+  });
+
+  testWidgets('a form stays open to the end of its closing day', (
+    tester,
+  ) async {
+    final controller = await _pump(tester);
+    await ensureCentered(tester, find.text('Closes on'));
+    final field = tester.widget<CatchDateField>(
+      find.byKey(const ValueKey<String>('host-form-settings-closes')),
+    );
+    field.onChanged!(DateTime(2027, 3, 4));
+    field.onChanged!(null);
+    expect(controller.closings, [
+      DateTime(2027, 3, 4, 23, 59, 59, 999).toUtc(),
+      null,
+    ]);
   });
 
   testWidgets('publish review names consequences and runs publish', (
@@ -278,6 +293,7 @@ Future<_Recorded> _pump(
 /// The editor with its commands recorded instead of sent.
 class _Recorded {
   final List<String> metadataTitles = [];
+  final List<DateTime?> closings = [];
   final List<HostFormLifecycleAction> lifecycle = [];
   bool published = false;
   int undos = 0;
@@ -337,6 +353,7 @@ class _SettingsEditor extends HostFormEditorController {
     String? retentionCopy,
   }) {
     if (title != null) _recorded.metadataTitles.add(title);
+    if (setClosesAt) _recorded.closings.add(closesAt);
   }
 
   @override

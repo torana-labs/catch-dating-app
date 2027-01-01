@@ -24,21 +24,19 @@ class PhoneImportPersonRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final name = entry.displayName.trim();
-    final title = name.isEmpty ? l10n.phoneImportNoName : name;
-    return CatchIndexRow(
-      leading: CatchAvatar.system(name: title, size: CatchAvatarSize.md),
-      title: title,
-      meta: _meta(l10n),
+    final onAdd = this.onAdd;
+    return CatchPersonRow(
+      name: name,
+      support: _meta(l10n),
       onTap: onOpen,
-      end: switch (entry.stage) {
-        PhoneImportEntryStage.ready when onAdd != null => CatchRowEnd.action(
-          key: ValueKey<String>('phone-import-add-${entry.id}'),
-          label: l10n.phoneImportAdd,
-          semanticLabel: l10n.phoneImportAddNamed(name: title),
-          onPressed: onAdd,
-        ),
-        _ => const CatchRowEnd.opens(),
-      },
+      action: entry.stage == PhoneImportEntryStage.ready && onAdd != null
+          ? CatchRowEndAction(
+              key: ValueKey<String>('phone-import-add-${entry.id}'),
+              label: l10n.phoneImportAdd,
+              semanticLabel: l10n.phoneImportAddNamed(name: name),
+              onPressed: onAdd,
+            )
+          : null,
     );
   }
 

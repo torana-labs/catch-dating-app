@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_consumer_app/payments/payment_confirmation_controller.dart';
 import 'package:catch_consumer_app/payments/payment_confirmation_keys.dart';
 import 'package:catch_consumer_app/payments/payment_confirmation_loading_screen.dart';
+import 'package:catch_consumer_app/payments/payment_history_body.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
@@ -17,7 +18,6 @@ import 'package:catch_payments/domain/payment_confirmation_data.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_scaffold.dart';
@@ -67,6 +67,7 @@ class PaymentConfirmationScreen extends ConsumerWidget {
         if (data.status != PaymentStatus.completed) {
           return PaymentPendingCheckoutBody(
             data: data,
+            outcome: _returnOutcomeCopy(context.l10n, data.returnOutcome),
             event: event,
             failed:
                 data.status == PaymentStatus.failed ||
@@ -123,9 +124,12 @@ class PaymentPendingBody extends ConsumerWidget {
       );
     }
 
+    // A booking that never went through was not canceled either.
+    final bookingFailed = payment != null && payment.signUpFailed;
     final cancelled =
-        payment?.cancellationRefund != null ||
-        payment?.status == PaymentStatus.refunded;
+        !bookingFailed &&
+        (payment?.cancellationRefund != null ||
+            payment?.status == PaymentStatus.refunded);
     final failed =
         payment?.status == PaymentStatus.failed ||
         payment?.signUpFailed == true;
@@ -135,8 +139,9 @@ class PaymentPendingBody extends ConsumerWidget {
       event: event,
       failed: failed,
       cancelled: cancelled,
+      outcome: bookingFailed ? _bookingFailedCopy(payment, context.l10n) : null,
       providerLabel: _providerLabel(data.provider),
-      onOpenCheckout: cancelled || data.checkoutUrl == null
+      onOpenCheckout: cancelled || bookingFailed || data.checkoutUrl == null
           ? null
           : () => unawaited(controller.openCheckout(data.checkoutUrl!)),
       onViewPaymentHistory: () =>
@@ -159,6 +164,7 @@ class PaymentPendingCheckoutBody extends StatelessWidget {
     required this.event,
     required this.failed,
     this.cancelled = false,
+    this.outcome,
     required this.providerLabel,
     required this.onViewPaymentHistory,
     required this.onBackToEvent,
@@ -169,6 +175,10 @@ class PaymentPendingCheckoutBody extends StatelessWidget {
   final Event event;
   final bool failed;
   final bool cancelled;
+
+  /// What became of the money when there is no checkout left to finish. It
+  /// replaces the words of [failed] and [cancelled].
+  final PaymentOutcomeCopy? outcome;
   final String providerLabel;
   final VoidCallback? onOpenCheckout;
   final VoidCallback onViewPaymentHistory;
@@ -177,12 +187,17 @@ class PaymentPendingCheckoutBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final title = cancelled
+    final outcome = this.outcome;
+    final title = outcome != null
+        ? outcome.title
+        : cancelled
         ? l10n.paymentsCancellationLabel
         : failed
         ? l10n.paymentsPaymentConfirmationScreenTitlePaymentNotCompleted
         : l10n.paymentsPaymentConfirmationScreenTitleCheckoutIsWaiting;
-    final message = cancelled
+    final message = outcome != null
+        ? outcome.message
+        : cancelled
         ? l10n.paymentsCancellationCheckoutMessage
         : failed
         ? l10n.paymentsPaymentConfirmationScreenMessageProviderlabelDidNotComplete(
@@ -192,12 +207,16 @@ class PaymentPendingCheckoutBody extends StatelessWidget {
             providerLabel: providerLabel,
             providerLabel2: providerLabel,
           );
-    final status = cancelled
+    final status = outcome != null
+        ? outcome.title
+        : cancelled
         ? l10n.paymentsCancellationLabel
         : failed
         ? l10n.paymentsPaymentConfirmationScreenLabelFailed
         : l10n.paymentsPaymentConfirmationScreenLabelPending;
-    final onOpenCheckout = cancelled ? null : this.onOpenCheckout;
+    final onOpenCheckout = cancelled || outcome != null
+        ? null
+        : this.onOpenCheckout;
     final checkoutLabel = failed
         ? l10n.paymentsPaymentConfirmationScreenLabelTryProviderlabelAgain(
             providerLabel: providerLabel,
@@ -205,10 +224,17 @@ class PaymentPendingCheckoutBody extends StatelessWidget {
         : l10n.paymentsPaymentConfirmationScreenLabelOpenProviderlabelCheckout(
             providerLabel: providerLabel,
           );
-    final historyAction = CatchDockAction(
-      label: l10n.paymentsPaymentConfirmationScreenLabelViewPaymentHistory,
-      onPressed: onViewPaymentHistory,
-    );
+    // The history lists what was paid to us, not what an organizer was paid.
+    final historyAction = outcome != null && !outcome.inHistory
+        ? CatchDockAction(
+            label: l10n.paymentsPaymentConfirmationScreenLabelBackToEvent,
+            onPressed: onBackToEvent,
+          )
+        : CatchDockAction(
+            label:
+                l10n.paymentsPaymentConfirmationScreenLabelViewPaymentHistory,
+            onPressed: onViewPaymentHistory,
+          );
     return CatchRoot(
       child: CatchScreen(
         topBar: CatchTopBar(
@@ -233,25 +259,23 @@ class PaymentPendingCheckoutBody extends StatelessWidget {
                 ),
               ),
               CatchText(title, variant: CatchTextVariant.pageTitle),
-              CatchText(message, tone: CatchTextTone.secondary),
+              if (message != null)
+                CatchText(message, tone: CatchTextTone.secondary),
             ],
           ),
           CatchSection(
             children: [
-              CatchField.read(
-                copy: catchFieldCopy(l10n),
-                title: l10n.eventsEventJoinedCelebrationScreenLabelWhen,
-                valueText: '${event.longDateLabel} · ${event.timeRangeLabel}',
+              CatchFactRow(
+                label: l10n.eventsEventJoinedCelebrationScreenLabelWhen,
+                value: '${event.longDateLabel} · ${event.timeRangeLabel}',
               ),
-              CatchField.read(
-                copy: catchFieldCopy(l10n),
-                title: l10n.eventsEventJoinedCelebrationScreenLabelWhere,
-                valueText: event.locationName,
+              CatchFactRow(
+                label: l10n.eventsEventJoinedCelebrationScreenLabelWhere,
+                value: event.locationName,
               ),
-              CatchField.read(
-                copy: catchFieldCopy(l10n),
-                title: l10n.paymentsPendingCheckoutAmount,
-                valueText: EventFormatters.priceInPaise(
+              CatchFactRow(
+                label: l10n.paymentsPendingCheckoutAmount,
+                value: EventFormatters.priceInPaise(
                   data.amountInPaise,
                   currencyCode: data.currency,
                 ),
@@ -272,6 +296,46 @@ class PaymentPendingCheckoutBody extends StatelessWidget {
       ),
     );
   }
+}
+
+/// What became of a payment that gave no place. [message] is null when the
+/// title says it all.
+typedef PaymentOutcomeCopy = ({String title, String? message, bool inHistory});
+
+PaymentOutcomeCopy? _returnOutcomeCopy(
+  AppLocalizations l10n,
+  PaymentReturnOutcome? outcome,
+) => switch (outcome) {
+  PaymentReturnOutcome.refundPending => (
+    title: l10n.paymentsPaymentHistoryScreenLabelRefundPending,
+    message: l10n.paymentsPaymentHistoryScreenDetailNoSpotWasReservedd0a580,
+    inHistory: false,
+  ),
+  PaymentReturnOutcome.refunded => (
+    title: l10n.paymentsPaymentHistoryScreenLabelRefunded,
+    message: null,
+    inHistory: false,
+  ),
+  PaymentReturnOutcome.noRefund => (
+    title: l10n.paymentsCancellationLabel,
+    message: l10n.paymentsCancellationNoRefund,
+    inHistory: false,
+  ),
+  PaymentReturnOutcome.needsReview => (
+    title: l10n.coreAppErrorMessageVisiblecopyPaymentVerificationFailed,
+    message: l10n.coreAppErrorMessageVisiblecopyPaymentCouldNotBe,
+    inHistory: false,
+  ),
+  null => null,
+};
+
+PaymentOutcomeCopy _bookingFailedCopy(Payment payment, AppLocalizations l10n) {
+  final state = paymentStatusPresentation(payment, l10n);
+  return (
+    title: l10n.paymentsPaymentHistoryScreenLabelBookingFailed,
+    message: state.detail,
+    inHistory: true,
+  );
 }
 
 /// The provider's brand name from the payments catalog, or a neutral word

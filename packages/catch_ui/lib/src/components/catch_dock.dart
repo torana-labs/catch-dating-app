@@ -9,32 +9,29 @@ import 'package:catch_ui/src/primitives/catch_surface.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Where the dock sits. `auto` is a bar fixed to the bottom on compact and
-/// medium windows and a floating card on expanded ones; `pane` is the
-/// decision bar at the foot of a detail pane.
-enum CatchDockPlacement { auto, bar, card, pane }
+/// medium windows and a floating card on expanded ones.
+enum CatchDockPlacement { auto, bar, card }
 
 /// The bottom action bar: one primary action, with a secondary action or a
-/// summary beside it, in the system's four placements.
+/// summary beside it.
 ///
 /// In a bar one action fills the row. Beside a secondary action the primary
 /// keeps to its label's width at the trailing edge, and the secondary is text
 /// that starts on the page's content edge; when a large text size leaves no
 /// room for both on a line, the secondary takes its own line above. A
 /// summary (a price, a date, a count) comes first and lets the primary fill
-/// the rest. A card stacks the summary or secondary over the primary. A pane
-/// dock is a row of what comes next (or the summary) and the actions: the refusing action as a quiet danger button, the
-/// secondary, then the primary. A [header] sits above the actions
-/// in every placement: an offline notice, upload progress; a [footer] sits
-/// below them: a footnote. Past a fifth of the screen height, at large text,
-/// the header and the footer scroll rather than take the screen.
+/// the rest. A card stacks the summary or secondary over the primary. A
+/// [header] sits above the actions in either place: an offline notice, upload
+/// progress; a [footer] sits below them: a footnote. Past a fifth of the
+/// screen height, at large text, the header and the footer scroll rather than
+/// take the screen.
 ///
-/// The bar and the pane are one surface with the page: they paint the ground
-/// of the page above them through the home indicator to the bottom edge. A
-/// bar never draws a line; inside a CatchScreen the page scrolls under it and
-/// the screen fades the page out above it. A pane draws its top hairline
-/// while the body's content runs on beneath it. The dock follows the body's
-/// scroll through the scaffold around it, as an app bar does, so only the
-/// dock rebuilds; outside a scaffold it reads [CatchScreenScope].
+/// The bar is one surface with the page: it paints the ground of the page
+/// above it through the home indicator to the bottom edge, and never draws a
+/// line; inside a CatchScreen the page scrolls under it and the screen fades
+/// the page out above it. The dock follows the body's scroll through the
+/// scaffold around it, as an app bar does, so only the dock rebuilds; outside
+/// a scaffold it reads [CatchScreenScope].
 class CatchDock extends StatefulWidget {
   const CatchDock({
     super.key,
@@ -42,8 +39,6 @@ class CatchDock extends StatefulWidget {
     this.secondary,
     this.summary,
     this.placement = CatchDockPlacement.auto,
-    this.danger,
-    this.next,
     this.header,
     this.footer,
   }) : child = null;
@@ -59,9 +54,7 @@ class CatchDock extends StatefulWidget {
     this.footer,
   }) : primary = null,
        secondary = null,
-       summary = null,
-       danger = null,
-       next = null;
+       summary = null;
 
   /// Null only in [CatchDock.custom].
   final CatchDockAction? primary;
@@ -71,13 +64,6 @@ class CatchDock extends StatefulWidget {
   /// action in a bar or a card.
   final Widget? summary;
   final CatchDockPlacement placement;
-
-  /// `pane` only: the refusing action (Reject, Decline).
-  final CatchDockAction? danger;
-
-  /// `pane` only: what happens after the decision ("Then: Harbor Social · 3
-  /// left"), in place of the summary.
-  final Widget? next;
 
   /// Above the actions: a status line such as "Offline · 3 check-ins to
   /// send".
@@ -158,8 +144,7 @@ class _CatchDockState extends State<CatchDock> {
 
   @override
   Widget build(BuildContext context) {
-    final CatchDock(:primary, :secondary, :summary, :danger, :next, :child) =
-        widget;
+    final CatchDock(:primary, :secondary, :summary, :child) = widget;
     final tokens = CatchTokens.of(context);
     final place = widget.placementOf(context);
     final safeBottom = MediaQuery.paddingOf(context).bottom;
@@ -172,7 +157,6 @@ class _CatchDockState extends State<CatchDock> {
     // The page's own ground, or nothing until the page reports it: the
     // scaffold behind the dock then shows through, which is the same colour.
     final ground = screen?.ground;
-    final lead = place == CatchDockPlacement.pane ? next ?? summary : summary;
     // The dock's own text must not take the screen at large text sizes: past
     // a fifth of the screen height it scrolls, and its scrolling is its own.
     final textBound = BoxConstraints(
@@ -192,82 +176,9 @@ class _CatchDockState extends State<CatchDock> {
                 ),
               ),
     ];
-    final pane = place == CatchDockPlacement.pane;
     final primaryButton = primary == null
         ? null
-        : CatchPrimaryActionButton(
-            primary,
-            size: pane ? CatchButtonSize.md : CatchButtonSize.lg,
-            fullWidth: !pane,
-          );
-
-    if (pane) {
-      return DecoratedBox(
-        key: const ValueKey<String>('catch_dock.pane'),
-        decoration: BoxDecoration(
-          color: ground,
-          border: screen?.contentBelow ?? false
-              ? Border(top: BorderSide(color: tokens.line))
-              : null,
-        ),
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            CatchSpacing.s6,
-            CatchSpacing.s4,
-            CatchSpacing.s6,
-            safeBottom + CatchSpacing.s4,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            spacing: CatchSpacing.s3,
-            children: [
-              ?header,
-              if (primaryButton == null)
-                ?child
-              else
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: CatchSpacing.s3,
-                  runSpacing: CatchSpacing.s3,
-                  children: [
-                    ?lead,
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: CatchSpacing.s2,
-                      children: [
-                        if (danger != null)
-                          CatchButton(
-                            key: danger.key,
-                            label: danger.label,
-                            onPressed: danger.onPressed,
-                            variant: CatchButtonVariant.quiet,
-                            size: CatchButtonSize.md,
-                            foregroundColor: tokens.deepCoral,
-                          ),
-                        if (secondary != null)
-                          CatchButton(
-                            key: secondary.key,
-                            label: secondary.label,
-                            onPressed: secondary.onPressed,
-                            variant: CatchButtonVariant.secondary,
-                            size: CatchButtonSize.md,
-                            foregroundColor: secondary.destructive
-                                ? tokens.danger
-                                : null,
-                          ),
-                        primaryButton,
-                      ],
-                    ),
-                  ],
-                ),
-              ?footer,
-            ],
-          ),
-        ),
-      );
-    }
+        : CatchPrimaryActionButton(primary);
 
     if (place == CatchDockPlacement.card) {
       return Padding(
@@ -289,12 +200,12 @@ class _CatchDockState extends State<CatchDock> {
               if (primaryButton == null)
                 ?child
               else ...[
-                if (lead != null)
+                if (summary != null)
                   Padding(
                     padding: const EdgeInsetsDirectional.only(
                       end: CatchSpacing.s2,
                     ),
-                    child: lead,
+                    child: summary,
                   )
                 else if (secondary != null)
                   CatchButton(
@@ -302,7 +213,6 @@ class _CatchDockState extends State<CatchDock> {
                     label: secondary.label,
                     onPressed: secondary.onPressed,
                     variant: CatchButtonVariant.quiet,
-                    size: CatchButtonSize.lg,
                     foregroundColor: secondary.destructive
                         ? tokens.danger
                         : null,
@@ -318,7 +228,7 @@ class _CatchDockState extends State<CatchDock> {
     final Widget actions;
     if (primary == null || primaryButton == null) {
       actions = child!;
-    } else if (lead != null) {
+    } else if (summary != null) {
       // The summary takes its own width, up to half the bar; the primary
       // fills the rest.
       actions = LayoutBuilder(
@@ -329,7 +239,7 @@ class _CatchDockState extends State<CatchDock> {
               constraints: BoxConstraints(maxWidth: constraints.maxWidth / 2),
               child: Padding(
                 padding: const EdgeInsetsDirectional.only(end: CatchSpacing.s2),
-                child: lead,
+                child: summary,
               ),
             ),
             Expanded(child: primaryButton),

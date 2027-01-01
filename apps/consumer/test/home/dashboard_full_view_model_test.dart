@@ -37,7 +37,7 @@ void main() {
         final state = container.read(dashboardHomeScreenStateProvider);
         expect(state.status, DashboardHomeScreenStatus.empty);
         expect(state.notificationUid, isNull);
-        expect(state.header.title(_l10n), "Let's find your first event");
+        expect(state.header.title(_l10n, DateTime(2026, 6, 1, 9)), 'Morning');
       },
     );
 
@@ -193,7 +193,10 @@ void main() {
       expect(state.status, DashboardHomeScreenStatus.full);
       expect(healthReads, 0);
       expect(state.viewModel?.following.data?.map((e) => e.id), ['followed']);
-      expect(state.header.title(_l10n), 'Morning, Runner');
+      expect(
+        state.header.title(_l10n, DateTime(2026, 6, 1, 9)),
+        'Morning, Runner',
+      );
       expect(state.followedOrganizerIds, ['club-a']);
       expect(state.viewModel?.nextEvent?.eventId, event.id);
     });
@@ -376,7 +379,7 @@ void main() {
         now: now,
       );
       final state = DashboardHomeScreenState.full(
-        header: DashboardHomeHeaderModel.full(user: user, now: now),
+        header: DashboardHomeHeaderModel.full(user: user),
         user: user,
         viewModel: viewModel,
         followedOrganizerIds: const ['club-1'],

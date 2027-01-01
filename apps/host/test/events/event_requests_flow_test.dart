@@ -59,7 +59,7 @@ void main() {
     await pumpFeatureUi(tester);
     await tester.tap(
       find.descendant(
-        of: find.byType(CatchPageTabBar<HostEventGuestList>),
+        of: find.byType(CatchMetricPicker<HostEventGuestList>),
         matching: find.text(
           list == HostEventGuestList.asked ? 'Asked' : 'Waitlist',
         ),

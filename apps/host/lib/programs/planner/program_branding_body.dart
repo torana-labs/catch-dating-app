@@ -70,27 +70,20 @@ class HostProgramBrandingBody extends StatelessWidget {
           ),
         ),
         CatchSection(
-          title: l10n.hostProgramBrandingColour,
-          dividers: CatchSectionPlacement.none,
           children: [
-            CatchStack(
-              direction: CatchStackDirection.row,
-              gap: CatchStackGap.g8,
-              wrap: true,
-              children: [
+            CatchChoiceField<ProgramBrandColor>(
+              key: const ValueKey<String>('host-programme-branding-color'),
+              label: l10n.hostProgramBrandingColour,
+              value: branding.color,
+              options: [
                 for (final color in ProgramBrandColor.values)
-                  CatchChip.choice(
-                    key: ValueKey<String>(
-                      'host-programme-branding-${color.name}',
-                    ),
+                  CatchSelectionMenuItem(
+                    value: color,
                     label: hostProgramBrandColorLabel(l10n, color),
-                    selected: branding.color == color,
-                    mode: CatchChipMode.single,
-                    dot: programBrandFormat(color),
-                    colourWhenSelected: true,
-                    onPressed: () => onChanged(branding.copyWith(color: color)),
+                    format: programBrandFormat(color),
                   ),
               ],
+              onChanged: (color) => onChanged(branding.copyWith(color: color)),
             ),
           ],
         ),
@@ -179,13 +172,15 @@ class HostProgramBrandingBody extends StatelessWidget {
   }
 }
 
+/// What [color] looks like. Three stored words name another color than the one
+/// drawn; guests already have pages in those colors, so the names follow them.
 String hostProgramBrandColorLabel(
   AppLocalizations l10n,
   ProgramBrandColor color,
 ) => switch (color) {
   ProgramBrandColor.rani => l10n.hostProgramBrandingRani,
-  ProgramBrandColor.marigold => l10n.hostProgramBrandingMarigold,
+  ProgramBrandColor.marigold => l10n.hostProgramBrandingRose,
   ProgramBrandColor.mehendi => l10n.hostProgramBrandingMehendi,
-  ProgramBrandColor.rose => l10n.hostProgramBrandingRose,
-  ProgramBrandColor.haldi => l10n.hostProgramBrandingHaldi,
+  ProgramBrandColor.rose => l10n.hostProgramBrandingHaldi,
+  ProgramBrandColor.haldi => l10n.hostProgramBrandingMarigold,
 };

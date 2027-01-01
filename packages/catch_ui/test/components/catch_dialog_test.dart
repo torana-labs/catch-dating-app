@@ -1,3 +1,4 @@
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,89 @@ import '../support/pump_helpers.dart';
 enum _Decision { share, mute, block }
 
 void main() {
+  testWidgets('a long question in large text keeps its answers on screen', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: CatchTheme.light,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: const TextScaler.linear(2)),
+          child: child!,
+        ),
+        home: CatchDialog<bool>.confirmation(
+          title: 'Delete account?',
+          message: 'This can’t be undone. ' * 30,
+          actions: const [
+            CatchDialogAction(label: 'Cancel', value: false),
+            CatchDialogAction(label: 'Delete', value: true),
+          ],
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(tester.getBottomLeft(find.text('Delete')).dy, lessThan(844));
+  });
+
+  testWidgets('a question fills one answer, and another red one is outlined', (
+    tester,
+  ) async {
+    Future<Map<String, CatchButton>> ask(
+      List<CatchDialogAction<String>> answers,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CatchTheme.light,
+          home: CatchDialog<String>.confirmation(
+            title: 'Leave this event?',
+            message: 'The others stay.',
+            actions: answers,
+          ),
+        ),
+      );
+      return {
+        for (final button in tester.widgetList<CatchButton>(
+          find.byType(CatchButton),
+        ))
+          button.label: button,
+      };
+    }
+
+    const keep = CatchDialogAction(label: 'Keep it', value: 'keep');
+    const leave = CatchDialogAction(
+      label: 'Leave',
+      value: 'leave',
+      isDestructive: true,
+    );
+    const block = CatchDialogAction(
+      label: 'Leave and block',
+      value: 'block',
+      isDestructive: true,
+    );
+    final danger = CatchTokens.light.danger;
+
+    var buttons = await ask(const [keep, leave, block]);
+    expect(buttons['Keep it']!.variant, CatchButtonVariant.secondary);
+    expect(buttons['Keep it']!.foregroundColor, isNull);
+    expect(buttons['Leave']!.variant, CatchButtonVariant.danger);
+    expect(buttons['Leave']!.foregroundColor, isNull);
+    expect(buttons['Leave and block']!.variant, CatchButtonVariant.secondary);
+    expect(buttons['Leave and block']!.foregroundColor, danger);
+
+    buttons = await ask(const [
+      leave,
+      CatchDialogAction(label: 'Stay', value: 'stay', isDefault: true),
+    ]);
+    expect(buttons['Stay']!.variant, CatchButtonVariant.primary);
+    expect(buttons['Leave']!.variant, CatchButtonVariant.secondary);
+    expect(buttons['Leave']!.foregroundColor, danger);
+  });
+
   for (final scale in [1.0, 2.0]) {
     testWidgets('confirmation returns a typed stacked action at scale $scale', (
       tester,

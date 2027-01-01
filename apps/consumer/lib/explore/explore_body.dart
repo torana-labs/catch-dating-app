@@ -13,8 +13,11 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_pages/event/event_price_copy.dart';
 import 'package:catch_pages/event/tiles/event_tile_data.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/l10n/distance_formatter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -48,9 +51,14 @@ class ExploreBody extends StatefulWidget {
     this.onOpenPerson,
     this.onPersonSeen,
     this.onOpenRecommendation,
+    this.failures = const ExploreFailures(),
+    required this.onRetry,
   });
 
   final ExploreState state;
+
+  /// Reads the events again after they failed to load.
+  final VoidCallback onRetry;
 
   /// The clock "Tonight" and day names read from.
   final DateTime now;
@@ -82,6 +90,7 @@ class ExploreBody extends StatefulWidget {
 
   /// Opens an event from the "For you" rail.
   final ValueChanged<ExploreEventRecommendation>? onOpenRecommendation;
+  final ExploreFailures failures;
 
   @override
   State<ExploreBody> createState() => _ExploreBodyState();
@@ -150,7 +159,7 @@ class _ExploreBodyState extends State<ExploreBody> {
     );
     // The editorial rails: events picked for the viewer, then Cross Paths
     // people, after the first group of the feed.
-    final forYou = state.forYou;
+    final forYou = expanded ? state.allForYou : state.forYou;
     final editorial = [
       if (forYou != null)
         CatchSection(
@@ -270,26 +279,46 @@ class _ExploreBodyState extends State<ExploreBody> {
             onToggleActivityTag: filterActions.onToggleActivityTag,
             onToggleArea: filterActions.onToggleArea,
           ),
-        // The screen draws errors in place of the body.
-        if (state.status == ExploreStatus.loading)
-          CatchSkeleton.content(
-            child: CatchSection(
-              title: CatchSkeleton.sampleDateText,
-              dividers: CatchSectionPlacement.spaced,
-              columns: 2,
-              children: [
-                for (final format in [CatchFormat.games, CatchFormat.run])
-                  CatchEventCard(
-                    variant: CatchEventCardVariant.compact,
-                    title: CatchSkeleton.sampleRecordTitle,
-                    format: format,
-                    when: CatchSkeleton.sampleTimestampText,
-                    place: CatchSkeleton.sampleLocationText,
-                    price: CatchSkeleton.sampleTimestampText,
-                  ),
-              ],
-            ),
+        if (body.failures.refresh case final error?)
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.explore),
+        // What failed is the list: the search and the chips over it stay.
+        if (state.status == ExploreStatus.error)
+          CatchLocalizedErrorState(
+            state.error!,
+            context: AppErrorContext.explore,
+            mode: CatchErrorStateMode.inline,
+            onRetry: body.onRetry,
           ),
+        if (state.status == ExploreStatus.loading)
+          for (final _ in const ['first', 'second'])
+            CatchSkeleton.content(
+              child: CatchSection(
+                title: CatchSkeleton.sampleDateText,
+                dividers: CatchSectionPlacement.none,
+                children: [
+                  CatchRail(
+                    label: CatchSkeleton.sampleDateText,
+                    wrap: compact ? CatchRailMode.never : CatchRailMode.always,
+                    itemWidth: CatchLayout.recommendationRailItemMinWidth,
+                    children: [
+                      for (final format in const [
+                        CatchFormat.games,
+                        CatchFormat.run,
+                        CatchFormat.dinner,
+                      ])
+                        CatchEventCard(
+                          variant: CatchEventCardVariant.compact,
+                          title: CatchSkeleton.sampleRecordTitle,
+                          format: format,
+                          when: CatchSkeleton.sampleTimestampText,
+                          place: CatchSkeleton.sampleLocationText,
+                          price: CatchSkeleton.sampleTimestampText,
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
         if (state.status == ExploreStatus.launching)
           CatchEmptyState(
             icon: CatchIcons.city,
@@ -330,18 +359,25 @@ class _ExploreBodyState extends State<ExploreBody> {
                   variant: CatchButtonVariant.secondary,
                   onPressed: () => body.onQueryChanged(''),
                 )
-              else if (state.format != null)
-                CatchButton(
-                  label: l10n.exploreShowEveryFormat,
-                  variant: CatchButtonVariant.secondary,
-                  onPressed: () => body.onFormatSelected(null),
-                ),
-              if (!state.searching && state.sheetFilterCount > 0)
+              // One way out: clearing the filters also shows every format.
+              else if (state.sheetFilterCount > 0)
                 CatchButton(
                   key: const ValueKey<String>('explore-clear-filters'),
                   label: l10n.exploreExploreScreenLabelClearFilters,
                   variant: CatchButtonVariant.secondary,
                   onPressed: filterActions.onClearFilters,
+                )
+              else if (state.format != null)
+                CatchButton(
+                  label: l10n.exploreShowEveryFormat,
+                  variant: CatchButtonVariant.secondary,
+                  onPressed: () => body.onFormatSelected(null),
+                )
+              else if (body.onChangeCity != null)
+                CatchButton(
+                  label: l10n.exploreChangeCity,
+                  variant: CatchButtonVariant.secondary,
+                  onPressed: body.onChangeCity,
                 ),
             ],
           ),
@@ -418,72 +454,82 @@ class _ExploreBodyState extends State<ExploreBody> {
               if (index == 0) ...editorial,
             ],
           if (state.hasMore)
-            CatchButton(
-              key: const ValueKey<String>('explore-load-more'),
-              label: l10n.exploreLoadMore,
-              variant: CatchButtonVariant.secondary,
-              status: state.isLoadingMore
-                  ? CatchButtonStatus.loading
-                  : CatchButtonStatus.idle,
-              fullWidth: !expanded,
-              onPressed: state.isLoadingMore ? null : body.onLoadMore,
+            CatchStack(
+              children: [
+                if (body.failures.more case final error?)
+                  CatchLocalizedErrorBanner(
+                    error,
+                    context: AppErrorContext.explore,
+                  ),
+                CatchButton(
+                  key: const ValueKey<String>('explore-load-more'),
+                  label: l10n.exploreLoadMore,
+                  variant: CatchButtonVariant.secondary,
+                  status: state.isLoadingMore
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                  fullWidth: !expanded,
+                  onPressed: body.onLoadMore,
+                ),
+              ],
             ),
           // Organisers near the viewer: a short list with a link under it
           // that shows the rest in place.
           if (organizers.isNotEmpty)
-            CatchStack(
-              gap: CatchStackGap.g8,
-              align: CatchStackAlign.start,
+            CatchSection(
+              key: const ValueKey<String>('explore-organizers'),
+              title: state.searching
+                  ? l10n.exploreExploreFilterRailTextOrganizers
+                  : l10n.exploreOrganizersTitle,
+              columns: 2,
+              more: organizers.length <= exploreOrganizerPreviewCount
+                  ? null
+                  : CatchSectionMore(
+                      label: _allOrganizers
+                          ? l10n.exploreOrganizersShowFewer
+                          : l10n.exploreOrganizersShowAll(
+                              count: organizers.length,
+                            ),
+                      onPressed: () =>
+                          setState(() => _allOrganizers = !_allOrganizers),
+                    ),
               children: [
-                CatchSection(
-                  key: const ValueKey<String>('explore-organizers'),
-                  title: l10n.exploreOrganizersTitle,
-                  columns: 2,
-                  children: [
-                    for (final entry in shownOrganizers)
-                      CatchIndexRow(
+                for (final entry in shownOrganizers)
+                  // One child with its row, so both stay in one column.
+                  CatchStack(
+                    children: [
+                      if (body.failures.follow case (
+                        :final organizerId,
+                        :final error,
+                      ) when organizerId == entry.organizer.id)
+                        CatchLocalizedErrorBanner(
+                          error,
+                          context: AppErrorContext.organizer,
+                        ),
+                      CatchPersonRow(
                         key: ValueKey<String>(
                           'explore-organizer-${entry.organizer.id}',
                         ),
-                        title: entry.organizer.name,
-                        subtitle: _joined([
-                          ..._organizerTags(entry.organizer),
-                          entry.organizer.area,
-                        ]),
-                        leading: CatchAvatar.system(
-                          size: CatchAvatarSize.md,
-                          name: entry.organizer.name,
-                          imageUrl: entry.organizer.logoPhotoUrl,
-                        ),
+                        name: entry.organizer.name,
+                        support: _organizerLine(entry.organizer),
+                        imageUrl: entry.organizer.logoPhotoUrl,
                         onTap: () => body.onOpenOrganizer(entry),
-                        end: switch (entry.follow) {
-                          ExploreOrganizerMembershipActionState.hidden =>
-                            const CatchRowEnd.opens(),
+                        action: switch (entry.follow) {
+                          ExploreOrganizerMembershipActionState.hidden => null,
                           ExploreOrganizerMembershipActionState.signInGate ||
                           ExploreOrganizerMembershipActionState.follow =>
-                            CatchRowEnd.action(
+                            CatchRowEndAction(
                               label: l10n.exploreFollow,
                               onPressed: () => body.onFollow(entry),
                             ),
                           ExploreOrganizerMembershipActionState.following =>
-                            CatchRowEnd.action(
+                            CatchRowEndAction(
                               label: l10n.exploreFollowing,
                               onPressed: () => body.onFollow(entry),
                             ),
                         },
                       ),
-                  ],
-                ),
-                // The see-all link sits under the rows it extends.
-                if (organizers.length > exploreOrganizerPreviewCount)
-                  CatchButton.text(
-                    label: _allOrganizers
-                        ? l10n.exploreOrganizersShowFewer
-                        : l10n.exploreOrganizersShowAll(
-                            count: organizers.length,
-                          ),
-                    onPressed: () =>
-                        setState(() => _allOrganizers = !_allOrganizers),
+                    ],
                   ),
               ],
             ),
@@ -491,6 +537,20 @@ class _ExploreBodyState extends State<ExploreBody> {
       ],
     );
   }
+}
+
+/// What did not go through on Explore, each shown where it happened until the
+/// viewer tries again.
+@immutable
+class ExploreFailures {
+  const ExploreFailures({this.refresh, this.more, this.follow});
+
+  /// Pulling down kept the events that were there.
+  final Object? refresh;
+
+  /// "Show more" added nothing.
+  final Object? more;
+  final ({String organizerId, Object error})? follow;
 }
 
 String _sectionTitle(
@@ -698,17 +758,20 @@ String _joined(Iterable<String?> parts) => parts
     .where((part) => part.isNotEmpty)
     .join(' · ');
 
-/// Up to two of the organiser's own tags, leaving out place names the row
-/// already shows.
-List<String> _organizerTags(Organizer organizer) {
+/// Up to two of the organiser's own tags and its area, leaving out tags that
+/// only name the place. The host wrote the tags, so they stay as written.
+String _organizerLine(Organizer organizer) {
+  final area = organizer.area.trim();
   final places = {
     organizer.location.trim().toLowerCase(),
     cityLabel(organizer.location.trim()).toLowerCase(),
-    organizer.area.trim().toLowerCase(),
+    area.toLowerCase(),
   };
-  return organizer.tags
-      .map((tag) => tag.trim())
-      .where((tag) => tag.isNotEmpty && !places.contains(tag.toLowerCase()))
-      .take(2)
-      .toList(growable: false);
+  return _joined([
+    ...organizer.tags
+        .map((tag) => tag.trim())
+        .where((tag) => tag.isNotEmpty && !places.contains(tag.toLowerCase()))
+        .take(2),
+    area,
+  ]);
 }

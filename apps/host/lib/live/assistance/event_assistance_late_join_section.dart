@@ -233,7 +233,7 @@ class _EventAssistanceLateJoinSectionState
                   LateJoinEventEnd() => l10n.eventAssistanceLateJoinEventEnd,
                   LateJoinAtTime(:final at) =>
                     l10n.eventAssistanceLateJoinCutoffSummary(
-                      time: lateJoinTimeLabel(context, at),
+                      time: lateJoinTimeLabel(at),
                     ),
                 },
                 variant: CatchTextVariant.bodySmall,
@@ -263,17 +263,13 @@ class _EventAssistanceLateJoinSectionState
                   onPressed: () => setState(() => _customizing = !_customizing),
                 ),
                 if (_customizing)
-                  CatchSection(
-                    children: [
-                      EventAssistanceLateJoinRulesSection(
-                        rules: rules,
-                        setup: widget.setup!,
-                        serverTime: widget.serverTime,
-                        enabled: _editable,
-                        onChanged: (v) => _change(_draft.withRules(v)),
-                        onChooseCutoff: _chooseCutoff,
-                      ),
-                    ],
+                  EventAssistanceLateJoinRulesSection(
+                    rules: rules,
+                    setup: widget.setup!,
+                    serverTime: widget.serverTime,
+                    enabled: _editable,
+                    onChanged: (v) => _change(_draft.withRules(v)),
+                    onChooseCutoff: _chooseCutoff,
                   ),
                 if (_customizing && widget.suggestedRules != null)
                   CatchButton(

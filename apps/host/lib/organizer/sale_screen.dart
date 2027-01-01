@@ -6,9 +6,9 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Opens one payment: what the guest paid, what was refunded, the provider's
@@ -17,30 +17,22 @@ import 'package:material_ui/material_ui.dart';
 Future<void> openHostSale(
   BuildContext context, {
   required HostSale sale,
-  required String currencyCode,
 }) => Navigator.of(context).push<void>(
   // page-route: in-place -- takes the payment the list already read; no read
   // fetches one payment alone.
-  MaterialPageRoute<void>(
-    builder: (_) => HostSaleScreen(sale: sale, currencyCode: currencyCode),
-  ),
+  MaterialPageRoute<void>(builder: (_) => HostSaleScreen(sale: sale)),
 );
 
 class HostSaleScreen extends StatelessWidget {
-  const HostSaleScreen({
-    super.key,
-    required this.sale,
-    required this.currencyCode,
-  });
+  const HostSaleScreen({super.key, required this.sale});
 
   final HostSale sale;
-  final String currencyCode;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
-    String money(int minor) => hostSalesMoney(locale, currencyCode, minor);
+    String money(int minor) => hostSalesMoney(locale, sale.currency, minor);
     String less(int minor) =>
         minor == 0 ? money(0) : l10n.hostSalesMinus(amount: money(minor));
     final paymentId = sale.providerPaymentId;
@@ -58,59 +50,57 @@ class HostSaleScreen extends StatelessWidget {
           title: sale.guestName ?? l10n.hostSalesGuest,
           status: hostSaleBadge(l10n, sale.status)?.label,
         ),
-        dock: paymentId == null
-            ? null
-            : CatchDock(
-                primary: CatchDockAction(
-                  key: const ValueKey<String>('host-sale-copy-id'),
-                  label: l10n.hostSaleCopyPaymentId,
-                  onPressed: () => unawaited(_copy(context, paymentId)),
-                ),
-              ),
         body: CatchPageBody.screen(
-          child: CatchSection(
-            key: const ValueKey<String>('host-sale-money'),
-            children: [
-              CatchField.read(
-                copy: fieldCopy,
-                title: l10n.hostSalePaid,
-                valueText: money(sale.amountMinor),
-              ),
-              if (sale.refundedMinor > 0)
-                CatchField.read(
-                  copy: fieldCopy,
-                  title: l10n.hostSaleRefunded,
-                  valueText: less(sale.refundedMinor),
+          children: [
+            CatchMetricSection(
+              children: [
+                CatchMetricTile.stat(
+                  label: l10n.hostSaleNet,
+                  value: money(sale.netMinor),
                 ),
-              CatchField.read(
-                copy: fieldCopy,
-                title: l10n.hostSaleFee,
-                valueText: less(sale.providerFeeMinor),
-              ),
-              CatchField.read(
-                copy: fieldCopy,
-                title: l10n.hostSaleNet,
-                emphasis: CatchFieldEmphasis.title,
-                valueText: money(sale.netMinor),
-              ),
-              CatchField.read(
-                copy: fieldCopy,
-                title: l10n.hostSalePaidAt,
-                valueText: DateFormat.yMMMd(
-                  locale,
-                ).add_jm().format(sale.capturedAt),
-                valueMaxLines: 2,
-              ),
-              if (paymentId != null)
+              ],
+            ),
+            CatchSection(
+              key: const ValueKey<String>('host-sale-money'),
+              children: [
                 CatchField.read(
                   copy: fieldCopy,
-                  key: const ValueKey<String>('host-sale-payment-id'),
-                  title: l10n.hostSalePaymentId,
-                  valueText: paymentId,
+                  title: l10n.hostSalePaid,
+                  valueText: money(sale.amountMinor),
+                ),
+                if (sale.refundedMinor > 0)
+                  CatchField.read(
+                    copy: fieldCopy,
+                    title: l10n.hostSaleRefunded,
+                    valueText: less(sale.refundedMinor),
+                  ),
+                CatchField.read(
+                  copy: fieldCopy,
+                  title: l10n.hostSaleFee,
+                  valueText: less(sale.providerFeeMinor),
+                ),
+                CatchField.read(
+                  copy: fieldCopy,
+                  title: l10n.hostSalePaidAt,
+                  valueText: AppTimeFormatters.dateTime(sale.capturedAt),
                   valueMaxLines: 2,
                 ),
-            ],
-          ),
+                if (paymentId != null)
+                  CatchIndexRow(
+                    key: const ValueKey<String>('host-sale-payment-id'),
+                    title: l10n.hostSalePaymentId,
+                    subtitle: paymentId,
+                    end: CatchRowEnd.action(
+                      key: const ValueKey<String>('host-sale-copy-id'),
+                      label: l10n.hostSaleCopy,
+                      semanticLabel: l10n.hostSaleCopyPaymentId,
+                      onPressed: () => unawaited(_copy(context, paymentId)),
+                    ),
+                    onTap: null,
+                  ),
+              ],
+            ),
+          ],
         ),
       ),
     );

@@ -181,14 +181,12 @@ Widget catchButtonWave2States(BuildContext context) {
             label: 'Open Razorpay',
             onPressed: widgetbookNoop,
             variant: CatchButtonVariant.quiet,
-            size: CatchButtonSize.sm,
             trailing: Icon(CatchIcons.openExternal),
           ),
           CatchButton(
             label: 'Connect Razorpay',
             onPressed: widgetbookNoop,
             variant: CatchButtonVariant.secondary,
-            size: CatchButtonSize.md,
             trailing: Icon(CatchIcons.openExternal),
           ),
         ]),
@@ -206,7 +204,7 @@ Widget catchChipWave2States(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchChip',
     contractId: 'catch.chip',
-    states: const ['choice-count', 'link', 'tag-sm-dot', 'filter'],
+    states: const ['choice-count', 'filter'],
     children: [
       _state(
         context,
@@ -227,32 +225,6 @@ Widget catchChipWave2States(BuildContext context) {
             onPressed: widgetbookNoop,
             count: 84,
           ),
-        ]),
-      ),
-      _state(
-        context,
-        label: 'link',
-        description: 'A saved group: it goes somewhere.',
-        child: _wrap([
-          CatchChip.link(
-            label: 'Trivia regulars',
-            onPressed: widgetbookNoop,
-            leading: Icon(CatchIcons.people),
-            count: 61,
-          ),
-        ]),
-      ),
-      _state(
-        context,
-        label: 'tag-sm-dot',
-        description: 'Small tags, one with a format dot.',
-        child: _wrap([
-          CatchChip.tag(
-            label: 'Trivia regular',
-            size: CatchChipSize.sm,
-            dot: CatchFormat.games,
-          ),
-          CatchChip.tag(label: 'Vegetarian', size: CatchChipSize.sm),
         ]),
       ),
       _state(
