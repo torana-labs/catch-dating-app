@@ -4,9 +4,11 @@ import 'package:catch_connections/data/cross_paths_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_messaging/data/event_chat_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_pages/event/event_detail_body.dart';
 import 'package:catch_pages/event/event_detail_screen.dart';
 import 'package:catch_pages/event/event_detail_view_model.dart';
 import 'package:catch_pages/reviews/review_keys.dart';
+import 'package:catch_pages/reviews/write_review_sheet.dart';
 import 'package:catch_payments/data/payment_repository.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
@@ -30,18 +32,15 @@ import 'package:go_router/go_router.dart';
 /// they may review it or write to its host. Pressing either one opens what is
 /// left of the profile, and then this page again.
 void main() {
-  final page = find.byWidgetPredicate(
-    (widget) =>
-        widget is Scrollable && widget.axisDirection == AxisDirection.down,
-  );
+  final start = DateTime(2030, 6, 6, 7);
 
-  /// The page of an event [user] came to, an hour after it ended.
   Future<Event> open(
-    WidgetTester tester,
-    UserProfile user, {
+    WidgetTester tester, {
+    required UserProfile profile,
+    bool opensReview = false,
     Object? messageError,
   }) async {
-    final event = buildEvent(startTime: DateTime(2030, 6, 6, 7));
+    final event = buildEvent(startTime: start);
     final now = event.endTime.add(const Duration(hours: 1));
     final router = GoRouter(
       routes: [
@@ -51,6 +50,7 @@ void main() {
             enableMapNetworkTiles: false,
             organizerId: event.organizerId,
             eventId: event.id,
+            opensReview: opensReview,
           ),
         ),
         GoRoute(
@@ -84,7 +84,7 @@ void main() {
             EventDetailViewModel(
               page: buildEventPage(event),
               event: event,
-              userProfile: user,
+              userProfile: profile,
               reviews: const [],
               isAuthenticated: true,
               isHost: false,
@@ -107,22 +107,35 @@ void main() {
     return event;
   }
 
-  for (final (name, control) in [
-    ('a review', find.byKey(ReviewKeys.writeReviewButton)),
-    ('a message', find.text('Message')),
+  for (final (name, control, reason) in [
+    (
+      'a review',
+      find.byKey(ReviewKeys.writeReviewButton),
+      ProfileCompletionReason.review,
+    ),
+    ('a message', find.text('Message'), ProfileCompletionReason.message),
   ]) {
     testWidgets('$name opens the unfinished profile first', (tester) async {
-      final event = await open(tester, buildUser());
-      await tester.scrollUntilVisible(control, 300, scrollable: page);
+      final event = await open(tester, profile: buildUser());
+
+      await tester.dragUntilVisible(
+        control,
+        find.byType(EventDetailBody),
+        const Offset(0, -300),
+      );
+      await tester.ensureVisible(control);
+      await pumpFeatureUi(tester);
       await tester.tap(control);
       await pumpFeatureUi(tester);
 
       expect(
         find.text(
           profileCompletionLocation(
+            reason: reason,
             from: AppDeepLinks.inAppEventPath(
               organizerId: event.organizerId,
               eventId: event.id,
+              opensReview: reason == ProfileCompletionReason.review,
             ),
           ),
         ),
@@ -131,15 +144,36 @@ void main() {
     });
   }
 
+  testWidgets('the review form opens by itself once the profile is finished', (
+    tester,
+  ) async {
+    await open(tester, profile: buildSocialReadyUser(), opensReview: true);
+    expect(find.byType(WriteReviewSheet), findsOneWidget);
+  });
+
+  testWidgets('it stays closed while the profile is unfinished', (
+    tester,
+  ) async {
+    await open(tester, profile: buildUser(), opensReview: true);
+    expect(find.byType(WriteReviewSheet), findsNothing);
+    expect(find.byType(EventDetailBody), findsOneWidget);
+  });
+
   // The page says it, so the app does not also report it as a crash.
   testWidgets('a message that fails is said on the page', (tester) async {
     await open(
       tester,
-      buildSocialReadyUser(),
+      profile: buildSocialReadyUser(),
       messageError: StateError('message failed'),
     );
     final message = find.text('Message');
-    await tester.scrollUntilVisible(message, 300, scrollable: page);
+    await tester.scrollUntilVisible(
+      message,
+      300,
+      scrollable: findVerticalScrollable(
+        within: find.byType(EventDetailScreen),
+      ),
+    );
     await tester.tap(message);
     await pumpFeatureUi(tester);
 

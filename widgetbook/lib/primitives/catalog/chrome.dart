@@ -66,6 +66,19 @@ Widget catchPageTabBarAppBarStates(BuildContext context) {
           ),
         ),
       ),
+      WidgetbookCatalogStateCard(
+        label: 'nothing chosen yet',
+        child: CatchPageTabBar<String>.segmented(
+          selected: null,
+          onChanged: (_) {},
+          options: const [
+            CatchOption(value: 'never', label: 'Never'),
+            CatchOption(value: 'once', label: 'Once'),
+            CatchOption(value: 'often', label: 'Often'),
+            CatchOption(value: 'always', label: 'Always'),
+          ],
+        ),
+      ),
       for (final (state, labels) in const [
         ('a long label takes a second line', ['Not checked in', 'Came']),
         (
