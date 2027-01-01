@@ -48,7 +48,6 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
   /// The page as it stands, which the draft changes.
   PageEditDraft? _page;
   String? _draftFor;
-  int _revision = 0;
   bool _mediaPending = false;
 
   /// Why the last picture was not picked or saved.
@@ -71,7 +70,6 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
   void restoreDraft(Map<String, Object?> values) {
     setState(() {
       _draft = _draft?.withChanges(values);
-      _revision += 1;
     });
     if (draftValues != null) {
       showCatchNotice(context, context.l10n.hostDraftBack);
@@ -120,7 +118,6 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
       if (_draftFor != organizer.id) {
         _draftFor = organizer.id;
         _draft = PageEditDraft.of(organizer);
-        _revision += 1;
       }
       _page = PageEditDraft.of(organizer);
       watchDraft('organizer-page/${organizer.id}');
@@ -128,7 +125,6 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
       state = OrganizerPageEditState(
         organizer: organizer,
         draft: _draft!,
-        revision: _revision,
         isOwner: member!.isOwner,
         can: member.can,
         ownerName: member.ownerName,
@@ -212,7 +208,7 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
                       primary: CatchDockAction(
                         label: l10n.hostOrganizerPageSave,
                         loading: saving,
-                        onPressed: dirty && shown.draft.valid
+                        onPressed: shown.canSave
                             ? () => unawaited(_save(shown))
                             : null,
                       ),

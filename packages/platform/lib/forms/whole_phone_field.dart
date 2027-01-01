@@ -19,6 +19,7 @@ class WholePhoneField extends StatefulWidget with CatchOutlinedField {
     this.phone = '',
     this.dialCode,
     this.help,
+    this.optional = false,
     this.onDone,
   });
 
@@ -31,6 +32,7 @@ class WholePhoneField extends StatefulWidget with CatchOutlinedField {
   /// Where an empty field starts; India's without one.
   final String? dialCode;
   final String? help;
+  final bool optional;
   final VoidCallback? onDone;
 
   @override
@@ -79,6 +81,7 @@ class _WholePhoneFieldState extends State<WholePhoneField> {
                 onChanged(_phone);
               },
         help: widget.help,
+        optional: widget.optional,
         error: _left && !emptyOrWholePhone(_phone)
             ? context.l10n.authInvalidPhoneNumber
             : null,

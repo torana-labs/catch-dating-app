@@ -49,7 +49,7 @@ void main() {
     );
     await tester.enterText(
       find.descendant(
-        of: find.byKey(const ValueKey('page-edit-area-lantern-lane-1')),
+        of: find.byKey(const ValueKey('page-edit-area')),
         matching: find.byType(EditableText),
       ),
       'Bandra West',
