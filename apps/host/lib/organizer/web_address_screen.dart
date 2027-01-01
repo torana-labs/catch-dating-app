@@ -36,17 +36,11 @@ class OrganizerWebAddressScreen extends ConsumerStatefulWidget {
 
 class _OrganizerWebAddressScreenState
     extends ConsumerState<OrganizerWebAddressScreen> {
-  final _hostname = TextEditingController();
+  String _hostname = '';
   WebAddressTask? _task;
 
   /// Why a record could not be copied.
   Object? _copyFailure;
-
-  @override
-  void dispose() {
-    _hostname.dispose();
-    super.dispose();
-  }
 
   /// Runs one [task]. What went wrong shows from the mutation.
   Future<void> _run(
@@ -57,7 +51,7 @@ class _OrganizerWebAddressScreenState
     setState(() => _task = task);
     try {
       await organizerWebAddressMutation.run(ref, change);
-      if (mounted && task == WebAddressTask.add) _hostname.clear();
+      if (task == WebAddressTask.add) _hostname = '';
     } on Object {
       // The page shows it.
     }
@@ -173,11 +167,13 @@ class _OrganizerWebAddressScreenState
             ),
           ),
           null => WebAddressAddBody(
-            controller: _hostname,
+            value: _hostname,
             busy: _task != null,
             error: error,
-            onChanged: (_) =>
-                setState(() => organizerWebAddressMutation.reset(ref)),
+            onChanged: (hostname) => setState(() {
+              _hostname = hostname;
+              organizerWebAddressMutation.reset(ref);
+            }),
           ),
         },
       );
@@ -205,12 +201,12 @@ class _OrganizerWebAddressScreenState
             key: const ValueKey<String>('web-address-add'),
             label: l10n.hostWebAddressAdd,
             loading: _task == WebAddressTask.add,
-            onPressed: _task != null || _hostname.text.trim().isEmpty
+            onPressed: _task != null || _hostname.trim().isEmpty
                 ? null
                 : () => unawaited(
                     _run(
                       WebAddressTask.add,
-                      (tx) => tx.get(provider.notifier).request(_hostname.text),
+                      (tx) => tx.get(provider.notifier).request(_hostname),
                     ),
                   ),
           ),

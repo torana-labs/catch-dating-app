@@ -6,7 +6,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/host_profile.dart';
 import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
@@ -39,29 +39,39 @@ class HostProfileEditScreen extends ConsumerStatefulWidget {
       _HostProfileEditScreenState();
 }
 
+enum _ProfileField { name, role, bio }
+
+final _limits = <Object, CatchFieldLimits>{
+  _ProfileField.name:
+      CatchContractConstraints.hostProfileDocumentDisplayName.limits,
+  _ProfileField.role:
+      CatchContractConstraints.hostProfileDocumentRoleTitle.limits,
+  _ProfileField.bio: CatchContractConstraints.hostProfileDocumentBio.limits,
+};
+
 class _HostProfileEditScreenState extends ConsumerState<HostProfileEditScreen>
     with FormDraftKeeping {
-  late final _name = TextEditingController(
-    text: widget.hostProfile?.displayName,
-  );
-  late final _role = TextEditingController(text: widget.hostProfile?.roleTitle);
-  late final _bio = TextEditingController(text: widget.hostProfile?.bio);
+  late String _name = widget.hostProfile?.displayName ?? '';
+  late String _role = widget.hostProfile?.roleTitle ?? '';
+  late String _bio = widget.hostProfile?.bio ?? '';
   late final Map<String, Object?> _saved;
   bool _didReset = false;
 
   Map<String, Object?> get _values => {
-    'name': _name.text,
-    'role': _role.text,
-    'bio': _bio.text,
+    'name': _name,
+    'role': _role,
+    'bio': _bio,
   };
 
   @override
   void initState() {
     super.initState();
     _saved = _values;
-    for (final controller in [_name, _role, _bio]) {
-      controller.addListener(keepDraft);
-    }
+  }
+
+  void _change(VoidCallback change) {
+    setState(change);
+    keepDraft();
   }
 
   @override
@@ -70,13 +80,9 @@ class _HostProfileEditScreenState extends ConsumerState<HostProfileEditScreen>
   @override
   void restoreDraft(Map<String, Object?> values) {
     setState(() {
-      for (final (key, controller) in [
-        ('name', _name),
-        ('role', _role),
-        ('bio', _bio),
-      ]) {
-        if (values[key] case final String text) controller.text = text;
-      }
+      if (values['name'] case final String name) _name = name;
+      if (values['role'] case final String role) _role = role;
+      if (values['bio'] case final String bio) _bio = bio;
     });
     showCatchNotice(context, context.l10n.hostDraftBack);
   }
@@ -89,14 +95,6 @@ class _HostProfileEditScreenState extends ConsumerState<HostProfileEditScreen>
     HostProfileController.saveProfileMutation.reset(ref);
   }
 
-  @override
-  void dispose() {
-    _name.dispose();
-    _role.dispose();
-    _bio.dispose();
-    super.dispose();
-  }
-
   Future<void> _save() async {
     final drop = dropDraft;
     try {
@@ -106,9 +104,9 @@ class _HostProfileEditScreenState extends ConsumerState<HostProfileEditScreen>
             .get(hostProfileControllerProvider.notifier)
             .saveDraft(
               HostProfileDraft(
-                name: _name.text.trim(),
-                role: _role.text.trim(),
-                bio: _bio.text.trim(),
+                name: _name.trim(),
+                role: _role.trim(),
+                bio: _bio.trim(),
               ),
               hasProfile: widget.hostProfile != null,
             ),
@@ -122,7 +120,6 @@ class _HostProfileEditScreenState extends ConsumerState<HostProfileEditScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
     watchDraft('host-profile');
     final saving = ref.watch(HostProfileController.saveProfileMutation);
     ref.listen(HostProfileController.saveProfileMutation, (previous, next) {
@@ -130,7 +127,8 @@ class _HostProfileEditScreenState extends ConsumerState<HostProfileEditScreen>
         hostWorkspaceDone(context);
       }
     });
-    final states = {if (saving.isPending) WidgetState.disabled};
+    ValueChanged<String>? typing(ValueChanged<String> change) =>
+        saving.isPending ? null : (text) => _change(() => change(text));
     // Leaving while it saves would hide whether it was saved.
     return PopScope(
       canPop: !saving.isPending,
@@ -147,9 +145,7 @@ class _HostProfileEditScreenState extends ConsumerState<HostProfileEditScreen>
               key: const ValueKey<String>('settings-profile-save'),
               label: l10n.hostOrganizerProfileSave,
               loading: saving.isPending,
-              onPressed: _name.text.trim().isEmpty
-                  ? null
-                  : () => unawaited(_save()),
+              onPressed: _name.trim().isEmpty ? null : () => unawaited(_save()),
             ),
           ),
           body: CatchPageBody.screen(
@@ -159,36 +155,34 @@ class _HostProfileEditScreenState extends ConsumerState<HostProfileEditScreen>
                   mutation: saving,
                   context: AppErrorContext.profile,
                 ),
-              CatchSection(
-                dividers: CatchSectionPlacement.none,
-                children: [
-                  CatchField.input(
-                    copy: copy,
-                    title: l10n.hostOrganizerProfileName,
-                    contract:
-                        CatchContractConstraints.hostProfileDocumentDisplayName,
-                    controller: _name,
-                    states: states,
-                    onChanged: (_) => setState(() {}),
-                  ),
-                  CatchField.input(
-                    copy: copy,
-                    title: l10n.hostOrganizerProfileRole,
-                    contract:
-                        CatchContractConstraints.hostProfileDocumentRoleTitle,
-                    controller: _role,
-                    states: states,
-                  ),
-                  CatchField.input(
-                    copy: copy,
-                    title: l10n.hostOrganizerProfileBio,
-                    contract: CatchContractConstraints.hostProfileDocumentBio,
-                    controller: _bio,
-                    states: states,
-                    minLines: 3,
-                    maxLines: 6,
-                  ),
-                ],
+              CatchFormScope(
+                limits: _limits,
+                child: CatchSection(
+                  dividers: CatchSectionPlacement.none,
+                  children: [
+                    CatchTextField(
+                      field: _ProfileField.name,
+                      label: l10n.hostOrganizerProfileName,
+                      mode: CatchTextFieldMode.name,
+                      value: _name,
+                      onChanged: typing((text) => _name = text),
+                    ),
+                    CatchTextField(
+                      field: _ProfileField.role,
+                      label: l10n.hostOrganizerProfileRole,
+                      value: _role,
+                      onChanged: typing((text) => _role = text),
+                      optional: true,
+                    ),
+                    CatchTextField.paragraph(
+                      field: _ProfileField.bio,
+                      label: l10n.hostOrganizerProfileBio,
+                      value: _bio,
+                      onChanged: typing((text) => _bio = text),
+                      optional: true,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

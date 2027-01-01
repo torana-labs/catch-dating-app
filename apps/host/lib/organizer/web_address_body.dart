@@ -1,6 +1,6 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_web_address.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -9,17 +9,25 @@ import 'package:material_ui/material_ui.dart';
 /// What the owner is waiting for on the web address screen.
 enum WebAddressTask { add, check, remove }
 
+const _hostname = 'hostname';
+
+final _limits = <Object, CatchFieldLimits>{
+  _hostname: CatchContractConstraints
+      .requestOrganizerDomainCallablePayloadHostname
+      .limits,
+};
+
 /// Asks for the address the owner bought.
 class WebAddressAddBody extends StatelessWidget {
   const WebAddressAddBody({
     super.key,
-    required this.controller,
+    required this.value,
     required this.busy,
     required this.onChanged,
     this.error,
   });
 
-  final TextEditingController controller;
+  final String value;
   final bool busy;
   final ValueChanged<String> onChanged;
 
@@ -32,20 +40,17 @@ class WebAddressAddBody extends StatelessWidget {
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [
-        CatchFieldLanes.single(
-          child: CatchField.input(
+        CatchFormScope(
+          limits: _limits,
+          child: CatchTextField(
             key: const ValueKey<String>('web-address-field'),
-            copy: catchFieldCopy(l10n),
-            title: l10n.hostWebAddressField,
-            contract: CatchContractConstraints
-                .requestOrganizerDomainCallablePayloadHostname,
-            controller: controller,
-            placeholder: l10n.hostWebAddressFieldExample,
-            helperText: l10n.hostWebAddressFieldHelp,
-            keyboardType: TextInputType.url,
-            textInputAction: TextInputAction.done,
-            states: {if (busy) WidgetState.disabled},
-            onChanged: onChanged,
+            field: _hostname,
+            label: l10n.hostWebAddressField,
+            mode: CatchTextFieldMode.web,
+            value: value,
+            example: l10n.hostWebAddressFieldExample,
+            help: l10n.hostWebAddressFieldHelp,
+            onChanged: busy ? null : onChanged,
           ),
         ),
         if (error case final error?)

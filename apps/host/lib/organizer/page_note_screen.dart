@@ -6,7 +6,7 @@ import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -26,10 +26,18 @@ class OrganizerPageNoteScreen extends ConsumerStatefulWidget {
       _OrganizerPageNoteScreenState();
 }
 
+const _noteText = 'text';
+
+final _limits = <Object, CatchFieldLimits>{
+  _noteText: CatchContractConstraints
+      .manageOrganizerOwnerPageCallablePayloadText
+      .limits,
+};
+
 class _OrganizerPageNoteScreenState
     extends ConsumerState<OrganizerPageNoteScreen>
     with FormDraftKeeping {
-  final _text = TextEditingController();
+  String _text = '';
   bool _pinned = false;
 
   /// Kept while the note is unchanged, so trying again adds it once.
@@ -45,18 +53,12 @@ class _OrganizerPageNoteScreenState
   }
 
   @override
-  void dispose() {
-    _text.dispose();
-    super.dispose();
-  }
-
-  @override
   Map<String, Object?>? get draftValues =>
-      _text.text.trim().isEmpty ? null : {'text': _text.text, 'pin': _pinned};
+      _text.trim().isEmpty ? null : {'text': _text, 'pin': _pinned};
 
   @override
   void restoreDraft(Map<String, Object?> values) => setState(() {
-    if (values['text'] case final String text) _text.text = text;
+    if (values['text'] case final String text) _text = text;
     _pinned = values['pin'] == true;
   });
 
@@ -70,7 +72,7 @@ class _OrganizerPageNoteScreenState
             .add(
               organizerId: widget.organizerId,
               requestId: _requestId,
-              text: _text.text,
+              text: _text,
               pinned: _pinned,
             ),
       );
@@ -106,34 +108,31 @@ class _OrganizerPageNoteScreenState
               key: const ValueKey<String>('page-note-save'),
               label: l10n.hostOrganizerPageNoteSave,
               loading: adding.isPending,
-              onPressed: _text.text.trim().isEmpty
-                  ? null
-                  : () => unawaited(_add()),
+              onPressed: _text.trim().isEmpty ? null : () => unawaited(_add()),
             ),
           ),
           body: CatchPageBody(
             child: CatchStack(
               gap: CatchStackGap.g16,
               children: [
-                CatchFieldLanes.single(
-                  child: CatchField.input(
+                CatchFormScope(
+                  limits: _limits,
+                  child: CatchTextField.paragraph(
                     key: const ValueKey<String>('page-note-text'),
-                    copy: catchFieldCopy(l10n),
-                    title: l10n.hostOrganizerPageNoteField,
-                    contract: CatchContractConstraints
-                        .manageOrganizerOwnerPageCallablePayloadText,
-                    controller: _text,
-                    placeholder: l10n.hostOrganizerPageNotePlaceholder,
-                    keyboardType: TextInputType.multiline,
-                    textInputAction: TextInputAction.newline,
-                    textCapitalization: TextCapitalization.sentences,
-                    minLines: 4,
-                    maxLines: 10,
-                    states: {if (adding.isPending) WidgetState.disabled},
-                    onChanged: (_) {
-                      setState(() => _requestId = hostEventRequestId());
-                      keepDraft();
-                    },
+                    field: _noteText,
+                    label: l10n.hostOrganizerPageNoteField,
+                    value: _text,
+                    example: l10n.hostOrganizerPageNotePlaceholder,
+                    lines: 4,
+                    onChanged: adding.isPending
+                        ? null
+                        : (text) {
+                            setState(() {
+                              _text = text;
+                              _requestId = hostEventRequestId();
+                            });
+                            keepDraft();
+                          },
                   ),
                 ),
                 CatchSection(
