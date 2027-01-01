@@ -258,7 +258,8 @@ class _EventStatusSectionState extends State<EventStatusSection> {
   }
 }
 
-/// Who hosts it, when and where: one row each, once on the page. The price
+/// Who hosts it, when, where and how many are going: one row each, once on
+/// the page. The price
 /// joins them only when no booking bar carries it.
 class EventFactsSection extends StatelessWidget {
   const EventFactsSection({
@@ -332,6 +333,15 @@ class EventFactsSection extends StatelessWidget {
               : const CatchRowEnd.opens(),
           onTap: onOpenMap,
         ),
+        // How many, and nobody by name.
+        if (state.goingCount case final count? when !state.isOver)
+          CatchIndexRow(
+            icon: CatchIcons.people,
+            title: l10n.eventPageGoingTitle(count: count),
+            subtitle: l10n.eventPageGoingNote,
+            end: const CatchRowEnd.none(),
+            onTap: null,
+          ),
         if (showsPrice)
           CatchIndexRow(
             icon: CatchIcons.ticket,
@@ -575,21 +585,6 @@ class EventGoodToKnowSection extends StatelessWidget {
   );
 }
 
-/// How many are going. The page names nobody.
-class EventGoingSection extends StatelessWidget {
-  const EventGoingSection({super.key, required this.count});
-
-  final int count;
-
-  @override
-  Widget build(BuildContext context) => CatchSection(
-    title: context.l10n.eventPageGoingTitle(count: count),
-    children: [
-      CatchText(context.l10n.eventPageGoingNote, tone: CatchTextTone.secondary),
-    ],
-  );
-}
-
 class EventPageReviewsSection extends StatelessWidget {
   const EventPageReviewsSection({
     super.key,
@@ -654,16 +649,15 @@ class EventMoreSection extends StatelessWidget {
     title: context.l10n.eventPageMoreTitle,
     children: [
       for (final EventPageMoreEvent(:event, :detail, :format) in events.take(3))
-        CatchIndexRow(
+        CatchEventRow(
           date: CatchIndexRowDate(
             day: EventFormatters.shortMonth(event.localStartTime),
             date: '${event.localStartTime.day}',
             format: format,
           ),
           title: event.title,
-          titleMaxLines: 2,
-          subtitle: detail,
-          end: CatchRowEnd.value(event.priceLabel),
+          support: detail,
+          status: event.priceLabel,
           onTap: () => onOpenEvent(event),
         ),
     ],

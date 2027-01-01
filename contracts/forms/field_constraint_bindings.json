@@ -215,11 +215,6 @@
       "eventSuccessLiveCardIncluded",
       "eventSuccessModuleSelected",
       "eventSuccessQuestionnaireMode",
-      "exploreActivityTag",
-      "exploreArea",
-      "exploreDistanceFilter",
-      "exploreHighRatedOnly",
-      "exploreJoinedOnly",
       "suvbotTesterPhoneNumber"
     ],
     "onboardingDraftDocument": [

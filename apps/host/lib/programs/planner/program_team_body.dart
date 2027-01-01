@@ -165,7 +165,7 @@ class HostProgramTeamBody extends StatelessWidget {
                       ),
                       ProgramStaffStatus.approvalRequired => CatchIndexRowBadge(
                         label: l10n.hostProgramTeamInvitedBadge,
-                        tone: CatchBadgeTone.warning,
+                        emphasis: CatchBadgeEmphasis.outline,
                       ),
                       ProgramStaffStatus.expired => CatchIndexRowBadge(
                         label: l10n.hostProgramTeamExpiredBadge,
@@ -199,7 +199,7 @@ class HostProgramTeamBody extends StatelessWidget {
                     ].join(' · '),
                     badge: CatchIndexRowBadge(
                       label: l10n.hostProgramTeamInvitedBadge,
-                      tone: CatchBadgeTone.warning,
+                      emphasis: CatchBadgeEmphasis.outline,
                     ),
                     end: onInvite == null
                         ? const CatchRowEnd.none()
