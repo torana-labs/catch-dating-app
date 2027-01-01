@@ -19887,21 +19887,21 @@
     "x-owner": "product",
     "x-surface": "host.forms.payments"
   },
-  "hostFormMessagingTitle": "Optional WhatsApp choices",
+  "hostFormMessagingTitle": "WhatsApp ticks on this form",
   "@hostFormMessagingTitle": {
     "description": "Host form optional messaging consent controls.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "host.forms.settings"
   },
-  "hostFormMessagingOrganizer": "Offer updates from this organizer",
+  "hostFormMessagingOrganizer": "Your announcements and updates",
   "@hostFormMessagingOrganizer": {
     "description": "Host form optional messaging consent controls.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "host.forms.settings"
   },
-  "hostFormMessagingCatch": "Offer updates from Outmore",
+  "hostFormMessagingCatch": "Outmore’s recommendations and updates",
   "@hostFormMessagingCatch": {
     "description": "Host form optional messaging consent controls.",
     "x-audience": "host",
@@ -19922,11 +19922,11 @@
     "x-owner": "product",
     "x-surface": "host.forms.settings"
   },
-  "hostFormMessagingOperations": "Offer application and event WhatsApp updates",
+  "hostFormMessagingOperations": "About this application or event",
   "@hostFormMessagingOperations": {"description": "Host form operational purpose choice; consent remains participant controlled.", "x-audience": "host", "x-owner": "legal", "x-surface": "host.forms.settings"},
-  "hostFormMessagingFuture": "Offer future event and offer WhatsApp messages",
+  "hostFormMessagingFuture": "Your future events and offers",
   "@hostFormMessagingFuture": {"description": "Host form organizer marketing purpose choice.", "x-audience": "host", "x-owner": "legal", "x-surface": "host.forms.settings"},
-  "hostFormMessagingCatchFuture": "Offer Outmore experience and offer WhatsApp messages",
+  "hostFormMessagingCatchFuture": "Outmore’s events and offers",
   "@hostFormMessagingCatchFuture": {"description": "Host form separate Outmore marketing purpose choice.", "x-audience": "host", "x-owner": "legal", "x-surface": "host.forms.settings"},
   "hostFormMessagingPurposeHelp": "Each choice is optional and unchecked for applicants. They can submit without subscribing. A selected choice stays pending until they verify the same phone number.",
   "@hostFormMessagingPurposeHelp": {"description": "Host form deferred purpose consent explanation.", "x-audience": "host", "x-owner": "legal", "x-surface": "host.forms.settings"},
