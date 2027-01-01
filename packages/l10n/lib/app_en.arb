@@ -22134,7 +22134,7 @@
   "@hostMembershipsPlanIsDraft": {"description": "A draft plan, beside the button that puts it on sale.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.memberships"},
   "hostMembershipsArchivePlanTitle": "Stop selling this plan?",
   "@hostMembershipsArchivePlanTitle": {"description": "Asks before a membership plan stops taking new members.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.memberships"},
-  "hostMembershipsPerkTooLong": "Keep each perk under {count} characters.",
+  "hostMembershipsPerkTooLong": "{count, plural, =1{Keep each perk to 1 character.} other{Keep each perk to {count} characters.}}",
   "@hostMembershipsPerkTooLong": {"description": "A line of the perks box is too long.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.memberships"},
   "hostMembershipsArchivePlan": "Stop selling",
   "@hostMembershipsArchivePlan": {"description": "Archive a plan.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.memberships"},
