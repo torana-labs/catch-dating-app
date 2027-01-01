@@ -5210,13 +5210,6 @@
     "x-owner": "product",
     "x-surface": "matches.shared.match_celebration_dialog"
   },
-  "matchesMatchCelebrationDialogLabelMatch": "Mutual pick",
-  "@matchesMatchCelebrationDialogLabelMatch": {
-    "description": "Product copy used by packages/catch_pages/lib/inbox/match_celebration_dialog.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "matches.shared.match_celebration_dialog"
-  },
   "matchesMatchCelebrationDialogNoteStartWithSomethingSpecific": "Mention something from the event or their profile.",
   "@matchesMatchCelebrationDialogNoteStartWithSomethingSpecific": {
     "description": "Product copy used by packages/catch_pages/lib/inbox/match_celebration_dialog.dart (note).",
@@ -13675,8 +13668,6 @@
   "@launchAccessValidationChooseTime": {"description": "Launch-access availability validation message.", "x-audience": "consumer", "x-owner": "product", "x-surface": "launch_access.presentation.launch_access_application_screen"},
   "launchAccessValidationTellUsMore": "Tell us a little more.",
   "@launchAccessValidationTellUsMore": {"description": "Launch-access motivation validation message.", "x-audience": "consumer", "x-owner": "product", "x-surface": "launch_access.presentation.launch_access_application_screen"},
-  "matchesCelebrationLikedBack": "{name} picked you too.",
-  "@matchesCelebrationLikedBack": {"description": "Match celebration detail after a mutual like.", "placeholders": {"name": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "matches.shared.match_celebration_dialog"},
   "paymentsHistorySupportMessage": "Contact Outmore support and give them the payment ID and order ID on this receipt.",
   "@paymentsHistorySupportMessage": {"description": "Actionable guidance when a payment-history booking needs support.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
   "paymentsHistoryTitle": "Payments and refunds",
@@ -21294,13 +21285,6 @@
     "x-surface": "chats.presentation.event_profile",
     "x-audience": "shared"
   },
-  "eventProfileEmptyBody": "This person has not shared extra profile details with this event chat.",
-  "@eventProfileEmptyBody": {
-    "description": "Participant-controlled event profile sharing.",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.event_profile",
-    "x-audience": "shared"
-  },
   "eventProfileSharedHere": "Shared with this event chat",
   "@eventProfileSharedHere": {
     "description": "Participant-controlled event profile sharing.",
@@ -21459,14 +21443,6 @@
   },
   "eventChatParticipantHost": "Host",
   "@eventChatParticipantHost": {
-    "description": "Event room participant directory copy.",
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-domain": "chats",
-    "x-surface": "chats.presentation.event_chat_participants"
-  },
-  "eventChatParticipantAttendee": "Guest",
-  "@eventChatParticipantAttendee": {
     "description": "Event room participant directory copy.",
     "x-audience": "shared",
     "x-owner": "product",

@@ -229,16 +229,18 @@ class EventChatParticipantsRowList extends StatelessWidget {
                   name: person.displayName,
                 ),
                 title: person.displayName,
-                subtitle: [
+                subtitle: switch ([
                   if (person.uid == state.uid) l.eventChatYou,
-                  person.isRemoved
-                      ? l.eventChatMemberRemoved
-                      : person.isBanned
-                      ? l.eventChatMemberBanned
-                      : person.isHost
-                      ? l.eventChatParticipantHost
-                      : l.eventChatParticipantAttendee,
-                ].join(' · '),
+                  if (person.isRemoved)
+                    l.eventChatMemberRemoved
+                  else if (person.isBanned)
+                    l.eventChatMemberBanned
+                  else if (person.isHost)
+                    l.eventChatParticipantHost,
+                ]) {
+                  [] => null,
+                  final facts => facts.join(' · '),
+                },
                 titleMaxLines: 2,
                 end: canManage && person.uid != state.uid && !person.isHost
                     ? CatchRowEnd.control(
