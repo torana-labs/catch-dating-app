@@ -456,7 +456,7 @@ class HostFormQuestionSheet extends StatelessWidget {
         title: label.isEmpty ? l10n.hostFormsQuestionUntitled : label,
         subtitle: hostFormQuestionKindText(l10n, question.kind),
         secondary: CatchDockAction(
-          label: l10n.coreCatchFieldLabelDone,
+          label: l10n.sharedActionDone,
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),

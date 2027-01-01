@@ -417,7 +417,7 @@ class HostTodayRequestDetailBody extends StatelessWidget {
           children: [
             CatchTimelineList(
               copy: CatchTimelineListCopy(
-                done: l10n.hostRequestsStepDone,
+                done: l10n.sharedStatusDone,
                 current: l10n.hostRequestsStepNow,
                 next: l10n.hostRequestsStepNext,
               ),

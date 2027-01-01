@@ -11,6 +11,7 @@ import 'package:catch_organizers/domain/organizer_page_proof.dart';
 import 'package:catch_organizers/domain/update_organizer_patch.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/external_links.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -48,7 +49,7 @@ void main() {
     );
     await tester.enterText(
       find.descendant(
-        of: find.byKey(const ValueKey('page-edit-area-lantern-lane-1')),
+        of: find.byKey(const ValueKey('page-edit-area')),
         matching: find.byType(EditableText),
       ),
       'Bandra West',
@@ -73,8 +74,8 @@ void main() {
       await _switchOnAndSave(tester);
       expect(find.text('Show this page is yours'), findsOneWidget);
       expect(
-        container.read(catchNoticeControllerProvider).notices,
-        isEmpty,
+        find.byType(CatchLocalizedErrorBanner, skipOffstage: false),
+        findsNothing,
         reason: 'needing proof is a step, not an error',
       );
 
@@ -119,7 +120,7 @@ void main() {
     });
 
     testWidgets('any other refusal still shows as an error', (tester) async {
-      final container = await _pumpEditor(
+      await _pumpEditor(
         tester,
         proof: _Proof(options: const [_instagram]),
         edits: _Edits(refusals: 1, reason: 'something_else'),
@@ -127,10 +128,7 @@ void main() {
       await _switchOnAndSave(tester);
 
       expect(find.byType(OrganizerPageProofSheet), findsNothing);
-      expect(
-        container.read(catchNoticeControllerProvider).current?.tone,
-        CatchNoticeTone.danger,
-      );
+      expect(find.byType(CatchLocalizedErrorBanner), findsOneWidget);
     });
   });
 
@@ -160,6 +158,24 @@ void main() {
       await pumpFeatureUi(tester);
       expect(copied, ['482173']);
       expect(opened, [Uri.parse('https://ig.me/m/catch.demo')]);
+    });
+
+    testWidgets('what could not be copied or opened says so in the sheet, and '
+        'another way starts clean', (tester) async {
+      final proof = _Proof(options: const [_instagram, _luma]);
+      await _pumpSheet(tester, proof, failing: true);
+      await tester.tap(find.text('Message us on Instagram'));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.byKey(const ValueKey('page-proof-copy')));
+      await tester.tap(find.byKey(const ValueKey('page-proof-open-instagram')));
+      await pumpFeatureUiFor(tester, const Duration(seconds: 10));
+      expect(find.byType(CatchLocalizedErrorBanner), findsOneWidget);
+      expect(find.textContaining('That link didn’t open'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('page-proof-other-way')));
+      await pumpFeatureUi(tester);
+      expect(find.byType(CatchLocalizedErrorBanner), findsNothing);
+      expect(find.textContaining('That link didn’t open'), findsNothing);
     });
 
     testWidgets('a message from another account says which one to use', (
@@ -371,6 +387,7 @@ Future<void> _pumpSheet(
   _Proof proof, {
   List<String?>? copied,
   List<Uri>? opened,
+  bool failing = false,
   Size size = const Size(390, 844),
   double textScale = 1,
 }) async {
@@ -383,14 +400,16 @@ Future<void> _pumpSheet(
       overrides: [
         organizerPageProofRepositoryProvider.overrideWithValue(proof),
         clipboardSetterProvider.overrideWithValue(
-          (data) async => copied?.add(data.text),
+          (data) async => failing
+              ? throw StateError('no clipboard')
+              : copied?.add(data.text),
         ),
         externalUrlLauncherProvider.overrideWithValue((
           uri, {
           mode = LaunchMode.platformDefault,
         }) async {
           opened?.add(uri);
-          return true;
+          return !failing;
         }),
       ],
       child: MaterialApp(

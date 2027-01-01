@@ -115,7 +115,7 @@ Future<void> showHostBlockedGuestsSheet(
                 )
               : null,
           secondary: CatchDockAction(
-            label: l10n.hostMessagesFilterDone,
+            label: l10n.sharedActionDone,
             onPressed: () => Navigator.of(context).pop(),
           ),
         );

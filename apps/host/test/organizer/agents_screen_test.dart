@@ -23,6 +23,7 @@ import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -410,13 +411,11 @@ void main() {
     await tester.tap(_inDialog('Disconnect'));
     await pumpFeatureUi(tester);
     expect(agents.disconnects, [('lantern-lane', 'mine')]);
-    // While it runs, no agent's button takes a tap, this one's included.
-    for (final agent in [_mine, _teammate]) {
-      expect(
-        tester.widget<CatchButton>(_disconnectOf(agent)).onPressed,
-        isNull,
-      );
-    }
+    // While it runs, the other buttons keep their look and a tap does nothing.
+    await tester.tap(_disconnectOf(_teammate));
+    await pumpFeatureUi(tester);
+    expect(find.text('Disconnect Example Planner?'), findsNothing);
+    expect(agents.disconnects, hasLength(1));
 
     agents.agents.remove(_mine);
     agents.answer.complete();
@@ -452,7 +451,7 @@ void main() {
     tester,
   ) async {
     final agents = _Agents([_mine]);
-    final container = await _pump(tester, agents);
+    await _pump(tester, agents);
     await tester.tap(_disconnectOf(_mine));
     await pumpFeatureUi(tester);
     await tester.tap(_inDialog('Disconnect'));
@@ -462,10 +461,7 @@ void main() {
 
     expect(find.text('Example Agent'), findsWidgets);
     expect(agents.reads, hasLength(1));
-    expect(
-      container.read(catchNoticeControllerProvider).current?.tone,
-      CatchNoticeTone.danger,
-    );
+    expect(find.byType(CatchLocalizedErrorBanner), findsOneWidget);
     expect(
       tester.widget<CatchButton>(_disconnectOf(_mine)).onPressed,
       isNotNull,
@@ -732,7 +728,7 @@ void main() {
           filesToday: 1,
           nextCursor: 'next',
         );
-      final container = await _pump(tester, agents);
+      await _pump(tester, agents);
       await tester.tap(
         find.byKey(const ValueKey('organizer-agent-activity-mine')),
       );
@@ -744,19 +740,14 @@ void main() {
       expect(find.text('Today: 48 people · 1 file'), findsOneWidget);
       expect(find.text('Searched your people'), findsOneWidget);
       expect(find.textContaining('48 people'), findsNWidgets(2));
-      expect(find.text('Asked you'), findsOneWidget);
+      expect(find.textContaining('· Asked you'), findsOneWidget);
 
       // A page that fails keeps what is shown and can be asked for again.
       final more = find.byKey(const ValueKey('organizer-agent-activity-more'));
       await tester.tap(more);
       await pumpFeatureUi(tester);
-      expect(
-        container.read(catchNoticeControllerProvider).current?.tone,
-        CatchNoticeTone.danger,
-      );
+      expect(find.byType(CatchLocalizedErrorBanner), findsOneWidget);
       expect(find.text('Searched your people'), findsOneWidget);
-      container.read(catchNoticeControllerProvider.notifier).clear();
-      await pumpFeatureUi(tester);
 
       agents.pages['next'] = AgentActivityLog(
         entries: [
@@ -769,6 +760,7 @@ void main() {
       );
       await tester.tap(more);
       await pumpFeatureUi(tester);
+      expect(find.byType(CatchLocalizedErrorBanner), findsNothing);
       expect(find.text('Wrote a message to guests'), findsOneWidget);
       expect(find.text('Used a tool'), findsOneWidget);
       expect(more, findsNothing);

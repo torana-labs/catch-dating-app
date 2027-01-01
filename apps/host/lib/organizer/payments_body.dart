@@ -126,9 +126,9 @@ class OrganizerPaymentsBody extends StatelessWidget {
                 label: l10n.hostOrganizerPaymentAccountRefresh,
                 running:
                     pending && connection == HostPaymentConnectionState.ready,
-                onPressed: pending
-                    ? null
-                    : () => send(HostPaymentConnectionAction.refresh),
+                onPressed: () {
+                  if (!pending) send(HostPaymentConnectionAction.refresh);
+                },
               ),
           ],
         ),

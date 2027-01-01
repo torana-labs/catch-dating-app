@@ -13,10 +13,14 @@ import 'package:catch_organizers/data/organizer_page_proof_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/errors/write_outcome.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/domain/image_upload_job.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -46,14 +50,24 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
   /// The page as it stands, which the draft changes.
   PageEditDraft? _page;
   String? _draftFor;
-  int _revision = 0;
   bool _mediaPending = false;
+
+  /// Why the last photo, or the logo, was not picked or saved.
+  String? _mediaProblem;
+  String? _logoProblem;
   bool _logoPending = false;
+
+  /// The photo being moved or taken off, by its place.
+  int? _photoPending;
 
   /// Photos picked but not yet on the page, by id: the latest input to send
   /// (already uploaded once it has been) and its upload state.
   final Map<String, ({HostOrganizerMediaInput input, ImageUploadJobState job})>
   _uploads = {};
+
+  /// This page's own save, so what fails on another page isn't said here.
+  static Mutation<void> _pageSave(String? organizerId) =>
+      HostOrganizerEditController.updateOrganizerMutation('page/$organizerId');
 
   @override
   Map<String, Object?>? get draftValues {
@@ -66,7 +80,6 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
   void restoreDraft(Map<String, Object?> values) {
     setState(() {
       _draft = _draft?.withChanges(values);
-      _revision += 1;
     });
     if (draftValues != null) {
       showCatchNotice(context, context.l10n.hostDraftBack);
@@ -94,18 +107,9 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
               OrganizerTabRequest(organizer: organizer, uid: scope.uid),
             ),
           );
-    final saving = ref
-        .watch(HostOrganizerEditController.updateOrganizerMutation)
-        .isPending;
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [
-        HostOrganizerEditController.updateOrganizerMutation,
-        HostOrganizerEditController.updateMediaMutation,
-      ],
-      errorContext: AppErrorContext.organizer,
-    );
+    final save = ref.watch(_pageSave(organizer?.id));
+    final saving = save.isPending;
+    final failure = failedMutationError(save);
 
     ref.watch(
       organizerPagePreviewRefreshProvider(
@@ -124,8 +128,9 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
     } else {
       if (_draftFor != organizer.id) {
         _draftFor = organizer.id;
+        _mediaProblem = null;
+        _logoProblem = null;
         _draft = PageEditDraft.of(organizer);
-        _revision += 1;
       }
       _page = PageEditDraft.of(organizer);
       watchDraft('organizer-page/${organizer.id}');
@@ -133,12 +138,14 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
       state = OrganizerPageEditState(
         organizer: organizer,
         draft: _draft!,
-        revision: _revision,
         isOwner: member!.isOwner,
         can: member.can,
         ownerName: member.ownerName,
         saving: saving,
         mediaPending: _mediaPending,
+        mediaProblem: _mediaProblem,
+        logoProblem: _logoProblem,
+        photoPending: _photoPending,
         logoPending: _logoPending,
         pageLink: pageUri == null ? null : organizerPageLink(pageUri),
         uploads: [
@@ -208,16 +215,29 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
               dock: shown == null
                   ? null
                   : CatchDock(
+                      // "It may have been saved" is over once it was.
+                      header:
+                          failure != null &&
+                              (dirty || !isUnconfirmedWrite(failure))
+                          ? CatchLocalizedErrorBanner(
+                              failure,
+                              context: AppErrorContext.organizer,
+                            )
+                          : null,
                       primary: CatchDockAction(
                         label: l10n.hostOrganizerPageSave,
                         loading: saving,
-                        onPressed: dirty && shown.draft.valid && !saving
+                        onPressed: shown.canSave
                             ? () => unawaited(_save(shown))
                             : null,
                       ),
                       secondary: CatchDockAction(
                         label: l10n.hostOrganizerPageDiscard,
-                        onPressed: dirty && !saving ? _discard : null,
+                        onPressed: dirty
+                            ? () {
+                                if (!saving) _discard();
+                              }
+                            : null,
                       ),
                     ),
             ),
@@ -235,6 +255,7 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
   }
 
   void _discard() {
+    _pageSave(_draftFor).reset(ref);
     setState(() {
       _draftFor = null;
       _draft = null;
@@ -248,9 +269,7 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
     var proofNeeded = false;
     final drop = dropDraft;
     try {
-      await HostOrganizerEditController.updateOrganizerMutation.run(ref, (
-        tx,
-      ) async {
+      await _pageSave(state.organizer.id).run(ref, (tx) async {
         try {
           final actions = tx.get(hostOrganizerEditControllerProvider);
           if (state.draft.savesWordsFirst(state.organizer)) {
@@ -272,7 +291,7 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
         }
       });
     } on Object {
-      // The mutation listener shows the error; the draft stays to retry.
+      // The notice over Save says why; the draft stays to retry.
       return;
     }
     if (!proofNeeded) await drop();
@@ -294,13 +313,25 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
 
   /// What [pick] gives, or null once a pick that failed has been said, such as
   /// photos not being allowed in the phone's settings.
-  Future<T?> _picked<T>(Future<T> pick) async {
+  Future<T?> _picked<T>(Future<T> pick, {bool logo = false}) async {
     try {
       return await pick;
     } on Object catch (error) {
-      if (mounted) showCatchNoticeError(context, error);
+      _sayMedia(error, logo: logo);
       return null;
     }
+  }
+
+  /// Says under the photos, or the logo, why a picture was not picked or
+  /// saved, until the next one is tried.
+  void _sayMedia(Object error, {required bool logo}) {
+    if (!mounted) return;
+    final problem = appErrorMessage(
+      error,
+      l10n: context.l10n,
+      context: AppErrorContext.organizer,
+    );
+    setState(() => logo ? _logoProblem = problem : _mediaProblem = problem);
   }
 
   /// With no logo yet the picker opens at once; one that is there can be
@@ -310,9 +341,8 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
     final l10n = context.l10n;
     final action = await showCatchBottomSheet<_LogoAction>(
       context: context,
-      builder: (sheetContext) => CatchSheet.standard(
-        title: l10n.hostOrganizerPageLogo,
-        child: CatchSection(
+      builder: (sheetContext) => CatchSheet.sections([
+        CatchSection(
           children: [
             for (final (action, label) in [
               (_LogoAction.change, l10n.hostOrganizerPageChangeLogo),
@@ -329,7 +359,7 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
               ),
           ],
         ),
-      ),
+      ], title: l10n.hostOrganizerPageLogo),
     );
     if (action == null || !mounted) return;
     switch (action) {
@@ -342,15 +372,12 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
 
   Future<void> _changeLogo(Organizer organizer) async {
     final actions = ref.read(hostOrganizerEditControllerProvider);
-    // provider-graph: ownership-widget-async:_PageEditScreenState._changeLogo:await:hostOrganizerEditControllerProvider.pickOrganizerLogo watch CAT156 -- Picking a logo opens the system picker through the organizer edit controller; the widget only hands the picked image to the media save. Move the flow into a generated owner in the CAT156 migration.
-    final logo = await _picked(actions.pickOrganizerLogo());
+    final logo = await _picked(actions.pickOrganizerLogo(), logo: true);
     if (logo == null || !mounted) return;
-    setState(() => _logoPending = true);
-    // provider-graph: ownership-widget-async:_PageEditScreenState._changeLogo:await:hostOrganizerEditControllerProvider.updateOrganizerMedia watch CAT156 -- The logo save runs through the organizer edit media mutation, which owns its pending and error; the widget keeps only the local flag that shows the logo is uploading. Move the flag into the mutation state in the CAT156 migration.
     await _runMedia(
       () => actions.updateOrganizerMedia(organizer: organizer, logo: logo),
+      logo: true,
     );
-    if (mounted) setState(() => _logoPending = false);
   }
 
   Future<void> _addPhotos(Organizer organizer) async {
@@ -455,7 +482,11 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
   Future<void> _dropUpload(String id) async {
     final upload = _uploads[id];
     if (upload == null) return;
-    setState(() => _uploads.remove(id));
+    setState(() {
+      _uploads.remove(id);
+      // With nothing left to send again, there is nothing to try again.
+      if (_uploads.isEmpty) _mediaProblem = null;
+    });
     // provider-graph: ownership-widget-async:_PageEditScreenState._dropUpload:await:hostOrganizerEditControllerProvider.discardOrganizerMedia watch CAT156 -- Discarding a failed photo is storage cleanup through the organizer edit controller after the widget drops it from its local upload list. Move the list into a generated owner in the CAT156 migration.
     await ref
         .read(hostOrganizerEditControllerProvider)
@@ -468,9 +499,8 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
     final count = organizer.organizerPhotos.length;
     final action = await showCatchBottomSheet<_PhotoAction>(
       context: context,
-      builder: (sheetContext) => CatchSheet.standard(
-        title: l10n.coreOrderedPhotoPickerActionPhotoOptions,
-        child: CatchSection(
+      builder: (sheetContext) => CatchSheet.sections([
+        CatchSection(
           children: [
             for (final (action, label, enabled) in [
               (
@@ -506,7 +536,7 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
               ),
           ],
         ),
-      ),
+      ], title: l10n.coreOrderedPhotoPickerActionPhotoOptions),
     );
     if (action == null || !mounted) return;
     final photos = _existingPhotos(organizer);
@@ -522,6 +552,7 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
       () => ref
           .read(hostOrganizerEditControllerProvider)
           .updateOrganizerMedia(organizer: organizer, photoInputs: photos),
+      photo: index,
     );
   }
 
@@ -529,6 +560,7 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
     () => ref
         .read(hostOrganizerEditControllerProvider)
         .updateOrganizerMedia(organizer: organizer, removeLogo: true),
+    logo: true,
   );
 
   Future<void> _removePhoto(Organizer organizer, int index) async {
@@ -552,6 +584,7 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
       () => ref
           .read(hostOrganizerEditControllerProvider)
           .updateOrganizerMedia(organizer: organizer, photoInputs: photos),
+      photo: index,
     );
   }
 
@@ -562,37 +595,51 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
       HostExistingOrganizerPhotoInput(photo),
   ];
 
-  /// Runs one media update. A failed upload is said once; it is discarded,
-  /// unless [keepFailures] leaves it for the caller to offer Retry.
+  /// Runs one media update, for the [logo] or a [photo] already on the page,
+  /// which show that they are changing. A failed upload is said once; it is
+  /// discarded, unless [keepFailures] leaves it for the caller to offer Retry.
   Future<HostOrganizerMediaSaveResult?> _runMedia(
     Future<HostOrganizerMediaSaveResult> Function() update, {
     bool keepFailures = false,
+    bool logo = false,
+    int? photo,
   }) async {
-    setState(() => _mediaPending = true);
+    setState(() {
+      _mediaPending = true;
+      _logoPending = logo;
+      _photoPending = photo;
+      logo ? _logoProblem = null : _mediaProblem = null;
+    });
     try {
       // provider-graph: ownership-widget-async-callback:_PageEditScreenState._runMedia:await:update watch CAT156 -- The media save runs through the organizer edit mutation, which owns its pending and error; the widget keeps only the local spinner flag around it. Move the flag into the mutation state in the CAT156 migration.
       final result = await HostOrganizerEditController.updateMediaMutation.run(
         ref,
         (_) => update(),
       );
-      if (result.hasFailures && mounted) {
-        showCatchNotice(context, context.l10n.hostOrganizerPagePhotoFailed);
-        if (!keepFailures) {
-          // provider-graph: ownership-widget-async:_PageEditScreenState._runMedia:await:hostOrganizerEditControllerProvider.discardOrganizerMedia watch CAT156 -- Discarding unsaved media after a failed save is cleanup through the organizer edit controller; the widget publishes only its local spinner flag. Move the flag into the mutation state in the CAT156 migration.
-          await ref
-              .read(hostOrganizerEditControllerProvider)
-              .discardOrganizerMedia(
-                photoInputs: result.photoInputs ?? const [],
-                logo: result.logo,
-              );
-        }
+      // A photo kept to send again says so itself.
+      if (result.hasFailures && mounted && !keepFailures) {
+        final problem = context.l10n.hostOrganizerPagePhotoFailed;
+        setState(() => logo ? _logoProblem = problem : _mediaProblem = problem);
+        // provider-graph: ownership-widget-async:_PageEditScreenState._runMedia:await:hostOrganizerEditControllerProvider.discardOrganizerMedia watch CAT156 -- Discarding unsaved media after a failed save is cleanup through the organizer edit controller; the widget publishes only its local spinner flag. Move the flag into the mutation state in the CAT156 migration.
+        await ref
+            .read(hostOrganizerEditControllerProvider)
+            .discardOrganizerMedia(
+              photoInputs: result.photoInputs ?? const [],
+              logo: result.logo,
+            );
       }
       return result;
-    } on Object {
-      // The mutation listener shows the error.
+    } on Object catch (error) {
+      _sayMedia(writeFailure(error), logo: logo);
       return null;
     } finally {
-      if (mounted) setState(() => _mediaPending = false);
+      if (mounted) {
+        setState(() {
+          _mediaPending = false;
+          _logoPending = false;
+          _photoPending = null;
+        });
+      }
     }
   }
 }

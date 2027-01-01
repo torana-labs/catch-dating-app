@@ -90,7 +90,7 @@ class OrganizerAccessSection extends StatelessWidget {
   final Set<OrganizerPermission> on;
   final String Function(OrganizerPermission) detailOf;
 
-  /// Gets everything that is on after a switch moves; null while saving.
+  /// Gets everything that is on after a switch moves; null only shows it.
   final ValueChanged<Set<OrganizerPermission>>? onChanged;
 
   void _set(OrganizerPermission permission, bool value) =>
@@ -103,25 +103,14 @@ class OrganizerAccessSection extends StatelessWidget {
       title: title,
       children: [
         for (final permission in permissions)
-          CatchIndexRow(
+          CatchSettingRow(
             key: ValueKey<String>('access-${permission.name}'),
             title: permission.switchName(l10n),
-            titleMaxLines: 3,
-            subtitle: detailOf(permission),
-            onTap: onChanged == null
-                ? null
-                : () => _set(permission, !on.contains(permission)),
-            end: CatchRowEnd.control(
-              CatchToggleInput(
-                semanticLabel: permission.switchName(l10n),
-                contractExemption:
-                    'One name in the permissions list; the list is the field.',
-                value: on.contains(permission),
-                onChanged: onChanged == null
-                    ? null
-                    : (value) => _set(permission, value),
-              ),
-            ),
+            support: detailOf(permission),
+            contractExemption:
+                'One name in the permissions list; the list is the field.',
+            value: on.contains(permission),
+            onChanged: (value) => _set(permission, value),
           ),
       ],
     );

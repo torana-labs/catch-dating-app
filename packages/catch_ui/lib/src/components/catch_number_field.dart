@@ -117,7 +117,11 @@ class _CatchNumberFieldState extends State<CatchNumberField> {
     }
     String say(num limit) =>
         '${widget.currency?.symbol ?? ''}${_textOf(limit)}';
-    final unit = widget.unit == null ? '' : ' ${widget.unit}';
+    final unit = switch (widget.unit) {
+      null => '',
+      '%' => '%',
+      final unit => ' $unit',
+    };
     return CatchCopyScope.of(context).outsideLimits(
       min == null ? null : '${say(min)}${max == null ? unit : ''}',
       max == null ? null : '${say(max)}$unit',

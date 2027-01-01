@@ -71,7 +71,7 @@ class StaffDeparturesBody extends StatelessWidget {
                 if (roster.leaving.isNotEmpty)
                   CatchTimelineList(
                     copy: CatchTimelineListCopy(
-                      done: l10n.hostRequestsStepDone,
+                      done: l10n.sharedStatusDone,
                       current: l10n.hostStaffDeparturesNextCar,
                       next: l10n.hostRequestsStepNext,
                     ),

@@ -1,8 +1,8 @@
-import 'package:catch_host_app/programs/planner/program_phone.dart';
 import 'package:catch_host_app/programs/planner/program_team_body.dart';
-import 'package:catch_host_app/programs/planner/widgets/program_phone_field.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
+import 'package:catch_platform/forms/whole_phone_field.dart';
+import 'package:catch_platform/phone/whole_phone_number.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -44,7 +44,7 @@ class _HostProgramInviteSheetState extends State<HostProgramInviteSheet> {
         duty != null &&
         _name.trim().isNotEmpty &&
         _phone.isNotEmpty &&
-        programPhoneReady(_phone);
+        emptyOrWholePhone(_phone);
     return CatchFormScope(
       limits: _inviteLimits,
       child: CatchSheet.sections(
@@ -59,9 +59,9 @@ class _HostProgramInviteSheetState extends State<HostProgramInviteSheet> {
                 value: _name,
                 onChanged: (value) => setState(() => _name = value),
               ),
-              ProgramPhoneField(
-                inputKey: const ValueKey<String>('host-programme-invite-phone'),
-                title: l10n.hostProgramSetupPhone,
+              WholePhoneField(
+                key: const ValueKey<String>('host-programme-invite-phone'),
+                label: l10n.hostProgramSetupPhone,
                 onChanged: (value) => setState(() => _phone = value),
               ),
               CatchChoiceField<ProgramStaffDuty>(

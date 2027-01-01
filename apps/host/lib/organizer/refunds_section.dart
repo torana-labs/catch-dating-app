@@ -58,7 +58,12 @@ class OrganizerRefundsSection extends StatelessWidget {
           : l10n.hostOrganizerRefundDetail(guest: guest, item: item);
     }
 
+    String waiting(OrganizerRefund refund) =>
+        '${detail(refund)}\n'
+        '${l10n.hostOrganizerRefundDue(days: refund.daysDueAt(now))}';
+
     Future<void> confirm(OrganizerRefund refund) async {
+      if (confirming) return;
       final confirmed = await showCatchAdaptiveDialog<bool>(
         context: context,
         title: l10n.hostOrganizerRefundConfirmTitle(amount: money(refund)),
@@ -85,19 +90,26 @@ class OrganizerRefundsSection extends StatelessWidget {
               : l10n.hostOrganizerRefundsNote,
           children: [
             for (final refund in refunds)
-              CatchIndexRow(
-                key: ValueKey<String>('host-sales-refund-${refund.paymentId}'),
-                title: money(refund),
-                subtitle: detail(refund),
-                meta: l10n.hostOrganizerRefundDue(days: refund.daysDueAt(now)),
-                onTap: null,
-                end: onConfirm == null
-                    ? const CatchRowEnd.none()
-                    : CatchRowEnd.action(
-                        label: l10n.hostOrganizerRefundMarkRefunded,
-                        onPressed: confirming ? null : () => confirm(refund),
-                      ),
-              ),
+              if (onConfirm == null)
+                CatchFactRow(
+                  key: ValueKey<String>(
+                    'host-sales-refund-${refund.paymentId}',
+                  ),
+                  label: money(refund),
+                  value: waiting(refund),
+                )
+              else
+                CatchTaskRow.action(
+                  key: ValueKey<String>(
+                    'host-sales-refund-${refund.paymentId}',
+                  ),
+                  title: money(refund),
+                  support: waiting(refund),
+                  action: CatchRowEndAction(
+                    label: l10n.hostOrganizerRefundMarkRefunded,
+                    onPressed: () => confirm(refund),
+                  ),
+                ),
           ],
         ),
         if (failed)

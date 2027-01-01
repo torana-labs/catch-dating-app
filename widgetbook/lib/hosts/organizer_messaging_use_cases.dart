@@ -84,6 +84,7 @@ Widget _body(OrganizerMessagingState state) => SizedBox(
     CatchScreen(
       body: OrganizerMessagingBody(
         state: state,
+        dialCode: '+91',
         onAction: (_) {},
         onSendTest: (_) {},
       ),
@@ -224,6 +225,7 @@ Widget messagingTestSection(BuildContext context) =>
             'We’ll send one WhatsApp message to check that your number works.',
         sendLabel: 'Send test',
         sending: false,
+        dialCode: '+91',
         onSend: (_) {},
       ),
     );

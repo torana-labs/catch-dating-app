@@ -276,7 +276,7 @@ class _HostMembershipJoinSheetState
             ),
       primary: switch (checkout?.state) {
         HostMembershipCheckoutState.authorized => CatchDockAction(
-          label: l10n.membershipsJoinDone,
+          label: l10n.sharedActionDone,
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         HostMembershipCheckoutState.open => CatchDockAction(

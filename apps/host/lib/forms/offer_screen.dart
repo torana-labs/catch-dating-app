@@ -514,7 +514,9 @@ class _HostOfferFrameState extends ConsumerState<_HostOfferFrame> {
           onRefreshOffers: () => idle(_workspace.refreshOffers),
           onCloseExisting: () => idle(() async => _workspace.closeExisting()),
         ),
-        dock: _dock(l10n, ws, state, manualScope, manual),
+        dock: state.nothingToSend
+            ? null
+            : _dock(l10n, ws, state, manualScope, manual),
       ),
     );
   }
@@ -644,7 +646,7 @@ class _HostOfferFrameState extends ConsumerState<_HostOfferFrame> {
         return CatchDock(
           header: failure,
           primary: CatchDockAction(
-            label: l10n.hostFormsOfferDone,
+            label: l10n.sharedActionDone,
             onPressed: () => hostWorkspaceBack(context),
           ),
         );

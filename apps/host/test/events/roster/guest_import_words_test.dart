@@ -168,7 +168,7 @@ void main() {
         of: find.byType(CatchPhoneField),
         matching: find.byType(TextField),
       ),
-      '+44 7700 900123',
+      '447700900123',
     );
     await tester.tap(find.text('Add to guest list'));
     await tester.pump();

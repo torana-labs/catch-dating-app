@@ -188,7 +188,7 @@ class HostFormSectionSheet extends StatelessWidget {
       title: hostFormSectionTitle(l10n, title, index),
       subtitle: l10n.hostFormQuestionCount(count: questionCount),
       secondary: CatchDockAction(
-        label: l10n.coreCatchFieldLabelDone,
+        label: l10n.sharedActionDone,
         onPressed: () => Navigator.of(context).pop(),
       ),
     );

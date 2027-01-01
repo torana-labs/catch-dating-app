@@ -1,18 +1,31 @@
 import 'package:catch_events/domain/event_policy_defaults.dart';
-import 'package:catch_host_app/create/validators.dart';
 import 'package:catch_host_app/create/widgets/event_age_range_field.dart';
+import 'package:catch_host_app/organizer/edit/demand_amount_field.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
-import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
+import 'package:catch_platform/forms/saved_when_left.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 typedef EventPolicyDefaultsUpdate =
     EventPolicyDefaults Function(EventPolicyDefaults current);
 
+enum _PolicyField { maxMen, maxWomen }
+
+final _limits = <Object, CatchFieldLimits>{
+  _PolicyField.maxMen: CatchContractConstraints
+      .createOrganizerCallablePayloadHostDefaultsEventPolicyMaxMen
+      .limits,
+  _PolicyField.maxWomen: CatchContractConstraints
+      .createOrganizerCallablePayloadHostDefaultsEventPolicyMaxWomen
+      .limits,
+};
+
+/// Who can come to a new event: the activity, how people get in, separate
+/// caps, demand pricing and ages. Each change saves on its own, a typed one
+/// once its box is left.
 class OrganizerPolicyDefaultsCard extends StatefulWidget {
   const OrganizerPolicyDefaultsCard({
     super.key,
@@ -21,7 +34,6 @@ class OrganizerPolicyDefaultsCard extends StatefulWidget {
     required this.onChanged,
     this.activityKind,
     this.onActivityChanged,
-    this.advancedOnly = false,
     this.canPrice = true,
   }) : assert(
          (activityKind == null) == (onActivityChanged == null),
@@ -33,7 +45,6 @@ class OrganizerPolicyDefaultsCard extends StatefulWidget {
   final ValueChanged<EventPolicyDefaultsUpdate> onChanged;
   final ActivityKind? activityKind;
   final ValueChanged<ActivityKind>? onActivityChanged;
-  final bool advancedOnly;
 
   /// Whether this account may change prices; without it demand pricing is
   /// left out.
@@ -45,8 +56,6 @@ class OrganizerPolicyDefaultsCard extends StatefulWidget {
 }
 
 class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
-  String? _openNumericField;
-  final Map<String, String?> _numericErrors = {};
   late final TextEditingController _minAgeController = TextEditingController(
     text: _optionalIntText(
       widget.defaults.minAge == 0 ? null : widget.defaults.minAge,
@@ -57,26 +66,6 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
       widget.defaults.maxAge == 99 ? null : widget.defaults.maxAge,
     ),
   );
-  late final TextEditingController _maxMenController = TextEditingController(
-    text: _optionalIntText(widget.defaults.maxMen),
-  );
-  late final TextEditingController _maxWomenController = TextEditingController(
-    text: _optionalIntText(widget.defaults.maxWomen),
-  );
-  late final TextEditingController _pricingStepController =
-      TextEditingController(
-        text: _minorUnitsText(
-          widget.defaults.dynamicPricingStepInPaise,
-          currencyCode: widget.currencyCode,
-        ),
-      );
-  late final TextEditingController _pricingMaxController =
-      TextEditingController(
-        text: _minorUnitsText(
-          widget.defaults.dynamicPricingMaxInPaise,
-          currencyCode: widget.currencyCode,
-        ),
-      );
 
   @override
   void didUpdateWidget(covariant OrganizerPolicyDefaultsCard oldWidget) {
@@ -94,112 +83,38 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
         _optionalIntText(defaults.maxAge == 99 ? null : defaults.maxAge),
       );
     }
-    if (oldWidget.defaults.maxMen != defaults.maxMen) {
-      _setText(_maxMenController, _optionalIntText(defaults.maxMen));
-    }
-    if (oldWidget.defaults.maxWomen != defaults.maxWomen) {
-      _setText(_maxWomenController, _optionalIntText(defaults.maxWomen));
-    }
-    if (oldWidget.defaults.dynamicPricingStepInPaise !=
-            defaults.dynamicPricingStepInPaise ||
-        oldWidget.currencyCode != widget.currencyCode) {
-      _setText(
-        _pricingStepController,
-        _minorUnitsText(
-          defaults.dynamicPricingStepInPaise,
-          currencyCode: widget.currencyCode,
-        ),
-      );
-    }
-    if (oldWidget.defaults.dynamicPricingMaxInPaise !=
-            defaults.dynamicPricingMaxInPaise ||
-        oldWidget.currencyCode != widget.currencyCode) {
-      _setText(
-        _pricingMaxController,
-        _minorUnitsText(
-          defaults.dynamicPricingMaxInPaise,
-          currencyCode: widget.currencyCode,
-        ),
-      );
-    }
   }
 
   @override
   void dispose() {
     _minAgeController.dispose();
     _maxAgeController.dispose();
-    _maxMenController.dispose();
-    _maxWomenController.dispose();
-    _pricingStepController.dispose();
-    _pricingMaxController.dispose();
     super.dispose();
-  }
-
-  void _setNumericFieldOpen(String field, bool open) {
-    setState(() {
-      _openNumericField = open ? field : null;
-      _numericErrors[field] = null;
-    });
-  }
-
-  void _cancelNumericField(
-    String field,
-    TextEditingController controller,
-    String confirmedText,
-  ) {
-    _setText(controller, confirmedText);
-    setState(() {
-      _openNumericField = null;
-      _numericErrors[field] = null;
-    });
-  }
-
-  void _submitNumericField({
-    required String field,
-    required String? Function() validate,
-    required EventPolicyDefaultsUpdate update,
-  }) {
-    final error = validate();
-    if (error != null) {
-      setState(() => _numericErrors[field] = error);
-      return;
-    }
-    widget.onChanged(update);
-    setState(() {
-      _openNumericField = null;
-      _numericErrors[field] = null;
-    });
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final defaults = widget.defaults;
-    final selectedAdmissionPreset =
-        defaults.admissionPreset == EventAdmissionDefaultPreset.fixedCohortCaps
+    final caps =
+        defaults.admissionPreset == EventAdmissionDefaultPreset.fixedCohortCaps;
+    // Separate caps are a switch on open events, not a way in of their own.
+    final admission = caps
         ? EventAdmissionDefaultPreset.openCapacity
         : defaults.admissionPreset;
-    final cohortCapsEnabled =
-        defaults.admissionPreset == EventAdmissionDefaultPreset.fixedCohortCaps;
-    final visibleAdmissionPresets = EventAdmissionDefaultPreset.values
-        .where(
-          (preset) => preset != EventAdmissionDefaultPreset.fixedCohortCaps,
-        )
-        .toList(growable: false);
-    final fields = widget.activityKind != null || !widget.advancedOnly;
-    final title =
-        context.l10n.hostsOrganizerHostDefaultsStepTextDefaultEventPolicy;
-    return CatchStack(
-      gap: CatchStackGap.section,
-      children: [
-        if (fields)
+    String? tooFew(int? most) =>
+        most != null && most < 1 ? l10n.sharedValidationMinimumOne : null;
+    return CatchFormScope(
+      limits: _limits,
+      child: CatchStack(
+        gap: CatchStackGap.section,
+        children: [
           CatchSection(
-            title: title,
+            title: l10n.hostsOrganizerHostDefaultsStepTextDefaultEventPolicy,
             children: [
               if (widget.activityKind case final activityKind?)
                 CatchChoiceField<ActivityKind>(
-                  label: context
-                      .l10n
-                      .hostsOrganizerHostDefaultsStepTextDefaultActivity,
+                  label: l10n.hostsOrganizerHostDefaultsStepTextDefaultActivity,
                   value: activityKind,
                   options: [
                     for (final value in ActivityKind.eventCreationDefaults)
@@ -207,247 +122,144 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
                   ],
                   onChanged: (picked) => widget.onActivityChanged!(picked!),
                 ),
-              if (!widget.advancedOnly)
-                CatchChoiceField<EventAdmissionDefaultPreset>(
-                  key: const ValueKey('organizer-default-admission'),
-                  label: context
-                      .l10n
-                      .hostsOrganizerHostDefaultsStepLabelAdmissionFormat,
-                  value: selectedAdmissionPreset,
-                  options: [
-                    for (final preset in visibleAdmissionPresets)
-                      CatchSelectionMenuItem(
-                        value: preset,
-                        label: preset.label(context.l10n),
-                        sublabel: preset.description(context.l10n),
-                      ),
-                  ],
-                  help: selectedAdmissionPreset.description(context.l10n),
-                  onChanged: (preset) {
-                    _emit(
-                      (current) => current.copyWith(
-                        admissionPreset: preset!,
-                        dynamicPricingEnabled:
-                            preset ==
-                                EventAdmissionDefaultPreset.balancedSingles
-                            ? current.dynamicPricingEnabled
-                            : false,
-                      ),
-                    );
-                  },
+              CatchChoiceField<EventAdmissionDefaultPreset>(
+                key: const ValueKey<String>('organizer-default-admission'),
+                label: l10n.hostsOrganizerHostDefaultsStepLabelAdmissionFormat,
+                value: admission,
+                options: [
+                  for (final preset in const [
+                    EventAdmissionDefaultPreset.openCapacity,
+                    EventAdmissionDefaultPreset.inviteOnly,
+                    EventAdmissionDefaultPreset.balancedSingles,
+                  ])
+                    CatchSelectionMenuItem(
+                      value: preset,
+                      label: preset.label(l10n),
+                      sublabel: preset.description(l10n),
+                    ),
+                ],
+                help: admission.description(l10n),
+                onChanged: (preset) => _emit(
+                  (current) => current.copyWith(
+                    admissionPreset: preset!,
+                    dynamicPricingEnabled:
+                        preset == EventAdmissionDefaultPreset.balancedSingles &&
+                        current.dynamicPricingEnabled,
+                  ),
                 ),
+              ),
             ],
           ),
-        CatchSection(
-          title: fields ? null : title,
-          children: [
-            if (selectedAdmissionPreset ==
-                EventAdmissionDefaultPreset.openCapacity)
-              CatchField.toggle(
-                copy: catchFieldCopy(context.l10n),
-                title:
-                    context.l10n.hostsOrganizerHostDefaultsStepTitleCohortCaps,
-                contract: CatchContractConstraints
-                    .mobileFormStateEventCohortCapsEnabled,
-                body: context
-                    .l10n
-                    .hostsOrganizerHostDefaultsStepBodyOptionallyPrefillStraightMen,
-                value: cohortCapsEnabled,
-                onChanged: (value) => _emit(
-                  (current) => current.copyWith(
-                    admissionPreset: value
-                        ? EventAdmissionDefaultPreset.fixedCohortCaps
-                        : EventAdmissionDefaultPreset.openCapacity,
-                  ),
-                ),
-              ),
-            if (cohortCapsEnabled) ...[
-              CatchField.inputActions(
-                copy: catchFieldCopy(context.l10n),
-                title: context
-                    .l10n
-                    .hostsOrganizerHostDefaultsStepTitleMaxStraightMen,
-                contract: CatchContractConstraints
-                    .createOrganizerCallablePayloadHostDefaultsEventPolicyMaxMen,
-                controller: _maxMenController,
-                open: _openNumericField == 'maxMen',
-                onOpenChanged: (open) => _setNumericFieldOpen('maxMen', open),
-                onCancel: () => _cancelNumericField(
-                  'maxMen',
-                  _maxMenController,
-                  _optionalIntText(defaults.maxMen),
-                ),
-                onSubmit: () => _submitNumericField(
-                  field: 'maxMen',
-                  validate: () => positiveOptionalValidator(
-                    _maxMenController.text,
-                    context.l10n,
-                  ),
-                  update: (current) => current.copyWith(
-                    maxMen: _parseOptionalInt(_maxMenController),
-                  ),
-                ),
-                icon: CatchIcons.male,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                error: _numericErrors['maxMen'],
-                onChanged: (_) =>
-                    setState(() => _numericErrors['maxMen'] = null),
-              ),
-              CatchField.inputActions(
-                copy: catchFieldCopy(context.l10n),
-                title: context
-                    .l10n
-                    .hostsOrganizerHostDefaultsStepTitleMaxStraightWomen,
-                contract: CatchContractConstraints
-                    .createOrganizerCallablePayloadHostDefaultsEventPolicyMaxWomen,
-                controller: _maxWomenController,
-                open: _openNumericField == 'maxWomen',
-                onOpenChanged: (open) => _setNumericFieldOpen('maxWomen', open),
-                onCancel: () => _cancelNumericField(
-                  'maxWomen',
-                  _maxWomenController,
-                  _optionalIntText(defaults.maxWomen),
-                ),
-                onSubmit: () => _submitNumericField(
-                  field: 'maxWomen',
-                  validate: () => positiveOptionalValidator(
-                    _maxWomenController.text,
-                    context.l10n,
-                  ),
-                  update: (current) => current.copyWith(
-                    maxWomen: _parseOptionalInt(_maxWomenController),
-                  ),
-                ),
-                icon: CatchIcons.female,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                error: _numericErrors['maxWomen'],
-                onChanged: (_) =>
-                    setState(() => _numericErrors['maxWomen'] = null),
-              ),
-            ],
-            if (widget.canPrice &&
-                selectedAdmissionPreset ==
-                    EventAdmissionDefaultPreset.balancedSingles) ...[
-              CatchField.toggle(
-                copy: catchFieldCopy(context.l10n),
-                title: context
-                    .l10n
-                    .hostsOrganizerHostDefaultsStepTitleDemandPricing,
-                contract: CatchContractConstraints
-                    .createOrganizerCallablePayloadHostDefaultsEventPolicyDynamicPricingEnabled,
-                body: context
-                    .l10n
-                    .hostsOrganizerHostDefaultsStepBodyPrefillDynamicPricingControls,
-                value: defaults.dynamicPricingEnabled,
-                onChanged: (value) => _emit(
-                  (current) => current.copyWith(
-                    dynamicPricingEnabled: value,
-                    dynamicPricingStepInPaise: value
-                        ? current.dynamicPricingStepInPaise ?? 25000
-                        : null,
-                    dynamicPricingMaxInPaise: value
-                        ? current.dynamicPricingMaxInPaise ?? 150000
-                        : null,
-                  ),
-                ),
-              ),
-              if (defaults.dynamicPricingEnabled) ...[
-                Row(
-                  children: [
-                    Expanded(
-                      child: CatchField.inputActions(
-                        copy: catchFieldCopy(context.l10n),
-                        title: context
-                            .l10n
-                            .hostsOrganizerHostDefaultsStepTitleStep,
-                        contract: CatchContractConstraints
-                            .createOrganizerCallablePayloadHostDefaultsEventPolicyDynamicPricingStepInPaise,
-                        controller: _pricingStepController,
-                        open: _openNumericField == 'pricingStep',
-                        onOpenChanged: (open) =>
-                            _setNumericFieldOpen('pricingStep', open),
-                        onCancel: () => _cancelNumericField(
-                          'pricingStep',
-                          _pricingStepController,
-                          _minorUnitsText(
-                            defaults.dynamicPricingStepInPaise,
-                            currencyCode: widget.currencyCode,
-                          ),
-                        ),
-                        onSubmit: () => _submitNumericField(
-                          field: 'pricingStep',
-                          validate: () => positiveRequiredValidator(
-                            _pricingStepController.text,
-                            context.l10n,
-                          ),
-                          update: (current) => current.copyWith(
-                            dynamicPricingStepInPaise: _parseMajorUnitsToMinor(
-                              _pricingStepController,
-                              currencyCode: widget.currencyCode,
-                            ),
-                          ),
-                        ),
-                        icon: CatchIcons.trend,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
-                        error: _numericErrors['pricingStep'],
-                        onChanged: (_) => setState(
-                          () => _numericErrors['pricingStep'] = null,
-                        ),
-                      ),
+          if (admission == EventAdmissionDefaultPreset.openCapacity)
+            CatchSection(
+              children: [
+                CatchSettingRow(
+                  key: const ValueKey<String>('policy-separate-caps'),
+                  title: l10n.hostsOrganizerHostDefaultsStepTitleCohortCaps,
+                  support: l10n
+                      .hostsOrganizerHostDefaultsStepBodyOptionallyPrefillStraightMen,
+                  contract: CatchContractConstraints
+                      .mobileFormStateEventCohortCapsEnabled,
+                  value: caps,
+                  onChanged: (on) => _emit(
+                    (current) => current.copyWith(
+                      admissionPreset: on
+                          ? EventAdmissionDefaultPreset.fixedCohortCaps
+                          : EventAdmissionDefaultPreset.openCapacity,
                     ),
-                    gapW12,
-                    Expanded(
-                      child: CatchField.inputActions(
-                        copy: catchFieldCopy(context.l10n),
-                        title:
-                            context.l10n.hostsOrganizerHostDefaultsStepTitleMax,
-                        contract: CatchContractConstraints
-                            .createOrganizerCallablePayloadHostDefaultsEventPolicyDynamicPricingMaxInPaise,
-                        controller: _pricingMaxController,
-                        open: _openNumericField == 'pricingMax',
-                        onOpenChanged: (open) =>
-                            _setNumericFieldOpen('pricingMax', open),
-                        onCancel: () => _cancelNumericField(
-                          'pricingMax',
-                          _pricingMaxController,
-                          _minorUnitsText(
-                            defaults.dynamicPricingMaxInPaise,
-                            currencyCode: widget.currencyCode,
-                          ),
-                        ),
-                        onSubmit: () => _submitNumericField(
-                          field: 'pricingMax',
-                          validate: () => positiveRequiredValidator(
-                            _pricingMaxController.text,
-                            context.l10n,
-                          ),
-                          update: (current) => current.copyWith(
-                            dynamicPricingMaxInPaise: _parseMajorUnitsToMinor(
-                              _pricingMaxController,
-                              currencyCode: widget.currencyCode,
-                            ),
-                          ),
-                        ),
-                        icon: CatchIcons.pricing,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
-                        error: _numericErrors['pricingMax'],
-                        onChanged: (_) =>
-                            setState(() => _numericErrors['pricingMax'] = null),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ],
-            ],
-            if (!widget.advancedOnly) ...[
+            ),
+          if (caps)
+            CatchSection(
+              children: [
+                SavedWhenLeft<int?>(
+                  key: const ValueKey<String>('policy-max-men'),
+                  value: defaults.maxMen,
+                  problem: tooFew,
+                  onSave: (most) =>
+                      _emit((current) => current.copyWith(maxMen: most)),
+                  builder: (most, onChanged, error) => CatchNumberField(
+                    field: _PolicyField.maxMen,
+                    label:
+                        l10n.hostsOrganizerHostDefaultsStepTitleMaxStraightMen,
+                    value: most,
+                    onChanged: (number) => onChanged?.call(number?.toInt()),
+                    error: error,
+                  ),
+                ),
+                SavedWhenLeft<int?>(
+                  key: const ValueKey<String>('policy-max-women'),
+                  value: defaults.maxWomen,
+                  problem: tooFew,
+                  onSave: (most) =>
+                      _emit((current) => current.copyWith(maxWomen: most)),
+                  builder: (most, onChanged, error) => CatchNumberField(
+                    field: _PolicyField.maxWomen,
+                    label: l10n
+                        .hostsOrganizerHostDefaultsStepTitleMaxStraightWomen,
+                    value: most,
+                    onChanged: (number) => onChanged?.call(number?.toInt()),
+                    error: error,
+                  ),
+                ),
+              ],
+            ),
+          if (widget.canPrice &&
+              admission == EventAdmissionDefaultPreset.balancedSingles) ...[
+            CatchSection(
+              children: [
+                CatchSettingRow(
+                  key: const ValueKey<String>('policy-demand-pricing'),
+                  title: l10n.hostsOrganizerHostDefaultsStepTitleDemandPricing,
+                  support: l10n
+                      .hostsOrganizerHostDefaultsStepBodyPrefillDynamicPricingControls,
+                  contract: CatchContractConstraints
+                      .createOrganizerCallablePayloadHostDefaultsEventPolicyDynamicPricingEnabled,
+                  value: defaults.dynamicPricingEnabled,
+                  onChanged: (on) => _emit(
+                    (current) => current.copyWith(
+                      dynamicPricingEnabled: on,
+                      dynamicPricingStepInPaise: on
+                          ? current.dynamicPricingStepInPaise ?? 25000
+                          : null,
+                      dynamicPricingMaxInPaise: on
+                          ? current.dynamicPricingMaxInPaise ?? 150000
+                          : null,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (defaults.dynamicPricingEnabled)
+              CatchSection(
+                children: [
+                  HostDemandAmountField(
+                    key: const ValueKey<String>('policy-demand-step'),
+                    label: l10n.hostCreateDemandStep,
+                    amount: defaults.dynamicPricingStepInPaise,
+                    currency: widget.currencyCode,
+                    onSave: (amount) => _emit(
+                      (current) =>
+                          current.copyWith(dynamicPricingStepInPaise: amount),
+                    ),
+                  ),
+                  HostDemandAmountField(
+                    key: const ValueKey<String>('policy-demand-max'),
+                    label: l10n.hostCreateDemandMax,
+                    amount: defaults.dynamicPricingMaxInPaise,
+                    currency: widget.currencyCode,
+                    onSave: (amount) => _emit(
+                      (current) =>
+                          current.copyWith(dynamicPricingMaxInPaise: amount),
+                    ),
+                  ),
+                ],
+              ),
+          ],
+          CatchSection(
+            children: [
               EventAgeRangeField(
                 minAgeController: _minAgeController,
                 maxAgeController: _maxAgeController,
@@ -460,9 +272,9 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
                 ),
               ),
             ],
-          ],
-        ),
-      ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -494,23 +306,6 @@ extension on EventAdmissionDefaultPreset {
 }
 
 String _optionalIntText(int? value) => value == null ? '' : value.toString();
-
-String _minorUnitsText(int? value, {required String currencyCode}) =>
-    minorCurrencyAmountInputText(value, currencyCode: currencyCode);
-
-int? _parseOptionalInt(TextEditingController controller) {
-  final text = controller.text.trim();
-  if (text.isEmpty) return null;
-  return int.tryParse(text);
-}
-
-int? _parseMajorUnitsToMinor(
-  TextEditingController controller, {
-  required String currencyCode,
-}) => parseMajorCurrencyAmountToMinorUnits(
-  controller.text,
-  currencyCode: currencyCode,
-);
 
 void _setText(TextEditingController controller, String value) {
   if (controller.text == value) return;

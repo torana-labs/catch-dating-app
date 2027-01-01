@@ -4,6 +4,7 @@ import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_host_app/organizer/agents_body.dart';
 import 'package:catch_host_app/organizer/agents_state.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
+import 'package:catch_host_app/organizer/organizer_loading_body.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -19,6 +20,7 @@ import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
@@ -62,6 +64,15 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
   bool _asking = false;
   String? _disconnectingId;
 
+  /// The agent that could not be disconnected, and why.
+  ({String id, Object error})? _stillConnected;
+
+  /// Why the address could not be copied.
+  Object? _copyFailure;
+
+  /// The event whose plan did not open on the website.
+  String? _unopened;
+
   /// Requests answered here, hidden while the list is read again.
   final _over = <String>{};
 
@@ -79,12 +90,6 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
     );
     final scope = read.scope;
     final organizer = scope?.organizer;
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [organizerAgentDisconnectMutation],
-      errorContext: AppErrorContext.organizer,
-    );
     final Widget body;
     if (scope == null || organizer == null) {
       body = HostOrganizerScopeBody(
@@ -133,6 +138,8 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
             ],
             now: ref.watch(appClockProvider).now(),
             disconnectingId: _disconnectingId,
+            stillConnected: _stillConnected,
+            copyFailure: _copyFailure,
             limits: access == null
                 ? null
                 : OrganizerAgentLimits(
@@ -149,6 +156,7 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
               failed: askedFailed,
               answering: _answering,
               answer: _answer,
+              unopened: _unopened,
             ),
           ),
           address: _address,
@@ -180,7 +188,7 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
           onRetry: () => ref.invalidate(provider),
         );
       } else {
-        body = const CatchPageBody(child: CatchLoadingIndicator());
+        body = const OrganizerLoadingBody();
       }
     }
     return CatchRoot(
@@ -212,7 +220,10 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
         danger: true,
       );
       if (confirmed != true || !mounted) return;
-      setState(() => _disconnectingId = agent.id);
+      setState(() {
+        _disconnectingId = agent.id;
+        _stillConnected = null;
+      });
       await organizerAgentDisconnectMutation.run(ref, (tx) async {
         final tags = tx.get(cacheTagsProvider);
         await tx
@@ -230,8 +241,13 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
         context,
         l10n.hostOrganizerAgentsDisconnected(agent: name),
       );
-    } on Object {
-      // The mutation listener shows the error; the agent stays to retry.
+    } on Object catch (error) {
+      // The agent stays to retry, with the reason over it.
+      if (mounted) {
+        setState(
+          () => _stillConnected = (id: agent.id, error: writeFailure(error)),
+        );
+      }
     } finally {
       _asking = false;
       if (mounted) setState(() => _disconnectingId = null);
@@ -300,8 +316,10 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
 
   /// The plan's own page on the website, where it can be changed too.
   Future<void> _reviewPlan(String eventId) async {
+    setState(() => _unopened = null);
     var opened = false;
     try {
+      // provider-graph: ownership-widget-async:_OrganizerAgentsScreenState._reviewPlan:await:externalLinkControllerProvider.openExternal watch CAT156 -- Opening the plan through the platform link controller; the widget holds only which one did not open, to say so until the next try.
       opened = await ref
           .read(externalLinkControllerProvider)
           .openExternal(
@@ -311,24 +329,21 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
             ),
           );
     } on Object {
-      // The notice below is the visible result of a failed launch.
+      // Said on its card, like a link that did not open.
     }
-    if (!opened && mounted) {
-      showCatchNotice(
-        context,
-        context.l10n.safetySettingsScreenExternalLinkOpenFailed,
-      );
-    }
+    if (!opened && mounted) setState(() => _unopened = eventId);
   }
 
   Future<void> _copyAddress() async {
+    setState(() => _copyFailure = null);
     try {
+      // provider-graph: ownership-widget-async:_OrganizerAgentsScreenState._copyAddress:await:clipboardControllerProvider.copyText watch CAT156 -- Copying through the platform clipboard controller; the widget holds only why the last copy failed, to show it beside the button until the next try.
       await ref.read(clipboardControllerProvider).copyText(_address);
       if (mounted) {
         showCatchNotice(context, context.l10n.hostOrganizerAgentsAddressCopied);
       }
     } on Object catch (error) {
-      if (mounted) showCatchNoticeError(context, error);
+      if (mounted) setState(() => _copyFailure = error);
     }
   }
 }

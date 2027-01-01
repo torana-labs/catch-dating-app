@@ -119,6 +119,7 @@ class CatchTextField extends StatelessWidget with CatchOutlinedField {
       keyboardType: switch (mode) {
         CatchTextFieldMode.email => TextInputType.emailAddress,
         CatchTextFieldMode.web => TextInputType.url,
+        CatchTextFieldMode.digits => TextInputType.number,
         CatchTextFieldMode.dial => TextInputType.phone,
         CatchTextFieldMode.code => TextInputType.visiblePassword,
         _ => paragraph ? TextInputType.multiline : TextInputType.text,

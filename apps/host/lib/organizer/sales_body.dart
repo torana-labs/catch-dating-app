@@ -192,12 +192,10 @@ class HostSalesBody extends StatelessWidget {
             child: CatchSection(
               children: [
                 for (var index = 0; index < 3; index++)
-                  CatchIndexRow(
-                    title: CatchSkeleton.samplePersonName,
-                    subtitle: CatchSkeleton.sampleSupportingText,
-                    meta: CatchSkeleton.sampleContextText,
-                    end: CatchRowEnd.value(money(0)),
-                    onTap: null,
+                  CatchPersonRow(
+                    name: CatchSkeleton.samplePersonName,
+                    support: CatchSkeleton.sampleSupportingText,
+                    value: money(0),
                   ),
               ],
             ),
@@ -308,16 +306,16 @@ class HostSaleRow extends StatelessWidget {
     final name = sale.guestName ?? l10n.hostSalesGuest;
     final date = AppTimeFormatters.monthDayTime(sale.capturedAt);
     final refund = hostSaleBadge(l10n, sale);
-    return CatchIndexRow(
-      title: name,
-      titleMaxLines: 2,
-      subtitle: hostSaleDetail(l10n, sale),
-      meta: refund == null
-          ? date
-          : l10n.hostSalesRowRefund(date: date, status: refund.label),
-      end: CatchRowEnd.value(
-        hostSalesMoney(locale, sale.currency, sale.amountMinor),
-      ),
+    return CatchPersonRow(
+      name: name,
+      support: [
+        // First, so a long event name never cuts the date away.
+        refund == null
+            ? date
+            : l10n.hostSalesRowRefund(date: date, status: refund.label),
+        hostSaleDetail(l10n, sale),
+      ].join('\n'),
+      value: hostSalesMoney(locale, sale.currency, sale.amountMinor),
       onTap: onOpen,
     );
   }

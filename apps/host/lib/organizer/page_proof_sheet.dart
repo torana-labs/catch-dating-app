@@ -17,19 +17,47 @@ import 'package:material_ui/material_ui.dart';
 /// Proving that the Instagram or Luma page this one was filled from is the
 /// owner's, which publishing waits for: the ways that work for this page, then
 /// a code and what to do with it. Closes with true once it is proven.
-class OrganizerPageProofSheet extends ConsumerWidget {
+class OrganizerPageProofSheet extends ConsumerStatefulWidget {
   const OrganizerPageProofSheet({super.key, required this.organizerId});
 
   final String organizerId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<OrganizerPageProofSheet> createState() =>
+      _OrganizerPageProofSheetState();
+}
+
+class _OrganizerPageProofSheetState
+    extends ConsumerState<OrganizerPageProofSheet> {
+  /// Why the code could not be copied.
+  Object? _copyFailure;
+
+  /// The way just picked.
+  OrganizerProofMethod? _starting;
+
+  /// Instagram did not open.
+  bool _linkFailed = false;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final provider = organizerPageProofControllerProvider(organizerId);
+    final provider = organizerPageProofControllerProvider(widget.organizerId);
     final controller = ref.read(provider.notifier);
 
+    // A new try, or another way, leaves old failures behind.
+    void start(OrganizerProofMethod method) {
+      setState(() {
+        _starting = method;
+        _copyFailure = null;
+        _linkFailed = false;
+      });
+      unawaited(controller.start(method));
+    }
+
     Future<void> copy(BuildContext context, String code) async {
+      setState(() => _copyFailure = null);
       try {
+        // provider-graph: ownership-widget-async:_OrganizerPageProofSheetState.build:await:clipboardControllerProvider.copyText watch CAT156 -- Copying through the platform clipboard controller; the widget holds only why the last copy failed, to show it beside the button until the next try.
         await ref.read(clipboardControllerProvider).copyText(code);
         if (context.mounted) {
           showCatchNotice(
@@ -39,25 +67,22 @@ class OrganizerPageProofSheet extends ConsumerWidget {
           );
         }
       } on Object catch (error) {
-        if (context.mounted) showCatchNoticeError(context, error);
+        if (mounted) setState(() => _copyFailure = error);
       }
     }
 
-    Future<void> openInstagram(BuildContext context, String handle) async {
+    Future<void> openInstagram(String handle) async {
+      setState(() => _linkFailed = false);
       var opened = false;
       try {
+        // provider-graph: ownership-widget-async:_OrganizerPageProofSheetState.build:await:externalLinkControllerProvider.openExternal watch CAT156 -- Opening the chat through the platform link controller; the widget holds only that it did not open, to say so until the next try.
         opened = await ref
             .read(externalLinkControllerProvider)
             .openExternal(Uri.https('ig.me', '/m/$handle'));
       } on Object {
-        // The notice below is the visible result of a failed launch.
+        // Said in the sheet, like a link that did not open.
       }
-      if (!opened && context.mounted) {
-        showCatchNotice(
-          context,
-          context.l10n.safetySettingsScreenExternalLinkOpenFailed,
-        );
-      }
+      if (!opened && mounted) setState(() => _linkFailed = true);
     }
 
     ref.listen(provider, (previous, next) {
@@ -70,10 +95,16 @@ class OrganizerPageProofSheet extends ConsumerWidget {
     final (next, otherWay) = _actions(
       l10n,
       state,
-      onStart: (method) => unawaited(controller.start(method)),
+      onStart: start,
       onCheck: () => unawaited(controller.check()),
-      onChooseAgain: controller.chooseAgain,
-      onOpenInstagram: (handle) => unawaited(openInstagram(context, handle)),
+      onChooseAgain: () {
+        setState(() {
+          _copyFailure = null;
+          _linkFailed = false;
+        });
+        controller.chooseAgain();
+      },
+      onOpenInstagram: (handle) => unawaited(openInstagram(handle)),
     );
     return CatchSheet.sections(
       [
@@ -83,10 +114,17 @@ class OrganizerPageProofSheet extends ConsumerWidget {
           errorContext: AppErrorContext.organizer,
           builder: (context, state) => OrganizerPageProofBody(
             state: state,
-            onStart: (method) => unawaited(controller.start(method)),
+            onStart: start,
             onCopy: (code) => unawaited(copy(context, code)),
+            starting: _starting,
+            copyFailure: _copyFailure,
           ),
         ),
+        if (_linkFailed)
+          CatchNotice.inline(
+            tone: CatchNoticeTone.danger,
+            body: l10n.safetySettingsScreenExternalLinkOpenFailed,
+          ),
       ],
       title: l10n.hostPageProofTitle,
       subtitle: l10n.hostPageProofBody,

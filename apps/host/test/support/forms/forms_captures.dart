@@ -450,10 +450,7 @@ Widget hostOfferCapture({bool requestFailed = false}) {
       onRetry: () {},
     ),
     dock: (l10n) => CatchDock(
-      primary: CatchDockAction(
-        label: l10n.hostFormsOfferDone,
-        onPressed: () {},
-      ),
+      primary: CatchDockAction(label: l10n.sharedActionDone, onPressed: () {}),
     ),
   );
 }

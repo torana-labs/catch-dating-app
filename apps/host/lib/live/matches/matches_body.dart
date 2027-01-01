@@ -638,7 +638,7 @@ class _HostMatchesDoneSectionState extends State<HostMatchesDoneSection> {
     final shown = _all ? done : done.take(_shown).toList();
     final hidden = done.length - shown.length;
     return CatchSection(
-      title: l10n.eventMatchesDone,
+      title: l10n.sharedStatusDone,
       empty: l10n.hostMatchesDoneNone,
       more: hidden == 0
           ? null
@@ -723,7 +723,7 @@ class HostMatchesDoneRow extends StatelessWidget {
 /// What a screen reader says before each match of a schedule.
 CatchTimelineListCopy matchesTimelineCopy(AppLocalizations l10n) =>
     CatchTimelineListCopy(
-      done: l10n.hostRequestsStepDone,
+      done: l10n.sharedStatusDone,
       current: l10n.hostRequestsStepNow,
       next: l10n.hostRequestsStepNext,
     );

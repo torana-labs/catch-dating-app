@@ -86,15 +86,12 @@ class HostProfilePreviewScreen extends StatelessWidget {
                 title: l10n.hostsHostOrganizerTeamScreenTitleOrganizersYouHost,
                 children: [
                   for (final organizer in hosted)
-                    CatchIndexRow(
+                    CatchFactRow(
                       key: ValueKey<String>('profile-preview-${organizer.id}'),
-                      title: organizer.name,
-                      end: CatchRowEnd.value(
-                        organizer.isOwnedBy(profile.uid)
-                            ? l10n.hostOrganizerTeamRoleOwner
-                            : l10n.hostOrganizerTeamRoleHost,
-                      ),
-                      onTap: null,
+                      label: organizer.name,
+                      value: organizer.isOwnedBy(profile.uid)
+                          ? l10n.hostOrganizerTeamRoleOwner
+                          : l10n.hostOrganizerTeamRoleHost,
                     ),
                 ],
               ),

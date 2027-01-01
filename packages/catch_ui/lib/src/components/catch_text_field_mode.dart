@@ -29,6 +29,10 @@ enum CatchTextFieldMode {
   /// typed, and nothing is corrected.
   capitals,
 
+  /// A long number that is a name, such as an account's: only its keyboard
+  /// differs. A number that counts something is a `CatchNumberField`.
+  digits,
+
   /// A phone number kept as it is typed, such as a front desk's with its
   /// extension. A number the app calls or writes to is a phone number field.
   dial,

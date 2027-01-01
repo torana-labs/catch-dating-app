@@ -1,6 +1,7 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_web_address.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -9,17 +10,25 @@ import 'package:material_ui/material_ui.dart';
 /// What the owner is waiting for on the web address screen.
 enum WebAddressTask { add, check, remove }
 
+enum _AddressField { hostname }
+
+final _limits = <Object, CatchFieldLimits>{
+  _AddressField.hostname: CatchContractConstraints
+      .requestOrganizerDomainCallablePayloadHostname
+      .limits,
+};
+
 /// Asks for the address the owner bought.
 class WebAddressAddBody extends StatelessWidget {
   const WebAddressAddBody({
     super.key,
-    required this.controller,
+    required this.value,
     required this.busy,
     required this.onChanged,
     this.error,
   });
 
-  final TextEditingController controller;
+  final String value;
   final bool busy;
   final ValueChanged<String> onChanged;
 
@@ -32,20 +41,17 @@ class WebAddressAddBody extends StatelessWidget {
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [
-        CatchFieldLanes.single(
-          child: CatchField.input(
+        CatchFormScope(
+          limits: _limits,
+          child: CatchTextField(
             key: const ValueKey<String>('web-address-field'),
-            copy: catchFieldCopy(l10n),
-            title: l10n.hostWebAddressField,
-            contract: CatchContractConstraints
-                .requestOrganizerDomainCallablePayloadHostname,
-            controller: controller,
-            placeholder: l10n.hostWebAddressFieldExample,
-            helperText: l10n.hostWebAddressFieldHelp,
-            keyboardType: TextInputType.url,
-            textInputAction: TextInputAction.done,
-            states: {if (busy) WidgetState.disabled},
-            onChanged: onChanged,
+            field: _AddressField.hostname,
+            label: l10n.hostWebAddressField,
+            mode: CatchTextFieldMode.web,
+            value: value,
+            example: l10n.hostWebAddressFieldExample,
+            help: l10n.hostWebAddressFieldHelp,
+            onChanged: busy ? null : onChanged,
           ),
         ),
         if (error case final error?)
@@ -66,6 +72,7 @@ class WebAddressStandingBody extends StatelessWidget {
     required this.onCopy,
     this.task,
     this.error,
+    this.copyFailure,
   });
 
   final OrganizerWebAddress address;
@@ -74,6 +81,9 @@ class WebAddressStandingBody extends StatelessWidget {
   final ValueChanged<String> onCopy;
   final WebAddressTask? task;
   final String? error;
+
+  /// The value that could not be copied, and why.
+  final ({String value, Object error})? copyFailure;
 
   @override
   Widget build(BuildContext context) {
@@ -84,7 +94,11 @@ class WebAddressStandingBody extends StatelessWidget {
         if (error case final error?)
           CatchNotice.inline(tone: CatchNoticeTone.danger, body: error),
         if (address.status != WebAddressStatus.paused)
-          WebAddressRecordsSection(address: address, onCopy: onCopy),
+          WebAddressRecordsSection(
+            address: address,
+            onCopy: onCopy,
+            copyFailure: copyFailure,
+          ),
         if (canManage && address.status != WebAddressStatus.paused)
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -222,10 +236,12 @@ class WebAddressRecordsSection extends StatelessWidget {
     super.key,
     required this.address,
     required this.onCopy,
+    this.copyFailure,
   });
 
   final OrganizerWebAddress address;
   final ValueChanged<String> onCopy;
+  final ({String value, Object error})? copyFailure;
 
   /// The name as most providers ask for it: without the address it is under.
   String _shortName(WebAddressRecord record) {
@@ -270,20 +286,25 @@ class WebAddressRecordsSection extends StatelessWidget {
                   ('name', l10n.hostWebAddressName, _shortName(record)),
                   ('value', l10n.hostWebAddressValue, record.value),
                 ],
-              ])
-                CatchIndexRow(
+              ]) ...[
+                if (copyFailure case (
+                  value: final failed,
+                  :final error,
+                ) when failed == value)
+                  CatchLocalizedErrorBanner(error),
+                CatchFactRow(
                   key: ValueKey<String>(
                     'web-address-${record.type.name}-$part',
                   ),
-                  title: label,
-                  body: value,
-                  onTap: null,
-                  end: CatchRowEnd.action(
+                  label: label,
+                  value: value,
+                  action: CatchRowEndAction(
                     label: l10n.hostWebAddressCopy,
                     semanticLabel: l10n.hostWebAddressCopyPart(part: label),
                     onPressed: () => onCopy(value),
                   ),
                 ),
+              ],
             ],
           ),
       ],

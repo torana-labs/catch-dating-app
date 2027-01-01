@@ -1,5 +1,5 @@
-import 'package:catch_host_app/programs/planner/program_phone.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/phone/whole_phone_number.dart';
 import 'package:catch_programmes/domain/phone_import_batch.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,7 +21,7 @@ class PhoneImportSavedReviewSection extends StatelessWidget {
             name: row['displayName']! as String,
             support: [
               if (row['phoneE164'] case final String phone)
-                programPhoneShown(phone)
+                shownPhoneNumber(phone)
               else
                 l10n.phoneImportManualSource,
               if (row['householdLabel'] case final String household) household,

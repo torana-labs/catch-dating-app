@@ -44,18 +44,15 @@ class OrganizerLiveGuideBody extends StatelessWidget {
           )
         else
           CatchSection(
+            note: subtitle,
             children: [
-              CatchIndexRow(
+              CatchFactRow(
                 key: const ValueKey<String>('live-guide-read'),
-                title: l10n
+                label: l10n
                     .hostsOrganizerEventSuccessDefaultsStepTitleLiveEventGuide,
-                meta: subtitle,
-                end: CatchRowEnd.value(
-                  guide.enabled
-                      ? l10n.hostsHostOrganizerEditTabValueOn
-                      : l10n.hostsHostOrganizerEditTabValueOff,
-                ),
-                onTap: null,
+                value: guide.enabled
+                    ? l10n.hostsHostOrganizerEditTabValueOn
+                    : l10n.hostsHostOrganizerEditTabValueOff,
               ),
             ],
           ),

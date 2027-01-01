@@ -281,7 +281,7 @@ class _HostRehearsalLateJoinSheetState
         },
         secondary: CatchDockAction(
           key: const ValueKey<String>('host-rehearsal-late-join-done'),
-          label: l10n.eventAssistanceLateJoinDone,
+          label: l10n.sharedActionDone,
           onPressed: editorState.canDismiss
               ? () => Navigator.of(context).pop()
               : null,

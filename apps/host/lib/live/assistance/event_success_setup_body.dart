@@ -77,7 +77,7 @@ class _EventSuccessSetupBodyState extends State<EventSuccessSetupBody> {
           action: editable
               ? CatchSectionAction(
                   label: _customizingTools
-                      ? l10n.eventSuccessEventSuccessSetupBodyLabelDoneCustomizing
+                      ? l10n.sharedActionDone
                       : l10n.eventSuccessEventSuccessSetupBodyLabelCustomizeTools,
                   onPressed: () =>
                       setState(() => _customizingTools = !_customizingTools),

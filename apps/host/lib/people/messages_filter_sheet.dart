@@ -101,7 +101,7 @@ class HostMessagesFilterSheet extends StatelessWidget {
       title: l10n.hostMessagesFilter,
       secondary: CatchDockAction(
         key: const ValueKey<String>('host-messages-filter-done'),
-        label: l10n.hostMessagesFilterDone,
+        label: l10n.sharedActionDone,
         onPressed: onDone,
       ),
     );

@@ -8,6 +8,7 @@ import 'package:catch_l10n/generated/app_localizations.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -22,6 +23,7 @@ const _uid = 'host-1';
 
 class _Commands extends Fake implements HostAudienceController {
   final calls = <String>[];
+  Object? error;
   Map<String, String>? testVariables;
 
   @override
@@ -30,6 +32,7 @@ class _Commands extends Fake implements HostAudienceController {
     required String connectionId,
   }) async {
     calls.add('disconnect:$connectionId');
+    if (error case final error?) throw error;
     return _setup();
   }
 
@@ -226,6 +229,63 @@ void main() {
     );
     await pumpFeatureUi(tester);
     expect(commands.calls, ['disconnect:connection-1']);
+  });
+
+  testWidgets('a failure stays when the app is left and opened again', (
+    tester,
+  ) async {
+    final commands = await pump(
+      tester,
+      () => _setup(connection: _connection()),
+    );
+    commands.error = StateError('offline');
+    await tester.tap(_button('disconnect'));
+    await pumpFeatureUi(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.text('Disconnect'),
+      ),
+    );
+    await pumpFeatureUiFor(tester, const Duration(seconds: 10));
+    final failure = find.byType(CatchLocalizedErrorBanner);
+    expect(failure, findsOneWidget);
+    // Coming back to the app reads the connection again.
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await pumpFeatureUi(tester);
+    expect(failure, findsOneWidget, reason: 'nobody has answered it yet');
+  });
+
+  testWidgets('a failure is over once the connection has moved on', (
+    tester,
+  ) async {
+    var connection = _connection();
+    final commands = await pump(tester, () => _setup(connection: connection));
+    commands.error = StateError('offline');
+    await tester.tap(_button('disconnect'));
+    await pumpFeatureUi(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.text('Disconnect'),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    final failure = find.byType(CatchLocalizedErrorBanner);
+    expect(failure, findsOneWidget);
+    for (final status in ['tokenRevoked', 'active']) {
+      connection = _connection(status: status);
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await pumpFeatureUi(tester);
+      expect(failure, findsNothing);
+    }
   });
 
   testWidgets('a new number needs a card, and a test proves it was added', (
