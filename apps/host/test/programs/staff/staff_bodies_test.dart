@@ -485,6 +485,41 @@ void main() {
     expect(moves, [StaffArrivalMove.release]);
   });
 
+  test('a party is out only once its flight has landed', () {
+    bool canBeOut({
+      String? flight = '6E 2134',
+      TravelLegFlightStatus status = TravelLegFlightStatus.scheduled,
+      TimingUnavailableReason? unavailable,
+    }) => staffArrivalMoves(
+      staffArrival(
+        'rao',
+        'The Rao family',
+        3,
+        flight: flight,
+        flightStatus: status,
+        unavailable: unavailable,
+        readiness: TravelLegReadiness.expected,
+      ),
+    ).contains(StaffArrivalMove.ready);
+    for (final status in TravelLegFlightStatus.values) {
+      expect(
+        canBeOut(status: status),
+        status == TravelLegFlightStatus.landed ||
+            status == TravelLegFlightStatus.unknown,
+        reason: status.name,
+      );
+    }
+    // A car or a train has no flight to wait for.
+    expect(canBeOut(flight: null), isTrue);
+    expect(
+      canBeOut(
+        status: TravelLegFlightStatus.unknown,
+        unavailable: TimingUnavailableReason.cancelled,
+      ),
+      isFalse,
+    );
+  });
+
   test('a saved row waits until the page shows its change', () {
     final saving = StaffSavingRows();
     expect(saving.start('a', 1), isTrue);
@@ -525,6 +560,33 @@ void main() {
         find.byKey(const ValueKey<String>('staff-door-guest-mehra')),
       );
       expect(opened, ['mehra']);
+    });
+
+    testWidgets('a family that is in can grow when more of them come', (
+      tester,
+    ) async {
+      final parties = <int>[];
+      final guest = staffDoorView().guests
+          .firstWhere((guest) => guest.guestId == 'shah')
+          .at(ProgramFunctionAttendanceStatus.checkedIn, partySize: 2);
+      await _pump(
+        tester,
+        StaffDoorGuestSheet(
+          guest: guest,
+          saving: false,
+          onCheckIn: parties.add,
+          onUndo: () {},
+          onNoShow: () {},
+          onClose: () {},
+        ),
+      );
+      await tester.tap(find.text('Save'));
+      expect(parties, isEmpty, reason: 'nothing changed yet');
+      await tester.tap(findByTooltip('One more'));
+      await tester.pump();
+      await tester.tap(find.text('Save'));
+      expect(parties, [3]);
+      expect(find.text('Undo check-in'), findsOneWidget);
     });
 
     testWidgets('a guest opens to check in the number that came', (
@@ -614,7 +676,7 @@ void main() {
     });
 
     for (final (filter, anyoneIn, text) in [
-      (StaffDoorFilter.expected, true, 'Everyone is here.'),
+      (StaffDoorFilter.expected, true, 'Everyone on the list is checked in.'),
       (StaffDoorFilter.expected, false, 'No guests yet.'),
       (StaffDoorFilter.checkedIn, false, 'Nobody is here yet.'),
       (StaffDoorFilter.walkIns, false, 'No walk-ins yet.'),

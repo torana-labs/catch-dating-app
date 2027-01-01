@@ -18,14 +18,27 @@ String staffArrivalWireAction(StaffArrivalMove move) => switch (move) {
   StaffArrivalMove.disrupted => 'markDisrupted',
 };
 
+/// Whether the party can be out: its flight has landed, or nobody follows one
+/// for them. A flight still on its way, diverted or canceled says no.
+bool _canBeOut(ArrivalsRosterRow row) =>
+    row.flightNumber == null ||
+    switch (row.flightStatus) {
+      TravelLegFlightStatus.landed => true,
+      TravelLegFlightStatus.unknown =>
+        row.unavailableReason != TimingUnavailableReason.diverted &&
+            row.unavailableReason != TimingUnavailableReason.cancelled,
+      _ => false,
+    };
+
 /// The moves a party allows right now, most useful first.
 List<StaffArrivalMove> staffArrivalMoves(ArrivalsRosterRow row) => [
   // A party with a problem isn't out yet: someone takes it first.
   if (row.readiness == TravelLegReadiness.disrupted &&
       row.claimedByDisplay == null)
     StaffArrivalMove.claim,
-  if (row.readiness == TravelLegReadiness.expected ||
-      row.readiness == TravelLegReadiness.disrupted)
+  if (_canBeOut(row) &&
+      (row.readiness == TravelLegReadiness.expected ||
+          row.readiness == TravelLegReadiness.disrupted))
     StaffArrivalMove.ready,
   if (row.readiness != TravelLegReadiness.disrupted &&
       row.claimedByDisplay == null)
@@ -163,10 +176,9 @@ class StaffArrivalRow extends StatelessWidget {
               move != StaffArrivalMove.claim && move != StaffArrivalMove.ready
           ? null
           : CatchRowEndAction(
-              label: busy
-                  ? l10n.coreCatchFieldLabelSaving
-                  : staffArrivalMoveLabel(l10n, move!),
-              onPressed: blocked || busy ? null : () => onMove(move!),
+              label: staffArrivalMoveLabel(l10n, move!),
+              busy: busy,
+              onPressed: blocked ? null : () => onMove(move),
             ),
     );
   }

@@ -252,7 +252,7 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
   }
 
   /// Checks the guest in with everyone expected, or with the [party] that
-  /// came, which is corrected first.
+  /// came, which is corrected first. For one who is in only that changes.
   Future<void> _checkIn(
     StaffOperations operations,
     ProgramDoorGuest guest, [
@@ -266,7 +266,7 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
             action: 'partySizeAdjust',
             partySize: party,
           );
-          if (!adjusted) return false;
+          if (!adjusted || guest.isCheckedIn) return adjusted;
         }
         return controller.doorAction(
           functionId: widget.functionId,

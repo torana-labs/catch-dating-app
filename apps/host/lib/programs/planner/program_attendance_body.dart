@@ -17,6 +17,7 @@ class HostProgramAttendanceBody extends StatelessWidget {
     required this.onRetry,
     this.exporting = false,
     this.archiving = false,
+    this.failure,
   });
 
   final HostProgramReport<ProgramAttendanceReport> state;
@@ -27,6 +28,9 @@ class HostProgramAttendanceBody extends StatelessWidget {
   final VoidCallback onRetry;
   final bool exporting;
   final bool archiving;
+
+  /// Why the last download or the archiving failed, said over the two.
+  final String? failure;
 
   @override
   Widget build(BuildContext context) {
@@ -92,6 +96,8 @@ class HostProgramAttendanceBody extends StatelessWidget {
             tone: CatchTextTone.secondary,
           ),
           children: [
+            if (failure case final message?)
+              CatchNotice.inline(tone: CatchNoticeTone.danger, body: message),
             if (report.functions.isNotEmpty)
               CatchTaskRow.action(
                 key: const ValueKey<String>('host-programme-attendance-export'),
@@ -99,7 +105,8 @@ class HostProgramAttendanceBody extends StatelessWidget {
                 support: l10n.hostProgramAttendanceExportBody,
                 action: CatchRowEndAction(
                   label: l10n.hostProgramAttendanceExportAction,
-                  onPressed: exporting ? null : onExport,
+                  busy: exporting,
+                  onPressed: onExport,
                 ),
               ),
             CatchTaskRow.action(
@@ -107,7 +114,8 @@ class HostProgramAttendanceBody extends StatelessWidget {
               title: l10n.hostProgramAttendanceArchive,
               action: CatchRowEndAction(
                 label: l10n.hostProgramAttendanceArchiveAction,
-                onPressed: archiving ? null : onArchive,
+                busy: archiving,
+                onPressed: onArchive,
               ),
             ),
           ],

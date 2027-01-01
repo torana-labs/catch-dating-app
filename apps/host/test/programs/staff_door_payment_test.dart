@@ -22,6 +22,7 @@ import '../ui_captures/shared/door_capture.dart' show hostTodayOrganizer;
 const _organizerId = 'meher-shah';
 
 class _Payments extends Fake implements DoorPaymentRepository {
+  final door = <(String, String, int?)>[];
   final sent =
       <({String functionId, String guestId, DoorPaymentEntry entry})>[];
 
@@ -89,6 +90,10 @@ Future<_Payments> _pump(WidgetTester tester, {required String market}) async {
           ),
         ),
         doorPaymentRepositoryProvider.overrideWithValue(payments),
+        programOperationsControllerProvider(
+          staffProgramId,
+          'pooja',
+        ).overrideWith(() => _Door(payments.door)),
       ],
       child: MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -167,4 +172,43 @@ void main() {
     );
     expect(record, findsNothing);
   });
+
+  testWidgets('more of a party that is in are added to it, with no second '
+      'check-in', (tester) async {
+    final payments = await _pump(tester, market: 'np-p3-kathmandu');
+    await _openWalkIn(tester);
+    await tester.tap(find.byTooltip('One more'));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey<String>('staff-door-check-in')));
+    await pumpFeatureUi(tester);
+    expect(payments.door, [('walk', 'partySizeAdjust', 2)]);
+    expect(
+      find.byKey(const ValueKey<String>('staff-door-guest-sheet')),
+      findsNothing,
+    );
+  });
+}
+
+class _Door extends ProgramOperationsController {
+  _Door(this.recorded);
+
+  final List<(String, String, int?)> recorded;
+
+  @override
+  Future<ProgramOperationsState> build(
+    String programId,
+    String accountId,
+  ) async => const ProgramOperationsState();
+
+  @override
+  Future<bool> doorAction({
+    required String functionId,
+    required String guestId,
+    required String action,
+    int? partySize,
+    String? note,
+  }) async {
+    recorded.add((guestId, action, partySize));
+    return true;
+  }
 }

@@ -11,8 +11,8 @@ import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';
+import 'package:catch_platform/persistence/writes_in_turn.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/data/program_guest_directory_repository.dart';
 import 'package:catch_programmes/data/program_setup_repository.dart';
@@ -48,10 +48,27 @@ class StaffGuestsScreen extends ConsumerStatefulWidget {
 }
 
 class _StaffGuestsScreenState extends ConsumerState<StaffGuestsScreen> {
-  String? _sharing;
+  final _links = WritesInTurn<void>();
+  final _sharing = <String>{};
+  final _linkFailures = <String, String>{};
 
-  Future<void> _shareLink(ProgramHouseholdRow household) async {
-    final subject = context.l10n.programsGuestsRsvpLinkSubject(
+  /// Makes the household's link and opens the phone's share sheet for it. The
+  /// next household pressed waits until that sheet is closed.
+  Future<void> _shareLink(ProgramHouseholdRow household) {
+    setState(() {
+      _sharing.add(household.householdId);
+      _linkFailures.remove(household.householdId);
+    });
+    return _links.run(
+      () => _shareLinkNow(household),
+      action: household.householdId,
+    );
+  }
+
+  Future<void> _shareLinkNow(ProgramHouseholdRow household) async {
+    if (!mounted) return;
+    final l10n = context.l10n;
+    final subject = l10n.programsGuestsRsvpLinkSubject(
       household: household.label,
     );
     final box = context.findRenderObject() as RenderBox?;
@@ -61,7 +78,6 @@ class _StaffGuestsScreenState extends ConsumerState<StaffGuestsScreen> {
     // Captured before the await: the screen may close while the link is
     // made, and the error still needs logging.
     final logger = ref.read(errorLoggerProvider);
-    setState(() => _sharing = household.householdId);
     try {
       // provider-graph: ownership-widget-async:_StaffGuestsScreenState._shareLink:await:programWorkspaceControllerProvider.issueHouseholdRsvpLink watch CAT156 -- The workspace controller issues the RSVP link and owns its error; the widget holds a local sharing flag while the share sheet opens. Move the flag into the controller in the CAT156 migration.
       final link = await ref
@@ -82,14 +98,16 @@ class _StaffGuestsScreenState extends ConsumerState<StaffGuestsScreen> {
     } on Object catch (error, stackTrace) {
       logger.logError(error, stackTrace, reason: 'share a household RSVP link');
       if (mounted) {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.event,
+        setState(
+          () => _linkFailures[household.householdId] = appErrorMessage(
+            error,
+            l10n: l10n,
+            context: AppErrorContext.event,
+          ),
         );
       }
     } finally {
-      if (mounted) setState(() => _sharing = null);
+      if (mounted) setState(() => _sharing.remove(household.householdId));
     }
   }
 
@@ -158,7 +176,8 @@ class _StaffGuestsScreenState extends ConsumerState<StaffGuestsScreen> {
         body: StaffGuestsBody(
           state: state,
           onRetry: _retry,
-          sharingHouseholdId: _sharing,
+          sharing: _sharing,
+          linkFailures: _linkFailures,
           onShareLink: (household) => unawaited(_shareLink(household)),
           onEditGuest: (guest) => unawaited(
             openHostProgramGuest(

@@ -145,7 +145,7 @@ class StaffDoorBody extends StatelessWidget {
                 : switch (state.filter) {
                     StaffDoorFilter.expected =>
                       state.countOf(StaffDoorFilter.checkedIn) > 0
-                          ? l10n.doorEmptyArriving
+                          ? l10n.hostStaffDoorAllIn
                           : l10n.doorEmptyNoGuests,
                     StaffDoorFilter.checkedIn => l10n.doorEmpty,
                     StaffDoorFilter.walkIns => l10n.doorEmptyWalkIns,

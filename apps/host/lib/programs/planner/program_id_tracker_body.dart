@@ -1,5 +1,4 @@
 import 'package:catch_host_app/programs/planner/program_state.dart';
-import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_id_models.dart';
@@ -85,15 +84,8 @@ class HostProgramIdTrackerBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final tracker = this.tracker;
-    if (status != HostProgramStatus.ready || tracker == null) {
-      return HostProgramStateBody.pane(
-        title: l10n.hostProgramIdsTitle,
-        status: status,
-        onBack: onBack,
-        onRetry: onRetry,
-      );
-    }
+    final ready = status == HostProgramStatus.ready ? this.tracker : null;
+    final tracker = ready ?? _sample;
     String nameOf(HostProgramIdFilter filter) => switch (filter) {
       HostProgramIdFilter.all => l10n.hostProgramIdsStaying,
       HostProgramIdFilter.toCheck => l10n.hostProgramIdsToCheck,
@@ -112,119 +104,137 @@ class HostProgramIdTrackerBody extends StatelessWidget {
       for (final left in this.notDecided)
         if (!decided.contains(left.guestId)) left,
     ];
-    final list = CatchPageBody.sections([
-      CatchPaneHeader(
+    final list = CatchDataBody<ProgramIdTracker>(
+      data: switch (status) {
+        HostProgramStatus.error => CatchData.failed(
+          CatchErrorState(
+            title: l10n.hostProgramPageErrorTitle,
+            message: l10n.hostProgramErrorBody,
+            retryLabel: l10n.hostProgramRetry,
+            onRetry: onRetry,
+          ),
+        ),
+        _ when ready != null => CatchData.ready(ready),
+        _ => const CatchData.loading(),
+      },
+      sample: _sample,
+      // Back works while the list loads and once it has failed.
+      header: CatchPaneHeader(
         title: l10n.hostProgramIdsTitle,
         back: CatchTopBarBack(
           label: l10n.hostProgramBackToProgram,
           onPressed: onBack,
         ),
       ),
-      CatchMetricPicker<HostProgramIdFilter>(
-        key: const ValueKey<String>('host-programme-ids-filter'),
-        selected: filter,
-        label: l10n.hostProgramIdsTitle,
-        onChanged: onFilter,
-        options: [
-          for (final value in HostProgramIdFilter.values)
-            CatchOption(
-              value: value,
-              label: nameOf(value),
-              count: switch (value) {
-                HostProgramIdFilter.all => tracker.staying,
-                HostProgramIdFilter.toCheck => tracker.toCheck,
-                HostProgramIdFilter.missing => tracker.missing,
-                HostProgramIdFilter.passports => tracker.passports,
-              },
-            ),
-        ],
-      ),
-      CatchSection(
-        children: [
-          if (linkFailure case final message?)
-            CatchNotice.inline(tone: CatchNoticeTone.danger, body: message),
-          CatchLinkRow(
-            key: const ValueKey<String>('host-programme-ids-send'),
-            title: l10n.hostProgramIdsSend,
-            support: onSendToHotels == null && tracker.hotels.isNotEmpty
-                ? l10n.hostProgramIdsPickHotel
-                : null,
-            onTap: onSendToHotels,
-          ),
-          if (tracker.missing > 0)
+      sectionsBuilder: (_) => [
+        CatchMetricPicker<HostProgramIdFilter>(
+          key: const ValueKey<String>('host-programme-ids-filter'),
+          selected: filter,
+          label: l10n.hostProgramIdsTitle,
+          onChanged: onFilter,
+          options: [
+            for (final value in HostProgramIdFilter.values)
+              CatchOption(
+                value: value,
+                label: nameOf(value),
+                count: switch (value) {
+                  HostProgramIdFilter.all => tracker.staying,
+                  HostProgramIdFilter.toCheck => tracker.toCheck,
+                  HostProgramIdFilter.missing => tracker.missing,
+                  HostProgramIdFilter.passports => tracker.passports,
+                },
+              ),
+          ],
+        ),
+        CatchSection(
+          children: [
+            if (linkFailure case final message?)
+              CatchNotice.inline(tone: CatchNoticeTone.danger, body: message),
             CatchLinkRow(
-              key: const ValueKey<String>('host-programme-ids-remind'),
-              title: l10n.hostProgramIdsRemind(count: tracker.missing),
-              onTap: onRemind,
+              key: const ValueKey<String>('host-programme-ids-send'),
+              title: l10n.hostProgramIdsSend,
+              support: onSendToHotels == null && tracker.hotels.isNotEmpty
+                  ? l10n.hostProgramIdsPickHotel
+                  : null,
+              onTap: onSendToHotels,
             ),
-        ],
-      ),
-      CatchStack(
-        children: [
-          if (tracker.hotels.length > 1)
-            CatchRail(
-              label: l10n.hostProgramRoomsHotels,
-              children: [
-                CatchChip.selectable(
-                  label: l10n.hostProgramGuestsAll,
-                  selected: tracker.hotelId == null,
-                  contractExemption:
-                      'A filter of this list; nothing is stored.',
-                  onChanged: (_) => onHotel(null),
-                ),
-                for (final hotel in tracker.hotels)
+            if (tracker.missing > 0)
+              CatchLinkRow(
+                key: const ValueKey<String>('host-programme-ids-remind'),
+                title: l10n.hostProgramIdsRemind(count: tracker.missing),
+                onTap: onRemind,
+              ),
+          ],
+        ),
+        CatchStack(
+          children: [
+            if (tracker.hotels.length > 1)
+              CatchRail(
+                label: l10n.hostProgramRoomsHotels,
+                children: [
                   CatchChip.selectable(
-                    label: hotel.name,
-                    count: hotel.staying,
-                    selected: hotel.hotelId == tracker.hotelId,
+                    label: l10n.hostProgramGuestsAll,
+                    selected: tracker.hotelId == null,
                     contractExemption:
                         'A filter of this list; nothing is stored.',
-                    onChanged: (_) => onHotel(hotel.hotelId),
+                    onChanged: (_) => onHotel(null),
+                  ),
+                  for (final hotel in tracker.hotels)
+                    CatchChip.selectable(
+                      label: hotel.name,
+                      count: hotel.staying,
+                      selected: hotel.hotelId == tracker.hotelId,
+                      contractExemption:
+                          'A filter of this list; nothing is stored.',
+                      onChanged: (_) => onHotel(hotel.hotelId),
+                    ),
+                ],
+              ),
+            CatchSection(
+              title: nameOf(filter),
+              note: filter == HostProgramIdFilter.all
+                  ? l10n.hostProgramIdsInCount(count: tracker.idsIn)
+                  : null,
+              empty: l10n.hostProgramIdsEmpty,
+              children: [
+                for (final left in notDecided)
+                  if (left.guestId != selected?.guestId)
+                    CatchNotice.inline(
+                      key: ValueKey<String>(
+                        'host-programme-id-failed-${left.guestId}',
+                      ),
+                      tone: CatchNoticeTone.danger,
+                      title: left.name,
+                      body: left.message,
+                    ),
+                for (final row in tracker.rows.where(filter.matches))
+                  CatchPersonRow(
+                    key: ValueKey<String>('host-programme-id-${row.guestId}'),
+                    name: row.displayName,
+                    support: [
+                      row.hotelName,
+                      row.roomLabel,
+                    ].whereType<String>().join(' · '),
+                    badge: hostProgramIdBadge(l10n, row),
+                    selected: row.guestId == selectedGuestId,
+                    onTap: () =>
+                        onSelect(row.guestId == selectedGuestId ? null : row),
                   ),
               ],
             ),
-          CatchSection(
-            title: nameOf(filter),
-            note: filter == HostProgramIdFilter.all
-                ? l10n.hostProgramIdsInCount(count: tracker.idsIn)
-                : null,
-            empty: l10n.hostProgramIdsEmpty,
-            children: [
-              for (final left in notDecided)
-                if (left.guestId != selected?.guestId)
-                  CatchNotice.inline(
-                    key: ValueKey<String>(
-                      'host-programme-id-failed-${left.guestId}',
-                    ),
-                    tone: CatchNoticeTone.danger,
-                    title: left.name,
-                    body: left.message,
-                  ),
-              for (final row in tracker.rows.where(filter.matches))
-                CatchPersonRow(
-                  key: ValueKey<String>('host-programme-id-${row.guestId}'),
-                  name: row.displayName,
-                  support: [
-                    row.hotelName,
-                    row.roomLabel,
-                  ].whereType<String>().join(' · '),
-                  badge: hostProgramIdBadge(l10n, row),
-                  selected: row.guestId == selectedGuestId,
-                  onTap: () =>
-                      onSelect(row.guestId == selectedGuestId ? null : row),
-                ),
-            ],
-          ),
-        ],
-      ),
-    ]);
+          ],
+        ),
+      ],
+    );
     return CatchPaneLayout(
       pattern: CatchPaneLayoutMode.listDetail,
       detailOpen: selected != null,
       children: [
         CatchPane(child: list),
         CatchPane(
-          child: selected == null
+          child: ready == null
+              ? const SizedBox.shrink()
+              : selected == null
               ? CatchPageBody.sections([
                   CatchEmptyState(
                     icon: CatchIcons.protected,
@@ -451,3 +461,26 @@ String hostProgramIdKindLabel(AppLocalizations l10n, ProgramGuestIdKind kind) =>
       ProgramGuestIdKind.licence => l10n.hostProgramIdsLicence,
       ProgramGuestIdKind.voterId => l10n.hostProgramIdsVoterId,
     };
+
+/// The shape of the tracker while it loads, never shown as text.
+final _sample = ProgramIdTracker(
+  programId: '',
+  hotelId: null,
+  staying: 200,
+  idsIn: 100,
+  toCheck: 10,
+  missing: 10,
+  passports: 10,
+  hotels: const [],
+  rows: [
+    for (var index = 0; index < 5; index++)
+      ProgramIdTrackerRow.fromMap({
+        'guestId': 'loading-$index',
+        'displayName': CatchSkeleton.samplePersonName,
+        'hotelName': CatchSkeleton.sampleLocationText,
+        'status': ProgramGuestIdStatus.submitted.name,
+        'hotelViews': const <Object?>[],
+        'revision': 0,
+      }),
+  ],
+);
