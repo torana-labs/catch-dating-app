@@ -1,3 +1,4 @@
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_event_form_keys.dart';
 import 'package:catch_host_app/create/create_event_policy_state.dart';
@@ -98,6 +99,13 @@ class CreateTicketsBody extends StatelessWidget {
             ),
       error: state.problems.contains(CreateProblem.price)
           ? context.l10n.hostCreatePriceNeeded
+          : state.problems.contains(CreateProblem.priceTooHigh)
+          ? context.l10n.hostCreatePriceTooHigh(
+              price: EventFormatters.priceInPaise(
+                createHighestPriceMinor,
+                currencyCode: currency.code,
+              ),
+            )
           : null,
     );
     if (edit != null) {
