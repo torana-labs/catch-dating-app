@@ -87,20 +87,29 @@ export function expandFolders(patterns, root = repoRoot) {
   });
 }
 
-/** One row per folder with its counts and, per file, the counts that are not zero. */
+/**
+ * One row per folder with its counts and, per file, the counts that are not
+ * zero. A way with `folders` of its own counts in those and nowhere else, and
+ * a folder of its own is a row only while it still uses that way.
+ */
 export function readFolders(config, {root = repoRoot, only = null} = {}) {
   const rows = [];
-  for (const folder of expandFolders(config.folders, root)) {
-    if (only && !`${folder.name}/`.startsWith(`${only.replace(/\/+$/u, "")}/`)) continue;
-    const dir = path.join(root, folder.name);
-    const files = folder.deep ? dartFiles(dir) : dartFiles(dir).filter(f => path.dirname(f) === dir);
-    const perFile = files.map(f => ({file: path.relative(root, f).split(path.sep).join("/"), counts: countWays(fs.readFileSync(f, "utf8"), config.ways)}));
-    const counts = Object.fromEntries(config.ways.map(({id}) => [id, {
-      old: perFile.reduce((n, f) => n + f.counts[id].old, 0),
-      new: perFile.reduce((n, f) => n + f.counts[id].new, 0),
-    }]));
-    if (files.length) rows.push({folder: folder.name, files: files.length, counts, perFile});
-  }
+  const none = Object.fromEntries(config.ways.map(({id}) => [id, {old: 0, new: 0}]));
+  const read = (folders, ways, own) => {
+    for (const folder of expandFolders(folders, root)) {
+      if (only && !`${folder.name}/`.startsWith(`${only.replace(/\/+$/u, "")}/`)) continue;
+      const dir = path.join(root, folder.name);
+      const files = folder.deep ? dartFiles(dir) : dartFiles(dir).filter(f => path.dirname(f) === dir);
+      const perFile = files.map(f => ({file: path.relative(root, f).split(path.sep).join("/"), counts: {...none, ...countWays(fs.readFileSync(f, "utf8"), ways)}}));
+      const counts = Object.fromEntries(config.ways.map(({id}) => [id, {
+        old: perFile.reduce((n, f) => n + f.counts[id].old, 0),
+        new: perFile.reduce((n, f) => n + f.counts[id].new, 0),
+      }]));
+      if (files.length && (!own || totalOld(counts))) rows.push({folder: folder.name, files: files.length, counts, perFile});
+    }
+  };
+  read(config.folders, config.ways.filter(w => !w.folders), false);
+  for (const way of config.ways.filter(w => w.folders)) read(way.folders, [way], true);
   return rows;
 }
 
