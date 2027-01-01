@@ -171,11 +171,9 @@
     ],
     "dartRoles": [
       "CatchErrorStateMode",
+      "CatchStateLayout",
       "CatchIconTile.error",
       "CatchButton",
-      "CatchTextStyles.titleL",
-      "CatchTextStyles.cardTitle",
-      "CatchTextStyles.bodyInput",
       "CatchFrameworkErrorState",
       "appErrorDescriptor"
     ],

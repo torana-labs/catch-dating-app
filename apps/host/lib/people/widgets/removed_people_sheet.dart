@@ -52,8 +52,7 @@ class HostRemovedPeopleSheet extends StatelessWidget {
                         key: ValueKey<String>(
                           'host-removed-person-${person.contactId}',
                         ),
-                        name:
-                            person.displayName ?? l10n.hostPeopleRemovedNoName,
+                        name: person.displayName,
                         support: l10n.hostPeopleRemovedOn(
                           date: AppTimeFormatters.weekdayDayMonth(
                             person.removedAt,

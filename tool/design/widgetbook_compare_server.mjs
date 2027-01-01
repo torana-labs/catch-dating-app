@@ -1865,7 +1865,6 @@ function buildCandidates() {
         "CatchIconTile",
         "CatchPersonRow",
         "MapPinTile",
-        "PublicProfileReportReasonTile",
         "HostAnalyticsEventTile",
       ],
     },

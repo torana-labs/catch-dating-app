@@ -1,6 +1,5 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -448,28 +447,19 @@ Widget catchNoticeInlineContractStates(BuildContext context) {
   path: '[Core primitives]/Feedback',
 )
 Widget catchBannerContractStates(BuildContext context) {
-  final t = CatchTokens.of(context);
   final offline = CatchBannerStatus(
     id: 'offline',
     label: context.l10n.sharedOfflineTitle,
     message: context.l10n.sharedOfflineBody,
     icon: CatchIcons.offline,
-    color: t.warning,
   );
-  final rehearsal = CatchBannerStatus(
-    id: 'rehearsal',
-    label: context.l10n.hostEventRehearsalBadge,
-    message: context.l10n.hostEventsRehearsalBadge,
-    icon: CatchIcons.people,
-    color: t.danger,
+  final incomplete = CatchBannerStatus(
+    id: 'incomplete',
+    label: context.l10n.sharedIncompleteTitle,
+    message: context.l10n.sharedIncompleteBody,
     actions: [
-      CatchBannerAction(
-        label: context.l10n.hostEventsRehearsalEnd,
-        onPressed: widgetbookNoop,
-      ),
-      CatchBannerAction(
-        label: context.l10n.hostEventsRehearsalPracticeTools,
-        icon: CatchIcons.edit,
+      CatchNoticeAction(
+        label: context.l10n.sharedActionTryAgain,
         onPressed: widgetbookNoop,
       ),
     ],
@@ -477,19 +467,19 @@ Widget catchBannerContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchBanner.statuses',
     contractId: 'catch.banner',
-    states: const ['offline', 'rehearsal', 'stacked', 'empty'],
+    states: const ['offline', 'with-action', 'stacked', 'empty'],
     children: [
       WidgetbookContractStateCard(
         label: 'offline',
         child: CatchBanner.statuses(statuses: [offline]),
       ),
       WidgetbookContractStateCard(
-        label: 'rehearsal',
-        child: CatchBanner.statuses(statuses: [rehearsal]),
+        label: 'with-action',
+        child: CatchBanner.statuses(statuses: [incomplete]),
       ),
       WidgetbookContractStateCard(
         label: 'stacked',
-        child: CatchBanner.statuses(statuses: [rehearsal, offline]),
+        child: CatchBanner.statuses(statuses: [incomplete, offline]),
       ),
       const WidgetbookContractStateCard(
         label: 'empty',

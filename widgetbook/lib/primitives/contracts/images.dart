@@ -264,7 +264,6 @@ Widget catchHeroImageContractStates(BuildContext context) {
   path: '[Core primitives]/Media',
 )
 Widget catchScrimContractStates(BuildContext context) {
-
   return WidgetbookContractFrame(
     title: 'CatchMediaOverlay',
     contractId: 'catch.detail_media.scrim',

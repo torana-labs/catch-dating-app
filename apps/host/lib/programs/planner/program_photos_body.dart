@@ -66,10 +66,6 @@ class HostProgramPhotosBody extends StatelessWidget {
     ];
     return CatchPageBody.screen(
       children: [
-        CatchText(
-          l10n.hostProgramPhotosTitle,
-          variant: CatchTextVariant.pageTitle,
-        ),
         if (tiles.isEmpty)
           CatchEmptyState(
             icon: CatchIcons.photos,

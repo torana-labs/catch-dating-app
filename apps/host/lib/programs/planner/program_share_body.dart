@@ -4,7 +4,6 @@ import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart'
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_models.dart';
-import 'package:catch_programmes/parts/program_brand_format.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -51,20 +50,12 @@ class HostProgramShareBody extends StatelessWidget {
               CatchBadge(label: l10n.hostProgramShareViewOnly),
             ],
           ),
-        CatchSurface(
-          block: CatchSurfaceBlock.spotlight,
-          color: programFormatSurface(CatchRootScope.maybeOf(context)?.format),
-          child: CatchStack(
-            children: [
-              CatchText(access.title, variant: CatchTextVariant.displayLg),
-              CatchText(
-                l10n.hostProgramShareUpdated(
-                  time: AppTimeFormatters.time(counts.serverTime),
-                ),
-                variant: CatchTextVariant.bodySmall,
-              ),
-            ],
+        CatchText(
+          l10n.hostProgramShareUpdated(
+            time: AppTimeFormatters.time(counts.serverTime),
           ),
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.secondary,
         ),
         CatchStack(
           direction: CatchStackDirection.row,

@@ -1,13 +1,25 @@
 {
-  "comment": "What the move to the new kit pieces replaces, for tool/ui_capture/audit/old_ways.mjs. `old` and `new` name constructors; `*` at the end of a name matches every named constructor and the plain one. `with` counts only calls that pass one of these options. Add the new piece's name to `new` when it lands. A way with no uses left is removed here together with the old piece.",
+  "comment": "What the move to the new kit pieces replaces, for tool/ui_capture/audit/old_ways.mjs. `old` and `new` name constructors; `*` at the end of a name matches every named constructor and the plain one. `with` counts only calls that pass one of these options. `danger` names the functions that count only when they pass the danger tone. `text` counts matches of a pattern in the source instead of calls. `most` is a limit: `--check` fails above it, and it only goes down. Add the new piece's name to `new` when it lands. A way with no uses left is removed here together with the old piece.",
   "folders": ["apps/host/lib/*", "apps/consumer/lib/*", "packages/catch_pages/lib/*", "packages/catch_live/lib", "packages/catch_programmes/lib", "packages/catch_forms/lib"],
   "ways": [
     {"id": "gap", "what": "A screen sets the gap between things", "old": ["Catch*"], "with": ["gap"], "new": ["CatchPageBody.sections"]},
-    {"id": "rows", "what": "A row that is not one of the six named rows", "old": ["CatchIndexRow"], "new": []},
-    {"id": "fieldRows", "what": "A row drawn by CatchField", "old": ["CatchField.read", "CatchField.content", "CatchField.nav", "CatchField.action", "CatchField.toggle", "CatchField.sortable"], "new": []},
+    {"id": "rows", "what": "A row that is not one of the six named rows", "old": ["CatchIndexRow"], "new": ["CatchPersonRow*", "CatchEventRow", "CatchTaskRow*"]},
+    {"id": "fieldRows", "what": "A row drawn by CatchField", "old": ["CatchField.read", "CatchField.content", "CatchField.nav", "CatchField.action", "CatchField.toggle", "CatchField.sortable"], "new": ["CatchLinkRow", "CatchSettingRow", "CatchFactRow"]},
     {"id": "contract", "what": "A field or choice is handed its data contract", "old": ["Catch*"], "with": ["contract", "contractExemption"], "new": []},
     {"id": "copy", "what": "A field is handed the standard wording", "old": ["Catch*"], "with": ["copy"], "new": []},
     {"id": "states", "what": "A loading, empty or error state placed by hand", "old": ["CatchLoadingIndicator", "CatchSkeleton*", "CatchEmptyState*", "CatchErrorState*", "CatchLocalizedErrorState*"], "new": ["CatchDataBody*", "CatchAsyncBody*"]},
-    {"id": "buttonSize", "what": "A button picks its own size", "old": ["CatchButton*"], "with": ["size"], "new": []}
+    {"id": "sheets", "what": "A sheet whose screen spaces its parts and draws its buttons", "old": ["CatchSheet.standard", "CatchSheet.contained"], "new": ["CatchSheet.sections"]},
+    {"id": "buttonSize", "what": "A button picks its own size", "old": ["CatchButton*"], "with": ["size"], "new": []},
+    {
+      "id": "leavingErrors", "what": "A failure said in a message that leaves by itself after a few seconds",
+      "old": ["showCatchNoticeError", "listenToCatchMutationErrors", "showCatchNotice"], "danger": ["showCatchNotice"], "new": [],
+      "most": 174, "instead": "Say it where it happened and let it stay: a CatchNotice.inline in the danger tone above the button that failed."
+    },
+    {
+      "id": "handBusy", "what": "A screen switches a control off by hand while something saves",
+      "old": [], "new": [],
+      "text": ["\\bon[A-Z]\\w*\\s*:\\s*[^;{}?,]*?\\b(?:busy|isBusy|saving|isSaving|pending|isPending|submitting|isSubmitting)\\b[^;{}?,]*\\?\\s*null\\s*:", "\\benabled\\s*:\\s*[^;{},]*?!\\s*(?:\\w+\\.)*(?:busy|isBusy|saving|isSaving|pending|isPending|submitting|isSubmitting)\\b"],
+      "most": 231, "instead": "Only the button that saves changes while it saves. Leave the other controls alone."
+    }
   ]
 }

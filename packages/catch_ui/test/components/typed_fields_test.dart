@@ -207,6 +207,12 @@ void main() {
           null,
         ),
         (
+          CatchTextFieldMode.firstName,
+          TextInputType.text,
+          TextCapitalization.words,
+          null,
+        ),
+        (
           CatchTextFieldMode.email,
           TextInputType.emailAddress,
           TextCapitalization.none,
@@ -262,6 +268,34 @@ void main() {
       expect(_box(tester).enabled, isTrue);
       expect(find.text('Add a name'), findsOneWidget);
       expect(find.text('Guests see this'), findsNothing);
+    });
+
+    testWidgets('a line counts only its last characters', (tester) async {
+      for (final (typed, counter) in [
+        (59, findsNothing),
+        (60, findsOneWidget),
+      ]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: CatchTheme.light,
+            home: Scaffold(
+              body: CatchFormScope(
+                limits: const {_Field.name: CatchFieldLimits(maxLength: 80)},
+                child: CatchTextField(
+                  key: ValueKey(typed),
+                  field: _Field.name,
+                  label: 'Name',
+                  value: 'a' * typed,
+                  onChanged: (_) {},
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.byType(TextField));
+        await pumpUi(tester);
+        expect(find.textContaining('/ 80'), counter);
+      }
     });
 
     testWidgets('a paragraph grows, takes new lines and counts while typed', (

@@ -50,7 +50,7 @@ function WalkthroughHoursSheet({hours: saved, revision: savedRevision, isSaving,
   };
   const unusedDay = weekdays.find((weekday) => !hours.weeklyWindows.some((window) => window.weekday === weekday)) ?? 1;
   return (
-    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title="Walkthrough hours"
+    <CatchSheet open onClose={onClose} title="Walkthrough hours"
       subtitle="India time. Walkthroughs already booked keep their times."
       footer={<CatchButton fullWidth label="Save hours" status={isSaving ? "loading" : "idle"} onPressed={isSaving ? null : () => void save()} />}>
       <CatchStack gap={24}>

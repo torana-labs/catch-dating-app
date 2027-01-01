@@ -256,7 +256,6 @@ class WebAddressRecordsSection extends StatelessWidget {
         for (final record in address.records)
           CatchSection(
             key: ValueKey<String>('web-address-record-${record.type.name}'),
-            container: CatchSectionVariant.menu,
             title: switch (record.type) {
               WebAddressRecordType.cname => l10n.hostWebAddressRecordCname,
               WebAddressRecordType.txt => l10n.hostWebAddressRecordTxt,
