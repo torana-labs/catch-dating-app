@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import {fileURLToPath} from "node:url";
-import {JOBS, affectedPlan, dartPlan, jobPlan, kitPlan, operationsPlan, parseArgs, PICTURE_SUITES, picturesPlan, preflightPlan, runPlan, webPlan} from "./local_pr_gates.mjs";
+import {FLUTTER_CI_STEPS, JOBS, affectedPlan, dartPlan, jobPlan, kitPlan, operationsPlan, parseArgs, PICTURE_SUITES, picturesPlan, preflightPlan, runPlan, uncoveredSteps, webPlan} from "./local_pr_gates.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const realPlan = (id) => jobPlan(fs.readFileSync(path.join(repoRoot, JOBS[id].workflow), "utf8"), JOBS[id].name);
@@ -129,14 +129,42 @@ test("--only takes the affected job", () => {
 });
 
 test("the dart job analyzes every package the way CI does, when Dart changed", () => {
-  const [step, checks, ...rest] = dartPlan(fs.readFileSync(path.join(repoRoot, JOBS.dart.workflow), "utf8"));
+  const [step, riverpod, reads, checks, ...rest] = dartPlan(fs.readFileSync(path.join(repoRoot, JOBS.dart.workflow), "utf8"));
   assert.deepEqual(rest, []);
   assert.match(checks.command, /git diff --quiet origin\/main -- '\*\.dart'/u, "runs only for a Dart change");
   assert.match(checks.command, /run\.mjs check design:new-widget-inventory copy:mobile-ownership/u);
-  assert.match(step.command, /git diff --quiet origin\/main -- '\*\.dart'/u, "runs only for a Dart change");
+  for (const each of [step, riverpod, reads]) {
+    assert.match(each.command, /git diff --quiet origin\/main -- '\*\.dart'/u, "runs only for a Dart change");
+    assert.ok(each.independent, "one failing does not hide the next");
+  }
+  assert.match(riverpod.command, /bash tool\/check_riverpod_lint\.sh/u);
+  assert.match(reads.command, /check_async_value_reads\.dart --check/u);
+  const folder = step.command.match(/--root-diagnostics-dir (\S+)/u)[1];
+  assert.ok(step.command.includes(`CATCH_UI_ANALYZE_OUTPUT_PATH=${folder}/analyze.machine`), "reads the analysis it just made");
+  assert.match(step.command, /check_catch_ui_lint_drift\.sh --check/u);
   assert.match(step.command, /check_flutter_workspace_analysis\.mjs --jobs 1/u, "one package at a time on a Mac in use");
   const text = "jobs:\n  one:\n    name: Flutter analysis and gates\n    steps:\n      - run: echo nothing\n";
   assert.throws(() => dartPlan(text), /no longer runs/u);
+});
+
+test("every step of Flutter CI that can block a pull request has a local gate, or a reason it has none", () => {
+  const text = fs.readFileSync(path.join(repoRoot, JOBS.dart.workflow), "utf8");
+  const plans = {dart: dartPlan(text)};
+  assert.deepEqual(uncoveredSteps(text, FLUTTER_CI_STEPS, plans), [],
+    "give the step a gate in tool/ci/local_pr_gates.mjs, or say there why it has none");
+
+  const before = "      - name: No raw AsyncValue reads while composing a screen\n";
+  assert.ok(text.includes(before));
+  const added = text.replace(before, `      - name: New gate\n        run: node new.mjs\n\n${before}`);
+  assert.deepEqual(uncoveredSteps(added, FLUTTER_CI_STEPS, plans),
+    ['analysis-gates: "New gate" blocks a pull request and no local gate stands for it.']);
+  const advisory = added.replace("run: node new.mjs", "continue-on-error: true\n        run: node new.mjs");
+  assert.deepEqual(uncoveredSteps(advisory, FLUTTER_CI_STEPS, plans), [], "an advisory step blocks nothing");
+  const grown = text.replace("run: bash tool/check_riverpod_lint.sh", "run: |\n          bash tool/check_riverpod_lint.sh\n          node new.mjs");
+  assert.match(uncoveredSteps(grown, FLUTTER_CI_STEPS, plans).join(), /no longer runs only/u);
+  assert.match(uncoveredSteps(text, FLUTTER_CI_STEPS, {dart: []}).join(), /not in the local dart gate/u);
+  const gone = text.replace(before, "      - name: Renamed\n");
+  assert.match(uncoveredSteps(gone, FLUTTER_CI_STEPS, plans).join(), /"Renamed" blocks.*is listed but blocks nothing/u);
 });
 
 test("the preflight runs first and defers nothing, while CI still runs it", () => {
@@ -169,11 +197,15 @@ test("the pictures job compares every picture suite the macOS goldens job runs",
 });
 
 test("a changed component runs every check of its record, while CI still runs the web one", () => {
-  const [step, unused, sources, parity, ...rest] = kitPlan(fs.readFileSync(path.join(repoRoot, JOBS.kit.workflow), "utf8"));
+  const [step, classified, oldWays, unused, sources, parity, ...rest] = kitPlan(fs.readFileSync(path.join(repoRoot, JOBS.kit.workflow), "utf8"));
   assert.deepEqual(rest, []);
   assert.match(step.command, /git diff --quiet origin\/main -- design\/components .*widgetbook\/lib/u);
   assert.match(step.command,
     /run\.mjs check design:component-contracts design:component-lexicon design:widgetbook-contract-refs web:shared-ui-adoption/u);
+  assert.match(classified.command, /git diff --quiet origin\/main -- .*apps\/\*\/lib.*packages\/\*\/lib.*design\/components widgetbook\/lib/u);
+  assert.match(classified.command, /run\.mjs check design:widget-classification-check/u);
+  assert.match(oldWays.command, /git diff --quiet origin\/main -- .*apps\/\*\/lib.*packages\/\*\/lib.*old_ways\.json/u);
+  assert.match(oldWays.command, /run\.mjs check ui-capture:old-ways/u);
   assert.match(unused.command, /git diff --quiet origin\/main -- .*apps\/\*\/lib.*packages\/\*\/lib/u);
   assert.match(unused.command, /run\.mjs check audit:unused-dart/u);
   assert.match(sources.command, /git diff --quiet origin\/main -- packages\/catch_ui\/lib test\/architecture /u);
