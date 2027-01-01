@@ -135,7 +135,7 @@ void main() {
       expect(functions.detachPayloads, hasLength(1));
       expect(functions.previews, 1);
       expect(find.text('Take them out of their group?'), findsOneWidget);
-      await tester.pump(const Duration(seconds: 20));
+      await pumpFeatureUiFor(tester, const Duration(seconds: 20));
       expect(_danger, findsOneWidget);
       expect(container.read(catchNoticeControllerProvider).notices, isEmpty);
     });
@@ -197,7 +197,7 @@ void main() {
       await pumpFeatureUi(tester);
 
       expect(find.text('+91 99000 02222'), findsOneWidget);
-      await tester.pump(const Duration(seconds: 20));
+      await pumpFeatureUiFor(tester, const Duration(seconds: 20));
       expect(_danger, findsOneWidget);
       expect(container.read(catchNoticeControllerProvider).notices, isEmpty);
 

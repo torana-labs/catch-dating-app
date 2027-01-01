@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_import_detach_controller.dart';
 import 'package:catch_host_app/programs/planner/program_import_screen.dart';
@@ -28,6 +30,21 @@ void main() {
     expect(find.text('Back to the guests'), findsOneWidget);
   });
 
+  testWidgets('no name can be typed while guests are being added', (
+    tester,
+  ) async {
+    final answer = Completer<void>();
+    final functions = _Functions()..answer = answer.future;
+    await _pump(tester, functions);
+    await _type(tester, 'Asha Mehra');
+    await tester.tap(find.text('Add 1 guest'));
+    await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+    expect(tester.widget<TextField>(_names).enabled, isFalse);
+    answer.complete();
+    await pumpFeatureUi(tester);
+    expect(find.text('Back to the guests'), findsOneWidget);
+  });
+
   testWidgets('a line that needs a change stops the add and says why', (
     tester,
   ) async {
@@ -53,14 +70,13 @@ void main() {
   });
 }
 
+final _names = find.descendant(
+  of: find.byKey(const ValueKey('host-program-guest-names')),
+  matching: find.byType(TextField),
+);
+
 Future<void> _type(WidgetTester tester, String text) async {
-  await tester.enterText(
-    find.descendant(
-      of: find.byKey(const ValueKey('host-program-guest-names')),
-      matching: find.byType(TextField),
-    ),
-    text,
-  );
+  await tester.enterText(_names, text);
   await pumpFeatureUi(tester);
 }
 
@@ -94,12 +110,16 @@ Future<void> _pump(WidgetTester tester, _Functions functions) async {
 
 class _Functions extends Fake implements FirebaseFunctions {
   bool refuse = false;
+
+  /// Holds the answers back until it completes.
+  Future<void>? answer;
   final modes = <Object?>[];
   List<Object?> rows = const [];
 
   @override
   HttpsCallable httpsCallable(String name, {HttpsCallableOptions? options}) =>
-      _Callable((payload) {
+      _Callable((payload) async {
+        await answer;
         expect(name, 'importProgramManifest');
         final sent = payload! as Map;
         modes.add(sent['mode']);
@@ -125,11 +145,11 @@ class _Functions extends Fake implements FirebaseFunctions {
 class _Callable extends Fake implements HttpsCallable {
   _Callable(this.respond);
 
-  final Map<String, Object?> Function(Object? payload) respond;
+  final Future<Map<String, Object?>> Function(Object? payload) respond;
 
   @override
   Future<HttpsCallableResult<T>> call<T>([Object? parameters]) async =>
-      _Result<T>(respond(parameters) as T);
+      _Result<T>(await respond(parameters) as T);
 }
 
 class _Result<T> extends Fake implements HttpsCallableResult<T> {

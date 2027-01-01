@@ -117,7 +117,7 @@ void main() {
     await _pumpPage(tester, plannerReconcileCapture());
     await _tap(tester, _key('host-bill-new'));
     await _tap(tester, _key('host-bill-check'));
-    await tester.pump(const Duration(seconds: 20));
+    await pumpFeatureUiFor(tester, const Duration(seconds: 20));
     expect(
       find.descendant(
         of: _key('host-bill-lines'),
@@ -130,7 +130,7 @@ void main() {
   testWidgets('approving that fails says so over the buttons', (tester) async {
     await _pumpPage(tester, plannerReconcileCapture());
     await _tap(tester, _key('host-bill-approve'));
-    await tester.pump(const Duration(seconds: 20));
+    await pumpFeatureUiFor(tester, const Duration(seconds: 20));
     expect(
       find.descendant(
         of: find.byType(CatchDock),

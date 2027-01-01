@@ -214,6 +214,7 @@ class _HostProgramLodgingScreenState
         key: const ValueKey<String>('host-programme-lodging-expired'),
         icon: CatchIcons.time,
         title: l10n.hostProgramLodgingMembershipExpired,
+        message: l10n.hostProgramLodgingExpiredBody,
         actions: [
           CatchButton(
             label: l10n.hostProgramLodgingRefresh,
@@ -281,14 +282,17 @@ class _HostProgramLodgingScreenState
       return (
         title: l10n.hostProgramLodgingMembershipTitle,
         close: () => close(_closeMembership),
-        body: HostProgramLodgingMembershipBody(
-          catalog: setup.catalog!,
-          membership: membership,
-          selectedGroups: _membershipGroups,
-          loading: view.busy && !_savingMembership,
-          error: _savingMembership ? null : error,
-          onChooseGuest: (id) => _action(() => _chooseMembershipGuest(id)),
-          onGroupsChanged: (ids) => setState(() => _membershipGroups = ids),
+        body: AbsorbPointer(
+          absorbing: view.busy && _savingMembership,
+          child: HostProgramLodgingMembershipBody(
+            catalog: setup.catalog!,
+            membership: membership,
+            selectedGroups: _membershipGroups,
+            loading: view.busy && !_savingMembership,
+            error: _savingMembership ? null : error,
+            onChooseGuest: (id) => _action(() => _chooseMembershipGuest(id)),
+            onGroupsChanged: (ids) => setState(() => _membershipGroups = ids),
+          ),
         ),
         dock: membership == null
             ? null

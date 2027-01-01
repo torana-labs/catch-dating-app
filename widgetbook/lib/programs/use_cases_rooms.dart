@@ -10,7 +10,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../support/page_preview.dart';
-import '../support/widgetbook_harness.dart';
 import '../utility/preview.dart';
 
 const _programId = 'program_kapoor_shah';

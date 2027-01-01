@@ -27,7 +27,10 @@ mixin ProgramLodgingSheetSave<T extends StatefulWidget> on State<T> {
     });
     try {
       await change();
-      if (mounted) Navigator.of(context).pop();
+      // Closed by hand meanwhile: a pop would take the page under it.
+      if (mounted && (ModalRoute.isCurrentOf(context) ?? false)) {
+        Navigator.of(context).pop();
+      }
     } on Object catch (error) {
       if (mounted) setState(() => _error = error);
     } finally {

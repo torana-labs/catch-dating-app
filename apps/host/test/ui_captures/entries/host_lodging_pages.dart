@@ -45,8 +45,8 @@ ScreenCaptureEntry _page(
         ? null
         : (tester) async {
             for (final words in press) {
-              await tester.ensureVisible(find.text(words).first);
-              await tester.tap(find.text(words).first);
+              await tester.ensureVisible(find.text(words));
+              await tester.tap(find.text(words));
               await pumpFeatureUi(tester);
             }
           },

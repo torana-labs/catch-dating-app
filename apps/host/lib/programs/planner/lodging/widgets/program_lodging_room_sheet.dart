@@ -202,7 +202,7 @@ class _ProgramLodgingRoomSheetState extends State<ProgramLodgingRoomSheet>
               ),
               // No contract: each word between commas is a feature of its own.
               CatchTextField(
-                label: l10n.hostProgramLodgingFeatures,
+                label: l10n.hostProgramLodgingRoomFeatures,
                 help: l10n.hostProgramLodgingFeaturesHelp,
                 optional: true,
                 value: _features,
@@ -255,7 +255,9 @@ class _ProgramLodgingRoomSheetState extends State<ProgramLodgingRoomSheet>
         title: widget.room == null
             ? l10n.hostProgramLodgingAddRoom
             : l10n.hostProgramLodgingRoom,
-        subtitle: l10n.hostProgramLodgingInventoryHint,
+        subtitle: widget.room != null && widget.onRemove == null
+            ? l10n.hostProgramLodgingRoomKept
+            : l10n.hostProgramLodgingInventoryHint,
         error: errorText,
         primary: CatchDockAction(
           key: const ValueKey<String>('lodging-room-save'),

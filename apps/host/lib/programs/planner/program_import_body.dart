@@ -56,7 +56,9 @@ class HostProgramTypedGuests {
 
   final String text;
   final List<ProgramGuestLine> lines;
-  final ValueChanged<String> onChanged;
+
+  /// Null while guests are being added.
+  final ValueChanged<String>? onChanged;
 
   /// Lines the server would not add.
   final List<ProgramGuestLine> serverIssues;

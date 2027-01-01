@@ -151,7 +151,9 @@ class _ProgramLodgingPartySheetState extends State<ProgramLodgingPartySheet>
           ),
         ],
         title: l10n.hostProgramLodgingParty,
-        subtitle: l10n.hostProgramLodgingSharingHint,
+        subtitle: widget.party != null && widget.onRemove == null
+            ? l10n.hostProgramLodgingSharingKept
+            : l10n.hostProgramLodgingSharingHint,
         error: errorText,
         primary: CatchDockAction(
           key: const ValueKey<String>('lodging-party-save'),

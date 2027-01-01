@@ -124,6 +124,9 @@ class _HostProgramTripsScreenState
               body: message,
             ),
           ),
+          null when _exporting => CatchDock.custom(
+            child: CatchNotice.inline(body: l10n.hostAudiencePreparingExport),
+          ),
           null => null,
         },
       ),

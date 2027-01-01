@@ -391,7 +391,7 @@ Future<void> _staysUnder(
   String section,
   String words,
 ) async {
-  await tester.pump(const Duration(seconds: 20));
+  await pumpFeatureUiFor(tester, const Duration(seconds: 20));
   expect(
     find.descendant(
       of: find.ancestor(

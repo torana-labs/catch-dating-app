@@ -116,8 +116,33 @@ class _HostProgramLodgingSetupBodyState
         (stay) => stay['guestId'] == guestId && stay['status'] == 'checkedIn',
       );
 
-  Future<void> _open(Widget sheet) =>
-      showCatchBottomSheet<void>(context: context, builder: (_) => sheet);
+  /// The sheet that is open, which closes with the page: it shows the guests
+  /// of a draft that is gone by then.
+  ModalRoute<Object?>? _sheet;
+
+  Future<void> _open(Widget sheet) => showCatchBottomSheet<void>(
+    context: context,
+    builder: (context) {
+      _sheet = ModalRoute.of(context);
+      return sheet;
+    },
+  ).whenComplete(() => _sheet = null);
+
+  @override
+  void dispose() {
+    final sheet = _sheet;
+    final navigator = sheet?.navigator;
+    if (sheet != null && navigator != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!sheet.isActive) return;
+        // A date picker may stand on the sheet.
+        navigator
+          ..popUntil((route) => route == sheet)
+          ..pop();
+      });
+    }
+    super.dispose();
+  }
 
   Future<void> _openDemand([_Row? row]) {
     final id = row == null ? null : requiredString(row, 'guestId');
@@ -437,146 +462,156 @@ class _HostProgramLodgingSetupBodyState
     final l10n = context.l10n;
     final groups = _labels('groups');
     final stays = _catalog.rows('activeStays');
-    return CatchPageBody.sections(lane: CatchPageBodySize.reading, [
-      CatchSection(
-        title: l10n.hostProgramLodgingDemand,
-        action: CatchSectionAction(
-          label: l10n.hostProgramLodgingAddGuest,
-          onPressed: _openDemand,
-        ),
-        empty: l10n.hostProgramLodgingDemandEmpty,
-        children: [
-          for (final row in _draft.rows('demand'))
-            CatchPersonRow(
-              key: ValueKey<String>(
-                'host-programme-lodging-demand-${row['guestId']}',
-              ),
-              name: _name(requiredString(row, 'guestId')),
-              support: [
-                l10n.hostProgramLodgingStayDates(
-                  arrival: programLodgingDay(_dates(row).arrival),
-                  departure: programLodgingDay(_dates(row).departure),
-                ),
-                l10n.hostProgramLodgingBedCount(
-                  count: requiredInt(row, 'beds'),
-                ),
-              ].join(' · '),
-              onTap: () => _openDemand(row),
-            ),
-        ],
-      ),
-      CatchSection(
-        title: l10n.hostProgramLodgingParties,
-        action: _free().isEmpty
-            ? null
-            : CatchSectionAction(
-                label: l10n.hostProgramLodgingAddSharing,
-                onPressed: _openParty,
-              ),
-        empty: l10n.hostProgramLodgingPartiesEmpty,
-        children: [
-          for (final row in _draft.rows('parties'))
-            CatchLinkRow(
-              key: ValueKey<String>(
-                'host-programme-lodging-sharing-${row['id']}',
-              ),
-              title: _names(row),
-              support: row['confirmed'] == true
-                  ? null
-                  : l10n.hostProgramLodgingNotConfirmed,
-              onTap: () => _openParty(row),
-            ),
-        ],
-      ),
-      CatchSection(
-        title: l10n.hostProgramLodgingInventory,
-        action: CatchSectionAction(
-          label: l10n.hostProgramLodgingAddRoom,
-          onPressed: _openRoom,
-        ),
-        empty: l10n.hostProgramLodgingInventoryEmpty,
-        children: [
-          for (final row in _draft.rows('inventory'))
-            CatchLinkRow(
-              key: ValueKey<String>(
-                'host-programme-lodging-booked-${row['id']}',
-              ),
-              title: _roomName(requiredString(row, 'id')),
-              support:
-                  _catalog.row(
-                        'contracts',
-                        requiredString(row, 'contractId'),
-                      )['label']
-                      as String?,
-              onTap: () => _openRoom(row),
-            ),
-        ],
-      ),
-      if (stays.isNotEmpty)
+    // What is being saved is the draft as it was sent, so it takes no changes
+    // until the answer.
+    return AbsorbPointer(
+      absorbing: _saving,
+      child: CatchPageBody.sections(lane: CatchPageBodySize.reading, [
         CatchSection(
-          title: l10n.hostProgramLodgingAdoptions,
+          title: l10n.hostProgramLodgingDemand,
+          action: CatchSectionAction(
+            label: l10n.hostProgramLodgingAddGuest,
+            onPressed: _openDemand,
+          ),
+          empty: l10n.hostProgramLodgingDemandEmpty,
           children: [
-            for (final stay in stays)
+            for (final row in _draft.rows('demand'))
+              CatchPersonRow(
+                key: ValueKey<String>(
+                  'host-programme-lodging-demand-${row['guestId']}',
+                ),
+                name: _name(requiredString(row, 'guestId')),
+                support: [
+                  l10n.hostProgramLodgingStayDates(
+                    arrival: programLodgingDay(_dates(row).arrival),
+                    departure: programLodgingDay(_dates(row).departure),
+                  ),
+                  l10n.hostProgramLodgingBedCount(
+                    count: requiredInt(row, 'beds'),
+                  ),
+                ].join(' · '),
+                onTap: () => _openDemand(row),
+              ),
+          ],
+        ),
+        CatchSection(
+          title: l10n.hostProgramLodgingParties,
+          action: _free().isEmpty
+              ? null
+              : CatchSectionAction(
+                  label: l10n.hostProgramLodgingAddSharing,
+                  onPressed: _openParty,
+                ),
+          empty: l10n.hostProgramLodgingPartiesEmpty,
+          children: [
+            for (final row in _draft.rows('parties'))
               CatchLinkRow(
                 key: ValueKey<String>(
-                  'host-programme-lodging-stay-${stay['id']}',
+                  'host-programme-lodging-sharing-${row['id']}',
                 ),
-                title: _name(requiredString(stay, 'guestId')),
-                support: stay['roomLabel'] as String?,
-                value: _settled(stay) ? l10n.hostProgramLodgingVerified : null,
-                onTap: () => _openStay(stay),
+                title: _names(row),
+                support: row['confirmed'] == true
+                    ? null
+                    : l10n.hostProgramLodgingNotConfirmed,
+                onTap: () => _openParty(row),
               ),
           ],
         ),
-      if (groups.length > 1)
         CatchSection(
-          title: l10n.hostProgramLodgingNesting,
+          title: l10n.hostProgramLodgingInventory,
+          action: CatchSectionAction(
+            label: l10n.hostProgramLodgingAddRoom,
+            onPressed: _openRoom,
+          ),
+          empty: l10n.hostProgramLodgingInventoryEmpty,
           children: [
-            for (final MapEntry(:key, :value) in groups.entries)
+            for (final row in _draft.rows('inventory'))
               CatchLinkRow(
-                title: value,
-                support: switch (_parentsOf(key)) {
-                  final parents when parents.isNotEmpty =>
-                    l10n.hostProgramLodgingPartOf(
-                      groups: [
-                        for (final parent in parents) groups[parent] ?? parent,
-                      ].join(', '),
-                    ),
-                  _ => null,
-                },
-                onTap: () => _openGroup(key, groups),
+                key: ValueKey<String>(
+                  'host-programme-lodging-booked-${row['id']}',
+                ),
+                title: _roomName(requiredString(row, 'id')),
+                support:
+                    _catalog.row(
+                          'contracts',
+                          requiredString(row, 'contractId'),
+                        )['label']
+                        as String?,
+                onTap: () => _openRoom(row),
               ),
           ],
         ),
-      CatchStack(
-        children: [
-          if (!_ready)
-            CatchText(
-              l10n.hostProgramLodgingSaveHint,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
-          if (_error case final error?)
-            CatchNotice.inline(
-              key: const ValueKey<String>('host-programme-lodging-setup-error'),
-              tone: CatchNoticeTone.danger,
-              body: appErrorMessage(
-                error,
-                l10n: l10n,
-                context: AppErrorContext.event,
-              ),
-            ),
-          CatchButton(
-            key: const ValueKey<String>('host-programme-lodging-setup-save'),
-            label: l10n.hostProgramLodgingSaveSetup,
-            fullWidth: true,
-            status: _saving
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed: _ready ? _save : null,
+        if (stays.isNotEmpty)
+          CatchSection(
+            title: l10n.hostProgramLodgingAdoptions,
+            children: [
+              for (final stay in stays)
+                CatchLinkRow(
+                  key: ValueKey<String>(
+                    'host-programme-lodging-stay-${stay['id']}',
+                  ),
+                  title: _name(requiredString(stay, 'guestId')),
+                  support: stay['roomLabel'] as String?,
+                  value: _settled(stay)
+                      ? l10n.hostProgramLodgingVerified
+                      : null,
+                  onTap: () => _openStay(stay),
+                ),
+            ],
           ),
-        ],
-      ),
-    ]);
+        if (groups.length > 1)
+          CatchSection(
+            title: l10n.hostProgramLodgingNesting,
+            children: [
+              for (final MapEntry(:key, :value) in groups.entries)
+                CatchLinkRow(
+                  title: value,
+                  support: switch (_parentsOf(key)) {
+                    final parents when parents.isNotEmpty =>
+                      l10n.hostProgramLodgingPartOf(
+                        groups: [
+                          for (final parent in parents)
+                            groups[parent] ?? parent,
+                        ].join(', '),
+                      ),
+                    _ => null,
+                  },
+                  onTap: () => _openGroup(key, groups),
+                ),
+            ],
+          ),
+        CatchStack(
+          children: [
+            if (!_ready)
+              CatchText(
+                l10n.hostProgramLodgingSaveHint,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+            if (_error case final error?)
+              CatchNotice.inline(
+                key: const ValueKey<String>(
+                  'host-programme-lodging-setup-error',
+                ),
+                tone: CatchNoticeTone.danger,
+                body: appErrorMessage(
+                  error,
+                  l10n: l10n,
+                  context: AppErrorContext.event,
+                ),
+              ),
+            CatchButton(
+              key: const ValueKey<String>('host-programme-lodging-setup-save'),
+              label: l10n.hostProgramLodgingSaveSetup,
+              fullWidth: true,
+              status: _saving
+                  ? CatchButtonStatus.loading
+                  : CatchButtonStatus.idle,
+              onPressed: _ready ? _save : null,
+            ),
+          ],
+        ),
+      ]),
+    );
   }
 }

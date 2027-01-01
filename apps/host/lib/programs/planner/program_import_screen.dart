@@ -308,10 +308,12 @@ class _HostProgramImportScreenState
             )
           : const [],
       serverIssues: _refused,
-      onChanged: (text) => setState(() {
-        _names = text;
-        _refused = const [];
-      }),
+      onChanged: _pending
+          ? null
+          : (text) => setState(() {
+              _names = text;
+              _refused = const [];
+            }),
     );
     final preview = _preview;
     final committed = _committed;
@@ -413,6 +415,7 @@ class _HostProgramImportScreenState
                     null => null,
                   },
                   onAsk: (journey) {
+                    if (detaching.isPending) return;
                     HostProgramImportDetachCommands.detachMutation.reset(ref);
                     setState(() => _confirming = journey);
                   },

@@ -140,6 +140,9 @@ class _ProgramLodgingDemandSheetState extends State<ProgramLodgingDemandSheet>
             ],
           ),
         ],
+        subtitle: demand != null && widget.onRemove == null
+            ? l10n.hostProgramLodgingGuestKept
+            : null,
         title: demand == null
             ? l10n.hostProgramLodgingAddGuest
             : widget.guests[demand.guestId]!,

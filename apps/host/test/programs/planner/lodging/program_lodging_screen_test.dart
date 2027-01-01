@@ -479,11 +479,42 @@ void main() {
     expect(repository.savedSetup!['rooms'], before['rooms']);
     expect(repository.savedSetup!['inventory'], before['inventory']);
   });
+
+  testWidgets('a setup that is being saved takes no more changes', (
+    tester,
+  ) async {
+    final saved = Completer<int>();
+    final repository = FakeLodgingRepository()..pendingSetupSave = saved.future;
+    await _pump(tester, repository);
+    await _tapButton(tester, 'Change dates, sharing and rooms');
+    await _tapButton(tester, 'Save setup and plan rooms');
+    await tester.tapAt(tester.getCenter(find.text('101')));
+    await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+    expect(find.text('Save this room'), findsNothing);
+    saved.complete(2);
+    await pumpFeatureUi(tester);
+    expect(find.text('Publish rooms to guests'), findsOneWidget);
+  });
+
+  testWidgets('an open sheet closes with access to the page', (tester) async {
+    var clock = DateTime.utc(2027);
+    final repository = FakeLodgingRepository()
+      ..setupAccessExpiresAt = clock.add(const Duration(minutes: 5));
+    await _pump(tester, repository, clock: () => clock);
+    await _tapButton(tester, 'Change dates, sharing and rooms');
+    await _tapButton(tester, '101');
+    expect(find.text('Save this room'), findsOneWidget);
+    clock = clock.add(const Duration(minutes: 6));
+    await pumpFeatureUiFor(tester, const Duration(minutes: 6));
+    await pumpFeatureUi(tester);
+    expect(find.text('Save this room'), findsNothing);
+    expect(_key('host-programme-lodging-expired'), findsOneWidget);
+  });
 }
 
 Future<void> _pickDay(WidgetTester tester, String field, String day) async {
   await _tapButton(tester, field);
-  await tester.tap(find.text(day).last);
+  await tester.tap(find.text(day).hitTestable());
   await pumpFeatureUi(tester);
   await _tapButton(tester, 'OK');
 }

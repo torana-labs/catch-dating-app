@@ -54,6 +54,7 @@ class _HostProgramReconcileScreenState
     ProgramVendorBillView view,
     ProgramBillAction action,
   ) async {
+    if (_running != null) return false;
     final lines = action == ProgramBillAction.check
         ? ProgramBillLineInput.parse(_lines)
         : null;
@@ -175,10 +176,13 @@ class _HostProgramReconcileScreenState
             _note = value;
             _noteMissing = false;
           }),
-          onNewBill: () => setState(() {
-            _editing = true;
-            _failed = false;
-          }),
+          onNewBill: () {
+            if (_running != null) return;
+            setState(() {
+              _editing = true;
+              _failed = false;
+            });
+          },
           onRetry: () => ref.invalidate(
             programVendorBillViewProvider(widget.programId, widget.vendorId),
           ),

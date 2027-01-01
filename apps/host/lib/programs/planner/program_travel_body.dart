@@ -100,7 +100,8 @@ class HostProgramTravelBody extends StatelessWidget {
               ),
             ],
           ),
-          if (state.needsYou.isNotEmpty)
+          if (state.needsYou.isNotEmpty ||
+              _failure(HostProgramTravelPart.needsYou) != null)
             CatchSection(
               title: l10n.hostProgramTravelNeedsYou,
               children: [
@@ -131,7 +132,7 @@ class HostProgramTravelBody extends StatelessWidget {
                   bars: [
                     for (final (hour, people) in state.windows(busiest.day))
                       CatchBarIndicatorBar(
-                        label: AppTimeFormatters.clock(
+                        label: AppTimeFormatters.hour(
                           DateTime(
                             busiest.day.year,
                             busiest.day.month,
