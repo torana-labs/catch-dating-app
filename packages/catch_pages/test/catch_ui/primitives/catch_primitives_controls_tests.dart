@@ -55,7 +55,6 @@ void _registerCatchPrimitivesControlsTests() {
             builder: (context) {
               displays = [CatchTextStyles.displaySm(context)];
               styles = [
-                CatchTextStyles.titleL(context),
                 CatchTextStyles.cardTitle(context),
                 CatchTextStyles.bodyL(context),
                 CatchTextStyles.bodyS(context),

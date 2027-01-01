@@ -151,7 +151,7 @@ function LogActivitySheet({model, onClose}: {model: SalesHostsModel; onClose: ()
     if (await model.logActivity({type, note: note.trim(), ...(occurredAt ? {occurredAt} : {}), ...(manual ? {channel, attestation: "sent_elsewhere_by_actor" as const} : {})})) onClose();
   };
   return (
-    <CatchSheet recipe="standard" open onClose={onClose} title="Log activity" subtitle="Hosts"
+    <CatchSheet open onClose={onClose} title="Log activity" subtitle="Hosts"
       footer={<CatchButton label={model.isSaving ? "Saving" : "Log it"} onPressed={note.trim() && occurredAt && !model.isSaving ? () => void submit() : null} />}>
       <CatchStack gap={12}>
         <CatchField recipe="select" title="What happened" value={type} values={hostActivityTypes.map((entry) => entry.value)}
@@ -183,7 +183,7 @@ function NextStepSheet({model, onClose}: {model: SalesHostsModel; onClose: () =>
     if (dueAt && await model.addNextStep({kind, title: title.trim(), dueAt, ...(outbound ? {contactId} : {})})) onClose();
   };
   return (
-    <CatchSheet recipe="standard" open onClose={onClose} title="Add a next step" subtitle="Hosts"
+    <CatchSheet open onClose={onClose} title="Add a next step" subtitle="Hosts"
       footer={<CatchButton label={model.isSaving ? "Saving" : "Add"} onPressed={title.trim() && dueAt && (!outbound || chosen) && !model.isSaving ? () => void submit() : null} />}>
       <CatchStack gap={12}>
         <CatchField recipe="input" title="What's next" value={title} onChanged={setTitle} inputHint="Send pilot terms" />
@@ -221,7 +221,7 @@ function DealSheet({model, deal, onClose}: {model: SalesHostsModel; deal: SalesO
     if (await model.saveDeal(deal, {motion, ownerUid: owner, stage, nextStep: nextStep.trim(), nextStepAt, ...(needsReason ? {transitionReason: reason.trim()} : {})})) onClose();
   };
   return (
-    <CatchSheet recipe="standard" open onClose={onClose} title={deal ? "Move this deal" : "Start a deal"} subtitle="Hosts"
+    <CatchSheet open onClose={onClose} title={deal ? "Move this deal" : "Start a deal"} subtitle="Hosts"
       footer={<CatchButton label={model.isSaving ? "Saving" : "Save"} onPressed={ready && !model.isSaving ? () => void submit() : null} />}>
       <CatchStack gap={12}>
         <CatchField recipe="select" title="Kind of deal" value={motion} onChanged={(value) => setMotion(value ?? motion)}
@@ -253,7 +253,7 @@ function EditHostSheet({model, host, onClose}: {model: SalesHostsModel; host: Sa
     if (await model.saveHost(revision, {researchStatus, assignedOwnerUid: owner, summary, nextAction})) onClose();
   };
   return (
-    <CatchSheet recipe="standard" open onClose={onClose} title="Edit host" subtitle={host.organizerSummary.name}
+    <CatchSheet open onClose={onClose} title="Edit host" subtitle={host.organizerSummary.name}
       footer={<CatchButton label={model.isSaving ? "Saving" : "Save"} onPressed={model.isSaving ? null : () => void submit()} />}>
       <CatchStack gap={12}>
         {model.canEditResearch ? <CatchField recipe="select" title="Research" value={researchStatus} values={researchStatuses}
@@ -301,7 +301,7 @@ function PersonSheet({model, person, imported, hostName, onClose}: {model: Sales
     if (await (opened ? model.savePerson(opened, input) : model.addPerson(input))) onClose();
   };
   return (
-    <CatchSheet recipe="standard" open onClose={onClose} title={opened ? `Edit ${opened.displayName}` : "Add a person"} subtitle="Hosts"
+    <CatchSheet open onClose={onClose} title={opened ? `Edit ${opened.displayName}` : "Add a person"} subtitle="Hosts"
       footer={<CatchButton label={model.isSaving ? "Saving" : opened ? "Save" : "Add"}
         onPressed={name.trim() && role.trim() && !model.isSaving ? () => void submit() : null} />}>
       <CatchStack gap={12}>
@@ -354,7 +354,7 @@ function ContactReviewSheet({model, contact, onClose}: {model: SalesHostsModel; 
     if (await model.reviewContact(contact, openedRevision, status, reason.trim(), draft ? evidenceId : null)) onClose();
   };
   return (
-    <CatchSheet recipe="standard" open onClose={onClose} title={`Review ${contact.displayName}`} subtitle="Contact review"
+    <CatchSheet open onClose={onClose} title={`Review ${contact.displayName}`} subtitle="Contact review"
       footer={changed ? <CatchButton label="Use the latest" variant="secondary" onPressed={useLatest} /> :
         <CatchButton label={model.isSaving ? "Saving" : "Save"} onPressed={ready && !model.isSaving ? () => void submit() : null} />}>
       <CatchStack gap={12}>
@@ -424,7 +424,7 @@ function AddEvidenceSheet({model, onClose}: {model: SalesHostsModel; onClose: ()
     if (saved) onClose();
   };
   return (
-    <CatchSheet recipe="standard" open onClose={onClose} title="Add evidence" subtitle="Private to Sales"
+    <CatchSheet open onClose={onClose} title="Add evidence" subtitle="Private to Sales"
       footer={<CatchButton label={model.isSaving ? "Saving" : "Add evidence"} onPressed={ready && !model.isSaving ? () => void submit() : null} />}>
       <CatchStack gap={12}>
         <CatchField recipe="select" title="What this helps establish" value={claimKey} values={keysOf(evidenceClaimLabels)}
@@ -468,7 +468,7 @@ function SuggestionSheet({model, proposal, onClose}: {model: SalesHostsModel; pr
   };
   const canDecide = reason.trim().length > 0 && !model.isSaving;
   return (
-    <CatchSheet recipe="standard" open onClose={onClose} title={evidenceClaimLabels[evidence.claimKey]} subtitle="Suggested evidence"
+    <CatchSheet open onClose={onClose} title={evidenceClaimLabels[evidence.claimKey]} subtitle="Suggested evidence"
       footer={pending && model.canEditResearch ? <CatchStack gap={8} direction="row">
         <CatchButton label="Accept" onPressed={canDecide ? () => void review("accept") : null} />
         <CatchButton label="Reject" variant="secondary" onPressed={canDecide ? () => void review("reject") : null} />
@@ -557,7 +557,7 @@ function HoldSheet({model, host, onClose}: {
     if (await model.setHold(opened.revision, status, reason.trim())) onClose();
   };
   return (
-    <CatchSheet recipe="standard" open onClose={onClose} title="Account hold" subtitle={host.organizerSummary.name}
+    <CatchSheet open onClose={onClose} title="Account hold" subtitle={host.organizerSummary.name}
       footer={changed ? <CatchButton label="Use the latest" variant="secondary" onPressed={useLatest} /> :
         <CatchButton label={model.isSaving ? "Saving" : "Save"} onPressed={reason.trim() && !model.isSaving ? () => void submit() : null} />}>
       <CatchStack gap={12}>

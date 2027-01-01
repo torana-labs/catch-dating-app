@@ -107,10 +107,8 @@ void main() {
   ) async {
     await pump(
       tester,
-      CatchSection(
-        container: CatchSectionVariant.tile,
-        title: 'Guest 1',
-        children: [read('Name')],
+      CatchSurface(
+        child: CatchSection(title: 'Guest 1', children: [read('Name')]),
       ),
     );
     final tile = tester.getRect(find.byType(CatchSurface));

@@ -35,7 +35,6 @@ class EditEventReviewSheet extends StatelessWidget {
     return CatchSheet.standard(
       title: l10n.hostEditReviewTitle,
       subtitle: l10n.hostEditReviewBody,
-      pinFooter: true,
       footer: CatchStack(
         gap: CatchStackGap.g8,
         children: [

@@ -8,13 +8,12 @@ status: active
 
 ## Canonical Usage Decisions
 
-Host bottom sheets use `CatchSheet.standard` for bounded whole-sheet scrolling,
-keyboard clearance and shared header/body/footer geometry. Choices reuse
-`CatchSelectionSheet` and `CatchMenuRow.sheet`; natural-height bodies do not own
-vertical scrolling or viewport caps. Multi-select filters use wrapped
-`CatchChoiceInput` groups and the shell-owned `pinFooter` option for a persistent
-Close action. Native wheel and share-card recipes retain
-their specific transaction and capture behavior.
+A bottom sheet is a `CatchSheet.sections`: a list of sections and the one or two
+actions that end it. It owns the gaps, the scrolling, the keyboard and the
+buttons that stay in view. Choices reuse `CatchSelectionSheet` and
+`CatchMenuRow.sheet`. Multi-select filters use wrapped `CatchChoiceInput` groups
+and end in one outlined Done. Native wheel and share-card recipes retain their
+specific transaction and capture behavior.
 
 Independent measurements use `CatchMetricTile.stat` in a `CatchStack` row with
 `equal` set. Do not recreate

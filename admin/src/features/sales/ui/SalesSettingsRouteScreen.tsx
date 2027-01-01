@@ -60,7 +60,7 @@ function AddFieldSheet({controller, fields, onClose}: {
     if (saved) onClose();
   };
   return (
-    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title="Add a field" subtitle="Settings · Sales"
+    <CatchSheet open onClose={onClose} title="Add a field" subtitle="Settings · Sales"
       footer={<CatchButton fullWidth label="Add field" onPressed={controller.isSaving ? null : () => void save()} />}>
       <CatchStack gap={16}>
         <CatchText tone="secondary" as="p" variant="body-small">
