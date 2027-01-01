@@ -45,18 +45,22 @@ class _HostProgramIdTrackerScreenState
   String? _hotelId;
   HostProgramIdFilter _filter = HostProgramIdFilter.all;
   late String? _guestId = widget.initialGuestId;
-  ProgramGuestIdDecision? _deciding;
-  bool _decisionFailed = false;
+
+  /// The decision on its way for each guest, and who had one that failed, by
+  /// name: the host may have opened somebody else by the time it is known.
+  final _deciding = <String, ProgramGuestIdDecision>{};
+  final _failed = <String, String>{};
 
   Future<void> _decide(
     ProgramIdTrackerRow row,
     ProgramGuestIdDecision decision,
   ) async {
-    if (_deciding != null) return;
+    final guestId = row.guestId;
+    if (_deciding.containsKey(guestId)) return;
     final container = ProviderScope.containerOf(context, listen: false);
     setState(() {
-      _deciding = decision;
-      _decisionFailed = false;
+      _deciding[guestId] = decision;
+      _failed.remove(guestId);
     });
     var ok = true;
     try {
@@ -76,8 +80,8 @@ class _HostProgramIdTrackerScreenState
     container.invalidate(programIdTrackerProvider(widget.programId, _hotelId));
     if (!mounted) return;
     setState(() {
-      _deciding = null;
-      _decisionFailed = !ok;
+      _deciding.remove(guestId);
+      if (!ok) _failed[guestId] = row.displayName;
     });
   }
 
@@ -112,17 +116,16 @@ class _HostProgramIdTrackerScreenState
           filter: _filter,
           selectedGuestId: _guestId,
           deciding: _deciding,
-          decisionFailed: _decisionFailed,
+          failed: _failed,
           onBack: () => hostWorkspaceBack(context),
           onHotel: (hotelId) => setState(() {
             _hotelId = hotelId;
             _guestId = null;
           }),
           onFilter: (filter) => setState(() => _filter = filter),
-          onSelect: (row) => setState(() {
-            _guestId = _guestId == row.guestId ? null : row.guestId;
-            _decisionFailed = false;
-          }),
+          onSelect: (row) => setState(
+            () => _guestId = _guestId == row.guestId ? null : row.guestId,
+          ),
           onDecide: (row, decision) => unawaited(_decide(row, decision)),
           onSendToHotels: sendTo == null
               ? null

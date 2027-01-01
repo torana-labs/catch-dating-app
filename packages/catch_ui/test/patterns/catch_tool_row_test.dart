@@ -50,6 +50,7 @@ void main() {
           ),
         ],
       ),
+      width: 600,
     );
     final sort = tester.getRect(_face('sort'));
     final filters = tester.getRect(_face('filters'));

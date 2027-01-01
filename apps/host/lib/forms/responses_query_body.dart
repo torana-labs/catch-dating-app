@@ -117,7 +117,8 @@ class HostResponsesQueryBody extends StatelessWidget {
               label: l10n.hostResponseQueryEditorTitle,
               semanticsLabel: filterCount == 0
                   ? null
-                  : l10n.hostResponseQueryFilterCount(count: filterCount),
+                  : '${l10n.hostResponseQueryEditorTitle}, '
+                        '${l10n.hostResponseQueryFilterCount(count: filterCount)}',
               icon: CatchIcons.filters,
               count: filterCount,
               onPressed: loading
@@ -297,6 +298,7 @@ class HostResponsesQueryBody extends StatelessWidget {
                 CatchButton(
                   key: const ValueKey<String>('response-export-ready'),
                   label: l10n.hostFormExportReady,
+                  fullWidth: true,
                   onPressed: onOpenExport,
                 ),
               if (switch (export.status) {
