@@ -170,7 +170,7 @@ void main() {
         ],
       );
 
-      expect(find.text('Invite required'), findsOneWidget);
+      expect(find.text('You need an invitation'), findsOneWidget);
     });
 
     testWidgets('shows booking errors from the active mutation', (
@@ -570,10 +570,10 @@ void main() {
       await tester.pump();
 
       expect(find.text('Withdraw request'), findsOneWidget);
-      expect(find.text('Join approved event'), findsOneWidget);
+      expect(find.text('Take your place'), findsOneWidget);
       expect(fakeEventRepository.joinedWaitlistEventId, 'event-1');
 
-      await tester.tap(find.text('Join approved event'));
+      await tester.tap(find.text('Take your place'));
       await confirmBookSheet(tester);
       await tester.pump();
 

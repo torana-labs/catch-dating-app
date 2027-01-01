@@ -240,8 +240,8 @@ void main() {
       ),
     );
 
-    expect(find.text('Organizer not found'), findsOneWidget);
-    expect(find.text('This organizer is no longer available.'), findsOneWidget);
+    expect(find.text('We can’t find this organizer'), findsOneWidget);
+    expect(find.text('Their page may have been taken down.'), findsOneWidget);
   });
 
   for (final leaving in [false, true]) {

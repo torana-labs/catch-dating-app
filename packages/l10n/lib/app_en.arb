@@ -7,7 +7,7 @@
   "@hostAnalyticsPrivacyDeny": {"description": "Decline or withdraw Host analytics permission.", "x-audience": "host", "x-owner": "product", "x-surface": "safety.presentation.settings_screen"},
   "hostAnalyticsPrivacyAllow": "Allow analytics",
   "@hostAnalyticsPrivacyAllow": {"description": "Grant optional Host analytics permission.", "x-audience": "host", "x-owner": "product", "x-surface": "safety.presentation.settings_screen"},
-  "eventsEventViewerCheckingBooking": "Checking booking availability…",
+  "eventsEventViewerCheckingBooking": "Checking for places…",
   "@eventsEventViewerCheckingBooking": {"description": "Current event viewer booking facts status.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.presentation.widgets.event_detail_cta"},
   "eventsEventViewerRetryBooking": "Check again",
   "@eventsEventViewerRetryBooking": {"description": "Current event viewer booking facts status.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.presentation.widgets.event_detail_cta"},
@@ -266,7 +266,7 @@
     "x-surface": "shared.forceUpdate",
     "x-max-chars": 72
   },
-  "consumerAuthContinueWithPhone": "Continue with phone",
+  "consumerAuthContinueWithPhone": "Sign in with your phone",
   "@consumerAuthContinueWithPhone": {
     "description": "Primary guest action that opens phone-number authentication.",
     "x-audience": "consumer",
@@ -1938,14 +1938,14 @@
     "x-owner": "product",
     "x-surface": "organizers.presentation.detail.organizer_detail_screen"
   },
-  "organizersOrganizerDetailScreenTitleOrganizerNotFound": "Organizer not found",
+  "organizersOrganizerDetailScreenTitleOrganizerNotFound": "We can’t find this organizer",
   "@organizersOrganizerDetailScreenTitleOrganizerNotFound": {
     "description": "Product copy used by packages/catch_pages/lib/organizer/organizer_detail_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "organizers.presentation.detail.organizer_detail_screen"
   },
-  "organizersOrganizerDetailScreenMessageThisOrganizerIsNo": "This organizer is no longer available.",
+  "organizersOrganizerDetailScreenMessageThisOrganizerIsNo": "Their page may have been taken down.",
   "@organizersOrganizerDetailScreenMessageThisOrganizerIsNo": {
     "description": "Product copy used by packages/catch_pages/lib/organizer/organizer_detail_screen.dart (message).",
     "x-audience": "consumer",
@@ -2104,7 +2104,7 @@
     "x-owner": "product",
     "x-surface": "core.widgets.catch_framework_error_view"
   },
-  "coreCatchShareCardFooterTextCatch": "CATCH",
+  "coreCatchShareCardFooterTextCatch": "OUTMORE",
   "@coreCatchShareCardFooterTextCatch": {
     "description": "Brand footer copy supplied by chat, organizer, and event share-card callers.",
     "x-audience": "shared",
@@ -3004,14 +3004,14 @@
     "x-owner": "product",
     "x-surface": "events.presentation.event_location_map_screen"
   },
-  "eventsEventMapScreenTitleNoMappedEventsYet": "No mapped events yet",
+  "eventsEventMapScreenTitleNoMappedEventsYet": "No events on the map yet",
   "@eventsEventMapScreenTitleNoMappedEventsYet": {
     "description": "Product copy used by apps/consumer/lib/explore/event_map_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.event_map_screen"
   },
-  "eventsEventMapScreenMessageJoinOrganizersBookEvents": "Follow organizers, book events, or save future events to see starting points here.",
+  "eventsEventMapScreenMessageJoinOrganizersBookEvents": "Follow organizers, or book or save events, to see where they start.",
   "@eventsEventMapScreenMessageJoinOrganizersBookEvents": {
     "description": "Product copy used by apps/consumer/lib/explore/event_map_screen.dart (message).",
     "x-audience": "consumer",
@@ -3032,28 +3032,28 @@
     "x-owner": "product",
     "x-surface": "events.presentation.location_picker_screen"
   },
-  "eventsLocationPickerScreenTitlePinnedLocation": "Pinned location",
+  "eventsLocationPickerScreenTitlePinnedLocation": "Your pin",
   "@eventsLocationPickerScreenTitlePinnedLocation": {
     "description": "Product copy used by apps/host/lib/events/location_picker_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.location_picker_screen"
   },
-  "eventsLocationPickerScreenTitleNoLocationSelected": "No location selected",
+  "eventsLocationPickerScreenTitleNoLocationSelected": "No place chosen yet",
   "@eventsLocationPickerScreenTitleNoLocationSelected": {
     "description": "Product copy used by apps/host/lib/events/location_picker_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.location_picker_screen"
   },
-  "eventsLocationPickerScreenSubtitleConfirmThisMapPin": "Confirm this map pin or tap elsewhere to adjust.",
+  "eventsLocationPickerScreenSubtitleConfirmThisMapPin": "Use this pin, or tap somewhere else to move it.",
   "@eventsLocationPickerScreenSubtitleConfirmThisMapPin": {
     "description": "Product copy used by apps/host/lib/events/location_picker_screen.dart (subtitle).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.location_picker_screen"
   },
-  "eventsLocationPickerScreenSubtitleConfirmThisPlaceOr": "Confirm this place or tap elsewhere to adjust.",
+  "eventsLocationPickerScreenSubtitleConfirmThisPlaceOr": "Use this place, or tap somewhere else to change it.",
   "@eventsLocationPickerScreenSubtitleConfirmThisPlaceOr": {
     "description": "Product copy used by apps/host/lib/events/location_picker_screen.dart (subtitle).",
     "x-audience": "consumer",
@@ -3067,7 +3067,7 @@
     "x-owner": "product",
     "x-surface": "events.presentation.location_picker_screen"
   },
-  "eventsLocationPickerScreenLabelConfirmLocation": "Confirm location",
+  "eventsLocationPickerScreenLabelConfirmLocation": "Use this place",
   "@eventsLocationPickerScreenLabelConfirmLocation": {
     "description": "Product copy used by apps/host/lib/events/location_picker_screen.dart (label).",
     "x-audience": "consumer",
@@ -3155,7 +3155,7 @@
     "x-owner": "product",
     "x-surface": "pages.event"
   },
-  "eventPageJoiningApproval": "The organizer reviews requests before confirming places.",
+  "eventPageJoiningApproval": "The organizer looks at each request before giving out places.",
   "@eventPageJoiningApproval": {
     "description": "Event page: places need the organizer's approval.",
     "x-audience": "shared",
@@ -3428,7 +3428,7 @@
     "x-owner": "product",
     "x-surface": "pages.event"
   },
-  "eventPageCompanionAfter": "See who you met and follow up.",
+  "eventPageCompanionAfter": "See who you met and stay in touch.",
   "@eventPageCompanionAfter": {
     "description": "Event page: what the event companion does after the event.",
     "x-audience": "shared",
@@ -4141,7 +4141,7 @@
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_overview_section"
   },
-  "eventsEventPinsMapLabelEventMapPreview": "Event map preview",
+  "eventsEventPinsMapLabelEventMapPreview": "Map of events",
   "@eventsEventPinsMapLabelEventMapPreview": {
     "description": "Product copy used by packages/catch_pages/lib/event_map/widgets/event_pins_map.dart (label).",
     "x-audience": "consumer",
@@ -4246,7 +4246,7 @@
     "x-owner": "product",
     "x-surface": "events.shared.event_joined_celebration_screen"
   },
-  "eventsEventJoinedCelebrationScreenNoteArriveByTheMeeting": "Arrive by the meeting time. After the event, you can stay in touch with the people you met.",
+  "eventsEventJoinedCelebrationScreenNoteArriveByTheMeeting": "Be there by the meeting time. After the event, you can stay in touch with the people you met.",
   "@eventsEventJoinedCelebrationScreenNoteArriveByTheMeeting": {
     "description": "Product copy used by packages/catch_pages/lib/event/event_joined_celebration_screen.dart (note).",
     "x-audience": "consumer",
@@ -4267,14 +4267,14 @@
     "x-owner": "product",
     "x-surface": "events.shared.event_joined_celebration_screen"
   },
-  "eventsEventShareCardTextCatchInvite": "CATCH INVITE",
+  "eventsEventShareCardTextCatchInvite": "OUTMORE INVITE",
   "@eventsEventShareCardTextCatchInvite": {
     "description": "Product copy used by packages/catch_pages/lib/event/event_share_card.dart (Text).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.shared.event_share_card"
   },
-  "eventsMapPinTileTitlePinnedLocation": "Pinned location",
+  "eventsMapPinTileTitlePinnedLocation": "Pinned place",
   "@eventsMapPinTileTitlePinnedLocation": {
     "description": "Product copy used by apps/host/lib/events/map_pin_tile.dart (title).",
     "x-audience": "consumer",
@@ -4309,14 +4309,14 @@
     "x-owner": "product",
     "x-surface": "explore.presentation.widgets.explore_city_picker"
   },
-  "exploreExploreFilterRailTitleExploreFilters": "Explore filters",
+  "exploreExploreFilterRailTitleExploreFilters": "Filters",
   "@exploreExploreFilterRailTitleExploreFilters": {
     "description": "Product copy used by apps/consumer/lib/explore/widgets/explore_filter_rail.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.widgets.explore_filter_rail"
   },
-  "exploreExploreFilterRailSubtitleNarrowTheMapAnd": "Narrow the map and feed without changing your time scope.",
+  "exploreExploreFilterRailSubtitleNarrowTheMapAnd": "These change the list and the map. The days you chose stay the same.",
   "@exploreExploreFilterRailSubtitleNarrowTheMapAnd": {
     "description": "Product copy used by apps/consumer/lib/explore/widgets/explore_filter_rail.dart (subtitle).",
     "x-audience": "consumer",
@@ -4330,14 +4330,14 @@
     "x-owner": "product",
     "x-surface": "explore.presentation.widgets.explore_filter_rail"
   },
-  "exploreExploreFilterRailLabelUpdatingPlans": "Updating plans",
+  "exploreExploreFilterRailLabelUpdatingPlans": "Updating events",
   "@exploreExploreFilterRailLabelUpdatingPlans": {
     "description": "Filter sheet footer while the current Explore result count is loading.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.widgets.explore_filter_rail"
   },
-  "exploreExploreFilterRailLabelShowPlans": "{count, plural, =1{Show 1 plan} other{Show {count} plans}}",
+  "exploreExploreFilterRailLabelShowPlans": "{count, plural, =1{Show 1 event} other{Show {count} events}}",
   "@exploreExploreFilterRailLabelShowPlans": {
     "description": "Filter sheet footer with the exhaustive live Explore result count.",
     "placeholders": {
@@ -4347,7 +4347,7 @@
     "x-owner": "product",
     "x-surface": "explore.presentation.widgets.explore_filter_rail"
   },
-  "exploreExploreFilterRailLabelShowPlansPlus": "Show {count}+ plans",
+  "exploreExploreFilterRailLabelShowPlansPlus": "Show {count}+ events",
   "@exploreExploreFilterRailLabelShowPlansPlus": {
     "description": "Filter sheet footer with the lower-bound live Explore result count when more pages exist.",
     "placeholders": {
@@ -4357,14 +4357,14 @@
     "x-owner": "product",
     "x-surface": "explore.presentation.widgets.explore_filter_rail"
   },
-  "exploreExploreFilterRailTextDistanceEventsOnly": "Distance · events only",
+  "exploreExploreFilterRailTextDistanceEventsOnly": "Distance, for events",
   "@exploreExploreFilterRailTextDistanceEventsOnly": {
     "description": "Explore filter heading clarifying that club cards do not carry distance coordinates.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.widgets.explore_filter_rail"
   },
-  "exploreExploreFilterRailAppliedDistance": "{distance} · events only",
+  "exploreExploreFilterRailAppliedDistance": "Events within {distance}",
   "@exploreExploreFilterRailAppliedDistance": {
     "description": "Applied distance-filter chip clarifying its event-only scope.",
     "placeholders": {
@@ -4381,7 +4381,7 @@
     "x-owner": "product",
     "x-surface": "explore.presentation.widgets.explore_filter_rail"
   },
-  "exploreExploreFilterRailLabelJoinedOrganizers": "Followed organizers",
+  "exploreExploreFilterRailLabelJoinedOrganizers": "Organizers you follow",
   "@exploreExploreFilterRailLabelJoinedOrganizers": {
     "description": "Product copy used by apps/consumer/lib/explore/widgets/explore_filter_rail.dart (label).",
     "x-audience": "consumer",
@@ -5693,7 +5693,7 @@
     "x-owner": "product",
     "x-surface": "cross_paths.presentation.event_consent"
   },
-  "crossPathsEventConsentSectionBodyConsentUnavailable": "Cross Paths settings are unavailable right now. Try again shortly.",
+  "crossPathsEventConsentSectionBodyConsentUnavailable": "These settings didn’t load. Try again in a moment.",
   "@crossPathsEventConsentSectionBodyConsentUnavailable": {
     "description": "Inline recovery copy when private event consent cannot be loaded.",
     "x-audience": "consumer",
@@ -5714,7 +5714,7 @@
     "x-owner": "product",
     "x-surface": "cross_paths.presentation.explore_card"
   },
-  "crossPathsExploreCardReasonCompatibleAtThisEvent": "A compatible person at this event",
+  "crossPathsExploreCardReasonCompatibleAtThisEvent": "Also going to this event",
   "@crossPathsExploreCardReasonCompatibleAtThisEvent": {
     "description": "Coarse, privacy-safe compatibility reason for an Explore person suggestion.",
     "x-audience": "consumer",
@@ -5758,7 +5758,7 @@
     "x-owner": "product",
     "x-surface": "cross_paths.presentation.explore_card"
   },
-  "crossPathsProfilePreviewTitle": "Cross Paths profile",
+  "crossPathsProfilePreviewTitle": "Profile",
   "@crossPathsProfilePreviewTitle": {
     "description": "Title for the event-tied person profile preview.",
     "x-audience": "consumer",
@@ -5779,7 +5779,7 @@
     "x-owner": "product",
     "x-surface": "cross_paths.presentation.profile_preview"
   },
-  "crossPathsInvitationActionJoinFirst": "Join the event to invite",
+  "crossPathsInvitationActionJoinFirst": "Book this event to invite them",
   "@crossPathsInvitationActionJoinFirst": {
     "description": "Action shown when the viewer must book before inviting.",
     "x-audience": "consumer",
@@ -5793,14 +5793,14 @@
     "x-owner": "product",
     "x-surface": "cross_paths.presentation.profile_preview"
   },
-  "crossPathsInvitationActionOpenPlan": "Open event plan",
+  "crossPathsInvitationActionOpenPlan": "Open your plan",
   "@crossPathsInvitationActionOpenPlan": {
     "description": "Action that opens an accepted temporary event plan.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "cross_paths.presentation.profile_preview"
   },
-  "crossPathsInvitationStatusPending": "Invitation sent — waiting for a reply",
+  "crossPathsInvitationStatusPending": "Invitation sent. Waiting for a reply",
   "@crossPathsInvitationStatusPending": {
     "description": "Pending Cross Paths invitation status.",
     "x-audience": "consumer",
@@ -5822,7 +5822,7 @@
     "x-owner": "product",
     "x-surface": "cross_paths.presentation.profile_preview"
   },
-  "crossPathsInvitationConfirmBody": "They’ll be able to accept or decline. If they accept, you’ll get a private event-planning chat.",
+  "crossPathsInvitationConfirmBody": "They can say yes or no. If they say yes, you get a private chat to plan the event.",
   "@crossPathsInvitationConfirmBody": {
     "description": "Explains the invitation outcome before send.",
     "x-audience": "consumer",
@@ -5843,7 +5843,7 @@
     "x-owner": "product",
     "x-surface": "cross_paths.presentation.profile_preview"
   },
-  "crossPathsInvitationScreenTitle": "Cross Paths invitation",
+  "crossPathsInvitationScreenTitle": "Invitation",
   "@crossPathsInvitationScreenTitle": {
     "description": "Title for the participant-only invitation detail screen.",
     "x-audience": "consumer",
@@ -5892,14 +5892,14 @@
     "x-owner": "product",
     "x-surface": "cross_paths.presentation.invitation_detail"
   },
-  "crossPathsInvitationScreenUnavailableTitle": "Invitation unavailable",
+  "crossPathsInvitationScreenUnavailableTitle": "This invitation isn’t open anymore",
   "@crossPathsInvitationScreenUnavailableTitle": {
     "description": "Title when an invitation cannot be read or no longer exists.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "cross_paths.presentation.invitation_detail"
   },
-  "crossPathsInvitationScreenUnavailableBody": "This invitation may have expired, been canceled, or become unavailable.",
+  "crossPathsInvitationScreenUnavailableBody": "It may have expired or been canceled.",
   "@crossPathsInvitationScreenUnavailableBody": {
     "description": "Generic privacy-safe invitation unavailable message.",
     "x-audience": "consumer",
@@ -6210,7 +6210,7 @@
     "x-owner": "product",
     "x-surface": "user_profile.presentation.widgets.profile_tab_skeleton"
   },
-  "organizersOrganizerShareCardTextOrganizerOnCatch": "ORGANIZER ON CATCH",
+  "organizersOrganizerShareCardTextOrganizerOnCatch": "ORGANIZER ON OUTMORE",
   "@organizersOrganizerShareCardTextOrganizerOnCatch": {
     "description": "Product copy used by packages/catch_pages/lib/organizer/widgets/organizer_share_card.dart (Text).",
     "x-audience": "consumer",
@@ -6273,28 +6273,28 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_setup_body"
   },
-  "eventsEventDetailScreenTitleEventNotFound": "Event not found",
+  "eventsEventDetailScreenTitleEventNotFound": "We can’t find this event",
   "@eventsEventDetailScreenTitleEventNotFound": {
     "description": "Product copy used by packages/catch_pages/lib/event/event_detail_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.event_detail_screen"
   },
-  "eventsEventDetailScreenMessageThisEventIsNo": "This event is no longer available.",
+  "eventsEventDetailScreenMessageThisEventIsNo": "It may have been taken down.",
   "@eventsEventDetailScreenMessageThisEventIsNo": {
     "description": "Product copy used by packages/catch_pages/lib/event/event_detail_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.event_detail_screen"
   },
-  "eventsEventLocationMapScreenTitleEventNotFound": "Event not found",
+  "eventsEventLocationMapScreenTitleEventNotFound": "We can’t find this event",
   "@eventsEventLocationMapScreenTitleEventNotFound": {
     "description": "Product copy used by packages/catch_pages/lib/event_map/event_location_map_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.event_location_map_screen"
   },
-  "eventsEventLocationMapScreenMessageThisEventIsNo": "This event is no longer available.",
+  "eventsEventLocationMapScreenMessageThisEventIsNo": "It may have been taken down.",
   "@eventsEventLocationMapScreenMessageThisEventIsNo": {
     "description": "Product copy used by packages/catch_pages/lib/event_map/event_location_map_screen.dart (message).",
     "x-audience": "consumer",
@@ -7181,14 +7181,14 @@
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
-  "swipesEventRecapScreenTitleEventNotFound": "Event not found",
+  "swipesEventRecapScreenTitleEventNotFound": "We can’t find this event",
   "@swipesEventRecapScreenTitleEventNotFound": {
     "description": "Product copy used by apps/consumer/lib/catches/event_recap_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.presentation.event_recap_screen"
   },
-  "swipesEventRecapScreenMessageThisEventIsNo": "This event is no longer available.",
+  "swipesEventRecapScreenMessageThisEventIsNo": "It may have been taken down.",
   "@swipesEventRecapScreenMessageThisEventIsNo": {
     "description": "Product copy used by apps/consumer/lib/catches/event_recap_screen.dart (message).",
     "x-audience": "consumer",
@@ -9333,7 +9333,7 @@
     "x-owner": "product",
     "x-surface": "onboarding.presentation.setup.setup_city_step"
   },
-  "onboardingSetupCityLaunchingSoon": "Launching soon",
+  "onboardingSetupCityLaunchingSoon": "Opens soon",
   "@onboardingSetupCityLaunchingSoon": {
     "description": "Note under a city that has not launched.",
     "x-audience": "consumer",
@@ -9688,14 +9688,14 @@
     "x-owner": "product",
     "x-surface": "events.presentation.event_detail_screen_state"
   },
-  "eventsEventDetailScreenStateLabelInviteRequired": "Invite required",
+  "eventsEventDetailScreenStateLabelInviteRequired": "You need an invitation",
   "@eventsEventDetailScreenStateLabelInviteRequired": {
     "description": "Product copy used by packages/catch_pages/lib/event/event_detail_screen_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.event_detail_screen_state"
   },
-  "eventsEventDetailScreenStateLabelRequestRequired": "Request required",
+  "eventsEventDetailScreenStateLabelRequestRequired": "Ask to join first",
   "@eventsEventDetailScreenStateLabelRequestRequired": {
     "description": "Product copy used by packages/catch_pages/lib/event/event_detail_screen_state.dart (label).",
     "x-audience": "consumer",
@@ -9716,14 +9716,14 @@
     "x-owner": "product",
     "x-surface": "events.presentation.event_detail_screen_state"
   },
-  "eventsEventDetailScreenStateLabelJoinApprovedEvent": "Join approved event",
+  "eventsEventDetailScreenStateLabelJoinApprovedEvent": "Take your place",
   "@eventsEventDetailScreenStateLabelJoinApprovedEvent": {
     "description": "Product copy used by packages/catch_pages/lib/event/event_detail_screen_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.event_detail_screen_state"
   },
-  "eventsEventDetailScreenStateLabelCompleteApprovedBooking": "Complete approved booking",
+  "eventsEventDetailScreenStateLabelCompleteApprovedBooking": "Finish booking",
   "@eventsEventDetailScreenStateLabelCompleteApprovedBooking": {
     "description": "Product copy used by packages/catch_pages/lib/event/event_detail_screen_state.dart (label).",
     "x-audience": "consumer",
@@ -9751,7 +9751,7 @@
     "x-owner": "product",
     "x-surface": "events.presentation.event_detail_screen_state"
   },
-  "eventsEventDetailScreenLabelCompleteBookingProfile": "Complete booking profile",
+  "eventsEventDetailScreenLabelCompleteBookingProfile": "Add the missing details",
   "@eventsEventDetailScreenLabelCompleteBookingProfile": {
     "description": "Event Detail action shown to signed-in viewers who need booking profile fields.",
     "x-audience": "consumer",
@@ -10101,28 +10101,28 @@
     "x-owner": "product",
     "x-surface": "swipes.presentation.swipe_empty_content"
   },
-  "swipesSwipeEmptyContentTitleCatchUnavailable": "Picks aren’t available",
+  "swipesSwipeEmptyContentTitleCatchUnavailable": "You can’t pick people here",
   "@swipesSwipeEmptyContentTitleCatchUnavailable": {
     "description": "Product copy used by apps/consumer/lib/catches/swipe_empty_content.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.presentation.swipe_empty_content"
   },
-  "swipesSwipeEmptyContentMessageThisEventCouldNot": "This event could not be found.",
+  "swipesSwipeEmptyContentMessageThisEventCouldNot": "We can’t find this event.",
   "@swipesSwipeEmptyContentMessageThisEventCouldNot": {
     "description": "Product copy used by apps/consumer/lib/catches/swipe_empty_content.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.presentation.swipe_empty_content"
   },
-  "swipesSwipeEmptyContentTitleSignInRequired": "Sign in required",
+  "swipesSwipeEmptyContentTitleSignInRequired": "Sign in to pick people",
   "@swipesSwipeEmptyContentTitleSignInRequired": {
     "description": "Product copy used by apps/consumer/lib/catches/swipe_empty_content.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.presentation.swipe_empty_content"
   },
-  "swipesSwipeEmptyContentMessageSignInAgainTo": "Sign in again to see who came.",
+  "swipesSwipeEmptyContentMessageSignInAgainTo": "Your picks are tied to your account.",
   "@swipesSwipeEmptyContentMessageSignInAgainTo": {
     "description": "Product copy used by apps/consumer/lib/catches/swipe_empty_content.dart (message).",
     "x-audience": "consumer",
@@ -10136,7 +10136,7 @@
     "x-owner": "product",
     "x-surface": "swipes.presentation.swipe_empty_content"
   },
-  "swipesSwipeEmptyContentTitleEventInProgress": "Event in progress",
+  "swipesSwipeEmptyContentTitleEventInProgress": "The event isn’t over yet",
   "@swipesSwipeEmptyContentTitleEventInProgress": {
     "description": "Product copy used by apps/consumer/lib/catches/swipe_empty_content.dart (title).",
     "x-audience": "consumer",
@@ -10266,7 +10266,7 @@
     "x-owner": "product",
     "x-surface": "events.presentation.event_detail_information_state"
   },
-  "eventsEventDetailInformationStateTitleVariablePricing": "Variable pricing",
+  "eventsEventDetailInformationStateTitleVariablePricing": "The price can change",
   "@eventsEventDetailInformationStateTitleVariablePricing": {
     "description": "Product copy used by packages/catch_pages/lib/event/event_detail_information_state.dart (title).",
     "x-audience": "consumer",
@@ -11838,14 +11838,14 @@
     "x-owner": "product",
     "x-surface": "events.presentation.event_detail_screen"
   },
-  "eventsEventDetailScreenVisiblecopyEventSaved": "Event saved.",
+  "eventsEventDetailScreenVisiblecopyEventSaved": "Saved.",
   "@eventsEventDetailScreenVisiblecopyEventSaved": {
     "description": "Product copy used by packages/catch_pages/lib/event/event_detail_screen.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.event_detail_screen"
   },
-  "eventsEventDetailScreenVisiblecopyEventRemoved": "Event removed.",
+  "eventsEventDetailScreenVisiblecopyEventRemoved": "Removed from saved.",
   "@eventsEventDetailScreenVisiblecopyEventRemoved": {
     "description": "Product copy used by packages/catch_pages/lib/event/event_detail_screen.dart (visibleCopy).",
     "x-audience": "consumer",
@@ -11936,14 +11936,14 @@
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_screen"
   },
-  "exploreExploreScreenStateVisiblecopyOpenExploreFilters": "Open explore filters",
+  "exploreExploreScreenStateVisiblecopyOpenExploreFilters": "Open filters",
   "@exploreExploreScreenStateVisiblecopyOpenExploreFilters": {
     "description": "Product copy used by apps/consumer/lib/explore/explore_filter_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_screen_state"
   },
-  "exploreExploreScreenStateVisiblecopyOpenExploreFiltersActivecount": "Open explore filters, {activeCount} active",
+  "exploreExploreScreenStateVisiblecopyOpenExploreFiltersActivecount": "Open filters, {activeCount} on",
   "@exploreExploreScreenStateVisiblecopyOpenExploreFiltersActivecount": {
     "description": "Product copy used by apps/consumer/lib/explore/explore_filter_state.dart (visibleCopy).",
     "placeholders": {
@@ -13319,21 +13319,21 @@
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_map_screen"
   },
-  "exploreExploreMapScreenMessageLocationUnavailable": "Location is unavailable. You can still browse the map.",
+  "exploreExploreMapScreenMessageLocationUnavailable": "We can’t find where you are. You can still look around the map.",
   "@exploreExploreMapScreenMessageLocationUnavailable": {
     "description": "Non-blocking feedback when explicit map location activation cannot resolve a coordinate.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_map_screen"
   },
-  "exploreExploreMapScreenMessageLocationServicesDisabled": "Location Services are off. Turn them on in Settings to use a distance ring.",
+  "exploreExploreMapScreenMessageLocationServicesDisabled": "Location is off on your phone. Turn it on in Settings to see how far events are.",
   "@exploreExploreMapScreenMessageLocationServicesDisabled": {
     "description": "Recovery feedback when the device-wide location service is disabled.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_map_screen"
   },
-  "exploreExploreMapScreenMessageLocationPermissionDeniedForever": "Location access is off for Outmore. You can enable it in Settings.",
+  "exploreExploreMapScreenMessageLocationPermissionDeniedForever": "Outmore can’t see your location. You can allow it in Settings.",
   "@exploreExploreMapScreenMessageLocationPermissionDeniedForever": {
     "description": "Recovery feedback when Outmore location permission is permanently denied.",
     "x-audience": "consumer",
@@ -13390,7 +13390,7 @@
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_map_screen"
   },
-  "exploreExploreMapScreenActionExpandToDistance": "Expand to {distanceKm} km",
+  "exploreExploreMapScreenActionExpandToDistance": "Look within {distanceKm} km",
   "@exploreExploreMapScreenActionExpandToDistance": {
     "description": "Map recovery action that widens the active distance radius.",
     "placeholders": {
@@ -13409,14 +13409,14 @@
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_map_screen"
   },
-  "exploreExploreMapScreenTitleNoEventsMatchMap": "No events match this map",
+  "exploreExploreMapScreenTitleNoEventsMatchMap": "Nothing matches your filters",
   "@exploreExploreMapScreenTitleNoEventsMatchMap": {
     "description": "Generic map recovery title when non-distance filters have no results.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_map_screen"
   },
-  "exploreExploreMapScreenMessageChangeFiltersToBringEventsBack": "Change your filters to bring events back into view.",
+  "exploreExploreMapScreenMessageChangeFiltersToBringEventsBack": "Change your filters to see events again.",
   "@exploreExploreMapScreenMessageChangeFiltersToBringEventsBack": {
     "description": "Generic map recovery guidance for an empty filtered result.",
     "x-audience": "consumer",
@@ -13459,7 +13459,7 @@
   "@chatsEmptyStateNoSearchResultsMessage": {"description": "Consumer chat-search empty-state recovery guidance.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox.widgets.chats_empty_state"},
   "chatsEmptyStateNoHostSearchResultsTitle": "No attendee queries match your search",
   "@chatsEmptyStateNoHostSearchResultsTitle": {"description": "Host inbox search empty-state title.", "x-audience": "host", "x-owner": "product", "x-surface": "chats.presentation.inbox.widgets.chats_empty_state"},
-  "organizersOrganizerShareCardFootnote": "Shares a visual organizer card with the organizer link.",
+  "organizersOrganizerShareCardFootnote": "Shares a picture and a link to the organizer’s page.",
   "@organizersOrganizerShareCardFootnote": {"description": "Explanation below the club share-card action.", "x-audience": "consumer", "x-owner": "product", "x-surface": "organizers.presentation.detail.widgets.organizer_share_card"},
   "organizersOrganizerShareCardHostedBy": "Hosted by {hostName}",
   "@organizersOrganizerShareCardHostedBy": {"description": "Host attribution on a club share card.", "placeholders": {"hostName": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "organizers.presentation.detail.widgets.organizer_share_card"},
@@ -13594,7 +13594,7 @@
     "x-owner": "product",
     "x-surface": "pages.organizer"
   },
-  "organizerPageQuietTitle": "Nothing on the calendar yet",
+  "organizerPageQuietTitle": "No dates coming up right now",
   "@organizerPageQuietTitle": {
     "description": "Organizer page heading when no event is coming up.",
     "x-audience": "shared",
@@ -13716,11 +13716,11 @@
   "@organizerPageMessageHost": {"description": "Organizer page: the action that opens a chat with a host.", "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
   "eventsInviteShareButton": "Share invite",
   "@eventsInviteShareButton": {"description": "Primary action on the event invite share sheet.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.shared.event_share_card"},
-  "eventsInviteShareFootnote": "Shares a visual invite with the event link.",
+  "eventsInviteShareFootnote": "Shares a picture and a link to the event.",
   "@eventsInviteShareFootnote": {"description": "Explanation below the event invite share action.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.shared.event_share_card"},
   "eventsInviteShareSubject": "Join me at {eventTitle}",
   "@eventsInviteShareSubject": {"description": "Subject for an externally shared event invitation.", "placeholders": {"eventTitle": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "events.shared.event_invite_share_copy"},
-  "eventsInviteShareEventDetailIntro": "This feels like your kind of plan.",
+  "eventsInviteShareEventDetailIntro": "I think you’d like this.",
   "@eventsInviteShareEventDetailIntro": {"description": "Opening line when sharing from event details.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.shared.event_invite_share_copy"},
   "eventsInviteShareHostPrivateIntro": "You are invited to {eventTitle} from {organizerName}.",
   "@eventsInviteShareHostPrivateIntro": {"description": "Opening line for a Host private invite.", "placeholders": {"eventTitle": {"type": "String"}, "organizerName": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "events.shared.event_invite_share_copy"},
@@ -13730,15 +13730,15 @@
   "@eventsInviteShareBookingPrompt": {"description": "Prompt before an event deep link in shared copy.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.shared.event_invite_share_copy"},
   "eventsInviteShareFree": "Free",
   "@eventsInviteShareFree": {"description": "Price label for a free event in shared invite copy.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.shared.event_invite_share_copy"},
-  "eventsInviteShareFooter": "Curated social event",
+  "eventsInviteShareFooter": "Hosted event",
   "@eventsInviteShareFooter": {"description": "Brand descriptor on the event invite share card.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.shared.event_share_card"},
-  "eventsInviteShareSpotsLeft": "{count, plural, =1{1 spot left} other{{count} spots left}}",
+  "eventsInviteShareSpotsLeft": "{count, plural, =1{1 place left} other{{count} places left}}",
   "@eventsInviteShareSpotsLeft": {"description": "Remaining-capacity label on an event share card.", "placeholders": {"count": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "events.shared.event_share_card"},
   "eventsInviteShareWaitlistOpen": "Waitlist open",
   "@eventsInviteShareWaitlistOpen": {"description": "Waitlist status on an event share card.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.shared.event_share_card"},
   "exploreRecommendationsTitleForYou": "For you",
   "@exploreRecommendationsTitleForYou": {"description": "Explore: heading over the rail of events picked for the viewer.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
-  "eventsLocationPickerSelectedPlace": "selected place",
+  "eventsLocationPickerSelectedPlace": "this place",
   "@eventsLocationPickerSelectedPlace": {"description": "Fallback label for a selected autocomplete result.", "x-audience": "shared", "x-owner": "product", "x-surface": "events.presentation.location_picker_screen"},
   "eventsLocationPickerSearchFailure": "The search didn’t work. Try again.",
   "@eventsLocationPickerSearchFailure": {"description": "Fallback error when place autocomplete fails.", "x-audience": "shared", "x-owner": "product", "x-surface": "events.presentation.location_picker_screen"},
@@ -13839,7 +13839,7 @@
     "x-owner": "product",
     "x-surface": "events.presentation.event_detail_screen_state"
   },
-  "eventsEventPriceCopyPriceOnSource": "Price on source",
+  "eventsEventPriceCopyPriceOnSource": "See price on their site",
   "@eventsEventPriceCopyPriceOnSource": {
     "description": "Fallback price label for external events whose source has no parsed price.",
     "x-audience": "consumer",
@@ -13864,13 +13864,13 @@
   },
   "crossPathsPairInventoryActionAskTogether": "Ask to go together",
   "@crossPathsPairInventoryActionAskTogether": {"description": "CTA for sending an invitation that can reserve a Cross Paths pair spot.", "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_explore_card"},
-  "crossPathsPairInventoryStatusHeldNotBooked": "Your pair spot is held — you are not booked yet",
+  "crossPathsPairInventoryStatusHeldNotBooked": "We’re holding your place. You’re not booked yet",
   "@crossPathsPairInventoryStatusHeldNotBooked": {"description": "Fail-safe status explaining that a pair reservation is not a completed booking.", "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_invitation_screen"},
-  "crossPathsPairInventoryStatusNoLongerHeld": "This pair spot is no longer held",
+  "crossPathsPairInventoryStatusNoLongerHeld": "We’re no longer holding this place",
   "@crossPathsPairInventoryStatusNoLongerHeld": {"description": "Terminal pair hold status.", "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_invitation_screen"},
-  "crossPathsPairInventoryHoldCountdown": "Complete your booking within {minutes, plural, =1{1 minute} other{{minutes} minutes}} or this spot returns to the event.",
+  "crossPathsPairInventoryHoldCountdown": "Finish booking within {minutes, plural, =1{1 minute} other{{minutes} minutes}}, or someone else can take this place.",
   "@crossPathsPairInventoryHoldCountdown": {"description": "Pair hold countdown copy.", "placeholders": {"minutes": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_invitation_screen"},
-  "crossPathsPairInventoryHoldEndedBody": "You can return to the event to see the latest availability.",
+  "crossPathsPairInventoryHoldEndedBody": "Go back to the event to see what’s left.",
   "@crossPathsPairInventoryHoldEndedBody": {"description": "Pair hold expiry guidance.", "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_invitation_screen"},
   "crossPathsPairInventoryBookingStates": "Your booking: {requesterStatus} · Their booking: {attendeeStatus}",
   "@crossPathsPairInventoryBookingStates": {"description": "Independent booking states for both people in a pair plan.", "placeholders": {"requesterStatus": {}, "attendeeStatus": {}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_invitation_screen"},
@@ -13880,11 +13880,11 @@
   "@crossPathsPairInventoryBookingStatusConfirmed": {"description": "Human-readable confirmed booking status in a pair plan.", "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_invitation_screen"},
   "crossPathsPairInventoryBookingStatusNotBooked": "Not booked",
   "@crossPathsPairInventoryBookingStatusNotBooked": {"description": "Fail-safe human-readable booking status when a pair participant has no confirmed booking.", "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_invitation_screen"},
-  "crossPathsPairInventoryActionCompleteBooking": "Complete booking",
+  "crossPathsPairInventoryActionCompleteBooking": "Finish booking",
   "@crossPathsPairInventoryActionCompleteBooking": {"description": "CTA to convert an active pair hold into a booking.", "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_invitation_screen"},
-  "crossPathsPairInventoryWaitingForRequester": "Their place is confirmed. We are waiting for the person who sent the invitation to finish booking.",
+  "crossPathsPairInventoryWaitingForRequester": "Their place is booked. We’re waiting for the person who invited them to finish booking.",
   "@crossPathsPairInventoryWaitingForRequester": {"description": "Recipient state while requester has a pair hold.", "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_invitation_screen"},
-  "crossPathsPairInventoryBookingStarted": "Booking started. This plan will open when your place is confirmed.",
+  "crossPathsPairInventoryBookingStarted": "You’ve started booking. This plan opens when your place is booked.",
   "@crossPathsPairInventoryBookingStarted": {"description": "Feedback after starting pair hold checkout.", "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_invitation_screen"},
   "hostsEventPolicyStepTitleCrossPathsPairs": "Reserved Cross Paths spots",
   "@hostsEventPolicyStepTitleCrossPathsPairs": {"description": "Host toggle for pair inventory.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.event_policy_step"},
@@ -27442,7 +27442,7 @@
   "@exploreMap": {"description": "Explore top bar on wide screens: label of the map button.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
   "exploreCityButtonSemantics": "City: {city}. Change city",
   "@exploreCityButtonSemantics": {"description": "Explore top bar: screen-reader label of the city button.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation", "placeholders": {"city": {"type": "String"}}},
-  "exploreCityLaunchingSoon": "Launching soon",
+  "exploreCityLaunchingSoon": "Opens soon",
   "@exploreCityLaunchingSoon": {"description": "City picker: note under a city whose events are not open yet.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
   "exploreFormatsLabel": "Formats",
   "@exploreFormatsLabel": {"description": "Explore: screen-reader label for the row of format chips.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
@@ -27484,9 +27484,9 @@
   "@exploreFollow": {"description": "Explore organizer row: follow action.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
   "exploreFollowing": "Following",
   "@exploreFollowing": {"description": "Explore organizer row: state when the viewer already follows the organizer.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
-  "exploreLaunchingTitle": "{city} is launching soon",
+  "exploreLaunchingTitle": "{city} opens soon",
   "@exploreLaunchingTitle": {"description": "Explore: title when the selected city is not open yet.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation", "placeholders": {"city": {"type": "String"}}},
-  "exploreLaunchingMessage": "Events in {city} open soon. Pick a live city to look around meanwhile.",
+  "exploreLaunchingMessage": "You can look around another city for now.",
   "@exploreLaunchingMessage": {"description": "Explore: message when the selected city is not open yet.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation", "placeholders": {"city": {"type": "String"}}},
   "exploreChangeCity": "Change city",
   "@exploreChangeCity": {"description": "Explore: button that opens the city picker.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
@@ -27496,7 +27496,7 @@
   "@exploreSearchEmptyMessage": {"description": "Explore: empty message for a search with no results.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
   "exploreEmptyTitle": "Nothing on in {city} yet",
   "@exploreEmptyTitle": {"description": "Explore: empty title when a city has no events in the window.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation", "placeholders": {"city": {"type": "String"}}},
-  "exploreEmptyMessage": "Try another week or format.",
+  "exploreEmptyMessage": "New events show up here.",
   "@exploreEmptyMessage": {"description": "Explore: empty message when a city has no events in the window.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
   "exploreClearSearch": "Clear search",
   "@exploreClearSearch": {"description": "Explore empty state: clears the search.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
@@ -29060,7 +29060,7 @@
   "@hostMatchesCaption": {"description": "Live board dock: what gets called next and where.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live", "placeholders": {"match": {"type": "String"}, "place": {"type": "String"}}},
   "hostMatchesSaveChanges": "Save changes",
   "@hostMatchesSaveChanges": {"description": "Match sheet button.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
-  "guestMatchesFailedTitle": "Your matches couldn''t load",
+  "guestMatchesFailedTitle": "Your matches didn’t load",
   "@guestMatchesFailedTitle": {"description": "Matches in the guest app: error title.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event.matches"},
   "guestMatchesFailedBody": "Check your connection and try again.",
   "@guestMatchesFailedBody": {"description": "Matches in the guest app: error body.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event.matches"},
@@ -29092,7 +29092,7 @@
   "@guestMatchesBefore": {"description": "Matches in the guest app: turns before the guest's.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event.matches", "placeholders": {"count": {"type": "int"}}},
   "guestMatchesTurnDone": "You''ve been on stage",
   "@guestMatchesTurnDone": {"description": "Matches in the guest app: heading after the guest's turn.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event.matches"},
-  "guestMatchesTurnDoneBody": "The results show up here once the organizer reveals them.",
+  "guestMatchesTurnDoneBody": "The results show up here once the organizer shares them.",
   "@guestMatchesTurnDoneBody": {"description": "Matches in the guest app: after the guest's turn.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event.matches"},
   "guestMatchesFinalPlace": "Final place",
   "@guestMatchesFinalPlace": {"description": "Matches in the guest app: label above the place.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event.matches"},

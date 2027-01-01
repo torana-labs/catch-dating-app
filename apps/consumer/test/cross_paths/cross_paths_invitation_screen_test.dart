@@ -27,7 +27,7 @@ void main() {
     await tester.pump();
 
     expect(find.byType(CatchScreen), findsOneWidget);
-    expect(find.text('Cross Paths invitation'), findsOneWidget);
+    expect(find.text('Invitation'), findsOneWidget);
     expect(find.text('Rhea Kapoor, 29'), findsOneWidget);
     expect(find.text('Accept and make a plan'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Decline'), 120);
@@ -41,10 +41,10 @@ void main() {
     final fixture = _fixture(status: CrossPathsInvitationStatus.accepted);
 
     await _pumpInvitation(tester, fixture.invitation, fixture);
-    await tester.scrollUntilVisible(find.text('Open event plan'), 180);
+    await tester.scrollUntilVisible(find.text('Open your plan'), 180);
     await tester.pump();
 
-    expect(find.text('Open event plan'), findsOneWidget);
+    expect(find.text('Open your plan'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Cancel event plan'), 120);
     await tester.pump();
     expect(find.text('Cancel event plan'), findsOneWidget);
@@ -61,13 +61,13 @@ void main() {
 
     await _pumpInvitation(tester, fixture.invitation, fixture);
     await tester.scrollUntilVisible(
-      find.text('Your pair spot is held — you are not booked yet'),
+      find.text('We’re holding your place. You’re not booked yet'),
       180,
     );
     await tester.pump();
 
     expect(
-      find.text('Your pair spot is held — you are not booked yet'),
+      find.text('We’re holding your place. You’re not booked yet'),
       findsWidgets,
     );
     expect(find.textContaining('you are not booked yet'), findsWidgets);
@@ -75,16 +75,16 @@ void main() {
       find.text('Your booking: Held, not booked · Their booking: Confirmed'),
       findsOneWidget,
     );
-    await tester.scrollUntilVisible(find.text('Complete booking'), 140);
+    await tester.scrollUntilVisible(find.text('Finish booking'), 140);
     await tester.pump();
-    expect(find.text('Complete booking'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Open event plan'), 140);
+    expect(find.text('Finish booking'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Open your plan'), 140);
     await tester.pump();
-    expect(find.text('Open event plan'), findsOneWidget);
+    expect(find.text('Open your plan'), findsOneWidget);
     expect(
       tester
           .widget<CatchButton>(
-            find.widgetWithText(CatchButton, 'Open event plan'),
+            find.widgetWithText(CatchButton, 'Open your plan'),
           )
           .onPressed,
       isNull,
@@ -111,7 +111,7 @@ void main() {
       find.textContaining('waiting for the person who sent'),
       findsOneWidget,
     );
-    expect(find.text('Complete booking'), findsNothing);
+    expect(find.text('Finish booking'), findsNothing);
   });
 
   for (final viewerIsRequester in [true, false]) {
@@ -140,13 +140,13 @@ void main() {
         await tester.scrollUntilVisible(find.text('See the event'), 120);
         await tester.pump();
 
-        expect(find.text('This pair spot is no longer held'), findsOneWidget);
+        expect(find.text('We’re no longer holding this place'), findsOneWidget);
         expect(
           find.text('Your booking: Not booked · Their booking: Confirmed'),
           findsOneWidget,
         );
-        expect(find.text('Complete booking'), findsNothing);
-        expect(find.text('Open event plan'), findsNothing);
+        expect(find.text('Finish booking'), findsNothing);
+        expect(find.text('Open your plan'), findsNothing);
         expect(find.text('Cancel event plan'), findsNothing);
         expect(destination, isNull);
         expect(tester.takeException(), isNull);
@@ -188,13 +188,13 @@ void main() {
     addTearDown(router.dispose);
 
     await _pumpInvitation(tester, fixture.invitation, fixture, router: router);
-    await tester.scrollUntilVisible(find.text('Complete booking'), 140);
+    await tester.scrollUntilVisible(find.text('Finish booking'), 140);
     await tester.pump();
 
     expect(
       tester
           .widget<CatchButton>(
-            find.widgetWithText(CatchButton, 'Complete booking'),
+            find.widgetWithText(CatchButton, 'Finish booking'),
           )
           .onPressed,
       isNotNull,

@@ -139,8 +139,8 @@ void main() {
         }),
       ],
     );
-    await pumpUntilFound(tester, find.text('Join approved event'));
-    expect(find.text('Join approved event'), findsOneWidget);
+    await pumpUntilFound(tester, find.text('Take your place'));
+    expect(find.text('Take your place'), findsOneWidget);
     final container = ProviderScope.containerOf(
       tester.element(find.byType(EventDetailDock)),
     );
@@ -201,7 +201,7 @@ void main() {
     await tester.pump();
     first.complete(viewerFixture(review: 'approved', membership: 'active'));
     await tester.pump();
-    expect(find.text('Join approved event'), findsNothing);
+    expect(find.text('Take your place'), findsNothing);
     profile.value = buildUser(uid: 'runner-2');
     second.complete(
       viewerFixture(reason: 'membershipRequired', membership: 'revoked'),

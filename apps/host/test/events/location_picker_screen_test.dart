@@ -37,7 +37,7 @@ void main() {
         expect(find.text('Pick starting point'), findsNothing);
         expect(findByTooltip('Back'), findsOneWidget);
         expect(find.text('Choose meeting location'), findsNothing);
-        expect(find.text('No location selected'), findsOneWidget);
+        expect(find.text('No place chosen yet'), findsOneWidget);
         expect(
           find.text(
             'Search for a place or tap the map to set the meeting point.',
@@ -60,7 +60,7 @@ void main() {
         expect(
           tester
               .widget<CatchButton>(
-                find.widgetWithText(CatchButton, 'Confirm location'),
+                find.widgetWithText(CatchButton, 'Use this place'),
               )
               .onPressed,
           isNull,
@@ -114,7 +114,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('No location selected'), findsOneWidget);
+      expect(find.text('No place chosen yet'), findsOneWidget);
     });
 
     testWidgets('initial center does not count as a selected location', (
@@ -134,11 +134,11 @@ void main() {
 
       expect(googleMap.initialCameraPosition.target.latitude, 19.076);
       expect(googleMap.initialCameraPosition.target.longitude, 72.8777);
-      expect(find.text('No location selected'), findsOneWidget);
+      expect(find.text('No place chosen yet'), findsOneWidget);
       expect(
         tester
             .widget<CatchButton>(
-              find.widgetWithText(CatchButton, 'Confirm location'),
+              find.widgetWithText(CatchButton, 'Use this place'),
             )
             .onPressed,
         isNull,
@@ -163,16 +163,16 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('Pinned location'), findsOneWidget);
+      expect(find.text('Your pin'), findsOneWidget);
       expect(
-        find.text('Confirm this map pin or tap elsewhere to adjust.'),
+        find.text('Use this pin, or tap somewhere else to move it.'),
         findsOneWidget,
       );
       expect(find.text('19.110000, 72.910000'), findsNothing);
       expect(
         tester
             .widget<CatchButton>(
-              find.widgetWithText(CatchButton, 'Confirm location'),
+              find.widgetWithText(CatchButton, 'Use this place'),
             )
             .onPressed,
         isNotNull,
@@ -214,22 +214,22 @@ void main() {
         await tester.tap(find.text('Open'));
         await pumpFeatureUi(tester);
 
-        expect(find.text('Pinned location'), findsOneWidget);
+        expect(find.text('Your pin'), findsOneWidget);
         expect(
-          find.text('Confirm this map pin or tap elsewhere to adjust.'),
+          find.text('Use this pin, or tap somewhere else to move it.'),
           findsOneWidget,
         );
         expect(find.text('19.076000, 72.877700'), findsNothing);
         expect(
           tester
               .widget<CatchButton>(
-                find.widgetWithText(CatchButton, 'Confirm location'),
+                find.widgetWithText(CatchButton, 'Use this place'),
               )
               .onPressed,
           isNotNull,
         );
 
-        await tester.tap(find.widgetWithText(CatchButton, 'Confirm location'));
+        await tester.tap(find.widgetWithText(CatchButton, 'Use this place'));
         await pumpFeatureUi(tester);
 
         expect(find.text('Open'), findsOneWidget);
@@ -280,14 +280,14 @@ void main() {
 
       expect(find.text('Cubbon Park'), findsWidgets);
       expect(
-        find.text('Confirm this place or tap elsewhere to adjust.'),
+        find.text('Use this place, or tap somewhere else to change it.'),
         findsOneWidget,
       );
       expect(find.text('12.976300, 77.592900'), findsNothing);
       expect(
         tester
             .widget<CatchButton>(
-              find.widgetWithText(CatchButton, 'Confirm location'),
+              find.widgetWithText(CatchButton, 'Use this place'),
             )
             .onPressed,
         isNotNull,
@@ -433,7 +433,7 @@ void main() {
         expect(
           tester
               .widget<CatchButton>(
-                find.widgetWithText(CatchButton, 'Confirm location'),
+                find.widgetWithText(CatchButton, 'Use this place'),
               )
               .onPressed,
           isNull,
@@ -450,13 +450,13 @@ void main() {
         await tester.pump();
 
         expect(
-          find.text('Confirm this place or tap elsewhere to adjust.'),
+          find.text('Use this place, or tap somewhere else to change it.'),
           findsOneWidget,
         );
         expect(
           tester
               .widget<CatchButton>(
-                find.widgetWithText(CatchButton, 'Confirm location'),
+                find.widgetWithText(CatchButton, 'Use this place'),
               )
               .onPressed,
           isNotNull,
