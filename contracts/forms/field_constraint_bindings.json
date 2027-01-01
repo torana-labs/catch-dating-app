@@ -269,9 +269,6 @@
       "definition.sections.items.questions.items.privacyClass",
       "definition.sections.items.questions.items.validation.patternPreset"
     ],
-    "organizerFormVersionDocument": [
-      "definition.sections.items.questions.items.options"
-    ],
     "overrideEventSuccessGroupsCallablePayload": [
       "rounds.items.groups.items.label",
       "rounds.items.groups.items.participantUids.items"
