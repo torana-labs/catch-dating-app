@@ -97,7 +97,8 @@ void main() {
       ),
     );
 
-    expect(find.text('Round 2'), findsOneWidget);
+    expect(find.text('Enter round 2'), findsOneWidget);
+    expect(find.text('Round 2'), findsNothing);
     expect(find.text('Enter round 2'), findsOneWidget);
     expect(find.text('41 so far'), findsOneWidget);
     expect(find.text('44'), findsOneWidget);
