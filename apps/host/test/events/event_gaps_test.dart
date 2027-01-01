@@ -327,7 +327,7 @@ void main() {
 
       expect(find.text('Your link'), findsOneWidget);
       expect(find.text('Invite links'), findsNothing);
-      await tester.tap(find.text('Copy link'));
+      await tester.tap(find.byKey(const ValueKey('host-event-share-copy')));
       expect(copies, 1);
     });
 

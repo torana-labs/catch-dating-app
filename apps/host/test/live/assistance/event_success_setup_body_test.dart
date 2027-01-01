@@ -152,18 +152,6 @@ void main() {
     );
     expect(draftChanges, 2);
 
-    expect(_choice('Ask everyone to choose', selected: true), findsOneWidget);
-    await _tapChoice(tester, 'Pick people from their group');
-    await tester.pump();
-    expect(
-      draft.conversationGraphConsentMode,
-      EventSuccessConversationGraphConsentMode.optOut,
-    );
-    expect(
-      _choice('Pick people from their group', selected: true),
-      findsOneWidget,
-    );
-
     await _pick(tester, 'Switch partners every', '20 min');
     expect(draft.structureConfig.rotationIntervalMinutes, 20);
     expect(_picked('Switch partners every', '20 min'), findsOneWidget);

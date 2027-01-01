@@ -161,7 +161,7 @@ void main() {
           await tap('They went home');
           expect(
             tester
-                .widget<CatchChoiceTile>(
+                .widget<CatchChoiceRow>(
                   find.byKey(const ValueKey('visit.resolve.returned')),
                 )
                 .selected,

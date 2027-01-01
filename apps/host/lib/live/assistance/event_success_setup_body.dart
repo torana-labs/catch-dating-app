@@ -145,39 +145,6 @@ class _EventSuccessSetupBodyState extends State<EventSuccessSetupBody> {
             ),
           ],
         ),
-        CatchSection(
-          key: const ValueKey('eventSuccessConversationGraphConsentMode'),
-          title: l10n
-              .eventSuccessEventSuccessSetupBodyTitleConversationCheckDefaults,
-          children: [
-            for (final mode in EventSuccessConversationGraphConsentMode.values)
-              CatchChoiceRow(
-                contract: CatchContractConstraints
-                    .eventSuccessPlanDocumentConversationGraphConsentMode,
-                contractValue: mode.name,
-                title: switch (mode) {
-                  EventSuccessConversationGraphConsentMode.optIn =>
-                    l10n.eventSuccessEventSuccessSetupBodyLabelAskEveryoneToChoose,
-                  EventSuccessConversationGraphConsentMode.optOut =>
-                    l10n.eventSuccessEventSuccessSetupBodyLabelPreselectAssignedPeople,
-                },
-                support: switch (mode) {
-                  EventSuccessConversationGraphConsentMode.optIn =>
-                    l10n.eventSuccessEventSuccessSetupBodyTextAssignedPeopleAppearFirstButNobodyIsSelected,
-                  EventSuccessConversationGraphConsentMode.optOut =>
-                    l10n.eventSuccessEventSuccessSetupBodyTextAssignedPeopleStartSelectedAndCanBeRemoved,
-                },
-                selected: mode == draft.conversationGraphConsentMode,
-                onTap: editable
-                    ? () => widget.onChanged(
-                        (current) => current.copyWith(
-                          conversationGraphConsentMode: mode,
-                        ),
-                      )
-                    : null,
-              ),
-          ],
-        ),
         if (_customizingTools)
           for (final bucket in _EventSuccessStageBucket.values) ...[
             if (_recommendationsForBucket(liveTools, bucket)

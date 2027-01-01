@@ -89,17 +89,28 @@ class HostEventShareBody extends StatelessWidget {
     final inviteLinks = this.inviteLinks;
     return CatchPageBody.sections([
       CatchSection(
-        title: inviteOnly
-            ? l10n.hostEventsShareInviteLinkTitle
-            : l10n.hostEventsShareLinkTitle,
-        footer: CatchText(
-          inviteOnly
-              ? l10n.hostEventsShareInviteLinkNote
-              : l10n.hostEventsShareLinkNote,
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
+        footer: CatchStack(
+          children: [
+            CatchText(
+              inviteOnly
+                  ? l10n.hostEventsShareInviteLinkNote
+                  : l10n.hostEventsShareLinkNote,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
+            if (link != null)
+              CatchButton(
+                key: const ValueKey<String>('host-event-share-share'),
+                label: l10n.hostEventsShareShare,
+                leading: CatchIcon(CatchIcons.share),
+                fullWidth: true,
+                onPressed: onShare,
+              ),
+          ],
         ),
         children: [
+          if (shareError case final error?)
+            CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
           if (link == null && linkError != null)
             CatchLocalizedErrorBanner(
               linkError!,
@@ -107,51 +118,20 @@ class HostEventShareBody extends StatelessWidget {
               context: AppErrorContext.event,
               onRetry: onRetry,
             )
-          else if (codeMissing)
-            CatchText(
-              l10n.hostEventsShareCodeMissing,
-              key: const ValueKey<String>('host-event-share-code-missing'),
-              tone: CatchTextTone.secondary,
-            )
-          else if (link == null)
-            const CatchLoadingIndicator()
           else
-            CatchStack(
-              children: [
-                CatchText(
-                  link,
-                  key: const ValueKey<String>('host-event-share-link'),
-                  tone: CatchTextTone.secondary,
-                  maxLines: 2,
-                ),
-                if (shareError case final error?)
-                  CatchLocalizedErrorBanner(
-                    error,
-                    context: AppErrorContext.event,
-                  ),
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  gap: CatchStackGap.g8,
-                  equal: true,
-                  children: [
-                    CatchButton(
+            CatchFactRow(
+              key: const ValueKey<String>('host-event-share-link'),
+              label: inviteOnly
+                  ? l10n.hostEventsShareInviteLinkTitle
+                  : l10n.hostEventsShareLinkTitle,
+              value: codeMissing ? l10n.hostEventsShareCodeMissing : link,
+              action: link == null
+                  ? null
+                  : CatchRowEndAction(
                       key: const ValueKey<String>('host-event-share-copy'),
-                      label: l10n.hostEventsShareCopy,
-                      leading: CatchIcon(CatchIcons.copy),
-                      fullWidth: true,
+                      label: l10n.hostEventsShareCopyShort,
                       onPressed: onCopy,
                     ),
-                    CatchButton(
-                      key: const ValueKey<String>('host-event-share-share'),
-                      label: l10n.hostEventsShareShare,
-                      variant: CatchButtonVariant.secondary,
-                      leading: CatchIcon(CatchIcons.share),
-                      fullWidth: true,
-                      onPressed: onShare,
-                    ),
-                  ],
-                ),
-              ],
             ),
         ],
       ),

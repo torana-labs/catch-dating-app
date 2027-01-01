@@ -173,7 +173,7 @@ void main() {
     );
 
     expect(find.text('How the room is grouped'), findsOneWidget);
-    expect(find.byType(CatchChoiceTile), findsWidgets);
+    expect(find.byType(CatchChoiceRow), findsWidgets);
     expect(find.byType(CatchStepperField), findsNothing);
     expect(find.byKey(const ValueKey('structure.count')), findsNothing);
   });

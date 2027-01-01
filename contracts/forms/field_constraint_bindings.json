@@ -128,7 +128,6 @@
     "eventSuccessPlanDocument": [
       "attendeePrompt",
       "contextualOpenersEnabled",
-      "conversationGraphConsentMode",
       "hostGoal",
       "questionnaireConfig.customQuestions.items.options.items.label",
       "questionnaireConfig.customQuestions.items.prompt",
@@ -138,8 +137,7 @@
       "structureConfig.maxPairMeetings",
       "structureConfig.unitCount",
       "structureConfig.unitKind",
-      "structureConfig.unitSize",
-      "targetAttendeeCount"
+      "structureConfig.unitSize"
     ],
     "eventSuccessSpatialActionCallablePayload": [
       "scope"

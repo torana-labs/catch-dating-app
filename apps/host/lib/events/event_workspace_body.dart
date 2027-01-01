@@ -72,7 +72,7 @@ class HostEventWorkspaceBody extends StatelessWidget {
       case HostEventWorkspaceStatus.missing:
         return CatchPageBody.screen(
           child: CatchEmptyState(
-            icon: CatchIcons.eventUnavailable,
+            icon: CatchIcons.noResults,
             title: l10n.hostEventsMissingTitle,
             message: l10n.hostEventsMissingBody,
           ),

@@ -160,7 +160,7 @@ void main() {
           expect(find.text('Save it again'), findsOneWidget);
           expect(
             tester
-                .widget<CatchChoiceTile>(
+                .widget<CatchChoiceRow>(
                   find.byKey(const ValueKey('membership.choose.place')),
                 )
                 .selected,

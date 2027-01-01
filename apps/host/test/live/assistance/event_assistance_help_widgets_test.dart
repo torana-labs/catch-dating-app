@@ -145,7 +145,7 @@ void main() {
           await tap(find.byKey(const ValueKey('help.choose.resolve')));
           expect(
             tester
-                .widget<CatchChoiceTile>(
+                .widget<CatchChoiceRow>(
                   find.byKey(const ValueKey('help.choose.transfer')),
                 )
                 .selected,

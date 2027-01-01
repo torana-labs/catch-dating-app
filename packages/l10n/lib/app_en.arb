@@ -2788,41 +2788,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_setup_body"
   },
-  "eventSuccessEventSuccessSetupBodyTitleConversationCheckDefaults": "Who people talked to",
-  "@eventSuccessEventSuccessSetupBodyTitleConversationCheckDefaults": {
-    "description": "Host setting for the end-of-event conversation graph consent default.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_setup_body"
-  },
-  "eventSuccessEventSuccessSetupBodyLabelAskEveryoneToChoose": "Ask everyone to choose",
-  "@eventSuccessEventSuccessSetupBodyLabelAskEveryoneToChoose": {
-    "description": "Opt-in conversation graph mode label.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_setup_body"
-  },
-  "eventSuccessEventSuccessSetupBodyTextAssignedPeopleAppearFirstButNobodyIsSelected": "People from their group come first, but nobody is picked.",
-  "@eventSuccessEventSuccessSetupBodyTextAssignedPeopleAppearFirstButNobodyIsSelected": {
-    "description": "Opt-in conversation graph mode explanation.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_setup_body"
-  },
-  "eventSuccessEventSuccessSetupBodyLabelPreselectAssignedPeople": "Pick people from their group",
-  "@eventSuccessEventSuccessSetupBodyLabelPreselectAssignedPeople": {
-    "description": "Opt-out conversation graph mode label.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_setup_body"
-  },
-  "eventSuccessEventSuccessSetupBodyTextAssignedPeopleStartSelectedAndCanBeRemoved": "People from their group are already picked. Guests can take anyone out before they save.",
-  "@eventSuccessEventSuccessSetupBodyTextAssignedPeopleStartSelectedAndCanBeRemoved": {
-    "description": "Opt-out conversation graph mode explanation.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_setup_body"
-  },
   "eventSuccessEventSuccessSetupBodyTitleBeforeTheEvent": "Before the event",
   "@eventSuccessEventSuccessSetupBodyTitleBeforeTheEvent": {
     "description": "Stage heading in the host live event guide.",
@@ -26093,9 +26058,7 @@
   "@hostEventsShareInviteLinkTitle": {"description": "Share screen: the invite-only event's private link section title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsShareInviteLinkNote": "People with this link can book. Share it only with people you’re inviting.",
   "@hostEventsShareInviteLinkNote": {"description": "Share screen: what the private link does.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
-  "hostEventsShareCopy": "Copy link",
-  "@hostEventsShareCopy": {"description": "Share screen: copies the event link.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
-  "hostEventsShareShare": "Share",
+  "hostEventsShareShare": "Share link",
   "@hostEventsShareShare": {"description": "Share screen: opens the share sheet with the event link.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsShareCopied": "Link copied",
   "@hostEventsShareCopied": {"description": "Notice after the event link is copied.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},

@@ -118,7 +118,7 @@ class HostEventManageRouteScreen extends ConsumerWidget {
         if (uid == null || !organizer.isHostedBy(uid)) {
           return HostEventRouteStateScaffold(
             child: CatchEmptyState(
-              icon: CatchIcons.block,
+              icon: CatchIcons.locked,
               title: context
                   .l10n
                   .hostsHostEventManageRouteScreenTitleActionUnavailable,

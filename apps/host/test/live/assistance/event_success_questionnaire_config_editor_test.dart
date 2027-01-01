@@ -101,7 +101,7 @@ Future<void> _pumpEditor(
 
 Future<void> _choose(WidgetTester tester, String label) async {
   final tile = find.byWidgetPredicate(
-    (widget) => widget is CatchChoiceTile && widget.title == label,
+    (widget) => widget is CatchChoiceRow && widget.title == label,
   );
   await tester.ensureVisible(tile);
   await tester.tap(tile);

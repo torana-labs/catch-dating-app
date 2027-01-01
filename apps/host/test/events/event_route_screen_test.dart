@@ -82,7 +82,7 @@ void main() {
     );
     await tester.pump();
     final state = tester.widget<CatchEmptyState>(find.byType(CatchEmptyState));
-    expect(state.icon, CatchIcons.block);
+    expect(state.icon, CatchIcons.locked);
     expect(find.byType(CatchErrorBackButton), findsOneWidget);
   });
 }
