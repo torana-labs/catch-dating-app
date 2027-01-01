@@ -63,26 +63,33 @@ void main() {
     expect(ticket(), isA<CatchTicket>());
   });
 
-  testWidgets("the format band follows the tile's corners", (tester) async {
-    await tester.pumpWidget(_host(_ticket()));
+  testWidgets(
+    "the format band follows the tile's corners",
+    (tester) async {
+      await tester.pumpWidget(_host(_ticket()));
 
-    final clip = tester.widget<ClipRRect>(
-      find
-          .descendant(
-            of: find.byType(CatchTicket),
-            matching: find.byType(ClipRRect),
-          )
-          .first,
-    );
-    expect(
-      clip.borderRadius,
-      BorderRadius.circular(
-        defaultTargetPlatform == TargetPlatform.android
-            ? CatchRadius.md
-            : CatchRadius.lg,
-      ),
-    );
-  }, variant: TargetPlatformVariant.mobile());
+      final clip = tester.widget<ClipRRect>(
+        find
+            .descendant(
+              of: find.byType(CatchTicket),
+              matching: find.byType(ClipRRect),
+            )
+            .first,
+      );
+      expect(
+        clip.borderRadius,
+        BorderRadius.circular(
+          defaultTargetPlatform == TargetPlatform.android
+              ? CatchRadius.md
+              : CatchRadius.lg,
+        ),
+      );
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.iOS,
+      TargetPlatform.android,
+    }),
+  );
 
   testWidgets('without a code the ticket ends at its facts', (tester) async {
     await tester.pumpWidget(_host(_ticket(code: null)));
