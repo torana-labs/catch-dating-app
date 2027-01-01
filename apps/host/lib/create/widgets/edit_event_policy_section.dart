@@ -70,7 +70,6 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
       final policy = event.effectiveEventPolicy;
       return CatchSection(
         key: const ValueKey<String>('edit-policy-locked'),
-        title: l10n.hostsEditHostedEventScreenLabelEventPolicy,
         footer: CatchText(
           l10n.hostsEditHostedEventScreenTextCapacityPricingAdmissionAnd,
           variant: CatchTextVariant.bodySmall,
@@ -124,7 +123,6 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
     );
     final cancellation = editCancellationPolicy(draft);
     return CatchSection(
-      title: l10n.hostsEditHostedEventScreenLabelEventPolicy,
       footer: CatchText(
         l10n.hostsEditHostedEventScreenTextEditableUntilTheFirst,
         variant: CatchTextVariant.bodySmall,
