@@ -184,3 +184,31 @@ test("guest detail leaves out money and contact details a host can't see",
     assert.match(all, /5555550101/u);
     assert.match(all, /80000/u);
   });
+
+test("a canceled ticket counts only what the organizer kept", async () => {
+  const order = {cancelled: true, checkedIn: false, status: "cancelled",
+    revenueAmountMinor: 60000, revenueCurrency: "INR",
+    revenueSource: "providerOrder", revenueOrderReference: "order_1"};
+  const spentOn = async (payment: Record<string, unknown>) => {
+    const db = world({
+      "organizerContactEventEdges/edge-3": edge("event-3", 3_000, order),
+      "guestPayments/pp_1": {purpose: "publicEvent", organizerId: "org-1",
+        providerOrderId: "order_1", amountPaise: 60000, currency: "INR",
+        refundedAmountPaise: 0, capturedAt: at(1), ...payment}});
+    await reconcileHostContactDetailView(db.asFirestore(), "person");
+    const {revenue} = db.docs[viewPath] as {
+      revenue: {amounts: Array<{amountMinor: number}>}};
+    return revenue.amounts[0].amountMinor - 130000;
+  };
+  // The refund is on its way: the guest no longer spent it.
+  assert.equal(await spentOn({status: "refundPending",
+    cancellation: {refundAmountPaise: 60000}}), 0);
+  assert.equal(await spentOn({status: "refunded",
+    refundedAmountPaise: 60000}), 0);
+  // Canceled too late: no refund, so it still counts.
+  assert.equal(await spentOn({status: "cancelled",
+    cancellation: {refundAmountPaise: 0}}), 60000);
+  // Another organizer's payment says nothing about this one.
+  assert.equal(await spentOn({organizerId: "org-2", status: "refunded",
+    refundedAmountPaise: 60000}), 60000);
+});

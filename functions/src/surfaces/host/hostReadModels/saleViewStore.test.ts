@@ -195,3 +195,20 @@ test("the month is the India-time month of capture", async () => {
     form({capturedAt: at(Date.UTC(2026, 10, 30, 18, 29))})});
   assert.equal(earlier.sale.month, "2026-11");
 });
+
+test("a sale says what is still owed back until it is returned", async () => {
+  const canceled = {cancellation: {refundAmountPaise: 150_000}};
+  const {sale: waiting} = await reconciled({[`guestPayments/${paymentId}`]:
+    publicEvent({...canceled, status: "refundPending"})});
+  assert.equal(waiting.refundPendingMinor, 150_000);
+  // Nothing has gone back yet, so the amounts are still the sale's.
+  assert.deepEqual([waiting.status, waiting.refundedMinor], ["paid", 0]);
+  const {sale: returned} = await reconciled({[`guestPayments/${paymentId}`]:
+    publicEvent({...canceled, status: "refunded",
+      refundedAmountPaise: 150_000})});
+  assert.equal("refundPendingMinor" in returned, false);
+  assert.equal(returned.status, "refunded");
+  const {sale: paid} = await reconciled({
+    [`guestPayments/${paymentId}`]: publicEvent()});
+  assert.equal("refundPendingMinor" in paid, false);
+});

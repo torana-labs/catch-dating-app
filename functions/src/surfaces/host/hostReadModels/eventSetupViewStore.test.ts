@@ -278,3 +278,20 @@ test("facts count places, net takings and the armed arrival message", () => {
     checkoutPayments: [], arrivalMoment: {status: "paused"}}),
   {ticketsSold: 0, grossMinor: 0, arrivalMessage: {ready: false}});
 });
+
+test("takings keep what stayed with the organizer and nothing else", () => {
+  const capturedAt = Timestamp.fromMillis(nowMillis);
+  const left = (payment: Data) => projectEventSetupFacts({event: {},
+    payments: [], checkoutPayments: [{amountPaise: 50000,
+      refundedAmountPaise: 0, capturedAt, ...payment}],
+    arrivalMoment: undefined}).grossMinor;
+  // Canceled too late: the organizer keeps the money.
+  assert.equal(left({status: "cancelled",
+    cancellation: {refundAmountPaise: 0}}), 50000);
+  // A refund counts from the moment it is owed.
+  assert.equal(left({status: "refundPending",
+    cancellation: {refundAmountPaise: 20000}}), 30000);
+  assert.equal(left({status: "refundPending"}), 0);
+  assert.equal(left({status: "refunded", refundedAmountPaise: 50000}), 0);
+  assert.equal(left({status: "expired", capturedAt: null}), 0);
+});

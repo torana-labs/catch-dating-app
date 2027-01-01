@@ -15,3 +15,24 @@ export function retainedNativePaymentAmount(payment: PaymentDocument):
     return null;
   }
 }
+
+/**
+ * What a website ticket or paid offer left the organizer: what was paid less
+ * what went back or is on its way back. Null for one that took no money. A
+ * booking canceled too late for a refund keeps its amount.
+ * @param {FirebaseFirestore.DocumentData} payment Its guestPayments document.
+ * @return {number|null} Minor units.
+ */
+export function retainedCheckoutAmount(
+  payment: FirebaseFirestore.DocumentData): number | null {
+  const amount = payment.amountPaise;
+  const taken = !!payment.capturedAt ||
+    ["captured", "admitted"].includes(payment.status);
+  if (!taken || !Number.isSafeInteger(amount) || amount < 0) return null;
+  const refunded = Number(payment.refundedAmountPaise) || 0;
+  // A capture whose place was gone is owed back without a cancellation.
+  const due = payment.cancellation ?
+    Number(payment.cancellation.refundAmountPaise) || 0 :
+    payment.status === "refundPending" ? amount : 0;
+  return Math.max(0, amount - Math.max(refunded, due));
+}
