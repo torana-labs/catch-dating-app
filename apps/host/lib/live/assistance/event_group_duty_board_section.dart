@@ -40,54 +40,54 @@ class EventGroupDutyBoardSection extends StatelessWidget {
     return CatchSection(
       title: label,
       children: [
-            CatchStack(
-              children: [
-                CatchText(
-                  l10n.staffGroupsUntil(
-                    duty: assistanceGroupDutyLabel(l10n, group.duty),
-                    time: AppTimeFormatters.time(
-                      DateTime.fromMillisecondsSinceEpoch(group.validUntil),
-                    ),
-                  ),
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
+        CatchStack(
+          children: [
+            CatchText(
+              l10n.staffGroupsUntil(
+                duty: assistanceGroupDutyLabel(l10n, group.duty),
+                time: AppTimeFormatters.time(
+                  DateTime.fromMillisecondsSinceEpoch(group.validUntil),
                 ),
-                if (group.progress.destinations.isNotEmpty)
-                  CatchText(_destination(l10n, group.progress)),
-                if (group.progress.destinations.isNotEmpty &&
-                    group.allows(AssistanceGroupPermission.confirmDeparture))
-                  CatchButton(
-                    label: l10n.eventAssistanceDepartureTitle,
-                    fullWidth: true,
-                    onPressed: () => showCatchBottomSheet<void>(
-                      context: context,
-                      builder: (_) => EventAssistanceDepartureSheet(
-                        scope: group.scope,
-                        eventEnd: eventEndsAt,
-                        groupLabel: label,
-                        staffGuests: [
-                          for (final guest in group.guests)
-                            (id: guest.attendeeId, name: guest.displayName),
-                        ],
-                      ),
-                    ),
-                  ),
-                if (checkpoint != null &&
-                    group.allows(AssistanceGroupPermission.recordCheckpoint))
-                  CatchButton(
-                    label: l10n.eventAssistanceCheckpointTitle,
-                    variant: CatchButtonVariant.secondary,
-                    fullWidth: true,
-                    onPressed: () => showCatchBottomSheet<void>(
-                      context: context,
-                      builder: (_) => EventAssistanceCheckpointSheet(
-                        scope: checkpoint.scope,
-                        groupLabel: label,
-                      ),
-                    ),
-                  ),
-              ],
+              ),
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
             ),
+            if (group.progress.destinations.isNotEmpty)
+              CatchText(_destination(l10n, group.progress)),
+            if (group.progress.destinations.isNotEmpty &&
+                group.allows(AssistanceGroupPermission.confirmDeparture))
+              CatchButton(
+                label: l10n.eventAssistanceDepartureTitle,
+                fullWidth: true,
+                onPressed: () => showCatchBottomSheet<void>(
+                  context: context,
+                  builder: (_) => EventAssistanceDepartureSheet(
+                    scope: group.scope,
+                    eventEnd: eventEndsAt,
+                    groupLabel: label,
+                    staffGuests: [
+                      for (final guest in group.guests)
+                        (id: guest.attendeeId, name: guest.displayName),
+                    ],
+                  ),
+                ),
+              ),
+            if (checkpoint != null &&
+                group.allows(AssistanceGroupPermission.recordCheckpoint))
+              CatchButton(
+                label: l10n.eventAssistanceCheckpointTitle,
+                variant: CatchButtonVariant.secondary,
+                fullWidth: true,
+                onPressed: () => showCatchBottomSheet<void>(
+                  context: context,
+                  builder: (_) => EventAssistanceCheckpointSheet(
+                    scope: checkpoint.scope,
+                    groupLabel: label,
+                  ),
+                ),
+              ),
+          ],
+        ),
         if (sweeps)
           CatchStack(
             gap: CatchStackGap.g2,
@@ -101,8 +101,8 @@ class EventGroupDutyBoardSection extends StatelessWidget {
                   resolved: group.guests
                       .where(
                         (guest) => switch (guest.visit?.disposition) {
-                          null || AssistanceVisitDisposition.unresolved =>
-                            false,
+                          null ||
+                          AssistanceVisitDisposition.unresolved => false,
                           _ => true,
                         },
                       )
@@ -131,7 +131,9 @@ class EventGroupDutyBoardSection extends StatelessWidget {
             },
             onTap:
                 guest.visit != null &&
-                    group.allows(AssistanceGroupPermission.resolveAccountability)
+                    group.allows(
+                      AssistanceGroupPermission.resolveAccountability,
+                    )
                 ? () => _review(context, guest.attendeeId)
                 : null,
           ),

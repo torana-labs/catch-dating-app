@@ -80,6 +80,8 @@ class CatchPersonRow extends StatelessWidget {
     final pick = onChanged == null ? null : () => onChanged(!selected);
     final row = CatchIndexRow(
       title: shown,
+      // A name is never cut for being long.
+      titleMaxLines: 3,
       leading: pictured
           ? CatchAvatar.system(
               size: CatchAvatarSize.md,

@@ -49,31 +49,59 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    Widget row(HostEventStaffMember member) => CatchPersonRow(
+      key: ValueKey(member.uid),
+      name: member.displayName,
+      badge: _badge(context, member),
+      support: [
+        l10n.hostsEventStaffPhoneEnding(digits: member.phoneLastFour),
+        l10n.hostsEventStaffExpires(
+          date:
+              '${AppTimeFormatters.weekdayDayMonth(member.expiresAt)}, '
+              '${AppTimeFormatters.time(member.expiresAt)}',
+        ),
+      ].join(' · '),
+      action: member.status == HostEventStaffStatus.active
+          ? CatchRowEndAction(
+              label: l10n.hostsEventStaffRevoke,
+              onPressed: _mutationPending
+                  ? null
+                  : () => unawaited(_revoke(member)),
+            )
+          : null,
+    );
+    Widget section(
+      List<Widget> children, {
+      CatchSectionPlacement dividers = CatchSectionPlacement.between,
+    }) => CatchSection(
+      title: l10n.hostsEventStaffTitle,
+      action: CatchSectionAction(
+        label: l10n.hostsEventStaffCopyLink,
+        onPressed: () => unawaited(_copyLink()),
+      ),
+      dividers: dividers,
+      empty: l10n.hostsEventStaffEmptyMessage,
+      children: children,
+    );
     return CatchStack(
-      gap: CatchStackGap.g12,
       children: [
         CatchAsyncBoundary<HostEventStaffList>(
           value: _staff,
           errorContext: AppErrorContext.event,
           onRetry: _reload,
-          loadingBuilder: (context) => _section(context, [
+          loadingBuilder: (_) => section([
             for (final member in _sample)
-              CatchSkeleton.content(child: _row(context, member)),
+              CatchSkeleton.content(child: row(member)),
           ]),
-          errorBuilder: (context, error, _, onRetry) => _section(
-            context,
-            [
-              CatchLocalizedErrorBanner(
-                error,
-                context: AppErrorContext.event,
-                onRetry: onRetry,
-              ),
-            ],
-            dividers: CatchSectionPlacement.none,
-          ),
-          builder: (context, list) => _section(context, [
-            for (final member in list.members) _row(context, member),
-          ]),
+          errorBuilder: (_, error, _, onRetry) => section([
+            CatchLocalizedErrorBanner(
+              error,
+              context: AppErrorContext.event,
+              onRetry: onRetry,
+            ),
+          ], dividers: CatchSectionPlacement.none),
+          builder: (_, list) =>
+              section([for (final member in list.members) row(member)]),
         ),
         if (_mutationError case final error?)
           CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
@@ -86,47 +114,6 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
           onPressed: _mutationPending ? null : () => unawaited(_grant()),
         ),
       ],
-    );
-  }
-
-  Widget _section(
-    BuildContext context,
-    List<Widget> children, {
-    CatchSectionPlacement dividers = CatchSectionPlacement.between,
-  }) => CatchSection(
-    title: context.l10n.hostsEventStaffTitle,
-    action: CatchSectionAction(
-      label: context.l10n.hostsEventStaffCopyLink,
-      onPressed: () => unawaited(_copyLink()),
-    ),
-    dividers: dividers,
-    empty: context.l10n.hostsEventStaffEmptyMessage,
-    children: children,
-  );
-
-  Widget _row(BuildContext context, HostEventStaffMember member) {
-    final l10n = context.l10n;
-    final until = member.expiresAt;
-    return CatchPersonRow(
-      key: ValueKey(member.uid),
-      name: member.displayName,
-      badge: _badge(context, member),
-      support: [
-        l10n.hostsEventStaffPhoneEnding(digits: member.phoneLastFour),
-        l10n.hostsEventStaffExpires(
-          date:
-              '${AppTimeFormatters.weekdayDayMonth(until)}, '
-              '${AppTimeFormatters.time(until)}',
-        ),
-      ].join(' · '),
-      action: member.status == HostEventStaffStatus.active
-          ? CatchRowEndAction(
-              label: l10n.hostsEventStaffRevoke,
-              onPressed: _mutationPending
-                  ? null
-                  : () => unawaited(_revoke(member)),
-            )
-          : null,
     );
   }
 

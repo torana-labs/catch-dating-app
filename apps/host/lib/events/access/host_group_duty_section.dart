@@ -102,17 +102,14 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
       ],
     );
     return CatchStack(
-      gap: CatchStackGap.g12,
       children: [
         CatchAsyncBoundary<List<EventGroupStaffDuty>>(
           value: ref.watch(staff),
           errorContext: AppErrorContext.event,
           onRetry: () => ref.invalidate(staff),
-          loadingBuilder: (_) => section([
-            CatchSkeleton.content(child: row(_sample(now))),
-          ]),
+          loadingBuilder: (_) =>
+              section([CatchSkeleton.content(child: row(_sample(now)))]),
           errorBuilder: (_, error, _, onRetry) => CatchStack(
-            gap: CatchStackGap.g12,
             children: [
               section(const []),
               CatchLocalizedErrorBanner(
@@ -122,9 +119,8 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
               ),
             ],
           ),
-          builder: (_, duties) => section([
-            for (final duty in duties) row(duty),
-          ]),
+          builder: (_, duties) =>
+              section([for (final duty in duties) row(duty)]),
         ),
         if (saving.hasError)
           CatchLocalizedErrorBanner(
@@ -268,7 +264,7 @@ String _ends(AppLocalizations l10n, EventGroupStaffDuty duty, DateTime now) {
   return end.isAfter(now)
       ? l10n.hostsEventStaffExpires(
           date:
-              '${AppTimeFormatters.weekdayDayMonth(end)}, '
+              '${AppTimeFormatters.shortWeekday(end)} '
               '${AppTimeFormatters.time(end)}',
         )
       : l10n.hostEventRehearsalStaffExpired;
