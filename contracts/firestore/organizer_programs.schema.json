@@ -156,6 +156,19 @@
      "maxLength": 180,
      "description": "organizerSenderConnections id of the wedding's own WhatsApp number. Optional; absent or null means the programme falls back to the organiser's first active WhatsApp sender. Guests who message this number reach the programme's inbox."
    },
+   "whatsappConfirmation": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": ["required", "confirmedAt", "confirmedByUid", "termsVersion", "copyHash"],
+     "properties": {
+       "required": {"type": "boolean", "description": "Messages to a household that hasn't answered wait until a host confirms."},
+       "confirmedAt": {"$ref": "../shared/event_common.schema.json#/definitions/nullableTimestamp"},
+       "confirmedByUid": {"type": ["string", "null"], "minLength": 1, "maxLength": 180},
+       "termsVersion": {"type": ["string", "null"], "enum": ["wedding-whatsapp-v1", "company-whatsapp-v1", null]},
+       "copyHash": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"}
+     },
+     "description": "Who said, and when, that these guests agreed to hear from the host on WhatsApp. Absent on programs made before hosts were asked; they don't wait. A household's own answer always counts first."
+   },
    "branding": {
      "type": ["object", "null"],
      "additionalProperties": false,

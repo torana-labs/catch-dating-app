@@ -84,6 +84,16 @@
      "type": "integer",
      "minimum": 1
     },
+    "whatsappConfirmation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required", "confirmedAtMillis"],
+      "properties": {
+        "required": {"type": "boolean", "description": "Messages wait until a host confirms, so the app asks."},
+        "confirmedAtMillis": {"type": ["integer", "null"], "minimum": 0}
+      },
+      "description": "Whether the host said these guests agreed to hear from them on WhatsApp. Absent from views written earlier."
+    },
     "archivedAtMillis": {
      "type": [
       "integer",

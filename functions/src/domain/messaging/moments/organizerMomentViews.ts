@@ -17,6 +17,8 @@ export const momentRunReadCap = 5000;
 
 export interface MomentRunTally {
   sent: number;
+  /** Not sent because the host never confirmed that they agreed. */
+  unconfirmed: number;
   nextDueAtMillis: number | null;
 }
 
@@ -27,10 +29,14 @@ export interface MomentRunTally {
  */
 export function tallyRuns(
   runs: ReadonlyArray<FirebaseFirestore.DocumentData>): MomentRunTally {
-  const tally: MomentRunTally = {sent: 0, nextDueAtMillis: null};
+  const tally: MomentRunTally = {sent: 0, unconfirmed: 0,
+    nextDueAtMillis: null};
   for (const run of runs) {
     if (run.status === "dispatched" && Number.isSafeInteger(run.sent) &&
         run.sent > 0) tally.sent += run.sent;
+    const unconfirmed = run.status === "dispatched" ?
+      run.suppressed?.hostConfirmation : null;
+    if (Number.isSafeInteger(unconfirmed)) tally.unconfirmed += unconfirmed;
     if (run.status === "planned" && Number.isSafeInteger(run.dueAtMillis)) {
       tally.nextDueAtMillis = tally.nextDueAtMillis === null ?
         run.dueAtMillis : Math.min(tally.nextDueAtMillis, run.dueAtMillis);
@@ -41,7 +47,8 @@ export function tallyRuns(
 
 /**
  * One moment's Moments board row: the moment, and its plan summary (anchor,
- * sent count, the next planned run while armed). The board state that
+ * sent count, how many weren't sent for want of the host's confirmation, the
+ * next planned run while armed). The board state that
  * compares the scope's moments is left to the reader. Organiser-scope
  * automation moments get no row.
  * @param {MomentDefinition} moment The stored moment.
@@ -61,6 +68,7 @@ export function organizerMomentView(moment: MomentDefinition,
     eventId: scope.kind === "event" ? scope.eventId : null,
     moment: wire,
     plan: {anchor: {...planAnchorFor(moment)}, sentCount: tally.sent,
+      unconfirmedCount: tally.unconfirmed,
       nextRunAtMillis: moment.status === "armed" ?
         tally.nextDueAtMillis : null},
     version: 1};

@@ -76,6 +76,12 @@
           "maximum": 9007199254740991,
           "description": "Messages sent across every dispatched run."
         },
+        "unconfirmedCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Messages not sent because no host confirmed in time that these guests agreed. Absent from views written earlier."
+        },
         "nextRunAtMillis": {
           "type": [
             "integer",

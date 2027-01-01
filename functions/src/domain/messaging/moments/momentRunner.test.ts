@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {tallyRuns} from "./organizerMomentViews";
 import test from "node:test";
 import * as admin from "firebase-admin";
 import {FakeFirestore, type FakeData} from "../../../platform/testing/programFirestore";
@@ -1007,6 +1008,60 @@ test("a deferral landing past expiry terminates the run honestly", async () => {
   assert.equal(data.reason, "expired");
   assert.equal(depsBase.sent.length, 0);
 });
+
+/** A sangeet where one family said yes and one hasn't answered. */
+function unansweredHarness() {
+  const db = new FakeFirestore({});
+  seedProgram(db);
+  db.updateDoc("programHouseholds/hh1", {messagingConsent: null});
+  writeMoment(db, sangeetReminder);
+  const h = makeDeps(db, 1_100_000);
+  let confirmed = false;
+  const sweep = (nowMillis: number) => runMomentSweep({...h.deps,
+    nowMillis: () => nowMillis, loadConsentFacts: async (recipient) =>
+      recipient.householdId === "hh1" && !confirmed ?
+        {awaitsHostConfirmation: true} : {}});
+  const run = async () => (await db.doc(
+    `${MOMENT_RUNS_COLLECTION}/m_sangeet_7_1100000`).get()).data() as
+    Record<string, unknown>;
+  const toHousehold = () => h.sent.filter(({recipientKey}) =>
+    recipientKey === "household:hh1").length;
+  return {sweep, run, toHousehold, confirm: () => {
+    confirmed = true;
+  }};
+}
+
+test("a message waits for the host to confirm, then goes out once",
+  async () => {
+    const h = unansweredHarness();
+    await h.sweep(1_100_000);
+    assert.equal(h.toHousehold(), 0);
+    assert.equal((await h.run()).status, "planned");
+    assert.equal((await h.run()).dueAtMillis, 1_400_000);
+    h.confirm();
+    await h.sweep(1_400_000);
+    await h.sweep(1_460_000);
+    assert.equal(h.toHousehold(), 1);
+    assert.equal((await h.run()).status, "dispatched");
+  });
+
+test("a message that waited too long isn't sent, and the run says why",
+  async () => {
+    const h = unansweredHarness();
+    await h.sweep(1_100_000);
+    assert.equal((await h.run()).status, "planned");
+    // The sangeet starts at 2_000_000. Ten minutes before, it gives up.
+    await h.sweep(1_400_000);
+    const closed = await h.run();
+    assert.equal(closed.status, "dispatched");
+    assert.deepEqual(closed.suppressed, {hostConfirmation: 1});
+    // Confirming now changes nothing: it never goes out late.
+    h.confirm();
+    await h.sweep(1_700_000);
+    await h.sweep(2_060_000);
+    assert.equal(h.toHousehold(), 0);
+    assert.equal(tallyRuns([closed]).unconfirmed, 1);
+  });
 
 test("a quiet-hours deferral fires after wake, past planning grace",
   async () => {

@@ -1,6 +1,7 @@
 import {
   WHATSAPP_DISPATCHES, prepareWhatsappDispatch,
 } from "../../platform/delivery/whatsappDispatches";
+import {programWhatsappPermission} from "./programWhatsappPermission";
 import {openChannel, type OpenChannel} from
   "../../platform/messaging/openChannel";
 import {inviteAddressToken} from "../events/inviteLinkStore";
@@ -28,6 +29,7 @@ import type {
   OrganizerContactChannelStateDocument,
   OrganizerContactDocument,
   OrganizerMessageTemplateDocument,
+  OrganizerProgramDocument,
   OrganizerSenderConnectionDocument,
   ProgramGuestDocument,
   ProgramHouseholdDocument,
@@ -277,6 +279,8 @@ async function readCampaignFacts(
     endpointGuestRef ? tx.get(endpointGuestRef) : null,
     householdRef ? tx.get(householdRef) : null,
     endpointHistoryQuery ? tx.get(endpointHistoryQuery) : null,
+    program ? tx.get(db.collection("organizerPrograms")
+      .doc(program.programId)) : null,
   ]);
   const permission = readContactPermission(related[0]?.data(), sender);
   const channelState = related[1]?.data() as
@@ -315,6 +319,7 @@ async function readCampaignFacts(
     programSuppressionReason({
       organizerId: intent.context.organizerId,
       campaign, recipient, endpointGuest: scopedGuest, household,
+      program: related[9]?.data() as OrganizerProgramDocument | undefined,
       endpointHistory,
       connection, template, now,
     }) :
@@ -432,7 +437,8 @@ export function finalSuppressionReason(params: {
 
 // Program recipients carry no CRM identity: the gate is the endpoint
 // guest still resolving to the snapshotted phone, the household's live
-// explicit consent (granted:false suppresses; absent consent does not —
+// explicit consent (granted:false suppresses; absent consent does so only
+// while the program requires a confirmation its host hasn't given — a
 // save-the-date precedes the consent tick), recent sends to the same
 // endpoint for the frequency cap, then the shared sender gate.
 export function programSuppressionReason(params: {
@@ -441,6 +447,7 @@ export function programSuppressionReason(params: {
   recipient: OrganizerCampaignRecipientDocument;
   endpointGuest: ProgramGuestDocument | undefined;
   household: ProgramHouseholdDocument | undefined;
+  program: OrganizerProgramDocument | undefined;
   endpointHistory: OrganizerCampaignRecipientDocument[];
   connection: OrganizerSenderConnectionDocument | undefined;
   template: OrganizerMessageTemplateDocument | undefined;
@@ -464,11 +471,11 @@ export function programSuppressionReason(params: {
   ) {
     return "invalidEndpoint";
   }
-  const consent = params.household?.messagingConsent;
+  const permission = programWhatsappPermission(
+    params.household?.messagingConsent, params.program);
+  if (permission === "unconfirmed") return "unknownPermission";
   const refusal = channelRefusal("programAnnouncement", "whatsapp", {
-    phoneE164: params.endpointGuest.phoneE164, reachable: true,
-    permission: !consent ? "unknown" : consent.granted ? "granted" :
-      "stopped"});
+    phoneE164: params.endpointGuest.phoneE164, reachable: true, permission});
   if (refusal) return suppressionFrom(refusal);
   for (const prior of params.endpointHistory) {
     if (prior.optedOutAt) return "optedOut";
@@ -585,7 +592,11 @@ async function dispatchCampaignWhatsapp(
               program.householdId !== null && (!household ||
                 household.programId !== program.programId ||
                 household.organizerId !== intent.context.organizerId) ||
-              household?.messagingConsent?.granted === false) {
+              ["stopped", "unconfirmed"].includes(programWhatsappPermission(
+                household?.messagingConsent,
+                (await tx.get(db.collection("organizerPrograms")
+                  .doc(program.programId))).data() as
+                  OrganizerProgramDocument | undefined))) {
             return {kind: "withheld"};
           }
         }

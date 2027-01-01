@@ -8,6 +8,8 @@ import type {
 } from "../../platform/generated/firestoreAdminTypes";
 import {programFunctionOf, type ProgramFunction} from
   "../../platform/records/programEvents";
+import {programWhatsappConfirmationView} from
+  "./programWhatsappConfirmationView";
 
 export const organizerProgramViewsCollection = "organizerProgramViews";
 
@@ -72,6 +74,7 @@ export function organizerProgramView(programId: string,
     anonymizeAtMillis: program.anonymizeAt?.toMillis() ?? null,
     anonymizedAtMillis: program.anonymizedAt?.toMillis() ?? null,
     revision: program.revision,
+    whatsappConfirmation: programWhatsappConfirmationView(program),
     functionCount: ownFunctions.length,
     functions: ownFunctions.map(({id, data: fn}) => ({
       functionId: id,

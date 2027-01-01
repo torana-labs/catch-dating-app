@@ -909,10 +909,12 @@ async function loadProgramSelectionRows(params: {
       trait: null,
       permission: null,
       channelState: null,
-      eligibility: recipient.phoneE164 === null || declined ?
+      eligibility: recipient.phoneE164 === null || declined ||
+        recipient.unconfirmed ?
         "excluded" : "eligible",
       exclusionReason: recipient.phoneE164 === null ? "noVerifiedEndpoint" :
-        declined ? "optedOut" : null,
+        declined ? "optedOut" :
+          recipient.unconfirmed ? "unknownPermission" : null,
       endpointHash: recipient.phoneE164 === null ? null :
         hashEndpoint(recipient.phoneE164),
       programRecipient: recipient,

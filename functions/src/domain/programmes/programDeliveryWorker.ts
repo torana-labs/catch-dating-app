@@ -1,6 +1,9 @@
 import {
   WHATSAPP_DISPATCHES, prepareWhatsappDispatch,
 } from "../../platform/delivery/whatsappDispatches";
+import type {SkipReason} from "../../platform/messaging/chooser";
+import {programWhatsappPermission} from
+  "../messaging/programWhatsappPermission";
 import {openChannel, type HandPush, type OpenChannel} from
   "../../platform/messaging/openChannel";
 import {channelRefusal} from "../../platform/messaging/channelRefusal";
@@ -157,11 +160,14 @@ async function readRecipientEndpoint(
 }
 
 /** What the message module says about reminding this household or guest. */
-const reminderRefusal = ({e164, consent}: RecipientEndpointFacts) =>
-  channelRefusal("programReminder", "whatsapp", {
-    phoneE164: e164, reachable: e164 !== null,
-    permission: !consent ? "unknown" : consent.granted ? "granted" :
-      "stopped"});
+function reminderRefusal({e164, consent}: RecipientEndpointFacts,
+  program: OrganizerProgramDocument | undefined):
+  SkipReason | "unconfirmed" | null {
+  const permission = programWhatsappPermission(consent, program);
+  return permission === "unconfirmed" ? permission :
+    channelRefusal("programReminder", "whatsapp", {
+      phoneE164: e164, reachable: e164 !== null, permission});
+}
 
 /**
  * The domain gate for program reminders: the program must still be live,
@@ -171,7 +177,8 @@ const reminderRefusal = ({e164, consent}: RecipientEndpointFacts) =>
 async function readProgramGate(
   tx: Transaction, db: Firestore, intent: MessageIntent, now: number
 ): Promise<{gate: DeliveryDispatchGate;
-  recipient: RecipientEndpointFacts | null}> {
+  recipient: RecipientEndpointFacts | null;
+  program?: OrganizerProgramDocument}> {
   const programRef = db.collection("organizerPrograms").doc(intent.programId);
   const momentRef = db.collection("organizerMoments")
     .doc(intent.workflow.momentId);
@@ -196,7 +203,7 @@ async function readProgramGate(
   const moment = momentSnap.data() as {revision?: number} | undefined;
   return {gate: {kind: "allow", checkedAt: now,
     validUntil: Math.min(now + FACT_SNAPSHOT_MS, intent.expiresAt),
-    instructionRevision: moment?.revision ?? -1}, recipient};
+    instructionRevision: moment?.revision ?? -1}, recipient, program};
 }
 
 interface PreparedWhatsappSender {
@@ -248,7 +255,8 @@ export async function prepareProgramWhatsappChannel(
 
   const readFacts: ReadDeliveryFacts<MessageIntent, ProviderBinding> =
     async (tx, liveIntent, now) => {
-      const {gate, recipient} = await readProgramGate(tx, db, liveIntent, now);
+      const {gate, recipient, program} =
+        await readProgramGate(tx, db, liveIntent, now);
       const routes: DeliveryRouteReadiness<ProviderBinding>[] = [];
       if (gate.kind === "stop" || !recipient) {
         routes.push({routeId: "organizerProgramWhatsapp",
@@ -266,7 +274,7 @@ export async function prepareProgramWhatsappChannel(
         OrganizerSenderConnectionDocument | undefined;
       const tpl = liveTemplateSnap.data() as
         OrganizerMessageTemplateDocument | undefined;
-      const refusal = reminderRefusal(recipient);
+      const refusal = reminderRefusal(recipient, program);
       if (refusal || !recipient.endpointId) {
         routes.push({routeId: "organizerProgramWhatsapp",
           state: {kind: "blocked", reason: refusal === "stopped" ?
@@ -332,6 +340,9 @@ async function dispatchProgramWhatsapp(
       // with the claim — a later webhook status can verify against it.
       async (tx, record, liveAttempt, now) => {
         const recipient = await readRecipientEndpoint(tx, db, intent);
+        const program = (await tx.get(db.collection("organizerPrograms")
+          .doc(intent.programId))).data() as
+          OrganizerProgramDocument | undefined;
         const [connSnap, tplSnap] = await Promise.all([
           tx.get(db.collection("organizerSenderConnections")
             .doc(intent.whatsapp!.connectionId)),
@@ -344,7 +355,7 @@ async function dispatchProgramWhatsapp(
         OrganizerMessageTemplateDocument | undefined;
         const endpointHash = recipient.e164 ?
           whatsappEndpointHash(recipient.e164) : null;
-        if (recipient.withdrawn || reminderRefusal(recipient) ||
+        if (recipient.withdrawn || reminderRefusal(recipient, program) ||
           !recipient.e164 || !endpointHash || recipient.endpointId !==
           liveAttempt.binding.recipientEndpointId ||
           !conn || conn.status !== "active" || !conn.phoneNumberId ||
