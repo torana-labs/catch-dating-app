@@ -82,6 +82,7 @@ class _HostPeopleTextSheetState extends State<HostPeopleTextSheet>
               example: widget.placeholder,
               value: _text,
               onChanged: typed,
+              autofocus: true,
               lines: widget.lines,
             ),
         ],

@@ -131,7 +131,13 @@ class HostPersonBody extends StatelessWidget {
           ] else
             CatchStack(
               children: [
-                CatchAvatar.system(size: CatchAvatarSize.xxl, name: state.name),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: CatchAvatar.system(
+                    size: CatchAvatarSize.xxl,
+                    name: state.name,
+                  ),
+                ),
                 HostPersonName(state: state),
                 CatchButton(
                   label: l10n.hostPeopleMessage,

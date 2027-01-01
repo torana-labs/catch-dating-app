@@ -181,6 +181,7 @@ import 'entries/host_application_supper.dart';
 import 'entries/host_automations_phone.dart';
 import 'entries/host_campaign_phone.dart';
 import 'entries/host_chat_pages.dart';
+import 'entries/host_conversation_phone.dart';
 import 'entries/host_crawl_sweep.dart';
 import 'entries/host_create_brands.dart';
 import 'entries/host_create_colleges.dart';
@@ -2545,6 +2546,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
   ...hostChatPageCaptures,
   ...hostEventPageCaptures,
   hostCampaignFormCapture,
+  ...hostConversationCaptures,
   hostDoorPaymentQrCapture,
   hostFormatsCrawlChangePhoneCapture,
   ...hostOrganizerAgentCaptures,
