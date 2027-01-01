@@ -21195,7 +21195,9 @@
     "x-surface": "chats.presentation.event_profile",
     "x-audience": "shared"
   },
-  "eventProfileDisclosure": "Your name is visible when you join. Choose any extra details to share with people in this event chat, including its hosts. These choices apply only to this event.",
+  "eventProfileNotLoaded": "This profile didn’t load",
+  "@eventProfileNotLoaded": {"description": "An event profile page that could not be read.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.event_profile"},
+  "eventProfileDisclosure": "Your name shows when you join. Choose what else people in this event chat, its hosts included, can see. Your choices are for this event only.",
   "@eventProfileDisclosure": {
     "description": "Participant-controlled event profile sharing.",
     "x-owner": "product",
