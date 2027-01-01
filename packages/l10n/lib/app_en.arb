@@ -14842,8 +14842,6 @@
   "@hostSortNobodyTold": {"description": "Under the piles.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.forms.sort"},
   "hostSortTeamSees": "Your whole team sees these piles.",
   "@hostSortTeamSees": {"description": "Under the piles on Sort: who can see them.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.forms.sort"},
-  "hostSortNobodyYet": "Nobody has been told yet.",
-  "@hostSortNobodyYet": {"description": "In the bar on Sort before anyone is in or not now.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.forms.sort"},
   "hostSortNobodyTitle": "Nobody is waiting",
   "@hostSortNobodyTitle": {"description": "No one on this form waits for an answer.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.forms.sort"},
   "hostSortNobodyBody": "New people show up here to sort before you answer them.",

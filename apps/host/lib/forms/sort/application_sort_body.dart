@@ -243,8 +243,12 @@ class HostApplicationSortBody extends StatelessWidget {
           ),
         if (!state.loading && state.entries.isNotEmpty)
           CatchText(
-            l10n.hostSortTeamSees,
-            key: const ValueKey<String>('host-sort-team-sees'),
+            // Once someone is in or not now, the bar says who has been told.
+            state.count(HostPileFilter.letIn) +
+                        state.count(HostPileFilter.notNow) ==
+                    0
+                ? l10n.hostSortNobodyTold
+                : l10n.hostSortTeamSees,
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           ),
