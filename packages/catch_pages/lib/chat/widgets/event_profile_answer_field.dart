@@ -45,7 +45,7 @@ class EventProfileAnswerField extends StatelessWidget {
               ),
             ),
             if (selected case final value?)
-              CatchToggleInput.field(
+              CatchToggleInput(
                 value: value,
                 onChanged: onChanged,
                 semanticLabel: label,

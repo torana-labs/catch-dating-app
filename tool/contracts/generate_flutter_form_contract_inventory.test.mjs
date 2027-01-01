@@ -43,6 +43,16 @@ test("described input and individual choice tiles retain schema binding checks",
   ]);
 });
 
+test("a setting row cannot escape the missing-contract inventory", () => {
+  const results = scanCatchFieldCalls({source: `
+    CatchSettingRow(title: 'Bound', value: on, contract: reminders, onChanged: save);
+    CatchSettingRow(title: 'Missing binding', value: on, onChanged: save);
+  `});
+  assert.deepEqual(results.map(({symbol, contract}) => [symbol, contract]), [
+    ["settingRow", "reminders"], ["settingRow", null],
+  ]);
+});
+
 test("records top-level generated bindings without accepting nested arguments", () => {
   const results = scanCatchFieldCalls({
     source: `

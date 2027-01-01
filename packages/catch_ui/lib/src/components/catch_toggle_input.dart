@@ -1,15 +1,16 @@
-import 'dart:math' as math;
-
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
-import 'package:flutter/services.dart';
+import 'package:catch_ui/src/foundations/catch_transitions.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoSwitch;
 import 'package:material_ui/material_ui.dart';
 
-/// Catch settings toggle.
+/// Turns one setting on or off, at once.
 ///
-/// Matches the handoff `Toggle`: pill track, primary fill when on, quiet
-/// hairline-grey track when off, and a surface knob.
-class CatchToggleInput extends StatefulWidget {
+/// It is the phone's own switch in the Catch colors: the iPhone's on Apple
+/// devices and Android's everywhere else. So it can be dragged, it ticks, and
+/// it follows the phone's settings for motion and on and off labels. There is
+/// one size, and no screen or field draws another.
+class CatchToggleInput extends StatelessWidget {
   const CatchToggleInput({
     super.key,
     required this.value,
@@ -17,174 +18,87 @@ class CatchToggleInput extends StatefulWidget {
     this.contract,
     this.contractExemption,
     this.semanticLabel,
-  }) : _field = false;
-
-  /// Compact toggle geometry used by `CatchField.toggle`.
-  ///
-  /// Every Catch toggle retains one interaction and semantics implementation;
-  /// only the field handoff's geometry and motion tokens differ.
-  const CatchToggleInput.field({
-    super.key,
-    required this.value,
-    required this.onChanged,
-    this.contract,
-    this.contractExemption,
-    this.semanticLabel,
-  }) : _field = true;
+  });
 
   final bool value;
+
+  /// Null while the setting cannot change.
   final ValueChanged<bool>? onChanged;
   final CatchContractFieldConstraints? contract;
 
   /// @public the field-contract lint reads it where the field is built.
   final String? contractExemption;
   final String? semanticLabel;
-  final bool _field;
 
-  @override
-  State<CatchToggleInput> createState() => _CatchToggleInputState();
-}
-
-class _CatchToggleInputState extends State<CatchToggleInput> {
-  bool _showFocusHighlight = false;
-
-  void _activate() {
-    final onChanged = widget.onChanged;
-    if (onChanged != null) onChanged(!widget.value);
-  }
+  /// The iPhone's switch keeps this much clear space at each side of its
+  /// track, which would pull the track in from the end of its row.
+  static const double _appleSideSpace = CatchSpacing.s1;
+  static const double _appleTrackWidth = 51;
 
   @override
   Widget build(BuildContext context) {
     assert(
-      widget.contract == null ||
-          widget.contract!.valueTypes?.contains('boolean') != false,
+      contract == null || contract!.valueTypes?.contains('boolean') != false,
       'CatchToggleInput requires a boolean contract.',
     );
     final t = CatchTokens.of(context);
-    final enabled = widget.onChanged != null;
-    final trackColor = widget.value ? t.primary : t.line2;
-    final trackWidth = widget._field
-        ? CatchFieldTokens.toggleTrackWidth
-        : CatchLayout.toggleTrackWidth;
-    final trackHeight = widget._field
-        ? CatchFieldTokens.toggleTrackHeight
-        : CatchLayout.toggleTrackHeight;
-    final trackInset = widget._field
-        ? CatchFieldTokens.toggleTrackInset
-        : CatchLayout.toggleTrackPadding;
-    final knobExtent = widget._field
-        ? CatchFieldTokens.toggleKnobExtent
-        : CatchLayout.toggleKnobExtent;
-    final disabledOpacity = widget._field
-        ? CatchFieldTokens.savingToggleOpacity
-        : CatchOpacity.disabledControl;
-    final disableAnimations = MediaQuery.maybeOf(context)?.disableAnimations;
-    final alignmentDuration = disableAnimations == true
-        ? Duration.zero
-        : widget._field
-        ? CatchFieldTokens.standard
-        : CatchMotion.fast;
+    final apple = CatchPlatformTokens.usesAppleMetrics;
+    final onChanged = this.onChanged;
+    // The iPhone's switch ticks by itself.
+    void change(bool next) {
+      catchSelectionHaptic();
+      onChanged!(next);
+    }
 
     return Semantics(
-      label: widget.semanticLabel,
-      button: true,
-      toggled: widget.value,
-      enabled: enabled,
-      child: FocusableActionDetector(
-        enabled: enabled,
-        shortcuts: const <ShortcutActivator, Intent>{
-          SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
-          SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
-        },
-        actions: <Type, Action<Intent>>{
-          ActivateIntent: CallbackAction<ActivateIntent>(
-            onInvoke: (_) {
-              _activate();
-              return null;
-            },
-          ),
-        },
-        onShowFocusHighlight: (show) {
-          if (_showFocusHighlight != show) {
-            setState(() => _showFocusHighlight = show);
-          }
-        },
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: enabled ? _activate : null,
-          child: AnimatedOpacity(
-            duration: alignmentDuration,
-            curve: widget._field
-                ? CatchFieldTokens.curve
-                : CatchMotion.standardCurve,
-            opacity: enabled ? CatchOpacity.visible : disabledOpacity,
-            child: SizedBox(
-              key: widget._field ? const ValueKey('catch-field-toggle') : null,
-              width: math.max(
-                trackWidth,
-                CatchPlatformTokens.minimumInteractiveExtent,
-              ),
-              height: CatchPlatformTokens.minimumInteractiveExtent,
-              child: Center(
-                child: SizedBox(
-                  width: trackWidth,
-                  height: trackHeight,
-                  child: DecoratedBox(
-                    key: widget._field
-                        ? const ValueKey('catch-field-toggle-focus-outline')
-                        : null,
-                    position: DecorationPosition.foreground,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(CatchRadius.pill),
-                      border: _showFocusHighlight
-                          ? Border.all(
-                              color: t.ink,
-                              width: CatchFieldTokens.focusRingWidth,
-                            )
-                          : null,
-                    ),
-                    child: AnimatedContainer(
-                      key: widget._field
-                          ? const ValueKey('catch-field-toggle-track')
-                          : null,
-                      duration: alignmentDuration,
-                      curve: widget._field
-                          ? CatchFieldTokens.curve
-                          : CatchMotion.standardCurve,
-                      decoration: BoxDecoration(
-                        color: trackColor,
-                        borderRadius: BorderRadius.circular(CatchRadius.pill),
-                      ),
-                      child: AnimatedAlign(
-                        duration: alignmentDuration,
-                        curve: widget._field
-                            ? CatchFieldTokens.curve
-                            : CatchMotion.standardCurve,
-                        alignment: widget.value
-                            ? AlignmentDirectional.centerEnd
-                            : AlignmentDirectional.centerStart,
-                        child: Padding(
-                          padding: EdgeInsets.all(trackInset),
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: t.surface,
-                              borderRadius: BorderRadius.circular(
-                                CatchRadius.pill,
-                              ),
-                              boxShadow: CatchElevation.toggleKnob,
-                            ),
-                            child: SizedBox.square(dimension: knobExtent),
-                          ),
-                        ),
-                      ),
+      container: true,
+      label: semanticLabel,
+      child: GestureDetector(
+        // The switch is shorter than a finger's target; this fills the rest.
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: onChanged == null ? null : () => change(!value),
+        child: SizedBox(
+          width: apple ? _appleTrackWidth : GeneratedCatchSizeTokens.switchW,
+          height: CatchPlatformTokens.minimumInteractiveExtent,
+          child: apple
+              ? OverflowBox(
+                  maxWidth: _appleTrackWidth + _appleSideSpace * 2,
+                  child: CupertinoSwitch(
+                    value: value,
+                    onChanged: onChanged,
+                    activeTrackColor: t.primary,
+                    inactiveTrackColor: t.switchOff,
+                    thumbColor: t.onPrimary,
+                    inactiveThumbColor: CatchTokens.editorialWhite,
+                    focusColor: t.focus,
+                  ),
+                )
+              : Opacity(
+                  opacity: onChanged == null
+                      ? CatchOpacity.disabledControl
+                      : CatchOpacity.visible,
+                  // Android's paints on a Material, which not every page is.
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: Switch(
+                      value: value,
+                      onChanged: onChanged == null ? null : change,
+                      padding: EdgeInsets.zero,
+                      // Off, it is an outline around a smaller, darker dot.
+                      thumbColor: _onOff(t.onPrimary, t.ink3),
+                      trackColor: _onOff(t.primary, t.switchOff),
+                      trackOutlineColor: _onOff(Colors.transparent, t.ink3),
                     ),
                   ),
                 ),
-              ),
-            ),
-          ),
         ),
       ),
     );
   }
+
+  static WidgetStateProperty<Color> _onOff(Color on, Color off) =>
+      WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? on : off,
+      );
 }

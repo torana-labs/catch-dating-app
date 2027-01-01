@@ -21,15 +21,6 @@ abstract final class CatchElevation {
     ),
   ];
 
-  /// Toggle knob shadow from the handoff control primitive.
-  static const List<BoxShadow> toggleKnob = <BoxShadow>[
-    BoxShadow(
-      color: Color.fromRGBO(0, 0, 0, 0.25),
-      blurRadius: 3,
-      offset: Offset(0, 1),
-    ),
-  ];
-
   /// Floating block: popovers, the booking card, pinned bars.
   static List<BoxShadow> float(Brightness brightness) =>
       brightness == Brightness.dark
