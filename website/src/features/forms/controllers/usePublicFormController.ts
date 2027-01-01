@@ -31,6 +31,8 @@ import {readFormStorage, writeFormStorage, removeFormStorage} from "../api/publi
 import {
   groupingNeedsOwnYes,
   shapesGroups,
+  uploadContentType,
+  uploadProblem,
   validatePublicFormAnswers,
   visiblePublicFormSections,
   type PublicFormAnswer,
@@ -48,7 +50,7 @@ import {errorCode, phoneCodeProblem} from "@catch/web-data/errors";
 import {isPhoneCode, phoneCodeCopy, phoneCodeResendSeconds} from "@content/phoneField";
 
 export type PublicFormStage =
-  "loading" | "unavailable" | "identity" | "phoneCode" |
+  "loading" | "unavailable" | "notSent" | "identity" | "phoneCode" |
   "emailSent" | "form" | "review" | "payment" | "complete" | "withdrawn";
 
 type MessagingChoices = NonNullable<PublicOrganizerFormDraft["messagingChoices"]>;
@@ -111,6 +113,12 @@ export function usePublicFormController(publicFormId: string) {
   const recoveringPaymentRef = useRef(false);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
   const [dirtyRevision, setDirtyRevision] = useState(0);
+  /** Why the last answers aren't saved; empty once a later save worked. */
+  const [saveError, setSaveError] = useState("");
+  const [consentMissing, setConsentMissing] = useState(false);
+  /** The form could not be read, which says nothing about whether it is open. */
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [uploads, setUploads] = useState<
     Record<string, PublicFormUploadState>
   >({});
@@ -159,6 +167,26 @@ export function usePublicFormController(publicFormId: string) {
     Math.max(0, visibleSections.length - 1)
   )] ?? null;
   const guarded = useGuardedRequest();
+
+  /**
+   * Whether the form closed since it was opened. The answers stay, and the
+   * page shows the organizer's closing message as they wrote it.
+   */
+  const closedMeanwhile = useCallback(async (error: unknown) => {
+    const known = formRef.current;
+    if (errorCode(error) !== "functions/failed-precondition" || !known) return false;
+    const generation = authGenerationRef.current;
+    const latest = await getPublicOrganizerForm({publicFormId, sourceToken}).catch(() => null);
+    if (generation !== authGenerationRef.current) return true;
+    if (!latest || latest.availabilityStatus === "active") return false;
+    // The draft belongs to the version they answered.
+    formRef.current = {...known, availabilityStatus: latest.availabilityStatus,
+      availabilityMessage: latest.availabilityMessage};
+    setForm(formRef.current);
+    setStatus({message: "", tone: ""});
+    setStage(Object.keys(answersRef.current).length > 0 ? "notSent" : "unavailable");
+    return true;
+  }, [publicFormId, sourceToken]);
   const actionMutation = useMutation<void, unknown, () => Promise<void>>({
     mutationFn: (action) => action(),
     onError: (error) => {
@@ -362,11 +390,12 @@ export function usePublicFormController(publicFormId: string) {
         setStatus({message: "", tone: ""});
         setStage("form");
       } catch (error) {
-        if (generation !== authGenerationRef.current) return;
+        if (generation !== authGenerationRef.current || await closedMeanwhile(error)) return;
         setStatus({message: publicFormError(error), tone: "is-error"});
         const policy = nextForm.definition.identityPolicy;
-        setStage((checkingPayment && userRef.current) || policy === "anonymous" ?
-          "unavailable" : policy === "phoneVerified" ? "form" : "identity");
+        const failed = (checkingPayment && userRef.current !== null) || policy === "anonymous";
+        setLoadFailed(failed);
+        setStage(failed ? "unavailable" : policy === "phoneVerified" ? "form" : "identity");
       }
     })();
     startPromiseRef.current = operation;
@@ -375,7 +404,7 @@ export function usePublicFormController(publicFormId: string) {
     } finally {
       if (startPromiseRef.current === operation) startPromiseRef.current = null;
     }
-  }, [publicFormId, resumePayment, sourceToken]);
+  }, [closedMeanwhile, publicFormId, resumePayment, sourceToken]);
 
   useEffect(() => {
     let cancelled = false;
@@ -402,6 +431,9 @@ export function usePublicFormController(publicFormId: string) {
     setErrors({});
     setSectionIndex(0);
     setUploads({});
+    setSaveError("");
+    setConsentMissing(false);
+    setLoadFailed(false);
     setReceipt(null);
     receiptRef.current = null;
     setConsentActivationResponseId(null);
@@ -491,6 +523,7 @@ export function usePublicFormController(publicFormId: string) {
       .catch((error) => {
         if (cancelled) return;
         setStatus({message: publicFormError(error), tone: "is-error"});
+        setLoadFailed(!["functions/not-found", "functions/invalid-argument"].includes(errorCode(error)));
         setStage("unavailable");
       });
     return () => {
@@ -502,7 +535,7 @@ export function usePublicFormController(publicFormId: string) {
       verificationRef.current?.clear();
       unsubscribe();
     };
-  }, [publicFormId, resetPaymentSession, sourceToken, startDraft]);
+  }, [loadAttempt, publicFormId, resetPaymentSession, sourceToken, startDraft]);
 
   const flushSave = useCallback(() => {
     const generation = authGenerationRef.current;
@@ -540,10 +573,11 @@ export function usePublicFormController(publicFormId: string) {
         draftRef.current = updated;
         setDraft(updated);
         setSaveState("saved");
+        setSaveError("");
       } catch (error) {
         if (generation !== authGenerationRef.current) return;
         setSaveState("idle");
-        setStatus({message: publicFormError(error), tone: "is-error"});
+        setSaveError(publicFormError(error, publicFormsCopy.saveFailed));
         throw error;
       }
     };
@@ -555,7 +589,7 @@ export function usePublicFormController(publicFormId: string) {
   useEffect(() => {
     if (dirtyRevision === 0 || stage !== "form") return undefined;
     setSaveState("saving");
-    const timer = window.setTimeout(() => void flushSave(), 700);
+    const timer = window.setTimeout(() => void flushSave().catch(() => undefined), 700);
     return () => window.clearTimeout(timer);
   }, [dirtyRevision, flushSave, stage]);
 
@@ -590,6 +624,7 @@ export function usePublicFormController(publicFormId: string) {
   function updateConsent(value: boolean) {
     consentRef.current = value;
     setConsentAccepted(value);
+    setConsentMissing(false);
     setDirtyRevision((current) => current + 1);
   }
 
@@ -797,14 +832,13 @@ export function usePublicFormController(publicFormId: string) {
     const generation = authGenerationRef.current;
     const stillOwnsDraft = () => generation === authGenerationRef.current &&
       draftRef.current?.draftId === current.draftId;
-    const maximum = question.kind === "signature" ? 1 :
-      question.validation.maxFileCount ?? 1;
-    if (files.length > maximum) {
-      setStatus({
-        message: question.validation.customError ??
-          `${question.label} accepts at most ${maximum} file${maximum === 1 ? "" : "s"}.`,
-        tone: "is-error",
-      });
+    const failed = (reason: string) => setUploads((value) => ({
+      ...value,
+      [question.questionId]: {status: "error", label: reason},
+    }));
+    const problem = question.kind === "signature" ? null : uploadProblem(question, files);
+    if (problem) {
+      failed(problem);
       return;
     }
     setUploads((value) => ({
@@ -825,7 +859,7 @@ export function usePublicFormController(publicFormId: string) {
           questionId: question.questionId,
           requestId: randomId(),
           originalFileName: file.name,
-          contentType: requireSupportedContentType(file.blob.type),
+          contentType: uploadContentType(file.blob.type)!,
           sizeBytes: file.blob.size,
           sha256,
         });
@@ -855,16 +889,13 @@ export function usePublicFormController(publicFormId: string) {
       }));
       setStatus({message: "", tone: ""});
     } catch (error) {
-      if (!stillOwnsDraft()) return;
-      setUploads((value) => ({
-        ...value,
-        [question.questionId]: {
-          status: "error",
-          label: publicFormsCopy.uploadFailed,
-        },
-      }));
-      setStatus({message: publicFormError(error), tone: "is-error"});
+      if (stillOwnsDraft()) failed(publicFormError(error, publicFormsCopy.uploadFailed));
     }
+  }
+
+  function removeUpload(questionId: string) {
+    updateAnswer(questionId, []);
+    setUploads(({[questionId]: _removed, ...others}) => others);
   }
 
   function previousSection() {
@@ -884,8 +915,8 @@ export function usePublicFormController(publicFormId: string) {
       return;
     }
     if (!consentRef.current) {
-      setStatus({message: form?.definition.consent.consentCopy ??
-        publicFormsCopy.genericError, tone: "is-error"});
+      setStatus({message: "", tone: ""});
+      setConsentMissing(true);
       return;
     }
     if (!draftRef.current && formRef.current?.definition.identityPolicy ===
@@ -905,7 +936,8 @@ export function usePublicFormController(publicFormId: string) {
       return;
     }
     const generation = authGenerationRef.current;
-    await actionMutation.mutateAsync(async () => {
+    setStatus({message: "", tone: ""});
+    const send = async () => {
       await flushSave();
       if (generation !== authGenerationRef.current) return;
       const current = draftRef.current;
@@ -932,6 +964,38 @@ export function usePublicFormController(publicFormId: string) {
         const submitted = await guarded(() => submitOrganizerFormResponse(payload));
         if (generation === authGenerationRef.current) acceptReceipt(submitted);
       }
+    };
+    await actionMutation.mutateAsync(() => send().catch(async (error: unknown) => {
+      if (generation !== authGenerationRef.current || await closedMeanwhile(error)) return;
+      setStatus({message: publicFormError(error, publicFormsCopy.sendFailed), tone: "is-error"});
+    })).catch(() => undefined);
+  }
+
+  /** Reads a form that didn't load again; answers typed before signing in stay. */
+  function retryLoading() {
+    setStatus({message: "", tone: ""});
+    setLoadFailed(false);
+    setStage("loading");
+    if (formRef.current) void startDraft(formRef.current);
+    else setLoadAttempt((attempt) => attempt + 1);
+  }
+
+  /** From the closed page back to the answers, once the form takes them again. */
+  async function retryClosed() {
+    setStatus({message: "", tone: ""});
+    await actionMutation.mutateAsync(async () => {
+      const latest = await getPublicOrganizerForm({publicFormId, sourceToken});
+      const known = formRef.current;
+      if (latest.availabilityStatus !== "active" || !known) {
+        setStatus({message: publicFormsCopy.stillClosed, tone: ""});
+        return;
+      }
+      const open = draftRef.current ? {...known, availabilityStatus: latest.availabilityStatus,
+        availabilityMessage: latest.availabilityMessage} : latest;
+      formRef.current = open;
+      setForm(open);
+      if (draftRef.current) setStage("review");
+      else await startDraft(open);
     }).catch(() => undefined);
   }
 
@@ -1040,6 +1104,13 @@ export function usePublicFormController(publicFormId: string) {
     blurQuestion,
     code,
     consentAccepted,
+    consentMissing,
+    hasDraft: draft !== null,
+    loadFailed,
+    retryLoading,
+    retryClosed,
+    removeUpload,
+    saveError,
     messagingChoices,
     groupingChoices,
     updateGroupingOptOut,
@@ -1104,12 +1175,6 @@ async function sha256Hex(blob: Blob) {
   return [...new Uint8Array(digest)]
     .map((value) => value.toString(16).padStart(2, "0"))
     .join("");
-}
-
-function requireSupportedContentType(value: string) {
-  if (value === "image/jpeg" || value === "image/png" ||
-      value === "image/webp" || value === "application/pdf") return value;
-  throw new Error("Choose a JPEG, PNG, WebP, or PDF file.");
 }
 
 function stableStartRequestId(publicFormId: string, fallback: string) {
@@ -1229,9 +1294,9 @@ function sectionForFirstError(
   return index < 0 ? 0 : index;
 }
 
-function publicFormError(error: unknown) {
+function publicFormError(error: unknown, fallback: string = publicFormsCopy.genericError) {
   const problem = errorCode(error).startsWith("auth/") ? phoneCodeProblem(error) : null;
-  return problem ? phoneCodeCopy[problem] : errorText(error, publicFormsCopy.genericError);
+  return problem ? phoneCodeCopy[problem] : errorText(error, fallback);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

@@ -126,3 +126,13 @@ export const Payment: Story = {args: {controller: at({stage: "payment", form: {.
 export const Complete: Story = {parameters: {catchComponent: {id: "public_form_view", routeIds: ["public_form"], states: ["complete"]}}, args: {controller: at({stage: "complete", receipt})}};
 export const Withdrawn: Story = {args: {controller: at({stage: "withdrawn"})}};
 export const Unavailable: Story = {parameters: {catchComponent: {id: "public_form_view", routeIds: ["public_form"], states: ["unavailable"]}}, args: {controller: at({stage: "unavailable"})}};
+/** The organizer closed the form while the guest filled it in: nothing was sent, and the answers stay. */
+export const NotSent: Story = {args: {controller: at({stage: "notSent", hasDraft: true,
+  form: {...form, availabilityMessage: "We’re full for this month, see you in February"}})}};
+export const LoadFailed: Story = {args: {controller: at({stage: "unavailable", loadFailed: true, form: null})}};
+/** A file the question doesn't take, beside the one sent before, and a draft that isn't saved. */
+export const UploadFailed: Story = {args: {controller: at({
+  activeSection: {...section, questions: [question("photo", "A photo of you", "file", {required: false})]},
+  answers: {photo: ["asset-1"]}, uploads: {photo: {status: "error", label: "That file is too large. Choose one up to 10 MB."}},
+  saveState: "idle", saveError: publicFormsCopy.saveFailed})}};
+export const ConsentMissing: Story = {args: {controller: at({stage: "review", consentMissing: true})}};

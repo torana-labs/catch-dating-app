@@ -184,6 +184,129 @@ describe("form consent and authenticated draft ownership", () => {
     expect(beginOrganizerFormResponse).not.toHaveBeenCalled();
   });
 
+  describe("when something stops the guest", () => {
+    const nameQuestion = {questionId: "name", label: "Your name", kind: "shortText", required: true, options: [],
+      validation: {minLength: null, maxLength: null, patternPreset: null, customError: null}};
+    const named = {...form, definition: {...form.definition,
+      sections: [{sectionId: "details", title: "Details", questions: [nameQuestion]}]}};
+    const refusal = (code: string, message: string) => Object.assign(new Error(message), {code});
+
+    async function filled() {
+      getPublicOrganizerForm.mockResolvedValue(named);
+      beginOrganizerFormResponse.mockResolvedValue({...draft, form: named});
+      const {result} = renderHook(() => usePublicFormController("public-form-1"), {wrapper: wrapper()});
+      await waitFor(() => expect(result.current.stage).toBe("form"));
+      act(() => {
+        result.current.updateAnswer("name", "Tara");
+        result.current.updateConsent(true);
+      });
+      await act(async () => {await result.current.nextSection();});
+      expect(result.current.stage).toBe("review");
+      return result;
+    }
+
+    it("keeps the answers when the form closed, and sends them once it opens again", async () => {
+      const result = await filled();
+      submitOrganizerFormResponse.mockRejectedValueOnce(
+        refusal("functions/failed-precondition", "We're full, see you next month"));
+      getPublicOrganizerForm.mockResolvedValue({...named, availabilityStatus: "full",
+        availabilityMessage: "We're full, see you next month"});
+      await act(async () => {await result.current.submit();});
+      expect(result.current.stage).toBe("notSent");
+      expect(result.current.form?.availabilityMessage).toBe("We're full, see you next month");
+      expect(result.current.answers).toEqual({name: "Tara"});
+
+      await act(async () => {await result.current.retryClosed();});
+      expect(result.current.stage).toBe("notSent");
+      expect(result.current.status.message).toBe("The form is still closed.");
+
+      getPublicOrganizerForm.mockResolvedValue(named);
+      await act(async () => {await result.current.retryClosed();});
+      expect(result.current.stage).toBe("review");
+      await act(async () => {await result.current.submit();});
+      expect(result.current.stage).toBe("complete");
+    });
+
+    it("keeps the answers typed before a code when the form closes at the code", async () => {
+      let authChanged!: (value: {uid: string} | null) => void;
+      watchPublicFormAuthState.mockImplementation((listener) => {
+        authChanged = listener; listener(null); return vi.fn();
+      });
+      getPublicOrganizerForm.mockResolvedValueOnce(named);
+      const {result} = renderHook(() => usePublicFormController("public-form-1"), {wrapper: wrapper()});
+      await waitFor(() => expect(result.current.stage).toBe("form"));
+      act(() => result.current.updateAnswer("name", "Tara"));
+      beginOrganizerFormResponse.mockRejectedValueOnce(refusal("functions/failed-precondition", "Closed"));
+      getPublicOrganizerForm.mockResolvedValue({...named, availabilityStatus: "closed", availabilityMessage: "Closed"});
+      act(() => authChanged({uid: "person-1"}));
+      await waitFor(() => expect(result.current.stage).toBe("notSent"));
+      expect(result.current.hasDraft).toBe(false);
+
+      getPublicOrganizerForm.mockResolvedValue(named);
+      beginOrganizerFormResponse.mockResolvedValue({...draft, form: named});
+      await act(async () => {await result.current.retryClosed();});
+      expect(result.current.stage).toBe("form");
+      expect(result.current.answers).toEqual({name: "Tara"});
+    });
+
+    it("says that a refusal it can't explain sent nothing, and stays", async () => {
+      const result = await filled();
+      submitOrganizerFormResponse.mockRejectedValueOnce(refusal("functions/unavailable", "internal"));
+      await act(async () => {await result.current.submit();});
+      expect(result.current.stage).toBe("review");
+      expect(result.current.status).toEqual({tone: "is-error",
+        message: "Your answers weren’t sent. They’re still here. Try again."});
+    });
+
+    it("says by the box that consent is missing until it is given", async () => {
+      const result = await filled();
+      act(() => result.current.updateConsent(false));
+      await act(async () => {await result.current.submit();});
+      expect(result.current.consentMissing).toBe(true);
+      expect(result.current.status.message).toBe("");
+      expect(submitOrganizerFormResponse).not.toHaveBeenCalled();
+      act(() => result.current.updateConsent(true));
+      expect(result.current.consentMissing).toBe(false);
+    });
+
+    it("says that the last answers aren't saved until a later save works", async () => {
+      saveOrganizerFormResponseDraft.mockRejectedValueOnce(refusal("functions/unavailable", "internal"));
+      const result = await filled();
+      expect(result.current.saveError).toMatch(/aren’t saved yet/u);
+      expect(result.current.status.message).toBe("");
+      await act(async () => {await result.current.submit();});
+      expect(result.current.saveError).toBe("");
+      expect(result.current.stage).toBe("complete");
+    });
+
+    it("refuses a file that is too large before reading it, and keeps the earlier one", async () => {
+      const {result} = renderHook(() => usePublicFormController("public-form-1"), {wrapper: wrapper()});
+      await waitFor(() => expect(result.current.stage).toBe("form"));
+      act(() => result.current.updateAnswer("photo", ["photo-1"]));
+      const large = {size: 11 * 1024 * 1024, type: "image/png", arrayBuffer: vi.fn()};
+      await act(async () => {
+        await result.current.uploadAnswer({...photoQuestion, kind: "file"} as PublicFormQuestion,
+          [{blob: large as unknown as Blob, name: "photo.png"}]);
+      });
+      expect(result.current.uploads.photo).toEqual({status: "error",
+        label: "That file is too large. Choose one up to 10 MB."});
+      expect(large.arrayBuffer).not.toHaveBeenCalled();
+      expect(createOrganizerFormAssetIntent).not.toHaveBeenCalled();
+      expect(result.current.answers.photo).toEqual(["photo-1"]);
+      act(() => result.current.removeUpload("photo"));
+      expect(result.current.uploads.photo).toBeUndefined();
+    });
+  });
+
+  it("reads a form that didn't load again", async () => {
+    getPublicOrganizerForm.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    const {result} = renderHook(() => usePublicFormController("public-form-1"), {wrapper: wrapper()});
+    await waitFor(() => expect(result.current.loadFailed).toBe(true));
+    act(() => result.current.retryLoading());
+    await waitFor(() => expect(result.current.stage).toBe("form"));
+    expect(result.current.loadFailed).toBe(false);
+  });
+
   it("submits with an in-memory draft id when browser storage is unavailable", async () => {
     for (const method of ["getItem", "setItem", "removeItem"] as const) {
       vi.spyOn(Storage.prototype, method).mockImplementation(() => {throw new Error("Denied");});

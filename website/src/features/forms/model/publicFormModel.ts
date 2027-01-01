@@ -1,6 +1,8 @@
 import type {PublicOrganizerForm} from "../../../shared/firebase/firebase";
 import {catchPhoneE164} from "@catch/web-ui/phone";
 import {activePhoneCountry} from "@content/markets";
+import {publicFormsCopy} from "@content/forms";
+import {interpolateContent as fill} from "@content/interpolate";
 
 export type PublicFormDefinition = PublicOrganizerForm["definition"];
 export type PublicFormQuestion =
@@ -111,6 +113,54 @@ export function validatePublicFormAnswers(
     if (error) errors[question.questionId] = error;
   }
   return errors;
+}
+
+const uploadTypeNames = {
+  "image/jpeg": "JPEG", "image/png": "PNG", "image/webp": "WebP", "application/pdf": "PDF",
+} as const;
+
+const megabyte = 1024 * 1024;
+
+/** The type an upload is sent as, or null when forms don't take it. */
+export function uploadContentType(type: string): keyof typeof uploadTypeNames | null {
+  return Object.hasOwn(uploadTypeNames, type) ? type as keyof typeof uploadTypeNames : null;
+}
+
+/**
+ * What a file question takes. The server keeps the same rule
+ * (uploadPolicy in domain/forms/organizerFormResponses.ts).
+ */
+export function uploadRules(question: PublicFormQuestion) {
+  const {allowedMimeTypes, maxFileCount, maxFileSizeBytes} = question.validation;
+  const types = allowedMimeTypes.length > 0 ? allowedMimeTypes : Object.keys(uploadTypeNames);
+  const names = types.map((type) => uploadTypeNames[type as keyof typeof uploadTypeNames] ?? type);
+  const maxBytes = Math.min(maxFileSizeBytes ?? 10 * megabyte, 25 * megabyte);
+  return {
+    types, maxBytes, maxFiles: maxFileCount ?? 1,
+    typesText: names.length > 1 ? `${names.slice(0, -1).join(", ")} or ${names.at(-1)}` : names[0],
+    sizeText: maxBytes >= megabyte ? `${Math.floor(maxBytes / megabyte * 10) / 10} MB` :
+      `${Math.floor(maxBytes / 1024)} KB`,
+  };
+}
+
+/** What a file question takes, in one line for the guest. */
+export function uploadLimitText(question: PublicFormQuestion): string {
+  const {maxFiles, typesText, sizeText} = uploadRules(question);
+  return maxFiles > 1 ?
+    fill(publicFormsCopy.uploadLimitMany, {count: maxFiles, size: sizeText, types: typesText}) :
+    fill(publicFormsCopy.uploadLimit, {size: sizeText, types: typesText});
+}
+
+/** Why these files can't be sent for a file question, before any is read; null when they can. */
+export function uploadProblem(question: PublicFormQuestion,
+  files: ReadonlyArray<{blob: Blob}>): string | null {
+  const {types, maxBytes, maxFiles, typesText, sizeText} = uploadRules(question);
+  const problem = files.length > maxFiles ?
+    maxFiles === 1 ? publicFormsCopy.uploadOnlyOne : fill(publicFormsCopy.uploadTooMany, {count: maxFiles}) :
+    files.some(({blob}) => !types.includes(blob.type)) ? fill(publicFormsCopy.uploadTypeWrong, {types: typesText}) :
+      files.some(({blob}) => blob.size > maxBytes) ? fill(publicFormsCopy.uploadTooLarge, {size: sizeText}) : null;
+  // The organizer's own words first; the reason still follows.
+  return problem && [question.validation.customError, problem].filter(Boolean).join(" ");
 }
 
 /** As long as an answer typed under "Other" can be. */

@@ -124,11 +124,36 @@ describe("public form choices", () => {
     expect(screen.getByRole("radio", {name: "Mumbai"})).not.toBeNull();
   });
 
-  it("labels optional questions and does not give them native required validation", () => {
+  it("says optional only where another question must be answered", () => {
     renderForm({...city, required: false});
-    expect(screen.getByText("optional")).not.toBeNull();
-    expect(screen.queryByText("required")).toBeNull();
+    expect(screen.queryByText("optional")).toBeNull();
     expect((screen.getByRole("combobox") as HTMLSelectElement).required).toBe(false);
+    cleanup();
+    const form = usePublicFormController.mock.results.at(-1)!.value;
+    const questions = [{...city, required: false}, {...city, questionId: "other", label: "Other city"}];
+    const section = {title: "Your city", questions};
+    usePublicFormController.mockReturnValue({...form, activeSection: section, visibleSections: [section],
+      form: {...form.form, definition: {...form.form.definition, sections: [section]}}});
+    render(<MemoryRouter><PublicFormPage /></MemoryRouter>);
+    expect(screen.getAllByText("optional")).toHaveLength(1);
+    expect(screen.queryByText("required")).toBeNull();
+  });
+
+  it("says by the file question what it takes and why the last file failed", () => {
+    const photo = {...city, questionId: "photo", label: "Photo", kind: "file", options: [],
+      validation: {allowedMimeTypes: ["image/png"], maxFileCount: 2, maxFileSizeBytes: 5 * 1024 * 1024}} as unknown as PublicFormQuestion;
+    renderForm(photo);
+    expect(screen.getByText("Up to 2 files: PNG, up to 5 MB each")).not.toBeNull();
+    cleanup();
+    const removeUpload = vi.fn();
+    const form = usePublicFormController.mock.results.at(-1)!.value;
+    usePublicFormController.mockReturnValue({...form, answers: {photo: ["asset-1"]}, removeUpload,
+      uploads: {photo: {status: "error", label: "That file is too large. Choose one up to 5 MB."}}});
+    render(<MemoryRouter><PublicFormPage /></MemoryRouter>);
+    expect(screen.getByRole("alert").textContent).toBe("That file is too large. Choose one up to 5 MB.");
+    expect(screen.getByText("Your earlier upload is still attached.")).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", {name: "Remove upload"}));
+    expect(removeUpload).toHaveBeenCalledWith("photo");
   });
 
   it("keeps legacy canonical mappings organizer-only", () => {
@@ -191,6 +216,36 @@ describe("embedded public form resize", () => {
       HTMLElement.prototype.getBoundingClientRect = originalRect;
       window.history.replaceState({}, "", "/");
     }
+  });
+});
+
+describe("public form that can't go on", () => {
+  const form = {organizer: {name: "Neemwood Run Club"}, availabilityMessage: "We're full, see you next month",
+    definition: {title: "Join the Sunday run", sections: [], appearance: {preset: "minimal"}}};
+
+  it("says the answers weren't sent, in the organizer's words, and leads back to them", () => {
+    const setStage = vi.fn();
+    const retryClosed = vi.fn();
+    usePublicFormController.mockReturnValue({stage: "notSent", form, hasDraft: true, setStage, retryClosed,
+      status: {message: "", tone: ""}});
+    render(<MemoryRouter><PublicFormPage /></MemoryRouter>);
+    expect(screen.getByRole("heading", {name: "Your answers weren’t sent"})).not.toBeNull();
+    expect(screen.getByText("We're full, see you next month")).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", {name: "Back to your answers"}));
+    expect(setStage).toHaveBeenCalledWith("review");
+    fireEvent.click(screen.getByRole("button", {name: "Try again"}));
+    expect(retryClosed).toHaveBeenCalledOnce();
+  });
+
+  it("offers another try when the form didn't load, and blames nobody", () => {
+    const retryLoading = vi.fn();
+    usePublicFormController.mockReturnValue({stage: "unavailable", loadFailed: true, form: null, retryLoading,
+      status: {message: "Something went wrong. Please try again.", tone: "is-error"}});
+    render(<MemoryRouter><PublicFormPage /></MemoryRouter>);
+    expect(screen.getByRole("heading", {name: "This form didn’t load"})).not.toBeNull();
+    expect(screen.queryByText(/organizer may have/u)).toBeNull();
+    fireEvent.click(screen.getByRole("button", {name: "Try again"}));
+    expect(retryLoading).toHaveBeenCalledOnce();
   });
 });
 

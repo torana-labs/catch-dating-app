@@ -36,6 +36,8 @@ import {
   isTypedAnswer,
   shapesGroups,
   typedAnswerMaxLength,
+  uploadLimitText,
+  uploadRules,
   type PublicFormAnswer,
   type PublicFormQuestion as Question,
 } from "../model/publicFormModel";
@@ -182,6 +184,33 @@ function PublicFormStage({controller}: {controller: Controller}) {
 
   if (controller.stage === "loading") {
     return <FormLoading />;
+  }
+  if (controller.stage === "unavailable" && controller.loadFailed) {
+    return (
+      <>
+        <FormHead body={publicFormsCopy.loadFailedBody} title={publicFormsCopy.loadFailedTitle} />
+        <Actions>
+          <CatchButton label={publicFormsCopy.tryAgain} onPressed={controller.retryLoading} />
+        </Actions>
+      </>
+    );
+  }
+  if (controller.stage === "notSent") {
+    return (
+      <>
+        <FormHead body={controller.form?.availabilityMessage ?? publicFormsCopy.unavailableBody} title={publicFormsCopy.notSentTitle} />
+        <Note>{publicFormsCopy.notSentKept}</Note>
+        <Actions>
+          {controller.hasDraft ? (
+            <CatchButton label={publicFormsCopy.backToAnswers}
+              onPressed={controller.pending ? null : () => controller.setStage("review")} variant="secondary" />
+          ) : null}
+          <CatchButton label={publicFormsCopy.tryAgain} onPressed={() => void controller.retryClosed()}
+            status={controller.pending ? "loading" : "idle"} />
+        </Actions>
+        <StatusLine status={controller.status} />
+      </>
+    );
   }
   if (controller.stage === "unavailable") {
     return (
@@ -395,6 +424,8 @@ function QuestionStage({controller}: {controller: Controller}) {
     part.questions).find((question) => question.kind === "phone" &&
       question.canonicalFieldId === "phoneNumber");
   const phoneVerificationForm = definition.identityPolicy === "phoneVerified";
+  // "Optional" says something only where something else must be answered.
+  const someRequired = definition.sections.some((part) => part.questions.some((question) => question.required));
   return (
     <>
       <FormHead body={definition.description} title={definition.title} />
@@ -421,7 +452,9 @@ function QuestionStage({controller}: {controller: Controller}) {
             key={question.questionId}
             onChange={(answer) => controller.updateAnswer(question.questionId, answer)}
             onBlur={() => controller.blurQuestion(question.questionId)}
+            onRemoveUpload={() => controller.removeUpload(question.questionId)}
             onUpload={(files) => controller.uploadAnswer(question, files)}
+            optional={someRequired && !question.required}
             question={question}
             upload={controller.uploads[question.questionId]}
           />
@@ -435,8 +468,9 @@ function QuestionStage({controller}: {controller: Controller}) {
           onPressed={controller.uploadInProgress || controller.reusePending ? null : () => void controller.nextSection()} />
       </Actions>
       {controller.phoneFailed ? null : <StatusLine status={controller.status} />}
-      <Note>{controller.saveState === "saving" ? publicFormsCopy.saveStatus :
-        controller.saveState === "saved" ? publicFormsCopy.savedStatus : ""}</Note>
+      <StatusLine status={controller.saveState === "saving" ? {message: publicFormsCopy.saveStatus, tone: ""} :
+        controller.saveError ? {message: controller.saveError, tone: "is-error"} :
+          {message: controller.saveState === "saved" ? publicFormsCopy.savedStatus : "", tone: ""}} />
     </>
   );
 }
@@ -555,20 +589,20 @@ function InlinePhoneVerification({controller, question}: {controller: Controller
 
 /**
  * A question the board draws with its label over the control: the label and
- * whether it is required, its help, where the answer is kept, the control and
+ * whether it is optional, its help, where the answer is kept, the control and
  * its error. Fields carry the label themselves, hidden, so they keep their
  * names; choices and uploads are a labelled group.
  */
-function QuestionBlock({children, disclosure, error, footer, help, label, note, requiredLabel}: {
+function QuestionBlock({children, disclosure, error, footer, help, label, note, optional}: {
   children: ReactNode; disclosure?: string; error?: string; footer?: ReactNode; help?: string; label: string;
-  note?: string; requiredLabel: string;
+  note?: string; optional?: boolean;
 }) {
   const id = useId();
   return (
     <CatchStack aria-describedby={disclosure ? `${id}-disclosure` : undefined} aria-labelledby={`${id}-label`} gap={8} role="group">
       <CatchStack gap={2}>
         <CatchText id={`${id}-label`} variant="label-action">
-          {label} <CatchText as="span" tone="secondary" variant="body-meta">{requiredLabel}</CatchText>
+          {label}{optional ? <> <CatchText as="span" tone="secondary" variant="body-meta">{publicFormsCopy.optionalSuffix}</CatchText></> : null}
         </CatchText>
         {help ? <CatchText tone="secondary" variant="body-small">{help}</CatchText> : null}
         {disclosure ? <CatchText id={`${id}-disclosure`} tone="secondary" variant="body-small">{disclosure}</CatchText> : null}
@@ -663,7 +697,9 @@ function QuestionField({
   grouping,
   onChange,
   onBlur,
+  onRemoveUpload,
   onUpload,
+  optional,
   question,
   upload,
 }: {
@@ -674,17 +710,19 @@ function QuestionField({
   grouping?: {allowed: boolean; onChange: (allowed: boolean) => void};
   onChange: (answer: PublicFormAnswer) => void;
   onBlur: () => void;
+  onRemoveUpload: () => void;
   onUpload: (files: Array<{blob: Blob; name: string}>) => Promise<void>;
+  optional: boolean;
   question: Question;
   upload?: {status: "uploading" | "ready" | "error"; label: string};
 }) {
-  const requiredLabel = question.required ? publicFormsCopy.requiredSuffix : publicFormsCopy.optionalSuffix;
   const disclosure = question.answerDestination === "catchProfile" ?
     publicFormsCopy.profileFieldDisclosure :
     question.answerDestination === "organizerCard" ?
       publicFormsCopy.organizerCardFieldDisclosure : undefined;
   const common = {
     help: question.helpText ?? (question.kind === "multiChoice" ? publicFormsCopy.chooseAny : undefined),
+    optional,
     disclosure,
     footer: grouping ? (
       <CatchCheckboxInput label={publicFormsCopy.groupingAllow} onChanged={grouping.onChange}
@@ -692,7 +730,6 @@ function QuestionField({
     ) : undefined,
     label: question.label,
     note: shapesGroups(question) && !grouping ? publicFormsCopy.groupingUsed : undefined,
-    requiredLabel,
   };
   const fieldId = `form-question-${question.questionId}`;
   if (question.canonicalFieldId === "city" &&
@@ -829,15 +866,16 @@ function QuestionField({
   }
   if (question.kind === "file") {
     const current = Array.isArray(answer) ? answer : [];
-    const accepted = question.validation.allowedMimeTypes.length > 0 ?
-      question.validation.allowedMimeTypes.join(",") :
-      "image/jpeg,image/png,image/webp,application/pdf";
+    const accepted = uploadRules(question).types.join(",");
     const label = current.length > 0 ? publicFormsCopy.replaceFiles : publicFormsCopy.selectFiles;
-    const status = upload?.label ?? (current.length > 0 ? publicFormsCopy.uploadedFile : undefined);
+    const failed = upload?.status === "error";
+    const status = failed ? (current.length > 0 ? publicFormsCopy.uploadKept : undefined) :
+      upload?.label ?? (current.length > 0 ? publicFormsCopy.uploadedFile : undefined);
     const uploading = upload?.status === "uploading";
     return (
-      <QuestionBlock {...common} error={error}>
+      <QuestionBlock {...common} error={failed ? upload.label : error}>
         <CatchStack gap={6}>
+          <CatchText tone="secondary" variant="body-small">{uploadLimitText(question)}</CatchText>
           <CatchStack align="start">
             <CatchFilePickerButton accept={accepted} label={label} multiple={(question.validation.maxFileCount ?? 1) > 1}
               onChanged={uploading ? null : (_file, files) => {
@@ -848,21 +886,21 @@ function QuestionField({
         </CatchStack>
         {current.length > 0 ? (
           <CatchStack align="start">
-            <CatchButton label={publicFormsCopy.removeUpload} onPressed={() => onChange([])} size="sm" variant="quiet" />
+            <CatchButton label={publicFormsCopy.removeUpload} onPressed={onRemoveUpload} size="sm" variant="quiet" />
           </CatchStack>
         ) : null}
       </QuestionBlock>
     );
   }
   return (
-    <QuestionBlock {...common} error={error}>
+    <QuestionBlock {...common} error={upload?.status === "error" ? upload.label : error}>
       <CatchSignatureInput
         clearLabel={publicFormsCopy.clearSignature}
         disabled={upload?.status === "uploading"}
         instruction={publicFormsCopy.signatureInstruction}
         onSave={(blob) => onUpload([{blob, name: "signature.png"}])}
         saveLabel={answer ? publicFormsCopy.replaceFiles : publicFormsCopy.saveSignature}
-        status={upload?.label ?? (answer ? publicFormsCopy.signatureReady : undefined)}
+        status={(upload?.status === "error" ? undefined : upload?.label) ?? (answer ? publicFormsCopy.signatureReady : undefined)}
         typedNameLabel={publicFormsCopy.typedSignatureLabel}
       />
     </QuestionBlock>
@@ -896,7 +934,8 @@ function ReviewStage({controller}: {controller: Controller}) {
       <CatchMetaRow columns={1} entries={questions.map((question) => ({
         label: question.label,
         value: question.kind === "file" || question.kind === "signature" ?
-          (controller.answers[question.questionId] ? publicFormsCopy.uploadedAnswer : publicFormsCopy.unanswered) :
+          [hasAnswer(controller.answers[question.questionId]) ? publicFormsCopy.uploadedAnswer : publicFormsCopy.unanswered,
+            ...(controller.uploads[question.questionId]?.status === "error" ? [publicFormsCopy.uploadLastFailed] : [])].join(". ") :
           answerSummary(question, controller.answers[question.questionId], controller.form?.cityOptions) ||
             publicFormsCopy.unanswered,
       }))} />
@@ -914,6 +953,9 @@ function ReviewStage({controller}: {controller: Controller}) {
         <CatchText tone="secondary" variant="body-small">{definition.consent.retentionCopy}</CatchText>
         <CatchCheckboxInput label={definition.consent.consentCopy} onChanged={(checked) => controller.updateConsent(checked)}
           value={controller.consentAccepted} />
+        {controller.consentMissing ? (
+          <CatchText role="alert" tone="danger" variant="body-small">{publicFormsCopy.consentMissing}</CatchText>
+        ) : null}
       </CatchSurface>
       {offer && (offer.organizerWhatsapp || offer.catchWhatsapp || offer.organizerOperationsWhatsapp ||
         offer.organizerMarketingWhatsapp || offer.catchMarketingWhatsapp) ? (
@@ -984,6 +1026,8 @@ function PaymentStage({controller}: {controller: Controller}) {
     </>
   );
 }
+
+const hasAnswer = (answer: PublicFormAnswer | undefined) => Array.isArray(answer) ? answer.length > 0 : Boolean(answer);
 
 function toggleValue(values: string[], value: string) {
   return values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
