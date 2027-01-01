@@ -205,7 +205,7 @@ together), `bar20`, `styles`; the raw text style lints.
 |---|---|---|
 | Plain | No box | A page's opening text |
 | Tile | Grey fill, 20 corners (16 on Android), no outline, no shadow | A group of related facts or one task |
-| Nested | A tile inside a tile: 16 corners | One level only |
+| Nested | A tile inside a tile or a spotlight: 16 corners. Straight on a floating block a tile keeps its 20 | One level only |
 | Notice | The pale tint of its tone, 16 corners, its icon first | A message about what is around it: help, a warning, a result, why a save failed |
 | Spotlight | A format color or ink, 24 corners | The one thing that matters most; one per screen |
 | Floating | White with a shadow, 24 corners | Sheet, dialog, tab bar, menu, the dock's card on a wide window. A sheet is square where it meets the bottom of the screen |
