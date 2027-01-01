@@ -13,8 +13,10 @@ import 'package:catch_bookings/data/health_activity_repository.dart';
 import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_bookings/domain/event_viewer_state.dart';
 import 'package:catch_bookings/domain/weekly_activity_summary.dart';
+import 'package:catch_connections/data/cross_paths_repository.dart';
 import 'package:catch_connections/data/match_repository.dart';
 import 'package:catch_connections/data/swipe_repository.dart';
+import 'package:catch_connections/domain/cross_paths_invitation.dart';
 import 'package:catch_connections/domain/cross_paths_suggestion.dart';
 import 'package:catch_connections/domain/match.dart';
 import 'package:catch_connections/domain/swipe.dart';
@@ -30,6 +32,7 @@ import 'package:catch_consumer_app/chats/event_chat_directory_controller.dart';
 import 'package:catch_consumer_app/companion/event_success_companion_screen.dart';
 import 'package:catch_consumer_app/companion/event_success_live_effects_controller.dart';
 import 'package:catch_consumer_app/cross_paths/cross_paths_explore_card.dart';
+import 'package:catch_consumer_app/cross_paths/cross_paths_invitation_screen.dart';
 import 'package:catch_consumer_app/explore/explore_cross_paths_provider.dart';
 import 'package:catch_consumer_app/explore/explore_feed_providers.dart';
 import 'package:catch_consumer_app/explore/explore_feed_view_model.dart';
@@ -999,6 +1002,34 @@ Future<void> _driveExploreToCrossPaths(WidgetTester tester) async {
   );
   await pumpFeatureUi(tester);
 }
+
+Future<void> _driveExploreToFilters(WidgetTester tester) async {
+  await tester.tap(
+    find.descendant(
+      of: find.byKey(const ValueKey('explore-search')),
+      matching: find.byType(CatchSearchFilterButton),
+    ),
+  );
+  await pumpFeatureUi(tester);
+}
+
+final _crossPathsInvitation = CrossPathsInvitation(
+  id: 'capture-invitation',
+  eventId: memberDiscoveryEvents[2].id,
+  senderUid: _exploreCrossPathsSuggestion.profile.uid,
+  recipientUid: captureViewerUid,
+  participantIds: [_exploreCrossPathsSuggestion.profile.uid, captureViewerUid],
+  status: CrossPathsInvitationStatus.pending,
+  createdAt: memberDiscoveryEvents[2].startTime,
+  updatedAt: memberDiscoveryEvents[2].startTime,
+  expiresAt: memberDiscoveryEvents[2].startTime,
+  respondedAt: null,
+  cancelledAt: null,
+  invalidatedAt: null,
+  invalidationReason: null,
+  conversationId: null,
+  pairHoldId: null,
+);
 
 class _CaptureBandraDeviceLocation extends DeviceLocation {
   @override
@@ -7314,6 +7345,39 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         highRatedOnly: true,
       ),
     ),
+  ),
+  ScreenCaptureEntry(
+    id: 'explore_filter_sheet',
+    routeIds: const <String>['exploreScreen'],
+    device: CaptureDevice.reviewTall,
+    includeOverlays: true,
+    providerOverrides: _exploreProviderOverrides(),
+    drive: _driveExploreToFilters,
+    builder: (context) => _exploreCapture(
+      seedFilters: const _ExploreCaptureFilterSeed(
+        distance: ExploreDistanceFilter.fiveKm,
+        highRatedOnly: true,
+      ),
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'cross_paths_invitation',
+    routeIds: const <String>['crossPathsInvitationScreen'],
+    device: CaptureDevice.reviewTall,
+    providerOverrides: [
+      uidProvider.overrideWith((ref) => Stream.value(captureViewerUid)),
+      watchCrossPathsInvitationProvider(
+        _crossPathsInvitation.id,
+      ).overrideWith((ref) => Stream.value(_crossPathsInvitation)),
+      watchPublicProfileProvider(_crossPathsInvitation.senderUid).overrideWith(
+        (ref) => Stream.value(_exploreCrossPathsSuggestion.profile),
+      ),
+      watchEventProvider(
+        _crossPathsInvitation.eventId,
+      ).overrideWith((ref) => Stream.value(memberDiscoveryEvents[2])),
+    ],
+    builder: (context) =>
+        CrossPathsInvitationScreen(invitationId: _crossPathsInvitation.id),
   ),
   ScreenCaptureEntry(
     id: 'explore_unclaimed_host_projection',

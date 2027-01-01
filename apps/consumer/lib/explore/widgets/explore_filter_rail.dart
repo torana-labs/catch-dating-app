@@ -141,6 +141,9 @@ class ExploreFilterSheet extends StatelessWidget {
   final VoidCallback? onOpenSettings;
   final bool showJoinedOnly;
 
+  /// The value of "Any", where nothing is narrowed down.
+  static const _any = '';
+
   @override
   Widget build(BuildContext context) {
     final sheetState =
@@ -158,6 +161,20 @@ class ExploreFilterSheet extends StatelessWidget {
     final area = sheetState.areaOptions
         .where((area) => exploreFilterValuesMatch(filters.area, area))
         .firstOrNull;
+    final any = CatchSelectionMenuItem<String>(
+      value: _any,
+      label: l10n.exploreExploreScreenStateLabelAny,
+    );
+    // The filters turn one value on or off: Any turns off the one that is on.
+    ValueChanged<String?>? pick(
+      ValueChanged<String>? toggle, {
+      required String? on,
+    }) => toggle == null
+        ? null
+        : (picked) {
+            final value = picked == null || picked == _any ? on : picked;
+            if (value != null) toggle(value);
+          };
     return CatchSheet.sections(
       [
         CatchSection(
@@ -191,41 +208,28 @@ class ExploreFilterSheet extends StatelessWidget {
                     ),
                 ],
               ),
-            CatchChoiceField<ActivityKind>(
+            CatchChoiceField<String>(
               key: const ValueKey('explore-filter-activity'),
               label: l10n.exploreExploreFilterRailTextActivity,
-              value: activity,
-              placeholder: l10n.exploreExploreScreenStateLabelAny,
-              optional: true,
+              value: activity?.name ?? _any,
               options: [
+                any,
                 for (final kind in primaryBrowseActivityKinds)
-                  CatchSelectionMenuItem(value: kind, label: kind.label),
+                  CatchSelectionMenuItem(value: kind.name, label: kind.label),
               ],
-              // Turning off the one that is on leaves any.
-              onChanged: onToggleActivityTag == null
-                  ? null
-                  : (picked) => switch (picked ?? activity) {
-                      final kind? => onToggleActivityTag!(kind.name),
-                      null => null,
-                    },
+              onChanged: pick(onToggleActivityTag, on: activity?.name),
             ),
             if (sheetState.areaOptions.isNotEmpty)
               CatchChoiceField<String>(
                 key: const ValueKey('explore-filter-area'),
                 label: l10n.exploreExploreFilterRailTextArea,
-                value: area,
-                placeholder: l10n.exploreExploreScreenStateLabelAny,
-                optional: true,
+                value: area ?? _any,
                 options: [
+                  any,
                   for (final area in sheetState.areaOptions)
                     CatchSelectionMenuItem(value: area, label: area),
                 ],
-                onChanged: onToggleArea == null
-                    ? null
-                    : (picked) => switch (picked ?? area) {
-                        final area? => onToggleArea!(area),
-                        null => null,
-                      },
+                onChanged: pick(onToggleArea, on: area),
               ),
           ],
         ),

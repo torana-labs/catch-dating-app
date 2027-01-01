@@ -101,6 +101,9 @@ void main() {
     await pick('area', 'Juhu');
     expect(filters.area, 'Juhu');
     expect(find.text('Juhu'), findsOneWidget);
+    await pick('area', 'Any');
+    expect(filters.area, isNull);
+    expect(filters.activityTag, ActivityKind.dinner.name);
   });
 
   testWidgets('a distance that could not be used says why, beside it', (
