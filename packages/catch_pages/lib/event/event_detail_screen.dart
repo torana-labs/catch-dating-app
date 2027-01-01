@@ -284,20 +284,21 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       final booked = eventDetailHoldsPlace(participation);
       final invited = widget.invitedTo != null;
       // Left out while there is nothing to say, so the page keeps one gap
-      // between its sections.
+      // between its sections. Until the entry is read, and when that fails,
+      // the section itself decides whether to say so.
       final entry =
           guest == null ||
               (!booked && !invited) ||
               !EventEntrySection.says(
-                ref
-                    .watch(
-                      eventEntryControllerProvider(
-                        event.id,
-                        booked: booked,
-                        invitedTo: widget.invitedTo,
-                      ),
-                    )
-                    .value,
+                _catchAsyncState(
+                  ref.watch(
+                    eventEntryControllerProvider(
+                      event.id,
+                      booked: booked,
+                      invitedTo: widget.invitedTo,
+                    ),
+                  ),
+                ).value,
                 invited: invited,
               )
           ? null
