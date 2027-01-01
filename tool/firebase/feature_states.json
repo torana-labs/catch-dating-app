@@ -12,6 +12,7 @@
     "ENABLE_OBSERVABILITY_COLLECTION": "Error collection outside production.",
     "VITE_ADMIN_DATA_MODE": "Sample or live data in Admin.",
     "WEBSITE_AUTO_ROLLBACK": "A release safeguard.",
+    "PROOF_REUSE_SHADOW": "A measurement in CI.",
     "grantProgramStaff": "Staff invites replaced it. Kept for older installed Host apps.",
     "markEventAttendance": "The guest list's check-in replaced it. Kept for older installed Host apps.",
     "markEventAttendeeAttendance": "The guest list's check-in replaced it. Kept for older installed Host apps.",

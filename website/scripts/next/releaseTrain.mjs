@@ -13,6 +13,7 @@ import {sourceCiPasses} from "../../../tool/ci/required_ci_floor.mjs";
 import {firebaseOrigin} from "./liveOriginCheck.mjs";
 import {brand} from "../../../packages/brand/index.mjs";
 import {nxLanes} from "../../../tool/nx/select_lanes.mjs";
+import {WEBSITE_VALIDATION_TITLE} from "../../../tool/ci/ci_nightly.mjs";
 
 // The website release train. After main CI completes (or on the hourly
 // fallback), it previews the newest commit of main whose own CI passed with
@@ -22,25 +23,25 @@ import {nxLanes} from "../../../tool/nx/select_lanes.mjs";
 // adding one makes it wait for approval again), then runs the existing
 // promotion workflow on that exact preview. It never
 // relaxes either workflow's own checks; it only removes the hand dispatches.
-// When the website changed since live but main's head ran no website
-// validation of its own, it first runs CI on that head planned from live, so a docs or
-// tooling merge on top of a website change never strands it.
+// When the website changed since live but no commit since has website validation
+// with captures, it first runs CI's website and capture lanes on main's head.
+// That run renders the iPhone captures on a Mac when they are stale, which no
+// merge queue entry, main push or nightly does, so a release always carries
+// captures of its own source.
 
 export const APPROVAL_ENVIRONMENT = "prod";
 export const PREVIEW_WORKFLOW = "website-next-preview.yml";
 export const PROMOTE_WORKFLOW = "website-next-promote.yml";
 export const CI_WORKFLOW = "ci.yml";
-// The inputs the train's validation dispatch sends: plan every commit since
-// live, as a main push does, so only the lanes those commits touched run
-// (a website change selects Marketing validation and captures). Full CI ran
-// Flutter, visual and app builds for website-only changes, about 125 of its
-// 250 runner-minutes (20 dispatches on 11-12 Nov 2026). GitHub rejects a
-// dispatch whose inputs the workflow does not declare (HTTP 422, run
-// 42944434174), so ci.yml's workflow_dispatch must declare each of these.
-export function ciValidationInputs(liveSha) {
-  assert.match(liveSha ?? "", /^[a-f0-9]{40}$/u, "Validation plans from the exact live commit");
-  return {base_sha: liveSha};
-}
+// The inputs the train's validation dispatch sends: only the website and
+// capture lanes. The merge queue already ran every other lane on each commit
+// since live. GitHub rejects a dispatch whose inputs the workflow does not
+// declare (HTTP 422, run 42944434174), so ci.yml's workflow_dispatch must
+// declare each of these.
+export const ciValidationInputs = () => ({website: "true"});
+/** The validations a train already dispatched for a commit; the nightly and runs by hand are not its own. */
+export const trainValidations = (runs, sha) => runs.filter((run) => run.head_sha === sha &&
+  run.triggering_actor?.login === BOT && run.display_title === WEBSITE_VALIDATION_TITLE);
 const BOT = "github-actions[bot]";
 const POLL_MS = 20_000;
 
@@ -91,7 +92,7 @@ export function planDecision({event, eventConclusion, mainSha, lineage, candidat
   assert.equal(typeof websiteChanged, "boolean", "Whether the website changed since live must be known");
   if (!websiteChanged) return skip("website_unchanged_since_live");
   // Otherwise the website changes since live would wait for the next website
-  // merge. Validate the head with CI planned from live, once: a failed run stops the train
+  // merge. Validate the head once: a failed run stops the train
   // until a person re-runs it or main moves on.
   if (validationRuns.some((run) => run.status !== "completed")) return skip("website_validation_running");
   if (validationRuns.length > 0) return skip("website_validation_failed");
@@ -217,14 +218,14 @@ async function plan() {
   const unvalidated = !lineage.alreadyLive && servedSha !== mainSha && !candidate;
   const websiteChanged = unvalidated ? websiteChangedBetween(lineage.liveSha, mainSha) : undefined;
   const validationRuns = unvalidated ? github(`repos/${repository}/actions/workflows/${CI_WORKFLOW}/runs?branch=main&event=workflow_dispatch&head_sha=${mainSha}&per_page=100`)
-    .workflow_runs.filter((run) => run.head_sha === mainSha && run.triggering_actor?.login === BOT) : [];
+    .workflow_runs : [];
   const decision = planDecision({event: process.env.GITHUB_EVENT_NAME,
     eventConclusion: process.env.EVENT_CONCLUSION, mainSha, lineage, candidate,
-    websiteChanged, validationRuns, servedSha});
+    websiteChanged, validationRuns: trainValidations(validationRuns, mainSha), servedSha});
   output({release: String(decision.release), validate: String(decision.validate), source_sha: decision.sourceSha ?? "",
     live_sha: decision.liveSha ?? "", reason: decision.reason});
   summary(!decision.release ? `Nothing to release: ${decision.reason.replaceAll("_", " ")}.` : decision.validate ?
-    `Validating \`${decision.sourceSha}\` with CI planned from live, then releasing it (live: \`${decision.liveSha}\`).` :
+    `Validating the website at \`${decision.sourceSha}\` with CI, then releasing it (live: \`${decision.liveSha}\`).` :
     `Releasing \`${decision.sourceSha}\`${decision.sourceSha === mainSha ? "" : ` (newest validated; main is at \`${mainSha}\`)`} (live: \`${decision.liveSha}\`).`);
 }
 
@@ -254,16 +255,15 @@ async function dispatchAndWait({repository, workflow, inputs = {}, expectedSha =
   throw new Error(`${workflow} did not finish within ${Math.round(timeoutMs / 60_000)} minutes`);
 }
 
-// CI of main's head planned from live, which runs Marketing validation and
-// captures for the exact commit because the website changed since live. The preview then reads that run as the
+// CI's website and capture lanes for main's head. The preview then reads that run as the
 // head's validation. It takes about an hour, so main has usually moved by
 // then; the train still releases the commit it validated (1 Nov 2026: with
 // the queue busy, six trains in a row validated a head and released nothing).
 async function runValidation() {
   const repository = canonicalRepository(process.env);
   const sourceSha = process.env.SOURCE_SHA;
-  await dispatchAndWait({repository, workflow: CI_WORKFLOW, inputs: ciValidationInputs(process.env.LIVE_SHA), expectedSha: sourceSha,
-    timeoutMs: 140 * 60_000});
+  await dispatchAndWait({repository, workflow: CI_WORKFLOW, inputs: ciValidationInputs(), expectedSha: sourceSha,
+    expectedTitle: WEBSITE_VALIDATION_TITLE, timeoutMs: 140 * 60_000});
   const mainSha = github(`repos/${repository}/git/ref/heads/main`).object.sha;
   summary(mainSha === sourceSha ? `CI validated \`${sourceSha}\`.` :
     `CI validated \`${sourceSha}\`; main has since moved to \`${mainSha}\`, which a later train releases.`);

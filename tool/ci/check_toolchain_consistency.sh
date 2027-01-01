@@ -101,10 +101,10 @@ if [[ "$APPLE_CI_RUNNER" != "$required_apple_runner" ]]; then
 fi
 
 apple_native_workflows=(
+  ".github/workflows/_mac-release-checks.yml"
   ".github/workflows/app-build-matrix.yml"
   ".github/workflows/mobile-beta.yml"
   ".github/workflows/mobile-production.yml"
-  ".github/workflows/visual-integration-ci.yml"
 )
 for workflow in "${apple_native_workflows[@]}"; do
   if ! grep -Eq "^[[:space:]]*runs-on:.*${APPLE_CI_RUNNER}" "$repo_root/$workflow"; then
