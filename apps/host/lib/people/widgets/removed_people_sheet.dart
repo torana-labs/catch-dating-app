@@ -53,9 +53,8 @@ class HostRemovedPeopleSheet extends StatelessWidget {
             ),
             action: CatchRowEndAction(
               label: l10n.hostPeopleRestore,
-              onPressed: restoring.contains(person.contactId)
-                  ? null
-                  : () => onRestore(person),
+              busy: restoring.contains(person.contactId),
+              onPressed: () => onRestore(person),
             ),
           ),
       ],

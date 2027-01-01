@@ -35,6 +35,7 @@ class HostPersonBody extends StatelessWidget {
     this.pane = false,
     this.attempts = const HostPersonAttempts(),
     this.menu,
+    this.onEditTags,
     this.onEditNote,
     this.onUndoMerge,
   });
@@ -54,6 +55,9 @@ class HostPersonBody extends StatelessWidget {
   /// The person's other actions, beside Message in the pane header; a phone
   /// has them in its top bar.
   final Widget? menu;
+
+  /// Take tags away; null shows them without Edit tags.
+  final VoidCallback? onEditTags;
 
   /// Change a note; null shows them without Edit note.
   final ValueChanged<HostCustomerNote>? onEditNote;
@@ -156,6 +160,7 @@ class HostPersonBody extends StatelessWidget {
           HostPersonNotesSection(
             state: state,
             onAddTag: onAddTag,
+            onEditTags: onEditTags,
             onEditNote: onEditNote,
           ),
           HostPersonMessagesSection(history: history, onRetry: onRetryHistory),
@@ -202,9 +207,8 @@ class HostPersonBody extends StatelessWidget {
                     ),
                     action: CatchRowEndAction(
                       label: l10n.hostPeopleUndoMerge,
-                      onPressed: attempts.undoing.contains(merge.mergeReceiptId)
-                          ? null
-                          : () => undo(merge),
+                      busy: attempts.undoing.contains(merge.mergeReceiptId),
+                      onPressed: () => undo(merge),
                     ),
                   ),
                 ],
