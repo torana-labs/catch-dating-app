@@ -143,11 +143,11 @@ void main() {
     expect(find.text('Lakeside run'), findsOneWidget);
     expect(find.text('Steady pace'), findsOneWidget);
     expect(find.text('Asha Menon'), findsOneWidget);
-    expect(find.text('Record departure'), findsOneWidget);
+    expect(find.text('We’ve left'), findsOneWidget);
     expect(find.text('Checkpoint arrivals'), findsOneWidget);
     expect(find.byKey(const ValueKey('staff-groups-door')), findsNothing);
 
-    await tester.tap(find.text('Record departure'));
+    await tester.tap(find.text('We’ve left'));
     await pumpFeatureUi(tester);
     expect(find.byType(EventAssistanceDepartureSheet), findsOneWidget);
     expect(find.byKey(const ValueKey('departure.destination')), findsOneWidget);
@@ -170,7 +170,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Record departure'), findsNothing);
+    expect(find.text('We’ve left'), findsNothing);
     await tester.tap(find.text('Checkpoint arrivals'));
     await pumpFeatureUi(tester);
     expect(find.byType(EventAssistanceCheckpointSheet), findsOneWidget);

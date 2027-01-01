@@ -29,10 +29,7 @@ void main() {
           .every((surface) => surface.onPress == null),
       isTrue,
     );
-    expect(
-      find.text('Select an attendee, then choose a destination.'),
-      findsNothing,
-    );
+    expect(find.text('Choose a guest, then where they go.'), findsNothing);
     expect(find.text('Confirm position'), findsNothing);
     expect(find.byType(Draggable<String>), findsNothing);
   });

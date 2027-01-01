@@ -211,13 +211,10 @@ void main() {
         ..['unplacedGuests'] = const []);
     await _pumpSubject(tester, repository);
     await pumpFeatureUi(tester);
-    expect(
-      find.text('Everyone routed here already has a stay.'),
-      findsOneWidget,
-    );
+    expect(find.text('Everyone coming here has a room.'), findsOneWidget);
     expect(find.text('No stays recorded at this hotel yet.'), findsOneWidget);
     expect(
-      find.text('No blocks reserved — stays assign ad-hoc.'),
+      find.text('No rooms held. Give each guest a room one by one.'),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);

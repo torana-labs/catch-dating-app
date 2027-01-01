@@ -162,7 +162,7 @@ void main() {
         context: AppErrorContext.forms,
       );
 
-      expect(descriptor.title, 'This page didn’t load');
+      expect(descriptor.title, 'This didn’t load');
       expect(
         descriptor.message,
         'Forms aren’t working right now. Try again in a moment.',

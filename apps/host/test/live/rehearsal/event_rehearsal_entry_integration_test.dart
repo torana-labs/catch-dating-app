@@ -30,7 +30,7 @@ void main() {
       addTearDown(router.dispose);
       await tester.pumpWidget(_app(router, controller));
       await pumpFeatureUi(tester);
-      expect(find.textContaining('18 attendees'), findsOneWidget);
+      expect(find.textContaining('18 guests'), findsOneWidget);
       expect(find.byType(TextField), findsNothing);
       await tester.tap(find.text('Start rehearsal'));
       await tester.pump();
@@ -62,14 +62,14 @@ void main() {
       addTearDown(router.dispose);
       await tester.pumpWidget(_app(router, controller));
       await pumpFeatureUi(tester);
-      await tester.ensureVisible(find.text('Customise rehearsal'));
+      await tester.ensureVisible(find.text('Change the rehearsal'));
       await tester.pump();
-      await tester.tap(find.text('Customise rehearsal'));
+      await tester.tap(find.text('Change the rehearsal'));
       await pumpFeatureUi(tester);
-      await tester.tap(find.text('Use simulated guests'));
+      await tester.tap(find.text('Use made-up guests'));
       await pumpFeatureUi(tester);
       final count = find.descendant(
-        of: find.widgetWithText(CatchField, 'Number of simulated guests'),
+        of: find.widgetWithText(CatchField, 'Number of made-up guests'),
         matching: find.byType(TextField),
       );
       await tester.ensureVisible(count);
@@ -124,10 +124,10 @@ void main() {
     await pumpFeatureUi(tester);
 
     expect(find.text('Practice hosting'), findsOneWidget);
-    expect(find.text('Organizer default'), findsOneWidget);
+    expect(find.text('A sample event'), findsOneWidget);
     expect(find.text('Sample Social run'), findsOneWidget);
     expect(find.text('Saturday singles mixer'), findsNothing);
-    expect(find.textContaining('18 attendees'), findsNothing);
+    expect(find.textContaining('18 guests'), findsNothing);
   });
 }
 
