@@ -674,7 +674,11 @@ class _CatchButtonState extends State<CatchButton> {
             duration: transitionDuration,
             switchInCurve: CatchMotion.standardCurve,
             switchOutCurve: CatchMotion.standardCurve,
-            child: contentRow,
+            // The button's own label says it once.
+            child: ExcludeSemantics(
+              excluding: !widget.isLoading,
+              child: contentRow,
+            ),
           ),
         ),
       ],

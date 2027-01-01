@@ -12,7 +12,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/programs/planner_captures.dart';
-import '../../support/programs/planner_fixtures.dart';
 
 // A decision about a guest's ID takes a moment, and the host may open somebody
 // else meanwhile: its spinner and its failure stay with the guest it is about.
@@ -81,10 +80,11 @@ void main() {
     expect(find.byKey(failedInList), findsNothing);
     expect(find.byKey(failed), findsOneWidget);
     commands.answer = Completer()..complete();
+    await tester.ensureVisible(find.byKey(accept));
     await tester.tap(find.byKey(accept));
     await pumpFeatureUi(tester);
-    expect(find.byKey(failed), findsNothing);
     expect(commands.decided, hasLength(2));
+    expect(find.byKey(failed), findsNothing);
   });
 }
 
