@@ -113,7 +113,7 @@ class HostNewMessageBody extends StatelessWidget {
                       ? l10n.hostNewMessageFollowersLeft(count: quota)
                       : switch (state.allowance?.nextUpdateAt) {
                           final next? => l10n.hostNewMessageFollowersNext(
-                            time: AppTimeFormatters.dateTime(next),
+                            time: AppTimeFormatters.monthDayTime(next),
                           ),
                           null => l10n.hostNewMessageFollowersUsed,
                         },

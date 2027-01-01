@@ -319,7 +319,7 @@ class _HostFollowerUpdateSheetState extends State<HostFollowerUpdateSheet> {
                 value: switch (whatsapp) {
                   FollowerWhatsappAllowance(left: 0, nextAt: final next?) =>
                     l10n.hostFollowerUpdateWhatsappNext(
-                      date: AppTimeFormatters.monthDayYear(next),
+                      date: AppTimeFormatters.monthDayTime(next),
                     ),
                   _ => l10n.hostFollowerUpdateWhatsappLeft(
                     left: whatsapp.left,

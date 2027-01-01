@@ -108,7 +108,7 @@ void main() {
         left: 0,
         nextAt: DateTime(2027, 2, 3, 18, 30),
       ),
-      'Again from 3 Feb 2027',
+      'Again from 3 Feb, 6:30 PM',
     ),
     ('nothing about WhatsApp while nobody knows', null, null),
   ]) {
@@ -196,11 +196,11 @@ void main() {
       limit: 4,
       days: 30,
       left: 0,
-      nextAt: DateTime(2027, 2, 3),
+      nextAt: DateTime(2027, 2, 3, 9),
     );
     await pumpFeatureUi(tester);
     expect(find.text('Checking availability…'), findsNothing);
-    expect(find.text('Again from 3 Feb 2027'), findsOneWidget);
+    expect(find.text('Again from 3 Feb, 9:00 AM'), findsOneWidget);
     expect(
       find.textContaining('This one goes out in the app only.'),
       findsOneWidget,
