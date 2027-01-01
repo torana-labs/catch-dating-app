@@ -370,10 +370,6 @@ void main() {
         find.descendant(of: row, matching: find.byIcon(CatchIcons.disclosure)),
         findsOneWidget,
       );
-      expect(
-        find.descendant(of: row, matching: find.byType(CatchAvatarRow)),
-        findsNothing,
-      );
       await tester.tap(row);
       expect(calls, [HostEventWorkspaceAction.team]);
     }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));

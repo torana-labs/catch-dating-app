@@ -219,16 +219,6 @@ UploadedPhoto _photo(String id, int position) {
   );
 }
 
-const widgetbookEventsAvatarItems = [
-  CatchPersonAvatarItem(name: 'Rahul Anand'),
-  CatchPersonAvatarItem(name: 'Arjun Iyer'),
-  CatchPersonAvatarItem(name: 'Kabir Mehta'),
-  CatchPersonAvatarItem(name: 'Dev Shah'),
-  CatchPersonAvatarItem(name: 'Aarav Rao'),
-  CatchPersonAvatarItem(name: 'Nikhil Menon'),
-  CatchPersonAvatarItem(name: 'Ishaan Kapoor'),
-];
-
 void widgetbookEventsNoopContext(BuildContext context) {}
 
 void widgetbookEventsNoopMessageHost(String organizerId, String hostUid) {}

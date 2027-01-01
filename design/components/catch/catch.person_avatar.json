@@ -14,9 +14,6 @@
     "ProfilePicture",
     "AvatarImage"
   ],
-  "absorbs": [
-    "CatchAvatarRow"
-  ],
   "summary": "Canonical avatar for photos, initials, monograms and localized overflow counts, with one clipping/ring owner and bounded labels.",
   "dart": {
     "symbol": "CatchAvatar",
@@ -175,7 +172,7 @@
         "required": false,
         "dartType": "String Function(int)?",
         "tsType": "(index: number) => string",
-        "notes": "Required by CatchAvatar.count and CatchAvatarRow; formats the actual overflow count using caller-owned copy."
+        "notes": "Required by CatchAvatar.count; formats the actual overflow count using caller-owned copy."
       },
       {
         "name": "count",
@@ -274,8 +271,7 @@
     "dartRoles": [
       "CatchNetworkImage",
       "CatchTextStyles.avatarCount",
-      "CatchLayout.avatarStatusDotExtent",
-      "CatchAvatarRow"
+      "CatchLayout.avatarStatusDotExtent"
     ],
     "goldens": [
       "index_row_board_family",

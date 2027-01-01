@@ -517,27 +517,6 @@ void _registerCatchPrimitivesCompositionTests() {
     expect(find.text('SF'), findsOneWidget);
   });
 
-  testWidgets('CatchAvatarRow renders initials and overflow', (tester) async {
-    await tester.pumpWidget(
-      _wrap(
-        CatchAvatarRow(
-          countLabelBuilder: (count) => '+$count',
-          items: [
-            for (var index = 0; index < 4; index++)
-              const CatchPersonAvatarItem(name: 'Asha Shah'),
-          ],
-          size: 42,
-          limit: 1,
-        ),
-      ),
-    );
-
-    expect(find.text('AS'), findsOneWidget);
-    expect(find.byType(CatchAvatar), findsNWidgets(2));
-    expect(find.byType(CatchAvatarInitialsSurface), findsOneWidget);
-    expect(find.text('+3'), findsOneWidget);
-  });
-
   testWidgets('ActivityMapPin draws its label on the activity format colour', (
     tester,
   ) async {
