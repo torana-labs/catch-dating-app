@@ -542,6 +542,41 @@ void main() {
     await pumpFeatureUi(tester);
     expect(_ManagedController.managed, ['sara/remove']);
   });
+  testWidgets('the sheet about someone closes when the app is left', (
+    tester,
+  ) async {
+    _ManagedController.managed.clear();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          uidProvider.overrideWith((_) => Stream.value('maya')),
+          eventChatParticipantsControllerProvider(
+            'event',
+          ).overrideWith(_ManagedController.new),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const EventChatParticipantsScreen(eventId: 'event'),
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Sara RSVP Demo'));
+    await pumpFeatureUi(tester);
+    expect(find.byType(EventChatMemberSheet), findsOneWidget);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump();
+    expect(find.text('Sara RSVP Demo'), findsNothing);
+    await pumpFeatureUi(tester);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await pumpFeatureUi(tester);
+    expect(find.byType(EventChatMemberSheet), findsNothing);
+    expect(find.text('Sara RSVP Demo'), findsOneWidget);
+    expect(_ManagedController.managed, isEmpty);
+  });
   testWidgets(
     'empty filtered page preserves continuation instead of declaring the room empty',
     (tester) async {

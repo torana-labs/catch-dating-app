@@ -214,6 +214,9 @@ class _MatchTesterSheetState extends State<MatchTesterSheet> {
 
   void _submit() {
     final (:dialCode, :number) = _phone;
-    if (number.isNotEmpty) Navigator.of(context).pop('$dialCode$number');
+    if (number.isEmpty) return;
+    // A whole number pasted in brings its country along.
+    final whole = number.length > 10 && '+$number'.startsWith(dialCode);
+    Navigator.of(context).pop(whole ? '+$number' : '$dialCode$number');
   }
 }

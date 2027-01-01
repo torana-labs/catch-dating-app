@@ -16,6 +16,7 @@ import 'package:catch_pages/chat/widgets/event_profile_photo_field.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/form_profile_repository.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
+import 'package:catch_profiles/domain/form_profile.dart';
 import 'package:catch_profiles/domain/form_profile_photo_preview.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/repo_file.dart';
@@ -30,7 +31,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../catch_messaging/test/domain/event_chat_profile_test.dart';
 import '../event_chat_widget_test.dart' show fixture;
 import '../event_profile_controller_test.dart'
-    show CardsRepository, ProfileRepository, miniProfile;
+    show CardsRepository, ProfileRepository, miniProfile, summary;
 
 final pixel = repoFile('test/goldens/fixtures/portrait.jpg').readAsBytesSync();
 const captureKey = ValueKey('event-profile-capture');
@@ -379,6 +380,59 @@ void main() {
     await pumpProfile(tester, editor(editorState(canShare: false)));
     expect(firstName, findsNothing);
     expect(introduction, findsNothing);
+  });
+  testWidgets('a card picked on a phone is taken, and nothing typed is lost '
+      'by it, by a failed read or by reading again', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    final repo = ProfileRepository();
+    final cards = CardsRepository()
+      ..page = (_) async =>
+          FormProfilePage(items: [summary('rsvp')], nextCursor: null);
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        overrides: [
+          uidProvider.overrideWith((_) => Stream.value('person')),
+          eventChatRepositoryProvider.overrideWithValue(repo),
+          formProfileRepositoryProvider.overrideWithValue(cards),
+          watchUserProfileProvider.overrideWith((_) => Stream.value(null)),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const EventProfileScreen(eventId: 'event'),
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    final introduction = find.descendant(
+      of: find.byKey(const ValueKey('event-profile-introduction')),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(introduction, 'Happy to meet everyone');
+    await pumpFeatureUi(tester);
+
+    final field = find.byType(CatchChoiceField<String>);
+    await tester.ensureVisible(field);
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('No card selected'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Dinner'));
+    await pumpFeatureUi(tester);
+    expect(find.text('Dinner'), findsOneWidget);
+    expect(find.text('Happy to meet everyone'), findsOneWidget);
+
+    repo.readSettings = (_) async => throw StateError('offline');
+    await tester.tap(findByTooltip('Refresh chat'));
+    await pumpFeatureUi(tester);
+    expect(find.text('This profile didn’t load'), findsOneWidget);
+    repo.readSettings = (_) async => settingsFixture();
+    await tester.tap(find.text('Try again'));
+    await pumpFeatureUi(tester);
+    expect(find.text('Happy to meet everyone'), findsOneWidget);
   });
   testWidgets('owned preview confirmation saves the reviewed selection', (
     tester,

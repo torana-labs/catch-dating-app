@@ -33,7 +33,6 @@ class _EventProfileScreenState extends ConsumerState<EventProfileScreen>
     with WidgetsBindingObserver {
   bool _resumed = true;
   bool? _active;
-  bool _ownedPreviewOpen = false;
   final ValueNotifier<bool> _previewValid = ValueNotifier(true);
   @override
   void initState() {
@@ -95,10 +94,10 @@ class _EventProfileScreenState extends ConsumerState<EventProfileScreen>
         editorDisplay?.isSettledData == true &&
         editorDisplay?.value?.busy == true;
     final route = ModalRoute.of(context);
+    // Only its own sheets open over the editor, so it stays read under them: a
+    // card is picked in one, and the preview is another.
     final active =
-        _resumed &&
-        ((route?.isCurrent ?? true) ||
-            (_ownedPreviewOpen && (route?.isActive ?? false)));
+        _resumed && ((own ? route?.isActive : route?.isCurrent) ?? true);
     _syncActive(active);
     final profileDisplay = own
         ? catchAsyncStateFromAsyncValue(ref.watch(watchUserProfileProvider))
@@ -124,7 +123,8 @@ class _EventProfileScreenState extends ConsumerState<EventProfileScreen>
         ref.read(editor.notifier).chooseCard(id, reviewedUid: state.uid),
       ),
       onLoadMore: () => unawaited(ref.read(editor.notifier).loadMore()),
-      onReload: () => unawaited(ref.read(editor.notifier).refresh()),
+      onReload: () =>
+          unawaited(ref.read(editor.notifier).refresh(preserveDraft: true)),
     );
     return PopScope(
       canPop: !busy,
@@ -226,48 +226,41 @@ class _EventProfileScreenState extends ConsumerState<EventProfileScreen>
   /// the account changes. True once the person said to save it.
   Future<bool> _confirm(EventParticipantProfile preview, String uid) async {
     _previewValid.value = true;
-    setState(() => _ownedPreviewOpen = true);
-    try {
-      return await showCatchBottomSheet<bool>(
-            context: context,
-            builder: (_) => ValueListenableBuilder<bool>(
-              valueListenable: _previewValid,
-              builder: (_, valid, _) => Consumer(
-                builder: (sheetContext, ref, _) {
-                  final account = catchAsyncStateFromAsyncValue(
-                    ref.watch(uidProvider),
-                  );
-                  if (!valid ||
-                      !account.isSettledData ||
-                      account.value != uid) {
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (sheetContext.mounted &&
-                          ModalRoute.of(sheetContext)?.isCurrent == true) {
-                        Navigator.of(sheetContext).pop(false);
-                      }
-                    });
-                    return const SizedBox.shrink();
-                  }
-                  final l = sheetContext.l10n;
-                  return CatchSheet.sections(
-                    eventProfileSections(sheetContext, preview),
-                    title: l.eventProfilePreview,
-                    primary: CatchDockAction(
-                      label: l.eventProfileSave,
-                      onPressed: () => Navigator.of(sheetContext).pop(true),
-                    ),
-                    secondary: CatchDockAction(
-                      label: l.coreCatchAdaptivePickerTextCancel,
-                      onPressed: () => Navigator.of(sheetContext).pop(false),
-                    ),
-                  );
-                },
-              ),
+    return await showCatchBottomSheet<bool>(
+          context: context,
+          builder: (_) => ValueListenableBuilder<bool>(
+            valueListenable: _previewValid,
+            builder: (_, valid, _) => Consumer(
+              builder: (sheetContext, ref, _) {
+                final account = catchAsyncStateFromAsyncValue(
+                  ref.watch(uidProvider),
+                );
+                if (!valid || !account.isSettledData || account.value != uid) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (sheetContext.mounted &&
+                        ModalRoute.of(sheetContext)?.isCurrent == true) {
+                      Navigator.of(sheetContext).pop(false);
+                    }
+                  });
+                  return const SizedBox.shrink();
+                }
+                final l = sheetContext.l10n;
+                return CatchSheet.sections(
+                  eventProfileSections(sheetContext, preview),
+                  title: l.eventProfilePreview,
+                  primary: CatchDockAction(
+                    label: l.eventProfileSave,
+                    onPressed: () => Navigator.of(sheetContext).pop(true),
+                  ),
+                  secondary: CatchDockAction(
+                    label: l.coreCatchAdaptivePickerTextCancel,
+                    onPressed: () => Navigator.of(sheetContext).pop(false),
+                  ),
+                );
+              },
             ),
-          ) ??
-          false;
-    } finally {
-      if (mounted) setState(() => _ownedPreviewOpen = false);
-    }
+          ),
+        ) ??
+        false;
   }
 }

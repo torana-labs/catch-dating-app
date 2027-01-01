@@ -34,7 +34,8 @@ class EventProfileEditorBody extends StatefulWidget {
 }
 
 class _EventProfileEditorBodyState extends State<EventProfileEditorBody> {
-  /// What is on the page; null while it loads or after it failed.
+  /// What was on the page last. It outlives a reload, so nothing typed is lost
+  /// while the page loads again or after it failed.
   EventProfileEditorState? _shown;
   late EventProfileDraft _draft;
   @override
@@ -57,9 +58,9 @@ class _EventProfileEditorBodyState extends State<EventProfileEditorBody> {
   /// Takes over [state]. What was picked stays as long as it is still about
   /// the same person, profile and membership.
   void _show(EventProfileEditorState? state) {
+    if (state == null) return;
     final old = _shown;
     _shown = state;
-    if (state == null) return;
     if (old == null || old.uid != state.uid) {
       _draft = EventProfileDraft(state.settings, state.card);
       _asked = null;
@@ -104,7 +105,7 @@ class _EventProfileEditorBodyState extends State<EventProfileEditorBody> {
     }
   }
 
-  bool get _busy => _shown?.busy ?? false;
+  bool get _busy => _ready?.busy ?? false;
 
   /// Nothing can be picked while a change is on its way: it would be lost.
   void _pick(VoidCallback change) {

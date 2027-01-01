@@ -28,6 +28,9 @@ class _EventChatParticipantsScreenState
   bool _ownedDialog = false;
   bool _dialogBackgrounded = false;
   bool? _active;
+
+  /// False once the app was left: a sheet with someone's name closes then.
+  final ValueNotifier<bool> _sheetValid = ValueNotifier(true);
   @override
   void initState() {
     super.initState();
@@ -40,11 +43,13 @@ class _EventChatParticipantsScreenState
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _sheetValid.dispose();
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) _sheetValid.value = false;
     if (state != AppLifecycleState.resumed && _ownedDialog) {
       _dialogBackgrounded = true;
     }
@@ -198,18 +203,55 @@ class _EventChatParticipantsScreenState
     queryParameters: GoRouterState.of(context).uri.queryParameters,
   );
 
-  /// What a host can do about [person]. The list stays read under the sheet.
+  /// What a host can do about [person]. The list stays read under the sheet,
+  /// which closes by itself once the app is left, the account changes, or the
+  /// person or the host's rights are no longer what was tapped.
   Future<void> _openActions(
     EventChatParticipantsState reviewed,
     EventChatParticipant person,
   ) async {
+    final provider = eventChatParticipantsControllerProvider(widget.eventId);
     _ownedDialog = true;
     _dialogBackgrounded = false;
+    _sheetValid.value = true;
     EventChatMemberAction? action;
     try {
       action = await showCatchBottomSheet<EventChatMemberAction>(
         context: context,
-        builder: (_) => EventChatMemberSheet(person: person),
+        builder: (_) => ValueListenableBuilder<bool>(
+          valueListenable: _sheetValid,
+          builder: (_, valid, _) => Consumer(
+            builder: (sheetContext, ref, _) {
+              final list = catchAsyncStateFromAsyncValue(ref.watch(provider));
+              final account = catchAsyncStateFromAsyncValue(
+                ref.watch(uidProvider),
+              );
+              // A list on its way says nothing yet.
+              final holds =
+                  list.isLoading ||
+                  (list.isSettledData &&
+                      list.value?.access?.canManage == true &&
+                      list.value!.page.items.any(
+                        (row) =>
+                            row.uid == person.uid &&
+                            row.membershipRevision == person.membershipRevision,
+                      ));
+              if (!valid ||
+                  !holds ||
+                  !account.isSettledData ||
+                  account.value != reviewed.uid) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (sheetContext.mounted &&
+                      ModalRoute.of(sheetContext)?.isCurrent == true) {
+                    Navigator.of(sheetContext).pop();
+                  }
+                });
+                return const SizedBox.shrink();
+              }
+              return EventChatMemberSheet(person: person);
+            },
+          ),
+        ),
       );
     } finally {
       _ownedDialog = false;
