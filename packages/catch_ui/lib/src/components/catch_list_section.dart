@@ -18,7 +18,6 @@ import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_box_scope.dart';
 import 'package:catch_ui/src/primitives/catch_disclosure_icon.dart';
-import 'package:catch_ui/src/primitives/catch_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,11 +33,9 @@ enum CatchSectionPlacement { between, all, none, spaced }
 /// mixes boxed and loose rows; one that already sits in a box draws no second
 /// one.
 /// Children with a shape of their own (tiles, options, a map: [dividers] none
-/// or spaced) and outlined fields keep it. [menu] is that same box, named for a
-/// menu such as Settings. [tile] sets the whole section, heading
-/// too, in the filled block, for one small form that repeats down a page (each
-/// imported guest, each profile question).
-enum CatchSectionVariant { plain, tile, menu }
+/// or spaced) and outlined fields keep it. [menu] is that same box and
+/// draws no differently: leave it out.
+enum CatchSectionVariant { plain, menu }
 
 /// The one thing at the end of a section's title, in one size: a link that
 /// opens something, a link that acts here, or a fact. What can be tapped is ink
@@ -137,8 +134,7 @@ class CatchListSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Inside a tile the section reads the tile's own context.
-    final section = Builder(
+    return Builder(
       builder: (context) {
         final title = this.title;
         final empty = switch (this.empty) {
@@ -330,13 +326,8 @@ class CatchListSection extends StatelessWidget {
         final fields =
             children.any(CatchStepRowsLayout.isOutlinedField) &&
             (own || children.every(CatchStepRowsLayout.drawsEdge));
-        final grouped =
-            !fields &&
-            !CatchBoxScope.of(context) &&
-            switch (container) {
-              CatchSectionVariant.menu || CatchSectionVariant.plain => true,
-              CatchSectionVariant.tile => false,
-            };
+        final inBlock = CatchBoxScope.of(context);
+        final grouped = !fields && !inBlock;
         // Tiles, options and maps bring their own boxes, so only their heading
         // moves in line with the others.
         final boxed = grouped && !own;
@@ -355,7 +346,7 @@ class CatchListSection extends StatelessWidget {
         return CatchFieldGeometryScope(
           gutterOwnership: CatchFieldGeometryScopeMode.container,
           interactionShape:
-              container == CatchSectionVariant.plain &&
+              !inBlock &&
                   CatchDividedFieldInteractionScope.interactionOf(context) ==
                       CatchDividedFieldInteractionScopeMode.fullBleed
               ? CatchFieldGeometryScopeVariant.fullBleedBand
@@ -444,10 +435,6 @@ class CatchListSection extends StatelessWidget {
         );
       },
     );
-    return switch (container) {
-      CatchSectionVariant.plain || CatchSectionVariant.menu => section,
-      CatchSectionVariant.tile => CatchSurface(child: section),
-    };
   }
 
   /// Each row marked as a timeline step; all but the last draw the line
