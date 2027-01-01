@@ -1,3 +1,4 @@
+import 'package:catch_kernel/phone_display.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_guest_difference.dart';
@@ -50,8 +51,10 @@ class _HostProgramGuestDifferenceSheetState
                   ),
                   item: CatchMenuItem<ProgramGuestFieldOption>(
                     value: option,
-                    label:
-                        option.value ?? l10n.hostProgramImportDifferenceEmpty,
+                    label: switch (option.value) {
+                      final value? => phoneForReading(value),
+                      null => l10n.hostProgramImportDifferenceEmpty,
+                    },
                     sublabel: _source(l10n, option),
                     selected: _choices[field] == option,
                     variant: CatchMenuItemVariant.choice,
