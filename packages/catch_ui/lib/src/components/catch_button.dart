@@ -342,7 +342,10 @@ class CatchButton extends StatefulWidget {
     double maxWidth = double.infinity,
   }) {
     final painter = TextPainter(
-      text: TextSpan(text: label, style: _ButtonSizeSpec.row.textStyle(context)),
+      text: TextSpan(
+        text: label,
+        style: _ButtonSizeSpec.row.textStyle(context),
+      ),
       textAlign: TextAlign.center,
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
@@ -737,9 +740,7 @@ class _CatchButtonState extends State<CatchButton> {
           padding: EdgeInsets.symmetric(
             // An answer has its width from the others, so a long label may
             // come closer to the edge than a button's.
-            horizontal: widget._chosen == null
-                ? spec.padding
-                : CatchSpacing.s2,
+            horizontal: widget._chosen == null ? spec.padding : CatchSpacing.s2,
             vertical: spec.paddingY,
           ),
           child: AnimatedSwitcher(

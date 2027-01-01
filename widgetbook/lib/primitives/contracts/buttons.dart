@@ -661,7 +661,7 @@ Widget catchAnswerInputContractStates(BuildContext context) {
           ),
         ),
       ),
-      const WidgetbookContractStateCard(
+      WidgetbookContractStateCard(
         label: 'locked',
         description: 'The given answer stays clear; the others fade.',
         child: Align(
@@ -701,6 +701,7 @@ Widget catchAnswerInputContractStates(BuildContext context) {
         child: CatchIndexRow(
           title: 'Meera Joshi',
           subtitle: 'Booked on Tuesday',
+          onTap: null,
           end: CatchRowEnd.answer(
             options: replies,
             value: 'yes',

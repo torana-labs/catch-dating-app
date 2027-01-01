@@ -72,5 +72,6 @@ CatchRowEnd hostPileRowEnd(
   value: pile,
   onChanged: onMove,
   onGivenPressed: () => onMove(null),
-  optionKey: (choice) => ValueKey<String>('host-sort-$id-${choice.name}'),
+  optionKeyBuilder: (choice) =>
+      ValueKey<String>('host-sort-$id-${choice.name}'),
 );

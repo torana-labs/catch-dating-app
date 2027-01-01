@@ -17,13 +17,13 @@ import 'package:flutter/widgets.dart';
 /// share it. Labels that don't fit side by side go two to a line, and one to a
 /// line where even that would cut a word.
 class CatchAnswerInput<T extends Object> extends StatelessWidget {
-  const CatchAnswerInput({
+  CatchAnswerInput({
     super.key,
     required this.options,
     required this.value,
     required this.onChanged,
     this.onGivenPressed,
-    this.optionKey,
+    this.optionKeyBuilder,
   }) : assert(
          options.length >= 2 && options.length <= 4,
          'A question has two to four answers; more are a CatchChoiceField.',
@@ -45,7 +45,7 @@ class CatchAnswerInput<T extends Object> extends StatelessWidget {
   final VoidCallback? onGivenPressed;
 
   /// The key of an option's button.
-  final Key Function(T value)? optionKey;
+  final Key Function(T value)? optionKeyBuilder;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -116,7 +116,7 @@ class CatchAnswerInput<T extends Object> extends StatelessWidget {
                   onTap: _press(option),
                   excludeSemantics: true,
                   child: CatchButton.answer(
-                    key: optionKey?.call(option.value),
+                    key: optionKeyBuilder?.call(option.value),
                     label: option.label,
                     chosen: option.value == value,
                     faceHeight: faceHeight,
@@ -133,6 +133,8 @@ class CatchAnswerInput<T extends Object> extends StatelessWidget {
   VoidCallback? _press(CatchOption<T> option) {
     final onChanged = this.onChanged;
     if (onChanged == null || !option.enabled) return null;
-    return option.value == value ? onGivenPressed : () => onChanged(option.value);
+    return option.value == value
+        ? onGivenPressed
+        : () => onChanged(option.value);
   }
 }

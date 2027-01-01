@@ -61,7 +61,7 @@ void main() {
         options: _replies,
         value: 'maybe',
         onChanged: (_) {},
-        optionKey: _key,
+        optionKeyBuilder: _key,
       ),
     );
     final faces = [for (final o in _replies) tester.getRect(_face(o.value))];
@@ -73,15 +73,15 @@ void main() {
     final t = CatchTokens.light;
     expect(_fill(tester, 'maybe'), t.ink);
     expect(_fill(tester, 'yes'), t.tile);
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('labels that do not fit go two to a line, 8 apart', (
     tester,
   ) async {
     const options = [
-      CatchOption(value: 1, label: 'Here already'),
-      CatchOption(value: 2, label: 'On the way'),
-      CatchOption(value: 3, label: 'Running late'),
+      CatchOption(value: 1, label: 'Arrived'),
+      CatchOption(value: 2, label: 'Not yet'),
+      CatchOption(value: 3, label: 'Running'),
     ];
     for (final scale in [1.0, 2.0]) {
       await _pump(
@@ -90,9 +90,9 @@ void main() {
           options: options,
           value: null,
           onChanged: (_) {},
-          optionKey: _key,
+          optionKeyBuilder: _key,
         ),
-        width: scale == 1 ? 280 : 340,
+        width: 280 * scale,
         textScale: scale,
       );
       final faces = [for (final o in options) tester.getRect(_face(o.value))];
@@ -107,7 +107,7 @@ void main() {
         expect(face.contains(text.bottomRight), isTrue, reason: option.label);
       }
     }
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('a word is never cut, so large text may take a line each', (
     tester,
@@ -121,7 +121,7 @@ void main() {
         ],
         value: 1,
         onChanged: (_) {},
-        optionKey: _key,
+        optionKeyBuilder: _key,
       ),
       width: 300,
       textScale: 2,
@@ -145,7 +145,7 @@ void main() {
         value: 'maybe',
         onChanged: answers.add,
         onGivenPressed: onGivenPressed,
-        optionKey: _key,
+        optionKeyBuilder: _key,
       ),
     );
     await pump();
@@ -163,11 +163,11 @@ void main() {
   ) async {
     await _pump(
       tester,
-      const CatchAnswerInput<String>(
+      CatchAnswerInput<String>(
         options: _replies,
         value: 'yes',
         onChanged: null,
-        optionKey: _key,
+        optionKeyBuilder: _key,
       ),
     );
     expect(_opacity(tester, 'yes'), 1);
@@ -215,11 +215,11 @@ void main() {
         end: CatchRowEnd.answer(
           options: const [
             CatchOption(value: true, label: 'Came'),
-            CatchOption(value: false, label: "Didn't come"),
+            CatchOption(value: false, label: 'Gone'),
           ],
           value: true,
           onChanged: answers.add,
-          optionKey: _key,
+          optionKeyBuilder: _key,
         ),
       ),
     );

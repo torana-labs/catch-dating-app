@@ -95,7 +95,7 @@ class _HostProgramAnswersSheetState extends State<HostProgramAnswersSheet> {
                   ],
                   value: _replies[answer.functionId],
                   onChanged: (reply) => _choose(answer.functionId, reply),
-                  optionKey: (reply) => ValueKey<String>(
+                  optionKeyBuilder: (reply) => ValueKey<String>(
                     'host-programme-answer-${answer.functionId}-${reply.name}',
                   ),
                 ),

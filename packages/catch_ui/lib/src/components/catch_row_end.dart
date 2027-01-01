@@ -59,14 +59,14 @@ sealed class CatchRowEnd {
     required T? value,
     required ValueChanged<T>? onChanged,
     VoidCallback? onGivenPressed,
-    Key Function(T value)? optionKey,
+    Key Function(T value)? optionKeyBuilder,
   }) => CatchRowEndControl.answer(
     CatchAnswerInput<T>(
       options: options,
       value: value,
       onChanged: onChanged,
       onGivenPressed: onGivenPressed,
-      optionKey: optionKey,
+      optionKeyBuilder: optionKeyBuilder,
     ),
   );
 
