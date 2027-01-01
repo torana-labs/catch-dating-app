@@ -30,8 +30,18 @@ class ProfileAnswerVisibilitySection extends StatefulWidget {
 class _ProfileAnswerVisibilitySectionState
     extends State<ProfileAnswerVisibilitySection>
     with InlineSaveState<ProfileAnswerVisibilitySection> {
-  /// The switch that is saving, and what it was set to.
+  /// The switch changed last, and what it was set to. It shows that from the
+  /// tap until the profile arrives with it; if the save fails, it goes back and
+  /// the reason stands over it.
   (String, bool)? _flipped;
+
+  @override
+  void didUpdateWidget(ProfileAnswerVisibilitySection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.user != oldWidget.user && !isSaving && saveError == null) {
+      _flipped = null;
+    }
+  }
 
   Future<void> _flip(
     String id,
@@ -42,7 +52,6 @@ class _ProfileAnswerVisibilitySectionState
     if (isSaving) return;
     _flipped = (id, value);
     await saveWith(() => widget.saver.saveFields(preference.patch(value)));
-    if (mounted) setState(() => _flipped = null);
   }
 
   @override
@@ -99,18 +108,21 @@ class _ProfileAnswerVisibilitySectionState
     return CatchSection(
       title: l10n.safetySettingsScreenTitleProfileAnswers,
       children: [
-        for (final (id, contract, title, preference, shown) in answers)
+        for (final (id, contract, title, preference, shown) in answers) ...[
+          if (_flipped?.$1 == id) ?buildSaveError(),
           CatchSettingRow(
             key: ValueKey<String>('profile-answer-visibility-$id'),
             title: title,
             contract: contract,
             value: switch (_flipped) {
-              (final flipped, final value) when flipped == id => value,
+              (final flipped, final value)
+                  when flipped == id && saveError == null =>
+                value,
               _ => shown,
             },
             onChanged: (value) => unawaited(_flip(id, preference, value)),
           ),
-        ?buildSaveError(),
+        ],
         CatchText(
           l10n.safetySettingsScreenBodyProfileAnswers,
           variant: CatchTextVariant.bodySmall,
