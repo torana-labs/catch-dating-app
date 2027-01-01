@@ -323,6 +323,14 @@ List<Object> _runDoor() {
   ];
 }
 
+Future<void> _openAdd(WidgetTester tester, String key) async {
+  final add = find.byKey(ValueKey<String>(key));
+  await tester.ensureVisible(add);
+  await pumpFeatureUi(tester);
+  await tester.tap(add);
+  await pumpFeatureUi(tester);
+}
+
 // ---- Close-out ------------------------------------------------------------
 
 HostEventCloseOutState _closeOutState({required bool allChecked}) =>
@@ -597,6 +605,28 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
     providerOverrides: _runDoor(),
+    builder: (context) => const HostEventDoorScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_door_access_add',
+    routeIds: const <String>['hostEventDoorAccessScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    includeOverlays: true,
+    providerOverrides: _door(() async => _doorStaff()),
+    drive: (tester) => _openAdd(tester, 'host-event-staff-add'),
+    cleanup: _closeSheet,
+    builder: (context) => const HostEventDoorScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_door_access_add_group',
+    routeIds: const <String>['hostEventDoorAccessScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    includeOverlays: true,
+    providerOverrides: _runDoor(),
+    drive: (tester) => _openAdd(tester, 'group-duty.add'),
+    cleanup: _closeSheet,
     builder: (context) => const HostEventDoorScreen(request: _request),
   ),
   ScreenCaptureEntry(

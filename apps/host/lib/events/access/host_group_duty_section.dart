@@ -86,7 +86,9 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
               tone: CatchTextTone.secondary,
             ),
             for (final duty
-                in loading ? [_sample(now)] : duties.value ?? const [])
+                in loading
+                    ? [_sample(now)]
+                    : duties.value ?? const <EventGroupStaffDuty>[])
               CatchSkeleton.content(
                 key: ValueKey('group-duty.${duty.uid}.${duty.groupId}'),
                 enabled: loading,
