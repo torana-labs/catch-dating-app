@@ -432,6 +432,9 @@ class CatchIndexRow extends StatelessWidget {
               label: chip.label,
               semanticsLabel: chip.semanticLabel,
               onPressed: chip.onPressed,
+              status: chip.busy
+                  ? CatchButtonStatus.loading
+                  : CatchButtonStatus.idle,
             ),
           );
         } else if (end is CatchRowEndControl) {

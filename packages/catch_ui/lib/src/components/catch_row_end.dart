@@ -40,11 +40,13 @@ sealed class CatchRowEnd {
 
   /// One small button for something other than opening the row: check in, let
   /// in, collect. The row may still open on tap; it then shows no chevron.
+  /// While it is being done, [busy] puts a spinner in the label's place.
   const factory CatchRowEnd.action({
     Key? key,
     required String label,
     required VoidCallback? onPressed,
     String? semanticLabel,
+    bool busy,
   }) = CatchRowEndAction;
 
   /// A switch, checkbox or stepper, or one plain icon: a row's own menu, or
@@ -117,6 +119,7 @@ final class CatchRowEndAction extends CatchRowEnd {
     required this.label,
     required this.onPressed,
     this.semanticLabel,
+    this.busy = false,
   }) : assert(
          label.length <= maxLabelLength,
          "A row action's label is at most 12 characters.",
@@ -133,6 +136,10 @@ final class CatchRowEndAction extends CatchRowEnd {
 
   /// The button's full words for a screen reader; null reads [label].
   final String? semanticLabel;
+
+  /// It is being done: the button keeps its size and takes no taps, and the
+  /// rest of the row stays as it is.
+  final bool busy;
 }
 
 final class CatchRowEndRing extends CatchRowEnd {
