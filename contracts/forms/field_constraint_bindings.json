@@ -5,9 +5,7 @@
   ],
   "fields": {
     "accessApplicationDocument": [
-      "availabilityWindows",
       "city",
-      "eventTypes",
       "instagramHandle",
       "inviteCode",
       "referralSource",
@@ -140,9 +138,6 @@
       "structureConfig.unitCount",
       "structureConfig.unitSize",
       "targetAttendeeCount"
-    ],
-    "eventSuccessSpatialActionCallablePayload": [
-      "scope"
     ],
     "eventSuccessWingmanRequestDocument": [
       "note"
@@ -322,9 +317,6 @@
       "command.configuration.options.deliveryPolicy.maxAttempts",
       "command.configuration.options.deliveryPolicy.maxAttemptsPerRoute",
       "command.configuration.options.deliveryPolicy.minimumRetrySeconds"
-    ],
-    "setOrganizerHostPermissionsCallablePayload": [
-      "agentPermissions"
     ],
     "setOrganizerTrackingSettingsCallablePayload": [
       "enabled",
