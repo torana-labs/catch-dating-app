@@ -198,7 +198,6 @@ class _CreatePlanStepSheetState extends State<CreatePlanStepSheet> {
           ),
       ],
       key: const ValueKey<String>('create-plan-step-sheet'),
-      inPlace: true,
       title: widget.isNew
           ? context.l10n.hostCreateAddStep
           : context.l10n.hostCreateEditStep,

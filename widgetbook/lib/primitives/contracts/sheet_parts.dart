@@ -7,6 +7,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/components/catch_action_row.dart';
 import 'package:catch_ui/src/components/catch_section_header.dart';
 import 'package:catch_ui/src/components/catch_sheet_layout.dart';
+import 'package:catch_ui/src/primitives/catch_overlay_scope.dart';
 import 'package:catch_ui/src/primitives/catch_sheet_scope.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -254,6 +255,34 @@ Widget catchSheetScopeContractStates(BuildContext context) {
           register: CatchRegister.app,
           child: CatchSheetScope(child: guests),
         ),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchOverlayScope,
+  path: '[Core primitives]/Sheets and footers',
+)
+Widget catchOverlayScopeContractStates(BuildContext context) {
+  const sheet = CatchSheet.sections([
+    CatchText('Doors and team names'),
+  ], title: 'Edit the step');
+  return const WidgetbookContractFrame(
+    title: 'CatchOverlayScope',
+    contractId: 'catch.sheet.overlay_scope',
+    states: ['route', 'overlay'],
+    children: [
+      WidgetbookContractStateCard(
+        label: 'route',
+        description: 'The route dims the page, so the sheet is only itself.',
+        child: sheet,
+      ),
+      WidgetbookContractStateCard(
+        label: 'overlay',
+        description: 'The sheet dims its page and stands on the bottom edge.',
+        child: SizedBox(height: 320, child: CatchOverlayScope(child: sheet)),
       ),
     ],
   );
