@@ -1,6 +1,10 @@
 import 'package:catch_payments/domain/payment.dart';
 
 /// Data carried from a payment attempt to the confirmation screen.
+/// What became of a payment to an organizer that gave no place, or no longer
+/// does.
+enum PaymentReturnOutcome { refundPending, refunded, noRefund, needsReview }
+
 class PaymentConfirmationData {
   const PaymentConfirmationData({
     required this.paymentId,
@@ -11,6 +15,7 @@ class PaymentConfirmationData {
     this.provider = '',
     this.status = PaymentStatus.completed,
     this.checkoutUrl,
+    this.returnOutcome,
   });
 
   final String paymentId;
@@ -26,6 +31,10 @@ class PaymentConfirmationData {
   /// The page to finish paying on, saved only by a booking checkout that
   /// opens outside the app. A ledger payment never has one here.
   final Uri? checkoutUrl;
+
+  /// Set when a payment return link finds money that was given back, kept or
+  /// is being looked at.
+  final PaymentReturnOutcome? returnOutcome;
 
   bool get isPendingExternalCheckout =>
       checkoutUrl != null && status == PaymentStatus.pending;

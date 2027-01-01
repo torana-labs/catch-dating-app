@@ -497,7 +497,6 @@ void main() {
       tester,
       HostSaleScreen(
         sale: _sale(refundedMinor: 20000, status: HostSaleStatus.partRefunded),
-        currencyCode: 'INR',
       ),
     );
     expect(find.text('Asha Verma'), findsOneWidget);
