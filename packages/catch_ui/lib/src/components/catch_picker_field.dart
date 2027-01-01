@@ -133,7 +133,7 @@ class _CatchPickerFieldState extends State<CatchPickerField> {
         ),
       ),
     );
-    return FocusableActionDetector(
+    final control = FocusableActionDetector(
       enabled: enabled,
       mouseCursor: enabled
           ? SystemMouseCursors.click
@@ -154,6 +154,14 @@ class _CatchPickerFieldState extends State<CatchPickerField> {
         onTap: onOpen,
         child: box,
       ),
+    );
+    // The space a text field keeps above and below itself, so the two line up
+    // in any list.
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        vertical: CatchFieldTokens.boxRowVerticalPadding,
+      ),
+      child: control,
     );
   }
 }
