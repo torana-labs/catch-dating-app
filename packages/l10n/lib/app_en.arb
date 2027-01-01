@@ -4806,13 +4806,6 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.edit_hosted_event_screen"
   },
-  "hostsEditHostedEventScreenTextPolicyLocked": "You can’t change this now",
-  "@hostsEditHostedEventScreenTextPolicyLocked": {
-    "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (Text).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.edit_hosted_event_screen"
-  },
   "hostsEditHostedEventScreenTextCapacityPricingAdmissionAnd": "The number of places, the price, who can come and the refund rules are fixed once the event starts or someone books or joins the waitlist.",
   "@hostsEditHostedEventScreenTextCapacityPricingAdmissionAnd": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (Text).",
@@ -4844,13 +4837,6 @@
   "hostsEditHostedEventScreenLabelCancellation": "Cancellation",
   "@hostsEditHostedEventScreenLabelCancellation": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (label).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.edit_hosted_event_screen"
-  },
-  "hostsEditHostedEventScreenTextScheduleChangesAreBlocked": "You can’t change the date or time here.",
-  "@hostsEditHostedEventScreenTextScheduleChangesAreBlocked": {
-    "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (Text).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.edit_hosted_event_screen"
