@@ -1,32 +1,6 @@
 part of 'catch_primitives_test.dart';
 
 void _registerCatchPrimitivesButtonTests() {
-  testWidgets('CatchButton draws D20 4px corners in rounded mode', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(
-        CatchButton(
-          key: const ValueKey('rounded-button'),
-          label: 'Review & publish',
-          mode: CatchButtonMode.rounded,
-          onPressed: () {},
-        ),
-      ),
-    );
-
-    final decoration = tester.widget<DecoratedBox>(
-      find.descendant(
-        of: find.byKey(const ValueKey('rounded-button')),
-        matching: find.byType(DecoratedBox),
-      ),
-    );
-    expect(
-      (decoration.decoration as BoxDecoration).borderRadius,
-      BorderRadius.circular(CatchButtonTokens.radius),
-    );
-  });
-
   testWidgets('CatchButton reflows full-width labels at large text', (
     tester,
   ) async {

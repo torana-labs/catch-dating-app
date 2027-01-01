@@ -322,6 +322,8 @@ class HostOfferEventPicker extends StatelessWidget {
 
   /// Why the last try to make one went nowhere.
   final Object? createError;
+
+  /// Brings more events; null once all are listed.
   final CatchSectionMore? more;
 
   @override

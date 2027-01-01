@@ -16,9 +16,11 @@ class CatchEventRow extends StatelessWidget {
     this.support,
     this.meter,
     this.status,
+    this.statusTone = CatchIndexRowTone.neutral,
     this.selected = false,
   });
 
+  /// The event's name, on two lines where one is too short for it.
   final String title;
 
   /// The day, tinted by the event's format.
@@ -36,19 +38,24 @@ class CatchEventRow extends StatelessWidget {
   /// One word on where it stands: "Full", "Draft", or what it costs.
   final String? status;
 
+  /// Red for an event that is off, green for one that filled up where that is
+  /// the host's good news.
+  final CatchIndexRowTone statusTone;
+
   /// The event is open in the pane beside the list.
   final bool selected;
 
   @override
   Widget build(BuildContext context) => CatchIndexRow(
     title: title,
+    titleMaxLines: 2,
     date: date,
     meta: support,
     progress: meter,
     selected: selected,
     onTap: onTap,
     end: status != null
-        ? CatchRowEnd.value(status)
+        ? CatchRowEnd.value(status, tone: statusTone)
         : onTap == null
         ? const CatchRowEnd.none()
         : const CatchRowEnd.opens(),

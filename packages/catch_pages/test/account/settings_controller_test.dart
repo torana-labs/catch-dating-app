@@ -91,7 +91,7 @@ void main() {
   );
 
   test(
-    'one active settings write freezes every controller write domain',
+    'writes go out one after another, and each reports its own result',
     () async {
       final updateCompleter = Completer<void>();
       final userRepository = _SettingsUserProfileRepository(
@@ -118,20 +118,72 @@ void main() {
         preference: SettingsPreference.weeklyDigest,
         value: true,
       );
-      final overlapping = controller.unblockUser(targetUserId: 'blocked-1');
+      final again = controller.savePreference(
+        preference: SettingsPreference.weeklyDigest,
+        value: true,
+      );
+      final waiting = controller.unblockUser(targetUserId: 'blocked-1');
+      await container.pump();
 
-      expect(identical(first, overlapping), isTrue);
+      expect(identical(first, again), isTrue);
       expect(userRepository.updateCallCount, 1);
       expect(safetyRepository.unblockedUserId, isNull);
 
       updateCompleter.complete();
-      await Future.wait([first, overlapping]);
-      await container.pump();
-
-      await controller.unblockUser(targetUserId: 'blocked-1');
+      await first;
+      await waiting;
+      expect(userRepository.updateCallCount, 1);
       expect(safetyRepository.unblockedUserId, 'blocked-1');
     },
   );
+
+  for (final saved in [true, false]) {
+    test('an account is deleted while a switch '
+        '${saved ? 'saves' : 'fails to save'}', () async {
+      final updateCompleter = Completer<void>();
+      final safetyRepository = _FakeSafetyRepository();
+      final authRepository = FakeAuthRepository();
+      final container = ProviderContainer(
+        overrides: [
+          uidProvider.overrideWith((ref) => Stream.value('runner-1')),
+          authRepositoryProvider.overrideWithValue(authRepository),
+          userProfileRepositoryProvider.overrideWith(
+            (ref) => _SettingsUserProfileRepository(
+              updateCompleter: updateCompleter,
+            ),
+          ),
+          safetyRepositoryProvider.overrideWith((ref) => safetyRepository),
+        ],
+      );
+      addTearDown(authRepository.dispose);
+      addTearDown(container.dispose);
+      await _primeUidProvider(container);
+      final controllerSubscription = container.listen(
+        settingsControllerProvider,
+        (_, _) {},
+      );
+      addTearDown(controllerSubscription.close);
+
+      final controller = container.read(settingsControllerProvider.notifier);
+      final saving = controller.savePreference(
+        preference: SettingsPreference.messages,
+        value: false,
+      );
+      final deleting = controller.requestAccountDeletion();
+      await container.pump();
+      expect(safetyRepository.requestDeletionCallCount, 0);
+
+      if (saved) {
+        updateCompleter.complete();
+        await saving;
+      } else {
+        updateCompleter.completeError(StateError('offline'));
+        await expectLater(saving, throwsStateError);
+      }
+      await deleting;
+      expect(safetyRepository.requestDeletionCallCount, 1);
+    });
+  }
 
   test('unblockUser delegates to SafetyRepository', () async {
     final safetyRepository = _FakeSafetyRepository();

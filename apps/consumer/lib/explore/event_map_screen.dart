@@ -28,12 +28,9 @@ class EventMap extends ConsumerStatefulWidget {
     this.onExternalEventSelected,
     this.onSelectionCleared,
     this.onCameraCenterChanged,
-    this.onDistanceRingTapped,
     required this.viewModel,
     this.onRetry,
     this.distanceRingRadiusKm,
-    this.distanceRingLabel,
-    this.distanceRingSemanticHint,
     this.deviceLocation,
     this.showOverviewControl = false,
     this.overviewRequest = 0,
@@ -49,14 +46,11 @@ class EventMap extends ConsumerStatefulWidget {
   final ValueChanged<ExternalEvent>? onExternalEventSelected;
   final VoidCallback? onSelectionCleared;
   final ValueChanged<LocationCoordinate>? onCameraCenterChanged;
-  final VoidCallback? onDistanceRingTapped;
 
   /// The map's events, from the screen that hosts it (Explore's feed).
   final AsyncValue<EventMapViewModel> viewModel;
   final VoidCallback? onRetry;
   final double? distanceRingRadiusKm;
-  final String? distanceRingLabel;
-  final String? distanceRingSemanticHint;
   final AsyncValue<LocationCoordinate?>? deviceLocation;
   final bool showOverviewControl;
 
@@ -113,10 +107,11 @@ class _EventMapState extends ConsumerState<EventMap> {
             // The screen that owns the view model owns its retry.
             onRetry: widget.onRetry,
             loadingBuilder: (_) => const EventMapLoadingBody(),
-            errorBuilder: (_, error, _, onBoundaryRetry) =>
+            errorBuilder: (context, error, _, onBoundaryRetry) =>
                 CatchLocalizedErrorState(
                   error,
                   context: AppErrorContext.event,
+                  title: context.l10n.eventMapFailedTitle,
                   onRetry: onBoundaryRetry,
                 ),
             builder: (context, viewModel) {
@@ -154,8 +149,6 @@ class _EventMapState extends ConsumerState<EventMap> {
                       enableNetworkTiles: widget.enableNetworkTiles,
                       userLocation: deviceLocation,
                       distanceRingRadiusKm: widget.distanceRingRadiusKm,
-                      distanceRingLabel: widget.distanceRingLabel,
-                      distanceRingSemanticHint: widget.distanceRingSemanticHint,
                       showOverviewControl: widget.showOverviewControl,
                       overviewRequest: widget.overviewRequest,
                       chromePadding: widget.chromePadding,
@@ -163,7 +156,6 @@ class _EventMapState extends ConsumerState<EventMap> {
                       onExternalEventSelected: _selectExternalEvent,
                       onMapTapped: _clearSelection,
                       onCameraCenterChanged: widget.onCameraCenterChanged,
-                      onDistanceRingTapped: widget.onDistanceRingTapped,
                     ),
                   ),
                 ],

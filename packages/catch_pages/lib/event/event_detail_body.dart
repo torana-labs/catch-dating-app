@@ -178,7 +178,6 @@ class EventDetailSection extends StatelessWidget {
       EventPageSection.goodToKnow => EventGoodToKnowSection(
         notes: state.goodToKnow,
       ),
-      EventPageSection.going => EventGoingSection(count: state.goingCount!),
       EventPageSection.reviews => EventPageReviewsSection(
         reviews: state.reviews,
         onRespond: page.onRespondToReview,

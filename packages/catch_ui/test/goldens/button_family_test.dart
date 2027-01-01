@@ -31,7 +31,6 @@ void main() {
               const CatchButton(
                 label: 'Continue',
                 onPressed: _noop,
-                mode: CatchButtonMode.rounded,
                 fullWidth: true,
               ),
               CatchButton.command(

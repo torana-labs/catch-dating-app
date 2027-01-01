@@ -83,7 +83,7 @@ String hostFormReviewText(
 CatchBadgeTone hostFormReviewTone(HostApplicationReviewStatus status) =>
     switch (status) {
       HostApplicationReviewStatus.submitted => CatchBadgeTone.social,
-      HostApplicationReviewStatus.inReview => CatchBadgeTone.warning,
+      HostApplicationReviewStatus.inReview => CatchBadgeTone.info,
       HostApplicationReviewStatus.approved => CatchBadgeTone.success,
       HostApplicationReviewStatus.waitlisted => CatchBadgeTone.info,
       HostApplicationReviewStatus.declined ||

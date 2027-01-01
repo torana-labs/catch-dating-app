@@ -61,9 +61,7 @@ class HostFormDetailBody extends StatelessWidget {
               tone: CatchNoticeTone.danger,
             ),
           if (state.analytics case final analytics?)
-            CatchStack(
-              direction: CatchStackDirection.row,
-              equal: true,
+            CatchMetricSection(
               children: [
                 CatchMetricTile.stat(
                   label: l10n.hostFormsStatOpened,

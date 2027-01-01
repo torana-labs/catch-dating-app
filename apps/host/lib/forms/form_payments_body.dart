@@ -39,20 +39,19 @@ class HostFormPaymentsBody extends StatelessWidget {
         gap: CatchStackGap.g16,
         children: [
           CatchText(l10n.hostFormPaymentsHelp, tone: CatchTextTone.secondary),
-          CatchPageTabBar<HostFormPaymentFilter>.segmented(
+          CatchRail(
             key: const ValueKey<String>('host-form-payments-filter'),
-            selected: filter,
-            size: CatchPageTabBarSize.sm,
-            fill: false,
             label: l10n.hostFormPaymentsTitle,
-            options: [
-              for (final filter in HostFormPaymentFilter.values)
-                CatchOption(
-                  value: filter,
-                  label: hostFormPaymentFilterText(l10n, filter),
+            children: [
+              for (final option in HostFormPaymentFilter.values)
+                CatchChip.selectable(
+                  label: hostFormPaymentFilterText(l10n, option),
+                  selected: option == filter,
+                  contractExemption:
+                      'A filter of this list; nothing is stored.',
+                  onChanged: (_) => onFilter(option),
                 ),
             ],
-            onChanged: onFilter,
           ),
         ],
       ),

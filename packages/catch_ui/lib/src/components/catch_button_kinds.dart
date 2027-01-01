@@ -2,15 +2,18 @@ part of 'catch_button.dart';
 
 // What a button can be: its weight, size, tone and state.
 
-/// D20 variants. `quiet` is the unboxed action; `light` is primary on a dark
-/// ground until dark scopes carry their own primary.
+/// `quiet` is words without a box: alone on its line they start where the
+/// content starts. `light` is primary on a dark ground until dark scopes carry
+/// their own primary.
 enum CatchButtonVariant { primary, secondary, quiet, danger, light }
 
-enum CatchButtonSize { sm, md, lg }
-
-/// Retiring: both modes draw the button's 10 px corners; the D20 rename
-/// removes it.
-enum CatchButtonMode { pill, rounded }
+/// How tall a button is, which its place decides: [lg] is 48, on the page, in a
+/// block and in the dock. [sm] is 36, in the fill of a row's button: at the end
+/// of a row, in a notice and in a row of tools.
+///
+/// Retiring: those pieces draw the small one themselves, so a screen names no
+/// size. `old_ways.json` counts the screens that still do.
+enum CatchButtonSize { sm, lg }
 
 enum CatchButtonStatus { idle, loading }
 

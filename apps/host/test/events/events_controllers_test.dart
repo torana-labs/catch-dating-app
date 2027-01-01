@@ -504,7 +504,6 @@ void main() {
     expect(state.listOf(HostEventGuestList.asked).single.name, 'Zoya Merchant');
     expect(state.listOf(HostEventGuestList.waitlist).single.id, 'a-nikhil');
     expect(state.listOf(HostEventGuestList.cancelled).single.id, 'a-old');
-    expect(state.firstTime, 1);
     expect(state.placesLeft, 28);
     expect(state.labels, HostEventGuestLabels.ready);
   });

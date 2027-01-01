@@ -172,7 +172,14 @@ void main() {
       expect(condition.questionId, 'age');
       expect(condition.operator, HostResponseOperator.numberGte);
       expect(condition.value, 30);
-      expect(find.text('1 filter'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('response-query-filter')),
+          matching: find.text('1'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel('Filter answers, 1 filter'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('response-query-clear')));
       await pumpFeatureUi(tester);

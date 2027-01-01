@@ -68,6 +68,11 @@ class StaffDoorBody extends StatelessWidget {
     }
     final counts = view!.counts;
     final function = view.function;
+    String nameOf(StaffDoorFilter filter) => switch (filter) {
+      StaffDoorFilter.expected => l10n.hostStaffDoorExpected,
+      StaffDoorFilter.checkedIn => l10n.hostStaffDoorIn,
+      StaffDoorFilter.walkIns => l10n.hostStaffDoorWalkInsTab,
+    };
     final toCome = counts.expectedHeads - counts.checkedInHeads;
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
@@ -111,7 +116,7 @@ class StaffDoorBody extends StatelessWidget {
               'Client-side filter over the loaded door rows; never persisted.',
           onChanged: onSearch,
         ),
-        CatchPageTabBar<StaffDoorFilter>.segmented(
+        CatchMetricPicker<StaffDoorFilter>(
           selected: state.filter,
           onChanged: onFilter,
           label: l10n.hostStaffDoorShow,
@@ -119,11 +124,7 @@ class StaffDoorBody extends StatelessWidget {
             for (final filter in StaffDoorFilter.values)
               CatchOption(
                 value: filter,
-                label: switch (filter) {
-                  StaffDoorFilter.expected => l10n.hostStaffDoorExpected,
-                  StaffDoorFilter.checkedIn => l10n.hostStaffDoorIn,
-                  StaffDoorFilter.walkIns => l10n.hostStaffDoorWalkInsTab,
-                },
+                label: nameOf(filter),
                 count: state.countOf(filter),
               ),
           ],
@@ -138,6 +139,7 @@ class StaffDoorBody extends StatelessWidget {
                 : l10n.hostStaffDoorClosed,
           ),
         CatchSection(
+          title: nameOf(state.filter),
           empty: state.query.trim().isNotEmpty
               ? l10n.hostStaffDoorNoMatch
               : switch (state.filter) {
@@ -234,7 +236,6 @@ class _StaffDoorSelected extends StatelessWidget {
             key: const ValueKey<String>('staff-door-payment'),
             label: l10n.doorPaymentSave,
             variant: CatchButtonVariant.secondary,
-            size: CatchButtonSize.md,
             fullWidth: true,
             onPressed: onPayment,
           );
@@ -247,7 +248,6 @@ class _StaffDoorSelected extends StatelessWidget {
             key: const ValueKey<String>('staff-door-undo'),
             label: l10n.hostStaffDoorUndoCheckIn,
             variant: CatchButtonVariant.secondary,
-            size: CatchButtonSize.md,
             fullWidth: true,
             onPressed: onUndo,
           ),
@@ -275,7 +275,6 @@ class _StaffDoorSelected extends StatelessWidget {
             CatchButton(
               key: const ValueKey<String>('staff-door-check-in'),
               label: l10n.hostStaffDoorCheckInCount(count: party),
-              size: CatchButtonSize.md,
               fullWidth: true,
               onPressed: onCheckIn,
             ),
@@ -286,7 +285,6 @@ class _StaffDoorSelected extends StatelessWidget {
           CatchButton(
             label: l10n.hostStaffDoorMarkNoShow,
             variant: CatchButtonVariant.quiet,
-            size: CatchButtonSize.md,
             onPressed: onNoShow,
           ),
       ],

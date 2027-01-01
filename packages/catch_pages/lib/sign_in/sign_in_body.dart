@@ -206,7 +206,6 @@ class SignInBody extends StatelessWidget {
       label: l10n.authChangeNumberAction,
       onPressed: onChangeNumber,
       variant: CatchButtonVariant.quiet,
-      size: CatchButtonSize.sm,
     );
     final minutes = secondsUntilResend ~/ 60;
     final seconds = (secondsUntilResend % 60).toString().padLeft(2, '0');
@@ -285,7 +284,6 @@ class SignInBody extends StatelessWidget {
                   label: l10n.authResendCodeAction,
                   onPressed: canResend ? onResend : null,
                   variant: CatchButtonVariant.quiet,
-                  size: CatchButtonSize.sm,
                 )
               : CatchText(
                   status,
@@ -322,7 +320,6 @@ class SignInBody extends StatelessWidget {
           : l10n.authLookAroundAction,
       onPressed: onHeaderAction,
       variant: CatchButtonVariant.quiet,
-      size: CatchButtonSize.sm,
     );
 
     // A new host reads what the app does and that it starts free. It stays

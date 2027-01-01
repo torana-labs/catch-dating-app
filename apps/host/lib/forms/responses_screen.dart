@@ -35,6 +35,7 @@ import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/routing/route_view.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,10 +53,9 @@ import 'package:go_router/go_router.dart';
 /// per-question counts. Opening an answer carries the filtered queue so the
 /// answer page can step through it.
 ///
-/// One form's answers are one [CatchViewScreen]: Sort (an application form's
-/// opening view), Responses and Results switch in place, the view named by the link's `section` query
-/// ([hostResponsesRouteView]); Edit questions, in the header, opens the form
-/// builder.
+/// One form's answers are one [CatchViewScreen]: Sort, Responses and Results
+/// switch in place, the view named by the link's `section` query
+/// ([hostResponsesRouteView]); Edit questions opens the form builder.
 class HostResponsesScreen extends ConsumerStatefulWidget {
   const HostResponsesScreen({
     super.key,
@@ -93,6 +93,11 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
   bool _resultsShown = false;
   bool _oldestFirst = false;
 
+  /// What the field holds, and the part of it the list was asked for.
+  String _search = '';
+  String _asked = '';
+  Timer? _searchPause;
+
   HostPileFilter _sortTab = HostPileFilter.toSort;
 
   /// The applications picked to move together; null while not picking.
@@ -114,6 +119,7 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
 
   @override
   void dispose() {
+    _searchPause?.cancel();
     _revision.dispose();
     super.dispose();
   }
@@ -121,6 +127,20 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
   void _change(VoidCallback update) {
     setState(update);
     _revision.value++;
+  }
+
+  /// Asks for a name once the typing rests; an empty field asks at once.
+  void _searchFor(String value) {
+    _searchPause?.cancel();
+    setState(() => _search = value);
+    if (value.trim().isEmpty) {
+      setState(() => _asked = '');
+      return;
+    }
+    _searchPause = Timer(
+      CatchMotion.searchDebounce,
+      () => setState(() => _asked = value.trim()),
+    );
   }
 
   /// The form whose answers these are; with none, [build] shows Applications.
@@ -186,16 +206,21 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
     final page = value?.value;
     final versionId = form?.activeVersionId;
     final results = _resultsShown ? _results(versionId) : null;
+    final offers = filter == HostResponsesFilter.offered;
     final state = HostResponsesState(
       status: page == null
           ? HostResponsesStatus.loading
           : HostResponsesStatus.content,
       filter: filter,
       oldestFirst: _oldestFirst,
-      canFilter: _scope?.activeVersionId != null || _options.isNotEmpty,
-      filterCount: _filterCount,
-      filterSummary: _summary(l10n),
-      version: _version,
+      search: _search,
+      filterCount: switch (filter) {
+        HostResponsesFilter.all => _filterCount,
+        HostResponsesFilter.offered => 1,
+        _ => _filterCount + 1,
+      },
+      filterSummary: offers ? null : _summary(l10n),
+      version: offers ? null : _version,
       counts: {
         // All and Withdrawn are not counted by the response summaries.
         if (counts != null)
@@ -205,7 +230,10 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
             else if (counts.review[option.reviewStatus] != null)
               option: counts.review[option.reviewStatus]!,
       },
-      entries: page?.inboxEntries ?? const [],
+      entries: [
+        for (final entry in page?.inboxEntries ?? const <HostFormInboxEntry>[])
+          if (!offers || hostFormEntryIsNamed(entry, _search)) entry,
+      ],
       canLoadMore: page?.canLoadMore ?? false,
       loadingMore: page?.loadingMore ?? false,
       loadMoreError: page?.loadMoreError,
@@ -307,13 +335,17 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
       responses = HostResponsesBody(
         state: state,
         now: widget.now ?? DateTime.now(),
-        onFilter: (status) => _change(() => _filterChoice = status),
+        onSearch: _searchFor,
         onSort: _chooseSort,
-        onFilters: _openFilters,
-        onClearFilters: _filterCount == 0 ? null : _clearFilters,
-        onOpenQuery: versionId == null
-            ? null
-            : () => setState(() => _queryOpen = true),
+        onFilters: () => unawaited(
+          _openFilters(
+            status: filter,
+            counts: state.counts,
+            onOpenQuery: versionId == null
+                ? null
+                : () => setState(() => _queryOpen = true),
+          ),
+        ),
         onOpen: (entry) => _open(
           entry,
           request,
@@ -341,7 +373,7 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
         onSelected: _select,
         views: [
           if (sortRequest != null && sort != null)
-            _sortView(l10n, sortRequest, sort, filters: state),
+            _sortView(l10n, sortRequest, sort),
           CatchScreenView(
             value: HostResponsesView.responses,
             label: l10n.hostFormsResponsesViewResponses,
@@ -360,9 +392,8 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
   CatchScreenView<HostResponsesView> _sortView(
     AppLocalizations l10n,
     HostFormResponseListRequest request,
-    HostApplicationSortState sort, {
-    required HostResponsesState filters,
-  }) {
+    HostApplicationSortState sort,
+  ) {
     final shown = {
       for (final entry in sort.inTab(_sortTab))
         entry.application!.applicationId,
@@ -455,10 +486,11 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
               : {...picked, id},
         ),
         onPickAll: () => setState(() => _picked = shown),
-        onFilters: filters.canFilter ? _openFilters : null,
+        onFilters: _scope?.activeVersionId != null || _options.isNotEmpty
+            ? () => unawaited(_openFilters())
+            : null,
         filterCount: _filterCount,
         filterSummary: _summary(l10n),
-        onClearFilters: _filterCount == 0 ? null : _clearFilters,
         tally: count == null ? null : HostApplicationTally.of(count, sort),
         onBalance: count == null || count.questions.isEmpty
             ? null
@@ -557,20 +589,23 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
     );
   }
 
-  HostFormResponseListRequest _request(
-    String uid,
-    HostResponsesFilter filter,
-  ) => HostFormResponseListRequest(
-    organizerId: widget.organizerId,
-    accountUid: uid,
-    formId: _formId,
-    includeApplications: true,
-    reviewStatus: filter.reviewStatus,
-    offeredOnly: filter == HostResponsesFilter.offered,
-    versionId: _versionId,
-    answerFilters: Map.unmodifiable(_answers),
-    oldestFirst: _oldestFirst,
-  );
+  /// The people with an offer are read as one short list, which no version,
+  /// answer or name narrows; [hostFormEntryIsNamed] looks for the name here.
+  HostFormResponseListRequest _request(String uid, HostResponsesFilter filter) {
+    final offers = filter == HostResponsesFilter.offered;
+    return HostFormResponseListRequest(
+      organizerId: widget.organizerId,
+      accountUid: uid,
+      formId: _formId,
+      includeApplications: true,
+      reviewStatus: filter.reviewStatus,
+      offeredOnly: offers,
+      versionId: offers ? null : _versionId,
+      answerFilters: offers ? const {} : Map.unmodifiable(_answers),
+      query: offers || _asked.isEmpty ? null : _asked,
+      oldestFirst: _oldestFirst,
+    );
+  }
 
   /// Sort holds everyone waiting, whichever version they answered, until the
   /// host narrows it.
@@ -632,12 +667,7 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
             : l10n.hostFormsResponsesVersion(
                 version: _versionNumber(_versionId!),
               ),
-      for (final entry
-          in _answers.entries.toList()..sort((a, b) => a.key.compareTo(b.key)))
-        for (final option in _options.where(
-          (option) => option.questionId == entry.key,
-        ))
-          '${option.label}: ${(entry.value.toList()..sort()).map((value) => option.options[value] ?? value).join(', ')}',
+      ...hostResponsesAnswerWords(_options, _answers),
     ];
     return parts.isEmpty ? null : parts.join(' · ');
   }
@@ -668,11 +698,25 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
     if (oldest != null && mounted) _change(() => _oldestFirst = oldest);
   }
 
-  Future<void> _openFilters() => showCatchBottomSheet<void>(
+  /// Sort lists its piles, so it opens them without a [status].
+  Future<void> _openFilters({
+    HostResponsesFilter? status,
+    Map<HostResponsesFilter, int> counts = const {},
+    VoidCallback? onOpenQuery,
+  }) => showCatchBottomSheet<void>(
     context: context,
     builder: (sheetContext) => ValueListenableBuilder<int>(
       valueListenable: _revision,
       builder: (context, _, _) => HostResponsesFilterSheet(
+        status: status == null ? null : _filterChoice ?? status,
+        counts: counts,
+        onStatus: (status) => _change(() => _filterChoice = status),
+        onOpenQuery: onOpenQuery == null
+            ? null
+            : () {
+                Navigator.of(sheetContext).pop();
+                onOpenQuery();
+              },
         version: _version,
         options: _options,
         answers: Map.unmodifiable(_answers),
@@ -690,7 +734,17 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
             _answers[questionId] = Set.unmodifiable(values);
           }
         }),
-        onReset: _filterCount == 0 ? null : _clearFilters,
+        onReset:
+            _filterCount == 0 &&
+                (status == null ||
+                    (_filterChoice ?? status) == HostResponsesFilter.all)
+            ? null
+            : () {
+                _clearFilters();
+                if (status != null) {
+                  _change(() => _filterChoice = HostResponsesFilter.all);
+                }
+              },
       ),
     ),
   );

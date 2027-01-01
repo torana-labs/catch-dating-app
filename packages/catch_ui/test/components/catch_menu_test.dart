@@ -354,13 +354,7 @@ void main() {
     testWidgets("in a pane's header", (tester) async {
       await show(
         tester,
-        CatchPaneHeader(
-          title: 'Harbor quiz',
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [menu, wrapped],
-          ),
-        ),
+        CatchPaneHeader(title: 'Harbor quiz', actions: [menu, wrapped]),
       );
       expect(tester.takeException(), twoMenus);
     });

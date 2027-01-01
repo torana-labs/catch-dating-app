@@ -263,7 +263,6 @@ class HostRehearsalLateJoinForm extends StatelessWidget {
             ),
             label: l10n.eventAssistanceRuntimeNoDeadline,
             variant: CatchButtonVariant.quiet,
-            size: CatchButtonSize.sm,
             onPressed: onClearDeadline,
           ),
         CatchStack(
@@ -319,7 +318,6 @@ class HostRehearsalLateJoinForm extends StatelessWidget {
                       ),
                       label: l10n.hostEventRehearsalUpdatesAddOutcome,
                       variant: CatchButtonVariant.quiet,
-                      size: CatchButtonSize.sm,
                       onPressed: () => onOutcomes([
                         ...view.outcomes,
                         rehearsalOutcomeChoices.first,
@@ -332,7 +330,6 @@ class HostRehearsalLateJoinForm extends StatelessWidget {
                       ),
                       label: l10n.hostEventRehearsalUpdatesRemoveOutcome,
                       variant: CatchButtonVariant.quiet,
-                      size: CatchButtonSize.sm,
                       onPressed: () => onOutcomes(
                         view.outcomes.sublist(0, view.outcomes.length - 1),
                       ),

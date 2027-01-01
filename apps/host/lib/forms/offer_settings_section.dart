@@ -41,7 +41,6 @@ class HostOfferSettingsModeSection extends StatelessWidget {
     final choosing = chosen == null || expanded;
     return CatchSection(
       title: l10n.hostOfferPaymentModeHeading,
-      dividers: CatchSectionPlacement.spaced,
       action: choosing || !editable
           ? null
           : CatchSectionAction(
@@ -51,30 +50,25 @@ class HostOfferSettingsModeSection extends StatelessWidget {
       children: [
         for (final candidate
             in choosing ? HostOfferSettingsMode.values : [chosen])
-          Semantics(
+          CatchChoiceRow(
+            key: ValueKey('offer-payment-mode-${candidate.name}'),
+            title:
+                candidate == HostOfferSettingsMode.catchCheckout &&
+                    !checkoutAvailable
+                ? '${hostOfferSettingsModeTitle(l10n, candidate)} · '
+                      '${l10n.hostOfferPaymentComingSoon}'
+                : hostOfferSettingsModeTitle(l10n, candidate),
+            support: hostOfferSettingsModeBody(l10n, candidate),
             selected: chosen == candidate,
-            inMutuallyExclusiveGroup: true,
-            child: CatchChoiceTile(
-              key: ValueKey('offer-payment-mode-${candidate.name}'),
-              variant: CatchChoiceTileVariant.row,
-              title:
-                  candidate == HostOfferSettingsMode.catchCheckout &&
+            contractExemption: 'Offer collection mode, staged locally.',
+            onTap: !editable
+                ? null
+                : !choosing
+                ? onChange
+                : candidate == HostOfferSettingsMode.catchCheckout &&
                       !checkoutAvailable
-                  ? '${hostOfferSettingsModeTitle(l10n, candidate)} · '
-                        '${l10n.hostOfferPaymentComingSoon}'
-                  : hostOfferSettingsModeTitle(l10n, candidate),
-              subtitle: hostOfferSettingsModeBody(l10n, candidate),
-              selected: chosen == candidate,
-              contractExemption: 'Offer collection mode, staged locally.',
-              onTap: !editable
-                  ? null
-                  : !choosing
-                  ? onChange
-                  : candidate == HostOfferSettingsMode.catchCheckout &&
-                        !checkoutAvailable
-                  ? null
-                  : () => onSelected(candidate),
-            ),
+                ? null
+                : () => onSelected(candidate),
           ),
       ],
     );

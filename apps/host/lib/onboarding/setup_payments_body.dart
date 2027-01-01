@@ -129,7 +129,6 @@ class HostSetupPaymentsBody extends StatelessWidget {
                     key: const ValueKey<String>('host-setup-connect'),
                     label: connectLabel,
                     onPressed: canConnect ? onConnect : null,
-                    size: CatchButtonSize.md,
                     status: pending || status == HostSetupPayoutStatus.loading
                         ? CatchButtonStatus.loading
                         : CatchButtonStatus.idle,

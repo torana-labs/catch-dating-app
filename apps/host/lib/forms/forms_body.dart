@@ -91,9 +91,7 @@ class HostFormsBody extends StatelessWidget {
         final failed = state.loadMoreError != null;
         return [
           if (!state.narrowed)
-            CatchStack(
-              direction: CatchStackDirection.row,
-              equal: true,
+            CatchMetricSection(
               children: [
                 CatchMetricTile.stat(
                   key: const ValueKey<String>('host-forms-stat-new'),
