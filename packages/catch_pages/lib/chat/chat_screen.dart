@@ -23,6 +23,7 @@ import 'package:catch_pages/chat/widgets/suvbot_dock.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/firebase/permission_fallback.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
@@ -91,9 +92,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   /// Another try starts with the last failure gone.
   void _forgetFailure() {
     for (final mutation in [
-      ChatController.sendMessageMutation,
-      ChatController.sendImageMutation,
-      ChatController.blockUserMutation,
+      ChatController.sendMessageMutation(widget.matchId),
+      ChatController.sendImageMutation(widget.matchId),
+      ChatController.blockUserMutation(widget.matchId),
     ]) {
       if (ref.read(mutation).hasError) mutation.reset(ref);
     }
@@ -117,12 +118,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   Future<void> _send() async {
     final uid = ref.read(uidProvider).value;
     final text = _textController.text.trim();
-    final sendMutation = ref.read(ChatController.sendMessageMutation);
+    final sendMutation = ref.read(
+      ChatController.sendMessageMutation(widget.matchId),
+    );
     if (text.isEmpty || sendMutation.isPending || uid == null) return;
 
     _forgetFailure();
     try {
-      await ChatController.sendMessageMutation.run(ref, (tx) async {
+      await ChatController.sendMessageMutation(widget.matchId).run(ref, (
+        tx,
+      ) async {
         await tx
             .get(chatControllerProvider.notifier)
             .sendMessage(matchId: widget.matchId, senderId: uid, text: text);
@@ -173,12 +178,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     if (isSuvbotConversation(matchId: widget.matchId)) return;
 
     final uid = ref.read(uidProvider).value;
-    final imageMutation = ref.read(ChatController.sendImageMutation);
+    final imageMutation = ref.read(
+      ChatController.sendImageMutation(widget.matchId),
+    );
     if (imageMutation.isPending || uid == null) return;
 
     _forgetFailure();
     try {
-      await ChatController.sendImageMutation.run(ref, (tx) async {
+      await ChatController.sendImageMutation(widget.matchId).run(ref, (
+        tx,
+      ) async {
         await tx
             .get(chatControllerProvider.notifier)
             .sendImage(matchId: widget.matchId, senderId: uid);
@@ -297,15 +306,26 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final routeError = routeState.routeError;
     final authError = routeState.authError;
     final gone =
-        routeState.matchAsync.isSettledData &&
-        routeState.matchAsync.value == null;
+        (routeState.matchAsync.isSettledData &&
+            routeState.matchAsync.value == null) ||
+        // The rules refuse a chat that was blocked or removed.
+        switch (routeState.matchAsync.error) {
+          final error? => isPermissionDenied(error),
+          null => false,
+        };
 
     // What failed stands over the composer, where messages are sent from; a
     // block is pressed in the menu, which has closed by then.
     final failed =
-        failedMutationError(ref.watch(ChatController.sendMessageMutation)) ??
-        failedMutationError(ref.watch(ChatController.sendImageMutation)) ??
-        failedMutationError(ref.watch(ChatController.blockUserMutation));
+        failedMutationError(
+          ref.watch(ChatController.sendMessageMutation(widget.matchId)),
+        ) ??
+        failedMutationError(
+          ref.watch(ChatController.sendImageMutation(widget.matchId)),
+        ) ??
+        failedMutationError(
+          ref.watch(ChatController.blockUserMutation(widget.matchId)),
+        );
     final controls = failedMutationError(
       ref.watch(SuvbotController.requestMutation),
     );

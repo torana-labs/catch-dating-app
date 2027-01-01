@@ -392,6 +392,7 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
           _replyId = null;
           _reactionId = null;
           _announcement = false;
+          _scheduleRefused = false;
         });
       }
     });

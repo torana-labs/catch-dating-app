@@ -182,7 +182,7 @@ class RiverpodChatSafetyActionRunner implements ChatSafetyActionRunner {
 
   @override
   Future<bool> blockUser({required String targetUserId}) => _run(
-    ChatController.blockUserMutation,
+    ChatController.blockUserMutation(matchId),
     (chat) => chat.blockUser(targetUserId: targetUserId),
   );
 
