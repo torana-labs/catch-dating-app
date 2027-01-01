@@ -18,7 +18,6 @@ Widget catchTimelineListContractStates(BuildContext context) =>
         'done',
         'current',
         'current-warning',
-        'current-danger',
         'next',
         'times',
         'opens',
@@ -27,7 +26,6 @@ Widget catchTimelineListContractStates(BuildContext context) =>
         for (final (label, tone) in const [
           ('neutral', CatchSectionStepTone.neutral),
           ('warning', CatchSectionStepTone.warning),
-          ('danger', CatchSectionStepTone.danger),
         ])
           WidgetbookContractStateCard(
             label: label,

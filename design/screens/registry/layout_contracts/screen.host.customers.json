@@ -101,6 +101,28 @@
     },
     {
       "routes": [
+        "hostFormAnalyticsScreen"
+      ],
+      "file": "apps/host/lib/forms/responses_screen.dart",
+      "symbol": "_HostResponsesScreenState",
+      "family": "pushed-route",
+      "expression": "CatchViewScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
+    },
+    {
+      "routes": [
+        "hostFormAnalyticsScreen"
+      ],
+      "file": "apps/host/lib/forms/applications_screen.dart",
+      "symbol": "HostApplicationsScreen",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
+    },
+    {
+      "routes": [
         "hostFormAutomationsScreen"
       ],
       "file": "apps/host/lib/forms/form_automation_editor.dart",

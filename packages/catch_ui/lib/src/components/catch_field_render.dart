@@ -18,7 +18,13 @@ extension _CatchFieldRendering on _CatchFieldState {
             tapRegionGroupId: _textFieldTapRegionGroup,
             onValidationErrorChanged: _setTextEntryValidationError,
             onSubmitted: _handleSubmitted,
-            explicitSave: widget._explicitSaveInput,
+            mode: !widget._explicitSaveInput
+                ? CatchFieldInputMode.box
+                : _inlineTextAddAtRest
+                ? CatchFieldInputMode.addRow
+                : _isOpen
+                ? CatchFieldInputMode.openRow
+                : CatchFieldInputMode.row,
             states: {
               if (_active) WidgetState.selected,
               if (_focused) WidgetState.focused,
@@ -26,8 +32,6 @@ extension _CatchFieldRendering on _CatchFieldState {
             emptyValueText: _emptyEditableValueText,
             inputHintText: _inputHintText,
             addTextSpan: _inlineAddTextSpan(CatchTokens.of(context)),
-            expanded: _isOpen,
-            inlineAddAtRest: _inlineTextAddAtRest,
             leading: boxLeading,
             trailing: boxTrailing,
           );

@@ -386,12 +386,6 @@ Widget searchCopyDefaultAndOverriddenStates(BuildContext context) {
         placeholder: 'Find a person',
         value: 'Taylor',
       ),
-      CatchSearchField.expanding(copy: copy, onCloseSearch: () {}),
-      CatchSearchField.expanding(
-        copy: copy,
-        status: CatchSearchFieldStatus.collapsed,
-        onOpenSearch: () {},
-      ),
     ],
   );
 }

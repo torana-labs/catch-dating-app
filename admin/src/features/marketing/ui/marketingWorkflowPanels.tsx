@@ -218,7 +218,6 @@ function MarketingFeatureDropView({appCaptures}: {appCaptures: MarketingAppScree
               label={isExporting ? "Exporting" : "Download PNG slides"}
               leadingIcon="download"
               onPressed={isExporting || previewUrls.length !== featureDropFrames ? null : () => void exportSlides()}
-              size="sm"
               variant="secondary"
             />
           </CatchStack>

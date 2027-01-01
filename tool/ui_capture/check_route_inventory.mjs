@@ -681,7 +681,16 @@ function isRouteFactoryReturnType(returnType) {
   );
 }
 
-export function extractRuntimeRouteEntries(routeGraphText, enumRoutes) {
+/** The comments of [source] as blanks, so an apostrophe in one opens no string. */
+function withoutComments(source) {
+  return source.replace(
+    /'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|\/\/[^\n]*|\/\*[\s\S]*?\*\//gu,
+    (part) => (part.startsWith("/") ? part.replace(/[^\n]/gu, " ") : part),
+  );
+}
+
+export function extractRuntimeRouteEntries(routeGraphSource, enumRoutes) {
+  const routeGraphText = withoutComments(routeGraphSource);
   const enumRoutesById = new Map(enumRoutes.map((route) => [route.id, route]));
   const blocks = [...extractCallBlocks(routeGraphText, "GoRoute"), ...extractCallBlocks(routeGraphText, "HostWorkspaceDestination")];
   const nodes = blocks.map((block) => {

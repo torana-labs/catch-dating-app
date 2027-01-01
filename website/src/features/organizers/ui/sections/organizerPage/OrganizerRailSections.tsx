@@ -15,7 +15,8 @@ import type {OrganizerPageController} from "../../../controllers/useOrganizerPag
 /**
  * The next event wherever it is sold: the page's ink spotlight, with the
  * countdown, what and when, and the price beside the action. The whole block
- * opens the event. With nothing coming up it says so.
+ * opens the event. The action ends a line, so it is small, and light: it is
+ * what the page is for. With nothing coming up it says so.
  */
 export function OrganizerNextUpSection({controller}: {controller: OrganizerPageController}) {
   const next = controller.view.nextUp;
@@ -34,7 +35,7 @@ export function OrganizerNextUpSection({controller}: {controller: OrganizerPageC
         <CatchText tone="secondary" variant="body">{next.when}</CatchText>
         <CatchStack align="center" direction="row" gap={12} justify="between" wrap>
           <CatchText variant="label-action">{next.meta}</CatchText>
-          <CatchButton isInteractive={false} label={next.action} onPressed={null} size="sm" variant="secondary" />
+          <CatchButton isInteractive={false} label={next.action} onPressed={null} size="sm" variant="light" />
         </CatchStack>
       </CatchStack>
     </CatchSurface>

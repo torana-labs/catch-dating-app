@@ -4,9 +4,7 @@
   "file": "packages/catch_ui/lib/src/primitives/catch_sheet_drag_indicator.dart",
   "summary": "Centered passive drag affordance for the owning sheet surface.",
   "states": [
-    "default",
-    "wide",
-    "tall"
+    "default"
   ],
   "governance": {
     "conceptRole": "member",

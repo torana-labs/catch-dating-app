@@ -111,6 +111,7 @@ class _HostMatchesLinksSheetState extends ConsumerState<HostMatchesLinksSheet> {
                 title: l10n.hostMatchesJudges,
                 support: l10n.hostMatchesJudgesBody,
                 busy: judge.isPending,
+                // The spinner alone does not stop a second tap on a row.
                 onTap: judge.isPending ? null : () => unawaited(_addJudge()),
               ),
               CatchFactRow(
@@ -181,6 +182,7 @@ class _HostMatchesLinksSheetState extends ConsumerState<HostMatchesLinksSheet> {
 
   Future<void> _copy(Uri link, String copied) async {
     try {
+      // provider-graph: ownership-widget-async:_HostMatchesLinksSheetState._copy:await:clipboardControllerProvider.copyText watch CAT156 -- Copies a link through the platform's clipboard controller. The sheet keeps only why that failed, until the next try.
       await ref.read(clipboardControllerProvider).copyText(link.toString());
       if (!mounted) return;
       setState(() => _copyError = null);

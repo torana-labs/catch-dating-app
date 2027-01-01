@@ -3539,10 +3539,9 @@ qualifier today.
   the status indicator and toggle input while `CatchFieldRow` owns the full
   leading/body/trailing layout. Its native input suffix recipe retains clear
   action precedence, fallback content and native target spacing.
-  `CatchSearchField` owns browse-query editing and clear/close behavior,
-  separately from form validation and commit orchestration. Fixed and transient
-  recipes share their native input; `CatchSearchFieldStatus` requests collapsed
-  or expanded visibility while explicit animation progress retains precedence.
+  `CatchSearchField` owns browse-query editing and clear behavior, separately
+  from form validation and commit orchestration. It is always open, in a bar
+  as on a page.
   Header owns a heading assembly with optional supporting copy, count or
   actions; HeaderTitle owns the title itself. A section and a sheet draw their
   title and the link beside it with `CatchSectionHeader`; `CatchSheetHeader`
@@ -4873,13 +4872,17 @@ On a profile the photo fills its card and the words stand under it:
 CatchStack(
   gap: CatchStackGap.g12,
   children: [
-    ProfilePhotoCard(url: data.heroPhotoUrl),
+    ProfilePhotoCard(
+      url: data.heroPhotoUrl,
+      reaction: data.heroReaction,
+      onReact: onReact,
+    ),
     CatchText(nameAndAge, variant: CatchTextVariant.displaySection),
   ],
 )
 ```
 
-Context such as organizer authority or eventual event overlap is
+Context such as organizer authority, reactions, or eventual event overlap is
 passed as overlay/adjacent composition and must remain source-backed. In
 particular, the Cross Paths consent controls do not make an Explore rail valid
 merely because the person-polaroid component exists; identifiable attendees

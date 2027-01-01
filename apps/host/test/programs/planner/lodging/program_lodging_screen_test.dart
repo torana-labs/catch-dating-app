@@ -5,7 +5,6 @@ import 'package:catch_host_app/programs/planner/lodging/program_lodging_screen.d
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_programmes/data/program_lodging_providers.dart';
 import 'package:catch_programmes/data/program_projection_lifetime.dart';
 import 'package:catch_programmes/data/program_read_snapshots.dart';
@@ -262,10 +261,8 @@ void main() {
     await _chooseGuest(tester, 'Guest');
     await _tapButton(tester, 'Save the groups');
     expect(find.text('Save the groups'), findsNothing);
-    expect(find.byType(CatchLocalizedErrorState), findsOneWidget);
-    tester
-        .widget<CatchLocalizedErrorState>(find.byType(CatchLocalizedErrorState))
-        .onRetry!();
+    expect(find.byType(CatchErrorState), findsOneWidget);
+    tester.widget<CatchErrorState>(find.byType(CatchErrorState)).onRetry!();
     await pumpFeatureUi(tester);
     expect(repository.membershipSaves, 1);
   });
@@ -354,11 +351,9 @@ void main() {
     await _tapButton(tester, 'Save setup and plan rooms');
     expect(repository.setupSaves, 1);
     expect(find.text('Save setup and plan rooms'), findsNothing);
-    expect(find.byType(CatchLocalizedErrorState), findsOneWidget);
+    expect(find.byType(CatchErrorState), findsOneWidget);
     repository.previewFailure = null;
-    tester
-        .widget<CatchLocalizedErrorState>(find.byType(CatchLocalizedErrorState))
-        .onRetry!();
+    tester.widget<CatchErrorState>(find.byType(CatchErrorState)).onRetry!();
     await pumpFeatureUi(tester);
     expect(repository.setupSaves, 1);
     expect(find.text('Publish rooms to guests'), findsOneWidget);
@@ -383,11 +378,9 @@ void main() {
     );
     await _tapButton(tester, 'Save setup and plan rooms');
     expect(find.text('Save setup and plan rooms'), findsNothing);
-    expect(find.byType(CatchLocalizedErrorState), findsOneWidget);
+    expect(find.byType(CatchErrorState), findsOneWidget);
     repository.setupFailure = null;
-    tester
-        .widget<CatchLocalizedErrorState>(find.byType(CatchLocalizedErrorState))
-        .onRetry!();
+    tester.widget<CatchErrorState>(find.byType(CatchErrorState)).onRetry!();
     await pumpFeatureUi(tester);
     expect(repository.setupSaves, 1);
     expect(find.text('Change dates, sharing and rooms'), findsOneWidget);

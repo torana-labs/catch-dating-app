@@ -21,8 +21,11 @@ enum CatchGround {
   night,
 
   /// Inside a tile on a night screen.
-  nightTile;
+  nightTile,
 
-  /// Whether this is one of the two night grounds.
-  bool get isNight => this == night || this == nightTile;
+  /// Inside a block nested in a tile on a night screen.
+  nightNested;
+
+  /// Whether this is one of the night grounds.
+  bool get isNight => this == night || this == nightTile || this == nightNested;
 }

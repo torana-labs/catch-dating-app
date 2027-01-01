@@ -69,12 +69,6 @@
         },
         {
           "states": [
-            "custom-padding"
-          ],
-          "drawnBy": "custom-insets"
-        },
-        {
-          "states": [
             "screen-gap-section",
             "screen-gap-tight"
           ],

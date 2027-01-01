@@ -14,7 +14,7 @@ final _limits = <Object, CatchFieldLimits>{
 };
 
 /// Everything the door can do for one guest: check in the number that came,
-/// or undo it once they are in, Did not come for a guest still expected, and
+/// change it when more of them come later, or undo it, Did not come for a guest still expected, and
 /// Record payment for a walk-in.
 class StaffDoorGuestSheet extends StatefulWidget {
   const StaffDoorGuestSheet({
@@ -32,7 +32,8 @@ class StaffDoorGuestSheet extends StatefulWidget {
   final ProgramDoorGuest guest;
   final bool saving;
 
-  /// Checks the guest in with how many came.
+  /// Checks the guest in with how many came, or changes the number of one who
+  /// is in.
   final ValueChanged<int> onCheckIn;
   final VoidCallback onUndo;
   final VoidCallback onNoShow;
@@ -64,7 +65,9 @@ class _StaffDoorGuestSheetState extends State<StaffDoorGuestSheet> {
       ? CatchButtonStatus.loading
       : CatchButtonStatus.idle;
 
-  late int _party = widget.guest.partySize ?? 1;
+  /// The number chosen here; until then it follows the guest.
+  int? _chosen;
+  int get _party => _chosen ?? widget.guest.partySize ?? 1;
 
   @override
   Widget build(BuildContext context) {
@@ -76,16 +79,15 @@ class _StaffDoorGuestSheetState extends State<StaffDoorGuestSheet> {
       child: CatchSheet.sections(
         key: const ValueKey<String>('staff-door-guest-sheet'),
         [
-          if (!isIn)
-            CatchStepperField(
-              key: const ValueKey<String>('staff-door-party'),
-              title: l10n.hostStaffDoorCame,
-              value: _party,
-              field: _Field.party,
-              decreaseSemanticLabel: l10n.hostStaffDoorFewer,
-              increaseSemanticLabel: l10n.hostStaffDoorMore,
-              onChanged: (party) => setState(() => _party = party),
-            ),
+          CatchStepperField(
+            key: const ValueKey<String>('staff-door-party'),
+            title: l10n.hostStaffDoorCame,
+            value: _party,
+            field: _Field.party,
+            decreaseSemanticLabel: l10n.hostStaffDoorFewer,
+            increaseSemanticLabel: l10n.hostStaffDoorMore,
+            onChanged: (party) => setState(() => _chosen = party),
+          ),
           CatchStack(
             children: [
               if (widget.onPayment case final pay?)
@@ -127,15 +129,16 @@ class _StaffDoorGuestSheetState extends State<StaffDoorGuestSheet> {
             l10n.hostStaffDoorPartyExpected(count: guest.partySize ?? 1),
         ].join(' · '),
         error: widget.error,
-        primary: isIn
-            ? null
-            : CatchDockAction(
-                key: const ValueKey<String>('staff-door-check-in'),
-                label: l10n.hostStaffDoorCheckInCount(count: _party),
-                loading: widget.saving && _pressed == _Press.checkIn,
-                onPressed: () =>
-                    _press(_Press.checkIn, () => widget.onCheckIn(_party)),
-              ),
+        primary: CatchDockAction(
+          key: const ValueKey<String>('staff-door-check-in'),
+          label: isIn
+              ? l10n.hostProgramSave
+              : l10n.hostStaffDoorCheckInCount(count: _party),
+          loading: widget.saving && _pressed == _Press.checkIn,
+          onPressed: isIn && _party == (guest.partySize ?? 1)
+              ? null
+              : () => _press(_Press.checkIn, () => widget.onCheckIn(_party)),
+        ),
         secondary: CatchDockAction(
           label: l10n.hostStaffClose,
           onPressed: widget.onClose,

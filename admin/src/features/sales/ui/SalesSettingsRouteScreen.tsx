@@ -71,7 +71,7 @@ function AddFieldSheet({controller, fields, onClose}: {
         {customFields.data ? null : <CatchText as="p" variant="body-small" role={customFields.isError ? "alert" : "status"}>
           {customFields.isError ? "The fields you already have could not be loaded, so check for a similar one before adding this." :
             "Loading the fields you already have…"}</CatchText>}
-        {customFields.isError && !customFields.data ? <CatchButton label="Try again" variant="secondary" size="sm"
+        {customFields.isError && !customFields.data ? <CatchButton label="Try again" variant="secondary"
           onPressed={() => void customFields.refetch()} /> : null}
         {similar.length ? <CatchText tone="secondary" as="p" variant="body-small" role="status">
           Similar fields: {similar.map((field) => field.label).join(", ")}. Check these before adding another.</CatchText> : null}
@@ -95,7 +95,7 @@ function FieldsSection({controller, onAdd}: {controller: SalesSettingsController
   return (
     <CatchSection title="Private host fields" {...(customFields.data ? {count: rows.length} : {})} container="tile" action={{label: "Add a field", onPressed: onAdd}}>
       {customFields.isError ? <CatchEmptyState title="Fields could not be loaded"
-        actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void customFields.refetch()} />} /> : null}
+        actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void customFields.refetch()} />} /> : null}
       {customFields.isPending ? <CatchText tone="secondary" as="p" variant="body-small">Loading fields…</CatchText> : null}
       {customFields.isSuccess && !rows.length ? <CatchEmptyState title="No private fields yet"
         message="Sales fill these in on a host. Hosts never see them." /> : null}
@@ -114,7 +114,7 @@ function ImportsSection({canCorrect, controller, currentUserUid, onCorrect, onIm
     <CatchSection title="Imports" {...(state === "rows" ? {count: groups.length} : {})} container="tile" action={{label: "Import a CSV", onPressed: onImport}}>
       {state === "error" || imports.isRefetchError ? <CatchEmptyState title={state === "error" ? "Imports could not be loaded" :
         "This list could not be refreshed"}
-        actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void imports.refetch()} />} /> : null}
+        actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void imports.refetch()} />} /> : null}
       {state === "loading" ? <CatchText tone="secondary" as="p" variant="body-small" role="status">Loading imports…</CatchText> : null}
       {state === "empty" ? <CatchEmptyState title="No imports yet" /> : null}
       {groups.map((group) => <CatchIndexRow key={group.sourceId} title={group.name} titleVariant="body-small"
@@ -148,7 +148,7 @@ function PrivacySection({controller, onOpen}: {controller: SalesSettingsControll
           helperText="Includes hosts no longer in Sales. Opening one changes nothing." />
         {privacyQuery.length >= 2 && matches.isPending ? <CatchText tone="secondary" as="p" variant="body-small" role="status">Searching hosts…</CatchText> : null}
         {matches.isError ? <CatchEmptyState title="Host search failed"
-          actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void matches.refetch()} />} /> : null}
+          actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void matches.refetch()} />} /> : null}
         {matches.data?.length === 0 ? <CatchEmptyState title="No matching hosts" /> : null}
         {matches.data?.map((row) => <CatchIndexRow key={row.organizerId} title={row.name} titleVariant="body-small"
           {...(row.cityName ? {subtitle: row.cityName} : {})} onTap={() => onOpen(row.organizerId)} />)}

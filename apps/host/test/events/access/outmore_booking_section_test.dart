@@ -281,7 +281,7 @@ void main() {
         return saves.last.future;
       },
     );
-    bool value() => tester.widget<CatchSettingRow>(_switch).value;
+    bool value() => tester.widget<CatchSettingRow>(_switch).value!;
     expect(value(), isFalse);
 
     await tester.tap(_switch);

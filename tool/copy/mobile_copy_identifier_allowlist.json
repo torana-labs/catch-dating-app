@@ -8,5 +8,8 @@
   "eventsEventDetailScreenVisiblecopyCalendarLink",
   "exploreExploreScreenVisiblecopyExternalSupply",
   "exploreExploreScreenVisiblecopyExternalOutbound",
-  "exploreExploreScreenVisiblecopyExternalPlatform"
+  "exploreExploreScreenVisiblecopyExternalPlatform",
+  "swipesProfileViewMapperVisiblecopyCompatibility",
+  "swipesProfileViewMapperVisiblecopyDetails",
+  "swipesProfileViewMapperVisiblecopyLifestyle"
 ]

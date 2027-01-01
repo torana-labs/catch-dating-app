@@ -5,6 +5,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_option.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_transitions.dart';
+import 'package:catch_ui/src/primitives/catch_press_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:flutter/foundation.dart';
@@ -140,43 +141,51 @@ class _CatchPageRailState<T> extends State<CatchPageRail<T>> {
                             ?option.count?.toString(),
                           ].join(' '),
                           onTap: tapOf(option),
-                          excludeSemantics: true,
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
+                          container: true,
+                          child: CatchPressSurface(
                             onTap: tapOf(option),
-                            // The room between two names belongs to both.
-                            child: Padding(
-                              padding: EdgeInsetsDirectional.only(
-                                start: i == 0 ? 0 : _gap / 2,
-                                end: _gap / 2,
+                            shape: const RoundedRectangleBorder(
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(CatchRadius.xs),
                               ),
-                              child: Center(
-                                child: AnimatedDefaultTextStyle(
-                                  duration: duration,
-                                  style: TextStyle(
-                                    color: Color.lerp(
-                                      t.ink2,
-                                      t.ink,
-                                      (1 - (at - i).abs()).clamp(0, 1),
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    spacing: _countGap,
-                                    children: [
-                                      CatchText(
-                                        option.label,
-                                        variant: _variant,
-                                        maxLines: 1,
+                            ),
+                            focusRing: t.ink,
+                            excludeFromSemantics: true,
+                            // The room between two names belongs to both.
+                            child: ExcludeSemantics(
+                              child: Padding(
+                                padding: EdgeInsetsDirectional.only(
+                                  start: i == 0 ? 0 : _gap / 2,
+                                  end: _gap / 2,
+                                ),
+                                child: Center(
+                                  child: AnimatedDefaultTextStyle(
+                                    duration: duration,
+                                    style: TextStyle(
+                                      color: Color.lerp(
+                                        t.ink2,
+                                        t.ink,
+                                        (1 - (at - i).abs()).clamp(0, 1),
                                       ),
-                                      if (option.count case final count?)
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      spacing: _countGap,
+                                      children: [
                                         CatchText(
-                                          '$count',
+                                          option.label,
                                           variant: _variant,
-                                          tone: CatchTextTone.secondary,
                                           maxLines: 1,
                                         ),
-                                    ],
+                                        if (option.count case final count?)
+                                          CatchText(
+                                            '$count',
+                                            variant: _variant,
+                                            tone: CatchTextTone.secondary,
+                                            maxLines: 1,
+                                          ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),

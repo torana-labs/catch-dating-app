@@ -4,6 +4,21 @@ part of 'catch_field.dart';
 /// needs a count for a name. Longer text counts from the start.
 const _countedEnd = 20;
 
+/// How a [CatchFieldInput] stands in its field.
+enum CatchFieldInputMode {
+  /// A box that can be typed in at any time.
+  box,
+
+  /// A closed row that shows its value.
+  row,
+
+  /// An empty, closed row that offers to add a value.
+  addRow,
+
+  /// A row open for editing, which keeps its value until Done.
+  openRow,
+}
+
 /// Native input, validation, and text-entry chrome owned by a CatchField.
 ///
 /// The field keeps the controller, focus, dismissal and save orchestration.
@@ -18,13 +33,11 @@ class CatchFieldInput extends StatelessWidget {
     required this.tapRegionGroupId,
     required this.onValidationErrorChanged,
     required this.onSubmitted,
-    required this.explicitSave,
+    required this.mode,
     required this.states,
     required this.emptyValueText,
     required this.inputHintText,
     required this.addTextSpan,
-    this.expanded = false,
-    this.inlineAddAtRest = false,
     this.leading,
     this.trailing,
   });
@@ -38,14 +51,11 @@ class CatchFieldInput extends StatelessWidget {
   final ValueChanged<bool> onValidationErrorChanged;
   final ValueChanged<String> onSubmitted;
 
-  /// A row that opens to be edited and keeps its value until Done.
-  final bool explicitSave;
+  final CatchFieldInputMode mode;
   final Set<WidgetState> states;
   final String? emptyValueText;
   final String? inputHintText;
   final TextSpan addTextSpan;
-  final bool expanded;
-  final bool inlineAddAtRest;
 
   /// Field-owned leading and trailing slots drawn inside an outlined box.
   final Widget? leading;
@@ -58,10 +68,10 @@ class CatchFieldInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
-    final hintText = explicitSave && !inlineAddAtRest && !expanded
+    final hintText = mode == CatchFieldInputMode.row
         ? emptyValueText ?? inputHintText
         : inputHintText;
-    final addHint = explicitSave && inlineAddAtRest
+    final addHint = mode == CatchFieldInputMode.addRow
         ? Text.rich(
             addTextSpan,
             style: CatchTextStyles.fieldRowValue(context, color: t.ink3),
@@ -75,7 +85,7 @@ class CatchFieldInput extends StatelessWidget {
               CatchFormScope.saysOptional(context)
         ? copy.label.optionalSemantics(emptyValueText!)
         : emptyValueText;
-    final semanticLabel = explicitSave && inlineAddAtRest
+    final semanticLabel = mode == CatchFieldInputMode.addRow
         ? addSemanticLabel ?? configuration.title
         : configuration.title;
 
@@ -99,9 +109,7 @@ class CatchFieldInput extends StatelessWidget {
             : null;
         final hasError = error != null;
         onValidationErrorChanged(state.hasError);
-        final supportText = explicitSave
-            ? null
-            : error ?? configuration.helperText;
+        final supportText = _isRow ? null : error ?? configuration.helperText;
 
         // An outlined box keeps its visible label out of the semantics tree,
         // so the native input names the field and its optional state once.
@@ -153,11 +161,11 @@ class CatchFieldInput extends StatelessWidget {
           status: _enabled
               ? CatchTextInputStatus.enabled
               : CatchTextInputStatus.disabled,
-          mode: explicitSave
-              ? expanded && _enabled
-                    ? CatchTextInputMode.editable
-                    : CatchTextInputMode.inactiveWithoutSelection
-              : configuration.inputMode,
+          mode: !_isRow
+              ? configuration.inputMode
+              : mode == CatchFieldInputMode.openRow && _enabled
+              ? CatchTextInputMode.editable
+              : CatchTextInputMode.inactiveWithoutSelection,
           autofocus: configuration.autofocus,
           keyboardType: configuration.keyboardType,
           textInputAction:
@@ -182,7 +190,7 @@ class CatchFieldInput extends StatelessWidget {
               ? TextAlignVertical.center
               : _textAlignVertical,
           onTap: configuration.onTap,
-          onTapOutside: explicitSave ? null : (_) => focusNode.unfocus(),
+          onTapOutside: _isRow ? null : (_) => focusNode.unfocus(),
           onChanged: (value) {
             state.didChange(value);
             configuration.onChanged?.call(value);
@@ -244,7 +252,7 @@ class CatchFieldInput extends StatelessWidget {
           label: effectiveSemanticLabel ?? _title,
           child: textField,
         );
-        if (explicitSave) return input;
+        if (_isRow) return input;
 
         final length = controller.text.characters.length;
         final counterText = switch (configuration.maxLength) {
@@ -310,9 +318,11 @@ class CatchFieldInput extends StatelessWidget {
   bool get _focused => states.contains(WidgetState.focused);
   String? get _title => configuration.title;
 
-  /// Always-editable entry draws the canvas form box; explicit-save rows and
-  /// the floating search entry keep theirs.
-  bool get _outlined => !explicitSave && !_compactTextEntry;
+  bool get _isRow => mode != CatchFieldInputMode.box;
+
+  /// Always-editable entry draws the canvas form box; rows and the floating
+  /// search entry keep theirs.
+  bool get _outlined => !_isRow && !_compactTextEntry;
   bool get _compactTextEntry =>
       configuration.size == CatchFieldSize.floating &&
       !configuration.labelMode.showsLabel;

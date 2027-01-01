@@ -353,7 +353,7 @@ void main() {
       await _tap(tester, _key('host-programme-waiting-priya'));
       await tester.tap(_placeIn('ground'));
       await tester.pump();
-      expect(find.text('Saving…'), findsOneWidget);
+      expect(find.byType(CatchLoadingIndicator), findsOneWidget);
       await tester.tap(findByTooltip('Rooms'));
       await tester.pump();
       server.placing!.completeError(StateError('offline'));

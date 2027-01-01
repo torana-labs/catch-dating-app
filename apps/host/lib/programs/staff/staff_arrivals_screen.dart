@@ -134,6 +134,7 @@ class _StaffArrivalsScreenState extends ConsumerState<StaffArrivalsScreen>
         ),
         body: StaffArrivalsBody(
           state: state,
+          now: ref.read(programProjectionClockProvider)(),
           onMove: (row, move) => unawaited(_move(operations, row, move)),
           onOpen: (row) => setState(() => _openLegId = row.legId),
           onUpdate: () => setState(_kept.clear),
@@ -148,6 +149,7 @@ class _StaffArrivalsScreenState extends ConsumerState<StaffArrivalsScreen>
         overlay: open == null
             ? null
             : StaffArrivalSheet(
+                now: ref.read(programProjectionClockProvider)(),
                 row: open.row,
                 blocked: open.blocked || saving.ids.contains(open.row.legId),
                 onMove: (move) {

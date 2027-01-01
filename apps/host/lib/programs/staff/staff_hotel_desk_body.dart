@@ -239,10 +239,9 @@ class StaffHotelGuestRow extends StatelessWidget {
       action: !waiting
           ? null
           : CatchRowEndAction(
-              label: busy
-                  ? l10n.coreCatchFieldLabelSaving
-                  : l10n.hostStaffHotelGiveKeys,
-              onPressed: busy ? null : onGiveKeys,
+              label: l10n.hostStaffHotelGiveKeys,
+              busy: busy,
+              onPressed: onGiveKeys,
             ),
     );
   }

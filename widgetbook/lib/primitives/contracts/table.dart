@@ -1,4 +1,3 @@
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -9,7 +8,7 @@ import '../../preview_layout_contracts.dart';
 const widgetbookTableColumns = [
   CatchTableColumn(label: 'Item', flex: 5),
   CatchTableColumn(label: 'Status', flex: 3),
-  CatchTableColumn(label: 'Owner', flex: 3, placement: CatchTablePlacement.end),
+  CatchTableColumn(label: 'Owner', flex: 3),
 ];
 
 List<Widget> widgetbookTableRows({bool longCopy = false}) => [
@@ -43,18 +42,10 @@ List<Widget> widgetbookTableRows({bool longCopy = false}) => [
   path: '[Core primitives]/Data display',
 )
 Widget catchTableContractStates(BuildContext context) {
-  final t = CatchTokens.of(context);
   return WidgetbookContractFrame(
     title: 'CatchTable',
     contractId: 'catch.table',
-    states: const [
-      'populated',
-      'empty',
-      'partial-columns',
-      'long-copy',
-      'end-placement',
-      'large-text',
-    ],
+    states: const ['populated', 'partial-columns', 'long-copy', 'large-text'],
     children: [
       WidgetbookContractStateCard(
         label: 'populated',
@@ -63,19 +54,6 @@ Widget catchTableContractStates(BuildContext context) {
           child: CatchTable(
             columns: widgetbookTableColumns,
             children: widgetbookTableRows(),
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'empty',
-        child: SizedBox(
-          width: WidgetbookPreviewLayout.wideContractWidth,
-          child: CatchTable(
-            columns: widgetbookTableColumns,
-            emptyBuilder: (context) => Text(
-              'Nothing to list yet',
-              style: CatchTextStyles.supporting(context, color: t.ink2),
-            ),
           ),
         ),
       ),
