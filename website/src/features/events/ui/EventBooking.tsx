@@ -7,7 +7,8 @@ import {EventBookingCard} from "./sections/EventPageSections";
 /**
  * The event page's booking (CAT-252), as the board places it: from 840px the
  * card sticks beside the page; on a phone a docked bar shows the price, the
- * date and the places left, and opens the card in a sheet.
+ * date and the places left, and opens the card in a sheet. A price that goes
+ * up takes the date's place in the bar: the page shows the date already.
  */
 export function EventBooking({view, catchEntry, onExternalClick}: {
   view: EventPageView;
@@ -24,7 +25,8 @@ export function EventBooking({view, catchEntry, onExternalClick}: {
         <CatchStack gap={2}>
           <CatchText variant="title-row">{[price.label, price.unit].filter(Boolean).join(" ")}</CatchText>
           <CatchText maxLines={2} tone="secondary" variant="body-meta">
-            {[price.when, external ? copy.ticketsOn(booking.label) : price.places].filter(Boolean).join(" · ")}
+            {(price.note ? [price.places, price.note] :
+              [price.when, external ? copy.ticketsOn(booking.label) : price.places]).filter(Boolean).join(" · ")}
           </CatchText>
         </CatchStack>
       )}

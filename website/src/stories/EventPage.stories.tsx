@@ -69,7 +69,9 @@ export const EarlyBirdPrice: Story = {
   render: () => <EventPageStory page={{...fullEventPage,
     item: {...fullEventPage.item, event: {...fullEventPage.item.event, priceRises: true}} as EventPageData["item"]}} />,
   play: async ({canvasElement}) => {
-    await expect(within(canvasElement).getByText("The price goes up as places fill.")).toBeVisible();
+    // The card says it beside the page, and the docked bar on a phone.
+    const notes = within(canvasElement).getAllByText(/The price goes up as places fill\./u);
+    await expect(notes.some((note) => note.checkVisibility())).toBe(true);
   },
 };
 
