@@ -9,11 +9,9 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
-import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Reads the next page of an agent's activity. One runs at a time.
@@ -97,16 +95,7 @@ class OrganizerAgentActivityScreen extends ConsumerWidget {
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: name ?? l10n.hostOrganizerAgentsActivityTitle,
-          back: CatchTopBarBack(
-            label: l10n.hostOrganizerBack,
-            onPressed: () => context.goNamed(
-              Routes.hostOrganizerScreen.name,
-              queryParameters: {
-                'organizerId': ?initialOrganizerId,
-                'tab': 'agents',
-              },
-            ),
-          ),
+          back: CatchTopBarBack(label: l10n.hostOrganizerBack),
         ),
         body: body,
       ),

@@ -236,7 +236,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Women-led'), findsNWidgets(labels));
+      expect(find.textContaining('Women-led'), findsNWidgets(labels));
     }
   });
 

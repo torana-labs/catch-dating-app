@@ -1,6 +1,8 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
@@ -14,10 +16,14 @@ class EventRehearsalGuestLinkSection extends StatelessWidget {
     required this.onCopy,
     required this.onShare,
     required this.onRotate,
+    this.error,
   });
 
   final String guestUrl;
   final bool isLoading;
+
+  /// Why the last of its commands did not go through; it stays under them.
+  final Object? error;
   final VoidCallback onCopy;
   final VoidCallback onShare;
   final VoidCallback onRotate;
@@ -25,6 +31,13 @@ class EventRehearsalGuestLinkSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CatchSection(
     title: context.l10n.hostEventRehearsalGuestLinkTitle,
+    footer: switch (error) {
+      null => null,
+      final error => CatchLocalizedErrorBanner(
+        error,
+        context: AppErrorContext.event,
+      ),
+    },
     children: [
       CatchField.control(
         copy: catchFieldCopy(context.l10n),
@@ -89,10 +102,14 @@ class EventRehearsalRunSection extends StatelessWidget {
     required this.session,
     required this.isLoading,
     required this.onControl,
+    this.error,
   });
 
   final EventRehearsalSession session;
   final bool isLoading;
+
+  /// Why the last of its commands did not go through; it stays under them.
+  final Object? error;
   final void Function(EventRehearsalControlAction action, int? minutes)
   onControl;
 
@@ -103,6 +120,13 @@ class EventRehearsalRunSection extends StatelessWidget {
     );
     return CatchSection(
       title: context.l10n.hostEventRehearsalRunTitle,
+      footer: switch (error) {
+        null => null,
+        final error => CatchLocalizedErrorBanner(
+          error,
+          context: AppErrorContext.event,
+        ),
+      },
       children: [
         CatchField.control(
           copy: catchFieldCopy(context.l10n),

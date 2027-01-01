@@ -14,7 +14,10 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 export 'package:catch_pages/organizer/widgets/organizer_about_section.dart'
-    show OrganizerHostMessageHandler, OrganizerHostProfileHandler;
+    show
+        OrganizerHostMessageHandler,
+        OrganizerHostProfileHandler,
+        OrganizerMessageFailure;
 export 'package:catch_pages/organizer/widgets/organizer_events_section.dart'
     show OrganizerEventSelectionHandler;
 export 'package:catch_pages/organizer/widgets/organizer_identity_section.dart'
@@ -43,6 +46,7 @@ class OrganizerDetailBody extends StatelessWidget {
     this.onLinkSelected,
     this.onContactSelected,
     this.followError,
+    this.messageFailure,
   }) : loading = false,
        opening = null;
 
@@ -62,7 +66,8 @@ class OrganizerDetailBody extends StatelessWidget {
        onMessageHost = null,
        onLinkSelected = null,
        onContactSelected = null,
-       followError = null;
+       followError = null,
+       messageFailure = null;
 
   final OrganizerDetailBodyState state;
 
@@ -73,6 +78,9 @@ class OrganizerDetailBody extends StatelessWidget {
 
   /// Why the last follow or unfollow failed, said under the button.
   final String? followError;
+
+  /// Which host could not be written to, and why.
+  final OrganizerMessageFailure? messageFailure;
 
   /// A fixed clock for the next event's countdown; null reads the time.
   final DateTime? now;
@@ -247,6 +255,7 @@ class OrganizerDetailSection extends StatelessWidget {
             ? body.onViewHostProfile
             : null,
         onMessageHost: body.onMessageHost,
+        messageFailure: body.messageFailure,
       ),
     };
   }
@@ -317,7 +326,7 @@ class OrganizerOpeningHeader extends StatelessWidget {
           SizedBox(
             height:
                 MediaQuery.paddingOf(context).top +
-                CatchTopBarTokens.compactRowMinHeight,
+                CatchTopBarTokens.controlExtent,
           ),
           heading,
         ],

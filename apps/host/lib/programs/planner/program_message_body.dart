@@ -202,24 +202,20 @@ class HostProgramMessageBody extends StatelessWidget {
                 onTap: onPickDate,
               )
             else
-              CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                wrap: true,
-                children: [
+              CatchChoiceField<int>(
+                key: const ValueKey<String>('host-programme-message-offset'),
+                label: l10n.hostProgramMessageOffset,
+                value: draft.offsetMinutes,
+                options: [
                   for (final offset in hostProgramMessageOffsetsFor(
                     draft.anchorKind,
                   ))
-                    CatchChip.choice(
-                      key: ValueKey<String>(
-                        'host-programme-message-offset-$offset',
-                      ),
+                    CatchSelectionMenuItem(
+                      value: offset,
                       label: hostProgramMessageOffsetLabel(l10n, offset),
-                      selected: draft.offsetMinutes == offset,
-                      mode: CatchChipMode.single,
-                      onPressed: () => onChanged(_with(offsetMinutes: offset)),
                     ),
                 ],
+                onChanged: (offset) => onChanged(_with(offsetMinutes: offset)),
               ),
           ],
         ),

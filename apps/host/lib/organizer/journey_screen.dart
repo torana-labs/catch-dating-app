@@ -8,10 +8,8 @@ import 'package:catch_organizers/domain/organizer_journey.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
-import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Your page so far: where the page came from, what has happened to it and
@@ -76,15 +74,7 @@ class OrganizerJourneyScreen extends ConsumerWidget {
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: l10n.hostJourneyTitle,
-          back: CatchTopBarBack(
-            label: l10n.hostOrganizerBack,
-            onPressed: () => context.goNamed(
-              Routes.hostOrganizerScreen.name,
-              queryParameters: {
-                'organizerId': ?(initialOrganizerId ?? organizer?.id),
-              },
-            ),
-          ),
+          back: CatchTopBarBack(label: l10n.hostOrganizerBack),
         ),
         body: body,
       ),

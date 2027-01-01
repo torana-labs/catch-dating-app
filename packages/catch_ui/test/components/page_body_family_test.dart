@@ -28,7 +28,7 @@ void main() {
               interaction: CatchDividedFieldInteractionScopeMode.roundedTile,
               child: CatchPageBody(
                 padding: EdgeInsetsDirectional.only(start: start, end: 17),
-                child: CatchPageBody.formStep(
+                child: CatchPageBody(
                   padding: const EdgeInsetsDirectional.only(start: 3, end: 5),
                   child: reader,
                 ),

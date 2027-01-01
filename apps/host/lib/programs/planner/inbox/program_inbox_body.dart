@@ -78,8 +78,11 @@ class HostProgramInboxBody extends StatelessWidget {
     final l10n = context.l10n;
     final inbox = this.inbox;
     if (status != HostProgramStatus.ready || inbox == null) {
-      return CatchPane(
-        child: HostProgramStateBody(status: status, onRetry: onRetry),
+      return HostProgramStateBody.pane(
+        title: l10n.hostProgramInboxTitle,
+        status: status,
+        onBack: onBack,
+        onRetry: onRetry,
       );
     }
     final list = CatchPane(

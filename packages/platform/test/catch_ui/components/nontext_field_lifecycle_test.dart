@@ -64,31 +64,15 @@ Future<void> _open(WidgetTester t, String title) async {
 
 Future<void> _change(WidgetTester t) async {
   await t.tap(find.text('Two'));
-  await pumpFeatureUi(t);
-}
-
-Future<void> _action(WidgetTester t, String key) async {
-  await t.tap(find.byKey(ValueKey('catch-field-$key')));
   await t.pump();
-  await pumpFeatureUiFor(t, CatchFieldTokens.reveal);
-  await t.pump();
+  // Long enough for the sheet to close; a save may still be turning.
+  await pumpFeatureUiFor(t, const Duration(milliseconds: 500));
 }
 
 Future<void> _end(WidgetTester t) async {
   await t.pumpWidget(const SizedBox());
   await pumpFeatureUi(t);
   expect(t.takeException(), isNull);
-}
-
-void _expectDraft(WidgetTester t, {required bool changed}) {
-  expect(
-    t
-        .widget<CatchChoiceInput>(
-          find.byWidgetPredicate((w) => w is CatchChoiceInput),
-        )
-        .selected,
-    {changed ? 'Two' : 'One'},
-  );
 }
 
 void main() {
@@ -138,18 +122,18 @@ void main() {
           'Route destinations use CatchField.nav or navigate; action is non-navigation.',
     );
   });
-  testWidgets('choice cancels drafts on ordinary row switching', (t) async {
-    await _boot(t);
-    await _open(t, 'Choice');
-    await _change(t);
-    await _open(t, 'Text');
-    await _open(t, 'Choice');
-    _expectDraft(t, changed: false);
-    await _end(t);
-  });
-  testWidgets('choice has timed success and retains the accepted baseline', (
+  testWidgets('a choice closes the row that is open before its list', (
     t,
   ) async {
+    await _boot(t);
+    await _open(t, 'Text');
+    expect(_field(t, 'Text').open, isTrue);
+    await _open(t, 'Choice');
+    expect(find.byType(CatchSheet), findsOneWidget);
+    expect(_field(t, 'Text').open, isFalse);
+    await _end(t);
+  });
+  testWidgets('a pick saves at once and stays without a refresh', (t) async {
     final saves = <Object?>[];
     await _boot(
       t,
@@ -160,55 +144,42 @@ void main() {
     );
     await _open(t, 'Choice');
     await _change(t);
-    await _action(t, 'done');
+    expect(saves, ['Two']);
     expect(_field(t, 'Choice').status, CatchFieldStatus.saved);
     await pumpFeatureUiFor(t, CatchFieldTokens.savedStatusHold * 2);
     expect(_field(t, 'Choice').status, CatchFieldStatus.idle);
-    // No authoritative parent refresh: reopening or cancelling must not
-    // restore the pre-save value or resubmit the same accepted mutation.
+    expect(_field(t, 'Choice').body, 'Two');
+    // The chosen one again changes nothing, so nothing is sent.
     await _open(t, 'Choice');
-    _expectDraft(t, changed: true);
-    await _action(t, 'cancel');
-    await _open(t, 'Choice');
-    _expectDraft(t, changed: true);
-    await _action(t, 'done');
+    await t.tap(
+      find.descendant(of: find.byType(CatchSheet), matching: find.text('Two')),
+    );
+    await pumpFeatureUi(t);
     expect(saves, hasLength(1));
     await _end(t);
   });
-  testWidgets('choice blocks duplicate saves and retains a failed draft', (
+  testWidgets('a pick that fails or is refused brings the saved one back', (
     t,
   ) async {
-    var calls = 0;
     var pending = Completer<bool>();
-    await _boot(
-      t,
-      save: (_) {
-        calls++;
-        return pending.future;
-      },
-    );
+    await _boot(t, save: (_) => pending.future);
     await _open(t, 'Choice');
     await _change(t);
-    await _action(t, 'done');
     expect(_field(t, 'Choice').status, CatchFieldStatus.saving);
-    // A real second activation is absorbed while the first request is pending.
-    await t.tapAt(t.getCenter(find.byKey(const ValueKey('catch-field-done'))));
-    await t.pump();
-    expect(calls, 1);
+    expect(_field(t, 'Choice').body, 'Two');
     pending.completeError(StateError('network failure'));
     await pumpFeatureUi(t);
     expect(find.text('Save failed'), findsOneWidget);
-    _expectDraft(t, changed: true);
+    expect(_field(t, 'Choice').body, 'One');
+
     pending = Completer<bool>();
-    await _action(t, 'done');
-    expect(calls, 2);
+    await _open(t, 'Choice');
+    await _change(t);
+    expect(find.text('Save failed'), findsNothing);
     pending.complete(false);
     await pumpFeatureUi(t);
     expect(_field(t, 'Choice').status, CatchFieldStatus.idle);
-    _expectDraft(t, changed: true);
-    await _action(t, 'cancel');
-    await _open(t, 'Choice');
-    _expectDraft(t, changed: false);
+    expect(_field(t, 'Choice').body, 'One');
     await _end(t);
   });
   testWidgets('choice can be disposed during an in-flight save', (t) async {
@@ -216,15 +187,12 @@ void main() {
     await _boot(t, save: (_) => pending.future);
     await _open(t, 'Choice');
     await _change(t);
-    await _action(t, 'done');
     await _end(t);
     pending.complete(true);
     await pumpFeatureUi(t);
     expect(t.takeException(), isNull);
   });
-  testWidgets('optional choice removal is a draft until Clear commits null', (
-    t,
-  ) async {
+  testWidgets('Clear takes the choice out', (t) async {
     final saves = <Object?>[];
     await _boot(
       t,
@@ -234,28 +202,14 @@ void main() {
       },
     );
     await _open(t, 'Choice');
-    expect(find.textContaining('Optional', findRichText: true), findsWidgets);
-    await t.tap(
-      find.descendant(
-        of: find.byWidgetPredicate((w) => w is CatchChoiceInput),
-        matching: find.text('One'),
-      ),
-    );
+    await t.tap(find.text('Clear'));
     await pumpFeatureUi(t);
-    expect(find.text('Clear'), findsOneWidget);
-    expect(saves, isEmpty);
-    await _action(t, 'cancel');
-    await _open(t, 'Choice');
-    _expectDraft(t, changed: false);
-    await t.tap(
-      find.descendant(
-        of: find.byWidgetPredicate((w) => w is CatchChoiceInput),
-        matching: find.text('One'),
-      ),
-    );
-    await pumpFeatureUi(t);
-    await _action(t, 'done');
     expect(saves, [null]);
+    await pumpFeatureUiFor(t, CatchFieldTokens.savedStatusHold * 2);
+    // An empty row asks to be filled, and its list has nothing to clear.
+    await _open(t, 'Add choice');
+    expect(find.text('One'), findsOneWidget);
+    expect(find.text('Clear'), findsNothing);
     await _end(t);
   });
 }

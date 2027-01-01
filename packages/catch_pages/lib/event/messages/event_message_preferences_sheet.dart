@@ -68,9 +68,8 @@ class _EventMessagePreferencesSheetState
     final page = ref.watch(query);
     final l = context.l10n;
     void reload() => ref.read(query.notifier).reload();
-    return CatchSheet.standard(
-      title: l.eventMessagesTitle,
-      child: CatchAsyncBoundary<EventParticipantContextReview>(
+    return CatchSheet.sections([
+      CatchAsyncBoundary<EventParticipantContextReview>(
         value: page,
         retainDataOn: const {},
         onRetry: reload,
@@ -143,6 +142,6 @@ class _EventMessagePreferencesSheetState
           };
         },
       ),
-    );
+    ], title: l.eventMessagesTitle);
   }
 }

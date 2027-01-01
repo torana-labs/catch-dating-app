@@ -60,9 +60,8 @@ class HostRemovedPeopleSheet extends StatelessWidget {
           ),
       ],
     );
-    return CatchSheet.standard(
-      title: l10n.hostPeopleRemovedTitle,
-      child: removed == null
+    return CatchSheet.sections([
+      removed == null
           ? failed
                 ? CatchErrorState(
                     title: l10n.hostPeopleRemovedErrorTitle,
@@ -73,6 +72,6 @@ class HostRemovedPeopleSheet extends StatelessWidget {
                   )
                 : CatchSkeleton.content(child: list)
           : list,
-    );
+    ], title: l10n.hostPeopleRemovedTitle);
   }
 }

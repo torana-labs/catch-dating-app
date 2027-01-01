@@ -25,6 +25,10 @@ enum CatchTextFieldMode {
   /// A name on a social app, after an "@".
   handle,
 
+  /// A flight number, a car's plate: letters turn into capitals as they are
+  /// typed, and nothing is corrected.
+  capitals,
+
   /// A code or a password, exactly as typed.
   code,
 }

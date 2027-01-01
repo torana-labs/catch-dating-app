@@ -50,6 +50,9 @@ class AppDeepLinks {
 
   static const teamParam = 'team';
 
+  /// Opens the guest's review form with the event's page.
+  static const reviewParam = 'review';
+
   /// Where a judge signs in to give marks. The event's staff list says who
   /// may, so the address holds no secret.
   static Uri eventJudge(String eventId) => _websitePage(['judge', eventId]);
@@ -69,6 +72,7 @@ class AppDeepLinks {
     String? inviteCode,
     String? inviteLinkId,
     String? entryId,
+    bool opensReview = false,
     AppRole? appRole,
   }) {
     final role = appRole ?? AppConfig.appRole;
@@ -81,6 +85,7 @@ class AppDeepLinks {
         inviteCode: inviteCode,
         inviteLinkId: inviteLinkId,
         entryId: entryId,
+        opensReview: opensReview,
       ),
     ).toString();
   }
@@ -151,6 +156,7 @@ Map<String, String>? _eventQuery({
   String? inviteCode,
   String? inviteLinkId,
   String? entryId,
+  bool opensReview = false,
 }) {
   final normalizedInviteCode = inviteCode?.trim();
   final normalizedInviteLinkId = inviteLinkId?.trim();
@@ -160,6 +166,7 @@ Map<String, String>? _eventQuery({
     if (normalizedInviteLinkId != null && normalizedInviteLinkId.isNotEmpty)
       'il': normalizedInviteLinkId,
     AppDeepLinks.teamParam: ?entryId,
+    if (opensReview) AppDeepLinks.reviewParam: '1',
   };
   return query.isEmpty ? null : query;
 }

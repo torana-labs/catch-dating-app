@@ -243,16 +243,3 @@ Set<String> _arrivalGroupAliases(HostRosterAdapterId adapterId) {
 
 String _normalizeHeader(String value) =>
     value.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
-
-int? parseHostRosterRevenueAmountMinor(String value) {
-  final normalized = value.trim().replaceAll(',', '');
-  final match = RegExp(
-    r'^(?:[^0-9-]*)?([0-9]+)(?:\.([0-9]{1,2}))?$',
-  ).firstMatch(normalized);
-  if (match == null) return null;
-  final whole = int.tryParse(match.group(1)!);
-  if (whole == null) return null;
-  final fraction = (match.group(2) ?? '').padRight(2, '0');
-  final minor = whole * 100 + (int.tryParse(fraction) ?? 0);
-  return minor <= 9007199254740991 ? minor : null;
-}

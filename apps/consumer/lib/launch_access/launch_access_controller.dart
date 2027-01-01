@@ -32,9 +32,11 @@ class LaunchAccessController extends _$LaunchAccessController {
 
   void setCity(String city) => state = state.copyWith(city: city);
 
-  void setRole(LaunchAccessRole role) => state = state.copyWith(role: role);
-
-  void setWantsToHost(bool value) => state = state.copyWith(wantsToHost: value);
+  /// Joining as a host, alone or as well, is wanting to host.
+  void setRole(LaunchAccessRole role) => state = state.copyWith(
+    role: role,
+    wantsToHost: role != LaunchAccessRole.member,
+  );
 
   void setInviteCode(String value) => state = state.copyWith(inviteCode: value);
 

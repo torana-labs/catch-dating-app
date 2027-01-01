@@ -8,6 +8,7 @@ import 'package:catch_host_app/people/compose_controller.dart';
 import 'package:catch_host_app/people/compose_state.dart';
 import 'package:catch_host_app/people/people_controller.dart';
 import 'package:catch_host_app/people/widgets/compose_review_sheet.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/cache/app_clock.dart';
@@ -160,80 +161,80 @@ class _HostComposeScreenState extends ConsumerState<HostComposeScreen>
         event != null &&
         recipients > 0 &&
         _message.text.trim().isNotEmpty;
-    return CatchRoot(
-      child: CatchScreen(
-        key: const ValueKey<String>('host-compose-screen'),
-        topBar: CatchTopBar(
-          variant: CatchTopBarVariant.tool,
-          back: CatchTopBarBack(
-            label: l10n.hostPeopleClose,
-            close: true,
-            onPressed: sending ? null : () => Navigator.of(context).maybePop(),
+    // Leaving while it sends would hide whether it went out.
+    return PopScope(
+      canPop: !sending,
+      child: CatchRoot(
+        child: CatchScreen(
+          key: const ValueKey<String>('host-compose-screen'),
+          topBar: CatchTopBar(
+            variant: CatchTopBarVariant.tool,
+            back: CatchTopBarBack(label: l10n.hostPeopleClose, close: true),
           ),
-        ),
-        body: HostComposeBody(
-          state: state,
-          organizerName: organizer?.name ?? '',
-          audience: _audience,
-          message: _message,
-          sending: sending,
-          onAudience: (audience) => setState(() {
-            _audience = audience;
-            _audienceChosen = true;
-            _requestId = null;
-            keepDraft();
-          }),
-          onTemplate: event == null
-              ? null
-              : (template) {
-                  // It never replaces what the host wrote.
-                  final written = _message.text.trimRight();
-                  _message
-                    ..text = [
-                      if (written.isNotEmpty) written,
-                      hostComposeTemplateBody(context.l10n, template, event),
-                    ].join('\n')
-                    ..selection = TextSelection.collapsed(
-                      offset: _message.text.length,
-                    );
-                },
-          onEvent: (event) => setState(() {
-            _eventId = event.id;
-            _requestId = null;
-            keepDraft();
-          }),
-          onCreateEvent:
-              organizerId != null &&
-                  ref.watch(
-                    hostCanProvider(organizerId, OrganizerPermission.events),
+          body: HostComposeBody(
+            state: state,
+            organizerName: organizer?.name ?? '',
+            audience: _audience,
+            message: _message,
+            sending: sending,
+            onAudience: (audience) => setState(() {
+              _audience = audience;
+              _audienceChosen = true;
+              _requestId = null;
+              keepDraft();
+            }),
+            onTemplate: event == null
+                ? null
+                : (template) {
+                    // It never replaces what the host wrote.
+                    final written = _message.text.trimRight();
+                    _message
+                      ..text = [
+                        if (written.isNotEmpty) written,
+                        hostComposeTemplateBody(context.l10n, template, event),
+                      ].join('\n')
+                      ..selection = TextSelection.collapsed(
+                        offset: _message.text.length,
+                      );
+                  },
+            onEvent: (event) => setState(() {
+              _eventId = event.id;
+              _requestId = null;
+              keepDraft();
+            }),
+            onCreateEvent:
+                organizerId != null &&
+                    ref.watch(
+                      hostCanProvider(organizerId, OrganizerPermission.events),
+                    )
+                ? () => unawaited(
+                    context.pushNamed(
+                      Routes.hostCreateEventScreen.name,
+                      pathParameters: {'organizerId': organizerId},
+                    ),
                   )
-              ? () => unawaited(
-                  context.pushNamed(
-                    Routes.hostCreateEventScreen.name,
-                    pathParameters: {'organizerId': organizerId},
+                : null,
+            onRetry: () {
+              if (state.error case final error?) {
+                ref
+                    .read(hostComposeReadActionsProvider)
+                    .retryHostComposeReads(error);
+              }
+            },
+          ),
+          dock: state.status == HostComposeStatus.ready
+              ? CatchDock(
+                  primary: CatchDockAction(
+                    label: l10n.hostPeopleComposeSend(count: recipients),
+                    icon: CatchIcons.send,
+                    loading: sending,
+                    onPressed: ready && !sending
+                        ? () => unawaited(_send(event))
+                        : null,
                   ),
                 )
               : null,
-          onRetry: () {
-            if (state.error case final error?) {
-              ref
-                  .read(hostComposeReadActionsProvider)
-                  .retryHostComposeReads(error);
-            }
-          },
         ),
-        dock: state.status == HostComposeStatus.ready
-            ? CatchDock(
-                primary: CatchDockAction(
-                  label: l10n.hostPeopleComposeSend(count: recipients),
-                  icon: CatchIcons.send,
-                  loading: sending,
-                  onPressed: ready && !sending
-                      ? () => unawaited(_send(event))
-                      : null,
-                ),
-              )
-            : null,
       ),
     );
   }
@@ -295,7 +296,7 @@ class _HostComposeScreenState extends ConsumerState<HostComposeScreen>
             : l10n.hostPeopleComposeSent(count: result.recipientCount),
         tone: partial ? CatchNoticeTone.warning : CatchNoticeTone.success,
       );
-      await Navigator.of(context).maybePop(result);
+      hostWorkspaceDone(context, result);
     } on Object {
       // The mutation is watched for errors, which the screen shows.
     }

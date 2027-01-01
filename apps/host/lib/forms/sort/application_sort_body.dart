@@ -120,21 +120,23 @@ class HostApplicationSortBody extends StatelessWidget {
             onPickAll: onPickAll,
             children: [
               if (onFilters != null)
-                CatchChip.filter(
+                CatchButton(
                   key: const ValueKey<String>('host-sort-filters'),
                   label: filterCount == 0
                       ? l10n.hostCustomersFilters
                       : l10n.hostFormsResponsesFiltersCount(count: filterCount),
                   leading: CatchIcon(CatchIcons.filters),
-                  size: CatchChipSize.sm,
+                  variant: CatchButtonVariant.secondary,
+                  size: CatchButtonSize.sm,
                   onPressed: onFilters,
                 ),
               if (filterCount > 0 && onClearFilters != null)
-                CatchChip.filter(
+                CatchButton(
                   key: const ValueKey<String>('host-sort-clear'),
                   label: l10n.hostCustomersClearFilter,
                   leading: CatchIcon(CatchIcons.close),
-                  size: CatchChipSize.sm,
+                  variant: CatchButtonVariant.quiet,
+                  size: CatchButtonSize.sm,
                   onPressed: onClearFilters,
                 ),
             ],

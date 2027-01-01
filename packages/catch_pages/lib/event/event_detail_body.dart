@@ -29,6 +29,8 @@ class EventDetailBody extends StatelessWidget {
     this.onWriteReview,
     this.onRespondToReview,
     this.onMessageHost,
+    this.messagePending = false,
+    this.messageFailure,
     this.showsPrice = true,
     this.onAddToCalendar,
     this.onManage,
@@ -57,6 +59,12 @@ class EventDetailBody extends StatelessWidget {
 
   /// Null unless the guest can write to the organizer's host.
   final VoidCallback? onMessageHost;
+
+  /// The chat with the host is being opened.
+  final bool messagePending;
+
+  /// Why the chat could not be opened; it stays until the next try.
+  final Object? messageFailure;
 
   /// False when the booking bar carries the price.
   final bool showsPrice;
@@ -144,6 +152,8 @@ class EventDetailSection extends StatelessWidget {
         onOpenOrganizer: page.onOpenOrganizer,
         onOpenMap: page.onOpenMap,
         onMessage: page.onMessageHost,
+        messagePending: page.messagePending,
+        messageFailure: page.messageFailure,
       ),
       EventPageSection.yourBooking => EventYourBookingSection(
         state: state.yourBooking,

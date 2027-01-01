@@ -1,6 +1,7 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter/foundation.dart';
@@ -37,7 +38,7 @@ void main() {
   });
   for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
     testWidgets(
-      'toolbar actions keep their paint extent and target on $platform',
+      'a bar action is the bar\'s own size, painted and tapped, on $platform',
       (tester) async {
         debugDefaultTargetPlatformOverride = platform;
         await tester.pumpWidget(
@@ -64,9 +65,11 @@ void main() {
               )
               .first,
         );
-        expect(actionPaint.size, const Size(44, 44));
-        expect(actionPaint.center.dy, action.center.dy);
-        expect(action.width, platform == TargetPlatform.iOS ? 44 : 48);
+        expect(
+          actionPaint.size,
+          const Size.square(CatchTopBarTokens.controlExtent),
+        );
+        expect(action, actionPaint);
         expect(tester.takeException(), isNull);
         debugDefaultTargetPlatformOverride = null;
       },

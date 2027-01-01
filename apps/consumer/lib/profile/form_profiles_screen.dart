@@ -5,11 +5,11 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_profiles/domain/form_profile.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Your forms: every form the guest sent an organiser, newest first. Each
@@ -140,9 +140,6 @@ class FormProfileRowTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final sent = row.submittedAt.toLocal();
-    final pattern = sent.year == DateTime.now().year ? 'd MMM' : 'd MMM y';
     final reviewed = row.claimedAt != null;
     return CatchIndexRow(
       key: ValueKey<String>('form-profile-${row.responseId}'),
@@ -152,7 +149,7 @@ class FormProfileRowTile extends StatelessWidget {
       // text where a subtitle would cut off.
       meta: l10n.formProfilesRowSubtitle(
         organizer: row.organizerName ?? l10n.formProfilesOrganizerFallback,
-        date: DateFormat(pattern, locale).format(sent),
+        date: AppTimeFormatters.pastDate(row.submittedAt.toLocal()),
       ),
       footer: !reviewed
           ? null

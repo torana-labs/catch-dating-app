@@ -91,7 +91,7 @@ class CompanionEmptyState extends StatelessWidget {
             CatchButton(
               label: switch (reason) {
                 EventSuccessCompanionRouteReason.eventNotFound =>
-                  l10n.companionFindEvents,
+                  l10n.sharedActionFindEvents,
                 EventSuccessCompanionRouteReason.signedOut =>
                   l10n.coreAppErrorMessageVisiblecopySignIn,
                 EventSuccessCompanionRouteReason.noBooking ||

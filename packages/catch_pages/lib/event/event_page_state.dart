@@ -555,8 +555,7 @@ EventPageState eventPageStateFrom({
 }
 
 /// "Tue 3 Nov".
-String _day(DateTime time) =>
-    EventFormatters.shortDate(time).replaceAll(',', '');
+String _day(DateTime time) => EventFormatters.shortDate(time);
 
 /// "7:00 AM to 9:00 AM", with the day when it ends on another, or the start
 /// alone when the record has no end.

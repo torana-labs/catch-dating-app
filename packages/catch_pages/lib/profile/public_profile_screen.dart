@@ -113,7 +113,7 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
                 ),
           );
         }
-        Navigator.of(context).maybePop();
+        CatchWorkspaceBackScope.goBack(context);
       }
     });
 
@@ -228,7 +228,7 @@ class PublicProfileScreenBody extends StatelessWidget {
                 .publicProfilePublicProfileScreenTitleProfileUnavailable,
             actions: [
               CatchButton(
-                label: context.l10n.publicProfileGoBack,
+                label: context.l10n.sharedActionGoBack,
                 onPressed: onBack,
               ),
             ],

@@ -1,6 +1,7 @@
 import 'package:catch_formats/domain/event_success_structure.dart';
 import 'package:catch_host_app/live/assistance/event_success_structure_config_editor.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,33 +38,24 @@ void main() {
       ),
     );
 
-    expect(_choice('Pairs', selected: true), findsNothing);
-    await _openField(tester, 'Meeting the same person again');
-    expect(_choice('Avoid repeats', selected: true), findsOneWidget);
-
-    _invokeChoice(tester, 'Allow when rounds run long');
-    await tester.pump();
+    const again = 'Meeting the same person again';
+    expect(_picked(again, 'Avoid repeats'), findsOneWidget);
+    await _pick(tester, again, 'Allow when rounds run long');
 
     expect(
       value.rotationRepeatStrategy,
       EventSuccessRotationRepeatStrategy.allowWhenExhausted,
     );
-    expect(
-      _choice('Allow when rounds run long', selected: true),
-      findsOneWidget,
-    );
+    expect(_picked(again, 'Allow when rounds run long'), findsOneWidget);
 
-    await _openField(tester, 'Skill');
-    _invokeChoice(tester, 'Spread evenly', field: 'Skill');
-    await tester.pump();
+    await _pick(tester, 'Skill', 'Spread evenly');
 
     expect(value.balanceActivityAttributes, [
       EventSuccessActivityAssignmentAttribute.skillBand,
     ]);
     expect(value.clusterActivityAttributes, isEmpty);
 
-    _invokeChoice(tester, 'Keep similar together', field: 'Skill');
-    await tester.pump();
+    await _pick(tester, 'Skill', 'Keep similar together');
 
     expect(value.balanceActivityAttributes, isEmpty);
     expect(value.clusterActivityAttributes, [
@@ -83,21 +75,15 @@ void main() {
     );
     await _pumpEditor(tester, () => value, (next) => value = next);
 
-    await _openField(tester, 'Role');
-    expect(
-      _choice('Spread evenly', selected: true, field: 'Role'),
-      findsOneWidget,
-    );
-    _invokeChoice(tester, 'A mix in every group', field: 'Role');
-    await tester.pump();
+    expect(_picked('Role', 'Spread evenly'), findsOneWidget);
+    await _pick(tester, 'Role', 'A mix in every group');
 
     expect(value.coverActivityAttributes, [
       EventSuccessActivityAssignmentAttribute.roleBand,
     ]);
     expect(value.balanceActivityAttributes, isEmpty);
 
-    _invokeChoice(tester, 'Doesn’t matter', field: 'Role');
-    await tester.pump();
+    await _pick(tester, 'Role', 'Doesn’t matter');
     expect(value.coverActivityAttributes, isEmpty);
   });
 
@@ -120,9 +106,7 @@ void main() {
       findsNothing,
     );
 
-    await _openField(tester, 'Gender (opt-in)');
-    _invokeChoice(tester, 'Spread evenly', field: 'Gender (opt-in)');
-    await tester.pump();
+    await _pick(tester, 'Gender (opt-in)', 'Spread evenly');
 
     expect(value.balanceActivityAttributes, [
       EventSuccessActivityAssignmentAttribute.gender,
@@ -154,19 +138,13 @@ void main() {
     );
     await _pumpEditor(tester, () => value, (next) => value = next);
 
-    await _openField(tester, 'People who booked together');
     expect(
-      _choice(
-        'Keep together',
-        selected: true,
-        field: 'People who booked together',
-      ),
+      _picked('People who booked together', 'Keep together'),
       findsOneWidget,
     );
     expect(value.arrivalGroupPolicy, isNull);
 
-    _invokeChoice(tester, 'Split up', field: 'People who booked together');
-    await tester.pump();
+    await _pick(tester, 'People who booked together', 'Split up');
     expect(value.arrivalGroupPolicy, EventSuccessArrivalGroupPolicy.spread);
   });
 
@@ -227,31 +205,24 @@ Future<void> _pumpEditor(
   );
 }
 
-void _invokeChoice(WidgetTester tester, String label, {String? field}) {
-  tester.widgetList<CatchChip>(_choice(label, field: field)).last.onTap!();
+/// Opens the list of [field] and picks [option] from it.
+Future<void> _pick(WidgetTester tester, String field, String option) async {
+  await tester.ensureVisible(_field(field));
+  await tester.tap(_field(field));
+  await pumpFeatureUi(tester);
+  await tester.tap(
+    find.byWidgetPredicate(
+      (widget) => widget is CatchMenuRow && widget.item.label == option,
+    ),
+  );
+  await pumpFeatureUi(tester);
 }
 
-Future<void> _openField(WidgetTester tester, String title) async {
-  final field = _field(title);
-  await tester.ensureVisible(field);
-  await tester.tap(field);
-  await tester.pump(kThemeAnimationDuration);
-  await tester.pump();
-}
+Finder _picked(String field, String option) =>
+    find.descendant(of: _field(field), matching: find.text(option));
 
 Finder _field(String title) => find.byWidgetPredicate(
-  (widget) => widget is CatchField && widget.title == title,
+  (widget) =>
+      widget is CatchField && widget.title == title ||
+      widget is CatchChoiceField && widget.label == title,
 );
-
-Finder _choice(String label, {bool? selected, String? field}) {
-  final chip = find.byWidgetPredicate(
-    (widget) =>
-        widget is CatchChip &&
-        widget.mode != null &&
-        widget.label == label &&
-        (selected == null || widget.selected == selected),
-  );
-  return field == null
-      ? chip
-      : find.descendant(of: _field(field), matching: chip);
-}
