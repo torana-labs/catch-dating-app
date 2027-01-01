@@ -70,7 +70,7 @@ class OrganizerPaymentsBody extends StatelessWidget {
           body: l10n.hostPageProofFailed,
           tone: CatchNoticeTone.warning,
           actions: [
-            CatchNoticeAction(
+            CatchNoticeAction.reload(
               label: l10n.hostOrganizerRetry,
               onPressed: () => send(HostPaymentConnectionAction.retry),
             ),

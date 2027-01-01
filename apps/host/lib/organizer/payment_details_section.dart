@@ -127,7 +127,7 @@ class OrganizerPaymentDetailsSectionList extends StatelessWidget {
               tone: CatchNoticeTone.warning,
               body: l10n.hostPageProofFailed,
               actions: [
-                CatchNoticeAction(
+                CatchNoticeAction.reload(
                   label: l10n.hostOrganizerRetry,
                   onPressed: onRetry,
                 ),
