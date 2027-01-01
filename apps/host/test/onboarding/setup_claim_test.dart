@@ -114,7 +114,7 @@ void main() {
       container.read(hostSetupControllerProvider.notifier)
         ..chooseClaim(_page)
         ..setClaimRole(OrganizerClaimRole.owner)
-        ..claimSent('claim-req-1')
+        ..claimSent('claim-req-1', _page)
         ..setClaimantName('Changed')
         ..cancelClaim();
       claim = container.read(hostSetupControllerProvider).claim;
@@ -161,9 +161,11 @@ void main() {
       );
 
       expect(find.text('Lantern Lane Social'), findsOneWidget);
-      expect(find.text('Mumbai · Quiz nights'), findsOneWidget);
       expect(
-        find.text('${Brand.name}’s team confirmed your number'),
+        find.text(
+          'Mumbai · Quiz nights · '
+          '${Brand.name}’s team confirmed your number',
+        ),
         findsOneWidget,
       );
       await tester.tap(find.text('Lantern Lane Social'));

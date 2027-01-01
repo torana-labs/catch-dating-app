@@ -62,33 +62,19 @@ Widget hostSetupFoundStates(BuildContext context) => _phone(
 );
 
 @widgetbook.UseCase(
-  name: 'Name and role, and a failed send',
+  name: 'Name and role',
   type: HostSetupClaimFormBody,
   path: _path,
 )
-Widget hostSetupClaimFormStates(BuildContext context) =>
-    WidgetbookScrollCatalogFrame(
-      title: 'HostSetupClaimFormBody',
-      catalogId: 'host.setup_claim_form',
-      children: [
-        for (final failed in [false, true])
-          WidgetbookPageStateCard(
-            label: failed ? 'Send failed' : 'Filled in',
-            child: _phone(
-              HostSetupClaimFormBody(
-                organizer: _found,
-                claimantName: 'Riya Kapoor',
-                role: OrganizerClaimRole.founder,
-                onNameChanged: (_) {},
-                onRoleChanged: (_) {},
-                sendError: failed
-                    ? 'Catch could not send the claim. Try again.'
-                    : null,
-              ),
-            ),
-          ),
-      ],
-    );
+Widget hostSetupClaimFormStates(BuildContext context) => _phone(
+  HostSetupClaimFormBody(
+    organizer: _found,
+    claimantName: 'Riya Kapoor',
+    role: OrganizerClaimRole.founder,
+    onNameChanged: (_) {},
+    onRoleChanged: (_) {},
+  ),
+);
 
 @widgetbook.UseCase(
   name: 'What the page has and needs',

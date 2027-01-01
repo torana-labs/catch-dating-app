@@ -6,7 +6,7 @@ import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/claimable_organizer.dart';
 import 'package:catch_organizers/domain/organizer_draft.dart';
-import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -73,7 +73,6 @@ class HostSetupFindScreen extends ConsumerWidget {
         total: HostSetupState.stepCount,
       ),
     );
-    final backFromForm = send.isPending ? null : setup.cancelClaim;
     return CatchRoot(
       // The claim sent is setup's closing moment, as setup done is.
       register: phase == _Phase.sent ? CatchRegister.app : null,
@@ -102,7 +101,7 @@ class HostSetupFindScreen extends ConsumerWidget {
                 },
                 back: CatchTopBarBack(
                   label: l10n.hostOnboardingSetupBack,
-                  onPressed: phase == _Phase.form ? backFromForm : onClose,
+                  onPressed: phase == _Phase.form ? setup.cancelClaim : onClose,
                 ),
                 step: step,
               ),
@@ -118,18 +117,22 @@ class HostSetupFindScreen extends ConsumerWidget {
           ),
           _Phase.found => HostSetupFoundBody(
             candidates: candidates,
-            onClaim: setup.chooseClaim,
+            onClaim: (organizer) {
+              // A failed claim for another page is not this one's.
+              HostOrganizerClaimController.requestMutation.reset(ref);
+              setup.chooseClaim(organizer);
+            },
             onNotMe: setup.dismissClaim,
           ),
-          _Phase.form => HostSetupClaimFormBody(
-            organizer: claimed!,
-            claimantName: claim.claimantName,
-            role: claim.role,
-            onNameChanged: setup.setClaimantName,
-            onRoleChanged: setup.setClaimRole,
-            sendError: send.hasError
-                ? mutationErrorMessage(send, l10n: l10n)
-                : null,
+          _Phase.form => AbsorbPointer(
+            absorbing: send.isPending,
+            child: HostSetupClaimFormBody(
+              organizer: claimed!,
+              claimantName: claim.claimantName,
+              role: claim.role,
+              onNameChanged: setup.setClaimantName,
+              onRoleChanged: setup.setClaimRole,
+            ),
           ),
           _Phase.sent => HostSetupClaimSentBody(
             organizer: claimed!,
@@ -145,14 +148,13 @@ class HostSetupFindScreen extends ConsumerWidget {
           ),
           _Phase.found => null,
           _Phase.form => CatchDock(
+            header: send.hasError
+                ? CatchLocalizedErrorBanner.mutation(mutation: send)
+                : null,
             primary: CatchDockAction(
               label: l10n.hostOnboardingClaimSend,
               loading: send.isPending,
-              onPressed: claim.canSend && !send.isPending ? onSendClaim : null,
-            ),
-            secondary: CatchDockAction(
-              label: l10n.hostOnboardingSetupBack,
-              onPressed: backFromForm,
+              onPressed: claim.canSend ? onSendClaim : null,
             ),
           ),
           _Phase.sent => CatchDock(

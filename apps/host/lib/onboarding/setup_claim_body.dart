@@ -1,9 +1,8 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/claimable_organizer.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 /// Setup step one when Catch found pages for the number: "Is this you?".
@@ -24,47 +23,36 @@ class HostSetupFoundBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
-        CatchText(l10n.hostOnboardingFoundLead, tone: CatchTextTone.secondary),
-        CatchSection(
-          children: [
-            for (final candidate in candidates)
-              CatchIndexRow(
-                key: ValueKey<String>(
-                  'host-setup-found-${candidate.organizerId}',
-                ),
-                leading: CatchAvatar(
-                  size: CatchAvatarSize.lg.extent,
-                  name: candidate.prefill.name ?? '',
-                  imageUrl: candidate.prefill.photoUrl,
-                  variant: CatchAvatarVariant.square,
-                ),
-                title: candidate.prefill.name ?? candidate.organizerId,
-                subtitle: [
-                  ?candidate.prefill.cityName,
-                  ?candidate.prefill.categoryLabel,
-                ].join(' · '),
-                body: [
-                  if (candidate.claimPending) l10n.hostOnboardingFoundPending,
-                  for (final source in candidate.sources)
-                    hostSetupClaimSourceLabel(l10n, source),
-                ].join(' · '),
-                end: const CatchRowEnd.opens(),
-                onTap: () => onClaim(candidate),
+    return CatchPageBody.sections([
+      CatchText(l10n.hostOnboardingFoundLead, tone: CatchTextTone.secondary),
+      CatchSection(
+        children: [
+          for (final candidate in candidates)
+            CatchPersonRow(
+              key: ValueKey<String>(
+                'host-setup-found-${candidate.organizerId}',
               ),
-          ],
-        ),
-        CatchButton(
-          key: const ValueKey<String>('host-setup-found-not-me'),
-          label: l10n.hostOnboardingFoundNotMe,
-          variant: CatchButtonVariant.secondary,
-          onPressed: onNotMe,
-          fullWidth: true,
-        ),
-      ],
-    );
+              name: candidate.prefill.name ?? candidate.organizerId,
+              imageUrl: candidate.prefill.photoUrl,
+              support: [
+                ?candidate.prefill.cityName,
+                ?candidate.prefill.categoryLabel,
+                if (candidate.claimPending) l10n.hostOnboardingFoundPending,
+                for (final source in candidate.sources)
+                  hostSetupClaimSourceLabel(l10n, source),
+              ].join(' · '),
+              onTap: () => onClaim(candidate),
+            ),
+        ],
+      ),
+      CatchButton(
+        key: const ValueKey<String>('host-setup-found-not-me'),
+        label: l10n.hostOnboardingFoundNotMe,
+        variant: CatchButtonVariant.secondary,
+        onPressed: onNotMe,
+        fullWidth: true,
+      ),
+    ], lane: CatchPageBodySize.reading);
   }
 }
 
@@ -78,7 +66,6 @@ class HostSetupClaimFormBody extends StatelessWidget {
     required this.role,
     required this.onNameChanged,
     required this.onRoleChanged,
-    this.sendError,
   });
 
   final ClaimableOrganizer organizer;
@@ -87,54 +74,62 @@ class HostSetupClaimFormBody extends StatelessWidget {
   final ValueChanged<String> onNameChanged;
   final ValueChanged<OrganizerClaimRole> onRoleChanged;
 
-  /// Why the last send failed.
-  final String? sendError;
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
-    final sendError = this.sendError;
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
-        if (organizer.prefill.name case final name?)
-          CatchText(name, variant: CatchTextVariant.pageTitle),
-        CatchText(l10n.hostOnboardingClaimLead, tone: CatchTextTone.secondary),
-        CatchFieldLanes.single(
-          child: CatchField.input(
-            key: const ValueKey<String>('host-setup-claim-name'),
-            copy: copy,
-            contract: CatchContractConstraints
-                .requestOrganizerClaimCallablePayloadRequesterName,
-            title: l10n.hostOnboardingClaimName,
-            initialValue: claimantName,
-            placeholder: l10n.hostOnboardingClaimNamePlaceholder,
-            textCapitalization: TextCapitalization.words,
-            textInputAction: TextInputAction.done,
-            onChanged: onNameChanged,
+    return CatchPageBody.sections([
+      CatchStack(
+        children: [
+          if (organizer.prefill.name case final name?)
+            CatchText(name, variant: CatchTextVariant.pageTitle),
+          CatchText(
+            l10n.hostOnboardingClaimLead,
+            tone: CatchTextTone.secondary,
           ),
-        ),
-        CatchChoiceField<OrganizerClaimRole>(
-          key: const ValueKey<String>('host-setup-claim-role'),
-          label: l10n.hostOnboardingClaimRole,
-          value: role,
-          options: [
-            for (final option in OrganizerClaimRole.values)
-              CatchSelectionMenuItem(
-                value: option,
-                label: hostSetupClaimRoleLabel(l10n, option),
-              ),
+        ],
+      ),
+      CatchFormScope(
+        limits: _limits,
+        child: CatchSection(
+          children: [
+            CatchTextField(
+              key: const ValueKey<String>('host-setup-claim-name'),
+              field: _ClaimField.name,
+              label: l10n.hostOnboardingClaimName,
+              value: claimantName,
+              example: l10n.hostOnboardingClaimNamePlaceholder,
+              mode: CatchTextFieldMode.name,
+              onChanged: onNameChanged,
+            ),
+            CatchChoiceField<OrganizerClaimRole>(
+              key: const ValueKey<String>('host-setup-claim-role'),
+              label: l10n.hostOnboardingClaimRole,
+              value: role,
+              options: [
+                for (final option in OrganizerClaimRole.values)
+                  CatchSelectionMenuItem(
+                    value: option,
+                    label: hostSetupClaimRoleLabel(l10n, option),
+                  ),
+              ],
+              onChanged: (role) {
+                if (role != null) onRoleChanged(role);
+              },
+            ),
           ],
-          onChanged: (role) {
-            if (role != null) onRoleChanged(role);
-          },
         ),
-        if (sendError != null) CatchText(sendError, tone: CatchTextTone.danger),
-      ],
-    );
+      ),
+    ], lane: CatchPageBodySize.reading);
   }
 }
+
+enum _ClaimField { name }
+
+final _limits = <Object, CatchFieldLimits>{
+  _ClaimField.name: CatchContractConstraints
+      .requestOrganizerClaimCallablePayloadRequesterName
+      .limits,
+};
 
 /// The claim is sent: what the page already has, what the host adds once it
 /// is theirs, and the website's instant Instagram or Luma check.
@@ -152,62 +147,57 @@ class HostSetupClaimSentBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final name = organizer.prefill.name;
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
-        CatchText(
-          l10n.hostOnboardingClaimSentTitle,
-          variant: CatchTextVariant.pageTitle,
-        ),
-        if (name != null)
+    return CatchPageBody.sections([
+      CatchStack(
+        children: [
           CatchText(
-            l10n.hostOnboardingClaimSentLead(name: name),
-            tone: CatchTextTone.secondary,
+            l10n.hostOnboardingClaimSentTitle,
+            variant: CatchTextVariant.pageTitle,
           ),
-        if (organizer.filled.isNotEmpty)
-          CatchSection(
-            title: l10n.hostOnboardingClaimHas,
-            children: [
-              CatchText(
-                [
-                  for (final field in organizer.filled)
-                    hostSetupClaimFieldLabel(l10n, field),
-                ].join(' · '),
-                key: const ValueKey<String>('host-setup-claim-has'),
-              ),
-            ],
-          ),
-        if (organizer.missing.isNotEmpty)
-          CatchSection(
-            title: l10n.hostOnboardingClaimNeeds,
-            children: [
-              CatchText(
-                [
-                  for (final field in organizer.missing)
-                    hostSetupClaimFieldLabel(l10n, field),
-                ].join(' · '),
-                key: const ValueKey<String>('host-setup-claim-needs'),
-              ),
-            ],
-          ),
-        CatchStack(
-          children: [
-            CatchButton(
-              key: const ValueKey<String>('host-setup-claim-verify'),
-              label: l10n.hostOnboardingClaimVerify,
-              variant: CatchButtonVariant.secondary,
-              onPressed: onVerify,
-              fullWidth: true,
-            ),
+          if (name != null)
             CatchText(
-              l10n.hostOnboardingClaimVerifyNote,
-              variant: CatchTextVariant.bodyMeta,
+              l10n.hostOnboardingClaimSentLead(name: name),
               tone: CatchTextTone.secondary,
             ),
-          ],
+        ],
+      ),
+      for (final (key, title, fields) in [
+        ('host-setup-claim-has', l10n.hostOnboardingClaimHas, organizer.filled),
+        (
+          'host-setup-claim-needs',
+          l10n.hostOnboardingClaimNeeds,
+          organizer.missing,
         ),
-      ],
-    );
+      ])
+        if (fields.isNotEmpty)
+          CatchSection(
+            title: title,
+            children: [
+              CatchText(
+                [
+                  for (final field in fields)
+                    hostSetupClaimFieldLabel(l10n, field),
+                ].join(' · '),
+                key: ValueKey<String>(key),
+              ),
+            ],
+          ),
+      CatchStack(
+        children: [
+          CatchText(
+            l10n.hostOnboardingClaimVerifyNote,
+            tone: CatchTextTone.secondary,
+          ),
+          CatchButton(
+            key: const ValueKey<String>('host-setup-claim-verify'),
+            label: l10n.hostOnboardingClaimVerify,
+            variant: CatchButtonVariant.secondary,
+            onPressed: onVerify,
+            fullWidth: true,
+          ),
+        ],
+      ),
+    ], lane: CatchPageBodySize.reading);
   }
 }
 

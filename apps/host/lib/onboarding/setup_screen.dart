@@ -15,9 +15,9 @@ import 'package:catch_organizers/domain/organizer_draft.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_context.dart' as app_ops;
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,6 +41,12 @@ class HostSetupScreen extends ConsumerStatefulWidget {
 
 class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
   PickedOrganizerProfileImage? _logo;
+
+  /// Why the last pick brought no logo.
+  Object? _logoError;
+
+  /// The page was made, but its logo did not upload.
+  bool _logoMissing = false;
 
   @override
   void initState() {
@@ -97,7 +103,7 @@ class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
     }
     final sent = requestId;
     if (!mounted || sent == null) return;
-    ref.read(hostSetupControllerProvider.notifier).claimSent(sent);
+    ref.read(hostSetupControllerProvider.notifier).claimSent(sent, organizer);
   }
 
   /// The website's claim page, where Instagram or Luma proves the page is
@@ -177,11 +183,14 @@ class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
         ),
         logError: logger,
       );
-      if (mounted) showCatchNoticeError(context, error);
+      if (mounted) setState(() => _logoError = error);
       return;
     }
     if (!mounted || picked == null) return;
-    setState(() => _logo = picked);
+    setState(() {
+      _logo = picked;
+      _logoError = null;
+    });
     ref.read(hostSetupControllerProvider.notifier).logoPicked();
   }
 
@@ -210,9 +219,7 @@ class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
     }
     final created = result;
     if (!mounted || created == null) return;
-    if (created.logoMissing) {
-      showCatchNotice(context, context.l10n.hostOnboardingLogoNotAdded);
-    }
+    _logoMissing = created.logoMissing;
     ref.read(hostSetupControllerProvider.notifier).created(created.organizerId);
     final logger = ref.read(errorLoggerProvider);
     unawaited(
@@ -257,11 +264,16 @@ class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
       HostSetupStep.details => HostSetupDetailsScreen(
         onPickLogo: () => unawaited(_pickLogo()),
         logoBytes: _logo?.bytes,
+        logoError: switch (_logoError) {
+          null => null,
+          final error => appErrorMessage(error, l10n: context.l10n),
+        },
         onCreate: () => unawaited(_create()),
       ),
       HostSetupStep.payments when organizerId != null =>
         HostSetupPaymentsScreen(
           organizerId: organizerId,
+          logoMissing: _logoMissing,
           onFinish: ref.read(hostSetupControllerProvider.notifier).finish,
         ),
       HostSetupStep.done when organizerId != null => HostSetupDoneScreen(

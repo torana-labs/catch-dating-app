@@ -2550,6 +2550,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
   ...hostOrganizerTeamAccessCaptures,
   ...hostOrganizerTabStateCaptures,
   ...hostOrganizerPageCaptures,
+  ...hostOnboardingStateCaptures,
   ...hostPeopleOfferPageCaptures,
   ...hostStatePageCaptures,
   ...hostWorkPageCaptures,

@@ -10,7 +10,7 @@ void main() {
     for (final (name, builder, type, count)
         in <(String, WidgetBuilder, Type, int)>[
           ('found pages', hostSetupFoundStates, HostSetupFoundBody, 1),
-          ('claim form', hostSetupClaimFormStates, HostSetupClaimFormBody, 2),
+          ('claim form', hostSetupClaimFormStates, HostSetupClaimFormBody, 1),
           ('claim sent', hostSetupClaimSentStates, HostSetupClaimSentBody, 1),
         ]) {
       testWidgets('$name previews fit at text scale $scale', (tester) async {

@@ -38,6 +38,7 @@ import 'package:catch_payments/domain/organizer_refund.dart';
 import 'package:catch_programmes/data/host_work_repository.dart';
 import 'package:catch_programmes/data/program_staff_invites_repository.dart';
 import 'package:catch_programmes/domain/host_work_assignment.dart';
+import 'package:catch_programmes/domain/program_staff_invite.dart';
 import 'package:catch_reviews/data/reviews_repository.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
@@ -50,6 +51,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/organizer/organizer_captures.dart';
+import '../../support/programs/staff_invite_fixtures.dart';
 import '../shared/host_routed_shell_capture.dart';
 
 final _organizer = organizerCaptureOrganizer.copyWith(
@@ -415,8 +417,8 @@ List<Object> _reviewRead(AsyncValue<Review?> review) => [
 
 const _startUid = 'capture-new-host';
 
-List<Object> _start() => [
-  myProgramStaffInvitesProvider.overrideWithValue(const AsyncData([])),
+List<Object> _start([List<ProgramStaffInvite> invites = const []]) => [
+  myProgramStaffInvitesProvider.overrideWithValue(AsyncData(invites)),
   ...hostShellCaptureOverrides(_startUid),
   uidProvider.overrideWithValue(const AsyncData<String?>(_startUid)),
   hostSignedInPhoneProvider.overrideWithValue('+91 98200 00000'),
@@ -429,11 +431,6 @@ List<Object> _start() => [
     ),
   ),
 ];
-
-Future<void> _openJoinTeam(WidgetTester tester) async {
-  await tester.tap(find.text('Join a team'));
-  await pumpFeatureUi(tester);
-}
 
 // ---- Startup --------------------------------------------------------------
 
@@ -745,12 +742,11 @@ final hostOrganizerPageCaptures = <ScreenCaptureEntry>[
     builder: (context) => const HostStartScreen(),
   ),
   ScreenCaptureEntry(
-    id: 'host_start_join_team',
+    id: 'host_start_invites',
     routeIds: const <String>['hostStartScreen'],
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
-    providerOverrides: _start(),
-    drive: _openJoinTeam,
+    providerOverrides: _start([staffInvite()]),
     builder: (context) => const HostStartScreen(),
   ),
   ScreenCaptureEntry(

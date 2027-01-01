@@ -5,7 +5,7 @@ import 'package:catch_host_app/onboarding/onboarding_controller.dart';
 import 'package:catch_host_app/onboarding/setup_details_body.dart';
 import 'package:catch_host_app/onboarding/setup_state.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +17,7 @@ class HostSetupDetailsScreen extends ConsumerWidget {
     super.key,
     required this.onPickLogo,
     this.logoBytes,
+    this.logoError,
     required this.onCreate,
   });
 
@@ -24,6 +25,9 @@ class HostSetupDetailsScreen extends ConsumerWidget {
 
   /// The picked logo, shown until it uploads.
   final Uint8List? logoBytes;
+
+  /// Why the last pick brought no logo.
+  final String? logoError;
 
   /// Creates the page from the draft.
   final VoidCallback onCreate;
@@ -42,7 +46,7 @@ class HostSetupDetailsScreen extends ConsumerWidget {
           title: l10n.hostOnboardingDetailsTitle,
           back: CatchTopBarBack(
             label: l10n.hostOnboardingSetupBack,
-            onPressed: submit.isPending ? null : setup.back,
+            onPressed: setup.back,
           ),
           step: CatchTopBarStep(
             index: state.stepNumber,
@@ -53,28 +57,28 @@ class HostSetupDetailsScreen extends ConsumerWidget {
             ),
           ),
         ),
-        body: HostSetupDetailsBody(
-          state: state,
-          onPickLogo: submit.isPending ? null : onPickLogo,
-          logoBytes: logoBytes,
-          onDescriptionChanged: setup.setDescription,
-          onToggleFormat: setup.toggleFormat,
-          onSignupSourceChanged: setup.setSignupSource,
-          createError: submit.hasError
-              ? mutationErrorMessage(submit, l10n: l10n)
-              : null,
+        // What is typed while the page is made would not be on it, so the
+        // form waits.
+        body: AbsorbPointer(
+          absorbing: submit.isPending,
+          child: HostSetupDetailsBody(
+            state: state,
+            onPickLogo: onPickLogo,
+            logoBytes: logoBytes,
+            logoError: logoError,
+            onDescriptionChanged: setup.setDescription,
+            onToggleFormat: setup.toggleFormat,
+            onSignupSourceChanged: setup.setSignupSource,
+          ),
         ),
         dock: CatchDock(
+          header: submit.hasError
+              ? CatchLocalizedErrorBanner.mutation(mutation: submit)
+              : null,
           primary: CatchDockAction(
             label: l10n.hostOnboardingSetupNext,
             loading: submit.isPending,
-            onPressed: state.detailsComplete && !submit.isPending
-                ? onCreate
-                : null,
-          ),
-          secondary: CatchDockAction(
-            label: l10n.hostOnboardingSetupBack,
-            onPressed: submit.isPending ? null : setup.back,
+            onPressed: state.detailsComplete ? onCreate : null,
           ),
         ),
       ),

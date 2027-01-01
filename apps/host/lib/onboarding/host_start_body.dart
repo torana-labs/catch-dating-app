@@ -8,27 +8,22 @@ import 'package:flutter/widgets.dart';
 /// of one that already runs.
 ///
 /// Program invites waiting for this number come first, each with Join.
-/// Joining an organizer needs it to add this number, so "Join a team" opens a
-/// panel with the number and a share button instead of a request.
+/// Joining an organizer needs it to add this number, so "Join a team" shows the
+/// number with a share button instead of sending a request.
 class HostStartBody extends StatelessWidget {
   const HostStartBody({
     super.key,
     required this.phoneNumber,
-    required this.joinOpen,
     this.invites = const [],
     this.onJoinInvite,
     this.onRetryInvites,
     required this.onStartOwn,
-    required this.onJoin,
     required this.onShareNumber,
   });
 
   /// The signed-in number, as the organizer should type it; null when the
   /// account has none to show.
   final String? phoneNumber;
-
-  /// Whether the join panel is open.
-  final bool joinOpen;
 
   /// The staff invites waiting for this number.
   final List<ProgramStaffInvite> invites;
@@ -38,80 +33,64 @@ class HostStartBody extends StatelessWidget {
   final VoidCallback? onRetryInvites;
 
   final VoidCallback onStartOwn;
-  final VoidCallback onJoin;
   final VoidCallback onShareNumber;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final number = phoneNumber;
-    return CatchPageBody.screen(
-      children: [
-        if (invites.isNotEmpty)
-          StaffInvitesSection(
-            invites: invites,
-            onJoin: (invite) => onJoinInvite?.call(invite),
-          ),
-        if (onRetryInvites case final retry?)
-          CatchNotice.inline(
-            key: const ValueKey<String>('host-start-invites-failed'),
-            tone: CatchNoticeTone.neutral,
-            icon: CatchIcons.info,
-            body: l10n.hostStaffInvitesFailed,
-            actions: [
-              CatchNoticeAction.reload(
-                label: l10n.hostStaffTryAgain,
-                onPressed: retry,
-              ),
-            ],
-          ),
-        CatchSection(
-          children: [
-            CatchIndexRow(
-              key: const ValueKey<String>('host-start-own'),
-              icon: CatchIcons.add,
-              title: l10n.hostStartOwnTitle,
-              subtitle: l10n.hostStartOwnNote,
-              end: const CatchRowEnd.opens(),
-              onTap: onStartOwn,
-            ),
-            CatchIndexRow(
-              key: const ValueKey<String>('host-start-join'),
-              icon: CatchIcons.people,
-              title: l10n.hostStartJoinTitle,
-              subtitle: l10n.hostStartJoinNote,
-              end: !joinOpen
-                  ? const CatchRowEnd.opens()
-                  : const CatchRowEnd.none(),
-              onTap: joinOpen ? null : onJoin,
+    return CatchPageBody.sections([
+      if (invites.isNotEmpty)
+        StaffInvitesSection(
+          invites: invites,
+          onJoin: (invite) => onJoinInvite?.call(invite),
+        ),
+      if (onRetryInvites case final retry?)
+        CatchNotice.inline(
+          key: const ValueKey<String>('host-start-invites-failed'),
+          tone: CatchNoticeTone.danger,
+          body: l10n.hostStaffInvitesFailed,
+          actions: [
+            CatchNoticeAction.reload(
+              label: l10n.hostStaffTryAgain,
+              onPressed: retry,
             ),
           ],
         ),
-        if (joinOpen)
-          CatchSection(
-            key: const ValueKey<String>('host-start-join-panel'),
-            title: l10n.hostStartJoinAsk,
-            footer: CatchText(
-              l10n.hostStartJoinWaiting,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
-            children: [
-              if (number != null)
-                CatchIndexRow(
-                  key: const ValueKey<String>('host-start-number'),
-                  title: number,
-                  end: CatchRowEnd.action(
+      CatchSection(
+        children: [
+          CatchLinkRow(
+            key: const ValueKey<String>('host-start-own'),
+            title: l10n.hostStartOwnTitle,
+            support: l10n.hostStartOwnNote,
+            onTap: onStartOwn,
+          ),
+        ],
+      ),
+      CatchSection(
+        key: const ValueKey<String>('host-start-join'),
+        title: l10n.hostStartJoinTitle,
+        footer: CatchText(
+          l10n.hostStartJoinWaiting,
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.secondary,
+        ),
+        children: [
+          CatchFactRow(
+            key: const ValueKey<String>('host-start-number'),
+            label: l10n.hostStartJoinAsk,
+            value: number,
+            action: number == null
+                ? null
+                : CatchRowEndAction(
                     key: const ValueKey<String>('host-start-share-number'),
                     label: l10n.eventPageShare,
                     semanticLabel: l10n.hostStartJoinShare,
                     onPressed: onShareNumber,
                   ),
-                  onTap: null,
-                ),
-            ],
           ),
-      ],
-    );
+        ],
+      ),
+    ], lane: CatchPageBodySize.reading);
   }
 }

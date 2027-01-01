@@ -1,4 +1,3 @@
-import 'package:catch_host_app/onboarding/widgets/page_link_tile.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -7,14 +6,13 @@ import 'package:flutter/widgets.dart';
 /// The rows under Next on Done, in board order.
 enum HostSetupNextStep { instagramBio, team, rehearse }
 
-/// Done: the page exists, its link, three next steps and the first event.
+/// Done: the page exists, its link and three next steps.
 class HostSetupDoneBody extends StatelessWidget {
   const HostSetupDoneBody({
     super.key,
     required this.name,
     required this.live,
     required this.onNextStep,
-    required this.onCreateEvent,
     this.link,
     this.onCopy,
     this.copied = false,
@@ -31,71 +29,70 @@ class HostSetupDoneBody extends StatelessWidget {
   final VoidCallback? onCopy;
   final bool copied;
   final ValueChanged<HostSetupNextStep> onNextStep;
-  final VoidCallback onCreateEvent;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final link = this.link;
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
-        CatchStack(
-          direction: CatchStackDirection.row,
-          children: [
-            CatchBadge(
-              label: live
-                  ? l10n.hostOnboardingDoneLive
-                  : l10n.hostOnboardingDoneCreated,
-              tone: CatchBadgeTone.success,
-              icon: CatchIcons.success,
-            ),
-          ],
-        ),
-        if (name.isNotEmpty)
-          CatchText(
-            l10n.hostOnboardingDoneTitle(name: name),
-            variant: CatchTextVariant.pageTitle,
+    return CatchPageBody.sections([
+      CatchStack(
+        align: CatchStackAlign.start,
+        children: [
+          CatchBadge(
+            label: live
+                ? l10n.hostOnboardingDoneLive
+                : l10n.hostOnboardingDoneCreated,
+            tone: CatchBadgeTone.success,
+            icon: CatchIcons.success,
           ),
-        HostSetupPageLinkTile(
-          link: link ?? l10n.hostOnboardingDoneLinkPending,
-          onCopy: link == null ? null : onCopy,
-          copied: copied,
-        ),
-        CatchSection(
-          title: l10n.hostOnboardingDoneNextTitle,
-          children: [
-            for (final (index, step) in HostSetupNextStep.values.indexed)
-              CatchIndexRow(
-                key: ValueKey<String>('host-setup-next-${step.name}'),
-                leading: CatchMarker.number(index + 1),
-                title: switch (step) {
-                  HostSetupNextStep.instagramBio =>
-                    l10n.hostOnboardingDoneNextBio,
-                  HostSetupNextStep.team => l10n.hostOnboardingDoneNextTeam,
-                  HostSetupNextStep.rehearse =>
-                    l10n.hostOnboardingDoneNextRehearse,
-                },
-                subtitle: switch (step) {
-                  HostSetupNextStep.instagramBio =>
-                    l10n.hostOnboardingDoneNextBioNote,
-                  HostSetupNextStep.team => l10n.hostOnboardingDoneNextTeamNote,
-                  HostSetupNextStep.rehearse =>
-                    l10n.hostOnboardingDoneNextRehearseNote,
-                },
-                end: const CatchRowEnd.opens(),
-                onTap: () => onNextStep(step),
-              ),
-          ],
-        ),
-        CatchButton(
-          key: const ValueKey<String>('host-setup-create-event'),
-          label: l10n.hostOnboardingDoneCreateEvent,
-          onPressed: onCreateEvent,
-          leading: CatchIcon(CatchIcons.add, size: CatchIconSize.md),
-          fullWidth: true,
-        ),
-      ],
-    );
+          if (name.isNotEmpty)
+            CatchText(
+              l10n.hostOnboardingDoneTitle(name: name),
+              variant: CatchTextVariant.pageTitle,
+            ),
+        ],
+      ),
+      CatchSection(
+        children: [
+          CatchFactRow(
+            label: l10n.hostOnboardingPageKicker,
+            value: link ?? l10n.hostOnboardingDoneLinkPending,
+            action: link == null
+                ? null
+                : CatchRowEndAction(
+                    key: const ValueKey<String>('host-setup-copy-link'),
+                    label: copied
+                        ? l10n.hostOnboardingDoneCopied
+                        : l10n.hostOnboardingDoneCopy,
+                    onPressed: onCopy,
+                  ),
+          ),
+        ],
+      ),
+      CatchSection(
+        title: l10n.hostOnboardingDoneNextTitle,
+        children: [
+          for (final step in HostSetupNextStep.values)
+            CatchLinkRow(
+              key: ValueKey<String>('host-setup-next-${step.name}'),
+              title: switch (step) {
+                HostSetupNextStep.instagramBio =>
+                  l10n.hostOnboardingDoneNextBio,
+                HostSetupNextStep.team => l10n.hostOnboardingDoneNextTeam,
+                HostSetupNextStep.rehearse =>
+                  l10n.hostOnboardingDoneNextRehearse,
+              },
+              support: switch (step) {
+                HostSetupNextStep.instagramBio =>
+                  l10n.hostOnboardingDoneNextBioNote,
+                HostSetupNextStep.team => l10n.hostOnboardingDoneNextTeamNote,
+                HostSetupNextStep.rehearse =>
+                  l10n.hostOnboardingDoneNextRehearseNote,
+              },
+              onTap: () => onNextStep(step),
+            ),
+        ],
+      ),
+    ], lane: CatchPageBodySize.reading);
   }
 }

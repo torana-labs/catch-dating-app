@@ -92,10 +92,11 @@ class HostSetupController extends _$HostSetupController {
         HostSetupClaim(claimantName: claim.claimantName, role: claim.role),
   );
 
-  /// The claim is sent and waits for review.
-  void claimSent(String requestId) => _editClaim(
+  /// The claim for [organizer] is sent and waits for review, also when the host
+  /// went back from its form meanwhile.
+  void claimSent(String requestId, ClaimableOrganizer organizer) => _editClaim(
     (claim) => HostSetupClaim(
-      organizer: claim.organizer,
+      organizer: organizer,
       claimantName: claim.claimantName,
       role: claim.role,
       requestId: requestId,

@@ -6,9 +6,13 @@ import 'package:catch_host_app/onboarding/setup_state.dart';
 import 'package:catch_host_app/onboarding/sign_in_screen.dart';
 import 'package:catch_organizers/domain/claimable_organizer.dart';
 import 'package:catch_organizers/domain/organizer_authority.dart';
+import 'package:catch_organizers/domain/organizer_draft.dart';
 import 'package:catch_organizers/organizers.dart';
 import 'package:catch_pages/sign_in/auth_controller.dart';
+import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
+import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
+import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:flutter/widgets.dart';
 import 'package:riverpod/misc.dart' show Override;
 
@@ -45,25 +49,33 @@ List<Override> hostOnboardingCodeOverrides() => [
 Widget hostOnboardingSetupCapture() =>
     const HostSetupScreen(restoreSavedDraft: false);
 
-List<Override> hostOnboardingSetupOverrides(HostSetupStep step) => [
-  // No page found for the number: setup starts a new page.
+///
+/// [search] answers what was found for the number, no page by default, and
+/// [state] stands in for a setup filled in as far as [step].
+List<Override> hostOnboardingSetupOverrides(
+  HostSetupStep step, {
+  Future<ClaimableOrganizers> Function()? search,
+  HostSetupState? state,
+  OnboardingPaymentController? payments,
+}) => [
   hostClaimableOrganizersProvider.overrideWith(
-    (ref) async => ClaimableOrganizers.none,
+    (ref) => search?.call() ?? Future.value(ClaimableOrganizers.none),
   ),
   hostSetupControllerProvider.overrideWith(
     () => _SeededSetupController(
-      onboardingState(
-        step: step,
-        withDetails: step != HostSetupStep.start,
-        organizerId: step.index >= HostSetupStep.payments.index
-            ? _organizerId
-            : null,
-      ),
+      state ??
+          onboardingState(
+            step: step,
+            withDetails: step != HostSetupStep.start,
+            organizerId: step.index >= HostSetupStep.payments.index
+                ? _organizerId
+                : null,
+          ),
     ),
   ),
   hostFormPaymentControllerProvider(
     _organizerId,
-  ).overrideWith(_NotConnectedPaymentController.new),
+  ).overrideWith(() => payments ?? OnboardingPaymentController()),
   watchOrganizerProvider(_organizerId).overrideWith(
     (ref) => Stream.value(
       HostOperationsFixtures.primaryOrganizer.copyWith(
@@ -78,6 +90,88 @@ List<Override> hostOnboardingSetupOverrides(HostSetupStep step) => [
     ),
   ),
 ];
+
+/// The setup states only an account with something found, or nothing read,
+/// gets to see.
+final hostOnboardingStateCaptures = <ScreenCaptureEntry>[
+  for (final (id, step, search, state, payments) in [
+    (
+      'host_onboarding_search_failed',
+      HostSetupStep.start,
+      () async => throw _offline,
+      _emptySetup(),
+      null,
+    ),
+    (
+      'host_onboarding_found',
+      HostSetupStep.start,
+      () async =>
+          const ClaimableOrganizers(enabled: true, candidates: [_found]),
+      _emptySetup(),
+      null,
+    ),
+    (
+      'host_onboarding_claim',
+      HostSetupStep.start,
+      null,
+      _emptySetup(const HostSetupClaim(organizer: _found)),
+      null,
+    ),
+    (
+      'host_onboarding_claim_sent',
+      HostSetupStep.start,
+      null,
+      _emptySetup(
+        const HostSetupClaim(organizer: _found, requestId: 'claim-1'),
+      ),
+      null,
+    ),
+    (
+      'host_onboarding_payments_error',
+      HostSetupStep.payments,
+      null,
+      null,
+      OnboardingPaymentController(failures: [_offline]),
+    ),
+  ])
+    ScreenCaptureEntry(
+      id: id,
+      routeIds: const <String>['hostCreateOrganizerScreen'],
+      device: CaptureDevice.claudePhone390,
+      disableAnimations: true,
+      providerOverrides: hostOnboardingSetupOverrides(
+        step,
+        search: search,
+        state: state,
+        payments: payments,
+      ),
+      builder: (context) => hostOnboardingSetupCapture(),
+    ),
+];
+
+const _offline = NetworkException('unavailable', 'Offline');
+
+HostSetupState _emptySetup([HostSetupClaim claim = const HostSetupClaim()]) =>
+    HostSetupState(
+      draft: OrganizerDraft(savedAt: onboardingNow),
+      claim: claim,
+    );
+
+const _found = ClaimableOrganizer(
+  organizerId: _organizerId,
+  sources: [ClaimableOrganizerSource.publicPage],
+  prefill: ClaimableOrganizerPrefill(
+    name: 'Lantern Lane Social',
+    cityName: 'Mumbai',
+    categoryLabel: 'Quiz nights',
+  ),
+  filled: [ClaimableOrganizerField.name, ClaimableOrganizerField.city],
+  missing: [
+    ClaimableOrganizerField.description,
+    ClaimableOrganizerField.photo,
+    ClaimableOrganizerField.instagramHandle,
+  ],
+);
 
 class _CodeStepAuthController extends AuthController {
   @override
@@ -97,10 +191,24 @@ class _SeededSetupController extends HostSetupController {
   HostSetupState build() => _seed;
 }
 
-class _NotConnectedPaymentController extends HostFormPaymentController {
+/// Payouts with nothing connected, after as many reads failed as there are
+/// [failures].
+class OnboardingPaymentController extends HostFormPaymentController {
+  OnboardingPaymentController({this.failures = const []});
+
+  final List<Object> failures;
+  int _reads = 0;
+  int connects = 0;
+
   @override
-  Future<HostFormPaymentSetupState> build(String organizerId) async =>
-      const HostFormPaymentSetupState(
-        setup: HostFormPaymentSetup(available: true, connections: []),
-      );
+  Future<HostFormPaymentSetupState> build(String organizerId) async {
+    _reads++;
+    if (_reads <= failures.length) throw failures[_reads - 1];
+    return const HostFormPaymentSetupState(
+      setup: HostFormPaymentSetup(available: true, connections: []),
+    );
+  }
+
+  @override
+  Future<void> connect() async => connects++;
 }
