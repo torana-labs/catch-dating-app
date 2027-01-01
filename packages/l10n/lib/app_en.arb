@@ -7563,90 +7563,6 @@
     "x-owner": "product",
     "x-surface": "event_success"
   },
-  "eventSuccessEventSuccessCompanionScreenStateVisiblecopyBeforeArrival": "Before arrival",
-  "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyBeforeArrival": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_screen_state"
-  },
-  "eventSuccessEventSuccessCompanionScreenStateVisiblecopyArrivalCue": "Arrival cue",
-  "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyArrivalCue": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_screen_state"
-  },
-  "eventSuccessEventSuccessCompanionScreenStateVisiblecopyFirstHello": "First Hello",
-  "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyFirstHello": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_screen_state"
-  },
-  "eventSuccessEventSuccessCompanionScreenStateVisiblecopyMatchClues": "Conversation questions",
-  "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyMatchClues": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_screen_state"
-  },
-  "eventSuccessEventSuccessCompanionScreenStateVisiblecopyLiveNow": "Live now",
-  "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyLiveNow": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_screen_state"
-  },
-  "eventSuccessEventSuccessCompanionScreenStateVisiblecopyLivePrompt": "Live prompt",
-  "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyLivePrompt": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_screen_state"
-  },
-  "eventSuccessEventSuccessCompanionScreenStateVisiblecopyConversationCues": "Conversation cues",
-  "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyConversationCues": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_screen_state"
-  },
-  "eventSuccessEventSuccessCompanionScreenStateVisiblecopyYourNextGroup": "Your next group",
-  "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyYourNextGroup": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_screen_state"
-  },
-  "eventSuccessEventSuccessCompanionScreenStateVisiblecopyHostHelp": "Host help",
-  "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyHostHelp": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_screen_state"
-  },
-  "eventSuccessEventSuccessCompanionScreenStateVisiblecopyAfterglow": "Recap",
-  "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyAfterglow": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_screen_state"
-  },
-  "eventSuccessEventSuccessCompanionScreenStateVisiblecopyWrapped": "Wrapped",
-  "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyWrapped": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_screen_state"
-  },
-  "eventSuccessEventSuccessCompanionScreenStateVisiblecopyBooked": "Booked",
-  "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyBooked": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_screen_state"
-  },
   "eventSuccessEventSuccessCompanionArrivalMissionLabelCompleteCheckIn": "Check in",
   "@eventSuccessEventSuccessCompanionArrivalMissionLabelCompleteCheckIn": {
     "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_arrival_mission.dart (label).",
@@ -10991,17 +10907,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_live_cards"
   },
-  "eventSuccessEventSuccessCompanionLiveCardsVisiblecopyFormatFormat2": "{format}-{format2}",
-  "@eventSuccessEventSuccessCompanionLiveCardsVisiblecopyFormatFormat2": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_live_cards.dart (visibleCopy).",
-    "placeholders": {
-      "format": {},
-      "format2": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_live_cards"
-  },
   "eventSuccessEventSuccessCompanionLiveCardsVisiblecopyPartner": "Partner",
   "@eventSuccessEventSuccessCompanionLiveCardsVisiblecopyPartner": {
     "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_live_cards.dart (visibleCopy).",
@@ -11242,13 +11147,6 @@
   },
   "eventSuccessEventSuccessCompanionScreenStateVisiblecopyOnlyYourOwnAssignment": "You only see your own group here.",
   "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyOnlyYourOwnAssignment": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_screen_state"
-  },
-  "eventSuccessEventSuccessCompanionScreenStateVisiblecopySharedReveal": "Everyone at once",
-  "@eventSuccessEventSuccessCompanionScreenStateVisiblecopySharedReveal": {
     "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",

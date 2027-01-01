@@ -36,6 +36,7 @@ class CompanionMomentLead {
   /// The guest's group and its people, or the tables they move between.
   factory CompanionMomentLead.group(
     AppLocalizations l10n, {
+    required Event event,
     required EventSuccessAssignment? assignment,
     required List<PublicProfile> profiles,
     required bool loading,
@@ -74,6 +75,7 @@ class CompanionMomentLead {
               children: [
                 for (final slot in slots)
                   CompanionScheduleRow.group(
+                    event: event,
                     slot: slot,
                     profilesByUid: profilesByUid,
                   ),
@@ -86,6 +88,7 @@ class CompanionMomentLead {
   /// The guest's rounds in order: who with, and where.
   factory CompanionMomentLead.rotations(
     AppLocalizations l10n, {
+    required Event event,
     required EventSuccessAssignment? assignment,
     required List<PublicProfile> profiles,
     required bool loading,
@@ -123,12 +126,17 @@ class CompanionMomentLead {
                   switch (entry) {
                     RotationScheduleSlot(:final slot) =>
                       CompanionScheduleRow.game(
+                        event: event,
                         slot: slot,
                         profilesByUid: profilesByUid,
                         l10n: l10n,
                       ),
                     RotationScheduleBench(:final slot) =>
-                      CompanionScheduleRow.bench(slot: slot, l10n: l10n),
+                      CompanionScheduleRow.bench(
+                        event: event,
+                        slot: slot,
+                        l10n: l10n,
+                      ),
                   },
               ],
             ),

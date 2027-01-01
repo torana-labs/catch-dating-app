@@ -152,11 +152,13 @@ List<CatchSettingsEntry> settingsAccountRows(
   required VoidCallback? onLaunchAccess,
   required VoidCallback? onDeleteAccount,
 }) => [
-  if (state.profile.phoneNumber case final phoneNumber?)
+  // Empty until it is known, so the rows under it stay where they are.
+  if (state.profile.phoneNumber != null ||
+      state.profile.status == SettingsProfileStatus.loading)
     CatchFactRow(
       key: SettingsKeys.phoneRow,
       label: l10n.safetySettingsScreenTitlePhoneNumber,
-      value: phoneNumber,
+      value: state.profile.phoneNumber,
     ),
   CatchLinkRow(
     key: SettingsKeys.launchAccessRow,

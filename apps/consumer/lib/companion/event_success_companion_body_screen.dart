@@ -298,10 +298,10 @@ class _EventSuccessCompanionScreenState
           : _microPodAssignment;
       addMomentContent(
         EventSuccessAttendeeRevealSurface(
+          event: event,
           plan: plan,
           kind: revealKind,
           color: _companionSpotlightColor(event),
-          kicker: momentPresentation.badgeLabel,
           assignment: assignment,
           standings: standings ? widget.standings : null,
           peerProfiles: rotations
@@ -476,6 +476,7 @@ class _EventSuccessCompanionScreenState
         return moment.showPodAssignment
             ? CompanionMomentLead.group(
                 l10n,
+                event: widget.event,
                 assignment: widget.assignment,
                 profiles: widget.assignmentPeerProfiles,
                 loading: widget.assignmentPeersLoading,
@@ -483,6 +484,7 @@ class _EventSuccessCompanionScreenState
               )
             : CompanionMomentLead.rotations(
                 l10n,
+                event: widget.event,
                 assignment: widget.rotationAssignment,
                 profiles: widget.rotationPeerProfiles,
                 loading: widget.rotationPeersLoading,

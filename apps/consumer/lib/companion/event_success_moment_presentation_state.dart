@@ -10,7 +10,7 @@ import 'package:flutter/widgets.dart';
 
 class EventSuccessMomentPresentation {
   EventSuccessMomentPresentation({
-    required this.badgeLabel,
+    this.stageLabel,
     required this.headline,
     required this.body,
     this.privacyLine,
@@ -22,7 +22,9 @@ class EventSuccessMomentPresentation {
            ambientBed ??
            _eventSuccessAmbientBedForId(choreography.ambientBedId);
 
-  final String badgeLabel;
+  /// Which part of the event this is, in a live step; null elsewhere, where
+  /// the headline already says it.
+  final String? stageLabel;
   final String headline;
   final String body;
 
@@ -46,8 +48,6 @@ class EventSuccessMomentPresentation {
     final choreography = eventSuccessMomentPresentationFor(moment.kind.name);
     return switch (moment.kind) {
       EventSuccessAttendeeMomentKind.preArrival => EventSuccessMomentPresentation(
-        badgeLabel: l10n
-            .eventSuccessEventSuccessCompanionScreenStateVisiblecopyBeforeArrival,
         headline: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyYourEventGuideIs,
         body: l10n.eventCompanionBeforeCheckIn,
@@ -58,8 +58,6 @@ class EventSuccessMomentPresentation {
         effectKind: EventSuccessLiveEffectKind.liveEntry,
       ),
       EventSuccessAttendeeMomentKind.selfCheckIn => EventSuccessMomentPresentation(
-        badgeLabel: l10n
-            .eventSuccessEventSuccessCompanionScreenStateVisiblecopyArrivalCue,
         headline: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyCheckInWhenYou,
         body:
@@ -72,8 +70,6 @@ class EventSuccessMomentPresentation {
       ),
       EventSuccessAttendeeMomentKind.firstHelloCheckIn =>
         EventSuccessMomentPresentation(
-          badgeLabel: l10n
-              .eventSuccessEventSuccessCompanionScreenStateVisiblecopyFirstHello,
           headline: l10n
               .eventSuccessEventSuccessCompanionScreenStateVisiblecopyYourFirstArrivalMission,
           body: l10n
@@ -86,8 +82,6 @@ class EventSuccessMomentPresentation {
         ),
       EventSuccessAttendeeMomentKind.compatibilityQuestionnaire =>
         EventSuccessMomentPresentation(
-          badgeLabel: l10n
-              .eventSuccessEventSuccessCompanionScreenStateVisiblecopyMatchClues,
           headline: l10n
               .eventSuccessEventSuccessCompanionScreenStateVisiblecopyAddAFewClues,
           body: l10n
@@ -100,9 +94,7 @@ class EventSuccessMomentPresentation {
         ),
       EventSuccessAttendeeMomentKind.liveStepContext =>
         EventSuccessMomentPresentation(
-          badgeLabel:
-              step?.stage.label ??
-              l10n.eventSuccessEventSuccessCompanionScreenStateVisiblecopyLiveNow,
+          stageLabel: step?.stage.label,
           headline:
               step?.title ??
               l10n.eventSuccessEventSuccessCompanionScreenStateVisiblecopyFollowTheHostFor,
@@ -119,24 +111,21 @@ class EventSuccessMomentPresentation {
               : EventSuccessLiveEffectKind.stepChange,
           ambientBed: moment.phoneAway ? EventSuccessAmbientBed.silent : null,
         ),
-      EventSuccessAttendeeMomentKind.socialPrompt => EventSuccessMomentPresentation(
-        badgeLabel:
-            step?.stage.label ??
-            l10n.eventSuccessEventSuccessCompanionScreenStateVisiblecopyLivePrompt,
-        headline: l10n
-            .eventSuccessEventSuccessCompanionScreenStateVisiblecopyAFreshPromptJust,
-        body:
-            step?.attendeeExperience ??
-            l10n.eventSuccessEventSuccessCompanionScreenStateBodyUseItIfThe,
-        icon: CatchIcons.chat,
-        choreography: choreography,
-        effectKind: EventSuccessLiveEffectKind.stepChange,
-      ),
+      EventSuccessAttendeeMomentKind.socialPrompt =>
+        EventSuccessMomentPresentation(
+          stageLabel: step?.stage.label,
+          headline: l10n
+              .eventSuccessEventSuccessCompanionScreenStateVisiblecopyAFreshPromptJust,
+          body:
+              step?.attendeeExperience ??
+              l10n.eventSuccessEventSuccessCompanionScreenStateBodyUseItIfThe,
+          icon: CatchIcons.chat,
+          choreography: choreography,
+          effectKind: EventSuccessLiveEffectKind.stepChange,
+        ),
       EventSuccessAttendeeMomentKind.conversationCues =>
         EventSuccessMomentPresentation(
-          badgeLabel:
-              step?.stage.label ??
-              l10n.eventSuccessEventSuccessCompanionScreenStateVisiblecopyConversationCues,
+          stageLabel: step?.stage.label,
           headline: l10n
               .eventSuccessEventSuccessCompanionScreenStateVisiblecopyPickACueAnd,
           body:
@@ -147,8 +136,6 @@ class EventSuccessMomentPresentation {
           effectKind: EventSuccessLiveEffectKind.stepChange,
         ),
       EventSuccessAttendeeMomentKind.assignment => EventSuccessMomentPresentation(
-        badgeLabel: l10n
-            .eventSuccessEventSuccessCompanionScreenStateVisiblecopyYourNextGroup,
         headline: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyYourAssignmentIsReady,
         body: l10n.eventSuccessEventSuccessCompanionScreenStateBodyUseItAsA,
@@ -159,8 +146,6 @@ class EventSuccessMomentPresentation {
         effectKind: EventSuccessLiveEffectKind.stepChange,
       ),
       EventSuccessAttendeeMomentKind.liveReveal => EventSuccessMomentPresentation(
-        badgeLabel: l10n
-            .eventSuccessEventSuccessCompanionScreenStateVisiblecopySharedReveal,
         headline: _revealHeroHeadline(l10n, moment),
         body: l10n
             .eventSuccessEventSuccessCompanionScreenStateBodyTheHostControlsThe,
@@ -173,8 +158,6 @@ class EventSuccessMomentPresentation {
         // resumes from the next moment's vibe.
       ),
       EventSuccessAttendeeMomentKind.wingmanRequest => EventSuccessMomentPresentation(
-        badgeLabel: l10n
-            .eventSuccessEventSuccessCompanionScreenStateVisiblecopyHostHelp,
         headline: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyAskForOneSpecific,
         body: l10n
@@ -186,8 +169,6 @@ class EventSuccessMomentPresentation {
         effectKind: EventSuccessLiveEffectKind.stepChange,
       ),
       EventSuccessAttendeeMomentKind.postEvent => EventSuccessMomentPresentation(
-        badgeLabel: l10n
-            .eventSuccessEventSuccessCompanionScreenStateVisiblecopyAfterglow,
         headline: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyYourAfterglowIsReady,
         body: l10n
@@ -199,11 +180,6 @@ class EventSuccessMomentPresentation {
         effectKind: EventSuccessLiveEffectKind.guideComplete,
       ),
       EventSuccessAttendeeMomentKind.none => EventSuccessMomentPresentation(
-        badgeLabel: eventEnded
-            ? l10n.eventSuccessEventSuccessCompanionScreenStateVisiblecopyWrapped
-            : attended
-            ? l10n.eventSuccessEventSuccessCompanionScreenStateVisiblecopyLiveNow
-            : l10n.eventSuccessEventSuccessCompanionScreenStateVisiblecopyBooked,
         headline: _heroOrientationLine(
           attended: attended,
           showSelfCheckIn: showSelfCheckIn,
