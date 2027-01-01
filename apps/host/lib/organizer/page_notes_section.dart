@@ -37,7 +37,6 @@ class OrganizerPageNotesSection extends StatelessWidget {
         ),
         if (notes.isNotEmpty)
           CatchSection(
-            container: CatchSectionVariant.menu,
             children: [
               for (final note in notes)
                 CatchIndexRow(

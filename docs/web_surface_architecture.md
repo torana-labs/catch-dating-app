@@ -776,7 +776,7 @@ through `docs/agent_skills/catch-react-surface-refactor.md`.
   remains counted debt until migrated; new raw markup and drawing props fail
   the ESLint ratchet. Story/test controls retain their shared-owner boundary.
 - Bottom sheets are for narrow screens. A website overlay is a
-  `CatchAdaptiveSheet`, which draws the standard `CatchSheet` under 900px
+  `CatchAdaptiveSheet`, which draws `CatchSheet` under 900px
   (phones, phones in landscape) and, at 900px and wider, either a non-modal
   dropdown under the top-bar control that opened it (`wide="dropdown"`) or
   `CatchDialog`'s centred content recipe for page content too big for a

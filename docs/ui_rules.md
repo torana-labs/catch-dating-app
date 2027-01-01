@@ -77,6 +77,13 @@ Check: audit `brandFont`.
   (`lane`). From 960 what belongs beside the page stands in a second column of
   360 (`aside`); on a narrower window it follows below. Nothing is there only
   on a wide window.
+- **A sheet is a small page.** `CatchSheet.sections` lists its sections, 28
+  apart, and ends as a page does, with the one or two buttons of the dock. Its
+  title is `title-bar` with an optional sentence and one link beside it. A
+  heading inside is as large as its rows, never larger than the title. The
+  sheet grows with what it holds up to 90% of the screen. Then that scrolls and
+  the buttons stay in view. A sheet that saves as you go ends in one outlined
+  "Done". A panel that floats has the same room on all four sides.
 - A section's heading lines up with the text of its rows: at the page edge over
   a plain list, 16 in over a box.
 - A section does not repeat a title the top bar or the selected tab already
@@ -89,7 +96,8 @@ Check: audit `brandFont`.
 
 Check: the screen sweep (a section off its page edge); the
 `catch_section_adds_no_side_margin` lint; audit `edge`, `gap`, `boxEdge` and `repeat`; the
-scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart`.
+scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart` and
+`packages/catch_ui/test/components/catch_sheet_test.dart`.
 
 ## R3. Top bar
 
@@ -306,7 +314,7 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
 - **The dock** has no surface and no line on a phone. The page scrolls under it
   and fades into its own ground above the buttons. One action is full width.
   With two, the secondary is text on the page's start edge and the primary
-  sits at the end edge at its label's width.
+  sits at the end edge at its label's width. A sheet ends in the same buttons.
 - **One bar at the bottom.** On a phone, a Host page with back or close and its
   own dock hides the tab bar until you leave it. A tab's first screen keeps the
   tab bar, and the rail and sidebar never hide.
@@ -401,6 +409,9 @@ Check: audit fit pass at 390, 320 and `--text-scale 1.3`.
   icon is red. The title of a failure names what didn't load.
 - Empty is one sentence and one action. A missing value does not change what
   a block looks like.
+- What isn't there is empty, not failed. A page for something that was removed,
+  or that someone may not see, has the grey circle and a way back. Red says
+  that something broke and that trying again may help.
 - **What went wrong shows where it happened.** A whole page: the failed page. One
   list or section: its last row, with Try again. A save or a send: a danger
   notice above the button. One field: the line under it. The whole app, such as

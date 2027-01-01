@@ -117,7 +117,6 @@ class _HostProgramRoomBlockSheetState extends State<HostProgramRoomBlockSheet> {
       title: widget.block == null
           ? l10n.hostProgramRoomBlockNew
           : l10n.hostProgramRoomBlockEdit,
-      pinFooter: true,
       footer: CatchButton.sheet(
         key: const ValueKey<String>('host-program-room-block-save'),
         label: l10n.hostProgramSave,
