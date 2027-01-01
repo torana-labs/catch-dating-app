@@ -1,17 +1,18 @@
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_host_app/people/compose_state.dart';
+import 'package:catch_host_app/people/people_samples.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The compose screen in board order: who it is from, New message, the
-/// audience row with Change, the message, and the event it goes to.
+/// New message: who it is from, the event and who of its guests gets it, then
+/// the message. A few ready words start an empty one.
 class HostComposeBody extends StatelessWidget {
   const HostComposeBody({
     super.key,
@@ -23,6 +24,7 @@ class HostComposeBody extends StatelessWidget {
     required this.onEvent,
     required this.onRetry,
     this.onTemplate,
+    this.onCreateEvent,
     this.sending = false,
   });
 
@@ -38,158 +40,253 @@ class HostComposeBody extends StatelessWidget {
 
   /// Fills the message from a template.
   final ValueChanged<HostComposeTemplate>? onTemplate;
+
+  /// Opens New event; null when the host may not create events.
+  final VoidCallback? onCreateEvent;
   final bool sending;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     if (state.status == HostComposeStatus.error) explained(state.error);
-    final heading = CatchStack(
-      gap: CatchStackGap.g4,
-      children: [
-        CatchText(
-          l10n.hostPeopleComposeFrom(name: organizerName),
-          variant: CatchTextVariant.labelKicker,
-          tone: CatchTextTone.secondary,
+    final create = onCreateEvent;
+    return CatchDataBody<HostComposeState>(
+      lane: CatchPageBodySize.reading,
+      header: CatchStack(
+        gap: CatchStackGap.g4,
+        children: [
+          CatchText(
+            l10n.hostPeopleComposeFrom(name: organizerName),
+            variant: CatchTextVariant.labelKicker,
+            tone: CatchTextTone.secondary,
+          ),
+          CatchText(
+            l10n.hostPeopleComposeTitle,
+            variant: CatchTextVariant.pageTitle,
+          ),
+        ],
+      ),
+      data: switch (state.status) {
+        HostComposeStatus.loading => const CatchData.loading(),
+        HostComposeStatus.error => CatchData.failed(
+          CatchErrorState(
+            title: l10n.hostPeopleComposeErrorTitle,
+            message: l10n.hostPeopleComposeErrorBody,
+            retryLabel: l10n.hostPeopleRetry,
+            onRetry: onRetry,
+          ),
         ),
-        CatchText(
-          l10n.hostPeopleComposeTitle,
-          variant: CatchTextVariant.pageTitle,
+        HostComposeStatus.noEvent => CatchData.empty(
+          CatchEmptyState(
+            icon: CatchIcons.event,
+            title: l10n.hostPeopleComposeNoEventTitle,
+            message: l10n.hostPeopleComposeNoEventBody,
+            actions: [
+              if (create != null)
+                CatchButton(
+                  key: const ValueKey<String>('host-compose-new-event'),
+                  label: l10n.hostsHostEventsListLabelNewEvent,
+                  onPressed: create,
+                ),
+            ],
+          ),
+        ),
+        HostComposeStatus.ready => CatchData.ready(state),
+      },
+      sample: hostComposeSample,
+      sectionsBuilder: (state) => [
+        HostComposeTargetSection(
+          state: state,
+          audience: audience,
+          onAudience: sending ? null : onAudience,
+          onEvent: sending ? null : onEvent,
+        ),
+        HostComposeMessageField(
+          message: message,
+          event: state.event,
+          onTemplate: onTemplate,
+          sending: sending,
         ),
       ],
     );
+  }
+}
+
+/// The event a message is about and who of its guests gets it, each with
+/// Change while there is something else to choose.
+class HostComposeTargetSection extends StatelessWidget {
+  const HostComposeTargetSection({
+    super.key,
+    required this.state,
+    required this.audience,
+    required this.onAudience,
+    required this.onEvent,
+  });
+
+  final HostComposeState state;
+  final HostComposeAudience audience;
+
+  /// Null while the message is on its way.
+  final ValueChanged<HostComposeAudience>? onAudience;
+  final ValueChanged<Event>? onEvent;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final event = state.event;
-    final Widget content = switch (state.status) {
-      HostComposeStatus.loading => const CatchLoadingIndicator(),
-      HostComposeStatus.error => CatchErrorState(
-        title: l10n.hostPeopleComposeErrorTitle,
-        message: l10n.hostPeopleComposeErrorBody,
-        retryLabel: l10n.hostPeopleRetry,
-        onRetry: onRetry,
-        mode: CatchErrorStateMode.inline,
-      ),
-      HostComposeStatus.noEvent => CatchEmptyState(
-        icon: CatchIcons.event,
-        title: l10n.hostPeopleComposeNoEventTitle,
-        message: l10n.hostPeopleComposeNoEventBody,
-      ),
-      HostComposeStatus.ready => CatchStack(
-        gap: CatchStackGap.g16,
-        children: [
-          CatchMenu<HostComposeAudience>.anchored(
-            items: [
-              for (final option in HostComposeAudience.values)
-                CatchMenuItem(
-                  value: option,
-                  label: hostComposeAudienceLabel(l10n, option),
-                  sublabel: l10n.hostPeopleComposePeople(
-                    count: state.recipients(option),
-                  ),
-                  selected: option == audience,
-                  variant: CatchMenuItemVariant.choice,
-                ),
-            ],
-            onSelected: (option, _) => onAudience(option),
-            builder: (context, controller, _) => CatchIndexRow(
-              key: const ValueKey<String>('host-compose-audience'),
-              title: hostComposeAudienceLabel(l10n, audience),
-              subtitle: l10n.hostPeopleComposePeople(
-                count: state.recipients(audience),
-              ),
-              icon: CatchIcons.people,
-              end: CatchRowEnd.action(
-                label: l10n.hostPeopleChange,
-                onPressed: sending ? null : controller.open,
-              ),
-              onTap: null,
-            ),
-          ),
-          CatchNotice.inline(
-            key: const ValueKey<String>('host-compose-disclosure'),
-            title: l10n.hostSendsCatchAnnouncementChannel,
-            body: l10n.hostInboxAnnouncementDisclosure,
-          ),
-          if (state.recipients(audience) == 0)
-            CatchText(
+    final pickEvent = onEvent;
+    final pickAudience = onAudience;
+    final people = state.recipients(audience);
+    return CatchSection(
+      footer: people == 0
+          ? CatchText(
               l10n.hostsHostBroadcastComposerSheetTextThisAudienceHasNo,
               key: const ValueKey<String>('host-compose-no-recipients'),
               variant: CatchTextVariant.bodySmall,
               tone: CatchTextTone.secondary,
-            ),
-          if (onTemplate case final pick? when event != null)
-            CatchSection(
-              title: l10n.hostsHostBroadcastComposerSheetTextTemplate,
-              children: [
-                for (final template in HostComposeTemplate.values)
-                  CatchIndexRow(
-                    key: ValueKey<String>(
-                      'host-compose-template-${template.name}',
-                    ),
-                    title: hostComposeTemplateLabel(l10n, template),
-                    subtitle: hostComposeTemplateDescription(l10n, template),
-                    onTap: sending ? null : () => pick(template),
-                    end: const CatchRowEnd.opens(),
+            )
+          : null,
+      children: [
+        if (event != null)
+          CatchMenu<Event>.anchored(
+            items: [
+              for (final option in state.events)
+                CatchMenuItem(
+                  value: option,
+                  label: option.title,
+                  sublabel: AppTimeFormatters.weekdayDayMonth(
+                    option.localStartTime,
                   ),
-              ],
-            ),
-          CatchFieldLanes.single(
-            child: CatchField.input(
-              key: const ValueKey<String>('host-compose-message'),
-              copy: catchFieldCopy(l10n),
-              title: l10n.hostPeopleComposeMessage,
-              contract: CatchContractConstraints
-                  .sendEventBroadcastCallablePayloadBody,
-              controller: message,
-              placeholder: l10n.hostPeopleComposePlaceholder,
-              minLines: 5,
-              maxLines: 5,
-              states: {if (sending) WidgetState.disabled},
-              textCapitalization: TextCapitalization.sentences,
+                  selected: option.id == event.id,
+                  variant: CatchMenuItemVariant.choice,
+                ),
+            ],
+            onSelected: (option, _) => pickEvent?.call(option),
+            builder: (context, controller, _) => CatchIndexRow(
+              key: const ValueKey<String>('host-compose-event'),
+              title: event.title,
+              titleMaxLines: 2,
+              subtitle: hostComposeEventLine(event),
+              date: CatchIndexRowDate(
+                day: AppTimeFormatters.shortWeekday(event.localStartTime),
+                date: '${event.localStartTime.day}',
+                format: catchFormatForActivity(event.activityKind),
+              ),
+              end: state.events.length < 2
+                  ? const CatchRowEnd.none()
+                  : CatchRowEnd.action(
+                      key: const ValueKey<String>('host-compose-change-event'),
+                      label: l10n.hostPeopleChange,
+                      semanticLabel: l10n.hostPeopleComposeChangeEvent,
+                      onPressed: pickEvent == null ? null : controller.open,
+                    ),
+              onTap: null,
             ),
           ),
-          if (event != null)
-            CatchStack(
-              gap: CatchStackGap.g4,
-              children: [
-                CatchText(
-                  l10n.hostPeopleComposeEvent,
-                  variant: CatchTextVariant.labelAction,
+        CatchMenu<HostComposeAudience>.anchored(
+          items: [
+            for (final option in HostComposeAudience.values)
+              CatchMenuItem(
+                value: option,
+                label: hostComposeAudienceLabel(l10n, option),
+                sublabel: l10n.hostPeopleComposePeople(
+                  count: state.recipients(option),
                 ),
-                CatchMenu<Event>.anchored(
-                  items: [
-                    for (final option in state.events)
-                      CatchMenuItem(
-                        value: option,
-                        label: option.title,
-                        sublabel: AppTimeFormatters.weekdayDayMonth(
-                          option.startTime,
-                        ),
-                        selected: option.id == event.id,
-                        variant: CatchMenuItemVariant.choice,
-                      ),
-                  ],
-                  onSelected: (option, _) => onEvent(option),
-                  builder: (context, controller, _) => CatchEventRow(
-                    key: const ValueKey<String>('host-compose-event'),
-                    title: event.title,
-                    support: hostComposeEventLine(context, event),
-                    date: CatchIndexRowDate(
-                      day: AppTimeFormatters.shortWeekday(event.startTime),
-                      date: '${event.startTime.day}',
-                      format: catchFormatForActivity(event.activityKind),
-                    ),
-                    onTap: sending || state.events.length < 2
-                        ? null
-                        : controller.open,
-                  ),
-                ),
-              ],
+                selected: option == audience,
+                variant: CatchMenuItemVariant.choice,
+              ),
+          ],
+          onSelected: (option, _) => pickAudience?.call(option),
+          builder: (context, controller, _) => CatchIndexRow(
+            key: const ValueKey<String>('host-compose-audience'),
+            title: hostComposeAudienceLabel(l10n, audience),
+            subtitle: l10n.hostPeopleComposePeople(count: people),
+            icon: CatchIcons.people,
+            end: CatchRowEnd.action(
+              key: const ValueKey<String>('host-compose-change-audience'),
+              label: l10n.hostPeopleChange,
+              semanticLabel: l10n.hostPeopleComposeChangeAudience,
+              onPressed: pickAudience == null ? null : controller.open,
             ),
-        ],
-      ),
-    };
-    return CatchPageBody(
-      child: CatchStack(gap: CatchStackGap.g16, children: [heading, content]),
+            onTap: null,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The message, and where guests see it. Ready words wait above it until the
+/// host writes their own, so a tap never replaces what someone typed.
+class HostComposeMessageField extends StatelessWidget {
+  const HostComposeMessageField({
+    super.key,
+    required this.message,
+    required this.event,
+    required this.onTemplate,
+    required this.sending,
+  });
+
+  final TextEditingController message;
+  final Event? event;
+  final ValueChanged<HostComposeTemplate>? onTemplate;
+  final bool sending;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final event = this.event;
+    final pick = onTemplate;
+    return CatchStack(
+      gap: CatchStackGap.g8,
+      children: [
+        if (pick != null && event != null)
+          ListenableBuilder(
+            listenable: message,
+            builder: (context, _) {
+              final written = message.text.trim();
+              final ready = [
+                for (final template in HostComposeTemplate.values)
+                  hostComposeTemplateBody(l10n, template, event).trim(),
+              ];
+              if (written.isNotEmpty && !ready.contains(written)) {
+                return const SizedBox.shrink();
+              }
+              return CatchRail(
+                label: l10n.hostsHostBroadcastComposerSheetTextTemplate,
+                wrap: CatchRailMode.always,
+                children: [
+                  for (final template in HostComposeTemplate.values)
+                    CatchChip.filter(
+                      key: ValueKey<String>(
+                        'host-compose-template-${template.name}',
+                      ),
+                      label: hostComposeTemplateLabel(l10n, template),
+                      onPressed: sending ? null : () => pick(template),
+                    ),
+                ],
+              );
+            },
+          ),
+        CatchFieldLanes.single(
+          child: CatchField.input(
+            key: const ValueKey<String>('host-compose-message'),
+            copy: catchFieldCopy(l10n),
+            title: l10n.hostPeopleComposeMessage,
+            contract:
+                CatchContractConstraints.sendEventBroadcastCallablePayloadBody,
+            controller: message,
+            placeholder: l10n.hostPeopleComposePlaceholder,
+            helperText: l10n.hostInboxAnnouncementDisclosure,
+            minLines: 5,
+            maxLines: 12,
+            inputMode: sending
+                ? CatchTextInputMode.readOnly
+                : CatchTextInputMode.editable,
+            textCapitalization: TextCapitalization.sentences,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -216,19 +313,6 @@ String hostComposeTemplateLabel(
   HostComposeTemplate.change => l10n.hostsHostBroadcastComposerSheetLabelChange,
 };
 
-/// What a template is for.
-String hostComposeTemplateDescription(
-  AppLocalizations l10n,
-  HostComposeTemplate template,
-) => switch (template) {
-  HostComposeTemplate.reminder =>
-    l10n.hostsHostBroadcastComposerSheetDescriptionConfirmTimingAndHelp,
-  HostComposeTemplate.meetingPoint =>
-    l10n.hostsHostBroadcastComposerSheetDescriptionShareArrivalNotesParking,
-  HostComposeTemplate.change =>
-    l10n.hostsHostBroadcastComposerSheetDescriptionCallOutAnImportant,
-};
-
 /// The message a template starts for an event.
 String hostComposeTemplateBody(
   AppLocalizations l10n,
@@ -249,11 +333,9 @@ String hostComposeTemplateBody(
     ),
 };
 
-/// "7:30 PM · Harbour Room".
-String hostComposeEventLine(BuildContext context, Event event) {
-  final time = DateFormat.jm(
-    Localizations.localeOf(context).toLanguageTag(),
-  ).format(event.startTime);
+/// "7:30 PM · Harbour Room", on the event's own clock.
+String hostComposeEventLine(Event event) {
+  final time = AppTimeFormatters.time(event.localStartTime);
   return event.locationName.trim().isEmpty
       ? time
       : '$time · ${event.locationName}';

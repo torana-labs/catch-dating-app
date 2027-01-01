@@ -221,8 +221,7 @@ void main() {
     expect(find.text('Booked'), findsOneWidget);
     expect(find.text('79 people'), findsOneWidget);
     expect(find.text('Tuesday Trivia Night'), findsOneWidget);
-    expect(find.text('Event'), findsOneWidget);
-
+    // With one event there is no other to choose.
     await tester.tap(find.text('Change'));
     await pumpFeatureUi(tester);
     await tester.tap(find.text('Booked and waitlist'));
@@ -230,7 +229,7 @@ void main() {
     expect(audiences, [HostComposeAudience.everyone]);
   });
 
-  testWidgets('with several events, tapping the event picks another', (
+  testWidgets('with several events, Change beside it picks another', (
     tester,
   ) async {
     final later = composeEvent.copyWith(id: 'later', name: 'Court Doubles');
@@ -254,15 +253,45 @@ void main() {
         onRetry: () {},
       ),
     );
-    await tester.ensureVisible(find.text('Tuesday Trivia Night'));
-    await tester.tap(find.text('Tuesday Trivia Night'));
+    await tester.tap(find.byKey(const ValueKey('host-compose-change-event')));
     await pumpFeatureUi(tester);
     await tester.tap(find.text('Court Doubles'));
     await pumpFeatureUi(tester);
     expect(picked, ['later']);
   });
 
+  testWidgets('ready words start a message and never replace one', (
+    tester,
+  ) async {
+    final picked = <HostComposeTemplate>[];
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    await pumpPeopleBody(
+      tester,
+      HostComposeBody(
+        state: composeState,
+        organizerName: 'Lantern Lane',
+        audience: HostComposeAudience.booked,
+        message: controller,
+        onAudience: (_) {},
+        onEvent: (_) {},
+        onTemplate: picked.add,
+        onRetry: () {},
+      ),
+    );
+    await tester.tap(find.text('Reminder'));
+    expect(picked, [HostComposeTemplate.reminder]);
+
+    controller.text = 'Doors open at 7.';
+    await tester.pump();
+    expect(find.text('Reminder'), findsNothing);
+    controller.clear();
+    await tester.pump();
+    expect(find.text('Reminder'), findsOneWidget);
+  });
+
   testWidgets('Compose with no event to message about', (tester) async {
+    var created = 0;
     final controller = TextEditingController();
     addTearDown(controller.dispose);
     await pumpPeopleBody(
@@ -274,10 +303,13 @@ void main() {
         message: controller,
         onAudience: (_) {},
         onEvent: (_) {},
+        onCreateEvent: () => created++,
         onRetry: () {},
       ),
     );
     expect(find.text('No event to message about'), findsOneWidget);
+    await tester.tap(find.text('Create event'));
+    expect(created, 1);
   });
 
   testWidgets('Automatic messages starts with the reminder and the thanks, '

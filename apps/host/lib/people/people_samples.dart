@@ -6,8 +6,10 @@ import 'package:catch_audience/domain/crm/host_customer_revenue.dart';
 import 'package:catch_audience/domain/crm/host_customer_timeline.dart';
 import 'package:catch_audience/domain/crm/host_saved_audience.dart';
 import 'package:catch_audience/domain/crm/host_saved_audience_definition.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_host_app/people/automations_state.dart';
+import 'package:catch_host_app/people/compose_state.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_state.dart';
 import 'package:catch_host_app/people/people_state.dart';
 import 'package:catch_host_app/people/person_state.dart';
@@ -228,4 +230,22 @@ final hostAutomationsSample = HostAutomationsState(
   keepingPeople: [
     _sampleRule('sample-3', HostFormAutomationTrigger.responseSubmitted),
   ],
+);
+
+final hostComposeSample = HostComposeState(
+  status: HostComposeStatus.ready,
+  event: Event(
+    id: 'sample',
+    organizerId: 'sample',
+    name: CatchSkeleton.sampleRecordTitle,
+    startTime: _sampleDate,
+    endTime: _sampleDate,
+    meetingPoint: CatchSkeleton.sampleLocationText,
+    distanceKm: 0,
+    pace: PaceLevel.easy,
+    capacityLimit: 20,
+    description: '',
+    priceInPaise: 0,
+  ),
+  booked: 20,
 );
