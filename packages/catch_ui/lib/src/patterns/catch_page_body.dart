@@ -36,16 +36,16 @@ class CatchPageBody extends StatelessWidget {
   /// phone and 40 on a wider window. A section that draws nothing leaves no
   /// gap, and no caller sets one. What belongs together goes in one section.
   ///
-  /// From 960 px [aside] stands beside the [sections] in a 360 px column, and the
+  /// From 960 px [aside] stands beside the [children] in a 360 px column, and the
   /// two columns keep the phone's rhythm; under that it follows them. [lane]
   /// caps a page of reading or a form at the 600 reading lane.
   const CatchPageBody.sections(
-    List<Widget> sections, {
+    List<Widget> children, {
     super.key,
     List<Widget> aside = const [],
     CatchPageBodySize lane = CatchPageBodySize.full,
   }) : _inset = null,
-       _sections = (children: sections, aside: aside),
+       _sections = (children: children, aside: aside),
        _screen = (
          child: null,
          children: null,

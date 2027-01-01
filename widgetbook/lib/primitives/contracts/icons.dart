@@ -46,7 +46,6 @@ Widget catchIconTileContractStates(BuildContext context) {
           iconColor: t.ink,
           size: 32,
           iconSize: 16,
-          radius: CatchRadius.sm,
         ),
       ),
       const WidgetbookContractStateCard(

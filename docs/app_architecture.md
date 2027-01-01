@@ -3563,11 +3563,12 @@ qualifier today.
 - **Slots.** `leading`, `trailing`, `title`, `subtitle`, `kicker`, `meta`,
   `body`, `footer`, `actions`, `media`, `mediaOverlay`, `child`, `children`,
   `navigation`, `topBar`, `titleCard`, `dock`, `floatingAction`, `overlay`,
-  `header`, `summary`, `next`; builders end in `Builder`; callbacks start with
-  `on`. The last nine are the design system's own slot names for the app frame
-  (2026-11-04; `floatingAction` 2026-12-24; `titleCard` 2026-12-30): an app
+  `header`, `summary`, `next`, `aside`; builders end in `Builder`; callbacks start
+  with `on`. The last ten are the design system's own slot names for the app frame
+  (2026-11-04; `floatingAction` 2026-12-24; `titleCard` 2026-12-30; `aside` 2026-12-31): an app
   shell's `navigation` and `overlay`, a screen's `topBar`, `titleCard`, `dock`,
-  `floatingAction` and `overlay`, navigation's `header`, and a dock's `summary` and `next`.
+  `floatingAction` and `overlay`, navigation's `header`, a dock's `summary` and `next`,
+  and a page's `aside`, its second column on a wide window.
 - **State objects.** `<Surface>State` (provider-free), `<Surface>ViewModel`
   (provider-owned composition), `<Surface>Controller` (mutations/flows), as
   contracted elsewhere in this document.
