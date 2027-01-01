@@ -31,9 +31,29 @@ mixin HostEventDefaultsSaving<W extends ConsumerStatefulWidget>
   ManagerEventSetupDefaultsUpdateRequest? _unresolved;
   bool _sending = false;
 
+  /// Changes made while a save is on its way, oldest first. Each goes once the
+  /// one before it is saved, with the defaults it was made from.
+  final _queued =
+      <({ManagerEventSetupDefaults from, ManagerEventSetupPreferences next})>[];
+
   /// The defaults as the last save left them. The page reads its own copy,
   /// which is a moment behind; a change made in that moment builds on these.
   ManagerEventSetupDefaults? _saved;
+
+  /// A save is on its way; another is not sent until it is over.
+  bool get savingDefaults => _sending;
+
+  /// A save went through, or did not.
+  void defaultsSaveEnded({required bool saved}) {}
+
+  /// The defaults as last known: the page's own copy, or what the last save
+  /// left while that copy is still behind it.
+  ManagerEventSetupDefaults? get newestDefaults {
+    final current = catchAsyncStateFromAsyncValue(
+      ref.read(managerEventSetupDefaultsViewProvider(defaultsOrganizerId)),
+    ).value?.defaults;
+    return current == null ? null : _newest(current);
+  }
 
   /// Sends the unconfirmed save again; null while there is none.
   void Function()? get retryDefaultsSave {
@@ -68,11 +88,14 @@ mixin HostEventDefaultsSaving<W extends ConsumerStatefulWidget>
   /// has it or has turned it down. Any other failure leaves it for Retry.
   Future<void> _send(ManagerEventSetupDefaultsUpdateRequest request) async {
     if (_sending) return;
-    _sending = true;
+    setState(() => _sending = true);
+    var saved = false;
     try {
-      final uid = await _uid();
-      if (uid == null || !mounted) return;
       await HostEventCommands.defaultsMutation.run(ref, (tx) async {
+        final uid = await tx.get(uidProvider.future);
+        if (uid == null) {
+          throw const SignInRequiredException('save event defaults');
+        }
         await defaultsJournal.save(userId: uid, request: request);
         try {
           final receipt = await tx
@@ -88,18 +111,31 @@ mixin HostEventDefaultsSaving<W extends ConsumerStatefulWidget>
           rethrow;
         }
         await _letGo(uid, request);
+        saved = true;
       });
     } on Object {
       // The screen shows the mutation's error.
     } finally {
       _sending = false;
+      if (mounted) {
+        setState(() {});
+        if (!saved) _queued.clear();
+        if (_queued.isNotEmpty) {
+          final (:from, :next) = _queued.removeAt(0);
+          _saveChange(from, next);
+        }
+        defaultsSaveEnded(saved: saved);
+      }
     }
   }
 
   /// Whether the server answered no. It looks for this request's own receipt
-  /// first, so the request never took effect and could only be refused again.
+  /// before it checks the defaults, so the request never took effect and could
+  /// only be refused again. Without the permission no try can go through; what
+  /// an earlier one may have saved shows with the next read.
   static bool _turnedDown(Object error) =>
       isBackendCommandRefusal(error) ||
+      error is PermissionException ||
       error is AppException && error.code == managerDefaultsChangedCode;
 
   Future<void> _letGo(
@@ -141,10 +177,62 @@ mixin HostEventDefaultsSaving<W extends ConsumerStatefulWidget>
     return true;
   }
 
-  bool saveDefaults(ManagerEventSetupPreferences next) => _save(
+  /// Saves what [next] changes of the page's own copy. While another save is on
+  /// its way it waits for it, and the page may show it as chosen.
+  bool saveDefaults(ManagerEventSetupPreferences next) {
+    final current = catchAsyncStateFromAsyncValue(
+      ref.read(managerEventSetupDefaultsViewProvider(defaultsOrganizerId)),
+    ).value?.defaults;
+    if (current == null) return false;
+    if (_sending && _unresolved == null) {
+      _queued.add((from: current, next: next));
+      return true;
+    }
+    return _saveChange(current, next);
+  }
+
+  bool _saveChange(
+    ManagerEventSetupDefaults from,
+    ManagerEventSetupPreferences next,
+  ) => _save((_, current) {
+    final newest = _newest(current);
+    return ManagerEventSetupDefaultsUpdateRequest.forChange(
+      current: from,
+      on: newest,
+      requestId: hostEventRequestId(),
+      next: _withNewestMessages(from.preferences, next, newest.preferences),
+    );
+  });
+
+  /// The two automatic messages are saved as one value, so the one [next] leaves
+  /// as it was takes what [newest] has.
+  static ManagerEventSetupPreferences _withNewestMessages(
+    ManagerEventSetupPreferences from,
+    ManagerEventSetupPreferences next,
+    ManagerEventSetupPreferences newest,
+  ) {
+    // Both are off until set.
+    const off = EventAutoMessages(thankYou: false, arrival: false);
+    final chosen = next.autoMessages;
+    if (chosen == null || chosen == from.autoMessages) return next;
+    final before = from.autoMessages ?? off;
+    final now = newest.autoMessages ?? off;
+    return next.copyWith(
+      autoMessages: EventAutoMessages(
+        thankYou: chosen.thankYou == before.thankYou
+            ? now.thankYou
+            : chosen.thankYou,
+        arrival: chosen.arrival == before.arrival
+            ? now.arrival
+            : chosen.arrival,
+      ),
+    );
+  }
+
+  /// Makes [next] out of the defaults as last known; see [newestDefaults].
+  bool saveNewestDefaults(ManagerEventSetupPreferences next) => _save(
     (_, current) => ManagerEventSetupDefaultsUpdateRequest.forChange(
-      current: current,
-      on: _newest(current),
+      current: _newest(current),
       requestId: hostEventRequestId(),
       next: next,
     ),

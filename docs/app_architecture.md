@@ -3312,16 +3312,15 @@ provider-free; `hostTodayController` composes the listeners and the cached
 host report; the event and attention bindings live in the events and
 insights `parts/`). `apps/host/lib/create` is the second: `CreateScreen` owns the
 create session (`createController`, keyed by the screen's `CreateFlowArgs`),
-the pickers, the contained sheets and navigation, and renders one step screen
-per step on phones (`CreateBasicsScreen`, `CreateWhenScreen`,
-`CreateTicketsScreen`, `CreatePlanScreen`, `CreateShareScreen`, each a
-`CreateStepLayout` with the step top bar and the bar dock) or
+the pickers, the sheets over a step and navigation, and renders one
+`CreateStepLayout` per step on phones (the step top bar, the step's form and
+the bar dock), then `CreateShareScreen`, or
 `CreateEditorScreen` (the editor pane layout with the step list and the live
 poster) on expanded windows. The bodies take `CreateFlowState` and
 `CreateHandlers` and watch nothing; the draft is the form, and every write is
 a progressive-setup command (create, basics update, details, preferences,
 publication) through the setup controllers, which follow their listeners.
-The draft poster and the plan step row live in the events `parts/`. The
+The draft poster lives in the events `parts/`. The
 folders move into `apps/host` unchanged with the router.
 
 #### Phase library shims reach zero

@@ -69,5 +69,16 @@ void main() {
         reason: 'Every option of $type explains itself in the list.',
       );
     }
+
+    expect(
+      repoFile(
+        'apps/host/lib/create/widgets/edit_event_policy_section.dart',
+      ).readAsStringSync(),
+      allOf(
+        contains('sublabel: option.description(l10n)'),
+        contains('support: policyFor(option).attendeeSummary'),
+      ),
+      reason: 'Who can come and refunds explain each option.',
+    );
   });
 }

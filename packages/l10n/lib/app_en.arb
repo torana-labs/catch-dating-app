@@ -4602,20 +4602,6 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.edit_hosted_event_screen"
   },
-  "hostsEditHostedEventScreenBodyRequired": "Required",
-  "@hostsEditHostedEventScreenBodyRequired": {
-    "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (body).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.edit_hosted_event_screen"
-  },
-  "hostsEditHostedEventScreenBodyMustBe0": "Enter a distance above 0",
-  "@hostsEditHostedEventScreenBodyMustBe0": {
-    "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (body).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.edit_hosted_event_screen"
-  },
   "hostsEditHostedEventScreenTitleCancelledEvent": "Canceled event",
   "@hostsEditHostedEventScreenTitleCancelledEvent": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (title).",
@@ -4717,13 +4703,6 @@
   "hostsEditHostedEventScreenTitleMaxStraightWomen": "Max straight women",
   "@hostsEditHostedEventScreenTitleMaxStraightWomen": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (title).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.edit_hosted_event_screen"
-  },
-  "hostsEditHostedEventScreenTextRequestsAppearInHost": "Requests appear in host manage with each person''s public profile so the host can review fit before confirming spots.",
-  "@hostsEditHostedEventScreenTextRequestsAppearInHost": {
-    "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (Text).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.edit_hosted_event_screen"
@@ -6590,26 +6569,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_pins_map"
-  },
-  "hostsEditHostedEventScreenTitleStepCurrencycode": "Step ({currencyCode})",
-  "@hostsEditHostedEventScreenTitleStepCurrencycode": {
-    "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (title).",
-    "placeholders": {
-      "currencyCode": {}
-    },
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.edit_hosted_event_screen"
-  },
-  "hostsEditHostedEventScreenTitleMaxCurrencycode": "Max ({currencyCode})",
-  "@hostsEditHostedEventScreenTitleMaxCurrencycode": {
-    "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (title).",
-    "placeholders": {
-      "currencyCode": {}
-    },
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.edit_hosted_event_screen"
   },
   "hostsHostInboxScreenTitleNoValue1HaveWritten": "No messages from {value1} yet",
   "@hostsHostInboxScreenTitleNoValue1HaveWritten": {
@@ -11029,13 +10988,6 @@
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_screen_state"
   },
-  "hostsEditHostedEventScreenVisiblecopyAZaZ09": "[A-Za-z0-9_-]",
-  "@hostsEditHostedEventScreenVisiblecopyAZaZ09": {
-    "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (visibleCopy).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.edit_hosted_event_screen"
-  },
   "hostsEditHostedEventScreenVisiblecopyCapacitylimit": "{capacityLimit}",
   "@hostsEditHostedEventScreenVisiblecopyCapacitylimit": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (visibleCopy).",
@@ -12399,6 +12351,10 @@
   "@sharedValidationMinimumOne": {"description": "Shared validation message for positive integer inputs.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.validators"},
   "sharedValidationInviteCodeMinimum": "Min 4 chars",
   "@sharedValidationInviteCodeMinimum": {"description": "Minimum-length validation message for invite codes.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.validators"},
+  "sharedValidationAmountAboveZero": "Enter more than 0",
+  "@sharedValidationAmountAboveZero": {"description": "Validation message for an amount of money that must be above zero.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.validators"},
+  "sharedValidationInviteCodeLetters": "Use only letters, numbers, - and _",
+  "@sharedValidationInviteCodeLetters": {"description": "Validation message for an invite code with a space or another character it cannot have.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.validators"},
   "sharedValidationInviteCodeMaximum": "Max 64 chars",
   "@sharedValidationInviteCodeMaximum": {"description": "Maximum-length validation message for invite codes.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.validators"},
   "chatsEmptyStateNoCatchesTitle": "No messages yet",
@@ -15102,8 +15058,6 @@
   "@hostsRouteEventPlanPathEmpty": {"description": "Empty route path guidance.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
   "hostsRouteEventPlanPathSummary": "{count, plural, =1{1 point on the map} other{{count} points on the map}} · about {distance} km",
   "@hostsRouteEventPlanPathSummary": {"description": "Mapped route point count and the drawn route's length in kilometres, one decimal.", "placeholders": {"count": {"type": "int"}, "distance": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
-  "hostsRouteEventPlanPathAction": "Change the map",
-  "@hostsRouteEventPlanPathAction": {"description": "Open route builder action.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
   "hostsRouteEventPlanPaceGroupsTitle": "Groups by pace",
   "@hostsRouteEventPlanPaceGroupsTitle": {"description": "Pace group field title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
   "hostsRouteEventPlanPaceGroupsBody": "Choose your groups. Each one needs a leader.",
@@ -15176,6 +15130,10 @@
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 24
   },
+  "hostEventsCheckInQrOpens": "The code shows here from {when}.",
+  "@hostEventsCheckInQrOpens": {"description": "In the place of the check-in QR until check-in opens.", "placeholders": {"when": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
+  "hostMomentsFailed": "Your moments didn’t load",
+  "@hostMomentsFailed": {"description": "Title when the list of moments could not be read.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.moments"},
   "hostMomentsNew": "New moment",
   "@hostMomentsNew": {
     "description": "Create-moment editor title and toolbar tooltip.",
@@ -24880,10 +24838,6 @@
   "@hostCreateBookingLinkNeeded": {"description": "Create tickets validation when tickets are sold elsewhere.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateGuestDetailsNote": "Optional. What''s included, and how accessible it is.",
   "@hostCreateGuestDetailsNote": {"description": "Create basics row that opens the guest information fields.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
-  "hostCreateChange": "Change",
-  "@hostCreateChange": {"description": "Create flow row button that opens optional fields.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
-  "hostCreateChangeGroup": "Change {group}",
-  "@hostCreateChangeGroup": {"description": "Screen reader label of the button that opens optional fields.", "placeholders": {"group": {}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateTermsAges": "Ages {ages}",
   "@hostCreateTermsAges": {"description": "Part of the who-can-come summary: the age range.", "placeholders": {"ages": {}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateTermsCancellation": "{policy} cancellation",
@@ -24948,10 +24902,6 @@
   "@hostCreateDateNeeded": {"description": "Create when-and-where date validation.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateStarts": "Starts",
   "@hostCreateStarts": {"description": "Create when-and-where start time title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
-  "hostCreateStartsEmpty": "Add a start",
-  "@hostCreateStartsEmpty": {"description": "Shown in the empty start time of a new event, in place of the label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
-  "hostCreateEndsEmpty": "Add an end",
-  "@hostCreateEndsEmpty": {"description": "Shown in the empty end time of a new event, in place of the label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateEnds": "Ends",
   "@hostCreateEnds": {"description": "Create when-and-where end time title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateStartNeeded": "Set a start",
@@ -24980,8 +24930,6 @@
   "@hostCreatePricePerPlace": {"description": "Create tickets price field title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreatePriceNeeded": "Set a price, or 0 for free",
   "@hostCreatePriceNeeded": {"description": "Create tickets price validation.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
-  "hostCreatePriceTooHigh": "The highest price is {price}",
-  "@hostCreatePriceTooHigh": {"description": "Create tickets: the price typed is over the highest allowed.", "placeholders": {"price": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreatePriceLower": "Lower the price",
   "@hostCreatePriceLower": {"description": "Publish list: the price is over the highest allowed.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreatePlaces": "Places",
@@ -25000,6 +24948,8 @@
   "@hostCreatePayoutNoticeScheduled": {"description": "Create tickets notice on payouts and the Outmore fee, for an organizer whose free trial starts on a later date. days is the length of the trial and date the day it starts.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create", "placeholders": {"days": {"type": "int"}, "date": {"type": "String"}}},
   "hostCreatePayoutNoticeActive": "Guests pay into your own payment account. {days, plural, =1{You have 1 day left free} other{You have {days} days left free}}. After that, Outmore bills you 5% of ticket sales, never more than ₹10,000 a cycle.",
   "@hostCreatePayoutNoticeActive": {"description": "Create tickets notice on payouts and the Outmore fee, while the organizer's free trial runs. days is the whole days left.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create", "placeholders": {"days": {"type": "int"}}},
+  "hostCreatePlanStep": "Step",
+  "@hostCreatePlanStep": {"description": "What a screen reader says before the title of each step of an event plan being made.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreatePlanIntro": "Optional. The plan runs your live screen during the event: what''s now, what''s next, and when to move on.",
   "@hostCreatePlanIntro": {"description": "Create plan step introduction.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreatePlanUseReady": "Use a ready-made plan",
@@ -25068,10 +25018,10 @@
   "@hostCreateQrTitle": {"description": "Create share QR card title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateQrNote": "Walk-ins scan it to book on the spot",
   "@hostCreateQrNote": {"description": "Create share QR card note.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
-  "hostCreateShareStory": "Share to your Instagram story",
-  "@hostCreateShareStory": {"description": "Create share action for an Instagram story.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
-  "hostCreateTellFollowers": "Tell your followers on WhatsApp",
-  "@hostCreateTellFollowers": {"description": "Create share action for WhatsApp.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
+  "hostCreateShareLink": "Share link",
+  "@hostCreateShareLink": {"description": "Button that shares the link of an event just published.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
+  "hostCreatePosterBook": "Scan to book your place",
+  "@hostCreatePosterBook": {"description": "Headline of the door poster whose QR opens the booking page.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostProgramMessagesTitle": "Planned messages",
   "@hostProgramMessagesTitle": {"description": "Planned messages page title and workspace tile title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramSeeAll": "See all",
@@ -25550,10 +25500,6 @@
   "@hostEventSettingsStartingPrice": {"description": "Event defaults: label of the price new events start with.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventSettingsPlaces": "Places",
   "@hostEventSettingsPlaces": {"description": "Event defaults stepper: places.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
-  "hostEventSettingsFewerPlaces": "Fewer places",
-  "@hostEventSettingsFewerPlaces": {"description": "Stepper semantic label: fewer places.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
-  "hostEventSettingsMorePlaces": "More places",
-  "@hostEventSettingsMorePlaces": {"description": "Stepper semantic label: more places.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventSettingsWaitlistWhenFull": "Waitlist when full",
   "@hostEventSettingsWaitlistWhenFull": {"description": "Event defaults switch: waitlist when full.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventSettingsWaitlistWhenFullBody": "A place offered to the next person when someone cancels",
@@ -25602,8 +25548,6 @@
   "@hostCreateApproveEachBody": {"description": "Create tickets subtitle: approve each request.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreatePlanVisible": "Guests see the plan",
   "@hostCreatePlanVisible": {"description": "Create plan switch: guests see the plan.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
-  "hostCreateRepeat": "Every week",
-  "@hostCreateRepeat": {"description": "Create when switch semantic label: repeat weekly.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateWaitlist": "Waitlist when it''s full",
   "@hostCreateWaitlist": {"description": "Create tickets switch: waitlist when full.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreatePlanVisibleBody": "On their phones, with the step that''s on now",
@@ -26638,6 +26582,12 @@
   "@hostCreatePhotoChangeNotSaved": {"description": "Line under an event's photos when moving or removing one got no answer. A Retry button follows.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateSavedPlaces": "Saved places",
   "@hostCreateSavedPlaces": {"description": "Row in the create flow's Where section, and the title of the sheet it opens, listing the organizer's saved places.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
+  "hostCreateSavedPlacesEdit": "Edit",
+  "@hostCreateSavedPlacesEdit": {"description": "Link in the saved places sheet that shows a Remove button on every place.", "x-audience": "host", "x-owner": "product", "x-surface": "create.widgets"},
+  "hostCreateDemandStep": "Raise the price by",
+  "@hostCreateDemandStep": {"description": "Label of the amount one step of demand pricing adds.", "x-audience": "host", "x-owner": "product", "x-surface": "create.widgets"},
+  "hostCreateDemandMax": "Most it can rise",
+  "@hostCreateDemandMax": {"description": "Label of the most demand pricing adds to the price.", "x-audience": "host", "x-owner": "product", "x-surface": "create.widgets"},
   "hostCreateSavePlace": "Save this place for next time",
   "@hostCreateSavePlace": {"description": "Action under a picked place that keeps it for the organizer's next events.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreatePlaceSaved": "Saved",

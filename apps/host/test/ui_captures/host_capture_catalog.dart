@@ -37,22 +37,19 @@ import 'package:catch_forms/domain/forms/host_form_definition.dart';
 import 'package:catch_forms/domain/forms/host_form_editor.dart';
 import 'package:catch_forms/domain/forms/host_form_response.dart';
 import 'package:catch_forms/domain/forms/host_form_summary.dart';
-import 'package:catch_host_app/create/create_basics_screen.dart';
 import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_editor_screen.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_handlers.dart';
 import 'package:catch_host_app/create/create_plan_body.dart';
-import 'package:catch_host_app/create/create_plan_screen.dart';
 import 'package:catch_host_app/create/create_policy_handlers.dart';
 import 'package:catch_host_app/create/create_route_screen.dart';
 import 'package:catch_host_app/create/create_share_screen.dart';
-import 'package:catch_host_app/create/create_tickets_screen.dart';
 import 'package:catch_host_app/create/create_whats_left_screen.dart';
-import 'package:catch_host_app/create/create_when_screen.dart';
 import 'package:catch_host_app/create/edit_event_route_screen.dart';
 import 'package:catch_host_app/create/edit_event_screen.dart';
 import 'package:catch_host_app/create/widgets/create_calendar_sheet.dart';
+import 'package:catch_host_app/create/widgets/create_step_layout.dart';
 import 'package:catch_host_app/door/door_scan_screen.dart';
 import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_host_app/events/event_route_screen.dart';
@@ -645,8 +642,8 @@ final _createHandlers = CreateHandlers(
   onAddPhoto: () {},
   onDate: _ignore,
   onPickDate: () {},
-  onStart: () {},
-  onEnd: () {},
+  onStart: _ignore,
+  onEnd: _ignore,
   onMultiDay: _ignore,
   onEndDate: () {},
   onPlace: () {},
@@ -673,9 +670,8 @@ final _createHandlers = CreateHandlers(
   onEditStep: _ignore,
   onAddStep: () {},
   onCopyLink: () {},
-  onPrint: () {},
-  onShareStory: () {},
-  onShareWhatsApp: () {},
+  onDoorPoster: () {},
+  onShareLink: () {},
   onDone: () {},
   onPhoto: _ignore,
   onRetryPhotos: () {},
@@ -2812,7 +2808,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['hostCreateEventScreen'],
     device: CaptureDevice.claudePhone390,
     builder: (context) => _createCapture(
-      CreateBasicsScreen(
+      CreateStepLayout(
+        today: _createToday,
         state: _createState(CreateStep.basics),
         handlers: _createHandlers,
       ),
@@ -2824,7 +2821,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.claudePhone390,
     includeOverlays: true,
     builder: (context) => _createCapture(
-      CreateBasicsScreen(
+      CreateStepLayout(
+        today: _createToday,
         state: _createState(CreateStep.basics),
         handlers: _createHandlers,
       ),
@@ -2836,7 +2834,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['hostCreateEventScreen'],
     device: CaptureDevice.claudePhone390,
     builder: (context) => _createCapture(
-      CreateBasicsScreen(
+      CreateStepLayout(
+        today: _createToday,
         state: _createState(CreateStep.basics, draft: _emptyDraft),
         handlers: _createHandlers,
       ),
@@ -2847,7 +2846,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['hostCreateEventScreen'],
     device: CaptureDevice.claudePhone390,
     builder: (context) => _createCapture(
-      CreateWhenScreen(
+      CreateStepLayout(
         state: _createState(CreateStep.when),
         handlers: _createHandlers,
         today: _createToday,
@@ -2860,12 +2859,12 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['hostCreateEventScreen'],
     device: CaptureDevice.claudePhone390,
     builder: (context) => _createCapture(
-      CreateWhenScreen(
+      CreateStepLayout(
         state: _createState(CreateStep.when),
         handlers: _createHandlers,
         today: _createToday,
         enableNetworkTiles: false,
-        calendarSheet: CreateCalendarSheet(
+        overlay: CreateCalendarSheet(
           today: _createToday,
           value: DateTime(2026, 11, 3),
           marked: [
@@ -2884,7 +2883,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['hostCreateEventScreen'],
     device: CaptureDevice.claudePhone390,
     builder: (context) => _createCapture(
-      CreateWhenScreen(
+      CreateStepLayout(
         state: _createMultiDayState,
         handlers: _createHandlers,
         today: _createToday,
@@ -2897,12 +2896,12 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['hostCreateEventScreen'],
     device: CaptureDevice.claudePhone390,
     builder: (context) => _createCapture(
-      CreateWhenScreen(
+      CreateStepLayout(
         state: _createMultiDayState,
         handlers: _createHandlers,
         today: _createToday,
         enableNetworkTiles: false,
-        calendarSheet: CreateCalendarSheet(
+        overlay: CreateCalendarSheet(
           picks: CreateCalendar.endDate,
           draft: _createMultiDayState.draft,
           today: _createToday,
@@ -2923,7 +2922,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['hostCreateEventScreen'],
     device: CaptureDevice.claudePhone390,
     builder: (context) => _createCapture(
-      CreateTicketsScreen(
+      CreateStepLayout(
+        today: _createToday,
         state: _createState(CreateStep.tickets),
         handlers: _createHandlers,
       ),
@@ -2934,7 +2934,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['hostCreateEventScreen'],
     device: CaptureDevice.claudePhone390,
     builder: (context) => _createCapture(
-      CreatePlanScreen(
+      CreateStepLayout(
+        today: _createToday,
         state: _createState(CreateStep.plan),
         handlers: _createHandlers,
       ),
@@ -2946,7 +2947,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.claudePhone390,
     includeOverlays: true,
     builder: (context) => _createCapture(
-      CreatePlanScreen(
+      CreateStepLayout(
+        today: _createToday,
         state: _createState(CreateStep.plan),
         handlers: _createHandlers,
       ),
@@ -2958,7 +2960,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['hostCreateEventScreen'],
     device: CaptureDevice.claudePhone390,
     builder: (context) => _createCapture(
-      CreatePlanScreen(
+      CreateStepLayout(
+        today: _createToday,
         state: _createState(
           CreateStep.plan,
           draft: _createDraft.copyWith(

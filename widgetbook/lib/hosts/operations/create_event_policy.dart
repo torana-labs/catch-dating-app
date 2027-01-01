@@ -85,7 +85,6 @@ class _EventAgeRangeFieldFrameState extends State<_EventAgeRangeFieldFrame> {
           CatchContractConstraints.createEventCallablePayloadConstraintsMinAge,
       maximumContract:
           CatchContractConstraints.createEventCallablePayloadConstraintsMaxAge,
-      initiallyOpen: true,
       enabled: widget.enabled,
     );
   }

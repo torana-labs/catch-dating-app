@@ -135,13 +135,13 @@ void main() {
       const ValueKey('create-description'),
       'Updated route notes',
     );
-    // Nothing is filled in yet, so the fields are behind the row's button.
+    // Nothing is filled in yet, so the fields are behind the row.
     final change = find.descendant(
       of: find.byKey(
         const ValueKey('create-guest-details'),
         skipOffstage: false,
       ),
-      matching: find.text('Change', skipOffstage: false),
+      matching: find.byType(CatchLinkRow, skipOffstage: false),
       skipOffstage: false,
     );
     await tester.ensureVisible(change);
@@ -295,6 +295,25 @@ void main() {
     );
   });
 
+  testWidgets('nothing can be changed while the changes are sent', (
+    tester,
+  ) async {
+    final repository = await pump(tester, event());
+    final sending = repository.updateEventCompleter = Completer<void>();
+    await enter(tester, const ValueKey('create-name'), 'Sunrise social run');
+    await tester.tap(find.byKey(const ValueKey('edit-event-review')));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.byKey(const ValueKey('edit-event-publish')));
+    await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+    final name = find.byKey(const ValueKey('create-name'));
+    expect(name.hitTestable(), findsNothing);
+    expect(tester.testTextInput.hasAnyClients, isFalse);
+
+    sending.complete();
+    await pumpFeatureUi(tester);
+    expect(repository.updatedEvent!.name, 'Sunrise social run');
+  });
+
   testWidgets('bookings lock the schedule and the policy', (tester) async {
     final repository = await pump(tester, event(bookedCount: 1));
 
@@ -351,7 +370,8 @@ void main() {
     await enter(tester, const ValueKey('create-distance'), '');
     await save(tester);
 
-    expect(find.text('Required', skipOffstage: false), findsNWidgets(2));
+    expect(find.text('Required', skipOffstage: false), findsOneWidget);
+    expect(find.text('Set the distance', skipOffstage: false), findsOneWidget);
     expect(repository.updatedEvent, isNull);
   });
 

@@ -78,217 +78,172 @@ class CreateTicketsBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final draft = state.draft;
+    final problems = state.problems;
     final edit = state.edit;
-    final frozen = edit != null && !state.canChange;
     // A saved event keeps its currency; a new one is priced in the
     // organizer's.
     final currency = fieldCurrency(createCurrencyOf(state));
-    final price = CatchMoneyField(
-      key: edit == null
-          ? const ValueKey<String>('create-price')
-          : CreateEventFormKeys.price,
-      field: CreateField.price,
-      label: context.l10n.hostCreatePricePerPlace,
-      currency: currency,
-      amount: createPriceMinor(draft.price, currencyCode: currency.code),
-      onChanged: frozen
-          ? null
-          : (amount) => onPrice(
-              minorCurrencyAmountInputText(amount, currencyCode: currency.code),
-            ),
-      error: state.problems.contains(CreateProblem.price)
-          ? context.l10n.hostCreatePriceNeeded
-          : state.problems.contains(CreateProblem.priceTooHigh)
-          ? context.l10n.hostCreatePriceTooHigh(
-              price: EventFormatters.priceInPaise(
-                createHighestPriceMinor,
-                currencyCode: currency.code,
-              ),
-            )
-          : null,
-    );
-    if (edit != null) {
-      // A saved event: the price in its currency beside the places, then
-      // the policy fields.
-      final places = int.tryParse(draft.capacity ?? '') ?? createDefaultPlaces;
-      return CatchFormScope(
-        limits: createFieldLimits,
-        child: CatchStack(
-          gap: CatchStackGap.g24,
-          children: [
-            if (showTitle)
-              CatchText(
-                context.l10n.hostCreateStepTitle(step: CreateStep.tickets.name),
-                variant: CatchTextVariant.displaySection,
-              ),
-            if (!edit.policyLocked)
-              CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g16,
-                // As when creating: the places box keeps its own width.
-                align: CatchStackAlign.baseline,
-                children: [
-                  Expanded(child: price),
-                  CatchStepperField(
-                    inputKey: CreateEventFormKeys.capacity,
-                    field: CreateField.places,
-                    title: context.l10n.hostCreatePlaces,
-                    value: places,
-                    onChanged: frozen ? null : onPlaces,
-                  ),
-                ],
-              ),
-            EditEventPolicySection(state: state, handlers: policy),
-            ...trailing,
-          ],
-        ),
-      );
-    }
-    final elsewhere = draft.externalBookingMode;
-    // A request-to-join format always asks; its note says so.
-    final reviewed = editAdmissionPreset(draft).requiresReview;
-    final invited =
-        editAdmissionPreset(draft) == EventAdmissionPreset.inviteOnly;
-    final places = int.tryParse(draft.capacity ?? '') ?? createDefaultPlaces;
+    final elsewhere = edit == null && draft.externalBookingMode;
+    final admission = editAdmissionPreset(draft);
     return CatchFormScope(
       limits: createFieldLimits,
-      child: CatchStack(
-        gap: CatchStackGap.g24,
+      child: CatchSectionList(
+        emptyStateOmitted: true,
         children: [
           if (showTitle)
             CatchText(
-              context.l10n.hostCreateStepTitle(step: CreateStep.tickets.name),
+              l10n.hostCreateStepTitle(step: CreateStep.tickets.name),
               variant: CatchTextVariant.displaySection,
             ),
-          CatchPageTabBar<bool>.segmented(
-            key: const ValueKey<String>('create-where-sold'),
-            label: context.l10n.hostCreateWhereSold,
-            options: [
-              CatchOption(
-                value: false,
-                label: context.l10n.hostCreateSellOnCatch,
-              ),
-              CatchOption(
-                value: true,
-                label: context.l10n.hostCreateSellElsewhere,
-              ),
-            ],
-            selected: elsewhere,
-            onChanged: onSellElsewhere,
-          ),
-          if (elsewhere && onBookingLink != null)
-            CatchTextField(
-              key: const ValueKey<String>('create-booking-link'),
-              field: CreateField.bookingLink,
-              label: context.l10n.hostCreateBookingLink,
-              mode: CatchTextFieldMode.web,
-              example: context.l10n.hostCreateBookingLinkHint,
-              value: draft.externalEventUrl ?? '',
-              onChanged: onBookingLink,
-              error: state.problems.contains(CreateProblem.bookingLink)
-                  ? context.l10n.hostCreateBookingLinkNeeded
-                  : null,
-            ),
-          if (!elsewhere)
-            CatchStack(
-              direction: CatchStackDirection.row,
-              gap: CatchStackGap.g16,
-              // The two labels share a line and the two boxes under them
-              // stand the same height. The places box keeps the width its
-              // chips and number need, at any text size; the price takes the
-              // rest.
-              align: CatchStackAlign.baseline,
+          if (edit == null || !edit.policyLocked)
+            CatchSection(
+              dividers: CatchSectionPlacement.none,
               children: [
-                Expanded(child: price),
-                CatchStepperField(
-                  inputKey: const ValueKey<String>('create-places'),
-                  field: CreateField.places,
-                  title: context.l10n.hostCreatePlaces,
-                  value: places,
-                  onChanged: onPlaces,
-                ),
+                if (edit == null)
+                  CatchControlField(
+                    label: l10n.hostCreateWhereSold,
+                    child: CatchPageTabBar<bool>.segmented(
+                      key: const ValueKey<String>('create-where-sold'),
+                      label: l10n.hostCreateWhereSold,
+                      options: [
+                        CatchOption(
+                          value: false,
+                          label: l10n.hostCreateSellOnCatch,
+                        ),
+                        CatchOption(
+                          value: true,
+                          label: l10n.hostCreateSellElsewhere,
+                        ),
+                      ],
+                      selected: elsewhere,
+                      onChanged: onSellElsewhere,
+                    ),
+                  ),
+                if (elsewhere && onBookingLink != null)
+                  CatchTextField(
+                    key: const ValueKey<String>('create-booking-link'),
+                    field: CreateField.bookingLink,
+                    label: l10n.hostCreateBookingLink,
+                    mode: CatchTextFieldMode.web,
+                    example: l10n.hostCreateBookingLinkHint,
+                    value: draft.externalEventUrl ?? '',
+                    onChanged: onBookingLink,
+                    error: problems.contains(CreateProblem.bookingLink)
+                        ? l10n.hostCreateBookingLinkNeeded
+                        : null,
+                  ),
+                if (!elsewhere) ...[
+                  CatchMoneyField(
+                    key: CreateEventFormKeys.price,
+                    field: CreateField.price,
+                    label: l10n.hostCreatePricePerPlace,
+                    currency: currency,
+                    amount: createPriceMinor(
+                      draft.price,
+                      currencyCode: currency.code,
+                    ),
+                    onChanged: state.locked
+                        ? null
+                        : (amount) => onPrice(
+                            minorCurrencyAmountInputText(
+                              amount,
+                              currencyCode: currency.code,
+                            ),
+                          ),
+                    error: problems.contains(CreateProblem.price)
+                        ? l10n.hostCreatePriceNeeded
+                        : problems.contains(CreateProblem.priceTooHigh)
+                        ? CatchCopyScope.of(context).outsideLimits(
+                            null,
+                            EventFormatters.priceInPaise(
+                              createHighestPriceMinor,
+                              currencyCode: currency.code,
+                            ),
+                          )
+                        : null,
+                  ),
+                  CatchStepperField(
+                    inputKey: CreateEventFormKeys.capacity,
+                    field: CreateField.places,
+                    title: l10n.hostCreatePlaces,
+                    value:
+                        int.tryParse(draft.capacity ?? '') ??
+                        createDefaultPlaces,
+                    onChanged: state.locked ? null : onPlaces,
+                  ),
+                ],
               ],
             ),
-          // Selling elsewhere keeps the two simple choices, saved as the
-          // event's admission preference.
-          if (elsewhere)
+          if (edit != null)
+            EditEventPolicySection(state: state, handlers: policy)
+          else if (elsewhere)
+            // Selling elsewhere keeps the two simple choices, saved as the
+            // event's admission preference.
             CatchSection(
-              title: context.l10n.hostCreateWhoCanCome,
+              title: l10n.hostCreateWhoCanCome,
               children: [
-                for (final MapEntry(key: preset, value: admission)
+                for (final MapEntry(key: preset, value: name)
                     in _elsewhereAdmissions.entries)
                   CatchChoiceRow(
-                    key: ValueKey<String>('create-admission-$admission'),
-                    title: context.l10n.hostCreateAdmissionTitle(
-                      admission: admission,
-                    ),
-                    support: context.l10n.hostCreateAdmissionNote(
-                      admission: admission,
-                    ),
+                    key: ValueKey<String>('create-admission-$name'),
+                    title: l10n.hostCreateAdmissionTitle(admission: name),
+                    support: l10n.hostCreateAdmissionNote(admission: name),
                     contract: CatchContractConstraints
                         .updatePrivateEventPreferencesCallablePayloadIntentsAdmissionPresetValue,
                     contractValue: preset.name,
                     selected:
-                        invited == (preset == EventAdmissionPreset.inviteOnly),
+                        (admission == EventAdmissionPreset.inviteOnly) ==
+                        (preset == EventAdmissionPreset.inviteOnly),
                     onTap: () => policy.onAdmission(preset),
                   ),
               ],
-            ),
-          if (!elsewhere)
+            )
+          else
             CreateOptionalSection(
               key: const ValueKey<String>('create-terms'),
-              title: context.l10n.hostCreateWhoCanCome,
+              title: l10n.hostCreateWhoCanCome,
               summary: _termsSummary(context, state),
               // A field in here that needs an answer opens it.
-              open: state.problems.any(_termsProblems.contains),
-              child: CatchStack(
-                gap: CatchStackGap.g24,
+              open: problems.any(_termsProblems.contains),
+              child: CatchSectionList(
+                emptyStateOmitted: true,
                 children: [
                   EditEventPolicySection(state: state, handlers: policy),
-                  CatchStack(
-                    gap: CatchStackGap.none,
+                  CatchSection(
                     children: [
-                      CatchIndexRow(
-                        title: context.l10n.hostCreateWaitlist,
-                        subtitle: context.l10n.hostCreateWaitlistBody,
-                        onTap: null,
-                        end: CatchRowEnd.control(
-                          CatchToggleInput(
-                            key: const ValueKey<String>('create-waitlist'),
-                            value: state.waitlist,
-                            semanticLabel: context.l10n.hostCreateWaitlist,
-                            contractExemption:
-                                'An event preference saved with the tickets step.',
-                            onChanged: onWaitlist,
-                          ),
-                        ),
+                      CatchSettingRow(
+                        key: const ValueKey<String>('create-waitlist'),
+                        title: l10n.hostCreateWaitlist,
+                        support: l10n.hostCreateWaitlistBody,
+                        value: state.waitlist,
+                        contractExemption:
+                            'An event preference saved with the tickets step.',
+                        onChanged: onWaitlist,
                       ),
-                      if (!reviewed)
-                        CatchIndexRow(
-                          title: context.l10n.hostCreateApproveEach,
-                          subtitle: context.l10n.hostCreateApproveEachBody,
-                          onTap: null,
-                          end: CatchRowEnd.control(
-                            CatchToggleInput(
-                              key: const ValueKey<String>(
-                                'create-approve-each',
-                              ),
-                              value: state.approveEach,
-                              semanticLabel: context.l10n.hostCreateApproveEach,
-                              contractExemption:
-                                  'An event preference saved with the tickets step.',
-                              onChanged: onApproveEach,
-                            ),
-                          ),
+                      // A request-to-join format always asks; its note says so.
+                      if (!admission.requiresReview)
+                        CatchSettingRow(
+                          key: const ValueKey<String>('create-approve-each'),
+                          title: l10n.hostCreateApproveEach,
+                          support: l10n.hostCreateApproveEachBody,
+                          value: state.approveEach,
+                          contractExemption:
+                              'An event preference saved with the tickets step.',
+                          onChanged: onApproveEach,
                         ),
                     ],
                   ),
                 ],
               ),
             ),
+          ...trailing,
           // Ticket sales cost nothing on a flat fee, nor in rupees of Nepal.
-          if (!elsewhere && !state.flatFee && createCurrencyOf(state) != 'NPR')
+          if (edit == null &&
+              !elsewhere &&
+              !state.flatFee &&
+              createCurrencyOf(state) != 'NPR')
             CatchNotice.inline(body: _payoutNotice(context, state.trial)),
         ],
       ),

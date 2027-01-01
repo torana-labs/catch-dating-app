@@ -13,6 +13,7 @@ import 'package:catch_events/domain/event_invite_link.dart';
 import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_events/domain/event_private_access.dart';
 import 'package:catch_events/domain/event_venue_session.dart';
+import 'package:catch_host_app/events/access/check_in_qr_section.dart';
 import 'package:catch_host_app/events/access/door_poster_sheet.dart';
 import 'package:catch_host_app/events/access/event_door_screen.dart';
 import 'package:catch_host_app/events/access/event_guest_sources_screen.dart';
@@ -252,11 +253,13 @@ final _approvalEvent = _event.copyWith(
   constraints: const EventConstraints(),
 );
 
-/// The page on the day before the event.
-List<Object> _sources(AsyncValue<Event?> event) => [
+/// The page on the day before the event, or [now].
+List<Object> _sources(AsyncValue<Event?> event, {DateTime? now}) => [
   ..._hostOverrides(),
   appClockProvider.overrideWithValue(
-    AppClock.custom(() => _event.startTime.subtract(const Duration(days: 1))),
+    AppClock.custom(
+      () => now ?? _event.startTime.subtract(const Duration(days: 1)),
+    ),
   ),
   watchEventProvider(_request.eventId).overrideWithValue(event),
   watchOrganizerProvider(
@@ -368,7 +371,7 @@ final _checkInEvent = _event.copyWith(
 );
 
 List<Object> _checkInSources() => [
-  ..._sources(AsyncData<Event?>(_checkInEvent)),
+  ..._sources(AsyncData<Event?>(_checkInEvent), now: _checkInEvent.startTime),
   hostProviderSetupProvider(
     _checkInEvent.organizerId,
     _checkInEvent.id,
@@ -403,9 +406,14 @@ Future<void> _updateGuests(WidgetTester tester) async {
 }
 
 Future<void> _showCheckInCode(WidgetTester tester) async {
-  await tester.ensureVisible(find.text('Check-in QR'));
+  // At large text it starts below the screen.
+  final row = find.byKey(
+    const ValueKey('host-event-check-in-qr'),
+    skipOffstage: false,
+  );
+  await tester.ensureVisible(row);
   await pumpFeatureUi(tester);
-  await tester.tap(find.text('Check-in QR'));
+  await tester.tap(row);
   await pumpFeatureUi(tester);
 }
 
@@ -415,6 +423,12 @@ Future<void> _openDoorPoster(WidgetTester tester) async {
   await tester.ensureVisible(button);
   await tester.tap(button);
   await pumpFeatureUi(tester);
+}
+
+/// The poster opens over the check-in sheet, so both close.
+Future<void> _closeDoorPoster(WidgetTester tester) async {
+  await _closeSheetOf<HostDoorPoster>(tester);
+  await _closeSheetOf<HostEventCheckInQrSheet>(tester);
 }
 
 /// Closes the sheet that shows a [T].
@@ -447,6 +461,9 @@ List<Object> _door(
   watchEventProvider(
     _request.eventId,
   ).overrideWithValue(AsyncData(event ?? events_fixtures.tonightEvent)),
+  watchOrganizerProvider(
+    _request.organizerId,
+  ).overrideWithValue(AsyncData<Organizer?>(_organizer)),
 ];
 
 HostEventStaffList _doorStaff() => HostEventStaffList(
@@ -833,8 +850,10 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     routeIds: const <String>['hostEventGuestSourcesScreen'],
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
+    includeOverlays: true,
     providerOverrides: _checkInSources(),
     drive: _showCheckInCode,
+    cleanup: _closeSheetOf<HostEventCheckInQrSheet>,
     builder: (context) => const HostEventGuestSourcesScreen(request: _request),
   ),
   ScreenCaptureEntry(
@@ -845,7 +864,7 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     includeOverlays: true,
     providerOverrides: _checkInSources(),
     drive: _openDoorPoster,
-    cleanup: _closeSheetOf<HostDoorPoster>,
+    cleanup: _closeDoorPoster,
     builder: (context) => const HostEventGuestSourcesScreen(request: _request),
   ),
   ScreenCaptureEntry(

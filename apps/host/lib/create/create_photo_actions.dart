@@ -43,7 +43,7 @@ mixin CreatePhotoActions {
   Future<void> _pickPhotos() async {
     if (_pickingPhotos) return;
     _pickingPhotos = true;
-    state = state.copyWith(clearError: true);
+    state = state.copyWith(clearPhotoError: true);
     try {
       final images = await ref
           .read(privateEventMediaServiceProvider)
@@ -55,7 +55,7 @@ mixin CreatePhotoActions {
       if (!ref.mounted) return;
       state = state.copyWith(pickedPhotos: [...state.pickedPhotos, ...picked]);
     } catch (error) {
-      if (ref.mounted) state = state.copyWith(error: error);
+      if (ref.mounted) state = state.copyWith(photoError: error);
     } finally {
       _pickingPhotos = false;
     }
@@ -88,7 +88,7 @@ mixin CreatePhotoActions {
   ) async {
     final eventId = state.eventId;
     if (eventId == null) return;
-    state = state.copyWith(clearError: true);
+    state = state.copyWith(clearPhotoError: true);
     final scope = detailsScope(eventId);
     await send(ref.read(privateEventDetailsControllerProvider(scope).notifier));
     if (!ref.mounted) return;
@@ -98,6 +98,6 @@ mixin CreatePhotoActions {
     final error = details.error;
     final said = details.photosNotAdded > 0 || details.photoChangeUnsaved;
     if (error == null || (said && refusalReason(error) == null)) return;
-    state = state.copyWith(error: error);
+    state = state.copyWith(photoError: error);
   }
 }

@@ -6,7 +6,6 @@ import 'package:catch_host_app/create/create_preview.dart';
 import 'package:catch_host_app/create/create_requirements.dart';
 import 'package:catch_host_app/create/create_tickets_body.dart'
     show createDefaultPlaces;
-import 'package:catch_host_app/create/widgets/create_draft_step_row.dart';
 import 'package:catch_host_app/create/widgets/create_needs_section.dart';
 import 'package:catch_host_app/create/widgets/create_photos_section.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -52,11 +51,10 @@ class CreateWhatsLeftBody extends StatelessWidget {
       if (planned) CreateStep.plan,
     ];
     final name = (state.draft.name ?? '').trim();
-    return CatchStack(
-      gap: CatchStackGap.g24,
+    return CatchSectionList(
+      emptyStateOmitted: true,
       children: [
         CatchStack(
-          gap: CatchStackGap.g8,
           children: [
             CatchText(
               name.isEmpty ? l10n.hostCreateUntitled : name,
@@ -87,11 +85,12 @@ class CreateWhatsLeftBody extends StatelessWidget {
             title: l10n.hostCreateDraftDone,
             children: [
               for (final step in done)
-                CreateDraftStepRow(
-                  step: step,
-                  subtitle: _summary(context, preview, step),
-                  onTap: state.working ? null : () => onStep(step),
-                  done: true,
+                CatchTaskRow(
+                  key: ValueKey<String>('create-left-${step.name}'),
+                  tone: CatchIndexRowTone.success,
+                  title: l10n.hostCreateRailTitle(step: step.name),
+                  support: _summary(context, preview, step),
+                  onTap: () => onStep(step),
                 ),
             ],
           ),
@@ -100,11 +99,11 @@ class CreateWhatsLeftBody extends StatelessWidget {
             key: const ValueKey<String>('create-optional'),
             title: l10n.hostCreateDraftOptional,
             children: [
-              CreateDraftStepRow(
-                step: CreateStep.plan,
-                subtitle: l10n.hostCreateDraftPlanNote,
-                onTap: state.working ? null : () => onStep(CreateStep.plan),
-                done: false,
+              CatchLinkRow(
+                key: const ValueKey<String>('create-left-plan'),
+                title: l10n.hostCreateRailTitle(step: CreateStep.plan.name),
+                support: l10n.hostCreateDraftPlanNote,
+                onTap: () => onStep(CreateStep.plan),
               ),
             ],
           ),
@@ -115,7 +114,7 @@ class CreateWhatsLeftBody extends StatelessWidget {
                 key: const ValueKey<String>('create-delete-draft'),
                 title: l10n.hostCreateDeleteDraft,
                 destructive: true,
-                onTap: state.working ? null : onDelete,
+                onTap: onDelete,
               ),
             ],
           ),
