@@ -8009,23 +8009,9 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.host_event_manage_route_screen"
   },
-  "hostsHostEventManageRouteScreenMessageThisHostedEventIs": "It may have been deleted.",
-  "@hostsHostEventManageRouteScreenMessageThisHostedEventIs": {
-    "description": "Product copy used by apps/host/lib/presentation/host_event_manage_route_screen.dart (message).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.host_event_manage_route_screen"
-  },
   "hostsHostEventManageRouteScreenTitleActionUnavailable": "You can’t manage this event",
   "@hostsHostEventManageRouteScreenTitleActionUnavailable": {
     "description": "Product copy used by apps/host/lib/presentation/host_event_manage_route_screen.dart (title).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.host_event_manage_route_screen"
-  },
-  "hostsHostEventManageRouteScreenMessageYouCanManageOnly": "Only its hosts can.",
-  "@hostsHostEventManageRouteScreenMessageYouCanManageOnly": {
-    "description": "Product copy used by apps/host/lib/presentation/host_event_manage_route_screen.dart (message).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.host_event_manage_route_screen"
@@ -13277,10 +13263,6 @@
   "@hostsHostOrganizerPublicationBodyWebsiteOnly": {"description": "Explains website-only organizer visibility.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_operations.host_organizer_edit_tab"},
   "hostsHostPublicRegistrationTitle": "Outmore registration",
   "@hostsHostPublicRegistrationTitle": {"description": "Host public event registration control title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_event_manage_screen"},
-  "hostsHostPublicRegistrationSubtitleEnabled": "Guests can register on Outmore",
-  "@hostsHostPublicRegistrationSubtitleEnabled": {"description": "Enabled website registration state.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_event_manage_screen"},
-  "hostsHostPublicRegistrationSubtitleDisabled": "Closed",
-  "@hostsHostPublicRegistrationSubtitleDisabled": {"description": "Disabled website registration state.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_event_manage_screen"},
   "hostsHostPublicRegistrationStatusOpen": "Open",
   "@hostsHostPublicRegistrationStatusOpen": {"description": "Open website registration badge.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_event_manage_screen"},
   "hostsHostPublicRegistrationStatusOff": "Off",

@@ -31,35 +31,29 @@ class HostEventDoorScreen extends StatelessWidget {
           title: l10n.hostEventsDoorTitle,
         ),
         titleCard: CatchTitleCard(line: l10n.hostEventsDoorBody),
-        body: CatchPageBody.screen(
-          child: CatchStack(
-            gap: CatchStackGap.section,
+        body: CatchPageBody.sections([
+          HostEventStaffSection(
+            organizerId: request.organizerId,
+            eventId: request.eventId,
+          ),
+          HostGroupDutySection(
+            organizerId: request.organizerId,
+            eventId: request.eventId,
+          ),
+          CatchSection(
             children: [
-              HostEventStaffSection(
-                organizerId: request.organizerId,
-                eventId: request.eventId,
-              ),
-              HostGroupDutySection(
-                organizerId: request.organizerId,
-                eventId: request.eventId,
-              ),
-              CatchSection(
-                children: [
-                  CatchIndexRow(
-                    key: const ValueKey<String>('host-event-door-team'),
-                    title: l10n.hostEventsDoorWholeTeam,
-                    subtitle: l10n.hostEventsDoorWholeTeamBody,
-                    end: const CatchRowEnd.opens(),
-                    onTap: () => context.pushNamed(
-                      Routes.hostOrganizerTeamScreen.name,
-                      queryParameters: {'organizerId': request.organizerId},
-                    ),
-                  ),
-                ],
+              CatchLinkRow(
+                key: const ValueKey<String>('host-event-door-team'),
+                title: l10n.hostEventsDoorWholeTeam,
+                support: l10n.hostEventsDoorWholeTeamBody,
+                onTap: () => context.pushNamed(
+                  Routes.hostOrganizerTeamScreen.name,
+                  queryParameters: {'organizerId': request.organizerId},
+                ),
               ),
             ],
           ),
-        ),
+        ]),
       ),
     );
   }

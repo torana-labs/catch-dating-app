@@ -60,16 +60,17 @@ class _HostEventStaffGrantSheetState extends State<HostEventStaffGrantSheet> {
                   ? l10n.hostsEventStaffPhoneRequired
                   : null,
             ),
-            CatchField<HostEventStaffGrantWindow>.select(
-              copy: catchFieldCopy(l10n),
-              title: l10n.hostsEventStaffAccessDuration,
-              contractExemption:
-                  'One of the fixed access windows; the server sets the end.',
-              values: HostEventStaffGrantWindow.values,
+            CatchChoiceField<HostEventStaffGrantWindow>(
+              label: l10n.hostsEventStaffAccessDuration,
               value: _window,
-              itemLabelBuilder: (window) => _windowLabel(l10n, window),
-              onChanged: (window) =>
-                  setState(() => _window = window ?? _window),
+              options: [
+                for (final window in HostEventStaffGrantWindow.values)
+                  CatchSelectionMenuItem(
+                    value: window,
+                    label: _windowLabel(l10n, window),
+                  ),
+              ],
+              onChanged: (window) => setState(() => _window = window!),
             ),
           ],
         ),

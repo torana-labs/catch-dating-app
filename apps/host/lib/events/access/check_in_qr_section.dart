@@ -112,7 +112,7 @@ class _HostEventCheckInQrSectionState
             status: _sharing
                 ? CatchButtonStatus.loading
                 : CatchButtonStatus.idle,
-            onPressed: _sharing ? null : () => _shareRuntimeLink(runtimeLink),
+            onPressed: () => _shareRuntimeLink(runtimeLink),
           ),
           CatchButton(
             key: const ValueKey('host_event_door_poster'),
