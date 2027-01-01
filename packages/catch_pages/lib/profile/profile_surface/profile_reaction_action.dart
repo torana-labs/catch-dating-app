@@ -147,7 +147,6 @@ class _ProfileReactionCommentSheetState
           children: [
             CatchText(
               widget.target.preview,
-              variant: CatchTextVariant.body,
               tone: CatchTextTone.secondary,
               maxLines: 3,
             ),
