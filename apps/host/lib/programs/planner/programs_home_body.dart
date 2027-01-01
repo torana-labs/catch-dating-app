@@ -19,7 +19,7 @@ class HostProgramsHomeBody extends StatelessWidget {
     required this.onOpen,
     required this.onRetry,
     this.onRestore,
-    this.restoringId,
+    this.restoringIds = const {},
   });
 
   final HostProgramsHomeStatus status;
@@ -31,8 +31,8 @@ class HostProgramsHomeBody extends StatelessWidget {
   /// Brings an archived program back; null offers no Restore.
   final ValueChanged<OrganizerProgramListRow>? onRestore;
 
-  /// The program being restored.
-  final String? restoringId;
+  /// The programs being restored; their buttons wait.
+  final Set<String> restoringIds;
 
   @override
   Widget build(BuildContext context) {
@@ -110,7 +110,7 @@ class HostProgramsHomeBody extends StatelessWidget {
                   program: row,
                   now: now,
                   onTap: () => onOpen(row),
-                  restoring: restoringId == row.programId,
+                  restoring: restoringIds.contains(row.programId),
                   onRestore: restore != null && row.canUnarchiveAt(now)
                       ? () => restore(row)
                       : null,

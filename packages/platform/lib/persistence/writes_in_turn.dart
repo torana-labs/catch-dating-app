@@ -1,6 +1,10 @@
 /// Sends one write after another, so a write never reports the result of
 /// another: one that is asked for while another is on its way waits for it,
 /// whatever comes of it. The same one asked for twice in a row is sent once.
+///
+/// The rule for every save in the apps: the same request again shares the
+/// result, another one waits its turn, and a control never looks pressable
+/// while it ignores the press.
 class WritesInTurn<T> {
   /// The write asked for last, until it is done: what it was, and its result.
   ({Object action, Future<T> result})? _newest;

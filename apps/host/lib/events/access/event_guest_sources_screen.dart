@@ -32,6 +32,9 @@ class HostEventGuestSourcesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    // Kept while the page is open: it knows the revision its last change left,
+    // for the next one made before the event is read again.
+    ref.watch(hostEventBookingControllerProvider);
 
     // Opens or closes booking; the section shows the error.
     void setRegistration(Event event, bool on) {

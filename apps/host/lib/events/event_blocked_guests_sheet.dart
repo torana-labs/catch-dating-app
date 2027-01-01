@@ -22,16 +22,28 @@ Future<void> showHostBlockedGuestsSheet(
         final blocks = ref.watch(organizerGuestBlocksProvider(organizerId));
         // Each guest has an unblock of their own, so one never stands in for
         // another.
-        final failed = [
+        final lettingBack = {
           for (final block in blocks.value ?? const <OrganizerGuestBlock>[])
-            ref.watch(HostGuestSafetyCommands.letBackMutation(block.uid)),
-        ].where((lettingBack) => lettingBack.hasError).firstOrNull;
+            block.uid: ref.watch(
+              HostGuestSafetyCommands.letBackMutation(block.uid),
+            ),
+        };
+        final failed = lettingBack.values
+            .where((lettingBack) => lettingBack.hasError)
+            .firstOrNull;
 
         void letBack(String uid) {
-          final lettingBack = HostGuestSafetyCommands.letBackMutation(uid);
-          if (ref.read(lettingBack).isPending) return;
-          // A failure shows in the sheet, from the mutation.
-          lettingBack
+          final mutation = HostGuestSafetyCommands.letBackMutation(uid);
+          if (ref.read(mutation).isPending) return;
+          // A failure shows in the sheet, from the mutation, until the next
+          // try.
+          for (final MapEntry(key: other, value: state)
+              in lettingBack.entries) {
+            if (state.hasError) {
+              HostGuestSafetyCommands.letBackMutation(other).reset(ref);
+            }
+          }
+          mutation
               .run(
                 ref,
                 (tx) => tx
@@ -65,7 +77,9 @@ Future<void> showHostBlockedGuestsSheet(
                       },
                       action: CatchRowEndAction(
                         label: l10n.safetySettingsScreenLabelUnblock,
-                        onPressed: () => letBack(block.uid),
+                        onPressed: lettingBack[block.uid]?.isPending ?? false
+                            ? null
+                            : () => letBack(block.uid),
                       ),
                     ),
                 ],

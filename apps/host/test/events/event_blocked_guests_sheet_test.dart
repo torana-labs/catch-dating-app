@@ -64,6 +64,37 @@ void main() {
     expect(find.text('Nobody is blocked from your events.'), findsOneWidget);
   });
 
+  testWidgets('the failure for one guest goes once another is let back', (
+    tester,
+  ) async {
+    final safety = _Safety([_block('guest-1', 'Tara Menon'), _block('x', null)])
+      ..failure = StateError('offline');
+    await _open(tester, safety);
+    Future<void> unblock(String uid) async {
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(ValueKey<String>('host-event-blocked-$uid')),
+          matching: find.text('Unblock'),
+        ),
+      );
+      await pumpFeatureUi(tester);
+    }
+
+    await unblock('guest-1');
+    expect(find.byType(CatchNotice), findsOneWidget);
+    safety.failure = null;
+    await unblock('x');
+    expect(find.text('They can book your events again'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(CatchSheet),
+        matching: find.byType(CatchNotice),
+      ),
+      findsNothing,
+    );
+    expect(find.text('Tara Menon'), findsOneWidget);
+  });
+
   testWidgets('with nobody blocked the sheet says so and closes with Done', (
     tester,
   ) async {

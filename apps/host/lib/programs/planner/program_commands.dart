@@ -22,22 +22,24 @@ import 'package:material_ui/material_ui.dart';
 
 /// Runs one planner command, refreshes the program on success and shows
 /// the error as a notice on failure. Returns whether it succeeded.
+/// A write that may start after [context] is gone brings its [container].
 Future<bool> runHostProgramCommand(
   BuildContext context, {
   required String programId,
   required String reason,
   required Future<Object?> Function(ProgramWorkspaceController controller) run,
   String? done,
+  ProviderContainer? container,
 }) async {
   // Captured before the write: the screen may be gone when it finishes. The
   // write and the refresh run through the screen's container.
-  final container = ProviderScope.containerOf(context, listen: false);
-  final logger = container.read(errorLoggerProvider);
+  final scope = container ?? ProviderScope.containerOf(context, listen: false);
+  final logger = scope.read(errorLoggerProvider);
   // Held until [run] ends: with nobody listening the controller goes after its
   // first write, and a command that saves several things fails on the second.
-  final held = container.listen(programWorkspaceControllerProvider, (_, _) {});
+  final held = scope.listen(programWorkspaceControllerProvider, (_, _) {});
   try {
-    await run(container.read(programWorkspaceControllerProvider.notifier));
+    await run(scope.read(programWorkspaceControllerProvider.notifier));
   } on Object catch (error, stackTrace) {
     // Someone, or an earlier save, changed it after this planner opened it.
     // The server keeps the newer one, which is an answer and not a fault.
@@ -59,7 +61,7 @@ Future<bool> runHostProgramCommand(
   } finally {
     held.close();
   }
-  refreshHostProgramIn(container, programId);
+  refreshHostProgramIn(scope, programId);
   if (done != null && context.mounted) showCatchNotice(context, done);
   return true;
 }

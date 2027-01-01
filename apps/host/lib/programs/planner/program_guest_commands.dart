@@ -231,23 +231,22 @@ Future<bool> editHostProgramAnswers(
   required List<HostProgramAnswer> answers,
   String? household,
   bool offerDetails = false,
-}) async =>
-    await showCatchBottomSheet<bool>(
-      context: context,
-      builder: (sheetContext) => HostProgramAnswersSheet(
-        onEditDetails: offerDetails
-            ? () => Navigator.of(sheetContext).pop(true)
-            : null,
-        guestName: guest.displayName,
-        household: household,
-        answers: answers,
-        onAnswer: (functionId, reply) async {
-          // An answer that waited for the one before may go out after the
-          // sheet closed.
-          final shown = sheetContext.mounted ? sheetContext : context;
-          if (!shown.mounted) return false;
-          return runHostProgramCommand(
-            shown,
+}) async {
+  // An answer that waited for the one before goes out even if the sheet and
+  // the page are closed by then.
+  final container = ProviderScope.containerOf(context, listen: false);
+  return await showCatchBottomSheet<bool>(
+        context: context,
+        builder: (sheetContext) => HostProgramAnswersSheet(
+          onEditDetails: offerDetails
+              ? () => Navigator.of(sheetContext).pop(true)
+              : null,
+          guestName: guest.displayName,
+          household: household,
+          answers: answers,
+          onAnswer: (functionId, reply) => runHostProgramCommand(
+            sheetContext.mounted ? sheetContext : context,
+            container: container,
             programId: programId,
             reason: 'record a guest answer',
             run: (controller) => controller.recordFunctionRsvp(
@@ -257,11 +256,11 @@ Future<bool> editHostProgramAnswers(
               rsvpStatus: hostProgramRsvpStatus(reply),
               allowUninvited: true,
             ),
-          );
-        },
-      ),
-    ) ??
-    false;
+          ),
+        ),
+      ) ??
+      false;
+}
 
 /// [guest]'s answer for a function from the guest list's join rows, the way
 /// the staff guest list reads it: no row is no reply, an uninvited row is

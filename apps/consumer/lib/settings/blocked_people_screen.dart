@@ -37,16 +37,24 @@ class BlockedPeopleScreen extends ConsumerWidget {
     );
     // Each person has an unblock of their own, so one never stands in for
     // another.
-    final failed = [
+    final unblocking = {
       for (final row in state.rows)
-        ref.watch(SettingsController.unblockUserMutation(row.uid)),
-    ].where((unblocking) => unblocking.hasError).firstOrNull;
+        row.uid: ref.watch(SettingsController.unblockUserMutation(row.uid)),
+    };
+    final failed = unblocking.values
+        .where((pressed) => pressed.hasError)
+        .firstOrNull;
 
     void unblock(String uid) {
-      final unblocking = SettingsController.unblockUserMutation(uid);
-      if (ref.read(unblocking).isPending) return;
-      // A failure shows above the list, from the mutation.
-      unblocking
+      final pressed = SettingsController.unblockUserMutation(uid);
+      if (ref.read(pressed).isPending) return;
+      // A failure shows above the list, from the mutation, until the next try.
+      for (final MapEntry(key: other, value: state) in unblocking.entries) {
+        if (state.hasError) {
+          SettingsController.unblockUserMutation(other).reset(ref);
+        }
+      }
+      pressed
           .run(
             ref,
             (tx) async => tx
@@ -126,7 +134,9 @@ class BlockedPeopleScreen extends ConsumerWidget {
                     onTap: null,
                     end: CatchRowEnd.action(
                       label: l10n.safetySettingsScreenLabelUnblock,
-                      onPressed: () => unblock(row.uid),
+                      onPressed: unblocking[row.uid]?.isPending ?? false
+                          ? null
+                          : () => unblock(row.uid),
                     ),
                   ),
               ],

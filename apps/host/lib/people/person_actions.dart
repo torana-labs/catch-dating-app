@@ -318,22 +318,29 @@ Future<void> showHostRemovedPeople(BuildContext context, String organizerId) {
         );
         // Each person has a restore of their own, so one never stands in for
         // another.
-        final failed = [
+        final restoring = {
           for (final person
               in removed.value?.people ?? const <HostRemovedPerson>[])
-            ref.watch(
+            person.contactId: ref.watch(
               HostCustomersController.restoreMutation(person.contactId),
             ),
-        ].where((restoring) => restoring.hasError).firstOrNull;
+        };
+        final failed = restoring.values
+            .where((restoring) => restoring.hasError)
+            .firstOrNull;
 
         Future<void> restore(HostRemovedPerson person) async {
-          final restoring = HostCustomersController.restoreMutation(
+          final mutation = HostCustomersController.restoreMutation(
             person.contactId,
           );
-          // Someone restored stays listed until the list is read again.
-          final state = ref.read(restoring);
-          if (state.isPending || state.isSuccess) return;
-          await restoring.run(
+          if (ref.read(mutation).isPending) return;
+          // A failure shows until the next try.
+          for (final MapEntry(key: other, value: state) in restoring.entries) {
+            if (state.hasError) {
+              HostCustomersController.restoreMutation(other).reset(ref);
+            }
+          }
+          await mutation.run(
             ref,
             (tx) => tx
                 .get(hostCustomersControllerProvider)
@@ -353,6 +360,13 @@ Future<void> showHostRemovedPeople(BuildContext context, String organizerId) {
         return HostRemovedPeopleSheet(
           removed: removed.value,
           failed: removed.hasError,
+          // Someone restored stays listed until the list is read again.
+          restoring: {
+            for (final MapEntry(key: contactId, value: state)
+                in restoring.entries)
+              if (state.isPending || (state.isSuccess && !removed.hasError))
+                contactId,
+          },
           error: failed != null
               ? mutationErrorMessage(
                   failed,
