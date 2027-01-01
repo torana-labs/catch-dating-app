@@ -4,9 +4,12 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/provider_retry_policy.dart';
+import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_platform/theme/material_sdk_bridge.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/ui_captures/support/capture_app_frame.dart';
 import 'package:catch_test_support/ui_captures/support/capture_asset_bundle.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:catch_test_support/ui_captures/support/capture_fragment.dart';
@@ -326,7 +329,13 @@ Widget _frame({
   required ProviderObserver observer,
 }) {
   final app = ProviderScope(
-    observers: [observer],
+    // A capture drawn again, such as a tall page at its full height, starts
+    // over: what its driver did the first time would still be in place.
+    key: ObjectKey(observer),
+    observers: [observer, FailedReadRecorder()],
+    // The app retries a failed read for about a second. A capture shows what
+    // is on screen after that, not the loader before it.
+    retry: noAutomaticRetry,
     overrides: [...providerOverrides],
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -352,7 +361,7 @@ Widget _frame({
                 child: _withStatusBar(
                   device,
                   brightness,
-                  child ?? const SizedBox.shrink(),
+                  CaptureAppFrame(child: child ?? const SizedBox.shrink()),
                 ),
               )
             : null,
@@ -373,7 +382,7 @@ Widget _frame({
                   child: _withStatusBar(
                     device,
                     brightness,
-                    _captureScaffold(builder),
+                    CaptureAppFrame(child: _captureScaffold(builder)),
                   ),
                 ),
               ),

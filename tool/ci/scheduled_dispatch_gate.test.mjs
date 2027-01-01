@@ -140,8 +140,9 @@ test("Mobile Beta: the on-time dispatch builds both apps and platforms only on c
   assert.match(source, /if \[\[ "\$NIGHTLY" == true \]\]; then/u);
   assert.doesNotMatch(source, /EVENT_NAME/u);
   // The last build skips runs whose plan job the gate skipped.
-  assert.match(source, /select\(\.name == "Decide what to build"\)/u);
-  assert.match(source, /if \[\[ "\$planned" != skipped \]\]; then last="\$sha"; break; fi/u);
+  // mobile_release_gate.test.mjs runs the filter that decides it.
+  assert.match(source, /\[\.jobs\[\] \| select\(\.name == "Decide what to build"\) \| \.conclusion\] == \["success"\]/u);
+  assert.match(source, /if \[\[ "\$built" == true \]\]; then last="\$sha"; break; fi/u);
 });
 
 test("the CLI reads the cron from the schedule payload, lists that window's dispatches and writes its outputs", () => {

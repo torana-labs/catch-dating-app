@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_metric_section.dart';
 import 'package:catch_ui/src/components/catch_option.dart';
+import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:catch_ui/src/primitives/catch_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
@@ -64,7 +65,10 @@ class CatchMetricPicker<T> extends StatelessWidget {
                 option.value == selected,
                 onChanged == null || !option.enabled
                     ? null
-                    : () => onChanged(option.value),
+                    : () {
+                        if (option.value != selected) catchSelectionHaptic();
+                        onChanged(option.value);
+                      },
               ),
           ])
             Semantics(

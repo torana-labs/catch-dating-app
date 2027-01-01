@@ -5,7 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 // The test font draws every letter as wide as it is tall, so a large button is
-// 14 for each letter of its label and 20 of padding on each side.
+// 14 for each letter of its label and 20 of padding on each side, or 12 where
+// it fills a width that leaves no more.
 Future<void> _pump(
   WidgetTester tester,
   Widget child, {
@@ -74,7 +75,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final (width, sideBySide) in [(480.0, true), (479.0, false)]) {
+  for (final (width, sideBySide) in [(448.0, true), (447.0, false)]) {
     testWidgets('two buttons in $width are '
         '${sideBySide ? 'side by side' : 'stacked'}', (tester) async {
       const labels = ['Copy link', 'WhatsApp group'];
@@ -103,11 +104,18 @@ void main() {
     });
   }
 
-  for (final (next, sideBySide) in [
-    ('Next: Rotate', true),
-    ('Next: Snacks and questions in the lobby', false),
+  for (final (next, width, short) in [
+    ('Next: Rotate', 640.0, 14 * 5 + 40),
+    // The long one gives up its side space first, then the short one.
+    ('Next: Rotate', 310.0, 14 * 5 + 40),
+    ('Next: Rotate', 300.0, 14 * 5 + 30),
+    ('Next: Rotate', 294.0, 14 * 5 + 24),
+    ('Next: Rotate', 293.0, null),
+    ('Next: Snacks and questions in the lobby', 672.0, 14 * 5 + 24),
+    ('Next: Snacks and questions in the lobby', 671.0, null),
   ]) {
-    testWidgets('a short button beside "$next" is '
+    final sideBySide = short != null;
+    testWidgets('a short button beside "$next" in $width is '
         '${sideBySide ? 'on its line' : 'above it'}', (tester) async {
       await _pump(
         tester,
@@ -118,16 +126,27 @@ void main() {
           railSide: CatchStackPlacement.start,
           children: [_button('Pause'), _button(next)],
         ),
-        width: 640,
+        width: width,
       );
 
       final pause = tester.getRect(find.widgetWithText(CatchButton, 'Pause'));
       final main = tester.getRect(find.widgetWithText(CatchButton, next));
       expect(pause.top == main.top, sideBySide);
-      expect(main.right - pause.left, 640);
-      expect(pause.width, sideBySide ? 14 * 5 + 40 : 640);
+      expect(main.right - pause.left, width);
+      expect(pause.width, short ?? width);
       expect(_lines(tester, 'Pause'), 1);
       expect(_lines(tester, next), 1);
     });
   }
+
+  testWidgets(
+    'a button alone uses the same side space before its label wraps',
+    (tester) async {
+      const label = 'How to get help';
+      await _pump(tester, _button(label), width: 14 * 15 + 24);
+      expect(_lines(tester, label), 1);
+      await _pump(tester, _button(label), width: 14 * 15 + 23);
+      expect(_lines(tester, label), 2);
+    },
+  );
 }

@@ -2,6 +2,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:catch_ui/src/primitives/catch_dashed_outline_painter.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
@@ -99,6 +100,24 @@ class _CatchChoiceTileState extends State<CatchChoiceTile> {
   void didUpdateWidget(CatchChoiceTile oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.onTap == null) _focused = false;
+    if (_tapped && widget.selected != oldWidget.selected) {
+      _tapped = false;
+      catchSelectionHaptic();
+    }
+  }
+
+  var _tapped = false;
+
+  /// A tap ticks once it has changed the choice: one that picks or takes out
+  /// this tile, and not one on the tile already picked or on an add card.
+  VoidCallback? get _tap {
+    final onTap = widget.onTap;
+    if (onTap == null) return null;
+    return () {
+      _tapped = true;
+      onTap();
+      WidgetsBinding.instance.addPostFrameCallback((_) => _tapped = false);
+    };
   }
 
   @override
@@ -319,7 +338,7 @@ class _CatchChoiceTileState extends State<CatchChoiceTile> {
         child: card,
       );
     }
-    final onTap = widget.onTap;
+    final onTap = _tap;
     return Semantics(
       container: true,
       excludeSemantics: true,

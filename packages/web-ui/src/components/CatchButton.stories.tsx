@@ -5,9 +5,12 @@ import {expect, userEvent, within} from "storybook/test";
 import {ReferenceComparison} from "../stories/referenceScreens";
 import {StoryPage} from "../stories/websiteV2Story";
 import {CatchButton, type CatchButtonSize, type CatchButtonVariant} from "./CatchButton";
+import {CatchIndexRow} from "./CatchIndexRow";
+import {CatchNotice} from "./CatchNotice";
 import {CatchRoot} from "./CatchRoot";
 import {CatchStack} from "./CatchStack";
 import {CatchSurface} from "./CatchSurface";
+import {CatchTable} from "./CatchTable";
 import {CatchText} from "./CatchText";
 
 const meta = {
@@ -199,4 +202,33 @@ export const System: Story = {
       </CatchRoot>
     );
   },
+};
+
+function RowEnds({name}: {name: string}) {
+  const row = <CatchIndexRow action={{label: "Copy", onPressed: noop}} density="regular" subtitle="outmore.example/night-owls" title="Web address" />;
+  return (
+    <CatchStack gap={24}>
+      {row}
+      <CatchSurface>{row}</CatchSurface>
+      <CatchNotice actions={[{label: "Try again", onPressed: noop}]} body="Check your connection." recipe="inline" title="This didn't load" tone="danger" />
+      <CatchTable
+        columns={[{key: "name", kind: "title", label: "Host"}, {align: "end", key: "id", label: "Actions", render: () => <CatchButton label="Open" onPressed={noop} variant="secondary" />}]}
+        label={name}
+        rows={[{id: "a", name: {title: "Night Owls", subtitle: "Mumbai"}}]}
+      />
+    </CatchStack>
+  );
+}
+
+/** Flutter's `CatchButton.row`: where a row, a table's line or a notice ends, by day and at night. */
+export const RowEnd: Story = {
+  render: () => (
+    <>
+      {(["day", "night"] as const).map((theme) => (
+        <CatchRoot key={theme} size="expanded" theme={theme}>
+          <CatchSurface block="plain" padding="lg"><RowEnds name={theme === "day" ? "Hosts by day" : "Hosts at night"} /></CatchSurface>
+        </CatchRoot>
+      ))}
+    </>
+  ),
 };

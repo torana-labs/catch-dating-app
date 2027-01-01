@@ -143,7 +143,6 @@ class ReviewsHistoryList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CatchSection(
-      title: context.l10n.reviewsHistoryWrittenTitle,
       children: [
         for (final row in rows)
           ReviewHistoryRow(row: row, onEditReview: onEditReview),
@@ -203,7 +202,6 @@ class ReviewsHistorySkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     return CatchSkeleton.content(
       child: CatchSection(
-        title: context.l10n.reviewsHistoryWrittenTitle,
         children: [
           for (var index = 0; index < 4; index++)
             const ReviewHistoryRowSkeleton(),

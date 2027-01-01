@@ -120,6 +120,10 @@
       "catch.badge",
       "catch.checkbox",
       "catch.chip",
+      "catch.confirm_dialog",
+      "catch.index_row",
+      "catch.meter",
+      "catch.tab_rail",
       "catch.top_bar"
     ],
     "catch_no_raw_motion": [
@@ -228,7 +232,7 @@
   },
   "generatedProbeMinimums": {
     "catch_no_raw_button_control": 5,
-    "catch_no_raw_material_control": 6
+    "catch_no_raw_material_control": 10
   },
   "generatedProbeComponents": [
     {
@@ -248,8 +252,16 @@
       "code": "catch_no_raw_material_control"
     },
     {
+      "component": "catch.confirm_dialog",
+      "code": "catch_no_raw_material_control"
+    },
+    {
       "component": "catch.field",
       "code": "catch_no_raw_button_control"
+    },
+    {
+      "component": "catch.index_row",
+      "code": "catch_no_raw_material_control"
     },
     {
       "component": "catch.loading_indicator",
@@ -260,11 +272,19 @@
       "code": "catch_no_raw_button_control"
     },
     {
+      "component": "catch.meter",
+      "code": "catch_no_raw_material_control"
+    },
+    {
       "component": "catch.range_slider",
       "code": "catch_no_raw_button_control"
     },
     {
       "component": "catch.surface",
+      "code": "catch_no_raw_material_control"
+    },
+    {
+      "component": "catch.tab_rail",
       "code": "catch_no_raw_material_control"
     },
     {

@@ -24,7 +24,6 @@ import 'package:catch_safety/data/safety_repository.dart';
 import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';
 import 'package:catch_test_support/design_fixtures/utility_surface_fixtures.dart';
 import 'package:catch_test_support/photo_uploads.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -293,15 +292,9 @@ class _SettingsPlaceholder extends StatelessWidget {
   const _SettingsPlaceholder();
 
   @override
-  Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return Scaffold(
-      body: Center(
-        child: Text(
-          'Settings',
-          style: CatchTextStyles.titleL(context, color: t.ink),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const Scaffold(
+    body: Center(
+      child: CatchText('Settings', variant: CatchTextVariant.titleBar),
+    ),
+  );
 }

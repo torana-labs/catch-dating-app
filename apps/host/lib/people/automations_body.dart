@@ -116,7 +116,10 @@ class HostAutomationsBody extends StatelessWidget {
           ),
           CatchSection(
             title: l10n.hostPeopleAutomationsKeepingTitle,
-            note: l10n.hostPeopleAutomationsKeepingKicker,
+            // Each message says when it goes; only an empty list needs telling.
+            note: state.keepingPeople.isEmpty
+                ? l10n.hostPeopleAutomationsKeepingKicker
+                : null,
             empty: l10n.hostPeopleAutomationsEmpty,
             children: [
               for (final rule in state.keepingPeople)
@@ -135,7 +138,6 @@ class HostAutomationsBody extends StatelessWidget {
             onPressed: onAdd,
           ),
           CatchSection(
-            title: l10n.hostPeopleAutomationsWhatsappSection,
             children: [
               CatchLinkRow(
                 key: const ValueKey<String>('host-automations-whatsapp'),

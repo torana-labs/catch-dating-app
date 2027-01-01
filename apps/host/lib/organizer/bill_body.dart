@@ -50,8 +50,7 @@ class OrganizerBillBody extends StatelessWidget {
         if (bills == null && state.error != null)
           CatchNotice.inline(
             key: const ValueKey<String>('bill-unreadable'),
-            title: l10n.hostOrganizerBillsFailedTitle,
-            body: l10n.hostOrganizerBillsFailedBody,
+            body: l10n.hostOrganizerBillsFailedTitle,
             tone: CatchNoticeTone.warning,
             actions: [
               CatchNoticeAction(

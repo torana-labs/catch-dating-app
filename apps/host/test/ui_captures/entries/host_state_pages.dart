@@ -72,12 +72,15 @@ import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_programmes/data/host_work_repository.dart';
 import 'package:catch_programmes/data/organizer_program_views_repository.dart';
+import 'package:catch_programmes/data/program_planner_repository.dart';
+import 'package:catch_programmes/data/program_room_views_repository.dart';
 import 'package:catch_programmes/data/program_setup_repository.dart';
 import 'package:catch_programmes/data/program_staff_invites_repository.dart';
 import 'package:catch_programmes/data/program_transport_views_repository.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:catch_programmes/domain/host_work_assignment.dart';
 import 'package:catch_programmes/domain/program_live_models.dart';
+import 'package:catch_programmes/domain/program_message_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/today/host_today_fixtures.dart';
@@ -91,6 +94,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../support/organizer/organizer_captures.dart';
 import '../../support/people/people_captures.dart';
 import '../../support/people/people_fixtures.dart';
+import '../../support/programs/planner_captures.dart';
 import '../../support/programs/planner_fixtures.dart';
 import '../../support/programs/staff_captures.dart';
 import '../../support/programs/staff_fixtures.dart';
@@ -457,6 +461,10 @@ List<Object> _hotel(AsyncValue<ProgramHotelInbound> value) => [
     staffProgramId,
     staffHotelId,
   ).overrideWithValue(value),
+  programHotelRoomsProvider(
+    staffProgramId,
+    staffHotelId,
+  ).overrideWith((ref) => Stream.value(staffRooms())),
 ];
 
 final _noInbound = ProgramHotelInbound(
@@ -549,6 +557,9 @@ final _refusedProgram = HostProgramState(
 List<Object> _program(HostProgramState state) => [
   ..._planner(),
   hostProgramControllerProvider(plannerProgramId).overrideWithValue(state),
+  programPlannedMessagesProvider(plannerProgramId).overrideWith(
+    (ref) => Stream.value(const ProgramPlannedMessages(messages: [])),
+  ),
   programWorkEntryProvider(
     plannerProgramId,
     null,
@@ -570,6 +581,7 @@ List<Object> _programs(AsyncValue<List<OrganizerProgramListRow>> value) => [
 
 List<Object> _rooms(HostProgramRoomsState state) => [
   ..._planner(),
+  ...plannerProgramReads,
   hostProgramRoomsControllerProvider(
     plannerProgramId,
     null,

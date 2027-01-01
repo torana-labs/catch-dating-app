@@ -3,6 +3,7 @@ import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
 import 'package:catch_ui/src/components/catch_contract_field_policy.dart';
 import 'package:catch_ui/src/components/catch_slider_input.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
+import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Edits an ordered numeric interval through two independently movable ends.
@@ -45,6 +46,7 @@ class CatchRangeInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
+    final onChanged = this.onChanged;
     final effectiveMin =
         CatchContractFieldPolicy.effectiveMinimum(
           minimumContract,
@@ -77,7 +79,15 @@ class CatchRangeInput extends StatelessWidget {
         divisions: effectiveDivisions,
         values: values,
         semanticFormatterCallback: semanticValueBuilder,
-        onChanged: onChanged,
+        onChanged: onChanged == null
+            ? null
+            : (next) {
+                // A smooth slider has no steps to feel.
+                if (effectiveDivisions != null && next != values) {
+                  catchSelectionHaptic();
+                }
+                onChanged(next);
+              },
         onChangeEnd: onChangeEnd,
       ),
     );

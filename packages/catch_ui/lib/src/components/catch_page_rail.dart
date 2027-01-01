@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_option.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:flutter/foundation.dart';
@@ -97,7 +98,10 @@ class _CatchPageRailState<T> extends State<CatchPageRail<T>> {
 
     VoidCallback? tapOf(CatchOption<T> option) =>
         option.enabled && widget.onChanged != null
-        ? () => widget.onChanged!(option.value)
+        ? () {
+            if (option.value != widget.selected) catchSelectionHaptic();
+            widget.onChanged!(option.value);
+          }
         : null;
     final position = widget.position;
     // A line that follows a finger moves with it and adds nothing.

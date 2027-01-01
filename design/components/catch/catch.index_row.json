@@ -1,8 +1,18 @@
 {
   "id": "catch.index_row",
   "enforcement": {
-    "code": "catch_index_row_keeps_its_date_tile",
-    "vehicle": "plugin"
+    "code": "catch_no_raw_material_control",
+    "codes": [
+      "catch_index_row_keeps_its_date_tile"
+    ],
+    "vehicle": "plugin",
+    "replaces": [
+      "ListTile"
+    ],
+    "replacement": "CatchIndexRow",
+    "steeringGroup": "control",
+    "steeringCode": "catch_no_raw_material_control",
+    "probeSeed": "ListTile()"
   },
   "name": "CatchIndexRow",
   "status": "active",
@@ -368,7 +378,6 @@
       "theme.light.color.primary"
     ],
     "dartRoles": [
-      "CatchTextStyles.titleL",
       "CatchTextStyles.supporting",
       "CatchText",
       "CatchButton",

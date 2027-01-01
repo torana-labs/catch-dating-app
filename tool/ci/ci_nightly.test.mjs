@@ -161,7 +161,7 @@ test("ci.yml has no cron of its own, takes `nightly`, titles the nightly, and ke
   const ci = workflow("ci.yml");
   assert.doesNotMatch(ci, /schedule/u);
   assert.match(ci, /^  workflow_dispatch:\n    inputs:\n      nightly:\n        description: .*\n        required: false\n        type: boolean\n        default: false\n/mu);
-  assert.match(ci, /github\.event_name == 'workflow_dispatch' && inputs\.nightly && 'CI nightly' \|\| 'CI' \}\}/u);
+  assert.match(ci, /github\.event_name == 'workflow_dispatch' && inputs\.nightly && 'CI nightly' \|\|\n/u);
   // The plan runs the nightly in full; nightly and base_sha never combine.
   assert.match(ci, /REQUEST_FULL: \$\{\{ inputs\.nightly \|\| inputs\.full \}\}/u);
   assert.match(ci, /if \[\[ "\$NIGHTLY" == "true" \]\]; then\n(?:.*\n){1,6}?\s+event_mode="nightly"\n\s+base_sha="\$\{HEAD_SHA\}\^"\n\s+full_flag=\(--full\)/u);
@@ -170,10 +170,12 @@ test("ci.yml has no cron of its own, takes `nightly`, titles the nightly, and ke
   assert.match(ci, /\(github\.event_name == 'merge_group' \|\| \(github\.event_name == 'workflow_dispatch' && inputs\.nightly\) \|\|/u);
   assert.match(ci, /NIGHTLY: \$\{\{ github\.event_name == 'workflow_dispatch' && inputs\.nightly \}\}\n/u);
   assert.match(ci, /"\$\{EVENT_NAME:-\}" == merge_group \|\| "\$\{NIGHTLY:-\}" == true \|\|/u);
-  assert.match(ci, /automatic_source_sha: \$\{\{ needs\.plan\.outputs\.source_sha \}\}\n\s+nightly: \$\{\{ github\.event_name == 'workflow_dispatch' && inputs\.nightly \}\}\n/u);
+  // The nightly uses no Mac: it never renders captures or asks for the iOS builds.
+  assert.match(ci, /allow_render: \$\{\{ [^\n]*&& !inputs\.nightly \}\}\n/u);
+  assert.match(ci, /probe_native: \$\{\{ [^\n]*&& !inputs\.nightly \}\}\n/u);
   const captures = workflow("marketing-captures.yml");
-  assert.match(captures, /if: \$\{\{ inputs\.nightly && inputs\.automatic_source_sha != '' \}\}/u);
-  assert.match(captures, /CAPTURE_NIGHTLY: \$\{\{ inputs\.nightly \|\| false \}\}/u);
+  assert.match(captures, /if: \$\{\{ inputs\.probe_native && inputs\.automatic_source_sha != '' \}\}/u);
+  assert.match(captures, /CAPTURE_NIGHTLY: \$\{\{ inputs\.probe_native \|\| false \}\}/u);
   assert.doesNotMatch(captures, /'schedule'/u);
 });
 

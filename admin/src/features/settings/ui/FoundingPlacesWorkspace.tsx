@@ -55,7 +55,7 @@ function FoundingPlacesSheet({controller, editor}: {controller: FoundingPlacesCo
   const {isSaving, setDraft, trialDays, unopenedCities} = controller;
   const {draft, offer, problems, saveError} = editor;
   return (
-    <CatchSheet recipe="standard" pinFooter open onClose={() => { if (!isSaving) controller.cancel(); }}
+    <CatchSheet open onClose={() => { if (!isSaving) controller.cancel(); }}
       title={offer ? `Founding places in ${marketLabel(offer.marketId)}` : "Open a city"}
       subtitle={offer ? placesLine(offer) : undefined}
       footer={<CatchButton fullWidth label={isSaving ? "Saving" : offer ? "Save" : "Open city"}

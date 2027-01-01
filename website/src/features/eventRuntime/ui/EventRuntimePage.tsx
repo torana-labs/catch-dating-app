@@ -141,6 +141,16 @@ function RuntimeStage({controller, format}: {controller: EventRuntimeController;
   switch (controller.stage) {
     case "loading":
       return <CatchSkeleton count={4} label={copy.brand} shape="rows" />;
+    case "failed":
+      return (
+        <>
+          <JoinHead body={controller.status.message} title={copy.failedTitle} />
+          <CatchStack align="start">
+            <CatchButton label={copy.failedAction} onPressed={() => void controller.retryLoad()}
+              status={pending ? "loading" : "idle"} />
+          </CatchStack>
+        </>
+      );
     case "unavailable":
       return (
         <>
@@ -246,18 +256,18 @@ function RuntimeStage({controller, format}: {controller: EventRuntimeController;
   }
 }
 
-/** The join frame's opening: the tonight badge, the page title and its lead. */
+/** The join frame's opening: when and where, the page title and its lead. */
 function JoinHead({event, title, body}: {event?: RuntimeEvent | null; title: string; body?: string}) {
   return (
     <>
-      {event ? (
-        <CatchStack align="start">
-          <CatchBadge label={event.serverTimeMillis >= event.startTimeMillis ?
-            copy.joinBadge(event.locationName) :
-            copy.joinBadgeUpcoming(event.locationName, formatEventTime(event.startTimeMillis))} recipe="live" />
-        </CatchStack>
-      ) : null}
       <CatchStack gap={8}>
+        {event ? (
+          <CatchText tone="secondary" variant="label-kicker">
+            {event.serverTimeMillis >= event.startTimeMillis ?
+              copy.joinKicker(event.locationName) :
+              copy.joinKickerUpcoming(event.locationName, formatEventTime(event.startTimeMillis))}
+          </CatchText>
+        ) : null}
         <CatchText as="h1" variant="page-title">{title}</CatchText>
         {body ? <CatchText tone="secondary" variant="body">{body}</CatchText> : null}
       </CatchStack>

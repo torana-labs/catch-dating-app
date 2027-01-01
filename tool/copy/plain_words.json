@@ -6,7 +6,7 @@
     {"word": "roster", "match": "rosters?", "say": "guest list", "left": 0},
     {"word": "attendee", "match": "attendees?", "say": "guest", "left": 1},
     {"word": "participant", "match": "participants?", "say": "guest, or people", "left": 0},
-    {"word": "scope", "match": "scopes?", "say": "the event, page or program by name", "left": 1},
+    {"word": "scope", "match": "scopes?", "say": "the event, page or program by name", "left": 0},
     {"word": "eligible", "match": "(?:in)?eligib(?:le|ility)", "say": "can, or can't, and why", "left": 0},
     {"word": "consent version", "match": "consent version", "say": "nothing; keep it out of sight", "left": 0},
     {"word": "retention", "match": "retention", "say": "how long you keep it", "left": 0},
@@ -21,10 +21,10 @@
     {"word": "ad hoc", "match": "ad[- ]hoc", "say": "one by one", "left": 0},
     {"word": "routed", "match": "routed", "say": "sent, or staying at", "left": 0},
     {"word": "synthetic", "match": "synthetic", "say": "practice", "left": 0},
-    {"word": "inject", "match": "inject(?:ed|s|ing)?", "say": "add, or try", "left": 3},
+    {"word": "inject", "match": "inject(?:ed|s|ing)?", "say": "add, or try", "left": 0},
     {"word": "fork", "match": "fork(?:ed|s|ing)?", "say": "copy", "left": 0},
-    {"word": "revision", "match": "revisions?", "say": "version, or changes", "left": 2},
-    {"word": "field names from the system", "match": "fire mode|send sense|(?:connection|template|scope) ids?|preference key|notification type", "say": "the question the person is answering", "left": 5},
+    {"word": "revision", "match": "revisions?", "say": "version, or changes", "left": 0},
+    {"word": "field names from the system", "match": "fire mode|send sense|(?:connection|template|scope) ids?|preference key|notification type", "say": "the question the person is answering", "left": 0},
     {"word": "night", "match": "nights?", "say": "the event, unless it is a time of day or in the name of a kind of event", "left": 6},
     {"word": "cancelled", "match": "cancell(?:ed|ing)", "say": "canceled, canceling", "left": 0}
   ]

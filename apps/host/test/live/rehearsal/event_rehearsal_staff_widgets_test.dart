@@ -55,8 +55,7 @@ void main() {
                   child: const Scaffold(
                     body: Align(
                       alignment: Alignment.bottomCenter,
-                      child: CatchSheet(
-                        mode: CatchSheetMode.scrollable,
+                      child: CatchSheet.standard(
                         title: 'Practice tools',
                         child: EventRehearsalStaffSection(
                           sessionId: 'practice-room',
