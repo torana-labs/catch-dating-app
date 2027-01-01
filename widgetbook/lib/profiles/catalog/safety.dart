@@ -1,5 +1,7 @@
 import 'package:catch_pages/profile/public_profile_screen.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
+import 'package:catch_safety/domain/person_report_reason.dart';
+import 'package:catch_safety/parts/person_report_sheet.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -87,6 +89,40 @@ Widget publicProfileReportSheetStates(BuildContext context) {
           ),
         ),
       ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Report sheet',
+  type: PersonReportSheet,
+  path: '[P1 product surfaces]/Safety',
+)
+Widget personReportSheetStates(BuildContext context) {
+  return WidgetbookProfileProfileCatalog(
+    title: 'PersonReportSheet',
+    contractId: 'catch.sheet.person_report',
+    children: [
+      for (final (label, onSend) in [
+        ('pick a reason and send', (PersonReportReason _) async {}),
+        (
+          'a report that does not go out',
+          (PersonReportReason _) async => throw StateError('No answer'),
+        ),
+      ])
+        WidgetbookProfileStateCard(
+          label: label,
+          child: WidgetbookProfileSectionFrame(
+            height: WidgetbookPreviewLayout.profileWidePreviewExtent,
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: PersonReportSheet(
+                name: widgetbookProfileTargetProfile.name,
+                onSend: onSend,
+              ),
+            ),
+          ),
+        ),
     ],
   );
 }
