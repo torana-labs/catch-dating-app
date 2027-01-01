@@ -740,7 +740,7 @@ void main() {
       expect(find.text('Mark all read'), findsNothing);
     });
 
-    testWidgets('notification row navigation failures show branded feedback', (
+    testWidgets('a notification that does not open says so over its row', (
       tester,
     ) async {
       final notifications = [
@@ -772,10 +772,16 @@ void main() {
       await _pumpDashboardUi(tester);
       await _pumpDashboardUi(tester);
 
-      await tester.tap(find.text('Deep link catch'));
-      await _pumpDashboardUi(tester);
+      final row = find.text('Deep link catch');
+      await tester.tap(row);
+      await pumpFeatureUiFor(tester, const Duration(seconds: 30));
 
-      expect(find.text('Something went wrong. Try again.'), findsOneWidget);
+      final said = find.text('That didn’t open. Try again.');
+      expect(said, findsOneWidget);
+      expect(
+        tester.getBottomLeft(said).dy,
+        lessThan(tester.getTopLeft(row).dy),
+      );
     });
 
     testWidgets('notification rows are CatchIndexRow rows', (tester) async {

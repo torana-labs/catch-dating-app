@@ -1,3 +1,4 @@
+import {monthDayTime, readerTimeZone} from "@catch/web-data/dates";
 import {
   CatchButton, CatchDialog, CatchEmptyState, CatchIndexRow, CatchSection, CatchSheet, CatchStack, CatchText,
 } from "@catch/web-ui";
@@ -71,8 +72,7 @@ const outcomes: Record<AssistantActivityEntry["outcome"], string> = {
   done: "Looked up", previewed: "Previewed", saved: "Saved", asked: "Asked for approval",
   approved: "Approved", declined: "Declined", refused: "Refused", failed: "Failed",
 };
-const timeLabel = (at: string) => new Intl.DateTimeFormat("en-IN",
-  {day: "numeric", month: "short", hour: "numeric", minute: "2-digit"}).format(new Date(at));
+const timeLabel = (at: string) => monthDayTime(at, readerTimeZone);
 
 /** "hosts.settleDuplicate" reads "Hosts: settle duplicate". */
 function actionLabel(action: string): string {

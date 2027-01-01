@@ -125,7 +125,7 @@ class CreateStepForm extends StatelessWidget {
               CreateRoutePlanSection(
                 activityKind: facts.event.eventFormat.activityKind,
                 plan: editRoutePlanOf(state.draft),
-                onChanged: state.canChange ? edit.onRoutePlan : null,
+                onChanged: state.locked ? null : edit.onRoutePlan,
                 initialCenter: _routeCenter(state),
                 enableNetworkTiles: enableNetworkTiles,
               ),

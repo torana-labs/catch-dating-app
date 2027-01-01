@@ -11,6 +11,7 @@ import 'package:catch_host_app/live/formats/formats_sweep_state.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -251,6 +252,34 @@ void main() {
       expect(marked, ['Sid Rao']);
       expect(called, ['+919800000002']);
       expect(closed, 1);
+    });
+
+    testWidgets('a mark that was not saved says so over its runner', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        HostFormatsRunBody(
+          state: run(back: {0, 1}),
+          now: _runStart,
+          markErrors: {'attendee-3': StateError('offline')},
+          onAccounted: (_) {},
+          onCall: (_) {},
+          onClose: () {},
+          onRetry: () {},
+        ),
+      );
+      final said = find.byType(CatchLocalizedErrorBanner);
+      expect(said, findsOneWidget);
+      double top(Finder finder) => tester.getTopLeft(finder).dy;
+      expect(
+        top(said),
+        greaterThan(top(find.byKey(const ValueKey('formats-out-attendee-2')))),
+      );
+      expect(
+        top(said),
+        lessThan(top(find.byKey(const ValueKey('formats-out-attendee-3')))),
+      );
     });
 
     testWidgets('once everyone is back, offers to close the route', (

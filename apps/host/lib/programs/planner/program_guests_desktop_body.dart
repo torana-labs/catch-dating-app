@@ -1,5 +1,4 @@
 import 'package:catch_host_app/programs/planner/parts/program_guest_groups_section.dart';
-import 'package:catch_host_app/programs/planner/parts/program_household_reply_row.dart';
 import 'package:catch_host_app/programs/planner/parts/program_reply_badge.dart';
 import 'package:catch_host_app/programs/planner/program_guests_body.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
@@ -11,7 +10,7 @@ import 'package:flutter/widgets.dart';
 
 /// The guest list on an expanded window: People or Households and the reply
 /// filter over one table (the name, one badge column per function, side and
-/// groups), the reply key, then the guest groups. Households also offers
+/// groups), then the guest groups. Households also offers
 /// the ones worth making and lists the guests who have none.
 class HostProgramGuestsDesktopBody extends StatelessWidget {
   const HostProgramGuestsDesktopBody({
@@ -110,25 +109,28 @@ class HostProgramGuestsDesktopBody extends StatelessWidget {
                       ? l10n.hostProgramGuestsColumnHousehold
                       : l10n.hostProgramGuestsColumnGuest,
                   variant: CatchTableColumnVariant.title,
-                  flex: 3,
+                  flex: 4,
                 ),
                 byHousehold
                     ? CatchTableColumn(
                         label: l10n.hostProgramStatGuests,
                         variant: CatchTableColumnVariant.number,
+                        flex: 2,
                       )
                     : CatchTableColumn(
                         label: l10n.hostProgramGuestsColumnHousehold,
-                        flex: 2,
+                        flex: 3,
                       ),
                 for (final function in functions)
                   CatchTableColumn(
                     label: function.name,
                     variant: CatchTableColumnVariant.badge,
+                    // Wide enough for "No reply" from a small tablet on.
+                    flex: 2,
                   ),
                 CatchTableColumn(
                   label: l10n.hostProgramGuestsColumnGroups,
-                  flex: 3,
+                  flex: 4,
                 ),
               ],
               children: [
@@ -177,7 +179,6 @@ class HostProgramGuestsDesktopBody extends StatelessWidget {
               ],
             ),
           ),
-        if (byHousehold && functions.isNotEmpty) const ProgramReplyKeyRow(),
         if (byHousehold && households.isNotEmpty)
           CatchText(
             l10n.hostProgramGuestsShowing(
@@ -187,13 +188,8 @@ class HostProgramGuestsDesktopBody extends StatelessWidget {
             variant: CatchTextVariant.bodyMeta,
             tone: CatchTextTone.secondary,
           ),
-        if (state.unaffiliated case final unaffiliated
-            when byHousehold && unaffiliated.isNotEmpty)
-          ProgramNoHouseholdSection(
-            state: state,
-            guests: unaffiliated,
-            onEditGuest: onOpenGuest,
-          ),
+        if (byHousehold && state.unaffiliated.isNotEmpty)
+          ProgramNoHouseholdSection(state: state, onOpenGuest: onOpenGuest),
         ProgramGuestGroupsSection(
           groups: groups,
           hotels: state.detail?.hotels ?? const <ProgramHotel>[],

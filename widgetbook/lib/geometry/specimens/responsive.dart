@@ -21,7 +21,7 @@ Widget responsivePageContextMatrix(BuildContext context) {
     title: 'Responsive page contexts',
     contractIds: const [
       'catch.screen_body',
-      'catch.section_stack',
+      'catch.stack',
       'catch.section',
       'catch.top_bar',
       'catch.tab_bar',
@@ -43,7 +43,7 @@ Widget responsivePageContextMatrix(BuildContext context) {
         viewportWidth: _compactPhoneViewportWidth,
         viewportHeight: _compactViewportHeight,
         platform: TargetPlatform.iOS,
-        composition: CatchSectionListMode.centered,
+        twoColumns: false,
       ),
       _responsivePageContextSpecimen(
         context,
@@ -53,7 +53,7 @@ Widget responsivePageContextMatrix(BuildContext context) {
         viewportWidth: _tabletPortraitViewportWidth,
         viewportHeight: _compactViewportHeight,
         platform: TargetPlatform.android,
-        composition: CatchSectionListMode.centered,
+        twoColumns: false,
       ),
       _responsivePageContextSpecimen(
         context,
@@ -63,7 +63,7 @@ Widget responsivePageContextMatrix(BuildContext context) {
         viewportWidth: _tabletWorkspaceViewportWidth,
         viewportHeight: _tabletViewportHeight,
         platform: TargetPlatform.android,
-        composition: CatchSectionListMode.adaptiveTwoColumn,
+        twoColumns: true,
       ),
       _responsivePageContextSpecimen(
         context,
@@ -73,7 +73,7 @@ Widget responsivePageContextMatrix(BuildContext context) {
         viewportWidth: _expandedViewportWidth,
         viewportHeight: _expandedViewportHeight,
         platform: TargetPlatform.android,
-        composition: CatchSectionListMode.adaptiveTwoColumn,
+        twoColumns: true,
       ),
       _responsivePageContextSpecimen(
         context,
@@ -83,7 +83,7 @@ Widget responsivePageContextMatrix(BuildContext context) {
         viewportWidth: _splitScreenViewportWidth,
         viewportHeight: _compactViewportHeight,
         platform: TargetPlatform.iOS,
-        composition: CatchSectionListMode.adaptiveTwoColumn,
+        twoColumns: true,
       ),
     ],
   );
@@ -136,9 +136,7 @@ Widget _keyboardFocusTreatmentSample(
     child: WidgetbookFrame(
       padding: CatchSurfacePadding.none,
       clip: true,
-      child: CatchSectionList.inset(
-        emptyStateOmitted: true,
-        padding: CatchInsets.pageBody,
+      child: CatchPageBody.screen(
         children: [
           CatchSection(
             title: 'Notifications',
@@ -257,10 +255,7 @@ Widget _mixedSectionPageSample(
     child: WidgetbookFrame(
       padding: CatchSurfacePadding.none,
       clip: true,
-      child: CatchSectionList.inset(
-        emptyStateOmitted: true,
-        padding: CatchInsets.pageBody,
-        gap: CatchGaps.section,
+      child: CatchPageBody.screen(
         children: [
           _mixedContainedSection(
             context,
@@ -356,7 +351,7 @@ Widget _responsivePageContextSpecimen(
   required double viewportWidth,
   required double viewportHeight,
   required TargetPlatform platform,
-  required CatchSectionListMode composition,
+  required bool twoColumns,
 }) {
   return widgetbookGeometrySpecimen(
     context,
@@ -382,7 +377,7 @@ Widget _responsivePageContextSpecimen(
           child: _responsiveGeometryShell(
             context,
             viewportWidth: viewportWidth,
-            composition: composition,
+            twoColumns: twoColumns,
           ),
         ),
       ),
@@ -425,7 +420,7 @@ Widget _scaledReviewViewport(
 Widget _responsiveGeometryShell(
   BuildContext context, {
   required double viewportWidth,
-  required CatchSectionListMode composition,
+  required bool twoColumns,
 }) {
   return CatchAppShell(
     // Nothing above the specimen is a CatchRoot, so the auto layout would
@@ -446,21 +441,14 @@ Widget _responsiveGeometryShell(
         variant: CatchTopBarVariant.tool,
         title: 'Event settings',
       ),
-      body: CatchPageBody.screen(
-        child: CatchSectionList.responsive(
-          emptyStateOmitted: true,
-          mode: composition,
-          items: [
-            CatchSectionListItem(
-              child: _responsiveEventSettingsSection(context),
-            ),
-            CatchSectionListItem(
-              lane: CatchSectionListPlacement.secondary,
-              child: _responsiveNotificationSection(context),
-            ),
-            CatchSectionListItem(child: _responsivePrivacySection(context)),
-          ],
-        ),
+      body: CatchPageBody.sections(
+        [
+          _responsiveEventSettingsSection(context),
+          if (!twoColumns) _responsiveNotificationSection(context),
+          _responsivePrivacySection(context),
+        ],
+        aside: [if (twoColumns) _responsiveNotificationSection(context)],
+        lane: twoColumns ? CatchPageBodySize.full : CatchPageBodySize.reading,
       ),
     ),
   );

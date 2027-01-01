@@ -1,6 +1,5 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_assignment_features.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -113,47 +112,44 @@ class _HostFormatsTypedAnswersSectionState
       for (final group in widget.groups) group.groupId: group.label,
       for (final option in widget.options) option.optionId: option.label,
     };
-    return CatchStack(
-      gap: CatchStackGap.g8,
+    return CatchSection(
+      title: l10n.hostFormatsTypedTitle,
+      note: l10n.hostFormatsTypedNote,
+      footer: hidden
+          ? CatchText(
+              l10n.hostFormatsTypedHidden(count: widget.unsortedGuestCount),
+              variant: CatchTextVariant.bodySmall,
+            )
+          : null,
       children: [
-        CatchSection(
-          title: l10n.hostFormatsTypedTitle,
-          note: l10n.hostFormatsTypedNote,
-          children: [
-            for (final answer in _answers)
-              CatchField<String>.select(
-                key: ValueKey<String>('formats-typed-$answer'),
-                copy: catchFieldCopy(l10n),
-                title: answer,
-                helperText: _counts[answer] == null
-                    ? null
-                    : l10n.hostFormatsTypedGuests(count: _counts[answer]!),
-                contractExemption:
-                    'Picks a group for a typed answer; the saved rule is '
-                    'validated by the server.',
-                values: [
-                  _none,
-                  for (final option in widget.options) option.optionId,
-                  for (final group in widget.groups)
-                    if (!_isOption(group.groupId)) group.groupId,
-                  _new,
-                ],
-                value: _groupOf(answer),
-                itemLabelBuilder: (id) => switch (id) {
-                  _none => l10n.hostFormatsTypedUnsorted,
-                  _new => l10n.hostFormatsTypedNewGroup,
-                  _ => labels[id] ?? id,
-                },
-                onChanged: (id) {
-                  if (id != null) _sort(answer, id);
-                },
-              ),
-          ],
-        ),
-        if (hidden)
-          CatchText(
-            l10n.hostFormatsTypedHidden(count: widget.unsortedGuestCount),
-            variant: CatchTextVariant.bodySmall,
+        for (final answer in _answers)
+          CatchChoiceField<String>(
+            key: ValueKey<String>('formats-typed-$answer'),
+            label: answer,
+            help: _counts[answer] == null
+                ? null
+                : l10n.hostFormatsTypedGuests(count: _counts[answer]!),
+            value: _groupOf(answer),
+            options: [
+              for (final id in [
+                _none,
+                for (final option in widget.options) option.optionId,
+                for (final group in widget.groups)
+                  if (!_isOption(group.groupId)) group.groupId,
+                _new,
+              ])
+                CatchSelectionMenuItem(
+                  value: id,
+                  label: switch (id) {
+                    _none => l10n.hostFormatsTypedUnsorted,
+                    _new => l10n.hostFormatsTypedNewGroup,
+                    _ => labels[id] ?? id,
+                  },
+                ),
+            ],
+            onChanged: (id) {
+              if (id != null) _sort(answer, id);
+            },
           ),
       ],
     );

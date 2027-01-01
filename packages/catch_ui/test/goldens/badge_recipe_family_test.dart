@@ -49,10 +49,7 @@ void main() {
                   ('unread $count', CatchCountBadge.label(count: count)),
                 (
                   'new match',
-                  const CatchStatusIndicator(
-                    size: CatchSpacing.s2,
-                    semanticsLabel: 'New match',
-                  ),
+                  const CatchStatusIndicator(size: CatchSpacing.s2),
                 ),
               ])
                 SizedBox(

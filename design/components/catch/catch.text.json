@@ -182,13 +182,6 @@
         "notes": "Tabular figures."
       },
       {
-        "name": "semanticsLabel",
-        "type": "string",
-        "required": false,
-        "dartType": "String?",
-        "tsType": "string"
-      },
-      {
         "name": "trailing",
         "type": "widget",
         "required": false,

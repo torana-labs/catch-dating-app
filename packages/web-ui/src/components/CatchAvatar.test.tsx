@@ -34,15 +34,6 @@ describe("CatchAvatar", () => {
     expect(surface(container).dataset.initials).toBe("RC");
   });
 
-  it("obscures photos and person initials, never an activity fallback, and shows the online dot", () => {
-    const person = render(<CatchAvatar name="Private guest" obscured size={56} status="online" />);
-    expect(person.container.querySelector("[data-obscured]")).toBeTruthy();
-    expect(person.container.querySelectorAll(":scope > span > span")).toHaveLength(2);
-    cleanup();
-    const activity = render(<CatchAvatar colors={colors} name="Run club" obscured size={56} />);
-    expect(activity.container.querySelector("[data-obscured]")).toBeNull();
-  });
-
   it("marks a checked-in guest with the green corner dot, and an away person with the yellow one", () => {
     const checkedIn = render(<CatchAvatar name="Tara Iyer" size={48} status="checkedIn" />);
     const dot = checkedIn.container.querySelector("[data-status]") as HTMLElement;

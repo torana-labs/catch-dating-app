@@ -84,12 +84,12 @@ export function AccountPageView(props: AccountPageViewProps) {
                 <CatchText as="h2" variant="title-row">{signInCopy.title}</CatchText>
                 <CatchText as="p" tone="secondary" variant="body-small">{signInCopy.subtitle}</CatchText>
               </CatchStack>
-              <CatchStack align="start"><SignInButton label={copy.signedOut.action} size="md" variant="primary" /></CatchStack>
+              <CatchStack align="start"><SignInButton label={copy.signedOut.action} variant="primary" /></CatchStack>
               <CatchText as="p" tone="secondary" variant="body-small">{copy.signedOut.note}</CatchText>
             </CatchStack>
           </Block> : null}
           {phase === "failed" ? <CatchEmptyState
-            actions={<CatchButton label={copy.retry} onPressed={props.refresh} size="md" variant="secondary" />}
+            actions={<CatchButton label={copy.retry} onPressed={props.refresh} variant="secondary" />}
             message={copy.failed} /> : null}
           {ready ? <AccountTabPanel {...props} /> : null}
         </CatchFlowLayout>
@@ -121,7 +121,7 @@ function AccountTabPanel(props: AccountPageViewProps) {
 function PlansTab({account, openPass}: AccountPageViewProps) {
   const {upcoming, past} = splitPlans(account?.plans ?? []);
   if (!upcoming.length && !past.length) {
-    return <CatchEmptyState actions={<CatchButton href={copy.plans.exploreHref} label={copy.plans.explore} size="md" variant="secondary" />}
+    return <CatchEmptyState actions={<CatchButton href={copy.plans.exploreHref} label={copy.plans.explore} variant="secondary" />}
       message={copy.plans.emptyMessage} title={copy.plans.emptyTitle} />;
   }
   return (
@@ -193,7 +193,7 @@ function FollowingTab({account, unfollow, busy}: AccountPageViewProps) {
   const follows = account?.follows ?? [];
   return (
     <Block><CatchSection count={follows.length} dividers="between" title={copy.following.title}
-      empty={<CatchEmptyState actions={<CatchButton href={copy.plans.exploreHref} label={copy.plans.explore} size="md" variant="secondary" />}
+      empty={<CatchEmptyState actions={<CatchButton href={copy.plans.exploreHref} label={copy.plans.explore} variant="secondary" />}
         message={copy.following.emptyMessage} title={copy.following.emptyTitle} />}>
       {follows.map((follow) => (
         <CatchIndexRow
@@ -264,7 +264,7 @@ function DetailsTab({details, phoneStep, signOut}: AccountPageViewProps) {
           <CatchField helperText={copy.details.birthHint} keyboardType="date" onChanged={details.setBirth} recipe="input"
             title={copy.details.birth} value={details.birth} />
           <CatchStack align="start">
-            <CatchButton label={copy.details.save} onPressed={noop} size="md" type="submit" />
+            <CatchButton label={copy.details.save} onPressed={noop} type="submit" />
           </CatchStack>
           <CatchText as="p" role="status" tone={details.status.tone === "is-error" ? "danger" : "secondary"} variant="body-small">
             {details.status.message}
@@ -272,7 +272,7 @@ function DetailsTab({details, phoneStep, signOut}: AccountPageViewProps) {
         </CatchStack>
       </CatchForm>
       <CatchStack align="start">
-        <CatchButton label={copy.details.signOut} onPressed={() => void signOut()} size="md" variant="secondary" />
+        <CatchButton label={copy.details.signOut} onPressed={() => void signOut()} variant="secondary" />
       </CatchStack></CatchStack></Block>
       <Block ground="mint"><CatchText as="p" variant="body">{copy.details.notProfile}</CatchText></Block>
     </>
@@ -308,15 +308,15 @@ function PrivacyTab({download, signOut}: AccountPageViewProps) {
       <Block><CatchStack gap={8}>
         <CatchText as="h2" variant="title-row">{copy.privacy.downloadTitle}</CatchText>
         <CatchText as="p" tone="secondary" variant="body">{copy.privacy.downloadMessage}</CatchText>
-        <CatchStack align="start"><CatchButton label={copy.privacy.download} onPressed={download} size="md" variant="primary" /></CatchStack>
+        <CatchStack align="start"><CatchButton label={copy.privacy.download} onPressed={download} variant="primary" /></CatchStack>
       </CatchStack></Block>
       <Block><CatchStack gap={8}>
         <CatchText as="h2" variant="title-row">{copy.privacy.deleteTitle}</CatchText>
         <CatchText as="p" tone="secondary" variant="body">{copy.privacy.deleteMessage}</CatchText>
-        <CatchStack align="start"><CatchButton href={copy.privacy.deleteHref} label={copy.privacy.delete} size="md" variant="secondary" /></CatchStack>
+        <CatchStack align="start"><CatchButton href={copy.privacy.deleteHref} label={copy.privacy.delete} variant="secondary" /></CatchStack>
       </CatchStack></Block>
       <CatchStack align="start">
-        <CatchButton label={copy.privacy.signOut} onPressed={() => void signOut()} size="md" variant="quiet" />
+        <CatchButton label={copy.privacy.signOut} onPressed={() => void signOut()} variant="quiet" />
       </CatchStack>
     </>
   );

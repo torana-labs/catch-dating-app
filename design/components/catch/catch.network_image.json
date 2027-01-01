@@ -24,7 +24,7 @@
     "CatchHeroImage",
     "CatchMediaOverlay"
   ],
-  "summary": "Canonical remote and bundled image primitive with decode sizing, branded fallback, loading hook, and semantic-label support.",
+  "summary": "Canonical remote and bundled image primitive with decode sizing, branded fallback, and semantic-label support.",
   "dart": {
     "symbol": "CatchNetworkImage",
     "file": "packages/catch_ui/lib/src/primitives/catch_network_image.dart",
@@ -88,20 +88,6 @@
         "tsType": "number"
       },
       {
-        "name": "cacheWidth",
-        "type": "number",
-        "required": false,
-        "dartType": "int?",
-        "tsType": "number"
-      },
-      {
-        "name": "cacheHeight",
-        "type": "number",
-        "required": false,
-        "dartType": "int?",
-        "tsType": "number"
-      },
-      {
         "name": "semanticLabel",
         "type": "string",
         "required": false,
@@ -123,7 +109,6 @@
         "dartType": "CatchNetworkImageSize?",
         "values": [
           "none",
-          "sm",
           "md",
           "lg",
           "xl"
@@ -138,8 +123,6 @@
         "dartType": "CatchNetworkImageColor?",
         "values": [
           "tile",
-          "ink",
-          "indigo",
           "run",
           "dinner",
           "games",
@@ -219,7 +202,7 @@
     "comparedWith": [
       "catch.graded_image"
     ],
-    "reason": "Owns remote or bundled source loading, decode sizing, image-cache identity, failure fallback and loading hooks. GradedImage transforms an already supplied child; production composes the two operations, so neither replaces the other."
+    "reason": "Owns remote or bundled source loading, decode sizing, image-cache identity and failure fallback. GradedImage transforms an already supplied child; production composes the two operations, so neither replaces the other."
   },
   "surfaceComparisons": [
     {

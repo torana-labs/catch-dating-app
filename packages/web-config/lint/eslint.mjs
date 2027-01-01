@@ -61,6 +61,24 @@ export const correctness = [
   },
 ];
 
+const dates = "Write it with @catch/web-data/dates, which writes a date as the apps do and takes a time zone.";
+
+/**
+ * One way to write a date (rule R12 in docs/ui_rules.md). Browsers and servers
+ * write the same date with different commas, spaces and month names, so no
+ * screen asks them to. An app adds this block to its own eslint.config.mjs.
+ */
+export const oneWayToWriteDates = {
+  files: all,
+  rules: {"no-restricted-syntax": ["error",
+    {selector: "MemberExpression[object.name='Intl'][property.name=/^(DateTimeFormat|RelativeTimeFormat)$/]", message: dates},
+    {selector: "MemberExpression[property.name=/^toLocale(Date|Time)String$/]", message: dates},
+    // Numbers keep toLocaleString; a date is told by how it was made or by what it is asked for.
+    {selector: "CallExpression[callee.property.name='toLocaleString'][callee.object.type='NewExpression'][callee.object.callee.name='Date']", message: dates},
+    {selector: "CallExpression[callee.property.name='toLocaleString'] > ObjectExpression > Property[key.name=/^(dateStyle|timeStyle|weekday|year|month|day|hour|minute|timeZone)$/]", message: dates},
+  ]},
+};
+
 export default [
   ...correctness,
   {

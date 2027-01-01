@@ -7,7 +7,6 @@ import 'package:catch_host_app/programs/planner/program_format.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_programmes/data/program_assistant_views_repository.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:catch_programmes/domain/program_whatsapp_models.dart';
@@ -34,13 +33,23 @@ class HostProgramAssistantScreen extends ConsumerStatefulWidget {
 
 class _HostProgramAssistantScreenState
     extends ConsumerState<HostProgramAssistantScreen> {
-  bool _busy = false;
+  /// Changes not in the read settings yet: saved first, then the ones to save.
+  final _saved = <ProgramAssistantSettingsChange>[];
+  final _waiting = <ProgramAssistantSettingsChange>[];
+
+  /// What the last save answered; the read catches up with it.
+  int _revision = 0;
+  bool _saving = false;
   bool _previewing = false;
+  bool _previewFailed = false;
   ProgramAssistantPreview? _preview;
+  List<ProgramAssistantSettingsChange> _failed = const [];
 
   Future<void> _try(String text) async {
-    final l10n = context.l10n;
-    setState(() => _previewing = true);
+    setState(() {
+      _previewing = true;
+      _previewFailed = false;
+    });
     ProgramAssistantPreview? result;
     try {
       result = await ref
@@ -58,49 +67,48 @@ class _HostProgramAssistantScreenState
     if (!mounted) return;
     setState(() {
       _previewing = false;
-      if (result != null) _preview = result;
+      _previewFailed = result == null;
+      _preview = result;
     });
-    if (result == null) {
-      showCatchNotice(
-        context,
-        l10n.hostProgramInboxTryItFailed,
-        tone: CatchNoticeTone.danger,
-      );
-    }
   }
 
+  /// Shows [change] at once and saves it after the ones before it. When one
+  /// fails, it and those still waiting are taken back.
   Future<void> _change(
-    ProgramAssistantSettings current,
+    ProgramAssistantSettings read,
     ProgramAssistantSettingsChange change,
   ) async {
-    final l10n = context.l10n;
+    setState(() {
+      _failed = const [];
+      _waiting.add(change);
+    });
+    if (_saving) return;
+    _saving = true;
+    _revision = max(_revision, read.revision);
+    final commands = ref.read(programInboxCommandsProvider);
     final container = ProviderScope.containerOf(context, listen: false);
-    setState(() => _busy = true);
-    var ok = true;
-    try {
-      await ref
-          .read(programInboxCommandsProvider)
-          .updateAssistantSettings(
-            programId: widget.programId,
-            change: change,
-            expectedRevision: current.revision,
-            requestId:
-                'assistant-${DateTime.now().microsecondsSinceEpoch}-'
-                '${_random.nextInt(1 << 30)}',
-          );
-    } on Object {
-      ok = false;
+    while (_waiting.isNotEmpty) {
+      final next = _waiting.first;
+      try {
+        final saved = await commands.updateAssistantSettings(
+          programId: widget.programId,
+          change: next,
+          expectedRevision: _revision,
+          requestId:
+              'assistant-${DateTime.now().microsecondsSinceEpoch}-'
+              '${_random.nextInt(1 << 30)}',
+        );
+        _revision = saved.revision;
+        _saved.add(next);
+        _waiting.removeAt(0);
+      } on Object {
+        _failed = [..._waiting];
+        _waiting.clear();
+      }
     }
+    _saving = false;
     container.invalidate(programAssistantSettingsProvider(widget.programId));
-    if (!mounted) return;
-    setState(() => _busy = false);
-    if (!ok) {
-      showCatchNotice(
-        context,
-        l10n.hostProgramInboxSaveFailed,
-        tone: CatchNoticeTone.danger,
-      );
-    }
+    if (mounted) setState(() {});
   }
 
   @override
@@ -110,6 +118,12 @@ class _HostProgramAssistantScreenState
       ref.watch(programAssistantSettingsProvider(widget.programId)),
     );
     final settings = read.value?.value;
+    if (settings != null && !_saving && settings.revision >= _revision) {
+      _saved.clear();
+    }
+    final shown = settings == null
+        ? null
+        : [..._saved, ..._waiting].fold(settings, _changed);
     return CatchRoot(
       format: ref.watch(hostProgramFormatProvider(widget.programId)),
       child: CatchScreen(
@@ -125,10 +139,11 @@ class _HostProgramAssistantScreenState
               : settings == null
               ? HostProgramStatus.loading
               : HostProgramStatus.ready,
-          settings: settings,
-          busy: _busy,
+          settings: shown,
+          failed: _failed,
           preview: _preview,
           previewing: _previewing,
+          previewFailed: _previewFailed,
           onTry: (text) => unawaited(_try(text)),
           onSavedReplies: () => unawaited(
             manageHostProgramSavedReplies(context, programId: widget.programId),
@@ -144,3 +159,25 @@ class _HostProgramAssistantScreenState
     );
   }
 }
+
+/// [settings] with [change] in them.
+ProgramAssistantSettings _changed(
+  ProgramAssistantSettings settings,
+  ProgramAssistantSettingsChange change,
+) => ProgramAssistantSettings(
+  programId: settings.programId,
+  enabled: change.enabled ?? settings.enabled,
+  languages: change.languages ?? settings.languages,
+  replyWithin: change.replyWithin ?? settings.replyWithin,
+  escalationStaffUids:
+      change.escalationStaffUids ?? settings.escalationStaffUids,
+  neverDoes: settings.neverDoes,
+  tone: settings.tone,
+  dailyTokenBudget: settings.dailyTokenBudget,
+  answerTopics: change.answerTopics ?? settings.answerTopics,
+  attachmentReads: change.attachmentReads ?? settings.attachmentReads,
+  revision: settings.revision,
+  usesDefaults: settings.usesDefaults,
+  sender: settings.sender,
+  staff: settings.staff,
+);

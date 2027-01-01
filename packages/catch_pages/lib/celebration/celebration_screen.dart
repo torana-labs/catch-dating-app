@@ -6,15 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CelebrationDetail {
-  const CelebrationDetail({
-    required this.label,
-    required this.value,
-    this.icon,
-  });
+  const CelebrationDetail({required this.label, required this.value});
 
   final String label;
   final String value;
-  final IconData? icon;
 }
 
 class CelebrationAction {
@@ -168,7 +163,7 @@ class CelebrationIcon extends StatelessWidget {
   }
 }
 
-/// What the moment confirms, one system row per fact.
+/// What the moment confirms, one row per fact.
 class CelebrationDetailsCard extends StatelessWidget {
   const CelebrationDetailsCard({super.key, required this.details});
 
@@ -180,13 +175,7 @@ class CelebrationDetailsCard extends StatelessWidget {
       dividers: CatchSectionPlacement.all,
       children: [
         for (final detail in details)
-          CatchIndexRow(
-            title: detail.value,
-            subtitle: detail.label,
-            icon: detail.icon,
-            onTap: null,
-            end: const CatchRowEnd.none(),
-          ),
+          CatchFactRow(label: detail.label, value: detail.value),
       ],
     );
   }

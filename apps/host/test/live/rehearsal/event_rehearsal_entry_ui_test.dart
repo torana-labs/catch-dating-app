@@ -65,13 +65,9 @@ void main() {
         await tester.tap(find.text('Change the rehearsal'));
         await pumpFeatureUi(tester);
         expect(find.text('24 guests from this event'), findsOneWidget);
-        expect(find.text('Event title'), findsNothing);
         expect(find.text('Number of made-up guests'), findsNothing);
         expect(tester.takeException(), isNull);
         await _capture(tester, 'customise-$width-$scale-$dark');
-        await tester.ensureVisible(find.text('Event details'));
-        await tester.tap(find.text('Event details'));
-        await pumpFeatureUi(tester);
         await tester.ensureVisible(find.text('Event title'));
         await pumpFeatureUi(tester);
         expect(find.text('Event title'), findsOneWidget);
@@ -94,7 +90,7 @@ void main() {
     await tester.tap(find.text('Use made-up guests'));
     await pumpFeatureUi(tester);
     final countField = find.descendant(
-      of: find.widgetWithText(CatchField, 'Number of made-up guests'),
+      of: find.byKey(const ValueKey('rehearsal.customise.guests')),
       matching: find.byType(TextField),
     );
     await tester.ensureVisible(countField);
@@ -119,7 +115,7 @@ void main() {
     );
   });
 
-  testWidgets('invalid count stays in settings with a visible correction', (
+  testWidgets('an emptied title stays in settings with a visible correction', (
     tester,
   ) async {
     await tester.pumpWidget(_app(_Harness(configuration: _configuration())));
@@ -128,23 +124,16 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Change the rehearsal'));
     await pumpFeatureUi(tester);
-    await tester.ensureVisible(find.text('Use made-up guests'));
-    await tester.tap(find.text('Use made-up guests'));
-    await pumpFeatureUi(tester);
-    await tester.ensureVisible(
-      find.widgetWithText(CatchField, 'Number of made-up guests'),
+    final title = find.descendant(
+      of: find.byKey(const ValueKey('practice.details.title')),
+      matching: find.byType(TextField),
     );
-    await tester.enterText(
-      find.descendant(
-        of: find.widgetWithText(CatchField, 'Number of made-up guests'),
-        matching: find.byType(TextField),
-      ),
-      '51',
-    );
+    await tester.ensureVisible(title);
+    await tester.enterText(title, '');
     await tester.tap(find.text('Done'));
     await pumpFeatureUi(tester);
     expect(find.byType(EventRehearsalCustomiseSheet), findsOneWidget);
-    expect(find.text('Choose from 2 to 50 guests.'), findsOneWidget);
+    expect(find.textContaining('Event title'), findsNWidgets(2));
   });
 }
 

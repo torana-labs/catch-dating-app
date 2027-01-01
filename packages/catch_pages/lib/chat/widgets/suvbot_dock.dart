@@ -7,7 +7,6 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,10 +14,10 @@ typedef SuvbotActionCallback = Future<void> Function(SuvbotActionItem action);
 typedef SuvbotTextActionCallback =
     Future<void> Function(SuvbotActionItem action, String text);
 
-/// Suvbot's demo controls, docked under its chat: check and refresh the
-/// demo, seed a test state, pair a tester by phone, and reset. Every control
-/// waits while one runs. Public for Widgetbook.
-class SuvbotDock extends StatelessWidget {
+/// Suvbot's demo controls, docked under its chat: one checks the demo, the
+/// other opens the rest. The server names them; one runs at a time. Public for
+/// Widgetbook.
+class SuvbotDock extends StatefulWidget {
   const SuvbotDock({
     super.key,
     required this.actions,
@@ -26,6 +25,7 @@ class SuvbotDock extends StatelessWidget {
     required this.onAction,
     required this.onTextAction,
     required this.onRetry,
+    this.error,
   });
 
   final CatchAsyncState<List<SuvbotActionItem>> actions;
@@ -34,273 +34,155 @@ class SuvbotDock extends StatelessWidget {
   final SuvbotTextActionCallback onTextAction;
   final VoidCallback onRetry;
 
+  /// Why the last action did not go through.
+  final Object? error;
+
+  @override
+  State<SuvbotDock> createState() => _SuvbotDockState();
+}
+
+class _SuvbotDockState extends State<SuvbotDock> {
+  static const _check = 'checkDemoState';
+  static const _matchTester = 'matchTesterByPhone';
+
+  /// The control pressed last: while it runs, only its button changes.
+  String? _pressed;
+
+  void _run(SuvbotActionItem action, {String? text}) {
+    if (widget.pending) return;
+    setState(() => _pressed = action.id);
+    unawaited(
+      text == null
+          ? widget.onAction(action)
+          : widget.onTextAction(action, text),
+    );
+  }
+
+  Future<void> _open(List<SuvbotActionItem> actions) async {
+    if (widget.pending) return;
+    final action = await showCatchBottomSheet<SuvbotActionItem>(
+      context: context,
+      builder: (_) => SuvbotActionsSheet(actions: actions),
+    );
+    if (!mounted || action == null) return;
+    if (action.id != _matchTester) return _run(action);
+    final phone = await showCatchBottomSheet<String>(
+      context: context,
+      builder: (_) => const MatchTesterSheet(),
+    );
+    if (mounted && phone != null) _run(action, text: phone);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CatchDock.custom(
-      child: switch (actions.status) {
+      header: switch (widget.error) {
+        final error? => CatchLocalizedErrorBanner(
+          error,
+          context: AppErrorContext.chat,
+        ),
+        null => null,
+      },
+      child: switch (widget.actions.status) {
         CatchAsyncStatus.data => () {
-          final items = actions.value ?? const <SuvbotActionItem>[];
-          final byId = {for (final action in items) action.id: action};
-          final warmActions = [
-            byId[l10n.chatsSuvbotActionBarVisiblecopyWarmsignupstate],
-            byId[l10n.chatsSuvbotActionBarVisiblecopyWarmposteventstate],
-            byId[l10n.chatsSuvbotActionBarVisiblecopyWarmchatstate],
-            byId[l10n.chatsSuvbotActionBarVisiblecopyWarmpaymentstate],
-          ].whereType<SuvbotActionItem>().toList(growable: false);
-          final resetActions = [
-            byId[l10n.chatsSuvbotActionBarVisiblecopyResetchats],
-            byId[l10n.chatsSuvbotActionBarVisiblecopyResetbookings],
-            byId[l10n.chatsSuvbotActionBarVisiblecopyResetnotifications],
-            byId[l10n.chatsSuvbotActionBarVisiblecopyCleardemostate],
-          ].whereType<SuvbotActionItem>().toList(growable: false);
-          final checkAction =
-              byId[l10n.chatsSuvbotActionBarVisiblecopyCheckdemostate];
-          final refreshAction =
-              byId[l10n.chatsSuvbotActionBarVisiblecopyRefreshdemostate];
-          final helpAction = byId[l10n.chatsSuvbotActionBarVisiblecopyHelp];
-          final matchAction =
-              byId[l10n.chatsSuvbotActionBarVisiblecopyMatchtesterbyphone];
-          final status = pending
-              ? CatchButtonStatus.loading
-              : CatchButtonStatus.idle;
-
+          // Besides the tester's number, nothing here takes words.
+          final actions = [
+            for (final action
+                in widget.actions.value ?? const <SuvbotActionItem>[])
+              if (!action.requiresText || action.id == _matchTester) action,
+          ];
+          final check = actions.where((action) => action.id == _check);
           return CatchStack(
+            direction: CatchStackDirection.row,
             gap: CatchStackGap.g8,
+            equal: true,
             children: [
-              CatchStack(
-                gap: CatchStackGap.g2,
-                children: [
-                  CatchText(
-                    l10n.chatsSuvbotActionBarTextSuvbotControls,
-                    variant: CatchTextVariant.titleRow,
-                  ),
-                  CatchText(
-                    l10n.chatsSuvbotActionBarTextNoTypingNeeded,
-                    variant: CatchTextVariant.bodyMeta,
-                    tone: CatchTextTone.secondary,
-                  ),
-                ],
-              ),
-              CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                equal: true,
-                children: [
-                  if (checkAction != null)
-                    CatchButton(
-                      label: checkAction.label,
-                      onPressed: pending
-                          ? null
-                          : () => unawaited(onAction(checkAction)),
-                      variant: CatchButtonVariant.secondary,
-                      fullWidth: true,
-                      status: status,
-                      leading: CatchIcon(_iconFor(checkAction.icon)),
-                    ),
-                  if (refreshAction != null)
-                    CatchButton(
-                      label: l10n.chatsSuvbotActionBarLabelRefreshAll,
-                      onPressed: pending
-                          ? null
-                          : () => unawaited(onAction(refreshAction)),
-                      variant: CatchButtonVariant.danger,
-                      fullWidth: true,
-                      status: status,
-                      leading: CatchIcon(_iconFor(refreshAction.icon)),
-                    ),
-                ],
-              ),
-              if (warmActions.isNotEmpty) ...[
-                CatchText(
-                  l10n.chatsSuvbotActionBarTextCreateATestState,
-                  variant: CatchTextVariant.labelKicker,
-                  tone: CatchTextTone.secondary,
-                ),
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  gap: CatchStackGap.g6,
-                  wrap: true,
-                  children: [
-                    for (final action in warmActions)
-                      CatchButton(
-                        label: _shortWarmLabel(action),
-                        onPressed: pending
-                            ? null
-                            : () => unawaited(onAction(action)),
-                        variant: CatchButtonVariant.secondary,
-                        size: CatchButtonSize.sm,
-                        leading: CatchIcon(
-                          _iconFor(action.icon),
-                          size: CatchIconSize.xs,
-                        ),
-                      ),
-                  ],
-                ),
-              ],
-              CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                equal: true,
-                children: [
-                  if (matchAction != null)
-                    CatchButton(
-                      label: matchAction.label,
-                      onPressed: pending
-                          ? null
-                          : () => _showMatchTesterSheet(
-                              context,
-                              action: matchAction,
-                              pending: pending,
-                              onTextAction: onTextAction,
-                            ),
-                      variant: CatchButtonVariant.secondary,
-                      fullWidth: true,
-                      status: status,
-                      leading: CatchIcon(_iconFor(matchAction.icon)),
-                    ),
-                  if (resetActions.isNotEmpty)
-                    CatchButton(
-                      label: l10n.chatsSuvbotActionBarLabelReset,
-                      onPressed: pending
-                          ? null
-                          : () => _showResetSheet(
-                              context,
-                              actions: resetActions,
-                              pending: pending,
-                              onAction: onAction,
-                            ),
-                      variant: CatchButtonVariant.danger,
-                      fullWidth: true,
-                      status: status,
-                      leading: CatchIcon(CatchIcons.cleanup),
-                    ),
-                ],
-              ),
-              if (helpAction != null)
+              for (final action in check)
                 CatchButton(
-                  label: helpAction.label,
-                  onPressed: pending
-                      ? null
-                      : () => unawaited(onAction(helpAction)),
-                  variant: CatchButtonVariant.quiet,
-                  leading: CatchIcon(CatchIcons.help, size: CatchIconSize.xs),
+                  label: action.label,
+                  variant: CatchButtonVariant.secondary,
+                  fullWidth: true,
+                  status: widget.pending && _pressed == _check
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                  onPressed: () => _run(action),
+                ),
+              if (actions.length > check.length)
+                CatchButton(
+                  label: l10n.chatsSuvbotActionBarTextSuvbotControls,
+                  variant: CatchButtonVariant.secondary,
+                  fullWidth: true,
+                  status:
+                      widget.pending && _pressed != null && _pressed != _check
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                  onPressed: () => unawaited(
+                    _open([
+                      for (final action in actions)
+                        if (action.id != _check) action,
+                    ]),
+                  ),
                 ),
             ],
           );
         }(),
         CatchAsyncStatus.loading => const CatchLoadingIndicator(),
         CatchAsyncStatus.error => CatchLocalizedErrorBanner(
-          actions.error!,
+          widget.actions.error!,
           title: l10n.chatsSuvbotControlsFailed,
           context: AppErrorContext.chat,
-          onRetry: onRetry,
+          onRetry: widget.onRetry,
         ),
       },
     );
   }
 }
 
-Future<void> _showResetSheet(
-  BuildContext context, {
-  required List<SuvbotActionItem> actions,
-  required bool pending,
-  required SuvbotActionCallback onAction,
-}) {
-  return showCatchBottomSheet<void>(
-    context: context,
-    builder: (context) => CatchSheet.sections(
-      [
-        CatchSection(
-          children: [
-            for (final action in actions)
-              SuvbotResetActionRow(
-                action: action,
-                pending: pending,
-                onTap: () {
-                  Navigator.of(context).pop();
-                  unawaited(onAction(action));
-                },
-              ),
-          ],
-        ),
-      ],
-      title: context.l10n.chatsSuvbotActionBarTitleResetDemoState,
-      subtitle: context.l10n.chatsSuvbotActionBarSubtitleTheseActionsOnlyTouch,
-    ),
-  );
-}
+/// Every demo control with what it does, the ones that can't be undone apart.
+/// It closes with the one that was picked. Public for Widgetbook.
+class SuvbotActionsSheet extends StatelessWidget {
+  const SuvbotActionsSheet({super.key, required this.actions});
 
-/// One reset in the reset sheet: what it clears and why, in the danger tone
-/// when it cannot be undone. Public for Widgetbook.
-class SuvbotResetActionRow extends StatelessWidget {
-  const SuvbotResetActionRow({
-    super.key,
-    required this.action,
-    required this.pending,
-    required this.onTap,
-  });
-
-  final SuvbotActionItem action;
-  final bool pending;
-  final VoidCallback onTap;
+  final List<SuvbotActionItem> actions;
 
   @override
-  Widget build(BuildContext context) => CatchIndexRow(
-    icon: _iconFor(action.icon),
-    iconTone: action.destructive
-        ? CatchIndexRowTone.danger
-        : CatchIndexRowTone.neutral,
-    title: action.label,
-    subtitle: action.description,
-    titleMaxLines: 2,
-    onTap: pending ? null : onTap,
-    end: const CatchRowEnd.opens(),
+  Widget build(BuildContext context) => CatchSheet.sections(
+    [
+      for (final destructive in const [false, true])
+        if (actions.any((action) => action.destructive == destructive))
+          CatchSection(
+            title: destructive
+                ? context.l10n.chatsSuvbotActionBarTitleResetDemoState
+                : null,
+            children: [
+              for (final action in actions)
+                if (action.destructive == destructive)
+                  CatchLinkRow(
+                    title: action.label,
+                    support: action.description,
+                    destructive: destructive,
+                    onTap: () => Navigator.of(context).pop(action),
+                  ),
+            ],
+          ),
+    ],
+    title: context.l10n.chatsSuvbotActionBarTextSuvbotControls,
+    subtitle: context.l10n.chatsSuvbotActionBarSubtitleTheseActionsOnlyTouch,
   );
 }
 
-Future<void> _showMatchTesterSheet(
-  BuildContext context, {
-  required SuvbotActionItem action,
-  required bool pending,
-  required SuvbotTextActionCallback onTextAction,
-}) {
-  return showCatchBottomSheet<void>(
-    context: context,
-    builder: (context) => MatchTesterSheet(
-      action: action,
-      pending: pending,
-      onTextAction: onTextAction,
-    ),
-  );
-}
-
-/// Pairs the signed-in tester with an allowlisted beta tester by phone.
+/// Asks for the phone number of an allowlisted beta tester, and closes with it.
 /// Public for Widgetbook.
 class MatchTesterSheet extends StatefulWidget {
-  const MatchTesterSheet({
-    super.key,
-    required this.action,
-    required this.pending,
-    required this.onTextAction,
-  });
-
-  final SuvbotActionItem action;
-  final bool pending;
-  final SuvbotTextActionCallback onTextAction;
+  const MatchTesterSheet({super.key});
 
   @override
   State<MatchTesterSheet> createState() => _MatchTesterSheetState();
 }
 
 class _MatchTesterSheetState extends State<MatchTesterSheet> {
-  late final TextEditingController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController();
-  }
+  final _controller = TextEditingController();
 
   @override
   void dispose() {
@@ -331,39 +213,13 @@ class _MatchTesterSheetState extends State<MatchTesterSheet> {
       primary: CatchDockAction(
         label: l10n.chatsSuvbotActionBarLabelCreateMatch,
         icon: CatchIcons.addPerson,
-        onPressed: widget.pending ? null : _submit,
+        onPressed: _submit,
       ),
     );
   }
 
   void _submit() {
     final value = _controller.text.trim();
-    if (value.isEmpty) return;
-    Navigator.of(context).pop();
-    unawaited(widget.onTextAction(widget.action, value));
+    if (value.isNotEmpty) Navigator.of(context).pop(value);
   }
 }
-
-String _shortWarmLabel(SuvbotActionItem action) => switch (action.id) {
-  'warmSignupState' => 'Signups',
-  'warmPostEventState' => 'Post-event',
-  'warmChatState' => 'Chats',
-  'warmPaymentState' => 'Payments',
-  _ => action.label,
-};
-
-IconData _iconFor(String icon) => switch (icon) {
-  'refresh' => CatchIcons.refresh,
-  'clean' => CatchIcons.cleanup,
-  'event' => CatchIcons.eventConfirmed,
-  'flag' => CatchIcons.flag,
-  'chat' => CatchIcons.conversations,
-  'payment' => CatchIcons.payment,
-  'chatReset' => CatchIcons.conversations,
-  'eventReset' => CatchIcons.eventUnavailable,
-  'notifications' => CatchIcons.notificationsOff,
-  'personAdd' => CatchIcons.addPerson,
-  'check' => CatchIcons.review,
-  'help' => CatchIcons.help,
-  _ => CatchIcons.magic,
-};

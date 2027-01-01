@@ -6,9 +6,9 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_host_app/events/rehearsal_practice_tools_screen.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_departure_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_history_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_provider.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_departure_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_movement_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_departure_sheet.dart';
@@ -70,11 +70,11 @@ void main() {
       await tester.pump();
       await tester.tap(open);
       await pumpFeatureUi(tester);
-      expect(find.byType(EventAssistanceDepartureSection), findsOneWidget);
+      expect(find.byType(EventAssistanceDepartureForm), findsOneWidget);
       expect(repository.writes, isEmpty);
-      await tester.ensureVisible(find.text('Done'));
-      await tester.pump();
-      await tester.tap(find.text('Done'));
+      Navigator.of(
+        tester.element(find.byType(EventAssistanceDepartureForm)),
+      ).pop();
       await pumpFeatureUi(tester);
       final history = find.text('Who left and who arrived');
       await tester.ensureVisible(history);
@@ -185,7 +185,7 @@ void main() {
           await tap(find.text('Open departure'));
           auth.add('host-1');
           await pumpFeatureUi(tester);
-          expect(find.byType(EventAssistanceDepartureSection), findsOneWidget);
+          expect(find.byType(EventAssistanceDepartureForm), findsOneWidget);
           expect(find.text('Record who is leaving'), findsNothing);
           await tap(find.text('Where are you heading?'));
           final label = practice
@@ -275,7 +275,17 @@ void main() {
           await tap(find.text('Done'));
           await tap(find.text('Open departure'));
           expect(find.text('Try again'), findsOneWidget);
-          expect(find.text('Where are you heading?'), findsNothing);
+          expect(find.text('Confirm we’ve left'), findsNothing);
+          for (final id in ids) {
+            expect(
+              tester
+                  .widget<CatchPersonRow>(
+                    find.byKey(ValueKey('departure.guest.$id')),
+                  )
+                  .selected,
+              isTrue,
+            );
+          }
           await tap(find.text('Try again'));
           expect(
             practice ? rehearsal.writes.last.change : live.writes.last.change,
@@ -291,7 +301,7 @@ void main() {
           expect(find.text(label), findsOneWidget);
           auth.add(null);
           await pumpFeatureUi(tester);
-          expect(find.byType(EventAssistanceDepartureSection), findsNothing);
+          expect(find.byType(EventAssistanceDepartureForm), findsNothing);
           expect(tester.takeException(), isNull);
         },
       );

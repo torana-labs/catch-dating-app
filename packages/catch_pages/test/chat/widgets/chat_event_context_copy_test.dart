@@ -61,7 +61,7 @@ void main() {
     );
     expect(
       chatEmptyThreadMessageFor(_l10n, ChatConversationContext.attendeeInquiry),
-      'Reply about the event.',
+      'Write about the event.',
     );
     expect(
       chatEmptyThreadMessageFor(_l10n, ChatConversationContext.match),

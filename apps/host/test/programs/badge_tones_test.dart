@@ -1,13 +1,9 @@
 import 'package:catch_audience/domain/crm/host_audience_query.dart';
-import 'package:catch_host_app/organizer/sales_body.dart';
 import 'package:catch_host_app/people/parts/people_person_row.dart';
 import 'package:catch_host_app/programs/planner/parts/program_reply_badge.dart';
-import 'package:catch_host_app/programs/planner/program_reconcile_body.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/program_trips_body.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
-import 'package:catch_payments/domain/host_sales.dart';
-import 'package:catch_programmes/domain/program_bill_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -64,35 +60,11 @@ void main() {
     expect(onTheRoad(late: true), CatchBadgeTone.warning);
   });
 
-  test('a bill asks for a look only where something is off', () {
-    expect(
-      {
-        for (final check in ProgramBillCheck.values)
-          check: hostProgramBillBadge(l10n, check).tone,
-      },
-      {
-        ProgramBillCheck.matches: CatchBadgeTone.success,
-        ProgramBillCheck.amountDiffers: CatchBadgeTone.warning,
-        ProgramBillCheck.noRate: CatchBadgeTone.neutral,
-        ProgramBillCheck.noTrip: CatchBadgeTone.warning,
-        ProgramBillCheck.voided: CatchBadgeTone.warning,
-        ProgramBillCheck.duplicate: CatchBadgeTone.warning,
-      },
-    );
-  });
-
   test('new people are pink, and a regular drifting away is yellow', () {
     CatchBadgeTone? tone(HostAudienceSegment segment) =>
         peoplePersonBadge(l10n, {segment})?.tone;
     expect(tone(HostAudienceSegment.newToOrganizer), CatchBadgeTone.social);
     expect(tone(HostAudienceSegment.lapsedRegular), CatchBadgeTone.warning);
     expect(tone(HostAudienceSegment.regular), CatchBadgeTone.success);
-  });
-
-  test('a partly refunded sale is settled', () {
-    expect(
-      hostSaleBadge(l10n, HostSaleStatus.partRefunded)?.tone,
-      CatchBadgeTone.neutral,
-    );
   });
 }

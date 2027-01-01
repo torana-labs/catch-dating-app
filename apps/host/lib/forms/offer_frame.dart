@@ -70,6 +70,7 @@ extension _HostOfferFrameView on _HostOfferFrameState {
             HostOfferPerson(
               id: contactId,
               name: detail.response.identity.primaryLabel,
+              link: ws.personalLinks[contactId] ?? '',
             ),
       ],
       recipients: [
@@ -166,6 +167,7 @@ extension _HostOfferFrameView on _HostOfferFrameState {
       issued: flow.status == HostOfferFlowStatus.committed,
       canChangeEvent: !ws.hasUnresolvedCommand,
       creatingEvent: widget.creatingEvent,
+      createError: widget.createError,
       canCreateEvent: ref.watch(
         hostCanProvider(
           widget.scope.offers.organizerId,

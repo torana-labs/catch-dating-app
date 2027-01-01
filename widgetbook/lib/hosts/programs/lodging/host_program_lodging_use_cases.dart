@@ -351,11 +351,10 @@ Widget hostProgramLodgingMembershipBodyUseCase(BuildContext context) => _frame(
     catalog: _catalog,
     membership: _membership,
     selectedGroups: const {'friends'},
-    busy: false,
+    loading: false,
     error: null,
     onChooseGuest: (_) {},
     onGroupsChanged: (_) {},
-    onSave: () {},
   ),
 );
 

@@ -103,7 +103,7 @@ function Rehearsal({state, controller, shown}: {state: NightPlanFlowState; contr
         <CatchText as="p" tone="secondary" variant="body">{copy.rehearsal.readyLead}</CatchText>
         <CatchStack align="start" gap={12}>
           <CatchQrCode label={copy.rehearsal.qr} size="m" value={rehearsal.guestUrl} />
-          <CatchButton href={rehearsal.guestUrl} label={copy.rehearsal.open} size="sm" variant="secondary" />
+          <CatchButton href={rehearsal.guestUrl} label={copy.rehearsal.open} variant="secondary" />
         </CatchStack>
         <CatchText as="p" tone="secondary" variant="body-small">{copy.rehearsal.sameAsHosts}</CatchText>
       </CatchStack>

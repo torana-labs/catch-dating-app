@@ -7,6 +7,7 @@ import 'package:catch_host_app/forms/forms_body.dart';
 import 'package:catch_host_app/forms/forms_filter_sheet.dart';
 import 'package:catch_host_app/forms/forms_state.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
+import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -85,6 +86,7 @@ class _HostFormsDirectoryBodyState
     if (directory.hasError && value == null) {
       return CatchLocalizedErrorState(
         directory.error!,
+        title: context.l10n.hostFormsLoadFailed,
         context: AppErrorContext.forms,
         onRetry: () {
           ref

@@ -328,10 +328,7 @@ class CrossPathsProfilePreviewSheet extends ConsumerWidget {
           ),
         ],
       ),
-      child: ProfileSurface(
-        profile: suggestion.profile,
-        mode: ProfileSurfaceMode.publicProfile,
-      ),
+      child: ProfileSurface(profile: suggestion.profile),
     );
   }
 

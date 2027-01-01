@@ -1,7 +1,5 @@
 import 'package:catch_forms/domain/forms/host_response_query.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -74,6 +72,9 @@ class HostResponsesQueryEditor extends StatefulWidget {
 class _HostResponsesQueryEditorState extends State<HostResponsesQueryEditor> {
   late HostResponseGroup _root = _rootOf(widget.initial);
 
+  /// Apply was pressed on a filter that is not finished.
+  bool _invalid = false;
+
   static HostResponseGroup _rootOf(HostResponsePredicate? predicate) =>
       predicate is HostResponseGroup
       ? predicate
@@ -102,11 +103,18 @@ class _HostResponsesQueryEditorState extends State<HostResponsesQueryEditor> {
       return HostResponseGroup(match: group.match, children: children);
     }
 
-    setState(() => _root = rewrite(_root, 0));
+    setState(() {
+      _root = rewrite(_root, 0);
+      _invalid = false;
+    });
   }
 
-  void _setGroup(List<int> path, HostResponseGroup group) =>
-      path.isEmpty ? setState(() => _root = group) : _replace(path, group);
+  void _setGroup(List<int> path, HostResponseGroup group) => path.isEmpty
+      ? setState(() {
+          _root = group;
+          _invalid = false;
+        })
+      : _replace(path, group);
 
   void _apply() {
     if (_root.children.isEmpty) {
@@ -119,7 +127,7 @@ class _HostResponsesQueryEditorState extends State<HostResponsesQueryEditor> {
       });
       widget.onApply(_root);
     } on ArgumentError {
-      showCatchNotice(context, context.l10n.hostResponseQueryInvalidCondition);
+      setState(() => _invalid = true);
     }
   }
 
@@ -143,6 +151,7 @@ class _HostResponsesQueryEditorState extends State<HostResponsesQueryEditor> {
               ),
       ],
       title: l10n.hostResponseQueryEditorTitle,
+      error: _invalid ? l10n.hostResponseQueryInvalidCondition : null,
       primary: CatchDockAction(
         key: const ValueKey<String>('response-query-apply'),
         label: l10n.hostResponseQueryApply,
@@ -151,7 +160,10 @@ class _HostResponsesQueryEditorState extends State<HostResponsesQueryEditor> {
       secondary: CatchDockAction(
         key: const ValueKey<String>('response-query-reset'),
         label: l10n.hostFiltersResetAll,
-        onPressed: () => setState(() => _root = _rootOf(null)),
+        onPressed: () => setState(() {
+          _root = _rootOf(null);
+          _invalid = false;
+        }),
       ),
     );
   }
@@ -239,7 +251,6 @@ class HostResponsesQueryGroupSection extends StatelessWidget {
                 key: ValueKey<String>('response-add-condition-$key'),
                 label: l10n.hostResponseQueryAddCondition,
                 variant: CatchButtonVariant.secondary,
-                size: CatchButtonSize.sm,
                 onPressed: !canAdd
                     ? null
                     : () => onChanged(
@@ -258,7 +269,6 @@ class HostResponsesQueryGroupSection extends StatelessWidget {
                   key: const ValueKey<String>('response-add-group'),
                   label: l10n.hostResponseQueryAddGroup,
                   variant: CatchButtonVariant.secondary,
-                  size: CatchButtonSize.sm,
                   onPressed: !canAdd
                       ? null
                       : () => onChanged(
@@ -295,8 +305,7 @@ class HostResponsesQueryGroupSection extends StatelessWidget {
 /// One condition: the question, how it compares and the answer it compares
 /// with. Choice operators pick from the question's choices, Yes or no picks
 /// one, Between takes a minimum and a maximum, Answered and Not answered
-/// take nothing, and every other operator takes one typed value (a number,
-/// a YYYY-MM-DD date or text), saved when the field loses focus.
+/// take nothing, and every other operator takes one number, date or text.
 class HostResponsesQueryConditionCard extends StatelessWidget {
   const HostResponsesQueryConditionCard({
     super.key,
@@ -314,7 +323,7 @@ class HostResponsesQueryConditionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
+    final now = DateTime.now();
     final key = path.join('-');
     final field = fields.firstWhere(
       (item) => item.questionId == condition.questionId,
@@ -337,8 +346,6 @@ class HostResponsesQueryConditionCard extends StatelessWidget {
         operator != HostResponseOperator.booleanIs &&
         operator != HostResponseOperator.present &&
         operator != HostResponseOperator.missing;
-    // A typed value as the server reads it: a number or trimmed text.
-    Object? parse(String raw) => number ? num.tryParse(raw.trim()) : raw.trim();
     HostResponseCondition withValues({
       Object? value,
       List<String>? values,
@@ -352,131 +359,127 @@ class HostResponsesQueryConditionCard extends StatelessWidget {
       minimum: minimum,
       maximum: maximum,
     );
+    Object? boundValue(bool? minimum) => switch (minimum) {
+      null => condition.value,
+      true => condition.minimum,
+      false => condition.maximum,
+    };
+    void setBound(bool? minimum, Object? value) => onReplace(
+      path,
+      withValues(
+        value: minimum == null ? value : null,
+        minimum: minimum ?? false ? value : condition.minimum,
+        maximum: minimum ?? true ? condition.maximum : value,
+      ),
+    );
+    String boundLabel(bool? minimum) => switch (minimum) {
+      null => l10n.hostResponseQueryValue,
+      true => l10n.hostResponseQueryMinimum,
+      false => l10n.hostResponseQueryMaximum,
+    };
     return CatchSection(
       dividers: CatchSectionPlacement.none,
       children: [
-        CatchField<String>.select(
+        CatchChoiceField<String>(
           key: ValueKey<String>('response-field-$key'),
-          copy: copy,
-          title: l10n.hostResponseQueryField,
-          contractExemption:
-              'The question comes from the version catalog the server sent.',
-          values: [for (final item in fields) item.questionId],
+          label: l10n.hostResponseQueryField,
           value: field.questionId,
-          itemLabelBuilder: (id) =>
-              fields.firstWhere((item) => item.questionId == id).label,
-          onChanged: (id) {
-            if (id == null || id == field.questionId) return;
-            onReplace(
-              path,
-              hostResponsesDefaultCondition(
-                fields.firstWhere((item) => item.questionId == id),
-              ),
-            );
-          },
+          options: [
+            for (final item in fields)
+              CatchSelectionMenuItem(value: item.questionId, label: item.label),
+          ],
+          onChanged: (id) => onReplace(
+            path,
+            hostResponsesDefaultCondition(
+              fields.firstWhere((item) => item.questionId == id),
+            ),
+          ),
         ),
-        CatchField<HostResponseOperator>.select(
+        CatchChoiceField<HostResponseOperator>(
           key: ValueKey<String>('response-operator-$key'),
-          copy: copy,
-          title: l10n.hostFormRuleOperator,
-          contractExemption:
-              'The operators come from the version catalog the server sent.',
-          values: field.operators.toList(growable: false),
+          label: l10n.hostFormRuleOperator,
           value: operator,
-          itemLabelBuilder: (value) => hostResponsesOperatorText(l10n, value),
-          onChanged: (value) {
-            if (value == null || value == operator) return;
-            onReplace(
-              path,
-              HostResponseCondition(
-                questionId: field.questionId,
-                operator: value,
-                value: value == HostResponseOperator.booleanIs ? true : null,
+          options: [
+            for (final value in field.operators)
+              CatchSelectionMenuItem(
+                value: value,
+                label: hostResponsesOperatorText(l10n, value),
               ),
-            );
-          },
+          ],
+          onChanged: (value) => onReplace(
+            path,
+            HostResponseCondition(
+              questionId: field.questionId,
+              operator: value!,
+              value: value == HostResponseOperator.booleanIs ? true : null,
+            ),
+          ),
         ),
         if (choices)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g8,
-            wrap: true,
-            children: [
+          CatchMultiChoiceField<String>(
+            key: ValueKey<String>('response-value-$key'),
+            label: l10n.hostResponseQueryValue,
+            values: condition.values.toSet(),
+            options: [
               for (final MapEntry(key: value, value: label)
                   in field.options.entries)
-                CatchChip.choice(
-                  key: ValueKey<String>('response-value-$key-$value'),
-                  label: label,
-                  selected: condition.values.contains(value),
-                  mode: CatchChipMode.multiple,
-                  onPressed: () {
-                    final chosen = {...condition.values};
-                    if (!chosen.remove(value)) chosen.add(value);
-                    onReplace(
-                      path,
-                      withValues(values: chosen.toList()..sort()),
-                    );
-                  },
-                ),
+                CatchSelectionMenuItem(value: value, label: label),
             ],
+            onChanged: (values) =>
+                onReplace(path, withValues(values: values.toList()..sort())),
           ),
         if (operator == HostResponseOperator.booleanIs)
-          CatchPageTabBar<bool>.segmented(
-            key: ValueKey<String>('response-boolean-$key'),
-            selected: condition.value != false,
-            size: CatchPageTabBarSize.sm,
+          CatchControlField(
             label: l10n.hostResponseQueryValue,
-            options: [
-              CatchOption(value: true, label: l10n.hostFormRuleTrue),
-              CatchOption(value: false, label: l10n.hostFormRuleFalse),
-            ],
-            onChanged: (value) => onReplace(path, withValues(value: value)),
+            child: CatchPageTabBar<bool>.segmented(
+              key: ValueKey<String>('response-boolean-$key'),
+              selected: condition.value != false,
+              size: CatchPageTabBarSize.sm,
+              label: l10n.hostResponseQueryValue,
+              options: [
+                CatchOption(value: true, label: l10n.hostFormRuleTrue),
+                CatchOption(value: false, label: l10n.hostFormRuleFalse),
+              ],
+              onChanged: (value) => onReplace(path, withValues(value: value)),
+            ),
           ),
         if (typed)
           for (final bound in range ? const [true, false] : const [null])
-            CatchField.input(
-              key: ValueKey<String>(
-                'response-value-$key-$bound-${switch (bound) {
-                  null => condition.value,
-                  true => condition.minimum,
-                  false => condition.maximum,
-                }}',
-              ),
-              copy: copy,
-              title: switch (bound) {
-                null => l10n.hostResponseQueryValue,
-                true => l10n.hostResponseQueryMinimum,
-                false => l10n.hostResponseQueryMaximum,
-              },
-              initialValue: switch (bound) {
-                null => condition.value,
-                true => condition.minimum,
-                false => condition.maximum,
-              }?.toString(),
-              keyboardType: number
-                  ? const TextInputType.numberWithOptions(
-                      decimal: true,
-                      signed: true,
-                    )
-                  : date
-                  ? TextInputType.datetime
-                  : TextInputType.text,
-              maxLength: number
-                  ? 24
-                  : date
-                  ? 10
-                  : 200,
-              contractExemption:
-                  'The manager query validates typed response values.',
-              onBlur: (raw) => onReplace(
-                path,
-                withValues(
-                  value: bound == null ? parse(raw) : null,
-                  minimum: bound == true ? parse(raw) : condition.minimum,
-                  maximum: bound == false ? parse(raw) : condition.maximum,
+            if (number)
+              CatchNumberField(
+                // No contract: the server checks it against its question.
+                key: ValueKey<String>('response-value-$key-$bound'),
+                label: boundLabel(bound),
+                value: boundValue(bound) as num?,
+                decimals: 3,
+                signed: true,
+                onChanged: (value) => setBound(bound, value),
+              )
+            else if (date)
+              CatchDateField(
+                key: ValueKey<String>('response-value-$key-$bound'),
+                label: boundLabel(bound),
+                value: DateTime.tryParse('${boundValue(bound)}'),
+                opensOn: now,
+                first: DateTime(1900),
+                last: DateTime(now.year + 100, 12, 31),
+                onChanged: (day) =>
+                    setBound(bound, day?.toIso8601String().substring(0, 10)),
+              )
+            else
+              CatchFormScope(
+                limits: const {
+                  _QueryField.text: CatchFieldLimits(maxLength: 200),
+                },
+                child: CatchTextField(
+                  field: _QueryField.text,
+                  // No contract: the server checks it against its question.
+                  key: ValueKey<String>('response-value-$key-$bound'),
+                  label: boundLabel(bound),
+                  value: '${boundValue(bound) ?? ''}',
+                  onChanged: (text) => setBound(bound, text),
                 ),
               ),
-            ),
         CatchButton(
           key: ValueKey<String>('response-remove-condition-$key'),
           label: l10n.hostResponseQueryRemove,
@@ -487,3 +490,5 @@ class HostResponsesQueryConditionCard extends StatelessWidget {
     );
   }
 }
+
+enum _QueryField { text }

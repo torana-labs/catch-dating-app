@@ -1,3 +1,4 @@
+import {readerTimeZone, time} from "@catch/web-data/dates";
 import {brand} from "./brand.ts";
 import {guestAppActionLabel, guestAppHref, guestAppLive} from "./site.ts";
 
@@ -96,10 +97,7 @@ export const eventRuntimeCopy = {
   movingGroupMapHelp: "This is a simple drawing of the route. Go to the next stop to find the group.",
   movingGroupScheduledBody: "The host isn't sharing a live position right now. Go to the next stop on the plan, and check with the host when you get there.",
   movingGroupUpdated: (recordedAtMillis: number) =>
-    `Updated ${new Intl.DateTimeFormat(undefined, {
-      hour: "numeric",
-      minute: "2-digit",
-    }).format(new Date(recordedAtMillis))}`,
+    `Updated ${time(recordedAtMillis, readerTimeZone)}`,
   nextPublishedStop: (title: string) => `Next stop: ${title}`,
   shareTitle: "Bring someone along",
   shareBody: `Share your own link to this event. ${brand.name} can see when someone opens it. You get credit for a booking or a check-in only when we, or the site that took the booking, can match it to your link.`,

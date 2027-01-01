@@ -46,7 +46,6 @@ class CatchPageBody extends StatelessWidget {
          gutter: true,
          pt: null,
          pb: null,
-         padding: null,
        );
 
   /// The system ScreenBody. Pass one [child], or put the sections straight in
@@ -67,7 +66,6 @@ class CatchPageBody extends StatelessWidget {
     bool gutter = true,
     double? pt,
     double? pb,
-    EdgeInsetsGeometry? padding,
   }) : assert(
          (child == null) != (children == null),
          'CatchPageBody.screen takes a child or children, not both.',
@@ -82,7 +80,6 @@ class CatchPageBody extends StatelessWidget {
          gutter: gutter,
          pt: pt,
          pb: pb,
-         padding: padding,
        );
 
   final ({Widget child, EdgeInsetsGeometry padding})? _inset;
@@ -95,7 +92,6 @@ class CatchPageBody extends StatelessWidget {
     bool gutter,
     double? pt,
     double? pb,
-    EdgeInsetsGeometry? padding,
   })?
   _screen;
 
@@ -108,16 +104,14 @@ class CatchPageBody extends StatelessWidget {
     if (screen != null) {
       final sections = _sections;
       final horizontal = screen.gutter
-          ? _gutter(CatchRootScope.paneClassOf(context))
+          ? CatchRootScope.gutterOf(context)
           : CatchSpacing.s0;
-      final padding =
-          screen.padding ??
-          EdgeInsets.fromLTRB(
-            horizontal,
-            screen.pt ?? topOf(context),
-            horizontal,
-            screen.pb ?? CatchSpacing.screenPb,
-          );
+      final padding = EdgeInsets.fromLTRB(
+        horizontal,
+        screen.pt ?? topOf(context),
+        horizontal,
+        screen.pb ?? CatchSpacing.screenPb,
+      );
       Widget content = SizedBox(
         width: double.infinity,
         child: sections == null
@@ -151,10 +145,7 @@ class CatchPageBody extends StatelessWidget {
                         ),
                       ),
                       SizedBox(
-                        width: CatchPaneLayout.secondPaneWidthOf(
-                          _twoColumns,
-                          width,
-                        ),
+                        width: CatchPaneLayout.secondPaneWidthOf(_twoColumns),
                         child: CatchSectionsLayout.column(
                           children: sections.aside,
                         ),
@@ -209,11 +200,4 @@ class CatchPageBody extends StatelessWidget {
     }
     return CatchPageTabsScope.of(context) ? CatchSpacing.s1 : CatchSpacing.s2;
   }
-
-  /// The system gutter for a size class, as the top bar and dock use it.
-  static double _gutter(CatchWindowSize sizeClass) => switch (sizeClass) {
-    CatchWindowSize.compact => GeneratedCatchLayoutTokens.gutterCompact,
-    CatchWindowSize.medium => GeneratedCatchLayoutTokens.gutterMedium,
-    CatchWindowSize.expanded => GeneratedCatchLayoutTokens.gutterExpanded,
-  };
 }

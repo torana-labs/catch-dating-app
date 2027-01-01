@@ -31,12 +31,17 @@ class EventChatPageBody extends StatelessWidget {
     required this.onReaction,
     this.onViewProfile,
     this.onMessageAction,
+    this.notice,
   });
   final EventChatState state;
   final TextEditingController draft;
   final CatchMessageListController scrollController;
   final DateTime now;
   final String? replyId, reactionId;
+
+  /// Why what a host chose in the menu was not done; it stands over the
+  /// composer, or over Open while the chat is closed.
+  final String? notice;
 
   /// Whether a host's next message goes out as an announcement, which
   /// notifies everyone right away. A room for announcements only sends every
@@ -60,6 +65,13 @@ class EventChatPageBody extends StatelessWidget {
     final reacting = state.messages
         .where((m) => m.messageId == reactionId && m.available)
         .firstOrNull;
+    final refused = switch (notice) {
+      final notice? => CatchNotice.inline(
+        body: notice,
+        tone: CatchNoticeTone.danger,
+      ),
+      null => null,
+    };
     final typing = state.typingAt(now).map((p) => p.displayName).join(', ');
     if (!access.canReadMessages || !state.active) {
       final busy = state.busy
@@ -92,6 +104,7 @@ class EventChatPageBody extends StatelessWidget {
                   ),
                 ],
               ),
+              ?refused,
               if (access.canManage &&
                   !access.isRoomOpen &&
                   access.roomStatus != 'archived')
@@ -99,9 +112,7 @@ class EventChatPageBody extends StatelessWidget {
                   label: l.eventChatOpen,
                   fullWidth: true,
                   status: busy,
-                  onPressed: state.busy
-                      ? null
-                      : () => onAction(EventChatAction.open),
+                  onPressed: () => onAction(EventChatAction.open),
                 ),
               if (access.profileClaimRequired)
                 CatchNotice.inline(
@@ -125,9 +136,7 @@ class EventChatPageBody extends StatelessWidget {
                   label: l.eventChatJoin,
                   fullWidth: true,
                   status: busy,
-                  onPressed: state.busy
-                      ? null
-                      : () => onAction(EventChatAction.join),
+                  onPressed: () => onAction(EventChatAction.join),
                 ),
             ],
           ),
@@ -170,7 +179,9 @@ class EventChatPageBody extends StatelessWidget {
                       : CatchButton(
                           label: l.eventChatEarlier,
                           variant: CatchButtonVariant.quiet,
-                          onPressed: state.busy ? null : onLoadEarlier,
+                          onPressed: () {
+                            if (!state.busy) onLoadEarlier();
+                          },
                         ),
                   itemBuilder: (context, message, older, newer) {
                     final mine = message.senderUid == state.uid;
@@ -184,9 +195,8 @@ class EventChatPageBody extends StatelessWidget {
                           older.available &&
                           older.senderUid == message.senderUid &&
                           older.kind == message.kind,
-                      enabled: state.canSend,
-                      safetyEnabled:
-                          state.active && access.canReadMessages && !state.busy,
+                      enabled: state.canWrite,
+                      safetyEnabled: state.active && access.canReadMessages,
                       onReport: onMessageAction != null && !mine
                           ? () => onMessageAction!(
                               message,
@@ -226,13 +236,13 @@ class EventChatPageBody extends StatelessWidget {
               tone: CatchTextTone.secondary,
             ),
           ),
-        if (reacting != null && state.canSend)
+        if (reacting != null && state.canWrite)
           EventChatReactionSection(
             selected: reacting.myReaction,
             onClose: () => onShowReactions(null),
             onSelected: (reaction) => onReaction(reacting, reaction),
           ),
-        if (replyId != null && reacting == null && state.canSend)
+        if (replyId != null && reacting == null && state.canWrite)
           EventChatNextMessageRow(
             key: const ValueKey<String>('event-chat-reply-preview'),
             title: reply == null
@@ -250,10 +260,17 @@ class EventChatPageBody extends StatelessWidget {
             clearLabel: l.eventChatAnnounceCancel,
             onClear: () => onAnnouncementChanged?.call(false),
           ),
+        if (refused != null)
+          CatchPageBody(
+            padding: CatchInsets.pageHorizontal.copyWith(
+              bottom: CatchSpacing.s2,
+            ),
+            child: refused,
+          ),
         if (reacting == null)
           ChatInput(
             controller: draft,
-            sending: state.busy,
+            sending: state.sending,
             showImageButton: false,
             placeholder: announcing || access.announcementsOnly
                 ? l.eventChatAnnouncePlaceholder

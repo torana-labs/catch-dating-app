@@ -294,12 +294,9 @@ class _HostRehearsalPracticeScreenState
     unawaited(
       showCatchBottomSheet<void>(
         context: context,
-        builder: (_) => CatchSheet.standard(
-          title: context.l10n.hostLiveViewGuests,
-          badge: context.l10n.hostEventRehearsalBadge,
-          badgeTone: CatchBadgeTone.danger,
-          child: EventRehearsalRosterSection(rehearsal: rehearsal),
-        ),
+        builder: (_) => CatchSheet.sections([
+          EventRehearsalRosterSection(rehearsal: rehearsal),
+        ], title: context.l10n.hostLiveViewGuests),
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_l10n/generated/app_localizations.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -13,6 +14,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  testWidgets('a title stays away while the outcome is unknown', (
+    tester,
+  ) async {
+    Future<void> pump(Object error) => tester.pumpWidget(
+      MaterialApp(
+        theme: CatchTheme.light,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: CatchLocalizedErrorBanner(error, title: 'Not saved yet'),
+        ),
+      ),
+    );
+    await pump(const PermissionException('Raw diagnostic.'));
+    expect(find.text('Not saved yet'), findsOneWidget);
+    await pump(writeFailure(TimeoutException('slow')));
+    expect(find.byType(CatchNotice), findsOneWidget);
+    expect(find.text('Not saved yet'), findsNothing);
+  });
+
   testWidgets('mutation recipe tracks state and retains explicit recovery', (
     tester,
   ) async {

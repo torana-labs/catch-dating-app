@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_map_pin.dart';
 import 'package:catch_ui/src/primitives/catch_map_marker.dart';
-import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The system MapPreview: a static map drawn without a map provider.
@@ -11,18 +10,13 @@ import 'package:material_ui/material_ui.dart';
 /// Streets and water sit on the map ground; each [CatchMapPin] is a
 /// [CatchMapMarker] at a percent position; a
 /// [route] draws a dotted walking or running line through percent points.
-/// [aspect] is width over height. [label] names the map for screen readers.
-/// [onOpen] makes the whole map a button (open the full map). [footer] sits
-/// under the map: the address, a directions button.
+/// [label] names the map for screen readers.
 class CatchMap extends StatelessWidget {
   const CatchMap({
     super.key,
     required this.pins,
     required this.label,
     this.route,
-    this.aspect = 16 / 9,
-    this.onOpen,
-    this.footer,
   });
 
   final List<CatchMapPin> pins;
@@ -30,9 +24,6 @@ class CatchMap extends StatelessWidget {
   /// What the map shows, read aloud: "Map of the crawl, four stops".
   final String label;
   final List<CatchMapPoint>? route;
-  final double aspect;
-  final VoidCallback? onOpen;
-  final Widget? footer;
 
   /// Where a pin's marker goes: its dot on the point, its label on the side
   /// with more room and never past the map's edge.
@@ -68,7 +59,7 @@ class CatchMap extends StatelessWidget {
     final t = CatchTokens.of(context);
     final route = this.route;
     final map = AspectRatio(
-      aspectRatio: aspect,
+      aspectRatio: 16 / 9,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(CatchRadius.lg),
         child: ColoredBox(
@@ -119,32 +110,12 @@ class CatchMap extends StatelessWidget {
         ),
       ),
     );
-    final onOpen = this.onOpen;
-    final semantic = Semantics(
+    return Semantics(
       container: true,
-      image: onOpen == null,
-      button: onOpen != null,
+      image: true,
       label: label,
       excludeSemantics: true,
-      onTap: onOpen,
-      child: onOpen == null
-          ? map
-          : ClipRRect(
-              borderRadius: BorderRadius.circular(CatchRadius.lg),
-              child: CatchRowPressSurface(
-                onTap: onOpen,
-                semantics: CatchRowPressSurfaceMode.focus,
-                child: map,
-              ),
-            ),
-    );
-    final footer = this.footer;
-    if (footer == null) return semantic;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      spacing: CatchSpacing.s3,
-      children: [semantic, footer],
+      child: map,
     );
   }
 }

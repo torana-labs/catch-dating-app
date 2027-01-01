@@ -10,10 +10,14 @@ class HostFormPaymentSetupState {
   const HostFormPaymentSetupState({
     required this.setup,
     this.pending = false,
+    this.running,
     this.error,
   });
   final HostFormPaymentSetup setup;
   final bool pending;
+
+  /// What is being done while [pending], so only its own row shows it.
+  final HostFormPaymentConnectionAction? running;
   final Object? error;
 }
 
@@ -77,7 +81,11 @@ class HostFormPaymentController extends _$HostFormPaymentController {
     final repository = ref.read(hostFormsRepositoryProvider);
     final links = ref.read(externalLinkControllerProvider);
     state = AsyncData(
-      HostFormPaymentSetupState(setup: current.setup, pending: true),
+      HostFormPaymentSetupState(
+        setup: current.setup,
+        pending: true,
+        running: action,
+      ),
     );
     try {
       for (final staleId in replacing) {

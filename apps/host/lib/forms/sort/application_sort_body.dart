@@ -1,6 +1,7 @@
 import 'package:catch_forms/domain/forms/host_form_response.dart';
 import 'package:catch_forms/domain/host_application_summary.dart';
 import 'package:catch_forms/parts/host_form_response_row.dart';
+import 'package:catch_host_app/forms/form_samples.dart';
 import 'package:catch_host_app/forms/sort/application_balance_state.dart';
 import 'package:catch_host_app/forms/sort/application_sort_copy.dart';
 import 'package:catch_host_app/forms/sort/application_sort_state.dart';
@@ -88,82 +89,126 @@ class HostApplicationSortBody extends StatelessWidget {
         onRetry: onRetry,
       );
     }
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
-        if (tally case final tally? when picked == null)
-          HostBalanceSection(tally: tally, onChoose: onBalance)
-        else if (onRetryTally != null && picked == null)
-          CatchNotice.inline(
-            body: l10n.hostBalanceFailed,
-            tone: CatchNoticeTone.warning,
-            actions: [
-              CatchNoticeAction.reload(
-                label: l10n.hostFormsTryAgain,
-                onPressed: onRetryTally!,
+    final failed = state.loadMoreError != null;
+    final more = state.canLoadMore || state.loadingMore || failed
+        ? CatchSectionMore(
+            label: failed ? l10n.sharedActionTryAgain : l10n.hostSortReadMore,
+            error: failed ? l10n.hostFormsLoadMoreFailed : null,
+            status: state.loadingMore
+                ? CatchButtonStatus.loading
+                : CatchButtonStatus.idle,
+            onPressed: onLoadMore,
+          )
+        : null;
+    final pile = hostPileFilterText(l10n, tab);
+    final nobody = switch (tab) {
+      _ when more != null => l10n.hostSortNobodySoFar,
+      HostPileFilter.toSort when state.entries.isEmpty =>
+        l10n.hostSortNobodyTitle,
+      HostPileFilter.toSort => l10n.hostSortAllSortedTitle,
+      _ => l10n.hostSortEmptyPileTitle(pile: pile),
+    };
+    return CatchDataBody<List<HostFormInboxEntry>>(
+      header: CatchStack(
+        gap: CatchStackGap.section,
+        children: [
+          if (picked == null)
+            if (tally case final tally?)
+              HostBalanceSection(tally: tally, onChoose: onBalance)
+            else if (onRetryTally case final retry?)
+              CatchNotice.inline(
+                body: l10n.hostBalanceFailed,
+                tone: CatchNoticeTone.warning,
+                actions: [
+                  CatchNoticeAction.reload(
+                    label: l10n.sharedActionTryAgain,
+                    onPressed: retry,
+                  ),
+                ],
               ),
+          CatchMetricPicker<HostPileFilter>(
+            selected: tab,
+            label: l10n.hostSortPiles,
+            onChanged: onTab,
+            options: [
+              for (final pile in HostPileFilter.values)
+                CatchOption(
+                  value: pile,
+                  label: hostPileFilterText(l10n, pile),
+                  count: state.loading ? null : state.count(pile),
+                ),
             ],
           ),
-        CatchMetricPicker<HostPileFilter>(
-          selected: tab,
-          label: l10n.hostSortPiles,
-          onChanged: onTab,
-          options: [
-            for (final pile in HostPileFilter.values)
-              CatchOption(
-                value: pile,
-                label: hostPileFilterText(l10n, pile),
-                count: state.loading ? null : state.count(pile),
-              ),
-          ],
-        ),
-        if (entries.length > 1)
-          HostPickSeveralRow(
-            picked: picked?.length,
-            total: entries.length,
-            onPicking: onPicking,
-            onPickAll: onPickAll,
-          ),
-        if (state.loading && entries.isEmpty)
-          CatchSkeleton.content(
-            child: CatchSection(
-              children: [
-                for (var row = 0; row < _placeholderRows; row++)
-                  CatchIndexRow(
-                    title: l10n.hostFormsAnonymous,
-                    subtitle: l10n.hostFormsQuestionShortAnswer,
-                    leading: CatchAvatar.system(size: CatchAvatarSize.md),
-                    onTap: null,
-                    end: const CatchRowEnd.none(),
-                    density: CatchIndexRowSize.compact,
-                  ),
-              ],
+          if (entries.length > 1)
+            HostPickSeveralRow(
+              picked: picked?.length,
+              total: entries.length,
+              onPicking: onPicking,
+              onPickAll: onPickAll,
             ),
-          )
-        else if (entries.isEmpty && filterCount == 0)
-          CatchEmptyState(
-            key: const ValueKey<String>('host-sort-empty'),
-            icon: CatchIcons.checklist,
-            title: switch (tab) {
-              HostPileFilter.toSort when state.entries.isEmpty =>
-                l10n.hostSortNobodyTitle,
-              HostPileFilter.toSort => l10n.hostSortAllSortedTitle,
-              _ => l10n.hostSortEmptyPileTitle(
-                pile: hostPileFilterText(l10n, tab),
+        ],
+      ),
+      data: state.loading && entries.isEmpty
+          ? const CatchData.loading()
+          : entries.isNotEmpty || filterCount > 0 || more != null
+          ? CatchData.ready(entries)
+          : CatchData.empty(
+              CatchEmptyState(
+                key: const ValueKey<String>('host-sort-empty'),
+                icon: CatchIcons.checklist,
+                title: nobody,
+                message: switch (tab) {
+                  HostPileFilter.toSort when state.entries.isEmpty =>
+                    l10n.hostSortNobodyBody,
+                  HostPileFilter.toSort => l10n.hostSortAllSortedBody,
+                  _ => l10n.hostSortEmptyPileBody,
+                },
               ),
-            },
-            message: switch (tab) {
-              HostPileFilter.toSort when state.entries.isEmpty =>
-                l10n.hostSortNobodyBody,
-              HostPileFilter.toSort => l10n.hostSortAllSortedBody,
-              _ => l10n.hostSortEmptyPileBody,
-            },
-          )
-        else if (picked != null)
-          CatchSection(
-            title: hostPileFilterText(l10n, tab),
-            children: [
-              for (final entry in entries)
+            ),
+      sample: hostFormEntriesSample,
+      sectionsBuilder: (entries) => [
+        CatchSection(
+          title: pile,
+          action: onFilters == null || picked != null
+              ? null
+              : CatchSectionAction(
+                  label: filterCount == 0
+                      ? l10n.hostCustomersFilters
+                      : l10n.hostFormsResponsesFiltersCount(count: filterCount),
+                  onPressed: onFilters,
+                ),
+          empty: filterCount > 0
+              ? l10n.hostFormResponsesNoMatchesTitle
+              : nobody,
+          more: more,
+          footer: CatchText(
+            [
+              ?filterSummary,
+              if (more != null)
+                l10n.hostSortMoreWait(count: state.entries.length),
+              // Once someone is in or not now, the bar says who has been told.
+              if (state.entries.isNotEmpty)
+                state.count(HostPileFilter.letIn) +
+                            state.count(HostPileFilter.notNow) ==
+                        0
+                    ? l10n.hostSortNobodyTold
+                    : l10n.hostSortTeamSees,
+            ].join('\n'),
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
+          children: [
+            for (final entry in entries)
+              if (picked == null)
+                HostApplicationSortRow(
+                  key: ValueKey<String>('host-sort-${entry.entryId}'),
+                  entry: entry,
+                  pile: state.pileOf(entry),
+                  now: now,
+                  onOpen: () => onOpen(entry),
+                  onMove: (pile) => onMove(entry, pile),
+                )
+              else
                 CatchPersonRow.pick(
                   key: ValueKey<String>(
                     'host-sort-pick-${entry.application!.applicationId}',
@@ -177,82 +222,9 @@ class HostApplicationSortBody extends StatelessWidget {
                   onChanged: (_) =>
                       onPick?.call(entry.application!.applicationId),
                 ),
-            ],
-          )
-        else
-          CatchSection(
-            title: hostPileFilterText(l10n, tab),
-            action: onFilters == null
-                ? null
-                : CatchSectionAction(
-                    label: filterCount == 0
-                        ? l10n.hostCustomersFilters
-                        : l10n.hostFormsResponsesFiltersCount(
-                            count: filterCount,
-                          ),
-                    onPressed: onFilters,
-                  ),
-            empty: l10n.hostFormResponsesNoMatchesTitle,
-            footer: filterSummary == null
-                ? null
-                : CatchText(
-                    filterSummary!,
-                    variant: CatchTextVariant.bodySmall,
-                    tone: CatchTextTone.secondary,
-                  ),
-            children: [
-              for (final entry in entries)
-                HostApplicationSortRow(
-                  key: ValueKey<String>('host-sort-${entry.entryId}'),
-                  entry: entry,
-                  pile: state.pileOf(entry),
-                  now: now,
-                  onOpen: () => onOpen(entry),
-                  onMove: (pile) => onMove(entry, pile),
-                ),
-            ],
-          ),
-        if (state.canLoadMore || state.loadingMore) ...[
-          CatchText(
-            l10n.hostSortMoreWait(count: state.entries.length),
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
-          CatchButton(
-            label: l10n.hostSortReadMore,
-            variant: CatchButtonVariant.secondary,
-            status: state.loadingMore
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            fullWidth: true,
-            onPressed: state.loadingMore ? null : onLoadMore,
-          ),
-        ],
-        if (state.loadMoreError != null)
-          CatchNotice.inline(
-            body: l10n.hostFormsLoadMoreFailed,
-            tone: CatchNoticeTone.danger,
-            actions: [
-              CatchNoticeAction.reload(
-                label: l10n.hostFormsTryAgain,
-                onPressed: onLoadMore,
-              ),
-            ],
-          ),
-        if (!state.loading && state.entries.isNotEmpty)
-          CatchText(
-            // Once someone is in or not now, the bar says who has been told.
-            state.count(HostPileFilter.letIn) +
-                        state.count(HostPileFilter.notNow) ==
-                    0
-                ? l10n.hostSortNobodyTold
-                : l10n.hostSortTeamSees,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
+          ],
+        ),
       ],
     );
   }
-
-  static const _placeholderRows = 3;
 }

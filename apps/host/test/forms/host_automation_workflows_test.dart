@@ -180,21 +180,26 @@ void main() {
           onCancel: () {},
         ),
       );
-      await tester.ensureVisible(
-        find.byKey(const ValueKey('automation-delay')),
-      );
-      await tester.enterText(_input('automation-delay'), '90');
-      await tester.ensureVisible(find.text('Load more message drafts'));
+      await _choose(tester, 'Delay', '90 min');
+      await ensureCentered(tester, find.text('Load more message drafts'));
       await tester.tap(find.text('Load more message drafts'));
       await pumpFeatureUi(tester);
       await _choose(tester, 'Message draft', 'Follow up · Thanks · Attendees');
+      // The same draft can be read again after it was edited.
+      crm.revision = 8;
+      final latest = find.byKey(
+        const ValueKey('automation-draft-latest-message'),
+      );
+      await ensureCentered(tester, latest);
+      await tester.tap(latest);
+      await pumpFeatureUi(tester);
       await tester.tap(find.text('Save automation'));
       await pumpFeatureUi(tester);
       expect(crm.pager.loadMoreCalls, 1);
       expect(forms.last!.delayMinutes, 90);
       expect(forms.last!.trigger, HostFormAutomationTrigger.eventAttended);
       expect(forms.actions!.single['campaignId'], 'draft');
-      expect(forms.actions!.single['campaignRevision'], 7);
+      expect(forms.actions!.single['campaignRevision'], 8);
       expect(tester.takeException(), isNull);
     },
   );
@@ -401,23 +406,16 @@ Finder _input(String key) => find.descendant(
   matching: find.byType(EditableText),
 );
 Future<void> _choose(WidgetTester tester, String field, String value) async {
-  final anchor = find.byWidgetPredicate(
-    (widget) => widget is CatchField && widget.title == field,
-  );
   // Typing scrolls its caret into view on the next frame, and a menu closes
   // when its page scrolls.
   await pumpFeatureUi(tester);
+  final anchor = find.byWidgetPredicate(
+    (widget) => widget is CatchPickerField && widget.label == field,
+  );
   await ensureCentered(tester, anchor);
   await tester.tap(anchor);
   await pumpFeatureUi(tester);
-  await tester.tap(
-    find.descendant(
-      of: find.byWidgetPredicate(
-        (widget) => widget is CatchMenu<Object?> && widget.builder == null,
-      ),
-      matching: find.text(value),
-    ),
-  );
+  await tester.tap(find.text(value));
   await pumpFeatureUi(tester);
 }
 
@@ -490,6 +488,7 @@ class _Forms extends HostFormsRepository {
 class _Crm extends HostCampaignRepository {
   _Crm() : super(_UnusedFunctions(), summaries: _reader());
   final pager = _DraftPager();
+  int revision = 7;
   @override
   LivePager<HostCampaignSendSummary> watchDraftCampaigns(
     String organizerId, {
@@ -504,7 +503,7 @@ class _Crm extends HostCampaignRepository {
     organizerId: organizerId,
     campaignId: campaignId,
     status: 'draft',
-    revision: 7,
+    revision: revision,
     audienceCounts: const HostCampaignCounts({}),
     deliveryCounts: const HostCampaignCounts({}),
     senderStatus: 'active',

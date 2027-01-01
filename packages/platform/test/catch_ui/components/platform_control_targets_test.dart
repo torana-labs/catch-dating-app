@@ -43,11 +43,6 @@ void main() {
       label: 'Go',
       onPressed: activate,
     ),
-    'distance label': (activate) => CatchDistanceOverlay.label(
-      key: _controlKey,
-      label: '3 km',
-      onTap: activate,
-    ),
     'small button': (activate) => CatchButton(
       key: _controlKey,
       label: 'Go',

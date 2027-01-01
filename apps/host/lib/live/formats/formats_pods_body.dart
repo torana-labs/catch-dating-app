@@ -2,7 +2,6 @@ import 'package:catch_host_app/live/formats/formats_clock.dart';
 import 'package:catch_host_app/live/formats/formats_pods_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/parts/formats_court_row.dart';
-import 'package:catch_live/parts/formats_person_row.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -22,6 +21,7 @@ class HostFormatsPodsBody extends StatelessWidget {
     required this.onRules,
     required this.onRetry,
     this.placing = const <String>{},
+    this.placeErrors = const <String, Object>{},
   });
 
   final HostFormatsPodsState state;
@@ -33,6 +33,9 @@ class HostFormatsPodsBody extends StatelessWidget {
 
   /// Runners whose move is on its way, by attendee.
   final Set<String> placing;
+
+  /// Why a runner found no pod, by attendee.
+  final Map<String, Object> placeErrors;
 
   @override
   Widget build(BuildContext context) {
@@ -79,17 +82,18 @@ class HostFormatsPodsBody extends StatelessWidget {
                   key: const ValueKey<String>('formats-pods-error'),
                   onRetry: onRetry,
                 ),
-              for (final runner in state.unplaced)
-                FormatsPersonRow(
+              for (final runner in state.unplaced) ...[
+                if (placeErrors[runner.attendeeId] case final error?)
+                  CatchLocalizedErrorBanner(error),
+                CatchPersonRow(
                   key: ValueKey<String>(
                     'formats-unplaced-${runner.attendeeId}',
                   ),
                   name: runner.name,
-                  subtitle: runner.movable ? null : l10n.hostFormatsCannotMove,
-                  density: CatchIndexRowSize.roomy,
-                  end: target == null || !runner.movable
-                      ? const CatchRowEnd.none()
-                      : CatchRowEnd.action(
+                  support: runner.movable ? null : l10n.hostFormatsCannotMove,
+                  action: target == null || !runner.movable
+                      ? null
+                      : CatchRowEndAction(
                           label: l10n.hostFormatsAdd,
                           semanticLabel: l10n.hostFormatsNeedsPodAdd(
                             name: runner.name,
@@ -100,46 +104,37 @@ class HostFormatsPodsBody extends StatelessWidget {
                               : () => onPlace(runner, target),
                         ),
                 ),
+              ],
             ],
           ),
           CatchSection(
             title: l10n.hostFormatsPodsList,
             children: [
               for (final pod in state.pods)
-                CatchIndexRow(
+                CatchFactRow(
                   key: ValueKey<String>('formats-pod-${pod.id}'),
-                  title: pod.label,
-                  subtitle: switch (pod.paceSecondsPerKm) {
-                    final pace? => l10n.hostFormatsPodPace(
-                      pace: formatsClockSeconds(pace),
-                    ),
-                    null => null,
-                  },
-                  body: pod.runners.isEmpty ? l10n.hostFormatsPodEmpty : null,
-                  footer: pod.runners.isEmpty
-                      ? null
-                      : FormatsPlayersRow(players: pod.runners),
-                  onTap: null,
-                  end: CatchRowEnd.value(
-                    l10n.hostFormatsRunnersCount(count: pod.runners.length),
-                  ),
+                  label: pod.label,
+                  value: [
+                    if (pod.paceSecondsPerKm case final pace?)
+                      l10n.hostFormatsPodPace(pace: formatsClockSeconds(pace)),
+                    if (pod.runners.isEmpty)
+                      l10n.hostFormatsPodEmpty
+                    else ...[
+                      l10n.hostFormatsRunnersCount(count: pod.runners.length),
+                      formatsFirstNames(context, pod.runners),
+                    ],
+                  ].join(' · '),
                 ),
             ],
           ),
           CatchSection(
             title: l10n.hostFormatsRules,
-            action: CatchSectionAction.opens(
-              label: l10n.hostFormatsAllRules,
-              onPressed: onRules,
-            ),
             children: [
-              CatchIndexRow(
+              CatchLinkRow(
                 title: l10n.hostFormatsPodsRulesRow,
-                subtitle: l10n.hostFormatsUseAnswersNote,
+                support: l10n.hostFormatsUseAnswersNote,
                 icon: CatchIcons.forms,
                 onTap: onRules,
-                density: CatchIndexRowSize.roomy,
-                end: const CatchRowEnd.opens(),
               ),
             ],
           ),

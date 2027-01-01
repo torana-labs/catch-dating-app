@@ -2,12 +2,7 @@ import 'package:flutter/foundation.dart';
 
 /// Owns "at most one expanded inline editor" state for a field list.
 class CatchAccordionController extends ChangeNotifier {
-  CatchAccordionController({String? initialExpanded})
-    : _expanded = initialExpanded;
-
   String? _expanded;
-
-  String? get expanded => _expanded;
 
   bool isExpanded(String key) => _expanded == key;
 

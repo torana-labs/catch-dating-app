@@ -54,7 +54,7 @@ final class PublicProfileControllerProvider
 }
 
 String _$publicProfileControllerHash() =>
-    r'4f1e3e62c883f9414a13a6347296d8ea125a4c0f';
+    r'c680732af85869402e58e280b35743c6c58b4f4f';
 
 /// **Pattern A: Action controller + static Mutations**
 ///

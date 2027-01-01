@@ -67,9 +67,9 @@ class _HostTrackingSettingsInputSectionState
     final l10n = context.l10n;
     return Form(
       key: _formKey,
-      child: CatchSectionList(
+      child: CatchStack(
         key: const ValueKey('host-tracking-settings-editor'),
-        emptyStateOmitted: true,
+        gap: CatchStackGap.section,
         children: [
           CatchSection(
             children: [

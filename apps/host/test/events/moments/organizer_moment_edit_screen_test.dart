@@ -178,13 +178,6 @@ Future<_Moments> _pump(WidgetTester tester, OrganizerMoment moment) async {
   return moments;
 }
 
-Future<void> _pick(WidgetTester tester, String field, String duty) async {
-  await tester.tap(find.byKey(ValueKey<String>(field)));
-  await pumpFeatureUi(tester);
-  await tester.tap(find.widgetWithText(CatchMenuRow<Object?>, duty));
-  await pumpFeatureUi(tester);
-}
-
 Future<void> _choose(WidgetTester tester, String field, String name) async {
   await tester.tap(
     find.descendant(
@@ -193,7 +186,12 @@ Future<void> _choose(WidgetTester tester, String field, String name) async {
     ),
   );
   await pumpFeatureUi(tester);
-  await tester.tap(find.text(name));
+  await tester.tap(
+    find.descendant(
+      of: find.byWidgetPredicate((widget) => widget is CatchMenuRow),
+      matching: find.text(name),
+    ),
+  );
   await pumpFeatureUi(tester);
 }
 
@@ -248,11 +246,11 @@ void main() {
     expect(moments.saved, isEmpty);
     expect(find.text('Pick a job.'), findsOneWidget);
 
-    await _pick(tester, 'moment-audience-duty', 'Door');
+    await _choose(tester, 'moment-audience-duty', 'Door');
     await _save(tester);
     expect(moments.saved, isEmpty, reason: 'the attention item has no duty');
 
-    await _pick(tester, 'moment-action-duty', 'Event lead');
+    await _choose(tester, 'moment-action-duty', 'Event lead');
     await _save(tester);
     final (audience, action) = moments.saved.single;
     expect(audience.duty, 'functionCheckIn');
@@ -334,11 +332,11 @@ void main() {
     tester,
   ) async {
     await _pump(tester, _moment(_program, duty: 'hotelDesk'));
-    await _pick(tester, 'moment-initiation', 'Around something');
-    await _pick(tester, 'moment-anchor', 'The start of the program');
-    await _pick(tester, 'moment-anchor', 'The last day to reply');
-    await _pick(tester, 'moment-initiation', 'When something happens');
-    await _pick(
+    await _choose(tester, 'moment-initiation', 'Around something');
+    await _choose(tester, 'moment-anchor', 'The start of the program');
+    await _choose(tester, 'moment-anchor', 'The last day to reply');
+    await _choose(tester, 'moment-initiation', 'When something happens');
+    await _choose(
       tester,
       'moment-trigger',
       'A guest’s flight is canceled or diverted',

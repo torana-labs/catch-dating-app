@@ -79,10 +79,7 @@ void main() {
                   id: 'arrival',
                   title: 'Congratulations',
                   message: 'You and Ananya matched.',
-                  person: const CatchPersonAvatarItem(
-                    name: 'Ananya',
-                    initials: 'A',
-                  ),
+                  person: const CatchPersonAvatarItem(name: 'Ananya'),
                   onOpen: () => opened++,
                 ),
               );

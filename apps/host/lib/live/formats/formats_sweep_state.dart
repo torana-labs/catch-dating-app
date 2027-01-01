@@ -1,5 +1,6 @@
 import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_host_app/events/event_close_out_state.dart';
+import 'package:catch_ui/catch_ui.dart' show CatchSkeleton;
 import 'package:flutter/foundation.dart';
 
 /// Where the sweep is: still reading, ready, or unable to read the guest
@@ -50,6 +51,28 @@ class HostFormatsSweepState {
 
   const HostFormatsSweepState.loading()
     : this(status: HostFormatsSweepStatus.loading);
+
+  /// What the page's outlines are drawn from while it loads.
+  static final sample = HostFormatsSweepState(
+    status: HostFormatsSweepStatus.ready,
+    checkedIn: 10,
+    out: [
+      for (var index = 0; index < 3; index++)
+        HostFormatsOut(
+          attendee: EventAttendee(
+            id: 'loading-$index',
+            eventId: '',
+            organizerId: '',
+            displayName: CatchSkeleton.samplePersonName,
+            searchName: '',
+            source: EventAttendeeSource.values.first,
+            status: EventAttendeeStatus.values.first,
+            createdAt: DateTime(2026),
+            updatedAt: DateTime(2026),
+          ),
+        ),
+    ],
+  );
 
   final HostFormatsSweepStatus status;
   final HostFormatsSweepKind kind;

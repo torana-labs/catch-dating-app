@@ -98,43 +98,38 @@ void main() {
     },
   );
 
-  testWidgets('a map keeps its aspect, draws its pins and opens', (
-    tester,
-  ) async {
-    var opened = 0;
-    await tester.pumpWidget(
-      _host(
-        CatchMap(
-          label: 'Map of the crawl',
-          aspect: 2,
-          onOpen: () => opened++,
-          route: const [
-            CatchMapPoint(x: 10, y: 80),
-            CatchMapPoint(x: 50, y: 40),
-          ],
-          pins: const [
-            CatchMapPin(x: 10, y: 80, label: 'Start'),
-            CatchMapPin(
-              x: 50,
-              y: 40,
-              label: 'Bar Paradiso',
-              format: CatchFormat.nightsOut,
-              status: CatchMapPinStatus.selected,
-            ),
-          ],
-          footer: const Text('Four stops'),
+  testWidgets(
+    'a map keeps its shape, draws its pins and is read as a picture',
+    (tester) async {
+      await tester.pumpWidget(
+        _host(
+          const CatchMap(
+            label: 'Map of the crawl',
+            route: [CatchMapPoint(x: 10, y: 80), CatchMapPoint(x: 50, y: 40)],
+            pins: [
+              CatchMapPin(x: 10, y: 80, label: 'Start'),
+              CatchMapPin(
+                x: 50,
+                y: 40,
+                label: 'Bar Paradiso',
+                format: CatchFormat.nightsOut,
+                status: CatchMapPinStatus.selected,
+              ),
+            ],
+          ),
+          width: 320,
         ),
-        width: 300,
-      ),
-    );
-    expect(tester.getSize(find.byType(AspectRatio)), const Size(300, 150));
-    expect(find.text('Start'), findsOneWidget);
-    expect(find.text('Bar Paradiso'), findsOneWidget);
-    expect(find.text('Four stops'), findsOneWidget);
-    expect(find.bySemanticsLabel('Map of the crawl'), findsOneWidget);
-    await tester.tap(find.byType(AspectRatio));
-    expect(opened, 1);
-  });
+      );
+      expect(tester.getSize(find.byType(AspectRatio)), const Size(320, 180));
+      expect(find.text('Start'), findsOneWidget);
+      expect(find.text('Bar Paradiso'), findsOneWidget);
+      final map = tester
+          .getSemantics(find.bySemanticsLabel('Map of the crawl'))
+          .getSemanticsData();
+      expect(map.flagsCollection.isImage, isTrue);
+      expect(map.flagsCollection.isButton, isFalse);
+    },
+  );
 
   testWidgets('an author names the first bubble of a run only', (tester) async {
     await tester.pumpWidget(
@@ -273,23 +268,15 @@ void main() {
     expect(changed, 5);
   });
 
-  testWidgets('a countdown ticks down and calls back at zero', (tester) async {
-    var done = 0;
+  testWidgets('a countdown ticks down and stops at zero', (tester) async {
     await tester.pumpWidget(
-      _host(
-        CatchCountdownIndicator(
-          seconds: 3,
-          label: 'Tables in',
-          variant: CatchCountdownIndicatorVariant.ring,
-          onDone: () => done++,
-        ),
-      ),
+      _host(const CatchCountdownIndicator(seconds: 3, label: 'Tables in')),
     );
     expect(find.text('3'), findsOneWidget);
     await pumpUiFor(tester, const Duration(milliseconds: 1500));
     expect(find.text('2'), findsOneWidget);
     await pumpUiFor(tester, const Duration(seconds: 2));
     expect(find.text('0'), findsOneWidget);
-    expect(done, 1);
+    expect(tester.binding.hasScheduledFrame, isFalse);
   });
 }

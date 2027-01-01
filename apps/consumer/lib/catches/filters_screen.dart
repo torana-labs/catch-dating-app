@@ -75,6 +75,8 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
 
   /// A change to what will be saved takes away why the last save failed.
   void _edit(VoidCallback change) {
+    // The page closes once the save is through, so a change now would be lost.
+    if (ref.read(FiltersController.saveFiltersMutation).isPending) return;
     setState(change);
     if (ref.read(FiltersController.saveFiltersMutation).hasError) {
       FiltersController.saveFiltersMutation.reset(ref);
@@ -107,7 +109,6 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
       if (prev?.isPending == true && next.isSuccess) _leave();
     });
 
-    final close = saving ? null : _leave;
     final ready = preferences;
     return PopScope(
       canPop: !saving,
@@ -120,13 +121,13 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
             back: CatchTopBarBack(
               close: true,
               label: l10n.swipesFiltersScreenTooltipCloseFilters,
-              onPressed: close,
+              onPressed: () {
+                if (!saving) _leave();
+              },
             ),
             action: CatchTopBarAction(
               label: l10n.swipesFiltersScreenLabelReset,
-              onPressed: ready != null && ready.resetEnabled
-                  ? () => _reset(ready)
-                  : null,
+              onPressed: ready == null ? null : () => _reset(ready),
             ),
           ),
           dock: profileState.isLoading || ready != null

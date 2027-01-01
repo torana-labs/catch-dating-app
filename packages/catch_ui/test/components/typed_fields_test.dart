@@ -395,6 +395,12 @@ void main() {
           null,
         ),
         (
+          CatchTextFieldMode.dial,
+          TextInputType.phone,
+          TextCapitalization.none,
+          null,
+        ),
+        (
           CatchTextFieldMode.handle,
           TextInputType.text,
           TextCapitalization.none,

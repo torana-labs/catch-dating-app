@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// mixed feed of UGC and generated activity art reads as a single editorial
 /// family. The grade is fully tunable here — dial the whole app in one place.
 ///
-/// The look has three composable parts:
+/// The look has two composable parts:
 /// 1. **Desaturate + tone curve** — pull saturation down, then a mid-gray
 ///    contrast pivot and a global brightness multiply. Matches the design
 ///    system `.catch-grade` (`saturate(.78) contrast(1.04) brightness(.97)`):
@@ -19,8 +17,6 @@ import 'package:material_ui/material_ui.dart';
 /// 2. **Warm split-tone** — a warm *multiply* (lands in the shadows) plus a warm
 ///    *screen* (lands in the highlights); together a cohesive warm wash that
 ///    matches the activity pigments.
-/// 3. **Optional fine grain** — off by default ([grainOpacity] `0`) until
-///    perf-checked; deterministic so goldens stay stable.
 @immutable
 class CatchGrade {
   const CatchGrade({
@@ -29,7 +25,6 @@ class CatchGrade {
     required this.brightness,
     required this.warmShadow,
     required this.warmHighlight,
-    this.grainOpacity = 0,
   });
 
   /// <1 desaturates. The "warm-desaturate" of the reference grade.
@@ -48,9 +43,6 @@ class CatchGrade {
 
   /// Low-alpha warm tint screened in — warms (and lifts) the highlights.
   final Color warmHighlight;
-
-  /// 0 = no grain. Small values (~0.04) add filmic texture.
-  final double grainOpacity;
 
   /// Light register — browse/forms photography.
   static const CatchGrade light = CatchGrade(
@@ -114,17 +106,14 @@ class CatchGrade {
 }
 
 /// Wraps a photo [child] in the shared [CatchGrade] for the current brightness.
-/// Non-destructive: the source image is untouched. Set [enabled] `false` to
-/// show the raw photo (e.g. the user viewing their own upload).
+/// Non-destructive: the source image is untouched.
 class CatchGradedImage extends StatelessWidget {
-  const CatchGradedImage({super.key, required this.child, this.enabled = true});
+  const CatchGradedImage({super.key, required this.child});
 
   final Widget child;
-  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
-    if (!enabled) return child;
     final grade = CatchGrade.of(context);
     final warmShadow = _multiplyTintColor(grade.warmShadow);
     final warmHighlight = _screenTintColor(grade.warmHighlight);
@@ -133,7 +122,7 @@ class CatchGradedImage extends StatelessWidget {
     // (screen). Preserve the input alpha in every stage. Opaque blend-mode
     // filters also turn transparent pixels into the tint, painting outside the
     // image and over neighboring content when the layer is not clipped.
-    Widget graded = ColorFiltered(
+    return ColorFiltered(
       colorFilter: ColorFilter.matrix(_warmMatrix(warmHighlight, screen: true)),
       child: ColorFiltered(
         colorFilter: ColorFilter.matrix(_warmMatrix(warmShadow, screen: false)),
@@ -143,20 +132,6 @@ class CatchGradedImage extends StatelessWidget {
         ),
       ),
     );
-
-    if (grade.grainOpacity > 0) {
-      graded = Stack(
-        children: <Widget>[
-          graded,
-          Positioned.fill(
-            child: IgnorePointer(
-              child: CustomPaint(painter: _GrainPainter(grade.grainOpacity)),
-            ),
-          ),
-        ],
-      );
-    }
-    return graded;
   }
 
   static Color _multiplyTintColor(Color color) {
@@ -201,37 +176,4 @@ class CatchGradedImage extends StatelessWidget {
       0,
     ];
   }
-}
-
-/// Deterministic fine grain (fixed seed → stable goldens). Sparse light/dark
-/// specks at low alpha read as film texture without a bundled noise asset.
-class _GrainPainter extends CustomPainter {
-  const _GrainPainter(this.opacity);
-
-  final double opacity;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.isEmpty) return;
-    final rng = math.Random(0x6A7C); // fixed seed — deterministic
-    final count = (size.width * size.height / 26).clamp(0, 12000).toInt();
-    final paint = Paint();
-    for (var i = 0; i < count; i++) {
-      final dx = rng.nextDouble() * size.width;
-      final dy = rng.nextDouble() * size.height;
-      final light = rng.nextBool();
-      // Fixed editorial grain tones keep generated texture theme-independent.
-      final tone = light
-          ? CatchTokens.editorialWhite
-          : CatchTokens.editorialBlack;
-      paint.color = tone.withValues(
-        alpha: opacity * (0.35 + rng.nextDouble() * 0.65),
-      );
-      canvas.drawRect(Rect.fromLTWH(dx, dy, 1, 1), paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_GrainPainter oldDelegate) =>
-      oldDelegate.opacity != opacity;
 }

@@ -386,7 +386,7 @@ void main() {
       _state(isMember: true),
       handlers: OrganizerFollowHandlers(
         onUnfollow: () => unfollows++,
-        onToggleNotifications: () => toggles++,
+        onToggleNotifications: (_) => toggles++,
       ),
     );
 
@@ -396,6 +396,43 @@ void main() {
     expect(find.byType(OrganizerNotificationsRow), findsOneWidget);
     await tester.tap(find.byType(CatchToggleInput));
     expect(toggles, 1);
+  });
+
+  testWidgets('the notifications switch shows what was asked from the tap on', (
+    tester,
+  ) async {
+    final asked = <bool>[];
+    Future<void> show({
+      bool on = false,
+      bool busy = false,
+      bool failed = false,
+    }) => tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: CatchRoot(
+          child: OrganizerNotificationsRow(
+            enabled: on,
+            busy: busy,
+            failed: failed,
+            onToggle: asked.add,
+          ),
+        ),
+      ),
+    );
+    final toggle = find.byType(CatchToggleInput);
+    bool value() => tester.widget<CatchToggleInput>(toggle).value;
+
+    await show();
+    await tester.tap(toggle);
+    await show(busy: true);
+    expect(value(), isTrue);
+    await show(on: true);
+    expect(value(), isTrue);
+
+    await tester.tap(toggle);
+    await show(on: true, failed: true);
+    expect(value(), isTrue);
+    expect(asked, [true, false]);
   });
 
   testWidgets('a tablet keeps every section in one reading lane', (

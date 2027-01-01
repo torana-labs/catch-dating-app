@@ -1,8 +1,8 @@
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_copy.dart';
 import 'package:catch_host_app/live/rehearsal/host_event_rehearsal_start_screen.dart';
-import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_choice_tile.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_customise_sheet.dart';
+import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_details_section.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_entry_page_body.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_entry_scaffold.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_source_sheet.dart';
@@ -136,16 +136,16 @@ Widget rehearsalCustomisePreview(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'Event detail inputs in configuration',
-  type: EventRehearsalConfigInput,
+  type: EventRehearsalDetailsSection,
   path: '[P1 product surfaces]/Dress rehearsal',
 )
 Widget rehearsalConfigInputPreview(BuildContext context) =>
     _rehearsalEditorLauncher(context);
 
 Widget _rehearsalEditorLauncher(BuildContext context) => Scaffold(
-  body: EventRehearsalChoiceTile(
+  body: CatchLinkRow(
     title: context.l10n.hostRehearsalCustomise,
-    description: context.l10n.hostRehearsalCustomiseSummary,
+    support: context.l10n.hostRehearsalCustomiseSummary,
     onTap: () => showCatchBottomSheet<EventRehearsalConfiguration>(
       context: context,
       builder: (_) => EventRehearsalCustomiseSheet(
@@ -156,14 +156,6 @@ Widget _rehearsalEditorLauncher(BuildContext context) => Scaffold(
     ),
   ),
 );
-
-@widgetbook.UseCase(
-  name: 'Wrapping choice explanation',
-  type: EventRehearsalChoiceTile,
-  path: '[P1 product surfaces]/Dress rehearsal',
-)
-Widget rehearsalChoicePreview(BuildContext context) =>
-    _rehearsalEditorLauncher(context);
 
 @widgetbook.UseCase(
   name: 'Content with organizer defaults',
@@ -179,9 +171,9 @@ Widget rehearsalContentPreview(BuildContext context) =>
   path: '[P1 product surfaces]/Dress rehearsal',
 )
 Widget rehearsalSourcePreview(BuildContext context) => Scaffold(
-  body: EventRehearsalChoiceTile(
+  body: CatchLinkRow(
     title: context.l10n.hostRehearsalSampleTitle(activity: 'Social run'),
-    description: context.l10n.hostRehearsalSampleDescription,
+    support: context.l10n.hostRehearsalSampleDescription,
     onTap: () => showCatchBottomSheet<EventRehearsalSourceChoice>(
       context: context,
       builder: (_) => EventRehearsalSourceSheet(

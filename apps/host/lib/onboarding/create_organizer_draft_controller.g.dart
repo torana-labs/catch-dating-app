@@ -55,7 +55,7 @@ final class CreateOrganizerDraftControllerProvider
 }
 
 String _$createOrganizerDraftControllerHash() =>
-    r'8c265e567cc25a2c9b4d66b31a0d35cdf0870389';
+    r'1a770f5dd0d367d6523c9ccaf76eb6833699a461';
 
 /// **Pattern A: Action controller + static Mutations**
 ///

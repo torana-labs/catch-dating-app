@@ -35,6 +35,10 @@ void main() {
     );
     await pump(onPlan: () {});
     expect(find.text('Ask everyone to reply'), findsOneWidget);
+    // The first four show until the host asks for the rest.
+    expect(find.text('Sangeet starts soon'), findsNothing);
+    await tester.tap(find.textContaining(RegExp(r'^Show \d+ more$')));
+    await tester.pump();
     await tester.tap(find.text('Sangeet starts soon'));
     expect(opened?.template, ProgramMessageTemplate.functionStarting);
     expect(opened?.function?.functionId, 'sangeet');

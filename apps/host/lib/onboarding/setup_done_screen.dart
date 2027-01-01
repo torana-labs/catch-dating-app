@@ -81,12 +81,18 @@ class _HostSetupDoneScreenState extends ConsumerState<HostSetupDoneScreen> {
                   setState(() => _copied = true);
                 },
           onNextStep: _openNextStep,
-          onCreateEvent: () => context.pushNamed(
-            Routes.hostCreateEventScreen.name,
-            pathParameters: {'organizerId': widget.organizerId},
-            extra: organizer == null
-                ? null
-                : HostCreateEventRouteArguments(initialOrganizer: organizer),
+        ),
+        dock: CatchDock(
+          primary: CatchDockAction(
+            key: const ValueKey<String>('host-setup-create-event'),
+            label: l10n.hostOnboardingDoneCreateEvent,
+            onPressed: () => context.pushNamed(
+              Routes.hostCreateEventScreen.name,
+              pathParameters: {'organizerId': widget.organizerId},
+              extra: organizer == null
+                  ? null
+                  : HostCreateEventRouteArguments(initialOrganizer: organizer),
+            ),
           ),
         ),
       ),

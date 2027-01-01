@@ -141,9 +141,9 @@
       "notes": "Payment History failed sign-up receipt sheet with help action capture."
     },
     {
-      "id": "payment_history_support_snackbar",
+      "id": "payment_history_help_failure",
       "status": "captured",
-      "notes": "Payment History failed sign-up support snackbar capture."
+      "notes": "Receipt of a failed sign-up whose help page did not open: how to reach support, over the button."
     },
     {
       "id": "payment_history_missing_event_title",
@@ -304,7 +304,7 @@
       "source": "Sign-up failure payments honestly label the action How to get help with this booking; it closes the receipt and shows actionable guidance to include the visible payment and order IDs when contacting Catch support without claiming to open an unimplemented channel.",
       "captureIds": [
         "payment_history_failed_signup_receipt_sheet",
-        "payment_history_support_snackbar"
+        "payment_history_help_failure"
       ],
       "tests": [
         "apps/consumer/test/payments/payment_history_screen_test.dart"
@@ -395,7 +395,7 @@
       "kind": "accessibility",
       "status": "captured",
       "source": "payment_history_reduced_motion captures the route with animations disabled for review.",
-      "nextAction": "Add reduced-motion proof for receipt sheet/support snackbar if those remain animated.",
+      "nextAction": "Add reduced-motion proof for the receipt sheet if it remains animated.",
       "previewIds": [
         "PaymentHistoryScreen/Screen states"
       ],
@@ -547,7 +547,7 @@
     {
       "id": "DP-PAYMENT-HISTORY-002",
       "status": "blocked",
-      "nextAction": "Blocked/reference-only: Payment History route captures cover access, provider waves, empty, populated rows, receipt sheet, failed sign-up help sheet, support snackbar, missing event-title fallback, offline provider errors, text scale, reduced motion, and light/dark. Canonical reference export, receipt-id masks, and pixel comparison wait on a standalone Payment History design source; see DP-PAYMENT-HISTORY-004."
+      "nextAction": "Blocked/reference-only: Payment History route captures cover access, provider waves, empty, populated rows, receipt sheet, failed sign-up help sheet, how to reach support, missing event-title fallback, offline provider errors, text scale, reduced motion, and light/dark. Canonical reference export, receipt-id masks, and pixel comparison wait on a standalone Payment History design source; see DP-PAYMENT-HISTORY-004."
     },
     {
       "id": "DP-PAYMENT-HISTORY-003",
@@ -562,7 +562,7 @@
     {
       "id": "DP-PAYMENT-HISTORY-005",
       "status": "closed",
-      "nextAction": "Closed. The receipt CTA now says How to get help with this booking, closes the sheet, and shows actionable guidance to include the visible payment and order IDs; the focused widget test proves the exact label and snackbar outcome without implying an unimplemented support handoff."
+      "nextAction": "Closed. The receipt CTA now says How to get help with this booking, keeps the sheet open when the help page does not open, and says over the button to give support the visible payment and order IDs; the focused widget test proves the exact label and outcome without implying an unimplemented support handoff."
     },
     {
       "id": "DP-PAYMENT-HISTORY-006",

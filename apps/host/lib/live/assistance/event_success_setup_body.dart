@@ -3,11 +3,12 @@ import 'package:catch_formats/domain/event_success_feature_state.dart';
 import 'package:catch_formats/domain/event_success_models.dart';
 import 'package:catch_formats/domain/event_success_playbooks.dart';
 import 'package:catch_formats/domain/event_success_structure.dart';
+import 'package:catch_host_app/live/assistance/event_success_plan_text_field.dart';
 import 'package:catch_host_app/live/assistance/event_success_questionnaire_config_editor.dart';
 import 'package:catch_host_app/live/assistance/event_success_structure_config_editor.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,11 +16,10 @@ import 'package:material_ui/material_ui.dart';
 typedef EventSuccessHostDraftUpdate =
     EventSuccessHostDraft Function(EventSuccessHostDraft current);
 
-/// Compact Event Success setup shared by create-event defaults and Host Manage.
+/// The live guide a new event starts with: its format, what the host wants from
+/// it, and, once they customize it, every tool by when it is used.
 ///
-/// Text remains raw while the host edits. Domain normalization happens only at
-/// the explicit persistence boundary, so clearing or replacing a value never
-/// causes the UI to fight the user's input.
+/// Everything changes the draft at once; the page saves it.
 class EventSuccessSetupBody extends StatefulWidget {
   const EventSuccessSetupBody({
     super.key,
@@ -30,13 +30,8 @@ class EventSuccessSetupBody extends StatefulWidget {
     required this.onChanged,
     required this.onAttendeePromptChanged,
     this.editable = true,
-    this.planLeadingRows = const [],
-    this.showResetToRecommended = false,
     this.onResetToRecommended,
-  }) : assert(
-         !showResetToRecommended || onResetToRecommended != null,
-         'onResetToRecommended must be provided when reset is visible',
-       );
+  });
 
   final EventSuccessHostDraft draft;
   final EventFormatSnapshot eventFormat;
@@ -45,8 +40,8 @@ class EventSuccessSetupBody extends StatefulWidget {
   final ValueChanged<EventSuccessHostDraftUpdate> onChanged;
   final ValueChanged<String> onAttendeePromptChanged;
   final bool editable;
-  final List<Widget> planLeadingRows;
-  final bool showResetToRecommended;
+
+  /// Goes back to what the format suggests; null while nothing differs.
   final VoidCallback? onResetToRecommended;
 
   @override
@@ -54,36 +49,13 @@ class EventSuccessSetupBody extends StatefulWidget {
 }
 
 class _EventSuccessSetupBodyState extends State<EventSuccessSetupBody> {
-  late final TextEditingController _hostGoalController = TextEditingController(
-    text: widget.draft.hostGoal,
-  );
-  late final TextEditingController _attendeePromptController =
-      TextEditingController(text: widget.attendeePrompt ?? '');
-  bool _hostGoalOpen = false;
-  bool _attendeePromptOpen = false;
   bool _customizingTools = false;
 
   @override
-  void didUpdateWidget(covariant EventSuccessSetupBody oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.draft.hostGoal != widget.draft.hostGoal) {
-      _setText(_hostGoalController, widget.draft.hostGoal);
-    }
-    if (oldWidget.attendeePrompt != widget.attendeePrompt) {
-      _setText(_attendeePromptController, widget.attendeePrompt ?? '');
-    }
-  }
-
-  @override
-  void dispose() {
-    _hostGoalController.dispose();
-    _attendeePromptController.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final draft = widget.draft;
+    final editable = widget.editable;
     final profile = EventSuccessActivityProfile.forFormat(
       widget.eventFormat,
       targetAttendeeCount: widget.targetAttendeeCount,
@@ -97,179 +69,101 @@ class _EventSuccessSetupBodyState extends State<EventSuccessSetupBody> {
         draft.isModuleSelected(EventSuccessModuleCatalog.guidedRotations.id) ||
         draft.isModuleSelected(EventSuccessModuleCatalog.liveReveal.id) ||
         draft.structureConfig.unitKind != EventSuccessUnitKind.wholeGroup;
-    final formatActions = <Widget>[
-      if (widget.editable)
-        CatchButton(
-          key: const ValueKey('eventSuccessCustomizeTools'),
-          variant: CatchButtonVariant.quiet,
-          label: _customizingTools
-              ? context
-                    .l10n
-                    .eventSuccessEventSuccessSetupBodyLabelDoneCustomizing
-              : context
-                    .l10n
-                    .eventSuccessEventSuccessSetupBodyLabelCustomizeTools,
-          onPressed: () =>
-              setState(() => _customizingTools = !_customizingTools),
-        ),
-      if (widget.showResetToRecommended && widget.onResetToRecommended != null)
-        CatchButton(
-          label: context.l10n.eventSuccessEventSuccessSetupBodyLabelReset,
-          variant: CatchButtonVariant.quiet,
-          onPressed: widget.onResetToRecommended,
-        ),
-    ];
-
-    return CatchSectionList(
-      emptyStateOmitted: true,
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
         CatchSection(
-          title: context.l10n.eventSuccessEventSuccessHostSetupTitleYourPlan,
+          title: l10n.eventSuccessEventSuccessHostSetupTitleYourPlan,
+          action: editable
+              ? CatchSectionAction(
+                  label: _customizingTools
+                      ? l10n.eventSuccessEventSuccessSetupBodyLabelDoneCustomizing
+                      : l10n.eventSuccessEventSuccessSetupBodyLabelCustomizeTools,
+                  onPressed: () =>
+                      setState(() => _customizingTools = !_customizingTools),
+                )
+              : null,
+          footer: CatchText(
+            draft.playbook.summary,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
           children: [
-            CatchField.read(
-              copy: catchFieldCopy(context.l10n),
+            CatchFactRow(
               key: const ValueKey('eventSuccessFormatFirst'),
-              title: context.l10n.eventSuccessEventSuccessSetupBodyTitleFormat,
-              body: draft.playbook.summary,
-              valueText: profile.formatLabel,
-              actions: formatActions.isEmpty
-                  ? null
-                  : Wrap(spacing: CatchSpacing.s2, children: formatActions),
+              label: l10n.eventSuccessEventSuccessSetupBodyTitleFormat,
+              value: profile.formatLabel,
             ),
-            ...widget.planLeadingRows,
-            CatchField.inputActions(
-              copy: catchFieldCopy(context.l10n),
-              title: context
-                  .l10n
-                  .eventSuccessEventSuccessSetupBodyTitleYourGoalForTheEvent,
-              contract:
-                  CatchContractConstraints.eventSuccessPlanDocumentHostGoal,
-              controller: _hostGoalController,
-              open: _hostGoalOpen,
-              onOpenChanged: (open) =>
-                  setState(() => _hostGoalOpen = open && widget.editable),
-              onCancel: _cancelHostGoal,
-              onSubmit: _submitHostGoal,
-              states: <WidgetState>{if (!widget.editable) WidgetState.disabled},
-              inputHint: draft.hostGoal,
-              minLines: 2,
-              maxLines: 4,
-              textInputAction: TextInputAction.newline,
-              error: _hostGoalController.text.trim().isEmpty
-                  ? context
-                        .l10n
-                        .eventSuccessEventSuccessHostSetupTextAddAGoalSoTheLiveGuideKnowsWhatToAimFor
-                  : null,
-              onChanged: (_) => setState(() {}),
-            ),
-            CatchField.inputActions(
-              copy: catchFieldCopy(context.l10n),
-              title: context
-                  .l10n
-                  .eventSuccessEventSuccessSetupBodyTitleMessageToAttendees,
-              contract: CatchContractConstraints
-                  .eventSuccessPlanDocumentAttendeePrompt,
-              controller: _attendeePromptController,
-              open: _attendeePromptOpen,
-              onOpenChanged: (open) =>
-                  setState(() => _attendeePromptOpen = open && widget.editable),
-              onCancel: _cancelAttendeePrompt,
-              onSubmit: _submitAttendeePrompt,
-              states: <WidgetState>{if (!widget.editable) WidgetState.disabled},
-              inputHint: context
-                  .l10n
-                  .eventSuccessEventSuccessSetupBodyPlaceholderSomethingAttendeesSeeBeforeTheEventKicksOff,
-              meta: CatchText(
-                context.l10n
-                    .eventSuccessEventSuccessSetupBodyTextAttendeesWillSeeText(
-                      text: _attendeePromptPreview(
-                        profile,
-                        widget.attendeePrompt,
-                      ),
-                    ),
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
+            if (widget.onResetToRecommended case final reset?)
+              CatchTaskRow.action(
+                title: l10n.eventSuccessSetupChanged,
+                action: CatchRowEndAction(
+                  key: const ValueKey('eventSuccessReset'),
+                  label: l10n.eventSuccessEventSuccessSetupBodyLabelReset,
+                  onPressed: reset,
+                ),
               ),
-              minLines: 2,
-              maxLines: 4,
-              textInputAction: TextInputAction.newline,
-            ),
-            CatchField<EventSuccessConversationGraphConsentMode>.optionCards(
-              copy: catchFieldCopy(context.l10n),
-              key: const ValueKey('eventSuccessConversationGraphConsentMode'),
-              title: context
-                  .l10n
-                  .eventSuccessEventSuccessSetupBodyTitleConversationCheckDefaults,
-              contract: CatchContractConstraints
-                  .eventSuccessPlanDocumentConversationGraphConsentMode,
-              contractValueBuilder: (value) => value.name,
-              values: EventSuccessConversationGraphConsentMode.values,
-              itemTitleBuilder: (mode) => switch (mode) {
-                EventSuccessConversationGraphConsentMode.optIn =>
-                  context
-                      .l10n
-                      .eventSuccessEventSuccessSetupBodyLabelAskEveryoneToChoose,
-                EventSuccessConversationGraphConsentMode.optOut =>
-                  context
-                      .l10n
-                      .eventSuccessEventSuccessSetupBodyLabelPreselectAssignedPeople,
-              },
-              itemDescriptionBuilder: (mode) => switch (mode) {
-                EventSuccessConversationGraphConsentMode.optIn =>
-                  context
-                      .l10n
-                      .eventSuccessEventSuccessSetupBodyTextAssignedPeopleAppearFirstButNobodyIsSelected,
-                EventSuccessConversationGraphConsentMode.optOut =>
-                  context
-                      .l10n
-                      .eventSuccessEventSuccessSetupBodyTextAssignedPeopleStartSelectedAndCanBeRemoved,
-              },
-              selected: draft.conversationGraphConsentMode,
-              states: <WidgetState>{if (!widget.editable) WidgetState.disabled},
-              onChanged: widget.editable
-                  ? (mode) => widget.onChanged(
-                      (current) =>
-                          current.copyWith(conversationGraphConsentMode: mode),
+          ],
+        ),
+        CatchSection(
+          children: [
+            EventSuccessPlanTextField(
+              key: const ValueKey('eventSuccessGoal'),
+              label: l10n
+                  .eventSuccessEventSuccessSetupBodyTitleYourGoalForTheEvent,
+              value: draft.hostGoal,
+              neededMessage: l10n
+                  .eventSuccessEventSuccessHostSetupTextAddAGoalSoTheLiveGuideKnowsWhatToAimFor,
+              lines: 2,
+              limits: CatchContractConstraints
+                  .eventSuccessPlanDocumentHostGoal
+                  .limits,
+              onChanged: editable
+                  ? (goal) => widget.onChanged(
+                      (current) => current.copyWith(hostGoal: goal),
                     )
                   : null,
+            ),
+            EventSuccessPlanTextField(
+              key: const ValueKey('eventSuccessMessage'),
+              label:
+                  l10n.eventSuccessEventSuccessSetupBodyTitleMessageToAttendees,
+              value: widget.attendeePrompt ?? '',
+              needed: false,
+              help: l10n
+                  .eventSuccessEventSuccessSetupBodyTextAttendeesWillSeeText(
+                    text: _attendeePromptPreview(
+                      profile,
+                      widget.attendeePrompt,
+                    ),
+                  ),
+              lines: 2,
+              limits: CatchContractConstraints
+                  .eventSuccessPlanDocumentAttendeePrompt
+                  .limits,
+              onChanged: editable ? widget.onAttendeePromptChanged : null,
             ),
           ],
         ),
         if (_customizingTools)
           for (final bucket in _EventSuccessStageBucket.values) ...[
-            if (_recommendationsForBucket(liveTools, bucket).isNotEmpty)
-              CatchSection(
+            if (_recommendationsForBucket(liveTools, bucket)
+                case final recommendations when recommendations.isNotEmpty)
+              EventSuccessStageSection(
                 title: _bucketTitle(context, bucket),
-                children: [
-                  for (final recommendation in _recommendationsForBucket(
-                    liveTools,
-                    bucket,
-                  ))
-                    EventSuccessModuleList._(
-                      recommendation: recommendation,
-                      draft: draft,
-                      editable: widget.editable,
-                      onModuleChanged: (selected) => _applyImmediateDraftUpdate(
-                        (current) => current.withModuleSelection(
-                          recommendation.module.id,
-                          selected,
-                        ),
-                      ),
-                      onDraftChanged: widget.onChanged,
-                      onQuestionnaireModeChanged: (mode) =>
-                          _setQuestionnaireMode(mode),
-                    ),
-                ],
+                recommendations: recommendations,
+                draft: draft,
+                editable: editable,
+                onChanged: widget.onChanged,
               ),
             if (bucket == _EventSuccessStageBucket.during &&
                 showStructureEditor)
               EventSuccessStructureConfigEditor(
-                sectionTitle: context
-                    .l10n
+                sectionTitle: l10n
                     .eventSuccessEventSuccessSetupBodyTitleHowTheRoomIsGrouped,
                 value: draft.structureConfig,
                 targetAttendeeCount: widget.targetAttendeeCount,
-                enabled: widget.editable,
+                enabled: editable,
                 onChanged: (value) => widget.onChanged(
                   (current) => current.copyWith(structureConfig: value),
                 ),
@@ -278,39 +172,181 @@ class _EventSuccessSetupBodyState extends State<EventSuccessSetupBody> {
       ],
     );
   }
+}
 
-  void _applyImmediateDraftUpdate(EventSuccessHostDraftUpdate update) {
-    widget.onChanged(update);
+/// The tools for one part of the event, each with its switch, then what those
+/// that are on need to know.
+class EventSuccessStageSection extends StatelessWidget {
+  const EventSuccessStageSection({
+    super.key,
+    required this.title,
+    required this.recommendations,
+    required this.draft,
+    required this.editable,
+    required this.onChanged,
+  });
+
+  final String title;
+  final List<EventSuccessModuleRecommendation> recommendations;
+  final EventSuccessHostDraft draft;
+  final bool editable;
+  final ValueChanged<EventSuccessHostDraftUpdate> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final questions = EventSuccessModuleCatalog.compatibilityQuestionnaire.id;
+    final tools = [
+      for (final recommendation in recommendations)
+        if (recommendation.module.id != questions) recommendation,
+    ];
+    bool on(EventSuccessModule module) =>
+        draft.isModuleSelected(module.id) &&
+        tools.any((tool) => tool.module.id == module.id);
+    final switches = on(EventSuccessModuleCatalog.guidedRotations);
+    final reveals = on(EventSuccessModuleCatalog.liveReveal);
+    final structure = draft.structureConfig;
+    return CatchStack(
+      gap: CatchStackGap.section,
+      children: [
+        if (tools.isNotEmpty)
+          CatchSection(
+            title: title,
+            children: [
+              for (final tool in tools)
+                CatchSettingRow(
+                  key: ValueKey('eventSuccessModule-${tool.module.id}'),
+                  title: tool.module.title,
+                  contract: CatchContractConstraints
+                      .mobileFormStateEventSuccessModuleSelected,
+                  support: switch (tool.level) {
+                    EventSuccessRecommendationLevel.recommended ||
+                    EventSuccessRecommendationLevel.discouraged =>
+                      '${tool.level.label} · ${tool.reason}',
+                    _ => tool.reason,
+                  },
+                  value: draft.isModuleSelected(tool.module.id),
+                  onChanged: editable
+                      ? (selected) => onChanged(
+                          (current) => current.withModuleSelection(
+                            tool.module.id,
+                            selected,
+                          ),
+                        )
+                      : null,
+                ),
+            ],
+          ),
+        if (switches || reveals)
+          CatchSection(
+            children: [
+              if (switches)
+                CatchChoiceField<int>(
+                  key: const ValueKey('eventSuccessRotationConfig'),
+                  label: l10n
+                      .eventSuccessEventSuccessSetupBodyLabelSwitchPartnersEvery,
+                  value: structure.rotationIntervalMinutes ?? 0,
+                  options: [
+                    for (final (minutes, label) in [
+                      (0, l10n.eventSuccessEventSuccessSetupBodyLabelNoTimer),
+                      (10, l10n.eventSuccessEventSuccessSetupBodyLabel10Min),
+                      (15, l10n.eventSuccessEventSuccessSetupBodyLabel15Min),
+                      (20, l10n.eventSuccessEventSuccessSetupBodyLabel20Min),
+                      (30, l10n.eventSuccessEventSuccessSetupBodyLabel30Min),
+                    ])
+                      CatchSelectionMenuItem(value: minutes, label: label),
+                  ],
+                  onChanged: editable
+                      ? (minutes) => _restructure(
+                          (current) => current.copyWith(
+                            rotationIntervalMinutes: minutes == 0
+                                ? null
+                                : minutes,
+                          ),
+                        )
+                      : null,
+                ),
+              if (reveals)
+                CatchChoiceField<int>(
+                  key: const ValueKey('eventSuccessRevealConfig'),
+                  label: l10n
+                      .eventSuccessEventSuccessSetupBodyLabelRevealCountdown,
+                  value: structure.revealCountdownSeconds,
+                  options: [
+                    for (final (seconds, label) in [
+                      (0, l10n.eventSuccessEventSuccessSetupBodyLabelOff),
+                      (5, l10n.eventSuccessEventSuccessSetupBodyLabel5s),
+                      (10, l10n.eventSuccessEventSuccessSetupBodyLabel10s),
+                      (15, l10n.eventSuccessEventSuccessSetupBodyLabel15s),
+                    ])
+                      CatchSelectionMenuItem(value: seconds, label: label),
+                  ],
+                  onChanged: editable
+                      ? (seconds) => _restructure(
+                          (current) => current.copyWith(
+                            revealCountdownSeconds: seconds!,
+                          ),
+                        )
+                      : null,
+                ),
+            ],
+          ),
+        if (tools.length < recommendations.length) ...[
+          CatchSection(
+            key: ValueKey('eventSuccessModule-$questions'),
+            kicker: tools.isEmpty ? title : null,
+            title: l10n.eventSuccessEventSuccessSetupBodyTextMatchClueQuestions,
+            children: [
+              for (final mode in _QuestionnaireMode.values)
+                CatchChoiceRow(
+                  contract: CatchContractConstraints
+                      .mobileFormStateEventSuccessQuestionnaireMode,
+                  contractValue: mode.name,
+                  title: switch (mode) {
+                    _QuestionnaireMode.off =>
+                      l10n.eventSuccessEventSuccessSetupBodyLabelOff,
+                    _QuestionnaireMode.cluesOnly =>
+                      l10n.eventSuccessEventSuccessSetupBodyLabelCluesOnly,
+                    _QuestionnaireMode.cluesAndPairing =>
+                      l10n.eventSuccessEventSuccessSetupBodyLabelCluesSoftPairing,
+                  },
+                  support: switch (mode) {
+                    _QuestionnaireMode.off =>
+                      l10n.eventSuccessEventSuccessSetupBodyTextOptionalPromptsAreOff,
+                    _QuestionnaireMode.cluesOnly =>
+                      l10n.eventSuccessEventSuccessSetupBodyTextAnswersCreateRevealClues,
+                    _QuestionnaireMode.cluesAndPairing =>
+                      l10n.eventSuccessEventSuccessSetupBodyTextAnswersCreateCluesAndSoftlyGuidePairings,
+                  },
+                  selected: mode == _questionnaireMode(draft),
+                  onTap: editable ? () => _askQuestions(mode) : null,
+                ),
+            ],
+          ),
+          if (draft.isModuleSelected(questions))
+            EventSuccessQuestionnaireConfigEditor(
+              key: const ValueKey('eventSuccessQuestionnaireConfig'),
+              value: draft.questionnaireConfig,
+              enabled: editable,
+              onChanged: (value) => onChanged(
+                (current) => current.copyWith(questionnaireConfig: value),
+              ),
+            ),
+        ],
+      ],
+    );
   }
 
-  void _cancelHostGoal() {
-    _setText(_hostGoalController, widget.draft.hostGoal);
-    setState(() => _hostGoalOpen = false);
-  }
+  void _restructure(
+    EventSuccessStructureConfig Function(EventSuccessStructureConfig) change,
+  ) => onChanged(
+    (current) =>
+        current.copyWith(structureConfig: change(current.structureConfig)),
+  );
 
-  void _submitHostGoal() {
-    final value = _hostGoalController.text;
-    if (value.trim().isEmpty) {
-      setState(() {});
-      return;
-    }
-    widget.onChanged((current) => current.copyWith(hostGoal: value));
-    setState(() => _hostGoalOpen = false);
-  }
-
-  void _cancelAttendeePrompt() {
-    _setText(_attendeePromptController, widget.attendeePrompt ?? '');
-    setState(() => _attendeePromptOpen = false);
-  }
-
-  void _submitAttendeePrompt() {
-    widget.onAttendeePromptChanged(_attendeePromptController.text);
-    setState(() => _attendeePromptOpen = false);
-  }
-
-  void _setQuestionnaireMode(_QuestionnaireMode mode) {
+  void _askQuestions(_QuestionnaireMode mode) {
     final active = mode != _QuestionnaireMode.off;
-    widget.onChanged(
+    onChanged(
       (current) => current
           .withModuleSelection(
             EventSuccessModuleCatalog.compatibilityQuestionnaire.id,
@@ -318,202 +354,8 @@ class _EventSuccessSetupBodyState extends State<EventSuccessSetupBody> {
           )
           .copyWith(
             compatibilityAffectsRanking:
-                active && mode == _QuestionnaireMode.cluesAndPairing,
+                mode == _QuestionnaireMode.cluesAndPairing,
           ),
-    );
-  }
-}
-
-class EventSuccessModuleList extends StatelessWidget {
-  const EventSuccessModuleList._({
-    required this._recommendation,
-    required this._draft,
-    required this._editable,
-    required this._onModuleChanged,
-    required this._onDraftChanged,
-    required this._onQuestionnaireModeChanged,
-  });
-
-  final EventSuccessModuleRecommendation _recommendation;
-  final EventSuccessHostDraft _draft;
-  final bool _editable;
-  final ValueChanged<bool> _onModuleChanged;
-  final ValueChanged<EventSuccessHostDraftUpdate> _onDraftChanged;
-  final ValueChanged<_QuestionnaireMode> _onQuestionnaireModeChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final module = _recommendation.module;
-    final questionnaire =
-        module.id == EventSuccessModuleCatalog.compatibilityQuestionnaire.id;
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (questionnaire)
-          CatchFieldLanes.single(
-            child: CatchField<_QuestionnaireMode>.optionCards(
-              copy: catchFieldCopy(context.l10n),
-              key: ValueKey('eventSuccessModule-${module.id}'),
-              title: context
-                  .l10n
-                  .eventSuccessEventSuccessSetupBodyTextMatchClueQuestions,
-              contract: CatchContractConstraints
-                  .mobileFormStateEventSuccessQuestionnaireMode,
-              contractValueBuilder: (value) => value.name,
-              values: _QuestionnaireMode.values,
-              itemTitleBuilder: (mode) => switch (mode) {
-                _QuestionnaireMode.off =>
-                  context.l10n.eventSuccessEventSuccessSetupBodyLabelOff,
-                _QuestionnaireMode.cluesOnly =>
-                  context.l10n.eventSuccessEventSuccessSetupBodyLabelCluesOnly,
-                _QuestionnaireMode.cluesAndPairing =>
-                  context
-                      .l10n
-                      .eventSuccessEventSuccessSetupBodyLabelCluesSoftPairing,
-              },
-              itemDescriptionBuilder: (mode) => switch (mode) {
-                _QuestionnaireMode.off =>
-                  context
-                      .l10n
-                      .eventSuccessEventSuccessSetupBodyTextOptionalPromptsAreOff,
-                _QuestionnaireMode.cluesOnly =>
-                  context
-                      .l10n
-                      .eventSuccessEventSuccessSetupBodyTextAnswersCreateRevealClues,
-                _QuestionnaireMode.cluesAndPairing =>
-                  context
-                      .l10n
-                      .eventSuccessEventSuccessSetupBodyTextAnswersCreateCluesAndSoftlyGuidePairings,
-              },
-              selected: _questionnaireMode(_draft),
-              states: <WidgetState>{if (!_editable) WidgetState.disabled},
-              onChanged: _editable ? _onQuestionnaireModeChanged : null,
-            ),
-          )
-        else
-          CatchFieldLanes.single(
-            child: CatchField.toggle(
-              copy: catchFieldCopy(context.l10n),
-              key: ValueKey('eventSuccessModule-${module.id}'),
-              title: module.title,
-              contract: CatchContractConstraints
-                  .mobileFormStateEventSuccessModuleSelected,
-              body: _recommendation.reason,
-              badgeLabel: _recommendationBadgeLabel(_recommendation),
-              value: _draft.isModuleSelected(module.id),
-              onChanged: _editable ? _onModuleChanged : null,
-            ),
-          ),
-        if (questionnaire && _draft.isModuleSelected(module.id))
-          KeyedSubtree(
-            key: const ValueKey('eventSuccessQuestionnaireConfig'),
-            child: EventSuccessQuestionnaireConfigEditor(
-              value: _draft.questionnaireConfig,
-              enabled: _editable,
-              onChanged: (value) => _onDraftChanged(
-                (current) => current.copyWith(questionnaireConfig: value),
-              ),
-            ),
-          ),
-        if (module.id == EventSuccessModuleCatalog.guidedRotations.id &&
-            _draft.isModuleSelected(module.id))
-          CatchSection(
-            key: const ValueKey('eventSuccessRotationConfig'),
-            children: [
-              CatchChoiceField<int>(
-                label: context
-                    .l10n
-                    .eventSuccessEventSuccessSetupBodyLabelSwitchPartnersEvery,
-                value: _draft.structureConfig.rotationIntervalMinutes ?? 0,
-                options: [
-                  for (final value in const <int>[0, 10, 15, 20, 30])
-                    CatchSelectionMenuItem(
-                      value: value,
-                      label: switch (value) {
-                        0 =>
-                          context
-                              .l10n
-                              .eventSuccessEventSuccessSetupBodyLabelNoTimer,
-                        10 =>
-                          context
-                              .l10n
-                              .eventSuccessEventSuccessSetupBodyLabel10Min,
-                        15 =>
-                          context
-                              .l10n
-                              .eventSuccessEventSuccessSetupBodyLabel15Min,
-                        20 =>
-                          context
-                              .l10n
-                              .eventSuccessEventSuccessSetupBodyLabel20Min,
-                        _ =>
-                          context
-                              .l10n
-                              .eventSuccessEventSuccessSetupBodyLabel30Min,
-                      },
-                    ),
-                ],
-                onChanged: _editable
-                    ? (minutes) => _onDraftChanged(
-                        (current) => current.copyWith(
-                          structureConfig: current.structureConfig.copyWith(
-                            rotationIntervalMinutes: minutes == 0
-                                ? null
-                                : minutes,
-                          ),
-                        ),
-                      )
-                    : null,
-              ),
-            ],
-          ),
-        if (module.id == EventSuccessModuleCatalog.liveReveal.id &&
-            _draft.isModuleSelected(module.id))
-          CatchSection(
-            key: const ValueKey('eventSuccessRevealConfig'),
-            children: [
-              CatchChoiceField<int>(
-                label: context
-                    .l10n
-                    .eventSuccessEventSuccessSetupBodyLabelRevealCountdown,
-                value: _draft.structureConfig.revealCountdownSeconds,
-                options: [
-                  for (final value in const [0, 5, 10, 15])
-                    CatchSelectionMenuItem(
-                      value: value,
-                      label: switch (value) {
-                        0 =>
-                          context
-                              .l10n
-                              .eventSuccessEventSuccessSetupBodyLabelOff,
-                        5 =>
-                          context.l10n.eventSuccessEventSuccessSetupBodyLabel5s,
-                        10 =>
-                          context
-                              .l10n
-                              .eventSuccessEventSuccessSetupBodyLabel10s,
-                        _ =>
-                          context
-                              .l10n
-                              .eventSuccessEventSuccessSetupBodyLabel15s,
-                      },
-                    ),
-                ],
-                onChanged: _editable
-                    ? (picked) => _onDraftChanged(
-                        (current) => current.copyWith(
-                          structureConfig: current.structureConfig.copyWith(
-                            revealCountdownSeconds: picked!,
-                          ),
-                        ),
-                      )
-                    : null,
-              ),
-            ],
-          ),
-      ],
     );
   }
 }
@@ -552,17 +394,6 @@ String _bucketTitle(BuildContext context, _EventSuccessStageBucket bucket) =>
         context.l10n.eventSuccessEventSuccessSetupBodyTitleAfterTheEvent,
     };
 
-String? _recommendationBadgeLabel(
-  EventSuccessModuleRecommendation recommendation,
-) {
-  final level = recommendation.level;
-  return switch (level) {
-    EventSuccessRecommendationLevel.recommended ||
-    EventSuccessRecommendationLevel.discouraged => level.label,
-    _ => null,
-  };
-}
-
 enum _QuestionnaireMode { off, cluesOnly, cluesAndPairing }
 
 _QuestionnaireMode _questionnaireMode(EventSuccessHostDraft draft) {
@@ -584,12 +415,4 @@ String _attendeePromptPreview(
   return configured == null || configured.isEmpty
       ? profile.defaultAttendeePrompt
       : configured;
-}
-
-void _setText(TextEditingController controller, String value) {
-  if (controller.text == value) return;
-  controller.value = TextEditingValue(
-    text: value,
-    selection: TextSelection.collapsed(offset: value.length),
-  );
 }

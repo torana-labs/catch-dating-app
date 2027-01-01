@@ -3,12 +3,10 @@ import 'package:catch_programmes/parts/staff_outbox_notice.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The notices a staff screen leads with when it is not plainly live: the
-/// saved copy it shows offline, the work this phone has not sent, and the
-/// last send or journal failure.
-class StaffOperationsNoticeList extends StatelessWidget {
-  const StaffOperationsNoticeList({
-    super.key,
+/// What keeps a staff page from being plainly live, and what to do about it.
+@immutable
+class StaffNotices {
+  const StaffNotices({
     required this.outbox,
     required this.busy,
     required this.onSync,
@@ -26,32 +24,34 @@ class StaffOperationsNoticeList extends StatelessWidget {
   final VoidCallback onSync;
   final VoidCallback onReview;
   final VoidCallback? onSaveCopy;
+}
 
-  /// Whether any notice shows.
-  static bool shows({
-    required ProgramOperationOutboxSummary outbox,
-    DateTime? savedAt,
-    String? errorMessage,
-  }) => savedAt != null || outbox.entries.isNotEmpty || errorMessage != null;
+/// The notices over a staff screen's buttons when it is not plainly live: the
+/// saved copy it shows offline, the work this phone has not sent, and the
+/// last send or journal failure.
+class StaffOperationsNoticeList extends StatelessWidget {
+  const StaffOperationsNoticeList(this.notices, {super.key});
+
+  final StaffNotices notices;
 
   @override
   Widget build(BuildContext context) {
     return CatchStack(
-      gap: CatchStackGap.g8,
       children: [
-        if (savedAt case final saved?) StaffSnapshotNotice(savedAt: saved),
-        if (outbox.entries.isNotEmpty)
+        if (notices.savedAt case final saved?)
+          StaffSnapshotNotice(savedAt: saved),
+        if (notices.outbox.entries.isNotEmpty)
           StaffOutboxNotice(
-            outbox: outbox,
-            busy: busy,
-            onSync: onSync,
-            onReview: onReview,
+            outbox: notices.outbox,
+            busy: notices.busy,
+            onSync: notices.onSync,
+            onReview: notices.onReview,
           ),
-        if (errorMessage case final message?)
+        if (notices.errorMessage case final message?)
           StaffOutboxErrorNotice(
             message: message,
-            onRetry: busy ? null : onSync,
-            onSaveCopy: onSaveCopy,
+            onRetry: notices.onSync,
+            onSaveCopy: notices.onSaveCopy,
           ),
       ],
     );

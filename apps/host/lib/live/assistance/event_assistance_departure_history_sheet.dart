@@ -3,12 +3,11 @@ import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_provi
 import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_history_provider.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_history_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_queue_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_departure_history.dart';
 import 'package:catch_live/domain/event_assistance_group_progress.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -44,57 +43,51 @@ class _EventAssistanceDepartureHistorySheetState
       beforeRevision: _cursors.lastOrNull,
     );
     final query = eventAssistanceDepartureHistoryProvider(selection);
-    return CatchSheet.standard(
+    return EventAssistanceQueueSheet<EventAssistanceDepartureHistorySession>(
       title: context.l10n.eventAssistanceHistoryTitle,
-      child: CatchAsyncBoundary<EventAssistanceDepartureHistorySession>(
-        value: ref.watch(query),
-        initialLoadTimeout: null,
-        onRetry: () => ref.read(query.notifier).reload(),
-        loadingBuilder: (_) => const CatchLoadingIndicator(),
-        errorBuilder: (_, error, _, retry) =>
-            CatchLocalizedErrorBanner(error, onRetry: retry),
-        builder: (_, review) {
-          final page = review.page;
-          return EventAssistanceDepartureHistorySection(
-            items: [
-              for (final r in page.rosters)
-                (
-                  revision: r.progressRevision,
-                  confirmedAt: r.confirmedAt,
-                  title: r.label,
-                  rosterSize: r.rosterSize,
-                  reportRevision: r.checkpoint?.reportRevision ?? 0,
-                  accountedForCount: r.checkpoint?.accountedForCount ?? 0,
-                  hasCheckpoint: r.checkpoint != null,
-                ),
-            ],
-            contextMessage: widget.groupLabel,
-            onEarlier: page.nextBeforeRevision == null
-                ? null
-                : () => setState(() => _cursors.add(page.nextBeforeRevision!)),
-            onNewer: _cursors.isEmpty
-                ? null
-                : () => setState(() => _cursors.removeLast()),
-            onReload: () => ref.read(query.notifier).reload(),
-            onCheckpoint: (revision) async {
-              final scope = page.rosters
-                  .singleWhere((r) => r.progressRevision == revision)
-                  .checkpoint!
-                  .scope;
-              final detail = eventAssistanceCheckpointProvider(scope);
-              if (ref.read(detail.exists)) ref.read(detail.notifier).reload();
-              await showCatchBottomSheet<void>(
-                context: context,
-                builder: (_) => EventAssistanceCheckpointSheet(
-                  scope: scope,
-                  groupLabel: widget.groupLabel,
-                ),
-              );
-              if (mounted) ref.read(query.notifier).reload();
-            },
-          );
-        },
-      ),
+      subtitle:
+          '${context.l10n.eventAssistanceHistoryBody}\n${widget.groupLabel}',
+      value: ref.watch(query),
+      onReload: () => ref.read(query.notifier).reload(),
+      builder: (_, review) {
+        final page = review.page;
+        return EventAssistanceDepartureHistorySection(
+          items: [
+            for (final r in page.rosters)
+              (
+                revision: r.progressRevision,
+                confirmedAt: r.confirmedAt,
+                title: r.label,
+                rosterSize: r.rosterSize,
+                reportRevision: r.checkpoint?.reportRevision ?? 0,
+                accountedForCount: r.checkpoint?.accountedForCount ?? 0,
+                hasCheckpoint: r.checkpoint != null,
+              ),
+          ],
+          onEarlier: page.nextBeforeRevision == null
+              ? null
+              : () => setState(() => _cursors.add(page.nextBeforeRevision!)),
+          onNewer: _cursors.isEmpty
+              ? null
+              : () => setState(() => _cursors.removeLast()),
+          onCheckpoint: (revision) async {
+            final scope = page.rosters
+                .singleWhere((r) => r.progressRevision == revision)
+                .checkpoint!
+                .scope;
+            final detail = eventAssistanceCheckpointProvider(scope);
+            if (ref.read(detail.exists)) ref.read(detail.notifier).reload();
+            await showCatchBottomSheet<void>(
+              context: context,
+              builder: (_) => EventAssistanceCheckpointSheet(
+                scope: scope,
+                groupLabel: widget.groupLabel,
+              ),
+            );
+            if (mounted) ref.read(query.notifier).reload();
+          },
+        );
+      },
     );
   }
 }

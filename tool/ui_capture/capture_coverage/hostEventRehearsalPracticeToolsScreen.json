@@ -4,7 +4,22 @@
   "priority": "P2",
   "captureIds": [
     "host_event_rehearsal_practice_tools",
-    "host_event_rehearsal_practice_tools_loading"
+    "host_event_rehearsal_practice_tools_loading",
+    "host_assistance_visit_sheet",
+    "host_assistance_visit_sheet_unconfirmed",
+    "host_assistance_group_sheet",
+    "host_assistance_checkpoint_sheet",
+    "host_assistance_checkpoint_request_sheet",
+    "host_assistance_checkpoint_reassign_sheet",
+    "host_assistance_departure_sheet",
+    "host_assistance_late_guests_sheet",
+    "host_assistance_late_guests_sheet_changing",
+    "host_assistance_practice_messages_sheet_changing",
+    "host_rehearsal_tools_with_team",
+    "host_rehearsal_team_sheet",
+    "host_rehearsal_practice_steps",
+    "host_rehearsal_setup_sheet",
+    "host_rehearsal_late_guest_sheet"
   ],
   "reason": "The route's own screen has deterministic captures with full data and in its loading state. Practice tools on the rehearsal's made-up guests and virtual clock. No error capture: the page keeps its spinner when the rehearsal cannot be read. No empty state: practice always has tools."
 }

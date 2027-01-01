@@ -6,9 +6,7 @@
     "default",
     "success",
     "warning",
-    "danger",
-    "bordered",
-    "spoken-status"
+    "danger"
   ],
   "file": "packages/catch_ui/lib/src/primitives/catch_status_indicator.dart",
   "governance": {
@@ -25,6 +23,6 @@
     "comparedWith": [
       "catch.badge"
     ],
-    "reason": "A passive colored status mark has no text or tap contract. The containing badge or row supplies accessible meaning, optionally through semanticsLabel on this single renderer."
+    "reason": "A passive colored status mark has no text or tap contract. The containing badge or row supplies accessible meaning."
   }
 }

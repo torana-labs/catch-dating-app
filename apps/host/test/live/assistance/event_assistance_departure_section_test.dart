@@ -1,4 +1,5 @@
-import 'package:catch_host_app/live/assistance/event_assistance_departure_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_departure_form.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_departure_draft.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -22,10 +23,10 @@ void main() {
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
-              body: CatchSheet.standard(
-                title: 'Departure',
-                child: EventAssistanceDepartureSection(
-                  reviewIdentity: Object(),
+              body: Align(
+                alignment: Alignment.bottomCenter,
+                child: EventAssistanceDepartureForm(
+                  groupLabel: 'Everyone',
                   destinations: const [
                     (target: departureStop, label: 'Next stop', detail: ''),
                     (
@@ -39,7 +40,7 @@ void main() {
                   actorUid: 'host-1',
                   serverTime: departureNow,
                   checkpointUntil: departureNow + 7200000,
-                  phase: EventAssistanceDeparturePhase.ready,
+                  phase: EventAssistancePhase.ready,
                   onConfirm: (draft) => saved = draft,
                   onRetry: () {},
                   onReload: () {},
@@ -96,10 +97,10 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: CatchSheet.standard(
-            title: 'Departure',
-            child: EventAssistanceDepartureSection(
-              reviewIdentity: Object(),
+          body: Align(
+            alignment: Alignment.bottomCenter,
+            child: EventAssistanceDepartureForm(
+              groupLabel: 'Everyone',
               destinations: const [
                 (target: departureStop, label: 'Next stop', detail: ''),
                 (target: departureMeeting, label: 'Meeting point', detail: ''),
@@ -110,7 +111,7 @@ void main() {
               actorUid: 'host-1',
               serverTime: departureNow,
               checkpointUntil: departureNow + 7200000,
-              phase: EventAssistanceDeparturePhase.ready,
+              phase: EventAssistancePhase.ready,
               routeChoices: choices,
               onChangeRoute: onChangeRoute,
               routeChanging: routeChanging,
@@ -149,16 +150,7 @@ void main() {
         matching: find.byIcon(CatchIcons.expand),
       ),
     );
-    await tester.tap(
-      find
-          .descendant(
-            of: find.byWidgetPredicate(
-              (widget) => widget is CatchMenu<Object?>,
-            ),
-            matching: find.text('Meeting point'),
-          )
-          .hitTestable(),
-    );
+    await tester.tap(find.text('Meeting point').hitTestable());
     await pumpFeatureUi(tester);
     await tap(button);
     expect(changed, [departureAlternative]);

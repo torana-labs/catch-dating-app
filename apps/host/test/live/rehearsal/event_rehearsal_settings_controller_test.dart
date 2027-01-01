@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_settings_controller.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
@@ -102,7 +103,7 @@ void main() {
         result(repository.writes.single.change),
       );
       await pending;
-      expect(form().phase, RehearsalSettingsPhase.saved);
+      expect(form().phase, EventAssistancePhase.saved);
       expect(await editor.submit(), same(form().result));
       expect(repository.writes, hasLength(1));
     },
@@ -134,7 +135,7 @@ void main() {
       expect(repository.writes.last.change, same(frozen));
       repository.writes.last.result.complete(result(frozen));
       await retry;
-      expect(form().phase, RehearsalSettingsPhase.saved);
+      expect(form().phase, EventAssistancePhase.saved);
     },
   );
   test(
@@ -148,7 +149,7 @@ void main() {
       final expected = expectLater(pending, throwsFormatException);
       repository.writes.single.result.complete(snapshot('configured'));
       await expected;
-      expect(form().phase, RehearsalSettingsPhase.retryRequired);
+      expect(form().phase, EventAssistancePhase.retryRequired);
       final frozen = form().change!;
       final retry = editor.retry();
       expect(repository.writes.last.change, same(frozen));
@@ -169,7 +170,7 @@ void main() {
       select(editor);
       container.read(query.notifier).reload();
       await container.pump();
-      expect(form().phase, RehearsalSettingsPhase.refreshRequired);
+      expect(form().phase, EventAssistancePhase.refreshRequired);
       expect(form().canSubmit, isFalse);
       expect(repository.writes, isEmpty);
     },

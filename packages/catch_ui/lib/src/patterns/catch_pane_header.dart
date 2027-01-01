@@ -15,8 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// with one hairline under it, and back and the actions of a `CatchTopBar`.
 ///
 /// A [kicker] is the breadcrumb before the [title] ("People / Rhea Kapoor"),
-/// [count] follows the title muted (how many rows the pane holds) and [note]
-/// adds a muted line after it. What decides something, such as accepting a
+/// and [note] adds a muted line after it. What decides something, such as accepting a
 /// document, is a button in the pane itself, never here. It sits in a
 /// [CatchWorkspaceHeader], so the headers of panes side by side share one
 /// height and one hairline.
@@ -25,7 +24,6 @@ class CatchPaneHeader extends StatelessWidget {
     super.key,
     required this.title,
     this.kicker,
-    this.count,
     this.note,
     this.back,
     this.action,
@@ -35,7 +33,6 @@ class CatchPaneHeader extends StatelessWidget {
 
   final String title;
   final String? kicker;
-  final int? count;
   final String? note;
 
   /// A back or close button first.
@@ -64,7 +61,6 @@ class CatchPaneHeader extends StatelessWidget {
       fontWeight: FontWeight.w400,
     );
     final kicker = this.kicker;
-    final count = this.count;
     final note = this.note;
     final back = this.back;
     // As in a phone's top bar the title gives way last: first the breadcrumb
@@ -82,10 +78,7 @@ class CatchPaneHeader extends StatelessWidget {
       yields: true,
     );
     const role = CatchTextVariant.titleBar;
-    final named = trailing.textWidth(
-      count == null ? title : '$title $count',
-      role,
-    );
+    final named = trailing.textWidth(title, role);
     final full = kicker == null
         ? named
         : trailing.textWidth('$kicker / ', role) + named;
@@ -137,8 +130,6 @@ class CatchPaneHeader extends StatelessWidget {
                                       ),
                                     ],
                                     TextSpan(text: title),
-                                    if (count != null)
-                                      TextSpan(text: ' $count', style: muted),
                                   ],
                                 ),
                                 style: titleStyle,

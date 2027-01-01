@@ -18,7 +18,7 @@
     "CatchLinkTile",
     "CatchPlanCard"
   ],
-  "summary": "The system EventCard in four variants drawn from formatted strings and a format: poster (a spotlight in the format colour with the when badge, the format kicker, the title and place, one to three counts in equal boxes and, on their own line, the faces coming with +N), cover (a four-by-three photo, or the title on the format colour, with the time and a flag over it and the title, place, price and faces under it), compact (the same as a square with small badges, for rails and dense grids) and external (a tile for an event hosted elsewhere that links out). The app's ticket binding EventCard is its ticket member.",
+  "summary": "The system EventCard in four variants drawn from formatted strings and a format: poster (a spotlight in the format colour with the when badge, the format kicker, the title and place, and one to three counts in equal boxes), cover (a four-by-three photo, or the title on the format colour, with the time and a flag over it and the title, place and price under it), compact (the same as a square with small badges, for rails and dense grids) and external (a tile for an event hosted elsewhere that links out). The app's ticket binding EventCard is its ticket member.",
   "dart": {
     "symbol": "CatchEventCard",
     "file": "packages/catch_ui/lib/src/components/catch_event_card.dart",
@@ -108,20 +108,6 @@
         "tsType": "Array<{ value: ReactNode; label: ReactNode; }>"
       },
       {
-        "name": "people",
-        "type": "list",
-        "required": false,
-        "dartType": "List<CatchPersonAvatarItem>",
-        "tsType": "Array<Pick<AvatarProps, \"name\" | \"imageUrl\">>"
-      },
-      {
-        "name": "peopleTotal",
-        "type": "number",
-        "required": false,
-        "dartType": "int?",
-        "tsType": "number"
-      },
-      {
         "name": "flag",
         "type": "string",
         "required": false,
@@ -168,10 +154,8 @@
         "dartType": "CatchEventCardStatus?",
         "tsType": "CatchEventCardStatus",
         "values": [
-          "onSale",
           "soldOut",
           "cancelled",
-          "live",
           "past"
         ],
         "notes": "Cancelled and past quieten the cover and compact text."
@@ -194,7 +178,7 @@
     ],
     "states": [
       "poster",
-      "poster-no-people",
+      "poster-two-counts",
       "poster-no-counts",
       "poster-night",
       "cover",
@@ -216,9 +200,7 @@
       "CatchSurfaceBlock.spotlight",
       "CatchBadge",
       "CatchText",
-      "CatchAvatarRow",
       "CatchMetricValue",
-      "CatchPersonAvatarItem",
       "CatchNetworkImage",
       "CatchMarker",
       "CatchIcon"
@@ -250,11 +232,10 @@
       "catch.graded_image",
       "catch.surface",
       "catch.badge",
-      "catch.person_avatar",
       "catch.text"
     ],
     "notes": [
-      "CatchEventCard is the system EventCard: pass the format and formatted strings, counts as CatchMetricValue and people as CatchPersonAvatarItem. The spotlight sets the format scope for everything inside it. Screens and bindings map an event onto it; it never takes an event.",
+      "CatchEventCard is the system EventCard: pass the format, formatted strings and counts as CatchMetricValue. The spotlight sets the format scope for everything inside it. Screens and bindings map an event onto it; it never takes an event.",
       "Use activity visuals for no-photo event states so cards, thumbnails, map sheets, and detail headers share event-type color semantics."
     ]
   },
@@ -279,7 +260,7 @@
     "comparedWith": [
       "catch.surface.staff_hotel_trip"
     ],
-    "reason": "The system EventCard API (variant, format, formatLabel, when, place, counts, people, peopleTotal) as a domain-free library card: callers pass formatted strings and a CatchFormat, and it draws through CatchSurface, CatchBadge, CatchText and CatchAvatarRow. StaffHotelTripCard binds one wedding car and its guests to a card with an arrival action."
+    "reason": "The system EventCard API (variant, format, formatLabel, when, place, counts) as a domain-free library card: callers pass formatted strings and a CatchFormat, and it draws through CatchSurface, CatchBadge and CatchText. StaffHotelTripCard binds one wedding car and its guests to a card with an arrival action."
   },
   "surfaceComparisons": [
     {
@@ -292,7 +273,7 @@
     },
     {
       "entry": "website:shared_plan_card",
-      "reason": "Renders CatchText for its own copy; it is a Website v2 page part with its own layout, not a text style, so it uses catch.text rather than implementing it. Nor is it catch.event_card: it is one plan as a website link card (photo or poster, a format label, title, host, place, price and places left) that becomes a row on phones, without the event card's spotlight, when badge, counts or faces coming."
+      "reason": "Renders CatchText for its own copy; it is a Website v2 page part with its own layout, not a text style, so it uses catch.text rather than implementing it. Nor is it catch.event_card: it is one plan as a website link card (photo or poster, a format label, title, host, place, price and places left) that becomes a row on phones, without the event card's spotlight, when badge or counts."
     },
     {
       "entry": "website:shared_review_item",

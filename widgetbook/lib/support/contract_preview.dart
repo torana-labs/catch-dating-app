@@ -8,6 +8,7 @@ import 'widgetbook_frame.dart';
 void widgetbookNoop() {}
 
 void widgetbookIgnoreString(String value) {}
+void widgetbookIgnoreBool(bool value) {}
 
 final widgetbookContractTabItems = [
   CatchTabBarItem<String>(

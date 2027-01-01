@@ -17,6 +17,7 @@ import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_host_app/people/widgets/person_menu.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -46,6 +47,15 @@ class _Contacts extends Fake implements HostContactsRepository {
   Future<void> _answer() async {
     if (gate case final gate?) await gate.future;
     if (failure case final failure?) throw failure;
+  }
+
+  @override
+  Future<String> startContactConversation({
+    required String organizerId,
+    required String contactId,
+  }) async {
+    await _answer();
+    return 'thread-1';
   }
 
   @override
@@ -162,6 +172,9 @@ const _addedByHandWithoutPhone = HostAudienceContact(
   revision: 4,
 );
 
+/// What the page says went wrong, where it was pressed.
+final _failure = find.byType(CatchLocalizedErrorBanner);
+
 Future<void> _pumpApp(
   WidgetTester tester,
   Widget home, {
@@ -199,6 +212,7 @@ Future<_Contacts> _openPerson(
   HostAudienceContact contact = _addedByHand,
   bool linkedAccount = false,
   Object? readError,
+  Object? Function()? readAgain,
   Size size = peoplePhone,
   double textScale = 1,
   Stream<HostContactCalls>? calls,
@@ -225,9 +239,13 @@ Future<_Contacts> _openPerson(
       hostContactsRepositoryProvider.overrideWithValue(contacts),
       uidProvider.overrideWithValue(const AsyncData('manager-1')),
       hostContactSummaryRowProvider(_org, 'rk').overrideWith(
-        (ref) => readError == null
-            ? Stream.value((contact: contact, linkedAccount: linkedAccount))
-            : Stream.error(readError),
+        (ref) => switch (readAgain == null ? readError : readAgain()) {
+          null => Stream.value((
+            contact: contact,
+            linkedAccount: linkedAccount,
+          )),
+          final error => Stream.error(error),
+        },
       ),
       hostContactDetailFactsProvider(_org, 'rk').overrideWith(
         (ref) => Stream.value(
@@ -665,7 +683,7 @@ void main() {
       expect(contacts.changes, hasLength(1));
       expect(find.byType(HostPersonScreen), findsOneWidget);
       expect(find.text('Rhea Kapoor is removed from People'), findsNothing);
-      expect(find.byType(CatchNotice), findsOneWidget);
+      expect(_failure, findsOneWidget);
     });
   });
 
@@ -736,5 +754,93 @@ void main() {
     expect(contacts.changes.single['hidden'], isTrue);
     expect(find.text('Rhea Kapoor is removed from People'), findsOneWidget);
     expect(_key('host-person-edit-note'), findsNothing);
+  });
+
+  testWidgets('a person who could not be read is read again', (tester) async {
+    var reads = 0;
+    await _openPerson(
+      tester,
+      readAgain: () => reads++ == 0 ? StateError('offline') : null,
+    );
+    expect(find.text('Rhea Kapoor'), findsNothing);
+    await tester.tap(find.text('Try again'));
+    await pumpFeatureUi(tester);
+    expect(tester.takeException(), isNull);
+    expect(find.text('Rhea Kapoor'), findsWidgets);
+  });
+
+  testWidgets('a refused removal is in view wherever the page was scrolled', (
+    tester,
+  ) async {
+    final contacts = await _openPerson(tester, size: const Size(390, 500));
+    contacts.failure = _refusal('permission-denied', 'denied');
+    await tester.drag(find.text('Coming since March'), const Offset(0, -700));
+    await pumpFeatureUi(tester);
+    await _pick(tester, 'Remove');
+    await tester.tap(_confirmRemove);
+    await pumpFeatureUi(tester);
+    expect(_failure.hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('a conversation that could not open says why until the next '
+      'try', (tester) async {
+    final contacts = await _openPerson(tester);
+    contacts.failure = _refusal('permission-denied', 'denied');
+    await tester.tap(find.text('Message'));
+    await pumpFeatureUi(tester);
+    expect(_failure, findsOneWidget);
+    await pumpFeatureUiFor(tester, const Duration(minutes: 1));
+    expect(_failure, findsOneWidget);
+
+    contacts.gate = Completer();
+    await tester.tap(find.text('Message'));
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 100));
+    expect(_failure, findsNothing);
+    contacts.gate!.complete();
+    await pumpFeatureUi(tester);
+  });
+
+  testWidgets('beside the list, what went wrong with one person is not said '
+      'about the next', (tester) async {
+    final contacts = _Contacts();
+    await _pumpApp(
+      tester,
+      const HostPeopleScreen(initialContactId: 'rk'),
+      size: peopleDesktop,
+      overrides: [
+        ...hostPeopleCaptureOverrides(),
+        hostPersonControllerProvider(
+          peopleOrganizer.id,
+          'as',
+        ).overrideWithValue(personState()),
+        hostPersonControllerProvider(
+          peopleOrganizer.id,
+          'dp',
+        ).overrideWithValue(personState()),
+        appClockProvider.overrideWithValue(AppClock.custom(() => peopleNow)),
+        hostContactsRepositoryProvider.overrideWithValue(contacts),
+        uidProvider.overrideWithValue(const AsyncData('manager-1')),
+      ],
+    );
+    contacts.failure = _refusal('permission-denied', 'denied');
+    await tester.tap(find.text('Message'));
+    await pumpFeatureUi(tester);
+    expect(_failure, findsOneWidget);
+
+    await tester.tap(find.text('Aanya Sharma'));
+    await pumpFeatureUi(tester);
+    expect(_failure, findsNothing);
+    expect(find.byType(CatchNotice), findsNothing);
+
+    // One that fails after the host went on is said over the app instead.
+    contacts.gate = Completer();
+    await tester.tap(find.text('Message'));
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 100));
+    await tester.tap(find.text('Dev Patel'));
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 500));
+    contacts.gate!.complete();
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 500));
+    expect(_failure, findsNothing);
+    expect(find.byType(CatchNotice), findsOneWidget);
   });
 }

@@ -47,7 +47,7 @@ export interface CatchCardGridCity {
   status: string;
   live?: boolean;
   body?: string;
-  /** Drawn as a small D20 button: primary on a live city, secondary otherwise, unless named. */
+  /** Drawn as the small button, secondary unless named. */
   action?: CatchBandAction;
 }
 
@@ -191,7 +191,7 @@ function CityCard({city, heading}: {city: CatchCardGridCity; heading: "h2" | "h3
             newTab={city.action.newTab}
             onPressed={city.action.onPressed}
             size="sm"
-            variant={city.action.variant ?? (city.live ? "primary" : "secondary")}
+            variant={city.action.variant ?? "secondary"}
           />
         </span>
       ) : null}

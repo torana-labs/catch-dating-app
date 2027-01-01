@@ -75,51 +75,65 @@ class StaffGroupsScreen extends ConsumerWidget {
           ),
         ),
         onRefresh: board == null ? null : () => ref.refresh(board.future),
-        body: CatchPageBody.screen(
-          child: CatchAsyncBoundary<CachedRead<EventGroupDuties>>(
-            value: duties,
-            errorContext: AppErrorContext.event,
-            initialLoadTimeout: CachePolicies.liveOperations.firstLoad,
-            onRetry: () =>
-                ref.invalidate(board ?? authenticatedSessionProvider),
-            builder: (context, read) => CatchStack(
-              gap: CatchStackGap.section,
-              children: [
-                if (read.data.groups.any(
-                  (group) => group.guests.any((guest) => guest.visit != null),
-                ))
-                  CatchText(
-                    l10n.eventSuccessAccountabilitySubtitle,
-                    variant: CatchTextVariant.bodySmall,
-                    tone: CatchTextTone.secondary,
+        body: CatchAsyncBoundary<CachedRead<EventGroupDuties>>(
+          value: duties,
+          errorContext: AppErrorContext.event,
+          initialLoadTimeout: CachePolicies.liveOperations.firstLoad,
+          onRetry: () => ref.invalidate(board ?? authenticatedSessionProvider),
+          loadingBuilder: (_) => const StaffEventLoadingBody(),
+          builder: (context, read) => CatchPageBody.sections([
+            if (read.data.groups.any(
+              (group) => group.guests.any((guest) => guest.visit != null),
+            ))
+              CatchText(
+                l10n.eventSuccessAccountabilitySubtitle,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+            for (final group in read.data.groups)
+              EventGroupDutyBoardSection(
+                key: ValueKey(group.scope.groupId),
+                group: group,
+                eventEndsAt: read.data.eventEndsAt,
+              ),
+            if (hasDoor)
+              CatchSection(
+                children: [
+                  CatchLinkRow(
+                    key: const ValueKey<String>('staff-groups-door'),
+                    title: l10n.staffGroupsDoor,
+                    support: l10n.staffGroupsDoorBody,
+                    onTap: () => context.pushNamed(
+                      Routes.hostWorkEventScreen.name,
+                      pathParameters: {'eventId': eventId},
+                      queryParameters: const {'view': 'door'},
+                    ),
                   ),
-                for (final group in read.data.groups)
-                  EventGroupDutyBoardSection(
-                    key: ValueKey(group.scope.groupId),
-                    group: group,
-                    eventEndsAt: read.data.eventEndsAt,
-                  ),
-                if (hasDoor)
-                  CatchSection(
-                    children: [
-                      CatchIndexRow(
-                        key: const ValueKey<String>('staff-groups-door'),
-                        title: l10n.staffGroupsDoor,
-                        subtitle: l10n.staffGroupsDoorBody,
-                        end: const CatchRowEnd.opens(),
-                        onTap: () => context.pushNamed(
-                          Routes.hostWorkEventScreen.name,
-                          pathParameters: {'eventId': eventId},
-                          queryParameters: const {'view': 'door'},
-                        ),
-                      ),
-                    ],
-                  ),
-              ],
-            ),
-          ),
+                ],
+              ),
+          ]),
         ),
       ),
     );
   }
+}
+
+/// The guests of an event while they load, in the shape of its groups and its
+/// door.
+class StaffEventLoadingBody extends StatelessWidget {
+  const StaffEventLoadingBody({super.key});
+
+  @override
+  Widget build(BuildContext context) => const CatchPageBody.sections([
+    CatchSkeleton.content(
+      child: CatchSection(
+        title: CatchSkeleton.sampleRecordTitle,
+        children: [
+          CatchPersonRow(name: CatchSkeleton.samplePersonName),
+          CatchPersonRow(name: CatchSkeleton.samplePersonName),
+          CatchPersonRow(name: CatchSkeleton.samplePersonName),
+        ],
+      ),
+    ),
+  ]);
 }

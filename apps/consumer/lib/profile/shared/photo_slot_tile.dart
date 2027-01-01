@@ -58,9 +58,7 @@ class PhotoSlotTile extends StatelessWidget {
       photoUrl: url,
       loading: isLoading,
       onPress: isActive ? onTap : null,
-      placeholderLabel: context.l10n.imageUploadsPhotoSlotTextPhotoPadleft(
-        padLeft: (index + 1).toString().padLeft(2, '0'),
-      ),
+      placeholderLabel: context.l10n.coreOrderedPhotoPickerStatusUploading,
       badge: badgeLabel,
       reorderTarget: isReorderTarget,
     );

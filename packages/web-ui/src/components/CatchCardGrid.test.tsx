@@ -61,7 +61,7 @@ describe("CatchCardGrid", () => {
     expect(screen.queryByRole("list")).toBeNull();
   });
 
-  it("draws city cards: live on white with a success tag and a primary action", () => {
+  it("draws city cards: live on white with a success tag and the small action", () => {
     render(
       <CatchCardGrid
         items={[
@@ -73,7 +73,7 @@ describe("CatchCardGrid", () => {
       />,
     );
     expect(screen.getByRole("heading", {level: 3, name: "First city"}).closest("[data-ground]")!.getAttribute("data-ground")).toBe("white");
-    expect(screen.getByRole("link", {name: "See more"}).dataset.variant).toBe("primary");
+    expect(screen.getByRole("link", {name: "See more"}).dataset).toMatchObject({size: "sm", variant: "secondary"});
     expect(screen.getByRole("link", {name: "Notify me"}).dataset.variant).toBe("secondary");
   });
 

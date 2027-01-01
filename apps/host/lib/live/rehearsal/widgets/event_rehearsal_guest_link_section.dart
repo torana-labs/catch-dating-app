@@ -1,11 +1,11 @@
+import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_commands_row.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart' show SelectionArea;
 
 class EventRehearsalGuestLinkSection extends StatelessWidget {
@@ -29,30 +29,47 @@ class EventRehearsalGuestLinkSection extends StatelessWidget {
   final VoidCallback onRotate;
 
   @override
-  Widget build(BuildContext context) => CatchSection(
-    title: context.l10n.hostEventRehearsalGuestLinkTitle,
-    footer: switch (error) {
-      null => null,
-      final error => CatchLocalizedErrorBanner(
-        error,
-        context: AppErrorContext.event,
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return CatchSection(
+      title: l10n.hostEventRehearsalGuestLinkTitle,
+      footer: EventRehearsalCommandsBody(
+        body: l10n.hostEventRehearsalGuestLinkBody,
+        busy: isLoading,
+        commands: [
+          (
+            id: 'practice.link.copy',
+            label: l10n.hostEventRehearsalCopyLink,
+            variant: CatchButtonVariant.secondary,
+            onPressed: onCopy,
+          ),
+          (
+            id: 'practice.link.share',
+            label: l10n.hostEventRehearsalShareLink,
+            variant: CatchButtonVariant.secondary,
+            onPressed: onShare,
+          ),
+          (
+            id: 'practice.link.replace',
+            label: l10n.hostEventRehearsalRotateLink,
+            variant: CatchButtonVariant.quiet,
+            onPressed: onRotate,
+          ),
+        ],
+        problem: switch (error) {
+          null => null,
+          final error => CatchLocalizedErrorBanner(
+            error,
+            context: AppErrorContext.event,
+          ),
+        },
       ),
-    },
-    children: [
-      CatchField.control(
-        copy: catchFieldCopy(context.l10n),
-        title: context.l10n.hostEventRehearsalGuestLinkTitle,
-        body: context.l10n.hostEventRehearsalGuestLinkBody,
-        icon: CatchIcons.qrCode,
-        contractExemption:
-            'The callable returns this opaque practice-only guest URL.',
-        disclosureMode: CatchFieldMode.localExpanded,
-        child: CatchStack(
-          align: CatchStackAlign.start,
+      children: [
+        CatchStack(
           children: [
             CatchQrImage(
               value: guestUrl,
-              semanticLabel: context.l10n.hostEventRehearsalGuestLinkTitle,
+              semanticLabel: l10n.hostEventRehearsalGuestLinkTitle,
             ),
             SelectionArea(
               child: CatchText(
@@ -61,36 +78,11 @@ class EventRehearsalGuestLinkSection extends StatelessWidget {
                 tone: CatchTextTone.secondary,
               ),
             ),
-            CatchStack(
-              direction: CatchStackDirection.row,
-              gap: CatchStackGap.g8,
-              wrap: true,
-              children: [
-                CatchButton(
-                  label: context.l10n.hostEventRehearsalCopyLink,
-                  leading: CatchIcon(CatchIcons.copy),
-                  variant: CatchButtonVariant.secondary,
-                  onPressed: isLoading ? null : onCopy,
-                ),
-                CatchButton(
-                  label: context.l10n.hostEventRehearsalShareLink,
-                  leading: CatchIcon(CatchIcons.share),
-                  variant: CatchButtonVariant.secondary,
-                  onPressed: isLoading ? null : onShare,
-                ),
-                CatchButton(
-                  label: context.l10n.hostEventRehearsalRotateLink,
-                  leading: CatchIcon(CatchIcons.refresh),
-                  variant: CatchButtonVariant.quiet,
-                  onPressed: isLoading ? null : onRotate,
-                ),
-              ],
-            ),
           ],
         ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }
 
 class EventRehearsalRunSection extends StatelessWidget {
@@ -112,148 +104,94 @@ class EventRehearsalRunSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final formatter = DateFormat.jm(
-      Localizations.localeOf(context).toLanguageTag(),
-    );
+    final l10n = context.l10n;
+    final main = switch (session.status) {
+      EventRehearsalStatus.draft || EventRehearsalStatus.ready => (
+        l10n.hostEventRehearsalStart,
+        EventRehearsalControlAction.start,
+        CatchButtonVariant.primary,
+      ),
+      EventRehearsalStatus.running => (
+        l10n.hostEventRehearsalPause,
+        EventRehearsalControlAction.pause,
+        CatchButtonVariant.secondary,
+      ),
+      EventRehearsalStatus.paused => (
+        l10n.hostEventRehearsalResume,
+        EventRehearsalControlAction.resume,
+        CatchButtonVariant.primary,
+      ),
+      EventRehearsalStatus.complete || EventRehearsalStatus.expired => null,
+    };
     return CatchSection(
-      title: context.l10n.hostEventRehearsalRunTitle,
-      footer: switch (error) {
-        null => null,
-        final error => CatchLocalizedErrorBanner(
-          error,
-          context: AppErrorContext.event,
-        ),
-      },
+      title: l10n.hostEventRehearsalRunTitle,
+      footer: EventRehearsalCommandsBody(
+        busy: isLoading,
+        commands: [
+          if (main case (final label, final action, final variant))
+            (
+              id: 'practice.run.${action.name}',
+              label: label,
+              variant: variant,
+              onPressed: () => onControl(action, null),
+            ),
+          if (session.hasStarted &&
+              session.status != EventRehearsalStatus.complete)
+            for (final (label, action, minutes, variant) in [
+              (
+                l10n.hostEventRehearsalPrevious,
+                EventRehearsalControlAction.previous,
+                null,
+                CatchButtonVariant.quiet,
+              ),
+              (
+                l10n.hostEventRehearsalNext,
+                EventRehearsalControlAction.advance,
+                null,
+                CatchButtonVariant.secondary,
+              ),
+              (
+                l10n.hostEventRehearsalAdvanceFive,
+                EventRehearsalControlAction.advanceClock,
+                5,
+                CatchButtonVariant.secondary,
+              ),
+              (
+                l10n.hostEventRehearsalAdvanceFifteen,
+                EventRehearsalControlAction.advanceClock,
+                15,
+                CatchButtonVariant.secondary,
+              ),
+              (
+                l10n.hostEventRehearsalComplete,
+                EventRehearsalControlAction.complete,
+                null,
+                CatchButtonVariant.danger,
+              ),
+            ])
+              (
+                id: 'practice.run.${action.name}.$minutes',
+                label: label,
+                variant: variant,
+                onPressed: () => onControl(action, minutes),
+              ),
+        ],
+        problem: switch (error) {
+          null => null,
+          final error => CatchLocalizedErrorBanner(
+            error,
+            context: AppErrorContext.event,
+          ),
+        },
+      ),
       children: [
-        CatchField.control(
-          copy: catchFieldCopy(context.l10n),
-          title: context.l10n.hostEventRehearsalMoment(
+        CatchFactRow(
+          label: l10n.hostEventRehearsalMoment(
             current: session.activeStepIndex + 1,
             total: EventRehearsalGuestMoment.values.length,
           ),
-          body: context.l10n.hostEventRehearsalClock(
-            time: formatter.format(session.virtualNow),
-          ),
-          icon: CatchIcons.timer,
-          contractExemption:
-              'Virtual rehearsal clock controls are callable-owned commands.',
-          disclosureMode: CatchFieldMode.localExpanded,
-          child: CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g8,
-            wrap: true,
-            children: [
-              ...switch (session.status) {
-                EventRehearsalStatus.draft || EventRehearsalStatus.ready => [
-                  CatchButton(
-                    label: context.l10n.hostEventRehearsalStart,
-                    status: isLoading
-                        ? CatchButtonStatus.loading
-                        : CatchButtonStatus.idle,
-                    onPressed: isLoading
-                        ? null
-                        : () => onControl(
-                            EventRehearsalControlAction.start,
-                            null,
-                          ),
-                  ),
-                ],
-                EventRehearsalStatus.running => [
-                  CatchButton(
-                    label: context.l10n.hostEventRehearsalPause,
-                    variant: CatchButtonVariant.secondary,
-                    status: isLoading
-                        ? CatchButtonStatus.loading
-                        : CatchButtonStatus.idle,
-                    onPressed: isLoading
-                        ? null
-                        : () => onControl(
-                            EventRehearsalControlAction.pause,
-                            null,
-                          ),
-                  ),
-                ],
-                EventRehearsalStatus.paused => [
-                  CatchButton(
-                    label: context.l10n.hostEventRehearsalResume,
-                    status: isLoading
-                        ? CatchButtonStatus.loading
-                        : CatchButtonStatus.idle,
-                    onPressed: isLoading
-                        ? null
-                        : () => onControl(
-                            EventRehearsalControlAction.resume,
-                            null,
-                          ),
-                  ),
-                ],
-                EventRehearsalStatus.complete ||
-                EventRehearsalStatus.expired => <Widget>[],
-              },
-              if (session.hasStarted &&
-                  session.status != EventRehearsalStatus.complete) ...[
-                CatchButton(
-                  label: context.l10n.hostEventRehearsalPrevious,
-                  variant: CatchButtonVariant.quiet,
-                  status: isLoading
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  onPressed: isLoading
-                      ? null
-                      : () => onControl(
-                          EventRehearsalControlAction.previous,
-                          null,
-                        ),
-                ),
-                CatchButton(
-                  label: context.l10n.hostEventRehearsalNext,
-                  variant: CatchButtonVariant.secondary,
-                  status: isLoading
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  onPressed: isLoading
-                      ? null
-                      : () => onControl(
-                          EventRehearsalControlAction.advance,
-                          null,
-                        ),
-                ),
-                CatchButton(
-                  label: context.l10n.hostEventRehearsalAdvanceFive,
-                  variant: CatchButtonVariant.secondary,
-                  onPressed: isLoading
-                      ? null
-                      : () => onControl(
-                          EventRehearsalControlAction.advanceClock,
-                          5,
-                        ),
-                ),
-                CatchButton(
-                  label: context.l10n.hostEventRehearsalAdvanceFifteen,
-                  variant: CatchButtonVariant.secondary,
-                  onPressed: isLoading
-                      ? null
-                      : () => onControl(
-                          EventRehearsalControlAction.advanceClock,
-                          15,
-                        ),
-                  semanticsLabel: context.l10n.hostEventRehearsalAdvanceFifteen,
-                ),
-                CatchButton(
-                  label: context.l10n.hostEventRehearsalComplete,
-                  variant: CatchButtonVariant.danger,
-                  status: isLoading
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  onPressed: isLoading
-                      ? null
-                      : () => onControl(
-                          EventRehearsalControlAction.complete,
-                          null,
-                        ),
-                ),
-              ],
-            ],
+          value: l10n.hostEventRehearsalClock(
+            time: AppTimeFormatters.time(session.virtualNow),
           ),
         ),
       ],

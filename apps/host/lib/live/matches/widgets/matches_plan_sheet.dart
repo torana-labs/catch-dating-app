@@ -63,19 +63,23 @@ class _HostMatchesPlanSheetState extends State<HostMatchesPlanSheet> {
           ],
         ),
         if (board.hasTurns && !board.hasBegun)
-          CatchSection(
+          CatchStack(
+            direction: CatchStackDirection.row,
+            equal: true,
             children: [
               if (contest.order > 0)
-                CatchField.action(
-                  copy: catchFieldCopy(l10n),
-                  title: l10n.hostMatchesSooner,
-                  onTap: () => _pop(const HostMatchesReordered(later: false)),
+                CatchButton(
+                  label: l10n.hostMatchesSooner,
+                  variant: CatchButtonVariant.secondary,
+                  onPressed: () =>
+                      _pop(const HostMatchesReordered(later: false)),
                 ),
               if (contest.order < last)
-                CatchField.action(
-                  copy: catchFieldCopy(l10n),
-                  title: l10n.hostMatchesLater,
-                  onTap: () => _pop(const HostMatchesReordered(later: true)),
+                CatchButton(
+                  label: l10n.hostMatchesLater,
+                  variant: CatchButtonVariant.secondary,
+                  onPressed: () =>
+                      _pop(const HostMatchesReordered(later: true)),
                 ),
             ],
           ),

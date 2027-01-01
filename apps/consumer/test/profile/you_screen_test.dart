@@ -365,4 +365,15 @@ void main() {
     );
     expect(youLastPayment(const []), isNull);
   });
+
+  testWidgets('a refunded payment is not "No payments yet"', (tester) async {
+    await pumpYou(
+      tester,
+      payments: [
+        payment('a', 99800, DateTime(2026, 10, 27), PaymentStatus.refunded),
+      ],
+    );
+    expect(find.text('No payments yet'), findsNothing);
+    expect(find.textContaining('Last paid'), findsNothing);
+  });
 }

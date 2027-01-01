@@ -3,8 +3,10 @@ import 'package:catch_consumer_app/profile/activity/you_activity_state.dart';
 import 'package:catch_insights/data/user_analytics_repository.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Your activity, pushed from the You tab: the guest's nights out, profile
@@ -43,6 +45,7 @@ class _YouActivityScreenState extends ConsumerState<YouActivityScreen> {
           state: state,
           onRange: (range) => setState(() => _range = range),
           onRetry: () => ref.invalidate(userAnalyticsProvider(query)),
+          onFindEvents: () => context.go(Routes.exploreScreen.path),
         ),
       ),
     );

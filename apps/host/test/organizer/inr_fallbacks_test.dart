@@ -8,7 +8,6 @@ import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_host_app/programs/planner/program_reconcile_body.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../people/people_test_pump.dart';
@@ -63,14 +62,12 @@ HostPersonState _person(
 Future<void> _pumpSpent(WidgetTester tester, HostPersonState state) =>
     pumpPeopleBody(
       tester,
-      CatchPageBody(
-        child: HostPersonBody(
-          state: state,
-          onMessage: () {},
-          onAddTag: () {},
-          onRetryHistory: () {},
-          onRetry: () {},
-        ),
+      HostPersonBody(
+        state: state,
+        onMessage: () {},
+        onAddTag: () {},
+        onRetryHistory: () {},
+        onRetry: () {},
       ),
     );
 

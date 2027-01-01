@@ -4,7 +4,6 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/home/activity_controller.dart';
 import 'package:catch_consumer_app/home/notification_route_util.dart';
 import 'package:catch_consumer_app/home/notifications_list_state.dart';
-import 'package:catch_consumer_app/home/notifications_list_view_model.dart';
 import 'package:catch_consumer_app/home/safety_appeal_controller.dart';
 import 'package:catch_consumer_app/home/widgets/activity_section.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -18,6 +17,7 @@ import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
@@ -38,6 +38,9 @@ class ActivityScreen extends ConsumerStatefulWidget {
 }
 
 class _ActivityScreenState extends ConsumerState<ActivityScreen> {
+  /// The notification whose page did not open, until another is pressed.
+  String? _failedId;
+
   @override
   Widget build(BuildContext context) {
     final uidAsync = ref.watch(uidProvider);
@@ -56,27 +59,14 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
     final markAllReadMutation = ref.watch(
       ActivityController.markAllReadMutation,
     );
-    final state = buildNotificationsListState(
-      l10n: context.l10n,
-      uid: uidAsync,
-      notifications: notificationsAsync,
+    final state = NotificationsListState(
+      notificationsAsync == null
+          ? const []
+          : catchAsyncStateFromAsyncValue(notificationsAsync).value ?? const [],
       now: DateTime.now(),
-      markAllReadPending: markAllReadMutation.isPending,
+      l10n: context.l10n,
+      markingAllRead: markAllReadMutation.isPending,
     );
-
-    final markAllRead = state.showMarkAllReadAction
-        ? CatchTopBarAction(
-            label: context
-                .l10n
-                .dashboardNotificationsListStateVisiblecopyMarkAllRead,
-            onPressed: () => unawaited(
-              _markAllRead(
-                uid: state.uid!,
-                notifications: state.unreadNotifications,
-              ),
-            ),
-          )
-        : null;
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('activity-scroll-view'),
@@ -84,18 +74,30 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
           variant: CatchTopBarVariant.tool,
           title: context.l10n.dashboardActivityScreenTitleActivity,
           back: const CatchTopBarBack(),
-          action: markAllRead,
+          action: uid == null || state.unread.isEmpty
+              ? null
+              : CatchTopBarAction(
+                  label: context
+                      .l10n
+                      .dashboardNotificationsListStateVisiblecopyMarkAllRead,
+                  onPressed: () =>
+                      unawaited(_markAllRead(uid: uid, unread: state.unread)),
+                ),
         ),
         body: CatchAsyncBoundary<String?>(
           value: uidAsync,
           errorContext: AppErrorContext.auth,
           onRetry: () => ref.invalidate(uidProvider),
           loadingBuilder: (_) => const ActivityScreenSkeleton(),
-          errorBuilder: (context, error, _, onRetry) => ActivityScreenBody(
-            state: NotificationsAccessError(error: error),
-            onRetry: onRetry,
-            onOpenRoute: _openNotificationRoute,
-          ),
+          errorBuilder: (context, error, _, onRetry) =>
+              CatchLocalizedErrorState(
+                error,
+                title: context
+                    .l10n
+                    .dashboardActivitySectionTitleActivityUnavailable,
+                context: AppErrorContext.auth,
+                onRetry: onRetry,
+              ),
           builder: (context, uid) {
             if (uid == null) {
               return ActivitySignedOutEmptyState(
@@ -111,25 +113,22 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
               loadingBuilder: (_) => const ActivityScreenSkeleton(),
               onRetry: () =>
                   ref.invalidate(watchActivityNotificationsProvider(uid)),
-              errorBuilder: (context, error, _, onBoundaryRetry) =>
-                  ActivityScreenBody(
-                    state: NotificationsActivityError(uid: uid, error: error),
-                    onRetry: onBoundaryRetry,
-                    onOpenRoute: _openNotificationRoute,
+              errorBuilder: (context, error, _, onRetry) =>
+                  CatchLocalizedErrorState(
+                    error,
+                    title: context
+                        .l10n
+                        .dashboardActivitySectionTitleActivityUnavailable,
+                    context: AppErrorContext.dashboard,
+                    onRetry: onRetry,
                   ),
               builder: (context, _) => ActivityScreenBody(
                 state: state,
                 notices: notices,
                 error: failedMutationError(markAllReadMutation),
+                failedId: _failedId,
                 onAppeal: (notice) => unawaited(_appeal(notice)),
-                onRetry: state.uid == null
-                    ? null
-                    : () {
-                        ref.invalidate(
-                          watchActivityNotificationsProvider(state.uid!),
-                        );
-                      },
-                onOpenRoute: _openNotificationRoute,
+                onOpen: _openNotification,
               ),
             );
           },
@@ -140,12 +139,8 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
 
   Future<void> _markAllRead({
     required String uid,
-    required List<ActivityNotification> notifications,
+    required List<ActivityNotification> unread,
   }) async {
-    final unread = notifications
-        .where((notification) => notification.isUnread)
-        .toList(growable: false);
-    if (unread.isEmpty) return;
     final markReadAction =
         context.l10n.dashboardActivityScreenVisiblecopyMarkNotificationsRead;
     final activityResource =
@@ -266,8 +261,12 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
     if (sheetContext.mounted) Navigator.of(sheetContext).pop(true);
   }
 
-  void _openNotificationRoute(String route) {
-    openNotificationRoute(context, route);
+  Future<void> _openNotification(NotificationRowDisplay row) async {
+    final route = row.route;
+    if (route == null) return;
+    setState(() => _failedId = null);
+    final opened = await openNotificationRoute(context, route);
+    if (mounted && !opened) setState(() => _failedId = row.id);
   }
 }
 
@@ -286,8 +285,8 @@ class ActivityScreenBody extends StatelessWidget {
   const ActivityScreenBody({
     super.key,
     required this.state,
-    this.onRetry,
-    required this.onOpenRoute,
+    required this.onOpen,
+    this.failedId,
     this.notices = const <SafetyNotice>[],
     this.onAppeal,
     this.error,
@@ -298,8 +297,10 @@ class ActivityScreenBody extends StatelessWidget {
   /// Why Mark all read did not go through; it stands under the bar its button
   /// is in.
   final Object? error;
-  final VoidCallback? onRetry;
-  final ValueChanged<String> onOpenRoute;
+  final ValueChanged<NotificationRowDisplay> onOpen;
+
+  /// The notification whose page did not open.
+  final String? failedId;
 
   /// Safety notices from the team, newest first; none hides the section.
   final List<SafetyNotice> notices;
@@ -311,13 +312,19 @@ class ActivityScreenBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final appeal = onAppeal;
-    final section = ActivitySection.fromState(
-      state: state,
-      onRetry: onRetry,
-      onOpenRoute: onOpenRoute,
-    );
+    final section = state.groups.isEmpty
+        ? CatchEmptyState(
+            icon: CatchIcons.notifications,
+            title: l10n.dashboardActivitySectionTitleNoNewActivity,
+            message: l10n.dashboardActivitySectionMessageNewCatchesBookingsAnd,
+          )
+        : ActivitySection(
+            groups: state.groups,
+            onOpen: onOpen,
+            failedId: failedId,
+          );
     // A page with nothing but one message shows it in the middle.
-    if (notices.isEmpty && state is! NotificationsContent) return section;
+    if (notices.isEmpty && state.groups.isEmpty) return section;
     return CatchPageBody.sections([
       if (error case final error?)
         CatchLocalizedErrorBanner(error, context: AppErrorContext.dashboard),

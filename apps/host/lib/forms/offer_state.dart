@@ -56,10 +56,13 @@ class HostOfferEvent {
 /// A person in the offer, by the id the action needs.
 @immutable
 class HostOfferPerson {
-  const HostOfferPerson({required this.id, required this.name});
+  const HostOfferPerson({required this.id, required this.name, this.link = ''});
 
   final String id;
   final String? name;
+
+  /// Their own payment link as typed so far.
+  final String link;
 }
 
 /// An offer made earlier for this event.
@@ -201,6 +204,7 @@ class HostOfferState {
     this.issued = false,
     this.canChangeEvent = false,
     this.creatingEvent = false,
+    this.createError,
     this.canCreateEvent = true,
     this.canCloseExisting = false,
   });
@@ -259,6 +263,9 @@ class HostOfferState {
 
   /// A new event is being made to offer.
   final bool creatingEvent;
+
+  /// Why the last try to make an event went nowhere.
+  final Object? createError;
 
   /// This person may make events for the organizer.
   final bool canCreateEvent;

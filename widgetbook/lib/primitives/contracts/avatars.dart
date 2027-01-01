@@ -22,7 +22,6 @@ Widget catchPersonAvatarContractStates(BuildContext context) {
       'fallback-initials',
       'ring',
       'status-dot',
-      'obscured',
       'square',
       'count',
       'monogram',
@@ -60,10 +59,6 @@ Widget catchPersonAvatarContractStates(BuildContext context) {
         ),
       ),
       const WidgetbookContractStateCard(
-        label: 'obscured',
-        child: CatchAvatar(size: 56, name: 'Private guest', obscured: true),
-      ),
-      const WidgetbookContractStateCard(
         label: 'square',
         child: CatchAvatar(
           size: 56,
@@ -92,10 +87,7 @@ Widget catchPersonAvatarContractStates(BuildContext context) {
         child: CatchAvatar.monogram(
           size: 88,
           name: 'Driftwood Bay Runners',
-          initials: 'DB',
           ground: CatchBandGround.coral,
-          borderWidth: WidgetbookPreviewLayout.displayAvatarBorderWidth,
-          borderColor: CatchTokens.editorialWhite,
         ),
       ),
       WidgetbookContractStateCard(
@@ -123,13 +115,7 @@ Widget catchPersonAvatarShellContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchAvatarViewport',
     contractId: 'catch.person_avatar.shell',
-    states: const [
-      'circle',
-      'square',
-      'label-fit',
-      'obscured-circle',
-      'obscured-square',
-    ],
+    states: const ['circle', 'square', 'label-fit'],
     children: [
       WidgetbookContractStateCard(
         label: 'circle',
@@ -162,18 +148,6 @@ Widget catchPersonAvatarShellContractStates(BuildContext context) {
           ),
         ),
       ),
-      for (final variant in CatchAvatarVariant.values)
-        WidgetbookContractStateCard(
-          label: 'obscured-${variant.name}',
-          child: CatchAvatarViewport.obscured(
-            size: 56,
-            variant: variant,
-            child: const CatchAvatarInitialsSurface(
-              name: 'Private guest',
-              size: 56,
-            ),
-          ),
-        ),
     ],
   );
 }

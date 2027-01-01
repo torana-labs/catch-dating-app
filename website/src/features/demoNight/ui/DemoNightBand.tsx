@@ -159,7 +159,7 @@ function Desk({night, started, startHref, onLeave}: {night: DemoNight; started: 
           <CatchText as="h4" variant="title-bar">{copy.desk.join}</CatchText>
           <CatchQrCode label={copy.desk.qr} size="m" value={started.guestUrl} />
           <CatchText as="p" tone="secondary" variant="body">{copy.desk.joinLead}</CatchText>
-          <CatchButton href={started.guestUrl} label={copy.desk.open} newTab size="sm" variant="secondary" />
+          <CatchButton href={started.guestUrl} label={copy.desk.open} newTab variant="secondary" />
         </CatchStack>
         <CatchStack gap={12}>
           {view ? (

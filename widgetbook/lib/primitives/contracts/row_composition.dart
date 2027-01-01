@@ -12,9 +12,9 @@ import 'package:catch_ui/src/components/catch_field_activity_notification.dart';
 import 'package:catch_ui/src/components/catch_row_end_layout.dart';
 import 'package:catch_ui/src/components/catch_row_text_layout.dart';
 import 'package:catch_ui/src/components/catch_row_time_layout.dart';
+import 'package:catch_ui/src/components/catch_section_content_layout.dart';
 import 'package:catch_ui/src/components/catch_section_surface.dart';
 import 'package:catch_ui/src/components/catch_section_surface_layout.dart';
-import 'package:catch_ui/src/components/catch_section_content_layout.dart';
 import 'package:catch_ui/src/patterns/catch_page_tabs_scope.dart';
 import 'package:catch_ui/src/patterns/catch_row_viewport.dart';
 import 'package:catch_ui/src/primitives/catch_box_scope.dart';
@@ -620,51 +620,3 @@ Widget catchPageTabsScopeContractStates(BuildContext context) =>
         ),
       ],
     );
-
-@widgetbook.UseCase(
-  name: 'Contract states',
-  type: CatchSectionColumnsLayout,
-  path: '[Core primitives]/Sections',
-)
-Widget catchSectionColumnsLayoutContractStates(BuildContext context) {
-  Widget columns(List<String> labels) => WidgetbookContractFieldWidth(
-    child: CatchSectionColumnsLayout(
-      labels: labels,
-      builder: (context, fits) => CatchSection(
-        children: [
-          if (fits)
-            CatchStack.gridLine(
-              gap: CatchStackGap.g4,
-              children: [
-                for (final label in labels)
-                  CatchText(label, variant: CatchTextVariant.labelKicker),
-              ],
-            ),
-          CatchIndexRow(
-            title: 'Rhea Kapoor',
-            subtitle: fits ? null : 'Coming: ${labels.join(', ')}',
-            onTap: null,
-            end: const CatchRowEnd.none(),
-          ),
-        ],
-      ),
-    ),
-  );
-  return WidgetbookContractFrame(
-    title: 'CatchSectionColumnsLayout',
-    contractId: 'catch.section.columns_layout',
-    states: const ['fits', 'too-narrow'],
-    children: [
-      WidgetbookContractStateCard(
-        label: 'fits',
-        description: 'Every label stands over its column.',
-        child: columns(const ['Lunch', 'Dinner']),
-      ),
-      WidgetbookContractStateCard(
-        label: 'too-narrow',
-        description: 'One label is cut, so the row says it in words.',
-        child: columns(const ['Lunch by the lake', 'Welcome drinks', 'Dinner']),
-      ),
-    ],
-  );
-}

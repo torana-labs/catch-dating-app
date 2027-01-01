@@ -102,7 +102,7 @@
         "type": "object",
         "required": false,
         "dartType": "CatchChatAuthor?",
-        "notes": "Who wrote it (name, note such as host, imageUrl, initials, color): named over the first bubble of a run and drawn as the avatar when there is no leading."
+        "notes": "Who wrote it (name, and a note such as host): named over the first bubble of a run and drawn as the avatar when there is no leading."
       },
       {
         "name": "footer",

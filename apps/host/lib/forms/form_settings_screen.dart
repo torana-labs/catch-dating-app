@@ -4,10 +4,12 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_host_app/forms/form_publish_review_sheet.dart';
 import 'package:catch_host_app/forms/form_settings_body.dart';
+import 'package:catch_host_app/forms/host_form_copy.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -28,7 +30,7 @@ enum HostFormSettingsAction { preview, share, pause, resume, archive }
 /// moment later; Undo and Redo step through this visit's edits. The menu
 /// previews, shares, pauses, resumes or archives the form, and Review and
 /// publish shows what will go live before running the publish command.
-class HostFormSettingsScreen extends ConsumerWidget {
+class HostFormSettingsScreen extends ConsumerStatefulWidget {
   const HostFormSettingsScreen({
     super.key,
     required this.organizerId,
@@ -39,45 +41,47 @@ class HostFormSettingsScreen extends ConsumerWidget {
   final String formId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HostFormSettingsScreen> createState() =>
+      _HostFormSettingsScreenState();
+}
+
+class _HostFormSettingsScreenState
+    extends ConsumerState<HostFormSettingsScreen> {
+  /// Publishing or a menu command did not go through. The dock says why until
+  /// the next try.
+  bool _failed = false;
+
+  HostFormEditorControllerProvider get _provider =>
+      hostFormEditorControllerProvider(widget.organizerId, widget.formId);
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final actor = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
     final uid = actor.isSettledData ? actor.value : null;
-    final provider = hostFormEditorControllerProvider(organizerId, formId);
-    final value = catchAsyncStateFromAsyncValue(ref.watch(provider));
-    final notifier = ref.read(provider.notifier);
+    final value = catchAsyncStateFromAsyncValue(ref.watch(_provider));
+    final notifier = ref.read(_provider.notifier);
     // A refresh may keep the last account's editor; only the bound one shows.
     final editor = value.isSettledData && notifier.editorBoundTo(uid)
         ? value.value
         : null;
     final form = editor?.editor.form;
-    final actions = _HostFormSettingsActions(
-      context: context,
-      ref: ref,
-      organizerId: organizerId,
-      formId: formId,
-    );
-    final Widget body;
-    if (value.hasError && editor == null) {
-      body = CatchPageBody.screen(
-        child: CatchLocalizedErrorState(
-          value.error!,
-          context: AppErrorContext.forms,
-          onRetry: notifier.reload,
-        ),
-      );
-    } else if (editor == null) {
-      body = const CatchPageBody.screen(child: CatchLoadingIndicator());
+    // Why the last press went nowhere stands over the button, not on a page
+    // that may be scrolled far from it.
+    final Widget? failure;
+    if (!_failed || editor == null) {
+      failure = null;
+    } else if (editor.error == null ||
+        editor.saveState != HostFormSaveState.saved) {
+      failure = HostFormSettingsNotice.isNeeded(editor)
+          ? HostFormSettingsNotice(state: editor, editor: notifier)
+          : null;
     } else {
-      body = HostFormSettingsBody(
-        organizerId: organizerId,
-        accountId: uid,
-        state: editor,
-        editor: notifier,
+      failure = CatchLocalizedErrorBanner(
+        editor.error!,
+        context: AppErrorContext.forms,
       );
     }
-    final canPublish =
-        form != null && form.status != HostFormLifecycleStatus.archived;
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('host-form-settings-screen'),
@@ -85,6 +89,13 @@ class HostFormSettingsScreen extends ConsumerWidget {
           variant: CatchTopBarVariant.tool,
           title: l10n.hostFormSettings,
           kicker: editor?.editor.definition.title,
+          status: switch (editor?.saveState) {
+            // The page says what to do about these.
+            null ||
+            HostFormSaveState.failed ||
+            HostFormSaveState.conflict => null,
+            _ => hostFormSaveLabel(context, editor!),
+          },
           back: CatchTopBarBack(label: l10n.hostFormsBack),
           actions: [
             if (editor != null && (editor.canUndo || editor.canRedo)) ...[
@@ -92,43 +103,102 @@ class HostFormSettingsScreen extends ConsumerWidget {
                 key: const ValueKey<String>('host-form-settings-undo'),
                 icon: CatchIcons.undo,
                 tooltip: l10n.hostFormUndo,
-                onPressed: editor.canUndo && !editor.operationInProgress
-                    ? notifier.undo
-                    : null,
+                onPressed: editor.canUndo ? notifier.undo : null,
               ),
               CatchIconAction.toolbar(
                 key: const ValueKey<String>('host-form-settings-redo'),
                 icon: CatchIcons.redo,
                 tooltip: l10n.hostFormRedo,
-                onPressed: editor.canRedo && !editor.operationInProgress
-                    ? notifier.redo
-                    : null,
+                onPressed: editor.canRedo ? notifier.redo : null,
               ),
             ],
-            if (editor != null)
+            if (form != null)
               HostFormLifecycleMenu(
-                status: editor.editor.form.status,
-                published: editor.editor.form.activeVersionId != null,
-                onSelected: (action) => unawaited(actions.run(action)),
+                status: form.status,
+                published: form.activeVersionId != null,
+                onSelected: (action) => unawaited(_run(action)),
               ),
           ],
         ),
-        body: body,
-        dock: !canPublish
+        body: value.hasError && editor == null
+            ? CatchLocalizedErrorState(
+                value.error!,
+                title: l10n.hostFormLoadFailed,
+                context: AppErrorContext.forms,
+                onRetry: notifier.reload,
+              )
+            : HostFormSettingsBody(
+                organizerId: widget.organizerId,
+                accountId: uid,
+                state: editor,
+                editor: notifier,
+                showNotice: failure is! HostFormSettingsNotice,
+              ),
+        dock: editor == null || form!.status == HostFormLifecycleStatus.archived
             ? null
             : CatchDock(
+                header: failure,
                 primary: CatchDockAction(
                   label: form.status == HostFormLifecycleStatus.published
                       ? l10n.hostFormReviewPublishChanges
                       : l10n.hostFormReviewPublish,
-                  loading: editor!.operationInProgress,
-                  onPressed: editor.operationInProgress
-                      ? null
-                      : () => unawaited(actions.reviewAndPublish(editor)),
+                  loading: editor.operationInProgress,
+                  onPressed: () => unawaited(_reviewAndPublish(editor)),
                 ),
               ),
       ),
     );
+  }
+
+  Future<void> _run(HostFormSettingsAction action) async {
+    final lifecycle = switch (action) {
+      HostFormSettingsAction.preview => null,
+      HostFormSettingsAction.share => null,
+      HostFormSettingsAction.pause => HostFormLifecycleAction.pause,
+      HostFormSettingsAction.resume => HostFormLifecycleAction.resume,
+      HostFormSettingsAction.archive => HostFormLifecycleAction.archive,
+    };
+    if (lifecycle == null) {
+      _open(
+        action == HostFormSettingsAction.preview
+            ? Routes.hostFormPreviewScreen
+            : Routes.hostFormShareScreen,
+      );
+      return;
+    }
+    await _command((editor) => editor.setLifecycle(lifecycle));
+  }
+
+  void _open(Routes route) => unawaited(
+    context.pushNamed(
+      route.name,
+      pathParameters: {'formId': widget.formId},
+      queryParameters: {'organizerId': widget.organizerId},
+    ),
+  );
+
+  Future<bool> _command(
+    Future<bool> Function(HostFormEditorController editor) command,
+  ) async {
+    setState(() => _failed = false);
+    final done = await command(ref.read(_provider.notifier));
+    if (mounted && !done) setState(() => _failed = true);
+    return done;
+  }
+
+  Future<void> _reviewAndPublish(HostFormEditorState state) async {
+    final choice = await showHostFormPublishReview(context, state: state);
+    if (!mounted) return;
+    switch (choice) {
+      case HostFormPublishReviewChoice.preview:
+        _open(Routes.hostFormPreviewScreen);
+      case HostFormPublishReviewChoice.publish:
+        final published = await _command((editor) => editor.publish());
+        if (published && mounted) {
+          showCatchNotice(context, context.l10n.hostFormPublished);
+        }
+      case null:
+    }
   }
 }
 
@@ -188,86 +258,5 @@ class HostFormLifecycleMenu extends StatelessWidget {
           ),
       ],
     );
-  }
-}
-
-/// What the menu and the dock do: open the preview or share page, change
-/// the form's lifecycle, and review then publish.
-class _HostFormSettingsActions {
-  const _HostFormSettingsActions({
-    required this.context,
-    required this.ref,
-    required this.organizerId,
-    required this.formId,
-  });
-
-  final BuildContext context;
-  final WidgetRef ref;
-  final String organizerId;
-  final String formId;
-
-  HostFormEditorController get _editor =>
-      ref.read(hostFormEditorControllerProvider(organizerId, formId).notifier);
-
-  Object? get _error => ref
-      .read(hostFormEditorControllerProvider(organizerId, formId))
-      .asData
-      ?.value
-      .error;
-
-  Future<void> run(HostFormSettingsAction action) async {
-    switch (action) {
-      case HostFormSettingsAction.preview:
-        _openPreview();
-      case HostFormSettingsAction.share:
-        await context.pushNamed(
-          Routes.hostFormShareScreen.name,
-          pathParameters: {'formId': formId},
-          queryParameters: {'organizerId': organizerId},
-        );
-      case HostFormSettingsAction.pause:
-        await _lifecycle(HostFormLifecycleAction.pause);
-      case HostFormSettingsAction.resume:
-        await _lifecycle(HostFormLifecycleAction.resume);
-      case HostFormSettingsAction.archive:
-        await _lifecycle(HostFormLifecycleAction.archive);
-    }
-  }
-
-  void _openPreview() => context.pushNamed(
-    Routes.hostFormPreviewScreen.name,
-    pathParameters: {'formId': formId},
-    queryParameters: {'organizerId': organizerId},
-  );
-
-  Future<void> _lifecycle(HostFormLifecycleAction action) async {
-    final changed = await _editor.setLifecycle(action);
-    if (changed || !context.mounted) return;
-    if (_error case final error?) {
-      showCatchNoticeError(context, error, errorContext: AppErrorContext.forms);
-    }
-  }
-
-  Future<void> reviewAndPublish(HostFormEditorState state) async {
-    final choice = await showHostFormPublishReview(context, state: state);
-    if (!context.mounted) return;
-    switch (choice) {
-      case HostFormPublishReviewChoice.preview:
-        _openPreview();
-      case HostFormPublishReviewChoice.publish:
-        final published = await _editor.publish();
-        if (!context.mounted) return;
-        if (published) {
-          showCatchNotice(context, context.l10n.hostFormPublished);
-        } else if (_error case final error?) {
-          showCatchNoticeError(
-            context,
-            error,
-            errorContext: AppErrorContext.forms,
-          );
-        }
-      case null:
-        return;
-    }
   }
 }

@@ -1,11 +1,11 @@
 import 'dart:convert';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_host_app/live/rehearsal/event_rehearsal_settings_controller.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_settings_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_settings_sheet.dart';
-import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_runtime_preview_section.dart';
-import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_runtime_section.dart';
+import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_runtime_form.dart';
+import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_runtime_outcomes_section.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_live/domain/event_rehearsal_runtime_draft.dart';
@@ -34,14 +34,14 @@ Widget rehearsalSettingsSheet(BuildContext context) =>
     const _Preview(surface: _Surface.sheet);
 @widgetbook.UseCase(
   name: 'Progressive delivery configuration',
-  type: EventRehearsalRuntimeSection,
+  type: EventRehearsalRuntimeForm,
   path: _path,
 )
 Widget rehearsalRuntimeSection(BuildContext context) =>
     const _Preview(surface: _Surface.form);
 @widgetbook.UseCase(
   name: 'Simulated outcome sequence',
-  type: EventRehearsalRuntimePreviewSection,
+  type: EventRehearsalRuntimeOutcomesSection,
   path: _path,
 )
 Widget rehearsalRuntimeFields(BuildContext context) =>
@@ -91,7 +91,20 @@ class _PreviewState extends State<_Preview> {
           ),
         ],
         child: Scaffold(
-          body: widget.surface == _Surface.sheet
+          body: widget.surface == _Surface.form
+              ? Align(
+                  alignment: Alignment.bottomCenter,
+                  child: EventRehearsalRuntimeForm(
+                    snapshot: snapshot,
+                    phase: EventAssistancePhase.ready,
+                    onConfigure: (_) {},
+                    onPause: () {},
+                    onRetry: () {},
+                    onReload: () {},
+                    onDone: () {},
+                  ),
+                )
+              : widget.surface == _Surface.sheet
               ? Align(
                   alignment: Alignment.bottomCenter,
                   child: EventRehearsalSettingsSheet(
@@ -105,24 +118,14 @@ class _PreviewState extends State<_Preview> {
                         sessionId: snapshot.session.id,
                         review: snapshot.settingsReview!,
                       ),
-                      _Surface.form => EventRehearsalRuntimeSection(
-                        reviewIdentity: snapshot,
-                        snapshot: snapshot,
-                        phase: RehearsalSettingsPhase.ready,
-                        onConfigure: (_) {},
-                        onPause: () {},
-                        onRetry: () {},
-                        onReload: () {},
-                        onDone: () {},
-                      ),
-                      _Surface.outcomes => EventRehearsalRuntimePreviewSection(
+                      _Surface.outcomes => EventRehearsalRuntimeOutcomesSection(
                         draft: draft,
-                        enabled: true,
+                        editing: true,
                         consumedPrefix: 0,
                         onChanged: (v) => setState(() => _draft = v),
-                        showOutcomes: true,
                       ),
-                      _Surface.sheet => const SizedBox.shrink(),
+                      _Surface.sheet ||
+                      _Surface.form => const SizedBox.shrink(),
                     },
                   ),
                 ),

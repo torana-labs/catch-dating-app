@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_accountability_controller.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_editor.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
@@ -105,7 +106,7 @@ void main() {
         eventRehearsalAccountabilityControllerProvider(visit.scope),
         (_, next) {
           if (next is RehearsalAccountabilityForm &&
-              next.phase == RehearsalAccountabilityPhase.submitting) {
+              next.phase == EventAssistancePhase.submitting) {
             reentrant = actions.resolve(AssistanceVisitDisposition.departed);
           }
         },
@@ -126,7 +127,7 @@ void main() {
       confirm(0);
       final result = await pending;
       await container.pump();
-      expect(form(visit.scope).phase, RehearsalAccountabilityPhase.saved);
+      expect(form(visit.scope).phase, EventAssistancePhase.saved);
       expect(
         await actions.resolve(AssistanceVisitDisposition.returned),
         same(result),
@@ -177,7 +178,7 @@ void main() {
       expect(repository.writes.last.change.toJson(), wire);
       confirm(1, laterActions: 2);
       expect((await retry).session.runtimeRevision, 7);
-      expect(form(visit.scope).phase, RehearsalAccountabilityPhase.saved);
+      expect(form(visit.scope).phase, EventAssistancePhase.saved);
     },
   );
 
@@ -206,7 +207,7 @@ void main() {
       );
       confirm(1);
       await retry!;
-      expect(form(visit.scope).phase, RehearsalAccountabilityPhase.saved);
+      expect(form(visit.scope).phase, EventAssistancePhase.saved);
     },
   );
 
@@ -270,10 +271,7 @@ void main() {
           ),
         ),
       );
-      expect(
-        form(visit.scope).phase,
-        RehearsalAccountabilityPhase.refreshRequired,
-      );
+      expect(form(visit.scope).phase, EventAssistancePhase.refreshRequired);
       await expectLater(actions.retry(), throwsA(isA<ValidationException>()));
       await completeRead(1);
       final fresh = container.read(query).requireValue;
@@ -301,10 +299,7 @@ void main() {
       // Deliberately bypass repository verification: the controller must verify too.
       repository.writes.single.result.complete(practiceVisitSnapshot());
       await check;
-      expect(
-        form(visit.scope).phase,
-        RehearsalAccountabilityPhase.retryRequired,
-      );
+      expect(form(visit.scope).phase, EventAssistancePhase.retryRequired);
       final retry = actions.retry();
       expect(
         repository.writes.last.change,
@@ -327,7 +322,7 @@ void main() {
       expect(current.isCurrent, isFalse);
       confirm(0);
       await pending;
-      expect(form(visit.scope).phase, RehearsalAccountabilityPhase.saved);
+      expect(form(visit.scope).phase, EventAssistancePhase.saved);
     },
   );
 
@@ -396,7 +391,7 @@ void main() {
       final secondEditor = container.read(otherProvider.notifier)
         ..open(current, second);
       final one = firstEditor.resolve(AssistanceVisitDisposition.returned);
-      expect(form(second.scope).phase, RehearsalAccountabilityPhase.ready);
+      expect(form(second.scope).phase, EventAssistancePhase.ready);
       final two = secondEditor.resolve(AssistanceVisitDisposition.departed);
       expect(repository.writes.map((w) => w.change.command.actorId), [
         'actor-01',
@@ -404,10 +399,10 @@ void main() {
       ]);
       await fail(0, one);
       expect(form(first.scope).canRetry, isTrue);
-      expect(form(second.scope).phase, RehearsalAccountabilityPhase.submitting);
+      expect(form(second.scope).phase, EventAssistancePhase.submitting);
       confirm(1);
       await two;
-      expect(form(second.scope).phase, RehearsalAccountabilityPhase.saved);
+      expect(form(second.scope).phase, EventAssistancePhase.saved);
       expect(form(first.scope).canRetry, isTrue);
     },
   );

@@ -1,5 +1,5 @@
 import 'package:catch_host_app/programs/planner/parts/program_guest_groups_section.dart';
-import 'package:catch_host_app/programs/staff/staff_guest_row.dart';
+import 'package:catch_host_app/programs/planner/parts/program_reply_line.dart';
 import 'package:catch_host_app/programs/staff/staff_guests_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -168,12 +168,21 @@ class _StaffGuestsBodyState extends State<StaffGuestsBody> {
               },
               children: [
                 for (final guest in family.members)
-                  StaffGuestRow(
+                  CatchPersonRow(
                     key: ValueKey<String>(
                       'staff-guests-guest-${guest.guestId}',
                     ),
-                    state: state,
-                    guest: guest,
+                    name: guest.displayName,
+                    support: programReplyLine(
+                      l10n,
+                      names: [
+                        for (final function in state.functions) function.name,
+                      ],
+                      replies: [
+                        for (final function in state.functions)
+                          state.reply(guest, function),
+                      ],
+                    ),
                     onTap: () => widget.onEditGuest(guest),
                   ),
               ],

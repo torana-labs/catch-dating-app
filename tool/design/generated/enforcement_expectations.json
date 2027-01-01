@@ -202,9 +202,6 @@
     "catch_section_adds_no_side_margin": [
       "catch.section"
     ],
-    "catch_section_list_requires_empty_policy": [
-      "catch.section_stack"
-    ],
     "catch_shell_owns_tab_scaffold": [
       "catch.tab_bar"
     ],

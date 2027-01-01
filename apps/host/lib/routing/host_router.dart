@@ -326,8 +326,10 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
         : Routes.hostAppEventManageScreen,
     path: Routes.eventChatScreen.path,
     name: Routes.eventChatScreen.name,
-    builder: (context, state) =>
-        EventChatScreen(eventId: state.pathParameters['eventId']!),
+    builder: (context, state) => EventChatScreen(
+      key: ValueKey<String>('event-chat-${state.pathParameters['eventId']}'),
+      eventId: state.pathParameters['eventId']!,
+    ),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.events,
@@ -1328,6 +1330,8 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     path: Routes.hostChatScreen.path,
     name: Routes.hostChatScreen.name,
     builder: (context, state) => ChatScreen(
+      // A page per chat: a draft to one person never opens in another's.
+      key: ValueKey<String>('chat-${state.pathParameters['matchId']}'),
       matchId: state.pathParameters['matchId']!,
       otherProfile: _routePublicProfileExtra(state),
     ),

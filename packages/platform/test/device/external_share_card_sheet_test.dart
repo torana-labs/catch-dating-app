@@ -85,7 +85,14 @@ void main() {
           .isSharing,
       isFalse,
     );
-    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
+    final notice = find.byType(CatchNotice);
+    expect(notice, findsOneWidget);
+    expect(
+      tester.getBottomLeft(notice).dy,
+      lessThan(
+        tester.getTopLeft(find.byKey(CatchShareCardSheet.shareButtonKey)).dy,
+      ),
+    );
     expect(tester.takeException(), isNull);
   });
 

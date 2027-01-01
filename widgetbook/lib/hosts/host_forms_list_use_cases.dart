@@ -143,11 +143,13 @@ Widget hostApplicationsRow(BuildContext context) => _phone(
 Widget hostApplicationsBody(BuildContext context) => _phone(
   CatchScreen(
     body: HostApplicationsBody(
-      state: HostApplicationsState.of([
-        _entry('Tara Menon', 'Steady pace', const Duration(days: 2)),
-        _entry('Ishaan Bose', 'Brisk pace', const Duration(days: 1)),
-        _entry('Nikhil Rao', 'Chatty pace', const Duration(hours: 3)),
-      ]),
+      data: CatchData.ready(
+        HostApplicationsState.of([
+          _entry('Tara Menon', 'Steady pace', const Duration(days: 2)),
+          _entry('Ishaan Bose', 'Brisk pace', const Duration(days: 1)),
+          _entry('Nikhil Rao', 'Chatty pace', const Duration(hours: 3)),
+        ]),
+      ),
       now: _now,
       onOpen: (_) {},
       onLoadMore: () {},

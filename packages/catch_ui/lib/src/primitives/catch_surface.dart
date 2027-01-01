@@ -107,7 +107,7 @@ class CatchSurface extends StatelessWidget {
 
     final vertical = (padding ?? look.padding).extent;
     final horizontal = block == CatchSurfaceBlock.band
-        ? _gutter(CatchRootScope.sizeClassOf(context))
+        ? CatchRootScope.gutterOf(context)
         : vertical;
     Widget content = Padding(
       padding: EdgeInsets.symmetric(horizontal: horizontal, vertical: vertical),
@@ -221,12 +221,6 @@ class CatchSurface extends StatelessWidget {
         CatchGround.tile || CatchGround.colour => true,
         _ => false,
       };
-
-  static double _gutter(CatchWindowSize sizeClass) => switch (sizeClass) {
-    CatchWindowSize.compact => GeneratedCatchLayoutTokens.gutterCompact,
-    CatchWindowSize.medium => GeneratedCatchLayoutTokens.gutterMedium,
-    CatchWindowSize.expanded => GeneratedCatchLayoutTokens.gutterExpanded,
-  };
 }
 
 /// One block's paint and the ground it gives its children, transcribed from

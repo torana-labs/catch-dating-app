@@ -31,7 +31,7 @@ class _Contacts extends Fake implements HostContactsRepository {
     return HostRemovedPeople(
       truncated: false,
       people: [
-        if (restored.isEmpty)
+        if (!restored.any((person) => person['contactId'] == 'asha'))
           HostRemovedPerson(
             contactId: 'asha',
             displayName: 'Asha Example',
@@ -141,6 +141,28 @@ void main() {
     await pumpFeatureUi(tester);
     expect(contacts.restored.single['contactId'], 'nameless');
     expect(find.text('This person is back in People'), findsOneWidget);
+  });
+
+  testWidgets('two people restored one after the other both come back', (
+    tester,
+  ) async {
+    final contacts = _Contacts()..gate = Completer<void>();
+    await _openRemoved(tester, contacts);
+    for (final id in ['asha', 'nameless']) {
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(ValueKey('host-removed-person-$id')),
+          matching: find.text('Restore'),
+        ),
+      );
+      await tester.pump();
+    }
+    contacts.gate!.complete();
+    await pumpFeatureUi(tester);
+    expect(contacts.restored.map((person) => person['contactId']), [
+      'asha',
+      'nameless',
+    ]);
   });
 
   testWidgets('a restore that fails says so in the sheet until the next try', (

@@ -79,6 +79,7 @@ class HostEventReviewsBody extends StatelessWidget {
     return CatchAsyncBody<List<Review>>(
       value: reviews,
       sample: _sample,
+      lane: CatchPageBodySize.reading,
       failed: l10n.hostEventReviewsFailed,
       errorContext: AppErrorContext.event,
       onRetry: onRetry,
