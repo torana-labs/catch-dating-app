@@ -139,6 +139,7 @@ class HostEventDefaultsBody extends StatelessWidget {
         final venueId = preferences.preferredVenueId;
         final places = venues ?? const <OrganizerEventVenue>[];
         final venue = usualVenue(venues, venueId);
+        final noPlace = places.isEmpty && venueId == null;
         return [
           if (onRetryUpdate case final retry?)
             HostEventDefaultsPendingNotice(
@@ -175,6 +176,10 @@ class HostEventDefaultsBody extends StatelessWidget {
                         preferences.copyWith(startingPriceMinor: amount),
                       ),
               ),
+            ],
+          ),
+          CatchSection(
+            children: [
               CatchIndexRow(
                 title: context.l10n.hostEventSettingsPlaces,
                 onTap: null,
@@ -283,40 +288,33 @@ class HostEventDefaultsBody extends StatelessWidget {
                         );
                       },
               ),
-              if (places.isEmpty && venueId == null)
-                CatchField.read(
-                  copy: copy,
-                  title: l10n.hostEventsDefaultsVenue,
-                  body: venues != null
-                      ? l10n.hostEventsDefaultsVenueNone
-                      : _venueValue(l10n, venue, venueId),
-                  icon: CatchIcons.location,
-                )
-              else
-                CatchChoiceField<String>(
-                  key: const ValueKey<String>('event-defaults-venue'),
-                  label: l10n.hostEventsDefaultsVenue,
-                  placeholder: l10n.hostsEventDefaultsChooseEachEvent,
-                  optional: true,
-                  value: venueId,
-                  options: [
-                    for (final place in places)
-                      CatchSelectionMenuItem(
-                        value: place.venueId,
-                        label: place.label,
-                      ),
-                    // A place since removed can still be taken out.
-                    if (venue == null && venueId != null)
-                      CatchSelectionMenuItem(
-                        value: venueId,
-                        label: l10n.hostEventsDefaultsVenueSet,
-                      ),
-                  ],
-                  onChanged: change == null
-                      ? null
-                      : (id) =>
-                            change(preferences.copyWith(preferredVenueId: id)),
-                ),
+              CatchChoiceField<String>(
+                key: const ValueKey<String>('event-defaults-venue'),
+                label: l10n.hostEventsDefaultsVenue,
+                placeholder: l10n.hostsEventDefaultsChooseEachEvent,
+                help: noPlace && venues != null
+                    ? l10n.hostEventsDefaultsVenueNone
+                    : null,
+                optional: true,
+                value: venueId,
+                options: [
+                  for (final place in places)
+                    CatchSelectionMenuItem(
+                      value: place.venueId,
+                      label: place.label,
+                    ),
+                  // A place since removed can still be taken out.
+                  if (venue == null && venueId != null)
+                    CatchSelectionMenuItem(
+                      value: venueId,
+                      label: l10n.hostEventsDefaultsVenueSet,
+                    ),
+                ],
+                onChanged: change == null || noPlace
+                    ? null
+                    : (id) =>
+                          change(preferences.copyWith(preferredVenueId: id)),
+              ),
             ],
           ),
           if (state.status == HostEventDefaultsStatus.ready) ?policy,
@@ -425,16 +423,6 @@ class HostEventDefaultsBody extends StatelessWidget {
       onChange == null || saving || onRetryUpdate != null
       ? CatchTextInputMode.inactive
       : CatchTextInputMode.editable;
-
-  static String _venueValue(
-    AppLocalizations l10n,
-    OrganizerEventVenue? venue,
-    String? venueId,
-  ) =>
-      venue?.label ??
-      (venueId == null
-          ? l10n.hostsEventDefaultsChooseEachEvent
-          : l10n.hostEventsDefaultsVenueSet);
 
   static String? _tooLong(AppLocalizations l10n, String? value) =>
       value != null && value.trim().length > 1000

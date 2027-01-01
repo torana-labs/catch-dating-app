@@ -2315,6 +2315,26 @@ for (const job of ${JSON.stringify(jobs)}) console.log(JSON.stringify(job));
   assert.equal(decideWith({failApi: true}), "deferred=false", "the jobs API failed");
 });
 
+// Thirteen analysis steps only warned during the redesign sprint (8 Nov 2026 to
+// 1 Jan 2027). A step that fails here fails the lane, and so Required CI.
+test("no Flutter CI step only warns", () => {
+  const {jobs} = parseYaml(workflow("flutter-ci.yml"));
+  for (const [id, job] of Object.entries(jobs)) {
+    assert.equal(job["continue-on-error"], undefined, id);
+    for (const step of job.steps ?? []) {
+      assert.equal(step["continue-on-error"], undefined, `${id}: ${step.name}`);
+    }
+  }
+  const names = jobs["analysis-gates"].steps.map((step) => step.name);
+  for (const name of ["New widget inventory gate", "Form and schema constraint alignment", "Localization catalog and getter usage",
+    "Public surface behavior matrix", "Check cross-stack component lexicon", "Organizer nomenclature",
+    "Icon roles and icon-family references", "Design token drift check", "Backend error boundary gate",
+    "Frontend error boundary gate", "Catch UI enforcement generation and coverage", "Catch UI resolved composition contracts",
+    "Widget cleanup remaining scanner ratchet"]) {
+    assert.ok(names.includes(name), name);
+  }
+});
+
 test("Flutter CI checks committed generated outputs on Linux, and a stale output fails the lane", () => {
   const flutter = workflow("flutter-ci.yml");
   const mac = workflow("_mac-release-checks.yml");
