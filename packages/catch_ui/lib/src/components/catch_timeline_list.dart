@@ -62,10 +62,13 @@ class CatchTimelineListCopy {
 /// A step that is over is muted, the step now has a filled dot in its tone, and
 /// a step to come has a ring.
 class CatchTimelineList extends StatelessWidget {
-  const CatchTimelineList({super.key, required this.steps, required this.copy});
+  const CatchTimelineList({super.key, required this.steps, this.copy});
 
   final List<CatchSectionStep> steps;
-  final CatchTimelineListCopy copy;
+
+  /// What a screen reader says before each step: done, now or next. Null for a
+  /// plan that is still being made, where no step has a status.
+  final CatchTimelineListCopy? copy;
 
   @override
   Widget build(BuildContext context) {
@@ -78,6 +81,7 @@ class CatchTimelineList extends StatelessWidget {
             joinsNext: index < steps.length - 1,
             child: CatchIndexRow(
               title: step.title,
+              titleMaxLines: 12,
               time: step.time,
               // Unlike a subtitle, this line wraps and is never cut.
               meta: step.subtitle,
@@ -100,11 +104,14 @@ class CatchTimelineList extends StatelessWidget {
                   ? CatchIndexRowEmphasis.done
                   : CatchIndexRowEmphasis.regular,
               semanticLabel: [
-                '${switch (step.status) {
-                  CatchSectionStepStatus.done => copy.done,
-                  CatchSectionStepStatus.current => copy.current,
-                  CatchSectionStepStatus.next => copy.next,
-                }}: ${step.title}',
+                switch (copy) {
+                  null => step.title,
+                  final copy => '${switch (step.status) {
+                    CatchSectionStepStatus.done => copy.done,
+                    CatchSectionStepStatus.current => copy.current,
+                    CatchSectionStepStatus.next => copy.next,
+                  }}: ${step.title}',
+                },
                 ?step.time,
                 ?step.subtitle,
                 ?step.meta,

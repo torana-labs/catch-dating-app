@@ -48,16 +48,17 @@ abstract final class EventSuccessPlaybookLibrary {
         stage: EventSuccessStage.{{playbookShape.social_run_light.runOfShow.1.stage}},
         title: {{library.socialRun.title.3}},
         durationMinutes: {{playbookShape.social_run_light.runOfShow.1.durationMinutes}},
-        hostInstruction: {{library.socialRun.hostInstruction.2}},
-        attendeeExperience:
-            {{library.socialRun.attendeeExperience.2}},
+        hostInstruction:
+            {{library.socialRun.hostInstruction.2}},
+        attendeeExperience: {{library.socialRun.attendeeExperience.2}},
         moduleIds: {{playbookShape.social_run_light.runOfShow.1.moduleIds}},
       ),
       EventRunOfShowStep(
         stage: EventSuccessStage.{{playbookShape.social_run_light.runOfShow.2.stage}},
         title: {{library.socialRun.title.4}},
         durationMinutes: {{playbookShape.social_run_light.runOfShow.2.durationMinutes}},
-        hostInstruction: {{library.socialRun.hostInstruction.3}},
+        hostInstruction:
+            {{library.socialRun.hostInstruction.3}},
         attendeeExperience: {{library.socialRun.attendeeExperience.3}},
         moduleIds: {{playbookShape.social_run_light.runOfShow.2.moduleIds}},
       ),
@@ -74,8 +75,7 @@ abstract final class EventSuccessPlaybookLibrary {
         stage: EventSuccessStage.{{playbookShape.social_run_light.runOfShow.4.stage}},
         title: {{library.socialRun.title.6}},
         durationMinutes: {{playbookShape.social_run_light.runOfShow.4.durationMinutes}},
-        hostInstruction:
-            {{library.socialRun.hostInstruction.5}},
+        hostInstruction: {{library.socialRun.hostInstruction.5}},
         attendeeExperience:
             {{library.socialRun.attendeeExperience.5}},
         moduleIds: {{playbookShape.social_run_light.runOfShow.4.moduleIds}},
@@ -151,9 +151,9 @@ abstract final class EventSuccessPlaybookLibrary {
         stage: EventSuccessStage.{{playbookShape.pickleball_rotations.runOfShow.2.stage}},
         title: {{library.pickleball.title.4}},
         durationMinutes: {{playbookShape.pickleball_rotations.runOfShow.2.durationMinutes}},
-        hostInstruction: {{library.pickleball.hostInstruction.3}},
-        attendeeExperience:
-            {{library.pickleball.attendeeExperience.3}},
+        hostInstruction:
+            {{library.pickleball.hostInstruction.3}},
+        attendeeExperience: {{library.pickleball.attendeeExperience.3}},
         moduleIds: {{playbookShape.pickleball_rotations.runOfShow.2.moduleIds}},
       ),
       EventRunOfShowStep(
@@ -216,8 +216,7 @@ abstract final class EventSuccessPlaybookLibrary {
         stage: EventSuccessStage.{{playbookShape.pub_quiz_team_mixer.runOfShow.0.stage}},
         title: {{library.pubQuiz.title.2}},
         durationMinutes: {{playbookShape.pub_quiz_team_mixer.runOfShow.0.durationMinutes}},
-        hostInstruction:
-            {{library.pubQuiz.hostInstruction.1}},
+        hostInstruction: {{library.pubQuiz.hostInstruction.1}},
         attendeeExperience: {{library.pubQuiz.attendeeExperience.1}},
         moduleIds: {{playbookShape.pub_quiz_team_mixer.runOfShow.0.moduleIds}},
       ),
@@ -225,17 +224,16 @@ abstract final class EventSuccessPlaybookLibrary {
         stage: EventSuccessStage.{{playbookShape.pub_quiz_team_mixer.runOfShow.1.stage}},
         title: {{library.pubQuiz.title.3}},
         durationMinutes: {{playbookShape.pub_quiz_team_mixer.runOfShow.1.durationMinutes}},
-        hostInstruction: {{library.pubQuiz.hostInstruction.2}},
-        attendeeExperience:
-            {{library.pubQuiz.attendeeExperience.2}},
+        hostInstruction:
+            {{library.pubQuiz.hostInstruction.2}},
+        attendeeExperience: {{library.pubQuiz.attendeeExperience.2}},
         moduleIds: {{playbookShape.pub_quiz_team_mixer.runOfShow.1.moduleIds}},
       ),
       EventRunOfShowStep(
         stage: EventSuccessStage.{{playbookShape.pub_quiz_team_mixer.runOfShow.2.stage}},
         title: {{library.pubQuiz.title.4}},
         durationMinutes: {{playbookShape.pub_quiz_team_mixer.runOfShow.2.durationMinutes}},
-        hostInstruction:
-            {{library.pubQuiz.hostInstruction.3}},
+        hostInstruction: {{library.pubQuiz.hostInstruction.3}},
         attendeeExperience:
             {{library.pubQuiz.attendeeExperience.3}},
         moduleIds: {{playbookShape.pub_quiz_team_mixer.runOfShow.2.moduleIds}},
@@ -292,8 +290,7 @@ abstract final class EventSuccessPlaybookLibrary {
         stage: EventSuccessStage.{{playbookShape.dinner_table_mixer.runOfShow.0.stage}},
         title: {{library.dinner.title.2}},
         durationMinutes: {{playbookShape.dinner_table_mixer.runOfShow.0.durationMinutes}},
-        hostInstruction:
-            {{library.dinner.hostInstruction.1}},
+        hostInstruction: {{library.dinner.hostInstruction.1}},
         attendeeExperience: {{library.dinner.attendeeExperience.1}},
         moduleIds: {{playbookShape.dinner_table_mixer.runOfShow.0.moduleIds}},
       ),
@@ -301,7 +298,8 @@ abstract final class EventSuccessPlaybookLibrary {
         stage: EventSuccessStage.{{playbookShape.dinner_table_mixer.runOfShow.1.stage}},
         title: {{library.dinner.title.3}},
         durationMinutes: {{playbookShape.dinner_table_mixer.runOfShow.1.durationMinutes}},
-        hostInstruction: {{library.dinner.hostInstruction.2}},
+        hostInstruction:
+            {{library.dinner.hostInstruction.2}},
         attendeeExperience: {{library.dinner.attendeeExperience.2}},
         moduleIds: {{playbookShape.dinner_table_mixer.runOfShow.1.moduleIds}},
       ),
@@ -318,8 +316,7 @@ abstract final class EventSuccessPlaybookLibrary {
         stage: EventSuccessStage.{{playbookShape.dinner_table_mixer.runOfShow.3.stage}},
         title: {{library.dinner.title.5}},
         durationMinutes: {{playbookShape.dinner_table_mixer.runOfShow.3.durationMinutes}},
-        hostInstruction:
-            {{library.dinner.hostInstruction.4}},
+        hostInstruction: {{library.dinner.hostInstruction.4}},
         attendeeExperience:
             {{library.dinner.attendeeExperience.4}},
         moduleIds: {{playbookShape.dinner_table_mixer.runOfShow.3.moduleIds}},
@@ -383,8 +380,7 @@ abstract final class EventSuccessPlaybookLibrary {
         durationMinutes: {{playbookShape.bar_crawl_route.runOfShow.0.durationMinutes}},
         hostInstruction:
             {{library.barCrawl.hostInstruction.1}},
-        attendeeExperience:
-            {{library.barCrawl.attendeeExperience.1}},
+        attendeeExperience: {{library.barCrawl.attendeeExperience.1}},
         moduleIds: {{playbookShape.bar_crawl_route.runOfShow.0.moduleIds}},
       ),
       EventRunOfShowStep(
@@ -400,18 +396,15 @@ abstract final class EventSuccessPlaybookLibrary {
         stage: EventSuccessStage.{{playbookShape.bar_crawl_route.runOfShow.2.stage}},
         title: {{library.barCrawl.title.4}},
         durationMinutes: {{playbookShape.bar_crawl_route.runOfShow.2.durationMinutes}},
-        hostInstruction:
-            {{library.barCrawl.hostInstruction.3}},
+        hostInstruction: {{library.barCrawl.hostInstruction.3}},
         attendeeExperience: {{library.barCrawl.attendeeExperience.3}},
       ),
       EventRunOfShowStep(
         stage: EventSuccessStage.{{playbookShape.bar_crawl_route.runOfShow.3.stage}},
         title: {{library.barCrawl.title.5}},
         durationMinutes: {{playbookShape.bar_crawl_route.runOfShow.3.durationMinutes}},
-        hostInstruction:
-            {{library.barCrawl.hostInstruction.4}},
-        attendeeExperience:
-            {{library.barCrawl.attendeeExperience.4}},
+        hostInstruction: {{library.barCrawl.hostInstruction.4}},
+        attendeeExperience: {{library.barCrawl.attendeeExperience.4}},
         moduleIds: {{playbookShape.bar_crawl_route.runOfShow.3.moduleIds}},
       ),
       EventRunOfShowStep(
@@ -489,8 +482,7 @@ abstract final class EventSuccessPlaybookLibrary {
         durationMinutes: {{playbookShape.host_led_social.runOfShow.1.durationMinutes}},
         hostInstruction:
             {{library.hostLedSocial.hostInstruction.2}},
-        attendeeExperience:
-            {{library.hostLedSocial.attendeeExperience.2}},
+        attendeeExperience: {{library.hostLedSocial.attendeeExperience.2}},
         moduleIds: {{playbookShape.host_led_social.runOfShow.1.moduleIds}},
       ),
       EventRunOfShowStep(
@@ -499,16 +491,14 @@ abstract final class EventSuccessPlaybookLibrary {
         durationMinutes: {{playbookShape.host_led_social.runOfShow.2.durationMinutes}},
         hostInstruction:
             {{library.hostLedSocial.hostInstruction.3}},
-        attendeeExperience:
-            {{library.hostLedSocial.attendeeExperience.3}},
+        attendeeExperience: {{library.hostLedSocial.attendeeExperience.3}},
         moduleIds: {{playbookShape.host_led_social.runOfShow.2.moduleIds}},
       ),
       EventRunOfShowStep(
         stage: EventSuccessStage.{{playbookShape.host_led_social.runOfShow.3.stage}},
         title: {{library.hostLedSocial.title.5}},
         durationMinutes: {{playbookShape.host_led_social.runOfShow.3.durationMinutes}},
-        hostInstruction:
-            {{library.hostLedSocial.hostInstruction.4}},
+        hostInstruction: {{library.hostLedSocial.hostInstruction.4}},
         attendeeExperience:
             {{library.hostLedSocial.attendeeExperience.4}},
         moduleIds: {{playbookShape.host_led_social.runOfShow.3.moduleIds}},
@@ -568,8 +558,7 @@ abstract final class EventSuccessPlaybookLibrary {
         stage: EventSuccessStage.{{playbookShape.algorithmic_mixer_reveal.runOfShow.0.stage}},
         title: {{library.algorithmicMixer.title.2}},
         durationMinutes: {{playbookShape.algorithmic_mixer_reveal.runOfShow.0.durationMinutes}},
-        hostInstruction:
-            {{library.algorithmicMixer.hostInstruction.1}},
+        hostInstruction: {{library.algorithmicMixer.hostInstruction.1}},
         attendeeExperience: {{library.algorithmicMixer.attendeeExperience.1}},
         moduleIds: {{playbookShape.algorithmic_mixer_reveal.runOfShow.0.moduleIds}},
       ),
@@ -585,7 +574,8 @@ abstract final class EventSuccessPlaybookLibrary {
         stage: EventSuccessStage.{{playbookShape.algorithmic_mixer_reveal.runOfShow.2.stage}},
         title: {{library.algorithmicMixer.title.4}},
         durationMinutes: {{playbookShape.algorithmic_mixer_reveal.runOfShow.2.durationMinutes}},
-        hostInstruction: {{library.algorithmicMixer.hostInstruction.3}},
+        hostInstruction:
+            {{library.algorithmicMixer.hostInstruction.3}},
         attendeeExperience: {{library.algorithmicMixer.attendeeExperience.3}},
         moduleIds: {{playbookShape.algorithmic_mixer_reveal.runOfShow.2.moduleIds}},
       ),

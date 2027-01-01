@@ -1,7 +1,5 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_programmes/domain/program_lodging_setup.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -44,7 +42,6 @@ class HostProgramLodgingMembershipBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
     final membership = this.membership;
     final groups = {
       for (final group in catalog.rows('groups'))
@@ -86,21 +83,19 @@ class HostProgramLodgingMembershipBody extends StatelessWidget {
               onChanged: busy ? null : (id) => onChooseGuest(id!),
             ),
             if (membership != null)
-              CatchField<String>.choices(
+              CatchMultiChoiceField<String>(
                 key: const ValueKey<String>(
                   'host-programme-lodging-member-groups',
                 ),
-                copy: copy,
-                title: l10n.hostProgramLodgingGroups,
-                contract: CatchContractConstraints
-                    .programLodgingConfigDocumentGroupParentsItemsParentIdsItems,
-                body: membership.label,
-                mode: CatchChipMode.multiple,
-                allowEmptySelection: true,
-                values: groups.keys.toList(),
-                selected: selectedGroups,
-                itemLabelBuilder: (id) => groups[id]!,
-                onSelectionChanged: busy ? null : onGroupsChanged,
+                label: l10n.hostProgramLodgingGroups,
+                help: membership.label,
+                optional: true,
+                values: selectedGroups,
+                options: [
+                  for (final MapEntry(key: id, value: name) in groups.entries)
+                    CatchSelectionMenuItem(value: id, label: name),
+                ],
+                onChanged: busy ? null : onGroupsChanged,
               ),
           ],
         ),

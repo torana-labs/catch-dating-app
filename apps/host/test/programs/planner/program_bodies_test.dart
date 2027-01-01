@@ -417,6 +417,39 @@ void main() {
     expect(suggested, 1);
   });
 
+  testWidgets('on a phone the rooms name the guest being placed and go back', (
+    tester,
+  ) async {
+    String? letGo;
+    await pumpPlannerBody(
+      tester,
+      HostProgramRoomsBody(
+        state: plannerRooms,
+        selectedGuestId: 'priya',
+        onBack: () {},
+        onHotel: (_) {},
+        onSelectGuest: (guest) => letGo = guest.guestId,
+        onPlace: (_) {},
+        onSuggestAll: () {},
+        onHotelDetails: () {},
+        onOpenGuest: (_) {},
+        onRetry: () {},
+      ),
+    );
+    final name = plannerRooms.waiting
+        .firstWhere((guest) => guest.guestId == 'priya')
+        .displayName;
+    expect(
+      find.descendant(
+        of: find.byType(CatchPaneHeader),
+        matching: find.textContaining(name),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.byType(CatchTopBarBackAction));
+    expect(letGo, 'priya');
+  });
+
   testWidgets('trips filter to the ones that need a look', (tester) async {
     HostProgramTripFilter? filter;
     await pumpPlannerBody(
@@ -433,13 +466,13 @@ void main() {
       size: plannerDesktop,
     );
     expect(
-      find.byKey(const ValueKey('host-programme-trip-T-043')),
+      find.byKey(const ValueKey('host-programme-trip-T-045')),
       findsOneWidget,
     );
-    expect(
-      find.byKey(const ValueKey('host-programme-trip-T-041')),
-      findsNothing,
-    );
+    // It arrived, and one that doesn't count needs nobody.
+    for (final trip in ['T-041', 'T-043']) {
+      expect(find.byKey(ValueKey('host-programme-trip-$trip')), findsNothing);
+    }
     await tester.tap(find.widgetWithText(CatchChip, 'Salt Air Cabs'));
     expect(filter, const HostProgramTripFilter.vendor('Salt Air Cabs'));
   });

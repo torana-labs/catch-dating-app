@@ -94,7 +94,7 @@ class HostFormatsCourtsBody extends StatelessWidget {
       state: state,
       rotating: rotating,
       onRotate: onRotate,
-      size: expanded ? CatchButtonSize.sm : CatchButtonSize.md,
+      fullWidth: !expanded,
     );
     final edit = onEditRotations == null || rotating
         ? null
@@ -341,13 +341,13 @@ class _RotateButton extends StatelessWidget {
     required this.state,
     required this.rotating,
     required this.onRotate,
-    required this.size,
+    required this.fullWidth,
   });
 
   final HostFormatsCourtsState state;
   final bool rotating;
   final VoidCallback onRotate;
-  final CatchButtonSize size;
+  final bool fullWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -358,8 +358,7 @@ class _RotateButton extends StatelessWidget {
       label: state.roundIndex < 0
           ? l10n.hostFormatsStartFirstRound
           : l10n.hostFormatsRotateNow,
-      size: size,
-      fullWidth: size == CatchButtonSize.md,
+      fullWidth: fullWidth,
       status: rotating ? CatchButtonStatus.loading : CatchButtonStatus.idle,
       onPressed: ready && !rotating ? onRotate : null,
     );

@@ -89,46 +89,20 @@ class HostProgramBrandingBody extends StatelessWidget {
           ],
         ),
         CatchSection(
-          title: l10n.hostProgramBrandingColour,
-          dividers: CatchSectionPlacement.none,
           children: [
-            CatchStack(
-              gap: CatchStackGap.g8,
-              align: CatchStackAlign.stretch,
-              children: [
-                for (var i = 0; i < ProgramBrandColor.values.length; i += 2)
-                  CatchStack(
-                    direction: CatchStackDirection.row,
-                    gap: CatchStackGap.g8,
-                    equal: true,
-                    children: [
-                      for (final color
-                          in ProgramBrandColor.values.skip(i).take(2))
-                        CatchChoiceTile(
-                          key: ValueKey<String>(
-                            'host-programme-branding-${color.name}',
-                          ),
-                          variant: CatchChoiceTileVariant.tile,
-                          contractExemption:
-                              'A colour of the program branding.',
-                          title: hostProgramBrandColorLabel(l10n, color),
-                          format: programBrandFormat(color),
-                          // The tile takes its color once picked; the dot shows it before.
-                          trailing: CatchMarker(
-                            size: CatchMarkerSize.lg,
-                            tone: CatchMarkerTone.format,
-                            format: programBrandFormat(color),
-                          ),
-                          selected: branding.color == color,
-                          onTap: () =>
-                              onChanged(branding.copyWith(color: color)),
-                        ),
-                      // An empty share keeps a last tile alone at its width.
-                      if (i + 1 >= ProgramBrandColor.values.length)
-                        const SizedBox.shrink(),
-                    ],
+            CatchChoiceField<ProgramBrandColor>(
+              key: const ValueKey<String>('host-programme-branding-color'),
+              label: l10n.hostProgramBrandingColour,
+              value: branding.color,
+              options: [
+                for (final color in ProgramBrandColor.values)
+                  CatchSelectionMenuItem(
+                    value: color,
+                    label: hostProgramBrandColorLabel(l10n, color),
+                    format: programBrandFormat(color),
                   ),
               ],
+              onChanged: (color) => onChanged(branding.copyWith(color: color)),
             ),
           ],
         ),

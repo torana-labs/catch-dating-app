@@ -86,7 +86,7 @@ class HostResponsesState {
     this.resultsPending = false,
     this.resultsError,
     this.oldestFirst = false,
-    this.canFilter = false,
+    this.search = '',
     this.filterCount = 0,
     this.filterSummary,
     this.version,
@@ -94,7 +94,7 @@ class HostResponsesState {
 
   final HostResponsesStatus status;
 
-  /// The status filter; null hides the filter bar.
+  /// The status listed; null until it is known.
   final HostResponsesFilter? filter;
 
   /// How many answers each filter holds; empty until they are counted.
@@ -115,22 +115,22 @@ class HostResponsesState {
 
   final bool oldestFirst;
 
-  /// The form has versions or answer filters to narrow the list by.
-  final bool canFilter;
+  /// What the list is searched for.
+  final String search;
 
-  /// How many version and answer filters narrow the list.
+  /// How many filters narrow the list, its status among them.
   final int filterCount;
 
-  /// The narrowing filters in one line, as in "Version 2 · Pace: Easy".
+  /// The version and answers it is narrowed to in one line, as in
+  /// "Version 2 · Pace: Easy".
   final String? filterSummary;
 
   /// The published version listed; null lists every version, and the line
   /// is hidden on a form with no published version.
   final HostResponsesVersion? version;
 
-  /// A status, version or answer filter narrows the list.
-  bool get filtered =>
-      filterCount > 0 || (filter != null && filter != HostResponsesFilter.all);
+  /// A search or a filter narrows the list.
+  bool get filtered => filterCount > 0 || search.trim().isNotEmpty;
 }
 
 /// Which published versions Responses lists.
@@ -144,3 +144,17 @@ class HostResponsesVersion {
   /// The version listed; null lists every version.
   final int? selected;
 }
+
+/// Each chosen answer as the host reads it, under its question: "Diet: Vegan,
+/// Jain".
+List<String> hostResponsesAnswerWords(
+  List<HostFormResponseFilterOption> options,
+  Map<String, Set<String>> answers,
+) => [
+  for (final MapEntry(key: question, value: chosen)
+      in answers.entries.toList()..sort((a, b) => a.key.compareTo(b.key)))
+    for (final option in options.where(
+      (option) => option.questionId == question,
+    ))
+      '${option.label}: ${(chosen.toList()..sort()).map((value) => option.options[value] ?? value).join(', ')}',
+];

@@ -29,8 +29,7 @@ Widget hostBookingProviderSectionStates(BuildContext context) =>
       title: 'HostBookingProviderSection',
       catalogId: 'host.booking_provider',
       children: [
-        for (final (label, value) in <(String, AsyncValue<HostProviderSetup>?)>[
-          ('Not opened', null),
+        for (final (label, value) in <(String, AsyncValue<HostProviderSetup>)>[
           ('Loading', const AsyncLoading()),
           (
             'Unavailable',
@@ -46,12 +45,10 @@ Widget hostBookingProviderSectionStates(BuildContext context) =>
                 value: value,
                 provider: ExternalBookingProvider.luma,
                 mutationPending: false,
-                allowChanges: true,
                 onRetry: _noop,
                 onConnect: _noop,
                 onSync: _noop,
                 onDisconnect: _noop,
-                onImport: _noop,
               ),
             ),
           ),
@@ -166,13 +163,13 @@ Widget hostManualAttendeeSheetState(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'Intake source states',
-  type: HostGuestIntakeSettingsField,
+  type: HostAddGuestsSectionList,
   path: '[P1 product surfaces]/Host/Roster',
 )
-Widget hostGuestIntakeSettingsFieldStates(BuildContext context) =>
+Widget hostAddGuestsSectionListStates(BuildContext context) =>
     WidgetbookScrollCatalogFrame(
-      title: 'HostGuestIntakeSettingsField',
-      catalogId: 'host.guest_intake_settings',
+      title: 'HostAddGuestsSectionList',
+      catalogId: 'host.add_guests',
       children: [
         for (final (label, provider, setup, importing)
             in <
@@ -201,17 +198,15 @@ Widget hostGuestIntakeSettingsFieldStates(BuildContext context) =>
           WidgetbookPageStateCard(
             label: label,
             child: WidgetbookContentFrame(
-              child: HostGuestIntakeSettingsField(
+              child: HostAddGuestsSectionList(
                 importing: importing,
                 creatingHandoff: false,
                 providerMutationPending: false,
-                showsProviderSource: provider != null,
                 providerSetup: setup,
                 bookingProvider: provider,
                 mutationError: null,
-                onOpenChanged: (_) {},
                 onImport: _noop,
-                onResume: null,
+                onResume: provider != null && !importing ? _noop : null,
                 onAddGuest: _noop,
                 onForward: _noop,
                 onRetryProvider: _noop,

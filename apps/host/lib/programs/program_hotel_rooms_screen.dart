@@ -581,6 +581,6 @@ CatchBadgeTone _statusTone(ProgramStayStatus status) {
     ProgramStayStatus.confirmed => CatchBadgeTone.neutral,
     ProgramStayStatus.checkedIn => CatchBadgeTone.success,
     ProgramStayStatus.checkedOut => CatchBadgeTone.neutral,
-    ProgramStayStatus.cancelled => CatchBadgeTone.warning,
+    ProgramStayStatus.cancelled => CatchBadgeTone.danger,
   };
 }

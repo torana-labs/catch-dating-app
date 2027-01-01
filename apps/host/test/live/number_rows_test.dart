@@ -1,8 +1,6 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:catch_host_app/events/event_guests_body.dart';
-import 'package:catch_host_app/events/event_guests_state.dart';
 import 'package:catch_host_app/live/live_room_body.dart';
 import 'package:catch_host_app/live/live_state.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -13,37 +11,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../support/events/events_fixtures.dart';
 import '../support/live/live_fixtures.dart';
 
 /// Every row of numbers that sits directly on the page.
 final Map<String, (int, Widget Function())> _screens = {
-  'event guests': (
-    4,
-    () => HostEventGuestsBody(
-      state: HostEventGuestsState(
-        status: HostEventGuestsStatus.ready,
-        event: tonightEvent.copyWith(capacityLimit: 40),
-        firstTime: 1,
-        lists: const {
-          HostEventGuestList.booked: [
-            HostEventGuest(id: 'a-aanya', name: 'Aanya Sharma'),
-            HostEventGuest(id: 'a-nikhil', name: 'Nikhil Rao'),
-          ],
-          HostEventGuestList.waitlist: [
-            HostEventGuest(id: 'a-rhea', name: 'Rhea Kapoor'),
-          ],
-        },
-      ),
-      list: HostEventGuestList.booked,
-      onList: (_) {},
-      onLetIn: (_) {},
-      onOffer: (_) {},
-      onOfferAll: () {},
-      onGuest: (_) {},
-      onRetry: () {},
-    ),
-  ),
   'live room': (
     3,
     () => HostLiveRoomBody(

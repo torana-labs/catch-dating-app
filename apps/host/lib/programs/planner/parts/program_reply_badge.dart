@@ -23,7 +23,6 @@ CatchBadge programCellBadge(AppLocalizations l10n, HostProgramCell cell) {
     ),
     HostProgramCellKind.maybe => CatchBadge(
       label: l10n.hostProgramCellMaybe,
-      tone: CatchBadgeTone.warning,
       semanticLabel: l10n.hostProgramKeyMaybe,
     ),
     HostProgramCellKind.noReply => CatchBadge(
@@ -51,10 +50,7 @@ CatchBadge programReplyBadge(AppLocalizations l10n, HostProgramReply reply) =>
         label: l10n.hostProgramReplyYes,
         tone: CatchBadgeTone.success,
       ),
-      HostProgramReply.maybe => CatchBadge(
-        label: l10n.hostProgramCellMaybe,
-        tone: CatchBadgeTone.warning,
-      ),
+      HostProgramReply.maybe => CatchBadge(label: l10n.hostProgramCellMaybe),
       HostProgramReply.declined => CatchBadge(label: l10n.hostProgramReplyNo),
       HostProgramReply.noReply => CatchBadge(
         label: l10n.hostProgramKeyNoReply,

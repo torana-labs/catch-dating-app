@@ -44,7 +44,7 @@ class HostProgramFunctionBody extends StatelessWidget {
       data: switch (state.status) {
         _ when missing => CatchData.empty(
           CatchEmptyState(
-            icon: CatchIcons.eventUnavailable,
+            icon: CatchIcons.noResults,
             title: l10n.hostProgramFunctionMissing,
           ),
         ),
@@ -82,42 +82,36 @@ class HostProgramFunctionBody extends StatelessWidget {
           CatchSection(
             title: l10n.hostProgramFunctionInvitedTitle,
             note: l10n.hostProgramFunctionInvitedNote,
-            dividers: CatchSectionPlacement.none,
             children: [
-              // Separate cards stand apart.
-              CatchStack(
-                gap: CatchStackGap.g8,
-                children: [
-                  for (final option in HostProgramInvitation.values)
-                    CatchChoiceTile(
-                      key: ValueKey<String>(
-                        'host-programme-invitation-${option.name}',
-                      ),
-                      variant: CatchChoiceTileVariant.row,
-                      contractExemption: 'Function invitation mode.',
-                      title: switch (option) {
-                        HostProgramInvitation.everyone =>
-                          l10n.hostProgramFunctionEveryone,
-                        HostProgramInvitation.handPicked =>
-                          l10n.hostProgramFunctionHandPicked,
-                      },
-                      subtitle: switch (option) {
-                        HostProgramInvitation.everyone =>
-                          l10n.hostProgramFunctionEveryoneBody,
-                        HostProgramInvitation.handPicked =>
-                          l10n.hostProgramFunctionHandPickedBody,
-                      },
-                      selected: invitation == option,
-                      onTap: cancelled
-                          ? null
-                          : () {
-                              if (!busy && invitation != option) {
-                                onInvitation(option);
-                              }
-                            },
-                    ),
-                ],
-              ),
+              for (final option in HostProgramInvitation.values)
+                CatchChoiceRow(
+                  key: ValueKey<String>(
+                    'host-programme-invitation-${option.name}',
+                  ),
+                  contractExemption: 'Function invitation mode.',
+                  title: switch (option) {
+                    HostProgramInvitation.everyone =>
+                      l10n.hostProgramFunctionEveryone,
+                    HostProgramInvitation.handPicked =>
+                      l10n.hostProgramFunctionHandPicked,
+                  },
+                  support: switch (option) {
+                    HostProgramInvitation.everyone =>
+                      l10n.hostProgramFunctionEveryoneBody,
+                    HostProgramInvitation.handPicked =>
+                      l10n.hostProgramFunctionHandPickedBody,
+                  },
+                  selected: invitation == option,
+                  // Only what saves changes its look, so a tap while saving is
+                  // ignored instead.
+                  onTap: cancelled
+                      ? null
+                      : () {
+                          if (!busy && invitation != option) {
+                            onInvitation(option);
+                          }
+                        },
+                ),
             ],
           ),
           CatchSection(
@@ -201,9 +195,7 @@ class HostProgramFunctionSpotlightHeader extends StatelessWidget {
           CatchText(function.venueName, variant: CatchTextVariant.bodySmall),
           if (replies != null &&
               replies.coming + replies.maybe + replies.noReply > 0)
-            CatchStack(
-              direction: CatchStackDirection.row,
-              equal: true,
+            CatchMetricSection(
               children: [
                 for (final (label, count) in [
                   (l10n.hostProgramFunctionComing, replies.coming),
@@ -214,7 +206,6 @@ class HostProgramFunctionSpotlightHeader extends StatelessWidget {
                     CatchMetricTile.stat(
                       label: label,
                       value: '$count',
-                      mode: CatchMetricTileMode.tinted,
                     ),
               ],
             ),

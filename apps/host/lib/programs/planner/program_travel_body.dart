@@ -66,10 +66,7 @@ class HostProgramTravelBody extends StatelessWidget {
     final trips = state.trips?.trips;
     return CatchPageBody.screen(
       children: [
-        CatchStack(
-          direction: CatchStackDirection.row,
-          equal: true,
-          minShare: 96,
+        CatchMetricSection(
           children: [
             CatchMetricTile.stat(
               label: l10n.hostProgramTravelFlying,
@@ -152,7 +149,6 @@ class HostProgramTravelBody extends StatelessWidget {
                 badge: day == busiest
                     ? CatchIndexRowBadge(
                         label: l10n.hostProgramTravelBusiestBadge,
-                        tone: CatchBadgeTone.warning,
                       )
                     : null,
                 end: CatchRowEnd.value(

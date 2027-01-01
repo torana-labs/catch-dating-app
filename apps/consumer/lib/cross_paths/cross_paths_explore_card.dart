@@ -198,7 +198,6 @@ class CrossPathsEventContextCard extends StatelessWidget {
           CatchButton(
             label: context.l10n.crossPathsExploreCardActionSeeEvent,
             leading: CatchIcon(CatchIcons.forward, size: CatchIconSize.xs),
-            size: CatchButtonSize.md,
             variant: CatchButtonVariant.secondary,
             fullWidth: true,
             onPressed: onEventSelected,

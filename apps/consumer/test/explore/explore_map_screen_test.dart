@@ -80,7 +80,8 @@ class _Harness {
 
 Future<_Harness> _pumpMap(
   WidgetTester tester, {
-  required ExploreFeedViewModel Function() feed,
+  ExploreFeedViewModel Function()? feed,
+  Object? failure,
   String? initialSelectedEventId,
   DeviceLocation Function() location = NoDeviceLocation.new,
 }) async {
@@ -133,7 +134,11 @@ Future<_Harness> _pumpMap(
           harness.openedUri = uri;
           return true;
         }),
-        exploreFeedViewModelProvider.overrideWith((ref) => AsyncData(feed())),
+        exploreFeedViewModelProvider.overrideWith(
+          (ref) => failure == null
+              ? AsyncData(feed!())
+              : AsyncError(failure, StackTrace.empty),
+        ),
       ],
       child: MaterialApp.router(
         theme: AppTheme.light,
@@ -308,6 +313,40 @@ void main() {
       }
     });
 
+    testWidgets('a wide window keeps the card at a phone\'s width', (
+      tester,
+    ) async {
+      _usePhone(tester, size: const Size(1280, 800));
+      final organizer = buildOrganizer(id: 'club-side');
+      await _pumpMap(
+        tester,
+        feed: () => ExploreFeedViewModel(
+          items: [_item('event-side', organizer, 'Carter Road')],
+        ),
+        initialSelectedEventId: 'event-side',
+      );
+      final card = tester.getRect(
+        find.descendant(
+          of: _sheet('event-side'),
+          matching: find.byType(CatchSheet),
+        ),
+      );
+      expect(card.width, CatchLayout.mapCardMaxWidth);
+      expect(card.left, CatchSpacing.s4);
+      expect(card.bottom, 800 - CatchSpacing.s4);
+    });
+
+    testWidgets('a map that failed offers only to read it again', (
+      tester,
+    ) async {
+      _usePhone(tester);
+      await _pumpMap(tester, failure: StateError('no feed'));
+      expect(find.text('The map didn’t load'), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
+      expect(find.byKey(const ValueKey('explore-map-distance')), findsNothing);
+      expect(find.byKey(const ValueKey('explore-map-overview')), findsNothing);
+    });
+
     testWidgets('a pin opens the sheet before the event page', (tester) async {
       final organizer = buildOrganizer(id: 'club-pin', name: 'Pace Social');
       final harness = await _pumpMap(
@@ -438,7 +477,8 @@ void main() {
         await tester.tap(control);
         await pumpFeatureUi(tester);
         expect(container.read(exploreFiltersProvider).distanceFilter, filter);
-        expect(find.text('Within $km km'), findsOneWidget);
+        // The button says it once; the ring has no words.
+        expect(find.text('Within $km km'), findsNothing);
         // The value alone; the tooltip keeps the full meaning.
         expect(find.text('$km km'), findsOneWidget);
         expect(

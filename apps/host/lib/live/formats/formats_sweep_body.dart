@@ -177,13 +177,10 @@ class HostFormatsOutRow extends StatelessWidget {
       ),
       footer: phone == null
           ? null
-          : CatchButton.text(
+          : CatchButton(
               key: ValueKey<String>('formats-out-call-${person.attendeeId}'),
               label: l10n.hostFormatsSweepCall,
-              tone: CatchButtonTone.neutral,
-              padding: CatchInsets.startTextAction,
-              alignment: AlignmentDirectional.centerStart,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              variant: CatchButtonVariant.quiet,
               onPressed: () => onCall(phone),
             ),
     );

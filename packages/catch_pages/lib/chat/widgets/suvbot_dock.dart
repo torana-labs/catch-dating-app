@@ -94,7 +94,6 @@ class SuvbotDock extends StatelessWidget {
                           ? null
                           : () => unawaited(onAction(checkAction)),
                       variant: CatchButtonVariant.secondary,
-                      size: CatchButtonSize.md,
                       fullWidth: true,
                       status: status,
                       leading: CatchIcon(_iconFor(checkAction.icon)),
@@ -106,7 +105,6 @@ class SuvbotDock extends StatelessWidget {
                           ? null
                           : () => unawaited(onAction(refreshAction)),
                       variant: CatchButtonVariant.danger,
-                      size: CatchButtonSize.md,
                       fullWidth: true,
                       status: status,
                       leading: CatchIcon(_iconFor(refreshAction.icon)),
@@ -157,7 +155,6 @@ class SuvbotDock extends StatelessWidget {
                               onTextAction: onTextAction,
                             ),
                       variant: CatchButtonVariant.secondary,
-                      size: CatchButtonSize.md,
                       fullWidth: true,
                       status: status,
                       leading: CatchIcon(_iconFor(matchAction.icon)),
@@ -174,7 +171,6 @@ class SuvbotDock extends StatelessWidget {
                               onAction: onAction,
                             ),
                       variant: CatchButtonVariant.danger,
-                      size: CatchButtonSize.md,
                       fullWidth: true,
                       status: status,
                       leading: CatchIcon(CatchIcons.cleanup),
@@ -188,7 +184,6 @@ class SuvbotDock extends StatelessWidget {
                       ? null
                       : () => unawaited(onAction(helpAction)),
                   variant: CatchButtonVariant.quiet,
-                  size: CatchButtonSize.sm,
                   leading: CatchIcon(CatchIcons.help, size: CatchIconSize.xs),
                 ),
             ],

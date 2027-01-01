@@ -51,7 +51,7 @@ class HostProgramHouseholdBody extends StatelessWidget {
     if (household == null) {
       return CatchPageBody.screen(
         child: CatchEmptyState(
-          icon: CatchIcons.people,
+          icon: CatchIcons.noResults,
           title: l10n.hostProgramHouseholdMissing,
         ),
       );

@@ -29,7 +29,7 @@ void _registerInputSelectionTests() {
 
     final iconRect = tester.getRect(find.byIcon(CatchIcons.location));
     final titleRect = tester.getRect(find.text('City'));
-    final valueRect = tester.getRect(find.text('Select city'));
+    final valueRect = tester.getRect(find.text('Choose one'));
     final chevronRect = tester.getRect(find.byIcon(CatchIcons.expand));
 
     // The label stands over the box; the icon and the value sit in it.
@@ -48,7 +48,7 @@ void _registerInputSelectionTests() {
     expect(find.text('Please select a city'), findsOneWidget);
 
     final label = tester.widget<Text>(find.text('City'));
-    final value = tester.widget<Text>(find.text('Select city'));
+    final value = tester.widget<Text>(find.text('Choose one'));
     final chevron = tester.widget<Icon>(find.byIcon(CatchIcons.expand));
     final iconTheme = IconTheme.of(
       tester.element(find.byIcon(CatchIcons.location)),
@@ -195,7 +195,7 @@ void _registerInputSelectionTests() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.text('Select city'), findsOneWidget);
+    expect(find.text('Choose one'), findsOneWidget);
     expect(formKey.currentState!.validate(), isFalse);
     await tester.pump();
 

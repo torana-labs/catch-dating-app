@@ -109,7 +109,7 @@ class CatchListSection extends StatelessWidget {
         final columns = this.columns;
         final split =
             columns != null &&
-            CatchRootScope.sizeClassOf(context) != CatchWindowSize.compact;
+            CatchRootScope.paneClassOf(context) != CatchWindowSize.compact;
         final rows = timeline ? _joined() : children;
         final spaced = dividers == CatchSectionPlacement.spaced;
         final perColumn = split ? (rows.length / columns).ceil() : rows.length;
