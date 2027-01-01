@@ -126,34 +126,34 @@ ProfileView _denseLongProfileView() {
           'Runner since 2021',
         ],
       ),
-      const ProfilePromptSectionData(
+      ProfilePromptSectionData(
         question: 'My perfect event looks like',
         answer:
             'A route with one quiet stretch, one place where the whole pack regroups, and enough time after for unhurried coffee.',
       ),
-      const ProfilePromptSectionData(
+      ProfilePromptSectionData(
         question: 'After an event, I am usually',
         answer:
             'Trying to remember everyone I spoke to, sending the route to friends, and pretending I did not plan the bakery stop.',
       ),
-      const ProfilePromptSectionData(
+      ProfilePromptSectionData(
         question: 'My green flag is',
         answer:
             'Someone who can keep a conversation alive at recovery pace and still notice when the group needs to slow down.',
       ),
-      const ProfilePhotoSectionData(
+      ProfilePhotoSectionData(
         imageUrl: _heroImageUrl,
         caption:
             'The one hill on the route that everyone complains about and secretly wants to repeat.',
       ),
-      const ProfilePhotoSectionData(
+      ProfilePhotoSectionData(
         imageUrl: _heroImageUrl,
         caption:
             'Post-run table evidence: medals, two extra coffees, and a route map covered in notes.',
       ),
-      const ProfileFactsSectionData(
+      ProfileFactsSectionData(
         title: 'Details',
-        facts: const [
+        facts: [
           (
             label: 'Job title',
             value: 'Urban planner focused on walkable neighborhoods',
@@ -195,9 +195,9 @@ ProfileView _missingPhotoProfileView() {
         caption:
             'Photo caption remains readable when the image fallback shows.',
       ),
-      const ProfileFactsSectionData(
+      ProfileFactsSectionData(
         title: 'Details',
-        facts: const [
+        facts: [
           (label: 'Job title', value: 'Product lead'),
           (label: 'Height', value: '162 cm'),
         ],
