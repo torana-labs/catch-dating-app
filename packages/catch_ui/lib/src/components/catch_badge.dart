@@ -309,17 +309,8 @@ class _BadgePalette {
   /// ground, white inside a grey tile. On a format color it takes the white
   /// wash and the ink the system uses there, in both themes.
   static _BadgePalette _neutral(CatchTokens t, CatchGround ground) =>
-      switch (ground) {
-        CatchGround.ground ||
-        CatchGround.nested ||
-        CatchGround.night => _BadgePalette(t.tile, t.ink2),
-        CatchGround.tile ||
-        CatchGround.nightTile => _BadgePalette(t.nested, t.ink2),
-        CatchGround.colour => _BadgePalette(
-          CatchTokens.editorialWhite.withValues(
-            alpha: GeneratedCatchOpacityTokens.onColour,
-          ),
-          t.onFormat,
-        ),
-      };
+      _BadgePalette(
+        catchGroundFill(t, ground),
+        ground == CatchGround.colour ? t.onFormat : t.ink2,
+      );
 }

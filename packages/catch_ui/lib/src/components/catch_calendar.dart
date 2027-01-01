@@ -96,12 +96,7 @@ class _CatchCalendarState extends State<CatchCalendar> {
     final t = CatchTokens.of(context);
     final localizations = MaterialLocalizations.of(context);
     final ground = CatchRootScope.groundOf(context);
-    final stepFill =
-        ground == CatchGround.tile ||
-            ground == CatchGround.nested ||
-            ground == CatchGround.nightTile
-        ? t.nested
-        : t.tile;
+    final stepFill = catchGroundFill(t, ground);
     final value = widget.value == null ? null : _day(widget.value!);
     final min = widget.min == null ? null : _day(widget.min!);
     final max = widget.max == null ? null : _day(widget.max!);

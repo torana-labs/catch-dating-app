@@ -141,9 +141,7 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
     final duration = MediaQuery.maybeOf(context)?.disableAnimations ?? false
         ? Duration.zero
         : GeneratedCatchDurationTokens.standard;
-    final color = ground == CatchGround.tile || ground == CatchGround.nested
-        ? t.nested
-        : t.tile;
+    final color = catchGroundFill(t, ground);
     const pill = BorderRadius.all(Radius.circular(CatchRadius.pill));
     Widget item(int at, {bool wraps = false, BorderRadius corners = pill}) {
       final option = options[at];

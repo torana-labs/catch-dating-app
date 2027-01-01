@@ -278,7 +278,7 @@ class _SurfaceLook {
                 : tokens.nested,
             radius: tileCorners,
             childGround: ground.isNight
-                ? CatchGround.night
+                ? CatchGround.nightNested
                 : CatchGround.nested,
             padding: padding,
           );

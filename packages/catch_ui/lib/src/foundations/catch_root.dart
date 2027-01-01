@@ -254,6 +254,23 @@ Color catchGroundInk(
   CatchFormat? format,
 ) => switch (ground) {
   CatchGround.ground || CatchGround.tile || CatchGround.nested => tokens.ink,
-  CatchGround.night || CatchGround.nightTile => CatchTokens.dark.ink,
+  CatchGround.night ||
+  CatchGround.nightTile ||
+  CatchGround.nightNested => CatchTokens.dark.ink,
   CatchGround.colour => format?.ink ?? tokens.onFormat,
 };
+
+/// The quiet fill that shows on [ground], for a badge, a round icon or a
+/// track: the tile's own fill on a page, and on a tile the nested one. A
+/// block nested in a tile takes the tile's fill again, by day and at night.
+Color catchGroundFill(CatchTokens tokens, CatchGround ground) =>
+    switch (ground) {
+      CatchGround.ground ||
+      CatchGround.nested ||
+      CatchGround.night ||
+      CatchGround.nightNested => tokens.tile,
+      CatchGround.tile || CatchGround.nightTile => tokens.nested,
+      CatchGround.colour => CatchTokens.editorialWhite.withValues(
+        alpha: GeneratedCatchOpacityTokens.onColour,
+      ),
+    };

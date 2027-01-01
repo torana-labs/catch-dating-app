@@ -57,7 +57,8 @@ class CatchMetricTile extends StatelessWidget {
         CatchGround.tile ||
         CatchGround.nested ||
         CatchGround.colour ||
-        CatchGround.nightTile => true,
+        CatchGround.nightTile ||
+        CatchGround.nightNested => true,
       };
 
   @override

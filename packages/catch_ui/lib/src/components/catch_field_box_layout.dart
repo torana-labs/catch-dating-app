@@ -104,7 +104,8 @@ class CatchFieldBoxLayout extends StatelessWidget {
     final fill = switch (CatchRootScope.groundOf(context)) {
       CatchGround.tile ||
       CatchGround.nested ||
-      CatchGround.nightTile => t.nested,
+      CatchGround.nightTile ||
+      CatchGround.nightNested => t.nested,
       _ => t.ground,
     };
     final borderColor = hasError
