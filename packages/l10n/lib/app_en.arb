@@ -13439,6 +13439,20 @@
     "x-owner": "product",
     "x-surface": "pages.organizer"
   },
+  "organizerPageClaimTitle": "Is this your page?",
+  "@organizerPageClaimTitle": {
+    "description": "Heading of the last group on a page built from public pages, over Claim and Report.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "pages.organizer"
+  },
+  "organizerPagePreview": "What guests see",
+  "@organizerPagePreview": {
+    "description": "Small line above the organizer name when the Host app shows its team the page guests see.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "pages.organizer"
+  },
   "organizerPageClaim": "Claim this page",
   "@organizerPageClaim": {
     "description": "Button for whoever runs an organizer whose page is not claimed yet.",

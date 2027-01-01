@@ -90,6 +90,7 @@ class OrganizerDetailBodyState {
     required this.followState,
     this.links = const [],
     this.hasMemberships = false,
+    this.isPreview = false,
   });
 
   factory OrganizerDetailBodyState.fromContent(
@@ -188,6 +189,7 @@ class OrganizerDetailBodyState {
           : null,
       // Guests join plans from the page; hosts manage them in the Host app.
       hasMemberships: hasMemberships && !isHost && isAuthenticated,
+      isPreview: appRole.isHost,
     );
   }
 
@@ -211,6 +213,9 @@ class OrganizerDetailBodyState {
 
   /// The organizer has a plan a guest can join.
   final bool hasMemberships;
+
+  /// The Host app shows its team the page guests see.
+  final bool isPreview;
 
   PageEvent? get nextEvent => upcomingEvents.firstOrNull;
 
