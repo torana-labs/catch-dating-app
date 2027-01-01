@@ -1612,7 +1612,7 @@
     "x-surface": "auth.phone",
     "x-max-chars": 20
   },
-  "authInvalidPhoneNumber": "Enter your full mobile number.",
+  "authInvalidPhoneNumber": "Enter the full mobile number.",
   "@authInvalidPhoneNumber": {
     "description": "Validation message for an invalid sign-in phone number.",
     "x-audience": "shared",

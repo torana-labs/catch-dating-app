@@ -190,7 +190,10 @@ void main() {
     );
     await tester.tap(find.text('Open composer'));
     await pumpFeatureUi(tester);
-    expect(find.textContaining('on Home and in Activity'), findsOneWidget);
+    expect(
+      find.textContaining('on Home and under Notifications'),
+      findsOneWidget,
+    );
     expect(find.byType(CatchToggleInput), findsNothing);
     expect(find.textContaining('WhatsApp'), findsNothing);
     await tester.enterText(
