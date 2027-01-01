@@ -67,7 +67,8 @@ async function guestMembership(deps: ProgramDataDeps, programId: string,
     }
     if (!Number.isSafeInteger(guest.revision) || guest.revision < 1 ||
         typeof guest.displayName !== "string") {
-      throw new HttpsError("failed-precondition", "Invalid membership guest.");
+      throw new HttpsError("failed-precondition",
+        "One of these guests couldn’t be read. Contact support.");
     }
     const projection = programMembershipProjection(guest);
     if (choice) assertRevision(guest.revision, choice.expectedRevision);
@@ -85,7 +86,7 @@ async function guestMembership(deps: ProgramDataDeps, programId: string,
       const group = groups.get(id);
       if (!group || typeof group.label !== "string") {
         throw new HttpsError("failed-precondition",
-          "Membership groups need reconciliation.");
+          "This guest’s groups couldn’t be read. Contact support.");
       }
     }
     const selectedIds = new Set(projection.selections
@@ -93,7 +94,7 @@ async function guestMembership(deps: ProgramDataDeps, programId: string,
     const pointers = [...projection.selections, ...projection.suggestions];
     if (new Set(pointers.map((p) => p.assertionId)).size !== pointers.length) {
       throw new HttpsError("failed-precondition",
-        "Membership evidence pointers need reconciliation.");
+        "This guest’s details couldn’t be read. Contact support.");
     }
     const evidence = [];
     for (const pointer of pointers) {
@@ -109,7 +110,7 @@ async function guestMembership(deps: ProgramDataDeps, programId: string,
           assertion.included !==
             projection.groupIds.includes(pointer.groupId))) {
         throw new HttpsError("failed-precondition",
-          "Membership evidence needs reconciliation.");
+          "This guest’s details couldn’t be read. Contact support.");
       }
       evidence.push({assertionId: pointer.assertionId, groupId: pointer.groupId,
         selected: selectedIds.has(pointer.assertionId),
@@ -166,7 +167,8 @@ async function readSetup(deps: ProgramDataDeps, programId: string,
         (!validateProgramLodgingConfigDocument(configuration) ||
         configuration.programId !== programId ||
         configuration.organizerId !== access.program.organizerId)) {
-      throw new HttpsError("failed-precondition", "Invalid lodging setup.");
+      throw new HttpsError("failed-precondition",
+        "This program’s room setup couldn’t be read. Contact support.");
     }
     // All native guests are offered, including guests without travel rows.
     // This is a live-only allowlist, not a copied CRM or a sharing inference.

@@ -170,7 +170,7 @@ function assertPublishedMutationTarget(data: unknown): void {
   if (event.publicationState !== "published" ||
       !Number.isSafeInteger(revision) || (revision as number) < 1) {
     throw new HttpsError("failed-precondition",
-      "Event setup state is invalid.");
+      "This event couldn’t be opened for editing. Contact support.");
   }
 }
 
@@ -576,7 +576,8 @@ export async function updateEventHandler(
       if (revision > 2147483647) {
         throw new HttpsError(
           "resource-exhausted",
-          "The event plan change revision limit has been reached."
+          "This event has reached its limit of plan changes. Contact " +
+            "support."
         );
       }
       const sourceId = eventPlanChangeSourceId(data.eventId, revision);
@@ -1364,7 +1365,7 @@ function buildUpdateEventPatch(
       if (!Number.isSafeInteger(revision) ||
           revision >= Number.MAX_SAFE_INTEGER) {
         throw new HttpsError("failed-precondition",
-          "Invalid registration revision.");
+          "This event’s registration couldn’t be read. Contact support.");
       }
       patch.publicRegistrationMode = fields.publicRegistrationEnabled ?
         "free" : "closed";
@@ -1573,7 +1574,7 @@ function assertValidEventConstraints(constraints?: ParsedEventConstraints) {
   if (maxAge < minAge) {
     throw new HttpsError(
       "invalid-argument",
-      "maxAge must be greater than or equal to minAge"
+      "The oldest age can’t be lower than the youngest."
     );
   }
 }
