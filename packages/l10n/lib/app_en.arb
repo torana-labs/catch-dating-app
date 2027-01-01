@@ -868,43 +868,25 @@
     "x-surface": "hosts.insights",
     "x-max-chars": 32
   },
-  "hostInsightsSearches": "{count, plural, =1{Shown in 1 search on the website} other{Shown in {count} searches on the website}}",
+  "hostInsightsSearches": "Shown in website searches",
   "@hostInsightsSearches": {
-    "description": "Insights row: how many website searches showed the organizer in the period.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    },
+    "description": "Insights row: how many website searches showed the organizer in the period. The number stands at its end.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.insights",
     "x-max-chars": 40
   },
-  "hostInsightsVisits": "{count, plural, =1{Your page had 1 visit} other{Your page had {count} visits}}",
+  "hostInsightsVisits": "Visits to your page",
   "@hostInsightsVisits": {
-    "description": "Insights row: visits to the organizer page in the period.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    },
+    "description": "Insights row: visits to the organizer page in the period. The number stands at its end.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.insights",
     "x-max-chars": 40
   },
-  "hostInsightsLinkClicks": "{count, plural, =1{1 tap on your links} other{{count} taps on your links}}",
+  "hostInsightsLinkClicks": "Taps on your links",
   "@hostInsightsLinkClicks": {
-    "description": "Insights row subtitle: clicks on the organizer page links in the period.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    },
+    "description": "Insights row: taps on the organizer page links in the period. The number stands at its end.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.insights",
