@@ -376,6 +376,9 @@
     "setReviewResponseCallablePayload": [
       "message"
     ],
+    "submitSafetyAppealCallablePayload": [
+      "text"
+    ],
     "transferEventAssistanceGroupCallablePayload": [
       "command.payload.decision.expiresAtMillis",
       "command.payload.decision.groupId",

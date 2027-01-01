@@ -14,12 +14,14 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/errors/error_logger.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_safety/data/safety_notice_repository.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -354,7 +356,7 @@ class ActivityScreenBody extends StatelessWidget {
 
 enum _AppealField { text }
 
-/// What submitSafetyAppeal takes.
-const _appealLimits = <_AppealField, CatchFieldLimits>{
-  _AppealField.text: CatchFieldLimits(required: true, maxLength: 2000),
+final _appealLimits = <_AppealField, CatchFieldLimits>{
+  _AppealField.text:
+      CatchContractConstraints.submitSafetyAppealCallablePayloadText.limits,
 };
