@@ -22,6 +22,7 @@ describe("CatchNoteCard", () => {
         photo={{src: "/team.png", alt: "The winning team holding up their answer sheet"}} pinned pinnedLabel="Pinned note" when="2 days ago" />,
     );
     expect(screen.getByRole("article").hasAttribute("data-pinned")).toBe(true);
+    expect(screen.getByText("Pinned note").closest("[data-on]")?.getAttribute("data-on")).toBe("tile");
     expect(screen.getByText("Pinned note")).toBeTruthy();
     expect(screen.getByRole("img", {name: "The winning team holding up their answer sheet"})).toBeTruthy();
     expect(screen.getByRole("link", {name: /Book Tuesday 3 Nov/}).getAttribute("href")).toBe("/events/tuesday-trivia/");

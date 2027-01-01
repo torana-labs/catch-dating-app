@@ -148,7 +148,6 @@ void main() {
             'monoLabelS': CatchTextStyles.monoLabelS(context, color: color),
             'meta': CatchTextStyles.meta(context, color: color),
             'badge': CatchTextStyles.badge(context, color: color),
-            'badgeCaps': CatchTextStyles.badgeCaps(context, color: color),
           };
           return const SizedBox.shrink();
         },

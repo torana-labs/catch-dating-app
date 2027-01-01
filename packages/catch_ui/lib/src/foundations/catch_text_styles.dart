@@ -346,13 +346,6 @@ abstract final class CatchTextStyles {
     color: color ?? CatchTokens.of(context).ink,
   );
 
-  /// Badge label for an owner that also enforces uppercase (`label-badge`).
-  /// @public The website's badge, until it is drawn this way too.
-  static TextStyle badgeCaps(BuildContext context, {Color? color}) => _label(
-    GeneratedCatchTypeRoleTokens.labelBadge,
-    color: color ?? CatchTokens.of(context).ink,
-  );
-
   static TextStyle debugDetails(BuildContext context, {Color? color}) =>
       CatchFonts.mono(
         fontSize: 12,

@@ -59,7 +59,7 @@ export type CatchSheetProps = CatchSheetDefaultProps | CatchSheetStandardProps |
  * docks to the viewport's bottom edge and stays within the content width.
  */
 export function CatchSheet(props: CatchSheetProps) {
-  const {open, onClose, children, title, subtitle, label, trailing, badge, badgeTone = "neutral"} = props;
+  const {open, onClose, children, title, subtitle, label, trailing, badge, badgeTone} = props;
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const recipe = props.recipe ?? "default";
@@ -80,7 +80,7 @@ export function CatchSheet(props: CatchSheetProps) {
     if (!open && element.open) element.close();
   }, [open]);
 
-  const right = badge ? <CatchBadge label={badge} recipe="functional" tone={badgeTone} /> : trailing;
+  const right = badge ? <CatchBadge label={badge} tone={badgeTone} /> : trailing;
   const hasHeader = Boolean(title) || glyph != null || right != null;
   return (
     <dialog

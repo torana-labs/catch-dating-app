@@ -44,7 +44,7 @@ function BookingSummary({controller}: {controller: WalkthroughManageController})
   return (
     <CatchStack gap={8}>
       <CatchStack align="start">
-        <CatchBadge label={status} size="sm" tone={booking.status === "cancelled" ? "neutral" : booking.confirmed ? "success" : "gold"} />
+        <CatchBadge label={status} tone={booking.status === "cancelled" ? "neutral" : booking.confirmed ? "success" : "info"} />
       </CatchStack>
       <CatchSection container="tile">
         <CatchIndexRow density="compact" title={fill(copy.chosen, {day: walkthroughIndiaDay(start), time: walkthroughIndiaTime(start)})} wrap

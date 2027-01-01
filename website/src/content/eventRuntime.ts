@@ -5,8 +5,8 @@ export const eventRuntimeCopy = {
   // The RbWebLiveJoin, RbWebLive and RbWebLiveReveal boards (P4.6).
   getApp: guestAppActionLabel,
   getAppHref: guestAppHref,
-  joinBadge: (venue: string) => `Tonight · ${venue} · doors open`,
-  joinBadgeUpcoming: (venue: string, time: string) => `Tonight · ${venue} · from ${time}`,
+  joinKicker: (venue: string) => `Tonight · ${venue} · doors open`,
+  joinKickerUpcoming: (venue: string, time: string) => `Tonight · ${venue} · from ${time}`,
   joinTitle: (eventTitle: string) => `Join ${eventTitle} on this phone`,
   joinLead: "No app needed. You'll see the rounds, the scores and your table here.",
   verified: "Verified",

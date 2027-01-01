@@ -26,7 +26,7 @@ interface EventTableRow {
   key: string;
   event: {title: string; subtitle?: string};
   when: string;
-  source: {label: string; tone: "brand" | "neutral"};
+  source: {label: string};
   status: {text: string; tone?: "success" | "warning" | "danger"};
   booked: string;
   city: string;

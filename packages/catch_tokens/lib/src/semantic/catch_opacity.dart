@@ -45,7 +45,6 @@ abstract final class CatchOpacity {
   static const double tabBarPressedFill = 0.14;
 
   /// Very light tint for accent-color backgrounds.
-  /// @public The website's badge, until it is drawn this way too.
   static const double subtleFill = 0.12;
 
   /// The ink shade behind a stat that sits on a format colour.
@@ -83,14 +82,6 @@ abstract final class CatchOpacity {
 
   /// Muted copy/icon foreground on fixed dark overlay surfaces.
   static const double onDarkMuted = 0.70;
-
-  /// Canonical light-fill badge treatment over dark, media, or art surfaces.
-  /// @public The website's badge, until it is drawn this way too.
-  static const double badgeOnDarkFill = 0.12;
-
-  /// Canonical light hairline for badges over dark, media, or art surfaces.
-  /// @public The website's badge, until it is drawn this way too.
-  static const double badgeOnDarkBorder = 0.18;
 
   static const double distanceRing = 0.28;
   static const double distanceRingLabelFill = 0.94;

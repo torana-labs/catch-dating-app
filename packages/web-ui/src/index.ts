@@ -208,12 +208,7 @@ export type {
 export {CatchDialog} from "./components/CatchDialog";
 export type {CatchDialogAction, CatchDialogConfirmationProps, CatchDialogContentProps, CatchDialogProps} from "./components/CatchDialog";
 export {CatchBadge} from "./components/CatchBadge";
-export type {
-  CatchBadgeProps,
-  CatchBadgeRecipe,
-  CatchBadgeSize,
-  CatchBadgeTone,
-} from "./components/CatchBadge";
+export type {CatchBadgeProps, CatchBadgeTone} from "./components/CatchBadge";
 export {CatchBreadcrumbRow} from "./components/CatchBreadcrumbRow";
 export type {CatchBreadcrumbRowLink, CatchBreadcrumbRowProps} from "./components/CatchBreadcrumbRow";
 export {CatchEmptyState} from "./components/CatchEmptyState";
