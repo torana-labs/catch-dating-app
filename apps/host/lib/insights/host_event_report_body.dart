@@ -29,6 +29,7 @@ class HostEventReportBody extends StatelessWidget {
     this.downloads = HostEventReportDownload.values,
     required this.onDownload,
     this.downloadError,
+    this.downloading = const {},
     this.photos,
   });
 
@@ -49,6 +50,9 @@ class HostEventReportBody extends StatelessWidget {
 
   /// Why the last download did not work.
   final Object? downloadError;
+
+  /// The files on their way.
+  final Set<HostEventReportDownload> downloading;
 
   /// The photos the host team shares with checked-in guests, after what
   /// guests said; null leaves them out.
@@ -123,7 +127,6 @@ class HostEventReportBody extends StatelessWidget {
                   ),
                   CatchStack(
                     direction: CatchStackDirection.row,
-                    gap: CatchStackGap.g8,
                     wrap: true,
                     children: [
                       CatchButton(
@@ -245,6 +248,7 @@ class HostEventReportBody extends StatelessWidget {
                     semanticLabel: l10n.hostEventReportDownloadActionLabel(
                       file: file,
                     ),
+                    busy: downloading.contains(download),
                     onPressed: () => onDownload(download),
                   ),
                 ),
@@ -286,7 +290,7 @@ class _HostEventReportStats extends StatelessWidget {
           label: l10n.hostTodayStatTicketSales,
           value: state.ticketSalesMinor,
           currencyCode: state.currencyCode,
-          figure: HostAnalyticsFigure.moneyExact,
+          figure: HostAnalyticsFigure.money,
           note: payments != null && payments > 0
               ? l10n.hostEventReportPayments(count: payments)
               : state.event.isFree

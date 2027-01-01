@@ -31,7 +31,8 @@ Future<void> _pump(
   List<HostRequest> rows, {
   bool complete = true,
   HostTodayRequestFocus? focus,
-  Set<String> pending = const {},
+  Map<String, HostTodayDecision> deciding = const {},
+  Map<String, Object> failures = const {},
   ValueChanged<HostRequest>? onLetIn,
   ValueChanged<HostRequest>? onDecline,
   ValueChanged<HostRequest>? onOffer,
@@ -49,7 +50,8 @@ Future<void> _pump(
             requests: HostRequests(rows: rows, complete: complete),
             now: todayNow,
             initialFocus: focus,
-            pending: pending,
+            deciding: deciding,
+            failures: failures,
             onLetIn: onLetIn ?? (_) {},
             onDecline: onDecline ?? (_) {},
             onOffer: onOffer ?? (_) {},
@@ -72,11 +74,18 @@ void main() {
   ) async {
     await _pump(tester, [_zoya, _ishaan, _nikhil]);
 
-    expect(find.text('All 3'), findsOneWidget);
-    expect(find.text('Asked to join 2'), findsOneWidget);
-    expect(find.text('Waitlist 1'), findsOneWidget);
-    expect(find.text('3 events with you · asked 26 Oct'), findsOneWidget);
-    expect(find.text('Number 1 on the waitlist'), findsOneWidget);
+    final picker = tester.widget<CatchMetricPicker<Object?>>(
+      find.byKey(const ValueKey<String>('host-requests-filter')),
+    );
+    expect(
+      [for (final option in picker.options) (option.label, option.count)],
+      [('All', 3), ('Asked to join', 2), ('Waitlist', 1)],
+    );
+    expect(
+      find.textContaining('3 events with you · asked 26 Oct'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Number 1 on the waitlist'), findsOneWidget);
   });
 
   testWidgets('a request is let in or declined, never offered', (tester) async {
@@ -154,7 +163,7 @@ void main() {
     await _pump(
       tester,
       [_zoya],
-      pending: {_zoya.key},
+      deciding: {_zoya.key: HostTodayDecision.letIn},
       onLetIn: (_) => fail('Already deciding'),
       onDecline: (_) => fail('Already deciding'),
     );
@@ -164,9 +173,7 @@ void main() {
 
   testWidgets('filters narrow the list', (tester) async {
     await _pump(tester, [_zoya, _ishaan, _nikhil]);
-    await tester.tap(
-      find.byKey(const ValueKey<String>('host-requests-filter-waitlist')),
-    );
+    await tester.tap(find.text('Waitlist'));
     await pumpFeatureUi(tester);
 
     expect(
@@ -203,7 +210,25 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey<String>('host-request-back')));
     await pumpFeatureUi(tester);
-    expect(find.text('Asked to join 2'), findsOneWidget);
+    // The list stays on the people who asked, and its heading says so.
+    expect(find.text('Asked to join'), findsNWidgets(2));
+  });
+
+  testWidgets('a decision that did not go through says so over its buttons', (
+    tester,
+  ) async {
+    HostRequest? again;
+    await _pump(
+      tester,
+      [_zoya, _ishaan],
+      failures: {_zoya.key: StateError('offline')},
+      onLetIn: (row) => again = row,
+    );
+    await _open(tester, _zoya);
+    final sheet = tester.widget<CatchSheet>(find.byType(CatchSheet));
+    expect(find.text(sheet.error!), findsOneWidget);
+    await tester.tap(find.widgetWithText(CatchButton, 'Let them in'));
+    expect(again, _zoya);
   });
 
   testWidgets('when a decision removes someone, the next person takes over', (
