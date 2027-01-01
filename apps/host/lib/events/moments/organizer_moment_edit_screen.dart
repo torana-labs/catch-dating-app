@@ -403,18 +403,6 @@ class _OrganizerMomentEditScreenState
                         },
                       ),
                       if (_audienceKind ==
-                          OrganizerMomentAudienceKind.eventParticipants)
-                        CatchField.toggle(
-                          copy: catchFieldCopy(l),
-                          title: l.hostMomentSignedUpOnly,
-                          contractExemption:
-                              'Toggle derives the eventParticipants statuses array; signedUp is the only supported status today.',
-                          value: _participantsSignedUp,
-                          onChanged: _busy
-                              ? null
-                              : (v) => _edit(() => _participantsSignedUp = v),
-                        ),
-                      if (_audienceKind ==
                           OrganizerMomentAudienceKind.functionGuests) ...[
                         CatchChoiceField<String>(
                           key: const ValueKey('moment-audience-function'),
@@ -425,62 +413,27 @@ class _OrganizerMomentEditScreenState
                               ? null
                               : (id) => _edit(() => _audienceFunctionId = id),
                         ),
-                        CatchField<OrganizerMomentRsvpState>.choices(
-                          copy: catchFieldCopy(l),
-                          title: l.hostMomentRsvp,
-                          contract: CatchContractConstraints
-                              .upsertOrganizerMomentCallablePayloadAudienceRsvpItems,
-                          contractValueBuilder: (state) => state.name,
-                          values: OrganizerMomentRsvpState.values,
-                          itemLabelBuilder: (state) => switch (state) {
-                            OrganizerMomentRsvpState.attending =>
-                              l.hostMomentRsvpAttending,
-                            OrganizerMomentRsvpState.maybe =>
-                              l.hostMomentRsvpMaybe,
-                          },
-                          selected: _audienceRsvp,
-                          mode: CatchChipMode.multiple,
-                          allowEmptySelection: true,
-                          states: <WidgetState>{
-                            if (_busy) WidgetState.disabled,
-                          },
-                          onSelectionChanged: (selection) =>
-                              _edit(() => _audienceRsvp = selection),
-                        ),
-                        CatchField.toggle(
-                          copy: catchFieldCopy(l),
-                          title: l.hostMomentHouseholdDedupe,
-                          contract: CatchContractConstraints
-                              .upsertOrganizerMomentCallablePayloadAudienceHouseholdDedupe,
-                          value: _householdDedupe,
-                          onChanged: _busy
-                              ? null
-                              : (v) => _edit(() => _householdDedupe = v),
-                        ),
-                        CatchField.toggle(
-                          copy: catchFieldCopy(l),
-                          key: const ValueKey('moment-audience-travel-lead'),
-                          title: l.hostMomentTravelTimeLead,
-                          contract: CatchContractConstraints
-                              .upsertOrganizerMomentCallablePayloadAudienceTravelTimeLead,
-                          value: _travelTimeLead,
-                          onChanged: _busy
-                              ? null
-                              : (v) => _edit(() => _travelTimeLead = v),
+                        CatchControlField(
+                          key: const ValueKey('moment-audience-rsvp'),
+                          label: l.hostMomentRsvp,
+                          child: CatchChoiceInput<OrganizerMomentRsvpState>(
+                            values: OrganizerMomentRsvpState.values,
+                            itemLabelBuilder: (state) => switch (state) {
+                              OrganizerMomentRsvpState.attending =>
+                                l.hostMomentRsvpAttending,
+                              OrganizerMomentRsvpState.maybe =>
+                                l.hostMomentRsvpMaybe,
+                            },
+                            selected: _audienceRsvp,
+                            mode: CatchChipMode.multiple,
+                            allowEmptySelection: true,
+                            onChanged: _busy
+                                ? null
+                                : (states) =>
+                                      _edit(() => _audienceRsvp = states),
+                          ),
                         ),
                       ],
-                      if (_audienceKind ==
-                          OrganizerMomentAudienceKind.households)
-                        CatchField.toggle(
-                          copy: catchFieldCopy(l),
-                          title: l.hostMomentRsvpPendingOnly,
-                          contract: CatchContractConstraints
-                              .upsertOrganizerMomentCallablePayloadAudienceRsvpPendingOnly,
-                          value: _rsvpPendingOnly,
-                          onChanged: _busy
-                              ? null
-                              : (v) => _edit(() => _rsvpPendingOnly = v),
-                        ),
                       if (_audienceKind ==
                           OrganizerMomentAudienceKind.staffDuty) ...[
                         CatchField<String>.select(
@@ -502,22 +455,12 @@ class _OrganizerMomentEditScreenState
                         // Event staff hold a role for the whole event, so
                         // places narrow only a program's duties.
                         if (_duties.forProgram && places.isNotEmpty)
-                          CatchField<String>.control(
-                            copy: catchFieldCopy(l),
+                          CatchControlField(
                             key: const ValueKey('moment-audience-scopes'),
-                            title: l.hostMomentPlaces,
-                            contractExemption:
-                                'Ids of functions, pickup points and hotels; none sends to every holder of the duty.',
-                            body: _audienceScopeIds.isEmpty
+                            label: l.hostMomentPlaces,
+                            help: _audienceScopeIds.isEmpty
                                 ? l.hostMomentPlacesAll
-                                : [
-                                    for (final place in places)
-                                      if (_audienceScopeIds.contains(
-                                        place.value,
-                                      ))
-                                        place.label,
-                                  ].join(', '),
-                            icon: CatchIcons.location,
+                                : null,
                             child: CatchChoiceInput<String>(
                               values: [for (final place in places) place.value],
                               itemLabelBuilder: (id) => places
@@ -535,6 +478,61 @@ class _OrganizerMomentEditScreenState
                       ],
                     ],
                   ),
+                  // Switches read as rows, so they stand apart from the fields.
+                  if (_audienceKind != OrganizerMomentAudienceKind.staffDuty &&
+                      _audienceKind != OrganizerMomentAudienceKind.subject)
+                    CatchSection(
+                      children: [
+                        if (_audienceKind ==
+                            OrganizerMomentAudienceKind.eventParticipants)
+                          CatchField.toggle(
+                            copy: catchFieldCopy(l),
+                            title: l.hostMomentSignedUpOnly,
+                            contractExemption:
+                                'Toggle derives the eventParticipants statuses array; signedUp is the only supported status today.',
+                            value: _participantsSignedUp,
+                            onChanged: _busy
+                                ? null
+                                : (v) => _edit(() => _participantsSignedUp = v),
+                          ),
+                        if (_audienceKind ==
+                            OrganizerMomentAudienceKind.functionGuests) ...[
+                          CatchField.toggle(
+                            copy: catchFieldCopy(l),
+                            title: l.hostMomentHouseholdDedupe,
+                            contract: CatchContractConstraints
+                                .upsertOrganizerMomentCallablePayloadAudienceHouseholdDedupe,
+                            value: _householdDedupe,
+                            onChanged: _busy
+                                ? null
+                                : (v) => _edit(() => _householdDedupe = v),
+                          ),
+                          CatchField.toggle(
+                            copy: catchFieldCopy(l),
+                            key: const ValueKey('moment-audience-travel-lead'),
+                            title: l.hostMomentTravelTimeLead,
+                            contract: CatchContractConstraints
+                                .upsertOrganizerMomentCallablePayloadAudienceTravelTimeLead,
+                            value: _travelTimeLead,
+                            onChanged: _busy
+                                ? null
+                                : (v) => _edit(() => _travelTimeLead = v),
+                          ),
+                        ],
+                        if (_audienceKind ==
+                            OrganizerMomentAudienceKind.households)
+                          CatchField.toggle(
+                            copy: catchFieldCopy(l),
+                            title: l.hostMomentRsvpPendingOnly,
+                            contract: CatchContractConstraints
+                                .upsertOrganizerMomentCallablePayloadAudienceRsvpPendingOnly,
+                            value: _rsvpPendingOnly,
+                            onChanged: _busy
+                                ? null
+                                : (v) => _edit(() => _rsvpPendingOnly = v),
+                          ),
+                      ],
+                    ),
                   CatchSection(
                     title: l.hostMomentActionSection,
                     children: [

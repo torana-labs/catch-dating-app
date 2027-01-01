@@ -288,10 +288,12 @@ void main() {
 
     await _choose(tester, 'moment-anchor-function', 'Wedding');
     await _choose(tester, 'moment-template', 'Your car is ready');
+    await tester.tap(find.text('Maybe'));
     await _save(tester);
     expect(moments.begins.single.anchorId, 'wedding');
     final (audience, action) = moments.saved.single;
     expect(audience.functionId, 'sangeet');
+    expect(audience.rsvp, OrganizerMomentRsvpState.values);
     expect(action.connectionId, 'number-1');
     expect(action.templateId, ProgramMessageTemplate.transportReady.key);
   });

@@ -483,7 +483,6 @@
       "audience.duty",
       "audience.householdDedupe",
       "audience.kind",
-      "audience.rsvp.items",
       "audience.rsvpPendingOnly",
       "audience.travelTimeLead",
       "initiation.anchorKind",
