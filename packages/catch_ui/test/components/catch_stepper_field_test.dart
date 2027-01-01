@@ -232,6 +232,5 @@ const _copy = CatchFieldCopy(
   savingSemanticLabel: 'Saving',
   savedSemanticLabel: 'Saved',
   emptyValueText: _label,
-  selectPlaceholder: _nullableLabel,
   clearTooltip: _nullableLabel,
 );

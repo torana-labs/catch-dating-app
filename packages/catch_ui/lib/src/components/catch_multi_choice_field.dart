@@ -6,6 +6,7 @@ import 'package:catch_ui/src/components/catch_multi_choice_sheet.dart';
 import 'package:catch_ui/src/components/catch_picker_field.dart';
 import 'package:catch_ui/src/components/catch_selection_menu_item.dart';
 import 'package:catch_ui/src/components/catch_sheet.dart';
+import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Several choices at once: a few stay in view as chips, and a longer list
@@ -42,7 +43,7 @@ class CatchMultiChoiceField<T extends Object> extends StatefulWidget
   final bool optional;
 
   /// What the box of a longer list says while nothing is chosen, such as
-  /// "Any hotel"; null says "Select" and the label.
+  /// "Any hotel"; null says "Choose one or more".
   final String? placeholder;
 
   @override
@@ -96,7 +97,8 @@ class _CatchMultiChoiceFieldState<T extends Object>
     return CatchPickerField(
       label: widget.label,
       text: chosen.isEmpty ? null : chosen.join(', '),
-      placeholder: widget.placeholder,
+      placeholder:
+          widget.placeholder ?? CatchCopyScope.of(context).chooseSeveral,
       help: widget.help,
       error: widget.error,
       optional: widget.optional,

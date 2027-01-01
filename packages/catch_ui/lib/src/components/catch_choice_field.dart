@@ -49,7 +49,7 @@ class CatchChoiceField<T extends Object> extends StatefulWidget
   final String? error;
   final bool optional;
 
-  /// What the empty box says; null says "Select" and the label.
+  /// What the empty box says; null says "Choose one".
   final String? placeholder;
 
   /// The few most people want from a list that is searched.

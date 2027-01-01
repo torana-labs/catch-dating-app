@@ -1,9 +1,8 @@
+// catch_ui: internal
 import 'package:catch_ui/src/components/catch_selection_menu_item.dart';
-import 'package:flutter/foundation.dart';
 
 /// Whether [typed], already [foldedSearch], starts a word of [item], or the
 /// whole of one of its texts.
-@internal
 bool matchesSearch<T>(CatchSelectionMenuItem<T> item, String typed) =>
     [item.label, ?item.sublabel, ...item.searchTerms]
         .map(foldedSearch)
@@ -36,7 +35,6 @@ final _plain = {
 };
 
 /// [text] as a search reads it: no case and no accents.
-@internal
 String foldedSearch(String text) => text
     .toLowerCase()
     .split('')

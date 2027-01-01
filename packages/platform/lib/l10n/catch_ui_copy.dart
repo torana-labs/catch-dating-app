@@ -30,6 +30,8 @@ CatchCopy catchCopy(AppLocalizations l10n) => _copies[l10n] ??= CatchCopy(
     return l10n.coreDurationMinutes(count: minutes);
   },
   noName: l10n.sharedPersonNoName,
+  chooseOne: l10n.coreCatchFieldChooseOne,
+  chooseSeveral: l10n.coreCatchFieldChooseSeveral,
 );
 
 final _copies = Expando<CatchCopy>();
@@ -50,15 +52,6 @@ CatchFieldCopy catchFieldCopy(AppLocalizations l10n) => CatchFieldCopy(
         ? label.toLowerCase()
         : label;
     return l10n.coreCatchFieldVisiblecopyAddFieldLabel(fieldLabel: fieldLabel);
-  },
-  selectPlaceholder: (title) {
-    final normalizedTitle = title?.trim();
-    if (normalizedTitle == null || normalizedTitle.isEmpty) {
-      return l10n.coreCatchFieldVisiblecopySelect;
-    }
-    return l10n.coreCatchFieldVisiblecopySelectTolowercase(
-      toLowerCase: normalizedTitle.toLowerCase(),
-    );
   },
   clearTooltip: (title) => l10n.coreCatchFieldTooltipClearValue1(
     value1: title ?? l10n.coreCatchFieldTooltipField,

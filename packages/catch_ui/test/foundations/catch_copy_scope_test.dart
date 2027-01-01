@@ -28,6 +28,8 @@ final _french = CatchCopy(
   noMatches: CatchCopy.english.noMatches,
   duration: CatchCopy.english.duration,
   noName: 'Sans nom',
+  chooseOne: 'Choisir',
+  chooseSeveral: 'Choisir',
 );
 
 Widget _app(Widget child, {CatchCopy? copy}) => MaterialApp(

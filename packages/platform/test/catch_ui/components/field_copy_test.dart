@@ -154,12 +154,6 @@ void main() {
         otherLocale.emptyValueText('  Display Name  '),
         'Add Display Name',
       );
-      expect(english.selectPlaceholder(null), 'Select');
-      expect(english.selectPlaceholder('  '), 'Select');
-      expect(
-        english.selectPlaceholder('  Display Name  '),
-        'Select display name',
-      );
       expect(english.clearTooltip(null), 'Clear field');
       expect(english.clearTooltip(''), 'Clear ');
       expect(
@@ -206,6 +200,5 @@ CatchFieldCopy _copy(String prefix) => CatchFieldCopy(
   savingSemanticLabel: '$prefix saving announcement',
   savedSemanticLabel: '$prefix saved announcement',
   emptyValueText: (title) => '$prefix add $title',
-  selectPlaceholder: (title) => '$prefix select $title',
   clearTooltip: (title) => '$prefix clear $title',
 );

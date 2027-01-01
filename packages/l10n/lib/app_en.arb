@@ -2104,6 +2104,27 @@
     "x-owner": "product",
     "x-surface": "core.widgets.catch_form_field_label"
   },
+  "coreCatchFieldVisiblecopySelect": "Select",
+  "@coreCatchFieldVisiblecopySelect": {
+    "description": "Product copy used by packages/platform/lib/l10n/catch_ui_copy.dart (visibleCopy).",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.widgets.catch_field"
+  },
+  "coreCatchFieldChooseOne": "Choose one",
+  "@coreCatchFieldChooseOne": {
+    "description": "Empty box of a field whose value is picked from a list; the label is right above it.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.widgets.catch_field"
+  },
+  "coreCatchFieldChooseSeveral": "Choose one or more",
+  "@coreCatchFieldChooseSeveral": {
+    "description": "Empty box of a field that takes several values from a list.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.widgets.catch_field"
+  },
   "coreCatchFormValidationRequired": "{field} is required",
   "@coreCatchFormValidationRequired": {
     "description": "Schema-derived validation message for an empty required form field.",
@@ -10758,13 +10779,6 @@
     "x-owner": "product",
     "x-surface": "core.widgets.catch_adaptive_picker"
   },
-  "coreCatchFieldVisiblecopySelect": "Select",
-  "@coreCatchFieldVisiblecopySelect": {
-    "description": "Product copy used by packages/platform/lib/l10n/catch_ui_copy.dart (visibleCopy).",
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "core.widgets.catch_field"
-  },
   "coreCatchOtpCodeFieldSemanticLabel": "One-time code",
   "@coreCatchOtpCodeFieldSemanticLabel": {
     "description": "Accessibility label for the one-time verification-code input, supplied by app callers.",
@@ -11126,38 +11140,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_companion_screen_state"
   },
-  "eventSuccessEventSuccessStructureConfigEditorVisiblecopyTointPeople": "{toInt} people",
-  "@eventSuccessEventSuccessStructureConfigEditorVisiblecopyTointPeople": {
-    "description": "Product copy used by apps/host/lib/live/assistance/event_success_structure_config_editor.dart (visibleCopy).",
-    "placeholders": {
-      "toInt": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_structure_config_editor"
-  },
-  "eventSuccessEventSuccessStructureConfigEditorVisiblecopyTointTolowercase": "{toInt} {toLowerCase}",
-  "@eventSuccessEventSuccessStructureConfigEditorVisiblecopyTointTolowercase": {
-    "description": "Product copy used by apps/host/lib/live/assistance/event_success_structure_config_editor.dart (visibleCopy).",
-    "placeholders": {
-      "toInt": {},
-      "toLowerCase": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_structure_config_editor"
-  },
-  "eventSuccessEventSuccessStructureConfigEditorVisiblecopyTointValue2": "{toInt} {value2}",
-  "@eventSuccessEventSuccessStructureConfigEditorVisiblecopyTointValue2": {
-    "description": "Product copy used by apps/host/lib/live/assistance/event_success_structure_config_editor.dart (visibleCopy).",
-    "placeholders": {
-      "toInt": {},
-      "value2": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_structure_config_editor"
-  },
   "eventSuccessEventSuccessHostOverridesVisiblecopyAddAtLeastOne": "Add at least one group.",
   "@eventSuccessEventSuccessHostOverridesVisiblecopyAddAtLeastOne": {
     "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_rotation_section.dart, apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (visibleCopy).",
@@ -11213,16 +11195,6 @@
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
-  "eventSuccessEventSuccessHostSetupVisiblecopyToint": "{toInt}",
-  "@eventSuccessEventSuccessHostSetupVisiblecopyToint": {
-    "description": "Product copy used by apps/host/lib/live/assistance/event_success_target_attendees_field.dart (visibleCopy).",
-    "placeholders": {
-      "toInt": {}
-    },
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_setup"
   },
   "eventSuccessEventSuccessHostSetupVisiblecopyDecreaseTargetAttendees": "Fewer guests",
   "@eventSuccessEventSuccessHostSetupVisiblecopyDecreaseTargetAttendees": {
@@ -12584,16 +12556,6 @@
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
-  },
-  "coreCatchFieldVisiblecopySelectTolowercase": "Select {toLowerCase}",
-  "@coreCatchFieldVisiblecopySelectTolowercase": {
-    "description": "Product copy used by packages/platform/lib/l10n/catch_ui_copy.dart (visibleCopy).",
-    "placeholders": {
-      "toLowerCase": {}
-    },
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "core.widgets.catch_field"
   },
   "coreCatchFieldVisiblecopyAddFieldLabel": "Add {fieldLabel}",
   "@coreCatchFieldVisiblecopyAddFieldLabel": {
