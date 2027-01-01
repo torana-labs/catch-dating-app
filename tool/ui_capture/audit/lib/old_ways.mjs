@@ -1,0 +1,116 @@
+// Counts how much of each folder of screens still uses a piece the new kit
+// pieces replace. It reads Dart source, not pictures: comments and strings are
+// left out, and an option counts only on the constructor it is passed to.
+import fs from "node:fs";
+import path from "node:path";
+import {scanDartSource} from "../../../lib/dart_source.mjs";
+import {repoRoot} from "../../../lib/repo_paths.mjs";
+
+export const defaultWaysPath = path.join(repoRoot, "tool/ui_capture/audit/old_ways.json");
+
+const OPEN = "([{";
+const CLOSE = ")]}";
+
+/** Every `Catch…(` call in Dart `source`: `{name, options, line}`. */
+export function catchCalls(source) {
+  const {code} = scanDartSource(source);
+  const out = [];
+  for (const m of code.matchAll(/\b(Catch\w+)(?:\s*<[\w\s,<>?.]*>)?(\.\w+)?\s*\(/gu)) {
+    const name = m[1] + (m[2] ?? "");
+    // `class CatchThing(…)` and `CatchThing.of(context)` are not pieces.
+    if (/\bclass\s+$/u.test(code.slice(Math.max(0, m.index - 12), m.index)) || /\.(?:of|maybeOf)$/u.test(name)) continue;
+    out.push({name, options: options(code, m.index + m[0].length), line: code.slice(0, m.index).split("\n").length});
+  }
+  return out;
+}
+
+/** The names of the options passed right in a call that opened before `at`. */
+function options(code, at) {
+  const names = [];
+  let depth = 0;
+  let fresh = true;
+  for (let i = at; i < code.length; i++) {
+    const c = code[i];
+    if (depth === 0 && fresh && /[A-Za-z_]/u.test(c)) {
+      const name = code.slice(i).match(/^(\w+)\s*:/u);
+      if (name) names.push(name[1]);
+      fresh = false;
+    }
+    if (OPEN.includes(c)) depth += 1;
+    else if (CLOSE.includes(c) && --depth < 0) break;
+    else if (c === "," && depth === 0) fresh = true;
+  }
+  return names;
+}
+
+const matches = (name, pattern) => {
+  if (!pattern.endsWith("*")) return name === pattern;
+  const stem = pattern.slice(0, -1);
+  if (stem === "Catch") return true;
+  return stem.endsWith(".") ? name.startsWith(stem) : name === stem || name.startsWith(`${stem}.`);
+};
+
+/** How many calls use the old and the new form of each way. */
+export function countWays(calls, ways) {
+  return Object.fromEntries(ways.map(way => [way.id, {
+    old: calls.filter(c => way.old.some(p => matches(c.name, p)) && (!way.with || way.with.some(o => c.options.includes(o)))).length,
+    new: calls.filter(c => way.new.some(p => matches(c.name, p))).length,
+  }]));
+}
+
+const generated = file => /\.(?:g|freezed)\.dart$/u.test(file) || file.includes("/generated/");
+
+function dartFiles(dir) {
+  return fs.readdirSync(dir, {withFileTypes: true}).flatMap(e => {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) return dartFiles(full);
+    return e.name.endsWith(".dart") && !generated(full) ? [full] : [];
+  }).sort();
+}
+
+/** The folders a pattern list names; `dir/*` is every folder in `dir`, and `dir` for the files beside them. */
+export function expandFolders(patterns, root = repoRoot) {
+  return patterns.flatMap(pattern => {
+    if (!pattern.endsWith("/*")) return fs.existsSync(path.join(root, pattern)) ? [{name: pattern, deep: true}] : [];
+    const dir = pattern.slice(0, -2);
+    if (!fs.existsSync(path.join(root, dir))) return [];
+    const inside = fs.readdirSync(path.join(root, dir), {withFileTypes: true}).filter(e => e.isDirectory()).map(e => e.name).sort();
+    return [...inside.map(name => ({name: `${dir}/${name}`, deep: true})), {name: dir, deep: false}];
+  });
+}
+
+/** One row per folder with its counts and, per file, the counts that are not zero. */
+export function readFolders(config, {root = repoRoot, only = null} = {}) {
+  const rows = [];
+  for (const folder of expandFolders(config.folders, root)) {
+    if (only && !`${folder.name}/`.startsWith(`${only.replace(/\/+$/u, "")}/`)) continue;
+    const dir = path.join(root, folder.name);
+    const files = folder.deep ? dartFiles(dir) : dartFiles(dir).filter(f => path.dirname(f) === dir);
+    const perFile = files.map(f => ({file: path.relative(root, f).split(path.sep).join("/"), counts: countWays(catchCalls(fs.readFileSync(f, "utf8")), config.ways)}));
+    const counts = Object.fromEntries(config.ways.map(({id}) => [id, {
+      old: perFile.reduce((n, f) => n + f.counts[id].old, 0),
+      new: perFile.reduce((n, f) => n + f.counts[id].new, 0),
+    }]));
+    if (files.length) rows.push({folder: folder.name, files: files.length, counts, perFile});
+  }
+  return rows;
+}
+
+export const totalOld = counts => Object.values(counts).reduce((n, c) => n + c.old, 0);
+
+/** The table: a row per folder, most left to move first, with a total. */
+export function table(rows, ways, label = r => r.folder) {
+  const cell = c => (c.new ? `${c.old} (${c.new} new)` : String(c.old));
+  const total = Object.fromEntries(ways.map(({id}) => [id, {
+    old: rows.reduce((n, r) => n + r.counts[id].old, 0),
+    new: rows.reduce((n, r) => n + r.counts[id].new, 0),
+  }]));
+  const line = (name, counts) => [name, ...ways.map(({id}) => cell(counts[id])), String(totalOld(counts))];
+  const lines = [
+    ["", ...ways.map(w => w.id), "all"],
+    ...[...rows].sort((a, b) => totalOld(b.counts) - totalOld(a.counts)).map(r => line(label(r), r.counts)),
+    line("Total", total),
+  ];
+  const width = lines[0].map((_, i) => Math.max(...lines.map(l => l[i].length)));
+  return lines.map(l => l.map((c, i) => (i ? c.padStart(width[i]) : c.padEnd(width[i]))).join("  ").trimEnd()).join("\n");
+}
