@@ -26,7 +26,6 @@ const EDITABLE_SYMBOLS = new Set([
   "directToggle",
   "settingRow",
   "choiceRow",
-  "otpCodeField",
   "formTextRow",
   "textField",
   "numberField",
@@ -125,10 +124,6 @@ export function scanCatchFieldCalls({source, file = "fixture.dart"}) {
     {
       expression: /CatchTopBarSearch\s*\(/g,
       symbol: () => "topBarSearch",
-    },
-    {
-      expression: /CatchCodeInput\s*\(/g,
-      symbol: () => "otpCodeField",
     },
     {
       expression: /CatchChip\.selectable\s*\(/g,

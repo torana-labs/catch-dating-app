@@ -115,12 +115,6 @@ test("inventory includes bound and unbound product callsites", () => {
         placeholder: 'Search',
         tooltip: 'Search',
       );
-      final otp = CatchCodeInput(
-        contract: otpContract,
-        controller: controller,
-        onChanged: onChanged,
-        onSubmitted: onSubmitted,
-      );
       final range = CatchRangeInput(
         minimumContract: minContract,
         maximumContract: maxContract,
@@ -142,8 +136,8 @@ test("inventory includes bound and unbound product callsites", () => {
 
   const inventory = buildFormContractInventory({repoRoot: root});
 
-  assert.equal(inventory.summary.editableCallsites, 7);
-  assert.equal(inventory.summary.boundCallsites, 5);
+  assert.equal(inventory.summary.editableCallsites, 6);
+  assert.equal(inventory.summary.boundCallsites, 4);
   assert.equal(inventory.summary.unboundCallsites, 2);
 });
 
