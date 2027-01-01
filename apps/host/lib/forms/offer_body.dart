@@ -457,6 +457,9 @@ class _HostOfferSelected extends StatelessWidget {
                   title: l10n.hostFormsOfferOnWhatsapp(name: name),
                   note: l10n.hostEventOfferHandoffDisclosure,
                   text: message,
+                  error: selected.openFailed && !selected.copied
+                      ? l10n.hostFormsOfferWhatsappFailed
+                      : null,
                   actions: [
                     CatchButton(
                       label: l10n.hostFormsOfferOpenWhatsapp,
@@ -473,11 +476,9 @@ class _HostOfferSelected extends StatelessWidget {
                     ),
                   ],
                 ),
-                if (selected.copied || selected.openFailed)
+                if (selected.copied)
                   CatchText(
-                    selected.copied
-                        ? l10n.hostFormsOfferMessageCopied
-                        : l10n.hostFormsOfferWhatsappFailed,
+                    l10n.hostFormsOfferMessageCopied,
                     variant: CatchTextVariant.bodyMeta,
                     tone: CatchTextTone.secondary,
                   ),
