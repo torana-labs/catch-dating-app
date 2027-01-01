@@ -1845,39 +1845,17 @@
   },
   "chatsSuvbotControlsFailed": "These controls didn’t load",
   "@chatsSuvbotControlsFailed": {"description": "Message where the test assistant’s controls failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.widgets.suvbot"},
+  "chatComposerLoading": "Loading chat…",
+  "@chatComposerLoading": {"description": "Where the message box goes, while a chat loads.", "x-audience": "shared", "x-owner": "product", "x-surface": "chats"},
+  "chatComposerUnavailable": "Chat unavailable.",
+  "@chatComposerUnavailable": {"description": "Where the message box goes, when the chat did not load or is gone.", "x-audience": "shared", "x-owner": "product", "x-surface": "chats"},
+  "chatComposerClosed": "This chat is closed.",
+  "@chatComposerClosed": {"description": "Where the message box goes, when nobody can write in the chat.", "x-audience": "shared", "x-owner": "product", "x-surface": "chats"},
   "chatShareCardTitle": "After the event",
   "@chatShareCardTitle": {"description": "Headline of the shared chat card. It never names the event, because the other person was there too.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.widgets.share_card"},
   "chatsSuvbotActionBarTextSuvbotControls": "Suvbot controls",
   "@chatsSuvbotActionBarTextSuvbotControls": {
     "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
-  "chatsSuvbotActionBarTextNoTypingNeeded": "No typing needed",
-  "@chatsSuvbotActionBarTextNoTypingNeeded": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
-  "chatsSuvbotActionBarLabelRefreshAll": "Refresh all",
-  "@chatsSuvbotActionBarLabelRefreshAll": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
-  "chatsSuvbotActionBarTextCreateATestState": "Create a test state",
-  "@chatsSuvbotActionBarTextCreateATestState": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
-  "chatsSuvbotActionBarLabelReset": "Reset...",
-  "@chatsSuvbotActionBarLabelReset": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "chats.presentation.widgets.suvbot_action_bar"
@@ -2627,13 +2605,6 @@
   "dashboardActivitySectionTitleActivityUnavailable": "Your notifications didn’t load",
   "@dashboardActivitySectionTitleActivityUnavailable": {
     "description": "Product copy used by apps/consumer/lib/home/widgets/activity_section.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.activity_section"
-  },
-  "dashboardActivitySectionMessageCouldNotLoadActivity": "Try again in a moment.",
-  "@dashboardActivitySectionMessageCouldNotLoadActivity": {
-    "description": "Product copy used by apps/consumer/lib/home/widgets/activity_section.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.widgets.activity_section"
@@ -5929,41 +5900,6 @@
     "x-owner": "product",
     "x-surface": "swipes.presentation.filters_screen"
   },
-  "swipesProfileReactionControlsSubtitleSendACommentWith": "Send a comment with your like.",
-  "@swipesProfileReactionControlsSubtitleSendACommentWith": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (subtitle).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
-  },
-  "swipesProfileReactionControlsLabelCancel": "Cancel",
-  "@swipesProfileReactionControlsLabelCancel": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
-  },
-  "swipesProfileReactionControlsLabelSendLike": "Send like",
-  "@swipesProfileReactionControlsLabelSendLike": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
-  },
-  "swipesProfileReactionControlsTitleComment": "Comment",
-  "@swipesProfileReactionControlsTitleComment": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
-  },
-  "swipesProfileReactionControlsPlaceholderWriteSomethingSpecific": "Write something specific...",
-  "@swipesProfileReactionControlsPlaceholderWriteSomethingSpecific": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (placeholder).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
-  },
   "userProfileProfileScreenTitleProfileNotAvailable": "Your profile isn’t set up yet",
   "@userProfileProfileScreenTitleProfileNotAvailable": {
     "description": "Product copy used by apps/consumer/lib/profile/profile_screen.dart (title).",
@@ -6923,47 +6859,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.catch_profile_view"
-  },
-  "swipesProfileReactionControlsTooltipLikeLabel": "Like {label}",
-  "@swipesProfileReactionControlsTooltipLikeLabel": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (tooltip).",
-    "placeholders": {
-      "label": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
-  },
-  "swipesProfileReactionControlsTooltipCommentOnLabel": "Comment on {label}",
-  "@swipesProfileReactionControlsTooltipCommentOnLabel": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (tooltip).",
-    "placeholders": {
-      "label": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
-  },
-  "swipesProfileReactionControlsTitleStartWithLabel": "Start with {label}",
-  "@swipesProfileReactionControlsTitleStartWithLabel": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (title).",
-    "placeholders": {
-      "label": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
-  },
-  "swipesProfileReactionControlsHelpertextLengthMaxswipereactioncommentlengthCharacters": "{length} / {maxSwipeReactionCommentLength} characters",
-  "@swipesProfileReactionControlsHelpertextLengthMaxswipereactioncommentlengthCharacters": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (helperText).",
-    "placeholders": {
-      "length": {},
-      "maxSwipeReactionCommentLength": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
   },
   "swipesProfileSurfaceLabelProfileOfNameAge": "Profile of {name}, {age}",
   "@swipesProfileSurfaceLabelProfileOfNameAge": {
@@ -8911,8 +8806,6 @@
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
-  "profileLifestyleFact": "{topic}: {answer}",
-  "@profileLifestyleFact": {"description": "One lifestyle answer on a profile, with what it is about: \"Drinking: Socially\".", "placeholders": {"topic": {"type": "String"}, "answer": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile"},
   "userProfileSelfProfileEditEmptyDrinking": "Do you drink?",
   "@userProfileSelfProfileEditEmptyDrinking": {"description": "Shown in the empty Drinking row of the profile editor, in place of the label.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.self_profile_edit"},
   "userProfileSelfProfileEditEmptySmoking": "Do you smoke?",
@@ -10261,90 +10154,6 @@
     "x-owner": "product",
     "x-surface": "chats.presentation.widgets.message_bubble"
   },
-  "chatsSuvbotActionBarVisiblecopyWarmsignupstate": "warmSignupState",
-  "@chatsSuvbotActionBarVisiblecopyWarmsignupstate": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
-  "chatsSuvbotActionBarVisiblecopyWarmposteventstate": "warmPostEventState",
-  "@chatsSuvbotActionBarVisiblecopyWarmposteventstate": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
-  "chatsSuvbotActionBarVisiblecopyWarmchatstate": "warmChatState",
-  "@chatsSuvbotActionBarVisiblecopyWarmchatstate": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
-  "chatsSuvbotActionBarVisiblecopyWarmpaymentstate": "warmPaymentState",
-  "@chatsSuvbotActionBarVisiblecopyWarmpaymentstate": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
-  "chatsSuvbotActionBarVisiblecopyResetchats": "resetChats",
-  "@chatsSuvbotActionBarVisiblecopyResetchats": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
-  "chatsSuvbotActionBarVisiblecopyResetbookings": "resetBookings",
-  "@chatsSuvbotActionBarVisiblecopyResetbookings": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
-  "chatsSuvbotActionBarVisiblecopyResetnotifications": "resetNotifications",
-  "@chatsSuvbotActionBarVisiblecopyResetnotifications": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
-  "chatsSuvbotActionBarVisiblecopyCleardemostate": "clearDemoState",
-  "@chatsSuvbotActionBarVisiblecopyCleardemostate": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
-  "chatsSuvbotActionBarVisiblecopyCheckdemostate": "checkDemoState",
-  "@chatsSuvbotActionBarVisiblecopyCheckdemostate": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
-  "chatsSuvbotActionBarVisiblecopyRefreshdemostate": "refreshDemoState",
-  "@chatsSuvbotActionBarVisiblecopyRefreshdemostate": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
-  "chatsSuvbotActionBarVisiblecopyHelp": "help",
-  "@chatsSuvbotActionBarVisiblecopyHelp": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
-  "chatsSuvbotActionBarVisiblecopyMatchtesterbyphone": "matchTesterByPhone",
-  "@chatsSuvbotActionBarVisiblecopyMatchtesterbyphone": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
   "coreBlockUserDialogVisiblecopyBlock": "Block",
   "@coreBlockUserDialogVisiblecopyBlock": {
     "description": "Product copy used by packages/catch_safety/lib/parts/block_user_dialog.dart (visibleCopy).",
@@ -11080,177 +10889,6 @@
     "x-owner": "product",
     "x-surface": "swipes.presentation.filters_screen"
   },
-  "swipesProfileViewMapperVisiblecopyCompatibility": "compatibility",
-  "@swipesProfileViewMapperVisiblecopyCompatibility": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
-  },
-  "swipesProfileViewMapperVisiblecopyProfilePromptPromptid": "profile-prompt-{promptId}",
-  "@swipesProfileViewMapperVisiblecopyProfilePromptPromptid": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
-    "placeholders": {
-      "promptId": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
-  },
-  "swipesProfileViewMapperVisiblecopyDetails": "details",
-  "@swipesProfileViewMapperVisiblecopyDetails": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
-  },
-  "swipesProfileViewMapperVisiblecopyDetails4d7b56": "Details",
-  "@swipesProfileViewMapperVisiblecopyDetails4d7b56": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
-  },
-  "swipesProfileViewMapperVisiblecopyLifestyle": "lifestyle",
-  "@swipesProfileViewMapperVisiblecopyLifestyle": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
-  },
-  "swipesProfileViewMapperVisiblecopyLifestyle900024": "Lifestyle",
-  "@swipesProfileViewMapperVisiblecopyLifestyle900024": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
-  },
-  "swipesProfileViewMapperVisiblecopyHeroPhoto": "hero-photo",
-  "@swipesProfileViewMapperVisiblecopyHeroPhoto": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
-  },
-  "swipesProfileViewMapperVisiblecopyMainPhoto": "Main photo",
-  "@swipesProfileViewMapperVisiblecopyMainPhoto": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
-  },
-  "swipesProfileViewMapperVisiblecopyMainProfilePhoto": "main profile photo",
-  "@swipesProfileViewMapperVisiblecopyMainProfilePhoto": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
-  },
-  "userProfileSelfProfileEditTabStateVisiblecopyDisplayname": "displayName",
-  "@userProfileSelfProfileEditTabStateVisiblecopyDisplayname": {
-    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
-  },
-  "userProfileSelfProfileEditTabStateVisiblecopyEmaile69bb2": "email",
-  "@userProfileSelfProfileEditTabStateVisiblecopyEmaile69bb2": {
-    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
-  },
-  "userProfileSelfProfileEditTabStateVisiblecopyInstagramhandle71eebb": "instagramHandle",
-  "@userProfileSelfProfileEditTabStateVisiblecopyInstagramhandle71eebb": {
-    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
-  },
-  "userProfileSelfProfileEditTabStateVisiblecopyCity": "city",
-  "@userProfileSelfProfileEditTabStateVisiblecopyCity": {
-    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
-  },
-  "userProfileSelfProfileEditTabStateVisiblecopyOccupation": "occupation",
-  "@userProfileSelfProfileEditTabStateVisiblecopyOccupation": {
-    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
-  },
-  "userProfileSelfProfileEditTabStateVisiblecopyCompanyfd8aec": "company",
-  "@userProfileSelfProfileEditTabStateVisiblecopyCompanyfd8aec": {
-    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
-  },
-  "userProfileSelfProfileEditTabStateVisiblecopyEducation": "education",
-  "@userProfileSelfProfileEditTabStateVisiblecopyEducation": {
-    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
-  },
-  "userProfileSelfProfileEditTabStateVisiblecopyReligion": "religion",
-  "@userProfileSelfProfileEditTabStateVisiblecopyReligion": {
-    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
-  },
-  "userProfileSelfProfileEditTabStateVisiblecopyLanguages": "languages",
-  "@userProfileSelfProfileEditTabStateVisiblecopyLanguages": {
-    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
-  },
-  "userProfileSelfProfileEditTabStateVisiblecopyRelationshipgoal": "relationshipGoal",
-  "@userProfileSelfProfileEditTabStateVisiblecopyRelationshipgoal": {
-    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
-  },
-  "userProfileSelfProfileEditTabStateVisiblecopyDrinking": "drinking",
-  "@userProfileSelfProfileEditTabStateVisiblecopyDrinking": {
-    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
-  },
-  "userProfileSelfProfileEditTabStateVisiblecopySmoking": "smoking",
-  "@userProfileSelfProfileEditTabStateVisiblecopySmoking": {
-    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
-  },
-  "userProfileSelfProfileEditTabStateVisiblecopyWorkout": "workout",
-  "@userProfileSelfProfileEditTabStateVisiblecopyWorkout": {
-    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
-  },
-  "userProfileSelfProfileEditTabStateVisiblecopyDiet": "diet",
-  "@userProfileSelfProfileEditTabStateVisiblecopyDiet": {
-    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
-  },
-  "userProfileSelfProfileEditTabStateVisiblecopyChildren": "children",
-  "@userProfileSelfProfileEditTabStateVisiblecopyChildren": {
-    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
-  },
   "userProfileInlineEditorHeightBodyHeightcmCm": "{heightCm} cm",
   "@userProfileInlineEditorHeightBodyHeightcmCm": {
     "description": "Product copy used by apps/consumer/lib/profile/widgets/inline_editor_height.dart (body).",
@@ -11695,17 +11333,6 @@
     "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_card_content.dart (text).",
     "placeholders": {
       "height": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.shared.profile_surface.profile_card_content"
-  },
-  "swipesProfileCardContentTextOccupationAtCompany": "{occupation} at {company}",
-  "@swipesProfileCardContentTextOccupationAtCompany": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_card_content.dart (text).",
-    "placeholders": {
-      "occupation": {},
-      "company": {}
     },
     "x-audience": "consumer",
     "x-owner": "product",
@@ -27505,12 +27132,20 @@
   "@eventMatchesFinalPlaces": {"description": "Matches: how everyone finished.", "x-audience": "shared", "x-owner": "product", "x-surface": "event.matches"},
   "eventMatchesStageOrder": "Stage order",
   "@eventMatchesStageOrder": {"description": "Stage turns: everyone in order.", "x-audience": "shared", "x-owner": "product", "x-surface": "event.matches"},
-  "eventMatchesRecord": "{played} played, {won} won",
-  "@eventMatchesRecord": {"description": "Matches: a pool table row.", "x-audience": "shared", "x-owner": "product", "x-surface": "event.matches", "placeholders": {"played": {"type": "int"}, "won": {"type": "int"}}},
-  "eventMatchesPoints": "{points, plural, =1{1 point} other{{points} points}}",
-  "@eventMatchesPoints": {"description": "Matches: points in a pool table.", "x-audience": "shared", "x-owner": "product", "x-surface": "event.matches", "placeholders": {"points": {"type": "int"}}},
   "eventMatchesAdvance": "{count, plural, =1{The top one goes through} other{Top {count} go through}}",
   "@eventMatchesAdvance": {"description": "Matches: who goes from a pool to the knockout.", "x-audience": "shared", "x-owner": "product", "x-surface": "event.matches", "placeholders": {"count": {"type": "int"}}},
+  "eventMatchesPlaced": "{place}. {name}",
+  "@eventMatchesPlaced": {"description": "Matches: who stands at this place in a pool.", "placeholders": {"place": {"type": "int"}, "name": {"type": "String"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "event.matches"},
+  "eventMatchesYou": "You",
+  "@eventMatchesYou": {"description": "Matches: under the name the guest plays as.", "x-audience": "shared", "x-owner": "product", "x-surface": "event.matches"},
+  "eventMatchesColumnName": "Name",
+  "@eventMatchesColumnName": {"description": "Matches: pool table column, who plays.", "x-audience": "shared", "x-owner": "product", "x-surface": "event.matches"},
+  "eventMatchesColumnPlayed": "Played",
+  "@eventMatchesColumnPlayed": {"description": "Matches: pool table column, matches played.", "x-audience": "shared", "x-owner": "product", "x-surface": "event.matches"},
+  "eventMatchesColumnWon": "Won",
+  "@eventMatchesColumnWon": {"description": "Matches: pool table column, matches won.", "x-audience": "shared", "x-owner": "product", "x-surface": "event.matches"},
+  "eventMatchesColumnPoints": "Points",
+  "@eventMatchesColumnPoints": {"description": "Matches: pool table column, points.", "x-audience": "shared", "x-owner": "product", "x-surface": "event.matches"},
   "eventMatchesOfflineSince": "You''re offline. This is the board as of {time}.",
   "@eventMatchesOfflineSince": {"description": "Matches: over a board that can't refresh.", "x-audience": "shared", "x-owner": "product", "x-surface": "event.matches", "placeholders": {"time": {"type": "String"}}},
   "eventMatchesBothScores": "Enter both scores as whole numbers.",

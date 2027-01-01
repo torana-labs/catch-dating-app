@@ -1,70 +1,45 @@
+import 'package:catch_consumer_app/home/notification_route.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/activity_notification.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:material_ui/material_ui.dart';
 
-sealed class NotificationsListState {
-  const NotificationsListState({this.uid});
+/// The guest's activity as the page lists it: rows by day, and what is unread.
+class NotificationsListState {
+  /// While [markingAllRead] saves, everything already reads as read; a failure
+  /// brings the dots and the action back.
+  factory NotificationsListState(
+    List<ActivityNotification> notifications, {
+    required DateTime now,
+    required AppLocalizations l10n,
+    bool markingAllRead = false,
+  }) => NotificationsListState._(
+    groups: groupNotificationRows(
+      notificationRowsFromNotifications(
+        notifications,
+        now: now,
+        l10n: l10n,
+        routeFor: notificationRoute,
+        markingAllRead: markingAllRead,
+      ),
+      now: now,
+      l10n: l10n,
+    ),
+    unread: [
+      for (final notification in notifications)
+        if (notification.isVisibleInActivity &&
+            notification.isUnread &&
+            !markingAllRead)
+          notification,
+    ],
+  );
 
-  final String? uid;
+  const NotificationsListState._({required this.groups, required this.unread});
 
-  bool get showMarkAllReadAction => false;
-  List<ActivityNotification> get unreadNotifications =>
-      const <ActivityNotification>[];
-}
-
-final class NotificationsAccessLoading extends NotificationsListState {
-  const NotificationsAccessLoading();
-}
-
-final class NotificationsAccessError extends NotificationsListState {
-  const NotificationsAccessError({required this.error});
-
-  final Object error;
-}
-
-final class NotificationsSignedOut extends NotificationsListState {
-  const NotificationsSignedOut();
-}
-
-final class NotificationsActivityLoading extends NotificationsListState {
-  const NotificationsActivityLoading({required super.uid});
-}
-
-final class NotificationsActivityError extends NotificationsListState {
-  const NotificationsActivityError({required super.uid, this.error});
-
-  final Object? error;
-}
-
-final class NotificationsEmpty extends NotificationsListState {
-  const NotificationsEmpty({required super.uid});
-}
-
-final class NotificationsContent extends NotificationsListState {
-  const NotificationsContent({
-    required super.uid,
-    required this.visibleNotifications,
-    required this.groups,
-    this.markingAllRead = false,
-  });
-
-  final List<ActivityNotification> visibleNotifications;
   final List<NotificationDayGroup> groups;
 
-  /// Everything already reads as read while that saves; a failure brings the
-  /// dots and the action back.
-  final bool markingAllRead;
-
-  @override
-  bool get showMarkAllReadAction =>
-      !markingAllRead && unreadNotifications.isNotEmpty;
-
-  @override
-  List<ActivityNotification> get unreadNotifications => [
-    for (final notification in visibleNotifications)
-      if (notification.isUnread) notification,
-  ];
+  /// What Mark all read marks; without any the page has no such button.
+  final List<ActivityNotification> unread;
 }
 
 final class NotificationDayGroup {

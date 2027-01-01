@@ -397,22 +397,12 @@ class EventYourBookingSection extends StatelessWidget {
                 : l10n.eventPageCompanionBefore,
             onTap: onOpenCompanion,
           ),
-        if (state.chat != EventPageChat.hidden)
-          CatchIndexRow(
+        if (state.chat == EventPageChat.open)
+          CatchLinkRow(
             icon: CatchIcons.chat,
             title: l10n.eventChatTitle,
-            subtitle: state.chat == EventPageChat.failed
-                ? l10n.eventPageChatFailed
-                : over
-                ? l10n.eventPageChatAfter
-                : l10n.eventChatEntryBody,
-            end: state.chat == EventPageChat.failed
-                ? CatchRowEnd.action(
-                    label: l10n.eventPageChatRetry,
-                    onPressed: onRetryChat,
-                  )
-                : const CatchRowEnd.opens(),
-            onTap: state.chat == EventPageChat.failed ? null : onOpenChat,
+            support: over ? l10n.eventPageChatAfter : l10n.eventChatEntryBody,
+            onTap: onOpenChat,
           ),
         if (state.canLeave || state.preferences)
           CatchLinkRow(
@@ -424,6 +414,19 @@ class EventYourBookingSection extends StatelessWidget {
                 ? l10n.eventPageManageBody
                 : l10n.eventPagePreferencesBody,
             onTap: onManage,
+          ),
+        // Last, or it would read as the reason for the row under it.
+        if (state.chat == EventPageChat.failed)
+          CatchNotice.inline(
+            tone: CatchNoticeTone.danger,
+            title: l10n.eventChatTitle,
+            body: l10n.eventPageChatFailed,
+            actions: [
+              CatchNoticeAction(
+                label: l10n.eventPageChatRetry,
+                onPressed: onRetryChat,
+              ),
+            ],
           ),
       ],
     );

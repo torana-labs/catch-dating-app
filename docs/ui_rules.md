@@ -372,6 +372,8 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
   of 10 and 8 apart, in the row button's fill, and the given answer in ink.
   Pressing the given answer again does something only where the page says so. A
   label that doesn't fit goes two to a line, or one, before a word is cut.
+  Reactions to a message are answers too: up to six emoji, each as wide as it
+  needs, and the reader's own in ink.
 - **Switches.** The phone's own, in ink: 51 × 31 on iPhone, 52 × 32 on Android
   and the web. There is no other size.
 - **Fields.** An outlined box with 10 corners. The label sits above in

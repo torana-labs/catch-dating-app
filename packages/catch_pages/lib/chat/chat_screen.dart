@@ -463,11 +463,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ChatInput(
             controller: _textController,
             sending: routeState.sendMessagePending,
-            onSend: chatState.composerDisabledReason == null ? _send : null,
-            onSendImage: chatState.composerDisabledReason == null
-                ? _sendImage
-                : null,
-            disabledReason: chatState.composerDisabledReason,
+            onSend: chatState.composerBlock == null ? _send : null,
+            onSendImage: chatState.composerBlock == null ? _sendImage : null,
+            disabledReason: switch (chatState.composerBlock) {
+              null => null,
+              HostChatComposerBlock.loading => context.l10n.chatComposerLoading,
+              HostChatComposerBlock.unavailable =>
+                context.l10n.chatComposerUnavailable,
+              HostChatComposerBlock.closed => context.l10n.chatComposerClosed,
+            },
             sendingImage: routeState.sendImagePending,
           ),
       ],

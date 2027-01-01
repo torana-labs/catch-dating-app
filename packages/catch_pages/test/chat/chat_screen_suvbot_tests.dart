@@ -82,15 +82,7 @@ void _registerChatScreenSuvbotTests() {
 
       expect(find.text('Suvbot'), findsOneWidget);
       expect(find.text('Suvbot controls'), findsOneWidget);
-      expect(find.text('No typing needed'), findsOneWidget);
-      expect(find.text('Refresh all'), findsOneWidget);
       expect(find.text('Check setup'), findsOneWidget);
-      expect(find.text('Create a test state'), findsOneWidget);
-      expect(find.text('Signups'), findsOneWidget);
-      expect(find.text('Post-event'), findsOneWidget);
-      expect(find.text('Chats'), findsOneWidget);
-      expect(find.text('Payments'), findsOneWidget);
-      expect(find.text('Reset...'), findsOneWidget);
       expect(find.text('You both ran'), findsNothing);
       expect(find.byType(TextField), findsNothing);
       expect(find.byIcon(CatchIcons.photo), findsNothing);
@@ -101,16 +93,19 @@ void _registerChatScreenSuvbotTests() {
 
       expect(suvbotRepository.calls.single.actionId, 'checkDemoState');
 
-      await tester.tap(find.text('Reset...'));
+      await tester.tap(find.text('Suvbot controls'));
       await pumpFeatureUi(tester);
       expect(find.text('Reset demo state'), findsOneWidget);
       expect(find.text('Delete demo chat state.'), findsOneWidget);
-      expect(find.byType(ListTile), findsNothing);
+      await tester.ensureVisible(find.text('Reset chats'));
       await tester.tap(find.text('Reset chats'));
       await pumpFeatureUi(tester);
 
       expect(suvbotRepository.calls.last.actionId, 'resetChats');
 
+      await tester.tap(find.text('Suvbot controls'));
+      await pumpFeatureUi(tester);
+      await tester.ensureVisible(find.text('Mutual pick tester'));
       await tester.tap(find.text('Mutual pick tester'));
       await pumpFeatureUi(tester);
       expect(find.byType(TextField), findsOneWidget);

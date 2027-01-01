@@ -98,29 +98,21 @@ class EventChatMessageTile extends StatelessWidget {
           maxLines: 2,
         ),
       if (reactions.isNotEmpty)
-        CatchStack(
-          direction: CatchStackDirection.row,
-          gap: CatchStackGap.g4,
-          align: CatchStackAlign.center,
-          wrap: true,
-          children: [
+        CatchAnswerInput<EventChatReaction>.reactions(
+          optionKeyBuilder: (reaction) => ValueKey<String>(
+            'event-chat-reaction-${message.messageId}-${reaction.name}',
+          ),
+          options: [
             for (final reaction in reactions)
-              CatchChip.choice(
-                key: ValueKey<String>(
-                  'event-chat-reaction-${message.messageId}-${reaction.name}',
-                ),
+              CatchOption(
+                value: reaction,
                 label: '${reaction.emoji} ${message.reactionCounts[reaction]}',
-                semanticsLabel: eventChatReactionLabel(context, reaction),
-                selected: message.myReaction == reaction,
-                mode: CatchChipMode.single,
-                size: CatchChipSize.sm,
-                onPressed: enabled
-                    ? () => onReaction(
-                        message.myReaction == reaction ? null : reaction,
-                      )
-                    : null,
+                semanticLabel: eventChatReactionLabel(context, reaction),
               ),
           ],
+          value: message.myReaction,
+          onChanged: enabled ? onReaction : null,
+          onGivenPressed: () => onReaction(null),
         ),
     ];
     return CatchChatBubble(
@@ -185,8 +177,8 @@ String eventChatReactionLabel(
   EventChatReaction.thanks => context.l10n.eventChatReactionThanks,
 };
 
-/// The reaction picker over the composer: every reaction as a chip, the
-/// viewer's own selected; picking it again takes it back.
+/// The reaction picker over the composer: every reaction as a button, the
+/// viewer's own filled; picking it again takes it back.
 class EventChatReactionSection extends StatelessWidget {
   const EventChatReactionSection({
     super.key,
@@ -208,21 +200,18 @@ class EventChatReactionSection extends StatelessWidget {
       ),
       dividers: CatchSectionPlacement.none,
       children: [
-        CatchStack(
-          direction: CatchStackDirection.row,
-          gap: CatchStackGap.g8,
-          wrap: true,
-          children: [
+        CatchAnswerInput<EventChatReaction>.reactions(
+          options: [
             for (final reaction in EventChatReaction.values)
-              CatchChip.choice(
+              CatchOption(
+                value: reaction,
                 label: reaction.emoji,
-                semanticsLabel: eventChatReactionLabel(context, reaction),
-                selected: selected == reaction,
-                mode: CatchChipMode.single,
-                onPressed: () =>
-                    onSelected(selected == reaction ? null : reaction),
+                semanticLabel: eventChatReactionLabel(context, reaction),
               ),
           ],
+          value: selected,
+          onChanged: onSelected,
+          onGivenPressed: () => onSelected(null),
         ),
       ],
     ),

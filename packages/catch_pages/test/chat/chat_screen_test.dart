@@ -800,7 +800,7 @@ void main() {
       expect(state.messageOtherName, 'Aarav');
       expect(state.messagesRetryIntent, isNull);
       expect(state.suvbotActionsRetryIntent, isNull);
-      expect(state.composerDisabledReason, isNull);
+      expect(state.composerBlock, isNull);
     });
 
     test('names host fallback and disabled composer states', () {
@@ -843,8 +843,8 @@ void main() {
 
       expect(fallback.name, 'Host conversation');
       expect(fallback.safetyTargetName, 'this person');
-      expect(loading.composerDisabledReason, 'Loading chat...');
-      expect(blocked.composerDisabledReason, 'This chat is closed.');
+      expect(loading.composerBlock, HostChatComposerBlock.loading);
+      expect(blocked.composerBlock, HostChatComposerBlock.closed);
     });
 
     test('scopes Cross Paths plans and closes the composer after expiry', () {
@@ -867,7 +867,7 @@ void main() {
       expect(state.shareCardEnabled, isFalse);
       expect(state.profileNavigationEnabled, isTrue);
       expect(state.safetyActionsEnabled, isTrue);
-      expect(state.composerDisabledReason, 'This chat is closed.');
+      expect(state.composerBlock, HostChatComposerBlock.closed);
     });
 
     test('marks Block disabled while it is pending', () {
