@@ -53,7 +53,7 @@ void main() {
     });
     CatchBadgeTone onTheRoad({required bool late}) => programTripBadge(
       l10n,
-      plannerTrips.firstWhere(
+      plannerTrips.trips.firstWhere(
         (trip) =>
             trip.status == TransportTripStatus.enRoute &&
             programTripNeedsLook(trip, plannerNow) == late,
