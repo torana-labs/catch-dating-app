@@ -147,7 +147,7 @@ void _registerProfileShellLayoutTests() {
 
     for (final (label, emptyValue) in [
       ('Email', 'Add email'),
-      ('Instagram', 'Add instagram'),
+      ('Instagram', 'Add Instagram'),
       ('Job title', 'Add job title'),
       ('Company', 'Add company'),
     ]) {
@@ -167,12 +167,15 @@ void _registerProfileShellLayoutTests() {
       expect(find.text('+ $label'), findsNothing);
     }
 
-    final workoutTile = _profileInfoTile('Workout');
+    final workoutTile = _choiceRow('workout');
     await _dragProfileTabUntilVisible(tester, workoutTile);
     expect(
       find.descendant(
         of: workoutTile,
-        matching: find.textContaining('Add workout', findRichText: true),
+        matching: find.textContaining(
+          'How often do you work out?',
+          findRichText: true,
+        ),
       ),
       findsOneWidget,
     );

@@ -114,12 +114,12 @@ class _StaffHotelDeskScreenState extends ConsumerState<StaffHotelDeskScreen> {
             ),
           ),
           live: l10n.hostStaffHotelLive,
-          button: CatchTopBarButton(
+          button: CatchTopBarAction(
             key: const ValueKey<String>('staff-hotel-departures'),
             label: l10n.hostStaffDeparturesOpen,
             icon: CatchIcons.directions,
             // A phone keeps the whole title and the desk's time.
-            compact: CatchTopBarButtonMode.icon,
+            compact: CatchTopBarActionMode.icon,
             onPressed: () => context.pushNamed(
               Routes.hostWorkHotelScreen.name,
               pathParameters: {

@@ -57,7 +57,7 @@ class CatchScreenView<V> {
 
   /// This view's labelled button in the top bar, in place of the screen's
   /// own; the bar sizes it. A screen and its view never both set one.
-  final CatchTopBarButton? button;
+  final CatchTopBarAction? button;
 
   /// Header icon actions and menus for this view, after the screen's own.
   final List<Widget> actions;

@@ -1,7 +1,6 @@
 import 'package:catch_ui/src/components/catch_action_menu.dart';
 import 'package:catch_ui/src/components/catch_answer_input.dart';
 import 'package:catch_ui/src/components/catch_checkbox_input.dart';
-import 'package:catch_ui/src/components/catch_chip.dart';
 import 'package:catch_ui/src/components/catch_icon_action.dart';
 import 'package:catch_ui/src/components/catch_index_row_parts.dart';
 import 'package:catch_ui/src/components/catch_option.dart';
@@ -69,11 +68,6 @@ sealed class CatchRowEnd {
       optionKeyBuilder: optionKeyBuilder,
     ),
   );
-
-  /// Retiring: the last one is a form question's Optional and Required, which
-  /// becomes a switch. An answer is [answer].
-  const factory CatchRowEnd.choice(List<CatchChip> chips) =
-      CatchRowEndControl.chips;
 }
 
 final class CatchRowEndNone extends CatchRowEnd {
@@ -136,7 +130,7 @@ final class CatchRowEndAction extends CatchRowEnd {
 }
 
 final class CatchRowEndControl extends CatchRowEnd {
-  CatchRowEndControl(Widget control)
+  CatchRowEndControl(this.control)
     : assert(
         control is CatchToggleInput ||
             control is CatchCheckboxInput ||
@@ -144,13 +138,10 @@ final class CatchRowEndControl extends CatchRowEnd {
             control is CatchActionMenu ||
             control is CatchIconAction,
         "A row's control is a kit switch, checkbox, stepper, menu or icon.",
-      ),
-      controls = [control];
+      );
 
-  CatchRowEndControl.answer(CatchAnswerInput<Object> input)
-    : controls = [input];
+  const CatchRowEndControl.answer(CatchAnswerInput<Object> input)
+    : control = input;
 
-  const CatchRowEndControl.chips(List<CatchChip> chips) : controls = chips;
-
-  final List<Widget> controls;
+  final Widget control;
 }

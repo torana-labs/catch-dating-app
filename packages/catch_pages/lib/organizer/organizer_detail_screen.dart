@@ -12,6 +12,7 @@ import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_pages/organizer/organizer_host_contact_controller.dart';
 import 'package:catch_pages/organizer/organizer_share.dart';
 import 'package:catch_pages/organizer/widgets/organizer_detail_body.dart';
+import 'package:catch_pages/profile/finish_profile_first.dart';
 import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/app_config.dart';
@@ -23,9 +24,9 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
+import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -49,6 +50,9 @@ class OrganizerDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
+  /// The host Message was pressed for last; a failure stands over their row.
+  String? _messaged;
+
   @override
   void initState() {
     super.initState();
@@ -60,6 +64,36 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
           AnalyticsEvents.organizerViewed,
           parameters: {AnalyticsParameters.organizerId: widget.organizerId},
         );
+  }
+
+  Future<void> _messageHost(
+    BuildContext buttonContext,
+    OrganizerHostProfile host,
+  ) async {
+    setState(() => _messaged = host.uid);
+    final String matchId;
+    try {
+      matchId = await OrganizerHostContactController.startConversationMutation
+          .run(
+            ref,
+            (tx) => tx
+                .get(organizerHostContactControllerProvider.notifier)
+                .startConversation(
+                  organizerId: widget.organizerId,
+                  hostUid: host.uid,
+                ),
+          );
+    } on Object {
+      // The notice over their row says why.
+      return;
+    }
+    if (!buttonContext.mounted) return;
+    unawaited(
+      buttonContext.pushNamed(
+        Routes.chatScreen.name,
+        pathParameters: {'matchId': matchId},
+      ),
+    );
   }
 
   @override
@@ -146,48 +180,33 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
         BuildContext buttonContext,
         OrganizerHostProfile host,
       ) async {
-        final matchId = await OrganizerHostContactController
-            .startConversationMutation
-            .run(
-              ref,
-              (tx) => tx
-                  .get(organizerHostContactControllerProvider.notifier)
-                  .startConversation(
-                    organizerId: organizerId,
-                    hostUid: host.uid,
-                  ),
-            );
-        if (!buttonContext.mounted) return;
-        unawaited(
-          buttonContext.pushNamed(
-            Routes.chatScreen.name,
-            pathParameters: {'matchId': matchId},
+        if (finishProfileFirst(
+          buttonContext,
+          profile: screenState.userProfile,
+          now: now,
+          reason: ProfileCompletionReason.message,
+          from: Routes.organizerDetailScreen.path.replaceFirst(
+            ':organizerId',
+            organizerId,
           ),
-        );
+        )) {
+          return;
+        }
+        await _messageHost(buttonContext, host);
       }
 
-      listenToCatchMutationErrors(
-        context,
-        ref,
-        mutations: [
-          OrganizerFollowController.pushNotificationsMutation,
-          OrganizerHostContactController.startConversationMutation,
-        ],
+      // A failed follow, or a failed change to its alerts, is said under its
+      // button.
+      final followFailure =
+          failedMutationError(joinMutation) ??
+          failedMutationError(leaveMutation) ??
+          failedMutationError(pushMutation);
+      final messageFailure = failedMutationError(messageHostMutation);
+      String say(Object error) => appErrorMessage(
+        error,
+        l10n: context.l10n,
+        context: AppErrorContext.organizer,
       );
-      // A failed follow is said under its button.
-      final followError = joinMutation.hasError
-          ? mutationErrorMessage(
-              joinMutation,
-              l10n: context.l10n,
-              context: AppErrorContext.organizer,
-            )
-          : leaveMutation.hasError
-          ? mutationErrorMessage(
-              leaveMutation,
-              l10n: context.l10n,
-              context: AppErrorContext.organizer,
-            )
-          : null;
       final page = bodyState.page;
       void share(BuildContext buttonContext) => showOrganizerShareCardSheet(
         buttonContext,
@@ -230,12 +249,20 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
           body: OrganizerDetailBody(
             state: bodyState,
             now: now,
-            followError: followError,
+            followError: followFailure == null ? null : say(followFailure),
+            messageFailure: switch ((_messaged, messageFailure)) {
+              (final hostUid?, final error?) => (
+                hostUid: hostUid,
+                message: say(error),
+              ),
+              _ => null,
+            },
             onClaim: claimPath == null
                 ? null
                 : () => openPage(AppConfig.publicSiteUrl.resolve(claimPath)),
             onReport: () =>
                 openPage(AppConfig.publicSiteUrl.resolve(page.reportPath)),
+            // The page says each failure itself, so nothing is left to catch.
             followHandlers: OrganizerFollowHandlers(
               onSignIn: () => context.go(
                 Uri(
@@ -247,26 +274,31 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
                   ? null
                   : () {
                       OrganizerFollowController.leaveMutation.reset(ref);
-                      OrganizerFollowController.joinMutation.run(
-                        ref,
-                        (tx) async => tx
-                            .get(organizerFollowControllerProvider.notifier)
-                            .join(organizerId),
-                      );
+                      OrganizerFollowController.joinMutation
+                          .run(
+                            ref,
+                            (tx) async => tx
+                                .get(organizerFollowControllerProvider.notifier)
+                                .join(organizerId),
+                          )
+                          .ignore();
                     },
               onUnfollow: followMutating
                   ? null
                   : () {
                       OrganizerFollowController.joinMutation.reset(ref);
-                      OrganizerFollowController.leaveMutation.run(
-                        ref,
-                        (tx) async => tx
-                            .get(organizerFollowControllerProvider.notifier)
-                            .leave(organizerId),
-                      );
+                      OrganizerFollowController.leaveMutation
+                          .run(
+                            ref,
+                            (tx) async => tx
+                                .get(organizerFollowControllerProvider.notifier)
+                                .leave(organizerId),
+                          )
+                          .ignore();
                     },
-              onToggleNotifications: () =>
-                  OrganizerFollowController.pushNotificationsMutation.run(
+              onToggleNotifications: () => OrganizerFollowController
+                  .pushNotificationsMutation
+                  .run(
                     ref,
                     (tx) async => tx
                         .get(organizerFollowControllerProvider.notifier)
@@ -275,7 +307,8 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
                           enabled:
                               !(followState?.pushNotificationsEnabled ?? false),
                         ),
-                  ),
+                  )
+                  .ignore(),
             ),
             onEventSelected: (event) {
               // An imported event opens where it is sold, as on the website.

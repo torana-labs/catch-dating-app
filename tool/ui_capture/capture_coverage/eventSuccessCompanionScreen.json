@@ -49,6 +49,7 @@
     "event_success_companion_wingman_submitted",
     "event_success_companion_afterglow_feedback",
     "event_success_companion_feedback_pending",
+    "event_success_companion_feedback_error",
     "event_success_companion_text_scale_2",
     "event_success_companion_reduced_motion",
     "guest_checked_in_quiz"

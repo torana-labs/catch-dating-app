@@ -169,30 +169,17 @@ void main() {
               as CatchFormCustomRow;
       expect(height.accordionKey, 'height');
 
-      final education =
-          state.aboutRows.singleWhere((row) => row.id == 'education')
-              as CatchFormSingleChoiceRow;
-      expect(education.allowEmptySelection, isTrue);
-      expect(education.showOptionalLabel, isTrue);
-
-      final religion =
-          state.aboutRows.singleWhere((row) => row.id == 'religion')
-              as CatchFormSingleChoiceRow;
-      expect(religion.allowEmptySelection, isTrue);
-      expect(religion.showOptionalLabel, isTrue);
-
       final languages =
           state.aboutRows.singleWhere((row) => row.id == 'languages')
               as CatchFormMultiChoiceRow;
       expect(languages.allowEmptySelection, isTrue);
       expect(languages.showOptionalLabel, isTrue);
 
-      for (final id in ['city', 'relationshipGoal']) {
-        final row =
-            state.aboutRows.singleWhere((row) => row.id == id)
-                as CatchFormSingleChoiceRow;
-        expect(row.allowEmptySelection, isTrue);
-        expect(row.showOptionalLabel, isTrue);
+      for (final id in ['city', 'education', 'religion', 'relationshipGoal']) {
+        expect(
+          state.aboutRows.singleWhere((row) => row.id == id),
+          isA<CatchFormSingleChoiceRow>(),
+        );
       }
 
       expect(

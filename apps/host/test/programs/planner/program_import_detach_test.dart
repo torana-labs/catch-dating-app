@@ -109,7 +109,7 @@ void main() {
 
       await tester.tap(find.text('Take out of their group'));
       await pumpFeatureUi(tester);
-      await tester.tap(find.text('Detach'));
+      await tester.tap(find.text('Take them out'));
       await pumpFeatureUi(tester);
 
       expect(functions.detachPayloads, [
@@ -128,7 +128,7 @@ void main() {
       await _check(tester);
       await tester.tap(find.text('Take out of their group'));
       await pumpFeatureUi(tester);
-      await tester.tap(find.text('Detach'));
+      await tester.tap(find.text('Take them out'));
       await pumpFeatureUi(tester);
 
       expect(functions.detachPayloads, hasLength(1));

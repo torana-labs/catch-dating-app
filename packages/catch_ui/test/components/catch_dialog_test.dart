@@ -8,6 +8,35 @@ import '../support/pump_helpers.dart';
 enum _Decision { share, mute, block }
 
 void main() {
+  testWidgets('a long question in large text keeps its answers on screen', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: CatchTheme.light,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: const TextScaler.linear(2)),
+          child: child!,
+        ),
+        home: CatchDialog<bool>.confirmation(
+          title: 'Delete account?',
+          message: 'This can’t be undone. ' * 30,
+          actions: const [
+            CatchDialogAction(label: 'Cancel', value: false),
+            CatchDialogAction(label: 'Delete', value: true),
+          ],
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(tester.getBottomLeft(find.text('Delete')).dy, lessThan(844));
+  });
+
   for (final scale in [1.0, 2.0]) {
     testWidgets('confirmation returns a typed stacked action at scale $scale', (
       tester,

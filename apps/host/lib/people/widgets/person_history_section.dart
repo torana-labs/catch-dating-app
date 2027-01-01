@@ -8,14 +8,12 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 
 /// The day a thing happened, with its year once it was not this one: a
 /// person's history can go back years.
-String _historyDate(BuildContext context, DateTime at) =>
-    at.year == DateTime.now().year
+String _historyDate(DateTime at) => at.year == DateTime.now().year
     ? AppTimeFormatters.weekdayDayMonth(at)
-    : DateFormat.yMMMd(context.l10n.localeName).format(at);
+    : AppTimeFormatters.monthDayYear(at);
 
 /// The newest messages between the team and a person, latest first: what
 /// they wrote, what the team wrote, and the updates and group messages that
@@ -102,7 +100,7 @@ class HostPersonMessageRow extends StatelessWidget {
     final l10n = context.l10n;
     final title = hostPersonMessageTitle(l10n, message);
     final words = hostPersonMessageBody(l10n, message);
-    final date = _historyDate(context, message.occurredAt);
+    final date = _historyDate(message.occurredAt);
     return CatchIndexRow(
       title: title,
       titleMaxLines: 2,
@@ -197,7 +195,7 @@ class HostPersonOriginsSection extends StatelessWidget {
             title: hostPersonOriginLabel(l10n, origin.sourceKind),
             titleMaxLines: 2,
             body: origin.formTitle ?? origin.eventTitle,
-            end: CatchRowEnd.value(_historyDate(context, origin.observedAt)),
+            end: CatchRowEnd.value(_historyDate(origin.observedAt)),
             density: CatchIndexRowSize.compact,
             onTap: null,
           ),
@@ -313,7 +311,7 @@ class HostPersonWhatsappRow extends StatelessWidget {
     final formTitle = this.formTitle;
     final decidedAt = this.decidedAt;
     final l10n = context.l10n;
-    final date = decidedAt == null ? null : _historyDate(context, decidedAt);
+    final date = decidedAt == null ? null : _historyDate(decidedAt);
     final proof = !proven
         ? l10n.hostPeopleWhatsappNoProof
         : formTitle != null && date != null

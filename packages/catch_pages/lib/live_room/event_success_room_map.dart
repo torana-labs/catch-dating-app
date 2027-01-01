@@ -138,12 +138,6 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
     EventSuccessLayoutUnit? unitById(String? unitId) => unitId == null
         ? null
         : widget.layout.units.where((unit) => unit.id == unitId).firstOrNull;
-    final viewerUnit = unitById(
-      widget.assignments
-          .where((assignment) => assignment.uid == widget.viewerUid)
-          .firstOrNull
-          ?.layoutUnitId,
-    );
     // Room reading order: front row first, left to right, then the layout's
     // own order for units that share a cell.
     final units = [...widget.layout.units]..sort(_compareReadingOrder);
@@ -201,7 +195,14 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
                       .where((color) => color.format == format)
                       .first,
             padding: CatchSurfacePadding.md,
-            child: CatchText(unit.label, variant: CatchTextVariant.titleRow),
+            child: CatchText(
+              own
+                  ? context.l10n.eventSuccessRoomMapOwnUnit(
+                      unitLabel: unit.label,
+                    )
+                  : unit.label,
+              variant: CatchTextVariant.titleRow,
+            ),
           ),
         );
         continue;
@@ -289,11 +290,7 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
             title: context.l10n.eventSuccessRoomMapTitle,
             children: [
               CatchText(
-                viewerUnit == null
-                    ? context.l10n.eventSuccessRoomMapSubtitle
-                    : context.l10n.eventSuccessRoomMapYourPlace(
-                        unitLabel: viewerUnit.label,
-                      ),
+                context.l10n.eventSuccessRoomMapSubtitle,
                 variant: CatchTextVariant.bodySmall,
                 tone: CatchTextTone.secondary,
               ),

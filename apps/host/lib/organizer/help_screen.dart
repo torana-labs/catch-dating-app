@@ -6,19 +6,15 @@ import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
-import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Help: the guides, the terms, the privacy policy and which version this is.
 /// Each opens on the website, and one that is not set up is not shown. It
 /// needs no organizer, so someone new can read them too.
 class OrganizerHelpScreen extends ConsumerStatefulWidget {
-  const OrganizerHelpScreen({super.key, this.initialOrganizerId});
-
-  final String? initialOrganizerId;
+  const OrganizerHelpScreen({super.key});
 
   @override
   ConsumerState<OrganizerHelpScreen> createState() =>
@@ -63,13 +59,7 @@ class _OrganizerHelpScreenState extends ConsumerState<OrganizerHelpScreen> {
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: l10n.hostOrganizerRowHelp,
-          back: CatchTopBarBack(
-            label: l10n.hostOrganizerBack,
-            onPressed: () => context.goNamed(
-              Routes.hostOrganizerScreen.name,
-              queryParameters: {'organizerId': ?widget.initialOrganizerId},
-            ),
-          ),
+          back: CatchTopBarBack(label: l10n.hostOrganizerBack),
         ),
         body: CatchPageBody.screen(
           gap: CatchPageBodyGap.tight,

@@ -1,6 +1,5 @@
 import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_profiles/domain/profile_readiness.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:flutter/foundation.dart';
 
@@ -183,16 +182,16 @@ EventDetailSocialState eventDetailSocialStateFrom({
   required DateTime now,
 }) {
   final isMember = isAuthenticated && userProfile != null;
-  final isSocialReady = isMember && userProfile.hasSocialReadyProfileOn(now);
   final reviewAccessStarted = !event.endTime.isAfter(now);
+  // An unfinished profile doesn't hide it: pressing it opens the profile.
   final canWrite =
-      isSocialReady &&
+      isAuthenticated &&
       !renderAsHost &&
       !event.isCancelled &&
       participation?.status == EventParticipationStatus.attended &&
       reviewAccessStarted;
   final canRespond = isMember && renderAsHost && hasReviews;
-  final reviews = !isMember
+  final reviews = !isMember && !canWrite
       ? const EventDetailReviewsState.hidden()
       : hasReviews
       ? EventDetailReviewsState.content(

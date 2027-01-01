@@ -156,7 +156,7 @@
         "required": false,
         "dartType": "double?",
         "tsType": "number | null",
-        "notes": "Equal rows only, without wrap: when an equal share of the row is narrower than this, the row breaks into full lines (four become two of two), and into a column when no even split fits."
+        "notes": "Equal rows only, without wrap: when an equal share of the row is narrower than this, the row breaks into full lines (four become two of two), and into a column when no even split fits. Buttons need none: an equal row takes the widest label's width as its least share."
       },
       {
         "name": "collapseBelow",
@@ -182,7 +182,7 @@
           "sidebar",
           "fit"
         ],
-        "notes": "Rows of two children: one child keeps 380 (narrow, layout.stackRailNarrow), 420 (wide, layout.stackRailWide), 240 (sidebar, layout.sidebar) or its own width, centred (fit), and the other takes the rest. Pair it with collapseBelow; a collapsed rail row keeps child order. React's stickyRail has no Dart counterpart: the lexicon caps booleans."
+        "notes": "Rows of two children: one child keeps 380 (narrow, layout.stackRailNarrow), 420 (wide, layout.stackRailWide), 240 (sidebar, layout.sidebar) or its own width, centred (fit), and the other takes the rest. Two buttons beside a fit rail are both fullWidth and stack when either label would need a second line. Pair it with collapseBelow; a collapsed rail row keeps child order. React's stickyRail has no Dart counterpart: the lexicon caps booleans."
       },
       {
         "name": "railSide",
@@ -270,7 +270,7 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "Use for a token gap between children; framework Column and Row stay legal for arrangement. On the web, columns lays equal cards out in up to four columns that step down with the stack's own width.",
+      "A row of buttons is equal, or has a fit rail: the stack asks each button the least width that holds its label on one line (CatchLineWidth) and stacks them when they would not all have it, so no label shrinks or wraps beside another. Use for a token gap between children; framework Column and Row stay legal for arrangement. On the web, columns lays equal cards out in up to four columns that step down with the stack's own width.",
       "The web-only as prop has no Dart counterpart."
     ]
   },

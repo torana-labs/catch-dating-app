@@ -90,15 +90,6 @@ Widget catchPageBodyContractStates(BuildContext context) {
           ),
         ),
       ),
-      const WidgetbookContractStateCard(
-        label: 'form-step-insets',
-        child: SizedBox(
-          height: WidgetbookPreviewLayout.insetPreviewHeight,
-          child: CatchPageBody.formStep(
-            child: WidgetbookContractBodySpec(label: 'Form step content'),
-          ),
-        ),
-      ),
       for (final lane in CatchPageBodySize.values)
         WidgetbookContractStateCard(
           label: lane == CatchPageBodySize.reading
