@@ -10,6 +10,7 @@ export const CHECKS = [
   ["size", "Text sizes come from the scale"],
   ["bar20", "The top bar title is the bar title size"],
   ["weight", "Text weights come from the allowed weights"],
+  ["textPair", "A text's size and weight belong to one role"],
   ["corner", "Corners come from the allowed corner sizes (or a pill or circle)"],
   ["btnH", "Buttons are one of the allowed heights"],
   ["chipH", "Chips are the allowed height"],
@@ -123,6 +124,7 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
   // Rule 5: text sizes and weights.
   const sizes = rules.text.sizes;
   const weights = rules.text.weights;
+  const pairs = new Set(rules.text.pairs);
   for (const t of d.texts) {
     if (t.s === null || t.s === undefined) continue;
     const ch = realChain(d, t.o, rules);
@@ -137,15 +139,21 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
       out[key].push(f(key, {value: s, piece: own, variant: v, label: t.t, r: t.r}));
     }
     if (!weights.includes(t.w)) out.weight.push(f("weight", {value: t.w, piece: own, variant: v, label: t.t, r: t.r}));
+    // Each is on its own scale, but no role has the two together.
+    else if ((bar ? rules.text.barTitleSizes : sizes).includes(s) && !pairs.has(`${s}/${t.w}`)) {
+      out.textPair.push(f("textPair", {value: `${s}/${t.w}`, piece: own, variant: v, label: t.t, r: t.r}));
+    }
   }
 
   // Rule 9: corners.
   const corners = rules.corners;
   for (const b of d.boxes) {
     const r = b.rad;
-    const [, , w, h] = b.r;
-    if (r === null || r === undefined || r === -1 || Math.min(w, h) < corners.minSide) continue;
-    if (r >= Math.min(w, h) / 2 - corners.pillTolerance) continue;
+    const side = Math.min(b.r[2], b.r[3]);
+    if (r === null || r === undefined || r === -1 || side < corners.minSide) continue;
+    if (r >= side / 2 - corners.pillTolerance) continue;
+    const {small} = corners;
+    if (side <= small.maxSide && pyRound(r, 1) === small.radius) continue;
     if (!corners.allowed.includes(pyRound(r, 1))) {
       out.corner.push(f("corner", {value: r, piece: owner(d, b.o, rules), r: b.r}));
     }
@@ -366,6 +374,7 @@ export function findingKey(x) {
     case "size":
     case "bar20":
     case "weight":
+    case "textPair":
     case "corner":
       return `${x.value} · ${x.piece}`;
     case "btnH":
