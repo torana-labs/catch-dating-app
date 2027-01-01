@@ -77,7 +77,7 @@ final class HostSendsControllerProvider
 }
 
 String _$hostSendsControllerHash() =>
-    r'70d771f9fb8b9b0130608169c6d7b837fa4f9553';
+    r'ca57d74f12512a85960712a5c0f6a6e0c9b4d46c';
 
 /// Sends, composed from the send history pages, the manual handoff pages,
 /// the messaging setup, the follower update quota, and the organizer's

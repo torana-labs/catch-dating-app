@@ -1,8 +1,5 @@
-import 'package:flutter/foundation.dart';
-
 /// What an organizer may still send to followers, and how much of it can also
 /// go out on WhatsApp.
-@immutable
 class FollowerUpdateAllowance {
   const FollowerUpdateAllowance({this.nextUpdateAt, this.whatsapp});
 
@@ -43,7 +40,6 @@ class FollowerUpdateAllowance {
 
 /// Updates an organizer may still send on WhatsApp in [days] days. Past
 /// [limit], an update goes out in the app only.
-@immutable
 class FollowerWhatsappAllowance {
   const FollowerWhatsappAllowance({
     required this.limit,

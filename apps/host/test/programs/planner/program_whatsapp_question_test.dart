@@ -5,6 +5,7 @@ import 'package:catch_host_app/programs/planner/program_messages_body.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_whatsapp_question.dart';
 import 'package:catch_programmes/domain/program_message_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -66,7 +67,7 @@ void main() {
       await tester.pump();
       expect(sent, [version], reason: 'a second tap sends nothing more');
       answer.complete();
-      await tester.pumpAndSettle();
+      await pumpFeatureUi(tester);
       expect(find.text(question), findsNothing);
     });
   }
@@ -85,10 +86,10 @@ void main() {
       ),
     );
     await tester.tap(_agreed);
-    await tester.pumpAndSettle();
+    await pumpFeatureUi(tester);
     expect(find.text(_wedding), findsOneWidget);
     await tester.tap(_agreed);
-    await tester.pumpAndSettle();
+    await pumpFeatureUi(tester);
     expect(tries, 2);
     expect(find.text(_wedding), findsNothing);
   });
