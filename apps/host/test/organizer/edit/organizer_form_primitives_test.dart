@@ -160,7 +160,9 @@ void main() {
       ),
     );
 
-    final admissionField = tester.widget<CatchField>(field('How people get in'));
+    final admissionField = tester.widget<CatchField>(
+      field('How people get in'),
+    );
     expect(admissionField.open, isNull);
     expect(admissionField.initiallyOpen, isFalse);
     await tester.tap(field('How people get in'));

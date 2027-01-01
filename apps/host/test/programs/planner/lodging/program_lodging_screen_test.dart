@@ -183,10 +183,7 @@ void main() {
     repository.current = ProgramLodgingReview.fromCallableData(json);
     await _pump(tester, repository);
     expect(find.text('Hotel confirmed: Hotel'), findsNothing);
-    expect(
-      _button(tester, 'Save that Hotel confirmed').onPressed,
-      isNull,
-    );
+    expect(_button(tester, 'Save that Hotel confirmed').onPressed, isNull);
     expect(_button(tester, 'Approve proposal').onPressed, isNotNull);
     expect(_button(tester, 'Publish rooms to guests').onPressed, isNull);
   });
