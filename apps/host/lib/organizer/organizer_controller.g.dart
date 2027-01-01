@@ -530,7 +530,7 @@ final class OrganizerTabControllerProvider
 }
 
 String _$organizerTabControllerHash() =>
-    r'da6d5f4cb8150abb5d68d0cb4cb3f87ed25168f4';
+    r'6a0d1e2b22cedc87f567e5bee2f7c3d12f5f4731';
 
 /// The Organizer tab composed from its read owners. Each row reads only what
 /// the signed-in person may see, and a row whose figure is missing still
@@ -556,114 +556,4 @@ final class OrganizerTabControllerFamily extends $Family
 
   @override
   String toString() => r'organizerTabControllerProvider';
-}
-
-/// The provider the organizer sells tickets through and where its account
-/// stands, for someone who sees money. Null where the app connects none, and
-/// the connection is null while it is read.
-
-@ProviderFor(organizerPayments)
-final organizerPaymentsProvider = OrganizerPaymentsFamily._();
-
-/// The provider the organizer sells tickets through and where its account
-/// stands, for someone who sees money. Null where the app connects none, and
-/// the connection is null while it is read.
-
-final class OrganizerPaymentsProvider
-    extends
-        $FunctionalProvider<
-          ({OrganizerConnection? connection, String provider})?,
-          ({OrganizerConnection? connection, String provider})?,
-          ({OrganizerConnection? connection, String provider})?
-        >
-    with $Provider<({OrganizerConnection? connection, String provider})?> {
-  /// The provider the organizer sells tickets through and where its account
-  /// stands, for someone who sees money. Null where the app connects none, and
-  /// the connection is null while it is read.
-  OrganizerPaymentsProvider._({
-    required OrganizerPaymentsFamily super.from,
-    required OrganizerTabRequest super.argument,
-  }) : super(
-         retry: null,
-         name: r'organizerPaymentsProvider',
-         isAutoDispose: true,
-         dependencies: null,
-         $allTransitiveDependencies: null,
-       );
-
-  @override
-  String debugGetCreateSourceHash() => _$organizerPaymentsHash();
-
-  @override
-  String toString() {
-    return r'organizerPaymentsProvider'
-        ''
-        '($argument)';
-  }
-
-  @$internal
-  @override
-  $ProviderElement<({OrganizerConnection? connection, String provider})?>
-  $createElement($ProviderPointer pointer) => $ProviderElement(pointer);
-
-  @override
-  ({OrganizerConnection? connection, String provider})? create(Ref ref) {
-    final argument = this.argument as OrganizerTabRequest;
-    return organizerPayments(ref, argument);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(
-    ({OrganizerConnection? connection, String provider})? value,
-  ) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride:
-          $SyncValueProvider<
-            ({OrganizerConnection? connection, String provider})?
-          >(value),
-    );
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return other is OrganizerPaymentsProvider && other.argument == argument;
-  }
-
-  @override
-  int get hashCode {
-    return argument.hashCode;
-  }
-}
-
-String _$organizerPaymentsHash() => r'a34f5f8afb9724122ba2f833b3177922af132e31';
-
-/// The provider the organizer sells tickets through and where its account
-/// stands, for someone who sees money. Null where the app connects none, and
-/// the connection is null while it is read.
-
-final class OrganizerPaymentsFamily extends $Family
-    with
-        $FunctionalFamilyOverride<
-          ({OrganizerConnection? connection, String provider})?,
-          OrganizerTabRequest
-        > {
-  OrganizerPaymentsFamily._()
-    : super(
-        retry: null,
-        name: r'organizerPaymentsProvider',
-        dependencies: null,
-        $allTransitiveDependencies: null,
-        isAutoDispose: true,
-      );
-
-  /// The provider the organizer sells tickets through and where its account
-  /// stands, for someone who sees money. Null where the app connects none, and
-  /// the connection is null while it is read.
-
-  OrganizerPaymentsProvider call(OrganizerTabRequest request) =>
-      OrganizerPaymentsProvider._(argument: request, from: this);
-
-  @override
-  String toString() => r'organizerPaymentsProvider';
 }

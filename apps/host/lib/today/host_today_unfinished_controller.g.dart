@@ -102,7 +102,7 @@ final class HostTodayUnfinishedProvider
 }
 
 String _$hostTodayUnfinishedHash() =>
-    r'a4bb2988480ca7a2be512889ff3475ad6611897d';
+    r'778795d19b99a00f7c43bc83385fc85f75cabfa6';
 
 /// What this host started for [organizer] and has not finished. Contacts
 /// picked for a wedding lead, because only this row leads back to them. Then

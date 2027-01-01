@@ -1,9 +1,7 @@
 import 'package:catch_bookings/domain/host_request.dart';
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_host_app/today/host_todos.dart';
 import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:catch_insights/parts/host_analytics_metric_tile.dart';
-import 'package:catch_platform/schema_contracts/generated/host_attention_policies.g.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where Today is: still reading the events, showing tonight, showing the
@@ -49,25 +47,84 @@ class HostTodayRequestFocus {
   int get hashCode => Object.hash(eventId, kind);
 }
 
-/// What needs the host, most urgent first, and everyone waiting across the
-/// organizer's coming events.
+/// The people of one kind waiting on one coming event that no attention
+/// item covers yet, so Needs you still lists them.
+@immutable
+class HostTodayRequestGroup {
+  const HostTodayRequestGroup({
+    required this.focus,
+    required this.eventName,
+    required this.eventStart,
+    required this.count,
+  });
+
+  final HostTodayRequestFocus focus;
+  final String eventName;
+  final DateTime eventStart;
+  final int count;
+}
+
+/// What the host's own AI agents ask them to approve: the newest request in
+/// the server's words, and how many wait.
+@immutable
+class HostTodayAgentApprovals {
+  const HostTodayAgentApprovals({required this.headline, required this.count});
+
+  final String headline;
+  final int count;
+}
+
+/// The refunds the organizer's owner still makes by hand.
+@immutable
+class HostTodayRefunds {
+  const HostTodayRefunds({
+    required this.count,
+    required this.amounts,
+    required this.dueSince,
+  });
+
+  final int count;
+
+  /// The total in each currency, in minor units, by currency code.
+  final Map<String, int> amounts;
+
+  /// When the oldest became due.
+  final DateTime dueSince;
+}
+
+/// The open attention items, most urgent first, and everyone waiting across
+/// the organizer's coming events.
 @immutable
 class HostTodayNeedsYou {
   const HostTodayNeedsYou({
+    this.refunds,
+    this.agentApprovals,
     this.items = const <HostAttentionItem>[],
     this.requests = const <HostRequest>[],
+    this.requestGroups = const <HostTodayRequestGroup>[],
     this.requestsComplete = true,
     this.dueBeforeDoors = 0,
     this.checking = false,
     this.failed = false,
   });
 
+  /// Null when no guest waits for a refund the reader makes by hand. A
+  /// guest's money comes before everything else.
+  final HostTodayRefunds? refunds;
+
+  /// Null when no agent waits for an answer. They run out after a day, so
+  /// they come before [items].
+  final HostTodayAgentApprovals? agentApprovals;
   final List<HostAttentionItem> items;
 
   /// Everyone waiting across the coming events (join requests and
   /// waitlists), soonest event first, leaving out anyone with a block either
   /// way with the host.
   final List<HostRequest> requests;
+
+  /// Waiting people at events no join request or waitlist attention item
+  /// covers, soonest event first, after [items].
+  final List<HostTodayRequestGroup> requestGroups;
 
   /// False when the bounded requests read left people out.
   final bool requestsComplete;
@@ -82,16 +139,35 @@ class HostTodayNeedsYou {
   /// The attention queue or the requests could not be read.
   final bool failed;
 
-  /// This work with [todos] sorted in among it.
-  HostTodayNeedsYou withTodos(HostTodos todos) => HostTodayNeedsYou(
-    items: List.unmodifiable(
-      <HostAttentionItem>[...items, ...todos.of(HostAttentionLevel.needsYou)]
-        ..sort(compareHostAttentionItems),
-    ),
+  /// This work with [refunds] on top; [checking] while they are being read.
+  HostTodayNeedsYou withRefunds(
+    HostTodayRefunds? refunds, {
+    required bool checking,
+  }) => HostTodayNeedsYou(
+    refunds: refunds,
+    agentApprovals: agentApprovals,
+    items: items,
     requests: requests,
+    requestGroups: requestGroups,
     requestsComplete: requestsComplete,
     dueBeforeDoors: dueBeforeDoors,
-    checking: checking || todos.checking,
+    checking: this.checking || checking,
+    failed: failed,
+  );
+
+  /// This work with [approvals] added; [checking] while they are being read.
+  HostTodayNeedsYou withAgentApprovals(
+    HostTodayAgentApprovals? approvals, {
+    required bool checking,
+  }) => HostTodayNeedsYou(
+    refunds: refunds,
+    agentApprovals: approvals,
+    items: items,
+    requests: requests,
+    requestGroups: requestGroups,
+    requestsComplete: requestsComplete,
+    dueBeforeDoors: dueBeforeDoors,
+    checking: this.checking || checking,
     failed: failed,
   );
 
@@ -156,8 +232,6 @@ class HostTodayState {
     required this.status,
     this.tonight,
     this.needsYou = const HostTodayNeedsYou(),
-    this.pickUp = const <HostAttentionItem>[],
-    this.setup = const <HostAttentionItem>[],
     this.thisWeek = const <Event>[],
     this.lastThirtyDays = const <HostTodayStat>[],
     this.statsPending = false,
@@ -171,13 +245,6 @@ class HostTodayState {
   final HostTodayTonight? tonight;
   final HostTodayNeedsYou needsYou;
 
-  /// What the host started connecting and has to finish. Drafts, which only
-  /// open from what they hold, come beside these as the body's own list.
-  final List<HostAttentionItem> pickUp;
-
-  /// Optional setup, until it is done or hidden.
-  final List<HostAttentionItem> setup;
-
   /// The other events starting in the next seven days, soonest first.
   final List<Event> thisWeek;
   final List<HostTodayStat> lastThirtyDays;
@@ -187,14 +254,10 @@ class HostTodayState {
   final Object? error;
   final StackTrace? stackTrace;
 
-  /// This day with what the host has to do beyond its events, each thing
-  /// under the heading its level asks for.
-  HostTodayState withTodos(HostTodos todos) => HostTodayState(
+  HostTodayState withNeedsYou(HostTodayNeedsYou needsYou) => HostTodayState(
     status: status,
     tonight: tonight,
-    needsYou: needsYou.withTodos(todos),
-    pickUp: todos.of(HostAttentionLevel.pickUp),
-    setup: todos.of(HostAttentionLevel.whenYouHaveTime),
+    needsYou: needsYou,
     thisWeek: thisWeek,
     lastThirtyDays: lastThirtyDays,
     statsPending: statsPending,

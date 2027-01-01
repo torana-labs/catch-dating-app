@@ -9,9 +9,7 @@ import 'package:catch_events/domain/private_event_setup_inventory.dart';
 import 'package:catch_host_app/events/host_events_timeline_controller.dart';
 import 'package:catch_host_app/today/host_today_unfinished_controller.dart';
 import 'package:catch_host_app/today/widgets/host_today_unfinished_section.dart';
-import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/schema_contracts/generated/host_attention_policies.g.dart';
 import 'package:catch_programmes/data/phone_import_pile_store.dart';
 import 'package:catch_programmes/domain/phone_import_draft.dart';
 import 'package:catch_programmes/domain/phone_import_pile.dart';
@@ -209,17 +207,6 @@ void main() {
     expect((run.left, run.total), (6, 8));
   });
 
-  test('everything left unfinished is work the host can pick up', () {
-    for (final kind in const [
-      HostAttentionKind.eventDraft,
-      HostAttentionKind.weeklyDrafts,
-      HostAttentionKind.eventChanges,
-      HostAttentionKind.weddingContacts,
-    ]) {
-      expect(kind.level, HostAttentionLevel.pickUp, reason: kind.name);
-    }
-  });
-
   test('drafts that cannot be read leave the others', () async {
     final items = await _read(
       phone: Stream.value([_draft('here')]),
@@ -256,7 +243,6 @@ void main() {
                 child: HostTodayUnfinishedSection(
                   items: items,
                   onOpen: opened.add,
-                  onOpenConnection: (_) {},
                   onViewAll: () => all.add('all'),
                 ),
               ),
@@ -281,8 +267,8 @@ void main() {
       final (opened, _) = await pump(tester, [phone('one'), saved]);
       expect(find.text('Pick up where you left off'), findsOneWidget);
       expect(find.text('3 left'), findsOneWidget);
-      expect(find.text('On this device'), findsOneWidget);
-      expect(find.textContaining('· ready to publish'), findsOneWidget);
+      expect(find.text('Event draft · only on this device'), findsOneWidget);
+      expect(find.text('Event draft · ready to publish'), findsOneWidget);
       expect(find.textContaining('All '), findsNothing);
       await tester.tap(find.text('Saved event-1'));
       expect(opened.single, saved);

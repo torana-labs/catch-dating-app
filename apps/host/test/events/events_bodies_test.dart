@@ -16,7 +16,6 @@ import 'package:catch_host_app/events/events_body.dart';
 import 'package:catch_host_app/events/events_state.dart';
 import 'package:catch_host_app/events/rehearsal_body.dart';
 import 'package:catch_host_app/events/rehearsal_state.dart';
-import 'package:catch_host_app/today/host_today_unfinished_controller.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
@@ -70,6 +69,7 @@ void main() {
           view: view,
           onOpenEvent: calls.add,
           onOpenDraft: calls.add,
+          onOpenPhoneDraft: calls.add,
           onOpenProgram: calls.add,
           onOpenFunction: calls.add,
           onNewProgram: () => calls.add('new programme'),
@@ -107,32 +107,24 @@ void main() {
     });
 
     testWidgets('a draft only on this phone opens from Drafts', (tester) async {
-      final draft = HostTodayPhoneDraft(
-        draft: EventDraft(
-          id: 'phone-1',
-          organizerId: 'organizer-1',
-          savedAt: DateTime(2026, 11, 3),
-          name: 'Rooftop Supper',
-          eventLocalDate: '2026-11-21',
-          eventLocalStartTime: '20:00',
-        ),
-        left: 2,
-        total: 6,
+      final draft = EventDraft(
+        id: 'phone-1',
+        organizerId: 'organizer-1',
+        savedAt: DateTime(2026, 11, 3),
+        name: 'Rooftop Supper',
+        eventLocalDate: '2026-11-21',
+        eventLocalStartTime: '20:00',
       );
       final calls = await pumpEvents(
         tester,
         HostEventsState(
           status: HostEventsStatus.ready,
-          drafts: [
+          phoneDrafts: [
             draft,
-            HostTodayPhoneDraft(
-              draft: EventDraft(
-                id: 'phone-2',
-                organizerId: 'organizer-1',
-                savedAt: DateTime(2026, 11, 2),
-              ),
-              left: 5,
-              total: 6,
+            EventDraft(
+              id: 'phone-2',
+              organizerId: 'organizer-1',
+              savedAt: DateTime(2026, 11, 2),
             ),
           ],
         ),
@@ -141,9 +133,6 @@ void main() {
       expect(find.text('8:00 PM · on this device'), findsOneWidget);
       expect(find.text('Untitled event'), findsOneWidget);
       expect(find.text('On this device'), findsOneWidget);
-      // How much is left, as Today says it.
-      expect(find.text('2 left'), findsOneWidget);
-      expect(find.text('5 left'), findsOneWidget);
       expect(
         tester.getTopLeft(find.text('Untitled event')).dx,
         tester.getTopLeft(find.text('Rooftop Supper')).dx,

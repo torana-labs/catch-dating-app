@@ -8632,7 +8632,7 @@
     "x-owner": "product",
     "x-surface": "hosts.today"
   },
-  "hostTodayAttentionLiveBody": "{eventName} is on now",
+  "hostTodayAttentionLiveBody": "{eventName} is on now.",
   "@hostTodayAttentionLiveBody": {
     "description": "Body for a live-event operations task on Host Today.",
     "placeholders": {"eventName": {}},
@@ -8640,7 +8640,14 @@
     "x-owner": "product",
     "x-surface": "hosts.today"
   },
-  "hostTodayAttentionHelpBody": "{count, plural, =1{One guest needs help at {eventName}} other{{count} guests need help at {eventName}}}",
+  "hostTodayAttentionOpenLive": "Open the live screen",
+  "@hostTodayAttentionOpenLive": {
+    "description": "Action for a live-event operations task on Host Today.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.today"
+  },
+  "hostTodayAttentionHelpBody": "{count, plural, =1{One guest needs help at {eventName}.} other{{count} guests need help at {eventName}.}}",
   "@hostTodayAttentionHelpBody": {
     "description": "Body for the event-level aggregate of open practical guest-help cases on Host Today.",
     "placeholders": {"count": {"type": "int"}, "eventName": {}},
@@ -8648,7 +8655,7 @@
     "x-owner": "product",
     "x-surface": "hosts.today"
   },
-  "hostTodayAttentionDeliveryBody": "{count, plural, =1{One message about {eventName} needs a look} other{{count} messages about {eventName} need a look}}",
+  "hostTodayAttentionDeliveryBody": "{count, plural, =1{One message about {eventName} needs a look.} other{{count} messages about {eventName} need a look.}}",
   "@hostTodayAttentionDeliveryBody": {
     "description": "Body for the event-level aggregate of message deliveries that need a host decision on Host Today.",
     "placeholders": {"count": {"type": "int"}, "eventName": {}},
@@ -8656,10 +8663,29 @@
     "x-owner": "product",
     "x-surface": "hosts.today"
   },
-  "hostTodayAttentionJoinTitle": "{count, plural, =1{1 person asked to join} other{{count} people asked to join}}",
-  "@hostTodayAttentionJoinTitle": {"description": "Needs you row: people who asked to join one event, whose name is the line under it.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today", "placeholders": {"count": {"type": "int"}}},
-  "hostTodayAttentionWaitlistTitle": "{count, plural, =1{1 person is waiting for a spot} other{{count} people are waiting for a spot}}",
-  "@hostTodayAttentionWaitlistTitle": {"description": "Needs you row: people on the waitlist of one event, whose name is the line under it.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today", "placeholders": {"count": {"type": "int"}}},
+  "hostTodayAttentionWaitlistBody": "{count, plural, =1{1 person is waiting} other{{count} people are waiting}} for {eventName}.",
+  "@hostTodayAttentionWaitlistBody": {
+    "description": "Body for an ordinary event waitlist task on Host Today.",
+    "placeholders": {"count": {"type": "int"}, "eventName": {}},
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.today"
+  },
+  "hostTodayAttentionJoinTitle": "Review join requests",
+  "@hostTodayAttentionJoinTitle": {
+    "description": "Title for a manual join-request task on Host Today.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.today"
+  },
+  "hostTodayAttentionJoinBody": "{count, plural, =1{1 join request is waiting} other{{count} join requests are waiting}} for {eventName}.",
+  "@hostTodayAttentionJoinBody": {
+    "description": "Body for a manual join-request task on Host Today.",
+    "placeholders": {"count": {"type": "int"}, "eventName": {}},
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.today"
+  },
   "hostTodayAttentionApplicationTitle": "Review application",
   "@hostTodayAttentionApplicationTitle": {
     "description": "Title for an organizer application task on Host Today.",
@@ -8667,10 +8693,17 @@
     "x-owner": "product",
     "x-surface": "hosts.today"
   },
-  "hostTodayAttentionApplicationBody": "{subjectLabel} is waiting for a decision",
+  "hostTodayAttentionApplicationBody": "{subjectLabel} is waiting for a decision.",
   "@hostTodayAttentionApplicationBody": {
     "description": "Body for an organizer application task on Host Today.",
     "placeholders": {"subjectLabel": {}},
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.today"
+  },
+  "hostTodayAttentionReview": "Review",
+  "@hostTodayAttentionReview": {
+    "description": "Shared review action for Host Today tasks.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.today"
@@ -8682,10 +8715,17 @@
     "x-owner": "product",
     "x-surface": "hosts.today"
   },
-  "hostTodayAttentionOfferPaymentBody": "{count, plural, =1{1 offer for {eventName} is} other{{count} offers for {eventName} are}} still waiting for payment",
+  "hostTodayAttentionOfferPaymentBody": "{count, plural, =1{1 offer for {eventName} is} other{{count} offers for {eventName} are}} still waiting for payment.",
   "@hostTodayAttentionOfferPaymentBody": {
     "description": "Body for an unpaid event-offer follow-up task on Host Today.",
     "placeholders": {"count": {"type": "int"}, "eventName": {}},
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.today"
+  },
+  "hostTodayAttentionOfferPaymentOpen": "Review guests",
+  "@hostTodayAttentionOfferPaymentOpen": {
+    "description": "Action opening the event guest list for an unpaid offer follow-up task on Host Today.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.today"
@@ -8697,7 +8737,7 @@
     "x-owner": "product",
     "x-surface": "hosts.today"
   },
-  "hostTodayAttentionProviderBody": "The guest list for {eventName} doesn’t match the one it comes from",
+  "hostTodayAttentionProviderBody": "The guest list for {eventName} doesn’t match the one it comes from.",
   "@hostTodayAttentionProviderBody": {
     "description": "Body for a provider sync task on Host Today.",
     "placeholders": {"eventName": {}},
@@ -8712,10 +8752,17 @@
     "x-owner": "product",
     "x-surface": "hosts.today"
   },
-  "hostTodayAttentionAutomationBody": "{subjectLabel} stopped before it was done",
+  "hostTodayAttentionAutomationBody": "{subjectLabel} stopped before it was done.",
   "@hostTodayAttentionAutomationBody": {
     "description": "Body for a form automation task on Host Today.",
     "placeholders": {"subjectLabel": {}},
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.today"
+  },
+  "hostTodayAttentionFix": "Fix",
+  "@hostTodayAttentionFix": {
+    "description": "Repair action for Host Today tasks.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.today"
@@ -8727,24 +8774,21 @@
     "x-owner": "product",
     "x-surface": "hosts.today"
   },
-  "hostTodayAttentionPayoutBody": "Guests can’t pay for {eventName} until you finish",
-  "@hostTodayAttentionPayoutBody": {"description": "Guests can’t pay for the next paid event yet. Shown on Today and under Getting paid.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today", "placeholders": {"eventName": {"type": "String"}}},
-  "hostTodayAttentionPayoutBodyMore": "Guests can’t pay for {eventName} and {count, plural, =1{1 more event} other{{count} more events}} until you finish",
-  "@hostTodayAttentionPayoutBodyMore": {"description": "Guests can’t pay for several paid events yet; names the first. Shown on Today and under Getting paid.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today", "placeholders": {"eventName": {"type": "String"}, "count": {"type": "int"}}},
-  "hostTodayTodoReconnectPayments": "Reconnect payments",
-  "@hostTodayTodoReconnectPayments": {"description": "Today, Needs you: the payment provider stopped working. The line under it names the provider.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
-  "hostTodayTodoReconnectWhatsapp": "Reconnect WhatsApp",
-  "@hostTodayTodoReconnectWhatsapp": {"description": "Today, Needs you: the organizer’s WhatsApp number stopped working.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
-  "hostTodayTodoFinishWhatsapp": "Finish setting up WhatsApp",
-  "@hostTodayTodoFinishWhatsapp": {"description": "Today, Pick up where you left off: the organizer’s WhatsApp number is half set up.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
-  "hostTodayTodoFixWebAddress": "Fix your web address",
-  "@hostTodayTodoFixWebAddress": {"description": "Today, Needs you: the organizer’s own web address stopped working.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
-  "hostTodayTodoFinishWebAddress": "Finish setting up your web address",
-  "@hostTodayTodoFinishWebAddress": {"description": "Today, Pick up where you left off: the organizer’s own web address is half set up.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
-  "hostTodayTodoBillDue": "Your Outmore bill is due",
-  "@hostTodayTodoBillDue": {"description": "Today, Needs you: a platform bill was sent and is not overdue yet. Never an amount.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
-  "hostTodayTodoBillOverdue": "Your Outmore bill is overdue",
-  "@hostTodayTodoBillOverdue": {"description": "Today, Needs you: a platform bill is past its due date. Never an amount.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
+  "hostTodayAttentionPayoutBody": "{count, plural, =1{1 paid event needs} other{{count} paid events need}} a working {provider} account.",
+  "@hostTodayAttentionPayoutBody": {
+    "description": "Body for a payout-readiness task on Host Today.",
+    "placeholders": {"count": {"type": "int"}, "provider": {}},
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.today"
+  },
+  "hostTodayAttentionSetUpPayouts": "Set up payments",
+  "@hostTodayAttentionSetUpPayouts": {
+    "description": "Action for a payout-readiness task on Host Today.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.today"
+  },
   "hostTodayAttentionAttendanceTitle": "Check who came",
   "@hostTodayAttentionAttendanceTitle": {
     "description": "Title for a local attendance reconciliation task on Host Today.",
@@ -8752,10 +8796,17 @@
     "x-owner": "product",
     "x-surface": "hosts.today"
   },
-  "hostTodayAttentionAttendanceBody": "Something changed in who came to {eventName}",
+  "hostTodayAttentionAttendanceBody": "Something changed in who came to {eventName}.",
   "@hostTodayAttentionAttendanceBody": {
     "description": "Body for a local attendance reconciliation task on Host Today.",
     "placeholders": {"eventName": {}},
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.today"
+  },
+  "hostTodayAttentionReviewAttendance": "Review attendance",
+  "@hostTodayAttentionReviewAttendance": {
+    "description": "Action for a local attendance reconciliation task on Host Today.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.today"
@@ -8781,9 +8832,16 @@
     "x-owner": "product",
     "x-surface": "hosts.today"
   },
-  "hostTodayAttentionGenericBody": "Open it to decide",
+  "hostTodayAttentionGenericBody": "Open it to decide.",
   "@hostTodayAttentionGenericBody": {
     "description": "Fallback body for a future Host Today task kind.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.today"
+  },
+  "hostTodayAttentionOpen": "Open",
+  "@hostTodayAttentionOpen": {
+    "description": "Fallback action for a Host Today task.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.today"
@@ -10605,6 +10663,20 @@
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.create.create_event_policy_state"
+  },
+  "hostsHostHomeScreenStateTitleReviewWaitlist": "Review waitlist",
+  "@hostsHostHomeScreenStateTitleReviewWaitlist": {
+    "description": "Product copy used by apps/host/lib/presentation/host_home_screen_state.dart (title).",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.presentation.host_home_screen_state"
+  },
+  "hostsHostHomeScreenStateVisiblecopyReview": "Review",
+  "@hostsHostHomeScreenStateVisiblecopyReview": {
+    "description": "Product copy used by apps/host/lib/presentation/host_home_screen_state.dart (visibleCopy).",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.presentation.host_home_screen_state"
   },
   "eventSuccessEventSuccessConversationCueCopyLabelLivePrompt": "Something to talk about",
   "@eventSuccessEventSuccessConversationCueCopyLabelLivePrompt": {
@@ -17259,6 +17331,13 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_assistance_help"
   },
+  "eventAssistanceHelpReview": "Review requests",
+  "@eventAssistanceHelpReview": {
+    "description": "Shared live and rehearsal guest-help interface.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "event_success.presentation.event_assistance_help"
+  },
   "eventAssistanceHelpPageBody": "This is one page of requests. Reload to check for updates.",
   "@eventAssistanceHelpPageBody": {
     "description": "Shared live and rehearsal guest-help interface.",
@@ -17915,6 +17994,13 @@
   "eventAssistanceDeliveryBody": "Review recorded messages and take over follow-up when a guest needs a host.",
   "@eventAssistanceDeliveryBody": {
     "description": "Host delivery review: Body",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "event_success.presentation.event_assistance_delivery"
+  },
+  "eventAssistanceDeliveryReview": "Review messages",
+  "@eventAssistanceDeliveryReview": {
+    "description": "Host delivery review: Review",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_assistance_delivery"
@@ -22820,6 +22906,8 @@
   "@hostEventsDraftOnPhone": {"description": "Draft row meta: the draft is only on this phone.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsDraftOnPhoneAt": "{time} · on this device",
   "@hostEventsDraftOnPhoneAt": {"description": "Draft row meta with a start time: the draft is only on this phone.", "placeholders": {"time": {}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
+  "hostEventsDraftStatus": "Draft",
+  "@hostEventsDraftStatus": {"description": "Draft row status.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsProgramDates": "{from} to {to}",
   "@hostEventsProgramDates": {"description": "Program tile dates, first day to last.", "placeholders": {"from": {}, "to": {}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsProgramFunctions": "{count, plural, =0{no functions yet} =1{1 function} other{{count} functions}}",
@@ -27402,9 +27490,9 @@
   "@hostTodayAgentApprovalsMore": {"description": "Needs you row body when several requests wait: the newest one, and how many others.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today", "placeholders": {"headline": {"type": "String"}, "count": {"type": "int"}}},
   "hostTodayRefundsTitle": "{count, plural, =1{Make 1 refund} other{Make {count} refunds}}",
   "@hostTodayRefundsTitle": {"description": "Needs you row: refunds the owner makes by hand in their payment dashboard.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today", "placeholders": {"count": {"type": "int"}}},
-  "hostTodayRefundBody": "{amount} to send back · {days, plural, =0{due today} =1{waiting 1 day} other{waiting {days} days}}",
+  "hostTodayRefundBody": "{amount} to send back. {days, plural, =0{Due today.} =1{It has waited 1 day.} other{It has waited {days} days.}}",
   "@hostTodayRefundBody": {"description": "Needs you row body for one refund: how much and how long it has waited.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today", "placeholders": {"amount": {"type": "String"}, "days": {"type": "int"}}},
-  "hostTodayRefundsBody": "{amount} to send back · {days, plural, =0{all due today} =1{the first waiting 1 day} other{the first waiting {days} days}}",
+  "hostTodayRefundsBody": "{amount} to send back. {days, plural, =0{All due today.} =1{The first has waited 1 day.} other{The first has waited {days} days.}}",
   "@hostTodayRefundsBody": {"description": "Needs you row body for several refunds: the total and how long the oldest has waited.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today", "placeholders": {"amount": {"type": "String"}, "days": {"type": "int"}}},
   "hostTodayUnfinishedWeekly": "Weekly drafts · publish them together",
   "@hostTodayUnfinishedWeekly": {"description": "Today row note: the unpublished dates of a weekly event.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
@@ -27442,6 +27530,12 @@
   "@hostTodayUnfinishedTitle": {"description": "Today section title over the event drafts the host has not finished.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
   "hostTodayUnfinishedAll": "All {count}",
   "@hostTodayUnfinishedAll": {"description": "Opens every draft from Today.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
+  "hostTodayUnfinishedPhoneDraft": "Event draft · only on this device",
+  "@hostTodayUnfinishedPhoneDraft": {"description": "Today row note: a draft that is only on this phone.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
+  "hostTodayUnfinishedReady": "Event draft · ready to publish",
+  "@hostTodayUnfinishedReady": {"description": "Today row note: a saved draft with its details done.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
+  "hostTodayUnfinishedDetails": "Event draft · details to add",
+  "@hostTodayUnfinishedDetails": {"description": "Today row note: a saved draft that still needs details.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
   "hostTodayUnfinishedContacts": "Phone contacts · only on this phone",
   "@hostTodayUnfinishedContacts": {"description": "Today row note: contacts picked for a wedding and not added yet.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
   "hostTodayUnfinishedContactsProgress": "On the guest list",
@@ -27450,21 +27544,21 @@
   "@hostTodayUnfinishedLeft": {"description": "Today row value: how many things a draft still needs.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
   "hostTodayUnfinishedProgress": "Set so far",
   "@hostTodayUnfinishedProgress": {"description": "Screen reader label of the meter that shows how much of a draft is set.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
-  "hostTodaySetupTitle": "When you have time",
+  "hostTodaySetupTitle": "Get set up",
   "@hostTodaySetupTitle": {"description": "Today section title over what a new host has left to set up.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
   "hostTodaySetupHide": "Hide",
   "@hostTodaySetupHide": {"description": "Action beside Get set up that takes the section away.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
   "hostTodaySetupPeopleTitle": "Add people you know",
   "@hostTodaySetupPeopleTitle": {"description": "Setup step: add the first person to the organizer's People.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
-  "hostTodaySetupPeopleBody": "Keep everyone who comes in one place",
+  "hostTodaySetupPeopleBody": "Keep everyone who comes in one place.",
   "@hostTodaySetupPeopleBody": {"description": "Setup step note under Add people you know.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
   "hostTodaySetupPracticeTitle": "Run a practice event",
   "@hostTodaySetupPracticeTitle": {"description": "Setup step: finish a practice event.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
-  "hostTodaySetupPracticeBody": "Try the controls with practice guests first",
+  "hostTodaySetupPracticeBody": "Try the controls with practice guests first.",
   "@hostTodaySetupPracticeBody": {"description": "Setup step note under Run a practice event.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
   "hostTodaySetupPageTitle": "Put your page online",
   "@hostTodaySetupPageTitle": {"description": "Setup step: publish the organizer page.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
-  "hostTodaySetupPageBody": "Guests can find you and your events there",
+  "hostTodaySetupPageBody": "Guests can find you and your events there.",
   "@hostTodaySetupPageBody": {"description": "Setup step note under Put your page online.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
   "hostTodayAddNameTitle": "Add the name your team sees",
   "@hostTodayAddNameTitle": {
@@ -27968,6 +28062,8 @@
   "@hostOrganizerTabPageNextPictures": {"description": "Organizer tab and team: The page that guests can't see yet. Text: TabPageNextPictures.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerTabPageNextShow": "Guests can’t see it yet. Next: turn it on.",
   "@hostOrganizerTabPageNextShow": {"description": "Organizer tab and team: The page that guests can't see yet. Text: TabPageNextShow.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
+  "hostOrganizerTabPageNextOwner": "Guests can’t see it yet. Only {owner} can turn it on.",
+  "@hostOrganizerTabPageNextOwner": {"description": "Organizer tab and team: The page that guests can't see yet. Text: TabPageNextOwner.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer", "placeholders": {"owner": {"type": "String"}}},
   "hostOrganizerTabPageStartAction": "Set up page",
   "@hostOrganizerTabPageStartAction": {"description": "Organizer tab and team: The page that guests can't see yet. Text: TabPageStartAction.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerTabPageFinishAction": "Finish page",
@@ -27996,8 +28092,8 @@
   "@hostOrganizerTabPaidOther": {"description": "Organizer tab and team: Money. Text: TabPaidOther.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerTabPaidConnect": "Connect {provider} to sell tickets",
   "@hostOrganizerTabPaidConnect": {"description": "Organizer tab and team: Money. Text: TabPaidConnect.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer", "placeholders": {"provider": {"type": "String"}}},
-  "hostOrganizerTabPaidConnecting": "Guests can’t pay with {provider} yet",
-  "@hostOrganizerTabPaidConnecting": {"description": "Payment setup the host started and has to finish. Shown on Today and under Getting paid.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer", "placeholders": {"provider": {"type": "String"}}},
+  "hostOrganizerTabPaidConnecting": "Finish connecting {provider}",
+  "@hostOrganizerTabPaidConnecting": {"description": "Organizer tab and team: Money. Text: TabPaidConnecting.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer", "placeholders": {"provider": {"type": "String"}}},
   "hostOrganizerTabPaidBroken": "{provider} needs you to sign in again",
   "@hostOrganizerTabPaidBroken": {"description": "Organizer tab and team: Money. Text: TabPaidBroken.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer", "placeholders": {"provider": {"type": "String"}}},
   "hostOrganizerTabConnected": "Connected",
@@ -28012,6 +28108,8 @@
   "@hostOrganizerTabSalesNote": {"description": "Organizer tab and team: Money. Text: TabSalesNote.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerTabSalesNone": "Nothing sold yet",
   "@hostOrganizerTabSalesNone": {"description": "Organizer tab and team: Money. Text: TabSalesNone.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
+  "hostOrganizerTabSalesRefunds": "{count, plural, =1{1 refund to make} other{{count} refunds to make}}",
+  "@hostOrganizerTabSalesRefunds": {"description": "Organizer tab and team: Money. Text: TabSalesRefunds.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer", "placeholders": {"count": {"type": "int"}}},
   "hostOrganizerTabMembershipsNone": "Sell monthly or yearly passes",
   "@hostOrganizerTabMembershipsNone": {"description": "Organizer tab and team: Money. Text: TabMembershipsNone.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerTabMembers": "{count, plural, =1{1 member} other{{count} members}}",
@@ -28042,18 +28140,10 @@
   "@hostOrganizerTabWhatsappReady": {"description": "Organizer tab and team: Team and tools. Text: TabWhatsappReady.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerTabWhatsappNone": "Message guests from your own number",
   "@hostOrganizerTabWhatsappNone": {"description": "Organizer tab and team: Team and tools. Text: TabWhatsappNone.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
-  "hostOrganizerTabWhatsappStep": "Messages don’t come from your number yet",
-  "@hostOrganizerTabWhatsappStep": {"description": "WhatsApp setup the host started and has to finish. Shown on Today and under WhatsApp.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
+  "hostOrganizerTabWhatsappStep": "Finish setting up your number",
+  "@hostOrganizerTabWhatsappStep": {"description": "Organizer tab and team: Team and tools. Text: TabWhatsappStep.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerTabWhatsappBroken": "Messages are not being sent",
   "@hostOrganizerTabWhatsappBroken": {"description": "Organizer tab and team: Team and tools. Text: TabWhatsappBroken.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
-  "hostOrganizerTabWebAddressStep": "{address} doesn’t open your page yet",
-  "@hostOrganizerTabWebAddressStep": {"description": "Web address setup the host started and has to finish. Shown on Today and under Web address.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer", "placeholders": {"address": {"type": "String"}}},
-  "hostOrganizerTabWebAddressBroken": "{address} isn’t working",
-  "@hostOrganizerTabWebAddressBroken": {"description": "The organizer’s own web address stopped working. Shown on Today and under Web address.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer", "placeholders": {"address": {"type": "String"}}},
-  "hostOrganizerTabWaiting": "Waiting",
-  "@hostOrganizerTabWaiting": {"description": "Row end on the Organizer tab: the provider or Outmore is checking something, and the host has nothing to do.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
-  "hostOrganizerTabWaitingNote": "Nothing for you to do yet",
-  "@hostOrganizerTabWaitingNote": {"description": "Line on an Organizer row while the provider or Outmore is checking something.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerTabAgentsNote": "AI assistants that can work here",
   "@hostOrganizerTabAgentsNote": {"description": "Organizer tab and team: Team and tools. Text: TabAgentsNote.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerTabSettingsNote": "Your profile, sign-in and account",

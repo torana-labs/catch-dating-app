@@ -1,28 +1,29 @@
 import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/schema_contracts/generated/host_attention_policies.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 
-/// What one thing to do says: its title, and the line under it. The page it
-/// lives on shows the same line, so the two always agree.
+/// What one attention item says: its title, the line under it and the
+/// label of its one action.
 @immutable
 class HostAttentionCopy {
-  const HostAttentionCopy({required this.title, required this.body});
+  const HostAttentionCopy({
+    required this.title,
+    required this.body,
+    required this.action,
+  });
 
   factory HostAttentionCopy.of(HostAttentionItem item, AppLocalizations l10n) {
     final eventName =
         item.context.eventName ?? l10n.hostTodayAttentionFallbackEvent;
     final subjectLabel =
         item.context.subjectLabel ?? l10n.hostTodayAttentionFallbackSubject;
-    final provider = item.context.provider ?? subjectLabel;
     final count = item.context.count ?? 0;
-    final days = item.context.days ?? 0;
     return switch (item.kind) {
       HostAttentionKind.eventLiveOperations => HostAttentionCopy(
         title: l10n.hostTodayAttentionLiveTitle,
         body: l10n.hostTodayAttentionLiveBody(eventName: eventName),
+        action: l10n.hostTodayAttentionOpenLive,
       ),
       HostAttentionKind.eventAssistanceCaseReview => HostAttentionCopy(
         title: l10n.eventAssistanceHelpTitle,
@@ -30,6 +31,7 @@ class HostAttentionCopy {
           count: count,
           eventName: eventName,
         ),
+        action: l10n.eventAssistanceHelpReview,
       ),
       HostAttentionKind.eventAssistanceDeliveryReview => HostAttentionCopy(
         title: l10n.eventAssistanceDeliveryTitle,
@@ -37,41 +39,53 @@ class HostAttentionCopy {
           count: count,
           eventName: eventName,
         ),
+        action: l10n.eventAssistanceDeliveryReview,
       ),
       HostAttentionKind.eventWaitlistReview => HostAttentionCopy(
-        title: l10n.hostTodayAttentionWaitlistTitle(count: count),
-        body: eventName,
+        title: l10n.hostsHostHomeScreenStateTitleReviewWaitlist,
+        body: l10n.hostTodayAttentionWaitlistBody(
+          count: count,
+          eventName: eventName,
+        ),
+        action: l10n.hostsHostHomeScreenStateVisiblecopyReview,
       ),
       HostAttentionKind.eventJoinRequestReview => HostAttentionCopy(
-        title: l10n.hostTodayAttentionJoinTitle(count: count),
-        body: eventName,
+        title: l10n.hostTodayAttentionJoinTitle,
+        body: l10n.hostTodayAttentionJoinBody(
+          count: count,
+          eventName: eventName,
+        ),
+        action: l10n.hostTodayAttentionReview,
       ),
       HostAttentionKind.applicationReview => HostAttentionCopy(
         title: l10n.hostTodayAttentionApplicationTitle,
         body: l10n.hostTodayAttentionApplicationBody(
           subjectLabel: subjectLabel,
         ),
+        action: l10n.hostTodayAttentionReview,
       ),
       HostAttentionKind.providerSyncFailure => HostAttentionCopy(
         title: l10n.hostTodayAttentionProviderTitle,
         body: l10n.hostTodayAttentionProviderBody(eventName: eventName),
+        action: l10n.hostTodayAttentionReview,
       ),
       HostAttentionKind.formAutomationFailure => HostAttentionCopy(
         title: l10n.hostTodayAttentionAutomationTitle,
         body: l10n.hostTodayAttentionAutomationBody(subjectLabel: subjectLabel),
+        action: l10n.hostTodayAttentionFix,
       ),
       HostAttentionKind.payoutSetup => HostAttentionCopy(
         title: l10n.hostTodayAttentionPayoutTitle,
-        body: count > 1
-            ? l10n.hostTodayAttentionPayoutBodyMore(
-                eventName: eventName,
-                count: count - 1,
-              )
-            : l10n.hostTodayAttentionPayoutBody(eventName: eventName),
+        body: l10n.hostTodayAttentionPayoutBody(
+          count: count,
+          provider: item.context.provider ?? subjectLabel,
+        ),
+        action: l10n.hostTodayAttentionSetUpPayouts,
       ),
       HostAttentionKind.attendanceSync => HostAttentionCopy(
         title: l10n.hostTodayAttentionAttendanceTitle,
         body: l10n.hostTodayAttentionAttendanceBody(eventName: eventName),
+        action: l10n.hostTodayAttentionReviewAttendance,
       ),
       HostAttentionKind.eventOfferPaymentFollowUp => HostAttentionCopy(
         title: l10n.hostTodayAttentionOfferPaymentTitle,
@@ -79,74 +93,10 @@ class HostAttentionCopy {
           count: count,
           eventName: eventName,
         ),
+        action: l10n.hostTodayAttentionOfferPaymentOpen,
       ),
-      HostAttentionKind.refundByHand => HostAttentionCopy(
-        title: l10n.hostTodayRefundsTitle(count: count),
-        body: count > 1
-            ? l10n.hostTodayRefundsBody(amount: subjectLabel, days: days)
-            : l10n.hostTodayRefundBody(amount: subjectLabel, days: days),
-      ),
-      HostAttentionKind.agentApproval => HostAttentionCopy(
-        title: l10n.hostTodayAgentApprovalsTitle,
-        body: count > 1
-            ? l10n.hostTodayAgentApprovalsMore(
-                headline: subjectLabel,
-                count: count - 1,
-              )
-            : subjectLabel,
-      ),
-      HostAttentionKind.billPayment => HostAttentionCopy(
-        title: item.urgency == HostAttentionUrgency.immediate
-            ? l10n.hostTodayTodoBillOverdue
-            : l10n.hostTodayTodoBillDue,
-        body: l10n.hostOrganizerTabBillDue(
-          period: subjectLabel,
-          date: DateFormat.MMMd(l10n.localeName).format(item.dueAt),
-        ),
-      ),
-      HostAttentionKind.paymentConnectionBroken => HostAttentionCopy(
-        title: l10n.hostTodayTodoReconnectPayments,
-        body: l10n.hostOrganizerTabPaidBroken(provider: provider),
-      ),
-      HostAttentionKind.paymentConnectionUnfinished => HostAttentionCopy(
-        title: l10n.hostTodayAttentionPayoutTitle,
-        body: l10n.hostOrganizerTabPaidConnecting(provider: provider),
-      ),
-      HostAttentionKind.whatsappConnectionBroken => HostAttentionCopy(
-        title: l10n.hostTodayTodoReconnectWhatsapp,
-        body: l10n.hostOrganizerTabWhatsappBroken,
-      ),
-      HostAttentionKind.whatsappConnectionUnfinished => HostAttentionCopy(
-        title: l10n.hostTodayTodoFinishWhatsapp,
-        body: l10n.hostOrganizerTabWhatsappStep,
-      ),
-      HostAttentionKind.webAddressBroken => HostAttentionCopy(
-        title: l10n.hostTodayTodoFixWebAddress,
-        body: l10n.hostOrganizerTabWebAddressBroken(address: subjectLabel),
-      ),
-      HostAttentionKind.webAddressUnfinished => HostAttentionCopy(
-        title: l10n.hostTodayTodoFinishWebAddress,
-        body: l10n.hostOrganizerTabWebAddressStep(address: subjectLabel),
-      ),
-      HostAttentionKind.firstPerson => HostAttentionCopy(
-        title: l10n.hostTodaySetupPeopleTitle,
-        body: l10n.hostTodaySetupPeopleBody,
-      ),
-      HostAttentionKind.dressRehearsal => HostAttentionCopy(
-        title: l10n.hostTodaySetupPracticeTitle,
-        body: l10n.hostTodaySetupPracticeBody,
-      ),
-      HostAttentionKind.organizerPage => HostAttentionCopy(
-        title: l10n.hostTodaySetupPageTitle,
-        body: l10n.hostTodaySetupPageBody,
-      ),
-      // Drafts and contacts left on this phone have rows of their own, and
-      // nothing says yet when the rest count.
-      HostAttentionKind.eventDraft ||
-      HostAttentionKind.weeklyDrafts ||
-      HostAttentionKind.eventChanges ||
-      HostAttentionKind.weddingContacts ||
       HostAttentionKind.momentStaffAttention ||
+      HostAttentionKind.dressRehearsal ||
       HostAttentionKind.eventSuccessPreparation ||
       HostAttentionKind.roomLayoutSetup ||
       HostAttentionKind.eventStaffing ||
@@ -155,12 +105,14 @@ class HostAttentionCopy {
       HostAttentionKind.postEventReconciliation => HostAttentionCopy(
         title: l10n.hostTodayAttentionGenericTitle,
         body: l10n.hostTodayAttentionGenericBody,
+        action: l10n.hostTodayAttentionOpen,
       ),
     };
   }
 
   final String title;
   final String body;
+  final String action;
 }
 
 /// The marker tone of an item: now is a warning, soon is information, and
@@ -172,9 +124,9 @@ CatchIndexRowTone hostAttentionTone(HostAttentionItem item) =>
       HostAttentionUrgency.upcoming => CatchIndexRowTone.success,
     };
 
-/// One thing to do as a system list row: what it is and the line under it,
-/// ahead of them the tone of how soon. Tapping it goes to its destination.
-/// Optional work has no tone: there is no hurry to show.
+/// One open attention item as a system list row: the tone marker, what it
+/// is, the line under it and its one action. The row and the action both
+/// call [onOpen], which goes to the item's destination.
 class HostAttentionRow extends StatelessWidget {
   const HostAttentionRow({super.key, required this.item, this.onOpen});
 
@@ -188,9 +140,7 @@ class HostAttentionRow extends StatelessWidget {
       title: copy.title,
       subtitle: copy.body,
       onTap: onOpen,
-      marker: item.kind.level == HostAttentionLevel.whenYouHaveTime
-          ? null
-          : hostAttentionTone(item),
+      marker: hostAttentionTone(item),
       end: const CatchRowEnd.opens(),
       density: CatchIndexRowSize.roomy,
     );

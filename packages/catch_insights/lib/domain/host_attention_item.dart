@@ -25,31 +25,7 @@ enum HostAttentionKind {
   postEventReconciliation,
   momentStaffAttention,
   eventOfferPaymentFollowUp,
-  refundByHand,
-  agentApproval,
-  billPayment,
-  paymentConnectionBroken,
-  paymentConnectionUnfinished,
-  whatsappConnectionBroken,
-  whatsappConnectionUnfinished,
-  webAddressBroken,
-  webAddressUnfinished,
-  eventDraft,
-  weeklyDrafts,
-  eventChanges,
-  weddingContacts,
-  firstPerson,
-  organizerPage;
-
-  /// How much it asks for, from the catalog; null while nothing says when the
-  /// kind counts, so it is never listed.
-  HostAttentionLevel? get level => _policies[this]?.level;
 }
-
-final Map<HostAttentionKind, HostAttentionPolicyDefinition> _policies = {
-  for (final definition in hostAttentionPolicyDefinitions)
-    HostAttentionKind.values.byName(definition.kind): definition,
-};
 
 enum HostAttentionScope { organizer, event, application, form, thread, account }
 
@@ -71,15 +47,6 @@ enum HostAttentionSourceOwner {
   eventAttendees,
   organizerMomentSends,
   organizerEventOffers,
-  organizerRefunds,
-  agentApprovals,
-  hostOrganizerBillViews,
-  organizerMessagingSetup,
-  organizerWebAddresses,
-  eventDrafts,
-  phoneImportPiles,
-  organizerContacts,
-  organizers,
 }
 
 enum HostAttentionConsequence {
@@ -106,13 +73,6 @@ enum HostAttentionDestinationRoute {
   hostDressRehearsal,
   hostEvents,
   hostProgramWork,
-  hostOrganizerSales,
-  hostOrganizerAgents,
-  hostOrganizerBill,
-  hostOrganizerMessaging,
-  hostOrganizerWebAddress,
-  hostOrganizerPage,
-  hostAddCustomer,
 }
 
 enum HostAttentionCoverageState {
@@ -163,7 +123,6 @@ class HostAttentionContext {
     this.count,
     this.provider,
     this.errorCode,
-    this.days,
   });
 
   factory HostAttentionContext.fromMap(Map<Object?, Object?> map) =>
@@ -180,9 +139,6 @@ class HostAttentionContext {
   final int? count;
   final String? provider;
   final String? errorCode;
-
-  /// How many days it has waited, for an item the phone adds.
-  final int? days;
 }
 
 @immutable
@@ -209,62 +165,6 @@ class HostAttentionItem {
     required this.dueAt,
     required this.expiresAt,
   });
-
-  /// An item the phone adds to the server's list: work only the signed-in
-  /// person may see, or that only this device knows about. What it is about
-  /// and where it opens come from the catalog.
-  factory HostAttentionItem.onPhone(
-    HostAttentionKind kind, {
-    required String sourceId,
-    required DateTime dueAt,
-    HostAttentionContext context = const HostAttentionContext(),
-    HostAttentionUrgency urgency = HostAttentionUrgency.upcoming,
-    bool blocking = false,
-    String? eventId,
-    String? section,
-    String sourceRevision = '',
-    String? assignedHostUid,
-    DateTime? openedAt,
-  }) {
-    final policy = _policies[kind]!;
-    return HostAttentionItem(
-      id: 'phone-${kind.name}-$sourceId',
-      kind: kind,
-      scope: HostAttentionScope.values.byName(policy.scope),
-      sourceOwner: HostAttentionSourceOwner.values.byName(policy.sourceOwner),
-      sourceId: sourceId,
-      sourceRevision: sourceRevision,
-      eventId: eventId,
-      status: HostAttentionStatus.open,
-      consequence: HostAttentionConsequence.values.byName(policy.consequence),
-      blocking: blocking,
-      urgency: urgency,
-      destination: HostAttentionDestination(
-        route: HostAttentionDestinationRoute.values.byName(policy.route),
-        section: section ?? policy.section,
-        eventId: eventId,
-      ),
-      context: context,
-      dedupeKey: '${kind.name}:$sourceId',
-      policyVersion: hostAttentionPolicyVersion,
-      resolutionVersion: 1,
-      assignedHostUid: assignedHostUid,
-      openedAt: openedAt ?? dueAt,
-      dueAt: dueAt,
-      // It stands until the phone no longer adds it.
-      expiresAt: null,
-    );
-  }
-
-  /// Whether this version of the app knows what [map] is about. A newer
-  /// server may list work that an older app can neither name nor open.
-  static bool knows(Map<Object?, Object?> map) {
-    final destination = map['destination'];
-    return _names(HostAttentionKind.values, map['kind']) &&
-        _names(HostAttentionSourceOwner.values, map['sourceOwner']) &&
-        destination is Map<Object?, Object?> &&
-        _names(HostAttentionDestinationRoute.values, destination['route']);
-  }
 
   /// Parses one `organizerAttentionItems` document. Only open rows belong in
   /// the queue; the document id is the attention id.
@@ -375,15 +275,8 @@ HostAttentionCoverageState hostAttentionCoverageState(
 /// Whether the server's last evaluation read every source completely.
 /// [overCap]: a source exceeded the evaluator's cap. [invalidSource]: a
 /// loaded source row failed validation. [missing]: no evaluation has been
-/// recorded for the organizer. [newerServer]: the server listed work this
-/// version of the app doesn't know, so it is left out.
-enum HostAttentionSourceCoverage {
-  complete,
-  overCap,
-  invalidSource,
-  missing,
-  newerServer,
-}
+/// recorded for the organizer.
+enum HostAttentionSourceCoverage { complete, overCap, invalidSource, missing }
 
 /// Today order: urgency, then blocking work, then deadline, then stable id.
 int compareHostAttentionItems(HostAttentionItem left, HostAttentionItem right) {
@@ -408,13 +301,11 @@ class HostAttentionProjection {
   });
 
   /// Combines the open rows and the schedule document ([schedule] is null
-  /// when the organizer has not been evaluated yet). With [leftSomeOut] the
-  /// server listed work this version doesn't know, which [items] is without.
+  /// when the organizer has not been evaluated yet).
   factory HostAttentionProjection.fromFirestore({
     required String organizerId,
     required Iterable<HostAttentionItem> items,
     required Map<Object?, Object?>? schedule,
-    bool leftSomeOut = false,
   }) {
     if (schedule != null &&
         _requiredString(schedule, 'organizerId') != organizerId) {
@@ -437,8 +328,6 @@ class HostAttentionProjection {
       sourceCoverage: schedule == null
           ? HostAttentionSourceCoverage.missing
           : switch (_requiredString(schedule, 'sourceCoverage')) {
-              'complete' when leftSomeOut =>
-                HostAttentionSourceCoverage.newerServer,
               'complete' => HostAttentionSourceCoverage.complete,
               'overCap' => HostAttentionSourceCoverage.overCap,
               'invalidSource' => HostAttentionSourceCoverage.invalidSource,
@@ -497,9 +386,6 @@ bool _requiredBool(Map<Object?, Object?> map, String field) {
   if (value is bool) return value;
   throw FormatException('Invalid $field.');
 }
-
-bool _names<T extends Enum>(List<T> values, Object? name) =>
-    values.any((value) => value.name == name);
 
 T _requiredEnum<T extends Enum>(
   List<T> values,

@@ -708,7 +708,7 @@ List<Object> _hostEventsCaptureOverrides() => [
   ),
   hostEventsControllerProvider(
     HostEventsRequest(
-      organizer: _hostEventsOrganizer,
+      organizerId: _hostEventsOrganizer.id,
       now: events_fixtures.eventsNow,
     ),
   ).overrideWithValue(events_fixtures.eventsReady()),

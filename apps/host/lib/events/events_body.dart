@@ -1,10 +1,12 @@
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_events/domain/event_formatters.dart';
+import 'package:catch_events/domain/private_event_setup_inventory.dart';
+import 'package:catch_events/parts/host_events_draft_row.dart';
 import 'package:catch_events/parts/host_events_event_row.dart';
 import 'package:catch_host_app/events/events_state.dart';
 import 'package:catch_host_app/events/widgets/events_programs_section.dart';
-import 'package:catch_host_app/today/host_today_unfinished_controller.dart';
-import 'package:catch_host_app/today/widgets/host_today_unfinished_row.dart';
+import 'package:catch_host_app/events/widgets/host_events_phone_draft_row.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/parts/host_events_function_row.dart';
@@ -24,6 +26,7 @@ class HostEventsBody extends StatelessWidget {
     required this.view,
     required this.onOpenEvent,
     required this.onOpenDraft,
+    required this.onOpenPhoneDraft,
     required this.onOpenProgram,
     required this.onOpenFunction,
     required this.onNewProgram,
@@ -37,7 +40,8 @@ class HostEventsBody extends StatelessWidget {
   final DateTime now;
   final HostEventsView view;
   final ValueChanged<Event> onOpenEvent;
-  final ValueChanged<HostTodayUnfinished> onOpenDraft;
+  final ValueChanged<PrivateEventSetupInventoryItem> onOpenDraft;
+  final ValueChanged<EventDraft> onOpenPhoneDraft;
   final ValueChanged<OrganizerProgramListRow> onOpenProgram;
   final ValueChanged<HostEventsFunctionEntry> onOpenFunction;
 
@@ -107,7 +111,9 @@ class HostEventsBody extends StatelessWidget {
             HostEventsView.upcoming => [
               for (final (index, list) in coming.indexed) ...[
                 if (index == afterTonight) ...[
-                  if (state.drafts.isNotEmpty || state.draftsFailed)
+                  if (state.drafts.isNotEmpty ||
+                      state.phoneDrafts.isNotEmpty ||
+                      state.draftsFailed)
                     CatchSection(
                       title: l10n.hostEventsDraftsTitle,
                       action: state.draftsFailed
@@ -118,10 +124,21 @@ class HostEventsBody extends StatelessWidget {
                           : null,
                       empty: l10n.hostEventsDraftsFailed,
                       children: [
-                        for (final draft in state.drafts)
-                          HostTodayUnfinishedRow(
-                            item: draft,
-                            onTap: () => onOpenDraft(draft),
+                        for (final draft in state.phoneDrafts)
+                          HostEventsPhoneDraftRow(
+                            key: ValueKey<String>(
+                              'host-events-phone-draft-${draft.id}',
+                            ),
+                            draft: draft,
+                            onTap: () => onOpenPhoneDraft(draft),
+                          ),
+                        for (final item in state.drafts)
+                          HostEventsDraftRow(
+                            key: ValueKey<String>(
+                              'host-events-draft-${item.eventId}',
+                            ),
+                            item: item,
+                            onTap: () => onOpenDraft(item),
                           ),
                       ],
                     ),

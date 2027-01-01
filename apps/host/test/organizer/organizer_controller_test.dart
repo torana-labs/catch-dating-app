@@ -27,6 +27,10 @@ void main() {
         watchOrganizerAccessProvider('lantern-lane').overrideWithValue(
           access == null ? const AsyncLoading() : AsyncData(access),
         ),
+        hostOrganizerBillsProvider.overrideWith((ref, organizerId) {
+          reads.add('bills');
+          return Stream.value([organizerBill()]);
+        }),
         hostOrganizerBillingStatusProvider.overrideWith((ref, _) {
           reads.add('trial');
           return offline();
@@ -60,38 +64,40 @@ void main() {
     return ref.read(organizerTabControllerProvider(request));
   }
 
-  test('an owner gets the team; the numbers wait for the session', () {
+  test('an owner gets the newest bill and the team; the numbers wait for the '
+      'session', () async {
     final (ref, _) = container();
+    read(ref, organizerOwnerUid);
+    await ref.read(hostOrganizerBillsProvider('lantern-lane').future);
+
     final state = read(ref, organizerOwnerUid);
     expect(state.isOwner, isTrue);
     expect(state.can, OrganizerPermission.everything);
+    expect(state.bill?.billId, 'bill-oct');
     expect(state.teamCount, 2);
     expect(state.numbers, OrganizerNumbers.loading);
     expect(state.stats, isEmpty);
     expect(state.hasLink, isFalse);
   });
 
-  test(
-    'a host never reads the trial, and reads no money they can’t change',
-    () {
-      final (ref, reads) = container(
-        access: const OrganizerAccess(
-          hosts: {
-            organizerHostUid: ['door'],
-          },
-        ),
-      );
-      final state = read(ref, organizerHostUid);
+  test('a host never reads the bill, and reads no money they can’t change', () {
+    final (ref, reads) = container(
+      access: const OrganizerAccess(
+        hosts: {
+          organizerHostUid: ['door'],
+        },
+      ),
+    );
+    final state = read(ref, organizerHostUid);
 
-      expect(state.isOwner, isFalse);
-      expect(state.can, {OrganizerPermission.door});
-      expect(state.ownerName, 'Meher');
-      expect(state.numbers, OrganizerNumbers.hidden);
-      for (final private in ['trial', 'payments', 'memberships']) {
-        expect(reads, isNot(contains(private)));
-      }
-    },
-  );
+    expect(state.isOwner, isFalse);
+    expect(state.can, {OrganizerPermission.door});
+    expect(state.ownerName, 'Meher');
+    expect(state.numbers, OrganizerNumbers.hidden);
+    for (final private in ['bills', 'trial', 'payments', 'memberships']) {
+      expect(reads, isNot(contains(private)));
+    }
+  });
 
   test('until a host’s permissions are read nothing is claimed', () {
     final (ref, _) = container();

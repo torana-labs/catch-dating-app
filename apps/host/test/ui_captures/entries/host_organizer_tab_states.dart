@@ -2,7 +2,6 @@
 // (Plan and bill, Help, Your page so far), and what someone sees who
 // may not use a screen.
 
-import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
 import 'package:catch_host_app/organizer/bill_screen.dart';
 import 'package:catch_host_app/organizer/help_screen.dart';
 import 'package:catch_host_app/organizer/journey_screen.dart';
@@ -11,7 +10,6 @@ import 'package:catch_host_app/organizer/organizer_state.dart';
 import 'package:catch_host_app/organizer/page_notes_screen.dart';
 import 'package:catch_host_app/organizer/sales_screen.dart';
 import 'package:catch_host_app/people/people_screen.dart';
-import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_organizers/data/organizer_journey_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
@@ -21,7 +19,6 @@ import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_payments/data/host_organizer_bills_repository.dart';
 import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
-import 'package:catch_payments/domain/organizer_refund.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -39,27 +36,13 @@ import '../shared/host_routed_shell_capture.dart';
 final _organizer = organizerCaptureOrganizer;
 final _id = _organizer.id;
 
-List<Object> _with({
-  OrganizerState? tab,
-  List<OrganizerRefund> refunds = const [],
-  OrganizerConnection payments = OrganizerConnection.ready,
-  HostMessagingSetup? whatsapp,
-  List<HostAttentionItem> setup = const [],
-  DateTime? now,
-}) => [
+List<Object> _with({OrganizerState? tab}) => [
   ...hostShellCaptureOverrides(HostOperationsFixtures.hostUid),
   ...hostOperationsProviderOverrides(
     hostedOrganizers: [_organizer],
     ownedOrganizers: [_organizer],
   ),
-  ...organizerCaptureOverrides(
-    tab: tab,
-    refunds: refunds,
-    payments: payments,
-    whatsapp: whatsapp,
-    setup: setup,
-    now: now,
-  ),
+  ...organizerCaptureOverrides(tab: tab),
 ];
 
 /// The signed-in person as a host who can do only [can].
@@ -102,6 +85,7 @@ OrganizerState _new({required bool started}) => OrganizerState(
     endsAt: null,
     daysLeft: null,
   ),
+  now: organizerNow,
   whatsapp: OrganizerConnection.missing,
   agentCount: 0,
   accountName: 'Mira',
@@ -136,66 +120,15 @@ final _toDo = OrganizerState(
   numbers: OrganizerNumbers.failed,
   payments: OrganizerConnection.broken,
   paymentsProvider: 'Razorpay',
+  refundsToMake: 2,
   memberCount: 12,
   planCount: 2,
+  bill: organizerBill(),
+  now: DateTime(2026, 11, 20),
   whatsapp: OrganizerConnection.unfinished,
   agentCount: 0,
   accountName: 'Mira',
 );
-
-/// The day after October's bill was due, with two refunds to make, payments
-/// that stopped and a number that still waits for its card.
-final _toDoNow = DateTime(2026, 11, 20, 15);
-
-List<Object> _withToDos() => _with(
-  tab: _toDo,
-  now: _toDoNow,
-  payments: OrganizerConnection.broken,
-  refunds: [
-    for (final (id, amountMinor, days) in const [
-      ('first', 120000, 4),
-      ('second', 60000, 0),
-    ])
-      OrganizerRefund(
-        source: OrganizerRefundSource.publicEvent,
-        paymentId: id,
-        amountMinor: amountMinor,
-        currency: 'INR',
-        dueSince: _toDoNow.subtract(Duration(days: days, hours: 2)),
-      ),
-  ],
-  whatsapp: HostMessagingSetup(
-    organizerId: _id,
-    providerConfigured: true,
-    embeddedSignup: const HostWhatsappEmbeddedSignupConfig(
-      appId: 'app-id',
-      configId: 'config-id',
-      graphVersion: 'v24.0',
-    ),
-    connection: const HostWhatsappConnection(
-      connectionId: 'connection-1',
-      status: 'pending',
-      displayPhoneNumber: '+91 98200 00000',
-      verifiedName: 'Sea Face Social',
-      qualityRating: null,
-      messagingLimitTier: null,
-      templateSyncStatus: 'ready',
-      webhookStatus: 'healthy',
-      testStatus: 'notRun',
-      revision: 1,
-    ),
-    templates: const [],
-  ),
-);
-
-/// The optional page step, which Today offers too.
-final _pageSetup = [
-  HostAttentionItem.onPhone(
-    HostAttentionKind.organizerPage,
-    sourceId: _id,
-    dueAt: organizerNow,
-  ),
-];
 
 final _journey = OrganizerJourney(
   organizerId: _id,
@@ -293,21 +226,21 @@ final hostOrganizerTabStateCaptures = <ScreenCaptureEntry>[
     id: 'host_organizer_tab_new',
     routeIds: const <String>['hostOrganizerScreen'],
     device: CaptureDevice.claudePhone390,
-    providerOverrides: _with(tab: _new(started: false), setup: _pageSetup),
+    providerOverrides: _with(tab: _new(started: false)),
     builder: (context) => _tab(),
   ),
   ScreenCaptureEntry(
     id: 'host_organizer_tab_page_unfinished',
     routeIds: const <String>['hostOrganizerScreen'],
     device: CaptureDevice.claudePhone390,
-    providerOverrides: _with(tab: _new(started: true), setup: _pageSetup),
+    providerOverrides: _with(tab: _new(started: true)),
     builder: (context) => _tab(),
   ),
   ScreenCaptureEntry(
     id: 'host_organizer_tab_to_do',
     routeIds: const <String>['hostOrganizerScreen'],
     device: CaptureDevice.claudePhone390,
-    providerOverrides: _withToDos(),
+    providerOverrides: _with(tab: _toDo),
     builder: (context) => _tab(),
   ),
   ScreenCaptureEntry(

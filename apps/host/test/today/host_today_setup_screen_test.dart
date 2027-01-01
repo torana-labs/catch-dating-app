@@ -101,7 +101,7 @@ void main() {
     final preferences = await _pump(tester);
     // After what needs the host, before the week.
     expect(
-      tester.getTopLeft(find.text('When you have time')).dy,
+      tester.getTopLeft(find.text('Get set up')).dy,
       inInclusiveRange(
         tester.getTopLeft(find.text('Needs you')).dy,
         tester.getTopLeft(find.text('This week')).dy,

@@ -3,11 +3,8 @@ import 'package:catch_events/data/event_draft_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_draft.dart';
-import 'package:catch_events/domain/private_event_setup_inventory.dart';
 import 'package:catch_host_app/events/events_state.dart';
 import 'package:catch_host_app/events/host_events_timeline_controller.dart';
-import 'package:catch_host_app/today/host_today_unfinished_controller.dart';
-import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_programmes/data/organizer_program_views_repository.dart';
@@ -20,12 +17,10 @@ part 'events_controller.g.dart';
 /// Which organizer the Events tab lists, and the day it treats as today.
 @immutable
 class HostEventsRequest {
-  HostEventsRequest({required this.organizer, required DateTime now})
+  HostEventsRequest({required this.organizerId, required DateTime now})
     : day = DateTime(now.year, now.month, now.day);
 
-  final Organizer organizer;
-
-  String get organizerId => organizer.id;
+  final String organizerId;
 
   /// The start of today: coming events end after it, past events before it.
   final DateTime day;
@@ -33,11 +28,11 @@ class HostEventsRequest {
   @override
   bool operator ==(Object other) =>
       other is HostEventsRequest &&
-      other.organizer == organizer &&
+      other.organizerId == organizerId &&
       other.day == day;
 
   @override
-  int get hashCode => Object.hash(organizer, day);
+  int get hashCode => Object.hash(organizerId, day);
 }
 
 /// The organizer's programs for the Events tab, live from
@@ -117,12 +112,10 @@ HostEventsState hostEventsController(Ref ref, HostEventsRequest request) {
   return HostEventsState(
     status: HostEventsStatus.ready,
     upcoming: upcoming,
-    drafts: List.unmodifiable([
+    drafts: List.unmodifiable(drafts?.events ?? const []),
+    phoneDrafts: List.unmodifiable([
       for (final draft in phoneDrafts ?? const <EventDraft>[])
-        if (draft.onlyOnPhone) HostTodayPhoneDraft.of(request.organizer, draft),
-      for (final item
-          in drafts?.events ?? const <PrivateEventSetupInventoryItem>[])
-        HostTodayEventDraft(item),
+        if (draft.onlyOnPhone) draft,
     ]),
     past: List<Event>.unmodifiable(past),
     programs: programs,

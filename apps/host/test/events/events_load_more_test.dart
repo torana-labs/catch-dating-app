@@ -28,7 +28,7 @@ import 'host_events_timeline_test_support.dart';
 void main() {
   final organizer = HostOperationsFixtures.primaryOrganizer;
   final uid = organizer.hostUserId!;
-  final request = HostEventsRequest(organizer: organizer, now: eventsNow);
+  final request = HostEventsRequest(organizerId: organizer.id, now: eventsNow);
 
   Event past(String id, String name, int daysAgo) {
     final start = eventsNow.subtract(Duration(days: daysAgo));

@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_host_app/today/host_today_body.dart';
+import 'package:catch_host_app/today/host_today_setup_controller.dart';
 import 'package:catch_host_app/today/host_today_state.dart';
 import 'package:catch_host_app/today/host_today_unfinished_controller.dart';
-import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/today/host_today_fixtures.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
@@ -19,22 +19,16 @@ Widget _newHost(BuildContext context) => CatchRoot(
   register: CatchRegister.quiet,
   child: CatchScreen(
     body: HostTodayBody(
-      state: HostTodayState(
-        status: HostTodayStatus.empty,
-        setup: [
-          for (final kind in const [
-            HostAttentionKind.firstPerson,
-            HostAttentionKind.dressRehearsal,
-            HostAttentionKind.organizerPage,
-          ])
-            HostAttentionItem.onPhone(kind, sourceId: 'org-1', dueAt: todayNow),
-        ],
-      ),
+      state: const HostTodayState(status: HostTodayStatus.empty),
       now: todayNow,
+      setupSteps: HostTodaySetupStep.values,
+      onSetupStep: (_) {},
       onHideSetup: () {},
       onOpenEvent: (_) {},
       onOpenAttention: (_) {},
       onOpenRequests: (_) {},
+      onOpenRefunds: () {},
+      onOpenAgentApprovals: () {},
       onOpenApplications: () {},
       onAction: (_) {},
       onViewEvents: () {},
@@ -72,6 +66,8 @@ Widget _unfinished(BuildContext context) => CatchRoot(
       onOpenEvent: (_) {},
       onOpenAttention: (_) {},
       onOpenRequests: (_) {},
+      onOpenRefunds: () {},
+      onOpenAgentApprovals: () {},
       onOpenApplications: () {},
       onAction: (_) {},
       onViewEvents: () {},

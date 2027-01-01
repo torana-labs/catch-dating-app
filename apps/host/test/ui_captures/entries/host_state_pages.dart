@@ -142,7 +142,7 @@ HostRoutedShellCapture _todayScreen() => HostRoutedShellCapture(
 List<Object> _events(HostEventsState state) => [
   ..._signedIn(),
   hostEventsControllerProvider(
-    HostEventsRequest(organizer: _organizer, now: _now),
+    HostEventsRequest(organizerId: _organizer.id, now: _now),
   ).overrideWithValue(state),
 ];
 

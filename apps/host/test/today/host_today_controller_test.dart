@@ -248,8 +248,8 @@ void main() {
     expect(state.needsYou.failed, isTrue);
   });
 
-  test('everyone waiting joins Needs you; for events no item covers the '
-      'phone adds the same item', () async {
+  test('everyone waiting joins Needs you; events no item covers become '
+      'groups', () async {
     final container = _container(
       events: Stream.value(const <Event>[]),
       attention: Stream.value(
@@ -260,14 +260,18 @@ void main() {
           rows: [
             todayRequest('zoya', HostRequestKind.request),
             todayRequest('nikhil', HostRequestKind.waitlist),
-            for (final uid in ['meher', 'kabir'])
-              todayRequest(
-                uid,
-                HostRequestKind.request,
-                eventId: 'run',
-                eventName: 'Salt Air Social Run',
-                eventStart: DateTime(2026, 11, 20, 6, 30),
-              ),
+            todayRequest(
+              'meher',
+              HostRequestKind.request,
+              eventId: 'run',
+              eventName: 'Salt Air Social Run',
+            ),
+            todayRequest(
+              'kabir',
+              HostRequestKind.request,
+              eventId: 'run',
+              eventName: 'Salt Air Social Run',
+            ),
           ],
           complete: false,
         ),
@@ -278,43 +282,20 @@ void main() {
     expect(needsYou.requests, hasLength(4));
     expect(needsYou.requestsComplete, isFalse);
     expect(
-      needsYou.items.map(
-        (item) => (item.eventId, item.kind, item.context.count),
+      needsYou.requestGroups.map(
+        (group) => (group.focus.eventId, group.focus.kind, group.count),
       ),
       [
-        ('tonight', HostAttentionKind.eventJoinRequestReview, 2),
-        ('tonight', HostAttentionKind.eventWaitlistReview, 1),
-        ('run', HostAttentionKind.eventJoinRequestReview, 2),
+        ('tonight', HostRequestKind.waitlist, 1),
+        ('run', HostRequestKind.request, 2),
       ],
     );
-    final run = needsYou.items.last;
-    expect(run.context.eventName, 'Salt Air Social Run');
-    expect(run.urgency, HostAttentionUrgency.upcoming);
     expect(
-      needsYou.requestFocusOf(run),
+      needsYou.requestFocusOf(needsYou.items.single),
       const HostTodayRequestFocus(
-        eventId: 'run',
+        eventId: 'tonight',
         kind: HostRequestKind.request,
       ),
-    );
-  });
-
-  test('setting up payments waits for the list that knows who sees money', () {
-    final container = _container(
-      events: Stream.value(const <Event>[]),
-      attention: Stream.value(
-        _projection([
-          todayAttention(
-            'payments',
-            kind: HostAttentionKind.payoutSetup,
-            dueAt: todayNow,
-          ),
-        ]),
-      ),
-    );
-    return expectLater(
-      _settle(container).then((state) => state.needsYou.items),
-      completion(isEmpty),
     );
   });
 

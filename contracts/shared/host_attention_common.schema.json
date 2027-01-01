@@ -26,22 +26,7 @@
         "inboxReply",
         "postEventReconciliation",
         "momentStaffAttention",
-        "eventOfferPaymentFollowUp",
-        "refundByHand",
-        "agentApproval",
-        "billPayment",
-        "paymentConnectionBroken",
-        "paymentConnectionUnfinished",
-        "whatsappConnectionBroken",
-        "whatsappConnectionUnfinished",
-        "webAddressBroken",
-        "webAddressUnfinished",
-        "eventDraft",
-        "weeklyDrafts",
-        "eventChanges",
-        "weddingContacts",
-        "firstPerson",
-        "organizerPage"
+        "eventOfferPaymentFollowUp"
       ],
       "x-catch-catalog": "../catalogs/host_attention_policies.json"
     },
@@ -76,16 +61,7 @@
         "organizerWhatsappThreads",
         "eventAttendees",
         "organizerMomentSends",
-        "organizerEventOffers",
-        "organizerRefunds",
-        "agentApprovals",
-        "hostOrganizerBillViews",
-        "organizerMessagingSetup",
-        "organizerWebAddresses",
-        "eventDrafts",
-        "phoneImportPiles",
-        "organizerContacts",
-        "organizers"
+        "organizerEventOffers"
       ]
     },
     "status": {
@@ -128,14 +104,7 @@
         "hostInbox",
         "hostDressRehearsal",
         "hostEvents",
-        "hostProgramWork",
-        "hostOrganizerSales",
-        "hostOrganizerAgents",
-        "hostOrganizerBill",
-        "hostOrganizerMessaging",
-        "hostOrganizerWebAddress",
-        "hostOrganizerPage",
-        "hostAddCustomer"
+        "hostProgramWork"
       ]
     },
     "destination": {

@@ -806,20 +806,12 @@ kind enum in `contracts/shared/host_attention_common.schema.json` exactly and
 in order. Adding an attention kind therefore requires an explicit catalog
 decision; it cannot appear as widget-local business logic.
 
-Each kind also has one `level`, which decides where the host meets it:
-`needsYou` leads Today and puts a To do badge on the page it lives on,
-`pickUp` is something the host started, and says so in both places, and
-`whenYouHaveTime` is optional, carries no badge, and is gone everywhere once
-hidden. Today and the pages read one list (`watchHostTodos` in
-`apps/host/lib/today/host_todos.dart`), so a badge and a row cannot disagree.
-An app leaves out a kind newer than itself and shows the rest.
-
 The catalog distinguishes four delivery modes:
 
 | Delivery mode | Meaning |
 |---|---|
 | `serverProjected` | The backend can derive the item from explicit canonical facts and writes it ahead of time into `organizerAttentionItems`. |
-| `clientMerged` | The fact is on this device, or behind a read not every manager may make (refunds, the bill, agents' requests, connections), and Flutter adds it to the server's rows. |
+| `clientMerged` | The fact is intentionally device-local and Flutter merges it after the server response. |
 | `shortcutOnly` | Today exposes an action, but the product does not claim that every organizer has a mandatory task. |
 | `blockedMissingTruth` | A desirable archetype lacks an explicit authoritative workflow field; coverage reports the gap instead of inferring it from a weak proxy. |
 

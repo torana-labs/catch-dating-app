@@ -48,7 +48,7 @@ void main() {
             uid,
           ).overrideWithValue(AsyncData([organizer])),
           hostEventsControllerProvider(
-            HostEventsRequest(organizer: organizer, now: eventsNow),
+            HostEventsRequest(organizerId: organizer.id, now: eventsNow),
           ).overrideWithValue(eventsReady()),
         ],
         child: MaterialApp.router(

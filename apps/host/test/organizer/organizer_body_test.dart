@@ -1,10 +1,9 @@
 import 'package:catch_host_app/organizer/organizer_body.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_state.dart';
-import 'package:catch_host_app/today/host_todos.dart';
-import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
+import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,6 +32,9 @@ OrganizerState _state({
   OrganizerNumbers numbers = OrganizerNumbers.ready,
   OrganizerConnection? payments = OrganizerConnection.ready,
   OrganizerConnection? whatsapp = OrganizerConnection.ready,
+  int refundsToMake = 0,
+  HostOrganizerBill? bill,
+  DateTime? now,
 }) => OrganizerState(
   organizer: lanternLane(),
   isOwner: can == null,
@@ -46,42 +48,26 @@ OrganizerState _state({
   stats: numbers == OrganizerNumbers.ready ? _stats : const [],
   payments: payments,
   paymentsProvider: 'Razorpay',
+  refundsToMake: refundsToMake,
   memberCount: 12,
   planCount: 2,
+  bill: bill,
+  now: now ?? organizerNow,
   whatsapp: whatsapp,
   agentCount: 2,
   accountName: 'Meher',
 );
 
-HostAttentionItem _todo(
-  HostAttentionKind kind, {
-  HostAttentionUrgency urgency = HostAttentionUrgency.immediate,
-  HostAttentionContext context = const HostAttentionContext(),
-}) => HostAttentionItem.onPhone(
-  kind,
-  sourceId: 'lantern-lane',
-  dueAt: DateTime(2026, 11, 15),
-  urgency: urgency,
-  context: context,
-);
-
-final _pageTodo = _todo(HostAttentionKind.organizerPage);
-
 Finder _row(String id) => find.byKey(ValueKey('organizer-row-$id'));
 
 Future<List<OrganizerAction>> _pump(
   WidgetTester tester,
-  OrganizerState state, {
-  List<HostAttentionItem> todos = const [],
-}) async {
+  OrganizerState state,
+) async {
   final actions = <OrganizerAction>[];
   await pumpOrganizerBody(
     tester,
-    OrganizerBody(
-      state: state,
-      todos: HostTodos(items: todos),
-      onAction: actions.add,
-    ),
+    OrganizerBody(state: state, onAction: actions.add),
   );
   return actions;
 }
@@ -102,7 +88,7 @@ const _rows = {
 void main() {
   testWidgets('the owner sees thirty days, money, the team and tools, then '
       'their own rows', (tester) async {
-    final actions = await _pump(tester, _state());
+    final actions = await _pump(tester, _state(bill: organizerBill()));
 
     expect(find.text('312'), findsOneWidget);
     expect(find.text('Up 18%'), findsOneWidget);
@@ -111,6 +97,9 @@ void main() {
     expect(top('Your page'), lessThan(top('Money')));
     expect(top('Money'), lessThan(top('Team and tools')));
     expect(top('Team and tools'), lessThan(top('You')));
+    // App Store guideline 3.1.3(f): what the organizer owes stays off the app.
+    expect(find.text('October bill, due Nov 15'), findsOneWidget);
+    expect(find.textContaining('7,400'), findsNothing);
     // Nothing about running events or messaging guests lives here.
     for (final moved in ['Event defaults', 'Live event guide', 'Audience']) {
       expect(find.text(moved), findsNothing);
@@ -157,7 +146,6 @@ void main() {
     final actions = await _pump(
       tester,
       _state(pageStep: OrganizerPageStep.pictures),
-      todos: [_pageTodo],
     );
     expect(find.text('Your page is almost ready'), findsOneWidget);
     await tester.tap(find.text('Finish page'));
@@ -167,13 +155,19 @@ void main() {
     await _pump(
       tester,
       _state(pageStep: OrganizerPageStep.words, pageStarted: false),
-      todos: [_pageTodo],
     );
     expect(find.text('Set up page'), findsOneWidget);
 
-    // Hidden on Today, or the owner's to do: nothing is asked here either.
-    await _pump(tester, _state(pageStep: OrganizerPageStep.show));
-    expect(find.text('Your page is almost ready'), findsNothing);
+    // A host can finish the page, but only the owner turns it on.
+    await _pump(
+      tester,
+      _state(
+        can: OrganizerPermission.eventsPick,
+        pageStep: OrganizerPageStep.show,
+      ),
+    );
+    expect(find.textContaining('Only Meher can turn it on'), findsOneWidget);
+    expect(find.text('Finish page'), findsNothing);
   });
 
   testWidgets('numbers load, fail with a retry, and wait for a first event', (
@@ -192,83 +186,23 @@ void main() {
     expect(actions, [OrganizerAction.createEvent]);
   });
 
-  testWidgets('a row says what there is to do on its page, as Today does', (
-    tester,
-  ) async {
+  testWidgets('rows say what needs doing', (tester) async {
     await _pump(
       tester,
       _state(
         payments: OrganizerConnection.broken,
         whatsapp: OrganizerConnection.unfinished,
+        refundsToMake: 2,
+        bill: organizerBill(),
+        now: DateTime(2026, 11, 20),
       ),
-      todos: [
-        _todo(
-          HostAttentionKind.paymentConnectionBroken,
-          context: const HostAttentionContext(provider: 'Razorpay'),
-        ),
-        _todo(HostAttentionKind.whatsappConnectionUnfinished),
-        _todo(
-          HostAttentionKind.refundByHand,
-          context: const HostAttentionContext(
-            subjectLabel: '₹1,800',
-            count: 2,
-            days: 4,
-          ),
-        ),
-        _todo(
-          HostAttentionKind.billPayment,
-          context: const HostAttentionContext(subjectLabel: 'October'),
-        ),
-        _todo(
-          HostAttentionKind.agentApproval,
-          context: const HostAttentionContext(
-            subjectLabel: 'Update to 38 guests of Harbor Night Run',
-            count: 1,
-          ),
-        ),
-      ],
     );
-    for (final (id, note, badge) in const [
-      ('payments', 'Razorpay needs you to sign in again', 'Fix'),
-      ('sales', '₹1,800 to send back · the first waiting 4 days', 'To do'),
-      // App Store guideline 3.1.3(f): what the organizer owes stays off the
-      // app.
-      ('bill', 'October bill, due Nov 15', 'Overdue'),
-      ('whatsapp', 'Messages don’t come from your number yet', 'To do'),
-      ('agents', 'Update to 38 guests of Harbor Night Run', 'To do'),
-    ]) {
-      for (final text in [note, badge]) {
-        expect(
-          find.descendant(of: _row(id), matching: find.text(text)),
-          findsOneWidget,
-          reason: '$id: $text',
-        );
-      }
-    }
-
-    // A bill that isn't late yet is only to do.
-    await _pump(
-      tester,
-      _state(),
-      todos: [
-        _todo(
-          HostAttentionKind.billPayment,
-          urgency: HostAttentionUrgency.soon,
-          context: const HostAttentionContext(subjectLabel: 'October'),
-        ),
-      ],
-    );
-    expect(find.text('To do'), findsOneWidget);
-    expect(find.text('Overdue'), findsNothing);
-  });
-
-  testWidgets('something others are checking says it is waiting', (
-    tester,
-  ) async {
-    await _pump(tester, _state(whatsapp: OrganizerConnection.waiting));
-    expect(find.text('Nothing for you to do yet'), findsOneWidget);
-    expect(find.text('Waiting'), findsOneWidget);
-    expect(find.text('To do'), findsNothing);
+    expect(find.text('Razorpay needs you to sign in again'), findsOneWidget);
+    expect(find.text('Fix'), findsOneWidget);
+    expect(find.text('2 refunds to make'), findsOneWidget);
+    expect(find.text('Finish setting up your number'), findsOneWidget);
+    expect(find.text('To do'), findsNWidgets(2));
+    expect(find.text('Overdue'), findsOneWidget);
   });
 
   test('the page address drops its scheme and trailing slash', () {

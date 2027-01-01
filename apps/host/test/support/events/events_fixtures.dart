@@ -14,7 +14,6 @@ import 'package:catch_host_app/events/event_workspace_controller.dart';
 import 'package:catch_host_app/events/event_workspace_state.dart';
 import 'package:catch_host_app/events/events_state.dart';
 import 'package:catch_host_app/events/rehearsal_state.dart';
-import 'package:catch_host_app/today/host_today_unfinished_controller.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_live/domain/event_success_runtime.dart';
@@ -145,7 +144,7 @@ HostEventsState eventsReady({
 }) => HostEventsState(
   status: HostEventsStatus.ready,
   upcoming: comingEvents,
-  drafts: const [HostTodayEventDraft(draftItem)],
+  drafts: const [draftItem],
   past: [pastEvent],
   programs: programs
       ? [
