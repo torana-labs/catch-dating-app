@@ -197,10 +197,6 @@ void main() {
       ),
       findsOneWidget,
     );
-    final flowFieldBounds = tester.getRect(_field('Group people into'));
-    final matchClueBounds = tester.getRect(_field('Conversation questions'));
-    expect(matchClueBounds.left, flowFieldBounds.left);
-    expect(matchClueBounds.right, flowFieldBounds.right);
     await _openField(tester, 'Conversation questions');
     expect(_choice('Hints only', selected: true), findsOneWidget);
 
@@ -325,7 +321,7 @@ void _invokeChoiceWidget(WidgetTester tester, Finder finder) {
   final widget = tester.widgetList<Widget>(finder).last;
   if (widget case final CatchChip chip) {
     chip.onTap!();
-  } else if (widget case final CatchChoiceTile card) {
+  } else if (widget case final CatchChoiceRow card) {
     card.onTap!();
   }
 }
@@ -353,7 +349,9 @@ Finder _fieldToggle(String label) {
 
 Finder _field(String label) {
   return find.byWidgetPredicate(
-    (widget) => widget is CatchField && widget.title == label,
+    (widget) =>
+        widget is CatchField && widget.title == label ||
+        widget is CatchChoiceField && widget.label == label,
   );
 }
 
@@ -370,7 +368,7 @@ Finder _choice(String label, {bool? selected}) {
             widget.mode != null &&
             widget.label == label &&
             (selected == null || widget.selected == selected)) ||
-        (widget is CatchChoiceTile &&
+        (widget is CatchChoiceRow &&
             widget.title == label &&
             (selected == null || widget.selected == selected)),
     skipOffstage: false,

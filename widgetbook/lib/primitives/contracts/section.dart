@@ -211,6 +211,7 @@ Widget catchSectionContractStates(BuildContext context) {
           'A link to the full list is gray with a chevron, like the rows.',
           CatchSection(
             title: 'This week',
+            note: 'With an action, the note stands under the title',
             action: const CatchSectionAction.opens(
               label: 'All events',
               onPressed: widgetbookNoop,

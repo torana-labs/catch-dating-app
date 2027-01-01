@@ -169,6 +169,7 @@ class _CatchMenuState<T> extends State<CatchMenu<T>> {
                   CatchMenuRow<T>(
                     item: indexed.$2,
                     onSelected: widget.onSelected,
+                    besideDots: widget.items.any((item) => item.format != null),
                   ),
                 ],
               ],

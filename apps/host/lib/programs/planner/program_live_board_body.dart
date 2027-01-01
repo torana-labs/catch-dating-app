@@ -210,24 +210,19 @@ class HostProgramLiveSurface extends StatelessWidget {
             ),
             showLabel: true,
           ),
-          CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
+          CatchMetricSection(
             children: [
               CatchMetricTile.stat(
                 label: l10n.hostProgramLiveInHall,
                 value: '$inHall',
-                mode: CatchMetricTileMode.tinted,
               ),
               CatchMetricTile.stat(
                 label: l10n.hostProgramLiveExpected,
                 value: '$expected',
-                mode: CatchMetricTileMode.tinted,
               ),
               CatchMetricTile.stat(
                 label: l10n.hostProgramLiveToCome,
                 value: '${(expected - inHall).clamp(0, expected)}',
-                mode: CatchMetricTileMode.tinted,
               ),
             ],
           ),

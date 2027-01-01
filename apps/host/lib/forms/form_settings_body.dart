@@ -13,7 +13,6 @@ import 'package:catch_platform/schema_contracts/generated/field_constraints.g.da
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 
 /// Form settings in reading order: the save notices, then one section each
 /// for the details, where the form is used, who can answer, WhatsApp
@@ -394,25 +393,44 @@ class HostFormAvailabilitySection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final copy = catchFieldCopy(l10n);
+    final now = DateTime.now();
     return CatchSection(
       title: l10n.hostFormAvailability,
       dividers: CatchSectionPlacement.none,
       children: [
-        HostFormDateField(
-          key: const ValueKey<String>('host-form-settings-opens'),
-          title: l10n.hostFormOpensAt,
-          value: definition.opensAt,
-          onChanged: (value) =>
-              editor.updateMetadata(opensAt: value, setOpensAt: true),
-        ),
-        HostFormDateField(
-          key: const ValueKey<String>('host-form-settings-closes'),
-          title: l10n.hostFormClosesAt,
-          value: definition.closesAt,
-          endOfDay: true,
-          onChanged: (value) =>
-              editor.updateMetadata(closesAt: value, setClosesAt: true),
-        ),
+        for (final closes in const [false, true])
+          CatchDateField(
+            key: ValueKey<String>(
+              'host-form-settings-${closes ? 'closes' : 'opens'}',
+            ),
+            label: closes ? l10n.hostFormClosesAt : l10n.hostFormOpensAt,
+            optional: true,
+            value: (closes ? definition.closesAt : definition.opensAt)
+                ?.toLocal(),
+            opensOn: now,
+            first: DateTime(now.year - 1),
+            last: DateTime(now.year + 10, 12, 31),
+            onChanged: (day) => closes
+                ? editor.updateMetadata(
+                    // It closes when that day is over.
+                    closesAt: day == null
+                        ? null
+                        : DateTime(
+                            day.year,
+                            day.month,
+                            day.day,
+                            23,
+                            59,
+                            59,
+                            999,
+                          ).toUtc(),
+                    setClosesAt: true,
+                  )
+                : editor.updateMetadata(
+                    opensAt: day?.toUtc(),
+                    setOpensAt: true,
+                  ),
+          ),
         CatchField.input(
           key: ValueKey('form-limit-${definition.responseLimit}'),
           copy: copy,
@@ -444,66 +462,6 @@ class HostFormAvailabilitySection extends StatelessWidget {
         ),
       ],
     );
-  }
-}
-
-/// One opening or closing day: tap to choose it, or clear it. A closing
-/// day runs to the end of that day.
-class HostFormDateField extends StatelessWidget {
-  const HostFormDateField({
-    super.key,
-    required this.title,
-    required this.value,
-    required this.onChanged,
-    this.endOfDay = false,
-  });
-
-  final String title;
-  final DateTime? value;
-  final ValueChanged<DateTime?> onChanged;
-  final bool endOfDay;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final date = value;
-    return CatchFieldLanes.single(
-      child: CatchField.action(
-        copy: catchFieldCopy(l10n),
-        title: title,
-        valueText: date == null
-            ? l10n.hostFormDateNotSet
-            : MaterialLocalizations.of(
-                context,
-              ).formatMediumDate(date.toLocal()),
-        actions: date == null
-            ? null
-            : CatchIconAction(
-                tooltip: l10n.hostFormClearDate,
-                variant: CatchIconActionVariant.plain,
-                onPressed: () => onChanged(null),
-                child: CatchIcon(CatchIcons.close),
-              ),
-        onTap: () => unawaited(_pick(context)),
-      ),
-    );
-  }
-
-  Future<void> _pick(BuildContext context) async {
-    final now = DateTime.now();
-    final selected = await showCatchDatePicker(
-      context: context,
-      copy: catchDatePickerCopy(context.l10n),
-      title: title,
-      initialDate: value?.toLocal() ?? now,
-      firstDate: DateTime(now.year - 1),
-      lastDate: DateTime(now.year + 10, 12, 31),
-    );
-    if (selected == null) return;
-    final local = endOfDay
-        ? DateTime(selected.year, selected.month, selected.day, 23, 59, 59, 999)
-        : DateTime(selected.year, selected.month, selected.day);
-    onChanged(local.toUtc());
   }
 }
 

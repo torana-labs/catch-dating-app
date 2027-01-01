@@ -51,26 +51,6 @@
       "enum": ["off", "cluesOnly", "cluesAndPairing"],
       "description": "Presentation mode that derives questionnaire module selection and pairing configuration."
     },
-    "exploreActivityTag": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 80
-    },
-    "exploreArea": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 120
-    },
-    "exploreDistanceFilter": {
-      "type": "string",
-      "enum": ["any", "oneKm", "threeKm", "fiveKm", "tenKm"]
-    },
-    "exploreHighRatedOnly": {
-      "type": "boolean"
-    },
-    "exploreJoinedOnly": {
-      "type": "boolean"
-    },
     "hostBroadcastTemplate": {
       "type": "string",
       "enum": ["reminder", "meetingPoint", "change"]

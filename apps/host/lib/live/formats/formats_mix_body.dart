@@ -43,146 +43,133 @@ class HostFormatsMixBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    switch (state.status) {
-      case HostFormatsMixStatus.loading:
-        return const CatchPageBody(child: CatchLoadingIndicator());
-      case HostFormatsMixStatus.error:
-        return CatchPageBody(
-          child: CatchErrorState(
+    return CatchDataBody<HostFormatsMixState>(
+      data: switch (state.status) {
+        HostFormatsMixStatus.loading => const CatchData.loading(),
+        HostFormatsMixStatus.error => CatchData.failed(
+          CatchErrorState(
             title: l10n.hostFormatsErrorTitle,
             message: l10n.hostFormatsErrorBody,
             retryLabel: l10n.hostFormatsRetry,
             onRetry: onRetry,
           ),
-        );
-      case HostFormatsMixStatus.noPlan:
-        return CatchPageBody(
-          child: CatchEmptyState(
+        ),
+        HostFormatsMixStatus.noPlan => CatchData.empty(
+          CatchEmptyState(
             icon: CatchIcons.rules,
             title: l10n.hostFormatsNoPlanTitle,
             message: l10n.hostFormatsNoPlanBody,
           ),
-        );
-      case HostFormatsMixStatus.running:
-        break;
-    }
-    final startsAt = state.stepStartsAt;
-    final tables = state.tables.length;
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
-        CatchSurface(
-          block: CatchSurfaceBlock.spotlight,
-          color: CatchSurfaceColor.games,
-          child: CatchStack(
+        ),
+        HostFormatsMixStatus.running => CatchData.ready(state),
+      },
+      sample: HostFormatsMixState.sample,
+      sectionsBuilder: (state) {
+        final startsAt = state.stepStartsAt;
+        final tables = state.tables.length;
+        return [
+          CatchSurface(
+            block: CatchSurfaceBlock.spotlight,
+            color: CatchSurfaceColor.games,
+            child: CatchStack(
+              children: [
+                CatchText(switch (startsAt) {
+                  _ when state.forContests => l10n.hostMatchesGroupsKicker,
+                  final startsAt? when state.steps > 0 =>
+                    l10n.hostFormatsMixKicker(
+                      index: state.stepIndex + 1,
+                      total: state.steps,
+                      time: AppTimeFormatters.time(startsAt),
+                    ),
+                  _ => l10n.hostFormatsMixKickerPlain,
+                }, variant: CatchTextVariant.labelKicker),
+                CatchText(
+                  state.forContests
+                      ? l10n.hostMatchesGroupsTitle
+                      : l10n.hostFormatsMixTitle,
+                  variant: CatchTextVariant.displayLg,
+                ),
+                CatchText(
+                  state.forContests
+                      ? l10n.hostMatchesGroupsBody
+                      : l10n.hostFormatsMixBody,
+                ),
+              ],
+            ),
+          ),
+          CatchSection(
+            title: state.forContests
+                ? l10n.hostMatchesGroupsList
+                : l10n.hostFormatsNewTables,
+            note: state.tables.isEmpty && !state.waiting
+                ? null
+                : [
+                    if (state.tables.isNotEmpty)
+                      state.forContests
+                          ? l10n.hostMatchesGroupsCount(
+                              people: state.seated,
+                              teams: tables,
+                            )
+                          : l10n.hostFormatsTablesCount(
+                              people: state.seated,
+                              tables: tables,
+                            ),
+                    if (state.waiting) l10n.hostFormatsOnlyYouSee,
+                  ].join(' '),
+            action: CatchSectionAction(
+              label: l10n.hostFormatsShuffleAgain,
+              onPressed: shuffling || state.countingDown ? null : onShuffle,
+            ),
+            empty: state.forContests
+                ? l10n.hostMatchesGroupsNone
+                : l10n.hostFormatsNewTablesNone,
             children: [
-              CatchText(switch (startsAt) {
-                _ when state.forContests => l10n.hostMatchesGroupsKicker,
-                final startsAt? when state.steps > 0 =>
-                  l10n.hostFormatsMixKicker(
-                    index: state.stepIndex + 1,
-                    total: state.steps,
-                    time: AppTimeFormatters.time(startsAt),
-                  ),
-                _ => l10n.hostFormatsMixKickerPlain,
-              }, variant: CatchTextVariant.labelKicker),
-              CatchText(
-                state.forContests
-                    ? l10n.hostMatchesGroupsTitle
-                    : l10n.hostFormatsMixTitle,
-                variant: CatchTextVariant.displayLg,
-              ),
-              CatchText(
-                state.forContests
-                    ? l10n.hostMatchesGroupsBody
-                    : l10n.hostFormatsMixBody,
-              ),
+              for (final table in state.tables)
+                FormatsTableRow(
+                  key: ValueKey<String>('formats-table-${table.label}'),
+                  label: table.label,
+                  people: table.people,
+                ),
             ],
           ),
-        ),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          equal: true,
-          minShare: 96,
-          children: [
-            CatchMetricTile.stat(
+          if (ruleResults.isNotEmpty)
+            HostFormatsRuleResultsSection(results: ruleResults),
+          if (onEditTables != null && state.editable.isNotEmpty)
+            CatchButton(
+              key: const ValueKey<String>('formats-mix-edit-tables'),
               label: state.forContests
-                  ? l10n.hostMatchesGroupsStatPeople
-                  : l10n.hostFormatsStatSeated,
-              value: '${state.seated}',
+                  ? l10n.hostMatchesGroupsEdit
+                  : l10n.hostFormatsTablesEdit,
+              variant: CatchButtonVariant.secondary,
+              leading: CatchIcon(CatchIcons.edit),
+              fullWidth: true,
+              onPressed: shuffling || state.countingDown ? null : onEditTables,
             ),
-            CatchMetricTile.stat(
-              label: state.forContests
-                  ? l10n.hostMatchesGroupsStat
-                  : l10n.hostFormatsStatTables,
-              value: '$tables',
-            ),
-            CatchMetricTile.stat(
-              label: state.forContests
-                  ? l10n.hostMatchesGroupsStatEach
-                  : l10n.hostFormatsStatPerTable,
-              value: tables == 0
-                  ? '0'
-                  : (state.seated / tables).toStringAsFixed(1),
-            ),
-          ],
-        ),
-        CatchSection(
-          title: state.forContests
-              ? l10n.hostMatchesGroupsList
-              : l10n.hostFormatsNewTables,
-          note: state.waiting ? l10n.hostFormatsOnlyYouSee : null,
-          action: CatchSectionAction(
-            label: l10n.hostFormatsShuffleAgain,
-            onPressed: shuffling || state.countingDown ? null : onShuffle,
-          ),
-          empty: state.forContests
-              ? l10n.hostMatchesGroupsNone
-              : l10n.hostFormatsNewTablesNone,
-          children: [
-            for (final table in state.tables)
-              FormatsTableRow(
-                key: ValueKey<String>('formats-table-${table.label}'),
-                label: table.label,
-                people: table.people,
-              ),
-          ],
-        ),
-        if (ruleResults.isNotEmpty)
-          HostFormatsRuleResultsSection(results: ruleResults),
-        if (onEditTables != null && state.editable.isNotEmpty)
-          CatchButton(
-            key: const ValueKey<String>('formats-mix-edit-tables'),
-            label: l10n.eventSuccessEventSuccessHostOverridesLabelEditGroups,
-            variant: CatchButtonVariant.secondary,
-            leading: CatchIcon(CatchIcons.edit),
-            fullWidth: true,
-            onPressed: shuffling || state.countingDown ? null : onEditTables,
-          ),
-        if (!state.forContests)
-          CatchSection(
-            children: [
-              CatchIndexRow(
-                title: l10n.hostFormatsOpeners,
-                subtitle: l10n.hostFormatsOpenersNote,
-                onTap: null,
-                density: CatchIndexRowSize.roomy,
-                end: CatchRowEnd.control(
-                  CatchToggleInput(
-                    key: const ValueKey<String>('formats-mix-openers'),
-                    value: state.openers,
-                    semanticLabel: l10n.hostFormatsOpeners,
-                    contract: CatchContractConstraints
-                        .eventSuccessPlanDocumentContextualOpenersEnabled,
-                    onChanged: savingOpeners ? null : onOpeners,
+          if (!state.forContests)
+            CatchSection(
+              children: [
+                CatchIndexRow(
+                  title: l10n.hostFormatsOpeners,
+                  subtitle: l10n.hostFormatsOpenersNote,
+                  onTap: null,
+                  density: CatchIndexRowSize.roomy,
+                  end: CatchRowEnd.control(
+                    CatchToggleInput(
+                      key: const ValueKey<String>('formats-mix-openers'),
+                      value: state.openers,
+                      semanticLabel: l10n.hostFormatsOpeners,
+                      contract: CatchContractConstraints
+                          .eventSuccessPlanDocumentContextualOpenersEnabled,
+                      onChanged: savingOpeners ? null : onOpeners,
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
-        if (state.compatibility && state.plan != null)
-          EventSuccessCompatibilitySection(plan: state.plan!),
-      ],
+              ],
+            ),
+          if (state.compatibility && state.plan != null)
+            EventSuccessCompatibilitySection(plan: state.plan!),
+        ];
+      },
     );
   }
 }

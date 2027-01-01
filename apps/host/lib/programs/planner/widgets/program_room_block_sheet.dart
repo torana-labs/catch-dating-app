@@ -1,10 +1,6 @@
-import 'dart:async';
-
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
-import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -72,9 +68,6 @@ final _roomBlockLimits = <Object, CatchFieldLimits>{
 };
 
 class _HostProgramRoomBlockSheetState extends State<HostProgramRoomBlockSheet> {
-  static const _pickedExemption =
-      'Shows what the picker chose; nobody types here.';
-
   late String _label = widget.block?.label ?? '';
   late String _roomType = widget.block?.roomType ?? '';
   late int _rooms = widget.block?.totalRooms ?? 1;
@@ -93,30 +86,10 @@ class _HostProgramRoomBlockSheetState extends State<HostProgramRoomBlockSheet> {
     return last.isAfter(_dayOf(_from)) ? last : next;
   }
 
-  Future<void> _pick({
-    required String title,
-    required DateTime from,
-    required DateTime firstDate,
-    required ValueChanged<DateTime> onPicked,
-  }) async {
-    final picked = await showCatchDatePicker(
-      context: context,
-      initialDate: from.isBefore(firstDate) ? firstDate : from,
-      firstDate: firstDate,
-      lastDate: _dayOf(widget.lastDay).add(const Duration(days: 60)),
-      copy: catchDatePickerCopy(context.l10n),
-      title: title,
-    );
-    if (picked == null || !mounted) return;
-    setState(() => onPicked(_dayOf(picked)));
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
-    final from = AppTimeFormatters.weekdayDayMonth(_from);
-    final to = AppTimeFormatters.weekdayDayMonth(_to);
+    final latest = _dayOf(widget.lastDay).add(const Duration(days: 60));
     final label = _label.trim();
     return CatchFormScope(
       limits: _roomBlockLimits,
@@ -172,59 +145,28 @@ class _HostProgramRoomBlockSheetState extends State<HostProgramRoomBlockSheet> {
                   ),
                 ],
               ),
-              CatchFieldLanes.paired(
-                values: [from, to],
-                children: [
-                  MergeSemantics(
-                    child: CatchField.input(
-                      key: ValueKey<String>(
-                        'host-program-room-block-from-$from',
-                      ),
-                      copy: copy,
-                      title: l10n.hostProgramRoomBlockFrom,
-                      contractExemption: _pickedExemption,
-                      initialValue: from,
-                      inputMode: CatchTextInputMode.readOnlyWithoutSelection,
-                      onTap: () => unawaited(
-                        _pick(
-                          title: l10n.hostProgramRoomBlockFrom,
-                          from: _from,
-                          firstDate: _dayOf(
-                            widget.firstDay,
-                          ).subtract(const Duration(days: 60)),
-                          onPicked: (day) {
-                            // A later check-in keeps the number of nights.
-                            final nights = _to.difference(_from);
-                            _from = day;
-                            if (!_to.isAfter(day)) _to = day.add(nights);
-                          },
-                        ),
-                      ),
-                    ),
-                  ),
-                  MergeSemantics(
-                    child: CatchField.input(
-                      key: ValueKey<String>('host-program-room-block-to-$to'),
-                      copy: copy,
-                      title: l10n.hostProgramRoomBlockTo,
-                      contractExemption: _pickedExemption,
-                      initialValue: to,
-                      inputMode: CatchTextInputMode.readOnlyWithoutSelection,
-                      onTap: () => unawaited(
-                        _pick(
-                          title: l10n.hostProgramRoomBlockTo,
-                          from: _to,
-                          firstDate: DateTime(
-                            _from.year,
-                            _from.month,
-                            _from.day + 1,
-                          ),
-                          onPicked: (day) => _to = day,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+              CatchDateField(
+                key: const ValueKey<String>('host-program-room-block-from'),
+                label: l10n.hostProgramRoomBlockFrom,
+                value: _from,
+                first: _dayOf(
+                  widget.firstDay,
+                ).subtract(const Duration(days: 60)),
+                last: latest,
+                onChanged: (day) => setState(() {
+                  // A later check-in keeps the number of nights.
+                  final nights = _to.difference(_from);
+                  _from = _dayOf(day!);
+                  if (!_to.isAfter(_from)) _to = _dayOf(_from.add(nights));
+                }),
+              ),
+              CatchDateField(
+                key: const ValueKey<String>('host-program-room-block-to'),
+                label: l10n.hostProgramRoomBlockTo,
+                value: _to,
+                first: DateTime(_from.year, _from.month, _from.day + 1),
+                last: latest,
+                onChanged: (day) => setState(() => _to = _dayOf(day!)),
               ),
               if (widget.groups.isNotEmpty)
                 CatchControlField(

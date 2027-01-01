@@ -105,6 +105,25 @@ void main() {
       expect(server.changed.single.flight, 'AI471');
     });
 
+    testWidgets('a day without its time says what is missing', (tester) async {
+      await _pump(tester, _Server(), _travel);
+      await _tap(tester, _key('host-programme-travel-need-l5'));
+      CatchDateField day() =>
+          tester.widget(_key('host-program-journey-day')) as CatchDateField;
+      CatchTimeField time() =>
+          tester.widget(_key('host-program-journey-time')) as CatchTimeField;
+      day().onChanged!(DateTime(2026, 12, 11));
+      time().onChanged!(null);
+      await pumpFeatureUi(tester);
+      expect(time().help, 'Add the time too, or take the day out.');
+      expect(_saveButton(tester, 'host-program-journey-save'), isNull);
+
+      day().onChanged!(null);
+      await pumpFeatureUi(tester);
+      expect(time().help, isNull);
+      expect(_saveButton(tester, 'host-program-journey-save'), isNotNull);
+    });
+
     testWidgets('a journey changed by someone else says so', (tester) async {
       final server = _Server()..stale = true;
       await _pump(tester, server, _travel);

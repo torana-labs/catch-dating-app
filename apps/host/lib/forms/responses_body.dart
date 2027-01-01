@@ -5,145 +5,77 @@ import 'package:catch_forms/parts/host_form_response_row.dart';
 import 'package:catch_host_app/forms/responses_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The Responses view in board order: the status filter, the sort and the
-/// version and answer filters with what they narrow to, the answers and
-/// Load more. The screen's switcher sits above it, in the header.
+/// The Responses view: a search with the filters inside it, then the answers
+/// under a heading that says which they are, with their order at its end.
 class HostResponsesBody extends StatelessWidget {
   const HostResponsesBody({
     super.key,
     required this.state,
     required this.now,
-    required this.onFilter,
+    required this.onSearch,
     required this.onOpen,
     required this.onLoadMore,
     this.onSort,
     this.onFilters,
-    this.onClearFilters,
-    this.onOpenQuery,
   });
 
   final HostResponsesState state;
 
   /// The clock "2 days ago" reads from.
   final DateTime now;
-  final ValueChanged<HostResponsesFilter> onFilter;
+
+  /// Lists the answers of people whose name has these letters.
+  final ValueChanged<String> onSearch;
   final ValueChanged<HostFormInboxEntry> onOpen;
   final VoidCallback onLoadMore;
 
   /// Opens the sort choice: newest or oldest first.
   final VoidCallback? onSort;
 
-  /// Opens the version and answer filters.
+  /// Opens the filters: the status, the version and the answers.
   final VoidCallback? onFilters;
-
-  /// Clears the version and answer filters.
-  final VoidCallback? onClearFilters;
-
-  /// Opens Filter by answers on the live version; null hides it.
-  final VoidCallback? onOpenQuery;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final filter = state.filter;
+    final title = filter == null || filter == HostResponsesFilter.all
+        ? l10n.hostFormsResponsesAllTitle
+        : hostResponsesFilterText(l10n, filter);
+    // What narrows the list beside its status, or the version it lists.
+    final footnote =
+        state.filterSummary ??
+        switch (state.version) {
+          null => null,
+          HostResponsesVersion(selected: null) =>
+            l10n.hostAudienceResponsesAllVersions,
+          HostResponsesVersion(:final selected?) =>
+            l10n.hostAudienceResultsVersion(version: selected),
+        };
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [
-        if (filter != null)
-          CatchPageTabBar<HostResponsesFilter>.segmented(
-            selected: filter,
-            size: CatchPageTabBarSize.sm,
-            fill: false,
-            label: l10n.hostFormsResponsesShow,
-            options: [
-              for (final option in HostResponsesFilter.values)
-                CatchOption(
-                  value: option,
-                  label: switch (option) {
-                    HostResponsesFilter.all => l10n.hostFormsFilterAll,
-                    HostResponsesFilter.offered =>
-                      l10n.hostFormsOfferStatusOffered,
-                    _ => hostFormReviewText(l10n, option.reviewStatus!),
-                  },
-                  count: state.counts[option],
-                ),
-            ],
-            onChanged: onFilter,
-          ),
-        if (onSort != null ||
-            onOpenQuery != null ||
-            (state.canFilter && onFilters != null))
-          CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g8,
-            wrap: true,
-            children: [
-              if (onSort != null)
-                CatchButton(
-                  key: const ValueKey<String>('host-responses-sort'),
-                  label: state.oldestFirst
-                      ? l10n.hostApplicationsSortOldest
-                      : l10n.hostApplicationsSortNewest,
-                  leading: CatchIcon(CatchIcons.sort),
-                  variant: CatchButtonVariant.secondary,
-                  size: CatchButtonSize.sm,
-                  onPressed: onSort,
-                ),
-              if (state.canFilter && onFilters != null)
-                CatchButton(
-                  key: const ValueKey<String>('host-responses-filters'),
-                  label: state.filterCount == 0
-                      ? l10n.hostCustomersFilters
-                      : l10n.hostFormsResponsesFiltersCount(
-                          count: state.filterCount,
-                        ),
-                  leading: CatchIcon(CatchIcons.filters),
-                  variant: CatchButtonVariant.secondary,
-                  size: CatchButtonSize.sm,
-                  onPressed: onFilters,
-                ),
-              if (state.filterCount > 0 && onClearFilters != null)
-                CatchButton(
-                  key: const ValueKey<String>('host-responses-clear'),
-                  label: l10n.hostCustomersClearFilter,
-                  leading: CatchIcon(CatchIcons.close),
-                  variant: CatchButtonVariant.quiet,
-                  onPressed: onClearFilters,
-                ),
-              if (onOpenQuery != null)
-                CatchButton(
-                  key: const ValueKey<String>('host-responses-query'),
-                  label: l10n.hostResponseQueryOpenAnswers,
-                  leading: CatchIcon(CatchIcons.magic),
-                  variant: CatchButtonVariant.secondary,
-                  size: CatchButtonSize.sm,
-                  onPressed: onOpenQuery,
-                ),
-            ],
-          ),
-        if (state.version case final version?)
-          CatchText(
-            key: const ValueKey<String>('host-responses-version'),
-            version.selected == null
-                ? l10n.hostAudienceResponsesAllVersions
-                : l10n.hostAudienceResultsVersion(version: version.selected!),
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
-        if (state.filterSummary case final summary?)
-          CatchText(
-            summary,
-            key: const ValueKey<String>('host-responses-filter-summary'),
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
+        CatchSearchField(
+          key: const ValueKey<String>('host-responses-search'),
+          copy: catchSearchFieldCopy(l10n),
+          value: state.search,
+          contractExemption:
+              'A name to look for in the answers; nothing keeps it.',
+          placeholder: l10n.hostFormsResponsesSearch,
+          semanticLabel: l10n.hostFormsResponsesSearch,
+          onChanged: onSearch,
+          filterCount: state.filterCount,
+          onFilter: onFilters,
+        ),
         if (state.status == HostResponsesStatus.loading)
           CatchSkeleton.content(
             child: CatchSection(
+              title: title,
               children: [
                 for (var row = 0; row < _placeholderRows; row++)
                   CatchIndexRow(
@@ -170,6 +102,23 @@ class HostResponsesBody extends StatelessWidget {
           )
         else
           CatchSection(
+            title: title,
+            action: onSort == null
+                ? null
+                : CatchSectionAction(
+                    label: state.oldestFirst
+                        ? l10n.hostApplicationsSortOldest
+                        : l10n.hostApplicationsSortNewest,
+                    onPressed: onSort,
+                  ),
+            footer: footnote == null
+                ? null
+                : CatchText(
+                    footnote,
+                    key: const ValueKey<String>('host-responses-footnote'),
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  ),
             children: [
               for (final entry in state.entries)
                 HostFormResponseRow(
@@ -207,6 +156,16 @@ class HostResponsesBody extends StatelessWidget {
 
   static const _placeholderRows = 3;
 }
+
+/// What a status is called, in its filter and over the answers that have it.
+String hostResponsesFilterText(
+  AppLocalizations l10n,
+  HostResponsesFilter filter,
+) => switch (filter) {
+  HostResponsesFilter.all => l10n.hostFormsFilterAll,
+  HostResponsesFilter.offered => l10n.hostFormsOfferStatusOffered,
+  _ => hostFormReviewText(l10n, filter.reviewStatus!),
+};
 
 /// The Results view: each question's answers counted, or why there is
 /// nothing yet.

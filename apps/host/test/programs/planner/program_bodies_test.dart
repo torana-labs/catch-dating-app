@@ -438,13 +438,13 @@ void main() {
       size: plannerDesktop,
     );
     expect(
-      find.byKey(const ValueKey('host-programme-trip-T-043')),
+      find.byKey(const ValueKey('host-programme-trip-T-045')),
       findsOneWidget,
     );
-    expect(
-      find.byKey(const ValueKey('host-programme-trip-T-041')),
-      findsNothing,
-    );
+    // It arrived, and one that doesn't count needs nobody.
+    for (final trip in ['T-041', 'T-043']) {
+      expect(find.byKey(ValueKey('host-programme-trip-$trip')), findsNothing);
+    }
     await tester.tap(find.widgetWithText(CatchChip, 'Salt Air Cabs'));
     expect(filter, const HostProgramTripFilter.vendor('Salt Air Cabs'));
   });

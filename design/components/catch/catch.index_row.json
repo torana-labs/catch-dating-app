@@ -97,7 +97,7 @@
         "required": true,
         "dartType": "CatchRowEnd",
         "tsType": "none",
-        "notes": "Flutter only for now, and required there, so a row that says nothing about its end does not compile. One of CatchRowEnd.none, opens (always a chevron, a spinner while busy), value (with a chevron when the row also opens; valueBadge for a status badge), action (one quiet 36 px chip for something other than opening the row, at most 12 characters, no chevron, a spinner at the same width while busy), control (a kit switch, checkbox, stepper, action menu or icon action) and answer (the two to four answer buttons of a CatchAnswerInput; choice, its small chips, is retiring). A value sits on the title's line at the title's size, and its detail ends the line under it. React keeps trailing, status, statusTone, action, value and chevron."
+        "notes": "Flutter only for now, and required there, so a row that says nothing about its end does not compile. One of CatchRowEnd.none, opens (always a chevron, a spinner while busy), value (with a chevron when the row also opens; valueBadge for a status badge), action (one quiet 36 px chip for something other than opening the row, at most 12 characters, no chevron, a spinner at the same width while busy), control (a kit switch, checkbox, stepper, action menu or icon action) and answer (the two to four answer buttons of a CatchAnswerInput). CatchChoiceRow draws its own ring there. A value sits on the title's line at the title's size, and its detail ends the line under it. React keeps trailing, status, statusTone, action, value and chevron."
       },
       {
         "name": "leading",
@@ -338,6 +338,7 @@
       "progress",
       "action",
       "action-busy",
+      "answer",
       "time",
       "icon",
       "rank",
@@ -413,7 +414,7 @@
       "Use for quiet browse and directory indexes; richer selectable controls belong to CatchChoiceInput.segmented.",
       "The row owns one semantic tap action with its selected/enabled state and resolved label. Leading and trailing slots are passive adornments; independent controls belong in a row that preserves child actions.",
       "A system row passes a density and sits in the unnamed CatchSection, which draws the lines between rows. Event rows lead with a date tile and carry meta, status and progress; task rows lead with a marker and open, or end with one action.",
-      "The system ListRow's avatar and ring, number or live markers go in leading (a CatchAvatar, a CatchMarker); the marker shortcut is the tone dot. time leads any leading part. An action draws the row's quiet chip beside the row's tap target and suppresses the chevron. A selected system row sits on a tile that bleeds 12 px past its edges."
+      "The system ListRow's avatar and ring, number or live markers go in leading (a CatchAvatar, a CatchMarker); the marker shortcut is the tone dot. time stands beside the title and everything under it runs full width; before a leading part it has a column of its own. An action draws the row's quiet chip beside the row's tap target and suppresses the chevron. A selected system row sits on a tile that bleeds 12 px past its edges."
     ]
   },
   "governance": {

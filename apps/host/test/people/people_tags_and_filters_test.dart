@@ -331,6 +331,7 @@ void main() {
         onAtLeast: (_) {},
         onOpenPerson: (_) {},
         onRetry: () {},
+        onMorePeople: () {},
       ),
     );
     expect(find.text('Core crew or Removed tag'), findsOneWidget);
