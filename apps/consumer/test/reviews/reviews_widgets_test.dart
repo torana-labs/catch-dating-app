@@ -131,11 +131,8 @@ void main() {
   testWidgets('review history prompts signed-out users', (tester) async {
     await _pumpReviewsHistory(tester, uid: null);
 
-    expect(find.text('Sign in to see reviews'), findsOneWidget);
-    expect(
-      find.text('Your past event reviews will appear here.'),
-      findsOneWidget,
-    );
+    expect(find.text('Sign in to see your reviews'), findsOneWidget);
+    expect(find.text('Reviews you write show up here.'), findsOneWidget);
   });
 
   testWidgets('review history shows loading while reviews resolve', (
@@ -153,7 +150,7 @@ void main() {
       settle: false,
     );
 
-    expect(find.text('Review history'), findsOneWidget);
+    expect(find.text('Your reviews'), findsOneWidget);
     expect(find.byType(ReviewsHistorySkeleton), findsOneWidget);
     expect(find.byType(ReviewHistoryRowSkeleton), findsNWidgets(4));
   });
@@ -167,8 +164,8 @@ void main() {
       userStream: Stream<UserProfile?>.error(Exception('profile failed')),
     );
 
-    expect(find.text('Reviews unavailable'), findsOneWidget);
-    expect(find.text('Could not load your profile.'), findsOneWidget);
+    expect(find.text('Your reviews didn’t load'), findsOneWidget);
+    expect(find.text('Try again in a moment.'), findsOneWidget);
   });
 
   testWidgets('review history shows review load errors', (tester) async {
@@ -185,8 +182,8 @@ void main() {
       ),
     );
 
-    expect(find.text('Reviews unavailable'), findsOneWidget);
-    expect(find.text('Could not load your reviews.'), findsOneWidget);
+    expect(find.text('Your reviews didn’t load'), findsOneWidget);
+    expect(find.text('Try again in a moment.'), findsOneWidget);
   });
 
   testWidgets('review history shows empty reviews state', (tester) async {
@@ -196,7 +193,7 @@ void main() {
 
     expect(find.text('No reviews yet'), findsOneWidget);
     expect(
-      find.text('After you review a completed event, it will appear here.'),
+      find.text('After you review an event, it shows up here.'),
       findsOneWidget,
     );
   });
@@ -227,7 +224,7 @@ void main() {
       ],
     );
 
-    expect(find.text('Review history'), findsOneWidget);
+    expect(find.text('Your reviews'), findsOneWidget);
     expect(find.text('Great route.'), findsOneWidget);
 
     await tester.tap(find.byKey(ReviewKeys.editReviewButton(review.id)));

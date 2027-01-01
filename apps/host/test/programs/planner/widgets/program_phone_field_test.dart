@@ -51,11 +51,11 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('phone')), '9800');
     await tester.pump();
     expect(phone, '+919800');
-    expect(find.text('That number doesn\u2019t look right.'), findsNothing);
+    expect(find.text('Enter the full mobile number.'), findsNothing);
     focus.requestFocus();
     await tester.pump();
     await tester.pump();
-    expect(find.textContaining('look right'), findsOneWidget);
+    expect(find.textContaining('full mobile number'), findsOneWidget);
   });
 
   testWidgets('a saved number opens under its own country', (tester) async {

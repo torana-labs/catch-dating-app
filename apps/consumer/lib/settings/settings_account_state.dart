@@ -196,7 +196,7 @@ final class SettingsBlockedAccountRow {
     required this.uid,
     required this.name,
     required this.imageUrl,
-    required this.metaLine,
+    required this.source,
     required this.seed,
   });
 
@@ -206,9 +206,9 @@ final class SettingsBlockedAccountRow {
   }) {
     return SettingsBlockedAccountRow(
       uid: blockedUser.uid,
-      name: profile?.name ?? 'Blocked account',
+      name: profile?.name ?? 'Someone you blocked',
       imageUrl: profile?.primaryPhotoThumbnailUrl,
-      metaLine: blockedUser.source,
+      source: blockedUser.source,
       seed: blockedUser.uid,
     );
   }
@@ -216,7 +216,9 @@ final class SettingsBlockedAccountRow {
   final String uid;
   final String name;
   final String? imageUrl;
-  final String metaLine;
+
+  /// Where the person was when they blocked them: `chat`, `profile` and so on.
+  final String source;
   final String seed;
 }
 

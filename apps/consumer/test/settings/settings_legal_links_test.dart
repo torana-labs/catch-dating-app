@@ -134,9 +134,6 @@ void main() {
           .onTap,
       isNotNull,
     );
-    expect(
-      find.text('Could not open that link. Please try again.'),
-      findsOneWidget,
-    );
+    expect(find.text('That link didn’t open. Try again.'), findsOneWidget);
   });
 }

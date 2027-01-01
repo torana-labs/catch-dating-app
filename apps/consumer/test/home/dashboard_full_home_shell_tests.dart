@@ -74,10 +74,7 @@ void _dashboardFullHomeShellTests() {
       );
       expect(find.text(event.title), findsOneWidget);
       expect(find.text('This didn’t load'), findsNothing);
-      expect(
-        find.text('Something went wrong. Please try again.'),
-        findsNothing,
-      );
+      expect(find.text('Something went wrong. Try again.'), findsNothing);
     });
 
     testWidgets('shows the stay-in-touch prompt under the next booking', (
@@ -385,10 +382,7 @@ void _dashboardFullHomeShellTests() {
       await _completeDashboardVenueSessionScan(tester);
       await _pumpDashboardUi(tester);
 
-      expect(
-        find.text('Something went wrong. Please try again.'),
-        findsWidgets,
-      );
+      expect(find.text('Something went wrong. Try again.'), findsWidgets);
       expect(find.text('Try again'), findsOneWidget);
 
       await tester.tap(find.text('Try again'));

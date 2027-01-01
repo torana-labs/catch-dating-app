@@ -385,6 +385,9 @@ to fit a role.
   everywhere.
 - **Values read as a person says them**: ₹12,499, 1 day, 10 to 15 Dec. Never a
   code, an ID or a list of raw tags.
+- **Confirmed or verified.** A phone or an email is confirmed when somebody typed
+  the code we sent. Verified is only for the badge, where we checked who
+  somebody is.
 - Words about consent, privacy, refunds, payments and IDs can carry a promise.
   Make them plainer only if the promise stays the same.
 

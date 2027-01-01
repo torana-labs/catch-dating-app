@@ -79,7 +79,7 @@ class CompanionPaperNavigationRow extends StatelessWidget {
     final activeStep = (plan.activeStepIndex + 1).clamp(1, totalSteps);
     final stepLabel = context.l10n
         .eventSuccessEventSuccessCompanionSharedTextPadleftTotalsteps(
-          padLeft: activeStep.toString().padLeft(2, '0'),
+          padLeft: activeStep,
           totalSteps: totalSteps,
         );
     return CatchStack(
@@ -293,7 +293,7 @@ class CompanionPaperTicketText extends StatelessWidget {
     final capacity = event.capacityLimit;
     final label = context.l10n
         .eventSuccessEventSuccessCompanionSharedLabelAdmitOneNoPadleft(
-          padLeft: booked.toString().padLeft(2, '0'),
+          padLeft: booked,
           capacity: capacity,
         );
     return CompanionPaperTicketRow(

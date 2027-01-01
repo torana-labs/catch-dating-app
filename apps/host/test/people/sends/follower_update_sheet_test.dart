@@ -142,10 +142,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('host-follower-update-submit')));
     await pumpFeatureUi(tester);
-    expect(
-      find.text('Could not post this update. Please try again.'),
-      findsOneWidget,
-    );
+    expect(find.text('This update wasn’t posted. Try again.'), findsOneWidget);
 
     // The error line grows the sheet, so bring the button back into view.
     await tester.ensureVisible(
@@ -190,7 +187,10 @@ void main() {
     );
     await tester.tap(find.text('Open composer'));
     await pumpFeatureUi(tester);
-    expect(find.textContaining('on Home and in Activity'), findsOneWidget);
+    expect(
+      find.textContaining('on Home and under Notifications'),
+      findsOneWidget,
+    );
     expect(find.byType(CatchToggleInput), findsNothing);
     expect(find.textContaining('WhatsApp'), findsNothing);
     await tester.enterText(

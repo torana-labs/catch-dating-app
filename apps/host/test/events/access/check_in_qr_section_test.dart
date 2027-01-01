@@ -50,6 +50,6 @@ void main() {
       findsOneWidget,
     );
     expect(find.byType(QrImageView), findsOneWidget);
-    expect(find.text('Share attendee link'), findsOneWidget);
+    expect(find.text('Share the guest link'), findsOneWidget);
   });
 }

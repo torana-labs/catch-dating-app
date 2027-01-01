@@ -99,7 +99,7 @@ void main() {
         find.descendant(of: bell, matching: find.text('2')),
         findsOneWidget,
       );
-      expect(findByTooltip('Activity, 2 new'), findsOneWidget);
+      expect(findByTooltip('Notifications, 2 new'), findsOneWidget);
 
       await tester.tap(bell);
       await _pumpDashboardUi(tester);
@@ -179,13 +179,10 @@ void main() {
 
       await pumpUntilFound(
         tester,
-        find.text('Something went wrong. Please try again.'),
+        find.text('Something went wrong. Try again.'),
       );
 
-      expect(
-        find.text('Something went wrong. Please try again.'),
-        findsOneWidget,
-      );
+      expect(find.text('Something went wrong. Try again.'), findsOneWidget);
       expect(find.text('Try again'), findsOneWidget);
       expect(find.text('Nothing booked yet'), findsNothing);
     });
@@ -216,12 +213,7 @@ void main() {
       await pumpUntilFound(tester, find.text('We can’t connect'));
 
       expect(find.text('We can’t connect'), findsOneWidget);
-      expect(
-        find.text(
-          'We are having trouble connecting. Please check your internet and try again.',
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('Check your internet and try again.'), findsOneWidget);
       expect(find.text('This didn’t load'), findsNothing);
       expect(find.text('Try again'), findsOneWidget);
     });
@@ -564,7 +556,7 @@ void main() {
       expect(find.text('Morning, Tee'), findsOneWidget);
       expect(find.text('Morning, Tara'), findsNothing);
       expect(find.byType(TabBar), findsNothing);
-      expect(findByTooltip('Activity'), findsOneWidget);
+      expect(findByTooltip('Notifications'), findsOneWidget);
       expect(find.byKey(DashboardHomeBody.actionKey('checkIn')), findsNothing);
 
       await tester.tap(find.byKey(DashboardHomeBody.actionKey('viewEvent')));
@@ -610,8 +602,8 @@ void main() {
 
       expect(find.byType(TabBar), findsNothing);
       expect(find.text('Dashboard'), findsNothing);
-      expect(find.text('Activity'), findsNothing);
-      expect(findByTooltip('Activity, 2 new'), findsOneWidget);
+      expect(find.text('Notifications'), findsNothing);
+      expect(findByTooltip('Notifications, 2 new'), findsOneWidget);
       expect(find.text('2'), findsOneWidget);
       expect(find.text('Nothing booked yet'), findsOneWidget);
     });
@@ -651,7 +643,7 @@ void main() {
       await _pumpDashboardUi(tester);
 
       expect(find.byType(CatchScreen), findsOneWidget);
-      expect(find.text('Activity'), findsOneWidget);
+      expect(find.text('Notifications'), findsOneWidget);
       expect(find.text('You picked each other'), findsNWidgets(2));
       final markAllRead = find.descendant(
         of: find.byType(CatchTopBar),
@@ -742,9 +734,9 @@ void main() {
       );
       await _pumpDashboardUi(tester);
 
-      expect(find.text('Sign in problem'), findsOneWidget);
+      expect(find.text('We couldn’t check your sign-in'), findsOneWidget);
       expect(find.text('Try again'), findsOneWidget);
-      expect(find.text('No activity yet'), findsNothing);
+      expect(find.text('No notifications yet'), findsNothing);
       expect(find.text('Mark all read'), findsNothing);
     });
 
@@ -783,10 +775,7 @@ void main() {
       await tester.tap(find.text('Deep link catch'));
       await _pumpDashboardUi(tester);
 
-      expect(
-        find.text('Something went wrong. Please try again.'),
-        findsOneWidget,
-      );
+      expect(find.text('Something went wrong. Try again.'), findsOneWidget);
     });
 
     testWidgets('notification rows are CatchIndexRow rows', (tester) async {
@@ -911,7 +900,7 @@ void main() {
 
       await _pumpDashboardUi(tester);
 
-      expect(find.text('Activity'), findsOneWidget);
+      expect(find.text('Notifications'), findsOneWidget);
       expect(_sectionTitle('Today'), findsOneWidget);
       expect(find.text(today.title), findsOneWidget);
       expect(find.text(today.body), findsOneWidget);

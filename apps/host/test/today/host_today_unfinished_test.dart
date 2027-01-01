@@ -267,7 +267,7 @@ void main() {
       final (opened, _) = await pump(tester, [phone('one'), saved]);
       expect(find.text('Pick up where you left off'), findsOneWidget);
       expect(find.text('3 left'), findsOneWidget);
-      expect(find.text('Event draft · only on this phone'), findsOneWidget);
+      expect(find.text('Event draft · only on this device'), findsOneWidget);
       expect(find.text('Event draft · ready to publish'), findsOneWidget);
       expect(find.textContaining('All '), findsNothing);
       await tester.tap(find.text('Saved event-1'));
