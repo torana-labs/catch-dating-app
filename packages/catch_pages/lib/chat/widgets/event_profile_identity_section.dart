@@ -109,11 +109,7 @@ class _EventProfileIdentitySectionState
           ],
         ),
         if (isEmpty)
-          CatchEmptyState(
-            icon: CatchIcons.person,
-            title: l.eventProfileEmpty,
-            message: l.eventProfileEmptyBody,
-          ),
+          CatchEmptyState(icon: CatchIcons.person, title: l.eventProfileEmpty),
         if (profile.coreFields.isNotEmpty)
           CatchSection(
             title: l.eventProfileCore,
