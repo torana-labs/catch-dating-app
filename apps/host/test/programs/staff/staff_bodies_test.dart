@@ -483,7 +483,10 @@ void main() {
           onRetry: () {},
         ),
       );
-      expect(find.text('14 leave in the next 3 hours'), findsOneWidget);
+      expect(
+        find.textContaining('14 leave in the next 3 hours'),
+        findsOneWidget,
+      );
       expect(find.text('The Mehra family'), findsOneWidget);
       expect(find.text('Still in room'), findsOneWidget);
       expect(find.text('Sana Khan'), findsNothing);

@@ -403,18 +403,6 @@ class _OrganizerMomentEditScreenState
                         },
                       ),
                       if (_audienceKind ==
-                          OrganizerMomentAudienceKind.eventParticipants)
-                        CatchField.toggle(
-                          copy: catchFieldCopy(l),
-                          title: l.hostMomentSignedUpOnly,
-                          contractExemption:
-                              'Toggle derives the eventParticipants statuses array; signedUp is the only supported status today.',
-                          value: _participantsSignedUp,
-                          onChanged: _busy
-                              ? null
-                              : (v) => _edit(() => _participantsSignedUp = v),
-                        ),
-                      if (_audienceKind ==
                           OrganizerMomentAudienceKind.functionGuests) ...[
                         CatchChoiceField<String>(
                           key: const ValueKey('moment-audience-function'),
@@ -535,6 +523,23 @@ class _OrganizerMomentEditScreenState
                       ],
                     ],
                   ),
+                  // A switch sits in a box, outlined fields don't.
+                  if (_audienceKind ==
+                      OrganizerMomentAudienceKind.eventParticipants)
+                    CatchSection(
+                      children: [
+                        CatchField.toggle(
+                          copy: catchFieldCopy(l),
+                          title: l.hostMomentSignedUpOnly,
+                          contractExemption:
+                              'Toggle derives the eventParticipants statuses array; signedUp is the only supported status today.',
+                          value: _participantsSignedUp,
+                          onChanged: _busy
+                              ? null
+                              : (v) => _edit(() => _participantsSignedUp = v),
+                        ),
+                      ],
+                    ),
                   CatchSection(
                     title: l.hostMomentActionSection,
                     children: [
