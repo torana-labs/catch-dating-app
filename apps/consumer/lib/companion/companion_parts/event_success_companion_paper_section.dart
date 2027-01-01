@@ -200,12 +200,10 @@ class CompanionPaperTicket extends StatelessWidget {
               return CatchStack(
                 align: CatchStackAlign.center,
                 children: [
-                  QrImageView(
+                  CatchQrImage(
                     key: const ValueKey<String>('event-ticket-code-qr'),
-                    data: ticket.encode(),
-                    size: CatchLayout.eventSuccessVenueQrExtent,
-                    backgroundColor: CatchTokens.editorialWhite,
-                    semanticsLabel: l10n.eventTicketCodeQrLabel,
+                    value: ticket.encode(),
+                    semanticLabel: l10n.eventTicketCodeQrLabel,
                   ),
                   CatchText(
                     l10n.eventTicketCodeHint,
