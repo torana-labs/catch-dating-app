@@ -242,7 +242,7 @@ class _OrganizerMomentsScreenState
   String _momentSummary(BuildContext context, OrganizerMoment moment) {
     final l = context.l10n;
     return [
-      _initiationSummary(l, moment.initiation),
+      _initiationSummary(l, moment.initiation, widget.scope.kind),
       _audienceLabel(l, moment.audience.kind),
       _actionLabel(l, moment.action.kind),
     ].join(' · ');
@@ -276,6 +276,7 @@ String _initiationLabel(
 String _initiationSummary(
   AppLocalizations l,
   OrganizerMomentInitiation initiation,
+  OrganizerMomentScopeKind scope,
 ) => switch (initiation.kind) {
   OrganizerMomentInitiationKind.manual => l.hostMomentInitiationManual,
   OrganizerMomentInitiationKind.scheduled => l.hostMomentInitiationScheduled(
@@ -285,32 +286,41 @@ String _initiationSummary(
             DateTime.fromMillisecondsSinceEpoch(initiation.atMillis!),
           ),
   ),
-  OrganizerMomentInitiationKind.anchored =>
-    '${_offsetSummary(l, initiation.offsetMinutes)} '
-        '${_anchorLabel(l, initiation.anchorKind)}',
-  OrganizerMomentInitiationKind.triggered => l.hostMomentInitiationTriggered(
-    trigger: _triggerLabel(l, initiation.triggerKind),
+  OrganizerMomentInitiationKind.anchored => [
+    _anchorLabel(l, initiation.anchorKind, scope),
+    ?_offsetSummary(l, initiation.offsetMinutes),
+  ].join(', '),
+  OrganizerMomentInitiationKind.triggered => _triggerLabel(
+    l,
+    initiation.triggerKind,
   ),
 };
 
-String _offsetSummary(AppLocalizations l, int? offsetMinutes) {
+/// "30 min before"; nothing when it goes out at that very time.
+String? _offsetSummary(AppLocalizations l, int? offsetMinutes) {
   final offset = offsetMinutes ?? 0;
   if (offset < 0) return l.hostMomentOffsetBefore(minutes: -offset);
   if (offset > 0) return l.hostMomentOffsetAfter(minutes: offset);
-  return l.hostMomentOffsetAt;
+  return null;
 }
 
-String _anchorLabel(AppLocalizations l, OrganizerMomentAnchorKind? anchor) =>
-    switch (anchor) {
-      OrganizerMomentAnchorKind.scopeStart => l.hostMomentAnchorScopeStart,
-      OrganizerMomentAnchorKind.scopeEnd => l.hostMomentAnchorScopeEnd,
-      OrganizerMomentAnchorKind.functionStart =>
-        l.hostMomentAnchorFunctionStart,
-      OrganizerMomentAnchorKind.functionEnd => l.hostMomentAnchorFunctionEnd,
-      OrganizerMomentAnchorKind.rsvpDeadline => l.hostMomentAnchorRsvpDeadline,
-      OrganizerMomentAnchorKind.travelLegTime => l.hostMomentAnchorTravelLeg,
-      null => '—',
-    };
+String _anchorLabel(
+  AppLocalizations l,
+  OrganizerMomentAnchorKind? anchor,
+  OrganizerMomentScopeKind scope,
+) => switch (anchor) {
+  OrganizerMomentAnchorKind.scopeStart => l.hostMomentAnchorScopeStart(
+    scope: scope.name,
+  ),
+  OrganizerMomentAnchorKind.scopeEnd => l.hostMomentAnchorScopeEnd(
+    scope: scope.name,
+  ),
+  OrganizerMomentAnchorKind.functionStart => l.hostMomentAnchorFunctionStart,
+  OrganizerMomentAnchorKind.functionEnd => l.hostMomentAnchorFunctionEnd,
+  OrganizerMomentAnchorKind.rsvpDeadline => l.hostMomentAnchorRsvpDeadline,
+  OrganizerMomentAnchorKind.travelLegTime => l.hostMomentAnchorTravelLeg,
+  null => '—',
+};
 
 String _triggerLabel(AppLocalizations l, OrganizerMomentTriggerKind? trigger) =>
     switch (trigger) {

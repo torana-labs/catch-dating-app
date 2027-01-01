@@ -248,6 +248,7 @@ class _OrganizerMomentEditScreenState
                     title: l.hostMomentWhen,
                     children: [
                       CatchField<OrganizerMomentInitiationKind>.select(
+                        key: const ValueKey('moment-initiation'),
                         copy: catchFieldCopy(l),
                         title: l.hostMomentInitiation,
                         contract: CatchContractConstraints
@@ -277,13 +278,15 @@ class _OrganizerMomentEditScreenState
                       if (_initiationKind ==
                           OrganizerMomentInitiationKind.anchored) ...[
                         CatchField<OrganizerMomentAnchorKind>.select(
+                          key: const ValueKey('moment-anchor'),
                           copy: catchFieldCopy(l),
                           title: l.hostMomentAnchor,
                           contract: CatchContractConstraints
                               .upsertOrganizerMomentCallablePayloadInitiationAnchorKind,
                           contractValueBuilder: (anchor) => anchor.name,
                           values: OrganizerMomentAnchorKind.values,
-                          itemLabelBuilder: (anchor) => _anchorLabel(l, anchor),
+                          itemLabelBuilder: (anchor) =>
+                              _anchorLabel(l, anchor, widget.scope.kind),
                           value: _anchorKind,
                           states: <WidgetState>{
                             if (_busy) WidgetState.disabled,
@@ -321,6 +324,7 @@ class _OrganizerMomentEditScreenState
                       if (_initiationKind ==
                           OrganizerMomentInitiationKind.triggered) ...[
                         CatchField<OrganizerMomentTriggerKind>.select(
+                          key: const ValueKey('moment-trigger'),
                           copy: catchFieldCopy(l),
                           title: l.hostMomentTrigger,
                           contract: CatchContractConstraints

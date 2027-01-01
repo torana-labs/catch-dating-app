@@ -172,4 +172,20 @@ void main() {
     expect(audience.scopeIds, ['hotel-1']);
     expect(action.duty, 'hotelDesk');
   });
+
+  testWidgets('what a message is timed from reads as a person would say it', (
+    tester,
+  ) async {
+    await _pump(tester, _moment(_program, duty: 'hotelDesk'));
+    await _pick(tester, 'moment-initiation', 'Around something');
+    await _pick(tester, 'moment-anchor', 'The start of the program');
+    await _pick(tester, 'moment-anchor', 'The last day to reply');
+    await _pick(tester, 'moment-initiation', 'When something happens');
+    await _pick(
+      tester,
+      'moment-trigger',
+      'A guest’s flight is canceled or diverted',
+    );
+    expect(tester.takeException(), isNull);
+  });
 }
