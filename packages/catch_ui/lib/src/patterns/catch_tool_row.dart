@@ -80,7 +80,7 @@ class CatchToolMenu<T> extends StatelessWidget {
     this.semanticsLabel,
   });
 
-  /// The views the list has.
+  /// The views the list has; the menu says how many each holds.
   final List<CatchOption<T>> options;
 
   /// The view that shows now, which the button names and the menu marks.
@@ -94,10 +94,7 @@ class CatchToolMenu<T> extends StatelessWidget {
       for (final option in options)
         CatchMenuItem(
           value: option.value,
-          label: option.label,
-          sublabel: option.disabledReason,
-          icon: option.icon,
-          enabled: option.enabled,
+          label: [option.label, ?option.count].join(' '),
           variant: CatchMenuItemVariant.choice,
           selected: option.value == selected,
         ),

@@ -105,7 +105,7 @@ void main() {
           CatchToolMenu<String>(
             options: const [
               CatchOption(value: 'people', label: 'People'),
-              CatchOption(value: 'households', label: 'Households'),
+              CatchOption(value: 'households', label: 'Households', count: 3),
             ],
             selected: 'people',
             onChanged: (value) => picked = value,
@@ -113,7 +113,7 @@ void main() {
         ],
       ),
     );
-    expect(find.text('Households'), findsNothing);
+    expect(find.text('Households 3'), findsNothing);
     await tester.tap(find.text('People'));
     await pumpUi(tester);
     expect(
@@ -126,9 +126,9 @@ void main() {
       [true, false],
       reason: 'the menu marks the view in the list',
     );
-    await tester.tap(find.text('Households'));
+    await tester.tap(find.text('Households 3'));
     await pumpUi(tester);
     expect(picked, 'households');
-    expect(find.text('Households'), findsNothing);
+    expect(find.text('Households 3'), findsNothing);
   });
 }
