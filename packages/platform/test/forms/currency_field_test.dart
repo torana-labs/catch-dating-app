@@ -14,7 +14,7 @@ Widget _app(Widget child) => MaterialApp(
 void main() {
   test('every language the app speaks names the currencies', () {
     expect(
-      currencyNameLanguages,
+      currencyNames.keys,
       containsAll(AppLocalizations.supportedLocales.map((l) => l.languageCode)),
     );
   });
