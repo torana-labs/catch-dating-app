@@ -413,7 +413,7 @@ test(
         deps
       ),
       (error) => {
-        isHttpsError(error, "failed-precondition", "ready for First Hello");
+        isHttpsError(error, "failed-precondition", "partner is ready");
         return true;
       }
     );

@@ -592,7 +592,7 @@ async function chooseFirstHelloTarget(params: {
   throw new HttpsError(
     "failed-precondition",
     params.nobodyReady ??
-      "Nobody is ready for First Hello yet. Check in without it, or ask the host."
+      "No First Hello partner is ready yet. Use normal check-in or ask the host."
   );
 }
 
