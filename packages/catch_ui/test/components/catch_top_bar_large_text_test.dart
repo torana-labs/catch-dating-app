@@ -93,6 +93,33 @@ void main() {
     },
   );
 
+  testWidgets('a title too long for two lines moves under the actions', (
+    tester,
+  ) async {
+    const title = 'Tuesday Evening Singles Table Mixer';
+    await _pump(
+      tester,
+      textScale: 1,
+      variant: CatchTopBarVariant.live,
+      bar: const CatchTopBar(
+        variant: CatchTopBarVariant.live,
+        title: title,
+        back: CatchTopBarBack(),
+        live: 'Live · 7:38 AM',
+        action: CatchTopBarAction(label: 'Set up'),
+      ),
+    );
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.descendant(of: find.text(title), matching: find.byType(RichText)),
+    );
+    expect(paragraph.didExceedMaxLines, isFalse);
+    expect(
+      tester.getTopLeft(find.text(title)).dy,
+      greaterThan(tester.getBottomLeft(find.text('Set up')).dy),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   for (final width in [390.0, 1024.0]) {
     testWidgets('a live bar cuts and overflows nothing at 200%, $width wide', (
       tester,

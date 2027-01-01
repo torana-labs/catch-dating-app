@@ -281,6 +281,8 @@ class CatchTopBar extends StatelessWidget {
     final titleMayWrap =
         !titleWaits && !(carded && collapse != null) && subBrand == null;
     final titleWraps = titleMayWrap && enlarged;
+    // The lines above and under it take a second one only under enlarged text.
+    final lineLines = enlarged && !wide ? 2 : 1;
     final titleLines = titleWraps
         ? CatchTopBarTokens.largeTextTitleLines
         : titleMayWrap && !wide
@@ -327,7 +329,7 @@ class CatchTopBar extends StatelessWidget {
             contextLine,
             variant: CatchTextVariant.labelTopBarContext,
             tone: CatchTextTone.secondary,
-            maxLines: 1,
+            maxLines: lineLines,
           );
     Widget? statusText = status == null
         ? null
@@ -335,7 +337,7 @@ class CatchTopBar extends StatelessWidget {
             status,
             variant: CatchTextVariant.bodyTopBarStatus,
             tone: CatchTextTone.secondary,
-            maxLines: 1,
+            maxLines: lineLines,
           );
 
     if (collapse != null && !settled) {
@@ -589,7 +591,7 @@ class CatchTopBar extends StatelessWidget {
         ),
     ];
     // The first way that leaves the title whole, else the narrowest.
-    final row = title == null || !enlarged && trailingRows.length == 1
+    final row = title == null
         ? rows.first
         : LayoutBuilder(
             builder: (_, constraints) {
@@ -625,11 +627,12 @@ class CatchTopBar extends StatelessWidget {
                 return rows[fitting];
               }
               if (folded >= 0) return rows[folded];
-              // At large text a title that would take more than two lines
-              // beside the actions has a line of its own under them, as does
-              // one they leave no room at all.
+              // A title that would take more than two lines beside the actions
+              // has lines of its own under them.
               if (leading == null && trailingRows.last.isEmpty ||
-                  !titleWraps && besideOf(trailing.fits.last) >= 0) {
+                  // A title in a capsule stays between its neighbours.
+                  (titleLines == 1 || floating && !titleWraps) &&
+                      besideOf(trailing.fits.last) >= 0) {
                 return rows[trailingRows.length - 1];
               }
               return Column(

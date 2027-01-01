@@ -119,7 +119,7 @@ void main() {
         kicker: 'Sunday long run',
         title: 'Check-in',
         status: 'Started 7:02 · 38 checked in',
-        live: 'Live · 7:40 AM',
+        live: '7:40',
         back: CatchTopBarBack(onPressed: () {}),
       ),
     );

@@ -156,10 +156,11 @@ scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart` a
   button in the pane itself, under what it is about.
 - The title gives way last. When it and the labels do not both fit on a phone,
   a labeled action with a glyph shows the glyph, then the title takes a second
-  line, then a label does, and only then is the title shortened. So "Set up"
-  stays on one line. At large text a title takes up to four lines, under the
-  actions where they leave it no room. On a wide window what stands before it
-  goes first.
+  line, then a label does, and then the title moves to lines of its own under
+  the actions. So "Set up" stays on one line, and a title is cut only in the
+  capsule of a bar that floats. At large text every title takes up to four lines,
+  and the small lines above and under it two. On a wide window what stands
+  before the title goes first.
 - `design/components/guidelines/catch.top_bar.md` describes each kind.
 
 Check: audit `header` and `bar20`; the top bar contract check; a debug build
