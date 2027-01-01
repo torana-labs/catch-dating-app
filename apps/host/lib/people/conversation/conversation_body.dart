@@ -29,7 +29,7 @@ class HostConversationBody extends StatelessWidget {
     this.presentation = HostConversationPresentation.screen,
     this.replyRoute,
     this.sending = HostConversationSending.idle,
-    this.trailing,
+    this.menu,
   });
 
   final HostConversationState state;
@@ -51,7 +51,7 @@ class HostConversationBody extends StatelessWidget {
   final VoidCallback onRetry;
 
   /// The person actions, in the pane header.
-  final Widget? trailing;
+  final Widget? menu;
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +65,7 @@ class HostConversationBody extends StatelessWidget {
               label: l10n.hostPeopleBack,
               onPressed: onBack,
             ),
-            trailing: trailing,
+            actions: [?menu],
           )
         : null;
     final Widget content = switch (state.status) {

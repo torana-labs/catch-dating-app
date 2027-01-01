@@ -235,8 +235,8 @@ void main() {
   });
 
   group('pieces that build their own value style', () {
-    testWidgets('a metric tile value is 28 at 600 with tabular figures; an '
-        'inline stat keeps its section role at 20', (tester) async {
+    testWidgets('a number is 28 at 600 with tabular figures, on the page and '
+        'in a card', (tester) async {
       await tester.pumpWidget(
         _app(
           const CatchRoot(
@@ -244,24 +244,24 @@ void main() {
             child: Column(
               children: [
                 CatchMetricTile.stat(label: 'Booked', value: '29'),
-                CatchMetricTile.stat(
-                  label: 'Paid',
-                  value: '998',
-                  mode: CatchMetricTileMode.plain,
+                CatchSurface(
+                  child: CatchMetricTile.stat(label: 'Paid', value: '998'),
                 ),
               ],
             ),
           ),
         ),
       );
-      final inline = tester.widget<Text>(find.text('998')).style!;
-      expect(inline.fontSize, 20);
-      expect(inline.fontWeight, FontWeight.w600);
-      final style = tester.widget<Text>(find.text('29')).style!;
-      expect(style.fontSize, 28);
-      expect(style.fontWeight, FontWeight.w600);
-      expect(style.fontFeatures, contains(const FontFeature.tabularFigures()));
-      expect(style.fontFamily, _platformFamily);
+      for (final number in ['29', '998']) {
+        final style = tester.widget<Text>(find.text(number)).style!;
+        expect(style.fontSize, 28);
+        expect(style.fontWeight, FontWeight.w600);
+        expect(
+          style.fontFeatures,
+          contains(const FontFeature.tabularFigures()),
+        );
+        expect(style.fontFamily, _platformFamily);
+      }
     });
 
     testWidgets('avatar initials keep their size in the platform font', (

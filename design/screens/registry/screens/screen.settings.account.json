@@ -629,7 +629,7 @@
           "file": "apps/consumer/lib/settings/settings_screen.dart",
           "symbol": "SettingsScreen"
         },
-        "currentOwner": "SettingsNotificationsSection: CatchSection of CatchLinkRow and CatchSettingRow",
+        "currentOwner": "CatchSettingsBody group of CatchLinkRow and CatchSettingRow",
         "targetOwner": "provider-free settings notification preferences section",
         "dependencies": [
           "catch.surface"

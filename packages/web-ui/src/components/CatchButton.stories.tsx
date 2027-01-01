@@ -67,7 +67,6 @@ function Matrix() {
         <CatchButton label="Remind me" onPressed={null} variant="secondary" />
         <CatchButton label="Booking" onPressed={noop} status="loading" />
         <CatchButton isInteractive={false} label="Booked" onPressed={noop} variant="secondary" />
-        <CatchButton label="Rounded" mode="rounded" onPressed={noop} variant="secondary" />
       </CatchStack>
       <CatchButton fullWidth label="Book 1 place · ₹299" onPressed={noop} size="lg" />
     </CatchStack>
@@ -105,8 +104,8 @@ function Recipes() {
 
 /**
  * catch.button on the web, drawn to D20: every variant at each size; leading
- * and trailing glyphs, a link, an accent, disabled, loading, static and
- * rounded; then the sheet, command, floating (label, icon, value,
+ * and trailing glyphs, a link, an accent, disabled, loading and static;
+ * then the sheet, command, floating (label, icon, value,
  * count, semantic label) and text (tones, disabled, custom color and
  * padding) recipes. Light and dark. Pressed, hovered and focused are pointer
  * and keyboard states (Interaction); large text and reduced motion follow the

@@ -18,6 +18,7 @@ class HostNewMessageBody extends StatelessWidget {
     required this.onEvent,
     required this.onFollowers,
     required this.onSetUpWhatsapp,
+    this.header,
     this.queue,
   });
 
@@ -28,6 +29,9 @@ class HostNewMessageBody extends StatelessWidget {
   final VoidCallback onFollowers;
   final VoidCallback onSetUpWhatsapp;
 
+  /// The pane's header, beside the list.
+  final Widget? header;
+
   /// Messages waiting for the host's own send, where no list shows them.
   final Widget? queue;
 
@@ -37,94 +41,88 @@ class HostNewMessageBody extends StatelessWidget {
     final announcement = state.announcement;
     final quota = state.quota;
     final groupReady = state.setup?.canComposeCampaign ?? false;
-    return CatchStack(
-      gap: CatchStackGap.section,
-      children: [
-        HostChoiceSection(
-          question: l10n.hostSendsIntentTitle,
-          children: [
+    return CatchPageBody.sections([
+      ?header,
+      HostChoiceSection(
+        question: l10n.hostSendsIntentTitle,
+        children: [
+          HostChoiceCard(
+            key: const ValueKey<String>('host-send-intent-conversation'),
+            title: l10n.hostNewMessageReply,
+            body: l10n.hostNewMessageReplyBody,
+            icon: CatchIcons.conversations,
+            onTap: onConversation,
+          ),
+          if (state.showWhatsappSetup)
             HostChoiceCard(
-              key: const ValueKey<String>('host-send-intent-conversation'),
-              title: l10n.hostNewMessageReply,
-              body: l10n.hostNewMessageReplyBody,
-              icon: CatchIcons.conversations,
-              onTap: onConversation,
-            ),
-            if (state.showWhatsappSetup)
-              HostChoiceCard(
-                key: const ValueKey<String>('host-send-intent-saved-audience'),
-                title: l10n.hostNewMessageGroup,
-                body: switch (state.setupStatus) {
-                  HostSendsReadStatus.loading => l10n.hostSendsChannelChecking,
-                  HostSendsReadStatus.error => l10n.hostNewMessageUnavailable,
-                  HostSendsReadStatus.ready =>
-                    groupReady
-                        ? l10n.hostNewMessageGroupBody
-                        : l10n.hostNewMessageGroupSetup,
-                },
-                icon: CatchIcons.people,
-                onTap: switch (state.setupStatus) {
-                  HostSendsReadStatus.loading => null,
-                  _ when groupReady => onGroup,
-                  _ => onSetUpWhatsapp,
-                },
-              ),
-            HostChoiceCard(
-              key: const ValueKey<String>(
-                'host-send-intent-event-announcement',
-              ),
-              title: l10n.hostNewMessageEvent,
-              body: switch (announcement.status) {
-                HostSendsAnnouncementStatus.checkingEvents ||
-                HostSendsAnnouncementStatus.checkingAudience =>
-                  l10n.hostSendsChannelChecking,
-                HostSendsAnnouncementStatus.unavailable =>
-                  l10n.hostNewMessageUnavailable,
-                HostSendsAnnouncementStatus.noEvent =>
-                  l10n.hostNewMessageEventNone,
-                HostSendsAnnouncementStatus.blocked =>
-                  l10n.hostNewMessageEventEmpty(
-                    event: announcement.event!.title,
-                  ),
-                HostSendsAnnouncementStatus.ready =>
-                  announcement.booked > 0
-                      ? l10n.hostNewMessageEventBooked(
-                          event: announcement.event!.title,
-                          count: announcement.booked,
-                        )
-                      : l10n.hostNewMessageEventInvited(
-                          event: announcement.event!.title,
-                          count: announcement.prospective,
-                        ),
-              },
-              icon: CatchIcons.event,
-              onTap: announcement.status == HostSendsAnnouncementStatus.ready
-                  ? onEvent
-                  : null,
-            ),
-            HostChoiceCard(
-              key: const ValueKey<String>('host-send-intent-follower-update'),
-              title: l10n.hostNewMessageFollowers,
-              body: switch (state.quotaStatus) {
+              key: const ValueKey<String>('host-send-intent-saved-audience'),
+              title: l10n.hostNewMessageGroup,
+              body: switch (state.setupStatus) {
                 HostSendsReadStatus.loading => l10n.hostSendsChannelChecking,
                 HostSendsReadStatus.error => l10n.hostNewMessageUnavailable,
                 HostSendsReadStatus.ready =>
-                  quota! > 0
-                      ? l10n.hostNewMessageFollowersLeft(count: quota)
-                      : switch (state.allowance?.nextUpdateAt) {
-                          final next? => l10n.hostNewMessageFollowersNext(
-                            time: AppTimeFormatters.monthDayTime(next),
-                          ),
-                          null => l10n.hostNewMessageFollowersUsed,
-                        },
+                  groupReady
+                      ? l10n.hostNewMessageGroupBody
+                      : l10n.hostNewMessageGroupSetup,
               },
-              icon: CatchIcons.announce,
-              onTap: (quota ?? 0) > 0 ? onFollowers : null,
+              icon: CatchIcons.people,
+              onTap: switch (state.setupStatus) {
+                HostSendsReadStatus.loading => null,
+                _ when groupReady => onGroup,
+                _ => onSetUpWhatsapp,
+              },
             ),
-          ],
-        ),
-        ?queue,
-      ],
-    );
+          HostChoiceCard(
+            key: const ValueKey<String>('host-send-intent-event-announcement'),
+            title: l10n.hostNewMessageEvent,
+            body: switch (announcement.status) {
+              HostSendsAnnouncementStatus.checkingEvents ||
+              HostSendsAnnouncementStatus.checkingAudience =>
+                l10n.hostSendsChannelChecking,
+              HostSendsAnnouncementStatus.unavailable =>
+                l10n.hostNewMessageUnavailable,
+              HostSendsAnnouncementStatus.noEvent =>
+                l10n.hostNewMessageEventNone,
+              HostSendsAnnouncementStatus.blocked =>
+                l10n.hostNewMessageEventEmpty(event: announcement.event!.title),
+              HostSendsAnnouncementStatus.ready =>
+                announcement.booked > 0
+                    ? l10n.hostNewMessageEventBooked(
+                        event: announcement.event!.title,
+                        count: announcement.booked,
+                      )
+                    : l10n.hostNewMessageEventInvited(
+                        event: announcement.event!.title,
+                        count: announcement.prospective,
+                      ),
+            },
+            icon: CatchIcons.event,
+            onTap: announcement.status == HostSendsAnnouncementStatus.ready
+                ? onEvent
+                : null,
+          ),
+          HostChoiceCard(
+            key: const ValueKey<String>('host-send-intent-follower-update'),
+            title: l10n.hostNewMessageFollowers,
+            body: switch (state.quotaStatus) {
+              HostSendsReadStatus.loading => l10n.hostSendsChannelChecking,
+              HostSendsReadStatus.error => l10n.hostNewMessageUnavailable,
+              HostSendsReadStatus.ready =>
+                quota! > 0
+                    ? l10n.hostNewMessageFollowersLeft(count: quota)
+                    : switch (state.allowance?.nextUpdateAt) {
+                        final next? => l10n.hostNewMessageFollowersNext(
+                          time: AppTimeFormatters.monthDayTime(next),
+                        ),
+                        null => l10n.hostNewMessageFollowersUsed,
+                      },
+            },
+            icon: CatchIcons.announce,
+            onTap: (quota ?? 0) > 0 ? onFollowers : null,
+          ),
+        ],
+      ),
+      ?queue,
+    ]);
   }
 }

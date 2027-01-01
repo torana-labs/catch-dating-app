@@ -44,6 +44,7 @@ class DoorSessionState {
     this.flips = const <String, bool>{},
     this.awaiting = const <String, DoorAwaiting>{},
     this.scannedAttendeeId,
+    this.kept = const <String, HostDoorGuest>{},
   });
 
   final DoorFilter filter;
@@ -63,6 +64,10 @@ class DoorSessionState {
   /// success sheet shows them.
   final String? scannedAttendeeId;
 
+  /// The guests checked in or let in from the list on screen, by attendee id,
+  /// as they were then: each keeps that place until the host leaves the list.
+  final Map<String, HostDoorGuest> kept;
+
   DoorSessionState copyWith({
     DoorFilter? filter,
     String? query,
@@ -72,6 +77,7 @@ class DoorSessionState {
     Map<String, DoorAwaiting>? awaiting,
     String? scannedAttendeeId,
     bool clearScanned = false,
+    Map<String, HostDoorGuest>? kept,
   }) => DoorSessionState(
     filter: filter ?? this.filter,
     query: query ?? this.query,
@@ -82,6 +88,7 @@ class DoorSessionState {
     scannedAttendeeId: clearScanned
         ? null
         : scannedAttendeeId ?? this.scannedAttendeeId,
+    kept: kept ?? this.kept,
   );
 }
 
@@ -117,7 +124,31 @@ class DoorSession extends _$DoorSession {
     });
   }
 
-  void setFilter(DoorFilter filter) => state = state.copyWith(filter: filter);
+  void setFilter(DoorFilter filter) =>
+      state = state.copyWith(filter: filter, kept: const {});
+
+  /// Checks in, lets in or offers from [guest]'s row, which keeps its place
+  /// in the list on screen.
+  Future<void> act(HostDoorGuest guest) async {
+    final uid = guest.userId;
+    state = state.copyWith(kept: {...state.kept, guest.attendeeId: guest});
+    try {
+      await switch (guest.status) {
+        HostDoorGuestStatus.arriving => toggleAttendance(guest.attendeeId),
+        HostDoorGuestStatus.asked when uid != null => letIn(uid),
+        HostDoorGuestStatus.waitlist when uid != null => offer(uid),
+        _ => Future<void>.value(),
+      };
+    } catch (_) {
+      if (ref.mounted) letGo(guest.attendeeId);
+      rethrow;
+    }
+  }
+
+  /// Takes the rows that are done out of the list, or only [attendeeId]'s.
+  void letGo([String? attendeeId]) => state = state.copyWith(
+    kept: attendeeId == null ? const {} : ({...state.kept}..remove(attendeeId)),
+  );
 
   /// Approves (as [attendeeId]) or rejects a web guest's claim, through the
   /// existing runtime claim review; the claims and attendees listeners
@@ -137,9 +168,10 @@ class DoorSession extends _$DoorSession {
 
   /// Narrows the list to one label, or back to everyone.
   void setLabel(HostRosterInsightFilter label) =>
-      state = state.copyWith(label: label);
+      state = state.copyWith(label: label, kept: const {});
 
-  void setQuery(String query) => state = state.copyWith(query: query);
+  void setQuery(String query) =>
+      state = state.copyWith(query: query, kept: const {});
 
   /// Reads the attendance changes this phone still holds for the event.
   Future<void> loadOutbox() async {
@@ -163,6 +195,18 @@ class DoorSession extends _$DoorSession {
         .read(hostOperationalRosterControllerProvider)
         .clearAttendanceConflicts(eventId);
     if (ref.mounted) state = state.copyWith(outbox: outbox);
+  }
+
+  /// Undoes [attendeeId]'s check-in. Someone else at the door may have undone
+  /// it first; then there is nothing to do.
+  Future<void> undo(String attendeeId) async {
+    letGo(attendeeId);
+    final attendee = ref
+        .read(watchEventAttendeesProvider(eventId))
+        .value
+        ?.where((attendee) => attendee.id == attendeeId)
+        .firstOrNull;
+    if (attendee?.isCheckedIn ?? false) await toggleAttendance(attendeeId);
   }
 
   /// Checks a guest in, or undoes it, through the attendance outbox. The row
@@ -546,10 +590,14 @@ List<HostDoorGuest> doorGuests({
         busy:
             (flip != null && !pending) ||
             (uid != null && session.awaiting.containsKey(uid)),
+        keptUnder: session.kept[attendee.id]?.status,
       ),
     );
   }
-  int order(HostDoorGuest a, HostDoorGuest b) {
+  // A row that keeps its place is sorted by what the guest was then.
+  int order(HostDoorGuest first, HostDoorGuest second) {
+    final a = session.kept[first.attendeeId] ?? first;
+    final b = session.kept[second.attendeeId] ?? second;
     if (a.status != b.status) return a.status.index - b.status.index;
     return switch (a.status) {
       HostDoorGuestStatus.arriving => a.name.toLowerCase().compareTo(

@@ -34,27 +34,22 @@ class _HostMergeConfirmSheetState extends State<HostMergeConfirmSheet> {
     return CatchSheet.sections(
       [
         // Two people with one name are told apart by their phone or email.
-        CatchControlField(
-          label: l10n.hostPeopleMergeKeep,
-          child: CatchStack(
-            gap: CatchStackGap.g8,
-            align: CatchStackAlign.stretch,
-            children: [
-              for (final contact in contacts)
-                CatchChoiceTile(
-                  key: ValueKey<String>('host-merge-keep-${contact.contactId}'),
-                  variant: CatchChoiceTileVariant.row,
-                  title: contact.displayName,
-                  subtitle: switch (contact.phoneE164) {
-                    final phone? => phoneForReading(phone),
-                    null => contact.email ?? l10n.hostPeopleDuplicatesNoContact,
-                  },
-                  selected: contact.contactId == _survivorId,
-                  contractExemption: 'Sent with the merge, by its own command.',
-                  onTap: () => setState(() => _survivorId = contact.contactId),
-                ),
-            ],
-          ),
+        CatchSection(
+          title: l10n.hostPeopleMergeKeep,
+          children: [
+            for (final contact in contacts)
+              CatchChoiceRow(
+                key: ValueKey<String>('host-merge-keep-${contact.contactId}'),
+                title: contact.displayName,
+                support: switch (contact.phoneE164) {
+                  final phone? => phoneForReading(phone),
+                  null => contact.email ?? l10n.hostPeopleDuplicatesNoContact,
+                },
+                selected: contact.contactId == _survivorId,
+                contractExemption: 'Sent with the merge, by its own command.',
+                onTap: () => setState(() => _survivorId = contact.contactId),
+              ),
+          ],
         ),
         CatchStack(
           children: [

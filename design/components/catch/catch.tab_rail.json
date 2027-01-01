@@ -22,11 +22,12 @@
     "PageTabs",
     "TabStrip"
   ],
-  "summary": "The segmented control for two to five views of the same thing: a sliding ink pill over equal items, or items at their own widths that scroll.",
+  "summary": "One of a few, picked: the pages of a screen as words with a line under the open one, or one setting with two to four short values in a pill track.",
   "dart": {
     "symbol": "CatchPageTabBar",
     "file": "packages/catch_ui/lib/src/components/catch_page_tab_bar.dart",
     "constructors": [
+      "CatchPageTabBar.pages",
       "CatchPageTabBar.segmented"
     ]
   },
@@ -81,7 +82,7 @@
           "md",
           "sm"
         ],
-        "notes": "The track's height, 40 or 32."
+        "notes": "The pill track's height, 40 or 32."
       },
       {
         "name": "fill",
@@ -90,7 +91,7 @@
         "default": true,
         "dartType": "bool",
         "tsType": "boolean",
-        "notes": "Equal items with a sliding pill, or items at their own widths that scroll."
+        "notes": "The pill track's items: equal with a sliding pill, or at their own widths and scrolling."
       },
       {
         "name": "label",
@@ -105,7 +106,6 @@
       "two-option",
       "four-option",
       "selected-middle",
-      "swipe-interpolated",
       "segmented",
       "segmented-counts",
       "segmented-scroll"
@@ -146,9 +146,9 @@
       "catch.chip.field"
     ],
     "notes": [
-      "Use for app-bar bottom tabs. Use CatchChoiceInput.segmented directly for inline scope controls that are not PreferredSizeWidget app-bar bottoms.",
-      "preferredSize is the size's own height at one line of ordinary text. The track grows with its words: they are one size, a label that does not fit takes a second line, and where that would cut a word an even number of items stands two to a line, otherwise one to a line.",
-      "CatchPageTabBar.segmented is the system Segmented; a count rides on each CatchOption. On compact windows CatchViewScreen hands it a position, and the pill follows the swiped body; selected stays the committed value."
+      "CatchViewScreen draws the pages of a screen with CatchPageTabBar.pages; a screen never draws its own. CatchPageTabBar.segmented sets one short value and filters nothing.",
+      "preferredSize is the size's own height at one line of ordinary text. The segmented track grows with its words: they are one size, a label that does not fit takes a second line, and where that would cut a word an even number of items stands two to a line, otherwise one to a line.",
+      "A count rides on each CatchOption. On compact windows CatchViewScreen hands the words a position, and the line follows the swiped body; selected stays the committed value."
     ]
   },
   "governance": {
@@ -218,16 +218,10 @@
             "segmented-scroll"
           ],
           "drawnBy": "scrolling"
-        },
-        {
-          "states": [
-            "swipe-interpolated"
-          ],
-          "reason": "Flutter's tab controller and its half-way swipe; on the web a tap changes the view."
         }
       ]
     },
-    "notes": "Design system v15 Segmented: options with value, label, count and an optional href (a view that opens another screen); the chosen view is an ink pill that slides across filled bars; a bar that does not fit scrolls with a fading edge and keeps the chosen view in sight."
+    "notes": "Design system v15 Segmented: options with value, label, count and an optional href (a view that opens another screen); the chosen view is an ink pill that slides across filled bars; a bar that does not fit scrolls with a fading edge and keeps the chosen view in sight. The web keeps this pill for the views of a page until it has the frame that CatchViewScreen draws words in."
   },
   "system": {
     "name": "Segmented",

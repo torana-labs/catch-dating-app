@@ -882,10 +882,10 @@ runs); a pull request does not wait a runner turn for it. Compare nightly
 reports for full-suite trends. A shard
 containing only repository probes can legitimately observe no product lines.
 The planner sizes the matrix to the selection: one shard per 125 files of
-work, where each package adds 15 for its compile, between one and five
+work, where each package adds 15 for its compile, between one and seven
 (`shardCount` in `tool/harness/lib/flutter_test_shards.dart`), so a small
-selection doesn't pay the setup and runner wait of five shards. The matrix
-contains at most five nonempty shards and the required aggregate
+selection doesn't pay the setup and runner wait of seven shards. The matrix
+contains at most seven nonempty shards and the required aggregate
 rejects missing planner or test results, and a missing coverage result outside
 pull requests and queue groups.
 
@@ -986,7 +986,7 @@ The current workflows are:
 | Workflow | Purpose |
 |---|---|
 | `.github/workflows/ci.yml` | Always-running impact planner, reusable-workflow fanout, scheduled full matrix, and stable required aggregate. |
-| `.github/workflows/flutter-ci.yml` | Reusable design parity, exhaustive root-and-nested-package analysis, fail-closed unit/widget test selection, and UI lint smoke checks. |
+| `.github/workflows/flutter-ci.yml` | Reusable design parity, exhaustive root-and-nested-package analysis, fail-closed unit/widget test selection, and UI lint smoke checks. Every step blocks. Thirteen checks of its analysis job only warned from 8 Nov 2026 to 1 Jan 2027; they block again (owner decision, 1 Jan 2027). |
 | `.github/workflows/functions-ci.yml` | Functions lint/test plus the Firestore contract check and the Functions context check (`audit:functions-contexts`) on Node 24. A `pr` plan runs only the node --test files the change can reach (`tool/impact/functions_unit_test_selection.mjs`, through `CATCH_UNIT_TEST_SELECTION`); no CI run plans that way now. There a change outside `functions/` and `contracts/` reaches a test only when its import tree can read that path (`tool/lib/functions_test_reads.mjs`, `// test-selection-reads:` declarations), and a tree with an unbounded read keeps the broad top-level-folder rule. The merge queue, main and nightly run every discovered test; the nightly also keeps a JUnit report for the test selection miss report. |
 | `.github/workflows/firestore-rules-ci.yml` | One `Plan emulator shards` job runs the Firestore and Storage contract checks and chooses the strict emulator tests; then zero, one or three emulator shards run them. Merge-queue, main and nightly runs always use three; only a `pr` plan, which no CI run of this lane makes now, starts fewer. npm, the Firebase CLI and the emulator jars are cached. |
 | `.github/workflows/contracts-ci.yml` | Validates the `contracts/` schema source of truth: source validity, generated-output freshness, schema/type boundaries, path literals, and rules semantics. It also runs the client-write contract, BigQuery export path, composite query index, read-limit and account deletion erasure checks (`contracts:client-write-contracts`, `contracts:bigquery-export-paths`, `contracts:firestore-query-indexes`, `contracts:firestore-read-limits`, `contracts:account-deletion-erasure`), which block Required CI with the lane. |

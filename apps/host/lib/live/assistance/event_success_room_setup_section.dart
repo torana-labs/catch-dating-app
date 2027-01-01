@@ -177,8 +177,7 @@ class _EventSuccessLayoutAuthorSheetState
                   if (shape != null) setState(() => _shape = shape);
                 },
               ),
-              CatchField.stepper(
-                copy: catchFieldCopy(context.l10n),
+              CatchStepperField(
                 title: context.l10n.hostsEventSuccessStepRoomLayoutUnits,
                 contract: unitListContract,
                 value: _unitCount,
@@ -193,13 +192,12 @@ class _EventSuccessLayoutAuthorSheetState
                   if (_columnCount > _unitCount) _columnCount = _unitCount;
                 }),
               ),
-              CatchField.stepper(
-                copy: catchFieldCopy(context.l10n),
+              CatchStepperField(
                 title: context.l10n.hostsEventSuccessStepRoomLayoutCapacity,
                 contract: capacityContract,
                 value: _unitCapacity,
-                min: minCapacity,
-                max: maxCapacity,
+                min: minCapacity.toInt(),
+                max: maxCapacity.toInt(),
                 decreaseSemanticLabel: context
                     .l10n
                     .hostsEventSuccessStepRoomLayoutDecreaseCapacity,
@@ -209,13 +207,12 @@ class _EventSuccessLayoutAuthorSheetState
                 onChanged: (value) =>
                     setState(() => _unitCapacity = value.toInt()),
               ),
-              CatchField.stepper(
-                copy: catchFieldCopy(context.l10n),
+              CatchStepperField(
                 title: context.l10n.hostsEventSuccessStepRoomLayoutColumns,
                 contract: gridContract,
                 value: _columnCount,
                 min: 1,
-                max: maxColumns.clamp(1, _unitCount),
+                max: maxColumns.clamp(1, _unitCount).toInt(),
                 decreaseSemanticLabel:
                     context.l10n.hostsEventSuccessStepRoomLayoutDecreaseColumns,
                 increaseSemanticLabel:

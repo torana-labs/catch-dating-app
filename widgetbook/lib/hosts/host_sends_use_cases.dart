@@ -3,7 +3,6 @@ import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
 import 'package:catch_audience/domain/crm/host_campaign.dart';
 import 'package:catch_audience/domain/crm/host_manual_send_task.dart';
 import 'package:catch_audience/domain/crm/host_send_summary.dart';
-import 'package:catch_host_app/people/sends/campaign_loading_section.dart';
 import 'package:catch_host_app/people/sends/campaign_screen.dart';
 import 'package:catch_host_app/people/sends/new_message_body.dart';
 import 'package:catch_host_app/people/sends/sends_body.dart';
@@ -148,14 +147,8 @@ Widget sendsReport(BuildContext context) =>
   type: HostSendsCampaignSection,
   path: _path,
 )
-Widget sendsCampaignReport(BuildContext context) => _phone(
-  HostSendsCampaignSection(
-    campaign: _campaign,
-    onApprove: () {},
-    onRefresh: () {},
-    onNew: () {},
-  ),
-);
+Widget sendsCampaignReport(BuildContext context) =>
+    _phone(HostSendsCampaignSection(campaign: _campaign, onAction: (_) {}));
 
 @widgetbook.UseCase(
   name: 'Setup loading',
@@ -172,14 +165,6 @@ Widget sendsCampaignBody(BuildContext context) => ProviderScope(
     HostCampaignScreen(organizer: buildOrganizer(id: 'preview-organizer')),
   ),
 );
-
-@widgetbook.UseCase(
-  name: 'Loading',
-  type: HostCampaignLoadingSection,
-  path: _path,
-)
-Widget sendsCampaignLoadingSection(BuildContext context) =>
-    _phone(const HostCampaignLoadingSection());
 
 @widgetbook.UseCase(
   name: 'Opened in WhatsApp',

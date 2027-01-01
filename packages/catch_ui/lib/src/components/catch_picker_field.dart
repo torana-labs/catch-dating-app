@@ -5,14 +5,16 @@ import 'package:catch_ui/src/components/catch_field_trailing_row.dart';
 import 'package:catch_ui/src/components/catch_form_scope.dart';
 import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
+import 'package:catch_ui/src/primitives/catch_marker.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A field whose value is picked, never typed: a label over the same box a
 /// text field has, showing [text], that opens something on a tap.
 ///
-/// `CatchChoiceField` is made of it and opens its own list. Use it directly for
-/// a value with a picker of its own, such as a place on a map. A screen reader
-/// hears one button with the label and the value.
+/// `CatchDateField`, `CatchTimeField` and `CatchChoiceField` are made of it and
+/// open their own pickers. Use it directly for a value with a picker of its
+/// own, such as a place on a map. A screen reader hears one button with the
+/// label and the value.
 class CatchPickerField extends StatefulWidget with CatchOutlinedField {
   const CatchPickerField({
     super.key,
@@ -25,6 +27,7 @@ class CatchPickerField extends StatefulWidget with CatchOutlinedField {
     this.optional = false,
     this.placeholder,
     this.icon,
+    this.format,
     this.open = false,
   });
 
@@ -43,11 +46,14 @@ class CatchPickerField extends StatefulWidget with CatchOutlinedField {
   final String? error;
   final bool optional;
 
-  /// What the empty box says; null says "Select" and the label.
+  /// What the empty box says; null says "Choose one".
   final String? placeholder;
 
   /// What opens; null is the chevron of a list.
   final IconData? icon;
+
+  /// Puts a dot in this format's colour before [text].
+  final CatchFormat? format;
 
   /// Whether the list it opens is showing, which the box draws as focus.
   final bool open;
@@ -70,7 +76,7 @@ class _CatchPickerFieldState extends State<CatchPickerField> {
     final error = widget.error?.trim() ?? '';
     final text = widget.text;
     final placeholder =
-        widget.placeholder ?? copy.selectPlaceholder(widget.label);
+        widget.placeholder ?? CatchCopyScope.of(context).chooseOne;
     final style = CatchTextStyles.fieldRowValue(
       context,
       color: text == null
@@ -80,6 +86,7 @@ class _CatchPickerFieldState extends State<CatchPickerField> {
           : t.ink3,
     );
     final icon = widget.icon;
+    final format = widget.format;
     final box = CatchFieldBoxLayout(
       copy: copy.label,
       label: widget.label,
@@ -128,7 +135,19 @@ class _CatchPickerFieldState extends State<CatchPickerField> {
           child: Align(
             alignment: AlignmentDirectional.centerStart,
             heightFactor: 1,
-            child: Text(text ?? placeholder, style: style),
+            child: format == null || text == null
+                ? Text(text ?? placeholder, style: style)
+                : Row(
+                    spacing: CatchSpacing.s2,
+                    children: [
+                      CatchMarker(
+                        size: CatchMarkerSize.lg,
+                        tone: CatchMarkerTone.format,
+                        format: format,
+                      ),
+                      Expanded(child: Text(text, style: style)),
+                    ],
+                  ),
           ),
         ),
       ),

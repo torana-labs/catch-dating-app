@@ -115,13 +115,11 @@ class HostEventReportBody extends StatelessWidget {
                 children: [
                   CatchButton(
                     label: l10n.hostEventReportInviteAll(count: came),
-                    size: CatchButtonSize.md,
                     onPressed: onInviteAll,
                   ),
                   CatchButton(
                     label: l10n.hostEventReportChoose,
                     variant: CatchButtonVariant.quiet,
-                    size: CatchButtonSize.md,
                     onPressed: onChoose,
                   ),
                 ],

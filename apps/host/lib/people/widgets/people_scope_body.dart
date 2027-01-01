@@ -22,35 +22,48 @@ class HostPeopleScopeBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchPageBody(
-      child: switch (organizer.scope) {
+    return CatchDataBody<HostPeopleState>(
+      data: switch (organizer.scope) {
         HostPeopleScope.loading ||
-        HostPeopleScope.ready => CatchSkeleton.content(
-          child: CatchSection(
-            children: [
-              for (final contact in hostPeopleSample.people)
-                PeoplePersonRow(contact: contact, onTap: null),
+        HostPeopleScope.ready => const CatchData.loading(),
+        HostPeopleScope.signedOut => CatchData.empty(
+          CatchEmptyState(
+            icon: CatchIcons.locked,
+            title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
+            message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
+            actions: [
+              CatchButton(
+                label: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
+                onPressed: onSignIn,
+              ),
             ],
           ),
         ),
-        HostPeopleScope.signedOut => CatchErrorState(
-          title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
-          message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
-          retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
-          onRetry: onSignIn,
+        HostPeopleScope.noOrganizer => CatchData.empty(
+          CatchEmptyState(
+            icon: CatchIcons.organizer,
+            title: l10n.hostPeopleNoOrganizerTitle,
+            message: l10n.hostPeopleNoOrganizerBody,
+          ),
         ),
-        HostPeopleScope.noOrganizer => CatchEmptyState(
-          icon: CatchIcons.people,
-          title: l10n.hostPeopleNoOrganizerTitle,
-          message: l10n.hostPeopleNoOrganizerBody,
-        ),
-        HostPeopleScope.error => CatchErrorState(
-          title: l10n.hostPeopleErrorTitle,
-          message: l10n.hostPeopleErrorBody,
-          retryLabel: l10n.hostPeopleRetry,
-          onRetry: onRetry,
+        HostPeopleScope.error => CatchData.failed(
+          CatchErrorState(
+            title: l10n.hostPeopleErrorTitle,
+            message: l10n.hostPeopleErrorBody,
+            retryLabel: l10n.hostPeopleRetry,
+            onRetry: onRetry,
+          ),
         ),
       },
+      sample: hostPeopleSample,
+      sectionsBuilder: (state) => [
+        CatchSection(
+          children: [
+            for (final contact in state.people)
+              PeoplePersonRow(contact: contact, onTap: null),
+          ],
+        ),
+      ],
     );
   }
 }

@@ -3,8 +3,23 @@ part of 'catch_button.dart';
 // How much room a button's words need, at the reader's text size.
 
 extension _ButtonMeasures on CatchButton {
-  _ButtonSizeSpec get _spec =>
-      _row ? _ButtonSizeSpec.row : _ButtonSizeSpec.from(size);
+  /// Whether it is words without a box, which start where the content starts.
+  /// A quiet button that fills its width is centered in it like any other.
+  bool get _bare =>
+      variant == CatchButtonVariant.quiet &&
+      !fullWidth &&
+      !_row &&
+      !_text &&
+      !_command;
+
+  /// Whether it is the small button, in the fill of a row's button.
+  bool get _small => _row || size == CatchButtonSize.sm && !_bare;
+
+  _ButtonSizeSpec get _spec => _bare
+      ? _ButtonSizeSpec.words
+      : _small
+      ? _ButtonSizeSpec.row
+      : _ButtonSizeSpec.page;
 
   /// What stays clear on each side of the label. A button that fills its width
   /// centers its label, so only a long one comes this near the edge; an answer

@@ -108,7 +108,7 @@ class CatchPageBody extends StatelessWidget {
     if (screen != null) {
       final sections = _sections;
       final horizontal = screen.gutter
-          ? _gutter(CatchRootScope.sizeClassOf(context))
+          ? _gutter(CatchRootScope.paneClassOf(context))
           : CatchSpacing.s0;
       final padding =
           screen.padding ??

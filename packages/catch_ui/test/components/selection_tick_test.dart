@@ -36,6 +36,8 @@ Future<List<Object?>> _pump<T>(
 
 const _tick = 'HapticFeedbackType.selectionClick';
 
+typedef _Choice = Widget Function(String value, ValueChanged<String> onChanged);
+
 void main() {
   testWidgets('a checkbox ticks each way', (tester) async {
     final ticks = await _pump(
@@ -75,25 +77,50 @@ void main() {
     expect(ticks, [_tick, _tick]);
   });
 
-  for (final variant in [null, CatchChoiceTileVariant.tile]) {
-    testWidgets('a choice ticks when it is picked, not when it already is '
-        '(${variant?.name ?? 'radio'})', (tester) async {
-      final ticks = await _pump(
-        tester,
-        'Quiz',
-        (value, onChanged) => Column(
-          children: [
-            for (final title in ['Quiz', 'Run'])
-              CatchChoiceTile(
-                title: title,
-                variant: variant,
-                contractExemption: 'A test.',
-                selected: value == title,
-                onTap: () => onChanged(title),
-              ),
-          ],
-        ),
-      );
+  for (final (name, control) in <(String, _Choice)>[
+    (
+      'a tile',
+      (value, onChanged) => Column(
+        children: [
+          for (final title in ['Quiz', 'Run'])
+            CatchChoiceTile(
+              title: title,
+              variant: CatchChoiceTileVariant.tile,
+              contractExemption: 'A test.',
+              selected: value == title,
+              onTap: () => onChanged(title),
+            ),
+        ],
+      ),
+    ),
+    (
+      'a number over a list',
+      (value, onChanged) => CatchMetricPicker<String>(
+        label: 'Kinds of event',
+        options: const [
+          CatchOption(value: 'Quiz', label: 'Quiz', count: 3),
+          CatchOption(value: 'Run', label: 'Run', count: 5),
+        ],
+        selected: value,
+        onChanged: onChanged,
+      ),
+    ),
+    (
+      'a page of the screen',
+      (value, onChanged) => CatchPageTabBar<String>.pages(
+        options: const [
+          CatchOption(value: 'Quiz', label: 'Quiz'),
+          CatchOption(value: 'Run', label: 'Run'),
+        ],
+        selected: value,
+        onChanged: onChanged,
+      ),
+    ),
+  ]) {
+    testWidgets('$name ticks when it is picked, not when it already is', (
+      tester,
+    ) async {
+      final ticks = await _pump(tester, 'Quiz', control);
       await tester.tap(find.text('Quiz'));
       await tester.pump();
       expect(ticks, isEmpty);
@@ -111,6 +138,7 @@ void main() {
         children: [
           CatchChoiceTile(
             title: 'Quiz',
+            variant: CatchChoiceTileVariant.tile,
             contractExemption: 'A test.',
             selected: value,
             onTap: () {},

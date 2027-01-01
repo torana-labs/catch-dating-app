@@ -53,22 +53,16 @@ class HostEventsEventRow extends StatelessWidget {
         capacity: capacity,
       ),
     };
-    final end = switch (kind) {
-      _ when cancelled => CatchRowEnd.value(
-        l10n.hostEventsRowWasCancelled,
-        tone: CatchIndexRowTone.danger,
-      ),
+    final status = switch (kind) {
+      _ when cancelled => l10n.hostEventsRowWasCancelled,
       HostEventsRowKind.coming when counted && event.isFull =>
-        CatchRowEnd.value(
-          l10n.hostEventsRowFull,
-          tone: CatchIndexRowTone.success,
-        ),
-      HostEventsRowKind.coming when counted => CatchRowEnd.value(
-        l10n.hostEventsRowLeft(count: event.spotsRemaining),
+        l10n.hostEventsRowFull,
+      HostEventsRowKind.coming when counted => l10n.hostEventsRowLeft(
+        count: event.spotsRemaining,
       ),
-      _ => const CatchRowEnd.opens(),
+      _ => null,
     };
-    return CatchIndexRow(
+    return CatchEventRow(
       title: event.title,
       onTap: onTap,
       date: CatchIndexRowDate(
@@ -76,15 +70,20 @@ class HostEventsEventRow extends StatelessWidget {
         date: '${start.day}',
         format: catchFormatForActivity(event.activityKind),
       ),
-      meta: meta,
-      progress: !counted || kind == HostEventsRowKind.past || cancelled
+      support: meta,
+      meter: !counted || kind == HostEventsRowKind.past || cancelled
           ? null
           : CatchIndexRowProgress(
               value: booked.clamp(0, capacity),
               max: capacity,
               label: l10n.hostEventsBooked,
             ),
-      end: end,
+      status: status,
+      statusTone: cancelled
+          ? CatchIndexRowTone.danger
+          : kind == HostEventsRowKind.coming && counted && event.isFull
+          ? CatchIndexRowTone.success
+          : CatchIndexRowTone.neutral,
     );
   }
 }

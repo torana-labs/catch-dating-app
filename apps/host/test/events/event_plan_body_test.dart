@@ -71,6 +71,12 @@ void main() {
       find.byKey(const ValueKey<String>('host-event-plan-add-step')),
     );
     expect(opened, [1, 'add']);
+    // What the line under a step is, is said once for all of them.
+    expect(
+      find.text('The line under each step is what guests see.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Guests see:'), findsNothing);
   });
 
   testWidgets('a locked plan reads its steps without editing', (tester) async {
@@ -187,6 +193,10 @@ void main() {
       'Doors',
     );
     await tester.pump();
+    await tester.tap(find.text('15 min'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('20 min'));
+    await pumpFeatureUi(tester);
     await tester.tap(
       find.byKey(const ValueKey<String>('host-event-plan-step-save')),
     );
@@ -195,7 +205,7 @@ void main() {
     );
     expect(saved.single.title, 'Doors');
     expect(saved.single.stepId, 'playbook-0');
-    expect(saved.single.durationMinutes, 15);
+    expect(saved.single.durationMinutes, 20);
     expect(removed, 1);
   });
 }
