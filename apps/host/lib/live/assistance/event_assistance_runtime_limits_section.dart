@@ -54,7 +54,6 @@ class EventAssistanceRuntimeLimitsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final policy = deliveryPolicy;
-    final states = <WidgetState>{if (!enabled) WidgetState.disabled};
     void change({int? total, int? perRoute, int? gap}) => onDeliveryChanged(
       AssistanceDeliveryPolicy(
         maxAttempts: total ?? policy.maxAttempts,
@@ -130,23 +129,20 @@ class EventAssistanceRuntimeLimitsSection extends StatelessWidget {
           title: l.eventAssistanceLateJoinUnanswered,
           body: l.eventAssistanceRuntimeDeadlineBody,
         ),
-        CatchField.stepper(
-          copy: catchFieldCopy(l),
+        CatchStepperField(
           key: const ValueKey('runtime.attempts'),
           title: l.eventAssistanceRuntimeAttempts,
-          body: l.eventAssistanceRuntimeAttemptsBody,
+          help: l.eventAssistanceRuntimeAttemptsBody,
           contract: CatchContractConstraints
               .setEventAssistanceRuntimeConfigCallablePayloadCommandConfigurationOptionsDeliveryPolicyMaxAttempts,
           value: policy.maxAttempts,
           min: 1,
           max: 6,
-          states: states,
           decreaseSemanticLabel: l.eventAssistanceLateJoinDecrease,
           increaseSemanticLabel: l.eventAssistanceLateJoinIncrease,
           onChanged: enabled ? (v) => change(total: v.toInt()) : null,
         ),
-        CatchField.stepper(
-          copy: catchFieldCopy(l),
+        CatchStepperField(
           key: const ValueKey('runtime.perChannel'),
           title: l.eventAssistanceRuntimePerChannel,
           contract: CatchContractConstraints
@@ -154,22 +150,19 @@ class EventAssistanceRuntimeLimitsSection extends StatelessWidget {
           value: policy.maxAttemptsPerRoute,
           min: 1,
           max: 3,
-          states: states,
           decreaseSemanticLabel: l.eventAssistanceLateJoinDecrease,
           increaseSemanticLabel: l.eventAssistanceLateJoinIncrease,
           onChanged: enabled ? (v) => change(perRoute: v.toInt()) : null,
         ),
-        CatchField.stepper(
-          copy: catchFieldCopy(l),
+        CatchStepperField(
           key: const ValueKey('runtime.retryGap'),
           title: l.eventAssistanceRuntimeGap,
-          body: l.eventAssistanceRuntimeGapBody,
+          help: l.eventAssistanceRuntimeGapBody,
           contract: CatchContractConstraints
               .setEventAssistanceRuntimeConfigCallablePayloadCommandConfigurationOptionsDeliveryPolicyMinimumRetrySeconds,
           value: policy.minimumRetrySeconds,
           min: 1,
           max: 3600,
-          states: states,
           decreaseSemanticLabel: l.eventAssistanceLateJoinDecrease,
           increaseSemanticLabel: l.eventAssistanceLateJoinIncrease,
           onChanged: enabled ? (v) => change(gap: v.toInt()) : null,

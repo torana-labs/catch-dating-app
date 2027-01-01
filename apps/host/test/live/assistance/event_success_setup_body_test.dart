@@ -353,7 +353,9 @@ Finder _fieldToggle(String label) {
 
 Finder _field(String label) {
   return find.byWidgetPredicate(
-    (widget) => widget is CatchField && widget.title == label,
+    (widget) =>
+        widget is CatchField && widget.title == label ||
+        widget is CatchChoiceField && widget.label == label,
   );
 }
 

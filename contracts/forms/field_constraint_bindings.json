@@ -62,7 +62,6 @@
     "createOrganizerCallablePayload": [
       "area",
       "description",
-      "hostDefaults.eventPolicy.admissionPreset",
       "hostDefaults.eventPolicy.dynamicPricingEnabled",
       "hostDefaults.eventPolicy.dynamicPricingMaxInPaise",
       "hostDefaults.eventPolicy.dynamicPricingStepInPaise",
@@ -141,7 +140,6 @@
       "structureConfig.clusterActivityAttributes",
       "structureConfig.maxPairMeetings",
       "structureConfig.unitCount",
-      "structureConfig.unitKind",
       "structureConfig.unitSize",
       "targetAttendeeCount"
     ],

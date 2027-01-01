@@ -36,225 +36,243 @@ class EventSuccessStructureConfigEditor extends StatelessWidget {
               .l10n
               .eventSuccessEventSuccessStructureConfigEditorTextOneSharedGroupFor;
 
-    return CatchSection(
-      title: sectionTitle,
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
-        CatchField<EventSuccessUnitKind>.optionCards(
-          copy: catchFieldCopy(context.l10n),
-          title: context
-              .l10n
-              .eventSuccessEventSuccessStructureConfigEditorTextGroupPeopleInto,
-          contract: CatchContractConstraints
-              .eventSuccessPlanDocumentStructureConfigUnitKind,
-          contractValueBuilder: (value) => value.name,
-          values: EventSuccessUnitKind.values,
-          itemTitleBuilder: (kind) => kind.label,
-          itemDescriptionBuilder: (kind) => kind.setupHint,
-          selected: value.unitKind,
-          states: <WidgetState>{if (!enabled) WidgetState.disabled},
-          onChanged: enabled ? (kind) => onChanged(_withUnitKind(kind)) : null,
-        ),
-        if (value.unitKind != EventSuccessUnitKind.wholeGroup)
-          CatchField.stepper(
-            copy: catchFieldCopy(context.l10n),
-            title: value.unitKind.peoplePerLabel,
-            contract: CatchContractConstraints
-                .eventSuccessPlanDocumentStructureConfigUnitSize,
-            body: context.l10n
-                .eventSuccessEventSuccessStructureConfigEditorDetailTargetSizeForEach(
-                  singularLabel: value.unitKind.singularLabel,
-                ),
-            value: value.unitSize,
-            min: 2,
-            max: 12,
-            valueLabelBuilder: (number) => context.l10n
-                .eventSuccessEventSuccessStructureConfigEditorVisiblecopyTointPeople(
-                  toInt: number.toInt(),
-                ),
-            decreaseSemanticLabel: context
-                .l10n
-                .eventSuccessEventSuccessStructureConfigEditorSemanticDecreasePeoplePerUnit,
-            increaseSemanticLabel: context
-                .l10n
-                .eventSuccessEventSuccessStructureConfigEditorSemanticIncreasePeoplePerUnit,
-            states: <WidgetState>{if (!enabled) WidgetState.disabled},
-            onChanged: enabled
-                ? (number) =>
-                      onChanged(value.copyWith(unitSize: number.toInt()))
-                : null,
+        if (!enabled)
+          CatchSection(
+            children: [
+              CatchField.read(
+                copy: catchFieldCopy(context.l10n),
+                title: context
+                    .l10n
+                    .eventSuccessEventSuccessStructureConfigEditorTextStructureIsLockedOnce,
+                icon: CatchIcons.locked,
+              ),
+            ],
           ),
-        if (supportsUnitCount)
-          CatchField<bool>.optionCards(
-            copy: catchFieldCopy(context.l10n),
-            title: value.unitKind.countLabel,
-            contract: CatchContractConstraints
-                .eventSuccessPlanDocumentStructureConfigUnitCount,
-            contractValueBuilder: (value) => value.toString(),
-            values: const [false, true],
-            itemTitleBuilder: (fixed) => fixed
-                ? context
-                      .l10n
-                      .eventSuccessEventSuccessStructureConfigEditorLabelFixed
-                : context
-                      .l10n
-                      .eventSuccessEventSuccessStructureConfigEditorLabelAuto,
-            itemDescriptionBuilder: (fixed) => fixed
-                ? context
-                      .l10n
-                      .eventSuccessEventSuccessStructureConfigEditorDetailSetTheNumberYourselfOrLetCatchWorkItOutFromAttendance
-                : autoUnitCountSummary,
-            selected: value.unitCount != null,
-            states: <WidgetState>{if (!enabled) WidgetState.disabled},
-            onChanged: enabled
-                ? (fixed) => onChanged(
-                    value.copyWith(
-                      unitCount: fixed ? estimatedUnitCount : null,
-                    ),
-                  )
-                : null,
-          ),
-        if (supportsUnitCount && value.unitCount != null)
-          CatchField.stepper(
-            copy: catchFieldCopy(context.l10n),
-            title: value.unitKind.countLabel,
-            contract: CatchContractConstraints
-                .eventSuccessPlanDocumentStructureConfigUnitCount,
-            body: context
-                .l10n
-                .eventSuccessEventSuccessStructureConfigEditorDetailSetTheNumberYourselfOrLetCatchWorkItOutFromAttendance,
-            value: value.unitCount ?? estimatedUnitCount,
-            min: 1,
-            max: 40,
-            valueLabelBuilder: (number) => context.l10n
-                .eventSuccessEventSuccessStructureConfigEditorVisiblecopyTointTolowercase(
-                  toInt: number.toInt(),
-                  toLowerCase: value.unitKind.label.toLowerCase(),
-                ),
-            decreaseSemanticLabel: context
-                .l10n
-                .eventSuccessEventSuccessStructureConfigEditorSemanticDecreaseUnitCount,
-            increaseSemanticLabel: context
-                .l10n
-                .eventSuccessEventSuccessStructureConfigEditorSemanticIncreaseUnitCount,
-            states: <WidgetState>{if (!enabled) WidgetState.disabled},
-            onChanged: enabled
-                ? (number) =>
-                      onChanged(value.copyWith(unitCount: number.toInt()))
-                : null,
-          ),
-        if (value.unitKind != EventSuccessUnitKind.wholeGroup) ...[
-          CatchText(
-            context
-                .l10n
-                .eventSuccessEventSuccessStructureConfigEditorTextCatchUsesThisWhenItBuildsTheGroups,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
-          for (final attribute in _offeredAttributes(value))
-            CatchChoiceField<EventSuccessAttributeObjective>(
-              key: ValueKey('eventSuccessAttributeObjective-${attribute.name}'),
-              label: attribute.label,
-              value: value.objectiveFor(attribute),
+        CatchSection(
+          title: sectionTitle,
+          children: [
+            CatchChoiceField<EventSuccessUnitKind>(
+              key: const ValueKey('eventSuccessUnitKind'),
+              label: context
+                  .l10n
+                  .eventSuccessEventSuccessStructureConfigEditorTextGroupPeopleInto,
+              value: value.unitKind,
               options: [
-                for (final objective in EventSuccessAttributeObjective.values)
+                for (final kind in EventSuccessUnitKind.values)
                   CatchSelectionMenuItem(
-                    value: objective,
-                    label: _objectiveLabel(context, objective),
+                    value: kind,
+                    label: kind.label,
+                    sublabel: kind.setupHint,
                   ),
               ],
+              help: value.unitKind.setupHint,
               onChanged: enabled
-                  ? (picked) =>
-                        onChanged(value.withObjective(attribute, picked!))
+                  ? (kind) => onChanged(_withUnitKind(kind!))
                   : null,
             ),
+            if (value.unitKind != EventSuccessUnitKind.wholeGroup)
+              CatchStepperField(
+                title: value.unitKind.peoplePerLabel,
+                contract: CatchContractConstraints
+                    .eventSuccessPlanDocumentStructureConfigUnitSize,
+                help: context.l10n
+                    .eventSuccessEventSuccessStructureConfigEditorDetailTargetSizeForEach(
+                      singularLabel: value.unitKind.singularLabel,
+                    ),
+                value: value.unitSize,
+                min: 2,
+                max: 12,
+                decreaseSemanticLabel: context
+                    .l10n
+                    .eventSuccessEventSuccessStructureConfigEditorSemanticDecreasePeoplePerUnit,
+                increaseSemanticLabel: context
+                    .l10n
+                    .eventSuccessEventSuccessStructureConfigEditorSemanticIncreasePeoplePerUnit,
+                onChanged: enabled
+                    ? (number) =>
+                          onChanged(value.copyWith(unitSize: number.toInt()))
+                    : null,
+              ),
+            if (supportsUnitCount)
+              CatchChoiceField<bool>(
+                key: const ValueKey('eventSuccessUnitCountMode'),
+                label: value.unitKind.countLabel,
+                value: value.unitCount != null,
+                options: [
+                  CatchSelectionMenuItem(
+                    value: false,
+                    label: context
+                        .l10n
+                        .eventSuccessEventSuccessStructureConfigEditorLabelAuto,
+                    sublabel: autoUnitCountSummary,
+                  ),
+                  CatchSelectionMenuItem(
+                    value: true,
+                    label: context
+                        .l10n
+                        .eventSuccessEventSuccessStructureConfigEditorLabelFixed,
+                  ),
+                ],
+                help: value.unitCount == null ? autoUnitCountSummary : null,
+                onChanged: enabled
+                    ? (fixed) => onChanged(
+                        value.copyWith(
+                          unitCount: fixed! ? estimatedUnitCount : null,
+                        ),
+                      )
+                    : null,
+              ),
+            if (supportsUnitCount && value.unitCount != null)
+              CatchStepperField(
+                title: value.unitKind.countLabel,
+                contract: CatchContractConstraints
+                    .eventSuccessPlanDocumentStructureConfigUnitCount,
+                help: context
+                    .l10n
+                    .eventSuccessEventSuccessStructureConfigEditorDetailSetTheNumberYourselfOrLetCatchWorkItOutFromAttendance,
+                value: value.unitCount ?? estimatedUnitCount,
+                min: 1,
+                max: 40,
+                decreaseSemanticLabel: context
+                    .l10n
+                    .eventSuccessEventSuccessStructureConfigEditorSemanticDecreaseUnitCount,
+                increaseSemanticLabel: context
+                    .l10n
+                    .eventSuccessEventSuccessStructureConfigEditorSemanticIncreaseUnitCount,
+                onChanged: enabled
+                    ? (number) =>
+                          onChanged(value.copyWith(unitCount: number.toInt()))
+                    : null,
+              ),
+            if (value.rotates) ...[
+              CatchChoiceField<EventSuccessRotationRepeatStrategy>(
+                label: context
+                    .l10n
+                    .eventSuccessEventSuccessStructureConfigEditorTextMeetingTheSamePersonAgain,
+                value: value.rotationRepeatStrategy,
+                options: [
+                  for (final strategy
+                      in EventSuccessRotationRepeatStrategy.values)
+                    CatchSelectionMenuItem(
+                      value: strategy,
+                      label: strategy.label,
+                    ),
+                ],
+                onChanged: enabled
+                    ? (picked) => onChanged(
+                        value.copyWith(rotationRepeatStrategy: picked!),
+                      )
+                    : null,
+              ),
+              CatchStepperField(
+                title: context
+                    .l10n
+                    .eventSuccessEventSuccessStructureConfigEditorLabelMaxTimesTheSamePairMeets,
+                contract: CatchContractConstraints
+                    .eventSuccessPlanDocumentStructureConfigMaxPairMeetings,
+                help: context
+                    .l10n
+                    .eventSuccessEventSuccessStructureConfigEditorDetailOnlyUsedWhenThereAreMoreRoundsThanPeopleToMeet,
+                value: value.maxPairMeetings,
+                min: 1,
+                max: 10,
+                decreaseSemanticLabel: context
+                    .l10n
+                    .eventSuccessEventSuccessStructureConfigEditorSemanticDecreaseMeetingsPerPair,
+                increaseSemanticLabel: context
+                    .l10n
+                    .eventSuccessEventSuccessStructureConfigEditorSemanticIncreaseMeetingsPerPair,
+                onChanged: enabled
+                    ? (number) => onChanged(
+                        value.copyWith(maxPairMeetings: number.toInt()),
+                      )
+                    : null,
+              ),
+            ],
+          ],
+        ),
+        if (value.unitKind != EventSuccessUnitKind.wholeGroup) ...[
+          CatchStack(
+            gap: CatchStackGap.g8,
+            children: [
+              CatchText(
+                context
+                    .l10n
+                    .eventSuccessEventSuccessStructureConfigEditorTextCatchUsesThisWhenItBuildsTheGroups,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+              CatchSection(
+                children: [
+                  for (final attribute in _offeredAttributes(value))
+                    CatchChoiceField<EventSuccessAttributeObjective>(
+                      key: ValueKey(
+                        'eventSuccessAttributeObjective-${attribute.name}',
+                      ),
+                      label: attribute.label,
+                      value: value.objectiveFor(attribute),
+                      options: [
+                        for (final objective
+                            in EventSuccessAttributeObjective.values)
+                          CatchSelectionMenuItem(
+                            value: objective,
+                            label: _objectiveLabel(context, objective),
+                          ),
+                      ],
+                      onChanged: enabled
+                          ? (picked) => onChanged(
+                              value.withObjective(attribute, picked!),
+                            )
+                          : null,
+                    ),
+                  CatchChoiceField<EventSuccessArrivalGroupPolicy>(
+                    key: const ValueKey('eventSuccessArrivalGroupPolicy'),
+                    label: context
+                        .l10n
+                        .eventSuccessStructureConfigEditorArrivalGroupsTitle,
+                    value: value.effectiveArrivalGroupPolicy,
+                    options: [
+                      for (final policy
+                          in EventSuccessArrivalGroupPolicy.values)
+                        CatchSelectionMenuItem(
+                          value: policy,
+                          label: _arrivalGroupLabel(context, policy),
+                        ),
+                    ],
+                    help: context
+                        .l10n
+                        .eventSuccessStructureConfigEditorArrivalGroupsBody,
+                    onChanged: enabled
+                        ? (picked) => onChanged(
+                            value.copyWith(arrivalGroupPolicy: picked!),
+                          )
+                        : null,
+                  ),
+                ],
+              ),
+            ],
+          ),
           if (_sensitiveSelected(value))
-            CatchField.read(
-              copy: catchFieldCopy(context.l10n),
-              key: const ValueKey('eventSuccessSensitiveAttributeConsent'),
-              title: context
-                  .l10n
-                  .eventSuccessStructureConfigEditorSensitiveConsentTitle,
-              body: context
-                  .l10n
-                  .eventSuccessStructureConfigEditorSensitiveConsentBody,
-              bodyMaxLines: 4,
-              icon: CatchIcons.protected,
+            CatchSection(
+              children: [
+                CatchField.read(
+                  copy: catchFieldCopy(context.l10n),
+                  key: const ValueKey('eventSuccessSensitiveAttributeConsent'),
+                  title: context
+                      .l10n
+                      .eventSuccessStructureConfigEditorSensitiveConsentTitle,
+                  body: context
+                      .l10n
+                      .eventSuccessStructureConfigEditorSensitiveConsentBody,
+                  bodyMaxLines: 4,
+                  icon: CatchIcons.protected,
+                ),
+              ],
             ),
-          CatchChoiceField<EventSuccessArrivalGroupPolicy>(
-            key: const ValueKey('eventSuccessArrivalGroupPolicy'),
-            label: context
-                .l10n
-                .eventSuccessStructureConfigEditorArrivalGroupsTitle,
-            value: value.effectiveArrivalGroupPolicy,
-            options: [
-              for (final policy in EventSuccessArrivalGroupPolicy.values)
-                CatchSelectionMenuItem(
-                  value: policy,
-                  label: _arrivalGroupLabel(context, policy),
-                ),
-            ],
-            help:
-                context.l10n.eventSuccessStructureConfigEditorArrivalGroupsBody,
-            onChanged: enabled
-                ? (picked) =>
-                      onChanged(value.copyWith(arrivalGroupPolicy: picked!))
-                : null,
-          ),
         ],
-        if (value.rotates) ...[
-          CatchChoiceField<EventSuccessRotationRepeatStrategy>(
-            label: context
-                .l10n
-                .eventSuccessEventSuccessStructureConfigEditorTextMeetingTheSamePersonAgain,
-            value: value.rotationRepeatStrategy,
-            options: [
-              for (final strategy in EventSuccessRotationRepeatStrategy.values)
-                CatchSelectionMenuItem(value: strategy, label: strategy.label),
-            ],
-            onChanged: enabled
-                ? (picked) =>
-                      onChanged(value.copyWith(rotationRepeatStrategy: picked!))
-                : null,
-          ),
-          CatchField.stepper(
-            copy: catchFieldCopy(context.l10n),
-            title: context
-                .l10n
-                .eventSuccessEventSuccessStructureConfigEditorLabelMaxTimesTheSamePairMeets,
-            contract: CatchContractConstraints
-                .eventSuccessPlanDocumentStructureConfigMaxPairMeetings,
-            body: context
-                .l10n
-                .eventSuccessEventSuccessStructureConfigEditorDetailOnlyUsedWhenThereAreMoreRoundsThanPeopleToMeet,
-            value: value.maxPairMeetings,
-            min: 1,
-            max: 10,
-            valueLabelBuilder: (number) => context.l10n
-                .eventSuccessEventSuccessStructureConfigEditorVisiblecopyTointValue2(
-                  toInt: number.toInt(),
-                  value2: number.toInt() == 1 ? 'time' : 'times',
-                ),
-            decreaseSemanticLabel: context
-                .l10n
-                .eventSuccessEventSuccessStructureConfigEditorSemanticDecreaseMeetingsPerPair,
-            increaseSemanticLabel: context
-                .l10n
-                .eventSuccessEventSuccessStructureConfigEditorSemanticIncreaseMeetingsPerPair,
-            states: <WidgetState>{if (!enabled) WidgetState.disabled},
-            onChanged: enabled
-                ? (number) =>
-                      onChanged(value.copyWith(maxPairMeetings: number.toInt()))
-                : null,
-          ),
-        ],
-        if (!enabled)
-          CatchField.read(
-            copy: catchFieldCopy(context.l10n),
-            title: context
-                .l10n
-                .eventSuccessEventSuccessStructureConfigEditorTextStructureIsLockedOnce,
-            icon: CatchIcons.locked,
-          ),
       ],
     );
   }
