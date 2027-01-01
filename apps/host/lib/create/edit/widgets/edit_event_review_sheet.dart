@@ -99,15 +99,14 @@ class EditEventChangeRow extends StatelessWidget {
       children: [
         CatchStack(
           direction: CatchStackDirection.row,
-          gap: CatchStackGap.g8,
+          justify: CatchStackJustify.between,
           align: CatchStackAlign.center,
+          wrap: true,
           children: [
-            Expanded(
-              child: CatchText(
-                change.label,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
+            CatchText(
+              change.label,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
             ),
             if (told) CatchBadge(label: l10n.hostEditGuestsHear),
           ],
