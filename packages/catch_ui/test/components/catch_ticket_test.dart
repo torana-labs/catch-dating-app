@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -49,6 +50,39 @@ void main() {
     expect(find.byType(CatchTicketDivider), findsOneWidget);
     expect(find.byType(CatchBadge), findsNothing);
   });
+
+  test('a code without a name for screen readers fails', () {
+    CatchTicket ticket({String? code}) => CatchTicket(
+      title: 'Tuesday Trivia Night',
+      format: CatchFormat.games,
+      facts: const [],
+      code: code,
+    );
+
+    expect(() => ticket(code: 'LL-0627-QZ'), throwsAssertionError);
+    expect(ticket(), isA<CatchTicket>());
+  });
+
+  testWidgets("the format band follows the tile's corners", (tester) async {
+    await tester.pumpWidget(_host(_ticket()));
+
+    final clip = tester.widget<ClipRRect>(
+      find
+          .descendant(
+            of: find.byType(CatchTicket),
+            matching: find.byType(ClipRRect),
+          )
+          .first,
+    );
+    expect(
+      clip.borderRadius,
+      BorderRadius.circular(
+        defaultTargetPlatform == TargetPlatform.android
+            ? CatchRadius.md
+            : CatchRadius.lg,
+      ),
+    );
+  }, variant: TargetPlatformVariant.mobile());
 
   testWidgets('without a code the ticket ends at its facts', (tester) async {
     await tester.pumpWidget(_host(_ticket(code: null)));
