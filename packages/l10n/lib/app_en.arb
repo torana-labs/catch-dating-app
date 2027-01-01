@@ -12828,6 +12828,9 @@
   "hostEventsCheckInQrOpens": "The code shows here from {when}, 10 minutes before the start.",
   "@hostEventsCheckInQrOpens": {
     "description": "In the place of the check-in QR, until check-in opens.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "guest sources",
     "placeholders": {
       "when": {
         "type": "String"
@@ -12836,7 +12839,10 @@
   },
   "eventsLocationPickerNothingFound": "We didn’t find a place by that name. Try another one, or tap the map.",
   "@eventsLocationPickerNothingFound": {
-    "description": "Under the place search, when it found nothing."
+    "description": "Under the place search, when it found nothing.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "location picker"
   },
   "eventsLocationPickerSearchFailure": "The search didn’t work. Try again.",
   "@eventsLocationPickerSearchFailure": {"description": "Fallback error when place autocomplete fails.", "x-audience": "shared", "x-owner": "product", "x-surface": "events.presentation.location_picker_screen"},

@@ -63,7 +63,7 @@ enum HostGuestIntakeAction {
 /// Why an action failed, kept beside that action.
 typedef HostGuestIntakeFailure = ({HostGuestIntakeAction action, Object error});
 
-/// The ways to bring guests in from outside Outmore: a spreadsheet, one guest
+/// The ways to bring guests in from elsewhere: a spreadsheet, one guest
 /// by hand, a forwarded file, and the booking site of this event.
 class HostGuestIntakeSection extends StatelessWidget {
   const HostGuestIntakeSection({
