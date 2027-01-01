@@ -60,26 +60,17 @@ class HostSalesBody extends StatelessWidget {
               ],
             ),
           )
-        : CatchSection(
-            key: const ValueKey<String>('host-sales-breakdown'),
-            children: _salesLines(l10n, locale, summary, state.currencyCode),
-          );
+        : _HostSalesBreakdown(summary: summary, currency: state.currencyCode);
 
     // Two currencies never add up: each has its own lines and its own net.
     final others = [
       for (final total in state.otherSales)
-        CatchSection(
-          key: ValueKey<String>('host-sales-breakdown-${total.currency}'),
-          title: total.currency,
-          children: [
-            ..._salesLines(l10n, locale, total, total.currency!),
-            HostSalesLineRow(
-              'line-net-${total.currency}',
-              l10n.hostSalesNetKicker,
-              hostSalesMoney(locale, total.currency!, total.netMinor),
-            ),
-          ],
-        ),
+        if (total.currency case final currency?)
+          _HostSalesBreakdown(
+            summary: total,
+            currency: currency,
+            isOther: true,
+          ),
     ];
 
     // Memberships renew on their own, so they stay out of the net above.
@@ -280,45 +271,69 @@ class HostSalesBody extends StatelessWidget {
   }
 }
 
-/// What a month's net in one currency is made of.
-List<Widget> _salesLines(
-  AppLocalizations l10n,
-  String locale,
-  HostSalesSummary summary,
-  String currency,
-) {
-  // A market with one provider names it: every sale there runs through it.
-  final provider = switch (providersForCurrency(currency)) {
-    [final only] => only.label,
-    _ => null,
-  };
-  String money(int minor) => hostSalesMoney(locale, currency, minor);
-  String less(int minor) =>
-      minor == 0 ? money(0) : l10n.hostSalesMinus(amount: money(minor));
-  return [
-    HostSalesLineRow(
-      'line-sales',
-      l10n.hostSalesLineSales,
-      money(summary.amountMinor),
-      l10n.hostSalesLineSalesNote(
-        payments: summary.paymentCount,
-        tickets: summary.placeCount,
+/// What a month's net in one currency is made of: sales, refunds and the
+/// provider's fees. With [isOther] it is not the currency the page is in, so
+/// it names itself and its own net.
+class _HostSalesBreakdown extends StatelessWidget {
+  const _HostSalesBreakdown({
+    required this.summary,
+    required this.currency,
+    this.isOther = false,
+  });
+
+  final HostSalesSummary summary;
+  final String currency;
+  final bool isOther;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    // A market with one provider names it: every sale there runs through it.
+    final provider = switch (providersForCurrency(currency)) {
+      [final only] => only.label,
+      _ => null,
+    };
+    String money(int minor) => hostSalesMoney(locale, currency, minor);
+    String less(int minor) =>
+        minor == 0 ? money(0) : l10n.hostSalesMinus(amount: money(minor));
+    return CatchSection(
+      key: ValueKey<String>(
+        isOther ? 'host-sales-breakdown-$currency' : 'host-sales-breakdown',
       ),
-    ),
-    HostSalesLineRow(
-      'line-refunds',
-      l10n.hostSalesLineRefunds,
-      less(summary.refundedMinor),
-    ),
-    HostSalesLineRow(
-      'line-fees',
-      provider == null
-          ? l10n.hostSalesLineFees
-          : l10n.hostSalesLineProviderFees(provider: provider),
-      less(summary.providerFeeMinor),
-      currency == 'INR' ? l10n.hostSalesLineFeesNote : null,
-    ),
-  ];
+      title: isOther ? currency : null,
+      children: [
+        HostSalesLineRow(
+          'line-sales',
+          l10n.hostSalesLineSales,
+          money(summary.amountMinor),
+          l10n.hostSalesLineSalesNote(
+            payments: summary.paymentCount,
+            tickets: summary.placeCount,
+          ),
+        ),
+        HostSalesLineRow(
+          'line-refunds',
+          l10n.hostSalesLineRefunds,
+          less(summary.refundedMinor),
+        ),
+        HostSalesLineRow(
+          'line-fees',
+          provider == null
+              ? l10n.hostSalesLineFees
+              : l10n.hostSalesLineProviderFees(provider: provider),
+          less(summary.providerFeeMinor),
+          currency == 'INR' ? l10n.hostSalesLineFeesNote : null,
+        ),
+        if (isOther)
+          HostSalesLineRow(
+            'line-net-$currency',
+            l10n.hostSalesNetKicker,
+            money(summary.netMinor),
+          ),
+      ],
+    );
+  }
 }
 
 /// One payment's row: who paid, what for, when and whether any of it was
