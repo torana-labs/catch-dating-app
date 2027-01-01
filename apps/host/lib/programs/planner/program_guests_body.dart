@@ -210,24 +210,28 @@ class HostProgramGuestFilterTabBar extends StatelessWidget {
         ),
         if (state.functions.isNotEmpty)
           CatchRail(
- label: l10n.hostProgramKeyNoReply, children: [CatchChip.choice(
-            key: const ValueKey<String>('host-programme-filter-noReply'),
             label: l10n.hostProgramKeyNoReply,
-            count: switch (layout) {
-              HostProgramGuestLayout.people =>
-                state.filteredPeople(HostProgramGuestFilter.noReply).length,
-              HostProgramGuestLayout.households =>
-                state.filtered(HostProgramGuestFilter.noReply).length,
-            },
-            selected: waiting,
-            mode: CatchChipMode.multiple,
-            size: CatchChipSize.sm,
-            onPressed: () => onFilter(
-              waiting
-                  ? HostProgramGuestFilter.all
-                  : HostProgramGuestFilter.noReply,
-            ),
-          ),],),
+            children: [
+              CatchChip.choice(
+                key: const ValueKey<String>('host-programme-filter-noReply'),
+                label: l10n.hostProgramKeyNoReply,
+                count: switch (layout) {
+                  HostProgramGuestLayout.people =>
+                    state.filteredPeople(HostProgramGuestFilter.noReply).length,
+                  HostProgramGuestLayout.households =>
+                    state.filtered(HostProgramGuestFilter.noReply).length,
+                },
+                selected: waiting,
+                mode: CatchChipMode.multiple,
+                size: CatchChipSize.sm,
+                onPressed: () => onFilter(
+                  waiting
+                      ? HostProgramGuestFilter.all
+                      : HostProgramGuestFilter.noReply,
+                ),
+              ),
+            ],
+          ),
       ],
     );
   }

@@ -240,7 +240,10 @@ void main() {
     await tester.tap(dev);
     expect(opened, 'dev');
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('host-program-guests-layout')), matching: find.text('Households')),
+      find.descendant(
+        of: find.byKey(const ValueKey('host-program-guests-layout')),
+        matching: find.text('Households'),
+      ),
     );
     expect(layout, HostProgramGuestLayout.households);
   });

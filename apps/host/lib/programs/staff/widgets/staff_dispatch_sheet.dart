@@ -105,7 +105,8 @@ class StaffDispatchSheet extends StatelessWidget {
               copy: catchFieldCopy(l10n),
               title: l10n.hostStaffDispatchPlate,
               placeholder: l10n.hostStaffDispatchPlateHint,
-              contractExemption: 'The dispatch command validates the plate; no field constraint is generated for it.',
+              contractExemption:
+                  'The dispatch command validates the plate; no field constraint is generated for it.',
               controller: plate,
               onChanged: onPlateChanged,
               keyboardType: TextInputType.visiblePassword,

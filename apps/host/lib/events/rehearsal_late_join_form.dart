@@ -190,7 +190,8 @@ class HostRehearsalLateJoinForm extends StatelessWidget {
                             title: l10n.hostRehearsalLateJoinChoiceLabel(
                               place: point.label,
                             ),
-                            contractExemption: 'Optional button label for one later joining choice; the practice plan bounds it at 80 characters.',
+                            contractExemption:
+                                'Optional button label for one later joining choice; the practice plan bounds it at 80 characters.',
                             placeholder: point.label,
                             initialValue: view.laterLabels[point.alternativeId],
                             maxLength: 80,
@@ -288,7 +289,8 @@ class HostRehearsalLateJoinForm extends StatelessWidget {
                     title: l10n.hostEventRehearsalUpdatesAttempt(
                       number: index + 1,
                     ),
-                    contractExemption: 'Closed synthetic receipt union, bounded to six entries.',
+                    contractExemption:
+                        'Closed synthetic receipt union, bounded to six entries.',
                     values: choices.keys.toList(),
                     value: rehearsalOutcomeKey(outcome),
                     itemLabelBuilder: (key) =>
