@@ -127,4 +127,31 @@ void main() {
     await _pump(tester, field('+9198000'));
     expect(find.text('Enter the full phone number.'), findsOneWidget);
   });
+
+  testWidgets('a kept number the page takes as it is, is judged only once it '
+      'is changed', (tester) async {
+    await _pump(
+      tester,
+      WholePhoneField(
+        label: 'Phone',
+        phone: '1800 22',
+        mayStay: true,
+        onChanged: (_) {},
+      ),
+    );
+    final box = find.byType(TextField);
+    Future<void> leave() async {
+      FocusManager.instance.primaryFocus!.unfocus();
+      await tester.pump();
+      await tester.pump();
+    }
+
+    await tester.tap(box);
+    await tester.pump();
+    await leave();
+    expect(find.text('Enter the full phone number.'), findsNothing);
+    await tester.enterText(box, '180');
+    await leave();
+    expect(find.text('Enter the full phone number.'), findsOneWidget);
+  });
 }

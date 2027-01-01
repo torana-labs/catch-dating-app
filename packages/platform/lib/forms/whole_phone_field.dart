@@ -20,6 +20,7 @@ class WholePhoneField extends StatefulWidget with CatchOutlinedField {
     this.dialCode,
     this.help,
     this.optional = false,
+    this.mayStay = false,
     this.onDone,
   });
 
@@ -33,6 +34,10 @@ class WholePhoneField extends StatefulWidget with CatchOutlinedField {
   final String? dialCode;
   final String? help;
   final bool optional;
+
+  /// The page takes the number it opened with as it is, whole or not, so only a
+  /// changed one is judged.
+  final bool mayStay;
   final VoidCallback? onDone;
 
   @override
@@ -41,6 +46,7 @@ class WholePhoneField extends StatefulWidget with CatchOutlinedField {
 
 class _WholePhoneFieldState extends State<WholePhoneField> {
   late PhoneParts _parts = _split();
+  late final String _opened;
   bool _left = false;
 
   PhoneParts _split() {
@@ -54,6 +60,12 @@ class _WholePhoneFieldState extends State<WholePhoneField> {
 
   String get _phone =>
       wholePhoneNumber(dialCode: _parts.dialCode, typed: _parts.number);
+
+  @override
+  void initState() {
+    super.initState();
+    _opened = _phone;
+  }
 
   @override
   void didUpdateWidget(WholePhoneField oldWidget) {
@@ -84,7 +96,10 @@ class _WholePhoneFieldState extends State<WholePhoneField> {
               },
         help: widget.help,
         optional: widget.optional,
-        error: _left && !emptyOrWholePhone(_phone)
+        error:
+            _left &&
+                !emptyOrWholePhone(_phone) &&
+                !(widget.mayStay && _phone == _opened)
             ? context.l10n.phoneNumberNotWhole
             : null,
         onDone: widget.onDone,

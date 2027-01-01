@@ -1,5 +1,6 @@
 import 'package:catch_host_app/organizer/page_edit_body.dart';
 import 'package:catch_host_app/organizer/page_edit_state.dart';
+import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/app_config.dart';
@@ -97,5 +98,17 @@ void main() {
           .updateOrganizerCallablePayloadFieldsOrganizerType
           .enumValues,
     );
+  });
+
+  test('every city a host can pick is one the save takes', () {
+    const contract =
+        CatchContractConstraints.updateOrganizerCallablePayloadFieldsLocation;
+    for (final city in hostCityOptions) {
+      expect(city.effectiveMarketId, matches(contract.pattern!));
+      expect(
+        city.effectiveMarketId.length,
+        lessThanOrEqualTo(contract.maxLength!),
+      );
+    }
   });
 }

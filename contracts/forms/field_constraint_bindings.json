@@ -367,6 +367,7 @@
       "fields.description",
       "fields.email",
       "fields.instagramHandle",
+      "fields.location",
       "fields.name",
       "fields.organizerPhotos",
       "fields.organizerType",

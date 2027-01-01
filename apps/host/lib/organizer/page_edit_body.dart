@@ -348,6 +348,7 @@ class OrganizerPageEditBody extends StatelessWidget {
                 dialCode: marketForCityName(draft.city).dialCode,
                 phone: draft.phone,
                 optional: true,
+                mayStay: true,
                 onChanged: typing(PageEditField.phone),
               ),
               CatchTextField(

@@ -122,6 +122,7 @@ class _HostProgramGuestSheetState extends State<HostProgramGuestSheet> {
                 key: const ValueKey<String>('host-programme-guest-phone'),
                 label: l10n.hostProgramSetupPhone,
                 phone: widget.guest.phoneE164 ?? '',
+                mayStay: true,
                 onChanged: (value) => setState(() => _phone = value),
               ),
               if (_phone.isNotEmpty)
