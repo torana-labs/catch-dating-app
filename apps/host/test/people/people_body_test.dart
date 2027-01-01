@@ -71,7 +71,7 @@ void main() {
     expect(calls.more, 1);
   });
 
-  testWidgets('a next page that failed says so above Show more', (
+  testWidgets('a next page that failed says so above Try again', (
     tester,
   ) async {
     final calls = await _pumpPhone(
@@ -85,8 +85,8 @@ void main() {
     );
     expect(find.textContaining('couldn’t load more'), findsOneWidget);
     expect(find.text('Rhea Kapoor'), findsOneWidget);
-    await tester.ensureVisible(find.text('Show more'));
-    await tester.tap(find.text('Show more'));
+    await tester.ensureVisible(find.text('Try again'));
+    await tester.tap(find.text('Try again'));
     expect(calls.more, 1);
   });
 

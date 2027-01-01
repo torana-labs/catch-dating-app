@@ -23645,7 +23645,7 @@
   "@hostPeopleErrorBody": {"description": "People read failure body.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleRetry": "Try again",
   "@hostPeopleRetry": {"description": "Retry button on People screens.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
-  "hostPeopleMoreError": "We couldn’t load more people. Try again.",
+  "hostPeopleMoreError": "We couldn’t load more people.",
   "@hostPeopleMoreError": {"description": "People: the next page failed; Show more retries it.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleShowMore": "Show more",
   "@hostPeopleShowMore": {"description": "Loads the next page of people.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},

@@ -46,6 +46,21 @@ class HostPeopleList extends StatelessWidget {
           : state.filtersOn > 0
           ? l10n.hostPeopleEmptyFilters
           : l10n.hostPeopleEmpty,
+      more: state.canLoadMore
+          ? CatchSectionMore(
+              key: const ValueKey<String>('host-people-more'),
+              label: state.loadMoreError == null
+                  ? l10n.hostPeopleShowMore
+                  : l10n.hostPeopleRetry,
+              status: state.loadingMore
+                  ? CatchButtonStatus.loading
+                  : CatchButtonStatus.idle,
+              error: state.loadMoreError == null
+                  ? null
+                  : l10n.hostPeopleMoreError,
+              onPressed: onLoadMore,
+            )
+          : null,
       children: [
         for (final contact in state.people)
           PeoplePersonRow(
@@ -57,7 +72,7 @@ class HostPeopleList extends StatelessWidget {
       ],
     );
     final loading = CatchSkeleton.content(child: rows(hostPeopleSample));
-    final Widget content = switch (state.status) {
+    return switch (state.status) {
       HostPeopleStatus.loading => loading,
       HostPeopleStatus.error => CatchErrorState(
         title: l10n.hostPeopleErrorTitle,
@@ -72,27 +87,5 @@ class HostPeopleList extends StatelessWidget {
         loading,
       HostPeopleStatus.ready => rows(state),
     };
-    return CatchStack(
-      gap: CatchStackGap.g4,
-      children: [
-        content,
-        if (state.canLoadMore && state.loadMoreError != null)
-          CatchText(
-            l10n.hostPeopleMoreError,
-            variant: CatchTextVariant.bodyMeta,
-            tone: CatchTextTone.danger,
-          ),
-        if (state.canLoadMore && !(state.people.isEmpty && state.loadingMore))
-          CatchButton(
-            label: l10n.hostPeopleShowMore,
-            variant: CatchButtonVariant.quiet,
-            size: CatchButtonSize.sm,
-            status: state.loadingMore
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed: state.loadingMore ? null : onLoadMore,
-          ),
-      ],
-    );
   }
 }
