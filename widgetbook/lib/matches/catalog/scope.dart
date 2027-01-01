@@ -301,7 +301,7 @@ final _publicProfileRoute = GoRoute(
     final profile = MatchesChatSurfaceFixtures.profileFor(uid);
     return Scaffold(
       body: Center(
-        child: Text(profile.name, style: CatchTextStyles.titleL(context)),
+        child: CatchText(profile.name, variant: CatchTextVariant.titleBar),
       ),
     );
   },
