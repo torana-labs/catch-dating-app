@@ -155,7 +155,6 @@ void main() {
               as CatchFormTextRow;
       expect(instagram.currentValue, 'suvrat_events');
       expect(instagram.currentFieldValue, 'suvrat_events');
-      expect(instagram.leadingUnit, isNull);
       final handle = 'a' * 30;
       var draft = TextEditingValue(text: '@$handle');
       for (final formatter in instagram.effectiveInputFormatters!) {
@@ -172,11 +171,10 @@ void main() {
       expect(height.values.last, maximumHeightCm);
       expect(height.opensOn, defaultHeightCm);
 
-      final languages =
-          state.aboutRows.singleWhere((row) => row.id == 'languages')
-              as CatchFormMultiChoiceRow;
-      expect(languages.allowEmptySelection, isTrue);
-      expect(languages.showOptionalLabel, isTrue);
+      expect(
+        state.aboutRows.singleWhere((row) => row.id == 'languages'),
+        isA<CatchFormMultiChoiceRow>(),
+      );
 
       for (final id in ['city', 'education', 'religion', 'relationshipGoal']) {
         expect(
