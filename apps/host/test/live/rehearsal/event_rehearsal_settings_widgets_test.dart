@@ -159,9 +159,6 @@ void main() {
         expect(repository.writes, isEmpty);
         // Switching to a rule with no deadline dependency remains an immediate
         // correction; the form does not erase the host's other choices.
-        // The row closes itself a moment after a pick, so open it again.
-        await tester.pump(CatchFieldTokens.singleChoiceCloseDelay);
-        await pumpFeatureUi(tester);
         await tap(find.byKey(const ValueKey('lateJoin.unanswered')));
         await tap(find.text('Keep arrival unknown').hitTestable());
         expect(tester.widget<CatchButton>(save).onPressed, isNotNull);
