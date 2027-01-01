@@ -17,10 +17,9 @@
   "level": "L3",
   "roleNoun": "Marker",
   "naming": {
-    "useCase": "FailedRead",
+    "useCase": "Failure",
     "comparedWith": [
-      "catch.error_state",
-      "catch.notice"
+      "catch.error_state"
     ],
     "reason": "Only CatchErrorState and CatchNotice build it, around what they draw. Both show a failed read, and the app's frame must hear it from either."
   }
