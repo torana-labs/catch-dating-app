@@ -132,7 +132,7 @@ class _SetupLikesStepBodyState extends ConsumerState<SetupLikesStepBody> {
             );
           },
         ),
-        SetupStepSection(
+        CatchControlField(
           label: l10n.onboardingSetupLikesLabelFree,
           child: CatchStack(
             key: OnboardingFormKeys.freeTimes,

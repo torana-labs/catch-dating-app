@@ -74,38 +74,3 @@ class SetupStepScreen extends StatelessWidget {
     );
   }
 }
-
-/// A labelled group inside a setup step: the label over its controls, then
-/// an optional sentence under them, such as who sees the answer.
-class SetupStepSection extends StatelessWidget {
-  const SetupStepSection({
-    super.key,
-    required this.label,
-    required this.child,
-    this.note,
-  });
-
-  final String label;
-  final Widget child;
-  final String? note;
-
-  @override
-  Widget build(BuildContext context) {
-    return CatchStack(
-      align: CatchStackAlign.stretch,
-      children: [
-        Semantics(
-          header: true,
-          child: CatchText(label, variant: CatchTextVariant.labelAction),
-        ),
-        child,
-        if (note case final note?)
-          CatchText(
-            note,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
-      ],
-    );
-  }
-}

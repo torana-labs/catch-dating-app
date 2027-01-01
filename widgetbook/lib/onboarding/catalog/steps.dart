@@ -37,6 +37,7 @@ Widget onboardingPhotosStepStates(BuildContext context) {
               ),
               callbacks: OnboardingPhotosCallbacks(
                 onContinue: null,
+                onLater: () {},
                 onSlotTapped: (_) {},
                 onReorderPhoto: (_, _) {},
               ),

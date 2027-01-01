@@ -68,6 +68,56 @@ void main() {
     expect(find.text('I might host'), findsNothing);
   });
 
+  testWidgets('the application is two pages and back returns to the first', (
+    tester,
+  ) async {
+    final container = ProviderContainer(
+      overrides: [
+        uidProvider.overrideWith((ref) => Stream.value('runner-1')),
+        watchLaunchAccessApplicationProvider(
+          'runner-1',
+        ).overrideWith((ref) => Stream.value(null)),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const LaunchAccessApplicationScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Step 1 of 2'), findsOneWidget);
+    expect(find.text('Best times'), findsNothing);
+
+    // The first page has to be answered before the second opens.
+    await tester.tap(find.text('Next'));
+    await tester.pump();
+    expect(find.text('Choose your city'), findsOneWidget);
+    expect(find.text('Step 1 of 2'), findsOneWidget);
+
+    container.read(launchAccessControllerProvider.notifier)
+      ..setCity('in-mh-mumbai')
+      ..setEventTypes({LaunchAccessEventType.coffee})
+      ..setAvailabilityWindows({
+        LaunchAccessAvailabilityWindow.weekdayEvenings,
+      });
+    await tester.pump();
+    await tester.tap(find.text('Next'));
+    await tester.pump();
+    expect(find.text('Step 2 of 2'), findsOneWidget);
+    expect(find.text('Submit application'), findsOneWidget);
+
+    await tester.tap(findByTooltip('Back'));
+    await tester.pump();
+    expect(find.text('Step 1 of 2'), findsOneWidget);
+  });
+
   testWidgets('an approved person is told once and finds events', (
     tester,
   ) async {

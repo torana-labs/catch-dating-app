@@ -5143,6 +5143,20 @@ class _CaptureOnboardingDraftRepository implements OnboardingDraftRepository {
   }
 }
 
+/// Answers the application's first page and opens the second.
+Future<void> _driveLaunchAccessSecondPage(WidgetTester tester) async {
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(LaunchAccessApplicationScreen)),
+  );
+  container.read(launchAccessControllerProvider.notifier)
+    ..setCity('in-mh-mumbai')
+    ..setEventTypes({LaunchAccessEventType.coffee, LaunchAccessEventType.food})
+    ..setAvailabilityWindows({LaunchAccessAvailabilityWindow.weekdayEvenings});
+  await pumpFeatureUiFor(tester, const Duration(milliseconds: 100));
+  await tester.tap(find.text('Next'));
+  await pumpFeatureUiFor(tester, const Duration(milliseconds: 400));
+}
+
 class _LaunchAccessSubmitPendingCapture extends ConsumerStatefulWidget {
   const _LaunchAccessSubmitPendingCapture({required this.child});
 
@@ -9354,6 +9368,19 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const LaunchAccessApplicationScreen(),
   ),
   ScreenCaptureEntry(
+    id: 'launch_access_second_page',
+    routeIds: const <String>['launchAccessScreen'],
+    device: CaptureDevice.reviewTall,
+    providerOverrides: [
+      uidProvider.overrideWithValue(const AsyncData(captureViewerUid)),
+      watchLaunchAccessApplicationProvider(
+        captureViewerUid,
+      ).overrideWith((ref) => Stream.value(null)),
+    ],
+    builder: (context) => const LaunchAccessApplicationScreen(),
+    drive: _driveLaunchAccessSecondPage,
+  ),
+  ScreenCaptureEntry(
     id: 'launch_access_loading',
     routeIds: const <String>['launchAccessScreen'],
     device: CaptureDevice.reviewTall,
@@ -9378,6 +9405,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const _LaunchAccessSubmitPendingCapture(
       child: LaunchAccessApplicationScreen(),
     ),
+    drive: _driveLaunchAccessSecondPage,
   ),
   ScreenCaptureEntry(
     id: 'launch_access_signed_out',

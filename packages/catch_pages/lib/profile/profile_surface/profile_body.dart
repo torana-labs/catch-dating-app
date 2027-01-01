@@ -233,7 +233,7 @@ class ProfileSection extends StatelessWidget {
   }
 }
 
-/// "What you have in common": the reasons, then the confidence signals as tags.
+/// "What you have in common": the reasons, then what backs them up.
 class ProfileCompatibilitySection extends StatelessWidget {
   const ProfileCompatibilitySection({
     super.key,
@@ -259,14 +259,10 @@ class ProfileCompatibilitySection extends StatelessWidget {
               ],
             ),
             if (section.confidence.isNotEmpty)
-              CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                wrap: true,
-                children: [
-                  for (final signal in section.confidence)
-                    CatchChip.tag(label: signal),
-                ],
+              CatchText(
+                section.confidence.join(' · '),
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
               ),
             ?reaction,
           ],

@@ -234,7 +234,7 @@ void main() {
     );
     expect(repository.queries.last.granularity, UserAnalyticsGranularity.week);
 
-    await tester.tap(find.byKey(const ValueKey('you-activity-range-week')));
+    await tester.tap(find.text('7 days'));
     await pumpFeatureUi(tester);
 
     expect(

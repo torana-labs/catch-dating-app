@@ -168,18 +168,13 @@ class YouIdentity extends StatelessWidget {
           variant: CatchTextVariant.bodySmall,
           tone: CatchTextTone.secondary,
         ),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          gap: CatchStackGap.g6,
-          wrap: true,
-          children: [
-            CatchChip.link(
-              key: const ValueKey<String>('you-edit'),
-              label: l10n.youEdit,
-              leading: CatchIcon(CatchIcons.edit),
-              onPressed: onEdit,
-            ),
-          ],
+        CatchButton(
+          key: const ValueKey<String>('you-edit'),
+          label: l10n.youEdit,
+          leading: CatchIcon(CatchIcons.edit),
+          variant: CatchButtonVariant.secondary,
+          size: CatchButtonSize.sm,
+          onPressed: onEdit,
         ),
       ],
     );

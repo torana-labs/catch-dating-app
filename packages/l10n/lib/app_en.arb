@@ -7068,6 +7068,8 @@
   "@launchAccessDecidedTitle": {"description": "Title of the page once an application has an answer.", "x-audience": "consumer", "x-owner": "product", "x-surface": "launch_access"},
   "launchAccessApprovedTitle": "You’re in",
   "@launchAccessApprovedTitle": {"description": "Headline once an application is approved.", "x-audience": "consumer", "x-owner": "product", "x-surface": "launch_access"},
+  "launchAccessSecondTitle": "A bit more about you",
+  "@launchAccessSecondTitle": {"description": "Title of the second page of the application.", "x-audience": "consumer", "x-owner": "product", "x-surface": "launch_access"},
   "matchesMatchCelebrationDialogMessageYouAndNameBoth": "You and {name} both want to stay in touch.",
   "@matchesMatchCelebrationDialogMessageYouAndNameBoth": {
     "description": "Product copy used by packages/catch_pages/lib/inbox/match_celebration_dialog.dart (message).",
@@ -9128,7 +9130,7 @@
     "x-owner": "product",
     "x-surface": "onboarding.presentation.onboarding_step"
   },
-  "onboardingOnboardingStepSubtitleCatchesNeedPhotosSo": "People you met see your photos when you pick them. You can book events without them.",
+  "onboardingOnboardingStepSubtitleCatchesNeedPhotosSo": "Photos are for staying in touch after an event. You can book without them.",
   "@onboardingOnboardingStepSubtitleCatchesNeedPhotosSo": {
     "description": "Product copy used by packages/catch_pages/lib/onboarding/onboarding_step.dart (subtitle).",
     "x-audience": "consumer",
@@ -12177,6 +12179,8 @@
   },
   "onboardingPhotosStart": "{count} photos",
   "@onboardingPhotosStart": {"description": "Inside \"Add … to continue\" before any photo is added.", "placeholders": {"count": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "onboarding"},
+  "onboardingPhotosLater": "Later",
+  "@onboardingPhotosLater": {"description": "Leaves the photos step without adding photos.", "x-audience": "consumer", "x-owner": "product", "x-surface": "onboarding"},
   "onboardingPhotosPageStateLabelRemainingphotosMorePhotos": "{remainingPhotos} more photos",
   "@onboardingPhotosPageStateLabelRemainingphotosMorePhotos": {
     "description": "Product copy used by apps/consumer/lib/onboarding/pages/photos_page_state.dart (label).",
@@ -19982,11 +19986,11 @@
   "@youActivityTitle": {"description": "You tab row and screen title for the guest's own activity stats.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
   "youActivitySubtitle": "Events, profile views and chats",
   "@youActivitySubtitle": {"description": "You tab row subtitle for Your activity.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
-  "youActivityRange7": "Last 7 days",
+  "youActivityRange7": "7 days",
   "@youActivityRange7": {"description": "Your activity range chip.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
-  "youActivityRange30": "Last 30 days",
+  "youActivityRange30": "30 days",
   "@youActivityRange30": {"description": "Your activity range chip.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
-  "youActivityRange90": "Last 90 days",
+  "youActivityRange90": "90 days",
   "@youActivityRange90": {"description": "Your activity range chip.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
   "youActivityEvents": "Nights out",
   "@youActivityEvents": {"description": "Your activity stat tile: events the guest went to in the range, called nights out as on Your plans.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},

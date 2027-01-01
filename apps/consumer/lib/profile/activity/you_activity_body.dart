@@ -23,26 +23,21 @@ class YouActivityBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final ranges = CatchStack(
+    final ranges = CatchPageTabBar<YouActivityRange>.segmented(
       key: const ValueKey<String>('you-activity-ranges'),
-      direction: CatchStackDirection.row,
-      gap: CatchStackGap.g6,
-      wrap: true,
-      children: [
+      options: [
         for (final range in YouActivityRange.values)
-          CatchChip.choice(
-            key: ValueKey<String>('you-activity-range-${range.name}'),
+          CatchOption(
+            value: range,
             label: switch (range) {
               YouActivityRange.week => l10n.youActivityRange7,
               YouActivityRange.month => l10n.youActivityRange30,
               YouActivityRange.quarter => l10n.youActivityRange90,
             },
-            selected: state.range == range,
-            mode: CatchChipMode.single,
-            size: CatchChipSize.sm,
-            onPressed: () => onRange(range),
           ),
       ],
+      selected: state.range,
+      onChanged: onRange,
     );
     final stats = CatchMetricSection(
       key: const ValueKey<String>('you-activity-stats'),

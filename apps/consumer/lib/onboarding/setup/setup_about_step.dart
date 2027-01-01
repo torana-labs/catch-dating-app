@@ -169,28 +169,27 @@ class _SetupAboutStepBodyState extends ConsumerState<SetupAboutStepBody> {
         ),
       ),
       children: [
-        SetupStepSection(
+        CatchChoiceField<Gender>(
+          key: OnboardingFormKeys.gender,
           label: l10n.onboardingSetupAboutLabelGender,
-          note: l10n.onboardingSetupAboutHelpGender,
-          child: CatchStack(
-            key: OnboardingFormKeys.gender,
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g6,
-            wrap: true,
-            children: [
-              for (final gender in SetupAboutState.genderOrder)
-                CatchChip.choice(
-                  label: _genderLabel(l10n, gender),
-                  selected: state.gender == gender,
-                  mode: CatchChipMode.single,
-                  onPressed: enabled ? () => _pickGender(gender) : null,
-                ),
-            ],
-          ),
+          help: l10n.onboardingSetupAboutHelpGender,
+          value: state.gender,
+          options: [
+            for (final gender in SetupAboutState.genderOrder)
+              CatchSelectionMenuItem(
+                value: gender,
+                label: _genderLabel(l10n, gender),
+              ),
+          ],
+          onChanged: enabled
+              ? (gender) {
+                  if (gender != null) _pickGender(gender);
+                }
+              : null,
         ),
-        SetupStepSection(
+        CatchControlField(
           label: l10n.onboardingSetupAboutLabelInterest,
-          note: l10n.onboardingSetupAboutHelpInterest,
+          help: l10n.onboardingSetupAboutHelpInterest,
           child: CatchStack(
             key: OnboardingFormKeys.interestedIn,
             direction: CatchStackDirection.row,

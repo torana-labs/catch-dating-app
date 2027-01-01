@@ -114,15 +114,13 @@ class YourPlansBody extends StatelessWidget {
       gap: CatchStackGap.g8,
       children: [
         if (onMonthViewChanged != null)
-          CatchChoiceInput<bool>.segmented(
+          CatchPageTabBar<bool>.segmented(
             key: const ValueKey<String>('your-plans-range'),
             options: [
               CatchOption(value: false, label: l10n.dashboardPlansTwoWeeks),
               CatchOption(value: true, label: l10n.dashboardPlansMonth),
             ],
             selected: monthView,
-            contractExemption:
-                'Switches what Your plans shows; nothing is saved.',
             onChanged: onMonthViewChanged,
           ),
         if (monthView && focus != null)
@@ -174,8 +172,6 @@ class YourPlansBody extends StatelessWidget {
                       'your-plans-day-${stripDay.date.month}-${stripDay.date.day}',
                     ),
                     variant: CatchChoiceTileVariant.day,
-                    contractExemption:
-                        'Narrows Your plans to one day; nothing is saved.',
                     title: weekday.format(stripDay.date),
                     subtitle: '${stripDay.date.day}',
                     trailing: stripDay.booked
