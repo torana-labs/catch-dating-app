@@ -393,9 +393,9 @@ void main() {
     );
 
     expect(find.text('People who'), findsOneWidget);
-    expect(find.text('At least'), findsOneWidget);
+    expect(find.text('Came at least'), findsOneWidget);
     expect(find.text('3 times'), findsOneWidget);
-    expect(find.text('In the last'), findsOneWidget);
+    expect(find.text('Were active in the last'), findsOneWidget);
     expect(find.text('90 days'), findsOneWidget);
     expect(find.text('61 people match'), findsOneWidget);
     expect(find.text('Aanya Sharma'), findsOneWidget);

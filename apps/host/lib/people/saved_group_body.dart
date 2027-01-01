@@ -157,60 +157,51 @@ class HostSavedGroupBody extends StatelessWidget {
       final chosenCount = state.definition?.selectedContactIds.length ?? 0;
 
       final members = state.members;
-      final more = onMoreMembers;
-      Widget memberList(List<HostSavedGroupMember> members) => CatchStack(
-        gap: CatchStackGap.g8,
-        children: [
-          CatchSection(
-            title: l10n.hostPeopleGroupMembers(
-              count: chosenCount,
-              people: numbers.format(chosenCount),
-            ),
-            empty: l10n.hostPeopleGroupMembersEmpty,
-            children: [
-              for (final member in members)
-                if (member.displayName case final displayName?)
-                  CatchPersonRow(
-                    key: ValueKey<String>(
-                      'host-group-member-${member.contactId}',
-                    ),
-                    name: displayName,
-                    onTap: () => onOpenPerson(
-                      HostSavedAudiencePreviewContact(
-                        contactId: member.contactId,
-                        displayName: displayName,
-                      ),
-                    ),
-                  )
-                else
-                  CatchIndexRow(
-                    key: ValueKey<String>(
-                      'host-group-member-${member.contactId}',
-                    ),
-                    title: l10n.hostPeopleGroupMemberGone,
-                    subtitle: l10n.hostPeopleGroupMemberGoneBody,
-                    density: CatchIndexRowSize.compact,
-                    onTap: null,
-                    end: const CatchRowEnd.none(),
-                  ),
-            ],
-          ),
-          if (state.membersFailed)
-            CatchText(
-              l10n.hostPeopleGroupMembersMoreError,
-              variant: CatchTextVariant.bodyMeta,
-              tone: CatchTextTone.danger,
-            ),
-          if (state.moreMembers || state.membersFailed)
-            CatchButton(
+      final more = state.membersFailed ? onRetry : onMoreMembers;
+      final next = more != null && (state.moreMembers || state.membersFailed)
+          ? CatchSectionMore(
               key: const ValueKey<String>('host-group-members-more'),
               label: state.membersFailed
                   ? l10n.hostPeopleRetry
                   : l10n.hostPeopleShowMore,
-              variant: CatchButtonVariant.quiet,
-              size: CatchButtonSize.sm,
-              onPressed: state.membersFailed ? onRetry : more,
-            ),
+              status: state.loadingMore
+                  ? CatchButtonStatus.loading
+                  : CatchButtonStatus.idle,
+              error: state.membersFailed
+                  ? l10n.hostPeopleGroupMembersMoreError
+                  : null,
+              onPressed: more,
+            )
+          : null;
+      Widget memberList(List<HostSavedGroupMember> members) => CatchSection(
+        more: next,
+        title: l10n.hostPeopleGroupMembers(
+          count: chosenCount,
+          people: numbers.format(chosenCount),
+        ),
+        empty: l10n.hostPeopleGroupMembersEmpty,
+        children: [
+          for (final member in members)
+            if (member.displayName case final displayName?)
+              CatchPersonRow(
+                key: ValueKey<String>('host-group-member-${member.contactId}'),
+                name: displayName,
+                onTap: () => onOpenPerson(
+                  HostSavedAudiencePreviewContact(
+                    contactId: member.contactId,
+                    displayName: displayName,
+                  ),
+                ),
+              )
+            else
+              CatchIndexRow(
+                key: ValueKey<String>('host-group-member-${member.contactId}'),
+                title: l10n.hostPeopleGroupMemberGone,
+                subtitle: l10n.hostPeopleGroupMemberGoneBody,
+                density: CatchIndexRowSize.compact,
+                onTap: null,
+                end: const CatchRowEnd.none(),
+              ),
         ],
       );
       Widget matchList(HostSavedAudiencePreview preview) => CatchSection(
@@ -219,6 +210,7 @@ class HostSavedGroupBody extends StatelessWidget {
           people: numbers.format(preview.matchCount),
         ),
         empty: l10n.hostPeopleGroupMatchEmpty,
+        more: next,
         children: [
           for (final person in preview.sample)
             CatchPersonRow(
