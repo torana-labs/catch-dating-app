@@ -79,7 +79,6 @@ class OrganizerPageProofSheet extends ConsumerWidget {
       title: l10n.hostPageProofTitle,
       subtitle: l10n.hostPageProofBody,
       // The buttons stay in reach while the steps scroll.
-      pinFooter: true,
       footer: actions.isEmpty
           ? null
           : CatchStack(gap: CatchStackGap.g8, children: actions),

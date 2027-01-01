@@ -18,38 +18,39 @@ class PhoneImportProgressSection extends StatelessWidget {
       count: controller.added,
       total: controller.total,
     );
-    return CatchSection(
+    return CatchSurface(
       key: const ValueKey<String>('phone-import-progress'),
-      container: CatchSectionVariant.tile,
-      dividers: CatchSectionPlacement.none,
-      children: [
-        CatchStack(
-          children: [
-            Semantics(
-              liveRegion: true,
-              child: CatchText(
-                l10n.phoneImportLeft(count: left),
-                variant: CatchTextVariant.displaySection,
+      child: CatchSection(
+        dividers: CatchSectionPlacement.none,
+        children: [
+          CatchStack(
+            children: [
+              Semantics(
+                liveRegion: true,
+                child: CatchText(
+                  l10n.phoneImportLeft(count: left),
+                  variant: CatchTextVariant.displaySection,
+                ),
               ),
-            ),
-            CatchMeter(
-              value: controller.added,
-              max: controller.total,
-              label: onList,
-              showLabel: true,
-            ),
-            CatchText(
-              controller.kept
-                  ? l10n.phoneImportOnlyHere
-                  : l10n.phoneImportNotKept,
-              variant: CatchTextVariant.bodySmall,
-              tone: controller.kept
-                  ? CatchTextTone.secondary
-                  : CatchTextTone.warning,
-            ),
-          ],
-        ),
-      ],
+              CatchMeter(
+                value: controller.added,
+                max: controller.total,
+                label: onList,
+                showLabel: true,
+              ),
+              CatchText(
+                controller.kept
+                    ? l10n.phoneImportOnlyHere
+                    : l10n.phoneImportNotKept,
+                variant: CatchTextVariant.bodySmall,
+                tone: controller.kept
+                    ? CatchTextTone.secondary
+                    : CatchTextTone.warning,
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

@@ -57,7 +57,8 @@ bool isErrorStateWidget(Widget widget) =>
     widget is ErrorWidget ||
     widget is CatchErrorState ||
     widget is CatchFrameworkErrorState ||
-    widget is CatchLocalizedErrorBanner;
+    widget is CatchLocalizedErrorBanner ||
+    widget is CatchNotice && widget.notice.tone == CatchNoticeTone.danger;
 
 /// The failure a picture shows: the error widgets on screen and the reads
 /// behind them.

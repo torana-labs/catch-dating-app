@@ -2011,6 +2011,14 @@
     "x-owner": "product",
     "x-surface": "core.widgets.catch_banner"
   },
+  "coreCatchSearchNoMatches": "No matches",
+  "@coreCatchSearchNoMatches": {"description": "Shown in a list being searched when nothing matches.", "x-audience": "shared", "x-owner": "product", "x-surface": "core.search_sheet"},
+  "coreDurationDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@coreDurationDays": {"description": "A length of time in whole days.", "placeholders": {"count": {"type": "int"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "core.duration"},
+  "coreDurationHours": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "@coreDurationHours": {"description": "A length of time in whole hours.", "placeholders": {"count": {"type": "int"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "core.duration"},
+  "coreDurationMinutes": "{count} min",
+  "@coreDurationMinutes": {"description": "A length of time that is not whole hours, or under an hour.", "placeholders": {"count": {"type": "int"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "core.duration"},
   "coreCatchStepperFewer": "Fewer {label}",
   "@coreCatchStepperFewer": {"description": "Screen reader label of a stepper's minus button; label is what it counts, such as places.", "placeholders": {"label": {"type": "String"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "core.stepper"},
   "coreCatchStepperMore": "More {label}",
@@ -3060,7 +3068,7 @@
     "x-owner": "product",
     "x-surface": "events.presentation.location_picker_screen"
   },
-  "eventsLocationPickerScreenPlaceholderSearchForAMeeting": "Search for a meeting point",
+  "eventsLocationPickerScreenPlaceholderSearchForAMeeting": "Search places",
   "@eventsLocationPickerScreenPlaceholderSearchForAMeeting": {
     "description": "Product copy used by apps/host/lib/events/location_picker_screen.dart (placeholder).",
     "x-audience": "consumer",
@@ -11981,34 +11989,6 @@
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
-  "publicProfilePublicProfileScreenVisiblecopyHarassmentOrAbuse": "harassment_or_abuse",
-  "@publicProfilePublicProfileScreenVisiblecopyHarassmentOrAbuse": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "public_profile.presentation.public_profile_screen"
-  },
-  "publicProfilePublicProfileScreenVisiblecopyFakeOrMisleadingProfile": "fake_or_misleading_profile",
-  "@publicProfilePublicProfileScreenVisiblecopyFakeOrMisleadingProfile": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "public_profile.presentation.public_profile_screen"
-  },
-  "publicProfilePublicProfileScreenVisiblecopyInappropriateContent": "inappropriate_content",
-  "@publicProfilePublicProfileScreenVisiblecopyInappropriateContent": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "public_profile.presentation.public_profile_screen"
-  },
-  "publicProfilePublicProfileScreenVisiblecopyOther": "other",
-  "@publicProfilePublicProfileScreenVisiblecopyOther": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "public_profile.presentation.public_profile_screen"
-  },
   "swipesFiltersScreenVisiblecopyRoundFormatpreferredmatchage": "{round} – {formatPreferredMatchAge}",
   "@swipesFiltersScreenVisiblecopyRoundFormatpreferredmatchage": {
     "description": "Product copy used by apps/consumer/lib/catches/filters_screen.dart (visibleCopy).",
@@ -15374,8 +15354,6 @@
   "@hostFiltersResetAll": {"description": "Clears every selected filter category.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation"},
   "hostCustomersWhatsappOpenFailed": "WhatsApp didn’t open on this device.",
   "@hostCustomersWhatsappOpenFailed": {"description": "Failure shown when the personal WhatsApp handoff cannot launch.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.customers"},
-  "hostSheetClose": "Close",
-  "@hostSheetClose": {"description": "Dismiss a sheet whose selections already apply immediately.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation"},
   "hostCustomersSort": "Sort",
   "@hostCustomersSort": {"description": "Customers directory sort menu group label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.customers"},
   "eventSuccessAccountabilityTitle": "Is everyone back?",
@@ -23770,8 +23748,6 @@
   "@hostMessagesFilter": {"description": "Button at the end of the Messages search field; opens the filters.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostMessagesFilterOn": "{count, plural, =1{Filter, 1 on} other{Filter, {count} on}}",
   "@hostMessagesFilterOn": {"description": "Screen-reader label for the Filter button while filters are on.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
-  "hostMessagesFilterTitle": "Filter messages",
-  "@hostMessagesFilterTitle": {"description": "Title of the Messages filter sheet.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostMessagesFilterAll": "All messages",
   "@hostMessagesFilterAll": {"description": "Filter choice: every conversation.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostMessagesFilterUnread": "Unread · {count}",
@@ -26078,8 +26054,8 @@
   "@hostCreateStepWhat": {"description": "Create plan step sheet title field.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateStepNote": "Note",
   "@hostCreateStepNote": {"description": "Create plan step sheet note field.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
-  "hostCreateMinutes": "Minutes",
-  "@hostCreateMinutes": {"description": "Create plan step sheet duration title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
+  "hostCreateStepLength": "How long",
+  "@hostCreateStepLength": {"description": "Create plan step sheet: how long the step takes, picked from a list.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateShorter": "Shorter",
   "@hostCreateShorter": {"description": "Create plan step duration decrease semantic label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateLonger": "Longer",

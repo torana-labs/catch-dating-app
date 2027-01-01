@@ -1,0 +1,167 @@
+import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_field_box_layout.dart';
+import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
+import 'package:catch_ui/src/components/catch_field_trailing_row.dart';
+import 'package:catch_ui/src/components/catch_form_scope.dart';
+import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
+import 'package:catch_ui/src/foundations/catch_text_styles.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// A field whose value is picked, never typed: a label over the same box a
+/// text field has, showing [text], that opens something on a tap.
+///
+/// `CatchChoiceField` is made of it and opens its own list. Use it directly for a value with a picker of its
+/// own, such as a place on a map. A screen reader hears one button with the
+/// label and the value.
+class CatchPickerField extends StatefulWidget with CatchOutlinedField {
+  const CatchPickerField({
+    super.key,
+    required this.label,
+    required this.text,
+    required this.onOpen,
+    this.onClear,
+    this.help,
+    this.error,
+    this.optional = false,
+    this.placeholder,
+    this.icon,
+    this.open = false,
+  });
+
+  final String label;
+
+  /// The picked value as people read it; null shows the [placeholder].
+  final String? text;
+
+  /// Null locks the field.
+  final VoidCallback? onOpen;
+
+  /// Empties the field from a cross in the box, for a value that may be left
+  /// out. It shows only while there is a value.
+  final VoidCallback? onClear;
+  final String? help;
+  final String? error;
+  final bool optional;
+
+  /// What the empty box says; null says "Select" and the label.
+  final String? placeholder;
+
+  /// What opens; null is the chevron of a list.
+  final IconData? icon;
+
+  /// Whether the list it opens is showing, which the box draws as focus.
+  final bool open;
+
+  @override
+  State<CatchPickerField> createState() => _CatchPickerFieldState();
+}
+
+class _CatchPickerFieldState extends State<CatchPickerField> {
+  /// Focus reached with the keyboard. A tap shows what it opens instead.
+  bool _keyboardFocused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = CatchTokens.of(context);
+    final copy = CatchCopyScope.of(context).field;
+    final onOpen = widget.onOpen;
+    final enabled = onOpen != null;
+    final onClear = enabled && widget.text != null ? widget.onClear : null;
+    final error = widget.error?.trim() ?? '';
+    final text = widget.text;
+    final placeholder =
+        widget.placeholder ?? copy.selectPlaceholder(widget.label);
+    final style = CatchTextStyles.fieldRowValue(
+      context,
+      color: text == null
+          ? t.ink2
+          : enabled
+          ? t.ink
+          : t.ink3,
+    );
+    final icon = widget.icon;
+    final box = CatchFieldBoxLayout(
+      copy: copy.label,
+      label: widget.label,
+      labelMaxLines: 3,
+      labelMode: CatchFormScope.labelModeOf(
+        context,
+        field: null,
+        optional: widget.optional,
+        empty: text == null,
+        error: error.isEmpty ? null : error,
+      ),
+      trailing: onClear != null
+          ? CatchFieldTrailingRow.clear(
+              tooltip: copy.clearTooltip(widget.label),
+              onPressed: onClear,
+              topPadding: 0,
+            )
+          : icon == null
+          ? CatchFieldTrailingRow.rotatingChevron(
+              open: widget.open,
+              color: t.ink3,
+              topPadding: 0,
+            )
+          : Icon(icon, size: CatchIconSize.control, color: t.ink3),
+      supportText: error.isEmpty ? widget.help : error,
+      states: {
+        if (error.isNotEmpty) WidgetState.error,
+        if (!enabled) WidgetState.disabled,
+        if (widget.open || _keyboardFocused) WidgetState.focused,
+      },
+      child: Semantics(
+        container: true,
+        button: true,
+        enabled: enabled,
+        label: widget.optional
+            ? copy.label.optionalSemantics(widget.label)
+            : widget.label,
+        value: text,
+        hint: text == null ? placeholder : null,
+        onTap: onOpen,
+        excludeSemantics: true,
+        child: Padding(
+          // One line keeps a text field's height; a longer value wraps with
+          // room around it.
+          padding: const EdgeInsets.symmetric(vertical: CatchSpacing.s2),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            heightFactor: 1,
+            child: Text(text ?? placeholder, style: style),
+          ),
+        ),
+      ),
+    );
+    final control = FocusableActionDetector(
+      enabled: enabled,
+      mouseCursor: enabled
+          ? SystemMouseCursors.click
+          : SystemMouseCursors.basic,
+      onShowFocusHighlight: (focused) =>
+          setState(() => _keyboardFocused = focused),
+      actions: <Type, Action<Intent>>{
+        ActivateIntent: CallbackAction<ActivateIntent>(
+          onInvoke: (_) {
+            onOpen?.call();
+            return null;
+          },
+        ),
+      },
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: onOpen,
+        child: box,
+      ),
+    );
+    // The space a text field keeps above and below itself, so the two line up
+    // in any list.
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        vertical: CatchFieldTokens.boxRowVerticalPadding,
+      ),
+      child: control,
+    );
+  }
+}

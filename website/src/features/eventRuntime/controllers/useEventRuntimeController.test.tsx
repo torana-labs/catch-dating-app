@@ -3,7 +3,11 @@ import {act, renderHook, waitFor} from "@testing-library/react";
 import type {PropsWithChildren} from "react";
 import {beforeEach, describe, expect, it, vi} from "vitest";
 
-const runtime = vi.hoisted(() => ({user: null as null | {uid: string}}));
+const runtime = vi.hoisted(() => ({
+  user: null as null | {uid: string},
+  /** What the server says about the live event, sent to the page. */
+  says: (_live: Record<string, unknown>): void => undefined,
+}));
 const getEventRuntimeBootstrap = vi.hoisted(() => vi.fn());
 const fetchEventRuntimeWingmanCandidates = vi.hoisted(() => vi.fn());
 const getEventSuccessConversationGraph = vi.hoisted(() => vi.fn());
@@ -19,7 +23,12 @@ const watchEventRuntimeAuthState = vi.hoisted(() => vi.fn(
     return vi.fn();
   }
 ));
-const watchEventRuntimeLiveState = vi.hoisted(() => vi.fn(async () => vi.fn()));
+const watchEventRuntimeLiveState = vi.hoisted(() => vi.fn(
+  async (_context: unknown, onValue: typeof runtime.says) => {
+    runtime.says = onValue;
+    return vi.fn();
+  }
+));
 
 const saveEventRuntimeFeedback = vi.hoisted(() => vi.fn());
 const startEventRuntimeFirstHello = vi.hoisted(() => vi.fn());
@@ -163,6 +172,51 @@ describe("useEventRuntimeController", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("keeps what the guest hasn't sent yet while the event moves on", async () => {
+    runtime.user = {uid: "guest-1"};
+    getEventRuntimeBootstrap.mockResolvedValue(bootstrap({
+      accessStatus: "ready", attendanceStatus: "checkedIn", eventId: "event-1", organizerId: "club-1",
+      requiredFieldIds: [], completedFieldIds: [], runtimeProfile: null,
+    }));
+    const {result} = renderHook(
+      () => useEventRuntimeController("runtime_123456789012345678901234"),
+      {wrapper: wrapper()}
+    );
+    await waitFor(() => expect(watchEventRuntimeLiveState).toHaveBeenCalled());
+    const nothing = {
+      assignments: [], compatibilityAnswerIds: [], feedback: null, lateArrival: null,
+      mission: null, plan: null, standings: null, wingmanTargetUid: null,
+    };
+    const sent = {
+      welcomeRating: 4, structureRating: 4, metNewPeopleCount: 2, safetyConcern: false,
+      privateNote: "Good room",
+    };
+    const question = result.current.questionnaire.questions[0]!;
+    const [first, second, third] = question.options.map((option) => option.id);
+    act(() => runtime.says({...nothing, feedback: sent, compatibilityAnswerIds: [first]}));
+    expect(result.current.privateNote).toBe("Good room");
+    expect(result.current.questionAnswers[question.id]).toBe(first);
+
+    act(() => {
+      result.current.setWingmanTargetUid("guest-2");
+      result.current.setPrivateNote("Good room, but loud");
+      result.current.selectQuestionAnswer(question.id, second!);
+    });
+    // The page listens again every 15 seconds: first it knows nothing, then the same as before.
+    act(() => runtime.says(nothing));
+    act(() => runtime.says({...nothing, feedback: {...sent}, compatibilityAnswerIds: [first]}));
+    expect(result.current).toMatchObject({wingmanTargetUid: "guest-2", privateNote: "Good room, but loud"});
+    expect(result.current.questionAnswers[question.id]).toBe(second);
+
+    // What was sent from another phone since does show.
+    act(() => runtime.says({
+      ...nothing, wingmanTargetUid: "guest-3", compatibilityAnswerIds: [third],
+      feedback: {...sent, privateNote: "See you next time"},
+    }));
+    expect(result.current).toMatchObject({wingmanTargetUid: "guest-3", privateNote: "See you next time"});
+    expect(result.current.questionAnswers[question.id]).toBe(third);
   });
 
   it("opens live tools for a ready checked-in runtime identity", async () => {
