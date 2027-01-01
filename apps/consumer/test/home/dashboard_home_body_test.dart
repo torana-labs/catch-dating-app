@@ -262,7 +262,7 @@ void main() {
       final indexRow = tester.widget<CatchEventRow>(row);
       expect(indexRow.title, 'Courtyard board games');
       expect(indexRow.support, contains('Lantern Lane Social'));
-      expect(indexRow.date?.date, '15');
+      expect(indexRow.date.date, '15');
 
       await tester.tap(row);
       expect(actions.calls, ['booking second']);
