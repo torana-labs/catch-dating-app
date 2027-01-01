@@ -9,6 +9,7 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_invite_link.dart';
 import 'package:catch_events/domain/event_private_access.dart';
 import 'package:catch_events/domain/event_venue_session.dart';
+import 'package:catch_host_app/events/access/door_poster_sheet.dart';
 import 'package:catch_host_app/events/access/event_door_screen.dart';
 import 'package:catch_host_app/events/access/event_guest_sources_screen.dart';
 import 'package:catch_host_app/events/access/event_share_screen.dart';
@@ -240,8 +241,9 @@ Future<void> _openDoorPoster(WidgetTester tester) async {
   await pumpFeatureUi(tester);
 }
 
-Future<void> _closeSheet(WidgetTester tester) async {
-  Navigator.of(tester.element(find.byType(CatchSheet))).pop();
+/// Closes the sheet that shows a [T].
+Future<void> _closeSheetOf<T extends Widget>(WidgetTester tester) async {
+  Navigator.of(tester.element(find.byType(T))).pop();
   await pumpFeatureUi(tester);
 }
 
@@ -580,7 +582,7 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     includeOverlays: true,
     providerOverrides: _checkInSources(),
     drive: _openDoorPoster,
-    cleanup: _closeSheet,
+    cleanup: _closeSheetOf<HostDoorPoster>,
     builder: (context) => const HostEventGuestSourcesScreen(request: _request),
   ),
   ScreenCaptureEntry(
@@ -615,7 +617,7 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     includeOverlays: true,
     providerOverrides: _door(() async => _doorStaff()),
     drive: (tester) => _openAdd(tester, 'host-event-staff-add'),
-    cleanup: _closeSheet,
+    cleanup: _closeSheetOf<CatchSheet>,
     builder: (context) => const HostEventDoorScreen(request: _request),
   ),
   ScreenCaptureEntry(
@@ -626,7 +628,7 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     includeOverlays: true,
     providerOverrides: _runDoor(),
     drive: (tester) => _openAdd(tester, 'group-duty.add'),
-    cleanup: _closeSheet,
+    cleanup: _closeSheetOf<CatchSheet>,
     builder: (context) => const HostEventDoorScreen(request: _request),
   ),
   ScreenCaptureEntry(
