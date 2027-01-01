@@ -104,6 +104,11 @@ class EventChatController extends _$EventChatController {
   bool _signalReadAgain = false;
   DateTime? _lastReadAt;
   final _requests = <String, String>{};
+
+  /// The change on its way, and why the last one failed. Both outlive a look
+  /// at another page, so coming back still says so.
+  ({bool sending})? _writing;
+  Object? _failure;
   bool _typingWanted = false;
   bool _typingBusy = false;
   bool _typingMayBeActive = false;
@@ -119,6 +124,8 @@ class EventChatController extends _$EventChatController {
     _pageCount = 1;
     _loadingEarlier = false;
     _requests.clear();
+    _writing = null;
+    _failure = null;
     _timer?.cancel();
     _typingWanted = false;
     _typingBusy = false;
@@ -271,15 +278,13 @@ class EventChatController extends _$EventChatController {
   }
 
   Future<void> refresh() async {
-    final current = state.asData?.value;
-    if (current?.busy == true) return;
-    await _reload(failure: current?.failure);
+    if (state.asData?.value.busy == true) return;
+    await _reload();
   }
 
   /// Reads everything again, also over a change that just went through: the
-  /// chat stays on the page until the new one is here. [failure] is what the
-  /// page still has to say.
-  Future<void> _reload({Object? failure}) async {
+  /// chat stays on the page until the new one is here.
+  Future<void> _reload() async {
     if (!ref.mounted || !_foreground) return;
     final uid = ref.read(uidProvider).asData?.value;
     if (uid == null) return;
@@ -295,7 +300,7 @@ class EventChatController extends _$EventChatController {
         return;
       }
       _rememberTypingRevision(result.ownTypingRevision);
-      state = AsyncData(result._with(failure: failure));
+      state = AsyncData(_marked(result));
       unawaited(_syncTyping());
     } on Object catch (error, stack) {
       if (_current(uid, generation) && epoch == _readEpoch) {
@@ -308,6 +313,13 @@ class EventChatController extends _$EventChatController {
       }
     }
   }
+
+  /// [chat] with what is on its way in it and what failed.
+  EventChatState _marked(EventChatState chat) => chat._with(
+    busy: _writing != null,
+    sending: _writing?.sending ?? false,
+    failure: _failure,
+  );
 
   Future<void> loadEarlier() async {
     final current = state.asData?.value;
@@ -414,23 +426,31 @@ class EventChatController extends _$EventChatController {
     final generation = _generation;
     _readEpoch++;
     _timer?.cancel();
-    state = AsyncData(current._with(busy: true, sending: sending));
+    _writing = (sending: sending);
+    _failure = null;
+    state = AsyncData(_marked(current));
     final requestKey = jsonEncode([uid, eventId, key]);
     try {
       await run(ref.read(eventChatRepositoryProvider), _requestId(requestKey));
       if (!_current(uid, generation)) return false;
       _requests.remove(requestKey);
+      _writing = null;
       await _reload();
       return true;
     } on Object catch (error) {
+      if (!_current(uid, generation)) return false;
+      _writing = null;
+      _failure = error;
       // Leaving the page took the messages away; coming back reads them.
-      if (_current(uid, generation) && _foreground) {
-        _scheduleRoomBoundary(current);
-        state = AsyncData(current._with(failure: error));
-        // A refusal can mean the chat changed meanwhile. Without a connection
-        // there is nothing to read, and the chat stays as it is.
-        if (error is! NetworkException) unawaited(_reload(failure: error));
+      if (!_foreground) return false;
+      final shown = state.asData?.value;
+      if (shown != null) {
+        _scheduleRoomBoundary(shown);
+        state = AsyncData(_marked(shown));
       }
+      // A refusal can mean the chat changed meanwhile. Without a connection
+      // there is nothing to read, and the chat stays as it is.
+      if (shown == null || error is! NetworkException) unawaited(_reload());
       return false;
     }
   }

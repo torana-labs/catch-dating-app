@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_pages/chat/event_chat_controller.dart';
 import 'package:catch_pages/chat/event_chat_screen.dart';
+import 'package:catch_pages/chat/widgets/event_chat_page_body.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
@@ -32,6 +35,7 @@ class _Room extends RoomFixtureController {
   /// The kinds of the viewer's own messages already in the room.
   final List<String> mine;
   final sent = <(String, bool)>[];
+  Completer<void>? sending;
   final moves = <EventChatAction>[];
 
   @override
@@ -87,6 +91,7 @@ class _Room extends RoomFixtureController {
     bool announcement = false,
   }) async {
     sent.add((text, announcement));
+    await sending?.future;
     return sends;
   }
 
@@ -265,6 +270,23 @@ void main() {
     );
     await pumpFeatureUi(tester);
     expect(_announcing, findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('what was sent leaves the box, whatever it now replies to', (
+    tester,
+  ) async {
+    final room = await _pump(tester, mine: ['message']);
+    EventChatPageBody page() => tester.widget(find.byType(EventChatPageBody));
+    room.sending = Completer<void>();
+    await _write(tester, 'See you soon');
+    page().onReply('mine-0');
+    await tester.pump();
+    room.sending!.complete();
+    await pumpFeatureUi(tester);
+
+    expect(page().draft.text, isEmpty);
+    expect(page().replyId, 'mine-0');
     await tester.pumpWidget(const SizedBox.shrink());
   });
 

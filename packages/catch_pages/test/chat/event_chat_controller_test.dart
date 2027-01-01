@@ -260,6 +260,27 @@ void main() {
     repository.sends.last.$4.completeError(StateError('connection lost'));
     expect(await sent, false);
     expect(container.read(provider).asData, isNull);
+    // Coming back says so, over the messages read again.
+    controller.setForeground(true);
+    await flushTestEventQueue();
+    final back = container.read(provider).requireValue;
+    expect(back.failure, isA<StateError>());
+    expect(back.messages, isNotEmpty);
+  });
+
+  test('a look at another page keeps the message on its way', () async {
+    await container.read(provider.future);
+    final controller = container.read(provider.notifier);
+    final sent = controller.send('Hello', reviewedUid: 'person');
+    controller
+      ..setForeground(false)
+      ..setForeground(true);
+    await flushTestEventQueue();
+    expect(container.read(provider).requireValue.sending, true);
+    repository.sends.last.$4.complete();
+    expect(await sent, true);
+    final done = container.read(provider).requireValue;
+    expect((done.busy, done.failure), (false, null));
   });
 
   test('late read cannot restore content after backgrounding', () async {

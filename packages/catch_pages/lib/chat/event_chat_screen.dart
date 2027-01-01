@@ -129,21 +129,33 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     if (!mounted || ref.read(uidProvider).asData?.value != uid || !sent) {
       return;
     }
-    if (_draft.text.trim() == text && _replyId == reply) {
-      _draft.clear();
+    // What was sent leaves the box, or Send would post it again; what was
+    // written or chosen since stays.
+    final same = _draft.text.trim() == text;
+    if (same) _draft.clear();
+    setState(() {
+      if (_replyId == reply) _replyId = null;
       // An announcement notifies everyone, so it is chosen for one message.
-      setState(() {
-        _replyId = null;
-        _announcement = false;
-      });
-    }
+      if (same) _announcement = false;
+    });
     unawaited(_scroll.showNewest());
   }
+
+  /// One change at a time: a second would be dropped after the person had
+  /// answered its questions, so it does not start.
+  bool get _busy =>
+      ref
+          .read(eventChatControllerProvider(widget.eventId))
+          .asData
+          ?.value
+          .busy ??
+      false;
 
   Future<void> _handleAccessAction(
     EventChatAction action,
     String reviewedUid,
   ) async {
+    if (_busy) return;
     if (action != EventChatAction.schedule &&
         action != EventChatAction.archive) {
       await _controller.updateAccess(action, reviewedUid: reviewedUid);
@@ -263,6 +275,7 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     EventChatMessage message,
     EventChatSafetyAction action,
   ) async {
+    if (_busy) return;
     final l = context.l10n;
     EventChatReportReason? reason;
     if (action == EventChatSafetyAction.report) {
@@ -463,6 +476,7 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
           setState(() => _reactionId = id);
         },
         onReaction: (message, reaction) {
+          if (_busy) return;
           setState(() => _reactionId = null);
           unawaited(
             _controller.react(message, reaction, reviewedUid: state.uid),
