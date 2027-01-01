@@ -1,10 +1,13 @@
 import 'package:catch_events/data/private_event_setup_repository.dart';
 import 'package:catch_events/domain/event_draft.dart';
+import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_policy_handlers.dart';
 import 'package:catch_host_app/create/create_policy_values.dart';
+import 'package:catch_host_app/create/create_preview.dart';
+import 'package:catch_host_app/create/create_requirements.dart';
 import 'package:catch_host_app/create/create_tickets_body.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
 import 'package:catch_kernel/country_markets.dart';
@@ -150,6 +153,55 @@ void main() {
     });
   });
 
+  testWidgets('the preview shows the price in its currency, paise and all', (
+    tester,
+  ) async {
+    late BuildContext context;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (inner) {
+            context = inner;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+    String place(String city, String price) => CreatePreview.of(
+      context,
+      _state(city).copyWith(
+        draft: _draft.copyWith(price: price, meetingPoint: 'Lantern Lane'),
+      ),
+    ).place;
+    expect(place('au-nsw-sydney', '14'), r'Lantern Lane · A$14');
+    expect(place('in-mh-mumbai', '499.50'), 'Lantern Lane · ₹499.50');
+    expect(place('in-mh-mumbai', '0'), 'Lantern Lane');
+  });
+
+  group('a price over the highest one', () {
+    test('stops the step, and the highest itself does not', () {
+      CreateProblem? problem(String price) => createTicketsProblem(
+        _state('in-mh-mumbai').copyWith(draft: _draft.copyWith(price: price)),
+      );
+      expect(problem('1000000'), isNull);
+      expect(problem('1000000.01'), CreateProblem.priceTooHigh);
+      expect(problem(''), CreateProblem.price);
+    });
+
+    testWidgets('is said in the field', (tester) async {
+      await _pumpTickets(
+        tester,
+        _state('in-mh-mumbai').copyWith(
+          draft: _draft.copyWith(price: '1000001'),
+          problems: {CreateProblem.priceTooHigh},
+        ),
+      );
+      expect(find.text('The highest price is ₹10,00,000'), findsOneWidget);
+    });
+  });
+
   group('whole units become minor units by the currency exponent', () {
     test('two decimal places for the currencies sold today', () {
       for (final currency in ['INR', 'NPR', 'AUD', 'USD']) {
@@ -215,6 +267,64 @@ void main() {
       ).price;
       expect(price('NPR', 150000), '1500');
       expect(price('JPY', 1500), '1500');
+    });
+
+    test('a price with paise is sent, kept and read back whole', () {
+      final typed = _draft.copyWith(price: '499.50');
+      final terms = createAdmissionTerms(
+        typed,
+        refundPolicy: 'standard',
+        includePolicy: false,
+      );
+      expect(terms.priceInPaise, 49950);
+      final resumed = createDraftFromSaved(
+        typed.copyWith(price: null),
+        PrivateEventBasicSummary(
+          eventId: 'event-1',
+          organizerId: 'club-1',
+          setupRevision: 1,
+          name: 'Lantern Lane Quiz',
+          city: const EventSetupCity(
+            cityId: 'in-mh-mumbai',
+            marketId: 'in-mh-mumbai',
+          ),
+          localDate: '2026-12-29',
+          localStartTime: '19:30',
+          timezone: 'Asia/Kolkata',
+          startTimeMillis: 1798552800000,
+          status: 'active',
+          setupDefaults: const <String, Object?>{},
+          detailsConfigured: true,
+          eventPreferences: null,
+          eventDetails: PrivateEventDetailsSnapshot(admissionTerms: terms),
+        ),
+      );
+      expect(resumed.price, '499.50');
+    });
+
+    test("an organizer's starting price keeps its paise", () {
+      final draft = createDraftWithSetupDefaults(
+        _draft.copyWith(price: null),
+        const ManagerEventSetupPreferences(
+          startingPriceMinor: 49950,
+          currency: 'INR',
+        ),
+        keepCancellation: false,
+      );
+      expect(draft.price, '499.50');
+    });
+
+    test('free is free however it is typed', () {
+      for (final price in ['0', '0.00']) {
+        expect(
+          createCancellationPolicy(
+            _draft.copyWith(price: price),
+            refundPolicy: 'standard',
+          ),
+          EventCancellationPolicyId.notApplicable,
+          reason: price,
+        );
+      }
     });
 
     test('an event sold elsewhere reads back as one, with its page', () {
