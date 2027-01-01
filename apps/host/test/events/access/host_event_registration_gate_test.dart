@@ -1,6 +1,5 @@
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/events/access/host_event_manage_section.dart';
-import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_organizers/domain/organizer_authority.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -44,17 +43,11 @@ Future<List<bool>> _pump(WidgetTester tester, Event event) async {
   final changes = <bool>[];
   await pumpEventsTestApp(tester, _Field(event, changes.add));
   await pumpFeatureUi(tester);
-  // The field is a disclosure: open it to reach its controls.
-  await tester.tap(
-    find.text(AppLocalizationsEn().hostsHostPublicRegistrationTitle),
-  );
-  await pumpFeatureUi(tester);
   return changes;
 }
 
-final _enablePaid = find.widgetWithText(
-  CatchButton,
-  'Enable paid registration',
+final _registration = find.byKey(
+  const ValueKey('host_event_website_registration_field'),
 );
 
 void main() {
@@ -81,7 +74,7 @@ void main() {
   // Every market reads the same: the server turns paid mode on only with a
   // ready payment route, and its refusal shows on the field.
   for (final currency in ['INR', 'NPR', 'AUD', 'USD']) {
-    testWidgets('a paid $currency event offers paid registration', (
+    testWidgets('a paid $currency event turns on paid registration', (
       tester,
     ) async {
       final changes = await _pump(
@@ -89,7 +82,7 @@ void main() {
         buildEvent(priceInPaise: 150000, currency: currency),
       );
 
-      await tester.tap(_enablePaid);
+      await tester.tap(_registration);
       expect(changes, [true]);
     });
   }
@@ -100,7 +93,7 @@ void main() {
       buildEvent(priceInPaise: 50000, currency: 'GBP'),
     );
 
-    expect(tester.widget<CatchButton>(_enablePaid).onPressed, isNull);
+    expect(tester.widget<CatchSettingRow>(_registration).onChanged, isNull);
     expect(changes, isEmpty);
   });
 }

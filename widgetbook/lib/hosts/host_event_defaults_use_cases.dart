@@ -4,8 +4,8 @@ import 'package:catch_events/domain/event_meeting_location.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_events/domain/organizer_event_venue.dart';
 import 'package:catch_host_app/events/event_defaults_body.dart';
+import 'package:catch_host_app/events/event_defaults_fields.dart';
 import 'package:catch_host_app/events/event_defaults_pending_notice.dart';
-import 'package:catch_host_app/events/event_defaults_price_field.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_host_app/organizer/payment_details_section.dart';
 import 'package:catch_platform/forms/currency_field.dart';
@@ -120,11 +120,39 @@ Widget hostEventDefaultsPendingNotice(BuildContext context) =>
 )
 Widget hostEventDefaultPriceField(BuildContext context) => CatchPageBody.screen(
   child: HostEventDefaultPriceField(
-    amount: 49900,
+    preferences: const ManagerEventSetupPreferences(startingPriceMinor: 49900),
     currency: 'INR',
-    onSave: (_) {},
+    onChange: (_) {},
   ),
 );
+
+@widgetbook.UseCase(
+  name: 'Thirty places',
+  type: HostEventDefaultPlacesField,
+  path: _path,
+)
+Widget hostEventDefaultPlacesField(BuildContext context) =>
+    CatchPageBody.screen(
+      child: HostEventDefaultPlacesField(
+        preferences: const ManagerEventSetupPreferences(places: 30),
+        onChange: (_) {},
+      ),
+    );
+
+@widgetbook.UseCase(
+  name: 'Words for an offer',
+  type: HostEventDefaultMessageField,
+  path: _path,
+)
+Widget hostEventDefaultMessageField(BuildContext context) =>
+    CatchPageBody.screen(
+      child: HostEventDefaultMessageField(
+        preferences: const ManagerEventSetupPreferences(
+          offerMessageTemplate: 'A place is yours if you want it.',
+        ),
+        onChange: (_) {},
+      ),
+    );
 
 @widgetbook.UseCase(
   name: 'The currencies the app supports',

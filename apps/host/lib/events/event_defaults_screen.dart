@@ -57,26 +57,77 @@ class _HostEventDefaultsScreenState
   HostEventDefaultChange? _change;
   bool _offerUndo = false;
 
+  /// What was chosen here and the server has not shown back yet. The page
+  /// shows it at once, and it is sent as soon as no other save is on its way.
+  final _chosen = <HostEventDefault, Object?>{};
+
+  /// The defaults the last save was made from. The next one waits until they
+  /// have moved on, because every save names the version it changes.
+  ManagerEventSetupPreferences? _sentFrom;
+  Map<HostEventDefault, Object?> _sent = const {};
+
+  ManagerEventSetupPreferences? get _saved => ref
+      .read(hostEventDefaultsControllerProvider(widget.organizerId))
+      .preferences;
+
+  ManagerEventSetupPreferences _withChosen(
+    ManagerEventSetupPreferences saved,
+  ) => _chosen.entries.fold(
+    saved,
+    (shown, chosen) => chosen.key.restore(shown, chosen.value),
+  );
+
   void _changeDefaults(ManagerEventSetupPreferences next) {
-    final current = ref
-        .read(hostEventDefaultsControllerProvider(widget.organizerId))
-        .preferences;
-    if (current == null) return;
-    final change = HostEventDefaultChange.between(current, next, last: _change);
-    if (change == null || !saveDefaults(next)) return;
+    final saved = _saved;
+    if (saved == null) return;
+    final change = HostEventDefaultChange.between(
+      _withChosen(saved),
+      next,
+      last: _change,
+    );
+    if (change == null) return;
     _change = change;
     _offerUndo = true;
+    setState(() => _chosen[change.setting] = change.after);
+    _sendChosen();
   }
 
   void _undo(HostEventDefaultChange change) {
-    if (!mounted) return;
-    final current = ref
-        .read(hostEventDefaultsControllerProvider(widget.organizerId))
-        .preferences;
-    final back = current == null ? null : change.undo(current);
-    if (back == null || !saveDefaults(back)) return;
+    final saved = mounted ? _saved : null;
+    final back = saved == null ? null : change.undo(_withChosen(saved));
+    if (back == null) return;
     _change = null;
     _offerUndo = false;
+    setState(() => _chosen[change.setting] = change.before);
+    _sendChosen();
+  }
+
+  void _sendChosen() {
+    final saved = _saved;
+    if (saved == null || savingDefaults || retryDefaultsSave != null) return;
+    if (identical(saved, _sentFrom)) return;
+    // What went through is the server's to show, even where it changed it.
+    _chosen.removeWhere(
+      (setting, value) =>
+          setting.of(saved) == value ||
+          _sent.containsKey(setting) && _sent[setting] == value,
+    );
+    _sent = const {};
+    if (_chosen.isNotEmpty && saveDefaults(_withChosen(saved))) {
+      _sentFrom = saved;
+      _sent = {..._chosen};
+    }
+  }
+
+  @override
+  void defaultsSaveEnded({required bool saved}) {
+    if (saved) {
+      _sendChosen();
+    } else if (retryDefaultsSave == null) {
+      // Nothing waits for Retry, so the next change sends this one too.
+      _sentFrom = null;
+      _sent = const {};
+    }
   }
 
   /// The defaults as the server now has them: a change made here is in, so
@@ -105,7 +156,10 @@ class _HostEventDefaultsScreenState
     final organizerId = widget.organizerId;
     final provider = hostEventDefaultsControllerProvider(organizerId);
     final defaults = ref.watch(provider);
-    ref.listen(provider, (_, saved) => _showSaved(saved));
+    ref.listen(provider, (_, saved) {
+      _showSaved(saved);
+      _sendChosen();
+    });
     // Defaults without a currency of their own are in the organizer's market
     // currency, as a new event is. Prices read in that currency, so the page
     // waits for the organizer while it first loads instead of showing the
@@ -144,8 +198,8 @@ class _HostEventDefaultsScreenState
             : HostEventDefaultsBody(
                 state: read.isLoading
                     ? const HostEventDefaultsState.loading()
-                    : defaults,
-                saving: save.isPending,
+                    : defaults.showing(_withChosen),
+                saving: savingDefaults,
                 saveError: failedMutationError(save),
                 venues: catchAsyncStateFromAsyncValue(
                   ref.watch(watchOrganizerEventVenuesProvider(organizerId)),

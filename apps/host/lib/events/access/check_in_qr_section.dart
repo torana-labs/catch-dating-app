@@ -6,25 +6,25 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/events/access/door_poster_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/external_share.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The venue check-in QR for a night that runs on the web runtime, with a
-/// button that shares the runtime link and one that opens the join-only door
-/// poster. It watches [eventVenueSessionProvider] (the `createEventVenueSession`
-/// token the QR carries) and shares through the platform share sheet.
-class HostEventCheckInQrSection extends ConsumerStatefulWidget {
-  const HostEventCheckInQrSection({super.key, required this.event});
+/// The check-in QR of an event run outside Outmore, in a sheet to hold up at
+/// the door, with the guest link to share and the join-only door poster. It
+/// watches [eventVenueSessionProvider] (the `createEventVenueSession` token the
+/// QR carries) and shares through the platform share sheet.
+class HostEventCheckInQrSheet extends ConsumerStatefulWidget {
+  const HostEventCheckInQrSheet({super.key, required this.event});
 
   final Event event;
 
   @override
-  ConsumerState<HostEventCheckInQrSection> createState() =>
-      _HostEventCheckInQrSectionState();
+  ConsumerState<HostEventCheckInQrSheet> createState() =>
+      _HostEventCheckInQrSheetState();
 }
 
 String hostEventVenueQrData({
@@ -35,8 +35,8 @@ String hostEventVenueQrData({
   venueSessionToken: venueSessionToken,
 ).encode(runtimeJoinUri: event.runtimeJoinUri());
 
-class _HostEventCheckInQrSectionState
-    extends ConsumerState<HostEventCheckInQrSection> {
+class _HostEventCheckInQrSheetState
+    extends ConsumerState<HostEventCheckInQrSheet> {
   bool _sharing = false;
 
   /// Why the link could not be shared; it stays over the button.
@@ -49,7 +49,7 @@ class _HostEventCheckInQrSectionState
       _shareError = null;
     });
     try {
-      // provider-graph: ownership-widget-async:_HostEventCheckInQrSectionState._shareRuntimeLink:await:externalShareControllerProvider.shareText watch CAT156 -- Existing bounded review signal at _HostEventCheckInQrSectionState._shareRuntimeLink (await:externalShareControllerProvider.shareText). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
+      // provider-graph: ownership-widget-async:_HostEventCheckInQrSheetState._shareRuntimeLink:await:externalShareControllerProvider.shareText watch CAT156 -- Existing bounded review signal at _HostEventCheckInQrSheetState._shareRuntimeLink (await:externalShareControllerProvider.shareText). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
       await ref
           .read(externalShareControllerProvider)
           .shareText(
@@ -78,59 +78,63 @@ class _HostEventCheckInQrSectionState
     final venueSessionAsync = ref.watch(
       eventVenueSessionProvider(widget.event.id),
     );
-    return CatchStack(
-      align: CatchStackAlign.start,
-      children: [
-        venueSessionAsync.when(
-          data: (session) => CatchQrImage(
-            key: ValueKey('host_event_live_qr_${session.expiresAtMillis}'),
-            value: hostEventVenueQrData(
-              event: widget.event,
-              venueSessionToken: session.venueSessionToken,
-            ),
-            semanticLabel:
-                context.l10n.hostsHostEventAttendancePanelTitleCheckInQr,
-          ),
-          loading: () => SizedBox.square(
-            dimension: CatchQrImageSize.lg.extent,
-            child: const CatchLoadingIndicator(),
-          ),
-          error: (error, _) => CatchLocalizedErrorState(
-            error,
-            onRetry: () =>
-                ref.invalidate(eventVenueSessionProvider(widget.event.id)),
-            mode: CatchErrorStateMode.inline,
-          ),
-        ),
-        if (runtimeLink != null) ...[
-          if (_shareError case final error?) CatchLocalizedErrorBanner(error),
-          CatchButton(
-            label: context.l10n.hostsHostEventAttendancePanelRuntimeShareLabel,
-            leading: CatchIcon(CatchIcons.share),
-            size: CatchButtonSize.md,
-            variant: CatchButtonVariant.secondary,
-            status: _sharing
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed: _sharing ? null : () => _shareRuntimeLink(runtimeLink),
-          ),
-          CatchButton(
-            key: const ValueKey('host_event_door_poster'),
-            label: context.l10n.hostsDoorPosterAction,
-            leading: CatchIcon(CatchIcons.qrCode),
-            size: CatchButtonSize.md,
-            variant: CatchButtonVariant.secondary,
-            onPressed: () => unawaited(
-              showHostDoorPoster(
-                context,
-                eventName: widget.event.name,
-                joinLink: runtimeLink,
-                share: ref.read(externalShareControllerProvider),
+    final l10n = context.l10n;
+    final error = _shareError;
+    return CatchSheet.sections(
+      [
+        CatchStack(
+          align: CatchStackAlign.center,
+          children: [
+            venueSessionAsync.when(
+              data: (session) => CatchQrImage(
+                key: ValueKey('host_event_live_qr_${session.expiresAtMillis}'),
+                value: hostEventVenueQrData(
+                  event: widget.event,
+                  venueSessionToken: session.venueSessionToken,
+                ),
+                semanticLabel: l10n.hostsHostEventAttendancePanelTitleCheckInQr,
+              ),
+              loading: () => CatchSkeleton.content(
+                child: CatchQrImage(
+                  value: CatchSkeleton.sampleRecordTitle,
+                  semanticLabel:
+                      l10n.hostsHostEventAttendancePanelTitleCheckInQr,
+                ),
+              ),
+              error: (error, _) => CatchLocalizedErrorBanner(
+                error,
+                context: AppErrorContext.event,
+                onRetry: () =>
+                    ref.invalidate(eventVenueSessionProvider(widget.event.id)),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ],
+      title: l10n.hostsHostEventAttendancePanelTitleCheckInQr,
+      subtitle: l10n.hostsHostEventAttendancePanelBodyCheckInQr,
+      error: error == null ? null : appErrorMessage(error, l10n: l10n),
+      primary: runtimeLink == null
+          ? null
+          : CatchDockAction(
+              label: l10n.hostsHostEventAttendancePanelRuntimeShareLabel,
+              loading: _sharing,
+              onPressed: () => _shareRuntimeLink(runtimeLink),
+            ),
+      secondary: runtimeLink == null
+          ? null
+          : CatchDockAction(
+              key: const ValueKey('host_event_door_poster'),
+              label: l10n.hostsDoorPosterAction,
+              onPressed: () => unawaited(
+                showHostDoorPoster(
+                  context,
+                  eventName: widget.event.name,
+                  joinLink: runtimeLink,
+                  share: ref.read(externalShareControllerProvider),
+                ),
+              ),
+            ),
     );
   }
 }

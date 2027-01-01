@@ -86,7 +86,7 @@ void main() {
   testWidgets('text saves when its field is left', (tester) async {
     final server = await _open(tester);
     final message = find.byKey(
-      const ValueKey<String>('event-defaults-offer-message-null'),
+      const ValueKey<String>('event-defaults-offer-message'),
     );
     await tester.ensureVisible(message);
     await tester.enterText(
@@ -103,7 +103,114 @@ void main() {
     );
     expect(find.text('2 of 10 set'), findsOneWidget);
   });
+
+  testWidgets('places stepped during a save go once it is over', (
+    tester,
+  ) async {
+    final server = await _open(tester);
+    final held = server.held = Completer<void>();
+    final more = find.descendant(
+      of: find.byKey(const ValueKey<String>('host-event-defaults-places')),
+      matching: find.byIcon(CatchIcons.add),
+    );
+    await tester.tap(more);
+    await _settle(tester);
+    await tester.tap(more);
+    await tester.pump();
+    await tester.tap(more);
+    await _settle(tester);
+    await _settle(tester);
+    expect(find.text('33'), findsOneWidget);
+
+    held.complete();
+    await _settle(tester);
+    expect(server.preferences.places, 33);
+    expect(server.updates, 2);
+  });
+
+  testWidgets('two changes made during a save both go after it', (
+    tester,
+  ) async {
+    final server = await _open(tester);
+    final held = server.held = Completer<void>();
+    await tester.ensureVisible(find.text('No refunds'));
+    await tester.tap(find.text('No refunds'));
+    await _settle(tester);
+    await tester.enterText(_box('host-event-defaults-price'), '250');
+    await tester.enterText(_box('event-defaults-offer-message'), 'See you');
+    FocusManager.instance.primaryFocus!.unfocus();
+    await _settle(tester);
+
+    held.complete();
+    await _settle(tester);
+    expect(server.preferences.refundPolicy, 'strict');
+    expect(server.preferences.startingPriceMinor, 25000);
+    expect(server.preferences.offerMessageTemplate, 'See you');
+    expect(server.updates, 2);
+  });
+
+  testWidgets('a change made during a save that fails goes after Retry', (
+    tester,
+  ) async {
+    final server = await _open(tester);
+    final held = server.held = Completer<void>();
+    await tester.ensureVisible(find.text('No refunds'));
+    await tester.tap(find.text('No refunds'));
+    await _settle(tester);
+    await tester.enterText(_box('event-defaults-offer-message'), 'See you');
+    FocusManager.instance.primaryFocus!.unfocus();
+    held.completeError(StateError('offline'));
+    await _settle(tester);
+    expect(server.updates, 0);
+    expect(find.text('See you'), findsOneWidget);
+
+    server.held = null;
+    final retry = find.text('Save it again');
+    await tester.ensureVisible(retry);
+    await tester.tap(retry);
+    await _settle(tester);
+    expect(server.preferences.refundPolicy, 'strict');
+    expect(server.preferences.offerMessageTemplate, 'See you');
+  });
+
+  testWidgets('a field left as it was keeps what a co-host saved meanwhile', (
+    tester,
+  ) async {
+    final server = await _open(tester);
+    await tester.tap(_box('host-event-defaults-places'));
+    await _settle(tester);
+    server.change((saved) => saved.copyWith(places: 50));
+    await _settle(tester);
+    FocusManager.instance.primaryFocus!.unfocus();
+    await _settle(tester);
+    expect(find.text('50'), findsOneWidget);
+    expect(server.updates, 0);
+  });
+
+  testWidgets('a typed number of places saves once, when its field is left', (
+    tester,
+  ) async {
+    final server = await _open(tester);
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('host-event-defaults-places')),
+        matching: find.byType(EditableText),
+      ),
+      '120',
+    );
+    await _settle(tester);
+    expect(server.updates, 0);
+    FocusManager.instance.primaryFocus!.unfocus();
+    await _settle(tester);
+    expect(server.preferences.places, 120);
+    expect(server.updates, 1);
+  });
 }
+
+Finder _box(String key) => find.descendant(
+  of: find.byKey(ValueKey<String>(key)),
+  matching: find.byType(EditableText),
+);
 
 Future<_Server> _open(WidgetTester tester) async {
   tester.view.physicalSize = const Size(390, 2600);
@@ -159,6 +266,9 @@ class _Server extends Fake implements ManagerEventSetupDefaultsRepository {
   );
   int updates = 0;
 
+  /// Holds each answer until it completes.
+  Completer<void>? held;
+
   ManagerEventSetupDefaults get _current => ManagerEventSetupDefaults(
     organizerId: 'club-1',
     cityId: null,
@@ -179,10 +289,19 @@ class _Server extends Fake implements ManagerEventSetupDefaultsRepository {
 
   Future<void> close() => _views.close();
 
+  /// A co-host's own save.
+  void change(
+    ManagerEventSetupPreferences Function(ManagerEventSetupPreferences) change,
+  ) {
+    preferences = change(preferences);
+    _views.add(_current);
+  }
+
   @override
   Future<ManagerEventSetupDefaultsUpdateReceipt> update(
     ManagerEventSetupDefaultsUpdateRequest request,
   ) async {
+    await held?.future;
     updates++;
     preferences = ManagerEventSetupPreferences.fromSparseJson({
       ...preferences.toSparseJson()

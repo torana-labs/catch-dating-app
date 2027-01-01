@@ -155,9 +155,6 @@
     "exploreSearchCallablePayload": [
       "query"
     ],
-    "grantEventStaffCallablePayload": [
-      "phoneNumber"
-    ],
     "hostProfileDocument": [
       "bio",
       "displayName",
@@ -386,6 +383,10 @@
       "fields.phoneNumber",
       "fields.publicListingEnabled"
     ],
+    "updateOrganizerEventSetupDefaultsCallablePayload": [
+      "changes.offerMessageTemplate.value",
+      "changes.places.value"
+    ],
     "updateOrganizerProgramCallablePayload": [
       "branding.creditLine"
     ],
@@ -464,20 +465,11 @@
       "templateId"
     ],
     "upsertOrganizerMomentCallablePayload": [
-      "action.duty",
-      "action.kind",
-      "action.severity",
       "action.titleTemplate",
-      "audience.duty",
       "audience.householdDedupe",
-      "audience.kind",
       "audience.rsvpPendingOnly",
       "audience.travelTimeLead",
-      "initiation.anchorKind",
-      "initiation.kind",
-      "initiation.triggerKind",
-      "name",
-      "sense"
+      "name"
     ],
     "upsertProgramFunctionCallablePayload": [
       "checkInEnabled",

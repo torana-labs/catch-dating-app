@@ -20,6 +20,19 @@ class HostEventDefaultsState {
   const HostEventDefaultsState.loading()
     : this(status: HostEventDefaultsStatus.loading);
 
+  /// The same state with [change] made to what it shows.
+  HostEventDefaultsState showing(
+    ManagerEventSetupPreferences Function(ManagerEventSetupPreferences) change,
+  ) => HostEventDefaultsState(
+    status: status,
+    preferences: switch (preferences) {
+      final saved? => change(saved),
+      null => null,
+    },
+    collectionMethods: collectionMethods,
+    error: error,
+  );
+
   final HostEventDefaultsStatus status;
 
   /// The organizer's defaults for every new event. The hashes and revision

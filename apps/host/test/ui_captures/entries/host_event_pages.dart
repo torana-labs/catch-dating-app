@@ -9,6 +9,7 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_invite_link.dart';
 import 'package:catch_events/domain/event_private_access.dart';
 import 'package:catch_events/domain/event_venue_session.dart';
+import 'package:catch_host_app/events/access/check_in_qr_section.dart';
 import 'package:catch_host_app/events/access/door_poster_sheet.dart';
 import 'package:catch_host_app/events/access/event_door_screen.dart';
 import 'package:catch_host_app/events/access/event_guest_sources_screen.dart';
@@ -264,6 +265,12 @@ Future<void> _openDoorPoster(WidgetTester tester) async {
   await tester.ensureVisible(button);
   await tester.tap(button);
   await pumpFeatureUi(tester);
+}
+
+/// The poster opens over the check-in sheet, so both close.
+Future<void> _closeDoorPoster(WidgetTester tester) async {
+  await _closeSheetOf<HostDoorPoster>(tester);
+  await _closeSheetOf<HostEventCheckInQrSheet>(tester);
 }
 
 /// Closes the sheet that shows a [T].
@@ -612,8 +619,10 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     routeIds: const <String>['hostEventGuestSourcesScreen'],
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
+    includeOverlays: true,
     providerOverrides: _checkInSources(),
     drive: _showCheckInCode,
+    cleanup: _closeSheetOf<HostEventCheckInQrSheet>,
     builder: (context) => const HostEventGuestSourcesScreen(request: _request),
   ),
   ScreenCaptureEntry(
@@ -624,7 +633,7 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     includeOverlays: true,
     providerOverrides: _checkInSources(),
     drive: _openDoorPoster,
-    cleanup: _closeSheetOf<HostDoorPoster>,
+    cleanup: _closeDoorPoster,
     builder: (context) => const HostEventGuestSourcesScreen(request: _request),
   ),
   ScreenCaptureEntry(

@@ -24,7 +24,7 @@ void main() {
     );
     await pumpEventsTestApp(
       tester,
-      HostEventCheckInQrSection(event: event),
+      HostEventCheckInQrSheet(event: event),
       overrides: [
         eventVenueSessionProvider(event.id).overrideWith(
           (ref) => Stream.value(

@@ -9,11 +9,11 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/write_outcome.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
@@ -50,8 +50,8 @@ class _OrganizerMomentsScreenState
   bool _editing = false;
   OrganizerMoment? _selected;
 
-  /// Why the last menu action did not go through.
-  Object? _actionError;
+  /// The moment whose last menu action did not go through, and why.
+  (String, Object)? _actionError;
 
   OrganizerMomentsControllerProvider get _provider =>
       organizerMomentsControllerProvider(widget.scope);
@@ -71,7 +71,6 @@ class _OrganizerMomentsScreenState
         onSaved: () => setState(() => _editing = false),
       );
     }
-    final momentsAsync = ref.watch(_provider);
     final l = context.l10n;
     return CatchRoot(
       child: CatchScreen(
@@ -81,79 +80,64 @@ class _OrganizerMomentsScreenState
           kicker: widget.scopeTitle,
           title: l.hostMomentsTitle,
           back: const CatchTopBarBack(),
-          actions: [
-            CatchIconAction.toolbar(
-              key: const ValueKey('moment-create'),
-              icon: CatchIcons.add,
-              tooltip: l.hostMomentsNew,
-              onPressed: () => _startEdit(null),
-            ),
-          ],
+          button: CatchTopBarAction(
+            key: const ValueKey('moment-create'),
+            label: l.hostMomentsNew,
+            icon: CatchIcons.add,
+            onPressed: () => _startEdit(null),
+          ),
         ),
-        body: CatchAsyncBoundary<OrganizerMomentsState>(
-          value: momentsAsync,
+        body: CatchAsyncBody<OrganizerMomentsState>(
+          value: ref.watch(_provider),
+          sample: OrganizerMomentsState(moments: _sampleMoments(widget.scope)),
+          failed: l.hostMomentsFailed,
+          errorContext: AppErrorContext.event,
           onRetry: () => ref.invalidate(_provider),
-          initialLoadTimeout: null,
-          loadingBuilder: (_) => CatchPageBody.sections([
-            CatchSkeleton.content(
-              child: CatchSection(
-                title: l.hostMomentsTitle,
-                children: [
-                  for (var index = 0; index < 4; index++)
-                    CatchIndexRow(
-                      icon: CatchIcons.magic,
-                      title: CatchSkeleton.sampleRecordTitle,
-                      subtitle: CatchSkeleton.sampleMetadataText,
-                      body: CatchSkeleton.sampleDescriptionText,
-                      end: const CatchRowEnd.none(),
-                      onTap: null,
+          lane: CatchPageBodySize.reading,
+          emptyBuilder: (state) => state.moments.isEmpty
+              ? CatchEmptyState(
+                  icon: CatchIcons.notifications,
+                  title: l.hostMomentsEmptyTitle,
+                  message: l.hostMomentsEmptyBody,
+                  actions: [
+                    CatchButton(
+                      key: const ValueKey('moment-create-first'),
+                      label: l.hostMomentsNew,
+                      onPressed: () => _startEdit(null),
                     ),
-                ],
-              ),
-            ),
-          ], lane: CatchPageBodySize.reading),
-          errorBuilder: (_, error, _, onBoundaryRetry) =>
-              CatchLocalizedErrorState(
-                error,
-                context: AppErrorContext.event,
-                onRetry: onBoundaryRetry,
-              ),
-          builder: (context, state) {
-            if (state.moments.isEmpty) {
-              return CatchEmptyState(
-                icon: CatchIcons.magic,
-                title: l.hostMomentsEmptyTitle,
-                message: l.hostMomentsEmptyBody,
-                actions: [
-                  CatchButton(
-                    key: const ValueKey('moment-create-first'),
-                    label: l.hostMomentsNew,
-                    onPressed: () => _startEdit(null),
+                  ],
+                )
+              : null,
+          sectionsBuilder: (state) => [
+            CatchSection(
+              children: [
+                for (final moment in state.moments) ...[
+                  if (_actionError case (
+                    final id,
+                    final error,
+                  ) when id == moment.momentId)
+                    CatchLocalizedErrorBanner(error),
+                  CatchIndexRow(
+                    key: ValueKey('moment-${moment.momentId}'),
+                    marker: switch (moment.status) {
+                      OrganizerMomentStatus.draft => CatchIndexRowTone.neutral,
+                      OrganizerMomentStatus.armed => CatchIndexRowTone.info,
+                      OrganizerMomentStatus.paused => CatchIndexRowTone.warning,
+                      OrganizerMomentStatus.done => CatchIndexRowTone.success,
+                    },
+                    title: moment.name,
+                    titleMaxLines: 3,
+                    meta: [
+                      _momentMetadata(context, moment),
+                      _momentSummary(context, moment),
+                    ].join('\n'),
+                    end: _momentMenu(context, state, moment),
+                    onTap: () => _startEdit(moment),
                   ),
                 ],
-              );
-            }
-            final failed = _actionError;
-            return CatchPageBody.sections([
-              if (failed != null) CatchLocalizedErrorBanner(failed),
-              CatchSection(
-                title: l.hostMomentsTitle,
-                children: [
-                  for (final moment in state.moments)
-                    CatchIndexRow(
-                      key: ValueKey('moment-${moment.momentId}'),
-                      icon: CatchIcons.magic,
-                      title: moment.name,
-                      titleMaxLines: 3,
-                      subtitle: _momentMetadata(context, moment),
-                      body: _momentSummary(context, moment),
-                      end: _momentMenu(context, state, moment),
-                      onTap: () => _startEdit(moment),
-                    ),
-                ],
-              ),
-            ], lane: CatchPageBodySize.reading);
-          },
+              ],
+            ),
+          ],
         ),
       ),
     );
@@ -176,31 +160,26 @@ class _OrganizerMomentsScreenState
             CatchActionMenuItem(
               value: _MomentMenuAction.arm,
               label: l.hostMomentArm,
-              icon: CatchIcons.play,
             ),
           if (moment.canPause)
             CatchActionMenuItem(
               value: _MomentMenuAction.pause,
               label: l.hostMomentPause,
-              icon: CatchIcons.pause,
             ),
           if (moment.canResume)
             CatchActionMenuItem(
               value: _MomentMenuAction.resume,
               label: l.hostMomentResume,
-              icon: CatchIcons.play,
             ),
           if (moment.canRun)
             CatchActionMenuItem(
               value: _MomentMenuAction.run,
               label: l.hostMomentRun,
-              icon: CatchIcons.send,
             ),
           if (moment.canRevise)
             CatchActionMenuItem(
               value: _MomentMenuAction.edit,
               label: l.hostMomentEdit,
-              icon: CatchIcons.edit,
             ),
         ],
         onSelected: (action) => _applyMenuAction(action, moment),
@@ -235,7 +214,9 @@ class _OrganizerMomentsScreenState
           break;
       }
     } on Object catch (error) {
-      if (mounted) setState(() => _actionError = writeFailure(error));
+      if (mounted) {
+        setState(() => _actionError = (moment.momentId, writeFailure(error)));
+      }
     }
   }
 
@@ -258,6 +239,30 @@ class _OrganizerMomentsScreenState
     ].join(' · ');
   }
 }
+
+/// Moments of the usual shape, drawn grey while the list loads.
+List<OrganizerMoment> _sampleMoments(OrganizerMomentScope scope) => [
+  for (var index = 0; index < 4; index++)
+    OrganizerMoment.fromCallableData({
+      'momentId': 'loading-$index',
+      'scope': scope.toJson(),
+      'name': CatchSkeleton.sampleRecordTitle,
+      'initiation': const {'kind': 'manual'},
+      'sense': 'audience',
+      'audience': const {
+        'kind': 'eventParticipants',
+        'statuses': ['signedUp'],
+      },
+      'action': const {
+        'kind': 'push',
+        'notificationType': 'eventReminder',
+        'preferenceKey': 'matches',
+      },
+      'status': 'draft',
+      'origin': 'organizer',
+      'revision': 1,
+    }),
+];
 
 String _momentStatusLabel(AppLocalizations l, OrganizerMomentStatus status) =>
     switch (status) {

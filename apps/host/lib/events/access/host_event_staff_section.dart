@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:catch_host_app/events/access/host_event_staff_controller.dart';
 import 'package:catch_host_app/events/access/host_event_staff_grant_sheet.dart';
+import 'package:catch_host_app/events/access/staff_phone.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/host_event_staff_repository.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -41,6 +43,12 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
   var _mutationPending = false;
   Object? _mutationError;
 
+  /// Whose Remove was pressed last; null for adding someone.
+  String? _pressed;
+
+  /// The organizer's own country code, for a new person's number.
+  String? _dialCode;
+
   @override
   void initState() {
     super.initState();
@@ -50,6 +58,11 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    _dialCode = staffDialCode(
+      catchAsyncStateFromAsyncValue(
+        ref.watch(watchOrganizerProvider(widget.organizerId)),
+      ).value,
+    );
     final copyError = failedMutationError(
       ref.watch(HostEventStaffController.copyLinkMutation),
     );
@@ -71,7 +84,24 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
           dividers: error == null
               ? CatchSectionPlacement.between
               : CatchSectionPlacement.none,
-          empty: l10n.hostsEventStaffEmptyMessage,
+          more: loading
+              ? null
+              : CatchSectionMore(
+                  key: const ValueKey<String>('host-event-staff-add'),
+                  label: l10n.hostsEventStaffAdd,
+                  onPressed: () => unawaited(_grant()),
+                  status: _mutationPending && _pressed == null
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                  error: switch (_mutationError) {
+                    final error? when _pressed == null => appErrorMessage(
+                      error,
+                      l10n: l10n,
+                      context: AppErrorContext.event,
+                    ),
+                    _ => null,
+                  },
+                ),
           children: [
             if (error != null)
               CatchLocalizedErrorBanner(
@@ -79,8 +109,19 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
                 context: AppErrorContext.event,
                 onRetry: _reload,
               )
+            else if (members.isEmpty)
+              CatchText(
+                l10n.hostsEventStaffEmptyMessage,
+                tone: CatchTextTone.secondary,
+              )
             else
-              for (final member in members)
+              for (final member in members) ...[
+                if (_mutationError case final error?
+                    when _pressed == member.uid)
+                  CatchLocalizedErrorBanner(
+                    error,
+                    context: AppErrorContext.event,
+                  ),
                 CatchSkeleton.content(
                   key: ValueKey(member.uid),
                   enabled: loading,
@@ -101,24 +142,18 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
                     action: member.status == HostEventStaffStatus.active
                         ? CatchRowEndAction(
                             label: l10n.hostsEventStaffRevoke,
-                            onPressed: _mutationPending
+                            // The row has no spinner: its button fades while
+                            // it goes.
+                            onPressed:
+                                _mutationPending && _pressed == member.uid
                                 ? null
                                 : () => unawaited(_revoke(member)),
                           )
                         : null,
                   ),
                 ),
+              ],
           ],
-        ),
-        if (_mutationError case final error?)
-          CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
-        CatchButton(
-          key: const ValueKey<String>('host-event-staff-add'),
-          label: l10n.hostsEventStaffAdd,
-          leading: CatchIcon(CatchIcons.addPerson),
-          variant: CatchButtonVariant.secondary,
-          fullWidth: true,
-          onPressed: _mutationPending ? null : () => unawaited(_grant()),
         ),
       ],
     );
@@ -142,12 +177,14 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
   }
 
   Future<void> _grant() async {
+    if (_mutationPending) return;
     final request = await showCatchBottomSheet<HostEventStaffGrantInput>(
       context: context,
-      builder: (context) => const HostEventStaffGrantSheet(),
+      builder: (_) => HostEventStaffGrantSheet(dialCode: _dialCode),
     );
     if (request == null || !mounted) return;
     setState(() {
+      _pressed = null;
       _mutationPending = true;
       _mutationError = null;
     });
@@ -171,6 +208,7 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
   }
 
   Future<void> _revoke(HostEventStaffMember member) async {
+    if (_mutationPending) return;
     final confirmed = await showCatchConfirmDialog(
       copy: catchDialogCopy(context.l10n),
       context: context,
@@ -183,6 +221,7 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
     );
     if (confirmed != true || !mounted) return;
     setState(() {
+      _pressed = member.uid;
       _mutationPending = true;
       _mutationError = null;
     });

@@ -28,6 +28,12 @@ mixin HostEventDefaultsSaving<W extends ConsumerStatefulWidget>
   ManagerEventSetupDefaultsUpdateRequest? _unresolved;
   bool _sending = false;
 
+  /// A save is on its way; another is not sent until it is over.
+  bool get savingDefaults => _sending;
+
+  /// A save went through, or did not.
+  void defaultsSaveEnded({required bool saved}) {}
+
   /// Sends the unconfirmed save again; null while there is none.
   void Function()? get retryDefaultsSave {
     final request = _unresolved;
@@ -61,23 +67,31 @@ mixin HostEventDefaultsSaving<W extends ConsumerStatefulWidget>
   /// has it. A failure leaves it for Retry.
   Future<void> _send(ManagerEventSetupDefaultsUpdateRequest request) async {
     if (_sending) return;
-    _sending = true;
+    setState(() => _sending = true);
+    var kept = false;
+    var saved = false;
     try {
       final uid = await _uid();
       if (uid == null || !mounted) return;
       await HostEventCommands.defaultsMutation.run(ref, (tx) async {
         await defaultsJournal.save(userId: uid, request: request);
-        if (mounted) setState(() => _unresolved = request);
+        kept = true;
         await tx
             .get(managerEventSetupDefaultsRepositoryProvider)
             .update(request);
         await defaultsJournal.clear(userId: uid, request: request);
       });
+      saved = true;
       if (mounted) setState(() => _unresolved = null);
     } on Object {
-      // The mutation listener shows the error; the request stays for Retry.
+      // The mutation shows the error; what the phone kept waits for Retry.
+      if (kept && mounted) setState(() => _unresolved = request);
     } finally {
       _sending = false;
+      if (mounted) {
+        setState(() {});
+        defaultsSaveEnded(saved: saved);
+      }
     }
   }
 
