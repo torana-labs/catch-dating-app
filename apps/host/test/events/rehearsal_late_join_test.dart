@@ -319,7 +319,7 @@ void main() {
         find.byKey(const ValueKey('host-rehearsal-late-join-publish')),
       );
       expect(publish.onPressed, isNull);
-      final retry = find.text('Check save result');
+      final retry = find.text('Check again');
       await tester.ensureVisible(retry);
       await tester.tap(retry);
       expect(retried, 1);
