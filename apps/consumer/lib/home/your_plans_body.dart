@@ -270,7 +270,7 @@ class YourPlansBody extends StatelessWidget {
       ),
     ];
 
-    // "14 nights out since July", with the formats the guest went to most,
+    // "14 events since July", with the formats the guest went to most,
     // then what is planned: how many, the kilometres of any runs, and when
     // the next booking starts. Without nights out the plans lead.
     final nightsOut = state.nightsOut;

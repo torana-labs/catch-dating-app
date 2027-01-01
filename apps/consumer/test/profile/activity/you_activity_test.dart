@@ -165,13 +165,13 @@ void main() {
   ) async {
     await pumpBody(tester, youActivityStateOf(range: range, report: report()));
 
-    expect(find.text('Nights out'), findsOneWidget);
+    expect(find.text('Events'), findsOneWidget);
     expect(find.text('4'), findsWidgets);
     expect(find.text('Profile views'), findsOneWidget);
     expect(find.text('14'), findsOneWidget);
     expect(find.text('From 9 people'), findsOneWidget);
     expect(find.text('Chats started'), findsOneWidget);
-    expect(find.text('Nights out by week'), findsOneWidget);
+    expect(find.text('Events by week'), findsOneWidget);
     expect(find.byType(CatchBarIndicator), findsOneWidget);
     expect(find.text('Keep showing up'), findsOneWidget);
     for (final word in ['Caught', 'Picked', 'Mutual', 'Follow-through']) {
@@ -204,7 +204,7 @@ void main() {
     );
 
     expect(find.byKey(const ValueKey('you-activity-empty')), findsOneWidget);
-    expect(find.text('No nights out to show'), findsOneWidget);
+    expect(find.text('No events to show'), findsOneWidget);
     expect(find.byKey(const ValueKey('you-activity-ranges')), findsOneWidget);
   });
 
@@ -242,6 +242,6 @@ void main() {
       UserAnalyticsRangePreset.sevenDays,
     );
     expect(repository.queries.last.granularity, UserAnalyticsGranularity.day);
-    expect(find.text('Nights out by day'), findsOneWidget);
+    expect(find.text('Events by day'), findsOneWidget);
   });
 }
