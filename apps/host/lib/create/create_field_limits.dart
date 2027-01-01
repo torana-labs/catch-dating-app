@@ -15,6 +15,10 @@ enum CreateField {
   places,
 }
 
+/// The highest price an event may have, in its currency's smallest coin.
+final createHighestPriceMinor = createFieldLimits[CreateField.price]!.max!
+    .toInt();
+
 /// What each of them may hold, from the calls that save it.
 final createFieldLimits = <CreateField, CatchFieldLimits>{
   CreateField.name: CatchContractConstraints
