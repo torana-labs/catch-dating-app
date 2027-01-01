@@ -235,7 +235,7 @@ void main() {
       payment: () async =>
           throw const PaymentFailedException('Payment unavailable.'),
     );
-    expect(find.text('We’re still checking your payment'), findsOneWidget);
+    expect(find.text('We couldn’t check your payment'), findsOneWidget);
     expect(find.text('Check again'), findsOneWidget);
     expect(find.text('View payment history'), findsOneWidget);
     expect(find.text(_paymentId), findsNothing);
@@ -251,7 +251,7 @@ void main() {
       payment: () async =>
           throw const PaymentFailedException('This payment link is not valid.'),
     );
-    expect(find.text('We’re still checking your payment'), findsOneWidget);
+    expect(find.text('We couldn’t check your payment'), findsOneWidget);
     expect(find.text('View payment history'), findsOneWidget);
     expect(find.text("You're in."), findsNothing);
   });

@@ -522,11 +522,15 @@
     {
       "id": "report_user_mutation",
       "kind": "mutation",
-      "status": "captured",
+      "status": "tested",
       "source": "Report opens PersonReportSheet: a reason, then Send report. ChatController sends it, the chat shows Report submitted, and a failure stays in the sheet.",
       "nextAction": "Move report side-effect execution from ChatScreen into an adapter/controller seam when Host Chat action handling is extracted.",
       "previewIds": [
         "ChatScreen/Host chat states"
+      ],
+      "tests": [
+        "packages/catch_pages/test/chat/chat_screen_test.dart",
+        "packages/catch_safety/test/parts/person_report_sheet_test.dart"
       ]
     },
     {
@@ -546,11 +550,14 @@
     {
       "id": "mutation_error_listener",
       "kind": "mutation",
-      "status": "captured",
+      "status": "tested",
       "source": "The chat build subscribes to send, image, report, block, and Suvbot mutation failures through listenToCatchMutationErrors with chat error context. Focused Host Chat tests verify report/block failure feedback.",
       "nextAction": "Add send/image-specific failure captures only if host conversations retain image attachment support.",
       "previewIds": [
         "ChatScreen/Host chat states"
+      ],
+      "tests": [
+        "packages/catch_pages/test/chat/chat_screen_test.dart"
       ]
     },
     {
