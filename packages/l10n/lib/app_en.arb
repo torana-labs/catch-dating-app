@@ -9,7 +9,7 @@
   "@hostAnalyticsPrivacyAllow": {"description": "Grant optional Host analytics permission.", "x-audience": "host", "x-owner": "product", "x-surface": "safety.presentation.settings_screen"},
   "eventsEventViewerCheckingBooking": "Checking booking availability…",
   "@eventsEventViewerCheckingBooking": {"description": "Current event viewer booking facts status.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.presentation.widgets.event_detail_cta"},
-  "eventsEventViewerRetryBooking": "Check again if you can book",
+  "eventsEventViewerRetryBooking": "Check again",
   "@eventsEventViewerRetryBooking": {"description": "Current event viewer booking facts status.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.presentation.widgets.event_detail_cta"},
   "eventsEventViewerBookingUnavailable": "You can’t book this right now",
   "@eventsEventViewerBookingUnavailable": {"description": "Current event viewer booking facts status.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.presentation.widgets.event_detail_cta"},
@@ -8839,17 +8839,17 @@
     "x-owner": "product",
     "x-surface": "hosts.today"
   },
-  "hostTodayAttentionPayoutTitle": "Finish getting paid",
+  "hostTodayAttentionPayoutTitle": "Finish setting up payments",
   "@hostTodayAttentionPayoutTitle": {
     "description": "Title for a payout-readiness task on Host Today.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.today"
   },
-  "hostTodayAttentionPayoutBody": "{count} paid events need a working {provider} account.",
+  "hostTodayAttentionPayoutBody": "{count, plural, =1{1 paid event needs} other{{count} paid events need}} a working {provider} account.",
   "@hostTodayAttentionPayoutBody": {
     "description": "Body for a payout-readiness task on Host Today.",
-    "placeholders": {"count": {}, "provider": {}},
+    "placeholders": {"count": {"type": "int"}, "provider": {}},
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.today"
@@ -10259,7 +10259,7 @@
     "x-owner": "product",
     "x-surface": "events.presentation.event_detail_information_state"
   },
-  "eventsEventDetailDesignPrimitivesDetailSpotsFreeUpIn": "Places open in order when people cancel or the host adds more.",
+  "eventsEventDetailDesignPrimitivesDetailSpotsFreeUpIn": "When a place opens, it goes to the next person in line who can take it.",
   "@eventsEventDetailDesignPrimitivesDetailSpotsFreeUpIn": {
     "description": "Product copy used by packages/catch_pages/lib/event_map/widgets/event_detail_design_primitives.dart (detail).",
     "x-audience": "consumer",
