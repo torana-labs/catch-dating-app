@@ -52,50 +52,43 @@ class _HostManualSendSheetState extends State<HostManualSendSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        CatchNotice.inline(
+          title: hostManualTaskStatus(l10n, _task),
+          body: l10n.hostManualSendTaskDisclosure,
+        ),
+        CatchSection(
+          children: [
+            CatchIndexRow(
+              key: const ValueKey<String>('host-manual-send-open-whatsapp'),
+              title: l10n.hostManualSendTaskOpenWhatsapp,
+              subtitle: _task.phoneE164,
+              icon: CatchIcons.chat,
+              end: const CatchRowEnd.opens(),
+              onTap: () => unawaited(_openWhatsapp()),
+            ),
+            CatchIndexRow(
+              key: const ValueKey<String>('host-manual-send-skip'),
+              title: l10n.hostManualSendTaskSkip,
+              subtitle: l10n.hostManualSendTaskSkipBody,
+              icon: CatchIcons.close,
+              iconTone: CatchIndexRowTone.danger,
+              onTap: () => unawaited(_mark(HostManualSendTaskAction.skipped)),
+              end: const CatchRowEnd.opens(),
+            ),
+          ],
+        ),
+      ],
       title: l10n.hostManualSendTaskTitle(name: _task.displayName),
       subtitle: l10n.hostManualSendTaskSubtitle,
-      footer: CatchButton.sheet(
-        role: CatchButtonEmphasis.commit,
+      primary: CatchDockAction(
         key: const ValueKey<String>('host-manual-send-mark-sent'),
         label: l10n.hostManualSendTaskMarkSent,
-        status: _busy ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-        onPressed:
-            _busy || _task.status != HostManualSendTaskStatus.handoffOpened
+        loading: _busy,
+        onPressed: _task.status != HostManualSendTaskStatus.handoffOpened
             ? null
             : () => unawaited(_mark(HostManualSendTaskAction.hostMarkedSent)),
-      ),
-      child: CatchStack(
-        gap: CatchStackGap.g16,
-        children: [
-          CatchNotice.inline(
-            title: hostManualTaskStatus(l10n, _task),
-            body: l10n.hostManualSendTaskDisclosure,
-          ),
-          CatchSection(
-            children: [
-              CatchIndexRow(
-                key: const ValueKey<String>('host-manual-send-open-whatsapp'),
-                title: l10n.hostManualSendTaskOpenWhatsapp,
-                subtitle: _task.phoneE164,
-                icon: CatchIcons.chat,
-                end: const CatchRowEnd.opens(),
-                onTap: _busy ? null : () => unawaited(_openWhatsapp()),
-              ),
-              CatchIndexRow(
-                key: const ValueKey<String>('host-manual-send-skip'),
-                title: l10n.hostManualSendTaskSkip,
-                subtitle: l10n.hostManualSendTaskSkipBody,
-                icon: CatchIcons.close,
-                iconTone: CatchIndexRowTone.danger,
-                onTap: _busy
-                    ? null
-                    : () => unawaited(_mark(HostManualSendTaskAction.skipped)),
-                end: const CatchRowEnd.opens(),
-              ),
-            ],
-          ),
-        ],
       ),
     );
   }
@@ -160,21 +153,23 @@ class HostManualSendReplanSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        CatchSection(
+          children: [
+            for (final task in tasks.take(50))
+              CatchIndexRow(
+                key: ValueKey<String>('host-manual-replan-${task.taskId}'),
+                title: task.displayName,
+                subtitle: hostManualReplanBody(l10n, results[task.taskId]),
+                onTap: null,
+                end: const CatchRowEnd.none(),
+              ),
+          ],
+        ),
+      ],
       title: l10n.hostManualSendReplanTitle,
       subtitle: l10n.hostManualSendReplanSubtitle,
-      child: CatchSection(
-        children: [
-          for (final task in tasks.take(50))
-            CatchIndexRow(
-              key: ValueKey<String>('host-manual-replan-${task.taskId}'),
-              title: task.displayName,
-              subtitle: hostManualReplanBody(l10n, results[task.taskId]),
-              onTap: null,
-              end: const CatchRowEnd.none(),
-            ),
-        ],
-      ),
     );
   }
 }
@@ -255,62 +250,56 @@ class _HostFollowerUpdateSheetState extends State<HostFollowerUpdateSheet> {
     final l10n = context.l10n;
     final text = _controller.text.trim();
     final canSubmit = !_pending && widget.remainingQuota > 0 && text.isNotEmpty;
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        CatchNotice.inline(
+          title: l10n.hostSendsFollowerUpdateChannel,
+          body: l10n.hostSendsFollowerUpdateDescription,
+        ),
+        CatchFieldLanes.single(
+          child: CatchField.input(
+            key: const ValueKey<String>('host-follower-update-text'),
+            copy: catchFieldCopy(l10n),
+            title: l10n.hostsHostOrganizerToolsTitleUpdate,
+            contract:
+                CatchContractConstraints.createOrganizerPostCallablePayloadText,
+            controller: _controller,
+            placeholder: l10n.hostsHostOrganizerToolsPlaceholderShareARouteNote,
+            keyboardType: TextInputType.multiline,
+            textInputAction: TextInputAction.newline,
+            textCapitalization: TextCapitalization.sentences,
+            maxLines: 5,
+            minLines: 3,
+            helperText: l10n
+                .hostsHostOrganizerToolsHelpertextValue1CharactersLeft(
+                  value1: 500 - _controller.text.length,
+                ),
+            states: {if (_pending) WidgetState.disabled},
+            onChanged: (text) {
+              setState(() => _requestId = widget.requestIdFactory());
+              widget.onText?.call(text);
+            },
+          ),
+        ),
+      ],
       title: l10n.hostsHostOrganizerToolsTitlePostToFollowers,
       subtitle: l10n
           .hostsHostOrganizerToolsSubtitleRemainingquotaOfWeeklyquotaPosts(
             remainingQuota: widget.remainingQuota,
             weeklyQuota: widget.weeklyQuota,
           ),
-      footer: CatchButton.sheet(
-        role: CatchButtonEmphasis.commit,
+      error: _error == null
+          ? null
+          : l10n.hostsHostOrganizerToolsTextCouldNotPostThis,
+      primary: CatchDockAction(
         key: const ValueKey<String>('host-follower-update-submit'),
         label: _pending
             ? l10n.hostsHostOrganizerToolsLabelPosting
             : l10n.hostsHostOrganizerToolsLabelPostUpdate,
-        status: _pending ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-        onPressed: canSubmit ? () => unawaited(_submit(text)) : null,
-      ),
-      child: CatchStack(
-        gap: CatchStackGap.g16,
-        children: [
-          CatchNotice.inline(
-            title: l10n.hostSendsFollowerUpdateChannel,
-            body: l10n.hostSendsFollowerUpdateDescription,
-          ),
-          CatchFieldLanes.single(
-            child: CatchField.input(
-              key: const ValueKey<String>('host-follower-update-text'),
-              copy: catchFieldCopy(l10n),
-              title: l10n.hostsHostOrganizerToolsTitleUpdate,
-              contract: CatchContractConstraints
-                  .createOrganizerPostCallablePayloadText,
-              controller: _controller,
-              placeholder:
-                  l10n.hostsHostOrganizerToolsPlaceholderShareARouteNote,
-              keyboardType: TextInputType.multiline,
-              textInputAction: TextInputAction.newline,
-              textCapitalization: TextCapitalization.sentences,
-              maxLines: 5,
-              minLines: 3,
-              helperText: l10n
-                  .hostsHostOrganizerToolsHelpertextValue1CharactersLeft(
-                    value1: 500 - _controller.text.length,
-                  ),
-              states: {if (_pending) WidgetState.disabled},
-              onChanged: (text) {
-                setState(() => _requestId = widget.requestIdFactory());
-                widget.onText?.call(text);
-              },
-            ),
-          ),
-          if (_error != null)
-            CatchText(
-              l10n.hostsHostOrganizerToolsTextCouldNotPostThis,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.danger,
-            ),
-        ],
+        loading: _pending,
+        onPressed: _pending || canSubmit
+            ? () => unawaited(_submit(text))
+            : null,
       ),
     );
   }

@@ -32,16 +32,26 @@ class HostFormKindPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchSheet.standard(
-      title: l10n.hostFormChooseQuestionType,
-      subtitle: l10n.hostFormChooseQuestionTypeHelp,
-      child: CatchStack(
-        gap: CatchStackGap.g24,
-        children: [
-          CatchSection(
-            title: l10n.hostFormRecommendedQuestionTypes,
-            children: [
-              for (final kind in hostFormRecommendedKinds)
+    return CatchSheet.sections(
+      [
+        CatchSection(
+          title: l10n.hostFormRecommendedQuestionTypes,
+          children: [
+            for (final kind in hostFormRecommendedKinds)
+              CatchIndexRow(
+                key: ValueKey<String>('host-form-kind-${kind.name}'),
+                title: hostFormQuestionKindText(l10n, kind),
+                onTap: () => Navigator.of(context).pop(kind),
+                density: CatchIndexRowSize.compact,
+                end: const CatchRowEnd.opens(),
+              ),
+          ],
+        ),
+        CatchSection(
+          title: l10n.hostFormMoreQuestionTypes,
+          children: [
+            for (final kind in HostFormQuestionKind.values)
+              if (!hostFormRecommendedKinds.contains(kind))
                 CatchIndexRow(
                   key: ValueKey<String>('host-form-kind-${kind.name}'),
                   title: hostFormQuestionKindText(l10n, kind),
@@ -49,24 +59,11 @@ class HostFormKindPicker extends StatelessWidget {
                   density: CatchIndexRowSize.compact,
                   end: const CatchRowEnd.opens(),
                 ),
-            ],
-          ),
-          CatchSection(
-            title: l10n.hostFormMoreQuestionTypes,
-            children: [
-              for (final kind in HostFormQuestionKind.values)
-                if (!hostFormRecommendedKinds.contains(kind))
-                  CatchIndexRow(
-                    key: ValueKey<String>('host-form-kind-${kind.name}'),
-                    title: hostFormQuestionKindText(l10n, kind),
-                    onTap: () => Navigator.of(context).pop(kind),
-                    density: CatchIndexRowSize.compact,
-                    end: const CatchRowEnd.opens(),
-                  ),
-            ],
-          ),
-        ],
-      ),
+          ],
+        ),
+      ],
+      title: l10n.hostFormChooseQuestionType,
+      subtitle: l10n.hostFormChooseQuestionTypeHelp,
     );
   }
 }
@@ -148,67 +145,69 @@ class HostFormSectionSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final copy = catchFieldCopy(l10n);
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        CatchSection(
+          dividers: CatchSectionPlacement.none,
+          children: [
+            CatchField.input(
+              key: ValueKey<String>(
+                'host-form-section-title-$sectionId-$title',
+              ),
+              copy: copy,
+              title: l10n.hostFormSectionTitleLabel,
+              initialValue: title,
+              contractExemption:
+                  'The backend form definition validates sections.',
+              onBlur: (value) => onTitleChanged(value.trim()),
+            ),
+          ],
+        ),
+        CatchStack(
+          gap: CatchStackGap.g8,
+          children: [
+            CatchButton(
+              key: ValueKey<String>('host-form-section-add-$sectionId'),
+              label: l10n.hostFormAddQuestion,
+              variant: CatchButtonVariant.secondary,
+              leading: CatchIcon(CatchIcons.add),
+              fullWidth: true,
+              onPressed: onAddQuestion,
+            ),
+            CatchStack(
+              direction: CatchStackDirection.row,
+              gap: CatchStackGap.g8,
+              equal: true,
+              children: [
+                CatchButton(
+                  key: ValueKey<String>('host-form-section-up-$sectionId'),
+                  label: l10n.hostFormMoveSectionUp,
+                  variant: CatchButtonVariant.quiet,
+                  fullWidth: true,
+                  onPressed: index == 0 ? null : () => onMove(-1),
+                ),
+                CatchButton(
+                  key: ValueKey<String>('host-form-section-down-$sectionId'),
+                  label: l10n.hostFormMoveSectionDown,
+                  variant: CatchButtonVariant.quiet,
+                  fullWidth: true,
+                  onPressed: index == count - 1 ? null : () => onMove(1),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
       title: hostFormSectionTitle(l10n, title, index),
       subtitle: l10n.hostFormQuestionCount(count: questionCount),
-      child: CatchStack(
-        gap: CatchStackGap.g16,
-        children: [
-          CatchSection(
-            dividers: CatchSectionPlacement.none,
-            children: [
-              CatchField.input(
-                key: ValueKey<String>(
-                  'host-form-section-title-$sectionId-$title',
-                ),
-                copy: copy,
-                title: l10n.hostFormSectionTitleLabel,
-                initialValue: title,
-                contractExemption:
-                    'The backend form definition validates sections.',
-                onBlur: (value) => onTitleChanged(value.trim()),
-              ),
-            ],
-          ),
-          CatchButton(
-            key: ValueKey<String>('host-form-section-add-$sectionId'),
-            label: l10n.hostFormAddQuestion,
-            variant: CatchButtonVariant.secondary,
-            leading: CatchIcon(CatchIcons.add),
-            fullWidth: true,
-            onPressed: onAddQuestion,
-          ),
-          CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g8,
-            equal: true,
-            children: [
-              CatchButton(
-                key: ValueKey<String>('host-form-section-up-$sectionId'),
-                label: l10n.hostFormMoveSectionUp,
-                variant: CatchButtonVariant.quiet,
-                fullWidth: true,
-                onPressed: index == 0 ? null : () => onMove(-1),
-              ),
-              CatchButton(
-                key: ValueKey<String>('host-form-section-down-$sectionId'),
-                label: l10n.hostFormMoveSectionDown,
-                variant: CatchButtonVariant.quiet,
-                fullWidth: true,
-                onPressed: index == count - 1 ? null : () => onMove(1),
-              ),
-            ],
-          ),
-          if (count > 1)
-            CatchButton(
+      secondary: count > 1
+          ? CatchDockAction(
               key: ValueKey<String>('host-form-section-remove-$sectionId'),
               label: l10n.hostFormRemoveSection,
-              variant: CatchButtonVariant.danger,
-              fullWidth: true,
+              destructive: true,
               onPressed: onRemove,
-            ),
-        ],
-      ),
+            )
+          : null,
     );
   }
 }

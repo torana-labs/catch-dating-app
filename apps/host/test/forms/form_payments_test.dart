@@ -218,7 +218,6 @@ void main() {
                 loadMoreError: error,
               ),
               onFilter: (_) {},
-              onRefresh: () {},
               onOpen: (_) {},
               onLoadMore: () => asked += 1,
             ),

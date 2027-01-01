@@ -272,7 +272,7 @@ void main() {
       history: const HostPersonHistory(status: HostPersonHistoryStatus.error),
       onRetryHistory: () => retries++,
     );
-    expect(find.text('Nights with you'), findsOneWidget);
+    expect(find.text('Events with you'), findsOneWidget);
     // The directory row still has the plain answer.
     expect(_in('whatsapp-any', 'Agreed'), findsOneWidget);
     expect(find.byType(HostPersonOriginsSection), findsNothing);

@@ -1,5 +1,6 @@
 import 'package:catch_audience/domain/crm/host_contact_merge.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_state.dart';
+import 'package:catch_kernel/phone_display.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,53 +31,62 @@ class _HostMergeConfirmSheetState extends State<HostMergeConfirmSheet> {
       (contact) => contact.contactId != _survivorId,
     );
     final conflicts = hostMergeConflicts(widget.pair);
-    return CatchSheet.standard(
-      title: l10n.hostPeopleMergeTitle,
-      footer: CatchButton.sheet(
-        key: const ValueKey<String>('host-merge-confirm'),
-        label: l10n.hostPeopleDuplicatesMerge,
-        role: CatchButtonEmphasis.commit,
-        onPressed: () => Navigator.of(context).pop(_survivorId),
-      ),
-      child: CatchStack(
-        gap: CatchStackGap.g16,
-        children: [
-          CatchRail(
-            label: l10n.hostPeopleMergeKeep,
+    return CatchSheet.sections(
+      [
+        // Two people with one name are told apart by their phone or email.
+        CatchControlField(
+          label: l10n.hostPeopleMergeKeep,
+          child: CatchStack(
+            gap: CatchStackGap.g8,
+            align: CatchStackAlign.stretch,
             children: [
               for (final contact in contacts)
-                CatchChip.choice(
+                CatchChoiceTile(
                   key: ValueKey<String>('host-merge-keep-${contact.contactId}'),
-                  label: contact.displayName,
+                  variant: CatchChoiceTileVariant.row,
+                  title: contact.displayName,
+                  subtitle: switch (contact.phoneE164) {
+                    final phone? => phoneForReading(phone),
+                    null => contact.email ?? l10n.hostPeopleDuplicatesNoContact,
+                  },
                   selected: contact.contactId == _survivorId,
-                  mode: CatchChipMode.single,
-                  onPressed: () =>
-                      setState(() => _survivorId = contact.contactId),
+                  contractExemption: 'Sent with the merge, by its own command.',
+                  onTap: () => setState(() => _survivorId = contact.contactId),
                 ),
             ],
           ),
-          CatchText(
-            l10n.hostPeopleMergeMoves(
-              source: source.displayName,
-              survivor: survivor.displayName,
-            ),
-          ),
-          if (conflicts.contains(HostMergeConflict.phone))
+        ),
+        CatchStack(
+          children: [
             CatchText(
-              l10n.hostPeopleMergePhoneDiffers,
-              tone: CatchTextTone.warning,
+              l10n.hostPeopleMergeMoves(
+                source: source.displayName,
+                survivor: survivor.displayName,
+              ),
             ),
-          if (conflicts.contains(HostMergeConflict.email))
+            if (conflicts.contains(HostMergeConflict.phone))
+              CatchText(
+                l10n.hostPeopleMergePhoneDiffers,
+                tone: CatchTextTone.warning,
+              ),
+            if (conflicts.contains(HostMergeConflict.email))
+              CatchText(
+                l10n.hostPeopleMergeEmailDiffers,
+                tone: CatchTextTone.warning,
+              ),
             CatchText(
-              l10n.hostPeopleMergeEmailDiffers,
-              tone: CatchTextTone.warning,
+              l10n.hostPeopleMergeUndoHint(survivor: survivor.displayName),
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
             ),
-          CatchText(
-            l10n.hostPeopleMergeUndoHint(survivor: survivor.displayName),
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
-        ],
+          ],
+        ),
+      ],
+      title: l10n.hostPeopleMergeTitle,
+      primary: CatchDockAction(
+        key: const ValueKey<String>('host-merge-confirm'),
+        label: l10n.hostPeopleDuplicatesMerge,
+        onPressed: () => Navigator.of(context).pop(_survivorId),
       ),
     );
   }

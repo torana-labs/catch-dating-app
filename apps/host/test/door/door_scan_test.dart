@@ -110,7 +110,7 @@ void main() {
     );
     await scan(10);
     expect(find.text('10'), findsOneWidget);
-    expect(find.text('nights with you'), findsOneWidget);
+    expect(find.text('events with you'), findsOneWidget);
     expect(find.text('first night'), findsNothing);
 
     await scan(null);

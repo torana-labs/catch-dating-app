@@ -295,6 +295,7 @@ import 'entries/host_rules_supper.dart';
 import 'entries/host_rules_teams.dart';
 import 'entries/host_seating_supper.dart';
 import 'entries/host_series_dates.dart';
+import 'entries/host_sheets.dart';
 import 'entries/host_staff_arrivals_phone.dart';
 import 'entries/host_staff_departures_phone.dart';
 import 'entries/host_staff_door_phone.dart';
@@ -2529,6 +2530,7 @@ final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
 
 final screenCaptureCatalog = <ScreenCaptureEntry>[
   ...hostApplicationSortCaptures,
+  ...hostSheetCaptures,
   ...hostEventRequestCaptures,
   ...hostEventEditChangeCaptures,
   ...hostSeriesDatesCaptures,
