@@ -220,9 +220,8 @@ class CreateBasicsBody extends StatelessWidget {
               key: const ValueKey<String>('create-guest-details'),
               title: context.l10n.hostsEventGuestDetailsTitle,
               summary: context.l10n.hostCreateGuestDetailsNote,
-              // What is already said shows, and an edit shows every field.
+              // What is already said shows.
               open:
-                  edit != null ||
                   (draft.included ?? '').isNotEmpty ||
                   (draft.accessibility ?? '').isNotEmpty,
               child: CatchStack(

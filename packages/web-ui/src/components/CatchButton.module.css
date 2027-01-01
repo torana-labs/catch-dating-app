@@ -8,6 +8,8 @@
  * phone every size keeps the 44px touch target. A surface that draws a
  * different small button, such as the site header and the footer's top band
  * (the canvas's 38px .b.sm), sets --catch-button-sm-height, -pad and -size.
+ * At the end of a row, and in a notice, it is CatchButton.row: 36px with
+ * 14px sides, label-action, on a quiet fill with no outline.
  */
 .button {
   --catch-button-height: 48px;
@@ -63,6 +65,14 @@
   line-height: var(--catch-typography-web-context-line-height);
 }
 
+.button[data-place="row"] {
+  --catch-button-height: 36px;
+  --catch-button-pad: var(--catch-space-micro14);
+  padding-block: var(--catch-space-s1);
+  font-size: var(--catch-typography-role-label-action-size);
+  line-height: var(--catch-typography-role-label-action-line-height);
+}
+
 .button[data-variant="primary"] {
   --catch-button-bg: var(--catch-theme-primary);
   --catch-button-fg: var(--catch-theme-primary-ink);
@@ -116,6 +126,21 @@
 .button[data-variant="secondary"][data-on="night-tile"] {
   --catch-button-bg: color-mix(in srgb, var(--catch-theme-ink) 8%, transparent);
   --catch-button-border: transparent;
+}
+
+/*
+ * Flutter's _ButtonPalette.row: the grey of a tile on the page and in a white
+ * box, and the white of a box in a box on everything else.
+ */
+.button[data-place="row"][data-variant="secondary"] {
+  --catch-button-bg: var(--catch-theme-tile);
+  --catch-button-fg: var(--catch-theme-ink);
+  --catch-button-border: transparent;
+  --catch-button-overlay: 0.08;
+}
+
+.button[data-place="row"][data-variant="secondary"]:not([data-on="ground"], [data-on="nested"]) {
+  --catch-button-bg: var(--catch-theme-nested);
 }
 
 .button[data-variant="quiet"][data-on]:not([data-on="ground"]) { --catch-button-fg: currentColor; color: inherit; }
@@ -182,7 +207,7 @@
 .button:not(:disabled):not([aria-disabled="true"]):not([data-static]):active { transform: scale(0.97); }
 
 @media (hover: hover) {
-  .button[data-variant="secondary"]:not(:disabled):not([aria-disabled="true"]):not([data-static]):hover {
+  .button[data-variant="secondary"]:not([data-place]):not(:disabled):not([aria-disabled="true"]):not([data-static]):hover {
     --catch-button-border: var(--catch-theme-ink);
   }
 }

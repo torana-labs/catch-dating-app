@@ -135,6 +135,19 @@ void main() {
       const ValueKey('create-description'),
       'Updated route notes',
     );
+    // Nothing is filled in yet, so the fields are behind the row's button.
+    final change = find.descendant(
+      of: find.byKey(
+        const ValueKey('create-guest-details'),
+        skipOffstage: false,
+      ),
+      matching: find.text('Change', skipOffstage: false),
+      skipOffstage: false,
+    );
+    await tester.ensureVisible(change);
+    await tester.pump();
+    await tester.tap(change);
+    await tester.pump();
     await enter(
       tester,
       CreateEventFormKeys.accessibility,

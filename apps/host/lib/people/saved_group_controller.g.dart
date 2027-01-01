@@ -107,33 +107,30 @@ final class HostSavedGroupPreviewFamily extends $Family
   String toString() => r'hostSavedGroupPreviewProvider';
 }
 
-/// Page [page] of the people a group of rules holds. The first is the few
-/// the preview came with; each later one goes on where the page before ended,
-/// and is null past the last of them.
+/// The people a group of rules holds past the cursor [after], the one that the
+/// few shown with the count, or a page like this one, ended on.
 
 @ProviderFor(hostSavedGroupPreviewPage)
 final hostSavedGroupPreviewPageProvider = HostSavedGroupPreviewPageFamily._();
 
-/// Page [page] of the people a group of rules holds. The first is the few
-/// the preview came with; each later one goes on where the page before ended,
-/// and is null past the last of them.
+/// The people a group of rules holds past the cursor [after], the one that the
+/// few shown with the count, or a page like this one, ended on.
 
 final class HostSavedGroupPreviewPageProvider
     extends
         $FunctionalProvider<
-          AsyncValue<HostSavedAudiencePreview?>,
-          HostSavedAudiencePreview?,
-          FutureOr<HostSavedAudiencePreview?>
+          AsyncValue<HostSavedAudiencePreview>,
+          HostSavedAudiencePreview,
+          FutureOr<HostSavedAudiencePreview>
         >
     with
-        $FutureModifier<HostSavedAudiencePreview?>,
-        $FutureProvider<HostSavedAudiencePreview?> {
-  /// Page [page] of the people a group of rules holds. The first is the few
-  /// the preview came with; each later one goes on where the page before ended,
-  /// and is null past the last of them.
+        $FutureModifier<HostSavedAudiencePreview>,
+        $FutureProvider<HostSavedAudiencePreview> {
+  /// The people a group of rules holds past the cursor [after], the one that the
+  /// few shown with the count, or a page like this one, ended on.
   HostSavedGroupPreviewPageProvider._({
     required HostSavedGroupPreviewPageFamily super.from,
-    required (String, String, int) super.argument,
+    required (String, String, String) super.argument,
   }) : super(
          retry: null,
          name: r'hostSavedGroupPreviewPageProvider',
@@ -154,13 +151,13 @@ final class HostSavedGroupPreviewPageProvider
 
   @$internal
   @override
-  $FutureProviderElement<HostSavedAudiencePreview?> $createElement(
+  $FutureProviderElement<HostSavedAudiencePreview> $createElement(
     $ProviderPointer pointer,
   ) => $FutureProviderElement(pointer);
 
   @override
-  FutureOr<HostSavedAudiencePreview?> create(Ref ref) {
-    final argument = this.argument as (String, String, int);
+  FutureOr<HostSavedAudiencePreview> create(Ref ref) {
+    final argument = this.argument as (String, String, String);
     return hostSavedGroupPreviewPage(
       ref,
       argument.$1,
@@ -182,17 +179,16 @@ final class HostSavedGroupPreviewPageProvider
 }
 
 String _$hostSavedGroupPreviewPageHash() =>
-    r'a7013232bb318b2243ac8b48a0959c740b28a63a';
+    r'3a80ec15a3ec758c0b53726033b614ab83046e57';
 
-/// Page [page] of the people a group of rules holds. The first is the few
-/// the preview came with; each later one goes on where the page before ended,
-/// and is null past the last of them.
+/// The people a group of rules holds past the cursor [after], the one that the
+/// few shown with the count, or a page like this one, ended on.
 
 final class HostSavedGroupPreviewPageFamily extends $Family
     with
         $FunctionalFamilyOverride<
-          FutureOr<HostSavedAudiencePreview?>,
-          (String, String, int)
+          FutureOr<HostSavedAudiencePreview>,
+          (String, String, String)
         > {
   HostSavedGroupPreviewPageFamily._()
     : super(
@@ -203,16 +199,15 @@ final class HostSavedGroupPreviewPageFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Page [page] of the people a group of rules holds. The first is the few
-  /// the preview came with; each later one goes on where the page before ended,
-  /// and is null past the last of them.
+  /// The people a group of rules holds past the cursor [after], the one that the
+  /// few shown with the count, or a page like this one, ended on.
 
   HostSavedGroupPreviewPageProvider call(
     String organizerId,
     String audienceId,
-    int page,
+    String after,
   ) => HostSavedGroupPreviewPageProvider._(
-    argument: (organizerId, audienceId, page),
+    argument: (organizerId, audienceId, after),
     from: this,
   );
 
@@ -419,7 +414,7 @@ final class HostSavedGroupControllerProvider
 }
 
 String _$hostSavedGroupControllerHash() =>
-    r'294497e30b02ab9eb5413caadf32c39102e76ef1';
+    r'fbac6e0dee49a90f92dcd27ba8b4d2c140b6877c';
 
 /// A saved group, composed from the group read, its preview and the
 /// organizer's events (for a Went to rule's event) and tags (for a rule that

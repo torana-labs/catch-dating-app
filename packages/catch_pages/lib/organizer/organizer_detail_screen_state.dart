@@ -90,6 +90,7 @@ class OrganizerDetailBodyState {
     required this.followState,
     this.links = const [],
     this.hasMemberships = false,
+    this.isPreview = false,
   });
 
   factory OrganizerDetailBodyState.fromContent(
@@ -116,6 +117,7 @@ class OrganizerDetailBodyState {
     isOrganizerPushMutating: isOrganizerPushMutating,
     isMessageHostPending: isMessageHostPending,
     hasMemberships: hasMemberships,
+    isPreview: appRole.isHost,
     now: now,
   );
 
@@ -135,6 +137,7 @@ class OrganizerDetailBodyState {
     bool isAuthenticated = false,
     bool isMessageHostPending = false,
     bool hasMemberships = false,
+    bool isPreview = false,
     AppRole appRole = AppRole.consumer,
     DateTime? now,
   }) {
@@ -188,6 +191,7 @@ class OrganizerDetailBodyState {
           : null,
       // Guests join plans from the page; hosts manage them in the Host app.
       hasMemberships: hasMemberships && !isHost && isAuthenticated,
+      isPreview: isPreview,
     );
   }
 
@@ -211,6 +215,10 @@ class OrganizerDetailBodyState {
 
   /// The organizer has a plan a guest can join.
   final bool hasMemberships;
+
+  /// The Host app shows its team the page guests see, and nothing around it
+  /// says so.
+  final bool isPreview;
 
   PageEvent? get nextEvent => upcomingEvents.firstOrNull;
 
