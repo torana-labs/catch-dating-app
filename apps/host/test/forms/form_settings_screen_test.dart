@@ -83,12 +83,10 @@ void main() {
     tester,
   ) async {
     final controller = await _pump(tester);
-    final closes = find.byKey(
-      const ValueKey<String>('host-form-settings-closes'),
-      skipOffstage: false,
+    await ensureCentered(tester, find.text('Closes on'));
+    final field = tester.widget<CatchDateField>(
+      find.byKey(const ValueKey<String>('host-form-settings-closes')),
     );
-    await tester.scrollUntilVisible(closes, 300);
-    final field = tester.widget<CatchDateField>(closes);
     field.onChanged!(DateTime(2027, 3, 4));
     field.onChanged!(null);
     expect(controller.closings, [

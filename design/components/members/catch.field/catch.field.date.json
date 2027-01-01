@@ -21,8 +21,8 @@
     "useCase": "Date",
     "comparedWith": [
       "catch.field.picker",
-      "catch.calendar"
+      "catch.field.time"
     ],
-    "reason": "PickerField knows no values. DateField owns the date's wording, range and picker, so a screen passes a day and hears a day. Calendar shows a month in place."
+    "reason": "PickerField knows no values. DateField owns the date's wording, range and picker, so a screen passes a day and hears a day. TimeField owns the clock."
   }
 }
