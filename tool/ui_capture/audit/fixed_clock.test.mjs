@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import {DEFAULT_CLOCK, fixedClockEnv, parseClock} from "./lib/fixed_clock.mjs";
-import {parseCli} from "./run.mjs";
+import {clockMismatch, parseCli} from "./run.mjs";
 
 const canBuild = process.platform === "linux" && spawnSync("cc", ["--version"]).status === 0;
 
@@ -39,4 +39,11 @@ test("only the process that draws reads the fixed date", {skip: !canBuild}, t =>
 
 test("--same-pictures needs a run to compare with", () => {
   assert.throws(() => parseCli(["--app", "host", "--same-pictures"]), /--baseline/u);
+});
+
+test("a run is not compared with one drawn at another moment", () => {
+  assert.equal(clockMismatch(DEFAULT_CLOCK, DEFAULT_CLOCK), null);
+  assert.equal(clockMismatch(DEFAULT_CLOCK, undefined), null);
+  assert.match(clockMismatch(DEFAULT_CLOCK, "2031-02-03T04:05:06"), /2031-02-03T04:05:06 UTC.*Draw that run again/u);
+  assert.match(clockMismatch(DEFAULT_CLOCK, null), /the real time/u);
 });

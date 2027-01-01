@@ -148,7 +148,7 @@ void main() => runUiAuditProbe(
 `;
 }
 
-function renderRun(opts, runDir) {
+function renderRun(opts, runDir, fixedClock) {
   const half = captureCatalogs.find(c => c.id === APPS[opts.app].catalog);
   const probeDir = path.join(runDir, "_probe");
   fs.mkdirSync(probeDir, {recursive: true});
@@ -160,14 +160,13 @@ function renderRun(opts, runDir) {
   if (fs.existsSync(path.join(repoRoot, ".dart_tool", "package_config.json"))) args.push("--no-pub");
   console.log(`Rendering ${opts.ids ? opts.ids.length + " capture(s)" : "every capture"} of the ${opts.app} catalog into ${path.relative(repoRoot, runDir)}`);
   const started = Date.now();
-  const clock = fixedClockEnv(opts.clock, path.join(runDir, "_probe"));
-  if (!clock) console.warn("These pictures show the real time: fixing the date needs Linux and a C compiler (cc).");
+  if (!fixedClock) console.warn("These pictures show the real time: fixing the date needs Linux and a C compiler (cc).");
   const result = spawnSync("flutter", args, {
     cwd: packageDir,
     stdio: "inherit",
     env: {
       ...process.env,
-      ...clock,
+      ...fixedClock,
       UI_AUDIT_OUT: runDir,
       UI_AUDIT_IDS: (opts.ids ?? []).join(","),
       UI_AUDIT_PHONE: opts.phones,
@@ -235,6 +234,20 @@ export function printSummary(report, runDir) {
   console.log(lines.join("\n"));
 }
 
+/** The moment the run to compare with was drawn at: null for the real time, undefined without such a run. */
+function baselineClock(baseline, outDir, runDir) {
+  const dir = baseline === "previous" ? previousRun(outDir, runDir) : baseline && path.resolve(repoRoot, baseline);
+  const file = dir && path.join(dir, "report.json");
+  return file && fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")).options?.clock ?? null : undefined;
+}
+
+/** Why pictures drawn at `clock` can't be compared with ones drawn at `base`, or null when they can. */
+export function clockMismatch(clock, base) {
+  if (base === undefined || clock === base) return null;
+  const name = moment => moment ? `${moment} UTC` : "the real time";
+  return `These pictures would be drawn at ${name(clock)}, and the run to compare with was drawn at ${name(base)}. Every date would differ. Draw that run again, or pass its --clock.`;
+}
+
 export async function main(argv = process.argv.slice(2)) {
   let opts;
   try {
@@ -264,8 +277,16 @@ export async function main(argv = process.argv.slice(2)) {
       console.error(`${path.relative(repoRoot, runDir)} already exists; pass another --run-id.`);
       return 64;
     }
+    const fixedClock = fixedClockEnv(opts.clock, path.join(runDir, "_probe"));
+    renderOptions.clock = fixedClock ? opts.clock : null;
+    const wrong = opts.samePictures ? null : clockMismatch(renderOptions.clock, baselineClock(opts.baseline, outDir, runDir));
+    if (wrong) {
+      fs.rmSync(runDir, {recursive: true, force: true});
+      console.error(wrong);
+      return 1;
+    }
     fs.mkdirSync(runDir, {recursive: true});
-    flutterStatus = renderRun(opts, runDir);
+    flutterStatus = renderRun(opts, runDir, fixedClock);
   }
   const rendered = new Set();
   const report = buildReport({
@@ -275,7 +296,7 @@ export async function main(argv = process.argv.slice(2)) {
     app: opts.app,
     appName: APPS[opts.app].name,
     runId: path.basename(runDir),
-    options: {ids: renderOptions.ids ?? null, phonesArg: renderOptions.phones ?? opts.phones, flutterStatus},
+    options: {ids: renderOptions.ids ?? null, phonesArg: renderOptions.phones ?? opts.phones, clock: renderOptions.clock ?? null, flutterStatus},
     coverage: null,
   });
   for (const s of report.screens) rendered.add(s.id);
