@@ -2,7 +2,9 @@
 import 'package:catch_bookings/domain/event_entry.dart';
 import 'package:catch_kernel/event_entry_kind.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,6 +22,7 @@ class EventEntrySection extends StatelessWidget {
     required this.onJoin,
     required this.onLeave,
     required this.onShare,
+    this.error,
   });
 
   /// Null until it is read.
@@ -37,6 +40,9 @@ class EventEntrySection extends StatelessWidget {
 
   /// Takes the row's context, so the share sheet anchors to it.
   final void Function(BuildContext anchor, EventEntryMine mine) onShare;
+
+  /// Why starting, joining or leaving did not go through.
+  final Object? error;
 
   /// Whether there is anything to say: the event takes pairs or teams, and the
   /// guest holds a place or came from a link.
@@ -76,6 +82,13 @@ class EventEntrySection extends StatelessWidget {
     final mine = view.mine;
     final invite = view.invited;
     final title = pair ? l10n.eventEntryPairTitle : l10n.eventEntryTeamTitle;
+    final failure = switch (error) {
+      final error? => CatchLocalizedErrorBanner(
+        error,
+        context: AppErrorContext.event,
+      ),
+      null => null,
+    };
     if (!view.holdsPlace && invite != null) {
       return CatchSection(
         title: title,
@@ -94,6 +107,7 @@ class EventEntrySection extends StatelessWidget {
       return CatchSection(
         title: title,
         children: [
+          ?failure,
           CatchIndexRow(
             icon: CatchIcons.people,
             title: mine.name,
@@ -139,6 +153,7 @@ class EventEntrySection extends StatelessWidget {
     return CatchSection(
       title: title,
       children: [
+        ?failure,
         if (invite != null && invite.openPlaces > 0)
           CatchIndexRow(
             icon: CatchIcons.people,

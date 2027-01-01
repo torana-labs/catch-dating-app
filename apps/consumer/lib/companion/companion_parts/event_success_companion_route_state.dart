@@ -106,3 +106,34 @@ class CompanionEmptyState extends StatelessWidget {
     );
   }
 }
+
+class _CompanionRouteGate extends StatelessWidget {
+  const _CompanionRouteGate({required this.state, required this.onRetry});
+
+  final EventSuccessCompanionRouteState state;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => switch (state.status) {
+    EventSuccessCompanionRouteStatus.loading => CompanionSkeleton(
+      event: state.event,
+    ),
+    EventSuccessCompanionRouteStatus.message => CompanionEmptyState(
+      reason: state.message!.reason,
+      title: state.message!.title,
+      message: state.message!.message,
+      onContinue: () =>
+          continueFromCompanion(context, state.message!.reason, state.event),
+      event: state.event,
+    ),
+    EventSuccessCompanionRouteStatus.error => CompanionErrorState(
+      error: state.error!,
+      errorContext: state.retryIntent == EventSuccessCompanionRetryIntent.uid
+          ? AppErrorContext.auth
+          : AppErrorContext.event,
+      onRetry: onRetry,
+      event: state.event,
+    ),
+    EventSuccessCompanionRouteStatus.ready => const SizedBox.shrink(),
+  };
+}

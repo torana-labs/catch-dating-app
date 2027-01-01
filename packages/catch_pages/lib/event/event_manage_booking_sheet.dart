@@ -5,8 +5,7 @@ import 'package:catch_pages/event/cross_paths_event_consent_section.dart';
 import 'package:catch_pages/event/event_detail_dock.dart';
 import 'package:catch_pages/event/event_detail_screen_state.dart';
 import 'package:catch_pages/event/messages/event_message_preferences_navigation_section.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -57,13 +56,10 @@ class _EventManageBookingSheetState
         }
       });
     }
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [CrossPathsEventConsentController.setConsentMutation],
-      errorContext: AppErrorContext.event,
-    );
     final consent = resolveCrossPathsConsent(booking);
+    final consentChange = ref.watch(
+      CrossPathsEventConsentController.setConsentMutation,
+    );
     final content = resolveBookingDock(booking);
     final refund = event.effectiveEventPolicy.cancellationPolicy;
     return CatchSheet.standard(
@@ -76,13 +72,16 @@ class _EventManageBookingSheetState
           if (consent.visible)
             CrossPathsEventConsentSection(
               state: consent,
-              onChanged: (enabled) =>
-                  CrossPathsEventConsentController.setConsentMutation.run(
+              error: failedMutationError(consentChange),
+              onChanged: (enabled) => CrossPathsEventConsentController
+                  .setConsentMutation
+                  .run(
                     ref,
                     (tx) => tx
                         .get(crossPathsEventConsentControllerProvider.notifier)
                         .setConsent(eventId: event.id, enabled: enabled),
-                  ),
+                  )
+                  .ignore(),
             ),
           if (content != null && content.leaves)
             CatchStack(
