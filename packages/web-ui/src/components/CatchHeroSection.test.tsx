@@ -105,6 +105,11 @@ describe("CatchHeroSection", () => {
     expect(css).not.toMatch(/@media[^{]*width/);
     const compact = css.slice(css.indexOf("@container catch-page (width < 840px)"));
     expect(compact).toMatch(/\.media\s*\{[^}]*align-items:\s*flex-start/);
+    // Stacked and side by side step at the same width, the band's own.
+    expect(compact).toMatch(/\.split[^{]*\{[^}]*flex-flow:\s*column/);
+    // A phone inset beside tall copy shows whole there, and runs off the band's foot only once stacked.
+    expect(css.slice(0, css.indexOf("@container"))).toMatch(/\.media\[data-inset\]\s*\{[^}]*--catch-website-hero-phone-bleed:\s*0px/);
+    expect(compact).toMatch(/\.media\[data-inset\]\s*\{[^}]*--catch-website-hero-phone-bleed:\s*var\(/);
     // A cropped media clips its foot (the band's bottom edge), never its top.
     expect(compact).toMatch(/\.media\[data-floating\]\s*\{[^}]*overflow-y:\s*clip/);
     expect(compact).toMatch(/\.fragment:nth-child\(n \+ 3\)\s*\{\s*display:\s*none/);
