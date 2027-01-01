@@ -72,7 +72,9 @@ ProgramCreateController plannerCreateController() => ProgramCreateController(
 
 /// The program itself, for the parts of a page that read it and not its
 /// controller.
-final List<Override> plannerProgramReads = [
+final List<Override> plannerProgramReads = _programReads();
+
+List<Override> _programReads({ProgramAccessState? access}) => [
   organizerProgramDetailProvider(
     plannerProgramId,
   ).overrideWithValue(AsyncData(plannerDetail)),
@@ -81,26 +83,31 @@ final List<Override> plannerProgramReads = [
   ).overrideWithValue(AsyncData(plannerGuests)),
   programAccessStateProvider(plannerProgramId).overrideWithValue(
     AsyncData(
-      ProgramAccessState(
-        programId: plannerProgramId,
-        view: null,
-        epoch: 0,
-        evaluatedAt: plannerNow,
-        liveKeys: const {},
-        denial: null,
-      ),
+      access ??
+          ProgramAccessState(
+            programId: plannerProgramId,
+            view: null,
+            epoch: 0,
+            evaluatedAt: plannerNow,
+            liveKeys: const {},
+            denial: null,
+          ),
     ),
   ),
 ];
 
-/// Every planner controller answered with the fixture data.
-List<Override> plannerCaptureOverrides({ProgramPlannedMessages? messages}) => [
+/// Every planner controller answered with the fixture data. [access] says who
+/// looks at the program, where a screen asks.
+List<Override> plannerCaptureOverrides({
+  ProgramPlannedMessages? messages,
+  ProgramAccessState? access,
+}) => [
   appClockProvider.overrideWithValue(AppClock.custom(() => plannerNow)),
   uidProvider.overrideWith((ref) => Stream.value('meher')),
   hostProgramControllerProvider(
     plannerProgramId,
   ).overrideWithValue(plannerState),
-  ...plannerProgramReads,
+  ..._programReads(access: access),
   programGuestGroupListProvider(
     plannerProgramId,
   ).overrideWithValue(const AsyncData([])),
