@@ -259,6 +259,7 @@ import 'entries/host_offsite_arrivals.dart';
 import 'entries/host_offsite_hotel_desk.dart';
 import 'entries/host_organizer_agents.dart';
 import 'entries/host_organizer_memberships.dart';
+import 'entries/host_lodging_pages.dart';
 import 'entries/host_organizer_pages.dart';
 import 'entries/host_organizer_payments_phone.dart';
 import 'entries/host_organizer_tab_states.dart';
@@ -2554,6 +2555,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
   ...hostStatePageCaptures,
   ...hostWorkPageCaptures,
   ...hostProgramSheetCaptures,
+  ...hostLodgingPageCaptures,
   ScreenCaptureEntry(
     id: 'host_programme_phone',
     routeIds: const <String>['hostProgramWorkspaceScreen'],

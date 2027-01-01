@@ -66,10 +66,20 @@ CatchButton _button(WidgetTester tester, String label) =>
       find.byWidgetPredicate((w) => w is CatchButton && w.label == label),
     );
 
+/// Reading everything again is the link beside "Check this plan".
+VoidCallback? _refresh(WidgetTester tester) => tester
+    .widget<CatchSection>(
+      find.ancestor(
+        of: find.text('Refresh rooms'),
+        matching: find.byType(CatchSection),
+      ),
+    )
+    .action!
+    .onPressed;
+
+/// Presses a button, or a row that opens something, by its words.
 Future<void> _tapButton(WidgetTester tester, String label) async {
-  final finder = find.byWidgetPredicate(
-    (w) => w is CatchButton && w.label == label,
-  );
+  final finder = find.text(label);
   await tester.ensureVisible(finder);
   await pumpFeatureUi(tester);
   await tester.tap(finder);
@@ -118,7 +128,7 @@ void main() {
       size: const Size(1440, 1200),
       textScale: 2,
     );
-    expect(find.text('Approve this plan'), findsOneWidget);
+    expect(find.text('Publish rooms to guests'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -141,9 +151,9 @@ void main() {
       ..transitionFailure = TimeoutException('Uncertain transport');
     await _pump(tester, repository);
     await _tapButton(tester, 'Publish rooms to guests');
-    expect(_button(tester, 'Refresh rooms').onPressed, isNull);
+    expect(_refresh(tester), isNull);
     expect(_button(tester, 'Publish rooms to guests').onPressed, isNotNull);
-    expect(_button(tester, 'Approve this plan').onPressed, isNull);
+    expect(find.text('Approve this plan'), findsNothing);
     expect(_key('host-programme-lodging-error'), findsOneWidget);
     expect(repository.commands, hasLength(1));
   });
@@ -175,15 +185,16 @@ void main() {
     workflow['confirmedHotelIds'] = ['hotel'];
     repository.current = ProgramLodgingReview.fromCallableData(json);
     await _pump(tester, repository);
-    expect(_button(tester, 'Hotel confirmed: Hotel').onPressed, isNull);
+    expect(find.text('Confirmed'), findsOneWidget);
+    expect(find.text('Mark Hotel as confirmed'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
     workflow['approvedProposalId'] = List.filled(64, 'b').join();
     repository.current = ProgramLodgingReview.fromCallableData(json);
     await _pump(tester, repository);
-    expect(find.text('Hotel confirmed: Hotel'), findsNothing);
-    expect(_button(tester, 'Mark Hotel as confirmed').onPressed, isNull);
+    expect(find.text('Confirmed'), findsNothing);
+    expect(find.text('Mark Hotel as confirmed'), findsNothing);
     expect(_button(tester, 'Approve this plan').onPressed, isNotNull);
-    expect(_button(tester, 'Publish rooms to guests').onPressed, isNull);
+    expect(find.text('Publish rooms to guests'), findsNothing);
   });
 
   testWidgets('membership review records explicit choices, then returns', (
@@ -195,17 +206,7 @@ void main() {
     await _chooseGuest(tester, 'Local guest');
     expect(find.textContaining('We suggest it'), findsOneWidget);
     expect(find.textContaining('Family contributor list'), findsOneWidget);
-    await tester.tap(find.text('Groups'));
-    await pumpFeatureUi(tester);
-    await tester.tap(
-      find.descendant(
-        of: find.byKey(
-          const ValueKey<String>('host-programme-lodging-member-groups'),
-        ),
-        matching: find.text('Friends'),
-      ),
-    );
-    await pumpFeatureUi(tester);
+    await _tapButton(tester, 'Friends');
     await _tapButton(tester, 'Save the groups');
     expect(repository.membershipSaves, 1);
     expect(repository.savedMembershipRevision, 7);
@@ -234,12 +235,7 @@ void main() {
     await _pump(tester, repository);
     await _tapButton(tester, 'Check who is in which group');
     await _chooseGuest(tester, 'Guest');
-    await tester.tap(find.text('Groups'));
-    await pumpFeatureUi(tester);
-    await tester.tap(
-      find.ancestor(of: find.text('Friends'), matching: find.byType(CatchChip)),
-    );
-    await pumpFeatureUi(tester);
+    await _tapButton(tester, 'Friends');
     await _tapButton(tester, 'Save the groups');
     expect(repository.savedMembershipGroups, isEmpty);
     expect(repository.membershipSaves, 1);
@@ -431,4 +427,63 @@ void main() {
     expect(find.text('Publish rooms to guests'), findsOneWidget);
     expect(repository.setupSaves, 0);
   });
+
+  testWidgets('a guest, who shares and a room are added in sheets', (
+    tester,
+  ) async {
+    final repository = FakeLodgingRepository();
+    await _pump(tester, repository);
+    await _tapButton(tester, 'Change dates, sharing and rooms');
+    await _tapButton(tester, 'Add a guest');
+    await _chooseGuest(tester, 'Local guest');
+    await _pickDay(tester, 'Arrival date', '1');
+    await _pickDay(tester, 'Checkout date', '3');
+    await _tapButton(tester, 'Save these dates');
+    expect(
+      _key('host-programme-lodging-demand-local').hitTestable(),
+      findsOneWidget,
+    );
+    // Someone who shares with nobody yet holds the plan back.
+    expect(_button(tester, 'Save setup and plan rooms').onPressed, isNull);
+
+    await _tapButton(tester, 'Add who shares');
+    expect(_key('lodging-party-guest-guest'), findsNothing);
+    await tester.tap(_key('lodging-party-guest-local'));
+    await tester.tap(_key('lodging-party-confirmed'));
+    await pumpFeatureUi(tester);
+    await _tapButton(tester, 'Save this group');
+
+    await _tapButton(tester, 'Save setup and plan rooms');
+    final saved = repository.savedSetup!;
+    expect(
+      [for (final row in saved['demand']! as List) (row as Map)['guestId']],
+      ['guest', 'local'],
+    );
+    expect(
+      [for (final row in saved['parties']! as List) (row as Map)['guestIds']],
+      [
+        ['guest'],
+        ['local'],
+      ],
+    );
+  });
+
+  testWidgets('a room keeps what its sheet does not ask about', (tester) async {
+    final repository = FakeLodgingRepository();
+    await _pump(tester, repository);
+    await _tapButton(tester, 'Change dates, sharing and rooms');
+    final before = lodgingSetupConfigurationJson();
+    await _tapButton(tester, '101');
+    await _tapButton(tester, 'Save this room');
+    await _tapButton(tester, 'Save setup and plan rooms');
+    expect(repository.savedSetup!['rooms'], before['rooms']);
+    expect(repository.savedSetup!['inventory'], before['inventory']);
+  });
+}
+
+Future<void> _pickDay(WidgetTester tester, String field, String day) async {
+  await _tapButton(tester, field);
+  await tester.tap(find.text(day).last);
+  await pumpFeatureUi(tester);
+  await _tapButton(tester, 'OK');
 }

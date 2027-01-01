@@ -282,9 +282,17 @@
       "unavailableReason"
     ],
     "programLodgingConfigDocument": [
-      "groupParents.items.parentIds.items",
-      "parties.items.guestIds.items",
-      "rooms.items.resourceIds.items"
+      "demand.items.beds",
+      "labels.items.roomLabel",
+      "parties.items.priority",
+      "parties.items.requiredRoomType",
+      "rooms.items.beds",
+      "rooms.items.building",
+      "rooms.items.floor",
+      "rooms.items.maxOccupants",
+      "rooms.items.roomType",
+      "rooms.items.wing",
+      "rooms.items.zoneId"
     ],
     "programTransportPlanCallableResponse": [
       "groups.items.readiness",

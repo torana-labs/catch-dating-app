@@ -32,6 +32,15 @@
     "host_program_invite_sheet",
     "host_program_pending_invite_sheet",
     "host_program_saved_replies_sheet",
-    "host_program_saved_reply_sheet"
+    "host_program_saved_reply_sheet",
+    "host_programme_lodging",
+    "host_programme_lodging_board",
+    "host_programme_lodging_setup",
+    "host_programme_lodging_room_sheet",
+    "host_programme_lodging_guest_sheet",
+    "host_programme_lodging_groups",
+    "host_programme_lodging_empty",
+    "host_programme_lodging_error",
+    "host_programme_lodging_loading"
   ]
 }
