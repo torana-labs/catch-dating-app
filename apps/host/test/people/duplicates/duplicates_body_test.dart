@@ -75,7 +75,7 @@ void main() {
     expect(find.text('From a spreadsheet'), findsOneWidget);
     expect(find.text('${Brand.name} account'), findsOneWidget);
     expect(find.text('Same confirmed phone'), findsOneWidget);
-    expect(find.text('Both on 2 nights'), findsOneWidget);
+    expect(find.text('Both at 2 events'), findsOneWidget);
     expect(find.textContaining('The same name alone doesn’t count'), findsOne);
     expect(find.textContaining('more may show up later'), findsOne);
 
@@ -222,7 +222,7 @@ void main() {
       expect(find.text('Are these the same person?'), findsOneWidget);
       expect(
         find.text(
-          'Rhea K’s nights, sources and contact details move to Rhea '
+          'Rhea K’s events, sources and contact details move to Rhea '
           'Kapoor, and Rhea K leaves your People list.',
         ),
         findsOneWidget,
