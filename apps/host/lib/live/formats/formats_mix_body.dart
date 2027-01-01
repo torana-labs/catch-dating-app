@@ -101,20 +101,22 @@ class HostFormatsMixBody extends StatelessWidget {
             title: state.forContests
                 ? l10n.hostMatchesGroupsList
                 : l10n.hostFormatsNewTables,
-            note: state.tables.isEmpty && !state.waiting ? null : [
-                if (state.tables.isNotEmpty)
-                  state.forContests
-                      ? l10n.hostMatchesGroupsCount(
-                          people: state.seated,
-                          teams: tables,
-                        )
-                      : l10n.hostFormatsTablesCount(
-                          people: state.seated,
-                          tables: tables,
-                        ),
-                if (state.waiting) l10n.hostFormatsOnlyYouSee,
-              ].join(' '),
-          action: CatchSectionAction(
+            note: state.tables.isEmpty && !state.waiting
+                ? null
+                : [
+                    if (state.tables.isNotEmpty)
+                      state.forContests
+                          ? l10n.hostMatchesGroupsCount(
+                              people: state.seated,
+                              teams: tables,
+                            )
+                          : l10n.hostFormatsTablesCount(
+                              people: state.seated,
+                              tables: tables,
+                            ),
+                    if (state.waiting) l10n.hostFormatsOnlyYouSee,
+                  ].join(' '),
+            action: CatchSectionAction(
               label: l10n.hostFormatsShuffleAgain,
               onPressed: shuffling || state.countingDown ? null : onShuffle,
             ),
