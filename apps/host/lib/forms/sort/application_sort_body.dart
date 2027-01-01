@@ -180,19 +180,18 @@ class HostApplicationSortBody extends StatelessWidget {
           )
         else if (picked != null)
           CatchSection(
-            dividers: CatchSectionPlacement.none,
             children: [
               for (final entry in entries)
-                CatchCheckboxInput(
+                CatchPersonRow.pick(
                   key: ValueKey<String>(
                     'host-sort-pick-${entry.application!.applicationId}',
                   ),
-                  value: picked.contains(entry.application!.applicationId),
-                  label: hostFormEntryName(entry) ?? l10n.hostFormsAnonymous,
-                  description: switch (hostFormEntryAnswers(entry)) {
+                  name: hostFormEntryName(entry) ?? l10n.hostFormsAnonymous,
+                  support: switch (hostFormEntryAnswers(entry)) {
                     '' => hostFormAgo(entry.submittedAt, now),
                     final answers => answers,
                   },
+                  selected: picked.contains(entry.application!.applicationId),
                   onChanged: (_) =>
                       onPick?.call(entry.application!.applicationId),
                 ),

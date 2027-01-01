@@ -20,6 +20,7 @@ Widget catchPersonRowContractStates(BuildContext context) =>
         'badge',
         'selected',
         'no-name',
+        'pick',
       ],
       children: [
         CatchSection(
@@ -53,5 +54,29 @@ Widget catchPersonRowContractStates(BuildContext context) =>
             CatchPersonRow(name: null, support: 'Removed Sun 18 Oct'),
           ],
         ),
+        CatchSection(
+          title: 'Move together',
+          children: [
+            CatchPersonRow.pick(
+              name: 'Tara Menon',
+              support: 'Plays most weeks',
+              selected: true,
+              onChanged: _ignore,
+            ),
+            CatchPersonRow.pick(
+              name: 'Kabir Rao',
+              selected: false,
+              onChanged: _ignore,
+            ),
+            CatchPersonRow.pick(
+              name: 'Ishita Rao',
+              support: 'Already moved',
+              selected: false,
+              onChanged: null,
+            ),
+          ],
+        ),
       ],
     );
+
+void _ignore(bool _) {}

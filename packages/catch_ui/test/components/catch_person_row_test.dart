@@ -80,6 +80,40 @@ void main() {
     );
   });
 
+  testWidgets('picking: the row and its checkbox change one person', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final picks = <bool>[];
+    Widget person(ValueChanged<bool>? onChanged) => CatchPersonRow.pick(
+      name: 'Asha Rao',
+      support: '6 nights',
+      selected: true,
+      onChanged: onChanged,
+    );
+    await _pump(tester, [person(picks.add)]);
+    await tester.tap(find.text('Asha Rao'));
+    await tester.tap(find.byType(Checkbox));
+    expect(picks, [false, false]);
+    expect(_chevron, findsNothing);
+    final node = find.semantics.byLabel('Asha Rao, 6 nights');
+    expect(
+      node.evaluate().single,
+      isSemantics(
+        hasCheckedState: true,
+        isChecked: true,
+        hasTapAction: true,
+        isButton: false,
+      ),
+    );
+    expect(find.semantics.byLabel('Asha Rao'), findsNothing);
+
+    await _pump(tester, [person(null)]);
+    await tester.tap(find.text('Asha Rao'));
+    expect(picks, hasLength(2));
+    handle.dispose();
+  }, variant: _iOS);
+
   testWidgets('every row of a list has the same picture size and text edge', (
     tester,
   ) async {
