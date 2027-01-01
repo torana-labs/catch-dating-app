@@ -21,10 +21,12 @@ class OnboardingPhotosBody extends ConsumerWidget {
     super.key,
     required this.frame,
     this.profileCompletionOnly = false,
+    this.hasCompletionReason = false,
   });
 
   final SetupStepFrame frame;
   final bool profileCompletionOnly;
+  final bool hasCompletionReason;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -38,6 +40,7 @@ class OnboardingPhotosBody extends ConsumerWidget {
       profilePhotos: profilePhotos,
       loadingIndices: uploadState.loadingIndices,
       profileCompletionOnly: profileCompletionOnly,
+      hasCompletionReason: hasCompletionReason,
     );
 
     ref.listen(photoUploadControllerProvider, (_, state) {
@@ -99,6 +102,7 @@ class OnboardingPhotosStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final continueHint = state.continueHint(context.l10n);
+    final note = state.supportingCopy(context.l10n);
 
     return SetupStepScreen(
       frame: frame,
@@ -132,24 +136,25 @@ class OnboardingPhotosStep extends StatelessWidget {
                 ),
               ],
             ),
-            CatchSection(
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    CatchIcon(CatchIcons.instant, size: CatchIconSize.xs),
-                    gapW8,
-                    Expanded(
-                      child: CatchText(
-                        state.supportingCopy(context.l10n),
-                        variant: CatchTextVariant.bodySmall,
-                        tone: CatchTextTone.secondary,
+            if (note != null)
+              CatchSection(
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CatchIcon(CatchIcons.instant, size: CatchIconSize.xs),
+                      gapW8,
+                      Expanded(
+                        child: CatchText(
+                          note,
+                          variant: CatchTextVariant.bodySmall,
+                          tone: CatchTextTone.secondary,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+                    ],
+                  ),
+                ],
+              ),
           ],
         ),
       ],

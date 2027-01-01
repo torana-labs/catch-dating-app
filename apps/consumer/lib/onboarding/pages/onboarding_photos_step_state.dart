@@ -8,6 +8,7 @@ class OnboardingPhotosState {
     required List<ProfilePhoto> profilePhotos,
     required Set<int> loadingIndices,
     required this.profileCompletionOnly,
+    this.hasCompletionReason = false,
   }) : profilePhotos = List<ProfilePhoto>.unmodifiable(profilePhotos),
        loadingIndices = Set<int>.unmodifiable(loadingIndices);
 
@@ -15,17 +16,22 @@ class OnboardingPhotosState {
     required List<ProfilePhoto> profilePhotos,
     required Set<int> loadingIndices,
     required bool profileCompletionOnly,
+    bool hasCompletionReason = false,
   }) {
     return OnboardingPhotosState(
       profilePhotos: profilePhotos,
       loadingIndices: loadingIndices,
       profileCompletionOnly: profileCompletionOnly,
+      hasCompletionReason: hasCompletionReason,
     );
   }
 
   final List<ProfilePhoto> profilePhotos;
   final Set<int> loadingIndices;
   final bool profileCompletionOnly;
+
+  /// Whether the header already says what the photos are for.
+  final bool hasCompletionReason;
 
   int get photoCount => profilePhotos.length;
 
@@ -64,7 +70,10 @@ class OnboardingPhotosState {
     );
   }
 
-  String supportingCopy(AppLocalizations l10n) => profileCompletionOnly
+  /// What the photos are for, or null where the header says it.
+  String? supportingCopy(AppLocalizations l10n) => hasCompletionReason
+      ? null
+      : profileCompletionOnly
       ? l10n.onboardingPhotosPageStateVisiblecopyThisOnlyGatesCatches
       : l10n.onboardingPhotosPageStateVisiblecopyRunningPhotosBoostCatches;
 }
