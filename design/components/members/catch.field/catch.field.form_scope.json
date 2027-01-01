@@ -13,7 +13,7 @@
     "qualifier": "anatomy",
     "decisionRef": "contract-family:catch.field"
   },
-  "level": "L1",
+  "level": "L3",
   "roleNoun": "Scope",
   "naming": {
     "useCase": "Form",
