@@ -26,9 +26,7 @@ final class CrossPathsEventConsentSectionState {
 
   /// Whether the switch says something the guest can change; it keeps its look
   /// while a change is being saved.
-  bool get canSet => visible && loaded && !unavailable;
-
-  bool get canChange => canSet && !pending;
+  bool get canChange => visible && loaded && !unavailable;
 }
 
 bool crossPathsEventConsentEligible({

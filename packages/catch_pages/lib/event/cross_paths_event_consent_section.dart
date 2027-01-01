@@ -61,7 +61,7 @@ class _CrossPathsEventConsentSectionState
               context.l10n.crossPathsEventConsentSectionBodyConsentUnavailable,
           ].join('\n'),
           value: _asked ?? state.enabled,
-          onChanged: state.canSet && onChanged != null
+          onChanged: state.canChange && onChanged != null
               ? (value) {
                   if (state.pending) return;
                   setState(() => _asked = value);
