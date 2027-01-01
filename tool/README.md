@@ -119,7 +119,8 @@ Functions package files or `functions/lib` changed since (`SHARED_CHECK_PREREQUI
 in `tool/lib/tool_impact.mjs`). A failed build fails every check that needs it.
 When the required same-run React marketing lane owns validation, Tools
 reuses its exact site build, Storybook build, accessibility gate, and visual
-comparisons. The React lane runs the visual comparisons only in the CI nightly
+comparisons. The React lane runs the website and shared web UI comparisons
+in the merge queue and the nightly, and the Admin one only in the nightly
 (owner decision, 23 Nov 2026), so in the merge queue the report-only
 `web:storybook-visuals` check is deferred to the nightly with them; a story
 that cannot render still fails the accessibility gate there. When the plan
@@ -1696,21 +1697,22 @@ keep the user analytics warehouse (`catch_user_analytics`) and report on it.
 
 Every ready PR into `main` runs `CI` in parallel. A newer push or a
 conversion to draft cancels that PR's older run, and drafts validate once they
-are marked ready. Pull requests defer the slow macOS and app-build lanes
-(`visual_integration`, `flutter_build_*` and `flutter_web_smoke`): the plan
-lists them as `queueDeferredCiTargets`, and the merge queue runs them on the
-exact combined source before `main` moves. Pass `--mode merge_group` to
-`tool/harness/verify_local.mjs` to select them locally. The `Plan affected
-targets` job gives the early planner feedback within a minute; skipping
+are marked ready. A pull request runs only planning, workflow lint and the
+semantic checks. It defers every lane: the plan lists them as
+`queueDeferredCiTargets`, and the merge queue runs them on the exact combined
+source before `main` moves. `tool/harness/verify_local.mjs` plans as the queue
+does, so it runs them locally before you push. A lane that needs a Mac is listed
+as `macDeferredCiTargets`; no routine run executes it. The
+`Plan affected targets` job gives the early planner feedback within a minute; skipping
 expensive jobs is never evidence that those jobs passed.
 
-The Functions lane narrows the same way: on a pull request,
+The Functions lane can narrow a `pr` plan, which only a local run makes now:
 `tool/impact/functions_unit_test_selection.mjs` picks the node --test files the
 change can reach from the same graph and data-path rules, and
 `functions/scripts/run-tests.cjs` runs only those through
 `CATCH_UNIT_TEST_SELECTION`. Shared inputs keep every test.
 
-Pull requests also run only the strict Firestore/Storage emulator tests their
+A `pr` plan also runs only the strict Firestore/Storage emulator tests the
 change can reach. `tool/impact/emulator_test_selection.mjs` follows the
 dependency-cruiser graph of `functions/src` and `functions/test`, plus index and
 fixture files a test names as a string path. A contract change selects only the

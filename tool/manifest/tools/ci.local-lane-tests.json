@@ -1,0 +1,31 @@
+{
+  "id": "ci:local-lane-tests",
+  "category": "ci",
+  "path": "tool/ci/local_lane_tests.mjs",
+  "command": "node tool/ci/local_lane_tests.mjs --list",
+  "surface": "local-read",
+  "status": "active",
+  "role": "operator",
+  "description": "Runs, on this machine, the gates and test suites of every lane the merge queue would select for the committed change: verify_local's gates, the Functions, emulator and Flutter tests, every app, Admin and website page, and the headless journeys. The lanes come from the planner and Nx selection CI uses. It names each suite this machine cannot run instead of passing it. local_pr_gates.mjs runs it as its lanes job; --lane names lanes, --list prints the plan.",
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node",
+      "root-npm"
+    ]
+  },
+  "impactPaths": [
+    "tool/ci/local_lane_tests.test.mjs",
+    "tool/nx/lanes.mjs",
+    ".github/workflows/flutter-ci.yml",
+    ".github/workflows/functions-ci.yml",
+    ".github/workflows/firestore-rules-ci.yml",
+    ".github/workflows/react-surface-validation.yml",
+    ".github/workflows/visual-integration-ci.yml"
+  ],
+  "checks": [
+    "node --check tool/ci/local_lane_tests.mjs",
+    "node --test tool/ci/local_lane_tests.test.mjs"
+  ],
+  "runbook": "TESTS.md#standard-suites"
+}
