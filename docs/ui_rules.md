@@ -320,11 +320,12 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
   fill, no outline, never primary. A top bar draws its own (R3). Corners 10.
   Kinds: primary (filled), secondary, quiet (text), danger, and light for use
   on color.
-- **A button's label never shrinks.** One too long for its button takes a second
-  line. Buttons side by side stack instead, as soon as one label would not fit
-  on one line, each the full width. `CatchStack` does it: an `equal` row, or a
-  `fit` rail for a short button beside a long one. The `catch_button_row_measures_labels` lint rejects
-  a button stretched by hand.
+- **A button's label never shrinks.** A button that fills its width first gives
+  up some of the space beside the label, down to 12 on each side. A label still
+  too long takes a second line. Buttons side by side stack instead, as soon as
+  one label would not fit on one line, each the full width. `CatchStack` does
+  it: an `equal` row, or a `fit` rail for a short button beside a long one. The
+  `catch_button_row_measures_labels` lint rejects a button stretched by hand.
 - **The dock** has no surface and no line on a phone. The page scrolls under it
   and fades into its own ground above the buttons. One action is full width.
   With two, the secondary is text on the page's start edge and the primary
