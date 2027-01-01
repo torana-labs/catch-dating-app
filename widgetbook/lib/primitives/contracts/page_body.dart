@@ -31,9 +31,8 @@ Widget catchPageBodyContractStates(BuildContext context) {
         child: WidgetbookContractBodyFrame(
           child: CatchPane(
             child: CatchPageBody.screen(
-              child: CatchSectionList(
-                emptyStateOmitted: true,
-                gap: CatchGaps.section,
+              child: CatchStack(
+                gap: CatchStackGap.section,
                 children: const [
                   WidgetbookContractBodySpec(label: 'Top section'),
                   WidgetbookContractBodySpec(label: 'Scrollable body content'),

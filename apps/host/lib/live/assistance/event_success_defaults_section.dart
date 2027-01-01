@@ -60,8 +60,8 @@ class EventSuccessDefaultsSection extends StatelessWidget {
       });
     }
 
-    return CatchSectionList(
-      emptyStateOmitted: true,
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
         if (showEnableToggle)
           CatchSection(

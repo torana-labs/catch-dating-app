@@ -141,8 +141,8 @@ class _ReviewReplyScreenState extends ConsumerState<ReviewReplyScreen>
                 ),
           body: review != null && reply != null
               ? CatchPageBody.screen(
-                  child: CatchSectionList(
-                    emptyStateOmitted: true,
+                  child: CatchStack(
+                    gap: CatchStackGap.section,
                     children: [
                       CatchSection(
                         children: [

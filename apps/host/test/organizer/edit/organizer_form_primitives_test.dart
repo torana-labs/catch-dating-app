@@ -30,7 +30,6 @@ void main() {
       ),
     );
 
-    expect(find.byType(CatchSectionList), findsOneWidget);
     expect(find.byType(CatchSection), findsWidgets);
     expect(
       find.descendant(
@@ -192,9 +191,8 @@ class _PolicyDefaults extends StatelessWidget {
     key: formKey,
     child: ListView(
       children: [
-        CatchSectionList(
-          emptyStateOmitted: true,
-          gap: 0,
+        CatchStack(
+          gap: CatchStackGap.none,
           children: [
             OrganizerPolicyDefaultsCard(
               defaults: defaults.eventPolicy,

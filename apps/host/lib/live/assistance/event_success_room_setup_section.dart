@@ -146,8 +146,8 @@ class _EventSuccessLayoutAuthorSheetState
     return CatchSheet.standard(
       title: context.l10n.hostsEventSuccessStepRoomLayoutAuthorTitle,
       subtitle: context.l10n.hostsEventSuccessStepRoomLayoutAuthorSubtitle,
-      child: CatchSectionList(
-        emptyStateOmitted: true,
+      child: CatchStack(
+        gap: CatchStackGap.section,
         children: [
           CatchSection(
             children: [

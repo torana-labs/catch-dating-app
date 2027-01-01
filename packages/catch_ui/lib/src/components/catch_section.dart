@@ -12,7 +12,7 @@ import 'package:flutter/widgets.dart';
 ///
 /// There is one shape: a section title, then rows that start on the page's
 /// edge. The page body or the sheet sets the side margin, so a section takes no
-/// padding of its own; compose sections in `CatchSectionList` with no ad-hoc
+/// padding of its own; compose sections in `CatchPageBody.sections` with no ad-hoc
 /// gaps. Settings that a switch turns on follow the switch in the same section.
 class CatchSection extends StatelessWidget {
   const CatchSection({

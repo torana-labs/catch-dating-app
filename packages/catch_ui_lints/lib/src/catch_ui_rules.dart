@@ -228,13 +228,13 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
 
   static const rawUiSpacing = LintCode(
     'catch_no_raw_ui_spacing',
-    'Use a named CatchSpacing/CatchLayout token or CatchSectionList gap instead of a raw UI spacing number.',
+    'Use a named CatchSpacing/CatchLayout token or CatchStackGap instead of a raw UI spacing number.',
     severity: DiagnosticSeverity.WARNING,
   );
 
   static const useSectionList = LintCode(
     'catch_use_section_list',
-    'Use CatchSectionList or its named placement recipes for adjacent semantic sections instead of manually interleaving spacers.',
+    'Use CatchPageBody.sections, or CatchStack with the section gap, for adjacent semantic sections instead of manually interleaving spacers.',
     severity: DiagnosticSeverity.WARNING,
   );
 
@@ -502,12 +502,6 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
     severity: DiagnosticSeverity.WARNING,
   );
 
-  static const sectionListRequiresEmptyPolicy = LintCode(
-    'catch_section_list_requires_empty_policy',
-    'CatchSectionList must declare emptyBuilder or the explicit emptyStateOmitted opt-out.',
-    severity: DiagnosticSeverity.INFO,
-  );
-
   static const asyncRequiresStateSurface = LintCode(
     'catch_async_requires_state_surface',
     'Convert watched AsyncValue snapshots with catchAsyncStateFromAsyncValue or render them exhaustively through CatchAsyncBoundary; do not inspect raw snapshot flags or force value/requireValue.',
@@ -589,7 +583,6 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
     fieldRequiresSectionContext,
     fieldGeometryIsSectionOwned,
     fieldDividerIsSectionOwned,
-    sectionListRequiresEmptyPolicy,
     asyncRequiresStateSurface,
     asyncRequiresRetry,
     errorStateRequiresAction,
@@ -942,12 +935,6 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
             (typeName == 'CatchFieldLanes' &&
                 _hasNamedArgument(node, 'gutterOwnership')))) {
       _reportAtNode(node, CatchUiLayoutRules.fieldDividerIsSectionOwned);
-    }
-
-    if (typeName == 'CatchSectionList' &&
-        !_hasNamedArgument(node, 'emptyBuilder') &&
-        !_hasNamedArgument(node, 'emptyStateOmitted')) {
-      _reportAtNode(node, CatchUiLayoutRules.sectionListRequiresEmptyPolicy);
     }
 
     if (isFeaturePresentationPath &&

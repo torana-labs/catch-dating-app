@@ -281,9 +281,7 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
               ),
       );
     }
-    Widget content(bool canDrag) => CatchSectionList(
-      emptyStateOmitted: true,
-      gap: CatchSpacing.s3,
+    Widget content(bool canDrag) => CatchStack(
       children: [
         if (widget.showHeader)
           CatchSection(

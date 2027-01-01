@@ -53,43 +53,6 @@ void main() {
     expect(pagePadding.padding, CatchInsets.pageBody);
   });
 
-  testWidgets('CatchSectionList uses the semantic section gap by default', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      const Directionality(
-        textDirection: TextDirection.ltr,
-        child: CatchSectionList(
-          emptyStateOmitted: true,
-          children: [Text('First section'), Text('Second section')],
-        ),
-      ),
-    );
-
-    final gap = tester.widget<SizedBox>(
-      find.byWidgetPredicate(
-        (widget) => widget is SizedBox && widget.height == CatchGaps.section,
-      ),
-    );
-    expect(gap.height, CatchGaps.section);
-  });
-
-  testWidgets('CatchSectionList renders its explicit empty-state owner', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      Directionality(
-        textDirection: TextDirection.ltr,
-        child: CatchSectionList(
-          emptyStateOmitted: false,
-          emptyBuilder: (context) => const Text('No sections yet'),
-          children: const <Widget>[],
-        ),
-      ),
-    );
-    expect(find.text('No sections yet'), findsOneWidget);
-  });
-
   testWidgets(
     'CatchScrollTerminalGap keeps the padding, not the view padding, above the keyboard outside a shell',
     (tester) async {

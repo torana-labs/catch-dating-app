@@ -120,8 +120,8 @@ class _EventSuccessSetupBodyState extends State<EventSuccessSetupBody> {
         ),
     ];
 
-    return CatchSectionList(
-      emptyStateOmitted: true,
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
         CatchSection(
           title: context.l10n.eventSuccessEventSuccessHostSetupTitleYourPlan,

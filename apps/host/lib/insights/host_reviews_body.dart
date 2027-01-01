@@ -83,8 +83,8 @@ class HostReviewsBody extends StatelessWidget {
     }
     final events = state.of(filter);
     return CatchPageBody.screen(
-      child: CatchSectionList(
-        emptyStateOmitted: true,
+      child: CatchStack(
+        gap: CatchStackGap.section,
         children: [
           CatchMetricPicker<HostReviewsFilter>(
             key: const ValueKey<String>('host-reviews-view'),

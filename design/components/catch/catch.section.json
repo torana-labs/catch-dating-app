@@ -9,7 +9,7 @@
     "vehicle": "plugin",
     "placement": {
       "allowedParents": [
-        "CatchSectionList"
+        "CatchPageBody"
       ],
       "slot": "children"
     },
