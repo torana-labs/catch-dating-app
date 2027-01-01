@@ -3,14 +3,15 @@ import 'package:catch_connections/domain/swipe_extensions.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/profile/profile_surface/profile_reaction_action.dart';
 import 'package:catch_pages/profile/profile_surface/profile_view.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// The one profile body: the Person view, the Cross Paths preview and the
 /// profile preview all render it.
 ///
-/// The photo with the name under it, then each [ProfileSectionData] as a system section in the
-/// reading lane. Pure presentation over a [ProfileView]; real data is mapped
+/// The photo with the name under it, then each [ProfileSectionData] as a
+/// system section in the reading lane. Pure presentation over a [ProfileView]; real data is mapped
 /// on via `profileViewFromCardContent`. When [onReact] is non-null every
 /// reactable section shows like and comment controls; in read-only modes it
 /// is null and the body is calm.
@@ -107,7 +108,6 @@ class ProfileHeader extends StatelessWidget {
     final kicker = data.kicker?.trim();
     final meta = data.metaLine?.trim();
     return CatchStack(
-      gap: CatchStackGap.g12,
       children: [
         ProfilePhotoCard(
           url: data.heroPhotoUrl,
@@ -199,16 +199,16 @@ class ProfilePhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The page behind a profile photo is the plain ground, so an empty photo
+    // takes the tile colour: otherwise its box disappears.
+    final fallback = CatchImageFallbackSurface(
+      backgroundColor: CatchTokens.of(context).tile,
+      icon: CatchIcons.person,
+    );
     final photo = url?.trim();
-    if (photo == null || photo.isEmpty) {
-      return CatchImageFallbackSurface(icon: CatchIcons.person);
-    }
+    if (photo == null || photo.isEmpty) return fallback;
     return CatchGradedImage(
-      child: CatchNetworkImage(
-        photo,
-        errorBuilder: (context, _, _) =>
-            CatchImageFallbackSurface(icon: CatchIcons.person),
-      ),
+      child: CatchNetworkImage(photo, errorBuilder: (_, _, _) => fallback),
     );
   }
 }

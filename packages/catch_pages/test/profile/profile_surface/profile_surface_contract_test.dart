@@ -34,6 +34,16 @@ void main() {
       tester.getTopLeft(find.text('Maya, 29')).dy,
       greaterThan(first.bottom),
     );
+    // With no photo the box still shows against the white page.
+    final tokens = CatchTokens.of(tester.element(photos.at(0)));
+    final empty = tester.widget<CatchImageFallbackSurface>(
+      find.descendant(
+        of: find.byType(ProfileHeader),
+        matching: find.byType(CatchImageFallbackSurface),
+      ),
+    );
+    expect(empty.backgroundColor, tokens.tile);
+    expect(empty.backgroundColor, isNot(tokens.ground));
   });
 
   testWidgets('profile body uses DS hint rows and chips', (tester) async {
