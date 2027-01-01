@@ -12839,6 +12839,10 @@
   "@exploreRecommendationsTitleForYou": {"description": "Explore: heading over the rail of events picked for the viewer.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
   "eventsLocationPickerSelectedPlace": "this place",
   "@eventsLocationPickerSelectedPlace": {"description": "Fallback label for a selected autocomplete result.", "x-audience": "shared", "x-owner": "product", "x-surface": "events.presentation.location_picker_screen"},
+  "eventsLocationPickerNothingFound": "We didn’t find a place by that name. Try another one, or tap the map.",
+  "@eventsLocationPickerNothingFound": {
+    "description": "Under the place search, when it found nothing."
+  },
   "eventsLocationPickerSearchFailure": "The search didn’t work. Try again.",
   "@eventsLocationPickerSearchFailure": {"description": "Fallback error when place autocomplete fails.", "x-audience": "shared", "x-owner": "product", "x-surface": "events.presentation.location_picker_screen"},
   "eventsLocationPickerDetailsFailure": "That place didn’t load. Try another one.",

@@ -200,55 +200,41 @@ class HostEventsBody extends StatelessWidget {
                   programs: finished,
                   onOpen: onOpenProgram,
                 ),
-              CatchStack(
-                gap: CatchStackGap.g16,
+              CatchSection(
+                title: l10n.hostEventsTabPast,
+                note: state.historyLoading ? l10n.hostEventsStillLoading : null,
+                action: state.historyFailed
+                    ? CatchSectionAction(
+                        label: l10n.hostEventsRetry,
+                        onPressed: onRetry,
+                      )
+                    : null,
+                empty: state.historyLoading
+                    ? null
+                    : state.historyFailed
+                    ? l10n.hostEventsHistoryFailed
+                    : l10n.hostEventsPastEmpty,
+                more: state.pastHasMore || state.pastLoadMoreFailed
+                    ? CatchSectionMore(
+                        label: state.pastLoadMoreFailed
+                            ? l10n.hostEventsRetry
+                            : l10n.hostEventOfferLoadMoreEvents,
+                        status: state.pastLoadingMore
+                            ? CatchButtonStatus.loading
+                            : CatchButtonStatus.idle,
+                        error: state.pastLoadMoreFailed
+                            ? l10n.hostFormsLoadMoreFailed
+                            : null,
+                        onPressed: onLoadMorePast,
+                      )
+                    : null,
                 children: [
-                  CatchSection(
-                    title: l10n.hostEventsTabPast,
-                    note: state.historyLoading
-                        ? l10n.hostEventsStillLoading
-                        : null,
-                    action: state.historyFailed
-                        ? CatchSectionAction(
-                            label: l10n.hostEventsRetry,
-                            onPressed: onRetry,
-                          )
-                        : null,
-                    empty: state.historyLoading
-                        ? null
-                        : state.historyFailed
-                        ? l10n.hostEventsHistoryFailed
-                        : l10n.hostEventsPastEmpty,
-                    children: [
-                      for (final event in state.past)
-                        HostEventsEventRow(
-                          key: ValueKey<String>('host-events-past-${event.id}'),
-                          event: event,
-                          kind: HostEventsRowKind.past,
-                          onTap: () => onOpenEvent(event),
-                        ),
-                    ],
-                  ),
-                  if (state.pastHasMore)
-                    CatchButton(
-                      label: l10n.hostEventOfferLoadMoreEvents,
-                      variant: CatchButtonVariant.secondary,
-                      status: state.pastLoadingMore
-                          ? CatchButtonStatus.loading
-                          : CatchButtonStatus.idle,
-                      fullWidth: true,
-                      onPressed: state.pastLoadingMore ? null : onLoadMorePast,
-                    ),
-                  if (state.pastLoadMoreFailed)
-                    CatchNotice.inline(
-                      body: l10n.hostFormsLoadMoreFailed,
-                      tone: CatchNoticeTone.danger,
-                      actions: [
-                        CatchNoticeAction.reload(
-                          label: l10n.hostEventsRetry,
-                          onPressed: onLoadMorePast,
-                        ),
-                      ],
+                  for (final event in state.past)
+                    HostEventsEventRow(
+                      key: ValueKey<String>('host-events-past-${event.id}'),
+                      event: event,
+                      kind: HostEventsRowKind.past,
+                      onTap: () => onOpenEvent(event),
                     ),
                 ],
               ),
