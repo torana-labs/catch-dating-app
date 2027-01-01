@@ -127,6 +127,9 @@ class HostAutomationsBody extends StatelessWidget {
             for (final rule in state.keepingPeople)
               HostAutomationRuleRow(
                 rule: rule,
+                // The heading already says it.
+                saysWhen:
+                    rule.trigger != HostFormAutomationTrigger.responseSubmitted,
                 changing: changing.contains(rule.ruleId),
                 onSwitch: onSwitch,
               ),
@@ -182,9 +185,13 @@ class HostAutomationRuleRow extends StatelessWidget {
     required this.rule,
     required this.changing,
     required this.onSwitch,
+    this.saysWhen = true,
   });
 
   final HostFormAutomationRule rule;
+
+  /// Whether the row says when its message goes.
+  final bool saysWhen;
   final bool changing;
   final void Function(HostFormAutomationRule rule, bool enabled) onSwitch;
 
@@ -192,7 +199,9 @@ class HostAutomationRuleRow extends StatelessWidget {
   Widget build(BuildContext context) => CatchSettingRow(
     key: ValueKey<String>('host-automation-${rule.ruleId}'),
     title: rule.name,
-    support: hostAutomationTrigger(context.l10n, rule.trigger),
+    support: saysWhen
+        ? hostAutomationTrigger(context.l10n, rule.trigger)
+        : null,
     contractExemption: _exemption,
     value: rule.enabled,
     onChanged: changing ? null : (enabled) => onSwitch(rule, enabled),

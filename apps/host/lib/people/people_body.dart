@@ -45,7 +45,6 @@ class HostPeopleBody extends StatelessWidget {
     final numbers = NumberFormat.decimalPattern(
       Localizations.localeOf(context).toLanguageTag(),
     );
-    final total = state.total;
     // With nothing to search there is no search: only why, and what to do.
     final untouched = state.search.trim().isEmpty && state.filtersOn == 0;
     if (untouched && state.status == HostPeopleStatus.error) {
@@ -75,12 +74,7 @@ class HostPeopleBody extends StatelessWidget {
           copy: catchSearchFieldCopy(l10n),
           value: state.search,
           contractExemption: 'Local People directory search query.',
-          placeholder: total == null
-              ? l10n.hostPeopleSearchPlain
-              : l10n.hostPeopleSearch(
-                  total: total,
-                  count: numbers.format(total),
-                ),
+          placeholder: l10n.hostPeopleSearchPlain,
           semanticLabel: l10n.hostPeopleSearchLabel,
           onChanged: onSearch,
           filterCount: state.filtersOn,
