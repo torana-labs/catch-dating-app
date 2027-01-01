@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
+import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,7 +36,12 @@ class CatchCheckboxInput extends StatelessWidget {
           value: value,
           activeColor: t.primary,
           checkColor: t.primaryInk,
-          onChanged: onChanged == null ? null : (next) => onChanged!(next!),
+          onChanged: onChanged == null
+              ? null
+              : (next) {
+                  catchSelectionHaptic();
+                  onChanged!(next!);
+                },
           controlAffinity: ListTileControlAffinity.leading,
           contentPadding: EdgeInsets.zero,
           // The corners of the press.
