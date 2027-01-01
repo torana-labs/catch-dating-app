@@ -189,14 +189,15 @@ class CompanionPaperTicket extends StatelessWidget {
                 ref.watch(eventTicketCodeProvider(event.id)),
               );
               if (code.hasError) {
+                void retryCode() =>
+                    ref.invalidate(eventTicketCodeProvider(event.id));
                 return CatchNotice.inline(
                   tone: CatchNoticeTone.danger,
                   body: l10n.companionTicketCodeFailed,
                   actions: [
                     CatchNoticeAction(
                       label: l10n.coreCatchErrorBannerLabelTryAgain,
-                      onPressed: () =>
-                          ref.invalidate(eventTicketCodeProvider(event.id)),
+                      onPressed: retryCode,
                     ),
                   ],
                 );
