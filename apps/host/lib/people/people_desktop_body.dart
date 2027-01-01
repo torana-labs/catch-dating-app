@@ -7,7 +7,6 @@ import 'package:catch_host_app/people/people_state.dart';
 import 'package:catch_host_app/people/person_body.dart';
 import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -80,33 +79,18 @@ class HostPeopleDesktopBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final root = CatchRootScope.dataOn(
-      context,
-      CatchRootScope.groundOf(context),
-    );
     final list = CatchPane(
-      // A pane this narrow has a phone's margins.
-      child: CatchRootScope(
-        data: CatchRootScopeData(
-          theme: root.theme,
-          sizeClass: CatchWindowSize.compact,
-          format: root.format,
-          register: root.register,
-          ground: root.ground,
-          reducedMotion: root.reducedMotion,
-        ),
-        child: HostPeopleBody(
-          state: state,
-          selectedContactId: selectedContactId,
-          duplicates: duplicates,
-          onOpenDuplicates: onOpenDuplicates,
-          onOpenRemoved: onOpenRemoved,
-          onSearch: onSearch,
-          onFilters: onFilters,
-          onOpenPerson: onSelectPerson,
-          onLoadMore: onLoadMore,
-          onRetry: onRetry,
-        ),
+      child: HostPeopleBody(
+        state: state,
+        selectedContactId: selectedContactId,
+        duplicates: duplicates,
+        onOpenDuplicates: onOpenDuplicates,
+        onOpenRemoved: onOpenRemoved,
+        onSearch: onSearch,
+        onFilters: onFilters,
+        onOpenPerson: onSelectPerson,
+        onLoadMore: onLoadMore,
+        onRetry: onRetry,
       ),
     );
     final selected = person;
