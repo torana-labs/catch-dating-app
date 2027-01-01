@@ -1,6 +1,9 @@
 import 'package:catch_events/domain/event_content_validation.dart';
+import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_host_app/create/create_event_form_keys.dart';
+import 'package:catch_host_app/create/create_when_body.dart';
+import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
@@ -20,6 +23,7 @@ class CreatePlanStepSheet extends StatefulWidget {
     required this.isNew,
     required this.onDone,
     required this.onRemove,
+    this.event,
     this.onPickPlace,
     this.showRouteDistance = false,
   });
@@ -28,6 +32,10 @@ class CreatePlanStepSheet extends StatefulWidget {
   final bool isNew;
   final ValueChanged<EventItineraryItem> onDone;
   final VoidCallback onRemove;
+
+  /// The saved event the step is in: a step can begin up to its end, and each
+  /// time it can begin shows on the clock.
+  final EventDraft? event;
 
   /// Opens the place picker for the step as edited so far; the screen hands
   /// the step back with its place. Set when editing a saved event, which
@@ -135,12 +143,24 @@ class _CreatePlanStepSheetState extends State<CreatePlanStepSheet> {
               value: _step.offsetMinutes,
               options: [
                 for (final minutes in {
-                  ..._starts,
+                  ..._starts(
+                    widget.event?.durationMinutes ??
+                        BusinessRules.eventMaxDurationMinutes,
+                  ),
                   _step.offsetMinutes,
                 }.toList()..sort())
                   CatchSelectionMenuItem(
                     value: minutes,
                     label: _afterStart(context, minutes),
+                    sublabel: createEndClock(
+                      widget.event?.eventLocalStartTime,
+                      minutes,
+                      Localizations.localeOf(context).toLanguageTag(),
+                      date: DateTime.tryParse(
+                        widget.event?.eventLocalDate ?? '',
+                      ),
+                    ),
+                    searchTerms: ['$minutes'],
                   ),
               ],
               onChanged: (minutes) => setState(
@@ -223,12 +243,18 @@ class _CreatePlanStepSheetState extends State<CreatePlanStepSheet> {
 /// In minutes: five at a time while a step is short, then coarser.
 const _lengths = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360, 480, 600];
 
-/// Minutes after the start a step may begin: close together in the first hour,
-/// where most steps are, then further apart.
-final _starts = [
-  for (var minutes = 0; minutes <= 60; minutes += 5) minutes,
-  ...[75, 90, 105, 120, 150, 180, 240, 300, 360, 480, 600, 720, 1440, 2880],
-];
+/// Minutes after the start a step of an event of [eventMinutes] may begin:
+/// close together in the first hours, where most steps are, then further apart.
+Iterable<int> _starts(int eventMinutes) sync* {
+  for (var minutes = 0; minutes <= eventMinutes;) {
+    yield minutes;
+    minutes += minutes < 180
+        ? 5
+        : minutes < 720
+        ? 15
+        : 60;
+  }
+}
 
 String _afterStart(BuildContext context, int minutes) => minutes == 0
     ? context.l10n.hostCreateStepAtStart

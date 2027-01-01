@@ -104,6 +104,10 @@ String _duration(int minutes) {
     final hours = minutes ~/ Duration.minutesPerHour;
     return hours == 1 ? '1 hour' : '$hours hours';
   }
+  if (minutes > 2 * Duration.minutesPerHour) {
+    final hours = minutes ~/ Duration.minutesPerHour;
+    return '$hours h ${minutes % Duration.minutesPerHour} min';
+  }
   return '$minutes min';
 }
 

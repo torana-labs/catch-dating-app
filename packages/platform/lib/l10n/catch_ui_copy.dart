@@ -22,6 +22,12 @@ CatchCopy catchCopy(AppLocalizations l10n) => _copies[l10n] ??= CatchCopy(
     if (minutes > 0 && minutes % Duration.minutesPerHour == 0) {
       return l10n.coreDurationHours(count: minutes ~/ Duration.minutesPerHour);
     }
+    if (minutes > 2 * Duration.minutesPerHour) {
+      return l10n.coreDurationHoursMinutes(
+        hours: minutes ~/ Duration.minutesPerHour,
+        minutes: minutes % Duration.minutesPerHour,
+      );
+    }
     return l10n.coreDurationMinutes(count: minutes);
   },
   noName: l10n.sharedPersonNoName,
