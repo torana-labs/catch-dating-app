@@ -24,7 +24,7 @@ test("paid publication requires a ready same-organizer merchant and webhook",
     assert.equal(requireReadyFormPaymentConnection(connection, "organizer",
       1000), connection);
     assert.throws(() => requireReadyFormPaymentConnection(null, "organizer",
-      1000), /Connect Razorpay/u);
+      1000), /Finish connecting Razorpay before charging a fee/u);
     for (const patch of [{organizerId: "other"},
       {status: "connecting" as const}, {status: "needsAttention" as const},
       {status: "disconnected" as const}, {publicToken: "rzp_live_oauth_public"},
@@ -32,6 +32,6 @@ test("paid publication requires a ready same-organizer merchant and webhook",
       {secretVersionResource: null}, {tokenExpiresAt: now},
       {disconnectedAt: now}, {lastErrorCode: "revoked"}]) {
       assert.throws(() => requireReadyFormPaymentConnection({
-        ...connection, ...patch}, "organizer", 1000), /Connect Razorpay/u);
+        ...connection, ...patch}, "organizer", 1000), /Finish connecting Razorpay before charging a fee/u);
     }
   });

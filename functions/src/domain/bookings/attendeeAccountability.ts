@@ -75,7 +75,7 @@ export function accountabilityResolutionFields(
   if (!Number.isSafeInteger(revision) || revision < 0 ||
       revision >= Number.MAX_SAFE_INTEGER) {
     throw new HttpsError("failed-precondition",
-      "The accountability revision is unavailable.");
+      "This changed on another screen. Refresh and try again.");
   }
   const clear = resolution === "unresolved";
   return {

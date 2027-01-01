@@ -983,7 +983,7 @@ test("guest cancellation rebinds ownership to the transaction payment read",
     };
     await assert.rejects(() =>
       cancelEventSignUpHandler(request("runner-1"), h.deps),
-    /ownership reconciliation/);
+    /We couldn’t match this payment to your booking/u);
     assert.equal(h.firestore.get("eventBookings/event-1_runner-1")
       ?.status, "signedUp");
     assert.equal(h.firestore.get("events/event-1")?.bookedCount, 1);

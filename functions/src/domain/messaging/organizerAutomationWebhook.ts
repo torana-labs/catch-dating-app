@@ -53,7 +53,7 @@ export function publicWebhookUrl(value: string): URL {
   } catch {
     throw new HttpsError(
       "invalid-argument",
-      "Enter a public HTTPS webhook URL.",
+      "Enter a web address that starts with https://.",
     );
   }
   const host = url.hostname.replace(/^\[|\]$/g, "");
@@ -164,7 +164,8 @@ export async function deliverOrganizerAutomationWebhook(
   ) {
     throw new HttpsError(
       "failed-precondition",
-      "Webhook DNS must resolve only to public addresses.",
+      "That web address isn’t reachable from the internet. Check it and try " +
+        "again.",
     );
   }
   const chosen = addresses[0];
