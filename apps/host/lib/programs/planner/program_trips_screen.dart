@@ -87,7 +87,6 @@ class _HostProgramTripsScreenState
                     value: () => unawaited(_export(program?.title)),
                     label: l10n.hostProgramTripsExport,
                     icon: CatchIcons.download,
-                    enabled: !_exporting,
                   ),
                 ],
               ),
@@ -193,6 +192,7 @@ class _HostProgramTripsScreenState
   }
 
   Future<void> _export(String? title) async {
+    if (_exporting) return;
     final l10n = context.l10n;
     final logger = ref.read(errorLoggerProvider);
     setState(() {
