@@ -51,73 +51,58 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
         ? widget.existingRequest
         : null;
     final requestedTargetUid = _optimisticTargetUid ?? activeRequest?.targetUid;
-    // Still asked for, but no longer among the people here.
-    final requestedElsewhere =
-        requestedTargetUid != null &&
-        !widget.candidates.any((profile) => profile.uid == requestedTargetUid);
     final l10n = context.l10n;
-    return CompanionStageSurface(
-      child: CatchStack(
-        children: [
-          CatchFieldLanes.single(
-            child: CatchField.input(
-              copy: catchFieldCopy(l10n),
-              title: l10n
-                  .eventSuccessEventSuccessCompanionWingmanTitlePrivateNoteToHost,
-              contract: CatchContractConstraints
-                  .eventSuccessWingmanRequestDocumentNote,
-              controller: _noteController,
-              maxLines: 2,
-            ),
+    return CatchSection(
+      children: [
+        CatchFieldLanes.single(
+          child: CatchField.input(
+            copy: catchFieldCopy(l10n),
+            title: l10n
+                .eventSuccessEventSuccessCompanionWingmanTitlePrivateNoteToHost,
+            contract:
+                CatchContractConstraints.eventSuccessWingmanRequestDocumentNote,
+            controller: _noteController,
+            maxLines: 2,
           ),
-          if (widget.candidates.isEmpty && !requestedElsewhere)
-            CatchText(
-              l10n.eventSuccessEventSuccessCompanionWingmanTextNoCheckedInAttendees,
-              tone: CatchTextTone.secondary,
-            )
-          else
-            CatchSection(
-              children: [
-                if (requestedElsewhere)
-                  CatchIndexRow(
-                    title: l10n.companionRequestedRow,
-                    end: CatchRowEnd.action(
-                      label: l10n.companionRequestCancel,
-                      semanticLabel: l10n
-                          .eventSuccessEventSuccessCompanionWingmanLabelWithdraw,
-                      onPressed: withdrawing ? null : _withdrawRequest,
-                    ),
-                    onTap: null,
-                  ),
-                for (final candidate in widget.candidates)
-                  CatchIndexRow(
-                    leading: CatchAvatar.system(
-                      size: CatchAvatarSize.md,
-                      name: candidate.name,
-                      imageUrl: candidate.primaryPhotoThumbnailUrl,
-                    ),
-                    title: candidate.name,
-                    end: candidate.uid == requestedTargetUid
-                        ? CatchRowEnd.action(
-                            label: l10n.companionRequestCancel,
-                            semanticLabel: l10n
-                                .eventSuccessEventSuccessCompanionWingmanLabelWithdraw,
-                            onPressed: withdrawing ? null : _withdrawRequest,
-                          )
-                        : CatchRowEnd.action(
-                            label: requestedTargetUid == null
-                                ? l10n.eventSuccessEventSuccessCompanionWingmanLabelAskHost
-                                : l10n.eventSuccessEventSuccessCompanionWingmanLabelSwitch,
-                            onPressed: saving
-                                ? null
-                                : () => _saveRequest(candidate),
-                          ),
-                    onTap: null,
-                  ),
-              ],
+        ),
+        if (widget.candidates.isEmpty && requestedTargetUid == null)
+          CatchText(
+            l10n.eventSuccessEventSuccessCompanionWingmanTextNoCheckedInAttendees,
+            tone: CatchTextTone.secondary,
+          )
+        else ...[
+          // The card above names them, so the row only takes it back.
+          if (requestedTargetUid != null)
+            CatchIndexRow(
+              title: l10n.companionRequestedRow,
+              end: CatchRowEnd.action(
+                label: l10n.companionRequestCancel,
+                semanticLabel:
+                    l10n.eventSuccessEventSuccessCompanionWingmanLabelWithdraw,
+                onPressed: withdrawing ? null : _withdrawRequest,
+              ),
+              onTap: null,
+            ),
+          for (final candidate in widget.candidates.where(
+            (profile) => profile.uid != requestedTargetUid,
+          ))
+            CatchIndexRow(
+              leading: CatchAvatar.system(
+                size: CatchAvatarSize.md,
+                name: candidate.name,
+                imageUrl: candidate.primaryPhotoThumbnailUrl,
+              ),
+              title: candidate.name,
+              end: CatchRowEnd.action(
+                label: requestedTargetUid == null
+                    ? l10n.eventSuccessEventSuccessCompanionWingmanLabelAskHost
+                    : l10n.eventSuccessEventSuccessCompanionWingmanLabelSwitch,
+                onPressed: saving ? null : () => _saveRequest(candidate),
+              ),
+              onTap: null,
             ),
         ],
-      ),
+      ],
     );
   }
 

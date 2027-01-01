@@ -7475,16 +7475,6 @@
     "x-owner": "product",
     "x-surface": "event_success"
   },
-  "eventSuccessRoomMapYourPlace": "You’re at {unitLabel}",
-  "@eventSuccessRoomMapYourPlace": {
-    "description": "On the guest's room map: names the table, court or area they are at.",
-    "placeholders": {
-      "unitLabel": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success"
-  },
   "eventSuccessEventSuccessCompanionArrivalMissionLabelCompleteCheckIn": "Check in",
   "@eventSuccessEventSuccessCompanionArrivalMissionLabelCompleteCheckIn": {
     "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_arrival_mission.dart (label).",
@@ -14601,6 +14591,8 @@
   "@hostsEventSuccessStepRoomLayoutSave": {"description": "Saves and selects a reusable layout.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.event_success_step"},
   "eventSuccessRoomMapTitle": "Room map",
   "@eventSuccessRoomMapTitle": {"description": "Spatial room map title.", "x-audience": "shared", "x-owner": "product", "x-surface": "event_success.presentation.event_success_room_map"},
+  "eventSuccessRoomMapOwnUnit": "{unitLabel} · You",
+  "@eventSuccessRoomMapOwnUnit": {"description": "The guest’s own table on their room map.", "placeholders": {"unitLabel": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success"},
   "eventSuccessRoomMapSubtitle": "Each table, how full it is and who sits there.",
   "@eventSuccessRoomMapSubtitle": {"description": "Introduces the room map's table tiles.", "x-audience": "shared", "x-owner": "product", "x-surface": "event_success.presentation.event_success_room_map"},
   "eventSuccessRoomMapAssigned": "Assigned",
