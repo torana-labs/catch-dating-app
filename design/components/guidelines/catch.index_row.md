@@ -27,7 +27,7 @@ R6 in `docs/ui_rules.md` names eight rows. Reach for the one that says what the 
 |---|---|---|
 | `CatchLinkRow` | Something that opens: a page, a sheet, a picker | `title`, `onTap`; `support`, `icon`, `value`, `badge`, `busy`, `destructive` |
 | `CatchPersonRow` | One person in a list | `name`; `imageUrl`, `support`, `badge`, `onTap`, `value`, `action`, `secondAction`, `selected` |
-| `CatchEventRow` | One event in a list | `title`, `date`, `onTap`; `support`, `meter`, `status`, `selected` |
+| `CatchEventRow` | One event in a list | `title`, `date`, `onTap`; `support`, `meter`, `status` or `action`, `selected` |
 | `CatchSettingRow` | One thing that is on or off | `title`, `value`, `onChanged`; `support` |
 | `CatchCountRow` | One number to set | `title`, `value`, `onChanged`; `support`, `min`, `max`, `step` |
 | `CatchChoiceRow` | One answer to a question that takes one answer, under the others | `title`, `selected`, `onTap`; `support`, `icon` |
