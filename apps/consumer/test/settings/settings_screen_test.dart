@@ -307,8 +307,10 @@ void main() {
     'nothing else starts while a setting saves, and nothing else changes',
     (tester) async {
       final pendingWrite = Completer<void>();
+      final authRepository = _FakeSettingsAuthRepository();
       final container = _settingsContainer(
         user: buildUser(),
+        authRepository: authRepository,
         blockedUsers: [
           BlockedUser(
             uid: 'blocked-1',
@@ -346,6 +348,11 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.byType(SettingsScreen).hitTestable(), findsOneWidget);
       }
+      final signOut = find.byKey(SettingsKeys.signOutButton);
+      await tester.ensureVisible(signOut);
+      await tester.tap(signOut);
+      await tester.pump();
+      expect(authRepository.signOutCallCount, 0);
       expect(find.byType(AlertDialog), findsNothing);
       expect(
         find.byWidgetPredicate(

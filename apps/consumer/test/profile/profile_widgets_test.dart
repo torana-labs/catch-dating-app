@@ -156,17 +156,8 @@ Finder _profileInfoTile(String label) => find.byWidgetPredicate(
   (widget) =>
       widget is CatchField &&
       (widget.title == label || widget.body == label) &&
-      widget.variant == CatchFieldVariant.row &&
-      !_isAnswerVisibilitySwitch(widget),
+      widget.variant == CatchFieldVariant.row,
 );
-
-/// The "Profile answers guests see" switches share their answers' labels.
-bool _isAnswerVisibilitySwitch(Widget widget) => switch (widget.key) {
-  ValueKey<String>(:final value) => value.startsWith(
-    'profile-answer-visibility-',
-  ),
-  _ => false,
-};
 
 Finder _editableTextForProfileField(String label) => find.descendant(
   of: _profileInfoTile(label),
