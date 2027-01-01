@@ -124,7 +124,9 @@ describe("CatchChoiceTile system card parity", () => {
     expect(tile).toContain("checked: variant == CatchChoiceTileVariant.add ? null : widget.selected");
     expect(tile).toContain("final selected = widget.selected && variant != CatchChoiceTileVariant.add");
     expect(ts).toContain('role={add ? undefined : "radio"} aria-checked={add ? undefined : selected}');
-    expect(tile).toContain("opacity: onTap == null ? CatchOpacity.disabledControl : 1");
+    // What is chosen never fades, also when it cannot change.
+    expect(tile).toContain("opacity: onTap == null && !selected");
+    expect(css).toContain(".system[data-selected]:disabled { opacity: 1; }");
     expect(ts).toContain("disabled={onTap == null}");
   });
 });

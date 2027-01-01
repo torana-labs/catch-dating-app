@@ -1,0 +1,29 @@
+{
+  "id": "catch.index_row.link",
+  "symbol": "CatchLinkRow",
+  "file": "packages/catch_ui/lib/src/components/catch_link_row.dart",
+  "summary": "A row that opens something: an optional icon, a title and support, then an optional value and a chevron.",
+  "states": [
+    "default",
+    "value",
+    "busy",
+    "destructive",
+    "unavailable"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.index_row",
+    "parentConceptId": "catch.index_row",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.index_row"
+  },
+  "level": "L3",
+  "roleNoun": "Row",
+  "naming": {
+    "useCase": "Link",
+    "comparedWith": [
+      "catch.index_row"
+    ],
+    "reason": "The link row of R6. It always opens, so it takes no end: the chevron comes with it, and a row with no tap cannot be written."
+  }
+}
