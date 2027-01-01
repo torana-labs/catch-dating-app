@@ -52,7 +52,8 @@ extension EventSuccessPhoneAvailabilityPolicy on EventSuccessPhoneAvailability {
 bool eventSuccessStepIsActivity(EventRunOfShowStep? step) =>
     step?.stage == EventSuccessStage.activity;
 
-/// The setup explanation of when a guest-facing module can use phones.
+/// When guests see a tool on their phones, for the host's setup; null when they
+/// may at any time.
 String? eventSuccessPhoneAvailabilityNote(
   EventSuccessPhoneAvailability phoneAvailability,
   EventSuccessDurationShape durationShape,
