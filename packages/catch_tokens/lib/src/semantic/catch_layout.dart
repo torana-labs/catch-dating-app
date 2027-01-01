@@ -86,7 +86,6 @@ abstract final class CatchLayout {
   static const double personPolaroidMediaRadius = CatchSpacing.micro3;
   static const double photoSlotDeleteExtent = CatchSpacing.s7;
   static const double photoSlotDeleteControlInset = 34.0;
-  static const double countryCodeSelectorWidth = 136.0;
   // Shared roster board (design-system components/hosting/RosterBoard).
 
   static const int actionMenuMaxItems = 5;

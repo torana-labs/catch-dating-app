@@ -86,9 +86,6 @@ abstract final class CatchOpacity {
   static const double activityArtworkGlyph =
       GeneratedCatchOpacityTokens.activityArtworkGlyph;
 
-  /// Muted border on medium-contrast component shells (activity stamps).
-  static const double mutedBorder = 0.54;
-
   /// Confirm-dialog backdrop alpha from the implementation handoff.
   static const double confirmDialogScrim = 0.46;
 

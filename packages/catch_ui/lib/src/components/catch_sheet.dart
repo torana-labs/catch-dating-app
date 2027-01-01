@@ -258,7 +258,7 @@ class CatchSheet extends StatelessWidget {
         child: ClipRRect(
           borderRadius: _dockedCorners,
           child: ColoredBox(
-            color: CatchTokens.of(context).bg,
+            color: CatchTokens.of(context).ground,
             child: Column(
               children: [
                 Padding(
