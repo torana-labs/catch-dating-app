@@ -105,11 +105,7 @@ class HostMatchesBody extends StatelessWidget {
           );
     final leftOut = change.leftOut == 0
         ? null
-        : CatchNotice.inline(
-            key: const ValueKey<String>('host-matches-left-out'),
-            tone: CatchNoticeTone.warning,
-            body: l10n.hostMatchesLeftOut(count: change.leftOut),
-          );
+        : HostMatchesLeftOutNotice(count: change.leftOut);
     final needsYou = needs([
       if (failureAt(HostMatchesSpot.needs) case final error?)
         CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
@@ -274,10 +270,25 @@ class HostMatchesBeforeSection extends StatelessWidget {
       ),
       if (view.failureAt(HostMatchesSpot.courts) case final error?)
         CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
+      if (view.change.leftOut > 0)
+        HostMatchesLeftOutNotice(count: view.change.leftOut),
       view.needs(const []),
       view.footer,
     ]);
   }
+}
+
+/// Who the last draw left out, for as long as it is the last one.
+class HostMatchesLeftOutNotice extends StatelessWidget {
+  const HostMatchesLeftOutNotice({super.key, required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) => CatchNotice.inline(
+    tone: CatchNoticeTone.warning,
+    body: context.l10n.hostMatchesLeftOut(count: count),
+  );
 }
 
 /// A score or a turn only the host can settle.

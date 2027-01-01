@@ -147,6 +147,7 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
     final placeError = failedMutationError(
       ref.watch(EventSuccessController.resolveLateArrivalMutation),
     );
+    final change = hostMatchesChange(ref);
     final actions = HostLiveActions(
       context: context,
       ref: ref,
@@ -198,7 +199,15 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
                 error: state.needsError ?? alerts.error ?? state.error,
               );
           final matches = state.contests
-              ? _matches(context, state, actions, alerts, placeError, retry)
+              ? _matches(
+                  context,
+                  state,
+                  actions,
+                  alerts,
+                  change,
+                  placeError,
+                  retry,
+                )
               : null;
           final now =
               matches?.body ??
@@ -289,12 +298,12 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
     HostLiveState state,
     HostLiveActions actions,
     HostLiveNightAlerts alerts,
+    HostMatchesChange change,
     Object? placeError,
     VoidCallback retryNeeds,
   ) {
     final event = widget.event;
     final matches = ref.watch(hostMatchesControllerProvider(event));
-    final change = hostMatchesChange(ref);
     final online = !ref.watch(isObviouslyOfflineProvider);
     if (online && matches.board != null) _boardAsOf = _now;
     final live = HostMatchesLiveActions(

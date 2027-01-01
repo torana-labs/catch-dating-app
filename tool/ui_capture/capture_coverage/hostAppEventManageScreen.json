@@ -3,6 +3,13 @@
   "status": "captured",
   "priority": "P1",
   "captureIds": [
+    "host_matches_board",
+    "host_matches_standings",
+    "host_matches_turns",
+    "host_matches_turns_marks",
+    "host_matches_no_courts",
+    "host_matches_loading",
+    "host_matches_error",
     "host_event_changes_waiting",
     "host_event_requests",
     "host_event_requests_picking",
