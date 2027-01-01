@@ -130,6 +130,8 @@ class HostEventDefaultsBody extends StatelessWidget {
       sample: const ManagerEventSetupPreferences(),
       lane: CatchPageBodySize.reading,
       sectionsBuilder: (preferences) {
+        final now = DateTime.now();
+        final today = DateTime(now.year, now.month, now.day);
         final duration = preferences.usualDurationMinutes;
         final validity = preferences.offerValidityMinutes;
         final change = onRetryUpdate == null ? onChange : null;
@@ -147,6 +149,7 @@ class HostEventDefaultsBody extends StatelessWidget {
               key: const ValueKey<String>('event-defaults-unresolved'),
               onRetry: retry,
               sending: saving,
+              error: saveError,
             )
           else if (saveError case final error?)
             CatchLocalizedErrorBanner(
@@ -241,7 +244,7 @@ class HostEventDefaultsBody extends StatelessWidget {
                 optional: true,
                 value: preferences.timezone,
                 placeholder: timeZonePlace(marketTimeZone),
-                on: DateTime.now(),
+                on: today,
                 onChanged: change == null
                     ? null
                     : (zone) => change(preferences.copyWith(timezone: zone)),

@@ -473,7 +473,11 @@ class _OrganizerMomentEditScreenState
                                 key: const ValueKey('moment-audience-scopes'),
                                 label: l.hostMomentPlaces,
                                 placeholder: l.hostMomentPlacesAll,
-                                help: _audienceScopeIds.isEmpty
+                                // A longer list says it in its box.
+                                help:
+                                    _audienceScopeIds.isEmpty &&
+                                        places.length <=
+                                            CatchMultiChoiceField.inViewUpTo
                                     ? l.hostMomentPlacesAll
                                     : null,
                                 optional: true,

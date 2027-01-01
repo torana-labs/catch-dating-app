@@ -85,7 +85,8 @@ class _HostEventDefaultDraftState<T> extends State<HostEventDefaultDraft<T>> {
       _value = value;
       _edited = true;
     });
-    if (steps) _save();
+    // Leaving the places box brings a number past a limit back to it.
+    if (steps || !_focused) _save();
   }
 
   void _save() {

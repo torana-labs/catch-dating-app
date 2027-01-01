@@ -7,6 +7,7 @@ import 'package:catch_host_app/events/event_defaults_changes.dart';
 import 'package:catch_host_app/events/event_defaults_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_test_support/event_setup_views.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
@@ -173,6 +174,72 @@ void main() {
     expect(server.preferences.offerMessageTemplate, 'See you');
   });
 
+  testWidgets('a refused save shows what the server has, and frees the page', (
+    tester,
+  ) async {
+    final server = await _open(tester);
+    final held = server.held = Completer<void>();
+    await tester.ensureVisible(find.text('No refunds'));
+    await tester.tap(find.text('No refunds'));
+    await _settle(tester);
+    server.change((saved) => saved.copyWith(places: 50));
+    held.completeError(_turnedDown);
+    await _settle(tester);
+    expect(
+      tester
+          .widget<CatchChoiceTile>(
+            find.byKey(
+              const ValueKey<String>('host-event-defaults-refund-flexible'),
+            ),
+          )
+          .selected,
+      isTrue,
+    );
+    expect(find.text('50'), findsOneWidget);
+    expect(find.text('Save it again'), findsNothing);
+
+    server.held = null;
+    await tester.tap(find.text('No refunds'));
+    await _settle(tester);
+    expect(server.preferences.refundPolicy, 'strict');
+    expect(server.preferences.places, 50);
+  });
+
+  testWidgets('going back waits for a choice that is not sent yet', (
+    tester,
+  ) async {
+    final server = await _open(tester, pushed: true);
+    final held = server.held = Completer<void>();
+    await tester.ensureVisible(find.text('No refunds'));
+    await tester.tap(find.text('No refunds'));
+    await _settle(tester);
+    await tester.tap(
+      find.byKey(const ValueKey<String>('host-event-defaults-ask')),
+    );
+    await tester.pump();
+    await tester.binding.handlePopRoute();
+    await _settle(tester);
+    expect(find.byType(HostEventDefaultsScreen), findsOneWidget);
+
+    held.complete();
+    await _settle(tester);
+    await _settle(tester);
+    expect(server.preferences.refundPolicy, 'strict');
+    expect(server.preferences.bookingMode, 'askFirst');
+    expect(find.byType(HostEventDefaultsScreen), findsNothing);
+  });
+
+  testWidgets('a number of places past the limit saves the limit', (
+    tester,
+  ) async {
+    final server = await _open(tester);
+    await tester.enterText(_box('host-event-defaults-places'), '5000');
+    FocusManager.instance.primaryFocus!.unfocus();
+    await _settle(tester);
+    expect(find.text('1000'), findsOneWidget);
+    expect(server.preferences.places, 1000);
+  });
+
   testWidgets('a field left as it was keeps what a co-host saved meanwhile', (
     tester,
   ) async {
@@ -212,7 +279,17 @@ Finder _box(String key) => find.descendant(
   matching: find.byType(EditableText),
 );
 
-Future<_Server> _open(WidgetTester tester) async {
+const _turnedDown = BackendOperationException(
+  code: managerDefaultsChangedCode,
+  message: 'The event defaults changed before this save.',
+  context: BackendErrorContext(
+    service: BackendService.functions,
+    action: 'update organizer event defaults',
+  ),
+);
+
+/// Opens Event defaults, or with [pushed] over a page to go back to.
+Future<_Server> _open(WidgetTester tester, {bool pushed = false}) async {
   tester.view.physicalSize = const Size(390, 2600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -241,11 +318,25 @@ Future<_Server> _open(WidgetTester tester) async {
             ref.watch(uidProvider);
             return child!;
           },
-          child: const HostEventDefaultsScreen(organizerId: 'club-1'),
+          child: pushed
+              ? const SizedBox.shrink()
+              : const HostEventDefaultsScreen(organizerId: 'club-1'),
         ),
       ),
     ),
   );
+  if (pushed) {
+    unawaited(
+      tester
+          .state<NavigatorState>(find.byType(Navigator).first)
+          .push(
+            MaterialPageRoute<void>(
+              builder: (_) =>
+                  const HostEventDefaultsScreen(organizerId: 'club-1'),
+            ),
+          ),
+    );
+  }
   await _settle(tester);
   return server;
 }

@@ -57,77 +57,76 @@ class _HostEventDefaultsScreenState
   HostEventDefaultChange? _change;
   bool _offerUndo = false;
 
-  /// What was chosen here and the server has not shown back yet. The page
-  /// shows it at once, and it is sent as soon as no other save is on its way.
-  final _chosen = <HostEventDefault, Object?>{};
+  /// What was chosen here and is not saved yet: on its way, and waiting for
+  /// that save to end. The page shows both at once.
+  Map<HostEventDefault, Object?> _onItsWay = const {};
+  final _waiting = <HostEventDefault, Object?>{};
 
-  /// The defaults the last save was made from. The next one waits until they
-  /// have moved on, because every save names the version it changes.
-  ManagerEventSetupPreferences? _sentFrom;
-  Map<HostEventDefault, Object?> _sent = const {};
+  /// The host went back while something waited; the page closes after it.
+  bool _leaving = false;
 
-  ManagerEventSetupPreferences? get _saved => ref
-      .read(hostEventDefaultsControllerProvider(widget.organizerId))
-      .preferences;
-
-  ManagerEventSetupPreferences _withChosen(
-    ManagerEventSetupPreferences saved,
-  ) => _chosen.entries.fold(
-    saved,
-    (shown, chosen) => chosen.key.restore(shown, chosen.value),
+  static ManagerEventSetupPreferences _with(
+    ManagerEventSetupPreferences defaults,
+    Map<HostEventDefault, Object?> choices,
+  ) => choices.entries.fold(
+    defaults,
+    (shown, choice) => choice.key.restore(shown, choice.value),
   );
 
+  /// What the page shows: the newest defaults with every choice made here.
+  ManagerEventSetupPreferences? get _shown => switch (newestDefaults) {
+    null => null,
+    final newest => _with(_with(newest.preferences, _onItsWay), _waiting),
+  };
+
   void _changeDefaults(ManagerEventSetupPreferences next) {
-    final saved = _saved;
-    if (saved == null) return;
-    final change = HostEventDefaultChange.between(
-      _withChosen(saved),
-      next,
-      last: _change,
-    );
+    final shown = _shown;
+    if (shown == null) return;
+    final change = HostEventDefaultChange.between(shown, next, last: _change);
     if (change == null) return;
     _change = change;
     _offerUndo = true;
-    setState(() => _chosen[change.setting] = change.after);
-    _sendChosen();
+    _choose(change.setting, change.after);
   }
 
   void _undo(HostEventDefaultChange change) {
-    final saved = mounted ? _saved : null;
-    final back = saved == null ? null : change.undo(_withChosen(saved));
-    if (back == null) return;
+    final shown = mounted ? _shown : null;
+    if (shown == null || change.undo(shown) == null) return;
     _change = null;
     _offerUndo = false;
-    setState(() => _chosen[change.setting] = change.before);
-    _sendChosen();
+    _choose(change.setting, change.before);
   }
 
-  void _sendChosen() {
-    final saved = _saved;
-    if (saved == null || savingDefaults || retryDefaultsSave != null) return;
-    if (identical(saved, _sentFrom)) return;
-    // What went through is the server's to show, even where it changed it.
-    _chosen.removeWhere(
-      (setting, value) =>
-          setting.of(saved) == value ||
-          _sent.containsKey(setting) && _sent[setting] == value,
-    );
-    _sent = const {};
-    if (_chosen.isNotEmpty && saveDefaults(_withChosen(saved))) {
-      _sentFrom = saved;
-      _sent = {..._chosen};
+  void _choose(HostEventDefault setting, Object? value) {
+    setState(() => _waiting[setting] = value);
+    _sendWaiting();
+  }
+
+  void _sendWaiting() {
+    final newest = newestDefaults;
+    if (newest == null || savingDefaults || retryDefaultsSave != null) return;
+    final choices = {..._waiting};
+    _waiting.clear();
+    if (saveNewestDefaults(_with(newest.preferences, choices))) {
+      _onItsWay = choices;
     }
   }
 
   @override
   void defaultsSaveEnded({required bool saved}) {
-    if (saved) {
-      _sendChosen();
-    } else if (retryDefaultsSave == null) {
-      // Nothing waits for Retry, so the next change sends this one too.
-      _sentFrom = null;
-      _sent = const {};
+    setState(() {
+      // A save that may have arrived keeps what it holds on the page, and what
+      // waits behind it. One that did not leaves the page as the server has
+      // it, and the page says why.
+      if (retryDefaultsSave == null) _onItsWay = const {};
+      if (!saved && retryDefaultsSave == null) _waiting.clear();
+    });
+    if (saved) _sendWaiting();
+    if (!saved || _waiting.isNotEmpty || savingDefaults) {
+      if (!saved) _leaving = false;
+      return;
     }
+    if (_leaving) Navigator.of(context).pop();
   }
 
   /// The defaults as the server now has them: a change made here is in, so
@@ -156,10 +155,7 @@ class _HostEventDefaultsScreenState
     final organizerId = widget.organizerId;
     final provider = hostEventDefaultsControllerProvider(organizerId);
     final defaults = ref.watch(provider);
-    ref.listen(provider, (_, saved) {
-      _showSaved(saved);
-      _sendChosen();
-    });
+    ref.listen(provider, (_, saved) => _showSaved(saved));
     // Defaults without a currency of their own are in the organizer's market
     // currency, as a new event is. Prices read in that currency, so the page
     // waits for the organizer while it first loads instead of showing the
@@ -181,50 +177,58 @@ class _HostEventDefaultsScreenState
           );
     final save = ref.watch(HostEventCommands.defaultsMutation);
     final canPrice = member?.has(OrganizerPermission.money) ?? true;
-    return CatchRoot(
-      child: CatchScreen(
-        key: const ValueKey<String>('host-event-defaults-screen'),
-        topBar: CatchTopBar(
-          variant: CatchTopBarVariant.tool,
-          back: CatchTopBarBack(label: l10n.hostEventsBack),
-          title: l10n.hostEventsDefaultsTitle,
-          status: l10n.hostEventsDefaultsKicker,
-        ),
-        body: member != null && !member.has(OrganizerPermission.events)
-            ? OrganizerLockedBody(
-                member: member,
-                permission: OrganizerPermission.events,
-              )
-            : HostEventDefaultsBody(
-                state: read.isLoading
-                    ? const HostEventDefaultsState.loading()
-                    : defaults.showing(_withChosen),
-                saving: savingDefaults,
-                saveError: failedMutationError(save),
-                venues: catchAsyncStateFromAsyncValue(
-                  ref.watch(watchOrganizerEventVenuesProvider(organizerId)),
-                ).value,
-                marketCurrency: organizerMarketCurrency(organizer),
-                marketTimeZone: organizerMarketTimeZone(organizer),
-                canPrice: canPrice,
-                fallbackRefund: organizer
-                    ?.hostDefaults
-                    .eventPolicy
-                    .cancellationPolicyId
-                    .name,
-                policy: organizer == null
-                    ? null
-                    : OrganizerEventPolicyEditor(
-                        key: ValueKey<String>(organizer.id),
-                        organizer: organizer,
-                        canPrice: canPrice,
-                      ),
-                onChange: _changeDefaults,
-                onRetryUpdate: retryDefaultsSave,
-                onRetry: () => ref.invalidate(
-                  managerEventSetupDefaultsViewProvider(organizerId),
+    return PopScope(
+      // What waits behind a save goes first; a page that says it is not sure
+      // can always be left.
+      canPop: _waiting.isEmpty || retryDefaultsSave != null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _leaving = true;
+      },
+      child: CatchRoot(
+        child: CatchScreen(
+          key: const ValueKey<String>('host-event-defaults-screen'),
+          topBar: CatchTopBar(
+            variant: CatchTopBarVariant.tool,
+            back: CatchTopBarBack(label: l10n.hostEventsBack),
+            title: l10n.hostEventsDefaultsTitle,
+            status: l10n.hostEventsDefaultsKicker,
+          ),
+          body: member != null && !member.has(OrganizerPermission.events)
+              ? OrganizerLockedBody(
+                  member: member,
+                  permission: OrganizerPermission.events,
+                )
+              : HostEventDefaultsBody(
+                  state: read.isLoading
+                      ? const HostEventDefaultsState.loading()
+                      : defaults.showing(_shown),
+                  saving: savingDefaults,
+                  saveError: failedMutationError(save),
+                  venues: catchAsyncStateFromAsyncValue(
+                    ref.watch(watchOrganizerEventVenuesProvider(organizerId)),
+                  ).value,
+                  marketCurrency: organizerMarketCurrency(organizer),
+                  marketTimeZone: organizerMarketTimeZone(organizer),
+                  canPrice: canPrice,
+                  fallbackRefund: organizer
+                      ?.hostDefaults
+                      .eventPolicy
+                      .cancellationPolicyId
+                      .name,
+                  policy: organizer == null
+                      ? null
+                      : OrganizerEventPolicyEditor(
+                          key: ValueKey<String>(organizer.id),
+                          organizer: organizer,
+                          canPrice: canPrice,
+                        ),
+                  onChange: _changeDefaults,
+                  onRetryUpdate: retryDefaultsSave,
+                  onRetry: () => ref.invalidate(
+                    managerEventSetupDefaultsViewProvider(organizerId),
+                  ),
                 ),
-              ),
+        ),
       ),
     );
   }

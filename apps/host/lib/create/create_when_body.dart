@@ -222,10 +222,10 @@ class CreateWhenBody extends StatelessWidget {
                               state.multiDay
                           ? null
                           : AppTimeFormatters.weekdayDayMonth(
-                              picked.add(
-                                Duration(
-                                  days: endsAt ~/ Duration.minutesPerDay,
-                                ),
+                              DateTime(
+                                picked.year,
+                                picked.month,
+                                picked.day + endsAt ~/ Duration.minutesPerDay,
                               ),
                             ),
                       onChanged: locked || startsAt == null

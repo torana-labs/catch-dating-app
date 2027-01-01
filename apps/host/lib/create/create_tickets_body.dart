@@ -155,8 +155,9 @@ class CreateTicketsBody extends StatelessWidget {
                     error: problems.contains(CreateProblem.price)
                         ? l10n.hostCreatePriceNeeded
                         : problems.contains(CreateProblem.priceTooHigh)
-                        ? l10n.hostCreatePriceTooHigh(
-                            price: EventFormatters.priceInPaise(
+                        ? CatchCopyScope.of(context).outsideLimits(
+                            null,
+                            EventFormatters.priceInPaise(
                               createHighestPriceMinor,
                               currencyCode: currency.code,
                             ),
