@@ -9,6 +9,7 @@ import {describe, expect, it} from "vitest";
 const read = (relative: string) => fs.readFileSync(fileURLToPath(new URL(relative, import.meta.url)), "utf8");
 const notice = read("../../../catch_ui/lib/src/components/catch_notice.dart");
 const errorState = read("../../../catch_ui/lib/src/components/catch_error_state.dart");
+const stateLayout = read("../../../catch_ui/lib/src/components/catch_state_layout.dart");
 const layout = read("../../../catch_tokens/lib/src/semantic/catch_layout.dart");
 const opacity = read("../../../catch_tokens/lib/src/semantic/catch_opacity.dart");
 const iconSize = read("../../../catch_tokens/lib/src/primitives/catch_icon_size.dart");
@@ -127,20 +128,23 @@ describe("CatchNotice.inline parity", () => {
 });
 
 describe("CatchErrorState parity", () => {
-  it("keeps the medallion, spacing, roles, line caps and retry sizes", () => {
-    expect(errorState).toContain("size: isCompact ? 48 : 64,\n          iconSize: isCompact ? 24 : 30,");
-    expect(errorCss).toContain("--catch-icon-tile-box: 48px;\n  --catch-icon-tile-glyph: 24px;");
-    expect(errorState).toContain("SizedBox(height: isCompact ? CatchSpacing.s3 : CatchSpacing.s4)");
-    expect(errorCss).toContain(".medallion + * { margin-top: var(--catch-space-s4); }");
-    expect(errorState).toContain("? CatchTextStyles.cardTitle(context)\n              : CatchTextStyles.titleL(context)");
-    expect(errorTs).toContain('variant={compact ? "title-row" : "title-top-bar"}');
-    expect(errorState).toContain("maxLines: isCompact ? 4 : 8");
-    expect(errorTs).toContain("maxLines={compact ? 4 : 8}");
-    expect(errorState).toContain("size: isCompact ? CatchButtonSize.md : CatchButtonSize.lg");
-    expect(errorTs).toContain('size={compact ? "md" : "lg"}');
-    expect(errorState).toContain("constraints: const BoxConstraints(maxWidth: 420)");
-    expect(errorCss).toContain("box-sizing: content-box;\n  max-width: 420px;");
-    expect(errorState).toContain("spacing: CatchSpacing.s3,\n            runSpacing: CatchSpacing.s2,");
+  it("keeps the circle, spacing, roles, line cap and padding", () => {
+    expect(stateLayout).toContain("CatchIconTile.error(icon: icon, iconSize: _glyph)");
+    const glyph = Number(stateLayout.match(/_glyph = (\d+);/)?.[1]);
+    expect(errorCss).toContain(`[data-recipe="error"] { --catch-icon-tile-glyph: ${glyph}px; }`);
+    expect(stateLayout).toContain("spacing: CatchSpacing.s5,");
+    expect(errorCss).toContain(".medallion + * { margin-top: var(--catch-space-s5); }");
+    expect(stateLayout).toContain("spacing: CatchSpacing.s1,");
+    expect(errorCss).toContain(".error > p { margin: var(--catch-space-s1) 0 0; }");
+    expect(stateLayout).toContain("variant: CatchTextVariant.titleBar,");
+    expect(errorTs).toContain('variant="title-bar"');
+    const lines = Number(stateLayout.match(/_messageLines = (\d+);/)?.[1]);
+    expect(errorTs).toContain(`maxLines={${lines}}`);
+    const width = Number(stateLayout.match(/_maxWidth = (\d+);/)?.[1]);
+    expect(errorCss).toContain(`max-width: ${width}px;`);
+    expect(stateLayout).toMatch(/spacing: CatchSpacing\.s3,\s+runSpacing: CatchSpacing\.s2,/);
     expect(errorCss).toContain("gap: var(--catch-space-s2) var(--catch-space-s3);");
+    expect(errorState).toMatch(/CatchErrorStateMode\.compact\s+\? CatchSpacing\.s4\s+: CatchSpacing\.s5/);
+    expect(errorCss).toContain('.error[data-mode="compact"] { padding: var(--catch-space-s4); }');
   });
 });

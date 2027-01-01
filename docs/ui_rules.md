@@ -386,6 +386,9 @@ Check: audit fit pass at 390, 320 and `--text-scale 1.3`.
   the page's own sections (`CatchAsyncBody` for one read), so a screen never
   draws a loading layout. Only a page's first empty or failed state centers;
   under a header it follows the header.
+- An empty and a failed page look like siblings: an icon in a grey circle, a
+  `title-bar` title, a sentence in `body`, one 48 button. Only the failure's
+  icon is red. The title of a failure names what didn't load.
 - Empty is one sentence and one action. A missing value does not change what
   a block looks like.
 - A detail screen whose title loads late is handed the known name when it

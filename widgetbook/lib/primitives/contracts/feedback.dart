@@ -127,7 +127,6 @@ Widget catchEmptyStateContractStates(BuildContext context) {
       'stacked',
       'inline',
       'surface',
-      'bubble-icon',
       'with-action',
       'title-only',
       'message-only',
@@ -157,14 +156,6 @@ Widget catchEmptyStateContractStates(BuildContext context) {
           title: 'Private roster',
           message: 'Attendees appear after you join.',
           surface: true,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'bubble-icon',
-        child: CatchEmptyState(
-          icon: CatchIcons.people,
-          title: 'Private roster',
-          iconVariant: CatchIconTileVariant.bubble,
         ),
       ),
       WidgetbookContractStateCard(
