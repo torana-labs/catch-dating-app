@@ -58,13 +58,7 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
         : null;
     final requestedTargetUid = _optimisticTargetUid ?? activeRequest?.targetUid;
     final l10n = context.l10n;
-    Widget? failureOver(String uid) => switch (widget.actionState.error) {
-      final error? when _pressedUid == uid => CatchLocalizedErrorBanner(
-        error,
-        context: AppErrorContext.event,
-      ),
-      _ => null,
-    };
+    final error = widget.actionState.error;
     return CatchSection(
       children: [
         CatchFieldLanes.single(
@@ -86,7 +80,8 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
         else ...[
           // The card above names them, so the row only takes it back.
           if (requestedTargetUid != null) ...[
-            ?failureOver(requestedTargetUid),
+            if (error != null && _pressedUid == requestedTargetUid)
+              CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
             CatchIndexRow(
               title: l10n.companionRequestedRow,
               end: CatchRowEnd.action(
@@ -103,7 +98,8 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
           for (final candidate in widget.candidates.where(
             (profile) => profile.uid != requestedTargetUid,
           )) ...[
-            ?failureOver(candidate.uid),
+            if (error != null && _pressedUid == candidate.uid)
+              CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
             CatchIndexRow(
               leading: CatchAvatar.system(
                 size: CatchAvatarSize.md,

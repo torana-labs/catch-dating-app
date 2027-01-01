@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:catch_account/data/app_version_config_provider.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -7,6 +5,7 @@ import 'package:catch_pages/frame/force_update/update_required_controller.dart';
 import 'package:catch_pages/frame/force_update/update_required_keys.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,43 +14,29 @@ import 'package:material_ui/material_ui.dart';
 /// Blocking screen shown when the running app version is below [minVersion].
 ///
 /// The user cannot dismiss this screen — the only action is to go to the store.
-class UpdateRequiredScreen extends ConsumerStatefulWidget {
+class UpdateRequiredScreen extends ConsumerWidget {
   const UpdateRequiredScreen({super.key});
 
   @override
-  ConsumerState<UpdateRequiredScreen> createState() =>
-      _UpdateRequiredScreenState();
-}
-
-class _UpdateRequiredScreenState extends ConsumerState<UpdateRequiredScreen> {
-  Object? _error;
-
-  @override
-  Widget build(BuildContext context) => UpdateRequiredBody(
-    onUpdateNow: () => unawaited(_openStore()),
-    error: _error,
-  );
-
-  Future<void> _openStore() async {
-    setState(() => _error = null);
-    Object? error;
-    try {
-      final opened = await ref
-          .read(updateRequiredControllerProvider)
-          .openStore(
-            platform: defaultTargetPlatform,
-            config: ref.read(appVersionConfigProvider),
-          );
-      if (!opened) {
-        error = const ExternalActionException(
-          'Could not open the app store. Please update ${Brand.name} '
-          'from your device\'s app store.',
-        );
-      }
-    } on Object catch (failure) {
-      error = failure;
-    }
-    if (mounted) setState(() => _error = error);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final opening = ref.watch(UpdateRequiredController.openStoreMutation);
+    return UpdateRequiredBody(
+      error: failedMutationError(opening),
+      onUpdateNow: () =>
+          UpdateRequiredController.openStoreMutation.run(ref, (tx) async {
+            final opened = await tx
+                .get(updateRequiredControllerProvider)
+                .openStore(
+                  platform: defaultTargetPlatform,
+                  config: ref.read(appVersionConfigProvider),
+                );
+            if (opened) return;
+            throw const ExternalActionException(
+              'Could not open the app store. Please update ${Brand.name} '
+              'from your device\'s app store.',
+            );
+          }).ignore(),
+    );
   }
 }
 
