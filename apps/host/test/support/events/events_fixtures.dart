@@ -265,7 +265,6 @@ const publishReady = HostEventPublishState(
   status: HostEventPublishStatus.ready,
   eventTitle: 'Tuesday Trivia Night',
   published: true,
-  canPublish: true,
   setupRevision: 3,
 );
 
