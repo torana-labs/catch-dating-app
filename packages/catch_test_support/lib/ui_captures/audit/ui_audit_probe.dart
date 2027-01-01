@@ -217,6 +217,10 @@ Future<void> _auditOne(
   var height = fold;
   String? stop;
   var settle = false;
+  // Tests draw a shadow as a hard edge; a phone draws it soft. Set here, not in
+  // captureCatchWidget: the website's pictures share that file, and any change
+  // to it draws all of them again.
+  debugDisableShadows = false;
   try {
     for (pass = 1; pass <= 5; pass++) {
       final device = CaptureDevice(
@@ -287,6 +291,8 @@ Future<void> _auditOne(
     row['threw'] = '$error'.split('\n').first;
   } finally {
     FlutterError.onError = previousOnError;
+    // The test binding checks this before any tear-down runs.
+    debugDisableShadows = true;
   }
   while (tester.takeException() != null) {}
 
