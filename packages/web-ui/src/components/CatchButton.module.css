@@ -174,9 +174,11 @@
 [data-catch-theme="dark"] .button[data-variant="danger"] { --catch-button-fg: var(--catch-theme-primary-ink); }
 [data-catch-theme="dark"] [data-catch-theme="light"] .button[data-variant="danger"] { --catch-button-fg: var(--catch-palette-white); }
 
+/* Its label is centered, so only a long one comes this near the edge. */
 .button[data-full-width] {
   display: flex;
   width: 100%;
+  padding-inline: var(--catch-space-s3);
 }
 
 .content {

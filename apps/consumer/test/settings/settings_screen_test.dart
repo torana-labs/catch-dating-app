@@ -279,7 +279,28 @@ void main() {
       find.byKey(SettingsKeys.eventRemindersSwitch),
     );
     expect(eventRemindersField.value, isFalse);
-    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
+    // Over the switch it is about, and still there later.
+    final notice = find.widgetWithText(
+      CatchNotice,
+      'Something went wrong. Try again.',
+    );
+    await pumpFeatureUiFor(tester, const Duration(seconds: 30));
+    expect(notice, findsOneWidget);
+    final row = find.byKey(SettingsKeys.eventRemindersSwitch);
+    expect(
+      tester.getBottomLeft(notice).dy,
+      lessThanOrEqualTo(tester.getTopLeft(row).dy),
+    );
+    expect(
+      tester.getTopLeft(row).dy - tester.getBottomLeft(notice).dy,
+      lessThan(40),
+    );
+
+    // Another try takes it away.
+    userRepository.throwOnUpdate = false;
+    await tester.tap(row);
+    await pumpFeatureUi(tester);
+    expect(notice, findsNothing);
   });
 
   testWidgets('pending settings write freezes the whole settings surface', (
@@ -484,6 +505,31 @@ void main() {
     expect(authRepository.signOutCallCount, 1);
   });
 
+  testWidgets('a deletion that can’t be checked says so and asks nothing', (
+    tester,
+  ) async {
+    final safetyRepository = _FakeSettingsSafetyRepository()
+      ..previewError = StateError('offline');
+    final container = _settingsContainer(
+      user: buildUser(),
+      safetyRepository: safetyRepository,
+      blockedUsers: const [],
+    );
+    addTearDown(container.dispose);
+    await _pumpSettings(tester, container);
+    await tester.scrollUntilVisible(
+      find.byKey(SettingsKeys.deleteAccountRow),
+      300,
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(SettingsKeys.deleteAccountRow));
+    await pumpFeatureUi(tester);
+
+    expect(find.text('Delete account?'), findsNothing);
+    expect(find.byType(CatchNotice), findsOneWidget);
+    expect(safetyRepository.requestDeletionCallCount, 0);
+  });
+
   testWidgets('delete account confirmation delegates to controller', (
     tester,
   ) async {
@@ -603,7 +649,7 @@ class _FakeSettingsUserProfileRepository extends Fake
     implements UserProfileRepository {
   _FakeSettingsUserProfileRepository({this.throwOnUpdate = false});
 
-  final bool throwOnUpdate;
+  bool throwOnUpdate;
   String? updatedUid;
   Map<String, dynamic>? updatedFields;
 
@@ -625,10 +671,13 @@ class _FakeSettingsSafetyRepository extends Fake implements SafetyRepository {
   int requestDeletionCallCount = 0;
   String? unblockedUserId;
   Object? unblockError;
+  Object? previewError;
 
   @override
-  Future<AccountDeletionPreview?> previewAccountDeletion() async =>
-      const AccountDeletionPreview(closesOrganizers: ['Harbor Club']);
+  Future<AccountDeletionPreview?> previewAccountDeletion() async {
+    if (previewError case final error?) throw error;
+    return const AccountDeletionPreview(closesOrganizers: ['Harbor Club']);
+  }
 
   @override
   Future<void> requestAccountDeletion() async {

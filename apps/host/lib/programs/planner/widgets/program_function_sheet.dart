@@ -209,18 +209,22 @@ class _HostProgramFunctionSheetState extends State<HostProgramFunctionSheet> {
           CatchSection(
             children: [
               if (widget.function == null)
-                CatchControlField(
+                CatchChoiceField<HostProgramFunctionChoice>(
+                  key: const ValueKey<String>('host-programme-function-choice'),
                   label: l10n.hostProgramFunctionName,
-                  child: CatchChoiceInput<HostProgramFunctionChoice>(
-                    values: HostProgramFunctionChoice.of(widget.program.kind),
-                    itemLabelBuilder: (choice) => choice.label(l10n),
-                    itemKeyBuilder: (choice) => ValueKey<String>(
-                      'host-programme-function-choice-${choice.name}',
-                    ),
-                    selected: {?_choice},
-                    mode: CatchChipMode.single,
-                    onChanged: (selected) => _choose(selected.single),
-                  ),
+                  value: _choice,
+                  options: [
+                    for (final choice in HostProgramFunctionChoice.of(
+                      widget.program.kind,
+                    ))
+                      CatchSelectionMenuItem(
+                        value: choice,
+                        label: choice.label(l10n),
+                      ),
+                  ],
+                  onChanged: (choice) {
+                    if (choice != null) _choose(choice);
+                  },
                 ),
               if (widget.function != null ||
                   _choice == HostProgramFunctionChoice.other)

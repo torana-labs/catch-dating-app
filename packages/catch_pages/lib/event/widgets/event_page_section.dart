@@ -4,7 +4,9 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/event_page.dart';
 import 'package:catch_pages/event/event_page_state.dart';
 import 'package:catch_pages/reviews/review_keys.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/maps/map_preview.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -96,7 +98,7 @@ class EventHeroImage extends StatelessWidget {
             SizedBox(
               height:
                   MediaQuery.paddingOf(context).top +
-                  CatchTopBarTokens.compactRowMinHeight,
+                  CatchTopBarTokens.controlExtent,
             ),
             heading,
           ],
@@ -118,7 +120,7 @@ class EventHeroImage extends StatelessWidget {
 }
 
 /// How the event stands for this guest, said once and before anything else.
-class EventStatusSection extends StatelessWidget {
+class EventStatusSection extends StatefulWidget {
   const EventStatusSection({
     super.key,
     required this.status,
@@ -137,21 +139,30 @@ class EventStatusSection extends StatelessWidget {
   final VoidCallback? onWriteReview;
 
   @override
+  State<EventStatusSection> createState() => _EventStatusSectionState();
+}
+
+class _EventStatusSectionState extends State<EventStatusSection> {
+  // A share sheet points at the button that opened it.
+  final _inviteKey = GlobalKey();
+  final _calendarKey = GlobalKey();
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final body = status.body;
-    switch (status.kind) {
+    final body = widget.status.body;
+    switch (widget.status.kind) {
       case EventPageStatusKind.cancelled:
         return CatchNotice.inline(
           tone: CatchNoticeTone.danger,
-          title: body == null ? null : status.title,
-          body: body ?? status.title,
+          title: body == null ? null : widget.status.title,
+          body: body ?? widget.status.title,
         );
       case EventPageStatusKind.booked:
       case EventPageStatusKind.offer:
       case EventPageStatusKind.approved:
-        final calendar = onAddToCalendar;
-        final invite = onInvite;
+        final calendar = widget.onAddToCalendar;
+        final invite = widget.onInvite;
         return CatchSurface(
           block: CatchSurfaceBlock.spotlight,
           color: CatchSurfaceColor.ink,
@@ -162,13 +173,13 @@ class EventStatusSection extends StatelessWidget {
                 gap: CatchStackGap.g4,
                 children: [
                   CatchText(
-                    status.title,
+                    widget.status.title,
                     variant: CatchTextVariant.displaySection,
                   ),
                   if (body != null) CatchText(body),
                 ],
               ),
-              if (onCheckIn case final checkIn?)
+              if (widget.onCheckIn case final checkIn?)
                 CatchButton(
                   label: l10n.eventPageCheckIn,
                   variant: CatchButtonVariant.light,
@@ -182,22 +193,20 @@ class EventStatusSection extends StatelessWidget {
                   equal: true,
                   children: [
                     if (invite != null)
-                      Builder(
-                        builder: (anchor) => CatchButton(
-                          label: l10n.eventPageInvite,
-                          variant: CatchButtonVariant.light,
-                          fullWidth: true,
-                          onPressed: () => invite(anchor),
-                        ),
+                      CatchButton(
+                        key: _inviteKey,
+                        label: l10n.eventPageInvite,
+                        variant: CatchButtonVariant.light,
+                        fullWidth: true,
+                        onPressed: () => invite(_inviteKey.currentContext!),
                       ),
                     if (calendar != null)
-                      Builder(
-                        builder: (anchor) => CatchButton(
-                          label: l10n.eventPageAddToCalendar,
-                          variant: CatchButtonVariant.secondary,
-                          fullWidth: true,
-                          onPressed: () => calendar(anchor),
-                        ),
+                      CatchButton(
+                        key: _calendarKey,
+                        label: l10n.eventPageAddToCalendar,
+                        variant: CatchButtonVariant.secondary,
+                        fullWidth: true,
+                        onPressed: () => calendar(_calendarKey.currentContext!),
                       ),
                   ],
                 ),
@@ -209,14 +218,17 @@ class EventStatusSection extends StatelessWidget {
       case EventPageStatusKind.started:
       case EventPageStatusKind.attended:
       case EventPageStatusKind.ended:
-        final reviewLabel = status.reviewLabel;
+        final reviewLabel = widget.status.reviewLabel;
         return CatchSurface(
           child: CatchStack(
             children: [
               CatchStack(
                 gap: CatchStackGap.g2,
                 children: [
-                  CatchText(status.title, variant: CatchTextVariant.titleRow),
+                  CatchText(
+                    widget.status.title,
+                    variant: CatchTextVariant.titleRow,
+                  ),
                   if (body != null)
                     CatchText(
                       body,
@@ -225,7 +237,7 @@ class EventStatusSection extends StatelessWidget {
                     ),
                 ],
               ),
-              if (onManage case final manage?)
+              if (widget.onManage case final manage?)
                 CatchButton(
                   label: l10n.eventPageManage,
                   variant: CatchButtonVariant.secondary,
@@ -237,7 +249,7 @@ class EventStatusSection extends StatelessWidget {
                   key: ReviewKeys.writeReviewButton,
                   label: reviewLabel,
                   fullWidth: true,
-                  onPressed: onWriteReview,
+                  onPressed: widget.onWriteReview,
                 ),
             ],
           ),
@@ -256,6 +268,8 @@ class EventFactsSection extends StatelessWidget {
     required this.onOpenOrganizer,
     required this.onOpenMap,
     required this.onMessage,
+    this.messagePending = false,
+    this.messageFailure,
   });
 
   final EventPageState state;
@@ -263,6 +277,10 @@ class EventFactsSection extends StatelessWidget {
   final VoidCallback onOpenOrganizer;
   final VoidCallback? onOpenMap;
   final VoidCallback? onMessage;
+  final bool messagePending;
+
+  /// Why the chat with the host could not be opened.
+  final Object? messageFailure;
 
   @override
   Widget build(BuildContext context) {
@@ -271,6 +289,8 @@ class EventFactsSection extends StatelessWidget {
     final message = onMessage;
     return CatchSection(
       children: [
+        if (messageFailure case final error?)
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
         CatchIndexRow(
           leading: CatchAvatar(
             size: CatchAvatarSize.md.extent,
@@ -291,7 +311,7 @@ class EventFactsSection extends StatelessWidget {
               ? const CatchRowEnd.opens()
               : CatchRowEnd.action(
                   label: l10n.organizerPageMessageHost,
-                  onPressed: message,
+                  onPressed: messagePending ? null : message,
                 ),
           onTap: onOpenOrganizer,
         ),

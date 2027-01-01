@@ -34,10 +34,10 @@ Widget onboardingPhotosStepStates(BuildContext context) {
               state: OnboardingPhotosState.from(
                 profilePhotos: const [],
                 loadingIndices: loading,
-                profileCompletionOnly: false,
               ),
               callbacks: OnboardingPhotosCallbacks(
                 onContinue: null,
+                onLater: () {},
                 onSlotTapped: (_) {},
                 onReorderPhoto: (_, _) {},
               ),

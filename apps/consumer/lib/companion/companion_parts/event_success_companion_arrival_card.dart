@@ -6,11 +6,15 @@ class FirstHelloActionState {
     this.startPending = false,
     this.completePending = false,
     this.skipPending = false,
+    this.error,
   });
 
   final bool startPending;
   final bool completePending;
   final bool skipPending;
+
+  /// Why the last of these did not go through.
+  final Object? error;
 }
 
 class FirstHelloCheckInCard extends StatefulWidget {
@@ -74,6 +78,8 @@ class _FirstHelloCheckInCardState extends State<FirstHelloCheckInCard>
       return CompanionStageSurface(
         child: CatchStack(
           children: [
+            if (widget.actionState.error case final error?)
+              CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
             CatchButton(
               label: l10n
                   .eventSuccessEventSuccessCompanionArrivalMissionLabelStartFirstHello,
@@ -107,6 +113,7 @@ class _FirstHelloCheckInCardState extends State<FirstHelloCheckInCard>
         selectedAnswerId: selectedAnswerId,
         saving: saving,
         skipping: skipping,
+        error: widget.actionState.error,
         onAnswerSelected: (answerId) => setState(() => _answerId = answerId),
         onComplete: widget.onComplete == null ? null : _complete,
         onSkip: widget.onSkip,
@@ -131,6 +138,8 @@ class _FirstHelloCheckInCardState extends State<FirstHelloCheckInCard>
     setState(() => _starting = true);
     try {
       await onStart();
+    } on Object {
+      // The notice over the button says why.
     } finally {
       if (mounted) setState(() => _starting = false);
     }
@@ -156,6 +165,8 @@ class _FirstHelloCheckInCardState extends State<FirstHelloCheckInCard>
       // Both must complete before we hand off to the next moment, otherwise
       // the gradient sweep snaps off mid-animation when the moment changes.
       await Future.wait([celebrationFuture, onComplete(mission, answerId)]);
+    } on Object {
+      // The notice over the button says why.
     } finally {
       if (mounted) {
         setState(() {
@@ -178,6 +189,7 @@ class FirstHelloMissionEditor extends StatelessWidget {
     required this.onAnswerSelected,
     required this.onComplete,
     required this.onSkip,
+    this.error,
   });
 
   final EventSuccessArrivalMission mission;
@@ -187,6 +199,9 @@ class FirstHelloMissionEditor extends StatelessWidget {
   final ValueChanged<String> onAnswerSelected;
   final ValueChanged<String>? onComplete;
   final VoidCallback? onSkip;
+
+  /// Why completing or skipping did not go through.
+  final Object? error;
 
   @override
   Widget build(BuildContext context) {
@@ -210,6 +225,8 @@ class FirstHelloMissionEditor extends StatelessWidget {
               ),
           ],
         ),
+        if (error case final error?)
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
         CatchButton(
           label: l10n
               .eventSuccessEventSuccessCompanionArrivalMissionLabelCompleteCheckIn,

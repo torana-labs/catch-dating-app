@@ -37,6 +37,13 @@ class CompanionPaperScaffold extends StatelessWidget {
       format: catchFormatForActivity(event.activityKind),
       dock: showSelfCheckIn
           ? CatchDock.custom(
+              header: switch (selfCheckInActionState.error) {
+                final error? => CatchLocalizedErrorBanner(
+                  error,
+                  context: AppErrorContext.event,
+                ),
+                null => null,
+              },
               child: CompanionSelfCheckInSection(
                 event: event,
                 actionState: selfCheckInActionState,
@@ -419,7 +426,11 @@ class CompanionSelfCheckInSection extends StatelessWidget {
       builder: (context) => EventCheckInQrScannerSheet(eventId: event.id),
     );
     if (venueSessionToken != null && context.mounted) {
-      await onSelfCheckIn(venueSessionToken);
+      try {
+        await onSelfCheckIn(venueSessionToken);
+      } on Object {
+        // The notice over the button says why.
+      }
     }
   }
 }

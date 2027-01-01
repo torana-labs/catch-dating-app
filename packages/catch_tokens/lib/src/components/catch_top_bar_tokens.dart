@@ -2,10 +2,8 @@ import 'dart:math' as math;
 
 import 'package:catch_tokens/generated/catch_design_tokens.g.dart';
 import 'package:catch_tokens/src/primitives/catch_icon_size.dart';
-import 'package:catch_tokens/src/primitives/catch_radius.dart';
 import 'package:catch_tokens/src/primitives/catch_spacing.dart';
 import 'package:catch_tokens/src/semantic/catch_layout.dart';
-import 'package:catch_tokens/src/semantic/catch_platform_tokens.dart';
 
 /// Exact component tokens for CatchTopBar (top bar review, 20 Dec 2026).
 ///
@@ -14,37 +12,39 @@ import 'package:catch_tokens/src/semantic/catch_platform_tokens.dart';
 /// from its own roles in the token source: `titleTopBar`,
 /// `labelTopBarContext` and `bodyTopBarStatus`.
 abstract final class CatchTopBarTokens {
-  // Controls.
+  // Controls: back, close, icons and labels, each in a bordered capsule.
 
-  /// Back, close and icon actions on a solid bar: a bare glyph whose square is
-  /// the touch target, with no fill or outline.
-  static const double glyphControlExtent = CatchSpacing.s11;
+  /// How tall every control is, on every bar, and how wide one icon is: alone
+  /// in its capsule it makes a circle.
+  static const double controlExtent = CatchSpacing.s12;
+
+  /// A capsule's corner: round at one line, and still soft around two.
+  static const double controlRadius = controlExtent / 2;
 
   /// The glyph inside every bar control.
   static const double glyphSize = CatchIconSize.row;
 
-  /// Back and icon actions over a photo: a translucent circle, so the glyph
-  /// reads on any image. The touch target stays [glyphControlExtent].
-  static const double mediaControlExtent = GeneratedCatchSizeTokens.controlMd;
+  /// Between two capsules.
+  static const double controlGap = CatchSpacing.s2;
 
-  /// The media control's corner: a full circle.
-  static const double mediaControlRadius = CatchRadius.pill;
+  /// Beside a label or the title in its capsule.
+  static const double labelPadding = CatchSpacing.s4;
 
-  /// How far a leading glyph's touch target reaches into the gutter, so the
-  /// glyph itself lines up with the body's edge. The target is the platform's
-  /// minimum where that is larger than [glyphControlExtent].
-  static double get leadingOpticalInset =>
-      (math.max(
-            glyphControlExtent,
-            CatchPlatformTokens.minimumInteractiveExtent,
-          ) -
-          glyphSize) /
-      2;
+  /// Between an icon's own square and the label after it in one capsule.
+  static const double labelPaddingAfterGlyph = CatchSpacing.s2;
+
+  /// The chevron after a label that is the current choice, and its gap.
+  static const double chevronSize = CatchIconSize.xs;
+  static const double chevronGap = CatchSpacing.micro6;
+
+  /// Between the avatar and the edge of its capsule.
+  static const double avatarInset =
+      (controlExtent - GeneratedCatchSizeTokens.avatarMd) / 2;
+
+  /// Between the avatar and the title.
+  static const double avatarGap = CatchSpacing.s2;
 
   // Rows.
-
-  /// A phone bar's title row: one control tall, with or without controls.
-  static const double compactRowMinHeight = glyphControlExtent;
 
   /// The tablet row every bar but a moment draws.
   static const double wideRowHeight = CatchLayout.topBarHeight;
@@ -56,19 +56,6 @@ abstract final class CatchTopBarTokens {
 
   /// Under a phone bar's row.
   static const double compactPaddingBottom = CatchSpacing.s2;
-
-  /// Between the leading control and the titles.
-  static const double leadingGap = CatchSpacing.s1;
-
-  /// Between the titles and the trailing items.
-  static const double trailingGap = CatchSpacing.s3;
-
-  /// Between two trailing items.
-  static const double trailingItemGap = CatchSpacing.s1;
-
-  /// Before a text action's label; nothing follows it, so it ends on the
-  /// page's content edge.
-  static const double textActionPaddingStart = CatchSpacing.s3;
 
   /// Between the context line, the title and the status line.
   static const double titleStackGap = CatchSpacing.micro2;
@@ -88,38 +75,26 @@ abstract final class CatchTopBarTokens {
   /// Under the view switcher in a bar's navigation slot.
   static const double navigationPaddingBottom = CatchSpacing.s3;
 
-  // Measures: what a phone row needs, for a bar choosing how its text
-  // actions show.
+  // Measures: what a phone row needs, for a bar choosing how its labels show.
 
-  /// One glyph's touch target.
-  static double get glyphTargetExtent => math.max(
-    glyphControlExtent,
-    CatchPlatformTokens.minimumInteractiveExtent,
-  );
+  /// A label [label] wide in its capsule, or in the one it shares with the
+  /// icons before it.
+  static double labelExtent(double label, {bool afterGlyph = false}) =>
+      afterGlyph
+      ? labelPaddingAfterGlyph + label + labelPadding
+      : math.max(controlExtent, label + labelPadding * 2);
 
-  /// A text action whose label is [label] wide.
-  static double textActionExtent(double label) => math.max(
-    CatchPlatformTokens.minimumInteractiveExtent,
-    textActionPaddingStart + label,
-  );
-
-  /// The width a phone row takes to show its [title] whole beside [glyphs]
-  /// toolbar glyphs and the [others], each as wide as it says.
+  /// The width a phone row takes to show its [title], with whatever holds it,
+  /// whole beside back or close when [leading], and the [pieces] at its end.
   static double compactRowExtent({
     required double title,
     required bool leading,
-    required int glyphs,
-    required List<double> others,
-  }) {
-    final items = glyphs + others.length;
-    return [
-      title,
-      if (leading) glyphTargetExtent + leadingGap,
-      if (items > 0) trailingGap + trailingItemGap * (items - 1),
-      glyphTargetExtent * glyphs,
-      ...others,
-    ].reduce((sum, width) => sum + width);
-  }
+    required Iterable<double> pieces,
+  }) => [
+    title,
+    if (leading) controlExtent + controlGap,
+    for (final piece in pieces) controlGap + piece,
+  ].reduce((sum, width) => sum + width);
 
   // A phone page's title, and how it shrinks into the bar as the page scrolls.
 
@@ -149,63 +124,17 @@ abstract final class CatchTopBarTokens {
   static const double glassFill = 0.72;
   static const double glassBlurSigma = 20;
 
-  // A pushed phone page's floating pieces: back, the title and the actions,
-  // each on its own see-through capsule.
-
-  /// A piece's height, and the width of a round one.
-  static const double floatingExtent = CatchSpacing.s12;
-
-  /// A piece's corner: round at one line, and still soft around two.
-  static const double floatingRadius = floatingExtent / 2;
-
-  /// Between two pieces.
-  static const double floatingGap = CatchSpacing.s2;
-
-  /// Beside the title or a label in its capsule.
-  static const double floatingPadding = CatchSpacing.s4;
-
-  /// Between the avatar and the edge of its capsule.
-  static const double floatingAvatarInset =
-      (floatingExtent - GeneratedCatchSizeTokens.avatarMd) / 2;
-
-  /// Between the avatar and the title.
-  static const double floatingAvatarGap = CatchSpacing.s2;
+  // The page fading out under a pushed phone page's pieces.
 
   /// How far below the bar the page takes to come back from the fade.
   static const double fadeTail = CatchSpacing.s4;
 
   /// How much of the bar itself the fade runs over: the end of its row, so only
   /// a hint of what passes shows through the pieces.
-  static const double fadeOverlap = floatingExtent / 4 + compactPaddingBottom;
+  static const double fadeOverlap = controlExtent / 4 + compactPaddingBottom;
 
   /// How far the title has shrunk before its capsule starts to show.
   static const double capsuleStart = 0.6;
-
-  /// The width a phone row takes when its actions share one capsule and its
-  /// main action is solid. [title] is the title with whatever holds it,
-  /// [others] what stands on its own before the capsule (a live badge),
-  /// [grouped] the labels in the capsule beside [glyphs], and [main] the solid
-  /// button, or null without one.
-  static double groupedRowExtent({
-    required double title,
-    required bool leading,
-    required int glyphs,
-    required List<double> grouped,
-    required double? main,
-    List<double> others = const [],
-  }) => [
-    title,
-    for (final other in others) floatingGap + other,
-    if (leading) floatingExtent + floatingGap,
-    if (glyphs > 0 || grouped.isNotEmpty)
-      floatingGap + math.max(floatingExtent, glyphTargetExtent * glyphs),
-    ...grouped,
-    if (main != null) floatingGap + main,
-  ].reduce((sum, width) => sum + width);
-
-  /// A label [label] wide in a capsule or a solid button.
-  static double pillExtent(double label) =>
-      math.max(floatingExtent, label + floatingPadding * 2);
 
   // Policies.
 

@@ -70,51 +70,40 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
       final policy = event.effectiveEventPolicy;
       return CatchSection(
         key: const ValueKey<String>('edit-policy-locked'),
-        title: l10n.hostsEditHostedEventScreenLabelEventPolicy,
         footer: CatchText(
           l10n.hostsEditHostedEventScreenTextCapacityPricingAdmissionAnd,
           variant: CatchTextVariant.bodySmall,
           tone: CatchTextTone.secondary,
         ),
         children: [
-          CatchField.read(
-            copy: copy,
-            title: l10n.hostsEditHostedEventScreenLabelCapacity,
-            valueText: l10n.hostsEditHostedEventScreenVisiblecopyCapacitylimit(
+          CatchFactRow(
+            label: l10n.hostsEditHostedEventScreenLabelCapacity,
+            value: l10n.hostsEditHostedEventScreenVisiblecopyCapacitylimit(
               capacityLimit: event.capacityLimit,
             ),
-            icon: CatchIcons.people,
           ),
-          CatchField.read(
-            copy: copy,
-            title: l10n.hostsEditHostedEventScreenLabelPrice,
-            valueText: event.isFree
+          CatchFactRow(
+            label: l10n.hostsEditHostedEventScreenLabelPrice,
+            value: event.isFree
                 ? l10n.hostsEditHostedEventScreenVisiblecopyFree
                 : EventFormatters.priceInPaise(
                     event.priceInPaise,
                     currencyCode: event.currency,
                   ),
-            icon: CatchIcons.payment,
           ),
-          CatchField.read(
-            copy: copy,
-            title: l10n.hostsEditHostedEventScreenLabelAdmission,
-            valueText: editAdmissionPresetForPolicy(policy).title(l10n),
-            icon: CatchIcons.checkIn,
+          CatchFactRow(
+            label: l10n.hostsEditHostedEventScreenLabelAdmission,
+            value: editAdmissionPresetForPolicy(policy).title(l10n),
           ),
-          CatchField.read(
-            copy: copy,
-            title: l10n.hostsEditHostedEventScreenLabelCancellation,
-            body: policy.cancellationPolicy.title,
-            icon: CatchIcons.rules,
+          CatchFactRow(
+            label: l10n.hostsEditHostedEventScreenLabelCancellation,
+            value: policy.cancellationPolicy.title,
           ),
           if (policy.usesCrossPathsPairInventory)
-            CatchField.read(
-              copy: copy,
-              title: l10n.hostsEventPolicyStepTitleCrossPathsPairs,
-              valueText:
+            CatchFactRow(
+              label: l10n.hostsEventPolicyStepTitleCrossPathsPairs,
+              value:
                   '${policy.admissionPolicy.crossPathsPairInventory.reservedPairCapacity}',
-              icon: CatchIcons.people,
             ),
         ],
       );
@@ -134,7 +123,6 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
     );
     final cancellation = editCancellationPolicy(draft);
     return CatchSection(
-      title: l10n.hostsEditHostedEventScreenLabelEventPolicy,
       footer: CatchText(
         l10n.hostsEditHostedEventScreenTextEditableUntilTheFirst,
         variant: CatchTextVariant.bodySmall,

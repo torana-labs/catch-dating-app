@@ -310,6 +310,11 @@
       "notes": "Direct companion post-event feedback form with submit mutation held pending."
     },
     {
+      "id": "event_success_companion_feedback_error",
+      "status": "captured",
+      "notes": "Direct companion post-event feedback form after a failed submit, with the notice over its button."
+    },
+    {
       "id": "event_success_companion_text_scale_2",
       "status": "captured",
       "notes": "Direct companion assignment moment captured at text scale 2.0."

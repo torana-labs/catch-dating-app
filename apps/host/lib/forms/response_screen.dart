@@ -393,7 +393,7 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
         .inTab(queue.sortTab!);
     final target = queue.targetIndex(left, 1, hasMore: false);
     if (left.isEmpty) {
-      await Navigator.of(context).maybePop();
+      hostWorkspaceBack(context);
     } else if (target < left.length) {
       _openStep(queue, left, target);
     } else {

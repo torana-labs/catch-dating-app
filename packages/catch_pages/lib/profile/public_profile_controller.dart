@@ -1,4 +1,5 @@
 import 'package:catch_safety/data/safety_repository.dart';
+import 'package:catch_safety/domain/person_report_reason.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -24,10 +25,10 @@ class PublicProfileController extends _$PublicProfileController {
 
   Future<void> reportUser({
     required String targetUserId,
-    required String reasonCode,
+    required PersonReportReason reason,
   }) async {
     await ref
         .read(safetyRepositoryProvider)
-        .reportUser(targetUserId: targetUserId, reasonCode: reasonCode);
+        .reportUser(targetUserId: targetUserId, reasonCode: reason.code);
   }
 }

@@ -14,12 +14,10 @@ name: Main CI alert
 # After each main push run, the alert job also reports, on the "Main CI is red"
 # issue, a commit whose push run was replaced before it ran and that no other
 # main push run covers; it triggers nothing (22 Nov 2026).
-# The golden-policy job keeps two more issues in step with main's macOS jobs
-# (owner decision, 22 Nov 2026): "Golden or capture failure", labelled
-# release-block:mobile so Release Readiness fails while it is open, when the
-# goldens or the capture render failed; and the report-only "Golden baselines
-# drifted", which dispatches the drifted suite's baseline workflow at that
-# commit. Those workflows only upload baselines for a person to commit.
+# The golden-policy job keeps one more issue in step with the nightly's Linux
+# render of every golden suite (owner decision, 22 Nov 2026): "Golden or capture
+# failure", labelled release-block:mobile so Release Readiness fails while it is
+# open. The "Golden baselines drifted" issue follows mac-release-checks.yml.
 # It reads only main's own runs and checks out main's code.
 # After each nightly, the semantic-budget job keeps one report-only "Semantic
 # gate over budget" issue in step with the merge-queue gates' nightly p95
@@ -138,15 +136,14 @@ jobs:
         run: node tool/ci/main_red_alert.mjs
 
   golden-policy:
-    name: Update the golden and capture issues
+    name: Update the golden failure issue
     needs: resolve
     if: ${{ needs.resolve.outputs.proceed == 'true' && needs.resolve.outputs.head_branch == 'main' && (needs.resolve.outputs.event == 'push' || needs.resolve.outputs.nightly == 'true') && contains(fromJSON('["success", "failure", "timed_out", "startup_failure"]'), needs.resolve.outputs.conclusion) }}
     runs-on: ubuntu-24.04
     # Up to 3 minutes waiting for a newer head run's alert to finish (settleToHead).
     timeout-minutes: 10
-    # actions: write only dispatches the dispatch-only baseline workflows.
     permissions:
-      actions: write
+      actions: read
       contents: read
       issues: write
     steps:
@@ -162,7 +159,7 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: ${{ steps.toolchain.outputs.node-version }}
-      - name: Open, update or close the golden and capture issues
+      - name: Open, update or close the golden failure issue
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ needs.resolve.outputs.run_id }}

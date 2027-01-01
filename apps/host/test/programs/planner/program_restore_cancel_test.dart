@@ -228,6 +228,7 @@ Future<_Writes> _openInvite(
   );
   final row = find.text('Dev Patel');
   await tester.ensureVisible(row);
+  await pumpFeatureUi(tester);
   await tester.tap(row);
   await pumpFeatureUi(tester);
   return writes;

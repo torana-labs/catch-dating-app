@@ -290,6 +290,40 @@ void main() {
     }
   });
 
+  testWidgets('at large text a switch drops before it breaks a word', (
+    tester,
+  ) async {
+    Future<(Rect, Rect)> rects(String title, double textScale) async {
+      await _pump(
+        tester,
+        CatchSettingRow(
+          title: title,
+          value: true,
+          onChanged: (_) {},
+          contractExemption: 'Test.',
+        ),
+        textScale: textScale,
+      );
+      return (
+        tester.getRect(find.text(title)),
+        tester.getRect(find.byType(CatchToggleInput)),
+      );
+    }
+
+    final (words, toggle) = await rects('Show newsletter', 2);
+    expect(toggle.top, greaterThanOrEqualTo(words.bottom));
+    expect(toggle.left, words.left);
+
+    // Shorter words, or ordinary text, leave it beside them.
+    for (final (title, scale) in [
+      ('Show it all', 2.0),
+      ('Show newsletter', 1.0),
+    ]) {
+      final (beside, end) = await rects(title, scale);
+      expect(end.left, greaterThan(beside.right), reason: title);
+    }
+  });
+
   for (final (name, end) in [
     ('opens', const CatchRowEnd.opens()),
     ('shows a value', const CatchRowEnd.value('4 guests')),

@@ -178,7 +178,12 @@ void main() {
 
     expect(find.text('Needs reconnecting'), findsOneWidget);
     expect(find.text('Not connected'), findsNothing);
-    expect(find.textContaining('New paid bookings'), findsOneWidget);
+    expect(
+      find.textContaining(
+        'so new bookings, memberships and form fees are paused',
+      ),
+      findsOneWidget,
+    );
     await tester.tap(find.byKey(const ValueKey('payments-razorpay-reconnect')));
     await tester.tap(
       find.byKey(const ValueKey('payments-razorpay-disconnect')),
@@ -496,7 +501,7 @@ void main() {
     expect(find.text('Needs reconnecting'), findsWidgets);
     expect(
       find.textContaining(
-        "${Brand.name}'s access to your Razorpay account was removed",
+        'Razorpay no longer lets ${Brand.name} into your account',
       ),
       findsOneWidget,
     );

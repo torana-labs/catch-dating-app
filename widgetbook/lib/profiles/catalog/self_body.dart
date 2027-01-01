@@ -138,13 +138,6 @@ Widget profileScreenSelfSectionStates(BuildContext context) {
         ),
       ),
       WidgetbookProfileStateCard(
-        label: 'inline editor variants',
-        child: const WidgetbookProfileSectionFrame(
-          height: WidgetbookPreviewLayout.profilePhonePreviewHeight,
-          child: _InlineEditorVariants(),
-        ),
-      ),
-      WidgetbookProfileStateCard(
         label: 'long content and text scale',
         child: WidgetbookProfileSectionFrame(
           height: WidgetbookPreviewLayout.profileEditorPreviewHeight,
@@ -392,21 +385,4 @@ Widget profileEditScreenStates(BuildContext context) {
       ),
     ],
   );
-}
-
-class _InlineEditorVariants extends StatefulWidget {
-  const _InlineEditorVariants();
-
-  @override
-  State<_InlineEditorVariants> createState() => _InlineEditorVariantsState();
-}
-
-class _InlineEditorVariantsState extends State<_InlineEditorVariants> {
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: CatchInsets.content,
-      children: [const ProfileInlineRelationshipGoalChoiceEntryEditor()],
-    );
-  }
 }
