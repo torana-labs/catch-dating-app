@@ -47,7 +47,7 @@ function TypedEvent({event, title, onCancel}: {event: NewEventController; title:
         </CatchStack>
       </CatchForm>
       {event.canImport ? (
-        <CatchStack align="start"><CatchButton label={words.useLink} onPressed={saving ? null : event.showLink} size="sm" variant="quiet" /></CatchStack>
+        <CatchStack align="start"><CatchButton label={words.useLink} onPressed={saving ? null : event.showLink} variant="quiet" /></CatchStack>
       ) : null}
     </CatchStack>
   );
@@ -57,7 +57,7 @@ function TypedEvent({event, title, onCancel}: {event: NewEventController; title:
 function LinkSteps({event, title}: {event: NewEventController; title: string}) {
   const {link: {state, flow, submit, confirm}} = event;
   const {stage, busy} = state;
-  const back = <CatchStack align="start"><CatchButton label={words.type} onPressed={busy ? null : event.showTyped} size="sm" variant="quiet" /></CatchStack>;
+  const back = <CatchStack align="start"><CatchButton label={words.type} onPressed={busy ? null : event.showTyped} variant="quiet" /></CatchStack>;
   switch (stage.name) {
     case "working":
       return (

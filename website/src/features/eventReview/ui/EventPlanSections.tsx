@@ -36,7 +36,7 @@ export function EventPlanSections({event, plan, retry}: {event: ReviewedEvent; p
   if (status === "loading") return <CatchSkeleton count={3} label={copy.planLoading} shape="rows" />;
   if (status === "failed") return <CatchStack align="start" gap={8}>
     <CatchText as="p" role="alert" tone="danger" variant="body-small">{copy.planFailed}</CatchText>
-    <CatchButton label={copy.retry} onPressed={retry} size="sm" variant="secondary" />
+    <CatchButton label={copy.retry} onPressed={retry} variant="secondary" />
   </CatchStack>;
   const contests = run && contestsOf(run);
   const outside = plan.editing === null;

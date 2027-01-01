@@ -14,8 +14,7 @@ export function PlanProblems({problems, takeFix, pending}: {problems: readonly E
     {problems.map(({reason, message, fixes}) => <CatchStack gap={8} key={`${reason} ${message}`}>
       <CatchText as="p" tone="danger" variant="body-small">{message}</CatchText>
       {fixes.length ? <CatchStack direction="row" gap={8} wrap>
-        {fixes.map(({label, input}) => <CatchButton key={label} label={label.replace(/\.$/u, "")} onPressed={pending ? null : () => takeFix(input)}
-          size="sm" variant="secondary" />)}
+        {fixes.map(({label, input}) => <CatchButton key={label} label={label.replace(/\.$/u, "")} onPressed={pending ? null : () => takeFix(input)} variant="secondary" />)}
       </CatchStack> : null}
     </CatchStack>)}
   </CatchStack>;
@@ -38,8 +37,8 @@ export function PlanEditor({title, plan, change, children}: {title: string; plan
           {plan.saveProblems.length ? <PlanProblems pending={plan.saving} problems={plan.saveProblems} takeFix={plan.takeFix} /> : null}
           {plan.saveFailed ? <CatchText as="p" role="alert" tone="danger" variant="body-small">{copy.edit[plan.saveFailed]}</CatchText> : null}
           <CatchStack direction="row" gap={8} wrap>
-            <CatchButton label={copy.edit.save} onPressed={noop} size="md" status={plan.saving ? "loading" : "idle"} type="submit" variant="primary" />
-            <CatchButton label={copy.edit.cancel} onPressed={() => plan.edit(null)} size="md" variant="quiet" />
+            <CatchButton label={copy.edit.save} onPressed={noop} status={plan.saving ? "loading" : "idle"} type="submit" variant="primary" />
+            <CatchButton label={copy.edit.cancel} onPressed={() => plan.edit(null)} variant="quiet" />
           </CatchStack>
         </CatchStack>
       </CatchForm>

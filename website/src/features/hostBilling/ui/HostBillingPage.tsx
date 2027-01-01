@@ -72,13 +72,13 @@ export function HostBillingView(props: HostBillingController) {
             <CatchText tone="secondary" variant="body-small">{copy.loading}</CatchText>
           </CatchStack> : null}
           {signedOut ? <CatchGroundCard ground="white" outlined>
-            <CatchStack align="start"><SignInButton label={copy.signedOut.action} size="md" variant="primary" /></CatchStack>
+            <CatchStack align="start"><SignInButton label={copy.signedOut.action} variant="primary" /></CatchStack>
           </CatchGroundCard> : null}
           {phase === "noOrganizers" ? <CatchEmptyState message={copy.noOrganizers.message}
             title={copy.noOrganizers.title} /> : null}
           {phase === "notOwner" ? <CatchEmptyState message={copy.notOwner} /> : null}
           {phase === "failed" ? <CatchEmptyState
-            actions={<CatchButton label={copy.retry} onPressed={props.refresh} size="md" variant="secondary" />}
+            actions={<CatchButton label={copy.retry} onPressed={props.refresh} variant="secondary" />}
             message={copy.failed} /> : null}
           {phase === "ready" ? <BillingSections {...props} /> : null}
         </CatchFlowLayout>
@@ -168,12 +168,12 @@ function PlanSection(props: HostBillingController & {view: PlanView}) {
         </CatchText> : null}
         {actions.canBuy ? <>
           <CatchText as="p" tone="secondary" variant="body-small">{fill(copy.plan.buyBody, {amount: fee})}</CatchText>
-          <CatchButton label={copy.plan.buy} onPressed={acting ? undefined : props.buyToolsOnly} size="md" variant="secondary" />
+          <CatchButton label={copy.plan.buy} onPressed={acting ? undefined : props.buyToolsOnly} variant="secondary" />
         </> : null}
         {actions.canPay && view.paymentUrl ? <CatchButton label={fill(copy.plan.pay, {amount: fee})}
-          onPressed={() => props.openPayment(view.paymentUrl!)} size="md" variant="primary" /> : null}
+          onPressed={() => props.openPayment(view.paymentUrl!)} variant="primary" /> : null}
         {actions.canCancel ? <CatchButton label={plan.status === "pendingPayment" ? copy.plan.cancelPending : copy.plan.cancel}
-          onPressed={acting ? undefined : props.cancelToolsOnly} size="md" variant="secondary" /> : null}
+          onPressed={acting ? undefined : props.cancelToolsOnly} variant="secondary" /> : null}
         {acting ? <CatchText as="p" role="status" tone="secondary" variant="body-small">{copy.plan.working}</CatchText> : null}
         {props.actionError ? <CatchText as="p" role="alert" tone="danger" variant="body-small">
           {props.actionError === "changed" ? copy.plan.changed : copy.plan.actionFailed}

@@ -1,15 +1,14 @@
 /*
  * Flutter CatchButton (catch_button.dart, CatchButtonTokens): a 10px rectangle
  * (radius-button, the owner's 14 Dec 2026 call amending D26) with the
- * canvas's 1.5px stroke; lg 48px with s5 sides, md 40px with s4, both with the control
- * role at 600, and sm 32px with s3 and the context role at 600; a label-color overlay of
+ * canvas's 1.5px stroke; lg 48px with s5 sides and the control role at 600, and
+ * sm 36px with 14px sides and label-action; a label-color overlay of
  * 8% (filled) or 5% (outline and quiet) on hover and 14% on press; a 0.97 press
- * scale; a 2px ring 2px outside the button; 40% opacity when disabled. On a
- * phone every size keeps the 44px touch target. A surface that draws a
+ * scale; a 2px ring 2px outside the button; 40% opacity when disabled. A surface that draws a
  * different small button, such as the site header and the footer's top band
  * (the canvas's 38px .b.sm), sets --catch-button-sm-height, -pad and -size.
- * At the end of a row, and in a notice, it is CatchButton.row: 36px with
- * 14px sides, label-action, on a quiet fill with no outline.
+ * The small button is CatchButton.row: a secondary one is a quiet fill with no
+ * outline.
  */
 .button {
   --catch-button-height: 48px;
@@ -22,7 +21,6 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  min-width: var(--catch-interaction-ios-minimum-extent);
   min-height: var(--catch-button-height);
   margin: 0;
   padding: var(--catch-space-s2) var(--catch-button-pad);
@@ -53,23 +51,11 @@
   transition: opacity var(--catch-motion-fast) var(--catch-motion-standard-curve);
 }
 
-.button[data-size="md"] {
-  --catch-button-height: 40px;
-  --catch-button-pad: var(--catch-space-s4);
-}
-
 .button[data-size="sm"] {
-  --catch-button-height: var(--catch-button-sm-height, 32px);
-  --catch-button-pad: var(--catch-button-sm-pad, var(--catch-space-s3));
-  font-size: var(--catch-button-sm-size, var(--catch-typography-web-context-size));
-  line-height: var(--catch-typography-web-context-line-height);
-}
-
-.button[data-place="row"] {
-  --catch-button-height: 36px;
-  --catch-button-pad: var(--catch-space-micro14);
+  --catch-button-height: var(--catch-button-sm-height, 36px);
+  --catch-button-pad: var(--catch-button-sm-pad, var(--catch-space-micro14));
   padding-block: var(--catch-space-s1);
-  font-size: var(--catch-typography-role-label-action-size);
+  font-size: var(--catch-button-sm-size, var(--catch-typography-role-label-action-size));
   line-height: var(--catch-typography-role-label-action-line-height);
 }
 
@@ -91,6 +77,19 @@
   --catch-button-fg: var(--catch-theme-ink);
   --catch-button-border: transparent;
   --catch-button-overlay: 0.05;
+}
+
+/*
+ * A quiet button that doesn't fill its width is words without a box. They
+ * start where the content starts; the tint and the focus ring reach 8 past
+ * them, in the margin, and take no room. CatchStack keeps such a button 16
+ * from the one beside it.
+ */
+.button[data-bare] {
+  --catch-button-pad: var(--catch-space-s2);
+  justify-content: flex-start;
+  margin-inline: calc(-1 * (var(--catch-space-s2) + var(--catch-stroke-control)));
+  text-align: start;
 }
 
 /*
@@ -132,14 +131,14 @@
  * Flutter's _ButtonPalette.row: the grey of a tile on the page and in a white
  * box, and the white of a box in a box on everything else.
  */
-.button[data-place="row"][data-variant="secondary"] {
+.button[data-size="sm"][data-variant="secondary"] {
   --catch-button-bg: var(--catch-theme-tile);
   --catch-button-fg: var(--catch-theme-ink);
   --catch-button-border: transparent;
   --catch-button-overlay: 0.08;
 }
 
-.button[data-place="row"][data-variant="secondary"]:not([data-on="ground"], [data-on="nested"]) {
+.button[data-size="sm"][data-variant="secondary"]:not([data-on="ground"], [data-on="nested"]) {
   --catch-button-bg: var(--catch-theme-nested);
 }
 
@@ -181,13 +180,20 @@
   padding-inline: var(--catch-space-s3);
 }
 
+/*
+ * The 44px minimum sits here and not on the button: a minimum of the button's
+ * own would let a full row squeeze it until its longest word touched the edge.
+ */
 .content {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--catch-button-gap);
-  min-width: 0;
+  box-sizing: border-box;
+  min-width: max(0px, var(--catch-interaction-ios-minimum-extent) - 2 * (var(--catch-button-pad) + var(--catch-stroke-control)));
 }
+
+.button[data-bare] > .content { justify-content: flex-start; }
 
 .label { min-width: 0; }
 
@@ -209,7 +215,7 @@
 .button:not(:disabled):not([aria-disabled="true"]):not([data-static]):active { transform: scale(0.97); }
 
 @media (hover: hover) {
-  .button[data-variant="secondary"]:not([data-place]):not(:disabled):not([aria-disabled="true"]):not([data-static]):hover {
+  .button[data-variant="secondary"]:not([data-size="sm"]):not(:disabled):not([aria-disabled="true"]):not([data-static]):hover {
     --catch-button-border: var(--catch-theme-ink);
   }
 }

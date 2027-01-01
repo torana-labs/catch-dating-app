@@ -223,8 +223,8 @@ export function CatchConsentBanner({allow, customize, details, detailsLabel, lab
           </div>
           <div className={styles.footer} ref={footer}>
             <CatchStack gap={8}>
-              <CatchButton fullWidth label={customize.saveLabel} onPressed={() => customize.onSave(ticked)} size="md" variant="primary" />
-              <CatchButton fullWidth label={customize.backLabel} onPressed={() => show(false)} size="md" variant="quiet" />
+              <CatchButton fullWidth label={customize.saveLabel} onPressed={() => customize.onSave(ticked)} variant="primary" />
+              <CatchButton fullWidth label={customize.backLabel} onPressed={() => show(false)} variant="quiet" />
             </CatchStack>
           </div>
         </Fragment>
@@ -239,15 +239,15 @@ export function CatchConsentBanner({allow, customize, details, detailsLabel, lab
           <div className={styles.footer} ref={footer}>
             <div className={styles.choices}>
               <div className={allow.shortLabel ? styles.wideOnly : undefined}>
-                <CatchButton fullWidth label={allow.label} onPressed={allow.onPressed} size="md" variant="primary" />
+                <CatchButton fullWidth label={allow.label} onPressed={allow.onPressed} variant="primary" />
               </div>
               {allow.shortLabel ? (
                 <div className={styles.phoneOnly}>
-                  <CatchButton fullWidth label={allow.shortLabel} onPressed={allow.onPressed} size="md" variant="primary" />
+                  <CatchButton fullWidth label={allow.shortLabel} onPressed={allow.onPressed} variant="primary" />
                 </div>
               ) : null}
-              <div><CatchButton fullWidth label={reject.label} onPressed={reject.onPressed} size="md" variant="secondary" /></div>
-              <div><CatchButton fullWidth label={customize.label} onPressed={() => show(true)} size="md" variant="quiet" /></div>
+              <div><CatchButton fullWidth label={reject.label} onPressed={reject.onPressed} variant="secondary" /></div>
+              <div><CatchButton fullWidth label={customize.label} onPressed={() => show(true)} variant="quiet" /></div>
             </div>
           </div>
         </Fragment>

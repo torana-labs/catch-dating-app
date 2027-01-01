@@ -52,13 +52,13 @@ export function ConnectedAgentsView(props: ConnectedAgentsController) {
         >
           {phase === "loading" ? <CatchSkeleton count={4} label={copy.loading} shape="rows" /> : null}
           {signedOut ? <CatchGroundCard ground="white" outlined>
-            <CatchStack align="start"><SignInButton label={copy.signedOut.action} size="md" variant="primary" /></CatchStack>
+            <CatchStack align="start"><SignInButton label={copy.signedOut.action} variant="primary" /></CatchStack>
           </CatchGroundCard> : null}
           {phase === "noOrganizers" ? <CatchEmptyState
-            actions={<CatchButton href="/host/" label={copy.noOrganizers.action} size="md" variant="secondary" />}
+            actions={<CatchButton href="/host/" label={copy.noOrganizers.action} variant="secondary" />}
             message={copy.noOrganizers.message} title={copy.noOrganizers.title} /> : null}
           {phase === "failed" ? <CatchEmptyState
-            actions={<CatchButton label={copy.retry} onPressed={props.refresh} size="md" variant="secondary" />}
+            actions={<CatchButton label={copy.retry} onPressed={props.refresh} variant="secondary" />}
             message={copy.failed} /> : null}
           {phase === "ready" && organizer ? <>
             <Approvals {...props.approvals} />
@@ -94,8 +94,8 @@ function ChangeAccess({agent, scopes, ticked, tick, save, saving, failed, close}
   return (
     <CatchDialog
       actions={<>
-        <CatchButton label={words.cancel} onPressed={saving ? null : close} size="md" variant="secondary" />
-        <CatchButton label={words.save} onPressed={save} size="md" status={saving ? "loading" : "idle"} variant="primary" />
+        <CatchButton label={words.cancel} onPressed={saving ? null : close} variant="secondary" />
+        <CatchButton label={words.save} onPressed={save} status={saving ? "loading" : "idle"} variant="primary" />
       </>}
       closeLabel={words.cancel}
       onClose={close}
@@ -164,12 +164,12 @@ function Approvals({approvals, listFailed, decide, deciding, outcome}: AgentAppr
               date: dayLabel(approval.requestedAt), deadline: deadlineLabel(approval.approveBy)})}</CatchText>
             <CatchStack direction="row" gap={8} wrap>
               {/* A whole event plan is read, changed and approved on its own page. */}
-              {approval.eventId ? <CatchButton href={`/host/events/review/?eventId=${encodeURIComponent(approval.eventId)}`} label={words.review} size="md"
-                variant="primary" /> : <CatchButton label={words.approve} onPressed={deciding ? null : () => decide(approval, "approve")} size="md"
+              {approval.eventId ? <CatchButton href={`/host/events/review/?eventId=${encodeURIComponent(approval.eventId)}`} label={words.review}
+                variant="primary" /> : <CatchButton label={words.approve} onPressed={deciding ? null : () => decide(approval, "approve")}
                 status={now === "approve" ? "loading" : "idle"} variant="primary" />}
               {/* An answer already given can only be finished. */}
               {approval.status === "approving" ? null : <CatchButton label={words.decline}
-                onPressed={deciding ? null : () => decide(approval, "decline")} size="md"
+                onPressed={deciding ? null : () => decide(approval, "decline")}
                 status={now === "decline" ? "loading" : "idle"} variant="secondary" />}
             </CatchStack>
           </CatchStack>
@@ -184,13 +184,13 @@ function Activity({phase, entries, today, showMore, loadingMore, retry}: AgentAc
   if (phase === "loading") return <CatchSkeleton count={3} label={words.loading} shape="rows" />;
   if (phase === "failed") return <CatchStack align="start" gap={8}>
     <CatchText as="p" role="alert" tone="danger" variant="body-small">{words.failed}</CatchText>
-    <CatchButton label={copy.retry} onPressed={retry} size="sm" variant="secondary" />
+    <CatchButton label={copy.retry} onPressed={retry} variant="secondary" />
   </CatchStack>;
   return (
     <CatchSection
       container="tile"
       empty={<CatchText as="p" tone="secondary" variant="body-small">{words.empty}</CatchText>}
-      footer={showMore ? <CatchStack align="start"><CatchButton label={words.more} onPressed={loadingMore ? null : showMore} size="sm"
+      footer={showMore ? <CatchStack align="start"><CatchButton label={words.more} onPressed={loadingMore ? null : showMore}
         status={loadingMore ? "loading" : "idle"} variant="secondary" /></CatchStack> : undefined}
       note={usedTodayLabel(today)}
       title={words.title}
@@ -213,7 +213,7 @@ function NoAgents({copied, copyAddress}: ConnectedAgentsController) {
           <CatchText as="p" tone="secondary" variant="body-small">{copy.empty.message}</CatchText>
         </CatchStack>
         <CatchText as="p" variant="body">{copy.empty.address}</CatchText>
-        <CatchButton label={copy.empty.copy} onPressed={() => copyAddress(copy.empty.address)} size="md" variant="secondary" />
+        <CatchButton label={copy.empty.copy} onPressed={() => copyAddress(copy.empty.address)} variant="secondary" />
         <CatchStack role="status">
           {copied ? <CatchText as="p" tone={copied === "copied" ? "secondary" : "danger"} variant="body-small">
             {copied === "copied" ? copy.empty.copied : copy.empty.copyFailed}

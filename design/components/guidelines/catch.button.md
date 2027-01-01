@@ -6,7 +6,7 @@ Every button with words on it.
 One **primary** per screen or step: the action you want taken. **Secondary** for the other actions, **ghost** on colour and photos, **quiet** for low-stakes text actions ("See all", "Reset"), **accent** when the action belongs to the event (Book, Reveal), **danger** for destructive actions.
 
 ## What you provide
-`label` (or children), `variant`, `size` (web only: lg 48, md 40, sm 32; in Flutter the place decides, 48 or 36), `fill`, `leadingIcon`, `trailingIcon`, `loading`, `disabled`, `onPressed` (or `onClick`), `href`.
+`label` (or children), `variant`, `size` (web only: lg 48, sm 36; the place decides, and in Flutter a screen names none), `fill`, `leadingIcon`, `trailingIcon`, `loading`, `disabled`, `onPressed` (or `onClick`), `href`.
 
 ## How it adapts
 Primary is ink on day and paper on night. Secondary loses its outline and turns white on a tile or a coloured spotlight. Accent takes the event colour from the spotlight or screen (`Root format`). Small buttons keep a 44 px touch target.

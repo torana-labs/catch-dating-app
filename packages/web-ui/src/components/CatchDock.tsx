@@ -157,9 +157,9 @@ function PaneDock({primary, secondary, danger, note, next, summary}: CatchDockPa
             <CatchButton label={danger.label} onPressed={danger.isLoading ? null : danger.onPressed} recipe="text" tone="danger" />
           ) : null}
           {secondary ? (
-            <CatchButton label={secondary.label} onPressed={secondary.onPressed} size="md" status={secondary.isLoading ? "loading" : "idle"} variant="secondary" />
+            <CatchButton label={secondary.label} onPressed={secondary.onPressed} status={secondary.isLoading ? "loading" : "idle"} variant="secondary" />
           ) : null}
-          <CatchButton label={primary.label} onPressed={primary.onPressed} size="md" status={primary.isLoading ? "loading" : "idle"} />
+          <CatchButton label={primary.label} onPressed={primary.onPressed} status={primary.isLoading ? "loading" : "idle"} />
         </span>
       </div>
     </div>

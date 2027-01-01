@@ -102,7 +102,7 @@ export const ShareCard: Story = {
               <CatchText as="p" tone="secondary" variant="body-small">Print it on a poster or show it at the start line.</CatchText>
               <CatchText as="p" tone="primary" variant="title-row">joinoutmore.com/organizers/lantern-lane-runners</CatchText>
               <CatchStack align="start" gap={8}>
-                <CatchButton label="Copy link" onPressed={() => undefined} size="md" />
+                <CatchButton label="Copy link" onPressed={() => undefined} />
               </CatchStack>
             </CatchStack>
           </CatchStack>

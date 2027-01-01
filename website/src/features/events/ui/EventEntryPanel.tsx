@@ -16,7 +16,7 @@ export function EventEntryPanelView({controller: c}: {controller: Controller}) {
     return c.invited ? (
       <CatchStack gap={12}>
         <Note text={copy.unavailable} />
-        <CatchButton label={copy.retry} onPressed={c.retry} size="sm" variant="secondary" />
+        <CatchButton label={copy.retry} onPressed={c.retry} variant="secondary" />
       </CatchStack>
     ) : null;
   }
@@ -41,7 +41,7 @@ function Mine({c, mine, open}: {c: Controller; mine: NonNullable<NonNullable<Con
         <Note text={copy.placesLeft(mine.openPlaces)} />
         <CatchButton fullWidth label={copy.invite} onPressed={() => void c.invite(mine.entryId, mine.name)} />
       </> : null}
-      {open ? <CatchButton label={copy.leave(mine.name)} onPressed={c.leave} size="sm"
+      {open ? <CatchButton label={copy.leave(mine.name)} onPressed={c.leave}
         status={c.pending ? "loading" : "idle"} variant="quiet" /> : null}
     </>
   );

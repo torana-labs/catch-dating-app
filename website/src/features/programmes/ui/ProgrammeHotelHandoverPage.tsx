@@ -38,7 +38,7 @@ const columns: readonly CatchTableColumn<RoomRow>[] = [
     render: (row) => (
       <CatchStack direction="row" gap={4} wrap>
         {roomIdLinks(row.source).map((link) => (
-          <CatchButton href={link.href} key={link.key} label={link.label} newTab size="sm" variant="quiet" />
+          <CatchButton href={link.href} key={link.key} label={link.label} newTab variant="quiet" />
         ))}
       </CatchStack>
     ),

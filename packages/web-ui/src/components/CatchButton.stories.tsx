@@ -49,7 +49,7 @@ function Outward() {
 }
 
 const variants: CatchButtonVariant[] = ["primary", "secondary", "quiet", "danger", "light"];
-const sizes: CatchButtonSize[] = ["sm", "md", "lg"];
+const sizes: CatchButtonSize[] = ["sm", "lg"];
 
 function Matrix() {
   return (
@@ -188,7 +188,7 @@ export const System: Story = {
           <CatchStack gap={24}>
             <CatchStack direction="row" gap={8} wrap>{set}<CatchSurface block="spotlight" color="games" padding="sm"><CatchButton label="Accent" onPressed={noop} variant="accent" /></CatchSurface></CatchStack>
             <CatchStack direction="row" gap={8} wrap>
-              <CatchButton label="App Store" leadingIcon="download" onPressed={noop} size="md" variant="secondary" />
+              <CatchButton label="App Store" leadingIcon="download" onPressed={noop} variant="secondary" />
               <CatchButton label="Mumbai" onPressed={noop} size="sm" trailingIcon="expand" variant="secondary" />
               <CatchButton label="Play again" leadingIcon="restart" onPressed={noop} size="sm" variant="secondary" />
             </CatchStack>
