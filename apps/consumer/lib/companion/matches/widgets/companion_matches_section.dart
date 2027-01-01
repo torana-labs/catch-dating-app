@@ -25,7 +25,7 @@ class CompanionMatchesSection extends StatelessWidget {
     this.asOf,
     this.busy = false,
     this.error,
-    this.errorContestId,
+    this.sentContestId,
   });
 
   final CompanionMatchesState state;
@@ -41,9 +41,11 @@ class CompanionMatchesSection extends StatelessWidget {
   final DateTime? asOf;
   final bool busy;
 
-  /// Why the score for the match [errorContestId] was not sent.
+  /// Why the score for the match [sentContestId] was not sent.
   final Object? error;
-  final String? errorContestId;
+
+  /// The match whose score was sent last.
+  final String? sentContestId;
 
   @override
   Widget build(BuildContext context) {
@@ -110,8 +112,8 @@ class CompanionMatchesSection extends StatelessWidget {
             ),
             board: board!,
             task: task,
-            busy: busy,
-            error: task.contest.id == errorContestId ? error : null,
+            busy: busy && task.contest.id == sentContestId,
+            error: task.contest.id == sentContestId ? error : null,
             onSend: (scores) => onSend(task.contest, scores),
           ),
         for (final team in state.playing)
@@ -120,14 +122,7 @@ class CompanionMatchesSection extends StatelessWidget {
             CatchSection(
               title: team.name,
               children: [
-                for (final name in team.memberNames)
-                  CatchIndexRow(
-                    title: name,
-                    titleMaxLines: 3,
-                    density: CatchIndexRowSize.compact,
-                    onTap: null,
-                    end: const CatchRowEnd.none(),
-                  ),
+                for (final name in team.memberNames) CatchPersonRow(name: name),
               ],
             ),
         if (matches.isNotEmpty)
@@ -382,7 +377,7 @@ class _CompanionScoreTaskSectionState extends State<CompanionScoreTaskSection> {
               status: widget.busy
                   ? CatchButtonStatus.loading
                   : CatchButtonStatus.idle,
-              onPressed: widget.busy ? null : _send,
+              onPressed: _send,
             ),
             if (task.step != CompanionScoreStep.enter)
               CatchButton(
@@ -409,14 +404,15 @@ class _CompanionScoreTaskSectionState extends State<CompanionScoreTaskSection> {
               variant: CatchTextVariant.bodySmall,
               tone: CatchTextTone.secondary,
             ),
-            for (final (index, side) in contest.sides.indexed)
-              CatchIndexRow(
-                title: contestSide(l10n, board, side),
-                titleMaxLines: 3,
-                density: CatchIndexRowSize.compact,
-                onTap: null,
-                end: CatchRowEnd.value('${theirs[index]}'),
-              ),
+            CatchSection(
+              children: [
+                for (final (index, side) in contest.sides.indexed)
+                  CatchFactRow(
+                    label: contestSide(l10n, board, side),
+                    value: '${theirs[index]}',
+                  ),
+              ],
+            ),
             if (widget.error case final error?)
               CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
             CatchButton(
@@ -426,7 +422,7 @@ class _CompanionScoreTaskSectionState extends State<CompanionScoreTaskSection> {
               status: widget.busy
                   ? CatchButtonStatus.loading
                   : CatchButtonStatus.idle,
-              onPressed: widget.busy ? null : () => widget.onSend(theirs),
+              onPressed: () => widget.onSend(theirs),
             ),
             CatchButton(
               label: l10n.guestMatchesWrong,

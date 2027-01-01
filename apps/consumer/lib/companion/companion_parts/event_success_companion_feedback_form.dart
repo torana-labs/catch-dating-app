@@ -37,15 +37,7 @@ class _EventSuccessFeedbackFormState extends State<EventSuccessFeedbackForm> {
   late int _metPeople = widget.existingFeedback?.metNewPeopleCount ?? 2;
   late bool _safetyConcern = widget.existingFeedback?.safetyConcern ?? false;
   bool _submitPending = false;
-  late final TextEditingController _noteController = TextEditingController(
-    text: widget.existingFeedback?.privateNote ?? '',
-  );
-
-  @override
-  void dispose() {
-    _noteController.dispose();
-    super.dispose();
-  }
+  late String _note = widget.existingFeedback?.privateNote ?? '';
 
   @override
   Widget build(BuildContext context) {
@@ -81,15 +73,14 @@ class _EventSuccessFeedbackFormState extends State<EventSuccessFeedbackForm> {
               ),
             ],
           ),
-          CatchFieldLanes.single(
-            child: CatchField.input(
-              copy: catchFieldCopy(l10n),
-              title: l10n
+          CatchFormScope(
+            limits: _guestNoteLimits,
+            child: CatchTextField.paragraph(
+              field: _GuestNoteField.feedback,
+              label: l10n
                   .eventSuccessEventSuccessCompanionFeedbackTitlePrivateNoteToCatch,
-              contract: CatchContractConstraints
-                  .eventSuccessFeedbackDocumentPrivateNote,
-              controller: _noteController,
-              maxLines: 3,
+              value: _note,
+              onChanged: (note) => setState(() => _note = note),
             ),
           ),
           if (widget.actionState.error case final error?)
@@ -101,7 +92,7 @@ class _EventSuccessFeedbackFormState extends State<EventSuccessFeedbackForm> {
             status: (saving)
                 ? CatchButtonStatus.loading
                 : CatchButtonStatus.idle,
-            onPressed: saving ? null : _submit,
+            onPressed: _submit,
             fullWidth: true,
           ),
         ],
@@ -128,9 +119,7 @@ class _EventSuccessFeedbackFormState extends State<EventSuccessFeedbackForm> {
         structureRating: _structure,
         metNewPeopleCount: _metPeople,
         safetyConcern: _safetyConcern,
-        privateNote: _noteController.text.trim().isEmpty
-            ? null
-            : _noteController.text.trim(),
+        privateNote: _note.trim().isEmpty ? null : _note.trim(),
         createdAt: existing?.createdAt ?? now,
         updatedAt: now,
       );
@@ -144,7 +133,17 @@ class _EventSuccessFeedbackFormState extends State<EventSuccessFeedbackForm> {
   }
 }
 
-/// One question of the form: its label over the five stars.
+/// The notes a guest writes in the companion.
+enum _GuestNoteField { wingman, feedback }
+
+final _guestNoteLimits = <_GuestNoteField, CatchFieldLimits>{
+  _GuestNoteField.wingman:
+      CatchContractConstraints.eventSuccessWingmanRequestDocumentNote.limits,
+  _GuestNoteField.feedback:
+      CatchContractConstraints.eventSuccessFeedbackDocumentPrivateNote.limits,
+};
+
+/// One question of the form, answered with one to five stars.
 class RatingRow extends StatelessWidget {
   const RatingRow({
     super.key,
@@ -158,24 +157,19 @@ class RatingRow extends StatelessWidget {
   final ValueChanged<int> onChanged;
 
   @override
-  Widget build(BuildContext context) {
-    return CatchStack(
-      gap: CatchStackGap.g4,
-      children: [
-        CatchText(label, variant: CatchTextVariant.titleRow),
-        CatchRating.input(
-          value: value,
-          onChanged: onChanged,
-          optionLabelBuilder: (stars) => context.l10n
-              .eventSuccessEventSuccessCompanionFeedbackTooltipLabelI(
-                label: label,
-                i: stars,
-              ),
-          alignment: MainAxisAlignment.start,
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => CatchControlField(
+    label: label,
+    child: CatchRating.input(
+      value: value,
+      onChanged: onChanged,
+      optionLabelBuilder: (stars) =>
+          context.l10n.eventSuccessEventSuccessCompanionFeedbackTooltipLabelI(
+            label: label,
+            i: stars,
+          ),
+      alignment: MainAxisAlignment.start,
+    ),
+  );
 }
 
 class CounterRow extends StatelessWidget {

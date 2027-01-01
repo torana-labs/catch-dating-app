@@ -31,11 +31,9 @@ class WingmanRequestSection extends StatefulWidget {
 }
 
 class _WingmanRequestSectionState extends State<WingmanRequestSection> {
-  late final TextEditingController _noteController = TextEditingController(
-    text: widget.existingRequest?.isActive == true
-        ? widget.existingRequest?.note ?? ''
-        : '',
-  );
+  late String _note = widget.existingRequest?.isActive == true
+      ? widget.existingRequest?.note ?? ''
+      : '';
   String? _optimisticTargetUid;
   String? _savingTargetUid;
   bool _withdrawing = false;
@@ -43,34 +41,27 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
   /// Whose row was pressed last; a failure stands over it.
   String? _pressedUid;
 
-  @override
-  void dispose() {
-    _noteController.dispose();
-    super.dispose();
-  }
+  /// One request at a time: asking for someone replaces the last one.
+  bool get _busy =>
+      widget.actionState.isSaving || _savingTargetUid != null || _withdrawing;
 
   @override
   Widget build(BuildContext context) {
-    final saving = widget.actionState.isSaving || _savingTargetUid != null;
-    final withdrawing = widget.actionState.isSaving || _withdrawing;
     final activeRequest = widget.existingRequest?.isActive == true
         ? widget.existingRequest
         : null;
     final requestedTargetUid = _optimisticTargetUid ?? activeRequest?.targetUid;
     final l10n = context.l10n;
     final error = widget.actionState.error;
-    return CatchSection(
+    final section = CatchSection(
       children: [
-        CatchFieldLanes.single(
-          child: CatchField.input(
-            copy: catchFieldCopy(l10n),
-            title: l10n
-                .eventSuccessEventSuccessCompanionWingmanTitlePrivateNoteToHost,
-            contract:
-                CatchContractConstraints.eventSuccessWingmanRequestDocumentNote,
-            controller: _noteController,
-            maxLines: 2,
-          ),
+        CatchTextField.paragraph(
+          field: _GuestNoteField.wingman,
+          label: l10n
+              .eventSuccessEventSuccessCompanionWingmanTitlePrivateNoteToHost,
+          value: _note,
+          onChanged: (note) => setState(() => _note = note),
+          lines: 2,
         ),
         if (widget.candidates.isEmpty && requestedTargetUid == null)
           CatchText(
@@ -88,7 +79,7 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
                 label: l10n.companionRequestCancel,
                 semanticLabel:
                     l10n.eventSuccessEventSuccessCompanionWingmanLabelWithdraw,
-                onPressed: withdrawing
+                onPressed: _withdrawing
                     ? null
                     : () => _withdrawRequest(requestedTargetUid),
               ),
@@ -100,32 +91,31 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
           )) ...[
             if (error != null && _pressedUid == candidate.uid)
               CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
-            CatchIndexRow(
-              leading: CatchAvatar.system(
-                size: CatchAvatarSize.md,
-                name: candidate.name,
-                imageUrl: candidate.primaryPhotoThumbnailUrl,
-              ),
-              title: candidate.name,
-              end: CatchRowEnd.action(
+            CatchPersonRow(
+              name: candidate.name,
+              imageUrl: candidate.primaryPhotoThumbnailUrl,
+              action: CatchRowEndAction(
                 label: requestedTargetUid == null
                     ? l10n.eventSuccessEventSuccessCompanionWingmanLabelAskHost
                     : l10n.eventSuccessEventSuccessCompanionWingmanLabelSwitch,
-                onPressed: saving ? null : () => _saveRequest(candidate),
+                onPressed: _savingTargetUid == candidate.uid
+                    ? null
+                    : () => _saveRequest(candidate),
               ),
-              onTap: null,
             ),
           ],
         ],
       ],
     );
+    return CatchFormScope(limits: _guestNoteLimits, child: section);
   }
 
   Future<void> _saveRequest(PublicProfile candidate) async {
+    if (_busy) return;
     setState(() => _pressedUid = _savingTargetUid = candidate.uid);
     try {
       // provider-graph: ownership-widget-async-callback:_WingmanRequestSectionState._saveRequest:await:widget.onSaveRequest watch CAT156 -- Existing bounded review signal at _WingmanRequestSectionState._saveRequest (await:widget.onSaveRequest). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
-      await widget.onSaveRequest(candidate, _noteController.text);
+      await widget.onSaveRequest(candidate, _note);
       if (!mounted) return;
       setState(() => _optimisticTargetUid = candidate.uid);
     } on Object {
@@ -136,6 +126,7 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
   }
 
   Future<void> _withdrawRequest(String uid) async {
+    if (_busy) return;
     setState(() {
       _pressedUid = uid;
       _withdrawing = true;
