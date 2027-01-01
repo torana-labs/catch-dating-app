@@ -173,7 +173,7 @@
     {
       "id": "host_create_step_basics_new",
       "status": "captured",
-      "notes": "Deterministic route-mounted capture renders Host Create Event from a supplied Club extra while the fetch provider stays loading."
+      "notes": "The first step of a new event, before anything is filled in."
     },
     {
       "id": "host_create_route_loading",
@@ -220,7 +220,7 @@
       "tests": [
         "apps/host/test/create/create_route_screen_test.dart"
       ],
-      "nextAction": "Captured by host_create_step_basics_new with fetchOrganizerProvider held loading; remaining work is source-route-specific assertions only if Host Home or Host Clubs route construction changes.",
+      "nextAction": "The page opened with its organizer looks the same as host_create_step_basics_new and has no capture of its own; remaining work is source-route-specific assertions only if Host Home or Host Clubs route construction changes.",
       "previewIds": [
         "CreateRouteScreen/Route and wizard states"
       ],

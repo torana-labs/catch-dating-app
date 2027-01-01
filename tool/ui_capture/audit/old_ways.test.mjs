@@ -149,6 +149,7 @@ test("a way can ask what a call passes: a label's look, or one answer instead of
 
 test("a stack set to the page's section gap sets no gap of its own", () => {
   assert.equal(count("final a = CatchStack(gap: CatchStackGap.section, children: [x]);", "gap"), 0);
+  assert.equal(count("final a = CatchStack(key: ValueKey('a'), children: [x], gap: CatchStackGap.section);", "gap"), 0);
   assert.equal(count("final a = CatchStack(gap: CatchStackGap.g8, children: [x]);", "gap"), 1);
   assert.equal(count("final a = CatchStack(gap: CatchStackGap.g8, children: [CatchStack(gap: CatchStackGap.section, children: [])]);", "gap"), 1);
 });

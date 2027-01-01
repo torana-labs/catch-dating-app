@@ -37,5 +37,5 @@
     "onboarding_prompts_text_scale_2",
     "onboarding_setup_about_reduced_motion"
   ],
-  "reason": "Onboarding captures cover welcome; the four setup steps (you, about, likes, city) at phone width with validation, filled, picked and launching-soon states, plus medium and expanded widths; the photo and prompt completion gates; save-profile pending/error on the city step; complete-profile pending/error on the prompts step; saved-draft resume at likes; text scale 2.0 for you, likes, photos and prompts; and reduced motion on about. State-specific design references remain open."
+  "reason": "Onboarding captures cover welcome; the four setup steps (you, about, likes, city) at phone width with validation, filled, picked and launching-soon states, plus medium and expanded widths; the photo and prompt completion gates; save-profile pending/error on the city step; complete-profile pending/error on the prompts step; text scale 2.0 for you, likes, photos and prompts; and reduced motion on about. State-specific design references remain open."
 }

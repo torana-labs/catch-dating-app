@@ -151,7 +151,7 @@
       "id": "profile_loading",
       "kind": "loading",
       "status": "captured",
-      "source": "reviews_history_reviews_loading captures watchUserProfileProvider loading with the Review history top bar.",
+      "source": "watchUserProfileProvider loading looks the same as reviews_history_reviews_loading.",
       "nextAction": "Compare profile loading shell against exported references once available.",
       "previewIds": [
         "ReviewsHistoryScreen/Screen states"
@@ -164,7 +164,7 @@
       "id": "profile_error",
       "kind": "error",
       "status": "captured",
-      "source": "reviews_history_reviews_error captures ReviewsHistoryState profile-load error copy and retry target.",
+      "source": "A profile that fails to load looks the same as reviews_history_reviews_error, and its retry reads the profile again.",
       "nextAction": "Define offline-specific copy separately if product wants a distinct offline state.",
       "previewIds": [
         "ReviewsHistoryScreen/Screen states"

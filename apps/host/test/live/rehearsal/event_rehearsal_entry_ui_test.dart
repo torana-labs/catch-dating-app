@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:catch_host_app/live/rehearsal/host_event_rehearsal_start_screen.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_customise_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_entry_scaffold.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';

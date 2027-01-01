@@ -538,6 +538,34 @@ void main() {
       );
       expect(find.text(r'₹750 · $12 in refunds on their way'), findsOneWidget);
     });
+
+    testWidgets('a sign-in that could not be read is asked for again', (
+      tester,
+    ) async {
+      var reads = 0;
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: (_, _) => null,
+          overrides: [
+            uidProvider.overrideWith((ref) {
+              reads += 1;
+              return reads == 1
+                  ? Stream<String?>.error(StateError('no sign-in'))
+                  : Stream.value('runner-1');
+            }),
+            watchPaymentsForUserProvider(
+              'runner-1',
+            ).overrideWith((ref) => Stream.value(const <Payment>[])),
+          ],
+          child: _wrapPhoneSized(const PaymentHistoryScreen()),
+        ),
+      );
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Try again'));
+      await pumpFeatureUi(tester);
+      expect(reads, 2);
+      expect(find.text('Try again'), findsNothing);
+    });
   });
 }
 

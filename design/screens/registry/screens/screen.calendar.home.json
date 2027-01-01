@@ -159,7 +159,7 @@
       "tests": [
         "apps/consumer/test/home/your_plans_test.dart"
       ],
-      "nextAction": "calendar_empty captures the signed-out empty-stream fallback; decide whether signed-out calendar should show branded access copy only if product policy changes."
+      "nextAction": "Signed out looks the same as calendar_empty and has no capture of its own; decide whether signed-out calendar should show branded access copy only if product policy changes."
     },
     {
       "id": "events_loading",

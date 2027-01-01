@@ -14,5 +14,5 @@
     "filters_reduced_motion",
     "filters_light_dark"
   ],
-  "reason": "Filters captures now cover profile-backed defaults, loading, profile error, missing profile, dirty edits, reset-restored content, save pending/error, text scale 2.0, reduced motion, and paired light/dark output."
+  "reason": "Filters captures now cover profile-backed defaults, loading, profile error, missing profile, dirty edits, save pending/error, text scale 2.0, reduced motion, and paired light/dark output."
 }

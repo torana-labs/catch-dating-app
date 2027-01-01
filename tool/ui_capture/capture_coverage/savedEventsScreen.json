@@ -13,5 +13,5 @@
     "saved_events_text_scale_2",
     "saved_events_light_dark"
   ],
-  "reason": "Saved Events captures now cover populated rows, signed-out uid fallback, loading, stream error, empty/deleted-doc fallback, club-name loading/error, past-only rows, text scale 2.0, and paired light/dark output."
+  "reason": "Saved Events captures now cover populated rows, loading, stream error, empty/deleted-doc fallback, club-name loading/error, past-only rows, text scale 2.0, and paired light/dark output."
 }

@@ -628,7 +628,7 @@
       "tests": [
         "apps/consumer/test/companion/event_success_live_screens_test.dart"
       ],
-      "nextAction": "Micro-pod and guided-rotation opted-out plus preference-pending captures are registered; add failure include-me variants only if mutation error UI diverges beyond the shared listener.",
+      "nextAction": "Micro-pod and guided-rotation opted-out captures are registered, and a switch keeps its look while it saves; add failure include-me variants only if mutation error UI diverges beyond the shared listener.",
       "previewIds": [
         "EventSuccessCompanionScreen/Screen states"
       ],

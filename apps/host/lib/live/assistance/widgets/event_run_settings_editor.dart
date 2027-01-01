@@ -312,18 +312,18 @@ class EventRunSettingsEditor extends StatelessWidget {
   ) => enabled ? (value) => _result((result) => change(result, value)) : null;
 }
 
-/// The lengths of a match a host picks from, in minutes.
-const _matchLengths = [
-  3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30, 40, 45, 60, 90, 120, 150, 180, //
+/// Every minute up to half an hour, then the lengths people use.
+final _matchLengths = [
+  for (var minutes = 3; minutes < 30; minutes++) minutes,
+  ...const [30, 35, 40, 45, 50, 60, 75, 90, 120, 150, 180],
 ];
-
-/// The lengths of a turn on stage.
-const _turnLengths = [
-  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30, 40, 45, 60, //
+final _turnLengths = [
+  for (var minutes = 1; minutes < 30; minutes++) minutes,
+  ...const [30, 35, 40, 45, 50, 60],
 ];
 
 /// The time to change over between two matches or turns.
-const _changeovers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30];
+final _changeovers = [for (var minutes = 0; minutes <= 30; minutes++) minutes];
 
 /// A whole number of the event's run.
 class EventRunNumberField extends StatelessWidget with CatchOutlinedField {

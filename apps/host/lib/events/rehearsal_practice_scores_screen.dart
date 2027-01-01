@@ -62,7 +62,7 @@ class _HostRehearsalPracticeScoresSectionState
       onSave: () => unawaited(_save(actions, practice.scores)),
       onReveal: () => unawaited(_reveal(actions, practice.scores)),
       onStopCountdown: state.countingDown
-          ? () => _run(actions, operation, RehearsalRevealAction.cancelPending)
+          ? () => unawaited(_run(actions, RehearsalRevealAction.cancelPending))
           : null,
       onRetry: () => ref.invalidate(eventRehearsalProvider(widget.sessionId)),
       saving:
@@ -73,7 +73,10 @@ class _HostRehearsalPracticeScoresSectionState
       saveError: operation.kind == RehearsalRuntimeOperationKind.outcomes
           ? operation.error
           : null,
-      revealError: reveal && !stop ? operation.error : null,
+      // Once the countdown ran out there is no Stop to say it over.
+      revealError: reveal && !(stop && state.countingDown)
+          ? operation.error
+          : null,
       stopError: stop ? operation.error : null,
     );
   }
@@ -86,11 +89,10 @@ class _HostRehearsalPracticeScoresSectionState
         .read(hostRehearsalPracticeControllerProvider(widget.sessionId))
         .rehearsal;
     if (rehearsal == null) return;
-    final operation = ref.read(
-      eventRehearsalRuntimeOperationControllerProvider(widget.sessionId),
-    );
-    if (operation.canRetry) {
-      actions.retryRuntime();
+    if (await _settled(
+      actions,
+      (operation) => operation.kind == RehearsalRuntimeOperationKind.outcomes,
+    )) {
       return;
     }
     final saved = await actions.recordOutcomes(
@@ -124,11 +126,8 @@ class _HostRehearsalPracticeScoresSectionState
       ],
     );
     if (confirmed != true || !mounted) return;
-    _run(
+    await _run(
       actions,
-      ref.read(
-        eventRehearsalRuntimeOperationControllerProvider(widget.sessionId),
-      ),
       state.countdownSeconds > 0
           ? RehearsalRevealAction.startCountdown
           : RehearsalRevealAction.publish,
@@ -137,23 +136,39 @@ class _HostRehearsalPracticeScoresSectionState
     );
   }
 
+  /// Resends the change the server has not confirmed, if there is one. True
+  /// when that settles the press: it was the same change, or it failed again.
+  /// Any other press goes on once the earlier change went through.
+  Future<bool> _settled(
+    HostRehearsalPracticeActions actions,
+    bool Function(RehearsalRuntimeOperationState operation) same,
+  ) async {
+    final operation = ref.read(
+      eventRehearsalRuntimeOperationControllerProvider(widget.sessionId),
+    );
+    if (!operation.canRetry) return false;
+    final sent = await actions.retryRuntime();
+    return !sent || !mounted || same(operation);
+  }
+
   /// Runs one reveal decision, or resends the one the server has not
   /// confirmed.
-  void _run(
+  Future<void> _run(
     HostRehearsalPracticeActions actions,
-    RehearsalRuntimeOperationState operation,
     RehearsalRevealAction decision, {
     int? round,
     int? countdownSeconds,
-  }) {
+  }) async {
+    if (await _settled(
+      actions,
+      (operation) => operation.decision == decision,
+    )) {
+      return;
+    }
     final rehearsal = ref
         .read(hostRehearsalPracticeControllerProvider(widget.sessionId))
         .rehearsal;
     if (rehearsal == null) return;
-    if (operation.canRetry) {
-      actions.retryRuntime();
-      return;
-    }
     actions.changeReveal(
       rehearsal,
       decision,

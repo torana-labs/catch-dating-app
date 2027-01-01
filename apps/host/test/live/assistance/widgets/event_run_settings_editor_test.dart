@@ -76,6 +76,16 @@ void main() {
     expect(find.text('Go through from each pool'), findsOneWidget);
     expect(find.text('Play for third place'), findsOneWidget);
     expect(find.text('Judges give marks'), findsNothing);
+    final length = tester.widget<CatchDurationField>(
+      find.ancestor(
+        of: find.text('Length of a match'),
+        matching: find.byType(CatchDurationField),
+      ),
+    );
+    length.onChanged!(13);
+    await tester.pump();
+    expect(draft.progression?.matchMinutes, 13);
+    expect(length.steps, contains(13));
 
     await choose(tester, EventRunStyle.turns);
     expect(draft.result?.kind, EventResultKind.judged);

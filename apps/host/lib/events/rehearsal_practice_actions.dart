@@ -172,8 +172,16 @@ class HostRehearsalPracticeActions {
     ),
   );
 
-  /// Resends the runtime operation the server has not confirmed.
-  void retryRuntime() => _quietly(_runtime.retry());
+  /// Resends the runtime operation the server has not confirmed; whether it
+  /// went through.
+  Future<bool> retryRuntime() async {
+    try {
+      await _runtime.retry();
+      return true;
+    } on Object {
+      return false;
+    }
+  }
 
   Future<void> copyGuestLink(String guestUrl) async {
     final copied = context.l10n.hostEventRehearsalLinkCopied;

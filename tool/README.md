@@ -288,7 +288,7 @@ adoption ledger after the bounded decision is complete.
 - `platform/`: Apple/platform configuration helpers.
 - `store/`: deterministic App Store and Google Play asset generators.
 - `test/`: Flutter coverage reporting and test-maintainability ratchets.
-- `ui_capture/`: route inventory, capture coverage, deterministic screen capture tooling, and the report-only UI audit (`ui_capture/audit/`).
+- `ui_capture/`: route inventory, capture coverage, deterministic screen capture tooling, and the UI audit (`ui_capture/audit/`).
 - `remote_ops_manifest.json`: consolidated index for Firebase, App Check, data,
   CI/CD, and App Store/TestFlight operational surfaces.
 - Completed one-time migration tools are retired after production verification;
@@ -1027,8 +1027,8 @@ names them.
 still uses a kit piece or option that a new piece replaces, and `--folder
 <path>` says it per file. It reads the source and draws nothing. The list is
 `tool/ui_capture/audit/old_ways.json`. With `--check`, a way with a limit
-(`most`) fails above it and says what to use instead, and every way the screens
-can leave has one, so each count only goes down. Lower `most` when it does.
+(`most`) fails above it and says what to use instead, so its count only goes
+down. Only `contract` and `copy` have none: the kit is taking those options out. Lower `most` when it does.
 `fine` names the calls a piece belongs in, such as an empty state handed
 straight to `CatchData.empty`: those are not counted.
 

@@ -161,7 +161,7 @@
       "id": "uid_loading",
       "kind": "loading",
       "status": "captured",
-      "source": "payment_history_loading captures uidProvider loading under the Payment history top bar.",
+      "source": "uidProvider loading looks the same as payment_history_loading.",
       "nextAction": "Compare loading shell against exported references once Payment History references exist.",
       "previewIds": [
         "PaymentHistoryScreen/Screen states"
@@ -174,7 +174,7 @@
       "id": "uid_error",
       "kind": "error",
       "status": "captured",
-      "source": "payment_history_error captures uidProvider errors through CatchLocalizedErrorState with AppErrorContext.payments.",
+      "source": "uidProvider errors look the same as payment_history_error; payment_history_screen_test.dart covers them.",
       "nextAction": "Keep uid provider retry copy on the shared branded error surface.",
       "previewIds": [
         "PaymentHistoryScreen/Screen states"

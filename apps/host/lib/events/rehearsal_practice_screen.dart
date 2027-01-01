@@ -195,7 +195,10 @@ class _HostRehearsalPracticeScreenState
                 onPressed: () => unawaited(_leaveRehearsal(session)),
               ),
               // Rehearsal names the practice; the tag is its virtual clock.
-              status: l10n.hostEventsRehearsalScreenTitle,
+              // The title says it until the event's name is read.
+              status: state.event == null
+                  ? null
+                  : l10n.hostEventsRehearsalScreenTitle,
               live: now == null ? null : AppTimeFormatters.time(now),
               actions: [
                 if (state.rehearsal != null)

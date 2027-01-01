@@ -1795,7 +1795,6 @@ NetworkException _dashboardOfflineException({required String action}) {
 
 List<Object> _dashboardProviderOverrides({
   Stream<UserProfile?>? profileStream,
-  Stream<List<OrganizerFollow>>? membershipsStream,
   Stream<List<Event>>? signedUpEventsStream,
   List<OrganizerFollow>? memberships,
   List<Event>? signedUpEvents,
@@ -1831,9 +1830,7 @@ List<Object> _dashboardProviderOverrides({
       (ref) => profileStream ?? Stream.value(captureViewer),
     ),
     watchActiveOrganizerFollowsForUserProvider(captureViewerUid).overrideWith(
-      (ref) =>
-          membershipsStream ??
-          Stream<List<OrganizerFollow>>.value(effectiveMemberships),
+      (ref) => Stream<List<OrganizerFollow>>.value(effectiveMemberships),
     ),
     watchSignedUpEventCardsProvider(captureViewerUid).overrideWith(
       (ref) =>
@@ -1969,7 +1966,6 @@ final _captureOrganizersRepository = organizer_test.FakeOrganizersRepository()
       memberDiscoveryOrganizers[2];
 
 List<Object> _calendarProviderOverrides({
-  AsyncValue<String?> uid = const AsyncData<String?>(captureViewerUid),
   AsyncValue<List<Event>>? signedUpEvents,
   AsyncValue<List<Event>>? savedEvents,
   AsyncValue<Map<String, String>>? organizerNames,
@@ -1985,7 +1981,7 @@ List<Object> _calendarProviderOverrides({
   ]);
 
   return <Object>[
-    uidProvider.overrideWithValue(uid),
+    uidProvider.overrideWithValue(const AsyncData<String?>(captureViewerUid)),
     watchSignedUpEventCardsProvider(
       captureViewerUid,
     ).overrideWithValue(_captureCardsAsync(effectiveSignedUpEvents)),
@@ -2010,7 +2006,6 @@ List<T> _asyncDataList<T>(AsyncValue<List<T>> value) {
 }
 
 List<Object> _savedEventsProviderOverrides({
-  AsyncValue<String?> uid = const AsyncData<String?>(captureViewerUid),
   AsyncValue<List<Event>>? savedEvents,
   AsyncValue<Map<String, String>>? organizerNames,
 }) {
@@ -2022,7 +2017,7 @@ List<Object> _savedEventsProviderOverrides({
   );
 
   return <Object>[
-    uidProvider.overrideWithValue(uid),
+    uidProvider.overrideWithValue(const AsyncData<String?>(captureViewerUid)),
     watchSavedEventCardsProvider(
       captureViewerUid,
     ).overrideWithValue(_captureCardsAsync(effectiveSavedEvents)),
@@ -3427,7 +3422,6 @@ final _eventSuccessCompanionParticipation = buildEventParticipation(
 List<Object> _eventSuccessCompanionRouteProviderOverrides({
   AsyncValue<String?> uidValue = const AsyncData<String?>(captureViewerUid),
   AsyncValue<Event?>? eventValue,
-  AsyncValue<UserProfile?>? profileValue,
   AsyncValue<EventParticipation?>? participationValue,
   AsyncValue<EventSuccessPlan?>? planValue,
 }) {
@@ -3437,7 +3431,7 @@ List<Object> _eventSuccessCompanionRouteProviderOverrides({
       eventValue ?? AsyncData<Event?>(_eventSuccessCompanionEvent),
     ),
     watchUserProfileProvider.overrideWithValue(
-      profileValue ?? AsyncData<UserProfile?>(captureViewer),
+      AsyncData<UserProfile?>(captureViewer),
     ),
     watchEventParticipationProvider(
       _eventSuccessCompanionEvent.id,
@@ -3566,16 +3560,13 @@ final _reviewHistoryMissingContextReviews = [
 
 List<Object> _reviewsHistoryProviderOverrides({
   AsyncValue<String?> uid = const AsyncData(captureViewerUid),
-  Stream<UserProfile?>? profileStream,
   AsyncValue<List<Review>>? reviews,
   AsyncValue<List<Event>>? events,
 }) {
   final effectiveReviews = reviews ?? AsyncData(_reviewHistoryReviews);
   final overrides = <Object>[
     uidProvider.overrideWithValue(uid),
-    watchUserProfileProvider.overrideWith(
-      (ref) => profileStream ?? Stream.value(captureViewer),
-    ),
+    watchUserProfileProvider.overrideWith((ref) => Stream.value(captureViewer)),
   ];
   final viewerUid = switch (uid) {
     AsyncData(:final value) => value,
@@ -4409,7 +4400,6 @@ class _OnboardingCapture extends StatelessWidget {
 List<Object> _onboardingProviderOverrides({
   String? uid = ProfileSurfaceFixtures.viewerUid,
   UserProfile? profile,
-  OnboardingDraft? draft,
   Set<int> uploadLoadingIndices = const <int>{},
   bool useRealPhotoUploadController = false,
 }) {
@@ -4431,7 +4421,7 @@ List<Object> _onboardingProviderOverrides({
       ),
     ),
     onboardingDraftRepositoryProvider.overrideWithValue(
-      _CaptureOnboardingDraftRepository(draft),
+      _CaptureOnboardingDraftRepository(),
     ),
     cityListProvider.overrideWith((ref) async => launchedDefaultCityData),
     if (!useRealPhotoUploadController)
@@ -4890,8 +4880,6 @@ class _CaptureAuthUser extends Fake implements User {
 }
 
 class _CaptureOnboardingDraftRepository implements OnboardingDraftRepository {
-  _CaptureOnboardingDraftRepository([this._draft]);
-
   OnboardingDraft? _draft;
 
   @override
