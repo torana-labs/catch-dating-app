@@ -108,9 +108,7 @@ class StaffLeadBody extends StatelessWidget {
           ),
         ),
         if (counted != null)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
+          CatchMetricSection(
             children: [
               CatchMetricTile.stat(
                 label: l10n.hostStaffLeadStatIn,
