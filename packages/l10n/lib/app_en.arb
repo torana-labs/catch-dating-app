@@ -19760,7 +19760,7 @@
   "youActivityViewsComing": "After your next event",
   "@youActivityViewsComing": {"description": "Your activity note under profile views while they are still being collected.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
   "youActivityChats": "Chats",
-  "@youActivityChats": {"description": "Your activity stat tile: conversations the guest or someone else opened.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
+  "@youActivityChats": {"description": "Your activity stat tile: chats the guest has with people they met.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
   "youActivityByDay": "Events by day",
   "@youActivityByDay": {"description": "Your activity section title over the events chart, split by day.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
   "youActivityByWeek": "Events by week",

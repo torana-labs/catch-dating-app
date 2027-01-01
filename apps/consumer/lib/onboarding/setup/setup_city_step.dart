@@ -6,6 +6,7 @@ import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/onboarding/onboarding_controller.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -61,9 +62,7 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
       ticketReminders: draft.ticketReminders,
       followedOrganizerUpdates: draft.followedOrganizerUpdates,
       isSaving: mutation.isPending,
-      saveErrorMessage: mutation.hasError
-          ? mutationErrorMessage(mutation, l10n: l10n)
-          : null,
+      saveError: failedMutationError(mutation),
     );
     // What is being saved is fixed, so a tap now would be lost.
     final saving = state.isSaving;
@@ -153,12 +152,8 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
             ],
           ),
         ),
-        if (state.saveErrorMessage case final message?)
-          CatchNotice.inline(
-            tone: CatchNoticeTone.danger,
-            title: l10n.onboardingNotSaved,
-            body: message,
-          ),
+        if (state.saveError case final error?)
+          CatchLocalizedErrorBanner(error, title: l10n.onboardingNotSaved),
       ],
     );
   }

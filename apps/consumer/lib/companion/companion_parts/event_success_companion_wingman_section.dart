@@ -56,6 +56,13 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
         .firstOrNull;
     final l10n = context.l10n;
     final error = widget.actionState.error;
+    final withdraw = CatchRowEndAction(
+      label: l10n.companionRequestCancel,
+      semanticLabel: l10n.eventSuccessEventSuccessCompanionWingmanLabelWithdraw,
+      onPressed: _withdrawing || requestedTargetUid == null
+          ? null
+          : () => _withdrawRequest(requestedTargetUid),
+    );
     final section = CatchSection(
       children: [
         CatchTextField.paragraph(
@@ -75,19 +82,19 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
           if (requestedTargetUid != null) ...[
             if (error != null && _pressedUid == requestedTargetUid)
               CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
-            CatchPersonRow(
-              name: requested?.name ?? l10n.companionRequestedRow,
-              imageUrl: requested?.primaryPhotoThumbnailUrl,
-              support: requested == null ? null : l10n.companionRequestedRow,
-              action: CatchRowEndAction(
-                label: l10n.companionRequestCancel,
-                semanticLabel:
-                    l10n.eventSuccessEventSuccessCompanionWingmanLabelWithdraw,
-                onPressed: _withdrawing
-                    ? null
-                    : () => _withdrawRequest(requestedTargetUid),
+            if (requested == null)
+              CatchIndexRow(
+                title: l10n.companionRequestedRow,
+                end: withdraw,
+                onTap: null,
+              )
+            else
+              CatchPersonRow(
+                name: requested.name,
+                imageUrl: requested.primaryPhotoThumbnailUrl,
+                support: l10n.companionRequestedRow,
+                action: withdraw,
               ),
-            ),
           ],
           for (final candidate in widget.candidates.where(
             (profile) => profile.uid != requestedTargetUid,

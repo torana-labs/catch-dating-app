@@ -57,8 +57,6 @@ class EventMapCard extends StatelessWidget {
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           ),
-        if (failure case final failure?)
-          CatchNotice.inline(tone: CatchNoticeTone.danger, body: failure),
       ],
     );
     return Align(
@@ -103,7 +101,16 @@ class EventMapCard extends StatelessWidget {
                     ],
                   ),
                 )
-              : about,
+              : CatchStack(
+                  children: [
+                    about,
+                    if (failure case final failure?)
+                      CatchNotice.inline(
+                        tone: CatchNoticeTone.danger,
+                        body: failure,
+                      ),
+                  ],
+                ),
         ),
       ),
     );

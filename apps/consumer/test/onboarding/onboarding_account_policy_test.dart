@@ -207,7 +207,7 @@ void main() {
       completionOnly: completion,
       eventRequirements: requirements,
       isSaving: false,
-      saveErrorMessage: null,
+      saveError: null,
       dateOfBirth: birthday,
       today: DateTime(2026, 10, 19),
     );

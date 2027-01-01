@@ -21,7 +21,7 @@ Widget responsivePageContextMatrix(BuildContext context) {
     title: 'Responsive page contexts',
     contractIds: const [
       'catch.screen_body',
-      'catch.section_stack',
+      'catch.stack',
       'catch.section',
       'catch.top_bar',
       'catch.tab_bar',

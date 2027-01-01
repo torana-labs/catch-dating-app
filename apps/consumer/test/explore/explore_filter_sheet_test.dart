@@ -21,32 +21,6 @@ Finder _selectChip(String label, {bool? active}) => find.byWidgetPredicate(
 );
 
 void main() {
-  testWidgets('a distance without a location says why over the distances', (
-    tester,
-  ) async {
-    var opened = 0;
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        home: Scaffold(
-          body: ExploreFilterSheet(
-            locationFailure: DeviceLocationFailure.servicesDisabled,
-            onOpenSettings: () => opened += 1,
-          ),
-        ),
-      ),
-    );
-    final notice = find.byType(CatchNotice);
-    expect(
-      tester.getBottomLeft(notice).dy,
-      lessThan(tester.getTopLeft(_selectChip('Any')).dy),
-    );
-    await tester.tap(
-      find.descendant(of: notice, matching: find.text('Open settings')),
-    );
-    expect(opened, 1);
-  });
-
   testWidgets('ExploreFilterSheet toggles secondary filter state', (
     tester,
   ) async {

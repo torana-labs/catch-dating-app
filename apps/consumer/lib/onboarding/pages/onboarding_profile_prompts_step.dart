@@ -5,6 +5,7 @@ import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/onboarding/onboarding_controller.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
@@ -76,13 +77,13 @@ class _OnboardingProfilePromptsBodyState
 
   OnboardingProfilePromptsState _stateFor({
     required bool isCompleting,
-    String? completeErrorMessage,
+    Object? completeError,
   }) {
     return OnboardingProfilePromptsState.fromSelections(
       selectedPromptIds: _selectedPromptIds,
       answerTexts: [for (final controller in _controllers) controller.text],
       isCompleting: isCompleting,
-      completeErrorMessage: completeErrorMessage,
+      completeError: completeError,
     );
   }
 
@@ -102,9 +103,7 @@ class _OnboardingProfilePromptsBodyState
     final mutation = ref.watch(OnboardingController.completeMutation);
     final state = _stateFor(
       isCompleting: mutation.isPending,
-      completeErrorMessage: mutation.hasError
-          ? mutationErrorMessage(mutation, l10n: context.l10n)
-          : null,
+      completeError: failedMutationError(mutation),
     );
 
     return OnboardingProfilePromptsStep(
@@ -171,11 +170,10 @@ class OnboardingProfilePromptsStep extends StatelessWidget {
               callbacks.onPromptChanged(index, promptId);
             },
           ),
-        if (state.hasCompleteError)
-          CatchNotice.inline(
-            tone: CatchNoticeTone.danger,
+        if (state.completeError case final error?)
+          CatchLocalizedErrorBanner(
+            error,
             title: context.l10n.onboardingNotSaved,
-            body: state.completeErrorMessage!,
           ),
       ],
     );

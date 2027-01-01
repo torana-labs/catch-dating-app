@@ -46,6 +46,11 @@ class EventLocationMapScreen extends StatelessWidget {
             message:
                 l10n.eventsEventLocationMapBodyScreenMessageThisEventDoesNot,
             actions: [
+              if (directionsFailed)
+                CatchNotice.inline(
+                  tone: CatchNoticeTone.danger,
+                  body: l10n.eventsEventLocationMapDirectionsOpenFailed,
+                ),
               if (place.isNotEmpty)
                 CatchButton(
                   label:
