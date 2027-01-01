@@ -290,7 +290,6 @@ class _FiltersBodyFrame extends StatelessWidget {
           state: FiltersBodyState(
             ageRange: ageRange,
             interestedIn: interestedIn,
-            saving: saving,
           ),
           onAgeRangeChanged: _ignoreRange,
           onGenderToggled: _ignoreGender,
