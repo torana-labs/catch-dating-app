@@ -1,7 +1,7 @@
-import 'package:catch_host_app/programs/planner/program_phone.dart';
-import 'package:catch_host_app/programs/planner/widgets/program_phone_field.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
+import 'package:catch_platform/forms/whole_phone_field.dart';
+import 'package:catch_platform/phone/whole_phone_number.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -79,10 +79,10 @@ class _HostProgramGuestSheetState extends State<HostProgramGuestSheet> {
 
   // A number saved before this check never blocks changing the rest.
   bool get _phoneReady =>
-      (_phone == (widget.guest.phoneE164 ?? '') || programPhoneReady(_phone)) &&
+      (_phone == (widget.guest.phoneE164 ?? '') || emptyOrWholePhone(_phone)) &&
       (_phone.isEmpty ||
           _backup == (widget.guest.backupPhoneE164 ?? '') ||
-          programPhoneReady(_backup));
+          emptyOrWholePhone(_backup));
 
   void _save() {
     final email = _email.trim();
@@ -118,19 +118,19 @@ class _HostProgramGuestSheetState extends State<HostProgramGuestSheet> {
                 value: _name,
                 onChanged: (value) => setState(() => _name = value),
               ),
-              ProgramPhoneField(
-                inputKey: const ValueKey<String>('host-programme-guest-phone'),
-                title: l10n.hostProgramSetupPhone,
-                initialPhone: widget.guest.phoneE164,
+              WholePhoneField(
+                key: const ValueKey<String>('host-programme-guest-phone'),
+                label: l10n.hostProgramSetupPhone,
+                phone: widget.guest.phoneE164 ?? '',
                 onChanged: (value) => setState(() => _phone = value),
               ),
               if (_phone.isNotEmpty)
-                ProgramPhoneField(
-                  inputKey: const ValueKey<String>(
+                WholePhoneField(
+                  key: const ValueKey<String>(
                     'host-programme-guest-backup-phone',
                   ),
-                  title: l10n.hostProgramSetupBackupPhone,
-                  initialPhone: widget.guest.backupPhoneE164,
+                  label: l10n.hostProgramSetupBackupPhone,
+                  phone: widget.guest.backupPhoneE164 ?? '',
                   onChanged: (value) => setState(() => _backup = value),
                 ),
               CatchTextField(

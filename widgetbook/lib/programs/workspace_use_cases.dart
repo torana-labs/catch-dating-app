@@ -5,9 +5,9 @@ import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_group_sheet.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_guest_sheet.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_household_sheet.dart';
-import 'package:catch_host_app/programs/planner/widgets/program_phone_field.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_saved_replies_sheet.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_saved_reply_sheet.dart';
+import 'package:catch_platform/forms/whole_phone_field.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/domain/program_whatsapp_models.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -270,18 +270,18 @@ Widget hostProgramHouseholdSheetStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Phone with its country code',
-  type: ProgramPhoneField,
+  type: WholePhoneField,
   path: '[P1 product surfaces]/Program guests',
 )
 Widget programPhoneFieldStates(BuildContext context) =>
     WidgetbookPageCatalogFrame(
-      title: 'ProgramPhoneField',
+      title: 'WholePhoneField',
       contractId: 'component.host.programme.guests',
       children: [
         WidgetbookPageStateCard(
           label: 'India first',
           child: _DialogFrame(
-            child: ProgramPhoneField(title: 'Phone', onChanged: (_) {}),
+            child: WholePhoneField(label: 'Phone', onChanged: (_) {}),
           ),
         ),
       ],

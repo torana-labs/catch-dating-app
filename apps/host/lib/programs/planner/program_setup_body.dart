@@ -1,6 +1,6 @@
 import 'package:catch_host_app/programs/planner/program_setup_state.dart';
-import 'package:catch_host_app/programs/planner/widgets/program_phone_field.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/forms/whole_phone_field.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -173,9 +173,9 @@ class HostProgramSetupBody extends StatelessWidget {
               draft.contact,
               (v) => draft.copyWith(contact: v),
             ),
-            ProgramPhoneField(
+            WholePhoneField(
               key: ValueKey<String>('host-programme-setup-phone-$revision'),
-              title: l10n.hostProgramSetupPhone,
+              label: l10n.hostProgramSetupPhone,
               onChanged: (v) => onChanged(draft.copyWith(phone: v)),
             ),
           ],

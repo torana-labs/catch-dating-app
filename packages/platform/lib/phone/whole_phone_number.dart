@@ -6,7 +6,7 @@ final _indianPhone = RegExp(r'^\+91\d{10}$');
 /// Whether [phone] is empty or a whole number with its country code. An
 /// Indian number has exactly ten digits after the code, so a foreign number
 /// pasted under +91 is caught.
-bool programPhoneReady(String phone) =>
+bool emptyOrWholePhone(String phone) =>
     phone.isEmpty ||
     (phone.startsWith('+91') ? _indianPhone : _internationalPhone).hasMatch(
       phone,
@@ -14,7 +14,7 @@ bool programPhoneReady(String phone) =>
 
 /// The number typed after [dialCode], with the code in front once. A pasted
 /// Indian number may repeat the code or start with the trunk zero; both go.
-String programPhoneNumber({required String dialCode, required String typed}) {
+String wholePhoneNumber({required String dialCode, required String typed}) {
   var digits = typed.replaceAll(RegExp(r'\D'), '');
   if (digits.isEmpty) return '';
   if (dialCode == '+91') {
@@ -29,7 +29,7 @@ String programPhoneNumber({required String dialCode, required String typed}) {
 
 /// [phone] with spaces to read it by: an Indian mobile as +91 98765 43210,
 /// any other with a space after its country code.
-String programPhoneShown(String phone) {
+String shownPhoneNumber(String phone) {
   final parts = splitPhoneNumber(phone);
   if (parts == null) return phone;
   final mobile = RegExp(r'^[6-9]\d{9}$');

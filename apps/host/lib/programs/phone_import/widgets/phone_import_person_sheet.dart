@@ -1,9 +1,9 @@
 import 'package:catch_host_app/programs/phone_import/phone_import_controller.dart';
 import 'package:catch_host_app/programs/phone_import/widgets/phone_import_number_row.dart';
-import 'package:catch_host_app/programs/planner/program_phone.dart';
-import 'package:catch_host_app/programs/planner/widgets/program_phone_field.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/forms/whole_phone_field.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/phone/whole_phone_number.dart';
 import 'package:catch_programmes/domain/phone_import_draft.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -48,7 +48,7 @@ class _PhoneImportPersonSheetState extends State<PhoneImportPersonSheet> {
   /// host sees and can change before adding.
   static String _shown(PhoneImportEntry entry) =>
       entry.phoneForImport ??
-      programPhoneNumber(dialCode: '+91', typed: entry.selectedPhone ?? '');
+      wholePhoneNumber(dialCode: '+91', typed: entry.selectedPhone ?? '');
 
   void _change(void Function(PhoneImportController controller) change) {
     change(widget.controller);
@@ -63,7 +63,7 @@ class _PhoneImportPersonSheetState extends State<PhoneImportPersonSheet> {
 
   bool get _ready =>
       _entry.displayName.trim().isNotEmpty &&
-      (_manual || (_phone.isNotEmpty && programPhoneReady(_phone)));
+      (_manual || (_phone.isNotEmpty && emptyOrWholePhone(_phone)));
 
   String _title(AppLocalizations l10n) {
     if (_manual) return l10n.phoneImportNewPerson;
@@ -137,13 +137,12 @@ class _PhoneImportPersonSheetState extends State<PhoneImportPersonSheet> {
         CatchSection(
           dividers: CatchSectionPlacement.none,
           children: [
-            if (entry.selectedPhone case final selected?
-                when !_several || entry.phoneForImport == null)
-              ProgramPhoneField(
-                key: ValueKey<String>('phone-import-number-$selected'),
-                inputKey: const ValueKey<String>('phone-import-number'),
-                title: l10n.phoneImportPhoneNumber,
-                initialPhone: _phone,
+            if (entry.selectedPhone != null &&
+                (!_several || entry.phoneForImport == null))
+              WholePhoneField(
+                key: const ValueKey<String>('phone-import-number'),
+                label: l10n.phoneImportPhoneNumber,
+                phone: _phone,
                 onChanged: (value) {
                   _phone = value;
                   _change((c) => c.reviewInternationalPhone(entry.id, value));
