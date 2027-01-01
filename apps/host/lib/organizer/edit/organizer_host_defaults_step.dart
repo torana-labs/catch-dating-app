@@ -107,7 +107,6 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
     return CatchFormScope(
       limits: _limits,
       child: CatchStack(
-        gap: CatchStackGap.section,
         children: [
           CatchSection(
             title: l10n.hostsOrganizerHostDefaultsStepTextDefaultEventPolicy,

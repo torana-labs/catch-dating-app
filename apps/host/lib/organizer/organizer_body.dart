@@ -5,7 +5,6 @@ import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_platform/time/time_formatters.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
@@ -42,33 +41,9 @@ class OrganizerBody extends StatelessWidget {
         : null;
     final team = OrganizerTeamSection(state: state, onAction: onAction);
     final you = OrganizerYouSection(state: state, onAction: onAction);
-    if (CatchRootScope.sizeClassOf(context) != CatchWindowSize.expanded) {
-      return CatchPageBody.screen(
-        children: [...notices, ?numbers, ?page, ?money, team, you],
-      );
-    }
-    return CatchPageBody.screen(
-      children: [
-        ...notices,
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: CatchSpacing.s12,
-          children: [
-            Expanded(
-              child: CatchStack(
-                gap: CatchStackGap.g40,
-                children: [?money, team],
-              ),
-            ),
-            Expanded(
-              child: CatchStack(
-                gap: CatchStackGap.g40,
-                children: [?numbers, ?page, you],
-              ),
-            ),
-          ],
-        ),
-      ],
+    return CatchPageBody.sections(
+      [...notices, ?numbers, ?page, ?money],
+      aside: [team, you],
     );
   }
 }
@@ -240,57 +215,17 @@ class OrganizerStatGrid extends StatelessWidget {
   }
 }
 
-/// One door out of the tab: what it is, how it stands, and a short value.
-class OrganizerDoorRow extends StatelessWidget {
-  const OrganizerDoorRow({
-    super.key,
-    required this.id,
-    required this.title,
-    required this.note,
-    required this.onTap,
-    this.end = const CatchRowEnd.opens(),
-  });
-
-  final String id;
-  final String title;
-  final String note;
-  final CatchRowEnd end;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => CatchIndexRow(
-    key: ValueKey<String>('organizer-row-$id'),
-    title: title,
-    subtitle: note,
-    end: end,
-    onTap: onTap,
-  );
-}
-
-CatchRowEnd _badge(String label, CatchBadgeTone tone) =>
-    CatchRowEnd.valueBadge(CatchIndexRowBadge(label: label, tone: tone));
-
-/// The end of a row for something connected: whether it works, or that it
-/// needs fixing. While it is being read the row only opens.
-CatchRowEnd _connectionEnd(
+/// How something connected stands: that it works, or that it needs fixing.
+/// Nothing while it is being read.
+String? _connectionValue(
   AppLocalizations l10n,
   OrganizerConnection? connection,
 ) => switch (connection) {
-  null => const CatchRowEnd.opens(),
-  OrganizerConnection.missing => CatchRowEnd.value(
-    l10n.hostOrganizerTabNotSetUp,
-  ),
-  OrganizerConnection.unfinished => _badge(
-    l10n.hostOrganizerTabToDo,
-    CatchBadgeTone.warning,
-  ),
-  OrganizerConnection.ready => CatchRowEnd.value(
-    l10n.hostOrganizerTabConnected,
-  ),
-  OrganizerConnection.broken => _badge(
-    l10n.hostOrganizerTabFix,
-    CatchBadgeTone.danger,
-  ),
+  null => null,
+  OrganizerConnection.missing => l10n.hostOrganizerTabNotSetUp,
+  OrganizerConnection.unfinished => l10n.hostOrganizerTabToDo,
+  OrganizerConnection.ready => l10n.hostOrganizerTabConnected,
+  OrganizerConnection.broken => l10n.hostOrganizerTabFix,
 };
 
 /// What the team keeps on the public page between edits: its notes.
@@ -311,13 +246,11 @@ class OrganizerPageSection extends StatelessWidget {
     return CatchSection(
       title: l10n.hostOrganizerPageTitle,
       children: [
-        OrganizerDoorRow(
-          id: 'notes',
+        CatchLinkRow(
+          key: const ValueKey<String>('organizer-row-notes'),
           title: l10n.organizerPageNotes,
-          note: l10n.hostOrganizerTabNotesNote,
-          end: CatchRowEnd.value(
-            notes == 0 ? l10n.hostOrganizerTabNone : '$notes',
-          ),
+          support: l10n.hostOrganizerTabNotesNote,
+          value: notes == 0 ? l10n.hostOrganizerTabNone : '$notes',
           onTap: () => onAction(OrganizerAction.pageNotes),
         ),
       ],
@@ -348,10 +281,10 @@ class OrganizerMoneySection extends StatelessWidget {
       title: l10n.hostOrganizerTabMoneyTitle,
       children: [
         if (money)
-          OrganizerDoorRow(
-            id: 'payments',
+          CatchLinkRow(
+            key: const ValueKey<String>('organizer-row-payments'),
             title: l10n.hostOrganizerTabPaidTitle,
-            note: provider == null
+            support: provider == null
                 ? l10n.hostOrganizerTabPaidOther
                 : switch (state.payments) {
                     null => l10n.hostOrganizerTabPaidOther,
@@ -365,37 +298,33 @@ class OrganizerMoneySection extends StatelessWidget {
                     OrganizerConnection.broken =>
                       l10n.hostOrganizerTabPaidBroken(provider: provider),
                   },
-            end: _connectionEnd(l10n, state.payments),
+            value: _connectionValue(l10n, state.payments),
             onTap: () => onAction(OrganizerAction.payments),
           ),
         if (state.has(OrganizerPermission.sales))
-          OrganizerDoorRow(
-            id: 'sales',
+          CatchLinkRow(
+            key: const ValueKey<String>('organizer-row-sales'),
             title: l10n.hostSalesTitle,
-            note: state.refundsToMake > 0
+            support: state.refundsToMake > 0
                 ? l10n.hostOrganizerTabSalesRefunds(count: state.refundsToMake)
                 : state.nothingSold
                 ? l10n.hostOrganizerTabSalesNone
                 : l10n.hostOrganizerTabSalesNote,
-            end: state.refundsToMake > 0
-                ? _badge(l10n.hostOrganizerTabToDo, CatchBadgeTone.warning)
-                : const CatchRowEnd.opens(),
+            value: state.refundsToMake > 0 ? l10n.hostOrganizerTabToDo : null,
             onTap: () => onAction(OrganizerAction.sales),
           ),
         if (money)
-          OrganizerDoorRow(
-            id: 'memberships',
+          CatchLinkRow(
+            key: const ValueKey<String>('organizer-row-memberships'),
             title: l10n.hostOrganizerRowMemberships,
-            note: members == null || members == 0
+            support: members == null || members == 0
                 ? l10n.hostOrganizerTabMembershipsNone
                 : l10n.hostOrganizerTabMembers(count: members),
-            end: plans == null
-                ? const CatchRowEnd.opens()
-                : CatchRowEnd.value(
-                    plans == 0
-                        ? l10n.hostOrganizerTabNone
-                        : l10n.hostOrganizerTabPlans(count: plans),
-                  ),
+            value: plans == null
+                ? null
+                : plans == 0
+                ? l10n.hostOrganizerTabNone
+                : l10n.hostOrganizerTabPlans(count: plans),
             onTap: () => onAction(OrganizerAction.memberships),
           ),
         if (state.isOwner) OrganizerBillRow(state: state, onAction: onAction),
@@ -426,10 +355,10 @@ class OrganizerBillRow extends StatelessWidget {
     const day = AppTimeFormatters.monthDay;
     final open = bill?.status == HostOrganizerBillStatus.sent;
     final overdue = open && now != null && bill!.isOverdueAt(now);
-    return OrganizerDoorRow(
-      id: 'bill',
+    return CatchLinkRow(
+      key: const ValueKey<String>('organizer-row-bill'),
       title: l10n.hostOrganizerTabBillTitle,
-      note: open && dueAt != null
+      support: open && dueAt != null
           ? l10n.hostOrganizerTabBillDue(
               period: DateFormat.MMMM(l10n.localeName).format(bill!.month),
               date: day(dueAt),
@@ -441,14 +370,11 @@ class OrganizerBillRow extends StatelessWidget {
                 l10n.hostOrganizerBillTrialEnds(date: day(trialEnds)),
               _ => l10n.hostOrganizerTabBillNote,
             },
-      end: !open
-          ? const CatchRowEnd.opens()
-          : _badge(
-              overdue
-                  ? l10n.hostOrganizerBillOverdue
-                  : l10n.hostOrganizerBillDue,
-              overdue ? CatchBadgeTone.danger : CatchBadgeTone.warning,
-            ),
+      value: !open
+          ? null
+          : overdue
+          ? l10n.hostOrganizerBillOverdue
+          : l10n.hostOrganizerBillDue,
       onTap: () => onAction(OrganizerAction.bill),
     );
   }
@@ -473,26 +399,24 @@ class OrganizerTeamSection extends StatelessWidget {
     return CatchSection(
       title: l10n.hostOrganizerTabTeamTitle,
       children: [
-        OrganizerDoorRow(
-          id: 'team',
+        CatchLinkRow(
+          key: const ValueKey<String>('organizer-row-team'),
           title: l10n.hostOrganizerRowTeam,
-          note: !state.isOwner
+          support: !state.isOwner
               ? l10n.hostOrganizerTabTeamHost
               : alone
               ? l10n.hostOrganizerTabTeamAlone
               : l10n.hostOrganizerTabTeamOwner,
-          end: CatchRowEnd.value(
-            alone
-                ? l10n.hostOrganizerTabTeamJustYou
-                : l10n.hostOrganizerRowTeamCount(count: state.teamCount),
-          ),
+          value: alone
+              ? l10n.hostOrganizerTabTeamJustYou
+              : l10n.hostOrganizerRowTeamCount(count: state.teamCount),
           onTap: () => onAction(OrganizerAction.team),
         ),
         if (state.has(OrganizerPermission.messages))
-          OrganizerDoorRow(
-            id: 'whatsapp',
+          CatchLinkRow(
+            key: const ValueKey<String>('organizer-row-whatsapp'),
             title: l10n.hostWhatsappTitle,
-            note: switch (state.whatsapp) {
+            support: switch (state.whatsapp) {
               OrganizerConnection.ready => l10n.hostOrganizerTabWhatsappReady,
               OrganizerConnection.unfinished =>
                 l10n.hostOrganizerTabWhatsappStep,
@@ -500,29 +424,29 @@ class OrganizerTeamSection extends StatelessWidget {
               OrganizerConnection.missing ||
               null => l10n.hostOrganizerTabWhatsappNone,
             },
-            end: _connectionEnd(l10n, state.whatsapp),
+            value: _connectionValue(l10n, state.whatsapp),
             onTap: () => onAction(OrganizerAction.whatsapp),
           ),
         if (state.can.isNotEmpty)
-          OrganizerDoorRow(
-            id: 'agents',
+          CatchLinkRow(
+            key: const ValueKey<String>('organizer-row-agents'),
             title: l10n.hostOrganizerSettingsAgents,
-            note: l10n.hostOrganizerTabAgentsNote,
-            end: agents == null
-                ? const CatchRowEnd.opens()
-                : CatchRowEnd.value(
-                    agents == 0 ? l10n.hostOrganizerTabNone : '$agents',
-                  ),
+            support: l10n.hostOrganizerTabAgentsNote,
+            value: agents == null
+                ? null
+                : agents == 0
+                ? l10n.hostOrganizerTabNone
+                : '$agents',
             onTap: () => onAction(OrganizerAction.agents),
           ),
         if (state.showsWebAddress)
-          OrganizerDoorRow(
-            id: 'web-address',
+          CatchLinkRow(
+            key: const ValueKey<String>('organizer-row-web-address'),
             title: l10n.hostWebAddressTitle,
-            note:
+            support:
                 state.webAddress?.address?.hostname ??
                 l10n.hostWebAddressRowNote,
-            end: _connectionEnd(l10n, state.webAddressConnection),
+            value: _connectionValue(l10n, state.webAddressConnection),
             onTap: () => onAction(OrganizerAction.webAddress),
           ),
       ],
@@ -547,17 +471,17 @@ class OrganizerYouSection extends StatelessWidget {
     return CatchSection(
       title: l10n.hostOrganizerYouTitle,
       children: [
-        OrganizerDoorRow(
-          id: 'settings',
+        CatchLinkRow(
+          key: const ValueKey<String>('organizer-row-settings'),
           title: l10n.hostOrganizerRowSettings,
-          note: l10n.hostOrganizerTabSettingsNote,
-          end: CatchRowEnd.value(state.accountName),
+          support: l10n.hostOrganizerTabSettingsNote,
+          value: state.accountName,
           onTap: () => onAction(OrganizerAction.settings),
         ),
-        OrganizerDoorRow(
-          id: 'help',
+        CatchLinkRow(
+          key: const ValueKey<String>('organizer-row-help'),
           title: l10n.hostOrganizerRowHelp,
-          note: l10n.hostOrganizerTabHelpNote,
+          support: l10n.hostOrganizerTabHelpNote,
           onTap: () => onAction(OrganizerAction.help),
         ),
       ],

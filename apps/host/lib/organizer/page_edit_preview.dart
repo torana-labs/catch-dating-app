@@ -1,3 +1,4 @@
+import 'package:catch_host_app/organizer/organizer_loading_body.dart';
 import 'package:catch_host_app/organizer/page_edit_body.dart';
 import 'package:catch_host_app/organizer/page_edit_state.dart';
 import 'package:catch_kernel/city_catalog.dart';
@@ -9,8 +10,8 @@ import 'package:catch_pages/organizer/widgets/organizer_detail_body.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -74,19 +75,28 @@ class OrganizerPageEditPreview extends ConsumerWidget {
           ),
         ),
       );
-    } else if (read.hasError) {
-      body = CatchLocalizedErrorState(
-        read.error!,
-        context: AppErrorContext.organizer,
-        onRetry: () => ref.retryFailedReads(read.error, composition: provider),
-      );
-    } else if (read.isLoading) {
-      body = const CatchStateViewport.loading(accountForBottomOverlay: false);
+    } else if (read.isLoading && !read.hasError) {
+      body = const OrganizerLoadingBody();
     } else {
-      body = CatchEmptyState(
-        icon: CatchIcons.noResults,
-        title: l10n.pagePreviewUnavailableTitle,
-        message: l10n.hostOrganizerPagePreviewUnfinished,
+      body = CatchDataBody<void>(
+        data: switch (read.error) {
+          final error? => catchDataFailed(
+            context,
+            error,
+            failed: l10n.hostOrganizerPagePreviewFailed,
+            errorContext: AppErrorContext.organizer,
+            onRetry: () => ref.retryFailedReads(error, composition: provider),
+          ),
+          null => CatchData.empty(
+            CatchEmptyState(
+              icon: CatchIcons.noResults,
+              title: l10n.pagePreviewUnavailableTitle,
+              message: l10n.hostOrganizerPagePreviewUnfinished,
+            ),
+          ),
+        },
+        sample: null,
+        sectionsBuilder: (_) => const [],
       );
     }
     final note = !draft.listed
