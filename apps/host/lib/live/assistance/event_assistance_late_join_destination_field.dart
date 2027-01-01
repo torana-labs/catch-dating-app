@@ -141,36 +141,34 @@ class EventAssistanceLateJoinDestinationField extends StatelessWidget {
           ),
         if (value case LateJoinFixedPlace(:final placeId, :final lateEntry))
           CatchFieldLanes.single(
-            child: CatchControlField(
+            child: CatchChoiceField<LateEntryRule>(
               key: const ValueKey('lateJoin.entry'),
               label: l10n.eventAssistanceLateJoinEntry,
-              child: CatchPageTabBar<LateEntryRule>.segmented(
-                selected: lateEntry,
-                options: [
-                  for (final v in LateEntryRule.values)
-                    CatchOption(
-                      value: v,
-                      label: switch (v) {
-                        LateEntryRule.allowed =>
-                          l10n.eventAssistanceLateJoinEntryAllowed,
-                        LateEntryRule.hostDecision =>
-                          l10n.eventAssistanceLateJoinEntryHost,
-                        LateEntryRule.closed =>
-                          l10n.eventAssistanceLateJoinEntryClosed,
-                      },
-                    ),
-                ],
-                onChanged: enabled
-                    ? (picked) {
-                        onChanged(
-                          LateJoinFixedPlace(
-                            placeId: placeId,
-                            lateEntry: picked,
-                          ),
-                        );
-                      }
-                    : null,
-              ),
+              value: lateEntry,
+              options: [
+                for (final v in LateEntryRule.values)
+                  CatchSelectionMenuItem(
+                    value: v,
+                    label: switch (v) {
+                      LateEntryRule.allowed =>
+                        l10n.eventAssistanceLateJoinEntryAllowed,
+                      LateEntryRule.hostDecision =>
+                        l10n.eventAssistanceLateJoinEntryHost,
+                      LateEntryRule.closed =>
+                        l10n.eventAssistanceLateJoinEntryClosed,
+                    },
+                  ),
+              ],
+              onChanged: enabled
+                  ? (picked) {
+                      onChanged(
+                        LateJoinFixedPlace(
+                          placeId: placeId,
+                          lateEntry: picked!,
+                        ),
+                      );
+                    }
+                  : null,
             ),
           ),
       ],
