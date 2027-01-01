@@ -142,8 +142,8 @@ class HostProgramReconcileBody extends StatelessWidget {
                     value: invoice,
                     onChanged: onInvoice,
                   ),
-                  // No contract: the bill's lines are read out of this text.
                   CatchTextField.paragraph(
+                    // No contract: the bill's lines are read out of this text.
                     key: const ValueKey<String>('host-bill-lines'),
                     label: l10n.hostProgramBillLines,
                     help: l10n.hostProgramBillLinesHelp,

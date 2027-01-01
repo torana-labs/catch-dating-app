@@ -200,8 +200,8 @@ class _ProgramLodgingRoomSheetState extends State<ProgramLodgingRoomSheet>
                 value: _occupants,
                 onChanged: (value) => setState(() => _occupants = value),
               ),
-              // No contract: each word between commas is a feature of its own.
               CatchTextField(
+                // No contract: each word between commas is a feature of its own.
                 label: l10n.hostProgramLodgingRoomFeatures,
                 help: l10n.hostProgramLodgingFeaturesHelp,
                 optional: true,

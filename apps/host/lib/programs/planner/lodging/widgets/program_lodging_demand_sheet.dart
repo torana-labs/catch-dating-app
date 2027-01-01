@@ -129,8 +129,8 @@ class _ProgramLodgingDemandSheetState extends State<ProgramLodgingDemandSheet>
                 value: _beds,
                 onChanged: (beds) => setState(() => _beds = beds),
               ),
-              // No contract: each word between commas is a feature of its own.
               CatchTextField(
+                // No contract: each word between commas is a feature of its own.
                 label: l10n.hostProgramLodgingFeatures,
                 help: l10n.hostProgramLodgingFeaturesHelp,
                 optional: true,
