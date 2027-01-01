@@ -10,7 +10,8 @@
     "read-only",
     "badge",
     "selected",
-    "no-name"
+    "no-name",
+    "pick"
   ],
   "governance": {
     "conceptRole": "member",
