@@ -19,6 +19,7 @@ class CatchEventRow extends StatelessWidget {
     this.selected = false,
   });
 
+  /// The event's name, on two lines where one is too short for it.
   final String title;
 
   /// The day, tinted by the event's format.
@@ -42,6 +43,7 @@ class CatchEventRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CatchIndexRow(
     title: title,
+    titleMaxLines: 2,
     date: date,
     meta: support,
     progress: meter,

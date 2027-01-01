@@ -649,16 +649,15 @@ class EventMoreSection extends StatelessWidget {
     title: context.l10n.eventPageMoreTitle,
     children: [
       for (final EventPageMoreEvent(:event, :detail, :format) in events.take(3))
-        CatchIndexRow(
+        CatchEventRow(
           date: CatchIndexRowDate(
             day: EventFormatters.shortMonth(event.localStartTime),
             date: '${event.localStartTime.day}',
             format: format,
           ),
           title: event.title,
-          titleMaxLines: 2,
-          subtitle: detail,
-          end: CatchRowEnd.value(event.priceLabel),
+          support: detail,
+          status: event.priceLabel,
           onTap: () => onOpenEvent(event),
         ),
     ],

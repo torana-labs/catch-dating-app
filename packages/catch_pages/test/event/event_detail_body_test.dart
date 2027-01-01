@@ -260,10 +260,7 @@ void main() {
       EventMoreSection,
       EventPageReviewsSection,
     ]);
-    for (final section in [
-      EventWelcomeSection,
-      EventGettingThereSection,
-    ]) {
+    for (final section in [EventWelcomeSection, EventGettingThereSection]) {
       expect(find.byType(section), findsNothing, reason: '$section');
     }
     await tester.tap(find.text(l10n.reviewsReviewsSectionLabelWriteAReview));
