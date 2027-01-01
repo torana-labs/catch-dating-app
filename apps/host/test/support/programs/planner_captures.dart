@@ -26,12 +26,14 @@ import 'package:catch_host_app/programs/program_create_controller.dart';
 import 'package:catch_host_app/programs/program_create_state.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_programmes/data/organizer_program_views_repository.dart';
+import 'package:catch_programmes/data/program_access_repository.dart';
 import 'package:catch_programmes/data/program_planner_repository.dart';
 import 'package:catch_programmes/data/program_setup_repository.dart';
 import 'package:catch_programmes/data/program_staff_invites_repository.dart';
 import 'package:catch_programmes/data/program_staff_views_repository.dart';
 import 'package:catch_programmes/data/program_transport_views_repository.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
+import 'package:catch_programmes/domain/program_access_view.dart';
 import 'package:catch_programmes/domain/program_message_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/domain/program_whatsapp_models.dart';
@@ -68,6 +70,29 @@ ProgramCreateController plannerCreateController() => ProgramCreateController(
   ),
 );
 
+/// The program itself, for the parts of a page that read it and not its
+/// controller.
+final List<Override> plannerProgramReads = [
+  organizerProgramDetailProvider(
+    plannerProgramId,
+  ).overrideWithValue(AsyncData(plannerDetail)),
+  programGuestListProvider(
+    plannerProgramId,
+  ).overrideWithValue(AsyncData(plannerGuests)),
+  programAccessStateProvider(plannerProgramId).overrideWithValue(
+    AsyncData(
+      ProgramAccessState(
+        programId: plannerProgramId,
+        view: null,
+        epoch: 0,
+        evaluatedAt: plannerNow,
+        liveKeys: const {},
+        denial: null,
+      ),
+    ),
+  ),
+];
+
 /// Every planner controller answered with the fixture data.
 List<Override> plannerCaptureOverrides({ProgramPlannedMessages? messages}) => [
   appClockProvider.overrideWithValue(AppClock.custom(() => plannerNow)),
@@ -75,14 +100,7 @@ List<Override> plannerCaptureOverrides({ProgramPlannedMessages? messages}) => [
   hostProgramControllerProvider(
     plannerProgramId,
   ).overrideWithValue(plannerState),
-  // The parts of a page that read the program itself, not through its
-  // controller.
-  organizerProgramDetailProvider(
-    plannerProgramId,
-  ).overrideWithValue(AsyncData(plannerDetail)),
-  programGuestListProvider(
-    plannerProgramId,
-  ).overrideWithValue(AsyncData(plannerGuests)),
+  ...plannerProgramReads,
   programGuestGroupListProvider(
     plannerProgramId,
   ).overrideWithValue(const AsyncData([])),

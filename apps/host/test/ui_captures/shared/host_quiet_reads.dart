@@ -12,10 +12,13 @@ import 'package:catch_events/data/read_models/host_event_summary_reads.dart';
 import 'package:catch_host_app/events/host_events_timeline_controller.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_controller.dart';
 import 'package:catch_insights/data/host_today_preference_repository.dart';
+import 'package:catch_insights/domain/host_today_preference.dart';
 import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_organizers/data/host_event_staff_repository.dart';
 import 'package:catch_organizers/data/organizer_entitlement_repository.dart';
 import 'package:catch_organizers/data/organizer_journey_repository.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_organizers/domain/organizer_access.dart';
 import 'package:catch_payments/data/host_organizer_bills_repository.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
@@ -27,8 +30,7 @@ import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
-
-import '../../support/today/host_today_setup_fixtures.dart';
+import 'package:flutter_test/flutter_test.dart' show Fake;
 
 /// What the reads beside a screen's subject answer when a capture says
 /// nothing about them: the host is signed in, and has no plan, invites,
@@ -47,7 +49,7 @@ List<Override> _quietReads() => [
   onDeviceStorageProvider.overrideWithValue(
     () async => MemoryCommandJournalStorage(),
   ),
-  hostTodayPreferenceRepositoryProvider.overrideWithValue(SetupPreferences()),
+  hostTodayPreferenceRepositoryProvider.overrideWithValue(const _NoSetup()),
   organizerEntitlementStreamProvider.overrideWith(
     (ref, organizerId) => Stream.value(
       OrganizerEntitlement(organizerId: organizerId, hasWeddingsPlan: false),
@@ -88,8 +90,15 @@ List<Override> _quietReads() => [
   watchPendingEventRuntimeClaimsProvider.overrideWith(
     (ref, eventId) => Stream.value(const []),
   ),
-  watchEventStaffPresenceProvider.overrideWith(
-    (ref, eventId) => Stream.value(const []),
+  eventStaffPresenceRepositoryProvider.overrideWithValue(_NoHelpers()),
+  watchOrganizersHostedByProvider.overrideWith(
+    (ref, uid) => Stream.value([HostOperationsFixtures.primaryOrganizer]),
+  ),
+  watchOrganizersOwnedByProvider.overrideWith(
+    (ref, uid) => Stream.value([HostOperationsFixtures.primaryOrganizer]),
+  ),
+  watchOrganizerAccessProvider.overrideWith(
+    (ref, organizerId) => Stream.value(const OrganizerAccess()),
   ),
   hostOwnEventStaffGrantProvider.overrideWith(
     (ref, request) => Stream.value(null),
@@ -106,6 +115,31 @@ List<Override> _quietReads() => [
   ),
   hostDuplicateReviewPagesProvider.overrideWith2((_) => _NoDuplicates()),
 ];
+
+/// A host who said they need no setup steps.
+final class _NoSetup implements HostTodayPreferenceRepository {
+  const _NoSetup();
+
+  @override
+  Future<HostTodayPreference> load(HostTodayPreferenceScope scope) async =>
+      const HostTodayPreference.skipped();
+
+  @override
+  Future<void> save(
+    HostTodayPreferenceScope scope,
+    HostTodayPreference preference,
+  ) async {}
+}
+
+/// Nobody else at the door; the host's own sign that they are there arrives.
+final class _NoHelpers extends Fake implements EventStaffPresenceRepository {
+  @override
+  Stream<List<EventStaffPresence>> watchForEvent(String eventId) =>
+      Stream.value(const []);
+
+  @override
+  Future<void> heartbeat(String eventId) async {}
+}
 
 final class _NoDuplicates extends HostDuplicateReviewPages {
   @override

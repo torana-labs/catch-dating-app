@@ -328,6 +328,7 @@ class _GuestListFile implements HostRosterFileService {
 
 List<Object> _fileImport({bool readable = true}) => [
   ..._staff(),
+  ...plannerProgramReads,
   hostRosterFileServiceProvider.overrideWithValue(
     _GuestListFile(readable: readable),
   ),
@@ -475,6 +476,7 @@ ProgramStakeholderCounts _stakeholderCounts({required bool any}) =>
 
 List<Object> _counts(HostProgramShareState state) => [
   ..._staff(),
+  ...plannerProgramReads,
   hostProgramShareControllerProvider(staffProgramId).overrideWithValue(state),
 ];
 
