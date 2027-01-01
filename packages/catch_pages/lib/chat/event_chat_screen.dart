@@ -15,6 +15,7 @@ import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/time/time_formatters.dart';
+import 'package:catch_safety/domain/person_report_reason.dart';
 import 'package:catch_safety/parts/person_report_sheet.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -255,7 +256,44 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     );
   }
 
+  /// Keeps the room open below its own sheet or dialog: on a phone that is the
+  /// route on top, and a room that went to the background takes no action.
   Future<void> _messageAction(
+    EventChatState reviewed,
+    EventChatMessage message,
+    EventChatSafetyAction action,
+  ) async {
+    _ownedDialog = true;
+    try {
+      await _runMessageAction(reviewed, message, action);
+    } finally {
+      _ownedDialog = false;
+      if (mounted) {
+        _syncActive(_resumed && (ModalRoute.isCurrentOf(context) ?? true));
+      }
+    }
+  }
+
+  /// Sends the action. A failed try, or the app in the background meanwhile,
+  /// leaves the room without its messages, so they are read again first.
+  Future<bool> _act(
+    EventChatState reviewed,
+    EventChatMessage message,
+    EventChatSafetyAction action, [
+    PersonReportReason? reason,
+  ]) async {
+    if (ref.read(eventChatControllerProvider(widget.eventId)).asData == null) {
+      await _controller.refresh();
+    }
+    return _controller.actOnMessage(
+      message,
+      action,
+      reviewedUid: reviewed.uid,
+      reason: reason,
+    );
+  }
+
+  Future<void> _runMessageAction(
     EventChatState reviewed,
     EventChatMessage message,
     EventChatSafetyAction action,
@@ -280,11 +318,7 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     );
     if (confirmed != true) return;
     if (!mounted || ref.read(uidProvider).asData?.value != reviewed.uid) return;
-    final saved = await _controller.actOnMessage(
-      message,
-      action,
-      reviewedUid: reviewed.uid,
-    );
+    final saved = await _act(reviewed, message, action);
     if (!mounted ||
         ref.read(uidProvider).asData?.value != reviewed.uid ||
         !saved) {
@@ -313,18 +347,15 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
       title: l.eventChatReport,
       body: l.eventChatReportDisclosure,
       onSend: (reason) async {
-        final room = eventChatControllerProvider(widget.eventId);
-        // A failed try leaves the room without its messages; read them again
-        // before the same report goes out once more.
-        if (ref.read(room).hasError) await _controller.refresh();
-        final saved = await _controller.actOnMessage(
+        final saved = await _act(
+          reviewed,
           message,
           EventChatSafetyAction.report,
-          reviewedUid: reviewed.uid,
-          reason: reason,
+          reason,
         );
         if (!saved) {
-          throw ref.read(room).error ?? StateError('The message changed.');
+          throw ref.read(eventChatControllerProvider(widget.eventId)).error ??
+              StateError('The message changed.');
         }
       },
     );
