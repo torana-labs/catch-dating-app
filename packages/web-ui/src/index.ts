@@ -454,6 +454,10 @@ export {
   CatchGroundProvider,
 } from "./components/CatchGroundProvider";
 export {
+  /** @internal A part that draws its own grey box tells its children with it. */
+  CatchGroundScope,
+} from "./components/CatchGroundScope";
+export {
   /** @public The design canvas draws with it. */
   CatchIconTile,
 } from "./components/CatchIconTile";
