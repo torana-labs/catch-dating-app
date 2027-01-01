@@ -27,7 +27,6 @@ class _OrganizerMomentEditScreenState
     with FormDraftKeeping {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
-  late final TextEditingController _legId;
   late final TextEditingController _offset;
 
   /// What the message names, by the server's ids; null until picked.
@@ -36,6 +35,7 @@ class _OrganizerMomentEditScreenState
   String? _audienceFunctionId;
   String? _connectionId;
   String? _templateId;
+  String? _notificationType;
 
   /// Staff at any of these places; empty is everyone with the duty.
   Set<String> _audienceScopeIds = const {};
@@ -45,8 +45,6 @@ class _OrganizerMomentEditScreenState
   /// The duty a staff message goes to, by its stored name; null until picked.
   String? _audienceDuty;
   late final TextEditingController _variables;
-  late final TextEditingController _notificationType;
-  late final TextEditingController _preferenceKey;
 
   /// The duty its attention item is for; null until picked.
   String? _actionDuty;
@@ -85,11 +83,6 @@ class _OrganizerMomentEditScreenState
         moment?.initiation.anchorKind ?? OrganizerMomentAnchorKind.scopeStart;
     final anchorId = moment?.initiation.anchorId;
     _anchorFunctionId = _functionAnchored ? anchorId : null;
-    _legId = TextEditingController(
-      text: _anchorKind == OrganizerMomentAnchorKind.travelLegTime
-          ? anchorId
-          : null,
-    );
     _offset = TextEditingController(
       text: '${moment?.initiation.offsetMinutes ?? 0}',
     );
@@ -119,12 +112,7 @@ class _OrganizerMomentEditScreenState
     _variables = TextEditingController(
       text: momentVariablesText(moment?.action.variables ?? const {}),
     );
-    _notificationType = TextEditingController(
-      text: moment?.action.notificationType ?? '',
-    );
-    _preferenceKey = TextEditingController(
-      text: moment?.action.preferenceKey ?? '',
-    );
+    _notificationType = moment?.action.notificationType;
     _actionDuty = _duties.known(moment?.action.duty);
     _severity =
         moment?.action.severity ?? OrganizerMomentAttentionSeverity.info;
@@ -140,11 +128,8 @@ class _OrganizerMomentEditScreenState
   /// Every text of the message, by the name its draft has.
   late final _texts = {
     'name': _name,
-    'legId': _legId,
     'offset': _offset,
     'variables': _variables,
-    'notificationType': _notificationType,
-    'preferenceKey': _preferenceKey,
     'titleTemplate': _titleTemplate,
   };
   late final Map<String, Object?> _saved;
@@ -165,15 +150,7 @@ class _OrganizerMomentEditScreenState
 
   @override
   void dispose() {
-    for (final controller in [
-      _name,
-      _legId,
-      _offset,
-      _variables,
-      _notificationType,
-      _preferenceKey,
-      _titleTemplate,
-    ]) {
+    for (final controller in [_name, _offset, _variables, _titleTemplate]) {
       controller.dispose();
     }
     super.dispose();
@@ -314,7 +291,10 @@ class _OrganizerMomentEditScreenState
                           contract: CatchContractConstraints
                               .upsertOrganizerMomentCallablePayloadInitiationAnchorKind,
                           contractValueBuilder: (anchor) => anchor.name,
-                          values: momentAnchors(widget.scope, _anchorKind),
+                          values: momentAnchors(widget.scope, {
+                            _anchorKind,
+                            widget.initialMoment?.initiation.anchorKind,
+                          }),
                           itemLabelBuilder: (anchor) => _anchorLabel(l, anchor),
                           value: _anchorKind,
                           states: <WidgetState>{
@@ -347,19 +327,6 @@ class _OrganizerMomentEditScreenState
                             onChanged: _busy
                                 ? null
                                 : (id) => _edit(() => _anchorFunctionId = id),
-                          ),
-                        if (_anchorKind ==
-                            OrganizerMomentAnchorKind.travelLegTime)
-                          CatchField.input(
-                            copy: catchFieldCopy(l),
-                            key: const ValueKey('moment-anchor-id'),
-                            title: l.hostMomentAnchorId,
-                            contract: CatchContractConstraints
-                                .upsertOrganizerMomentCallablePayloadInitiationAnchorId,
-                            controller: _legId,
-                            states: <WidgetState>{
-                              if (_busy) WidgetState.disabled,
-                            },
                           ),
                       ],
                       if (_initiationKind ==
@@ -425,7 +392,7 @@ class _OrganizerMomentEditScreenState
                         contract: CatchContractConstraints
                             .upsertOrganizerMomentCallablePayloadAudienceKind,
                         contractValueBuilder: (kind) => kind.name,
-                        values: momentAudiences(widget.scope, _audienceKind),
+                        values: momentAudiences(widget.scope, {_audienceKind}),
                         itemLabelBuilder: (kind) => _audienceLabel(l, kind),
                         value: _audienceKind,
                         states: <WidgetState>{if (_busy) WidgetState.disabled},
@@ -577,7 +544,7 @@ class _OrganizerMomentEditScreenState
                         contract: CatchContractConstraints
                             .upsertOrganizerMomentCallablePayloadActionKind,
                         contractValueBuilder: (kind) => kind.name,
-                        values: momentActions(widget.scope, _actionKind),
+                        values: momentActions(widget.scope, {_actionKind}),
                         itemLabelBuilder: (kind) => _actionLabel(l, kind),
                         value: _actionKind,
                         states: <WidgetState>{if (_busy) WidgetState.disabled},
@@ -624,27 +591,25 @@ class _OrganizerMomentEditScreenState
                         ),
                       ],
                       if (_actionKind == OrganizerMomentActionKind.push) ...[
-                        CatchField.input(
-                          copy: catchFieldCopy(l),
+                        CatchChoiceField<String>(
                           key: const ValueKey('moment-notification-type'),
-                          title: l.hostMomentNotificationType,
-                          contract: CatchContractConstraints
-                              .upsertOrganizerMomentCallablePayloadActionNotificationType,
-                          controller: _notificationType,
-                          states: <WidgetState>{
-                            if (_busy) WidgetState.disabled,
+                          label: l.hostMomentNotificationType,
+                          value: _notificationType,
+                          options: choices.notifications(
+                            widget.scope,
+                            widget.initialMoment?.action.notificationType,
+                          ),
+                          help: switch (MomentNotification.fromName(
+                            _notificationType,
+                          )) {
+                            null => null,
+                            final kind => l.hostMomentNotificationSetting(
+                              setting: kind.settingLabel(l),
+                            ),
                           },
-                        ),
-                        CatchField.input(
-                          copy: catchFieldCopy(l),
-                          key: const ValueKey('moment-preference-key'),
-                          title: l.hostMomentPreferenceKey,
-                          contract: CatchContractConstraints
-                              .upsertOrganizerMomentCallablePayloadActionPreferenceKey,
-                          controller: _preferenceKey,
-                          states: <WidgetState>{
-                            if (_busy) WidgetState.disabled,
-                          },
+                          onChanged: _busy
+                              ? null
+                              : (kind) => _edit(() => _notificationType = kind),
                         ),
                       ],
                       if (_actionKind ==
@@ -770,6 +735,10 @@ class _OrganizerMomentEditScreenState
     if (_actionKind == OrganizerMomentActionKind.sendTemplate &&
         (_connectionId == null || _templateId == null)) {
       return l.hostMomentTemplateRequired;
+    }
+    if (_actionKind == OrganizerMomentActionKind.push &&
+        _notificationType == null) {
+      return l.hostMomentNotificationRequired;
     }
     return null;
   }

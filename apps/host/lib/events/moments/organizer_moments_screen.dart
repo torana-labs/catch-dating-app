@@ -1,6 +1,7 @@
 import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
 import 'package:catch_events/domain/organizer_moment.dart';
 import 'package:catch_host_app/events/moments/moment_choices.dart';
+import 'package:catch_host_app/events/moments/moment_notifications.dart';
 import 'package:catch_host_app/events/moments/moment_staff_duties.dart';
 import 'package:catch_host_app/events/moments/moment_template_variables.dart';
 import 'package:catch_host_app/events/moments/organizer_moments_controller.dart';

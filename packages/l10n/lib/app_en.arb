@@ -5634,21 +5634,21 @@
   "safetySettingsScreenTitleEventReminders": "Event reminders",
   "@safetySettingsScreenTitleEventReminders": {
     "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
-    "x-audience": "consumer",
+    "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenTitleEventChangesAndCancellations": "Event changes and cancellations",
   "@safetySettingsScreenTitleEventChangesAndCancellations": {
     "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
-    "x-audience": "consumer",
+    "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenTitleOrganizerAnnouncements": "Organizer announcements",
   "@safetySettingsScreenTitleOrganizerAnnouncements": {
     "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
-    "x-audience": "consumer",
+    "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
@@ -16583,14 +16583,6 @@
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 24
   },
-  "hostMomentAnchorId": "Anchor ID",
-  "@hostMomentAnchorId": {
-    "description": "Anchor id field label (function or leg).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.events.presentation.moments",
-    "x-max-chars": 24
-  },
   "hostMomentOffset": "Minutes before or after",
   "@hostMomentOffset": {
     "description": "Anchor offset field label; negative fires before.",
@@ -16792,13 +16784,48 @@
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 24
   },
-  "hostMomentPreferenceKey": "Which notification setting it follows",
-  "@hostMomentPreferenceKey": {
-    "description": "Push preference key field label.",
+  "hostMomentNotificationSetting": "Guests who turned off “{setting}” don’t get it.",
+  "@hostMomentNotificationSetting": {
+    "description": "Help under the kind of notification: the setting guests turn it off by.",
+    "placeholders": {"setting": {"type": "String", "example": "Event reminders"}},
     "x-audience": "host",
     "x-owner": "product",
-    "x-surface": "hosts.events.presentation.moments",
-    "x-max-chars": 24
+    "x-surface": "hosts.events.presentation.moments"
+  },
+  "hostMomentNotificationRequired": "Pick the kind of notification.",
+  "@hostMomentNotificationRequired": {
+    "description": "Validation copy when a push has no kind.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.events.presentation.moments"
+  },
+  "hostMomentNotificationReminder": "Event reminder",
+  "@hostMomentNotificationReminder": {
+    "description": "A kind of notification a host can have sent.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.events.presentation.moments"
+  },
+  "hostMomentNotificationChanged": "Event details changed",
+  "@hostMomentNotificationChanged": {
+    "description": "A kind of notification a host can have sent.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.events.presentation.moments"
+  },
+  "hostMomentNotificationUpdate": "Organizer announcement",
+  "@hostMomentNotificationUpdate": {
+    "description": "A kind of notification a host can have sent.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.events.presentation.moments"
+  },
+  "hostMomentNotificationFeedback": "How was it?",
+  "@hostMomentNotificationFeedback": {
+    "description": "A kind of notification a host can have sent: asks guests to rate the event.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.events.presentation.moments"
   },
   "hostMomentSeverity": "How urgent",
   "@hostMomentSeverity": {

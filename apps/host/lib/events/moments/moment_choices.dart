@@ -1,5 +1,6 @@
 import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
 import 'package:catch_events/domain/organizer_moment.dart';
+import 'package:catch_host_app/events/moments/moment_notifications.dart';
 import 'package:catch_host_app/programs/planner/program_messages_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_programmes/domain/program_message_models.dart';
@@ -69,6 +70,19 @@ class MomentChoices {
       ),
   ];
 
+  /// What a push can be; [kept] is the kind a saved message has.
+  List<CatchSelectionMenuItem<String>> notifications(
+    OrganizerMomentScope scope,
+    String? kept,
+  ) => _with(
+    [?kept],
+    [
+      for (final kind in MomentNotification.forScope(scope))
+        CatchSelectionMenuItem(value: kind.name, label: kind.label(_l10n)),
+    ],
+    read: true,
+  );
+
   List<CatchSelectionMenuItem<String>> _with(
     Iterable<String> kept,
     List<CatchSelectionMenuItem<String>> known, {
@@ -84,18 +98,29 @@ class MomentChoices {
 
 /// What a message about [scope] can be timed by, go to and do. The server
 /// takes functions, journeys, households and WhatsApp for a program only;
-/// [kept] is what a saved message already has.
+/// [kept] is what the message has now. The time of one guest's journey can only
+/// be kept, never picked.
 List<OrganizerMomentAnchorKind> momentAnchors(
   OrganizerMomentScope scope,
-  OrganizerMomentAnchorKind kept,
-) => _forScope(scope, OrganizerMomentAnchorKind.values, kept, const {
-  OrganizerMomentAnchorKind.scopeStart,
-  OrganizerMomentAnchorKind.scopeEnd,
-});
+  Set<OrganizerMomentAnchorKind?> kept,
+) => _forScope(
+  scope,
+  [
+    for (final kind in OrganizerMomentAnchorKind.values)
+      if (kind != OrganizerMomentAnchorKind.travelLegTime ||
+          kept.contains(kind))
+        kind,
+  ],
+  kept,
+  const {
+    OrganizerMomentAnchorKind.scopeStart,
+    OrganizerMomentAnchorKind.scopeEnd,
+  },
+);
 
 List<OrganizerMomentAudienceKind> momentAudiences(
   OrganizerMomentScope scope,
-  OrganizerMomentAudienceKind kept,
+  Set<OrganizerMomentAudienceKind?> kept,
 ) => _forScope(scope, OrganizerMomentAudienceKind.values, kept, const {
   OrganizerMomentAudienceKind.subject,
   OrganizerMomentAudienceKind.eventParticipants,
@@ -104,7 +129,7 @@ List<OrganizerMomentAudienceKind> momentAudiences(
 
 List<OrganizerMomentActionKind> momentActions(
   OrganizerMomentScope scope,
-  OrganizerMomentActionKind kept,
+  Set<OrganizerMomentActionKind?> kept,
 ) => _forScope(scope, OrganizerMomentActionKind.values, kept, const {
   OrganizerMomentActionKind.push,
   OrganizerMomentActionKind.staffAttention,
@@ -113,11 +138,11 @@ List<OrganizerMomentActionKind> momentActions(
 List<T> _forScope<T>(
   OrganizerMomentScope scope,
   List<T> all,
-  T kept,
+  Set<T?> kept,
   Set<T> event,
 ) => scope.kind == OrganizerMomentScopeKind.program
     ? all
     : [
         for (final kind in all)
-          if (event.contains(kind) || kind == kept) kind,
+          if (event.contains(kind) || kept.contains(kind)) kind,
       ];

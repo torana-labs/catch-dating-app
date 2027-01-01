@@ -122,6 +122,29 @@ final _guestMessage = OrganizerMoment.fromCallableData({
   'revision': 1,
 });
 
+/// A push timed by one guest's journey, which only the server sets up.
+final _journeyPush = OrganizerMoment.fromCallableData({
+  'momentId': 'moment-3',
+  'scope': _program.toJson(),
+  'name': 'On your way',
+  'initiation': const {
+    'kind': 'anchored',
+    'anchorKind': 'travelLegTime',
+    'anchorId': 'leg-1',
+    'offsetMinutes': 0,
+  },
+  'sense': 'audience',
+  'audience': const {'kind': 'households'},
+  'action': const {
+    'kind': 'push',
+    'notificationType': 'eventReminder',
+    'preferenceKey': 'matches',
+  },
+  'status': 'draft',
+  'origin': 'organizer',
+  'revision': 1,
+});
+
 Future<_Moments> _pump(WidgetTester tester, OrganizerMoment moment) async {
   tester.view.physicalSize = const Size(390, 2400);
   tester.view.devicePixelRatio = 1;
@@ -281,5 +304,25 @@ void main() {
     await pumpFeatureUi(tester);
     expect(find.text('Push notification'), findsOneWidget);
     expect(find.text('Message template'), findsNothing);
+  });
+
+  testWidgets('a push names its kind, follows that kind’s setting, and keeps '
+      'a guest’s journey it was timed by', (tester) async {
+    final moments = await _pump(tester, _journeyPush);
+    expect(find.text('Event reminder'), findsOneWidget);
+    expect(find.textContaining('leg-1'), findsNothing);
+    expect(
+      find.text('Guests who turned off “Event reminders” don’t get it.'),
+      findsOneWidget,
+    );
+    await _save(tester);
+    expect(moments.begins.single.anchorId, 'leg-1');
+    expect(moments.saved.single.$2.preferenceKey, 'matches');
+
+    await _choose(tester, 'moment-notification-type', 'Organizer announcement');
+    await _save(tester);
+    final action = moments.saved.last.$2;
+    expect(action.notificationType, 'organizerUpdate');
+    expect(action.preferenceKey, 'organizerUpdates');
   });
 }

@@ -24,6 +24,7 @@ extension _OrganizerMomentEditValues on _OrganizerMomentEditScreenState {
     'actionKind': _actionKind.name,
     'connectionId': _connectionId,
     'templateId': _templateId,
+    'notificationType': _notificationType,
     'actionDuty': _actionDuty,
     'severity': _severity.name,
   };
@@ -88,6 +89,7 @@ extension _OrganizerMomentEditValues on _OrganizerMomentEditScreenState {
     );
     _connectionId = picked('connectionId', _connectionId);
     _templateId = picked('templateId', _templateId);
+    _notificationType = picked('notificationType', _notificationType);
     if (values['actionDuty'] case final String duty) {
       _actionDuty = _duties.known(duty);
     }
@@ -117,7 +119,9 @@ extension _OrganizerMomentEditValues on _OrganizerMomentEditScreenState {
       anchorId: switch (_anchorKind) {
         OrganizerMomentAnchorKind.functionStart ||
         OrganizerMomentAnchorKind.functionEnd => _anchorFunctionId,
-        OrganizerMomentAnchorKind.travelLegTime => _requiredId(_legId),
+        // One guest's journey, which a host never picks.
+        OrganizerMomentAnchorKind.travelLegTime =>
+          widget.initialMoment?.initiation.anchorId,
         OrganizerMomentAnchorKind.scopeStart ||
         OrganizerMomentAnchorKind.scopeEnd ||
         OrganizerMomentAnchorKind.rsvpDeadline => null,
@@ -166,8 +170,12 @@ extension _OrganizerMomentEditValues on _OrganizerMomentEditScreenState {
     ),
     OrganizerMomentActionKind.push => OrganizerMomentAction(
       kind: OrganizerMomentActionKind.push,
-      notificationType: _requiredId(_notificationType),
-      preferenceKey: _requiredId(_preferenceKey),
+      notificationType: _notificationType,
+      // A kind left as it was keeps the setting it was saved with.
+      preferenceKey:
+          _notificationType == widget.initialMoment?.action.notificationType
+          ? widget.initialMoment?.action.preferenceKey
+          : MomentNotification.fromName(_notificationType)?.setting,
     ),
     OrganizerMomentActionKind.staffAttention => OrganizerMomentAction(
       kind: OrganizerMomentActionKind.staffAttention,
