@@ -297,10 +297,7 @@ class _SettingsPlaceholder extends StatelessWidget {
     final t = CatchTokens.of(context);
     return Scaffold(
       body: Center(
-        child: Text(
-          'Settings',
-          style: CatchTextStyles.titleL(context, color: t.ink),
-        ),
+        child: CatchText('Settings', variant: CatchTextVariant.titleBar),
       ),
     );
   }

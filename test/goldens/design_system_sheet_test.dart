@@ -54,7 +54,7 @@ Widget _sheet(BuildContext context) {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Catch — design system', style: CatchTextStyles.titleL(context)),
+        CatchText('Catch — design system', variant: CatchTextVariant.titleBar),
         const SizedBox(height: CatchSpacing.s5),
 
         _section(context, 'COLOR'),
@@ -68,14 +68,14 @@ Widget _sheet(BuildContext context) {
 
         _section(context, 'TYPE'),
         const SizedBox(height: CatchSpacing.s3),
-        Text('Tonight in Bandra.', style: CatchTextStyles.titleL(context)),
+        CatchText('Tonight in Bandra.', variant: CatchTextVariant.titleBar),
         Text('Sundowner Run Club', style: CatchTextStyles.displaySm(context)),
         Text(
           'Long table, short questions',
           style: CatchTextStyles.displaySm(context),
         ),
         const SizedBox(height: CatchSpacing.s2),
-        Text('Section title', style: CatchTextStyles.titleL(context)),
+        CatchText('Section title', variant: CatchTextVariant.titleBar),
         Text(
           'Functional UI body, set in the platform font for controls and dense text.',
           style: CatchTextStyles.bodyL(context),
