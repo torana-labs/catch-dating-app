@@ -82,7 +82,6 @@ void main() {
                 uid: 'runner-1',
                 status: LaunchAccessApplicationStatus.approvedForProfile,
                 city: 'in-mh-mumbai',
-                role: LaunchAccessRole.member,
                 eventTypes: const [LaunchAccessEventType.coffee],
                 availabilityWindows: const [
                   LaunchAccessAvailabilityWindow.weekdayEvenings,
