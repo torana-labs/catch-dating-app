@@ -154,10 +154,7 @@ class OnboardingStepBody extends StatelessWidget {
       ),
       OnboardingStep.likes => SetupLikesStepBody(frame: frame),
       OnboardingStep.city => SetupCityStepBody(frame: frame),
-      OnboardingStep.photos => OnboardingPhotosBody(
-        frame: frame,
-        profileCompletionOnly: profileCompletionOnly,
-      ),
+      OnboardingStep.photos => OnboardingPhotosBody(frame: frame),
       OnboardingStep.prompts => OnboardingProfilePromptsBody(frame: frame),
     };
   }
