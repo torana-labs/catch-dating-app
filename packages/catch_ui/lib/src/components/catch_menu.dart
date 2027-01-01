@@ -149,7 +149,7 @@ class _CatchMenuState<T> extends State<CatchMenu<T>> {
     return CatchPaintSurface(
       emphasis: CatchSurfaceEmphasis.floating,
       // At night a shadow says little, so what floats is lighter than the page.
-      tone: CatchSurfaceTone.raised,
+      backgroundColor: CatchTokens.of(context).raised,
       radius: CatchRadius.xl,
       padding: EdgeInsets.zero,
       width: widget.width,

@@ -6,7 +6,6 @@ import 'package:catch_host_app/live/live_body.dart';
 import 'package:catch_host_app/live/live_night_alerts_controller.dart';
 import 'package:catch_host_app/live/live_night_alerts_state.dart';
 import 'package:catch_host_app/live/live_screen.dart';
-import 'package:catch_host_app/live/live_state.dart';
 import 'package:catch_host_app/live/matches/matches_state.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
@@ -16,11 +15,10 @@ import 'package:catch_test_support/ui_captures/shared/app_role_capture.dart';
 import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:flutter/widgets.dart';
-import 'package:riverpod/misc.dart' show Override;
 
 import '../../live/matches_fixtures.dart';
 
-List<Override> _overrides(Event event, HostMatchesState state) => [
+List<Object> _overrides(Event event, HostMatchesState state) => [
   ...hostShellCaptureOverrides(HostOperationsFixtures.hostUid),
   ...contestsOverrides(event, state),
   hostLiveNightAlertsProvider(
