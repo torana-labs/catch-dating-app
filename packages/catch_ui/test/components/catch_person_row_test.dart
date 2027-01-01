@@ -1,5 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/components/catch_section_content_layout.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -100,7 +102,7 @@ void main() {
     );
     await _pump(tester, [person(picks.add)]);
     await tester.tap(find.text('Asha Rao'));
-    await tester.tap(find.byType(Checkbox));
+    await tester.tapAt(tester.getCenter(find.byType(Checkbox)));
     expect(picks, [false, false]);
     expect(_chevron, findsNothing);
     final node = find.semantics.byLabel('Asha Rao, 6 nights');
@@ -119,6 +121,35 @@ void main() {
     await tester.tap(find.text('Asha Rao'));
     expect(picks, hasLength(2));
     handle.dispose();
+  }, variant: _iOS);
+
+  testWidgets('picking: the box ends where the line ends, and keys press the '
+      'row', (tester) async {
+    final picks = <bool>[];
+    await _pump(tester, [
+      for (final name in ['Asha Rao', 'Dev Shah'])
+        CatchPersonRow.pick(
+          key: ValueKey(name),
+          name: name,
+          selected: false,
+          onChanged: picks.add,
+        ),
+    ]);
+    final box = find.descendant(
+      of: find.byKey(const ValueKey('Asha Rao')),
+      matching: find.byType(Checkbox),
+    );
+    expect(
+      tester.getCenter(box).dx + Checkbox.width / 2,
+      moreOrLessEquals(
+        tester.getRect(find.byType(CatchRowDividerLayout)).right,
+        epsilon: 1,
+      ),
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    expect(picks, [true]);
   }, variant: _iOS);
 
   testWidgets('every row of a list has the same picture size and text edge', (

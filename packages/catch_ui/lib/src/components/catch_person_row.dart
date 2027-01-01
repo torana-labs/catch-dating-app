@@ -95,11 +95,7 @@ class CatchPersonRow extends StatelessWidget {
       onTap: _picks ? pick : onTap,
       end: _picks
           ? CatchRowEnd.control(
-              CatchCheckboxInput.mark(
-                value: selected,
-                onChanged: onChanged,
-                semanticLabel: shown,
-              ),
+              CatchCheckboxInput.mark(value: selected, enabled: pick != null),
             )
           : action ??
                 (value != null

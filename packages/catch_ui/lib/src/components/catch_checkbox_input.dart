@@ -14,21 +14,21 @@ class CatchCheckboxInput extends StatelessWidget {
     required String this.label,
     this.description,
     this.semanticLabel,
-  });
+  }) : enabled = onChanged != null;
 
-  /// The box alone, for a row that already names what it picks, such as a
-  /// person. It looks and presses like the labeled one; [semanticLabel] says to
-  /// a screen reader what the row says to the eye.
+  /// The box alone, for a row that takes the tap itself.
   const CatchCheckboxInput.mark({
     super.key,
     required this.value,
-    required this.onChanged,
-    required String this.semanticLabel,
-  }) : label = null,
-       description = null;
+    required this.enabled,
+  }) : onChanged = null,
+       label = null,
+       description = null,
+       semanticLabel = null;
 
   final bool value;
   final ValueChanged<bool>? onChanged;
+  final bool enabled;
 
   /// Null draws the box alone.
   final String? label;
@@ -41,20 +41,29 @@ class CatchCheckboxInput extends StatelessWidget {
     final onChanged = this.onChanged;
     final label = this.label;
     return Opacity(
-      opacity: onChanged == null
-          ? CatchOpacity.disabledControl
-          : CatchOpacity.visible,
+      opacity: enabled ? CatchOpacity.visible : CatchOpacity.disabledControl,
       child: Material(
         color: Colors.transparent,
         child: label == null
-            ? Checkbox(
-                value: value,
-                activeColor: t.primary,
-                checkColor: t.primaryInk,
-                onChanged: onChanged == null
-                    ? null
-                    : (next) => onChanged(next!),
-                semanticLabel: semanticLabel,
+            // Only the drawn box: no press, no focus and nothing to read.
+            ? IgnorePointer(
+                child: ExcludeFocus(
+                  child: ExcludeSemantics(
+                    child: SizedBox.square(
+                      dimension: Checkbox.width,
+                      child: OverflowBox(
+                        maxWidth: double.infinity,
+                        maxHeight: double.infinity,
+                        child: Checkbox(
+                          value: value,
+                          activeColor: t.primary,
+                          checkColor: t.primaryInk,
+                          onChanged: enabled ? (_) {} : null,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               )
             : CheckboxListTile(
                 value: value,

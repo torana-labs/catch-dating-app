@@ -98,51 +98,47 @@ void main() {
       semantics.dispose();
     },
   );
-  testWidgets('the mark alone is the same box, named for a screen reader', (
+  testWidgets('the mark is only the drawn box, for a row that takes the tap', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
-    final heard = <bool>[];
+    var taps = 0;
     await tester.pumpWidget(
       host(
         Column(
           children: [
             CatchCheckboxInput(value: true, onChanged: (_) {}, label: 'Agree'),
-            CatchCheckboxInput.mark(
-              value: true,
-              onChanged: heard.add,
-              semanticLabel: 'Pick Maya',
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => taps++,
+              child: const CatchCheckboxInput.mark(
+                key: ValueKey('mark'),
+                value: true,
+                enabled: true,
+              ),
             ),
           ],
         ),
       ),
     );
-    final mark = find.descendant(
-      of: find.byWidgetPredicate(
-        (widget) => widget is CatchCheckboxInput && widget.label == null,
-      ),
-      matching: find.byType(Checkbox),
-    );
+    final mark = find.byKey(const ValueKey('mark'));
+    final box = find.descendant(of: mark, matching: find.byType(Checkbox));
     final labeled = tester.widget<Checkbox>(
       find.descendant(
         of: find.byType(CheckboxListTile),
         matching: find.byType(Checkbox),
       ),
     );
-    expect(tester.widget<Checkbox>(mark).activeColor, labeled.activeColor);
-    expect(tester.widget<Checkbox>(mark).checkColor, labeled.checkColor);
-    expect(tester.getSize(mark).shortestSide, greaterThanOrEqualTo(44));
+    expect(tester.widget<Checkbox>(box).activeColor, labeled.activeColor);
+    expect(tester.widget<Checkbox>(box).checkColor, labeled.checkColor);
+    expect(tester.getSize(mark), const Size.square(Checkbox.width));
+    expect(tester.getCenter(box), tester.getCenter(mark));
     expect(
       tester.getSemantics(mark),
-      isSemantics(
-        label: 'Pick Maya',
-        hasCheckedState: true,
-        isChecked: true,
-        hasTapAction: true,
-      ),
+      isNot(isSemantics(hasCheckedState: true)),
     );
-    await tester.tap(mark);
-    expect(heard, [false]);
+    await tester.tapAt(tester.getCenter(mark));
+    expect(taps, 1);
     semantics.dispose();
   });
   testWidgets('keyboard space activates the checkbox', (tester) async {

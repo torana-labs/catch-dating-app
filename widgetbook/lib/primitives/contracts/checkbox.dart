@@ -26,11 +26,7 @@ Widget catchCheckboxInputContractStates(
   children: [
     WidgetbookContractStateCard(
       label: 'mark',
-      child: CatchCheckboxInput.mark(
-        value: true,
-        onChanged: (_) {},
-        semanticLabel: 'Pick Maya',
-      ),
+      child: const CatchCheckboxInput.mark(value: true, enabled: true),
     ),
     for (final value in [false, true])
       WidgetbookContractStateCard(
