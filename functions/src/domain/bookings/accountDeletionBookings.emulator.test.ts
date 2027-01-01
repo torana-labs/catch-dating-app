@@ -572,6 +572,24 @@ emulated("a past deletion gives up a paid website booking once", async () => {
   assert.equal((await paymentOf(h.paymentId))?.status, "refunded");
 });
 
+emulated("a past deletion gives up a paid offer once", async () => {
+  const h = await capturedOfferFixture();
+  assert.equal(await h.finalize(), "admitted");
+  Object.assign(h.store.get(`guestPayments/${h.paymentId}`)!
+    .cancellationPolicy as object, {refundDeadlineMillis: 4_000_000});
+  await start(h.store as unknown as Store);
+  await deletion({asBefore: true}).run();
+  const [refund] = await owed();
+  assert.equal(refund.source, "offer");
+  assert.equal(refund.unclear, false);
+  await send(refund, longAfter);
+  const saved = await paymentOf(h.paymentId);
+  assert.equal(saved?.status, "refundPending");
+  assert.equal(saved?.cancellation.refundAmountPaise, refund.refundMinor);
+  await assert.rejects(send(refund), /This refund has changed/u);
+  assert.deepEqual(await owed(), []);
+});
+
 emulated("a past deletion owes nothing for these bookings", async () => {
   const cases: [string, () => Promise<{store: Store}>, number?,
     (() => Promise<unknown>)?][] = [
