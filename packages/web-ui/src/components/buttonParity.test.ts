@@ -53,8 +53,24 @@ describe("CatchButton parity", () => {
     // A surface such as the site header may set its own small size; Flutter's is the fallback.
     expect(css).toMatch(new RegExp(`\\[data-size="sm"\\] \\{\\s*--catch-button-height: var\\(--catch-button-sm-height, ${height("small")}px\\);\\s*--catch-button-pad: var\\(--catch-button-sm-pad, var\\(--catch-space-s3\\)\\);\\s*font-size: var\\(--catch-button-sm-size, var\\(--catch-typography-web-context-size\\)\\);`));
     expect(button).toContain("this.size = CatchButtonSize.lg,");
-    expect(ts).toContain('size = props.size ?? "lg";');
+    expect(ts).toContain('size = rowEnd ? "sm" : props.size ?? "lg";');
     expect(button).toContain("CatchTextStyles.bodyS(context).copyWith(fontWeight: FontWeight.w600)");
+  });
+
+  it("is CatchButton.row at the end of a row: 36 on the tile's grey, or the white of a box in a box", () => {
+    expect(button).toMatch(/static const _ButtonSizeSpec row = _ButtonSizeSpec\(\s*height: CatchButtonTokens\.rowHeight,\s*padding: CatchButtonTokens\.rowPaddingX,\s*textStyle: _rowLabel,\s*paddingY: CatchSpacing\.s1,/);
+    expect(button).toMatch(/_rowLabel\(BuildContext context\) =>\s*CatchTextVariant\.labelAction\.style/);
+    expect([tokenSpacing("rowHeight"), tokenSpacing("rowPaddingX")]).toEqual(["s9", "micro14"]);
+    const row = css.match(/\.button\[data-place="row"\] \{([^}]+)\}/)?.[1] ?? "";
+    expect(row).toContain(`--catch-button-height: ${spacingPx("s9")}px;`);
+    expect(row).toContain("--catch-button-pad: var(--catch-space-micro14);");
+    expect(row).toContain("padding-block: var(--catch-space-s1);");
+    expect(row).toContain("font-size: var(--catch-typography-role-label-action-size);");
+    const palette = button.match(/factory _ButtonPalette\.row\(([\s\S]*?)\n      \);/)?.[1] ?? "";
+    expect(palette).toContain("CatchGround.ground || CatchGround.nested => t.tile");
+    expect(palette).toContain("CatchGround.nightTile => t.nested");
+    expect(css).toMatch(/\[data-place="row"\]\[data-variant="secondary"\] \{\s*--catch-button-bg: var\(--catch-theme-tile\);\s*--catch-button-fg: var\(--catch-theme-ink\);\s*--catch-button-border: transparent;/);
+    expect(css).toMatch(/\[data-variant="secondary"\]:not\(\[data-on="ground"\], \[data-on="nested"\]\) \{\s*--catch-button-bg: var\(--catch-theme-nested\);/);
   });
 
   it("uses Flutter's feedback overlays, press scale and disabled opacity", () => {

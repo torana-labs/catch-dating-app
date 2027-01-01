@@ -33,33 +33,25 @@ Future<HostSavedAudiencePreview> hostSavedGroupPreview(
       );
 }
 
-/// Page [page] of the people a group of rules holds. The first is the few
-/// the preview came with; each later one goes on where the page before ended,
-/// and is null past the last of them.
+/// The people a group of rules holds past the cursor [after], the one that the
+/// few shown with the count, or a page like this one, ended on.
 @riverpod
-Future<HostSavedAudiencePreview?> hostSavedGroupPreviewPage(
+Future<HostSavedAudiencePreview> hostSavedGroupPreviewPage(
   Ref ref,
   String organizerId,
   String audienceId,
-  int page,
+  String after,
 ) async {
-  if (page == 0) {
-    return ref.watch(
-      hostSavedGroupPreviewProvider(organizerId, audienceId).future,
-    );
-  }
-  final before = await ref.watch(
-    hostSavedGroupPreviewPageProvider(organizerId, audienceId, page - 1).future,
+  final preview = await ref.watch(
+    hostSavedGroupPreviewProvider(organizerId, audienceId).future,
   );
-  final cursor = before?.nextCursor;
-  if (before == null || cursor == null) return null;
   return ref
       .watch(hostSavedAudienceRepositoryProvider)
       .previewSavedAudience(
         organizerId: organizerId,
-        audience: before.audience,
+        audience: preview.audience,
         sampleLimit: HostSavedGroupCommands.morePeople,
-        cursor: cursor,
+        cursor: after,
       );
 }
 
@@ -126,20 +118,24 @@ HostSavedGroupState hostSavedGroupController(
   final preview = catchAsyncStateFromAsyncValue(
     ref.watch(hostSavedGroupPreviewProvider(organizerId, audienceId)),
   );
-  final people = <HostSavedAudiencePreviewContact>[];
-  HostSavedAudiencePreview? last;
+  // The first few come with the count; each later page goes on where the one
+  // before it ended.
+  var last = preview.value;
+  final people = [...?last?.sample];
   var loadingMore = false;
   var moreFailed = false;
-  for (var page = 0; preview.value != null && page < memberPages; page++) {
-    final read = catchAsyncStateFromAsyncValue(
+  for (var page = 1; page < memberPages; page++) {
+    final after = last?.nextCursor;
+    if (after == null) break;
+    final more = catchAsyncStateFromAsyncValue(
       ref.watch(
-        hostSavedGroupPreviewPageProvider(organizerId, audienceId, page),
+        hostSavedGroupPreviewPageProvider(organizerId, audienceId, after),
       ),
     );
-    final rows = page == 0 ? preview.value : read.value;
+    final rows = more.value;
     if (rows == null) {
-      moreFailed = read.hasError;
-      loadingMore = !read.hasError && !read.isSettledData;
+      moreFailed = more.hasError;
+      loadingMore = !more.hasError;
       break;
     }
     last = rows;

@@ -38,12 +38,20 @@ class EventEntrySection extends StatelessWidget {
   /// Takes the row's context, so the share sheet anchors to it.
   final void Function(BuildContext anchor, EventEntryMine mine) onShare;
 
+  /// Whether there is anything to say: the event takes pairs or teams, and the
+  /// guest holds a place or came from a link.
+  static bool says(EventEntryView? view, {required bool invited}) =>
+      view == null
+      ? invited
+      : view.kind != EventEntryKind.person &&
+            (view.holdsPlace || view.invited != null);
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final view = this.view;
+    if (!says(view, invited: invited)) return const SizedBox.shrink();
     if (view == null) {
-      if (!invited) return const SizedBox.shrink();
       return CatchSection(
         title: l10n.eventEntryTeamTitle,
         children: [
@@ -64,13 +72,11 @@ class EventEntrySection extends StatelessWidget {
         ],
       );
     }
-    if (view.kind == EventEntryKind.person) return const SizedBox.shrink();
     final pair = view.kind == EventEntryKind.pair;
     final mine = view.mine;
     final invite = view.invited;
     final title = pair ? l10n.eventEntryPairTitle : l10n.eventEntryTeamTitle;
-    if (!view.holdsPlace) {
-      if (invite == null) return const SizedBox.shrink();
+    if (!view.holdsPlace && invite != null) {
       return CatchSection(
         title: title,
         children: [

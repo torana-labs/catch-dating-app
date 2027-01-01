@@ -70,15 +70,6 @@ class OnboardingPhotosBody extends ConsumerWidget {
             ),
           );
         },
-        onDeletePhoto: (index) {
-          unawaited(
-            PhotoUploadController.uploadPhotoMutation.run(ref, (tx) async {
-              await tx
-                  .get(photoUploadControllerProvider.notifier)
-                  .deletePhoto(index);
-            }),
-          );
-        },
         onReorderPhoto: (fromIndex, toIndex) {
           unawaited(
             PhotoUploadController.uploadPhotoMutation.run(ref, (tx) async {
@@ -135,10 +126,8 @@ class OnboardingPhotosStep extends StatelessWidget {
                 PhotoGrid(
                   profilePhotos: state.profilePhotos,
                   loadingIndices: state.loadingIndices,
-                  canDeletePhotos: state.canDeletePhotos,
                   onSlotTapped: (index) =>
                       callbacks.onSlotTapped(state.slotIntent(index)),
-                  onDeletePhoto: callbacks.onDeletePhoto,
                   onReorderPhoto: callbacks.onReorderPhoto,
                 ),
               ],

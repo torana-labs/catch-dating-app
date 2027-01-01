@@ -79,7 +79,7 @@ describe("CatchNotice parity", () => {
     expect(layout).toContain("noticeTitleMessageGap = CatchSpacing.micro2");
     expect(noticeCss).toContain("gap: var(--catch-space-micro2);");
     expect(notice).toContain("CatchButton.row(label: actionLabel, onPressed: onAction)");
-    expect(noticeTs).toContain('size="sm" variant="secondary"');
+    expect(noticeTs).toContain('onPressed={action.onAction ?? null} variant="secondary"');
     expect(notice).toContain("size: CatchSpacing.s12,");
     expect(noticeCss).toContain(`width: ${spacing("s12")}px;`);
     expect(notice).toContain("_titleRole = CatchTextVariant.labelButton;");
@@ -125,18 +125,15 @@ describe("CatchNotice.inline parity", () => {
     expect(inline).toContain("CatchRootScope.dataOn(context, tone.ground)");
     expect(toneDart).toContain("final tile = on.isNight ? CatchGround.nightTile : CatchGround.tile;");
     expect(noticeTs).toContain('const tile = catchGroundIsNight(ground) ? "night-tile" : "tile";');
-    expect(noticeTs).toContain('size="sm" status={status} variant="secondary"');
+    expect(noticeTs).toContain('status={status} variant="secondary"');
     // The phone keeps the button's clear tap target inside the space around it.
     expect(inline).toContain("SizedBox(height: CatchSpacing.s3 - slack)");
     expect(spacing("micro2") + spacing("micro10")).toBe(spacing("s3"));
     expect(inline).toContain("actions.isEmpty ? CatchSpacing.s3 : CatchSpacing.s4 - slack,");
     expect(spacing("s3") + spacing("s1")).toBe(spacing("s4"));
     expect(inlineCss).toContain("padding: var(--catch-space-micro10) 0 var(--catch-space-s1);");
-    expect(buttonTokens).toContain("rowHeight = CatchSpacing.s9");
-    expect(noticeCss).toContain(".action,\n.inlineActions {\n  --catch-button-sm-height: 36px;");
-    expect(buttonTokens).toContain("rowPaddingX = CatchSpacing.micro14");
-    expect(noticeCss).toContain("--catch-button-sm-pad: var(--catch-space-micro14);");
-    expect(noticeCss).toContain("--catch-button-sm-size: var(--catch-typography-role-label-action-size);");
+    // Both notices draw the button a row ends in; buttonParity holds its look.
+    expect(noticeTs.match(/<CatchRowEndContext\.Provider value>/g)).toHaveLength(2);
   });
 
   it("keeps the text roles and the danger live region", () => {

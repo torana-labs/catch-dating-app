@@ -49,7 +49,6 @@ Widget youActivityBodyStates(BuildContext context) {
             chatsStarted: 1,
             viewsComing: true,
             eventsByPeriod: _weeks,
-            tip: YouActivityTip.viewsStarting,
           ),
         ),
         (

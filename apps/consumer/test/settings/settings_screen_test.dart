@@ -386,6 +386,42 @@ void main() {
     expect(find.text('Unblocked.'), findsOneWidget);
   });
 
+  testWidgets('a failed unblock says so on the page and stays there', (
+    tester,
+  ) async {
+    final container = _settingsContainer(
+      user: buildUser(),
+      safetyRepository: _FakeSettingsSafetyRepository()
+        ..unblockError = StateError('unblock failed'),
+      blockedUsers: [
+        BlockedUser(
+          uid: 'blocked-1',
+          source: 'chat',
+          createdAt: DateTime(2026, 5),
+        ),
+      ],
+      publicProfiles: {
+        'blocked-1': buildPublicProfile(uid: 'blocked-1', name: 'Riya'),
+      },
+    );
+    addTearDown(container.dispose);
+    await _pumpSettings(tester, container, screen: const BlockedPeopleScreen());
+
+    await tester.tap(find.text('Unblock'));
+    await pumpFeatureUi(tester);
+
+    final said = find.widgetWithText(
+      CatchNotice,
+      'Something went wrong. Try again.',
+    );
+    expect(said, findsOneWidget);
+    expect(
+      tester.getBottomLeft(said).dy,
+      lessThan(tester.getTopLeft(find.text('Riya')).dy),
+    );
+    expect(find.text('Unblocked.'), findsNothing);
+  });
+
   testWidgets('the blocked people page says when it is empty and when it '
       'failed', (tester) async {
     for (final (stream, text) in [
@@ -584,6 +620,7 @@ class _FakeSettingsUserProfileRepository extends Fake
 class _FakeSettingsSafetyRepository extends Fake implements SafetyRepository {
   int requestDeletionCallCount = 0;
   String? unblockedUserId;
+  Object? unblockError;
 
   @override
   Future<void> requestAccountDeletion() async {
@@ -592,6 +629,7 @@ class _FakeSettingsSafetyRepository extends Fake implements SafetyRepository {
 
   @override
   Future<void> unblockUser({required String targetUserId}) async {
+    if (unblockError case final error?) throw error;
     unblockedUserId = targetUserId;
   }
 }

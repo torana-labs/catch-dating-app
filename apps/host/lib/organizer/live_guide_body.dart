@@ -2,7 +2,6 @@ import 'package:catch_host_app/live/assistance/event_success_defaults_section.da
     show EventSuccessDefaultsSection, EventSuccessDefaultsUpdate;
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_host_defaults.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -44,17 +43,21 @@ class OrganizerLiveGuideBody extends StatelessWidget {
             subtitle: subtitle,
           )
         else
-          CatchFieldLanes.single(
-            child: CatchField.read(
-              key: const ValueKey<String>('live-guide-read'),
-              copy: catchFieldCopy(l10n),
-              title: l10n.hostsHostOrganizerEditTabLabelLiveEventGuide,
-              body: subtitle,
-              valueText: guide.enabled
-                  ? l10n.hostsHostOrganizerEditTabValueOn
-                  : l10n.hostsHostOrganizerEditTabValueOff,
-              icon: CatchIcons.magic,
-            ),
+          CatchSection(
+            children: [
+              CatchIndexRow(
+                key: const ValueKey<String>('live-guide-read'),
+                title: l10n
+                    .hostsOrganizerEventSuccessDefaultsStepTitleLiveEventGuide,
+                meta: subtitle,
+                end: CatchRowEnd.value(
+                  guide.enabled
+                      ? l10n.hostsHostOrganizerEditTabValueOn
+                      : l10n.hostsHostOrganizerEditTabValueOff,
+                ),
+                onTap: null,
+              ),
+            ],
           ),
         if (errorMessage case final message?)
           CatchNotice.inline(
