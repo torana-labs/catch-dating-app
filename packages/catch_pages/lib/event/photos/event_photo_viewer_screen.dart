@@ -212,8 +212,8 @@ class _EventPhotoViewerScreenState
 
   Future<void> _show(EventHostPhoto photo) async {
     if (_busy) return;
+    setState(() => _change = _PhotoChange.show);
     await _run(
-      _PhotoChange.show,
       (photos) => photos.show(photo.photoId),
       done: (_) => context.l10n.eventPhotosShown,
     );
@@ -232,7 +232,8 @@ class _EventPhotoViewerScreenState
       danger: true,
     );
     if (confirmed != true || !mounted) return;
-    await _run(_PhotoChange.remove, (photos) => photos.remove(photo.photoId));
+    setState(() => _change = _PhotoChange.remove);
+    await _run((photos) => photos.remove(photo.photoId));
   }
 
   Future<void> _report(EventHostPhoto photo) async {
@@ -254,8 +255,8 @@ class _EventPhotoViewerScreenState
       ],
     );
     if (reason == null || !mounted) return;
+    setState(() => _change = _PhotoChange.report);
     await _run(
-      _PhotoChange.report,
       (photos) => photos.report(photo.photoId, reason),
       done: (hidden) => hidden
           ? context.l10n.eventPhotosReportedHidden
@@ -264,11 +265,9 @@ class _EventPhotoViewerScreenState
   }
 
   Future<void> _run<T>(
-    _PhotoChange kind,
     Future<T> Function(EventPhotosController photos) change, {
     String Function(T result)? done,
   }) async {
-    setState(() => _change = kind);
     try {
       late final T result;
       await EventPhotosController.reviewMutation.run(ref, (tx) async {

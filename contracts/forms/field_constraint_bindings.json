@@ -6,7 +6,6 @@
   "fields": {
     "accessApplicationDocument": [
       "availabilityWindows",
-      "city",
       "eventTypes",
       "instagramHandle",
       "inviteCode",
