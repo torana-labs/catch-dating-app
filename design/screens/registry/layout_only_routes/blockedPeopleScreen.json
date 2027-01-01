@@ -5,7 +5,7 @@
         "blockedPeopleScreen"
       ],
       "file": "apps/consumer/lib/settings/blocked_people_screen.dart",
-      "symbol": "BlockedPeopleScreen",
+      "symbol": "_BlockedPeopleScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",
       "bodyGeometry": "standard",
