@@ -363,23 +363,6 @@ Widget fieldLaneStates(BuildContext context) => WidgetbookCatalogFrame(
         body: 'One independent row',
       ),
     ),
-    CatchFieldLanes.custom(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          CatchField.read(
-            copy: catchFieldCopy(context.l10n),
-            title: 'Custom lane',
-            body: 'Specialized layout',
-          ),
-          SizedBox(height: CatchSpacing.s4),
-          CatchFieldSupportRow(
-            text: 'Caller-owned spacing between controls',
-            color: CatchTokens.of(context).ink2,
-          ),
-        ],
-      ),
-    ),
     CatchFieldLanes.divided(
       children: [
         CatchField.read(
