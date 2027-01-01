@@ -1,5 +1,4 @@
 import 'package:catch_consumer_app/profile/self_profile_inline_edit_patch_factory.dart';
-import 'package:catch_consumer_app/profile/widgets/profile_inline_height_editor.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -15,7 +14,7 @@ import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:material_ui/material_ui.dart'
-    show AutofillHints, TextCapitalization, TextInputType, ValueKey;
+    show AutofillHints, TextCapitalization, TextInputType;
 
 class SelfProfileEditTabState {
   const SelfProfileEditTabState({
