@@ -63,7 +63,8 @@ Check: audit `brandFont`.
 
 ## R2. Page
 
-- White page. Content starts 20 from each side.
+- White page. Content starts 20 from each side. A row that scrolls sideways
+  starts there too and runs to the screen's edge (`CatchRail`).
 - 28 between sections. 12 between things inside a section. The page sets the
   28 itself (`CatchPageBody.sections`): a screen lists its sections and passes
   no gap.
