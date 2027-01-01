@@ -40,8 +40,8 @@ class CatchPersonRow extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     this.support,
+    this.badge,
   }) : imageUrl = null,
-       badge = null,
        onTap = null,
        value = null,
        action = null,
@@ -120,7 +120,7 @@ class CatchPersonRow extends StatelessWidget {
       container: true,
       checked: selected,
       enabled: pick != null,
-      label: [shown, ?support].join(', '),
+      label: [shown, ?badge?.label, ?support].join(', '),
       onTap: pick,
       child: ExcludeSemantics(child: row),
     );

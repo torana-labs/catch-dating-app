@@ -13,7 +13,7 @@ Widget catchEventRowContractStates(BuildContext context) =>
     const WidgetbookContractFrame(
       title: 'One event in a list',
       contractId: 'catch.index_row.event',
-      states: ['opens', 'status', 'meter', 'read-only'],
+      states: ['opens', 'status', 'meter', 'selected', 'read-only'],
       children: [
         CatchSection(
           title: 'This week',
@@ -38,6 +38,7 @@ Widget catchEventRowContractStates(BuildContext context) =>
               ),
               support: '8:00 PM · 14 of 14 booked',
               status: 'Full',
+              selected: true,
               onTap: widgetbookNoop,
             ),
             CatchEventRow(

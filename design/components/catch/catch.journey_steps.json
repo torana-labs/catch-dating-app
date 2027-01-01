@@ -64,7 +64,7 @@
         "required": true,
         "dartType": "List<CatchStepRowData>",
         "tsType": "CatchStepRowData[]",
-        "notes": "Each step has a title. Body, marker and tag are web only."
+        "notes": "Each step has a title and a body. Marker and tag are web only."
       },
       {
         "name": "accent",
@@ -77,6 +77,7 @@
     ],
     "states": [
       "numbered-trace",
+      "titles-only",
       "long-copy"
     ],
     "slots": [],
@@ -92,7 +93,8 @@
       "CatchLayout.journeyStepsIndexColumnWidth",
       "CatchLayout.journeyStepsRailColumnWidth",
       "CatchLayout.journeyStepsNodeExtent",
-      "CatchTextStyles.mono"
+      "CatchTextStyles.mono",
+      "CatchTextStyles.supporting"
     ],
     "goldens": [],
     "members": [],

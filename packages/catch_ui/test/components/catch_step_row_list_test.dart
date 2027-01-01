@@ -22,7 +22,7 @@ void main() {
     );
 
     await pump(const [
-      CatchStepRowData(title: 'Arrive'),
+      CatchStepRowData(title: 'Arrive', body: 'Check in with the host.'),
       CatchStepRowData(title: 'Meet'),
       CatchStepRowData(title: 'Follow up'),
     ]);
@@ -47,6 +47,7 @@ void main() {
     expect(connectors, findsNothing);
     expect(find.text('01'), findsOneWidget);
     expect(find.text('02'), findsNothing);
+    expect(find.text('Check in with the host.'), findsNothing);
 
     await pump(const []);
     expect(find.byType(Text), findsNothing);
@@ -54,7 +55,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a scaled title keeps the trace beside its own row', (
+  testWidgets('scaled supporting copy keeps the trace beside its own row', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -68,7 +69,10 @@ void main() {
                 width: 320,
                 child: CatchStepList(
                   steps: [
-                    CatchStepRowData(title: 'A longer first instruction'),
+                    CatchStepRowData(
+                      title: 'A longer first instruction',
+                      body: 'Supporting copy wraps inside the content column.',
+                    ),
                     CatchStepRowData(title: 'The final instruction'),
                   ],
                 ),
@@ -79,6 +83,9 @@ void main() {
       ),
     );
     final title = tester.getRect(find.text('A longer first instruction'));
+    final body = tester.getRect(
+      find.text('Supporting copy wraps inside the content column.'),
+    );
     final finalTitle = tester.getRect(find.text('The final instruction'));
     final number = tester.renderObject<RenderParagraph>(find.text('01'));
     final numberBoxes = number.getBoxesForSelection(
@@ -90,8 +97,10 @@ void main() {
       reason: 'An ordered-list number must stay on one visual line.',
     );
     expect(numberBoxes.single.right, lessThanOrEqualTo(number.size.width));
+    expect(body.left, title.left);
     expect(finalTitle.left, title.left);
-    expect(finalTitle.top, greaterThan(title.bottom));
+    expect(body.top, greaterThanOrEqualTo(title.bottom));
+    expect(finalTitle.top, greaterThan(body.bottom));
     expect(tester.takeException(), isNull);
   });
 }

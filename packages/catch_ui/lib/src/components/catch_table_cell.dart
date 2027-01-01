@@ -26,9 +26,12 @@ class CatchTableCell {
       tone = null,
       badge = null;
 
-  /// Tabular figures.
-  const CatchTableCell.number(num this.value)
-    : _text = null,
+  /// Tabular figures; [text] is the caller-formatted [value] ("1,284"), or
+  /// the value as written when it is null.
+  const CatchTableCell.number(num this.value, {String? text})
+    : // The public argument stays `text`; the field is private.
+      // ignore: prefer_initializing_formals
+      _text = text,
       variant = CatchTableCellVariant.number,
       tone = null,
       subtitle = null,

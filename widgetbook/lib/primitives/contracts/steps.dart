@@ -14,10 +14,29 @@ Widget catchStepRowListContractStates(BuildContext context) {
   return const WidgetbookContractFrame(
     title: 'CatchStepList',
     contractId: 'catch.journey_steps',
-    states: ['numbered-trace', 'long-copy'],
+    states: ['numbered-trace', 'titles-only', 'long-copy'],
     children: [
       WidgetbookContractStateCard(
         label: 'numbered-trace',
+        child: CatchStepList(
+          steps: [
+            CatchStepRowData(
+              title: 'Pick your room',
+              body: 'Choose the event format and guest count.',
+            ),
+            CatchStepRowData(
+              title: 'Confirm the guest list',
+              body: 'Review attendance, private access, and reminders.',
+            ),
+            CatchStepRowData(
+              title: 'Host the moment',
+              body: 'Use check-in and post-event tools from the same flow.',
+            ),
+          ],
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'titles-only',
         child: CatchStepList(
           steps: [
             CatchStepRowData(title: 'Arrive'),
@@ -35,8 +54,13 @@ Widget catchStepRowListContractStates(BuildContext context) {
               CatchStepRowData(
                 title:
                     'A longer step title that should wrap without pushing the trace out of alignment',
+                body:
+                    'Long supporting copy stays in the content column while the numbered rail keeps a stable width.',
               ),
-              CatchStepRowData(title: 'A concise final step'),
+              CatchStepRowData(
+                title: 'A concise final step',
+                body: 'The trace ends without a dangling connector.',
+              ),
             ],
           ),
         ),

@@ -17,6 +17,7 @@ class CatchEventRow extends StatelessWidget {
     this.meter,
     this.status,
     this.statusTone = CatchIndexRowTone.neutral,
+    this.selected = false,
   });
 
   /// The event's name, on two lines where one is too short for it.
@@ -41,6 +42,9 @@ class CatchEventRow extends StatelessWidget {
   /// the host's good news.
   final CatchIndexRowTone statusTone;
 
+  /// The event picked in this list, or open in the pane beside it.
+  final bool selected;
+
   @override
   Widget build(BuildContext context) => CatchIndexRow(
     title: title,
@@ -48,6 +52,7 @@ class CatchEventRow extends StatelessWidget {
     date: date,
     meta: support,
     progress: meter,
+    selected: selected,
     onTap: onTap,
     end: status != null
         ? CatchRowEnd.value(status, tone: statusTone)

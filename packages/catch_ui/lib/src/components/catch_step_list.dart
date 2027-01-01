@@ -94,11 +94,23 @@ class CatchStepList extends StatelessWidget {
                     padding: EdgeInsets.only(
                       bottom: i < steps.length - 1 ? CatchSpacing.s5 : 0,
                     ),
-                    // A step's title is the first line of a row.
-                    child: CatchText(
-                      steps[i].title,
-                      variant: CatchTextVariant.titleRow,
-                      tone: CatchTextTone.primary,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // A step's title is the first line of a row.
+                        CatchText(
+                          steps[i].title,
+                          variant: CatchTextVariant.titleRow,
+                          tone: CatchTextTone.primary,
+                        ),
+                        if (steps[i].body case final body?) ...[
+                          const SizedBox(height: CatchSpacing.micro3),
+                          Text(
+                            body,
+                            style: CatchTextStyles.supporting(context),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                 ),
