@@ -203,7 +203,6 @@
         "type": "bool",
         "required": false,
         "default": true,
-        "dartType": null,
         "tsType": "boolean",
         "notes": "Web only. False renders a passive button-looking label inside an already tappable parent, without a second action or independent target."
       },
@@ -263,7 +262,6 @@
         "name": "borderColor",
         "type": "color",
         "required": false,
-        "dartType": null,
         "tsType": "string",
         "notes": "Web only."
       },

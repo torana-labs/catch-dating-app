@@ -25,7 +25,7 @@ void main() {
   testWidgets('a decision that fails is said about its own guest', (
     tester,
   ) async {
-    final commands = _Commands();
+    final server = _Server();
     tester.view.physicalSize = plannerDesktopSize;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -33,7 +33,9 @@ void main() {
       ProviderScope(
         overrides: [
           ...plannerCaptureOverrides(),
-          hostProgramPlannerCommandsProvider.overrideWith(() => commands),
+          hostProgramPlannerCommandsProvider.overrideWith(
+            () => _Commands(server),
+          ),
         ],
         child: MaterialApp(
           theme: AppTheme.light,
@@ -56,7 +58,7 @@ void main() {
     );
     expect(statusOf(tester, 'host-programme-id-ask'), CatchButtonStatus.idle);
     await tester.tap(find.byKey(const ValueKey('host-programme-id-ask')));
-    expect(commands.decided, [('kamla', ProgramGuestIdDecision.accept)]);
+    expect(server.decided, [('kamla', ProgramGuestIdDecision.accept)]);
 
     // Somebody else's page knows nothing about it.
     final other = find.byKey(const ValueKey('host-programme-id-james'));
@@ -67,7 +69,7 @@ void main() {
       statusOf(tester, 'host-programme-id-accept'),
       CatchButtonStatus.idle,
     );
-    commands.answer.completeError(StateError('refused'));
+    server.answer.completeError(StateError('refused'));
     await pumpFeatureUi(tester);
     expect(find.byKey(failed), findsNothing);
     expect(find.byKey(failedInList), findsOneWidget);
@@ -79,18 +81,24 @@ void main() {
     await pumpFeatureUi(tester);
     expect(find.byKey(failedInList), findsNothing);
     expect(find.byKey(failed), findsOneWidget);
-    commands.answer = Completer()..complete();
+    server.answer = Completer()..complete();
     await tester.ensureVisible(find.byKey(accept));
     await tester.tap(find.byKey(accept));
     await pumpFeatureUi(tester);
-    expect(commands.decided, hasLength(2));
+    expect(server.decided, hasLength(2));
     expect(find.byKey(failed), findsNothing);
   });
 }
 
-class _Commands extends HostProgramPlannerCommands {
+class _Server {
   final decided = <(String, ProgramGuestIdDecision)>[];
   var answer = Completer<void>();
+}
+
+class _Commands extends HostProgramPlannerCommands {
+  _Commands(this.server);
+
+  final _Server server;
 
   @override
   Future<ProgramGuestIdResult> decideGuestId({
@@ -99,8 +107,8 @@ class _Commands extends HostProgramPlannerCommands {
     required ProgramGuestIdDecision decision,
     required String requestId,
   }) async {
-    decided.add((row.guestId, decision));
-    await answer.future;
+    server.decided.add((row.guestId, decision));
+    await server.answer.future;
     return const ProgramGuestIdResult(
       status: ProgramGuestIdStatus.accepted,
       revision: 3,
