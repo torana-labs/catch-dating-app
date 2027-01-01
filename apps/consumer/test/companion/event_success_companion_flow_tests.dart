@@ -78,11 +78,11 @@ void _registerEventSuccessCompanionFlowTests() {
       await tester.pump();
 
       await tester.scrollUntilVisible(
-        find.text('Ask the host to introduce you'),
+        find.text('Want to meet someone here?'),
         400,
         scrollable: verticalScroll(EventSuccessCompanionKeys.scrollView),
       );
-      expect(find.text('Host can see'), findsOneWidget);
+      expect(find.textContaining('Only the host sees'), findsOneWidget);
       expect(find.text('Rhea'), findsOneWidget);
 
       await tester.scrollUntilVisible(
@@ -100,6 +100,9 @@ void _registerEventSuccessCompanionFlowTests() {
       expect(request.data()?['targetUid'], 'runner-2');
       expect(request.data()?['status'], 'active');
       expect(request.data()?['hostVisibleConsent'], isTrue);
+      // The person asked for carries the way to take it back.
+      expect(find.text('Cancel'), findsOneWidget);
+      expect(find.text('Ask'), findsNothing);
     },
   );
 
@@ -154,7 +157,7 @@ void _registerEventSuccessCompanionFlowTests() {
       await tester.pump();
 
       await tester.scrollUntilVisible(
-        find.text('Ask the host to introduce you'),
+        find.text('Want to meet someone here?'),
         400,
         scrollable: verticalScroll(EventSuccessCompanionKeys.scrollView),
       );
@@ -285,6 +288,43 @@ void _registerEventSuccessCompanionFlowTests() {
     expect(find.textContaining(plan.playbook.title), findsNothing);
   });
 
+  testWidgets('a prompt leads the screen until the guest skips it', (
+    tester,
+  ) async {
+    final event = EventSuccessCompanionFixtures.socialEvent;
+    final plan = EventSuccessCompanionFixtures.socialPromptPlan;
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: EventSuccessCompanionScreen(
+            onSaveCompatibilityAnswers: (_) async {},
+            event: event,
+            plan: plan,
+            userProfile: buildUser(),
+            participation: EventSuccessCompanionFixtures.attendedParticipation(
+              event: event,
+            ),
+            wingmanRequestCandidates: const [],
+            now: event.startTime.add(const Duration(minutes: 12)),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final prompt = plan.attendeePromptFor(event);
+    expect(find.text(prompt), findsOneWidget);
+    expect(find.text('You can skip any prompt.'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('companionPromptSkip')));
+    await pumpFeatureUi(tester);
+
+    expect(find.text(prompt), findsNothing);
+    expect(find.text('You can skip any prompt.'), findsNothing);
+    expect(find.text('The host is leading this part'), findsOneWidget);
+  });
+
   testWidgets('companion screen shows assigned First Hello mission', (
     tester,
   ) async {
@@ -357,13 +397,14 @@ void _registerEventSuccessCompanionFlowTests() {
       ),
     );
 
-    expect(find.text('Say hello to one person to check in.'), findsOneWidget);
-    expect(find.text('Find Arjun.'), findsOneWidget);
+    // The person leads; the line that only announced them is gone.
+    expect(find.text('Say hello to check in'), findsNothing);
+    expect(find.text('Find Arjun'), findsOneWidget);
     expect(
       find.text('Ask what kind of partner makes an event feel easy to join.'),
       findsOneWidget,
     );
-    expect(find.text('A few quick questions'), findsNothing);
+    expect(find.textContaining('Question 1 of'), findsNothing);
 
     await tester.tap(find.text('Playful energy'));
     await tester.pump();
@@ -419,8 +460,8 @@ void _registerEventSuccessCompanionFlowTests() {
       ),
     );
 
-    expect(find.text('Ready to say hello?'), findsOneWidget);
-    expect(find.text('A few quick questions'), findsNothing);
+    expect(find.text('Say hello to check in'), findsOneWidget);
+    expect(find.textContaining('Question 1 of'), findsNothing);
 
     await tester.tap(find.widgetWithText(CatchButton, 'Start First Hello'));
     await tester.pump();
@@ -501,11 +542,13 @@ void _registerEventSuccessCompanionFlowTests() {
       find.byKey(const ValueKey('eventSuccessCompanionStage')),
       findsOneWidget,
     );
-    expect(find.text('A few quick questions'), findsOneWidget);
-    expect(find.text('May affect who you meet'), findsOneWidget);
+    expect(find.textContaining('Question 1 of '), findsOneWidget);
+    // Who can see the answers, and what they change, is said once.
+    expect(find.textContaining('who you’re paired with'), findsOneWidget);
 
     await tester.tap(find.text('Playful competition'));
     await tester.pump();
+    await _goToLastQuestion(tester);
     await tester.tap(find.text('Save answers'));
     await pumpFeatureUi(tester);
 
@@ -575,8 +618,9 @@ void _registerEventSuccessCompanionFlowTests() {
     );
     await pumpFeatureUi(tester);
 
-    expect(find.text('A few quick questions'), findsOneWidget);
-    expect(find.text('May affect who you meet'), findsOneWidget);
+    expect(find.textContaining('Question 1 of '), findsOneWidget);
+    // Who can see the answers, and what they change, is said once.
+    expect(find.textContaining('who you’re paired with'), findsOneWidget);
     expect(find.text('The host is leading this part'), findsNothing);
   });
 
@@ -657,6 +701,7 @@ void _registerEventSuccessCompanionFlowTests() {
 
       await tester.tap(find.text(answer));
       await pumpFeatureUi(tester);
+      await _goToLastQuestion(tester);
       await tester.tap(find.text('Save answers'));
       await pumpFeatureUi(tester);
 
@@ -738,7 +783,7 @@ void _registerEventSuccessCompanionFlowTests() {
   });
 
   testWidgets(
-    'companion route keeps chrome and centers progress while loading',
+    'companion route keeps its bar and loads in the shape of a moment',
     (tester) async {
       final event = buildEvent(id: 'event-loading-companion');
 
@@ -780,8 +825,8 @@ void _registerEventSuccessCompanionFlowTests() {
       expect(find.byType(CatchScreen), findsOneWidget);
       expect(find.text('Event guide'), findsOneWidget);
       expect(find.byType(EventSuccessCompanionLoadingPageBody), findsOneWidget);
-      expect(find.byType(CatchSkeleton), findsNothing);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(CatchSkeleton), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
     },
   );
 
@@ -812,7 +857,7 @@ void _registerEventSuccessCompanionFlowTests() {
 
     await tester.pump();
 
-    expect(find.text('Event guide'), findsOneWidget);
+    expect(find.text(event.title), findsOneWidget);
     expect(find.byType(EventSuccessCompanionLoadingPageBody), findsOneWidget);
     expect(find.text('Sign in to see this'), findsNothing);
   });
@@ -849,4 +894,12 @@ void _registerEventSuccessCompanionFlowTests() {
     expect(find.text('We couldn’t check your sign-in'), findsOneWidget);
     expect(find.text('Sign in to see this'), findsNothing);
   });
+}
+
+/// Goes past the questions the test does not answer: Save sits on the last.
+Future<void> _goToLastQuestion(WidgetTester tester) async {
+  while (find.text('Next').evaluate().isNotEmpty) {
+    await tester.tap(find.text('Next'));
+    await pumpFeatureUi(tester);
+  }
 }

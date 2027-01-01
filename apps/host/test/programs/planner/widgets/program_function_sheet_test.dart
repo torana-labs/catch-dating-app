@@ -1,4 +1,5 @@
 import 'package:catch_host_app/programs/planner/widgets/program_function_sheet.dart';
+import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
@@ -223,7 +224,14 @@ void main() {
     await tester.tap(choice('reception'));
     await tester.tap(field('map'));
     await pumpFeatureUi(tester);
-    await tester.tap(field('map-remove'));
+    final words = AppLocalizationsEn();
+    await tester.tap(
+      find.byTooltip(
+        words.coreCatchFieldTooltipClearValue1(
+          value1: words.hostProgramFunctionMap,
+        ),
+      ),
+    );
     await tester.pump();
     await save(tester);
     expect(again()!.venue, 'Lakeview Haveli');

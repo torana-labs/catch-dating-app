@@ -107,6 +107,119 @@ final class HostSavedGroupPreviewFamily extends $Family
   String toString() => r'hostSavedGroupPreviewProvider';
 }
 
+/// Page [page] of the people a group of rules holds. The first is the few
+/// the preview came with; each later one goes on where the page before ended,
+/// and is null past the last of them.
+
+@ProviderFor(hostSavedGroupPreviewPage)
+final hostSavedGroupPreviewPageProvider = HostSavedGroupPreviewPageFamily._();
+
+/// Page [page] of the people a group of rules holds. The first is the few
+/// the preview came with; each later one goes on where the page before ended,
+/// and is null past the last of them.
+
+final class HostSavedGroupPreviewPageProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<HostSavedAudiencePreview?>,
+          HostSavedAudiencePreview?,
+          FutureOr<HostSavedAudiencePreview?>
+        >
+    with
+        $FutureModifier<HostSavedAudiencePreview?>,
+        $FutureProvider<HostSavedAudiencePreview?> {
+  /// Page [page] of the people a group of rules holds. The first is the few
+  /// the preview came with; each later one goes on where the page before ended,
+  /// and is null past the last of them.
+  HostSavedGroupPreviewPageProvider._({
+    required HostSavedGroupPreviewPageFamily super.from,
+    required (String, String, int) super.argument,
+  }) : super(
+         retry: null,
+         name: r'hostSavedGroupPreviewPageProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$hostSavedGroupPreviewPageHash();
+
+  @override
+  String toString() {
+    return r'hostSavedGroupPreviewPageProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<HostSavedAudiencePreview?> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<HostSavedAudiencePreview?> create(Ref ref) {
+    final argument = this.argument as (String, String, int);
+    return hostSavedGroupPreviewPage(
+      ref,
+      argument.$1,
+      argument.$2,
+      argument.$3,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is HostSavedGroupPreviewPageProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$hostSavedGroupPreviewPageHash() =>
+    r'a7013232bb318b2243ac8b48a0959c740b28a63a';
+
+/// Page [page] of the people a group of rules holds. The first is the few
+/// the preview came with; each later one goes on where the page before ended,
+/// and is null past the last of them.
+
+final class HostSavedGroupPreviewPageFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          FutureOr<HostSavedAudiencePreview?>,
+          (String, String, int)
+        > {
+  HostSavedGroupPreviewPageFamily._()
+    : super(
+        retry: null,
+        name: r'hostSavedGroupPreviewPageProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Page [page] of the people a group of rules holds. The first is the few
+  /// the preview came with; each later one goes on where the page before ended,
+  /// and is null past the last of them.
+
+  HostSavedGroupPreviewPageProvider call(
+    String organizerId,
+    String audienceId,
+    int page,
+  ) => HostSavedGroupPreviewPageProvider._(
+    argument: (organizerId, audienceId, page),
+    from: this,
+  );
+
+  @override
+  String toString() => r'hostSavedGroupPreviewPageProvider';
+}
+
 /// One page of a hand-picked group's people: page [page] of the group's
 /// chosen contact ids, [hostSavedGroupMemberPage] at a time, each with its
 /// `hostContactSummaries` row, or no name when the contact has none (merged
@@ -306,7 +419,7 @@ final class HostSavedGroupControllerProvider
 }
 
 String _$hostSavedGroupControllerHash() =>
-    r'fa01a3720a80ca0ec6f22f598856158615956a4b';
+    r'294497e30b02ab9eb5413caadf32c39102e76ef1';
 
 /// A saved group, composed from the group read, its preview and the
 /// organizer's events (for a Went to rule's event) and tags (for a rule that

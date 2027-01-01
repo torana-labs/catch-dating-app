@@ -82,6 +82,25 @@ class EventPhotosSection extends StatelessWidget {
           ? l10n.eventPhotosCount(count: album.used, max: album.maxPhotos)
           : null,
       empty: host ? l10n.eventPhotosHostEmpty : l10n.eventPhotosGuestEmpty,
+      footer: !online && state.canAdd
+          ? CatchText(
+              l10n.eventPhotosOffline,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            )
+          : photos.isNotEmpty || state.uploads.isNotEmpty
+          ? CatchText(
+              state.isFull
+                  ? l10n.eventPhotosFull
+                  : host
+                  ? l10n.eventPhotosHostNote
+                  : album.guestPhotos
+                  ? l10n.eventPhotosGuestNote
+                  : l10n.eventPhotosFromHostNote,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            )
+          : null,
       children: [
         if (state.waitingForHost > 0)
           CatchText(
@@ -89,30 +108,34 @@ class EventPhotosSection extends StatelessWidget {
             key: const ValueKey<String>('event-photos-waiting'),
           ),
         if (photos.isNotEmpty)
-          CatchRail(
-            key: const ValueKey<String>('event-photos-rail'),
-            label: title,
-            itemWidth: thumbnailWidth,
-            wrap: CatchRailMode.never,
-            children: [
-              for (final (index, photo) in photos.indexed)
-                EventPhotoTile(
-                  key: ValueKey<String>('event-photo-${photo.photoId}'),
-                  photo: photo,
-                  caption: photo.held
-                      ? host
-                            ? l10n.eventPhotosHeldHost
-                            : l10n.eventPhotosHeldGuest
-                      : host && photo.fromGuest
-                      ? l10n.eventPhotosFromGuest
-                      : null,
-                  semanticLabel: l10n.eventPhotosPhotoLabel(
-                    index: index + 1,
-                    count: photos.length,
+          // Neither the line above nor the captions' line may touch the photos.
+          Padding(
+            padding: CatchInsets.railBesideText,
+            child: CatchRail(
+              key: const ValueKey<String>('event-photos-rail'),
+              label: title,
+              itemWidth: thumbnailWidth,
+              wrap: CatchRailMode.never,
+              children: [
+                for (final (index, photo) in photos.indexed)
+                  EventPhotoTile(
+                    key: ValueKey<String>('event-photo-${photo.photoId}'),
+                    photo: photo,
+                    caption: photo.held
+                        ? host
+                              ? l10n.eventPhotosHeldHost
+                              : l10n.eventPhotosHeldGuest
+                        : host && photo.fromGuest
+                        ? l10n.eventPhotosFromGuest
+                        : null,
+                    semanticLabel: l10n.eventPhotosPhotoLabel(
+                      index: index + 1,
+                      count: photos.length,
+                    ),
+                    onOpen: () => onOpen(photo),
                   ),
-                  onOpen: () => onOpen(photo),
-                ),
-            ],
+              ],
+            ),
           ),
         for (final upload in state.uploads)
           EventPhotoUploadRow(
@@ -120,24 +143,6 @@ class EventPhotosSection extends StatelessWidget {
             upload: upload,
             onRetry: online ? () => onRetry(upload.photoId) : null,
             onDismiss: () => onDismiss(upload.photoId),
-          ),
-        if (!online && state.canAdd)
-          CatchText(
-            l10n.eventPhotosOffline,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          )
-        else if (photos.isNotEmpty || state.uploads.isNotEmpty)
-          CatchText(
-            state.isFull
-                ? l10n.eventPhotosFull
-                : host
-                ? l10n.eventPhotosHostNote
-                : album.guestPhotos
-                ? l10n.eventPhotosGuestNote
-                : l10n.eventPhotosFromHostNote,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
           ),
         ...extra,
       ],
@@ -212,7 +217,7 @@ class EventPhotoUploadRow extends StatelessWidget {
       EventPhotoUploadStage.refused => l10n.eventPhotosRefused,
     };
     return CatchIndexRow(
-      icon: CatchIcons.addPhoto,
+      icon: upload.isFailed ? CatchIcons.warning : CatchIcons.addPhoto,
       iconTone: upload.isFailed
           ? CatchIndexRowTone.danger
           : CatchIndexRowTone.neutral,

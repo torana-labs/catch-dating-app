@@ -50,6 +50,34 @@ void main() {
     expect(left, 1);
   });
 
+  testWidgets('leaving loads its button, and the version ends the page', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const CatchSettingsBody(
+        groups: [
+          CatchSettingsGroup(
+            title: 'You',
+            rows: [CatchFactRow(label: 'Phone', value: '+91 98700 00001')],
+          ),
+        ],
+        leave: CatchSettingsLeave(
+          label: 'Sign out',
+          busy: true,
+          onPressed: null,
+        ),
+        footnote: 'Version 1.0.1',
+      ),
+    );
+    final button = tester.widget<CatchButton>(find.byType(CatchButton));
+    expect(button.status, CatchButtonStatus.loading);
+    expect(
+      tester.getTopLeft(find.text('Version 1.0.1')).dy,
+      greaterThan(tester.getBottomLeft(find.byType(CatchButton)).dy),
+    );
+  });
+
   testWidgets('a row that deletes must be the last of its group', (
     tester,
   ) async {
