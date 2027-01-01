@@ -1,6 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/components/catch_section_content_layout.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -151,6 +152,22 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     expect(picks, [true]);
   }, variant: _iOS);
+
+  testWidgets('a person, a switch and a fact show long words whole', (
+    tester,
+  ) async {
+    final long = List.filled(40, 'words').join(' ');
+    await _pump(tester, [
+      CatchPersonRow(name: 'Asha Rao', support: long),
+      CatchSettingRow(title: long, value: true, onChanged: (_) {}),
+      CatchFactRow(label: long, value: 'Yes'),
+    ]);
+    final texts = tester.renderObjectList<RenderParagraph>(find.text(long));
+    expect(texts, hasLength(3));
+    for (final text in texts) {
+      expect(text.didExceedMaxLines, isFalse);
+    }
+  });
 
   testWidgets('every row of a list has the same picture size and text edge', (
     tester,
