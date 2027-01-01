@@ -244,18 +244,15 @@ class _EventBookSheetState extends ConsumerState<EventBookSheet> {
       ),
       child: CatchSection(
         children: [
-          CatchField.read(
-            copy: catchFieldCopy(l10n),
-            title: l10n.eventBookSheetPlace,
-            valueText: price ?? l10n.eventBookSheetFree,
-            body: widget.placesNote,
+          CatchFactRow(
+            label: l10n.eventBookSheetPlace,
+            value: [
+              price ?? l10n.eventBookSheetFree,
+              ?widget.placesNote,
+            ].join(' · '),
           ),
           if (phoneNumber != null && phoneNumber.isNotEmpty)
-            CatchField.read(
-              copy: catchFieldCopy(l10n),
-              title: l10n.eventBookSheetNumber,
-              valueText: phoneNumber,
-            ),
+            CatchFactRow(label: l10n.eventBookSheetNumber, value: phoneNumber),
         ],
       ),
     );

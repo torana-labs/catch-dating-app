@@ -143,7 +143,7 @@ class YourPlansBody extends StatelessWidget {
                       size: GeneratedCatchSizeTokens.controlMd,
                       onPressed: () =>
                           onMonthChanged(DateTime(focus.year, focus.month - 1)),
-                      child: CatchIcon(CatchIcons.back),
+                      child: CatchIcon(CatchIcons.previous),
                     ),
                     CatchIconAction(
                       key: const ValueKey<String>('your-plans-next-month'),
@@ -151,7 +151,7 @@ class YourPlansBody extends StatelessWidget {
                       size: GeneratedCatchSizeTokens.controlMd,
                       onPressed: () =>
                           onMonthChanged(DateTime(focus.year, focus.month + 1)),
-                      child: CatchIcon(CatchIcons.forward),
+                      child: CatchIcon(CatchIcons.next),
                     ),
                   ],
                 ),
