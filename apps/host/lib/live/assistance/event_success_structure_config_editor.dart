@@ -114,6 +114,9 @@ class EventSuccessStructureConfigEditor extends StatelessWidget {
                     label: context
                         .l10n
                         .eventSuccessEventSuccessStructureConfigEditorLabelFixed,
+                    sublabel: context
+                        .l10n
+                        .eventSuccessEventSuccessStructureConfigEditorDetailSetTheNumberYourselfOrLetCatchWorkItOutFromAttendance,
                   ),
                 ],
                 help: value.unitCount == null ? autoUnitCountSummary : null,
