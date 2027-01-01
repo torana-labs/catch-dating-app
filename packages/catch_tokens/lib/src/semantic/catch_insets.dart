@@ -56,6 +56,11 @@ abstract final class CatchInsets {
     top: CatchSpacing.s3,
   );
 
+  /// Space above and below a rail of photos that shares its section with text.
+  static const EdgeInsets railBesideText = EdgeInsets.symmetric(
+    vertical: CatchSpacing.s3,
+  );
+
   /// Default content padding inside cards and bordered panels.
   static const EdgeInsets content = EdgeInsets.all(CatchSpacing.s4);
 

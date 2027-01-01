@@ -34,11 +34,18 @@ void main() {
     expect(find.byType(Draggable<String>), findsNothing);
   });
 
-  testWidgets('the viewer\'s own seat reads You', (tester) async {
+  testWidgets('a guest\'s map marks their own place and claims nothing about '
+      'the others', (tester) async {
     await _pumpMap(tester, assignments: [_assignment()], viewerUid: 'user-1');
 
-    expect(_unitText('round', 'You'), findsOneWidget);
-    expect(_unitText('round', 'Guest one'), findsNothing);
+    expect(find.text('You’re at 1'), findsOneWidget);
+    final own = tester.widget<CatchSurface>(
+      find.byKey(const ValueKey('event_success.room.unit.round')),
+    );
+    expect(own.block, CatchSurfaceBlock.spotlight);
+    // Only the guest's own seat is known here, so no other table is "Open".
+    expect(find.text('Open'), findsNothing);
+    expect(find.textContaining(' of 4'), findsNothing);
   });
 
   testWidgets('a unit counts the attendees the Host confirmed are there', (

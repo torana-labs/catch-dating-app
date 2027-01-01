@@ -1,5 +1,4 @@
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -316,39 +315,6 @@ Widget catchStatusDotContractStates(BuildContext context) {
           color: t.primary,
           size: 10,
           borderColor: t.surface,
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Contract states',
-  type: CatchPrivacyBadge,
-  path: '[Core primitives]/Status',
-)
-Widget catchPrivacyBadgeContractStates(BuildContext context) {
-  return WidgetbookContractFrame(
-    title: 'CatchPrivacyBadge',
-    contractId: 'catch.privacy_badge',
-    states: const ['private-to-you', 'catch-private', 'host-visible'],
-    children: [
-      WidgetbookContractStateCard(
-        label: 'private-to-you',
-        child: CatchPrivacyBadge(copy: catchPrivacyBadgeCopy(context.l10n)),
-      ),
-      WidgetbookContractStateCard(
-        label: 'catch-private',
-        child: CatchPrivacyBadge(
-          copy: catchPrivacyBadgeCopy(context.l10n),
-          variant: CatchPrivacyBadgeVariant.catchPrivate,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'host-visible',
-        child: CatchPrivacyBadge(
-          copy: catchPrivacyBadgeCopy(context.l10n),
-          variant: CatchPrivacyBadgeVariant.hostCanSee,
         ),
       ),
     ],

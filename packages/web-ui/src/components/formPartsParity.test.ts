@@ -9,7 +9,7 @@ const read = (relative: string) => fs.readFileSync(fileURLToPath(new URL(relativ
 const fieldTokens = read("../../../catch_tokens/lib/src/components/catch_field_tokens.dart");
 const layoutTokens = read("../../../catch_tokens/lib/src/semantic/catch_layout.dart");
 const spacingCss = read("../../../web-config/generated/catch-tokens.css");
-const textStyles = read("../../../catch_ui/lib/src/foundations/catch_text_styles.dart");
+const digitSurface = read("../../../catch_ui/lib/src/primitives/catch_code_digit_surface.dart");
 const stepperCss = read("./CatchStepper.module.css");
 const stepperTs = read("./CatchStepper.tsx");
 const codeCss = read("./CatchCodeInput.module.css");
@@ -55,8 +55,8 @@ describe("CatchCodeInput parity", () => {
     expect(dartSpacing(layoutTokens, "otpCaretHeight")).toBe("s6");
     expect(codeCss).toContain(`height: ${spacing("s6")}px`);
     expect(codeCss).toContain(`width: ${dartNumber(layoutTokens, "otpCaretWidth")}px`);
-    const digit = textStyles.match(/static TextStyle otpDigit[\s\S]*?size: (\d+),\s*weight: FontWeight\.w(\d+)/);
-    expect(codeCss).toContain(`font-size: ${digit?.[1]}px`);
-    expect(codeCss).toContain(`font-weight: ${digit?.[2]}`);
+    expect(digitSurface).toContain("CatchTextStyles.displaySm(context)");
+    expect(codeCss).toContain("font-size: var(--catch-typography-role-display-sm-size)");
+    expect(codeCss).toContain("font-weight: var(--catch-typography-role-display-sm-weight)");
   });
 });

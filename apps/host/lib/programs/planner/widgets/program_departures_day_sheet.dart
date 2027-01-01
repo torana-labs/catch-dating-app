@@ -25,36 +25,40 @@ class HostProgramDeparturesDaySheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final names = {for (final hotel in hotels) hotel.hotelId: hotel.name};
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        CatchSection(
+          children: [
+            for (final row in departures)
+              CatchPersonRow(
+                key: ValueKey<String>('host-program-departure-${row.legId}'),
+                name: row.guestDisplayName,
+                support: [
+                  if (row.leaveBy case final at?)
+                    l10n.hostProgramDepartureLeavesAt(
+                      time: AppTimeFormatters.time(at),
+                    ),
+                  ?row.flightNumber,
+                  if (row.passengers > 1)
+                    l10n.hostProgramPeople(count: row.passengers),
+                  ?names[row.hotelId],
+                ].join(' · '),
+                value: row.state == ProgramDepartureState.left
+                    ? l10n.hostProgramDepartureLeft
+                    : null,
+                onTap: row.state == ProgramDepartureState.left
+                    ? null
+                    : () => Navigator.of(context).pop(row),
+              ),
+          ],
+        ),
+      ],
       key: const ValueKey<String>('host-program-departures-day'),
       title: day == null
           ? l10n.hostProgramTravelNoTimeYet
           : AppTimeFormatters.weekdayDayMonth(day!),
       subtitle: l10n.hostProgramPeople(
         count: departures.fold(0, (sum, row) => sum + row.passengers),
-      ),
-      child: CatchSection(
-        children: [
-          for (final row in departures)
-            CatchIndexRow(
-              key: ValueKey<String>('host-program-departure-${row.legId}'),
-              title: row.guestDisplayName,
-              subtitle: [
-                if (row.leaveBy case final at?)
-                  l10n.hostProgramDepartureLeavesAt(
-                    time: AppTimeFormatters.time(at),
-                  ),
-                ?row.flightNumber,
-                ?names[row.hotelId],
-              ].join(' · '),
-              end: row.state == ProgramDepartureState.left
-                  ? CatchRowEnd.value(l10n.hostProgramDepartureLeft)
-                  : const CatchRowEnd.opens(),
-              onTap: row.state == ProgramDepartureState.left
-                  ? null
-                  : () => Navigator.of(context).pop(row),
-            ),
-        ],
       ),
     );
   }

@@ -34,7 +34,7 @@ class OrganizerMessagingBody extends StatelessWidget {
       children: [
         if (stage == null && state.error != null)
           CatchErrorState(
-            title: l10n.hostWhatsappTitle,
+            title: l10n.hostWhatsappErrorTitle,
             message: l10n.hostPeopleMessagesErrorBody,
             retryLabel: l10n.hostOrganizerRetry,
             onRetry: () => onAction(OrganizerMessagingAction.refresh),
