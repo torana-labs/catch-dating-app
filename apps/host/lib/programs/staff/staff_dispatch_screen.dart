@@ -69,8 +69,11 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
   /// The suggested cars sent from here.
   final Set<String> _sent = {};
 
-  /// The car that is being sent; another one's sheet may be open by then.
-  TransportGroupSuggestion? _saving;
+  /// The cars that are being sent; another one's sheet may be open by then.
+  final _saving = <TransportGroupSuggestion>{};
+
+  /// Why a car whose sheet was closed meanwhile could not be sent.
+  Object? _leftError;
   Object? _error;
   bool _openCarUsed = false;
 
@@ -227,7 +230,7 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
             _plate.trim().isNotEmpty &&
             roster != null &&
             operations.accountId != null,
-        busy: identical(_saving, sending),
+        busy: _saving.contains(sending),
         error: switch (_error) {
           final error? => appErrorMessage(error, l10n: l10n),
           null => null,
@@ -281,7 +284,7 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
           ),
         ),
         overlay: sheet,
-        dock: notices == null && state.unplaced.isEmpty
+        dock: notices == null && state.unplaced.isEmpty && _leftError == null
             ? null
             : CatchDock.custom(
                 child: CatchStack(
@@ -290,6 +293,11 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
                       StaffUnplacedNotice(
                         key: const ValueKey<String>('staff-dispatch-unplaced'),
                         reasons: state.unplaced,
+                      ),
+                    if (_leftError case final error?)
+                      CatchNotice.inline(
+                        tone: CatchNoticeTone.danger,
+                        body: appErrorMessage(error, l10n: l10n),
                       ),
                     ?notices,
                   ],
@@ -305,10 +313,14 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
     ProgramWorkAccess access,
     String? accountId,
   ) async {
-    if (_saving != null || accountId == null) return;
+    if (accountId == null || !_saving.add(group)) return;
+    // The sheet may hold another car's answers by the time this one is sent.
+    final plate = _plate.trim();
+    final classId = _classId ?? group.vehicleClassId;
+    final vendorId = _vendorId;
     setState(() {
-      _saving = group;
       _error = null;
+      _leftError = null;
     });
     try {
       final generation = ref.read(
@@ -357,15 +369,15 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
           await operationsController(accountId)?.dispatch(
             roster: view.value,
             pickupPointId: widget.pickupPointId,
-            vehicleClassId: _classId ?? group.vehicleClassId,
-            plateDisplay: _plate.trim(),
+            vehicleClassId: classId,
+            plateDisplay: plate,
             legIds: [
               ...group.legIds,
               for (final candidate in held) ...candidate.legIds,
             ],
             destinationHotelId: group.destinationHotelId,
             destinationLabel: group.destinationLabel,
-            vendorId: _vendorId,
+            vendorId: vendorId,
           ) ??
           false;
       if (!mounted) return;
@@ -387,11 +399,14 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
         }
       }
     } on Object catch (error) {
-      if (mounted && identical(_sending, group)) {
-        setState(() => _error = error);
+      if (mounted) {
+        setState(
+          () =>
+              identical(_sending, group) ? _error = error : _leftError = error,
+        );
       }
     } finally {
-      if (mounted) setState(() => _saving = null);
+      if (mounted) setState(() => _saving.remove(group));
     }
   }
 

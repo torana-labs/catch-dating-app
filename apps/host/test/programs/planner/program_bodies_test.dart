@@ -408,12 +408,14 @@ void main() {
         onHotelDetails: () {},
         onOpenGuest: (_) {},
         onRetry: () {},
-        notPlaced: (
-          guestId: 'priya',
-          name: 'Priya Shah',
-          roomBlockId: 'ground',
-          message: 'Not saved',
-        ),
+        notPlaced: const [
+          (
+            guestId: 'priya',
+            name: 'Priya Shah',
+            roomBlockId: 'ground',
+            message: 'Not saved',
+          ),
+        ],
       ),
     );
     expect(find.text('Not saved'), findsOneWidget);

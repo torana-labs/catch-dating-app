@@ -48,9 +48,9 @@ class HostProgramIdTrackerBody extends StatelessWidget {
     required this.onSendToHotels,
     required this.onRemind,
     required this.onRetry,
-    this.deciding,
+    this.deciding = const {},
     this.linkFailure,
-    this.notDecided,
+    this.notDecided = const [],
   });
 
   final HostProgramStatus status;
@@ -72,15 +72,15 @@ class HostProgramIdTrackerBody extends StatelessWidget {
   final VoidCallback onRemind;
   final VoidCallback onRetry;
 
-  /// The decision that is being saved.
-  final ({String guestId, ProgramGuestIdDecision decision})? deciding;
+  /// The decisions that are being saved, by guest.
+  final Map<String, ProgramGuestIdDecision> deciding;
 
   /// Why the hotel's link could not be made.
   final String? linkFailure;
 
   /// Said beside the ID while it is open, and with the name over the guests
   /// once it is not.
-  final HostProgramIdNotDecided? notDecided;
+  final List<HostProgramIdNotDecided> notDecided;
 
   @override
   Widget build(BuildContext context) {
@@ -98,16 +98,14 @@ class HostProgramIdTrackerBody extends StatelessWidget {
         .where((row) => row.guestId == selectedGuestId)
         .firstOrNull;
     // An ID somebody else decided meanwhile has nothing left to try.
-    final notDecided =
-        tracker.rows.any(
-          (row) =>
-              row.guestId == this.notDecided?.guestId &&
-              row.status != ProgramGuestIdStatus.submitted,
-        )
-        ? null
-        : this.notDecided;
-    final decidingHere =
-        notDecided != null && notDecided.guestId == selected?.guestId;
+    final decided = {
+      for (final row in tracker.rows)
+        if (row.status != ProgramGuestIdStatus.submitted) row.guestId,
+    };
+    final notDecided = [
+      for (final left in this.notDecided)
+        if (!decided.contains(left.guestId)) left,
+    ];
     final list = CatchPageBody.sections([
       CatchPaneHeader(
         title: l10n.hostProgramIdsTitle,
@@ -210,12 +208,13 @@ class HostProgramIdTrackerBody extends StatelessWidget {
           CatchSection(
             empty: l10n.hostProgramIdsEmpty,
             children: [
-              if (notDecided != null && !decidingHere)
-                CatchNotice.inline(
-                  tone: CatchNoticeTone.danger,
-                  title: notDecided.name,
-                  body: notDecided.message,
-                ),
+              for (final left in notDecided)
+                if (left.guestId != selected?.guestId)
+                  CatchNotice.inline(
+                    tone: CatchNoticeTone.danger,
+                    title: left.name,
+                    body: left.message,
+                  ),
               for (final row in tracker.rows.where(filter.matches))
                 CatchPersonRow(
                   key: ValueKey<String>('host-programme-id-${row.guestId}'),
@@ -249,10 +248,11 @@ class HostProgramIdTrackerBody extends StatelessWidget {
                 ])
               : _HostProgramIdDetail(
                   row: selected,
-                  deciding: deciding?.guestId == selected.guestId
-                      ? deciding?.decision
-                      : null,
-                  failure: decidingHere ? notDecided.message : null,
+                  deciding: deciding[selected.guestId],
+                  failure: notDecided
+                      .where((left) => left.guestId == selected.guestId)
+                      .firstOrNull
+                      ?.message,
                   onDecide: (decision) => onDecide(selected, decision),
                   onClose: () => onSelect(null),
                 ),

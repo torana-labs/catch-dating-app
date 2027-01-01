@@ -96,11 +96,9 @@ void main() {
         onSendToHotels: null,
         onRemind: () {},
         onRetry: () {},
-        notDecided: (
-          guestId: 'kamla',
-          name: 'Kamla Mehra',
-          message: 'Not saved',
-        ),
+        notDecided: const [
+          (guestId: 'kamla', name: 'Kamla Mehra', message: 'Not saved'),
+        ],
       ),
       size: plannerDesktop,
     );

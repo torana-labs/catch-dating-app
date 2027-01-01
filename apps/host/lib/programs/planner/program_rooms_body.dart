@@ -38,13 +38,11 @@ class HostProgramRoomsBody extends StatelessWidget {
     this.onPlanStays,
     this.onEditBlock,
     this.onShareHampers,
-    this.placing,
+    this.placing = const {},
+    this.placingEveryone = false,
     this.failure,
-    this.notPlaced,
+    this.notPlaced = const [],
   });
-
-  /// What [placing] holds while every suggested guest is being placed.
-  static const everyone = 'everyone';
 
   /// Adds rooms held at the hotel (null) or changes a block; null hides both
   /// (the account cannot change rooms).
@@ -75,13 +73,16 @@ class HostProgramRoomsBody extends StatelessWidget {
   final VoidCallback onHotelDetails;
   final VoidCallback onRetry;
 
-  /// The block a guest is being placed in, or [everyone].
-  final String? placing;
+  /// The guests who are being placed, each with their block.
+  final Map<String, String> placing;
+
+  /// Place them was pressed, and not everyone is through.
+  final bool placingEveryone;
   final ({HostProgramRoomsPart part, String message})? failure;
 
-  /// Said at the rooms while the guest's page is open, and with their name over
-  /// the waiting guests once it is not.
-  final HostProgramNotPlaced? notPlaced;
+  /// Each said at the rooms while the guest's page is open, and with their name
+  /// over the waiting guests while it is not.
+  final List<HostProgramNotPlaced> notPlaced;
 
   @override
   Widget build(BuildContext context) {
@@ -100,9 +101,7 @@ class HostProgramRoomsBody extends StatelessWidget {
     final guest = state.waiting
         .where((guest) => guest.guestId == selectedGuestId)
         .firstOrNull;
-    final notPlaced = this.notPlaced;
-    final placingHere =
-        notPlaced != null && notPlaced.guestId == guest?.guestId;
+    final takingTo = placing[guest?.guestId];
     final blocksFailure = switch (failure) {
       (part: HostProgramRoomsPart.blocks, :final message) => CatchNotice.inline(
         tone: CatchNoticeTone.danger,
@@ -172,21 +171,22 @@ class HostProgramRoomsBody extends StatelessWidget {
               :final message,
             ))
               CatchNotice.inline(tone: CatchNoticeTone.danger, body: message),
-            if (notPlaced != null && !placingHere)
-              CatchNotice.inline(
-                tone: CatchNoticeTone.danger,
-                title: l10n.hostProgramRoomsNotPlaced(name: notPlaced.name),
-                body: notPlaced.message,
-              ),
+            for (final left in notPlaced)
+              if (left.guestId != guest?.guestId)
+                CatchNotice.inline(
+                  tone: CatchNoticeTone.danger,
+                  title: l10n.hostProgramRoomsNotPlaced(name: left.name),
+                  body: left.message,
+                ),
             if (suggested > 0)
               CatchTaskRow.action(
                 title: l10n.hostProgramRoomsSuggestionBody(count: suggested),
                 action: CatchRowEndAction(
                   key: const ValueKey<String>('host-programme-rooms-suggest'),
-                  label: placing == everyone
+                  label: placingEveryone
                       ? l10n.coreCatchFieldLabelSaving
                       : l10n.hostProgramRoomsPlaceThem,
-                  onPressed: placing == everyone ? null : onSuggestAll,
+                  onPressed: placingEveryone ? null : onSuggestAll,
                 ),
               ),
             for (final waiting in state.waiting)
@@ -310,11 +310,13 @@ class HostProgramRoomsBody extends StatelessWidget {
               total: block.totalRooms,
             ),
             children: [
-              if (placingHere && notPlaced.roomBlockId == block.roomBlockId)
-                CatchNotice.inline(
-                  tone: CatchNoticeTone.danger,
-                  body: notPlaced.message,
-                ),
+              for (final left in notPlaced)
+                if (left.guestId == guest?.guestId &&
+                    left.roomBlockId == block.roomBlockId)
+                  CatchNotice.inline(
+                    tone: CatchNoticeTone.danger,
+                    body: left.message,
+                  ),
               CatchFactRow(
                 key: ValueKey<String>(
                   'host-programme-free-${block.roomBlockId}',
@@ -324,10 +326,11 @@ class HostProgramRoomsBody extends StatelessWidget {
                 action: guest == null || block.remainingRooms < 1
                     ? null
                     : CatchRowEndAction(
-                        label: placing == block.roomBlockId
+                        label: takingTo == block.roomBlockId
                             ? l10n.coreCatchFieldLabelSaving
                             : l10n.hostProgramRoomsPlaceHere,
-                        onPressed: placing == block.roomBlockId
+                        // One guest goes to one place at a time.
+                        onPressed: takingTo != null
                             ? null
                             : () => onPlace(block),
                       ),

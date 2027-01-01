@@ -45,9 +45,9 @@ class _HostProgramIdTrackerScreenState
   String? _hotelId;
   HostProgramIdFilter _filter = HostProgramIdFilter.all;
   late String? _guestId = widget.initialGuestId;
-  ({String guestId, ProgramGuestIdDecision decision})? _deciding;
+  final _deciding = <String, ProgramGuestIdDecision>{};
   ({String? hotelId, String message})? _linkFailure;
-  HostProgramIdNotDecided? _notDecided;
+  final _notDecided = <String, HostProgramIdNotDecided>{};
 
   Future<void> _decide(
     ProgramIdTrackerRow row,
@@ -55,10 +55,11 @@ class _HostProgramIdTrackerScreenState
   ) async {
     final l10n = context.l10n;
     final container = ProviderScope.containerOf(context, listen: false);
-    if (_deciding != null) return;
+    // Another guest's ID is another decision, and never waits for this one.
+    if (_deciding.containsKey(row.guestId)) return;
     setState(() {
-      _deciding = (guestId: row.guestId, decision: decision);
-      _notDecided = null;
+      _deciding[row.guestId] = decision;
+      _notDecided.remove(row.guestId);
     });
     var ok = true;
     try {
@@ -80,7 +81,7 @@ class _HostProgramIdTrackerScreenState
     if (!mounted) return;
     if (!ok) {
       setState(
-        () => _notDecided = (
+        () => _notDecided[row.guestId] = (
           guestId: row.guestId,
           name: row.displayName,
           message: l10n.hostProgramIdsDecisionFailed,
@@ -93,7 +94,7 @@ class _HostProgramIdTrackerScreenState
     } on Object {
       // The page says itself that it did not load.
     }
-    if (mounted) setState(() => _deciding = null);
+    if (mounted) setState(() => _deciding.remove(row.guestId));
   }
 
   Future<void> _sendToHotel(String hotelId, String hotelName) =>
@@ -138,7 +139,7 @@ class _HostProgramIdTrackerScreenState
           linkFailure: _linkFailure?.hotelId == _hotelId
               ? _linkFailure?.message
               : null,
-          notDecided: _notDecided,
+          notDecided: [..._notDecided.values],
           onBack: () => hostWorkspaceBack(context),
           onHotel: (hotelId) => setState(() {
             _hotelId = hotelId;

@@ -361,6 +361,23 @@ void main() {
       expect(find.text('Priya Shah wasn’t placed'), findsOneWidget);
     });
 
+    testWidgets('a second guest is placed while the first is being saved', (
+      tester,
+    ) async {
+      final server = _Server()..placing = Completer<void>();
+      await _pump(tester, server, _rooms);
+      for (final guest in ['priya', 'rohan']) {
+        await _tap(tester, _key('host-programme-waiting-$guest'));
+        await tester.tap(_placeIn('ground'));
+        await tester.pump();
+        await tester.tap(findByTooltip('Rooms'));
+        await tester.pump();
+      }
+      expect(server.placed, ['priya', 'rohan']);
+      server.placing!.complete();
+      await pumpFeatureUi(tester);
+    });
+
     testWidgets('a guest who could not be placed stays open, and the rooms say '
         'why', (tester) async {
       final server = _Server()..placing = Completer<void>();
@@ -554,6 +571,7 @@ typedef _Leg = ({
 class _Server extends Fake implements ProgramSetupRepository {
   /// How placing a guest ends.
   Completer<void>? placing;
+  final placed = <String>[];
 
   final added = <_Leg>[];
   final changed = <_Leg>[];
@@ -709,6 +727,7 @@ class _Rooms extends Fake implements ProgramWorkRepository {
     bool? markRoomReady,
     bool? markHotelArrived,
   }) async {
+    server.placed.add(guestId);
     await server.placing!.future;
     return _Server._saved('stay');
   }
