@@ -9,8 +9,8 @@
   "command": "node tool/ui_capture/audit/old_ways.mjs",
   "surface": "local-read",
   "status": "active",
-  "role": "finder",
-  "description": "Says, per folder of screens, how much still uses a kit piece or option that a new piece replaces (tool/ui_capture/audit/old_ways.json). --folder goes file by file and --json prints the numbers. It reads the source and draws nothing.",
+  "role": "gate",
+  "description": "Says, per folder of screens, how much still uses a kit piece or option that a new piece replaces (tool/ui_capture/audit/old_ways.json). --folder goes file by file and --json prints the numbers. --check fails when a way with a limit, such as a failure said in a message that leaves by itself, is used more than that limit. It reads the source and draws nothing.",
   "ciRequirements": {
     "repositoryView": "full",
     "setup": [
@@ -19,6 +19,8 @@
   },
   "checks": [
     "node --check tool/ui_capture/audit/old_ways.mjs",
-    "node --test tool/ui_capture/audit/old_ways.test.mjs"
-  ]
+    "node --test tool/ui_capture/audit/old_ways.test.mjs",
+    "node tool/ui_capture/audit/old_ways.mjs --check"
+  ],
+  "queueGate": "always"
 }

@@ -11,25 +11,31 @@ export const defaultWaysPath = path.join(repoRoot, "tool/ui_capture/audit/old_wa
 const OPEN = "([{";
 const CLOSE = ")]}";
 
-/** Every `Catch…(` call in Dart `source`: `{name, options, line}`. */
+/**
+ * Every `Catch…(` call in Dart `source`, and every call of a function that
+ * shows a message, such as `showCatchNotice(`: `{name, options, danger, line}`.
+ */
 export function catchCalls(source) {
   const {code} = scanDartSource(source);
   const out = [];
-  for (const m of code.matchAll(/\b(Catch\w+)(?:\s*<[\w\s,<>?.]*>)?(\.\w+)?\s*\(/gu)) {
+  for (const m of code.matchAll(/\b(Catch\w+|showCatch\w+|listenToCatch\w+)(?:\s*<[\w\s,<>?.]*>)?(\.\w+)?\s*\(/gu)) {
     const name = m[1] + (m[2] ?? "");
     // `class CatchThing(…)` and `CatchThing.of(context)` are not pieces.
     if (/\bclass\s+$/u.test(code.slice(Math.max(0, m.index - 12), m.index)) || /\.(?:of|maybeOf)$/u.test(name)) continue;
-    out.push({name, options: options(code, m.index + m[0].length), line: code.slice(0, m.index).split("\n").length});
+    const at = m.index + m[0].length;
+    const {names, end} = options(code, at);
+    out.push({name, options: names, danger: /\bCatchNoticeTone\.danger\b/u.test(code.slice(at, end)), line: code.slice(0, m.index).split("\n").length});
   }
   return out;
 }
 
-/** The names of the options passed right in a call that opened before `at`. */
+/** The names of the options passed right in a call that opened before `at`, and where it closes. */
 function options(code, at) {
   const names = [];
   let depth = 0;
   let fresh = true;
-  for (let i = at; i < code.length; i++) {
+  let i = at;
+  for (; i < code.length; i++) {
     const c = code[i];
     if (depth === 0 && fresh && /[A-Za-z_]/u.test(c)) {
       const name = code.slice(i).match(/^(\w+)\s*:/u);
@@ -40,20 +46,20 @@ function options(code, at) {
     else if (CLOSE.includes(c) && --depth < 0) break;
     else if (c === "," && depth === 0) fresh = true;
   }
-  return names;
+  return {names, end: i};
 }
 
 const matches = (name, pattern) => {
   if (!pattern.endsWith("*")) return name === pattern;
   const stem = pattern.slice(0, -1);
-  if (stem === "Catch") return true;
+  if (stem === "Catch") return name.startsWith("Catch");
   return stem.endsWith(".") ? name.startsWith(stem) : name === stem || name.startsWith(`${stem}.`);
 };
 
 /** How many calls use the old and the new form of each way. */
 export function countWays(calls, ways) {
   return Object.fromEntries(ways.map(way => [way.id, {
-    old: calls.filter(c => way.old.some(p => matches(c.name, p)) && (!way.with || way.with.some(o => c.options.includes(o)))).length,
+    old: calls.filter(c => way.old.some(p => matches(c.name, p)) && (!way.with || way.with.some(o => c.options.includes(o))) && (!way.danger?.includes(c.name) || c.danger)).length,
     new: calls.filter(c => way.new.some(p => matches(c.name, p))).length,
   }]));
 }
@@ -113,4 +119,20 @@ export function table(rows, ways, label = r => r.folder) {
   ];
   const width = lines[0].map((_, i) => Math.max(...lines.map(l => l[i].length)));
   return lines.map(l => l.map((c, i) => (i ? c.padStart(width[i]) : c.padEnd(width[i]))).join("  ").trimEnd()).join("\n");
+}
+
+/** What `--check` says about the ways with a limit: `{ok, lines}`. */
+export function checkLimits(rows, ways) {
+  const lines = [];
+  let ok = true;
+  for (const way of ways.filter(w => w.most !== undefined)) {
+    const now = rows.reduce((n, r) => n + r.counts[way.id].old, 0);
+    if (now > way.most) {
+      ok = false;
+      lines.push(`${way.id}: ${now}, and the limit is ${way.most}. ${way.what}. ${way.instead}`);
+    } else if (now < way.most) {
+      lines.push(`${way.id}: ${now}, and the limit is ${way.most}. Lower \`most\` in old_ways.json to ${now}.`);
+    } else lines.push(`${way.id}: ${now}, as before.`);
+  }
+  return {ok, lines};
 }

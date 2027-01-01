@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import {catchCalls, countWays, defaultWaysPath, expandFolders, readFolders, table} from "./lib/old_ways.mjs";
+import {catchCalls, checkLimits, countWays, defaultWaysPath, expandFolders, readFolders, table} from "./lib/old_ways.mjs";
 
 const config = JSON.parse(fs.readFileSync(defaultWaysPath, "utf8"));
 const count = (source, id) => countWays(catchCalls(source), config.ways)[id].old;
@@ -39,6 +39,21 @@ test("a way with an option counts only the calls that pass it", () => {
   assert.equal(count("final a = CatchButton(label: 'x');", "buttonSize"), 0);
   assert.equal(count("final a = CatchButton.command(label: 'x', size: s);", "buttonSize"), 1);
   assert.equal(count("final a = CatchButtonRow(size: s);", "buttonSize"), 0, "a longer name is another piece");
+});
+
+test("a failure said in a message that leaves counts, a success does not", () => {
+  assert.equal(count("showCatchNoticeError(context, error);", "leavingErrors"), 1);
+  assert.equal(count("listenToCatchMutationErrors(context, ref, mutations: [save]);", "leavingErrors"), 1);
+  assert.equal(count("showCatchNotice(context, failed, tone: CatchNoticeTone.danger);", "leavingErrors"), 1);
+  assert.equal(count("showCatchNotice(context, copied, tone: CatchNoticeTone.success); f(CatchNoticeTone.danger);", "leavingErrors"), 0);
+});
+
+test("a way with a limit fails above it and asks to lower it below", () => {
+  const way = {id: "x", what: "Old", instead: "Use new", most: 2};
+  const at = old => checkLimits([{counts: {x: {old, new: 0}}}], [way, {id: "free", what: "No limit"}]);
+  assert.deepEqual([at(1).ok, at(2).ok, at(3).ok], [true, true, false]);
+  assert.match(at(3).lines[0], /3, and the limit is 2.*Use new/u);
+  assert.match(at(1).lines[0], /Lower `most`.*to 1/u);
 });
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), "old-ways-"));
