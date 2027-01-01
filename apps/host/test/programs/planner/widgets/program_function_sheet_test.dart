@@ -1,3 +1,4 @@
+import 'package:catch_host_app/programs/planner/program_function_choices.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_function_sheet.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -125,10 +126,13 @@ void main() {
 
   Finder field(String name) =>
       find.byKey(ValueKey('host-programme-function-$name'));
-  Future<void> choose(WidgetTester tester, String name) async {
+  Future<void> choose(
+    WidgetTester tester,
+    HostProgramFunctionChoice choice,
+  ) async {
     await tester.tap(field('choice'));
     await pumpFeatureUi(tester);
-    await tester.tap(find.text(name).last);
+    await tester.tap(find.byKey(ValueKey<Object?>(choice)));
     await pumpFeatureUi(tester);
   }
 
@@ -143,7 +147,7 @@ void main() {
   testWidgets('a ready-made name brings its usual times', (tester) async {
     final saved = await open(tester, null);
     expect(field('name'), findsNothing);
-    await choose(tester, 'Haldi');
+    await choose(tester, HostProgramFunctionChoice.haldi);
     await tester.pump();
     await type(tester, 'venue', 'Lakeview Haveli');
     await save(tester);
@@ -156,9 +160,9 @@ void main() {
 
   testWidgets('Something else takes a name of its own', (tester) async {
     final saved = await open(tester, null);
-    await choose(tester, 'Sangeet');
+    await choose(tester, HostProgramFunctionChoice.sangeet);
     await tester.pump();
-    await choose(tester, 'Something else');
+    await choose(tester, HostProgramFunctionChoice.other);
     await tester.pump();
     await type(tester, 'venue', 'Lakeview Haveli');
     await save(tester);
@@ -213,7 +217,7 @@ void main() {
       null,
       onPickVenue: ({current, label}) async => pin,
     );
-    await choose(tester, 'Reception');
+    await choose(tester, HostProgramFunctionChoice.reception);
     await tester.tap(field('map'));
     await pumpFeatureUi(tester);
     expect(find.text('12 Lake Road, Udaipur'), findsOneWidget);
@@ -226,7 +230,7 @@ void main() {
       null,
       onPickVenue: ({current, label}) async => pin,
     );
-    await choose(tester, 'Reception');
+    await choose(tester, HostProgramFunctionChoice.reception);
     await tester.tap(field('map'));
     await pumpFeatureUi(tester);
     final words = AppLocalizationsEn();

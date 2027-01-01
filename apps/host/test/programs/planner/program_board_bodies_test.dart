@@ -10,6 +10,7 @@ import 'package:catch_programmes/domain/program_message_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/parts/host_events_program_row.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -276,7 +277,12 @@ void main() {
       ),
       findsOneWidget,
     );
-    await tester.tap(find.text('2 hours before'));
+    await tester.tap(
+      find.byKey(const ValueKey('host-programme-message-offset')),
+    );
+    await pumpFeatureUi(tester);
+    await tester.tap(find.byKey(const ValueKey<Object?>(-120)));
+    await pumpFeatureUi(tester);
     expect(changed?.offsetMinutes, -120);
     await tester.tap(find.text('Guests coming to it'));
     expect(changed?.audience, ProgramMessageAudience.coming);

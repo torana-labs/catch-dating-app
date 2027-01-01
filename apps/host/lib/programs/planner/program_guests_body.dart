@@ -187,7 +187,6 @@ class HostProgramGuestFilterTabBar extends StatelessWidget {
     final l10n = context.l10n;
     final waiting = filter == HostProgramGuestFilter.noReply;
     return CatchStack(
-      gap: CatchStackGap.g12,
       align: CatchStackAlign.stretch,
       children: [
         CatchPageTabBar<HostProgramGuestLayout>.segmented(

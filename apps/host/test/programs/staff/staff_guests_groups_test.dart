@@ -193,7 +193,7 @@ void main() {
     await _enter(tester, 'host-programme-group-dimension', 'side');
     await pumpFeatureUi(tester);
     await _tap(tester, 'host-programme-group-hotel');
-    await tester.tap(find.text('Lakeview').last);
+    await tester.tap(find.byKey(const ValueKey<Object?>('hotel-1')));
     await pumpFeatureUi(tester);
     await _tap(tester, 'host-programme-group-save');
     expect(repository.saved.single.hotelId, 'hotel-1');
