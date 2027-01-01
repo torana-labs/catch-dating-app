@@ -107,7 +107,7 @@ void main() {
       size: plannerDesktop,
     );
     expect(find.text('Not saved'), findsOneWidget);
-    expect(find.text('Pick one hotel above first.'), findsOneWidget);
+    expect(find.text('Pick one hotel first.'), findsOneWidget);
   });
 
   testWidgets(

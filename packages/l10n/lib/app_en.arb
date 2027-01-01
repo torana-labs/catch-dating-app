@@ -25761,7 +25761,7 @@
   "@hostProgramIdsTitle": {"description": "ID tracker pane title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramIdsSend": "Send to the hotels",
   "@hostProgramIdsSend": {"description": "ID tracker: share the hotel front-desk link.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
-  "hostProgramIdsPickHotel": "Pick one hotel above first.",
+  "hostProgramIdsPickHotel": "Pick one hotel first.",
   "@hostProgramIdsPickHotel": {"description": "Why Send to the hotels can't be tapped.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramIdsStaying": "Staying",
   "@hostProgramIdsStaying": {"description": "ID tracker stat: guests with a stay.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
