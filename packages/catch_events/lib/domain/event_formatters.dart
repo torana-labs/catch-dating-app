@@ -56,12 +56,14 @@ class EventFormatters {
     String currencyCode = defaultCurrencyCode,
   }) => formatMinorCurrency(paise, currencyCode: currencyCode);
 
+  /// 45 minutes, 2 hours, 1 hour 30 minutes.
   static String durationMinutes(int minutes) {
     final hours = minutes ~/ 60;
-    final remainderMinutes = minutes % 60;
-    if (hours == 0) return '${remainderMinutes}m';
-    if (remainderMinutes == 0) return '${hours}h';
-    return '${hours}h ${remainderMinutes}m';
+    final rest = minutes % 60;
+    return [
+      if (hours > 0) hours == 1 ? '1 hour' : '$hours hours',
+      if (rest > 0 || hours == 0) rest == 1 ? '1 minute' : '$rest minutes',
+    ].join(' ');
   }
 }
 

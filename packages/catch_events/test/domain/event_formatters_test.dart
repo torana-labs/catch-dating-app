@@ -61,9 +61,9 @@ void main() {
         EventFormatters.priceInPaise(1999, currencyCode: 'ZAR'),
         'ZAR 19.99',
       );
-      expect(EventFormatters.durationMinutes(45), '45m');
-      expect(EventFormatters.durationMinutes(120), '2h');
-      expect(EventFormatters.durationMinutes(90), '1h 30m');
+      expect(EventFormatters.durationMinutes(45), '45 minutes');
+      expect(EventFormatters.durationMinutes(120), '2 hours');
+      expect(EventFormatters.durationMinutes(90), '1 hour 30 minutes');
     });
   });
 

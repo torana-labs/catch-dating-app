@@ -9,7 +9,8 @@ enum HostAnalyticsFigure {
   /// A whole count: "312".
   count,
 
-  /// Money in minor units, compact: "₹1.48L".
+  /// Money in minor units: whole up to 99,999 ("₹1,480"), compact from there
+  /// ("₹1.48L").
   money,
 
   /// Money in minor units, in full: "₹12,974".
@@ -75,9 +76,17 @@ class HostAnalyticsMetricTile extends StatelessWidget {
               HostAnalyticsFigure.count => NumberFormat.decimalPattern(
                 locale,
               ).format(value.round()),
-              HostAnalyticsFigure.money => NumberFormat.compactSimpleCurrency(
+              HostAnalyticsFigure.money
+                  when _majorUnits(value, currencyCode).round().abs() >=
+                      100000 =>
+                NumberFormat.compactSimpleCurrency(
+                  locale: moneyFormatLocale(locale, currencyCode),
+                  name: currencyCode,
+                ).format(_majorUnits(value, currencyCode)),
+              HostAnalyticsFigure.money => NumberFormat.simpleCurrency(
                 locale: moneyFormatLocale(locale, currencyCode),
                 name: currencyCode,
+                decimalDigits: 0,
               ).format(_majorUnits(value, currencyCode)),
               HostAnalyticsFigure.moneyExact => NumberFormat.simpleCurrency(
                 locale: moneyFormatLocale(locale, currencyCode),
