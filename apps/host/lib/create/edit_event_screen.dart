@@ -376,6 +376,7 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
 
   Future<void> _publish(EditEventSaveRequest request) async {
     final mutation = HostEventBookingController.updateHostedEventMutation;
+    FocusScope.of(context).unfocus();
     try {
       await mutation.run(
         ref,

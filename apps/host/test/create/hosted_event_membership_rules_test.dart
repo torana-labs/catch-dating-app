@@ -78,7 +78,9 @@ void main() {
         tester,
         const CatchRoot(
           child: CatchScreen(
-            body: HostedEventMembershipRulesSection(eventId: 'event-1'),
+            body: CatchPageBody.sections([
+              HostedEventMembershipRulesSection(eventId: 'event-1'),
+            ]),
           ),
         ),
         overrides: [

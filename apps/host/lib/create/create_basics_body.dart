@@ -76,7 +76,7 @@ class CreateBasicsBody extends StatelessWidget {
     final draft = state.draft;
     final format = state.format;
     final edit = state.edit;
-    final locked = edit != null && !state.canChange;
+    final locked = state.locked;
     final moving =
         edit?.event.eventFormat.activityKind.isDistanceBased ??
         format == CreateFormat.run;
@@ -133,7 +133,7 @@ class CreateBasicsBody extends StatelessWidget {
               if (ownKind && onKindName != null)
                 CreateKindSection(
                   draft: draft,
-                  enabled: state.canChange,
+                  enabled: !state.locked,
                   onName: onKindName!,
                   onRunStyle: onRunStyle,
                   onResult: onResult,

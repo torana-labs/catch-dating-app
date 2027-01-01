@@ -245,10 +245,7 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
                       ? null
                       : (amount) => handlers.onDemandStep(major(amount)),
                   error: priceProblem
-                      ? positiveRequiredValidator(
-                          draft.dynamicPricingStep,
-                          l10n,
-                        )
+                      ? positiveAmountValidator(draft.dynamicPricingStep, l10n)
                       : null,
                 ),
                 CatchMoneyField(
@@ -261,7 +258,7 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
                       ? null
                       : (amount) => handlers.onDemandMax(major(amount)),
                   error: priceProblem
-                      ? positiveRequiredValidator(draft.dynamicPricingMax, l10n)
+                      ? positiveAmountValidator(draft.dynamicPricingMax, l10n)
                       : null,
                 ),
               ],

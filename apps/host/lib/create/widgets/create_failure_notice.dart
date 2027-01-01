@@ -14,10 +14,18 @@ class CreateFailureNotice extends StatelessWidget {
 
   /// Whether there is something to say.
   static bool isNeeded(CreateFlowState state) =>
-      state.error != null || state.publishRefused;
+      _error(state) != null || state.publishRefused;
+
+  /// A photo is sent while the host is on a later step, so its failure shows
+  /// here there. The first step says it under the photos.
+  static Object? _error(CreateFlowState state) =>
+      state.error ??
+      (state.step == CreateStep.basics && !state.showsWhatsLeft
+          ? null
+          : state.photoError);
 
   @override
-  Widget build(BuildContext context) => switch (state.error) {
+  Widget build(BuildContext context) => switch (_error(state)) {
     final error? => CatchLocalizedErrorBanner(
       error,
       context: AppErrorContext.event,

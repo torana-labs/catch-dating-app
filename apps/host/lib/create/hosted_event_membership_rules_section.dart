@@ -114,7 +114,10 @@ class _HostedEventMembershipRulesEditorState
                   label: l10n.hostMembershipsEventRulesPlanDiscount(
                     planName: plan.name,
                   ),
-                  help: l10n.hostMembershipsEventRulesDiscountHint,
+                  // An empty box means the plan's own discount.
+                  help: _percentOff[plan.planId] == null
+                      ? l10n.hostMembershipsEventRulesDiscountHint
+                      : null,
                   unit: '%',
                   optional: true,
                   value: _percentOff[plan.planId],

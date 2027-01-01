@@ -247,24 +247,40 @@ class CreateController extends _$CreateController
 
   void setWaitlist(bool on) {
     _unsaved.add(CreateStep.tickets);
-    state = state.copyWith(waitlist: on);
+    state = state.copyWith(
+      waitlist: on,
+      publishRefused: false,
+      clearError: true,
+    );
     keepSoon();
   }
 
   void setApproveEach(bool on) {
     _unsaved.add(CreateStep.tickets);
-    state = state.copyWith(approveEach: on);
+    state = state.copyWith(
+      approveEach: on,
+      publishRefused: false,
+      clearError: true,
+    );
     keepSoon();
   }
 
   void setPlanVisible(bool on) {
     _unsaved.add(CreateStep.plan);
-    state = state.copyWith(planVisible: on);
+    state = state.copyWith(
+      planVisible: on,
+      publishRefused: false,
+      clearError: true,
+    );
     keepSoon();
   }
 
   void setRepeatWeekly(bool on) {
-    state = state.copyWith(repeatWeekly: on);
+    state = state.copyWith(
+      repeatWeekly: on,
+      publishRefused: false,
+      clearError: true,
+    );
     keepSoon();
   }
 

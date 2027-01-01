@@ -57,7 +57,11 @@ class CreateEditorScreen extends StatelessWidget {
         ? stepForm
         : CatchSectionList(
             emptyStateOmitted: true,
-            children: [header, stepForm],
+            children: [
+              header,
+              // What changes while an edit is sent would be lost with it.
+              AbsorbPointer(absorbing: state.working, child: stepForm),
+            ],
           );
     final dock = CreateFailureNotice.isNeeded(state)
         ? CatchDock.custom(child: CreateFailureNotice(state: state))

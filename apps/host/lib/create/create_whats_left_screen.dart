@@ -2,6 +2,7 @@ import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_handlers.dart';
 import 'package:catch_host_app/create/create_requirements.dart';
 import 'package:catch_host_app/create/create_whats_left_body.dart';
+import 'package:catch_host_app/create/widgets/create_failure_notice.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
@@ -71,6 +72,9 @@ class CreateWhatsLeftScreen extends StatelessWidget {
           ? null
           : CatchDock(
               placement: CatchDockPlacement.bar,
+              header: CreateFailureNotice.isNeeded(state)
+                  ? CreateFailureNotice(state: state)
+                  : null,
               primary: CatchDockAction(
                 key: const ValueKey<String>('create-carry-on'),
                 label: next == null

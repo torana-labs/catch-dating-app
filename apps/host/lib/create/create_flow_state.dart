@@ -376,6 +376,7 @@ class CreateFlowState {
     CreateEditFacts? edit,
     Object? error,
     bool clearError = false,
+    bool clearPhotoError = false,
     HostTrialStatus? trial,
   }) => CreateFlowState(
     organizer: organizer,
@@ -392,7 +393,7 @@ class CreateFlowState {
     pickedPhotos: pickedPhotos ?? this.pickedPhotos,
     photosNotAdded: photosNotAdded ?? this.photosNotAdded,
     photoChangeUnsaved: photoChangeUnsaved ?? this.photoChangeUnsaved,
-    photoError: clearError ? null : photoError ?? this.photoError,
+    photoError: clearPhotoError ? null : photoError ?? this.photoError,
     hasSavedPlaces: hasSavedPlaces ?? this.hasSavedPlaces,
     placeSave: placeSave ?? this.placeSave,
     placeSaveError: placeSaveError ?? this.placeSaveError,

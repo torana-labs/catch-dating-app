@@ -93,10 +93,12 @@ class CreatePlanBody extends StatelessWidget {
             children: [
               if (steps.isNotEmpty)
                 CatchTimelineList(
+                  // Nothing has started, so no step is next: each says what it
+                  // is.
                   copy: CatchTimelineListCopy(
                     done: l10n.hostRequestsStepDone,
                     current: l10n.hostRequestsStepNow,
-                    next: l10n.hostRequestsStepNext,
+                    next: l10n.hostCreatePlanStep,
                   ),
                   steps: [
                     for (final step in steps)

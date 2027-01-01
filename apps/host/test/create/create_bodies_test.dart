@@ -13,6 +13,7 @@ import 'package:catch_host_app/create/create_when_body.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
 import 'package:catch_host_app/create/validators.dart';
 import 'package:catch_host_app/create/widgets/create_editor_rail.dart';
+import 'package:catch_host_app/create/widgets/create_failure_notice.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
@@ -126,6 +127,16 @@ Future<void> _choose(WidgetTester tester, Object value) async {
 }
 
 void main() {
+  test('a photo that fails on a later step says why there', () {
+    final failed = _state().copyWith(photoError: StateError('too large'));
+    // The first step says it under the photos.
+    expect(CreateFailureNotice.isNeeded(failed), isFalse);
+    expect(
+      CreateFailureNotice.isNeeded(failed.copyWith(step: CreateStep.tickets)),
+      isTrue,
+    );
+  });
+
   group('the basics', () {
     Widget body(CreateFlowState state, {List<Object>? calls}) =>
         CreateBasicsBody(

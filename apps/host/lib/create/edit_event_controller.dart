@@ -249,7 +249,7 @@ class EditEventController extends _$EditEventController
     state = state.copyWith(
       uploadingPhotos: true,
       photosNotAdded: 0,
-      clearError: true,
+      clearPhotoError: true,
     );
     Object? failure;
     // Listened to, so the service knows who is signed in until it is done.

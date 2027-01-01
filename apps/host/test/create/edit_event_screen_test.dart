@@ -295,6 +295,26 @@ void main() {
     );
   });
 
+  testWidgets('nothing can be changed while the changes are sent', (
+    tester,
+  ) async {
+    final repository = await pump(tester, event());
+    final sending = repository.updateEventCompleter = Completer<void>();
+    await enter(tester, const ValueKey('create-name'), 'Sunrise social run');
+    await tester.tap(find.byKey(const ValueKey('edit-event-review')));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.byKey(const ValueKey('edit-event-publish')));
+    await tester.pump(const Duration(seconds: 1));
+    final name = find.byKey(const ValueKey('create-name'));
+    await tester.tap(name, warnIfMissed: false);
+    await tester.pump();
+    expect(tester.testTextInput.hasAnyClients, isFalse);
+
+    sending.complete();
+    await pumpFeatureUi(tester);
+    expect(repository.updatedEvent!.name, 'Sunrise social run');
+  });
+
   testWidgets('bookings lock the schedule and the policy', (tester) async {
     final repository = await pump(tester, event(bookedCount: 1));
 

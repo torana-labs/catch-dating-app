@@ -28,26 +28,30 @@ class EditEventBody extends StatelessWidget {
   final bool enableNetworkTiles;
 
   @override
-  Widget build(BuildContext context) => CatchStack(
-    gap: CatchStackGap.section,
-    children: [
-      EditEventScopeNotice(state: state),
-      for (final step in const [
-        CreateStep.basics,
-        CreateStep.when,
-        CreateStep.tickets,
-        CreateStep.plan,
-      ])
-        CreateStepForm(
-          state: state,
-          handlers: handlers,
-          step: step,
-          today: today,
-          edit: edit,
-          showTitle: true,
-          enableNetworkTiles: enableNetworkTiles,
-        ),
-    ],
+  Widget build(BuildContext context) => AbsorbPointer(
+    // What changes while it is sent would be lost with the page.
+    absorbing: state.working,
+    child: CatchStack(
+      gap: CatchStackGap.section,
+      children: [
+        EditEventScopeNotice(state: state),
+        for (final step in const [
+          CreateStep.basics,
+          CreateStep.when,
+          CreateStep.tickets,
+          CreateStep.plan,
+        ])
+          CreateStepForm(
+            state: state,
+            handlers: handlers,
+            step: step,
+            today: today,
+            edit: edit,
+            showTitle: true,
+            enableNetworkTiles: enableNetworkTiles,
+          ),
+      ],
+    ),
   );
 }
 
