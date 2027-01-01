@@ -23,7 +23,7 @@ class CatchSectionMore {
   /// While the rows load, a spinner ends the row and a second tap does nothing.
   final CatchButtonStatus status;
 
-  /// Why the last try brought nothing, above the [label]. The app's own strip
+  /// Why the last try brought nothing, above the [label]. The app's own line
   /// then stays quiet, so it is said once.
   final String? error;
 }

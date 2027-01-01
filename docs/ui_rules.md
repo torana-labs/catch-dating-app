@@ -310,7 +310,7 @@ question, not a new mix.
 - A fact about a row goes in its support text ("26 booked · 4 waiting"). The end
   holds one short status or count.
 - Several tasks of one kind are one row with a count that opens the list.
-- The dot of a task row says where it stands: neutral a plain fact, success
+- The dot of a task row says where it stands: grey a plain fact, success
   done, warning needs a look, danger failed or stopped, info on its way. In one
   list every row has a dot or none has.
 - A list that has more ends in one row that brings it, inside the list's box:

@@ -753,7 +753,8 @@ class CatchIndexRow extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: switch (marker) {
-              CatchIndexRowTone.neutral => t.ink,
+              // The quietest dot: a plain fact never outshines what is due.
+              CatchIndexRowTone.neutral => t.ink3,
               CatchIndexRowTone.success => t.formatCourts,
               CatchIndexRowTone.warning => t.formatGames,
               CatchIndexRowTone.danger => t.formatRun,

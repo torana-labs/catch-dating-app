@@ -301,6 +301,30 @@ void main() {
     expect(find.text('Check in'), findsOneWidget);
   });
 
+  testWidgets('a plain fact has the quietest dot', (tester) async {
+    await _pump(
+      tester,
+      const CatchIndexRow(
+        title: 'Drinks reception',
+        marker: CatchIndexRowTone.neutral,
+        onTap: null,
+        end: CatchRowEnd.none(),
+      ),
+    );
+    final t = CatchTokens.of(tester.element(find.byType(CatchIndexRow)));
+    final dots = tester
+        .widgetList<DecoratedBox>(
+          find.descendant(
+            of: find.byType(CatchIndexRow),
+            matching: find.byType(DecoratedBox),
+          ),
+        )
+        .map((box) => box.decoration)
+        .whereType<BoxDecoration>()
+        .where((decoration) => decoration.shape == BoxShape.circle);
+    expect(dots.single.color, t.ink3);
+  });
+
   testWidgets('a time leads the marker and a rank stands alone', (
     tester,
   ) async {
