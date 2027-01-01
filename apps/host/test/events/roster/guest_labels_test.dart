@@ -267,7 +267,7 @@ void main() {
         onLabel: (_) {},
       ),
     );
-    expect(find.text('No guests match this label'), findsOneWidget);
+    expect(find.text('Nobody has this label'), findsOneWidget);
     await _open(tester, 'Re-engaging');
     // Nobody is an advocate either, and nothing offers it.
     expect(_option(HostRosterInsightFilter.advocate), findsNothing);

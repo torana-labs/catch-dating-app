@@ -147,7 +147,7 @@
     ],
     "notes": [
       "CatchViewScreen draws the pages of a screen with CatchPageTabBar.pages; a screen never draws its own. CatchPageTabBar.segmented sets one short value and filters nothing.",
-      "preferredSize is the size's own height at every text scale, so an app bar or a pane header reserves exactly what the track draws.",
+      "preferredSize is the size's own height at one line of ordinary text. The segmented track grows with its words: they are one size, a label that does not fit takes a second line, and where that would cut a word an even number of items stands two to a line, otherwise one to a line.",
       "A count rides on each CatchOption. On compact windows CatchViewScreen hands the words a position, and the line follows the swiped body; selected stays the committed value."
     ]
   },

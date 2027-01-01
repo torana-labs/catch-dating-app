@@ -1,4 +1,6 @@
+import 'package:catch_host_app/programs/planner/program_function_choices.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_function_sheet.dart';
+import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
@@ -122,10 +124,18 @@ void main() {
     );
   });
 
-  Finder choice(String name) =>
-      find.byKey(ValueKey('host-programme-function-choice-$name'));
   Finder field(String name) =>
       find.byKey(ValueKey('host-programme-function-$name'));
+  Future<void> choose(
+    WidgetTester tester,
+    HostProgramFunctionChoice choice,
+  ) async {
+    await tester.tap(field('choice'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.byKey(ValueKey<Object?>(choice)));
+    await pumpFeatureUi(tester);
+  }
+
   Future<void> type(WidgetTester tester, String name, String text) async {
     await tester.enterText(
       find.descendant(of: field(name), matching: find.byType(EditableText)),
@@ -137,7 +147,7 @@ void main() {
   testWidgets('a ready-made name brings its usual times', (tester) async {
     final saved = await open(tester, null);
     expect(field('name'), findsNothing);
-    await tester.tap(choice('haldi'));
+    await choose(tester, HostProgramFunctionChoice.haldi);
     await tester.pump();
     await type(tester, 'venue', 'Lakeview Haveli');
     await save(tester);
@@ -150,9 +160,9 @@ void main() {
 
   testWidgets('Something else takes a name of its own', (tester) async {
     final saved = await open(tester, null);
-    await tester.tap(choice('sangeet'));
+    await choose(tester, HostProgramFunctionChoice.sangeet);
     await tester.pump();
-    await tester.tap(choice('other'));
+    await choose(tester, HostProgramFunctionChoice.other);
     await tester.pump();
     await type(tester, 'venue', 'Lakeview Haveli');
     await save(tester);
@@ -207,7 +217,7 @@ void main() {
       null,
       onPickVenue: ({current, label}) async => pin,
     );
-    await tester.tap(choice('reception'));
+    await choose(tester, HostProgramFunctionChoice.reception);
     await tester.tap(field('map'));
     await pumpFeatureUi(tester);
     expect(find.text('12 Lake Road, Udaipur'), findsOneWidget);
@@ -220,10 +230,17 @@ void main() {
       null,
       onPickVenue: ({current, label}) async => pin,
     );
-    await tester.tap(choice('reception'));
+    await choose(tester, HostProgramFunctionChoice.reception);
     await tester.tap(field('map'));
     await pumpFeatureUi(tester);
-    await tester.tap(field('map-remove'));
+    final words = AppLocalizationsEn();
+    await tester.tap(
+      find.byTooltip(
+        words.coreCatchFieldTooltipClearValue1(
+          value1: words.hostProgramFunctionMap,
+        ),
+      ),
+    );
     await tester.pump();
     await save(tester);
     expect(again()!.venue, 'Lakeview Haveli');

@@ -1,3 +1,4 @@
+import {weekdayDayMonth} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import {httpsCallable} from "./httpsCallable";
 import type {AdminListWalkthroughBookingsCallablePayload} from
@@ -35,8 +36,7 @@ const indiaDay = (at: number) => new Date(at + indiaOffset).toISOString().slice(
 
 function sampleSlot(now: number, days: number, hour: number): WalkthroughBooking["slot"] {
   const startAt = new Date(`${indiaDay(now + days * day)}T${String(hour).padStart(2, "0")}:00:00.000+05:30`);
-  const label = new Intl.DateTimeFormat("en-GB", {weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Kolkata"})
-    .format(startAt).replace(",", "");
+  const label = weekdayDayMonth(startAt, "Asia/Kolkata");
   return {startAt: startAt.toISOString(), endAt: new Date(startAt.getTime() + 1_800_000).toISOString(),
     label: `${label}, ${String(hour).padStart(2, "0")}:00 IST`};
 }

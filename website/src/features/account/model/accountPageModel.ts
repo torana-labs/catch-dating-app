@@ -1,3 +1,4 @@
+import {dayOfMonth, monthDayYear, shortWeekday, weekdayDayMonthTime} from "@catch/web-data/dates";
 import type {WebsiteAccount} from "../../../shared/firebase/firebase";
 import type {AccountPlan} from "./accountRows";
 import type {AccountView} from "../controllers/useWebsiteAccountController";
@@ -42,24 +43,18 @@ export function nextPlan(plans: readonly AccountPlan[]): AccountPlan | null {
 
 // Plans are India-first; the page reads them in the city's own time.
 const zone = "Asia/Kolkata";
-const dayFormat = new Intl.DateTimeFormat("en-IN", {weekday: "short", timeZone: zone});
-const dateFormat = new Intl.DateTimeFormat("en-IN", {day: "numeric", timeZone: zone});
-const whenFormat = new Intl.DateTimeFormat("en-IN", {weekday: "short", day: "numeric", month: "short",
-  hour: "numeric", minute: "2-digit", timeZone: zone});
-const shortDate = new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short", year: "numeric", timeZone: zone});
 
 export function dateTile(iso: string | null): {day: string; date: string} | undefined {
   if (!iso) return undefined;
-  const value = new Date(iso);
-  return {day: dayFormat.format(value), date: dateFormat.format(value)};
+  return {day: shortWeekday(iso, zone), date: dayOfMonth(iso, zone)};
 }
 
 export function whenLabel(iso: string | null): string {
-  return iso ? whenFormat.format(new Date(iso)) : "";
+  return iso ? weekdayDayMonthTime(iso, zone) : "";
 }
 
 export function shortDateLabel(iso: string | null): string {
-  return iso ? shortDate.format(new Date(iso)) : "";
+  return iso ? monthDayYear(iso, zone) : "";
 }
 
 /** Upcoming soonest first; past most recent first. */

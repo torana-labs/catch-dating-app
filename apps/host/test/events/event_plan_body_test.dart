@@ -5,6 +5,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_live/domain/event_success_runtime.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -123,6 +124,48 @@ void main() {
     expect(steps.map((step) => step.title), ['Quiz break']);
     expect(steps.single.id, 'host-1');
     expect(steps.single.durationMinutes, 12);
+  });
+
+  testWidgets('a failed step save stays over Save, with what was typed', (
+    tester,
+  ) async {
+    Widget sheet(Object? error) => HostEventPlanStepSheet(
+      step: const EventSuccessPlanStep(
+        stepId: 'playbook-0',
+        title: 'Arrivals',
+        durationMinutes: 15,
+      ),
+      isNew: false,
+      onSave: (_) {},
+      saveError: error,
+    );
+    await _pump(tester, const SizedBox.shrink(), overlay: sheet(null));
+    expect(find.byType(CatchNotice), findsNothing);
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('host-event-plan-step-title')),
+        matching: find.byType(EditableText),
+      ),
+      'Doors',
+    );
+
+    await _pump(
+      tester,
+      const SizedBox.shrink(),
+      overlay: sheet(StateError('not saved')),
+    );
+    await pumpFeatureUiFor(tester, const Duration(seconds: 10));
+    expect(find.text('Doors'), findsOneWidget);
+    expect(
+      tester.getBottomLeft(find.byType(CatchNotice)).dy,
+      lessThan(
+        tester
+            .getTopLeft(
+              find.byKey(const ValueKey<String>('host-event-plan-step-save')),
+            )
+            .dy,
+      ),
+    );
   });
 
   testWidgets('the step sheet saves the typed step', (tester) async {

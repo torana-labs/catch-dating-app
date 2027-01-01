@@ -20,7 +20,6 @@ Widget catchChipContractStates(BuildContext context) {
     title: 'CatchChip',
     contractId: 'catch.chip',
     states: const [
-      'tag',
       'selectable-resting',
       'selectable-selected',
       'selectable-disabled',
@@ -56,21 +55,6 @@ Widget catchChipContractStates(BuildContext context) {
               mode: CatchChipMode.multiple,
               onPressed: null,
             ),
-          ],
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'tag',
-        description: 'Passive metadata: neutral, tinted, and icon-leading.',
-        child: WidgetbookContractWrap(
-          children: [
-            const CatchChip.tag(label: 'Tonight'),
-            CatchChip.tag(
-              label: 'Low key',
-              tintColor: t.primarySoft,
-              inkColor: t.primary,
-            ),
-            CatchChip.tag(label: 'Weekend', leading: Icon(CatchIcons.weekend)),
           ],
         ),
       ),
@@ -148,12 +132,17 @@ Widget catchChipContractStates(BuildContext context) {
       ),
       WidgetbookContractStateCard(
         label: 'truncated',
-        description: 'Long labels ellipsize inside constrained hosts.',
+        description: 'A long label takes a second line in a narrow place.',
         child: WidgetbookContractWrap(
           children: [
             const SizedBox(
-              width: WidgetbookPreviewLayout.passiveChipTruncationWidth,
-              child: CatchChip.tag(label: 'A very long passive metadata label'),
+              width: WidgetbookPreviewLayout.chipTruncationWidth,
+              child: CatchChip.choice(
+                label: 'Here for the music and the food',
+                selected: false,
+                mode: CatchChipMode.multiple,
+                onPressed: widgetbookNoop,
+              ),
             ),
           ],
         ),

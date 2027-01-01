@@ -6,10 +6,10 @@ import 'package:catch_insights/parts/host_attention_row.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 
 /// The Organizer tab: what the page still needs, the last thirty days, then
 /// the page's notes, money, the team and its tools, and the person's own settings. A row shows
@@ -173,7 +173,7 @@ class OrganizerNumbersSection extends StatelessWidget {
             body: l10n.hostOrganizerTabNumbersFailedBody,
             tone: CatchNoticeTone.warning,
             actions: [
-              CatchNoticeAction(
+              CatchNoticeAction.reload(
                 label: l10n.hostOrganizerRetry,
                 onPressed: () => onAction(OrganizerAction.retryNumbers),
               ),
@@ -437,7 +437,7 @@ class OrganizerMoneySection extends StatelessWidget {
                 l10n.hostOrganizerTabTrialNotStarted,
               HostTrialStatus(state: HostTrialState.active, :final endsAt?) =>
                 l10n.hostOrganizerBillTrialEnds(
-                  date: DateFormat.MMMd(l10n.localeName).format(endsAt),
+                  date: AppTimeFormatters.monthDay(endsAt),
                 ),
               _ => l10n.hostOrganizerTabBillNote,
             },

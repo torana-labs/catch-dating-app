@@ -198,15 +198,16 @@ class HostEventGuestsBody extends StatelessWidget {
               label: l10n.hostSortPiles,
               children: [
                 for (final option in HostPileFilter.values)
-                  CatchChip.choice(
+                  CatchChip.selectable(
                     key: ValueKey<String>('host-event-pile-${option.name}'),
                     label: hostPileFilterText(l10n, option),
                     count: requests.hasData
                         ? state.askedIn(option).length
                         : null,
                     selected: option == pile,
-                    mode: CatchChipMode.single,
-                    onPressed: () => onPile!(option),
+                    contractExemption:
+                        'A filter of this list; nothing is stored.',
+                    onChanged: (_) => onPile!(option),
                   ),
               ],
             ),

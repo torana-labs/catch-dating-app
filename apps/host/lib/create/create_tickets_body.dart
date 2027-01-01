@@ -15,9 +15,9 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_platform/forms/field_currency.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 
 /// The places a new event starts with.
 const createDefaultPlaces = 30;
@@ -344,9 +344,7 @@ String _payoutNotice(BuildContext context, HostTrialStatus? trial) {
         when daysLeft != null && daysLeft > 0 && startsAt != null =>
       l10n.hostCreatePayoutNoticeScheduled(
         days: daysLeft,
-        date: DateFormat.yMMMd(
-          Localizations.localeOf(context).toLanguageTag(),
-        ).format(startsAt),
+        date: AppTimeFormatters.monthDayYear(startsAt),
       ),
     HostTrialState.active when daysLeft != null && daysLeft > 0 =>
       l10n.hostCreatePayoutNoticeActive(days: daysLeft),

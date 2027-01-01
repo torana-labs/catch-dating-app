@@ -5,8 +5,10 @@ import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_events/domain/organizer_event_venue.dart';
 import 'package:catch_host_app/events/event_defaults_body.dart';
 import 'package:catch_host_app/events/event_defaults_pending_notice.dart';
+import 'package:catch_host_app/events/event_defaults_price_field.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_host_app/organizer/payment_details_section.dart';
+import 'package:catch_platform/forms/currency_field.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -110,3 +112,25 @@ Widget organizerPaymentDetailsLoadingUseCase(BuildContext context) =>
 )
 Widget hostEventDefaultsPendingNotice(BuildContext context) =>
     CatchPageBody.screen(child: HostEventDefaultsPendingNotice(onRetry: () {}));
+
+@widgetbook.UseCase(
+  name: 'A starting price',
+  type: HostEventDefaultPriceField,
+  path: _path,
+)
+Widget hostEventDefaultPriceField(BuildContext context) => CatchPageBody.screen(
+  child: HostEventDefaultPriceField(
+    amount: 49900,
+    currency: 'INR',
+    onSave: (_) {},
+  ),
+);
+
+@widgetbook.UseCase(
+  name: 'The currencies the app supports',
+  type: CurrencyField,
+  path: _path,
+)
+Widget currencyField(BuildContext context) => CatchPageBody.screen(
+  child: CurrencyField(label: 'Currency', value: 'INR', onChanged: (_) {}),
+);

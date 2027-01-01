@@ -89,58 +89,63 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
         ),
       ),
       children: [
-        Semantics(
-          label: l10n.onboardingSetupCityTitle,
-          container: true,
+        // One question in two groups: the places open now, then the ones to
+        // come, with the way out at the end of the last.
+        for (final (label, options, last) in [
+          (l10n.onboardingSetupCityOpen, state.open, state.soon.isEmpty),
+          (l10n.onboardingSetupCityLaunchingSoon, state.soon, true),
+        ])
+          if (options.isNotEmpty)
+            CatchSection(
+              title: label,
+              children: [
+                for (final option in options)
+                  CatchChoiceRow(
+                    title: option.label,
+                    contract:
+                        CatchContractConstraints.updateUserProfilePatchCity,
+                    contractValue: option.marketId,
+                    selected: state.selected == option,
+                    onTap: enabled ? () => _pick(option.marketId) : null,
+                  ),
+                if (last)
+                  CatchChoiceRow(
+                    title: l10n.onboardingSetupCitySomewhereElse,
+                    support: l10n.onboardingSetupCitySomewhereElseNote,
+                    contractExemption: 'Somewhere else clears the city field.',
+                    selected: state.somewhereElse,
+                    onTap: enabled ? () => _pick(null) : null,
+                  ),
+              ],
+            ),
+        CatchControlField(
+          label: l10n.onboardingSetupCityMessages,
           child: CatchSection(
-            key: OnboardingFormKeys.city,
             children: [
-              for (final option in state.options)
-                CatchChoiceRow(
-                  title: option.label,
-                  support: option.live
-                      ? null
-                      : l10n.onboardingSetupCityLaunchingSoon,
-                  contract: CatchContractConstraints.updateUserProfilePatchCity,
-                  contractValue: option.marketId,
-                  selected: state.selected == option,
-                  onTap: enabled ? () => _pick(option.marketId) : null,
-                ),
-              CatchChoiceRow(
-                title: l10n.onboardingSetupCitySomewhereElse,
-                support: l10n.onboardingSetupCitySomewhereElseNote,
-                contractExemption: 'Somewhere else clears the city field.',
-                selected: state.somewhereElse,
-                onTap: enabled ? () => _pick(null) : null,
+              CatchField.toggle(
+                copy: catchFieldCopy(l10n),
+                key: OnboardingFormKeys.ticketReminders,
+                contract: CatchContractConstraints
+                    .updateUserProfilePatchPrefsEventReminders,
+                title: l10n.onboardingSetupCityRemindersTitle,
+                body: l10n.onboardingSetupCityRemindersBody,
+                value: state.ticketReminders,
+                onChanged: enabled ? controller.setTicketReminders : null,
+              ),
+              CatchField.toggle(
+                copy: catchFieldCopy(l10n),
+                key: OnboardingFormKeys.followedOrganizerUpdates,
+                contract: CatchContractConstraints
+                    .updateUserProfilePatchPrefsOrganizerUpdates,
+                title: l10n.onboardingSetupCityFollowTitle,
+                body: l10n.onboardingSetupCityFollowBody,
+                value: state.followedOrganizerUpdates,
+                onChanged: enabled
+                    ? controller.setFollowedOrganizerUpdates
+                    : null,
               ),
             ],
           ),
-        ),
-        CatchSection(
-          children: [
-            CatchField.toggle(
-              copy: catchFieldCopy(l10n),
-              key: OnboardingFormKeys.ticketReminders,
-              contract: CatchContractConstraints
-                  .updateUserProfilePatchPrefsEventReminders,
-              title: l10n.onboardingSetupCityRemindersTitle,
-              body: l10n.onboardingSetupCityRemindersBody,
-              value: state.ticketReminders,
-              onChanged: enabled ? controller.setTicketReminders : null,
-            ),
-            CatchField.toggle(
-              copy: catchFieldCopy(l10n),
-              key: OnboardingFormKeys.followedOrganizerUpdates,
-              contract: CatchContractConstraints
-                  .updateUserProfilePatchPrefsOrganizerUpdates,
-              title: l10n.onboardingSetupCityFollowTitle,
-              body: l10n.onboardingSetupCityFollowBody,
-              value: state.followedOrganizerUpdates,
-              onChanged: enabled
-                  ? controller.setFollowedOrganizerUpdates
-                  : null,
-            ),
-          ],
         ),
         if (state.saveErrorMessage case final message?)
           CatchNotice.inline(tone: CatchNoticeTone.danger, body: message),

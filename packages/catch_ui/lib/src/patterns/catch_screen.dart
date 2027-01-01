@@ -14,6 +14,7 @@ import 'package:catch_ui/src/patterns/catch_screen_frame_layout.dart';
 import 'package:catch_ui/src/patterns/catch_screen_title_scope.dart';
 import 'package:catch_ui/src/patterns/catch_shell_bar_inset.dart';
 import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
+import 'package:catch_ui/src/primitives/catch_overlay_scope.dart';
 import 'package:flutter/foundation.dart' show internal, precisionErrorTolerance;
 import 'package:material_ui/material_ui.dart';
 
@@ -716,7 +717,8 @@ class _CatchScreenState extends State<CatchScreen>
                 child: Stack(
                   children: [
                     Positioned.fill(child: frame),
-                    if (overlay != null) Positioned.fill(child: overlay),
+                    if (overlay != null)
+                      Positioned.fill(child: CatchOverlayScope(child: overlay)),
                   ],
                 ),
               ),

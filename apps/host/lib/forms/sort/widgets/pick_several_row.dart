@@ -41,8 +41,8 @@ class HostPickSeveralRow extends StatelessWidget {
             leading: CatchIcon(
               picked == null ? CatchIcons.checklist : CatchIcons.close,
             ),
-            size: CatchButtonSize.md,
             variant: CatchButtonVariant.secondary,
+            size: CatchButtonSize.sm,
             onPressed: onPicking,
           ),
         if (picked != null && onPickAll != null)
@@ -50,8 +50,8 @@ class HostPickSeveralRow extends StatelessWidget {
             key: const ValueKey<String>('host-sort-pick-all'),
             label: l10n.hostSortPickAll,
             leading: CatchIcon(CatchIcons.selected),
-            size: CatchButtonSize.md,
             variant: CatchButtonVariant.secondary,
+            size: CatchButtonSize.sm,
             onPressed: picked == total ? null : onPickAll,
           ),
       ],

@@ -1,6 +1,8 @@
 import 'package:catch_formats/domain/event_run_settings.dart';
 import 'package:catch_host_app/live/assistance/widgets/event_run_settings_editor.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -14,6 +16,7 @@ class HostEventGuestOptionsSection extends StatelessWidget {
     required this.messages,
     required this.guestPhotos,
     required this.onChanged,
+    this.saveError,
   });
 
   /// The messages an event run this way can send; empty while messages to
@@ -29,6 +32,9 @@ class HostEventGuestOptionsSection extends StatelessWidget {
   })?
   onChanged;
 
+  /// Why the last change was not saved.
+  final Object? saveError;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -37,6 +43,12 @@ class HostEventGuestOptionsSection extends StatelessWidget {
     return CatchSection(
       key: const ValueKey<String>('host-event-plan-guest-options'),
       title: l10n.hostGuestOptionsTitle,
+      footer: saveError == null
+          ? null
+          : CatchLocalizedErrorBanner(
+              saveError!,
+              context: AppErrorContext.event,
+            ),
       children: [
         for (final message in EventRunMessage.values)
           if (offered.contains(message))

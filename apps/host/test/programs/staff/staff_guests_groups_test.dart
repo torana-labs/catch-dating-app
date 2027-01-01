@@ -1,5 +1,6 @@
 import 'package:catch_host_app/programs/staff/staff_guests_screen.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
+import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_programmes/data/program_setup_repository.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
@@ -191,7 +192,9 @@ void main() {
     await _enter(tester, 'host-programme-group-label', 'Bride side');
     await _enter(tester, 'host-programme-group-dimension', 'side');
     await pumpFeatureUi(tester);
-    await _tap(tester, 'host-programme-group-hotel-hotel-1');
+    await _tap(tester, 'host-programme-group-hotel');
+    await tester.tap(find.byKey(const ValueKey<Object?>('hotel-1')));
+    await pumpFeatureUi(tester);
     await _tap(tester, 'host-programme-group-save');
     expect(repository.saved.single.hotelId, 'hotel-1');
     expect(repository.saved.single.clear, isFalse);
@@ -218,7 +221,8 @@ void main() {
     await pumpFeatureUi(tester);
     expect(find.textContaining('Staying at Lakeview'), findsOneWidget);
     await _tap(tester, 'host-programme-group-group-1');
-    await _tap(tester, 'host-programme-group-no-hotel');
+    await tester.tap(find.byTooltip('Clear Hotel for this group'));
+    await pumpFeatureUi(tester);
     await _tap(tester, 'host-programme-group-save');
     expect(repository.saved.single.groupId, 'group-1');
     expect(repository.saved.single.revision, 7);
@@ -270,9 +274,16 @@ void main() {
     expect(onSave(), isNull);
     await _enter(tester, 'host-programme-guest-phone', '');
     await pumpFeatureUi(tester);
-    await _tap(tester, 'host-programme-guest-household');
-    await tester.tap(find.text('No household'));
+    final words = AppLocalizationsEn();
+    final leave = find.byTooltip(
+      words.coreCatchFieldTooltipClearValue1(
+        value1: words.programsGuestsHouseholdLabel,
+      ),
+    );
+    await tester.ensureVisible(leave);
+    await tester.tap(leave);
     await pumpFeatureUi(tester);
+    expect(find.text(words.programsGuestsNoHousehold), findsOneWidget);
     await _tap(tester, 'host-programme-guest-save');
     expect(repository.guests.single.name, 'Asha Mehra');
     expect(repository.guests.single.household, isNull);

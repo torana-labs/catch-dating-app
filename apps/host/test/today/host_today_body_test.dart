@@ -288,7 +288,7 @@ void main() {
     );
     expect(find.text('Still checking'), findsNothing);
     // App Store guideline 3.1.3(f): what the organizer owes stays off the app.
-    expect(find.text('September bill, due Oct 27'), findsOneWidget);
+    expect(find.text('September bill, due 27 Oct'), findsOneWidget);
 
     await tester.tap(
       find.text('₹1,800 to send back · the first waiting 4 days'),

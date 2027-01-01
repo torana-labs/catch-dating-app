@@ -9,12 +9,85 @@ import 'package:material_ui/material_ui.dart';
 
 import '../support/pump_helpers.dart';
 
-Widget _app(Widget child) => MaterialApp(
+Widget _app(Widget child, {double scale = 1}) => MaterialApp(
   theme: CatchTheme.light,
-  home: Scaffold(body: SizedBox(width: 320, child: child)),
+  home: MediaQuery(
+    data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+    child: Scaffold(body: SizedBox(width: 320, child: child)),
+  ),
 );
 
 void main() {
+  for (final (scale, grows) in [(1.0, false), (2.0, true)]) {
+    testWidgets('a day keeps its text off the edge at $scale text', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+            child: CatchRoot(
+              child: Column(
+                children: [
+                  SizedBox(
+                    width: 48 * scale,
+                    child: CatchChoiceTile(
+                      title: 'Wed',
+                      subtitle: '27',
+                      trailing: const CatchMarker(size: CatchMarkerSize.sm),
+                      variant: CatchChoiceTileVariant.day,
+                      onTap: () {},
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      final tile = tester.getRect(find.byType(CatchChoiceTile));
+      expect(tile.height, grows ? greaterThan(64) : 64);
+      expect(
+        tester.getRect(find.text('Wed')).top - tile.top,
+        greaterThanOrEqualTo(CatchSpacing.micro6),
+      );
+      expect(
+        tile.bottom - tester.getRect(find.byType(CatchMarker)).bottom,
+        greaterThanOrEqualTo(CatchSpacing.micro6),
+      );
+    });
+  }
+
+  testWidgets('days stand level when a wide number shrinks to fit', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        scale: 1.5,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final day in ['8', '28'])
+              SizedBox(
+                width: 46,
+                child: CatchChoiceTile(
+                  title: 'Wed',
+                  subtitle: day,
+                  variant: CatchChoiceTileVariant.day,
+                  onTap: () {},
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+    final [one, two] = [
+      for (final tile in find.byType(CatchChoiceTile).evaluate())
+        tester.getSize(find.byWidget(tile.widget)),
+    ];
+    expect(two.height, one.height);
+  });
+
   testWidgets(
     'one checked target includes copy, keyboard action and disabled state',
     (tester) async {
@@ -82,4 +155,23 @@ void main() {
       }
     },
   );
+
+  testWidgets('nothing cuts the check mark of a picked tile', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        CatchChoiceTile(
+          variant: CatchChoiceTileVariant.tile,
+          contractExemption: 'Nothing is stored here.',
+          title: 'Long table dinner',
+          selected: true,
+          onTap: () {},
+        ),
+      ),
+    );
+    final tile = tester.getRect(find.byType(CatchChoiceTile));
+    final mark = tester.getRect(find.byIcon(CatchIcons.check));
+    expect(tile.contains(mark.topLeft), isTrue);
+    expect(tile.contains(mark.bottomRight), isTrue);
+    expect(find.byType(CatchChoiceTile), paintsExactlyCountTimes(#clipRect, 0));
+  });
 }

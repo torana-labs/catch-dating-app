@@ -112,9 +112,9 @@ void main() {
     expect(find.text('How people find you'), findsOneWidget);
     expect(find.text('Instagram · 61%'), findsOneWidget);
     expect(find.text('Other places · 6%'), findsOneWidget);
-    expect(find.text('Your page had 3,412 visits'), findsOneWidget);
-    expect(find.text('1,086 link clicks'), findsOneWidget);
-    expect(find.text('Shown in 318 searches'), findsOneWidget);
+    expect(find.text('3,412'), findsOneWidget);
+    expect(find.text('1,086'), findsOneWidget);
+    expect(find.text('318'), findsOneWidget);
     expect(find.text('14 of 14 · rated 4.9'), findsOneWidget);
     expect(find.text('Full'), findsOneWidget);
     expect(find.text('97%'), findsOneWidget);

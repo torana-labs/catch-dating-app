@@ -304,9 +304,9 @@ question, not a new mix.
   answer cannot change, one line under the box says why. Cards are for things
   compared side by side: a format, a day, a room.
 - A settings page is titled groups of link, setting, choice and fact rows, and
-  nothing else: a long list of answers or a text box opens from a link row. Leaving (Sign
-  out, Disconnect) is the one button under the groups. In Flutter that is
-  `CatchSettingsBody`.
+  nothing else: a long list of answers or a text box opens from a link row.
+  Leaving (Sign out, Disconnect) is the one button under the groups. In Flutter
+  that is `CatchSettingsBody`.
 - A fact about a row goes in its support text ("26 booked · 4 waiting"). The end
   holds one short status or count.
 - Several tasks of one kind are one row with a count that opens the list.
@@ -357,14 +357,23 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
 - The action that makes something names it: "New event", "Add person", never
   "New" or "Add" alone. An action few people need, such as an export, goes in
   the bar's "…" menu (R3). "…" always opens that menu, never anything else.
-- **Chips.** 38 tall pill, `label-action`, no shadow. Chips only filter a list
-  or pick several. An answer is a choice row or a button, and an action is a
-  button.
+- **Chips.** 38 tall pill, `label-action`, no shadow. A chip filters a list or
+  picks several, and does nothing else. One answer to a question is a choice
+  row (R6).
+- **Answers.** An answer about one person or thing, such as Came or Didn't come,
+  is `CatchAnswerInput`: two to four buttons of one width, 36 tall with corners
+  of 10 and 8 apart, in the row button's fill, and the given answer in ink.
+  Pressing the given answer again does something only where the page says so. A
+  label that doesn't fit goes two to a line, or one, before a word is cut.
 - **Switches.** The phone's own, in ink: 51 × 31 on iPhone, 52 × 32 on Android
   and the web. There is no other size.
 - **Fields.** An outlined box with 10 corners. The label sits above in
   `label-action`; the value is `body-input`; hints, errors and counters are
-  `body-meta`.
+  `body-meta`. A control that is no box, such as a strip of days or a row of
+  choices, is a field too: `CatchControlField` gives it the same label, help
+  and error in the same places.
+- **Optional.** A label says "Optional" only in a form where something must be
+  filled in. Where nothing must be, no label says it.
 - **Search.** A search field is a rounded box like every field. A list that can
   be filtered opens its filters from the grey Filter button inside its search
   field: no separate filter icon, no filter row. A wide window that puts the
@@ -380,22 +389,26 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
   whatever hides the field it belongs to: a collapsed group or another step.
 - A choice that can't change anymore keeps its chosen option as clear as before.
   Only the options nobody chose fade, and a line says why it is fixed.
-- **One job, one control.** What a control does decides its look, so two of
-  the same look never stand over each other.
-  - The pages of one screen are words with a line under the open one.
-    `CatchViewScreen` draws them in the bar; no screen draws its own.
-  - A list that splits into two to four groups is filtered by its numbers: a
-    `CatchMetricPicker` over the list, one always chosen. The list's heading
-    says which. The same numbers never stand beside it a second time.
-  - Groups without a count, or one narrower cut of the group chosen, are one
-    row of chips. A label most people on a list do not have is chosen at the
-    end of the list's heading, which opens the choices.
-  - More than four groups go in the Filter of the search field.
-  - A segmented control sets one thing with two to four short values: a period,
-    a list or a map. It does not filter a list.
-  - Choice cards pick one option that needs a sentence of explanation. When the
-    choice is the whole screen, tapping a card goes on at once, with no Next
-    button. A switch turns one thing on.
+- **One job, one control.** What a tap does picks the control, so two of the
+  same look never stand over each other:
+
+  | A tap | Control |
+  |---|---|
+  | Opens another page of one screen | The screen's pages as words, with a line under the open one. `CatchViewScreen` draws them; no screen draws its own |
+  | Filters a list that splits into two to four groups worth counting | The list's numbers (`CatchMetricPicker`). One is always chosen, the list's heading says which, and the same numbers never stand beside it again |
+  | Filters a list any other way, or picks several | Chips. More than four groups go in the Filter of the search field |
+  | Filters a list by a label most of its people don't have | A link at the end of the list's heading, which opens the labels |
+  | Answers for one person or thing: Yes, Maybe, No | Answer buttons (`CatchAnswerInput`) |
+  | Makes something happen | A button, a link beside a heading, a row that opens, or a line in the "…" menu |
+  | Shows another view of one list, under the screen's pages | A button that names the view and opens a menu |
+  | Turns one thing on or off | Switch |
+  | Sets one thing with two to four short values: a period, a list or a map | Segmented control. It filters nothing |
+  | Picks one option that needs a sentence | Choice rows (`CatchChoiceRow`, R6) |
+  | Picks one of anything else | A field that opens a list (`CatchChoiceField`) |
+  | Nothing: it only says something | Text, or a badge for a status (R8) |
+
+  In a form a segmented control sits in a `CatchControlField`. When a choice is
+  the whole screen, tapping an answer goes on at once, with no Next button.
 - **Peer views.** On a phone, a screen's peer views swipe sideways as well as
   switch by tap. Wide windows switch at once with no swipe. A drag from the
   leading edge of a pushed page always goes back.
@@ -466,7 +479,8 @@ Check: audit fit pass at 390, 320 and `--text-scale 1.3`.
 - **What went wrong shows where it happened.** A whole page: the failed page. One
   list or section: its last row, with Try again. A save or a send: a danger
   notice above the button. One field: the line under it. The whole app, such as
-  being offline: the last line of the top bar (R3).
+  being offline: the last line of the top bar (R3). It is said once: while a
+  failed read shows on the screen, the line doesn't repeat it.
 - **While something saves, only its button changes.** The spinner stands where
   the label was, so the button keeps its size. Everything else keeps its look
   and waits: it takes no taps, but the page still scrolls and the back button
@@ -503,14 +517,19 @@ to fit a role.
   "Night" is only a time of day, or part of a kind of event's name: quiz night.
 - **Values read as a person says them**: ₹12,499, 1 day, 10 to 15 Dec. Never a
   code, an ID or a list of raw tags.
+- **Dates are day first**, with the month as a word and no comma after the
+  weekday: 12 Dec, Sat 12 Dec, 12 Dec 2026, 12 Dec, 6:30 PM.
+  `AppTimeFormatters` writes them.
 - **Confirmed or verified.** A phone or an email is confirmed when somebody typed
   the code we sent. Verified is only for the badge, where we checked who
   somebody is.
 - Words about consent, privacy, refunds, payments and IDs can carry a promise.
   Make them plainer only if the promise stays the same.
 
-Check: `node tool/copy/check_plain_words.mjs`. It counts the messages that
-still use a word on the list and fails when there are more; the rest by eye.
+Checks: `node tool/copy/check_plain_words.mjs` counts the messages that still
+use a word on the list and fails when there are more;
+`node tool/ui_capture/audit/old_ways.mjs --check` fails on a date a screen puts
+together itself. The rest by eye.
 
 ## R13. Motion
 

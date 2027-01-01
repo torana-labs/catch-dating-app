@@ -14,7 +14,7 @@ abstract final class WidgetbookPreviewLayout {
   static const double compactBadgeWidth = 124;
   static const double scaledStatusWidth = 220;
   static const double fullWidthButtonWidth = 220;
-  static const double passiveChipTruncationWidth = 150;
+  static const double chipTruncationWidth = 150;
   static const double standardContractWidth = 360;
   static const double wideContractWidth = 420;
   static const double mediumComponentWidth = 280;

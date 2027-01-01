@@ -50,21 +50,19 @@ class HostEventPlanBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    switch (state.status) {
-      case HostEventPlanStatus.loading:
-        return const CatchPageBody.screen(child: CatchLoadingIndicator());
-      case HostEventPlanStatus.error:
-        return CatchPageBody.screen(
-          child: CatchErrorState(
+    return CatchDataBody<HostEventPlanState>(
+      data: switch (state.status) {
+        HostEventPlanStatus.loading => const CatchData.loading(),
+        HostEventPlanStatus.error => CatchData.failed(
+          CatchErrorState(
             title: l10n.hostEventsWorkspaceErrorTitle,
             message: l10n.hostEventsErrorBody,
             retryLabel: l10n.hostEventsRetry,
             onRetry: onRetry,
           ),
-        );
-      case HostEventPlanStatus.noPlan:
-        return CatchPageBody.screen(
-          child: CatchEmptyState(
+        ),
+        HostEventPlanStatus.noPlan => CatchData.empty(
+          CatchEmptyState(
             icon: CatchIcons.rules,
             title: l10n.hostEventsPlanEmptyTitle,
             message: l10n.hostEventsPlanEmptyBody,
@@ -78,129 +76,122 @@ class HostEventPlanBody extends StatelessWidget {
                 ),
             ],
           ),
-        );
-      case HostEventPlanStatus.ready:
-        break;
-    }
-    final endsAt = state.endsAt;
-    return CatchPageBody.screen(
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [
-          CatchSurface(
-            block: CatchSurfaceBlock.spotlight,
-            color: _surfaceColor(state.format),
-            child: CatchStack(
-              children: [
-                CatchText(
-                  l10n.hostEventsPlanKicker(format: state.formatLabel),
-                  variant: CatchTextVariant.labelKicker,
-                ),
-                CatchText(
-                  state.playbookTitle,
-                  variant: CatchTextVariant.displaySm,
-                ),
-                CatchMetricSection(
-                  children: [
-                    if (state.seated && state.unitCount != null)
-                      CatchMetricTile.stat(
-                        label: l10n.hostEventsPlanUnits(
-                          kind: state.unitKind.label,
-                          size: state.unitSize ?? 0,
-                        ),
-                        value: '${state.unitCount}',
-                      ),
+        ),
+        HostEventPlanStatus.ready => CatchData.ready(state),
+      },
+      sample: HostEventPlanState.sample,
+      sectionsBuilder: (state) => [
+        CatchSurface(
+          block: CatchSurfaceBlock.spotlight,
+          color: _surfaceColor(state.format),
+          child: CatchStack(
+            children: [
+              CatchText(
+                l10n.hostEventsPlanKicker(format: state.formatLabel),
+                variant: CatchTextVariant.labelKicker,
+              ),
+              CatchText(
+                state.playbookTitle,
+                variant: CatchTextVariant.displaySm,
+              ),
+              CatchMetricSection(
+                children: [
+                  if (state.seated && state.unitCount != null)
                     CatchMetricTile.stat(
-                      label: l10n.hostEventsPlanStepsLabel,
-                      value: '${state.steps.length}',
-                    ),
-                    if (endsAt != null)
-                      CatchMetricTile.stat(
-                        label: l10n.hostEventsPlanEndsLabel,
-                        value: EventFormatters.time(endsAt),
+                      label: l10n.hostEventsPlanUnits(
+                        kind: state.unitKind.label,
+                        size: state.unitSize ?? 0,
                       ),
-                  ],
-                ),
-                CatchText(
-                  state.editable
-                      ? l10n.hostEventsPlanNoteEditable
-                      : state.stepsEditable
-                      ? l10n.hostEventsPlanNoteStepsOnly
-                      : l10n.hostEventsPlanNoteLocked,
+                      value: '${state.unitCount}',
+                    ),
+                  CatchMetricTile.stat(
+                    label: l10n.hostEventsPlanStepsLabel,
+                    value: '${state.steps.length}',
+                  ),
+                  if (state.endsAt case final endsAt?)
+                    CatchMetricTile.stat(
+                      label: l10n.hostEventsPlanEndsLabel,
+                      value: EventFormatters.time(endsAt),
+                    ),
+                ],
+              ),
+              CatchText(
+                state.editable
+                    ? l10n.hostEventsPlanNoteEditable
+                    : state.stepsEditable
+                    ? l10n.hostEventsPlanNoteStepsOnly
+                    : l10n.hostEventsPlanNoteLocked,
+                variant: CatchTextVariant.bodySmall,
+              ),
+            ],
+          ),
+        ),
+        CatchSection(
+          title: l10n.hostEventsPlanRunOfShow,
+          empty: l10n.hostEventsPlanRunOfShowEmpty,
+          footer:
+              state.steps.any(
+                (step) => step.step.attendeeExperience.trim().isNotEmpty,
+              )
+              ? CatchText(
+                  l10n.hostEventsPlanRunOfShowNote,
                   variant: CatchTextVariant.bodySmall,
-                ),
-              ],
-            ),
-          ),
-          CatchSection(
-            title: l10n.hostEventsPlanRunOfShow,
-            empty: l10n.hostEventsPlanRunOfShowEmpty,
-            footer:
-                state.steps.any(
-                  (step) => step.step.attendeeExperience.trim().isNotEmpty,
-                )
-                ? CatchText(
-                    l10n.hostEventsPlanRunOfShowNote,
-                    variant: CatchTextVariant.bodySmall,
-                    tone: CatchTextTone.secondary,
-                  )
-                : null,
-            children: [
-              for (final (index, step) in state.steps.indexed)
-                HostEventStepRow.plan(
-                  key: ValueKey<String>('host-event-plan-step-$index'),
-                  step: step.step,
-                  startsAt: step.startsAt,
-                  onTap: state.stepsEditable && onEditStep != null
-                      ? () => onEditStep!(index)
-                      : null,
-                ),
-              if (state.stepsEditable && onAddStep != null)
-                CatchField.add(
-                  key: const ValueKey<String>('host-event-plan-add-step'),
-                  copy: catchFieldCopy(l10n),
-                  title: l10n.hostEventsPlanAddStep,
-                  onTap: onAddStep,
-                ),
-            ],
-          ),
-          if (state.seated)
-            CatchSection(
-              title: l10n.hostEventsPlanTeamsTitle,
-              dividers: CatchSectionPlacement.none,
-              children: [
-                CatchText(
-                  state.unitCount == null
-                      ? l10n.hostEventsPlanTeamsSized(
-                          kind: state.unitKind.label.toLowerCase(),
-                          size: state.unitSize ?? 0,
-                        )
-                      : l10n.hostEventsPlanTeamsCounted(
-                          count: state.unitCount!,
-                          kind: state.unitKind.label.toLowerCase(),
-                          size: state.unitSize ?? 0,
-                        ),
                   tone: CatchTextTone.secondary,
-                ),
-              ],
-            ),
+                )
+              : null,
+          children: [
+            for (final (index, step) in state.steps.indexed)
+              HostEventStepRow.plan(
+                key: ValueKey<String>('host-event-plan-step-$index'),
+                step: step.step,
+                startsAt: step.startsAt,
+                onTap: state.stepsEditable && onEditStep != null
+                    ? () => onEditStep!(index)
+                    : null,
+              ),
+            if (state.stepsEditable && onAddStep != null)
+              CatchField.add(
+                key: const ValueKey<String>('host-event-plan-add-step'),
+                copy: catchFieldCopy(l10n),
+                title: l10n.hostEventsPlanAddStep,
+                onTap: onAddStep,
+              ),
+          ],
+        ),
+        if (state.seated)
           CatchSection(
-            title: l10n.hostEventsPlanOnTheNight,
+            title: l10n.hostEventsPlanTeamsTitle,
+            dividers: CatchSectionPlacement.none,
             children: [
-              for (final option in HostEventPlanOption.values)
-                _HostEventPlanOptionRow(
-                  key: ValueKey<String>('host-event-plan-${option.name}'),
-                  option: option,
-                  on: options[option] ?? false,
-                  onChanged: state.editable
-                      ? (on) => onOption(option, on)
-                      : null,
-                ),
+              CatchText(
+                state.unitCount == null
+                    ? l10n.hostEventsPlanTeamsSized(
+                        kind: state.unitKind.label.toLowerCase(),
+                        size: state.unitSize ?? 0,
+                      )
+                    : l10n.hostEventsPlanTeamsCounted(
+                        count: state.unitCount!,
+                        kind: state.unitKind.label.toLowerCase(),
+                        size: state.unitSize ?? 0,
+                      ),
+                tone: CatchTextTone.secondary,
+              ),
             ],
           ),
-          ...setup,
-        ],
-      ),
+        CatchSection(
+          title: l10n.hostEventsPlanOnTheNight,
+          children: [
+            for (final option in HostEventPlanOption.values)
+              _HostEventPlanOptionRow(
+                key: ValueKey<String>('host-event-plan-${option.name}'),
+                option: option,
+                on: options[option] ?? false,
+                onChanged: state.editable ? (on) => onOption(option, on) : null,
+              ),
+          ],
+        ),
+        ...setup,
+      ],
     );
   }
 }

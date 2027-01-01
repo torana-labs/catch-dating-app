@@ -106,15 +106,11 @@ class YourPlansState {
     for (final event in history) event.organizerId,
   };
 
-  /// How many coming plans there are: bookings not cancelled, and saves.
-  int get planned =>
-      booked.where((event) => !event.isCancelled).length + saved.length;
+  /// Nothing booked, saved or gone to.
+  bool get isEmpty => booked.isEmpty && saved.isEmpty && history.isEmpty;
 
-  /// The kilometres of the coming runs, booked or saved; zero without one.
-  double get runKm => [
-    ...booked.where((event) => !event.isCancelled),
-    ...saved,
-  ].fold(0, (sum, event) => sum + (event.distanceKm ?? 0));
+  /// How many bookings still go ahead.
+  int get bookedCount => booked.where((event) => !event.isCancelled).length;
 
   /// The soonest booking that still goes ahead.
   GuestEventCard? get next {

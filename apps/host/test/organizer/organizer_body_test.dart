@@ -233,7 +233,7 @@ void main() {
       ('sales', '₹1,800 to send back · the first waiting 4 days', 'To do'),
       // App Store guideline 3.1.3(f): what the organizer owes stays off the
       // app.
-      ('bill', 'October bill, due Nov 15', 'Overdue'),
+      ('bill', 'October bill, due 15 Nov', 'Overdue'),
       ('whatsapp', 'Messages don’t come from your number yet', 'To do'),
       ('agents', 'Update to 38 guests of Harbor Night Run', 'To do'),
     ]) {

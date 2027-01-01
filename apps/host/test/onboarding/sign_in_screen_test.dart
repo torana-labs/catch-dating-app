@@ -145,7 +145,10 @@ void main() {
           expect(rect.bottom, lessThanOrEqualTo(visibleBottom));
         }
 
-        final phone = find.byKey(AuthFormKeys.phoneField);
+        final phone = find.descendant(
+          of: find.byKey(AuthFormKeys.phoneField),
+          matching: find.byType(TextField),
+        );
         await expectAboveKeyboard(phone);
         await tester.enterText(phone, '9999999999');
         await tester.pump();

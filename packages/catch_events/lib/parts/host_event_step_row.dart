@@ -1,7 +1,7 @@
 import 'package:catch_formats/formats.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 
 /// Where a step stands in a rehearsal: practised, the one to do now, or
 /// still to come.
@@ -47,12 +47,7 @@ class HostEventStepRow extends StatelessWidget {
         subtitle: step.attendeeExperience.trim().isEmpty
             ? null
             : step.attendeeExperience.trim(),
-        time: startsAt == null
-            ? null
-            : DateFormat(
-                'h:mm',
-                Localizations.localeOf(context).toLanguageTag(),
-              ).format(startsAt),
+        time: startsAt == null ? null : AppTimeFormatters.clock(startsAt),
         density: CatchIndexRowSize.compact,
         onTap: onTap,
         end: onTap == null

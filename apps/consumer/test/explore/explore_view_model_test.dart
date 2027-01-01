@@ -13,6 +13,7 @@ import 'package:catch_consumer_app/explore/explore_view_model.dart';
 import 'package:catch_discovery/data/event_discovery_repository.dart';
 import 'package:catch_discovery/data/explore_search_repository.dart';
 import 'package:catch_discovery/data/saved_event_repository.dart';
+import 'package:catch_discovery/domain/explore_event_recommendation.dart';
 import 'package:catch_discovery/domain/saved_event.dart';
 import 'package:catch_events/data/external_event_repository.dart';
 import 'package:catch_events/domain/event.dart';
@@ -239,6 +240,52 @@ void main() {
       expect(state.sections.first.entries.single.id, 'tonight');
       expect(state.sections[1].entries.single.id, 'thursday');
       expect(state.sections[2].entries.single.id, 'saturday');
+    });
+
+    test('ExploreState shows each event once, and a search as one list', () {
+      final organizer = buildOrganizer(id: 'week-club');
+      final now = DateTime(2026, 7, 1, 12); // Wednesday
+      ExploreEventItem item(String id, DateTime start) =>
+          _exploreItem(id: id, organizer: organizer, startTime: start);
+      final tonight = item('tonight', DateTime(2026, 7, 1, 20));
+      final thursday = item('thursday', DateTime(2026, 7, 2, 19));
+      final saturday = item('saturday', DateTime(2026, 7, 4, 19));
+      ExploreState state({String query = ''}) => ExploreState.from(
+        city: _city('mumbai'),
+        filters: const ExploreFilterSelection(),
+        query: query,
+        feed: CatchAsyncState.data(
+          ExploreFeedViewModel(items: [saturday, thursday, tonight]),
+        ),
+        organizers: const CatchAsyncState.loading(),
+        recommendations: CatchAsyncState.data([
+          for (final pick in [tonight, thursday])
+            ExploreEventRecommendation(
+              event: pick.event,
+              organizerName: organizer.name,
+              reason: ExploreRecommendationReason.nearby,
+              score: 1,
+            ),
+        ]),
+        now: now,
+        authResolved: true,
+        uid: 'runner-1',
+      );
+
+      final week = state();
+      expect(week.forYou!.map((pick) => pick.event.id), ['thursday']);
+      expect(week.sections.map((section) => section.kind), [
+        ExploreSectionKind.tonight,
+        ExploreSectionKind.thisWeekend,
+      ]);
+      // The wide window lists every event in one grid beside the picks.
+      expect(week.allForYou, hasLength(2));
+      expect(week.entries, hasLength(3));
+
+      final search = state(query: 'run');
+      expect(search.sections.single.kind, ExploreSectionKind.window);
+      expect(search.sections.single.entries, hasLength(3));
+      expect(search.forYou, isNull);
     });
 
     test('ExploreState keeps Tonight even when nothing is on', () {

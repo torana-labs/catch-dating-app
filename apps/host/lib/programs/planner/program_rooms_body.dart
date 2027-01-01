@@ -120,11 +120,12 @@ class HostProgramRoomsBody extends StatelessWidget {
                   label: l10n.hostProgramRoomsHotels,
                   children: [
                     for (final option in state.hotels)
-                      CatchChip.choice(
+                      CatchChip.selectable(
                         label: option.name,
                         selected: option.hotelId == hotel.hotelId,
-                        mode: CatchChipMode.single,
-                        onPressed: () => onHotel(option.hotelId),
+                        contractExemption:
+                            'Which hotel the page shows; nothing is stored.',
+                        onChanged: (_) => onHotel(option.hotelId),
                       ),
                   ],
                 ),

@@ -99,14 +99,14 @@ class HostResponsesFilterSheet extends StatelessWidget {
                 wrap: true,
                 children: [
                   for (final option in HostResponsesFilter.values)
-                    CatchChip.choice(
+                    CatchChip.selectable(
                       key: ValueKey<String>('response-status-${option.name}'),
                       label: hostResponsesFilterText(l10n, option),
                       count: counts[option],
                       selected: option == status,
-                      mode: CatchChipMode.single,
-                      size: CatchChipSize.sm,
-                      onPressed: () => onStatus?.call(option),
+                      contractExemption:
+                          'A filter of this list; nothing is stored.',
+                      onChanged: (_) => onStatus?.call(option),
                     ),
                 ],
               ),
@@ -123,24 +123,24 @@ class HostResponsesFilterSheet extends StatelessWidget {
                     gap: CatchStackGap.g8,
                     wrap: true,
                     children: [
-                      CatchChip.choice(
+                      CatchChip.selectable(
                         key: const ValueKey<String>('response-version-all'),
                         label: l10n.hostFormsResponsesAllVersions,
                         selected: version.selected == null,
-                        mode: CatchChipMode.single,
-                        size: CatchChipSize.sm,
-                        onPressed: () => onVersion(null),
+                        contractExemption:
+                            'A filter of this list; nothing is stored.',
+                        onChanged: (_) => onVersion(null),
                       ),
                       for (final number in numbers)
-                        CatchChip.choice(
+                        CatchChip.selectable(
                           key: ValueKey<String>('response-version-$number'),
                           label: l10n.hostFormsResponsesVersion(
                             version: number,
                           ),
                           selected: version.selected == number,
-                          mode: CatchChipMode.single,
-                          size: CatchChipSize.sm,
-                          onPressed: () => onVersion(number),
+                          contractExemption:
+                              'A filter of this list; nothing is stored.',
+                          onChanged: (_) => onVersion(number),
                         ),
                     ],
                   ),

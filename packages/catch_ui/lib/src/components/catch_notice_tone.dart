@@ -58,7 +58,16 @@ class CatchNoticeAction {
     required this.label,
     required this.onPressed,
     this.status = CatchButtonStatus.idle,
-  });
+  }) : reloads = false;
+
+  /// Reads something again that did not load. A notice with this action shows
+  /// a failed read, so the app's frame does not say it a second time.
+  const CatchNoticeAction.reload({
+    this.key,
+    required this.label,
+    required this.onPressed,
+    this.status = CatchButtonStatus.idle,
+  }) : reloads = true;
 
   final Key? key;
   final String label;
@@ -69,4 +78,7 @@ class CatchNoticeAction {
   /// [CatchButtonStatus.loading] while the action runs: a spinner in place of
   /// the label, and no second press.
   final CatchButtonStatus status;
+
+  /// Whether the action reads something again that did not load.
+  final bool reloads;
 }

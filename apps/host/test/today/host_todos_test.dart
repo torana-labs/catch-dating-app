@@ -254,7 +254,7 @@ void main() {
     // The unpaid bill due first, and never an amount.
     expect(
       line(todos, HostAttentionKind.billPayment),
-      'September bill, due Oct 15',
+      'September bill, due 15 Oct',
     );
     expect(
       line(todos, HostAttentionKind.agentApproval),

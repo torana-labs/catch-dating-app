@@ -127,7 +127,7 @@ void main() {
 
       expect(find.text('Tara Menon'), findsOneWidget);
       expect(find.text('New'), findsOneWidget);
-      expect(find.text('Instagram bio · +919000000015'), findsOneWidget);
+      expect(find.text('+91 90000 00015'), findsOneWidget);
       expect(find.text('Answers'), findsOneWidget);
       expect(find.text('Steady, 6:00 to 7:00 a km'), findsOneWidget);
       expect(find.text('Left blank'), findsOneWidget);

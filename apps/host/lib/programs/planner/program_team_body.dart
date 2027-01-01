@@ -121,7 +121,7 @@ class HostProgramTeamBody extends StatelessWidget {
             icon: CatchIcons.info,
             body: l10n.hostStaffInvitesFailed,
             actions: [
-              CatchNoticeAction(
+              CatchNoticeAction.reload(
                 label: l10n.hostStaffTryAgain,
                 onPressed: onRetry,
               ),

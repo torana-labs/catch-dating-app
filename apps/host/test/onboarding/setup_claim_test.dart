@@ -221,7 +221,13 @@ void main() {
         ),
         'Riya Kapoor',
       );
+      await ensureCentered(tester, find.text('Your role'));
+      await tester.tap(
+        find.byKey(const ValueKey<String>('host-setup-claim-role')),
+      );
+      await pumpFeatureUi(tester);
       await tester.tap(find.text('Founder'));
+      await pumpFeatureUi(tester);
       await tester.pump();
       await tester.tap(find.text('Send claim'));
       await pumpFeatureUi(tester);

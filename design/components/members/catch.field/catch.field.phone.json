@@ -1,0 +1,28 @@
+{
+  "id": "catch.field.phone",
+  "symbol": "CatchPhoneField",
+  "summary": "A phone number in one box: a grey chip with the country's dial code that opens the country list, then the digits. Label, help, error and focus belong to the whole box; at large text the number takes its own line.",
+  "states": [
+    "empty",
+    "filled",
+    "error",
+    "locked"
+  ],
+  "file": "packages/catch_ui/lib/src/components/catch_phone_field.dart",
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.field"
+  },
+  "level": "L3",
+  "roleNoun": "Field",
+  "naming": {
+    "useCase": "Phone",
+    "comparedWith": [
+      "catch.field.text"
+    ],
+    "reason": "TextField holds one value. PhoneField holds two that are one answer, the country and the number, behind one label. The country code picker is its chip alone."
+  }
+}

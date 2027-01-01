@@ -34,7 +34,7 @@ class HostApplicationSortRow extends StatelessWidget {
     return CatchIndexRow(
       title: name,
       subtitle: answers.isEmpty ? null : answers,
-      meta: hostFormAgo(entry.submittedAt, now),
+      meta: hostFormAgo(l10n, entry.submittedAt, now),
       leading: CatchAvatar.system(size: CatchAvatarSize.md, name: name),
       density: CatchIndexRowSize.compact,
       onTap: onOpen,
@@ -57,16 +57,21 @@ CatchRowEnd hostPileRowEnd(
   required String name,
   required HostApplicationPile? pile,
   required ValueChanged<HostApplicationPile?> onMove,
-}) => CatchRowEnd.answers([
-  for (final choice in hostSortChoices)
-    CatchRowAnswer(
-      key: ValueKey<String>('host-sort-$id-${choice.name}'),
-      label: hostPileText(l10n, choice),
-      chosen: pile == choice,
-      semanticLabel: l10n.hostSortMovePerson(
-        name: name,
-        pile: hostPileText(l10n, choice),
+}) => CatchRowEnd.answer(
+  options: [
+    for (final choice in hostSortChoices)
+      CatchOption(
+        value: choice,
+        label: hostPileText(l10n, choice),
+        semanticLabel: l10n.hostSortMovePerson(
+          name: name,
+          pile: hostPileText(l10n, choice),
+        ),
       ),
-      onPressed: () => onMove(pile == choice ? null : choice),
-    ),
-]);
+  ],
+  value: pile,
+  onChanged: onMove,
+  onGivenPressed: () => onMove(null),
+  optionKeyBuilder: (choice) =>
+      ValueKey<String>('host-sort-$id-${choice.name}'),
+);

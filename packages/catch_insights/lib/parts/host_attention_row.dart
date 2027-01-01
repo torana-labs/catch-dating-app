@@ -1,9 +1,9 @@
 import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/schema_contracts/generated/host_attention_policies.g.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 
 /// What one thing to do says: its title, and the line under it. The page it
 /// lives on shows the same line, so the two always agree.
@@ -101,7 +101,7 @@ class HostAttentionCopy {
             : l10n.hostTodayTodoBillDue,
         body: l10n.hostOrganizerTabBillDue(
           period: subjectLabel,
-          date: DateFormat.MMMd(l10n.localeName).format(item.dueAt),
+          date: AppTimeFormatters.monthDay(item.dueAt),
         ),
       ),
       HostAttentionKind.paymentConnectionBroken => HostAttentionCopy(

@@ -205,22 +205,27 @@ class _CatchChoiceTileState extends State<CatchChoiceTile> {
               // The rail sets a day tile's width, so a weekday or date too
               // wide at a large text scale shrinks to fit on one line
               // instead of breaking mid-word; at normal size nothing changes.
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: CatchText(
-                  title,
-                  variant: CatchTextVariant.labelBadge,
-                  maxLines: 1,
+              // The line keeps its height, so a week's days stand level.
+              IntrinsicHeight(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: CatchText(
+                    title,
+                    variant: CatchTextVariant.labelBadge,
+                    maxLines: 1,
+                  ),
                 ),
               ),
               if (hasSubtitle)
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: CatchText(
-                    subtitle,
-                    variant: CatchTextVariant.displayXs,
-                    numeric: true,
-                    maxLines: 1,
+                IntrinsicHeight(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: CatchText(
+                      subtitle,
+                      variant: CatchTextVariant.displayXs,
+                      numeric: true,
+                      maxLines: 1,
+                    ),
                   ),
                 ),
               ?trailing,
@@ -249,6 +254,8 @@ class _CatchChoiceTileState extends State<CatchChoiceTile> {
         child: Padding(
           padding: CatchInsets.tileContentCompact,
           child: Stack(
+            // The check mark stands a little past the text's edge.
+            clipBehavior: Clip.none,
             children: [
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -286,7 +293,8 @@ class _CatchChoiceTileState extends State<CatchChoiceTile> {
       CatchChoiceTileVariant.day => ConstrainedBox(
         constraints: const BoxConstraints(minHeight: CatchSpacing.s16),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: CatchSpacing.micro6),
+          // Text that fills the height still keeps off the edge.
+          padding: const EdgeInsets.all(CatchSpacing.micro6),
           child: Center(child: copy),
         ),
       ),

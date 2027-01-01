@@ -15,9 +15,7 @@ class CaptureAppFrame extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isIncomplete = ref.watch(
-      unexplainedFailuresProvider.select((errors) => errors.isNotEmpty),
-    );
+    final isIncomplete = ref.watch(frameSaysIncompleteProvider);
     return CatchNoticeOverlay(
       child: CatchBannerStatusScope(
         statuses: [

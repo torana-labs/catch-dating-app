@@ -155,7 +155,12 @@ Future<_ViewsState> _pump(
   await tester.pumpWidget(
     MaterialApp(
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(disableAnimations: reduceMotion),
+        data: MediaQuery.of(context).copyWith(
+          disableAnimations: reduceMotion,
+          // The test font's letters are about twice as wide as the app's. At
+          // half size the switcher's words fit side by side, as on a phone.
+          textScaler: const TextScaler.linear(.5),
+        ),
         child: Directionality(textDirection: direction, child: child!),
       ),
       home: CatchRoot(

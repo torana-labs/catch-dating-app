@@ -4486,6 +4486,7 @@
         "formProfilesScreen",
         "formProfileReviewScreen",
         "messagingPermissionsScreen",
+        "blockedPeopleScreen",
         "eventChatScreen",
         "eventProfileSharingScreen",
         "eventChatParticipantsScreen",

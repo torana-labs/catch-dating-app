@@ -37,7 +37,7 @@ class HostEventsMenu extends StatelessWidget {
             value: _EventsMenuItem.guide,
             label: l10n.hostEventsMenuGuide,
             sublabel: l10n.hostEventsMenuGuideNote,
-            icon: CatchIcons.event,
+            icon: CatchIcons.checklist,
           ),
         ],
         CatchActionMenuItem<_EventsMenuItem>(

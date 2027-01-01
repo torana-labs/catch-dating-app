@@ -3,11 +3,15 @@ import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_events/domain/organizer_event_venue.dart';
 import 'package:catch_host_app/events/event_defaults_changes.dart';
 import 'package:catch_host_app/events/event_defaults_pending_notice.dart';
+import 'package:catch_host_app/events/event_defaults_price_field.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
+import 'package:catch_host_app/events/offer_validity_text.dart';
 import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -26,6 +30,7 @@ class HostEventDefaultsBody extends StatelessWidget {
     this.onChange,
     this.onRetryUpdate,
     this.saving = false,
+    this.saveError,
     this.venues,
     this.marketCurrency = defaultCurrencyCode,
     this.marketTimeZone = defaultTimeZone,
@@ -47,6 +52,9 @@ class HostEventDefaultsBody extends StatelessWidget {
 
   /// A defaults save is on its way.
   final bool saving;
+
+  /// Why the last save did not go through.
+  final Object? saveError;
 
   /// The organizer's saved places, to name the usual one; null until read.
   final List<OrganizerEventVenue>? venues;
@@ -91,51 +99,59 @@ class HostEventDefaultsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    switch (state.status) {
-      case HostEventDefaultsStatus.loading:
-        return const CatchPageBody.screen(child: CatchLoadingIndicator());
-      case HostEventDefaultsStatus.error:
-        return CatchPageBody.screen(
-          child: CatchErrorState(
+    return CatchDataBody<ManagerEventSetupPreferences>(
+      data: switch (state.status) {
+        HostEventDefaultsStatus.loading => const CatchData.loading(),
+        HostEventDefaultsStatus.error => CatchData.failed(
+          CatchErrorState(
             title: l10n.hostEventsDefaultsErrorTitle,
             message: l10n.hostEventsErrorBody,
             retryLabel: l10n.hostEventsRetry,
             onRetry: onRetry,
           ),
-        );
-      case HostEventDefaultsStatus.missing:
-        return CatchPageBody.screen(
-          child: CatchEmptyState(
-            icon: CatchIcons.rules,
+        ),
+        HostEventDefaultsStatus.missing => CatchData.empty(
+          CatchEmptyState(
+            icon: CatchIcons.settings,
             title: l10n.hostEventsDefaultsPendingTitle,
             message: l10n.hostEventsDefaultsPendingBody,
+            actions: [
+              CatchButton(
+                key: const ValueKey<String>('event-defaults-check-again'),
+                label: l10n.hostEventsRetry,
+                onPressed: onRetry,
+              ),
+            ],
           ),
-        );
-      case HostEventDefaultsStatus.ready:
-        break;
-    }
-    final preferences = state.preferences!;
-    final duration = preferences.usualDurationMinutes;
-    final validity = preferences.offerValidityMinutes;
-    final change = saving || onRetryUpdate != null ? null : onChange;
-    // The starting price is in the defaults' currency; the organizer's market
-    // currency stands in until one is set.
-    final currency = preferences.currency ?? marketCurrency;
-    final factor = currencyDefinitionForCode(currency).minorUnitFactor;
-    int minorOf(num price) => (price * factor).round();
-    final refunds = preferences.refundPolicy ?? fallbackRefund;
-    final copy = catchFieldCopy(l10n);
-    final venueId = preferences.preferredVenueId;
-    final places = venues ?? const <OrganizerEventVenue>[];
-    final venue = usualVenue(venues, venueId);
-    return CatchPageBody.screen(
-      child: CatchStack(
-        gap: CatchStackGap.g16,
-        children: [
+        ),
+        HostEventDefaultsStatus.ready => CatchData.ready(state.preferences!),
+      },
+      sample: const ManagerEventSetupPreferences(),
+      sectionsBuilder: (preferences) {
+        final duration = preferences.usualDurationMinutes;
+        final validity = preferences.offerValidityMinutes;
+        final change = saving || onRetryUpdate != null ? null : onChange;
+        // The starting price is in the defaults' currency; the organizer's market
+        // currency stands in until one is set.
+        final currency = preferences.currency ?? marketCurrency;
+        final refunds = preferences.refundPolicy ?? fallbackRefund;
+        final copy = catchFieldCopy(l10n);
+        final venueId = preferences.preferredVenueId;
+        final places = venues ?? const <OrganizerEventVenue>[];
+        final venue = usualVenue(venues, venueId);
+        final noPlace = places.isEmpty && venueId == null;
+        return [
           if (onRetryUpdate case final retry?)
             HostEventDefaultsPendingNotice(
               key: const ValueKey<String>('event-defaults-unresolved'),
               onRetry: saving ? null : retry,
+              error: saveError,
+            )
+          else if (saveError case final error?)
+            CatchLocalizedErrorBanner(
+              error,
+              key: const ValueKey<String>('event-defaults-save-error'),
+              context: AppErrorContext.organizer,
             ),
           CatchMeter(
             key: const ValueKey<String>('event-defaults-set'),
@@ -150,32 +166,21 @@ class HostEventDefaultsBody extends StatelessWidget {
           CatchSection(
             title: context.l10n.hostEventSettingsTickets,
             children: [
-              CatchIndexRow(
-                title: context.l10n.hostEventSettingsStartingPrice,
-                subtitle: canPrice ? null : l10n.hostEventDefaultsPriceLocked,
-                onTap: null,
-                end: CatchRowEnd.control(
-                  CatchStepper(
-                    key: const ValueKey<String>('host-event-defaults-price'),
-                    value: (preferences.startingPriceMinor ?? 0) / factor,
-                    min: 0,
-                    max: 1000000,
-                    step: 50,
-                    valueLabelBuilder: (value) => EventFormatters.priceInPaise(
-                      minorOf(value),
-                      currencyCode: currency,
-                    ),
-                    decreaseSemanticLabel:
-                        context.l10n.hostEventSettingsLowerPrice,
-                    increaseSemanticLabel:
-                        context.l10n.hostEventSettingsRaisePrice,
-                    enabled: canPrice && change != null,
-                    onChanged: (value) => change?.call(
-                      preferences.copyWith(startingPriceMinor: minorOf(value)),
-                    ),
-                  ),
-                ),
+              HostEventDefaultPriceField(
+                key: const ValueKey<String>('host-event-defaults-price'),
+                amount: preferences.startingPriceMinor,
+                currency: currency,
+                help: canPrice ? null : l10n.hostEventDefaultsPriceLocked,
+                onSave: !canPrice || change == null
+                    ? null
+                    : (amount) => change(
+                        preferences.copyWith(startingPriceMinor: amount),
+                      ),
               ),
+            ],
+          ),
+          CatchSection(
+            children: [
               CatchIndexRow(
                 title: context.l10n.hostEventSettingsPlaces,
                 onTap: null,
@@ -241,46 +246,25 @@ class HostEventDefaultsBody extends StatelessWidget {
           CatchSection(
             title: l10n.hostEventsDefaultsEachEvent,
             children: [
-              CatchField<int>.control(
-                copy: copy,
+              CatchChoiceField<int>(
                 key: const ValueKey<String>('event-defaults-duration'),
-                title: l10n.hostsEventDefaultsUsualDuration,
-                contractExemption:
-                    'Organizer event default saved by its command.',
-                body: duration == null
-                    ? l10n.hostsEventDefaultsChooseEachEvent
-                    : EventFormatters.durationMinutes(duration),
-                icon: CatchIcons.time,
-                child: CatchChoiceInput<int>(
-                  values: durationChoices,
-                  itemLabelBuilder: EventFormatters.durationMinutes,
-                  selected: duration == null ? const <int>{} : {duration},
-                  mode: CatchChipMode.single,
-                  autoClose: true,
-                  onChanged: change == null
-                      ? null
-                      : (selection) {
-                          if (selection.isEmpty) return;
-                          change(
-                            preferences.copyWith(
-                              usualDurationMinutes: selection.single,
-                            ),
-                          );
-                        },
-                ),
+                label: l10n.hostsEventDefaultsUsualDuration,
+                placeholder: l10n.hostsEventDefaultsChooseEachEvent,
+                optional: true,
+                value: duration,
+                options: [
+                  for (final minutes in {...durationChoices, ?duration})
+                    CatchSelectionMenuItem(
+                      value: minutes,
+                      label: EventFormatters.durationMinutes(minutes),
+                    ),
+                ],
+                onChanged: change == null
+                    ? null
+                    : (minutes) => change(
+                        preferences.copyWith(usualDurationMinutes: minutes),
+                      ),
               ),
-              if (duration != null)
-                CatchField.action(
-                  copy: copy,
-                  key: const ValueKey<String>('event-defaults-clear-duration'),
-                  title: l10n.hostsEventDefaultsClearDuration,
-                  body: l10n.hostsEventDefaultsChooseEachEvent,
-                  onTap: change == null
-                      ? null
-                      : () => change(
-                          preferences.copyWith(usualDurationMinutes: null),
-                        ),
-                ),
               CatchField.input(
                 copy: copy,
                 key: ValueKey<String>(
@@ -305,63 +289,40 @@ class HostEventDefaultsBody extends StatelessWidget {
                         );
                       },
               ),
-              if (places.isEmpty)
-                CatchField.read(
-                  copy: copy,
-                  title: l10n.hostEventsDefaultsVenue,
-                  body: venueId == null && venues != null
-                      ? l10n.hostEventsDefaultsVenueNone
-                      : _venueValue(l10n, venue, venueId),
-                  icon: CatchIcons.location,
-                )
-              else
-                CatchField<String>.control(
-                  copy: copy,
-                  key: const ValueKey<String>('event-defaults-venue'),
-                  title: l10n.hostEventsDefaultsVenue,
-                  contractExemption:
-                      'Organizer event default saved by its command.',
-                  body: _venueValue(l10n, venue, venueId),
-                  icon: CatchIcons.location,
-                  child: CatchChoiceInput<String>(
-                    values: [for (final place in places) place.venueId],
-                    itemLabelBuilder: (id) => usualVenue(places, id)!.label,
-                    selected: venue == null
-                        ? const <String>{}
-                        : {venue.venueId},
-                    mode: CatchChipMode.single,
-                    autoClose: true,
-                    onChanged: change == null
-                        ? null
-                        : (selection) {
-                            if (selection.isEmpty) return;
-                            change(
-                              preferences.copyWith(
-                                preferredVenueId: selection.single,
-                              ),
-                            );
-                          },
-                  ),
-                ),
-              if (venueId != null)
-                CatchField.action(
-                  copy: copy,
-                  key: const ValueKey<String>('event-defaults-clear-venue'),
-                  title: l10n.hostsEventDefaultsClearVenue,
-                  body: l10n.hostsEventDefaultsChooseEachEvent,
-                  onTap: change == null
-                      ? null
-                      : () => change(
-                          preferences.copyWith(preferredVenueId: null),
-                        ),
-                ),
+              CatchChoiceField<String>(
+                key: const ValueKey<String>('event-defaults-venue'),
+                label: l10n.hostEventsDefaultsVenue,
+                placeholder: l10n.hostsEventDefaultsChooseEachEvent,
+                help: noPlace && venues != null
+                    ? l10n.hostEventsDefaultsVenueNone
+                    : null,
+                optional: true,
+                value: venueId,
+                options: [
+                  for (final place in places)
+                    CatchSelectionMenuItem(
+                      value: place.venueId,
+                      label: place.label,
+                    ),
+                  // A place since removed can still be taken out.
+                  if (venue == null && venueId != null)
+                    CatchSelectionMenuItem(
+                      value: venueId,
+                      label: l10n.hostEventsDefaultsVenueSet,
+                    ),
+                ],
+                onChanged: change == null || noPlace
+                    ? null
+                    : (id) =>
+                          change(preferences.copyWith(preferredVenueId: id)),
+              ),
             ],
           ),
-          ?policy,
+          if (state.status == HostEventDefaultsStatus.ready) ?policy,
           CatchSection(
-            title: context.l10n.hostEventSettingsRefunds,
+            title: l10n.hostEventSettingsRefunds,
             footer: CatchText(
-              context.l10n.hostEventSettingsRefundsBody,
+              l10n.hostEventSettingsRefundsBody,
               variant: CatchTextVariant.bodySmall,
               tone: CatchTextTone.secondary,
             ),
@@ -402,46 +363,25 @@ class HostEventDefaultsBody extends StatelessWidget {
           CatchSection(
             title: l10n.hostEventsDefaultsOffers,
             children: [
-              CatchField<int>.control(
-                copy: copy,
+              CatchChoiceField<int>(
                 key: const ValueKey<String>('event-defaults-offer-validity'),
-                title: l10n.hostsEventDefaultsOfferValidity,
-                contractExemption:
-                    'Organizer event default saved by its command.',
-                body: validity == null
-                    ? l10n.hostsEventDefaultsChooseEachEvent
-                    : _minutes(l10n, validity),
-                icon: CatchIcons.time,
-                child: CatchChoiceInput<int>(
-                  values: validityChoices,
-                  itemLabelBuilder: (value) => _minutes(l10n, value),
-                  selected: validity == null ? const <int>{} : {validity},
-                  mode: CatchChipMode.single,
-                  autoClose: true,
-                  onChanged: change == null
-                      ? null
-                      : (selection) {
-                          if (selection.isEmpty) return;
-                          change(
-                            preferences.copyWith(
-                              offerValidityMinutes: selection.single,
-                            ),
-                          );
-                        },
-                ),
+                label: l10n.hostsEventDefaultsOfferValidity,
+                placeholder: l10n.hostsEventDefaultsChooseEachEvent,
+                optional: true,
+                value: validity,
+                options: [
+                  for (final minutes in {...validityChoices, ?validity})
+                    CatchSelectionMenuItem(
+                      value: minutes,
+                      label: hostOfferValidityText(l10n, minutes),
+                    ),
+                ],
+                onChanged: change == null
+                    ? null
+                    : (minutes) => change(
+                        preferences.copyWith(offerValidityMinutes: minutes),
+                      ),
               ),
-              if (validity != null)
-                CatchField.action(
-                  copy: copy,
-                  key: const ValueKey<String>('event-defaults-clear-validity'),
-                  title: l10n.hostsEventDefaultsClearValidity,
-                  body: l10n.hostsEventDefaultsChooseEachEvent,
-                  onTap: change == null
-                      ? null
-                      : () => change(
-                          preferences.copyWith(offerValidityMinutes: null),
-                        ),
-                ),
               CatchField.input(
                 copy: copy,
                 key: ValueKey<String>(
@@ -472,8 +412,8 @@ class HostEventDefaultsBody extends StatelessWidget {
               ),
             ],
           ),
-        ],
-      ),
+        ];
+      },
     );
   }
 
@@ -481,19 +421,6 @@ class HostEventDefaultsBody extends StatelessWidget {
       onChange == null || saving || onRetryUpdate != null
       ? CatchTextInputMode.inactive
       : CatchTextInputMode.editable;
-
-  static String _venueValue(
-    AppLocalizations l10n,
-    OrganizerEventVenue? venue,
-    String? venueId,
-  ) =>
-      venue?.label ??
-      (venueId == null
-          ? l10n.hostsEventDefaultsChooseEachEvent
-          : l10n.hostEventsDefaultsVenueSet);
-
-  static String _minutes(AppLocalizations l10n, int value) =>
-      l10n.hostsEventDefaultsMinutes(minutes: value);
 
   static String? _tooLong(AppLocalizations l10n, String? value) =>
       value != null && value.trim().length > 1000

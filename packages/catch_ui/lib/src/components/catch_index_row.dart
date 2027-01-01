@@ -439,26 +439,6 @@ class CatchIndexRow extends StatelessWidget {
             onPointerDown: CatchRowPressSurface.shieldPress,
             child: end.control,
           );
-        } else if (end is CatchRowEndAnswers) {
-          side = Listener(
-            onPointerDown: CatchRowPressSurface.shieldPress,
-            child: Wrap(
-              spacing: CatchSpacing.s2,
-              children: [
-                for (final answer in end.answers)
-                  Semantics(
-                    selected: answer.chosen,
-                    child: CatchButton.row(
-                      key: answer.key,
-                      label: answer.label,
-                      semanticsLabel: answer.semanticLabel,
-                      chosen: answer.chosen,
-                      onPressed: answer.onPressed,
-                    ),
-                  ),
-              ],
-            ),
-          );
         } else if (end is CatchRowEndRing) {
           side = SizedBox.square(
             dimension: CatchIconSize.row,
@@ -576,9 +556,7 @@ class CatchIndexRow extends StatelessWidget {
               ?endValue?.badge?.label,
               if (endDetail.isNotEmpty) endDetail,
             ].join(', ');
-        // A row button's tap target reaches past its face.
-        final buttons = chip != null || end is CatchRowEndAnswers;
-        final separateEnd = buttons || end is CatchRowEndControl;
+        final separateEnd = chip != null || end is CatchRowEndControl;
         // The row reads as one node; a chip or a control keeps its own beside it.
         final row = Row(
           crossAxisAlignment: hasBody || (onTimeline && lead != null)
@@ -604,7 +582,9 @@ class CatchIndexRow extends StatelessWidget {
                           (time == null || main != null
                               ? 0
                               : CatchRowTimeLayout.widthOnTitle(context, time)),
-                endSlack: buttons ? CatchButton.rowTargetSlackOf(context) : 0,
+                endSlack: chip != null
+                    ? CatchButton.rowTargetSlackOf(context)
+                    : 0,
                 endShare: endShare,
                 leading: lead == null || !separateEnd
                     ? lead

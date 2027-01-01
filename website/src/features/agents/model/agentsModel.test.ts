@@ -6,6 +6,7 @@ import {
   agentRefusal,
   connectedByLabel,
   dayLabel,
+  deadlineLabel,
   linkedApprovalId,
   momentLabel,
   connectionRequestId,
@@ -82,10 +83,10 @@ it("prints names the agent chose without letting them change the page's words", 
 });
 
 it("says who connected an agent and when it was last active", () => {
-  expect(connectedByLabel(agent, "UTC")).toBe("Connected by Asha Rao on Dec 12, 2026");
-  expect(connectedByLabel({...agent, mine: true}, "UTC")).toBe("Connected by you on Dec 12, 2026");
-  expect(connectedByLabel({...agent, memberName: null}, "UTC")).toBe("Connected by a former team member on Dec 12, 2026");
-  expect(dayLabel(agent.lastActiveAt, "UTC")).toBe("Dec 22, 2026");
+  expect(connectedByLabel(agent, "UTC")).toBe("Connected by Asha Rao on 12 Dec 2026");
+  expect(connectedByLabel({...agent, mine: true}, "UTC")).toBe("Connected by you on 12 Dec 2026");
+  expect(connectedByLabel({...agent, memberName: null}, "UTC")).toBe("Connected by a former team member on 12 Dec 2026");
+  expect(dayLabel(agent.lastActiveAt, "UTC")).toBe("22 Dec 2026");
 });
 
 it("every tool an agent may use has a plain name in its activity", () => {
@@ -109,5 +110,6 @@ it("counts what an agent used today in words", () => {
 });
 
 it("a deadline shows its time in the reader's time zone", () => {
-  expect(momentLabel("2026-12-23T10:05:00Z", "Asia/Kolkata")).toBe("Dec 23, 2026, 3:35 PM");
+  expect(deadlineLabel("2026-12-23T10:05:00Z", "Asia/Kolkata")).toBe("23 Dec, 3:35 PM");
+  expect(momentLabel("2026-12-23T10:05:00Z", "Asia/Kolkata")).toBe("23 Dec 2026 · 3:35 PM");
 });

@@ -135,19 +135,21 @@ class HostProgramIdTrackerBody extends StatelessWidget {
               CatchRail(
                 label: l10n.hostProgramRoomsHotels,
                 children: [
-                  CatchChip.choice(
+                  CatchChip.selectable(
                     label: l10n.hostProgramGuestsAll,
                     selected: tracker.hotelId == null,
-                    mode: CatchChipMode.single,
-                    onPressed: () => onHotel(null),
+                    contractExemption:
+                        'A filter of this list; nothing is stored.',
+                    onChanged: (_) => onHotel(null),
                   ),
                   for (final hotel in tracker.hotels)
-                    CatchChip.choice(
+                    CatchChip.selectable(
                       label: hotel.name,
                       count: hotel.staying,
                       selected: hotel.hotelId == tracker.hotelId,
-                      mode: CatchChipMode.single,
-                      onPressed: () => onHotel(hotel.hotelId),
+                      contractExemption:
+                          'A filter of this list; nothing is stored.',
+                      onChanged: (_) => onHotel(hotel.hotelId),
                     ),
                 ],
               ),

@@ -126,19 +126,23 @@ void main() {
     await _pump(
       tester,
       _row(
-        CatchRowEnd.answers([
-          for (final (label, chosen) in const [
-            ('Came', true),
-            ("Didn't", false),
-          ])
-            CatchRowAnswer(
-              key: ValueKey<String>(label),
-              label: label,
-              chosen: chosen,
-              semanticLabel: 'Leela: $label',
-              onPressed: () => pressed.add(label),
+        CatchRowEnd.answer(
+          options: const [
+            CatchOption(
+              value: 'Came',
+              label: 'Came',
+              semanticLabel: 'Leela: Came',
             ),
-        ]),
+            CatchOption(
+              value: "Didn't",
+              label: "Didn't",
+              semanticLabel: "Leela: Didn't",
+            ),
+          ],
+          value: 'Came',
+          onChanged: pressed.add,
+          optionKeyBuilder: ValueKey<String>.new,
+        ),
         onTap: () => opened++,
       ),
     );
@@ -346,6 +350,40 @@ void main() {
         tester.getTopLeft(find.text('Connected')).dy,
         greaterThanOrEqualTo(tester.getBottomLeft(find.text('Memberships')).dy),
       );
+    }
+  });
+
+  testWidgets('at large text a switch drops before it breaks a word', (
+    tester,
+  ) async {
+    Future<(Rect, Rect)> rects(String title, double textScale) async {
+      await _pump(
+        tester,
+        CatchSettingRow(
+          title: title,
+          value: true,
+          onChanged: (_) {},
+          contractExemption: 'Test.',
+        ),
+        textScale: textScale,
+      );
+      return (
+        tester.getRect(find.text(title)),
+        tester.getRect(find.byType(CatchToggleInput)),
+      );
+    }
+
+    final (words, toggle) = await rects('Show newsletter', 2);
+    expect(toggle.top, greaterThanOrEqualTo(words.bottom));
+    expect(toggle.left, words.left);
+
+    // Shorter words, or ordinary text, leave it beside them.
+    for (final (title, scale) in [
+      ('Show it all', 2.0),
+      ('Show newsletter', 1.0),
+    ]) {
+      final (beside, end) = await rects(title, scale);
+      expect(end.left, greaterThan(beside.right), reason: title);
     }
   });
 

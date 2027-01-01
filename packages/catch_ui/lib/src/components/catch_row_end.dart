@@ -1,7 +1,9 @@
 import 'package:catch_ui/src/components/catch_action_menu.dart';
+import 'package:catch_ui/src/components/catch_answer_input.dart';
 import 'package:catch_ui/src/components/catch_checkbox_input.dart';
 import 'package:catch_ui/src/components/catch_icon_action.dart';
 import 'package:catch_ui/src/components/catch_index_row_parts.dart';
+import 'package:catch_ui/src/components/catch_option.dart';
 import 'package:catch_ui/src/components/catch_stepper.dart';
 import 'package:catch_ui/src/components/catch_toggle_input.dart';
 import 'package:flutter/foundation.dart' show internal;
@@ -49,11 +51,24 @@ sealed class CatchRowEnd {
   /// the cross that clears it.
   const factory CatchRowEnd.control(Widget control) = CatchRowEndControl;
 
-  /// Small buttons that answer the row in place: came or didn't, in, maybe or
-  /// not now. They sit beside the text, or together on the line under it, and
-  /// the answer given is ink.
-  const factory CatchRowEnd.answers(List<CatchRowAnswer> answers) =
-      CatchRowEndAnswers;
+  /// The answer about the row's person or thing, as a `CatchAnswerInput`: came
+  /// or didn't; yes, maybe or no. The buttons sit beside the text, or together
+  /// under it.
+  static CatchRowEnd answer<T extends Object>({
+    required List<CatchOption<T>> options,
+    required T? value,
+    required ValueChanged<T>? onChanged,
+    VoidCallback? onGivenPressed,
+    Key Function(T value)? optionKeyBuilder,
+  }) => CatchRowEndControl.answer(
+    CatchAnswerInput<T>(
+      options: options,
+      value: value,
+      onChanged: onChanged,
+      onGivenPressed: onGivenPressed,
+      optionKeyBuilder: optionKeyBuilder,
+    ),
+  );
 
   /// The ring of one answer to a question, which `CatchChoiceRow` ends in.
   /// Product code builds that row.
@@ -137,35 +152,8 @@ final class CatchRowEndControl extends CatchRowEnd {
         "A row's control is a kit switch, checkbox, stepper, menu or icon.",
       );
 
+  const CatchRowEndControl.answer(CatchAnswerInput<Object> input)
+    : control = input;
+
   final Widget control;
-}
-
-final class CatchRowEndAnswers extends CatchRowEnd {
-  const CatchRowEndAnswers(this.answers);
-
-  final List<CatchRowAnswer> answers;
-}
-
-/// One of the answers a row takes in place.
-@immutable
-class CatchRowAnswer {
-  const CatchRowAnswer({
-    this.key,
-    required this.label,
-    required this.chosen,
-    required this.onPressed,
-    this.semanticLabel,
-  });
-
-  final Key? key;
-  final String label;
-
-  /// Whether this is the answer given.
-  final bool chosen;
-
-  /// Null while the answer cannot change.
-  final VoidCallback? onPressed;
-
-  /// The answer's full words for a screen reader; null reads [label].
-  final String? semanticLabel;
 }

@@ -144,7 +144,7 @@ class HostResponsesBody extends StatelessWidget {
             body: l10n.hostFormsLoadMoreFailed,
             tone: CatchNoticeTone.danger,
             actions: [
-              CatchNoticeAction(
+              CatchNoticeAction.reload(
                 label: l10n.hostFormsTryAgain,
                 onPressed: onLoadMore,
               ),

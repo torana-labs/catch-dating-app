@@ -10,9 +10,9 @@ bool hostFormQuestionHasChoices(HostFormQuestionKind kind) =>
     kind == HostFormQuestionKind.singleChoice ||
     kind == HostFormQuestionKind.multiChoice;
 
-/// One question in the builder: a tile with the question, its kind, the
-/// Required or Optional chip and its choices as tags. Opened, it edits the
-/// wording and the choices in place, and More settings opens the rest.
+/// One question in the builder: a tile with the question, its kind,
+/// whether it is required, and its choices. Opened, it edits the wording,
+/// Required and the choices in place, and More settings opens the rest.
 class HostFormQuestionTile extends StatelessWidget {
   const HostFormQuestionTile({
     super.key,
@@ -53,35 +53,22 @@ class HostFormQuestionTile extends StatelessWidget {
           CatchIndexRow(
             title: label.isEmpty ? l10n.hostFormsQuestionUntitled : label,
             titleMaxLines: 3,
-            subtitle: hostFormQuestionKindText(l10n, question.kind),
+            subtitle:
+                '${hostFormQuestionKindText(l10n, question.kind)} · '
+                '${question.required ? l10n.hostFormsQuestionRequired : l10n.hostFormsQuestionOptional}',
             icon: CatchIcons.dragHandle,
             onTap: onOpen,
             density: CatchIndexRowSize.compact,
-            end: CatchRowEnd.answers([
-              CatchRowAnswer(
-                key: ValueKey<String>(
-                  'host-forms-question-required-${question.questionId}',
-                ),
-                label: question.required
-                    ? l10n.hostFormsQuestionRequired
-                    : l10n.hostFormsQuestionOptional,
-                chosen: question.required,
-                onPressed: () => onRequiredChanged(!question.required),
-              ),
-            ]),
+            end: const CatchRowEnd.opens(),
           ),
           if (choices && !open)
-            CatchStack(
-              direction: CatchStackDirection.row,
-              gap: CatchStackGap.g6,
-              wrap: true,
-              children: [
+            CatchText(
+              [
                 for (final (index, option) in question.options.indexed)
-                  CatchChip.tag(
-                    label: hostFormChoiceLabel(l10n, option.label, index),
-                    size: CatchChipSize.sm,
-                  ),
-              ],
+                  hostFormChoiceLabel(l10n, option.label, index),
+              ].join(' · '),
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
             ),
           if (open) ...[
             CatchSection(
@@ -97,6 +84,18 @@ class HostFormQuestionTile extends StatelessWidget {
                       'The wording is saved with the form draft, whose own '
                       'validation runs before it publishes.',
                   onChanged: onLabelChanged,
+                ),
+                CatchField.toggle(
+                  key: ValueKey<String>(
+                    'host-forms-question-required-${question.questionId}',
+                  ),
+                  copy: catchFieldCopy(l10n),
+                  title: l10n.hostFormsQuestionRequired,
+                  contractExemption:
+                      'Whether an answer is needed is saved with the form '
+                      'draft.',
+                  value: question.required,
+                  onChanged: onRequiredChanged,
                 ),
                 if (choices)
                   for (final (index, option) in question.options.indexed)
@@ -117,10 +116,11 @@ class HostFormQuestionTile extends StatelessWidget {
               wrap: true,
               children: [
                 if (choices)
-                  CatchChip.filter(
+                  CatchButton(
                     label: l10n.hostFormsQuestionAddChoice,
                     leading: CatchIcon(CatchIcons.add),
-                    size: CatchChipSize.sm,
+                    variant: CatchButtonVariant.secondary,
+                    size: CatchButtonSize.sm,
                     onPressed: onAddOption,
                   ),
                 if (onSettings case final onSettings?)

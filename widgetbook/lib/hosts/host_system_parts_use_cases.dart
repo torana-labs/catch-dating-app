@@ -288,14 +288,12 @@ Widget hostEventCloseOutRowUseCase(BuildContext context) => CatchStack(
     HostEventCloseOutRow(
       attendee: _attendee('a-ishaan', 'Ishaan Bose'),
       came: null,
-      onCame: widgetbookNoop,
-      onNoShow: widgetbookNoop,
+      onMark: (_) {},
     ),
     HostEventCloseOutRow(
       attendee: _attendee('a-neel', 'Neel Desai'),
       came: false,
-      onCame: widgetbookNoop,
-      onNoShow: widgetbookNoop,
+      onMark: (_) {},
     ),
   ],
 );

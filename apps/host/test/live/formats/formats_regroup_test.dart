@@ -128,7 +128,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Edit rotations'));
+    await tester.tap(find.text('Change the pairs'));
     expect(edits, 1);
   });
 }
