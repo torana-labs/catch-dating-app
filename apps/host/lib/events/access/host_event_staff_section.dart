@@ -83,7 +83,7 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
           ),
           dividers: error == null
               ? CatchSectionPlacement.between
-              : CatchSectionPlacement.none,
+              : CatchSectionPlacement.spaced,
           more: loading
               ? null
               : CatchSectionMore(

@@ -303,6 +303,9 @@ List<Object> _door(
   watchEventProvider(
     _request.eventId,
   ).overrideWithValue(AsyncData(event ?? events_fixtures.tonightEvent)),
+  watchOrganizerProvider(
+    _request.organizerId,
+  ).overrideWithValue(AsyncData<Organizer?>(_organizer)),
 ];
 
 HostEventStaffList _doorStaff() => HostEventStaffList(

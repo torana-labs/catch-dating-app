@@ -84,6 +84,8 @@ class _OrganizerMomentsScreenState
             key: const ValueKey('moment-create'),
             label: l.hostMomentsNew,
             icon: CatchIcons.add,
+            // The whole name of the event stays beside it on a phone.
+            compact: CatchTopBarActionMode.icon,
             onPressed: () => _startEdit(null),
           ),
         ),
@@ -119,12 +121,6 @@ class _OrganizerMomentsScreenState
                     CatchLocalizedErrorBanner(error),
                   CatchIndexRow(
                     key: ValueKey('moment-${moment.momentId}'),
-                    marker: switch (moment.status) {
-                      OrganizerMomentStatus.draft => CatchIndexRowTone.neutral,
-                      OrganizerMomentStatus.armed => CatchIndexRowTone.info,
-                      OrganizerMomentStatus.paused => CatchIndexRowTone.warning,
-                      OrganizerMomentStatus.done => CatchIndexRowTone.success,
-                    },
                     title: moment.name,
                     titleMaxLines: 3,
                     meta: [
