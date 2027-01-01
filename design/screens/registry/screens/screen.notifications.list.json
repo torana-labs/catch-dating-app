@@ -71,7 +71,7 @@
         "symbol": "ActivityNotificationRepository"
       }
     ],
-    "notes": "notificationsScreen is the ActivityScreen nested under the Dashboard shell route. It watches uidProvider and activity notifications at the route edge, resolves a NotificationsListState with injected clock/grouping, delegates provider-free body rendering to ActivitySection.fromState, and keeps mark-all-read plus route-opening side effects in the route/controller boundary."
+    "notes": "notificationsScreen is the ActivityScreen nested under the Dashboard shell route. It watches uidProvider and activity notifications at the route edge, resolves a NotificationsListState with injected clock/grouping, delegates provider-free body rendering to ActivitySection, and keeps mark-all-read plus route-opening side effects in the route/controller boundary."
   },
   "designRefs": [
     {
@@ -373,7 +373,7 @@
     }
   ],
   "composition": {
-    "currentLayout": "ActivityScreen watches uid/activity providers at the route edge, builds NotificationsListState with an injected clock, owns mark-all-read and row-route side effects, and composes ActivitySection.fromState for provider-free body rendering.",
+    "currentLayout": "ActivityScreen watches uid/activity providers at the route edge, builds NotificationsListState with an injected clock, owns mark-all-read and row-route side effects, and composes ActivitySection for provider-free body rendering.",
     "targetLayout": "Continue using NotificationsListState as the route adapter while future visual parity edits adjust only provider-free sections, rows, and references.",
     "sections": [
       {
@@ -416,7 +416,7 @@
           "file": "apps/consumer/lib/home/widgets/activity_section.dart",
           "symbol": "ActivitySection"
         },
-        "currentOwner": "ActivitySection.fromState",
+        "currentOwner": "ActivitySection",
         "targetOwner": "provider-free activity body state section",
         "dependencies": [
           "catch.surface"
@@ -427,7 +427,7 @@
           "empty_activity",
           "notifications_activity"
         ],
-        "migration": "Closed for the route path: ActivitySection.fromState receives adapter state, retry callbacks, and route callbacks. The legacy uid constructor remains for existing Widgetbook/lab call sites.",
+        "migration": "Closed for the route path: ActivitySection receives adapter state, retry callbacks, and route callbacks. The legacy uid constructor remains for existing Widgetbook/lab call sites.",
         "previewIds": [
           "ActivitySection/Section states"
         ]
@@ -438,13 +438,13 @@
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
-          "NotificationDayList"
+          "ActivitySection"
         ],
         "flutter": {
           "file": "apps/consumer/lib/home/widgets/activity_section.dart",
-          "symbol": "NotificationDayList"
+          "symbol": "ActivitySection"
         },
-        "currentOwner": "NotificationsListState + NotificationDayList",
+        "currentOwner": "NotificationsListState + ActivitySection",
         "targetOwner": "provider-free notification day groups",
         "dependencies": [
           "catch.surface"
@@ -502,7 +502,7 @@
     {
       "id": "DP-NOTIFICATIONS-003",
       "status": "closed",
-      "nextAction": "Closed by NotificationsListState adapter with injected clock/grouping, explicit unread action lifecycle, row route intents, and provider-free ActivitySection.fromState composition."
+      "nextAction": "Closed by NotificationsListState adapter with injected clock/grouping, explicit unread action lifecycle, row route intents, and provider-free ActivitySection composition."
     },
     {
       "id": "DP-NOTIFICATIONS-004",

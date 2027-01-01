@@ -30,19 +30,19 @@ Widget dashboardActivitySignedOutStateReview(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Grouped rows',
-  type: NotificationDayList,
+  name: 'Section states',
+  type: ActivitySection,
   path: '[P1 product surfaces]/Dashboard activity',
 )
 Widget dashboardNotificationDayGroupsReview(BuildContext context) {
   return WidgetbookPageCatalogFrame(
-    title: 'NotificationDayList',
+    title: 'ActivitySection',
     contractId: 'dashboard.activity.day_groups',
     children: [
       WidgetbookPageStateCard(
         label: 'today and earlier',
         child: WidgetbookDashboardPrimitiveFrame(
-          child: NotificationDayList(groups: _notificationDayGroups()),
+          child: ActivitySection(groups: _notificationDayGroups()),
         ),
       ),
     ],

@@ -1,13 +1,9 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/home/activity_screen.dart';
-import 'package:catch_consumer_app/home/notifications_list_state.dart';
-import 'package:catch_consumer_app/home/notifications_list_view_model.dart';
 import 'package:catch_consumer_app/home/widgets/activity_section.dart';
-import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/data/activity_notification_repository.dart';
 import 'package:catch_messaging/domain/activity_notification.dart';
 import 'package:catch_test_support/design_fixtures/utility_surface_fixtures.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
@@ -82,49 +78,6 @@ Widget activityScreenStates(BuildContext context) {
     ],
   );
 }
-
-@widgetbook.UseCase(
-  name: 'Section states',
-  type: ActivitySection,
-  path: '[P3 utility surfaces]/Notifications',
-)
-Widget activitySectionStates(BuildContext context) {
-  return WidgetbookPageCatalogFrame(
-    title: 'ActivitySection',
-    contractId: 'screen.notifications.list.activity_body',
-    children: [
-      for (final (label, notifications) in [
-        ('loading', const AsyncLoading<List<ActivityNotification>>()),
-        ('empty', const AsyncData(<ActivityNotification>[])),
-        (
-          'error',
-          AsyncError<List<ActivityNotification>>(
-            StateError('Activity unavailable'),
-            StackTrace.empty,
-          ),
-        ),
-        ('grouped read and unread', AsyncData(_notifications)),
-      ])
-        WidgetbookPageStateCard(
-          label: label,
-          child: Builder(
-            builder: (context) => ActivitySection.fromState(
-              state: buildNotificationsListState(
-                l10n: context.l10n,
-                uid: const AsyncData<String?>(widgetbookUtilityViewerUid),
-                notifications: notifications,
-                now: DateTime.now(),
-              ),
-              onRetry: widgetbookNoop,
-              onOpen: _ignoreRoute,
-            ),
-          ),
-        ),
-    ],
-  );
-}
-
-void _ignoreRoute(NotificationRowDisplay _) {}
 
 Widget notificationRowStates(BuildContext context) {
   return WidgetbookPageCatalogFrame(

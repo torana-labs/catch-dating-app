@@ -2626,13 +2626,6 @@
     "x-owner": "product",
     "x-surface": "dashboard.presentation.widgets.activity_section"
   },
-  "dashboardActivitySectionMessageCouldNotLoadActivity": "Try again in a moment.",
-  "@dashboardActivitySectionMessageCouldNotLoadActivity": {
-    "description": "Product copy used by apps/consumer/lib/home/widgets/activity_section.dart (message).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.activity_section"
-  },
   "dashboardActivitySectionTitleNoNewActivity": "Nothing new",
   "@dashboardActivitySectionTitleNoNewActivity": {
     "description": "Product copy used by apps/consumer/lib/home/widgets/activity_section.dart (title).",
