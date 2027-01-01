@@ -27,6 +27,7 @@ void main() {
     tester,
   ) async {
     var value = const EventSuccessQuestionnaireConfig.customTemplate();
+    final before = value.customQuestions.first.prompt;
     await _pumpEditor(tester, value: value, onChanged: (next) => value = next);
 
     final prompt = find.descendant(
@@ -47,10 +48,7 @@ void main() {
 
     await tester.enterText(prompt, '');
     await tester.pump();
-    expect(
-      value.customQuestions.first.prompt,
-      'What made you laugh this week?',
-    );
+    expect(value.customQuestions.first.prompt, before);
     expect(
       find.text('Write something here. Until then we keep the last wording.'),
       findsOneWidget,

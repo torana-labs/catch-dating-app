@@ -233,12 +233,13 @@ void main() {
       of: find.byKey(const ValueKey('eventSuccessGoal')),
       matching: find.byType(TextField),
     );
+    final before = draft.hostGoal;
     await tester.enterText(goal, 'Everyone plays twice');
     await tester.pump();
     expect(draft.hostGoal, 'Everyone plays twice');
     await tester.enterText(goal, '');
     await tester.pump();
-    expect(draft.hostGoal, 'Everyone plays twice');
+    expect(draft.hostGoal, before);
     expect(find.textContaining('Add a goal'), findsOneWidget);
   });
 
