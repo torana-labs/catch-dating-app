@@ -42,89 +42,89 @@ class HostLiveNeedsBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CatchPageBody.sections([
-          CatchText(
-            l10n.hostLiveNeedsPageTitle,
-            variant: CatchTextVariant.pageTitle,
+      CatchText(
+        l10n.hostLiveNeedsPageTitle,
+        variant: CatchTextVariant.pageTitle,
+      ),
+      if (alerts.leftOut.isNotEmpty)
+        CatchSection(
+          key: const ValueKey<String>('host-live-needs-left-out'),
+          kicker: l10n.eventSuccessControlRoomExclusionAlertBody(
+            count: alerts.leftOut.length,
+            minutes: alerts.leftOutMinutes,
           ),
-          if (alerts.leftOut.isNotEmpty)
-            CatchSection(
-              key: const ValueKey<String>('host-live-needs-left-out'),
-              kicker: l10n.eventSuccessControlRoomExclusionAlertBody(
-                count: alerts.leftOut.length,
-                minutes: alerts.leftOutMinutes,
+          title: l10n.eventSuccessControlRoomExclusionAlertTitle,
+          children: [
+            for (final person in alerts.leftOut)
+              CatchIndexRow(
+                key: ValueKey<String>('host-live-left-out-${person.uid}'),
+                title:
+                    person.name ??
+                    l10n.eventSuccessEventSuccessHostSharedVisiblecopyAttendee,
+                leading: CatchAvatar(
+                  size: GeneratedCatchSizeTokens.avatarSm,
+                  name: person.name ?? '',
+                  imageUrl: person.photoUrl,
+                ),
+                marker: CatchIndexRowTone.warning,
+                onTap: null,
+                end: const CatchRowEnd.none(),
               ),
-              title: l10n.eventSuccessControlRoomExclusionAlertTitle,
-              children: [
-                for (final person in alerts.leftOut)
-                  CatchIndexRow(
-                    key: ValueKey<String>('host-live-left-out-${person.uid}'),
-                    title:
-                        person.name ??
-                        l10n.eventSuccessEventSuccessHostSharedVisiblecopyAttendee,
-                    leading: CatchAvatar(
-                      size: GeneratedCatchSizeTokens.avatarSm,
-                      name: person.name ?? '',
-                      imageUrl: person.photoUrl,
+          ],
+        ),
+      if (alerts.intros.isNotEmpty)
+        CatchSection(
+          key: const ValueKey<String>('host-live-needs-intros'),
+          title: l10n.eventSuccessEventSuccessHostSharedTextHelpMeSayHi,
+          children: [
+            for (final intro in alerts.intros)
+              CatchIndexRow(
+                key: ValueKey<String>('host-live-intro-${intro.id}'),
+                title:
+                    intro.requesterName ??
+                    l10n.eventSuccessEventSuccessHostSharedVisiblecopyAttendee,
+                subtitle: l10n
+                    .eventSuccessEventSuccessHostSharedVisiblecopyAskedForHelpMeeting(
+                      targetName:
+                          intro.targetName ??
+                          l10n.eventSuccessEventSuccessHostSharedVisiblecopyThisAttendee,
                     ),
-                    marker: CatchIndexRowTone.warning,
-                    onTap: null,
-                    end: const CatchRowEnd.none(),
-                  ),
-              ],
-            ),
-          if (alerts.intros.isNotEmpty)
-            CatchSection(
-              key: const ValueKey<String>('host-live-needs-intros'),
-              title: l10n.eventSuccessEventSuccessHostSharedTextHelpMeSayHi,
-              children: [
-                for (final intro in alerts.intros)
-                  CatchIndexRow(
-                    key: ValueKey<String>('host-live-intro-${intro.id}'),
-                    title:
-                        intro.requesterName ??
-                        l10n.eventSuccessEventSuccessHostSharedVisiblecopyAttendee,
-                    subtitle: l10n
-                        .eventSuccessEventSuccessHostSharedVisiblecopyAskedForHelpMeeting(
-                          targetName:
-                              intro.targetName ??
-                              l10n.eventSuccessEventSuccessHostSharedVisiblecopyThisAttendee,
-                        ),
-                    body: intro.note,
-                    leading: CatchAvatar(
-                      size: GeneratedCatchSizeTokens.avatarSm,
-                      name: intro.requesterName ?? '',
-                      imageUrl: intro.requesterPhotoUrl,
-                    ),
-                    onTap: null,
-                    end: const CatchRowEnd.none(),
-                  ),
-              ],
-            ),
-          if (error case final error?)
-            CatchLocalizedErrorBanner(
-              error,
-              key: const ValueKey<String>('host-live-needs-error'),
-              onRetry: onRetry,
-            ),
-          if (needs.isEmpty && alerts.isEmpty)
-            CatchSection(
-              note: checking ? l10n.hostLiveNeedsChecking : null,
-              empty: checking || error != null ? null : l10n.hostLiveNeedsEmpty,
-              children: const [],
-            ),
-          // Each row says what happened, so the kinds need no headings.
-          if (needs.isNotEmpty)
-            CatchSection(
-              children: [
-                for (final need in needs)
-                  HostLiveNeedRow(
-                    key: ValueKey<String>('host-live-needs-${need.id}'),
-                    need: need,
-                    now: now,
-                    onAction: () => onOpenNeed(need),
-                  ),
-              ],
-            ),
+                body: intro.note,
+                leading: CatchAvatar(
+                  size: GeneratedCatchSizeTokens.avatarSm,
+                  name: intro.requesterName ?? '',
+                  imageUrl: intro.requesterPhotoUrl,
+                ),
+                onTap: null,
+                end: const CatchRowEnd.none(),
+              ),
+          ],
+        ),
+      if (error case final error?)
+        CatchLocalizedErrorBanner(
+          error,
+          key: const ValueKey<String>('host-live-needs-error'),
+          onRetry: onRetry,
+        ),
+      if (needs.isEmpty && alerts.isEmpty)
+        CatchSection(
+          note: checking ? l10n.hostLiveNeedsChecking : null,
+          empty: checking || error != null ? null : l10n.hostLiveNeedsEmpty,
+          children: const [],
+        ),
+      // Each row says what happened, so the kinds need no headings.
+      if (needs.isNotEmpty)
+        CatchSection(
+          children: [
+            for (final need in needs)
+              HostLiveNeedRow(
+                key: ValueKey<String>('host-live-needs-${need.id}'),
+                need: need,
+                now: now,
+                onAction: () => onOpenNeed(need),
+              ),
+          ],
+        ),
     ], lane: CatchPageBodySize.reading);
   }
 }
