@@ -22,6 +22,7 @@ import {applyPrepaidIntent, applySubscriptionSnapshot} from
 import {catchProject, connectionId, dayMillis, hostCollectedPayment, now,
   organizerId, plan, planId, readyConnection, seedStore, subscription,
   testDeps} from "./testFixture";
+import {renewalReminderDue} from "./renewals";
 import type {HostMembershipRuntime} from "./runtime";
 
 // A host disconnects Razorpay with members on it, through the deployed
@@ -281,6 +282,12 @@ emulated("a member the host paused keeps the days they paid for", async () => {
   assert.deepEqual(await membershipOf("member-1"), paid);
   assert.equal(h.pushes.length, 2);
 
+  // Nobody is asked to renew what can't be renewed any more.
+  for (const day of [-7, -3, -1, 0, 1]) {
+    assert.equal(renewalReminderDue(paid, {hostPaused: false,
+      nowMillis: periodEnd + day * dayMillis}), null);
+  }
+
   // The daily renewal job ends it on its last day, without a grace period.
   const membershipId = hostMembershipId(organizerId, "member-1");
   await applyPrepaidIntent({db, membershipId, intent: "periodEnded",
@@ -291,6 +298,8 @@ emulated("a member the host paused keeps the days they paid for", async () => {
   const ended = await membershipOf("member-1");
   assert.equal(ended.status, "expired");
   assert.equal(membershipIsEntitled(ended, periodEnd), false);
+  assert.equal(renewalReminderDue(ended, {hostPaused: false,
+    nowMillis: periodEnd}), null);
 });
 
 emulated("open payment pages close, and one that can't doesn't hold the " +
