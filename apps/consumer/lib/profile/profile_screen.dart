@@ -14,6 +14,7 @@ import 'package:catch_platform/brand/live_brand.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/profile_insights.dart';
@@ -109,6 +110,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   void _open(YouDestination destination) {
+    if (destination == YouDestination.finish) {
+      unawaited(
+        context.push(
+          profileCompletionLocation(from: Routes.profileScreen.path),
+        ),
+      );
+      return;
+    }
     final route = switch (destination) {
       YouDestination.plans => Routes.calendarScreen,
       YouDestination.forms => Routes.formProfilesScreen,
@@ -118,7 +127,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       YouDestination.settings => Routes.settingsScreen,
       YouDestination.edit => Routes.profileEditScreen,
       YouDestination.activity => Routes.youActivityScreen,
-      YouDestination.hostApp => null,
+      YouDestination.finish || YouDestination.hostApp => null,
     };
     if (route != null) {
       unawaited(context.pushNamed(route.name));

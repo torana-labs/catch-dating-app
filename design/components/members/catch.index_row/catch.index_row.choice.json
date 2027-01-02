@@ -1,0 +1,28 @@
+{
+  "id": "catch.index_row.choice",
+  "symbol": "CatchChoiceRow",
+  "file": "packages/catch_ui/lib/src/components/catch_choice_row.dart",
+  "summary": "One answer to a question that takes one answer: what it is, what choosing it means, and a ring at its end.",
+  "states": [
+    "default",
+    "selected",
+    "disabled-by-null-action",
+    "locked-selected"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.index_row",
+    "parentConceptId": "catch.index_row",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.index_row"
+  },
+  "level": "L3",
+  "roleNoun": "Row",
+  "naming": {
+    "useCase": "Choice",
+    "comparedWith": [
+      "catch.index_row"
+    ],
+    "reason": "The choice row of R6. The answers to one question stand under each other in one section. CatchChoiceTile is for things compared side by side: a kind of event, a day, a room."
+  }
+}

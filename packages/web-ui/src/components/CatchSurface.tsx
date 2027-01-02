@@ -50,7 +50,7 @@ export interface CatchSurfaceProps extends Omit<HTMLAttributes<HTMLElement>, "co
   block?: CatchSurfaceBlock;
   /** Spotlight: a format or ink. Band: a format, ink, tile, indigo or sky. Ignored for other blocks. */
   color?: CatchSurfaceColor | CatchWebBandColor;
-  /** sm 12, md 16, lg 20 or none; a band also takes the web's compact and page. Defaults by block: plain none, spotlight and floating lg, a tile in a box sm, else md; a band's is vertical. */
+  /** sm 12, md 16, lg 20 or none; a band also takes the web's compact and page. Defaults by block: plain none, floating lg, a tile in a box sm, else md; a band's is vertical. */
   padding?: CatchSurfacePadding | CatchWebBandPadding;
   /** Band only (web): how wide its content runs. Defaults to content. */
   bandWidth?: CatchSurfaceBandWidth;
@@ -113,7 +113,8 @@ const childInBox: Record<CatchSurfaceBlock, boolean | undefined> = {plain: undef
 
 function defaultPadding(block: CatchSurfaceBlock, inside: boolean): CatchSurfacePadding {
   if (block === "plain") return "none";
-  if (block === "spotlight" || block === "floating" || block === "band") return "lg";
+  if (block === "floating" || block === "band") return "lg";
+  if (block === "spotlight") return "md";
   return inside ? "sm" : "md";
 }
 

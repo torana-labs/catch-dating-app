@@ -57,6 +57,10 @@ abstract final class CatchTopBarTokens {
   /// Under a phone bar's row.
   static const double compactPaddingBottom = CatchSpacing.s2;
 
+  /// A phone bar's one row of controls, with the room above and under it.
+  static const double rowExtent =
+      compactPaddingTop + controlExtent + compactPaddingBottom;
+
   /// Between the context line, the title and the status line.
   static const double titleStackGap = CatchSpacing.micro2;
 

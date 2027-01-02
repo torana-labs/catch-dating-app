@@ -79,7 +79,6 @@ ChatRouteState chatRouteState(Ref ref, ChatRouteStateArgs args) {
     suvbotActionsAsync: suvbotActionsState,
     profile: profile,
     hostProfile: lookupState.hostProfile,
-    reportUserPending: ref.watch(ChatController.reportUserMutation).isPending,
     blockUserPending: ref.watch(ChatController.blockUserMutation).isPending,
   );
 

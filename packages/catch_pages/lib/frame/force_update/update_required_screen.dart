@@ -4,7 +4,8 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/frame/force_update/update_required_controller.dart';
 import 'package:catch_pages/frame/force_update/update_required_keys.dart';
 import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,36 +19,23 @@ class UpdateRequiredScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final config = ref.watch(appVersionConfigProvider);
-
+    final opening = ref.watch(UpdateRequiredController.openStoreMutation);
     return UpdateRequiredBody(
-      onUpdateNow: () async {
-        final platform = defaultTargetPlatform;
-        final controller = ref.read(updateRequiredControllerProvider);
-
-        try {
-          final opened = await controller.openStore(
-            platform: platform,
-            config: config,
-          );
-          if (!context.mounted) {
-            return;
-          }
-          if (!opened) {
-            showCatchNoticeError(
-              context,
-              const ExternalActionException(
-                'Could not open the app store. Please update ${Brand.name} '
-                'from your device\'s app store.',
-              ),
+      error: failedMutationError(opening),
+      onUpdateNow: () =>
+          UpdateRequiredController.openStoreMutation.run(ref, (tx) async {
+            final opened = await tx
+                .get(updateRequiredControllerProvider)
+                .openStore(
+                  platform: defaultTargetPlatform,
+                  config: ref.read(appVersionConfigProvider),
+                );
+            if (opened) return;
+            throw const ExternalActionException(
+              'Could not open the app store. Please update ${Brand.name} '
+              'from your device\'s app store.',
             );
-          }
-        } catch (error) {
-          if (context.mounted) {
-            showCatchNoticeError(context, error);
-          }
-        }
-      },
+          }).ignore(),
     );
   }
 }
@@ -57,9 +45,12 @@ class UpdateRequiredScreen extends ConsumerWidget {
 /// Drawn as the app's standard empty state, like the other full-screen
 /// states: an icon tile, a section title, a short message and one action.
 class UpdateRequiredBody extends StatelessWidget {
-  const UpdateRequiredBody({super.key, required this.onUpdateNow});
+  const UpdateRequiredBody({super.key, required this.onUpdateNow, this.error});
 
   final VoidCallback onUpdateNow;
+
+  /// Why the store did not open.
+  final Object? error;
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +61,7 @@ class UpdateRequiredBody extends StatelessWidget {
         title: l10n.forceUpdateUpdateRequiredScreenTextUpdateRequired,
         message: l10n.forceUpdateUpdateRequiredScreenTextANewVersionOf,
         actions: [
+          if (error case final error?) CatchLocalizedErrorBanner(error),
           CatchButton(
             key: UpdateRequiredKeys.updateNowButton,
             label: l10n.forceUpdateUpdateRequiredScreenLabelUpdateNow,

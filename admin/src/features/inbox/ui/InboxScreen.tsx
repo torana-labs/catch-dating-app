@@ -1,3 +1,4 @@
+import {dateTime, readerTimeZone, weekdayDayMonthTime} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import {
   CatchAdminLoadBoundary,
@@ -210,8 +211,7 @@ function timeline(item: InboxItem, journey: readonly JourneyStep[]): CatchSectio
   const steps: CatchSectionStep[] = journey.map((step) => ({
     title: step.title,
     ...(step.detail ? {subtitle: step.detail} : {}),
-    meta: new Intl.DateTimeFormat("en-IN", {weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit"})
-      .format(new Date(step.occurredAt)),
+    meta: weekdayDayMonthTime(step.occurredAt, readerTimeZone),
     state: "done",
     ...(step.tone === "danger" ? {tone: "danger" as const} : step.tone === "warning" ? {tone: "warning" as const} : {}),
   }));
@@ -622,8 +622,7 @@ function FillInSheet({controller, item, title, name: startName, onSubmit, onClos
   );
 }
 
-const eventWhen = (iso: string) => new Date(iso).toLocaleString("en-IN",
-  {dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata"});
+const eventWhen = (iso: string) => dateTime(iso, "Asia/Kolkata");
 
 /** Publishing puts one imported event on the organizer's page, read-only: guests still book on the source page. */
 function EventPublishSheet({controller, intakeRequestId, review, onClose}: {

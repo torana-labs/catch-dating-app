@@ -5,7 +5,8 @@
   "captureIds": [
     "host_event_door_access",
     "host_event_door_access_groups",
-    "host_event_door_access_staff",
+    "host_event_door_access_add",
+    "host_event_door_access_add_group",
     "host_event_door_access_staff_empty",
     "host_event_door_access_staff_loading",
     "host_event_door_access_staff_error",

@@ -1,3 +1,4 @@
+import {monthDay} from "@catch/web-data/dates";
 import {interpolateContent as fill} from "@content/interpolate";
 import {weddingsCopy} from "@content/weddings";
 import {catchPhoneDisplay, catchPhoneE164} from "@catch/web-ui/phone";
@@ -107,7 +108,7 @@ export function toggleOption(values: readonly string[], value: string): string[]
 export function shortDate(date: string) {
   const [year, month, day] = date.split("-").map(Number);
   if (!year || !month || !day) return date;
-  return new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short", timeZone: "UTC"}).format(Date.UTC(year, month - 1, day));
+  return monthDay(Date.UTC(year, month - 1, day), "UTC");
 }
 
 /** Step 2's summary of step 1: where, from when and how many. */

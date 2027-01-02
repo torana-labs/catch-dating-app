@@ -2,6 +2,7 @@ import 'package:catch_organizers/data/host_event_staff_repository.dart';
 import 'package:catch_organizers/domain/organizer_tags.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/cache/cache_tags.dart';
+import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'host_event_staff_controller.g.dart';
@@ -17,6 +18,9 @@ class HostEventStaffController {
   const HostEventStaffController(this._ref);
 
   final Ref _ref;
+
+  /// Copies the link staff open the door with.
+  static final copyLinkMutation = Mutation<void>();
 
   Future<HostEventStaffList> list({
     required String organizerId,

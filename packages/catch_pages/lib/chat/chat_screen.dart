@@ -284,7 +284,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       mutations: [
         ChatController.sendMessageMutation,
         ChatController.sendImageMutation,
-        ChatController.reportUserMutation,
         ChatController.blockUserMutation,
         SuvbotController.requestMutation,
       ],

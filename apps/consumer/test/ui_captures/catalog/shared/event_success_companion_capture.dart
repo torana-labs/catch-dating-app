@@ -51,8 +51,8 @@ final eventTicketCodeCapture = eventTicketCodeProvider.overrideWith(
   ),
 );
 
-/// The companion action a capture shows mid-save. The screen reads each
-/// action's pending flag, so the capture passes the flag straight in.
+/// The companion action a capture shows mid-save, or failed. The screen reads
+/// each action's state, so the capture passes it straight in.
 enum EventSuccessCompanionMutationCaptureMode {
   selfCheckInPending,
   firstHelloStartPending,
@@ -62,6 +62,7 @@ enum EventSuccessCompanionMutationCaptureMode {
   guidedRotationsOptOutPending,
   wingmanRequestPending,
   feedbackPending,
+  feedbackError,
 }
 
 Widget eventSuccessCompanionCapture({
@@ -137,6 +138,9 @@ Widget eventSuccessCompanionCapture({
     ),
     feedbackActionState: EventSuccessFeedbackActionState(
       isSaving: mutationMode == _Mode.feedbackPending,
+      error: mutationMode == _Mode.feedbackError
+          ? StateError('Capture feedback failed')
+          : null,
     ),
   );
 }

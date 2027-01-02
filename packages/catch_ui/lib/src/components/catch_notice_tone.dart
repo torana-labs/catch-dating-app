@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 /// What a message means. [status] is the system's info tone, in indigo;
 /// [neutral] is the plain grey tile for a note that is neither help nor a
 /// warning. Every message takes its colors and its icon from here: a notice in
-/// the page, one over it, and the strip under the top bar.
+/// the page, one over it, and the line in the top bar.
 enum CatchNoticeTone {
   status,
   success,
@@ -50,7 +50,7 @@ enum CatchNoticeTone {
 }
 
 /// A button in a message: "Try again", "Offer places". It says what it does;
-/// the notice or the strip decides how it looks.
+/// the notice or the line in the top bar decides how it looks.
 @immutable
 class CatchNoticeAction {
   const CatchNoticeAction({
@@ -58,7 +58,16 @@ class CatchNoticeAction {
     required this.label,
     required this.onPressed,
     this.status = CatchButtonStatus.idle,
-  });
+  }) : reloads = false;
+
+  /// Reads something again that did not load. A notice with this action shows
+  /// a failed read, so the app's frame does not say it a second time.
+  const CatchNoticeAction.reload({
+    this.key,
+    required this.label,
+    required this.onPressed,
+    this.status = CatchButtonStatus.idle,
+  }) : reloads = true;
 
   final Key? key;
   final String label;
@@ -69,4 +78,7 @@ class CatchNoticeAction {
   /// [CatchButtonStatus.loading] while the action runs: a spinner in place of
   /// the label, and no second press.
   final CatchButtonStatus status;
+
+  /// Whether the action reads something again that did not load.
+  final bool reloads;
 }

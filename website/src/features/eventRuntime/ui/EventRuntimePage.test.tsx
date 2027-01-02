@@ -446,7 +446,7 @@ describe("EventRuntimePage conversation graph", () => {
     expect(headings).toEqual([eventRuntimeCopy.thanks("Asha"), eventRuntimeCopy.feedbackEvent("Courtyard Social"),
       eventRuntimeCopy.nextFrom("Lantern Lane"), "Who were your tablemates?"]);
     expect(screen.queryByRole("radio", {checked: true})).toBeNull();
-    expect(screen.getByText(/Sun, 3 Jan, 6:30\s?am · The jetty/iu)).toBeTruthy();
+    expect(screen.getByText(/Sun 3 Jan, 6:30 AM · The jetty/u)).toBeTruthy();
     expect(screen.getByText("₹300 · 8 places left")).toBeTruthy();
     expect(screen.getByRole("link", {name: eventRuntimeCopy.nextBook}).getAttribute("href")).toBe("/events/steady/");
     expect(screen.getByRole("link", {name: eventRuntimeCopy.stayInTouch}).getAttribute("href")).toBe("/app/");

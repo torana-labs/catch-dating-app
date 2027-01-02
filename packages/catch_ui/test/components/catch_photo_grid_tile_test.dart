@@ -62,23 +62,19 @@ void main() {
         loading: true,
         placeholderLabel: 'PHOTO 03',
         onPress: () => pressed++,
-        onDelete: () {},
       ),
     );
 
     expect(find.text('PHOTO 03'), findsOneWidget);
     expect(find.byType(CatchLoadingIndicator), findsOneWidget);
-    expect(find.byType(CatchIconAction), findsNothing);
     // A loading tile ignores the press, so press where it is drawn.
     await tester.tapAt(tester.getCenter(find.byType(CatchPhotoGridTile)));
     expect(pressed, 0);
   });
 
-  testWidgets('a photo tile shows its badge, caption, edit mark and delete', (
+  testWidgets('a photo tile shows only its badge over the photo', (
     tester,
   ) async {
-    var deleted = 0;
-    const deleteKey = ValueKey('delete');
     await _pump(
       tester,
       CatchPhotoGridTile(
@@ -86,20 +82,15 @@ void main() {
         photoUrl: _photo,
         onPress: () {},
         badge: ' MAIN ',
-        caption: 'My Sunday long run',
-        onDelete: () => deleted++,
-        deleteLabel: 'Delete photo 1',
-        deleteKey: deleteKey,
       ),
     );
 
     expect(_dashed(tester), isFalse);
     expect(_edges(tester), isEmpty, reason: 'a photo has no outline');
     expect(find.text('MAIN'), findsOneWidget);
-    expect(find.text('My Sunday long run'), findsOneWidget);
-    expect(find.byType(CatchIconTile), findsOneWidget);
-    await tester.tap(find.byKey(deleteKey));
-    expect(deleted, 1);
+    expect(find.byType(Text), findsOneWidget);
+    expect(find.byType(CatchIconAction), findsNothing);
+    expect(find.byType(CatchIconTile), findsNothing);
   });
 
   testWidgets('a reorder target draws the selected edge', (tester) async {

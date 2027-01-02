@@ -7,11 +7,14 @@ import 'package:catch_bookings/actions/event_booking_controller.dart';
 import 'package:catch_bookings/data/event_participation_repository.dart';
 import 'package:catch_bookings/data/event_ticket_code_repository.dart';
 import 'package:catch_bookings/domain/event_participation.dart';
+import 'package:catch_consumer_app/companion/companion_moment_surface.dart';
+import 'package:catch_consumer_app/companion/companion_people_row.dart';
+import 'package:catch_consumer_app/companion/companion_schedule_entry.dart';
+import 'package:catch_consumer_app/companion/companion_schedule_row.dart';
 import 'package:catch_consumer_app/companion/event_success_companion_loading_page_body.dart';
 import 'package:catch_consumer_app/companion/event_success_companion_screen_state.dart';
 import 'package:catch_consumer_app/companion/event_success_live_effects_controller.dart';
 import 'package:catch_consumer_app/companion/event_success_moment_presentation_state.dart';
-import 'package:catch_consumer_app/companion/event_success_motion_contract.dart';
 import 'package:catch_consumer_app/companion/event_success_reveal_cinematic_overlay.dart';
 import 'package:catch_consumer_app/companion/matches/companion_matches_live_section.dart';
 import 'package:catch_consumer_app/companion/reveal/event_success_attendee_reveal_surface.dart';
@@ -48,6 +51,8 @@ import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_platform/time/time_formatters.dart';
@@ -60,21 +65,19 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lottie/lottie.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-part 'companion_parts/event_success_companion_afterglow_card.dart';
 part 'companion_parts/event_success_companion_arrival_card.dart';
 part 'companion_parts/event_success_companion_arrival_section.dart';
 part 'companion_parts/event_success_companion_check_in_qr_scanner_sheet.dart';
 part 'companion_parts/event_success_companion_feedback_form.dart';
-part 'companion_parts/event_success_companion_group_rotation_slot_row.dart';
 part 'companion_parts/event_success_companion_live_card.dart';
+part 'companion_parts/event_success_companion_moment_lead.dart';
 part 'companion_parts/event_success_companion_motion_viewport.dart';
 part 'companion_parts/event_success_companion_paper_section.dart';
-part 'companion_parts/event_success_companion_people_token_row.dart';
 part 'companion_parts/event_success_companion_questionnaire_section.dart';
-part 'companion_parts/event_success_companion_rotation_slot_row.dart';
+part 'companion_parts/event_success_companion_route_state.dart';
 part 'companion_parts/event_success_companion_shared.dart';
 part 'companion_parts/event_success_companion_stage_card.dart';
 part 'companion_parts/event_success_companion_stage_viewport.dart';
@@ -167,66 +170,39 @@ class CompanionScaffold extends StatelessWidget {
   }
 }
 
-class CompanionSkeleton extends StatelessWidget {
-  const CompanionSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const CompanionScaffold(
-      body: EventSuccessCompanionLoadingPageBody(),
-    );
+/// Where a guest goes when there is no guide to show: to sign in and back, to
+/// the event, or to other events when it is gone.
+void continueFromCompanion(
+  BuildContext context,
+  EventSuccessCompanionRouteReason reason,
+  Event? event,
+) {
+  if (event == null) {
+    context.goNamed(Routes.exploreScreen.name);
+    return;
   }
-}
-
-class CompanionErrorState extends StatelessWidget {
-  const CompanionErrorState({
-    super.key,
-    required this.error,
-    required this.errorContext,
-    required this.onRetry,
-  });
-
-  final Object error;
-  final AppErrorContext errorContext;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return CompanionScaffold(
-      body: CatchPageBody.screen(
-        child: CatchLocalizedErrorState(
-          error,
-          context: errorContext,
-          onRetry: onRetry,
-          mode: CatchErrorStateMode.inline,
-        ),
-      ),
+  final pathParameters = {
+    'organizerId': event.organizerId,
+    'eventId': event.id,
+  };
+  if (reason == EventSuccessCompanionRouteReason.signedOut) {
+    context.go(
+      Uri(
+        path: Routes.authScreen.path,
+        queryParameters: {
+          'from': context.namedLocation(
+            Routes.eventSuccessCompanionScreen.name,
+            pathParameters: pathParameters,
+          ),
+        },
+      ).toString(),
     );
+    return;
   }
-}
-
-class CompanionEmptyState extends StatelessWidget {
-  const CompanionEmptyState({
-    super.key,
-    required this.title,
-    required this.message,
-  });
-
-  final String title;
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return CompanionScaffold(
-      body: CatchPageBody.screen(
-        child: CatchErrorState(
-          title: title,
-          message: message,
-          mode: CatchErrorStateMode.inline,
-        ),
-      ),
-    );
-  }
+  context.goNamed(
+    Routes.eventDetailScreen.name,
+    pathParameters: pathParameters,
+  );
 }
 
 class EventSuccessCompanionRouteScreen extends ConsumerWidget {
@@ -591,23 +567,13 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
       EventSuccessController.guidedRotationsOptOutMutation,
     );
 
-    // Surface companion action failures (feedback, host help, opt-outs, first
-    // hello, match clues). These run as fire-and-forget mutations from the
-    // cards, so without these listeners a failed write would be silent.
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [
-        EventSuccessController.feedbackMutation,
-        EventSuccessController.compatibilityResponseMutation,
-        EventSuccessController.wingmanRequestMutation,
-        EventSuccessController.firstHelloStartMutation,
-        EventSuccessController.firstHelloCompleteMutation,
-        EventBookingController.selfCheckInMutation,
-        EventSuccessController.microPodsOptOutMutation,
-        EventSuccessController.guidedRotationsOptOutMutation,
-      ],
-    );
+    // Until the guest tries that or something else.
+    void forgetFailure() {
+      for (final action in _companionActions) {
+        if (ref.read(action).hasError) action.reset(ref);
+      }
+    }
+
     return EventSuccessCompanionScreen(
       event: event,
       plan: plan,
@@ -632,27 +598,37 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
       now: routeState.referenceNow!,
       compatibilityActionState: CompatibilityQuestionnaireActionState(
         isSaving: compatibilityMutation.isPending,
-        error: compatibilityMutation.hasError
-            ? (compatibilityMutation as MutationError).error
-            : null,
+        error: failedMutationError(compatibilityMutation),
       ),
       firstHelloActionState: FirstHelloActionState(
         startPending: firstHelloStartMutation.isPending,
         completePending: firstHelloCompleteMutation.isPending,
         skipPending: selfCheckInMutation.isPending,
+        error:
+            failedMutationError(firstHelloStartMutation) ??
+            failedMutationError(firstHelloCompleteMutation) ??
+            failedMutationError(selfCheckInMutation),
       ),
       selfCheckInActionState: SelfCheckInActionState(
         isCheckingIn: selfCheckInMutation.isPending,
+        error: failedMutationError(selfCheckInMutation),
       ),
       isSavingMicroPodsOptOut: microPodsOptOutMutation.isPending,
+      microPodsOptOutError: failedMutationError(microPodsOptOutMutation),
       isSavingGuidedRotationsOptOut: guidedRotationsOptOutMutation.isPending,
+      guidedRotationsOptOutError: failedMutationError(
+        guidedRotationsOptOutMutation,
+      ),
       wingmanActionState: WingmanRequestActionState(
         isSaving: wingmanRequestMutation.isPending,
+        error: failedMutationError(wingmanRequestMutation),
       ),
       feedbackActionState: EventSuccessFeedbackActionState(
         isSaving: feedbackMutation.isPending,
+        error: failedMutationError(feedbackMutation),
       ),
       onSaveCompatibilityAnswers: (answerIds) async {
+        forgetFailure();
         await EventSuccessController.compatibilityResponseMutation.run(
           ref,
           (tx) => tx
@@ -670,6 +646,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
           builder: (context) => EventCheckInQrScannerSheet(eventId: event.id),
         );
         if (venueSessionToken == null || !context.mounted) return;
+        forgetFailure();
         await EventSuccessController.firstHelloStartMutation.run(
           ref,
           (tx) => tx
@@ -681,6 +658,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
         );
       },
       onCompleteArrivalMission: (mission, answerId) async {
+        forgetFailure();
         await EventSuccessController.firstHelloCompleteMutation.run(
           ref,
           (tx) => tx
@@ -698,33 +676,43 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
           builder: (context) => EventCheckInQrScannerSheet(eventId: event.id),
         );
         if (venueSessionToken == null || !context.mounted) return;
-        await EventBookingController.selfCheckInMutation.run(
-          ref,
-          (tx) => tx
-              .get(eventBookingControllerProvider.notifier)
-              .selfCheckIn(
-                eventId: event.id,
-                venueSessionToken: venueSessionToken,
-              ),
-        );
+        forgetFailure();
+        EventBookingController.selfCheckInMutation
+            .run(
+              ref,
+              (tx) => tx
+                  .get(eventBookingControllerProvider.notifier)
+                  .selfCheckIn(
+                    eventId: event.id,
+                    venueSessionToken: venueSessionToken,
+                  ),
+            )
+            .ignore();
       },
       onSetMicroPodsIncluded: (include) {
-        EventSuccessController.microPodsOptOutMutation.run(
-          ref,
-          (tx) => tx
-              .get(eventSuccessControllerProvider.notifier)
-              .setMicroPodsOptOut(event: event, optedOut: !include),
-        );
+        forgetFailure();
+        EventSuccessController.microPodsOptOutMutation
+            .run(
+              ref,
+              (tx) => tx
+                  .get(eventSuccessControllerProvider.notifier)
+                  .setMicroPodsOptOut(event: event, optedOut: !include),
+            )
+            .ignore();
       },
       onSetGuidedRotationsIncluded: (include) {
-        EventSuccessController.guidedRotationsOptOutMutation.run(
-          ref,
-          (tx) => tx
-              .get(eventSuccessControllerProvider.notifier)
-              .setGuidedRotationsOptOut(event: event, optedOut: !include),
-        );
+        forgetFailure();
+        EventSuccessController.guidedRotationsOptOutMutation
+            .run(
+              ref,
+              (tx) => tx
+                  .get(eventSuccessControllerProvider.notifier)
+                  .setGuidedRotationsOptOut(event: event, optedOut: !include),
+            )
+            .ignore();
       },
       onSaveWingmanRequest: (target, note) async {
+        forgetFailure();
         await EventSuccessController.wingmanRequestMutation.run(
           ref,
           (tx) => tx
@@ -733,6 +721,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
         );
       },
       onWithdrawWingmanRequest: () async {
+        forgetFailure();
         await EventSuccessController.wingmanRequestMutation.run(
           ref,
           (tx) => tx
@@ -741,6 +730,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
         );
       },
       onSubmitFeedback: (feedback) async {
+        forgetFailure();
         await EventSuccessController.feedbackMutation.run(
           ref,
           (tx) => tx
@@ -754,6 +744,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
               .read(eventSuccessLiveEffectsControllerProvider)
               .play(EventSuccessLiveEffectKind.liveEntry),
         );
+        forgetFailure();
         await EventBookingController.selfCheckInMutation.run(
           ref,
           (tx) => tx
@@ -781,15 +772,24 @@ class _CompanionRouteGate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (state.status) {
-    EventSuccessCompanionRouteStatus.loading => const CompanionSkeleton(),
+    EventSuccessCompanionRouteStatus.loading => CompanionSkeleton(
+      event: state.event,
+    ),
     EventSuccessCompanionRouteStatus.message => CompanionEmptyState(
+      reason: state.message!.reason,
       title: state.message!.title,
       message: state.message!.message,
+      onContinue: () =>
+          continueFromCompanion(context, state.message!.reason, state.event),
+      event: state.event,
     ),
     EventSuccessCompanionRouteStatus.error => CompanionErrorState(
       error: state.error!,
-      errorContext: state.errorContext!,
+      errorContext: state.retryIntent == EventSuccessCompanionRetryIntent.uid
+          ? AppErrorContext.auth
+          : AppErrorContext.event,
       onRetry: onRetry,
+      event: state.event,
     ),
     EventSuccessCompanionRouteStatus.ready => const SizedBox.shrink(),
   };

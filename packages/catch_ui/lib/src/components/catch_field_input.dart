@@ -1,5 +1,9 @@
 part of 'catch_field.dart';
 
+/// The most lines of an example that large text shows whole. Without a number
+/// it would be cut after its first.
+const _hintLines = 12;
+
 /// Placement of a field's native input inside its existing row or underline.
 enum CatchFieldInputMode { standalone, row, explicitSave }
 
@@ -84,13 +88,14 @@ class CatchFieldInput extends StatelessWidget {
         ? Text.rich(
             addTextSpan,
             style: CatchTextStyles.fieldRowValue(context, color: t.ink3),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            maxLines: catchFieldTextLines(context, 1).maxLines,
+            overflow: catchFieldTextLines(context, 1).overflow,
           )
         : null;
     final addSemanticLabel = emptyValueText == null
         ? null
-        : configuration.labelMode.isOptional
+        : configuration.labelMode.isOptional &&
+              CatchFormScope.saysOptional(context)
         ? copy.label.optionalSemantics(emptyValueText!)
         : emptyValueText;
     final semanticLabelOverride = explicitSave && inlineAddAtRest
@@ -137,8 +142,8 @@ class CatchFieldInput extends StatelessWidget {
             ? Text.rich(
                 addTextSpan,
                 style: CatchTextStyles.fieldRowValue(context, color: t.ink3),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                maxLines: catchFieldTextLines(context, 1).maxLines,
+                overflow: catchFieldTextLines(context, 1).overflow,
               )
             : null;
         final semanticLabel = !rowBody
@@ -152,7 +157,9 @@ class CatchFieldInput extends StatelessWidget {
             ? configuration.labelMode.isOptional
             : configuration.labelMode == CatchFieldLabelTextMode.hiddenOptional;
         final effectiveSemanticLabel =
-            announcesOptional && semanticLabel != null
+            announcesOptional &&
+                semanticLabel != null &&
+                CatchFormScope.saysOptional(context)
             ? copy.label.optionalSemantics(semanticLabel)
             : semanticLabel;
 
@@ -192,6 +199,8 @@ class CatchFieldInput extends StatelessWidget {
             ? effectiveInputHint ?? inputHintText
             : null;
         final visualOnlyHint = !effectiveShowLabel && resolvedHintText != null;
+        // Large text makes the box as tall as its words, so no line is cut.
+        final textLines = catchFieldTextLines(context, configuration.maxLines);
         final textField = CatchTextInput(
           inputKey: const ValueKey<String>('catch-field-text-entry'),
           groupId: tapRegionGroupId,
@@ -217,7 +226,11 @@ class CatchFieldInput extends StatelessWidget {
           ),
           autofillHints: configuration.autofillHints,
           variant: configuration.inputVariant,
-          maxLines: _obscured || inlineAddHint ? 1 : configuration.maxLines,
+          maxLines: _obscured || inlineAddHint
+              ? 1
+              : multiline
+              ? textLines.maxLines
+              : configuration.maxLines,
           minLines: inlineAddHint ? null : configuration.minLines,
           maxLength: configuration.maxLength,
           textAlign: configuration.textAlign,
@@ -238,6 +251,9 @@ class CatchFieldInput extends StatelessWidget {
             counterText: '',
             isDense: true,
             isCollapsed: effectiveVariant == CatchFieldVariant.bare,
+            hintMaxLines: multiline && textLines.maxLines == null
+                ? _hintLines
+                : null,
             filled: false,
             border: InputBorder.none,
             enabledBorder: InputBorder.none,

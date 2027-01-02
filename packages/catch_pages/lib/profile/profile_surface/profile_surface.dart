@@ -1,4 +1,3 @@
-import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/profile/profile_surface/profile_body.dart';
@@ -64,7 +63,6 @@ class ProfileSurface extends StatelessWidget {
       name: profile.name,
       age: profile.age,
       kicker: _kicker(context.l10n, sharedRunTitle),
-      kickerActivity: ActivityKind.socialRun,
       metaLine: _metaLine(profile),
     );
 

@@ -414,7 +414,8 @@ void main() {
       tester.getTopLeft(find.text('Rhea Kapoor')).dy,
       lessThan(tester.getTopLeft(find.text('Sameer Shah')).dy),
     );
-    expect(find.textContaining('Your reply: See you Tuesday.'), findsOneWidget);
+    expect(find.text('Your reply'), findsOneWidget);
+    expect(find.text('See you Tuesday.'), findsOneWidget);
     await tester.tap(find.text('Sameer Shah'));
     expect(opened, ['old']);
   });

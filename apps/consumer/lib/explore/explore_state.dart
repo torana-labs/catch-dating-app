@@ -19,7 +19,8 @@ enum ExploreRetryTarget { feed, organizers }
 
 /// A group of events in the feed. On compact and medium windows the week
 /// reads as [tonight], [thisWeekend] and [comingUp]; a window other than the
-/// coming week, and every expanded window, is one [window] grid.
+/// coming week, and every expanded window, is one [window] grid. So is a
+/// search.
 enum ExploreSectionKind { tonight, thisWeekend, comingUp, window }
 
 /// One event in the feed: a Catch event, or one hosted elsewhere that links
@@ -109,6 +110,7 @@ class ExploreState {
     this.entries = const <ExploreEntry>[],
     this.organizers = const <ExploreOrganizerEntry>[],
     this.people = const <ExploreCrossPathsEntry>[],
+    this.allForYou,
     this.forYou,
     this.mappableCount = 0,
     this.hasMore = false,
@@ -126,6 +128,7 @@ class ExploreState {
        entries = const <ExploreEntry>[],
        organizers = const <ExploreOrganizerEntry>[],
        people = const <ExploreCrossPathsEntry>[],
+       allForYou = null,
        forYou = null,
        mappableCount = 0,
        hasMore = false,
@@ -211,6 +214,24 @@ class ExploreState {
             )
             .length;
 
+    final searching = query.trim().isNotEmpty;
+    final picks = exploreForYou(
+      recommendations?.value,
+      uid: uid,
+      filters: filters,
+      searching: searching,
+    );
+    final sections = searching
+        ? [
+            if (entries.isNotEmpty)
+              ExploreSection(
+                kind: ExploreSectionKind.window,
+                entries: List.unmodifiable(entries),
+              ),
+          ]
+        : exploreSections(entries, filters.timeFilter, now);
+    final shown = exploreWithoutRepeats(sections, picks);
+
     return ExploreState(
       status: entries.isEmpty && organizerEntries.isEmpty
           ? ExploreStatus.empty
@@ -219,15 +240,11 @@ class ExploreState {
       filters: filters,
       query: query,
       entries: List.unmodifiable(entries),
-      sections: exploreSections(entries, filters.timeFilter, now),
+      sections: shown.sections,
       organizers: List.unmodifiable(organizerEntries),
       people: exploreCrossPathsEntries(crossPathsSuggestions, feedValue.items),
-      forYou: exploreForYou(
-        recommendations?.value,
-        uid: uid,
-        filters: filters,
-        searching: query.trim().isNotEmpty,
-      ),
+      allForYou: picks,
+      forYou: shown.forYou,
       mappableCount: mappable,
       hasMore: feedValue.hasMore,
       isLoadingMore: feedValue.isLoadingMore,
@@ -252,6 +269,10 @@ class ExploreState {
   /// Events picked for a signed-in viewer from the organisers they follow.
   /// Null hides the rail: signed out, still reading, failed, searching, or
   /// nothing picked.
+  final List<ExploreEventRecommendation>? allForYou;
+
+  /// [allForYou] on compact and medium windows, where it follows the first
+  /// of [sections]: without what that group already shows.
   final List<ExploreEventRecommendation>? forYou;
 
   /// Events with a place on the map; the map opens only when there are some.
@@ -348,6 +369,41 @@ List<ExploreSection> exploreSections(
     ),
     ...rest,
   ]);
+}
+
+/// The groups and picks of a phone's feed, top to bottom, with each event
+/// shown once: the picks leave out what the first group above them shows, and
+/// the later groups leave out the picks.
+({List<ExploreSection> sections, List<ExploreEventRecommendation>? forYou})
+exploreWithoutRepeats(
+  List<ExploreSection> sections,
+  List<ExploreEventRecommendation>? picks,
+) {
+  if (picks == null || sections.isEmpty) {
+    return (sections: List.unmodifiable(sections), forYou: picks);
+  }
+  final first = {for (final entry in sections.first.entries) entry.id};
+  final forYou = [
+    for (final pick in picks)
+      if (!first.contains(pick.event.id)) pick,
+  ];
+  final picked = {for (final pick in forYou) pick.event.id};
+  return (
+    sections: List.unmodifiable([
+      sections.first,
+      for (final section in sections.skip(1))
+        if ([
+              for (final entry in section.entries)
+                if (!picked.contains(entry.id)) entry,
+            ]
+            case final entries when entries.isNotEmpty)
+          ExploreSection(
+            kind: section.kind,
+            entries: List.unmodifiable(entries),
+          ),
+    ]),
+    forYou: forYou.isEmpty ? null : List.unmodifiable(forYou),
+  );
 }
 
 /// Friday six in the evening to three on Monday morning: the coming weekend,

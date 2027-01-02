@@ -1,3 +1,4 @@
+import {dayKey} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useState} from "react";
@@ -145,7 +146,7 @@ function draftFrom(offer: FoundingOffer): FoundingPlacesDraft {
 
 function endDateOf(offer: FoundingOffer): string {
   return offer.endsAtMillis === null ? "" :
-    dateInZone(offer.endsAtMillis, foundingTimeZone(offer.marketId));
+    dayKey(offer.endsAtMillis, foundingTimeZone(offer.marketId));
 }
 
 function checkDraft(draft: FoundingPlacesDraft, offer: FoundingOffer | null,
@@ -187,13 +188,10 @@ export function foundingTimeZone(marketId: string): string {
     ?.timeZone ?? "UTC";
 }
 
-/** "2027-01-31" for an instant in a time zone. */
-function dateInZone(millis: number, timeZone: string): string {
-  const parts = new Intl.DateTimeFormat("en-US", {timeZone, year: "numeric",
-    month: "2-digit", day: "2-digit"}).formatToParts(millis);
-  const part = (type: string) =>
-    parts.find((entry) => entry.type === type)?.value ?? "";
-  return `${part("year")}-${part("month")}-${part("day")}`;
+/** "India Time": how a person names a zone, for the line that says when a day ends. */
+export function foundingZoneName(timeZone: string): string | undefined {
+  return new Intl.DateTimeFormat("en-US", {timeZone, timeZoneName: "longGeneric"}).formatToParts(0)
+    .find((part) => part.type === "timeZoneName")?.value;
 }
 
 /** The last millisecond of a day in a time zone; NaN for a date that isn't one. */
