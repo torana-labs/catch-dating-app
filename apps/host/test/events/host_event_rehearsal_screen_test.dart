@@ -203,7 +203,12 @@ void main() {
 
     scores().onReveal();
     await pumpFeatureUi(tester);
-    await tester.tap(find.text('Reveal to everyone').last);
+    await tester.tap(
+      find.descendant(
+        of: find.byWidgetPredicate((widget) => widget is CatchDialog),
+        matching: find.text('Reveal to everyone'),
+      ),
+    );
     await pumpFeatureUi(tester);
     expect(runtime.sent, ['stop', 'reveal']);
     expect(scores().revealError, isNull);
