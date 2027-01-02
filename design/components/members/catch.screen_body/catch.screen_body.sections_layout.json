@@ -1,7 +1,7 @@
 {
   "id": "catch.screen_body.sections_layout",
   "symbol": "CatchSectionsLayout",
-  "file": "packages/catch_ui/lib/src/patterns/catch_sections_layout.dart",
+  "file": "packages/catch_ui/lib/src/primitives/catch_sections_layout.dart",
   "summary": "The sections of a page one under the other at the page's rhythm: 28 apart on a phone or in one column of a wide page, 40 on a wider window. A section that draws nothing leaves no gap.",
   "states": [
     "sections",

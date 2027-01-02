@@ -8,7 +8,7 @@ import 'package:flutter/widgets.dart';
 
 /// The sections of a page or a sheet, one under the other, at the page's
 /// rhythm: 28 apart on a phone or in a narrow pane, and 40 where there is more
-/// room.
+/// room. A `CatchStack` with the section gap lays its column out here too.
 ///
 /// A section that draws nothing, such as a feature widget with nothing to
 /// show, leaves no gap behind, so a caller never has to know.
