@@ -38,6 +38,7 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
         _ => CatchRootScope.of(context).copyWith(register: CatchRegister.app),
       },
       child: CatchDataBody<HostFormDefinition>(
+        lane: CatchPageBodySize.reading,
         data: widget.data,
         sample: hostFormPreviewSample,
         sectionsBuilder: (definition) {
