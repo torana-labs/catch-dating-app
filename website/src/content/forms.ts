@@ -93,6 +93,7 @@ export const publicFormsCopy = {
   formChangedLost: "The organizer changed this form, so some of your answers are gone. Fill in what’s missing, files too, then send it again.",
   draftExpired: "This page was open for a long time, so the form started again. Your answers are still here: check them, then send them.",
   otherTabSave: "You changed this form in another tab too, so this page isn’t being saved. You can still send the answers you see here.",
+  sentFromOtherTab: "You sent this form from another tab. The answers you sent there count, not the ones you had here.",
   otherTabSend: "You changed this form in another tab too. To send the answers you see here, press Send again.",
   filesDropped: "Your answers are still here, but your files aren’t. Add them again.",
   earlierSent: "Your answers had already arrived when you first pressed Send, so your later changes weren’t sent.",

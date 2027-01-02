@@ -201,8 +201,13 @@ describe("a draft that can't go on", () => {
 
   it("sends this page's answers over another tab's only on a second Send", async () => {
     const page = await ready();
-    api.saveOrganizerFormResponseDraft.mockRejectedValueOnce(anotherTab());
+    act(() => page.current.setStage("form"));
+    api.saveOrganizerFormResponseDraft.mockRejectedValueOnce(anotherTab()).mockRejectedValueOnce(anotherTab());
     api.beginOrganizerFormResponse.mockResolvedValue({...draft(), revision: 7, answers: {name: "Meera"}});
+    // Going on finds it out first, but the review page doesn't say so.
+    await act(async () => {await page.current.nextSection();});
+    expect(page.current).toMatchObject({stage: "review", saveError: publicFormsCopy.otherTabSave});
+    expect(api.beginOrganizerFormResponse).toHaveBeenCalledOnce();
     await send(page);
     expect(page.current).toMatchObject({stage: "review", status: {message: publicFormsCopy.otherTabSend}});
     expect(api.submitOrganizerFormResponse).not.toHaveBeenCalled();
@@ -218,7 +223,8 @@ describe("a draft that can't go on", () => {
       if (known) window.localStorage.setItem("catch:form:form:receipt", JSON.stringify({...receipt, cacheOwnerUid: "person-1"}));
       api.saveOrganizerFormResponseDraft.mockRejectedValueOnce(locked());
       await send(page);
-      expect(page.current).toMatchObject(known ? {stage: "complete", receipt: {responseId: "response-1"}} :
+      expect(page.current).toMatchObject(known ? {stage: "complete", receipt: {responseId: "response-1"},
+        status: {message: publicFormsCopy.sentFromOtherTab}} :
         {stage: "unavailable", blocked: "used"});
     });
 
@@ -319,6 +325,14 @@ describe("a Send that got no answer", () => {
     expect(page.current.stage).toBe("complete");
   });
 
+  it("gives way to the news that another tab changed the answers since", async () => {
+    const page = await unanswered();
+    api.saveOrganizerFormResponseDraft.mockRejectedValueOnce(anotherTab());
+    await send(page);
+    expect(page.current.status.message).toBe(publicFormsCopy.otherTabSend);
+    expect(api.submitOrganizerFormResponse).toHaveBeenCalledOnce();
+  });
+
   it("is asked about once, however many saves find the draft locked", async () => {
     const page = await unanswered();
     act(() => page.current.setStage("form"));
@@ -373,6 +387,15 @@ describe("a paid form", () => {
     await act(async () => {await page.current.payments.refresh();});
     expect(page.current).toMatchObject({stage: "notSent", answers: {name: "Tara"}});
     expect(window.localStorage.getItem("catch:form:form:payment")).toBeNull();
+  });
+
+  it("blames no other tab when the payment account changed", async () => {
+    const page = await ready();
+    api.prepareOrganizerFormPayment.mockRejectedValueOnce(refusal("aborted", "Payment account changed."));
+    await send(page);
+    expect(page.current.stage).toBe("review");
+    expect(page.current.status.message).not.toBe(publicFormsCopy.otherTabSend);
+    expect(page.current.status.message).not.toBe("");
   });
 
   it("stays with a payment that exists after all", async () => {

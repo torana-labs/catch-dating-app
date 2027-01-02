@@ -164,8 +164,8 @@ export function usePublicFormController(publicFormId: string) {
   const movedRef = useRef({...settled});
   /** The one check on an unanswered Send under way. */
   const settlingRef = useRef<Promise<boolean> | null>(null);
-  /** Where another tab left the draft; only another press on Send goes on from there. */
-  const otherTabRef = useRef<number | null>(null);
+  /** They read that another tab changed the answers, so the next Send means the ones here. */
+  const toldOfOtherTabRef = useRef(false);
   const advancingRef = useRef(false);
   const startRequestIdRef = useRef(randomId());
   const showPayment = useCallback(() => setStage("payment"), []);
@@ -370,7 +370,7 @@ export function usePublicFormController(publicFormId: string) {
     submitRequestIdRef.current = randomId();
     unansweredSendRef.current = null;
     unconfirmedSavesRef.current = [];
-    otherTabRef.current = null;
+    toldOfOtherTabRef.current = false;
     draftRef.current = null;
     setDraft(null);
     const files = new Set(formRef.current?.definition.sections.flatMap((section) => section.questions)
@@ -393,8 +393,8 @@ export function usePublicFormController(publicFormId: string) {
     const [before, now] = [kindsOf(known), kindsOf(latest)];
     const typed = Object.entries(answersRef.current).filter(([, answer]) => !isEmptyAnswer(answer));
     const fits = (id: string) => now.get(id) === before.get(id);
-    movedRef.current = {...movedRef.current, changed: true, typed: typed.length > 0,
-      lost: typed.some(([id]) => !fits(id))};
+    movedRef.current = {...movedRef.current, changed: true, typed: movedRef.current.typed || typed.length > 0,
+      lost: movedRef.current.lost || typed.some(([id]) => !fits(id))};
     answersRef.current = Object.fromEntries(Object.entries(answersRef.current).filter(([id]) => fits(id)));
     setAnswers(answersRef.current);
     // They agreed to the earlier version's words.
@@ -557,7 +557,7 @@ export function usePublicFormController(publicFormId: string) {
     setBlocked(null);
     unansweredSendRef.current = null;
     unconfirmedSavesRef.current = [];
-    otherTabRef.current = null;
+    toldOfOtherTabRef.current = false;
     movedRef.current = {...settled};
     setReceipt(null);
     receiptRef.current = null;
@@ -598,8 +598,9 @@ export function usePublicFormController(publicFormId: string) {
           setBlocked(null);
           unansweredSendRef.current = null;
           unconfirmedSavesRef.current = [];
-          otherTabRef.current = null;
+          toldOfOtherTabRef.current = false;
           movedRef.current = {...settled};
+          settlingRef.current = null;
           setSaveState("idle");
           resetPaymentSession();
           draftRef.current = null;
@@ -704,13 +705,13 @@ export function usePublicFormController(publicFormId: string) {
       try {
         const saved = await save(current.revision).catch(async (error: unknown) => {
           const requestId = draftStartRequestIdRef.current;
-          if (!requestId || errorCode(error) !== "functions/aborted") throw error;
+          if (unconfirmed.length === 0 || !requestId || errorCode(error) !== "functions/aborted") throw error;
           // The reply to an earlier save was lost, not the save: go on from
           // it, unless another tab has changed the answers since.
           const stored = await beginOrganizerFormResponse({publicFormId, sourceToken, requestId});
           if (stored.draftId !== current.draftId) throw error;
           if (!unconfirmed.some((answers) => sameAnswers(stored.answers, answers))) {
-            otherTabRef.current = stored.revision;
+            unconfirmed.length = 0;
             throw error;
           }
           return save(stored.revision);
@@ -718,7 +719,7 @@ export function usePublicFormController(publicFormId: string) {
         if (generation !== authGenerationRef.current ||
             draftRef.current?.draftId !== current.draftId) return;
         unconfirmedSavesRef.current = [];
-        otherTabRef.current = null;
+        toldOfOtherTabRef.current = false;
         // A draft that still takes answers was never sent.
         unansweredSendRef.current = null;
         const updated = {...current, revision: saved.revision,
@@ -734,7 +735,7 @@ export function usePublicFormController(publicFormId: string) {
       } catch (error) {
         if (generation !== authGenerationRef.current) return;
         setSaveState("idle");
-        setSaveError(errorCode(error) === "functions/aborted" ? publicFormsCopy.otherTabSave :
+        setSaveError(changedElsewhere(error) ? publicFormsCopy.otherTabSave :
           publicFormError(error, publicFormsCopy.saveFailed));
         throw error;
       }
@@ -794,8 +795,9 @@ export function usePublicFormController(publicFormId: string) {
   /** Starts over on the form as it is now, with every answer it still asks for. */
   const moveToVersion = useCallback(async (latest: PublicOrganizerForm) => {
     forgetDraft();
-    showForm(latest);
+    // A closed form keeps the questions they answered.
     if (showIfClosed(latest)) return;
+    showForm(latest);
     setSectionIndex(0);
     await startDraft(latest);
   }, [forgetDraft, showForm, showIfClosed, startDraft]);
@@ -813,8 +815,10 @@ export function usePublicFormController(publicFormId: string) {
     if (draftSpent(error)) {
       // Another tab sent it, and keeps its receipt where this one can read it.
       const sent = storedReceipt(publicFormId, userRef.current?.uid ?? null);
-      if (sent?.formId === known.formId) acceptReceipt(sent);
-      else {
+      if (sent?.formId === known.formId) {
+        acceptReceipt(sent);
+        setStatus({message: publicFormsCopy.sentFromOtherTab, tone: ""});
+      } else {
         setStatus({message: "", tone: ""});
         setBlocked("used");
         setStage("unavailable");
@@ -1202,10 +1206,14 @@ export function usePublicFormController(publicFormId: string) {
     const paid = formRef.current?.definition.payment ? userRef.current?.uid : undefined;
     let asked = false;
     const send = async () => {
-      if (otherTabRef.current !== null && draftRef.current) {
-        // They were told about the other tab, and chose this page's answers.
-        draftRef.current = {...draftRef.current, revision: otherTabRef.current};
-        otherTabRef.current = null;
+      const requestId = draftStartRequestIdRef.current;
+      if (toldOfOtherTabRef.current && requestId) {
+        const stored = await beginOrganizerFormResponse({publicFormId, sourceToken, requestId});
+        if (generation !== authGenerationRef.current) return;
+        if (draftRef.current?.draftId === stored.draftId) {
+          draftRef.current = {...draftRef.current, revision: stored.revision};
+        }
+        toldOfOtherTabRef.current = false;
       }
       const arrived = await flushSave().then(() => false, async (error: unknown) => {
         if (errorCode(error) !== "functions/failed-precondition" || !await settleSend()) throw error;
@@ -1270,9 +1278,14 @@ export function usePublicFormController(publicFormId: string) {
     if (generation !== authGenerationRef.current || await followRefusal(error)) return;
     // After a reload the answers are still with the draft.
     if (!draftRef.current && formRef.current) await startDraft(formRef.current);
-    else {
+    else if (changedElsewhere(error)) {
+      // A draft that still changes was never sent.
+      unansweredSendRef.current = null;
+      toldOfOtherTabRef.current = true;
+      setStatus({message: publicFormsCopy.otherTabSend, tone: "is-error"});
+    } else {
       setStatus({message: unansweredSendRef.current ? publicFormsCopy.sendUnconfirmed :
-        errorCode(error) === "functions/aborted" ? publicFormsCopy.otherTabSend : publicFormError(error, publicFormsCopy.sendFailed), tone: "is-error"});
+        publicFormError(error, publicFormsCopy.sendFailed), tone: "is-error"});
     }
   }
 
@@ -1619,6 +1632,11 @@ function draftExpired(error: unknown): boolean {
 function draftGone(error: unknown): boolean {
   return draftExpired(error) ||
     (errorCode(error) === "functions/not-found" && error instanceof Error && /draft not found/u.test(error.message));
+}
+
+/** Whether another tab changed the draft. A changed payment account is refused with the same code. */
+function changedElsewhere(error: unknown): boolean {
+  return errorCode(error) === "functions/aborted" && error instanceof Error && /response changed/u.test(error.message);
 }
 
 /** Whether the draft can take no more answers because it was sent, withdrawn or has a payment. */
