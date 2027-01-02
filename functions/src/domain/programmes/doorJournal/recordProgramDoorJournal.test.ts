@@ -591,6 +591,21 @@ test("an answer never changes how many came", async () => {
   assert.equal(sangeet(silent).checkedInCount, 3);
 });
 
+test("a party marked as not come right after a new number expects the old one",
+  async () => {
+    const db = familyOf(4);
+    await record(db, "door-1", {operations: [
+      op("g-1", "partySizeAdjust", {partySize: 3}),
+      op("g-1", "markNoShow", {occurredAtMillis: T0 + 5_000})]});
+    assert.equal(rowG1(db).partySize, 4);
+    // A number from a call hours before is the one that stands.
+    const called = familyOf(4);
+    await record(called, "door-1", {operations: [
+      op("g-1", "partySizeAdjust", {partySize: 3}),
+      op("g-1", "markNoShow", {occurredAtMillis: T0 + 6 * 3_600_000})]});
+    assert.equal(rowG1(called).partySize, 3);
+  });
+
 test("nobody is missing from a party that never said how many come",
   async () => {
     const db = familyOf(null, {rsvpStatus: "pending"});

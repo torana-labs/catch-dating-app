@@ -1,3 +1,4 @@
+import {functionFacts} from "./programGuestDirectoryViewTriggers";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {seedWorkspaceFieldAssertions} from
@@ -118,6 +119,14 @@ test("a guest whose name is not disclosable has no row", async () => {
   await reconcileProgramGuestDirectoryRow(dbOf(fake), "guest", "guest-1");
   assert.equal(fake.getDoc("programGuestDirectoryViews/guest__guest-1"),
     undefined);
+});
+
+test("a new answer from a party that is in rebuilds the guest's row", () => {
+  const row = (expected: number) => functionFacts({programId: "program-1",
+    organizerId: "org-1", functionId: "f1", guestId: "g1", invited: true,
+    rsvpStatus: "attending", attendanceStatus: "checkedIn", partySize: 3,
+    doorParty: {expected, atMillis: 1}});
+  assert.notDeepEqual(row(5), row(4));
 });
 
 test("function rows of another organizer are skipped", async () => {

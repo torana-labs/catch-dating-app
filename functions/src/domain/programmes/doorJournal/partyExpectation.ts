@@ -52,6 +52,16 @@ export function checkInParty(state: PartyState, atMillis: number): PartyState {
       {...doorParty, atMillis} : null};
 }
 
+/** The state after a party is marked as not come. A number changed in the
+ *  same moment counted nobody in, so the one before it stands. */
+export function noShowParty(state: PartyState, atMillis: number): PartyState {
+  const {doorParty} = state;
+  return {attendanceStatus: "noShow", doorParty: null,
+    partySize: doorParty &&
+      Math.abs(atMillis - doorParty.atMillis) <= onePressMillis ?
+      doorParty.expected : state.partySize};
+}
+
 /** The state after a check-in is undone: the party is expected as before. */
 export function undoParty(state: PartyState): PartyState {
   return {attendanceStatus: "expected", doorParty: null,

@@ -33,8 +33,8 @@ import {
   type JournalExisting,
   type JournalRequest,
 } from "./journalPlan";
-import {checkInParty, resizeParty, undoParty, type PartyState} from
-  "./partyExpectation";
+import {checkInParty, noShowParty, resizeParty, undoParty, type PartyState}
+  from "./partyExpectation";
 import {programTeam} from "../../../platform/callables/policies";
 import {callableWithLimits} from "../../../platform/callables/callable";
 import {programFunctionOf, type ProgramFunction} from
@@ -292,7 +292,7 @@ export async function recordProgramDoorJournalHandler(
         state = undoParty(state);
         break;
       case "markNoShow":
-        state = {...state, attendanceStatus: "noShow", doorParty: null};
+        state = noShowParty(state, entry.occurredAtMillis);
         break;
       case "partySizeAdjust":
         if (entry.partySize !== null) {
