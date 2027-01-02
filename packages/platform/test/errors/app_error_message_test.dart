@@ -3,6 +3,7 @@ import 'package:catch_platform/errors/app_error_message.dart' as error_copy;
 import 'package:catch_platform/errors/app_error_message.dart'
     hide appErrorDescriptor;
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -29,6 +30,25 @@ void main() {
       expect(descriptor.retryable, isTrue);
       expect(descriptor.retryLabel, 'Try again');
       expect(descriptor.severity, AppErrorSeverity.warning);
+    });
+
+    test('only a cause nobody knows leaves the picture out', () {
+      expect(appErrorDescriptor(StateError('x')).icon, isNull);
+      // These have words of their own, which being offline may not replace.
+      for (final code in [
+        writeOutcomeUnknownCode,
+        'local-journal-unavailable',
+      ]) {
+        final error = BackendOperationException(
+          code: code,
+          message: 'x',
+          context: const BackendErrorContext(
+            service: BackendService.functions,
+            action: 'save',
+          ),
+        );
+        expect(appErrorDescriptor(error).icon, isNotNull, reason: code);
+      }
     });
 
     test('describes validation failures as non-retryable user fixes', () {

@@ -138,7 +138,7 @@ void main() {
           undoErrors: {'receipt-1': StateError('offline')},
         ),
         onMessage: () {},
-        onAddTag: () {},
+        onEditTags: () {},
         onRetryHistory: () {},
         onRetry: () {},
         onUndoMerge: (merge) => undone.add(merge.mergeReceiptId),
@@ -159,7 +159,7 @@ void main() {
       HostPersonBody(
         state: personState(),
         onMessage: () {},
-        onAddTag: () {},
+        onEditTags: () {},
         onRetryHistory: () {},
         onRetry: () {},
         onUndoMerge: (merge) => undone.add(merge.mergeReceiptId),

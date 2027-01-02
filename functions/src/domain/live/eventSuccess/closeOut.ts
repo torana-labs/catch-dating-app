@@ -41,6 +41,7 @@ import {
 } from "./liveCommandReceipts";
 import {eventManagers} from "../../../platform/callables/policies";
 import {callable} from "../../../platform/callables/callable";
+import {errorFacts} from "../../../platform/callables/errorFacts";
 
 /**
  * Close-out: the host's after-the-night choices, saved on
@@ -263,7 +264,7 @@ async function applyThankYouMoment(
     momentFromDocument(snap.data() as Record<string, unknown>) : null;
   if (snap.exists && current === null) {
     throw new HttpsError("failed-precondition",
-      "The stored thank-you message is unreadable.");
+      "The thank-you message couldn’t be read. Write it again.");
   }
   let next: MomentDefinition | null = null;
   if (sendAtMs === null) {
@@ -300,7 +301,7 @@ async function applyThankYouMoment(
     await deps.replan?.(db, next, now);
   } catch (error) {
     // The moments sweep converges whatever this call misses.
-    logger.warn("Thank-you replan deferred to sweep", {eventId, error});
+    logger.warn("Thank-you replan deferred to sweep", {eventId, error: errorFacts(error)});
   }
 }
 
@@ -316,7 +317,7 @@ async function pauseDefaultFeedback(
   try {
     await replan?.(db, paused, now);
   } catch (error) {
-    logger.warn("Feedback pause replan deferred to sweep", {eventId, error});
+    logger.warn("Feedback pause replan deferred to sweep", {eventId, error: errorFacts(error)});
   }
 }
 

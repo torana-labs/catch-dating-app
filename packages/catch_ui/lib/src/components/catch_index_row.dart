@@ -244,7 +244,6 @@ class CatchIndexRow extends StatelessWidget {
             icon: badge.icon,
             format: badge.format,
             emphasis: badge.emphasis,
-            dot: badge.dot,
           );
           // The badge moves under the title before it cuts it, and always at large
           // text.

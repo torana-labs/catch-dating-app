@@ -290,7 +290,7 @@
       "id": "reduced_motion",
       "kind": "accessibility",
       "status": "captured",
-      "source": "Widgetbook CalendarScreen states include reduced-motion review; selected-day scroll animation still uses CatchMotion.calendarScroll at runtime.",
+      "source": "Widgetbook CalendarScreen states include reduced-motion review.",
       "previewIds": [
         "CalendarScreen/Screen states"
       ],

@@ -4,10 +4,9 @@ import 'package:catch_host_app/forms/form_questions_body.dart';
 import 'package:catch_host_app/forms/form_questions_state.dart';
 import 'package:catch_host_app/forms/form_section_sheet.dart';
 import 'package:catch_host_app/forms/form_settings_body.dart';
+import 'package:catch_host_app/forms/form_unread.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -87,15 +86,7 @@ class _HostFormQuestionsScreenState
     final body = HostFormQuestionsBody(
       data: state != null
           ? CatchData.ready(state)
-          : value.hasError
-          ? catchDataFailed(
-              context,
-              value.error!,
-              failed: l10n.hostFormLoadFailed,
-              errorContext: AppErrorContext.forms,
-              onRetry: _editor.reload,
-            )
-          : const CatchData.loading(),
+          : hostFormUnread(context, value, onRetry: _editor.reload),
       onOpen: (slot) => _openQuestion(slot.question.questionId),
       onAdd: _add,
       onEditSection: (sectionId) => showHostFormSectionSheet(

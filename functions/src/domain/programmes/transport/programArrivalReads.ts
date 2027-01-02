@@ -78,7 +78,7 @@ export async function loadArrivalLegContext(
     page.docs.map((doc) => [doc.id, doc])));
   if (byId.size > rosterCap) {
     throw new HttpsError("resource-exhausted",
-      "This arrivals view exceeds 500 journeys. Narrow the station scope.");
+      "There are more than 500 arrivals here. Choose one station.");
   }
   const organizerId = station.access.program.organizerId;
   const legs = [...byId.values()].map((doc) => ({id: doc.id,

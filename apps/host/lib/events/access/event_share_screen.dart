@@ -75,13 +75,12 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
       ...mutations,
       HostEventManageController.shareLinkMutation,
     ]);
+    final copying = ref.watch(HostEventManageController.copyInviteLinkMutation);
+    final turningOff = ref.watch(
+      HostEventManageController.disableInviteLinkMutation,
+    );
     final inviteError =
-        failedMutationError(
-          ref.watch(HostEventManageController.copyInviteLinkMutation),
-        ) ??
-        failedMutationError(
-          ref.watch(HostEventManageController.disableInviteLinkMutation),
-        );
+        failedMutationError(copying) ?? failedMutationError(turningOff);
     final pending = [
       for (final mutation in mutations) ref.watch(mutation),
     ].any((state) => state.isPending);
@@ -167,6 +166,9 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
                     .isPending,
                 onNewLabel: (value) => setState(() => _newLabel = value),
                 pending: pending,
+                workingLinkId: copying.isPending || turningOff.isPending
+                    ? _pressedLinkId
+                    : null,
                 onCreate: inviteCode == null
                     ? null
                     : () => unawaited(_create(event, inviteCode)),

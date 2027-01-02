@@ -150,6 +150,8 @@ scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart` a
   `moment` (welcome, done, published).
 - A tab root has nothing at its start. A pushed screen starts with back; a
   covering one with close.
+- Only a message that stands where no page is has no bar: the app still
+  starting, or a link that leads nowhere. It says itself where to go on.
 - The small context line above the title names the parent record, or the step
   ("Step 2 of 3") with the progress line under the bar. No context line on a
   tab root or a moment.
@@ -472,6 +474,8 @@ Filter go, by eye.
   one: five green "Yes" pills say less than one "No".
 - Three words at most. Dates, times and sentences are plain text beside the
   title, not a badge.
+- On one line. Once the phone's text is set above 1.3 times its size, a badge
+  may take a second line, so no word is cut. The kit does this by itself.
 
 Check: audit `badgeH`, `outline`, `badgeSentence`.
 
@@ -516,6 +520,9 @@ Check: audit fit pass at 390, 320 and `--text-scale 1.3`.
   notice above the button. One field: the line under it. The whole app, such as
   being offline: the last line of the top bar (R3). It is said once: while a
   failed read shows on the screen, the line doesn't repeat it.
+- While the phone is offline, `CatchErrorState` and `CatchLocalizedErrorBanner`
+  say so by themselves: "Check your internet and try again". A failure whose cause
+  is known, such as a refusal, passes its own `icon` and keeps its words.
 - **While something saves, only its button changes.** The spinner stands where
   the label was, so the button keeps its size. Everything else keeps its look
   and waits: it takes no taps, but the page still scrolls and the back button

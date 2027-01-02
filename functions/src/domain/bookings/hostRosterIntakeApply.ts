@@ -89,7 +89,8 @@ export async function applyHostRosterIntake(params: {
     }, runtime.authorize);
     if (!applied || applied.preview.reviewHash !== params.reviewHash) {
       throw new HttpsError("failed-precondition",
-        "Roster intake approval does not match its receipt.");
+        "This guest list import changed after it was approved. Start it " +
+          "again.");
     }
     payload = applied.payload;
     expectedReviewHash = applied.preview.reviewHash;
@@ -197,7 +198,8 @@ function managerAuthorizer(db: Firestore): AuthorizeHostRosterSession {
     if ((event.organizerId) !== organizerId ||
         event.status === "cancelled") {
       throw new HttpsError("failed-precondition",
-        "Roster intake event scope is no longer current.");
+        "The event changed after this guest list was approved. Start the " +
+          "import again.");
     }
     const organizerSnap = await tx.get(eventOrganizerRef(db, event));
     const organizer = requireEventOrganizer(organizerSnap, event);

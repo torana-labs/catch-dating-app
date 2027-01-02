@@ -78,20 +78,21 @@ export function preparePracticeRosterReconciliation(
 ): PracticeRosterResult {
   if (!["draft", "ready", "running", "paused"].includes(session.status)) {
     throw new HttpsError("failed-precondition",
-      "Practice roster reconciliation is unavailable after completion.");
+      "The practice event has ended, so its guest list can’t be updated.");
   }
   const state = requireSource(session);
   if (command.sourceId !== state.sourceId ||
       command.sourceRevision !== state.sourceRevision) {
     throw new HttpsError("aborted",
-      "The practice roster source changed. Review it again.");
+      "The practice guest list changed. Check it again.");
   }
   if (state.status === "reconciled") {
     return {state, replayed: true};
   }
   if (state.reconciliationRevision >= 2147483647) {
     throw new HttpsError("resource-exhausted",
-      "The practice roster reconciliation limit has been reached.");
+      "This practice event has reached its limit of guest list updates. " +
+        "Reset it to continue.");
   }
   return {replayed: false, state: {...state, status: "reconciled",
     reconciliationRevision: state.reconciliationRevision + 1,
@@ -102,7 +103,7 @@ export function preparePracticeRosterReconciliation(
 function requireSource(session: Session): State {
   if (!session.rosterReconciliation) {
     throw new HttpsError("failed-precondition",
-      "This legacy rehearsal has no committed roster source. Reset it first.");
+      "This rehearsal was made in an older version. Reset it first.");
   }
   return session.rosterReconciliation;
 }
@@ -112,7 +113,7 @@ function validateRoster(sessionId: string, actors: readonly Actor[]): void {
       new Set(actors.map((actor) => actor.actorId)).size !== actors.length ||
       actors.some((actor) => actor.sessionId !== sessionId)) {
     throw new HttpsError("failed-precondition",
-      "Practice roster source is invalid.");
+      "The practice guest list couldn’t be read. Reset the practice event.");
   }
 }
 

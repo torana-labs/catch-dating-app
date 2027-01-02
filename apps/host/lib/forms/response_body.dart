@@ -66,7 +66,6 @@ class HostResponseBody extends StatelessWidget {
                 : state.facts.map(phoneForReading).join('\n'),
           ),
           CatchSection(
-            title: l10n.hostFormsResponseAnswers,
             empty: l10n.hostFormsResponseNoAnswers,
             children: [
               for (final answer in state.answers)
