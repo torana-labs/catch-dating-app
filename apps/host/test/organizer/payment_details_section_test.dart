@@ -214,7 +214,7 @@ void main() {
     );
   });
 
-  testWidgets('while a change is saved the rest keeps its look and waits', (
+  testWidgets('while a change is saved the rest can still be changed', (
     tester,
   ) async {
     final sent = <Object>[];
@@ -227,13 +227,15 @@ void main() {
     final row = find.byKey(const ValueKey('host-event-defaults-reusablePage'));
     expect(tester.widget<CatchChoiceRow>(row).onTap, isNotNull);
     await tester.tap(row);
+    expect(sent, hasLength(1));
     final input = await _entry(tester, 'event-defaults-payee');
     await tester.enterText(input, 'riverside@okbank');
     await tester.pump();
     await tester.tap(_save);
     await pumpFeatureUi(tester);
-    expect(find.byType(CatchDialog<bool>), findsNothing);
-    expect(sent, isEmpty);
+    await tester.tap(find.text('It’s right'));
+    await pumpFeatureUi(tester);
+    expect(sent, hasLength(2));
   });
 
   testWidgets('text defaults save trimmed', (tester) async {

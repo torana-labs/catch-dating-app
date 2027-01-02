@@ -72,14 +72,14 @@ class CatchTabBarIdentity extends StatelessWidget {
                             CatchText(
                               name,
                               variant: CatchTextVariant.labelButton,
-                              maxLines: 1,
+                              maxLines: 2,
                             ),
                             if (note != null)
                               CatchText(
                                 note,
                                 variant: CatchTextVariant.bodyMeta,
                                 tone: CatchTextTone.secondary,
-                                maxLines: 1,
+                                maxLines: 2,
                               ),
                           ],
                         ),

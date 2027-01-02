@@ -66,10 +66,7 @@ void main() {
         marker: CatchIndexRowTone.warning,
         density: CatchIndexRowSize.roomy,
         onTap: () => opened += 1,
-        end: CatchRowEnd.action(
-          label: 'Review',
-          onPressed: () => reviewed += 1,
-        ),
+        end: CatchRowEndAction(label: 'Review', onPressed: () => reviewed += 1),
       ),
     );
     expect(
@@ -287,7 +284,7 @@ void main() {
         title: 'Dev Patel',
         density: CatchIndexRowSize.compact,
         onTap: () {},
-        end: CatchRowEnd.action(label: 'Check in', onPressed: () {}),
+        end: CatchRowEndAction(label: 'Check in', onPressed: () {}),
       ),
     );
     expect(find.byIcon(CatchIcons.disclosure), findsNothing);

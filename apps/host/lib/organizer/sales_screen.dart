@@ -101,10 +101,10 @@ class _HostSalesScreenState extends ConsumerState<HostSalesScreen> {
       final currencyCode = sold.isEmpty || sold.contains(market)
           ? market
           : sold.first;
-      final history = [
+      final months = [
         for (final month in _month.trailing(_historyMonths))
           month == _month
-              ? summary.value?.inCurrency(currencyCode)
+              ? summary.value
               : catchAsyncStateFromAsyncValue(
                   ref.watch(
                     hostSalesSummaryProvider(
@@ -112,7 +112,7 @@ class _HostSalesScreenState extends ConsumerState<HostSalesScreen> {
                       month: month,
                     ),
                   ),
-                ).value?.inCurrency(currencyCode),
+                ).value,
       ];
       final memberships = catchAsyncStateFromAsyncValue(
         ref.watch(
@@ -140,7 +140,11 @@ class _HostSalesScreenState extends ConsumerState<HostSalesScreen> {
           for (final code in sold)
             if (code != currencyCode) summary.value!.inCurrency(code),
         ],
-        history: history,
+        history: [for (final month in months) month?.inCurrency(currencyCode)],
+        historyLeavesOut: months.any(
+          (month) =>
+              month?.currencies.any((code) => code != currencyCode) ?? false,
+        ),
         memberships: memberships.value,
         page: page.value,
         error: page.error ?? summary.error ?? memberships.error,

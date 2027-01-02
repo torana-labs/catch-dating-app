@@ -40,6 +40,10 @@ mixin HostEventDefaultsSaving<W extends ConsumerStatefulWidget>
   /// which is a moment behind; a change made in that moment builds on these.
   ManagerEventSetupDefaults? _saved;
 
+  /// The collection methods at [_saved]'s revision. A save's answer doesn't
+  /// carry them, so they are null when this page can't know them.
+  OrganizerCollectionMethods? _savedMethods;
+
   /// A save is on its way; another is not sent until it is over.
   bool get savingDefaults => _sending;
 
@@ -56,6 +60,30 @@ mixin HostEventDefaultsSaving<W extends ConsumerStatefulWidget>
       ref.read(managerEventSetupDefaultsViewProvider(defaultsOrganizerId)),
     ).value?.defaults;
     return current == null ? null : _newest(current);
+  }
+
+  /// The collection methods as last known, as [newestDefaults] are.
+  OrganizerCollectionMethods get newestCollectionMethods {
+    final view = _view;
+    final read = view?.collectionMethods ?? OrganizerCollectionMethods.allOff;
+    final current = view?.defaults;
+    return current == null || identical(_newest(current), current)
+        ? read
+        : _savedMethods ?? read;
+  }
+
+  ManagerEventSetupDefaultsView? get _view => catchAsyncStateFromAsyncValue(
+    ref.read(managerEventSetupDefaultsViewProvider(defaultsOrganizerId)),
+  ).value;
+
+  /// The collection methods at [revision], or null when this page never had
+  /// them.
+  OrganizerCollectionMethods? _methodsAt(int revision) {
+    final view = _view;
+    if (view?.defaults?.preferencesRevision == revision) {
+      return view!.collectionMethods;
+    }
+    return _saved?.preferencesRevision == revision ? _savedMethods : null;
   }
 
   /// Sends the unconfirmed save again; null while there is none.
@@ -100,11 +128,20 @@ mixin HostEventDefaultsSaving<W extends ConsumerStatefulWidget>
           throw const SignInRequiredException('save event defaults');
         }
         await defaultsJournal.save(userId: uid, request: request);
+        final methods = switch (request.changes['collectionMethods']) {
+          {'value': final value?} => OrganizerCollectionMethods.fromJson(value),
+          _ => mounted ? _methodsAt(request.expectedRevision) : null,
+        };
         try {
           final receipt = await tx
               .get(managerEventSetupDefaultsRepositoryProvider)
               .update(request);
           _saved = receipt.current;
+          // Someone else's save since then may have changed them.
+          _savedMethods =
+              receipt.current.preferencesRevision == receipt.appliedRevision
+              ? methods
+              : null;
         } on Object catch (error) {
           if (_turnedDown(error)) {
             await _letGo(uid, request);
@@ -234,24 +271,28 @@ mixin HostEventDefaultsSaving<W extends ConsumerStatefulWidget>
     );
   }
 
-  /// Makes [next] out of the defaults as last known; see [newestDefaults].
-  bool saveNewestDefaults(ManagerEventSetupPreferences next) => _save(
-    (_, current) => ManagerEventSetupDefaultsUpdateRequest.forChange(
-      current: _newest(current),
+  /// Makes [next], and the collection [methods], out of the defaults as last
+  /// known; see [newestDefaults] and [newestCollectionMethods].
+  bool saveNewestDefaults(
+    ManagerEventSetupPreferences next, {
+    OrganizerCollectionMethods? methods,
+  }) => _save((view, current) {
+    final newest = _newest(current);
+    final request = ManagerEventSetupDefaultsUpdateRequest.forChange(
+      current: newest,
       requestId: hostEventRequestId(),
       next: next,
-    ),
-  );
-
-  /// The collection methods are saved together, the unchanged ones as the
-  /// defaults view last read them.
-  bool saveCollectionMethods(OrganizerCollectionMethods next) => _save(
-    (view, current) =>
-        ManagerEventSetupDefaultsUpdateRequest.forCollectionMethods(
-          current: current,
-          currentMethods: view.collectionMethods,
-          requestId: hostEventRequestId(),
-          next: next,
-        ),
-  );
+    );
+    if (methods == null) return request;
+    // Methods this page can't know at that revision are changed from the ones
+    // it read, so the server turns the save down if they are not the newest.
+    final known = identical(newest, current) || _savedMethods != null;
+    return ManagerEventSetupDefaultsUpdateRequest.forCollectionMethods(
+      current: known ? newest : current,
+      currentMethods: newestCollectionMethods,
+      requestId: request.requestId,
+      next: methods,
+      changes: request.changes,
+    );
+  });
 }

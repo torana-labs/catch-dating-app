@@ -13,6 +13,37 @@ Widget host(Widget child, {double scale = 1, bool dark = false}) => MaterialApp(
   ),
 );
 void main() {
+  testWidgets('in a section it is as tall as a row, and all of it takes the '
+      'tap', (tester) async {
+    final values = <bool>[];
+    await tester.pumpWidget(
+      host(
+        CatchSection(
+          children: [
+            CatchCheckboxInput(
+              value: false,
+              onChanged: values.add,
+              label: '+91 98200 00011',
+              description: 'Mobile',
+            ),
+            CatchCheckboxInput(
+              value: false,
+              onChanged: values.add,
+              label: '+91 98200 00090',
+            ),
+          ],
+        ),
+      ),
+    );
+    final box = tester.getRect(find.byType(CatchSection));
+    final tiles = find.byType(CheckboxListTile);
+    expect(tester.getRect(tiles.first).top, box.top);
+    expect(tester.getSize(tiles.first).height, lessThan(80));
+    expect(tester.getSize(tiles.last).height, greaterThanOrEqualTo(48));
+    await tester.tapAt(tester.getRect(tiles.first).topCenter.translate(0, 4));
+    expect(values, [true]);
+  });
+
   testWidgets('label tap reports the next value without owning state', (
     tester,
   ) async {

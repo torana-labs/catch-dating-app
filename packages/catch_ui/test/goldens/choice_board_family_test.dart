@@ -54,31 +54,27 @@ class _Choices extends StatelessWidget {
             runSpacing: CatchSpacing.s2,
             children: [
               for (final (label, format) in _formats)
-                CatchChip.choice(
+                CatchChip.selectable(
                   label: label,
                   selected: format == selectedFormat,
-                  mode: CatchChipMode.single,
-                  onPressed: _noop,
+                  onChanged: (_) => _noop(),
                   dot: format,
-                  colourWhenSelected: true,
                 ),
             ],
           ),
-          const CatchStack(
+          CatchStack(
             direction: CatchStackDirection.row,
             gap: CatchStackGap.g8,
             children: [
-              CatchChip.choice(
+              CatchChip.selectable(
                 label: 'Trivia night',
                 selected: true,
-                mode: CatchChipMode.single,
-                onPressed: _noop,
+                onChanged: (_) => _noop(),
               ),
-              CatchChip.choice(
+              CatchChip.selectable(
                 label: 'Blank',
                 selected: false,
-                mode: CatchChipMode.single,
-                onPressed: _noop,
+                onChanged: (_) => _noop(),
               ),
             ],
           ),
@@ -114,7 +110,7 @@ class _Choices extends StatelessWidget {
               ),
             ],
           ),
-          const CatchStack(
+          CatchStack(
             direction: CatchStackDirection.row,
             gap: CatchStackGap.g8,
             equal: true,

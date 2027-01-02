@@ -129,10 +129,9 @@
   "naming": {
     "useCase": "Step",
     "comparedWith": [
-      "catch.field.form_row_list",
       "catch.form_step_list"
     ],
-    "reason": "Presents a passive ordered instruction sequence with numbered rows and a connecting trace. FormList edits typed values with accordion and save orchestration; neither its editing state nor StepHeader current-step progress belongs in this instructional list. FormStepList resumes completed or incomplete form sections using navigation fields and status badges."
+    "reason": "Presents a passive ordered instruction sequence with numbered rows and a connecting trace. StepHeader current-step progress belongs in this instructional list. FormStepList resumes completed or incomplete form sections using navigation fields and status badges."
   },
   "surfaceComparisons": [
     {

@@ -15,8 +15,7 @@ class CatchRowOwnershipRules extends MultiAnalysisRule {
   CatchRowOwnershipRules()
     : super(
         name: 'catch_row_ownership_rules',
-        description:
-            'Keeps row content, Field interaction and Section geometry separate.',
+        description: 'Keeps row content and Section geometry separate.',
       );
 
   static const internalGeometry = LintCode(
@@ -27,12 +26,6 @@ class CatchRowOwnershipRules extends MultiAnalysisRule {
   static const sectionMargin = LintCode(
     'catch_section_adds_no_side_margin',
     'Remove the side padding around this section. The page body or the sheet sets the margin, so every section starts on the same edge.',
-    severity: DiagnosticSeverity.WARNING,
-  );
-
-  static const interactionOwner = LintCode(
-    'catch_field_owns_row_interaction',
-    'Field owns row input and state paint. Remove the external row recognizer or background.',
     severity: DiagnosticSeverity.WARNING,
   );
 
@@ -48,7 +41,6 @@ class CatchRowOwnershipRules extends MultiAnalysisRule {
   List<DiagnosticCode> get diagnosticCodes => const [
     internalGeometry,
     sectionMargin,
-    interactionOwner,
     dateTile,
   ];
   @override
@@ -87,7 +79,6 @@ class _RowVisitor extends SimpleAstVisitor<void> {
         '/lib/src/components/catch_button.dart',
         '/lib/src/components/catch_calendar.dart',
         '/lib/src/components/catch_choice_tile.dart',
-        '/lib/src/components/catch_field_row.dart',
         '/lib/src/components/catch_index_row.dart',
         '/lib/src/components/catch_map.dart',
         '/lib/src/components/catch_menu_row.dart',
@@ -122,7 +113,6 @@ class _RowVisitor extends SimpleAstVisitor<void> {
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
     final element = node.constructorName.element;
     checkInternal(node, element);
-    if (isUi(element, 'CatchField')) _checkRowInteraction(node);
     if (isUi(element, 'CatchSection')) _checkSectionMargin(node);
     if (isUi(element, 'CatchIndexRow')) _checkDateTile(node);
   }
@@ -149,49 +139,6 @@ class _RowVisitor extends SimpleAstVisitor<void> {
           date,
           diagnosticCode: CatchRowOwnershipRules.dateTile,
         );
-      }
-    }
-  }
-
-  /// A feature may not wrap a Field in its own recognizer or fill.
-  void _checkRowInteraction(InstanceCreationExpression node) {
-    if (library?.path.startsWith('catch_ui/') == true) return;
-    for (
-      var ancestor = node.parent;
-      ancestor != null &&
-          ancestor is! FunctionDeclaration &&
-          ancestor is! MethodDeclaration;
-      ancestor = ancestor.parent
-    ) {
-      if (ancestor is! InstanceCreationExpression) continue;
-      final parent = ancestor.constructorName.element;
-      if (isUi(parent, 'CatchSection')) return;
-      if (!isFlutterLibraryUri(parent?.library.uri.toString())) continue;
-      final type = parent?.enclosingElement.name;
-      final statePaint =
-          const {'ColoredBox', 'DecoratedBox'}.contains(type) ||
-          type == 'Container' &&
-              ancestor.argumentList.arguments.whereType<NamedArgument>().any(
-                (a) => const {
-                  'color',
-                  'decoration',
-                  'foregroundDecoration',
-                }.contains(a.name.lexeme),
-              );
-      if (statePaint ||
-          const {
-            'GestureDetector',
-            'InkWell',
-            'InkResponse',
-            'MouseRegion',
-            'Listener',
-            'Focus',
-          }.contains(type)) {
-        rule.reportAtNode(
-          node,
-          diagnosticCode: CatchRowOwnershipRules.interactionOwner,
-        );
-        return;
       }
     }
   }

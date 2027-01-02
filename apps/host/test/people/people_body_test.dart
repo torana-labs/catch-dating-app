@@ -198,7 +198,7 @@ void main() {
     expect(find.text('₹3,494'), findsOneWidget);
     expect(find.text('Missed'), findsWidgets);
     expect(find.textContaining('Booked'), findsOneWidget);
-    expect(find.textContaining('Came · '), findsNWidgets(4));
+    expect(find.textContaining(RegExp('^Came')), findsNWidgets(4));
     expect(find.textContaining('Loves the food round'), findsOneWidget);
 
     await tester.tap(find.text('Message'));

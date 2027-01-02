@@ -24,7 +24,7 @@ void main() {
           ).copyWith(textScaler: const TextScaler.linear(2)),
           child: child!,
         ),
-        home: CatchDialog<bool>.confirmation(
+        home: CatchDialog<bool>(
           title: 'Delete account?',
           message: 'This can’t be undone. ' * 30,
           actions: const [
@@ -47,7 +47,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: CatchTheme.light,
-          home: CatchDialog<String>.confirmation(
+          home: CatchDialog<String>(
             title: 'Leave this event?',
             message: 'The others stay.',
             actions: answers,
@@ -112,7 +112,7 @@ void main() {
                 onPressed: () async {
                   result = await showDialog<_Decision>(
                     context: context,
-                    builder: (_) => const CatchDialog<_Decision>.confirmation(
+                    builder: (_) => const CatchDialog<_Decision>(
                       title: 'Chat actions',
                       message: 'Choose an action.',
                       actions: [
@@ -171,7 +171,7 @@ void main() {
           home: MediaQuery(
             data: MediaQueryData(textScaler: TextScaler.linear(scenario.scale)),
             child: Scaffold(
-              body: CatchDialog<bool>.confirmation(
+              body: CatchDialog<bool>(
                 title: 'Confirm?',
                 message: '',
                 actions: [
@@ -209,77 +209,24 @@ void main() {
     });
   }
 
-  testWidgets('slotted content keeps edit state and caller-owned actions', (
-    tester,
-  ) async {
-    String? saved;
-    final controller = TextEditingController(text: 'Draft');
-    try {
+  testWidgets(
+    'an empty message leaves no text, and two answers share the row',
+    (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: CatchTheme.light,
-          home: Scaffold(
+          home: const Scaffold(
             body: CatchDialog<void>(
-              title: 'Edit name',
+              title: 'Confirm?',
+              message: '',
               actions: [
-                CatchButton(
-                  label: 'Save',
-                  onPressed: () => saved = controller.text,
-                ),
+                CatchDialogAction(label: 'No', value: null),
+                CatchDialogAction(label: 'Yes', value: null, isDefault: true),
               ],
-              child: TextField(controller: controller),
             ),
           ),
         ),
       );
-      await tester.enterText(find.byType(TextField), 'Renamed');
-      await tester.tap(find.text('Save'));
-      await pumpUi(tester);
-      expect(saved, 'Renamed');
-      expect(find.byType(CatchDialog<void>), findsOneWidget);
-      expect(controller.text, 'Renamed');
-      expect(tester.takeException(), isNull);
-    } finally {
-      await tester.pumpWidget(const SizedBox.shrink());
-      controller.dispose();
-    }
-  });
-
-  testWidgets(
-    'recipes retain one keyed dialog element and omit empty content',
-    (tester) async {
-      const key = ValueKey('dialog');
-      Widget app(Widget dialog) => MaterialApp(
-        theme: CatchTheme.light,
-        home: Scaffold(body: dialog),
-      );
-      await tester.pumpWidget(
-        app(
-          const CatchDialog<void>(
-            key: key,
-            title: 'Read only',
-            actions: [],
-            child: Text('Saved value'),
-          ),
-        ),
-      );
-      final element = tester.element(find.byKey(key));
-      expect(find.byType(CatchButton), findsNothing);
-      await tester.pumpWidget(
-        app(
-          const CatchDialog<void>.confirmation(
-            key: key,
-            title: 'Confirm?',
-            message: '',
-            actions: [
-              CatchDialogAction(label: 'No', value: null),
-              CatchDialogAction(label: 'Yes', value: null, isDefault: true),
-            ],
-          ),
-        ),
-      );
-      expect(tester.element(find.byKey(key)), same(element));
-      expect(find.text('Saved value'), findsNothing);
       expect(find.text(''), findsNothing);
       final cancel = find.widgetWithText(CatchButton, 'No');
       final confirm = find.widgetWithText(CatchButton, 'Yes');

@@ -34,13 +34,18 @@ class CatchAsyncBoundary<T> extends StatefulWidget {
     super.key,
     required this.value,
     required this.builder,
+    this.sample,
     this.loadingBuilder,
     this.errorBuilder,
     this.errorContext = AppErrorContext.generic,
     this.onRetry,
     this.retainDataOn = defaultCatchAsyncRetainedData,
     this.initialLoadTimeout = CachePolicies.defaultFirstLoad,
-  });
+  }) : assert(
+         sample != null || loadingBuilder != null,
+         'Loading draws the page\'s own shape: give a sample, or a '
+         'loadingBuilder when no sample can be made.',
+       );
 
   /// One body that draws all its states itself. [builder] gets the read as
   /// page data; [failed] names what didn't load.
@@ -53,7 +58,8 @@ class CatchAsyncBoundary<T> extends StatefulWidget {
     this.onRetry,
     this.retainDataOn = defaultCatchAsyncRetainedData,
     this.initialLoadTimeout = CachePolicies.defaultFirstLoad,
-  }) : loadingBuilder = ((_) => builder(const CatchData.loading())),
+  }) : sample = null,
+       loadingBuilder = ((_) => builder(const CatchData.loading())),
        errorBuilder = ((context, error, _, onRetry) => builder(
          catchDataFailed(
            context,
@@ -67,6 +73,10 @@ class CatchAsyncBoundary<T> extends StatefulWidget {
 
   final AsyncValue<T> value;
   final CatchAsyncBoundaryDataBuilder<T> builder;
+
+  /// Data of the usual shape with stand-in words: while it loads, [builder]
+  /// draws it as grey shapes. Never shown as text.
+  final T? sample;
   final WidgetBuilder? loadingBuilder;
   final CatchAsyncBoundaryErrorBuilder? errorBuilder;
   final AppErrorContext errorContext;
@@ -179,8 +189,10 @@ class _CatchAsyncBoundaryState<T> extends State<CatchAsyncBoundary<T>> {
       case CatchAsyncBoundaryStatus.data:
         return widget.builder(context, value.requireValue);
       case CatchAsyncBoundaryStatus.loading:
-        final custom = widget.loadingBuilder?.call(context);
-        return custom ?? const CatchLoadingIndicator();
+        return widget.loadingBuilder?.call(context) ??
+            CatchSkeleton.content(
+              child: widget.builder(context, widget.sample as T),
+            );
       case CatchAsyncBoundaryStatus.error:
         final error = _timedOut
             ? catchAsyncInitialLoadTimeoutException

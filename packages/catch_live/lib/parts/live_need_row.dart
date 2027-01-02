@@ -2,6 +2,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_case.dart';
 import 'package:catch_live/domain/event_assistance_delivery.dart';
 import 'package:catch_live/domain/event_success_presence.dart';
+import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -39,7 +40,7 @@ class LiveCaseRow extends StatelessWidget {
           : l10n.hostLiveNeedHelp(name: name),
       support: l10n.hostLiveNeedAgo(
         what: category,
-        minutes: _minutesSince(request.receivedAt, now),
+        length: durationText(l10n, _minutesSince(request.receivedAt, now)),
       ),
       tone: CatchIndexRowTone.warning,
       action: CatchRowEndAction(

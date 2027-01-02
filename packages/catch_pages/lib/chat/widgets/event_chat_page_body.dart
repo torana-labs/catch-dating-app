@@ -256,11 +256,11 @@ class EventChatPageBody extends StatelessWidget {
                     title: reply == null
                         ? l.eventChatUnavailable
                         : l.eventChatReplyingTo(name: reply.senderName ?? ''),
-                    support: reply?.text,
+                    quote: reply?.text,
                     clearLabel: l.eventChatClearReply,
                     onClear: () => onReply(null),
                   )
-                : announcing
+                : announcing || access.announcementsOnly
                 ? CatchComposerNext(
                     key: const ValueKey<String>(
                       'event-chat-announcement-preview',
@@ -268,11 +268,10 @@ class EventChatPageBody extends StatelessWidget {
                     title: l.eventChatAnnouncement,
                     support: l.eventChatAnnounceHelp,
                     clearLabel: l.eventChatAnnounceCancel,
-                    onClear: () => onAnnouncementChanged?.call(false),
+                    onClear: announcing
+                        ? () => onAnnouncementChanged?.call(false)
+                        : null,
                   )
-                : null,
-            placeholder: announcing || access.announcementsOnly
-                ? l.eventChatAnnouncePlaceholder
                 : null,
             leading: canAnnounce
                 ? CatchIconAction.icon(
