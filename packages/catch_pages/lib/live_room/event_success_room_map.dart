@@ -312,6 +312,7 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
       (assignment) => assignment.confirmedLayoutUnitId != null,
     );
     Widget content(bool canDrag) => CatchStack(
+      gap: CatchStackGap.section,
       children: [
         if (widget.interactive && _error != null)
           CatchLocalizedErrorBanner(_error!, context: AppErrorContext.event),

@@ -196,6 +196,11 @@ class CatchTableRow extends StatelessWidget {
                 CatchTableCellTone.secondary => CatchTextTone.secondary,
               },
               numeric: cell.variant == CatchTableCellVariant.number,
+              align:
+                  index < columns.length &&
+                      columns[index].placement == CatchTablePlacement.end
+                  ? TextAlign.end
+                  : null,
               maxLines: 2,
               fitWords: true,
             ),
