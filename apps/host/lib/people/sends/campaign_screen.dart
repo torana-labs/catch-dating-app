@@ -293,6 +293,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
             for (final name in template.variableNames)
               if (!hostCampaignIsInviteVariable(name)) name,
           ];
+          final today = DateUtils.dateOnly(DateTime.now());
           final delivery = switch (_scheduledAt) {
             final at? => AppTimeFormatters.dateTime(at),
             null => l10n.hostSendsSendNow,
@@ -323,7 +324,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
                       l10n.hostsHostAudienceMessageType,
                       _messageClassLabel(context, _messageClass),
                     ),
-                    (l10n.hostSendsDeliveryTime, delivery),
+                    (l10n.hostSendsDelivery, delivery),
                     (l10n.hostsHostAudienceRecipients, audience?.name),
                     (l10n.hostsHostAudienceTemplate, templateName(template)),
                     if (invites && event != null) ...[
@@ -363,19 +364,24 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
                   ],
                   onChanged: (value) => _edit(() => _messageClass = value!),
                 ),
-                CatchPickerField(
-                  key: const ValueKey<String>('host-campaign-schedule'),
-                  label: l10n.hostSendsDeliveryTime,
-                  text: _scheduledAt == null ? null : delivery,
-                  placeholder: delivery,
-                  icon: CatchIcons.event,
-                  error: _scheduleError,
-                  onOpen: _pickSchedule,
-                  onClear: () => _edit(() {
-                    _scheduledAt = null;
-                    _scheduleError = null;
-                  }),
+                CatchDateField(
+                  key: const ValueKey<String>('host-campaign-day'),
+                  label: l10n.hostSendsDeliveryDay,
+                  value: _scheduledAt,
+                  first: today,
+                  last: today.add(const Duration(days: 365)),
+                  help: l10n.hostSendsDeliveryDayHelp,
+                  optional: true,
+                  onChanged: (day) => _schedule(day, null),
                 ),
+                if (_scheduledAt case final at?)
+                  CatchTimeField(
+                    key: const ValueKey<String>('host-campaign-time'),
+                    label: l10n.hostSendsDeliveryTime,
+                    value: TimeOfDay.fromDateTime(at),
+                    error: _scheduleError,
+                    onChanged: (time) => _schedule(at, time),
+                  ),
                 CatchChoiceField<String>(
                   key: const ValueKey<String>('host-campaign-audience'),
                   label: l10n.hostsHostAudienceRecipients,
@@ -606,37 +612,22 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
     }
   }
 
-  Future<void> _pickSchedule() async {
-    final now = DateTime.now();
-    final initial = _scheduledAt ?? now.add(const Duration(hours: 1));
-    final date = await showCatchDatePicker(
-      context: context,
-      initialDate: initial,
-      firstDate: DateUtils.dateOnly(now),
-      lastDate: DateUtils.dateOnly(now.add(const Duration(days: 365))),
-      title: context.l10n.hostSendsSchedule,
-    );
-    if (date == null || !mounted) return;
-    final time = await showCatchTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(initial),
-      title: context.l10n.hostSendsSchedule,
-    );
-    if (time == null || !mounted) return;
-    final scheduledAt = DateTime(
-      date.year,
-      date.month,
-      date.day,
-      time.hour,
-      time.minute,
-    );
-    _edit(() {
-      _scheduledAt = scheduledAt;
-      _scheduleError = scheduledAt.isAfter(DateTime.now())
-          ? null
-          : context.l10n.hostsHostAudienceBlockerSchedule;
-    });
-  }
+  /// Sends it on [day] at [time], else at the time picked before, else an hour
+  /// from now. Without a day it goes as soon as it is approved.
+  void _schedule(DateTime? day, TimeOfDay? time) => _edit(() {
+    final clock =
+        time ??
+        TimeOfDay.fromDateTime(
+          _scheduledAt ?? DateTime.now().add(const Duration(hours: 1)),
+        );
+    final at = day == null
+        ? null
+        : DateTime(day.year, day.month, day.day, clock.hour, clock.minute);
+    _scheduledAt = at;
+    _scheduleError = at == null || at.isAfter(DateTime.now())
+        ? null
+        : context.l10n.hostsHostAudienceBlockerSchedule;
+  });
 
   /// Runs one command and shows the campaign it gives back: [action] on the
   /// saved one, or the first save. Why it failed stays over the buttons.

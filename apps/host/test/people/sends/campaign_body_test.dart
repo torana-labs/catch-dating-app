@@ -36,6 +36,7 @@ void main() {
     await _pumpCampaign(tester, campaigns: campaigns);
     final preview = find.byKey(const ValueKey('host-campaign-preview'));
     await tester.ensureVisible(preview);
+    await pumpFeatureUi(tester);
     await tester.tap(preview);
     await pumpFeatureUi(tester);
     expect(campaigns.saved, isEmpty);
@@ -51,12 +52,56 @@ void main() {
     await tester.pump();
     expect(find.textContaining('Give it a name'), findsNothing);
     await tester.ensureVisible(preview);
+    await pumpFeatureUi(tester);
     await tester.tap(preview);
     await pumpFeatureUi(tester);
     await pumpFeatureUiFor(tester, const Duration(minutes: 1));
     expect(campaigns.saved, ['Spring evenings']);
     expect(find.byType(CatchNotice), findsOneWidget);
     expect(find.text('Spring evenings'), findsOneWidget);
+  });
+
+  testWidgets('a campaign goes out once approved, or on a day and a time', (
+    tester,
+  ) async {
+    final campaigns = _Campaigns();
+    await _pumpCampaign(tester, campaigns: campaigns);
+    final time = find.byKey(const ValueKey('host-campaign-time'));
+    expect(time, findsNothing);
+
+    final day = DateUtils.dateOnly(DateTime.now()).add(const Duration(days: 9));
+    void pick<W extends Widget>(void Function(W field) change) =>
+        change(tester.widget<W>(find.byType(W)));
+    pick<CatchDateField>((field) => field.onChanged!(day));
+    await tester.pump();
+    pick<CatchTimeField>(
+      (field) => field.onChanged!(const TimeOfDay(hour: 18, minute: 30)),
+    );
+    await tester.pump();
+    // Another day keeps the time.
+    final later = day.add(const Duration(days: 1));
+    pick<CatchDateField>((field) => field.onChanged!(later));
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const ValueKey('host-campaign-name')),
+        matching: find.byType(EditableText),
+      ),
+      'Spring evenings',
+    );
+    await tester.pump();
+    final preview = find.byKey(const ValueKey('host-campaign-preview'));
+    await tester.ensureVisible(preview);
+    await pumpFeatureUi(tester);
+    await tester.tap(preview);
+    await pumpFeatureUiFor(tester, const Duration(minutes: 1));
+    expect(
+      campaigns.scheduled,
+      DateTime(later.year, later.month, later.day, 18, 30),
+    );
+
+    pick<CatchDateField>((field) => field.onChanged!(null));
+    await tester.pump();
+    expect(time, findsNothing);
   });
 
   testWidgets('what was typed comes back until the campaign is saved', (
@@ -96,6 +141,7 @@ void main() {
 /// Refuses every campaign, and keeps the names it was given.
 class _Campaigns extends Fake implements HostAudienceController {
   final saved = <String>[];
+  DateTime? scheduled;
 
   @override
   Future<HostCampaign> saveAndPreviewCampaign({
@@ -103,6 +149,7 @@ class _Campaigns extends Fake implements HostAudienceController {
     required HostCampaignDraft draft,
   }) async {
     saved.add(draft.name);
+    scheduled = draft.scheduledAt;
     throw StateError('offline');
   }
 }

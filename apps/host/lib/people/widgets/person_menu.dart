@@ -45,7 +45,8 @@ class HostPersonMenu extends StatelessWidget {
     final detail = this.detail;
     return CatchActionMenu<HostPersonMenuAction>(
       tooltip: l10n.hostPeopleMoreActions,
-      enabled: detail != null && !removing,
+      enabled: detail != null,
+      busy: removing,
       items: [
         CatchActionMenuItem(
           value: HostPersonMenuAction.addNote,

@@ -80,7 +80,7 @@ Future<void> _pump(
     state: personState(detail: detail, history: history),
     onEditNote: onEditNote,
     onMessage: () {},
-    onAddTag: () {},
+    onEditTags: () {},
     onRetryHistory: onRetryHistory ?? () {},
     onRetry: () {},
   ),

@@ -138,10 +138,6 @@ class HostPersonPageBody extends ConsumerWidget {
           contactId: contactId,
         ),
       ),
-      onAddTag: () {
-        if (detail == null) return;
-        unawaited(addHostPersonTag(context, detail));
-      },
       onRetryHistory: () => ref
           .read(hostPersonReadActionsProvider)
           .retryHostPersonHistory(organizerId, contactId),

@@ -1010,6 +1010,19 @@ enum _HostOrganizersMutationCaptureMode {
   teamOffline,
 }
 
+/// Types a new name, since only a changed page saves and can fail to.
+Future<void> _changeOrganizerPage(WidgetTester tester) async {
+  await tester.enterText(
+    find.descendant(
+      of: find.byKey(const ValueKey<String>('page-edit-name')),
+      matching: find.byType(EditableText),
+    ),
+    'Sea Face Socials',
+  );
+  FocusManager.instance.primaryFocus?.unfocus();
+  await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+}
+
 class _HostOrganizersMutationCapture extends ConsumerStatefulWidget {
   const _HostOrganizersMutationCapture({
     required this.mode,
@@ -3491,6 +3504,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         child: organizerPageEditCapture(),
       ),
     ),
+    drive: _changeOrganizerPage,
   ),
   ScreenCaptureEntry(
     id: 'host_clubs_inline_edit_error',
@@ -3504,6 +3518,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         child: organizerPageEditCapture(),
       ),
     ),
+    drive: _changeOrganizerPage,
   ),
   ScreenCaptureEntry(
     id: 'host_clubs_inline_edit_offline',
@@ -3517,6 +3532,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         child: organizerPageEditCapture(),
       ),
     ),
+    drive: _changeOrganizerPage,
   ),
   ScreenCaptureEntry(
     id: 'host_clubs_insights_report',
