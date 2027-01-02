@@ -484,14 +484,11 @@ class _CatchScreenState extends State<CatchScreen>
                 fill: widget.fill,
                 onRefresh: widget.onRefresh,
                 titleCard: widget.titleCard,
-                // While the dock saves, the page takes no taps and no keys, but
-                // scrolls.
+                // While the dock saves, the page takes no taps but scrolls. An
+                // open field keeps its words for the next try.
                 child: AbsorbPointer(
                   absorbing: dock?.holdsPage ?? false,
-                  child: ExcludeFocus(
-                    excluding: dock?.holdsPage ?? false,
-                    child: widget.body,
-                  ),
+                  child: widget.body,
                 ),
               );
         final overBody =

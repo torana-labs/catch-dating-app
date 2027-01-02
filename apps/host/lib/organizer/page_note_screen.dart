@@ -124,13 +124,15 @@ class _OrganizerPageNoteScreenState
                     value: _text,
                     example: l10n.hostOrganizerPageNotePlaceholder,
                     lines: 4,
-                    onChanged: (text) {
-                      setState(() {
-                        _text = text;
-                        _requestId = hostEventRequestId();
-                      });
-                      keepDraft();
-                    },
+                    onChanged: adding.isPending
+                        ? null
+                        : (text) {
+                            setState(() {
+                              _text = text;
+                              _requestId = hostEventRequestId();
+                            });
+                            keepDraft();
+                          },
                   ),
                 ),
                 CatchSection(
