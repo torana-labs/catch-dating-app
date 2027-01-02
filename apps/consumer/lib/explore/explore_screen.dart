@@ -133,7 +133,9 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       ),
     );
     final filterButton = ExploreFilterRailState.from(
-      visibleFilters,
+      state.searching
+          ? visibleFilters.copyWith(timeFilter: defaultExploreTimeFilter)
+          : visibleFilters,
       l10n: l10n,
     );
     void selectCity(CityData selected) =>

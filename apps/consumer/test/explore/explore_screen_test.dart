@@ -798,6 +798,29 @@ void main() {
       expect(find.text('Next 7 days in Mumbai · 1 event'), findsOneWidget);
     });
 
+    testWidgets('a wide window where every event is picked lists no more', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final tonight = DateTime(2026, 7, 1, 20);
+      await _pumpExplore(
+        tester,
+        uid: 'viewer-1',
+        feed: AsyncData(
+          ExploreFeedViewModel(
+            items: [_item('picked', buildOrganizer(id: 'club-all'), tonight)],
+          ),
+        ),
+        forYou: AsyncData([_pick('picked', tonight)]),
+      );
+
+      expect(find.byKey(const ValueKey('explore-for-you-picked')), findsOne);
+      expect(find.byType(CatchEventCard), findsOneWidget);
+      expect(_section(ExploreSectionKind.tonight), findsNothing);
+    });
+
     testWidgets('For you hides when nothing is picked', (tester) async {
       final organizer = buildOrganizer(id: 'club-tonight');
       await _pumpExplore(

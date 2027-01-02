@@ -8,13 +8,13 @@ part of 'my_memberships_view_model.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// My memberships reads only the member's memberships: each carries the
+/// Your memberships reads only the member's memberships: each carries the
 /// savings total the server keeps from its member-priced bookings.
 
 @ProviderFor(myMembershipsViewModel)
 final myMembershipsViewModelProvider = MyMembershipsViewModelFamily._();
 
-/// My memberships reads only the member's memberships: each carries the
+/// Your memberships reads only the member's memberships: each carries the
 /// savings total the server keeps from its member-priced bookings.
 
 final class MyMembershipsViewModelProvider
@@ -27,7 +27,7 @@ final class MyMembershipsViewModelProvider
     with
         $FutureModifier<MyMembershipsState>,
         $FutureProvider<MyMembershipsState> {
-  /// My memberships reads only the member's memberships: each carries the
+  /// Your memberships reads only the member's memberships: each carries the
   /// savings total the server keeps from its member-priced bookings.
   MyMembershipsViewModelProvider._({
     required MyMembershipsViewModelFamily super.from,
@@ -77,7 +77,7 @@ final class MyMembershipsViewModelProvider
 String _$myMembershipsViewModelHash() =>
     r'48f1463acd4b965b1755cf9616d63b855307f207';
 
-/// My memberships reads only the member's memberships: each carries the
+/// Your memberships reads only the member's memberships: each carries the
 /// savings total the server keeps from its member-priced bookings.
 
 final class MyMembershipsViewModelFamily extends $Family
@@ -91,7 +91,7 @@ final class MyMembershipsViewModelFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// My memberships reads only the member's memberships: each carries the
+  /// Your memberships reads only the member's memberships: each carries the
   /// savings total the server keeps from its member-priced bookings.
 
   MyMembershipsViewModelProvider call(String uid) =>

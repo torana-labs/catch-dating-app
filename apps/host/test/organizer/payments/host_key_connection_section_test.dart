@@ -93,6 +93,10 @@ void main() {
       await tester.enterText(_inputFinder, 'live secret key example');
       await pumpFeatureUi(tester);
       expect(_button(tester, 'Connect Khalti').onPressed, isNull);
+      expect(
+        find.textContaining('This doesn’t look like a Khalti key.'),
+        findsOneWidget,
+      );
 
       await tester.enterText(_inputFinder, ' live_secret_key_example ');
       await pumpFeatureUi(tester);

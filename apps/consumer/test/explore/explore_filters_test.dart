@@ -173,6 +173,22 @@ void main() {
       );
     });
 
+    test('the distance picked last holds while the place is found', () async {
+      final container = ProviderContainer(
+        overrides: [deviceLocationProvider.overrideWith(_SlowLocation.new)],
+      );
+      addTearDown(container.dispose);
+      final subscription = container.listen(exploreFiltersProvider, (_, _) {});
+      addTearDown(subscription.close);
+      final filters = container.read(exploreFiltersProvider.notifier);
+
+      final asked = filters.applyDistanceFilter(ExploreDistanceFilter.threeKm);
+      await filters.applyDistanceFilter(ExploreDistanceFilter.any);
+
+      expect(await asked, isNull);
+      expect(subscription.read().distanceFilter, ExploreDistanceFilter.any);
+    });
+
     test('empty map recovery widens only bounded radius filters', () {
       expect(
         widerExploreMapDistanceFilter(ExploreDistanceFilter.oneKm),
@@ -201,12 +217,6 @@ void main() {
         rating: 4.8,
         nextEventAt: now.add(const Duration(days: 2)),
       );
-      final staleEventOrganizer = buildOrganizer(
-        id: 'stale-event-club',
-        tags: const ['tempo'],
-        rating: 4.9,
-        nextEventAt: now.subtract(const Duration(hours: 1)),
-      );
       final lowRatedOrganizer = buildOrganizer(
         id: 'low-rated-club',
         tags: const ['tempo'],
@@ -222,60 +232,39 @@ void main() {
       );
 
       final filtered = applyExploreFilters(
-        organizers: [
-          matchingOrganizer,
-          staleEventOrganizer,
-          lowRatedOrganizer,
-          wrongAreaOrganizer,
-        ],
+        organizers: [matchingOrganizer, lowRatedOrganizer, wrongAreaOrganizer],
         filters: const ExploreFilterSelection(
           highRatedOnly: true,
           joinedOnly: true,
           activityTag: 'Tempo',
           area: 'bandra',
         ),
-        joinedOrganizerIds: {
-          'matching-club',
-          'stale-event-club',
-          'wrong-area-club',
-        },
-        now: now,
+        joinedOrganizerIds: {'matching-club', 'wrong-area-club'},
       );
 
       expect(filtered.map((organizer) => organizer.id), ['matching-club']);
     });
 
-    test('applyExploreFilters uses the selected time window', () {
-      final now = DateTime(2026, 5, 26, 10);
-      final tonightOrganizer = buildOrganizer(
-        id: 'tonight-club',
-        nextEventAt: DateTime(2026, 5, 26, 19),
+    test('the days chosen keep an organizer whose next event is sooner', () {
+      const filters = ExploreFilterSelection(
+        timeFilter: ExploreTimeFilter.nextWeek,
       );
-      final tomorrowOrganizer = buildOrganizer(
-        id: 'tomorrow-club',
+      final weekly = buildOrganizer(
+        id: 'weekly-club',
         nextEventAt: DateTime(2026, 5, 27, 8),
       );
-      final weekendOrganizer = buildOrganizer(
-        id: 'weekend-club',
-        nextEventAt: DateTime(2026, 5, 30, 8),
-      );
-
-      final filtered = applyExploreFilters(
-        organizers: [tonightOrganizer, tomorrowOrganizer, weekendOrganizer],
-        filters: const ExploreFilterSelection(
-          timeFilter: ExploreTimeFilter.tonight,
+      expect(
+        applyExploreFilters(
+          organizers: [weekly],
+          filters: filters,
+          joinedOrganizerIds: const {},
         ),
-        joinedOrganizerIds: const {},
-        now: now,
+        [weekly],
       );
-
-      expect(filtered.map((organizer) => organizer.id), ['tonight-club']);
     });
 
     test('applyExploreFilters ignores a distance-only selection on clubs', () {
       final now = DateTime(2026, 1, 1, 8);
-      // Well outside the default "this week" window: if a distance-only
-      // selection wrongly triggered club time-filtering, this club would vanish.
       final organizer = buildOrganizer(
         id: 'club-distance-only',
         nextEventAt: now.add(const Duration(days: 30)),
@@ -293,7 +282,6 @@ void main() {
         organizers: [organizer],
         filters: filters,
         joinedOrganizerIds: const {},
-        now: now,
       );
 
       expect(filtered.map((organizer) => organizer.id), ['club-distance-only']);
@@ -405,6 +393,19 @@ void main() {
       },
     );
   });
+}
+
+/// A phone that takes a moment to find where it is.
+class _SlowLocation extends DeviceLocation {
+  @override
+  Future<LocationCoordinate?> build() async => null;
+
+  @override
+  Future<DeviceLocationRequestResult> request() => Future(
+    () => const DeviceLocationRequestResult(
+      location: LocationCoordinate(19.0608, 72.8365),
+    ),
+  );
 }
 
 class _FakeDeviceLocation extends FakeDeviceLocation {

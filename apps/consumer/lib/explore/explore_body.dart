@@ -131,8 +131,9 @@ class _ExploreBodyState extends State<ExploreBody> {
           );
     // A format is a filter too: the city may have other things on.
     final filtered = state.filters.hasActiveFilters;
-    // A wide window shows the days as chips of their own.
-    final applied = expanded
+    // A wide window shows the days as chips of their own, and a search finds
+    // events on any day.
+    final applied = expanded || state.searching
         ? state.filters.copyWith(timeFilter: defaultExploreTimeFilter)
         : state.filters;
     final windowEmpty = state.searching
@@ -379,22 +380,23 @@ class _ExploreBodyState extends State<ExploreBody> {
                     wrap: true,
                     children: [
                       formats,
-                      CatchRail(
-                        label: l10n.exploreTimesLabel,
-                        wrap: CatchRailMode.always,
-                        children: [
-                          for (final filter in ExploreTimeFilter.values)
-                            CatchChip.selectable(
-                              key: ValueKey<String>(
-                                'explore-time-${filter.name}',
+                      if (!state.searching)
+                        CatchRail(
+                          label: l10n.exploreTimesLabel,
+                          wrap: CatchRailMode.always,
+                          children: [
+                            for (final filter in ExploreTimeFilter.values)
+                              CatchChip.selectable(
+                                key: ValueKey<String>(
+                                  'explore-time-${filter.name}',
+                                ),
+                                label: exploreTimeLabel(l10n, filter),
+                                selected: state.filters.timeFilter == filter,
+                                onChanged: (_) =>
+                                    filterActions.onTimeSelected(filter),
                               ),
-                              label: exploreTimeLabel(l10n, filter),
-                              selected: state.filters.timeFilter == filter,
-                              onChanged: (_) =>
-                                  filterActions.onTimeSelected(filter),
-                            ),
-                        ],
-                      ),
+                          ],
+                        ),
                     ],
                   )
                 : formats,
@@ -443,33 +445,34 @@ class _ExploreBodyState extends State<ExploreBody> {
               ],
             )
         else ...[
-          if (expanded) ...editorial,
-          if (expanded && (listed.isNotEmpty || picked.isEmpty || more != null))
-            CatchSection(
-              title: windowTitle,
-              dividers: CatchSectionPlacement.spaced,
-              empty: windowEmpty,
-              more: more,
-              children: [
-                if (listed.isNotEmpty)
-                  CatchRail(
-                    label: windowTitle,
-                    wrap: CatchRailMode.always,
-                    itemWidth: CatchLayout.recommendationRailItemMinWidth,
-                    children: [
-                      for (final entry in listed)
-                        ExploreEventCard(
-                          key: ValueKey<String>('explore-event-${entry.id}'),
-                          entry: entry,
-                          now: body.now,
-                          variant: CatchEventCardVariant.compact,
-                          onTap: () => body.onOpenEntry(entry),
-                        ),
-                    ],
-                  ),
-              ],
-            )
-          else
+          if (expanded) ...[
+            ...editorial,
+            if (listed.isNotEmpty || picked.isEmpty || more != null)
+              CatchSection(
+                title: windowTitle,
+                dividers: CatchSectionPlacement.spaced,
+                empty: windowEmpty,
+                more: more,
+                children: [
+                  if (listed.isNotEmpty)
+                    CatchRail(
+                      label: windowTitle,
+                      wrap: CatchRailMode.always,
+                      itemWidth: CatchLayout.recommendationRailItemMinWidth,
+                      children: [
+                        for (final entry in listed)
+                          ExploreEventCard(
+                            key: ValueKey<String>('explore-event-${entry.id}'),
+                            entry: entry,
+                            now: body.now,
+                            variant: CatchEventCardVariant.compact,
+                            onTap: () => body.onOpenEntry(entry),
+                          ),
+                      ],
+                    ),
+                ],
+              ),
+          ] else
             for (final (index, section) in state.sections.indexed) ...[
               CatchSection(
                 key: ValueKey<String>('explore-section-${section.kind.name}'),
@@ -525,7 +528,7 @@ class _ExploreBodyState extends State<ExploreBody> {
               more: more,
               children: const [],
             ),
-          // Organisers near the viewer: a short list with a link under it
+          // The city's organisers: a short list with a link under it
           // that shows the rest in place.
           if (organizers.isNotEmpty)
             CatchSection(

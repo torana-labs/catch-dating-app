@@ -563,7 +563,12 @@ List<Widget> hostOfferManualSections(
           key: const ValueKey<String>('host-offer-reference'),
           field: _OfferField.reference,
           label: l10n.hostFormsOfferPaymentReference,
-          help: l10n.hostEventOfferNoReservation,
+          help: [
+            l10n.hostEventOfferNoReservation,
+            l10n.hostFormsOfferPaymentLeast(
+              count: _limits[_OfferField.reference]!.minLength!,
+            ),
+          ].join(' '),
           value: reference,
           onChanged: onReference,
         ),
@@ -575,6 +580,9 @@ List<Widget> hostOfferManualSections(
           key: const ValueKey<String>('host-offer-review-note'),
           field: _OfferField.note,
           label: l10n.hostFormsOfferPaymentNote,
+          help: l10n.hostFormsOfferPaymentLeast(
+            count: _limits[_OfferField.note]!.minLength!,
+          ),
           value: note,
           onChanged: onNote,
         ),

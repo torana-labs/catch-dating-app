@@ -21,8 +21,8 @@ part 'explore_view_model.freezed.dart';
 part 'explore_view_model.g.dart';
 
 /// The stretch of time Explore lists: tonight, the coming seven days or the
-/// seven after them. Compact windows show the week as Tonight, This weekend
-/// and Coming up; expanded windows offer all three as chips.
+/// seven after them. Compact windows show the first seven as Tonight, This
+/// weekend and Coming up; expanded windows offer all three as chips.
 enum ExploreTimeFilter { tonight, thisWeek, nextWeek }
 
 /// Explore opens on the coming week.
@@ -137,17 +137,11 @@ class ExploreFilterSelection {
       activityTag != null ||
       area != null;
 
-  /// Active filters that actually narrow the **club** list. Distance is
-  /// excluded on purpose: clubs carry no coordinates, so distance only narrows
-  /// the events feed. Including it here would make a distance-only selection
-  /// silently start applying the time window to the club list (and rebuild it)
-  /// while doing nothing for distance.
+  /// Active filters that narrow the list of organizers. Distance does not:
+  /// an organizer has no place on the map. Nor do the days: an organizer keeps
+  /// only the day of their next event, so the days would hide a weekly one.
   bool get hasActiveOrganizerFilters =>
-      timeFilter != defaultExploreTimeFilter ||
-      highRatedOnly ||
-      joinedOnly ||
-      activityTag != null ||
-      area != null;
+      highRatedOnly || joinedOnly || activityTag != null || area != null;
 
   ExploreFilterSelection copyWith({
     ExploreTimeFilter? timeFilter,
@@ -358,7 +352,11 @@ class ExploreFilters extends _$ExploreFilters {
     state = state.copyWith(format: format);
   }
 
+  /// The distance picked last, while the phone still looks for its place.
+  ExploreDistanceFilter? _pickedDistance;
+
   void setDistanceFilter(ExploreDistanceFilter filter) {
+    _pickedDistance = filter;
     state = state.copyWith(distanceFilter: filter);
   }
 
@@ -375,12 +373,15 @@ class ExploreFilters extends _$ExploreFilters {
       return null;
     }
 
+    _pickedDistance = filter;
     final locationController = ref.read(deviceLocationProvider.notifier);
     var location = ref.read(deviceLocationProvider).asData?.value;
     DeviceLocationRequestResult? requestResult;
     if (location == null) {
       requestResult = await locationController.request();
       location = requestResult.location;
+      // Another distance, or none, was picked meanwhile.
+      if (_pickedDistance != filter) return null;
     }
     if (location == null) {
       return requestResult?.failure ?? DeviceLocationFailure.unavailable;
@@ -417,6 +418,7 @@ class ExploreFilters extends _$ExploreFilters {
   }
 
   void clearLocalScope() {
+    _pickedDistance = null;
     if (state.activityTag == null &&
         state.area == null &&
         state.distanceFilter == ExploreDistanceFilter.any) {
@@ -430,6 +432,7 @@ class ExploreFilters extends _$ExploreFilters {
   }
 
   void clear() {
+    _pickedDistance = null;
     state = const ExploreFilterSelection();
   }
 }
@@ -643,20 +646,11 @@ List<Organizer> applyExploreFilters({
   required List<Organizer> organizers,
   required ExploreFilterSelection filters,
   required Set<String> joinedOrganizerIds,
-  DateTime? now,
 }) {
   if (!filters.hasActiveOrganizerFilters) return organizers;
 
-  final referenceNow = now ?? DateTime.now();
   return organizers
       .where((organizer) {
-        if (!_organizerMatchesTimeFilter(
-          organizer,
-          filters.timeFilter,
-          referenceNow,
-        )) {
-          return false;
-        }
         return organizerMatchesScopeFilters(
           organizer: organizer,
           filters: filters,
@@ -664,16 +658,6 @@ List<Organizer> applyExploreFilters({
         );
       })
       .toList(growable: false);
-}
-
-bool _organizerMatchesTimeFilter(
-  Organizer organizer,
-  ExploreTimeFilter filter,
-  DateTime now,
-) {
-  final nextEventAt = organizer.nextEventAt;
-  if (nextEventAt == null || nextEventAt.isBefore(now)) return false;
-  return exploreTimeWindowFor(filter, now).contains(nextEventAt);
 }
 
 DateTime _startOfDay(DateTime value) {

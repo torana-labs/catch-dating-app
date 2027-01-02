@@ -82,6 +82,7 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
         widget.now ?? ref.watch(exploreDiscoveryReferenceNowProvider);
     final viewerCacheKey = exploreMapViewerCacheKey(ref.watch(uidProvider));
     final city = ref.watch(selectedExploreCityProvider);
+    final searched = ref.watch(exploreSearchQueryProvider).trim();
     final filters = ref.watch(exploreFiltersProvider);
     // A new viewer or city starts the map over rather than showing stale pins.
     if (_lastViewerCacheKey != viewerCacheKey ||
@@ -236,6 +237,8 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
             ? l10n.exploreExploreMapScreenTitleNoEventsWithinDistance(
                 distanceKm: emptyDistanceKm,
               )
+            : searched.isNotEmpty
+            ? l10n.exploreSearchEmptyTitle(query: searched)
             : filters.hasActiveFilters
             ? l10n.exploreExploreMapScreenTitleNoEventsMatchMap
             : l10n.exploreEmptyTitle(city: city.label),
@@ -244,6 +247,8 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
             l10n.exploreExploreMapScreenMessageTryWiderOrShowCity(
               cityLabel: city.label,
             )
+          else if (searched.isNotEmpty)
+            l10n.exploreSearchEmptyMessage
           else if (filters.hasActiveFilters)
             l10n.exploreExploreMapScreenMessageChangeFiltersToBringEventsBack
           else
@@ -265,6 +270,13 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
               fullWidth: true,
               onPressed: () =>
                   unawaited(_applyDistanceFilter(ExploreDistanceFilter.any)),
+            )
+          else if (searched.isNotEmpty)
+            CatchButton(
+              label: l10n.exploreClearSearch,
+              fullWidth: true,
+              onPressed: () =>
+                  ref.read(exploreSearchQueryProvider.notifier).clear(),
             )
           else if (filters.hasActiveFilters)
             CatchButton(
@@ -289,7 +301,9 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
     }
 
     final title = l10n.exploreMapTitle(
-      when: exploreTimeLabel(l10n, filters.timeFilter),
+      when: searched.isNotEmpty
+          ? l10n.exploreSearchEventsTitle
+          : exploreTimeLabel(l10n, filters.timeFilter),
       city: city.label,
     );
     // Finding the guest starts with the nearest events.

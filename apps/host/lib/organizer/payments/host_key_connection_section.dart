@@ -233,6 +233,9 @@ class _HostKeyConnectionSectionState extends State<HostKeyConnectionSection> {
               l10n.hostKeyConnectionKeyHelp(provider: provider),
               if (live.isNotEmpty) l10n.hostKeyConnectionReplaceBody,
             ].join(' '),
+            error: _key.trim().isEmpty || _keyFits
+                ? null
+                : l10n.hostKeyConnectionNotAKey(provider: provider),
             value: _key,
             onChanged: (key) => setState(() => _key = key),
             onDone: (_) => _connect(),
