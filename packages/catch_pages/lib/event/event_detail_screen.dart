@@ -37,7 +37,6 @@ import 'package:catch_pages/reviews/write_review_sheet.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/cache/app_clock.dart';
-import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_context.dart' as app_ops;
@@ -171,13 +170,13 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
     // changes the answer.
     ref.listen(
       viewModel.select(
-        (vm) => _catchAsyncState(vm).value?.participation?.status,
+        (vm) => catchAsyncStateFromAsyncValue(vm).value?.participation?.status,
       ),
       (_, _) => ref.invalidate(eventChatAccessProvider(widget.eventId)),
     );
-    final vmState = _catchAsyncState(vmAsync);
+    final vmState = catchAsyncStateFromAsyncValue(vmAsync);
     final vm = vmState.value;
-    final organizerState = _catchAsyncState(
+    final organizerState = catchAsyncStateFromAsyncValue(
       ref.watch(fetchOrganizerProvider(widget.organizerId)),
     );
     // What stands in the page's place while there is no event to show.
@@ -316,7 +315,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
           guest == null ||
               (!booked && !invited) ||
               !EventEntrySection.says(
-                _catchAsyncState(
+                catchAsyncStateFromAsyncValue(
                   ref.watch(
                     eventEntryControllerProvider(
                       event.id,
@@ -795,7 +794,3 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
 /// host preview must never navigate to the consumer-only organizer route.
 Routes eventDetailOrganizerRouteFor({required bool isHostApp}) =>
     isHostApp ? Routes.hostOrganizerDetailScreen : Routes.organizerDetailScreen;
-
-CatchAsyncState<T> _catchAsyncState<T>(AsyncValue<T> value) {
-  return catchAsyncStateFromAsyncValue(value);
-}
